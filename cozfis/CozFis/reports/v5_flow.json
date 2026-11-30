@@ -200,18 +200,18 @@
      "Hugo",
      "Lily",
      "Leo",
-     "Rosa Teyze",
+     "Rosa",
      "Nora",
      "Tim",
-     "Muhtar Oscar",
-     "Otto Usta",
-     "Nico Dayı",
+     "Oscar",
+     "Otto",
+     "Nico",
      "Noah",
      "Emma"
     ],
     "fleet": [
      "Kai",
-     "Balıkçı Lena",
+     "Lena",
      "Ivan",
      "Ella",
      "Paul",
@@ -226,32 +226,32 @@
    "info": {
     "en": [
      "Welcome! To walk, press and hold the ◀ ▶ buttons at the bottom left.",
-     "Auntie Rosa",
+     "Rosa",
      "Walk"
     ],
     "es": [
      "¡Bienvenido! Para caminar, mantén pulsados los botones ◀ ▶ de abajo a la izquierda.",
-     "Tía Rosa",
+     "Rosa",
      "Andar"
     ],
     "de": [
      "Willkommen! Zum Gehen die Knöpfe ◀ ▶ unten links gedrückt halten.",
-     "Tante Rosa",
+     "Rosa",
      "Gehen"
     ],
     "fr": [
      "Bienvenue ! Pour marcher, maintiens les boutons ◀ ▶ en bas à gauche.",
-     "Tata Rosa",
+     "Rosa",
      "Marcher"
     ],
     "pt-BR": [
      "Bem-vindo! Para andar, segure os botões ◀ ▶ no canto inferior esquerdo.",
-     "Tia Rosa",
+     "Rosa",
      "Andar"
     ],
     "tr": [
      "Hoş geldin! Yürümek için sol alttaki ◀ ▶ düğmelerine basılı tut.",
-     "Rosa Teyze",
+     "Rosa",
      "Yürü"
     ]
    }

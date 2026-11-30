@@ -1,4 +1,6 @@
-# CozFis v0.4.0 (versionCode 2) — Oyuncu Geri Bildirimi Düzeltmeleri
+# CozFis v0.4.x — Oyuncu Geri Bildirimi Düzeltmeleri
+
+v0.4.0 = versionCode 2 · v0.4.1 = versionCode 3 (karakter unvanları kaldırıldı)
 
 Değişikliklerin tamamı tek bir modülde, oyunun kendi katmanlama düzeniyle (v2/v3/v4 gibi) yapıldı:
 `src/core/13_v5_polish.js` + `css/v5.css`. Önceki modüller yerinde duruyor. Bunun iki istisnası var:
@@ -95,17 +97,18 @@ Türkçe ekler ve Almanca iyelik ekleri yeni ada göre ayarlandı (`tools/i18n/r
 | Nihat | **Victor** | Balık hali |
 | Bora | **Hugo** | Tekne atölyesi |
 | Bahar | **Lily** | Lokanta |
-| Fatma Teyze | **Rosa Teyze** | Fırın |
+| Fatma Teyze | **Rosa** | Fırın |
 | Selin | **Nora** | Butik |
 | Kerem | **Tim** | Ev eşyaları |
-| Muhtar Hasan | **Muhtar Oscar** | Şenlik meydanı |
-| Halil Usta | **Otto Usta** | Çay bahçesi |
-| Ali Dayı | **Nico Dayı** | İskele balıkçısı |
+| Muhtar Hasan | **Oscar** | Şenlik meydanı |
+| Halil Usta | **Otto** | Çay bahçesi |
+| Ali Dayı | **Nico** | İskele balıkçısı |
 | Mert | **Noah** | İskele balıkçısı |
 | Elif | **Emma** | İskele balıkçısı |
 | Selçuk (rakip) | **Marco** | Yarışma şampiyonu |
 | Filo: Tuna, Selin, Ozan, Melis, Rıza, Duru, Kemal, Nil | **Kai, Lena, Ivan, Ella, Paul, Zoe, Omar, Ava** | Ücretli balıkçılar |
 
+- **v0.4.1:** Unvanlar kaldırıldı; karakterler yalnız adlarıyla anılır (Teyze, Dayı, Usta, Muhtar, Balıkçı ve diğer dillerdeki karşılıkları: Auntie/Uncle/Master/Mayor, Tía/Tío/Maestro/Alcalde, Tante/Onkel/Meister/Bürgermeister, Tata/Tonton/Maître/Maire, Tia/Tio/Mestre/Prefeito). 6 dilde 18'er yer; ekler ve edatlar düzeltildi (Rosa'nın Fırını, Otto'ya, d'Otto, de Rosa). Kaynak: `tools/i18n/v5_remove_titles.json`.
 - "Bahar Balık Şenliği" (mevsim) ve "Deniz" (deniz) kelimeleri ad olmadığı için değişmedi.
 - Karakter oluşturma ekranında ad alanı artık **boş** gelir; içinde "Adını yaz" ipucu görünür. Ad yazılmadan oyun başlamaz.
 - Eski kayıtlarda oyuncunun kendi adı aynen kalır.

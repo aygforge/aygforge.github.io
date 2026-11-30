@@ -75,10 +75,10 @@ const ROOT = path.resolve(__dirname, '..');
   ok('görevler: menüde Birlik/Hikâyeler yok, kapı yok, takip kutusu gizli', !q.menu && !q.people && !q.door && q.track === 'none' && q.guild === null && !q.unlocks.includes('guild'), q);
   // adlar
   const names = await ev(() => ({ npc: ['zeynep', 'nihat', 'bora', 'bahar', 'efe', 'fatma', 'selin', 'kerem', 'hasan', 'halil', 'ali', 'mert', 'elif'].map(k => NPCS[k].name), fleet: V3.fleetNpc.map(f => f.name) }));
-  ok('karakter adları uluslararası', names.npc.join() === 'Mia,Victor,Hugo,Lily,Leo,Rosa Teyze,Nora,Tim,Muhtar Oscar,Otto Usta,Nico Dayı,Noah,Emma' && !names.fleet.some(n => /Tuna|Ozan|Melis|Rıza|Duru|Kemal|Nil|Selin/.test(n)), names);
+  ok('karakter adları uluslararası', names.npc.join() === 'Mia,Victor,Hugo,Lily,Leo,Rosa,Nora,Tim,Oscar,Otto,Nico,Noah,Emma' && !names.fleet.some(n => /Tuna|Ozan|Melis|Rıza|Duru|Kemal|Nil|Selin/.test(n)), names);
   // diller
   const langs = await ev(() => { const r = {}; S.tutorial.v5 = { step: 0, walked: 0, tries: 0 }; go('Town', {}); for (const l of ['en', 'es', 'de', 'fr', 'pt-BR', 'tr']) { I18N.setLang(l, { noSave: true, silent: true }); UI.relocalize && UI.relocalize(); V5.Tut.render(true); r[l] = [(document.querySelector('#objective .v5t') || {}).innerText, NPCS.fatma.name, (document.querySelector('#bottom .wl') || {}).innerText]; } return r; });
-  ok('rehber, yürüme düğmesi ve adlar 6 dilde', Object.values(langs).every(v => v[0] && v[0].length > 20 && v[2]) && /Rosa/.test(langs.en[1]) && /Rosa/.test(langs.de[1]), langs);
+  ok('rehber, yürüme düğmesi ve adlar 6 dilde', Object.values(langs).every(v => v[0] && v[0].length > 20 && v[2]) && langs.en[1] === 'Rosa' && langs.de[1] === 'Rosa', langs);
   ok('sayfa hatası yok', errs.length === 0, errs.slice(0, 5));
   out.pass = Object.values(out.checks).every(c => c.ok);
   fs.writeFileSync(path.join(ROOT, 'reports/v5_flow.json'), JSON.stringify(out, null, 1));

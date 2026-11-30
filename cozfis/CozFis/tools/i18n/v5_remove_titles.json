@@ -1,0 +1,9 @@
+{
+  "_doc": "Karakter adlarındaki unvanlar kaldırıldı (Teyze, Dayı, Usta, Muhtar, Balıkçı / Auntie, Uncle, Master, Mayor …). Sıra önemlidir: önce ekli/edatlı biçimler.",
+  "tr": [["Rosa Teyze'nin", "Rosa'nın"], ["Otto Usta'nın", "Otto'nun"], ["Otto Usta'ya", "Otto'ya"], ["Muhtar Oscar'a", "Oscar'a"], ["Ben muhtar Oscar.", "Ben Oscar, kasabanın muhtarıyım."], ["Rosa Teyze", "Rosa"], ["Otto Usta", "Otto"], ["Nico Dayı", "Nico"], ["Muhtar Oscar", "Oscar"], ["Balıkçı Lena", "Lena"]],
+  "en": [["Auntie Rosa", "Rosa"], ["Master Otto", "Otto"], ["Uncle Nico", "Nico"], ["Mayor Oscar", "Oscar"], ["Lena the Angler", "Lena"]],
+  "es": [["de la tía Rosa", "de Rosa"], ["del maestro Otto", "de Otto"], ["el maestro Otto", "Otto"], ["al maestro Otto", "a Otto"], ["con el alcalde Oscar", "con Oscar"], ["al tío Nico", "a Nico"], ["el tío Nico", "Nico"], ["Tía Rosa", "Rosa"], ["Alcalde Oscar", "Oscar"], ["Maestro Otto", "Otto"], ["Tío Nico", "Nico"], ["Lena la pescadora", "Lena"]],
+  "de": [["Tante Rosas", "Rosas"], ["Meister Ottos", "Ottos"], ["Tante Rosa", "Rosa"], ["Bürgermeister Oscar", "Oscar"], ["Meister Otto", "Otto"], ["Onkel Nico", "Nico"], ["Anglerin Lena", "Lena"]],
+  "fr": [["du maire Oscar", "d'Oscar"], ["de Maître Otto", "d'Otto"], ["Tata Rosa", "Rosa"], ["Maire Oscar", "Oscar"], ["Maître Otto", "Otto"], ["Tonton Nico", "Nico"], ["Lena la pêcheuse", "Lena"]],
+  "pt-BR": [["ao Mestre Otto", "ao Otto"], ["do Mestre Otto", "do Otto"], ["o Mestre Otto", "o Otto"], ["da Tia Rosa", "da Rosa"], ["o Prefeito Oscar", "o Oscar"], ["o Tio Nico", "o Nico"], ["Tia Rosa", "Rosa"], ["Prefeito Oscar", "Oscar"], ["Mestre Otto", "Otto"], ["Tio Nico", "Nico"], ["Lena, a pescadora", "Lena"]]
+}
