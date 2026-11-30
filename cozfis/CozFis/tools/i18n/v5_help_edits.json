@@ -1,0 +1,9 @@
+{
+  "_doc": "Faz 4: Yardım metnindeki iki cümle güncellendi (sahneye dokunarak yürüme ve şamandıraya dokunarak tekne sürme kaldırıldı). Anahtar: ui.temel_dongu_her_gun_100",
+  "tr": [["Dokunmatik: düğmeler, binalara dokunarak yürüme.", "Dokunmatik: ◀ ▶ Yürü düğmeleri ve kapıda çıkan yeşil düğme."], ["Şamandıralara dokunarak tekneyi o noktaya sürebilirsin.", "Teknedeyken A/B/C düğmeleri seni o av noktasına götürür."]],
+  "en": [["Touch: buttons, tap buildings to walk there.", "Touch: the ◀ ▶ Walk buttons and the green button at each door."], ["Tap the buoys to steer the boat to that spot.", "On the boat, the A/B/C buttons take you to that fishing spot."]],
+  "es": [["Táctil: botones; toca los edificios para ir hasta ellos.", "Táctil: los botones ◀ ▶ Andar y el botón verde de cada puerta."], ["Toca las boyas para llevar el barco a ese punto.", "En el barco, los botones A/B/C te llevan a ese punto de pesca."]],
+  "de": [["Touch: Tasten, auf Gebäude tippen zum Hinlaufen.", "Touch: die ◀ ▶ Gehen-Knöpfe und der grüne Knopf an jeder Tür."], ["Tippe auf die Bojen, um das Boot dorthin zu steuern.", "Auf dem Boot bringen dich die Knöpfe A/B/C zu diesem Angelplatz."]],
+  "fr": [["Tactile : boutons, touche les bâtiments pour t'y rendre.", "Tactile : les boutons ◀ ▶ Marcher et le bouton vert à chaque porte."], ["Touche les bouées pour y conduire le bateau.", "En bateau, les boutons A/B/C t'amènent à ce coin de pêche."]],
+  "pt-BR": [["Toque: botões; toque nos prédios para ir até eles.", "Toque: os botões ◀ ▶ Andar e o botão verde de cada porta."], ["Toque nas boias para levar o barco até lá.", "No barco, os botões A/B/C levam você a esse ponto de pesca."]]
+}

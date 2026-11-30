@@ -7,7 +7,7 @@
   "fr",
   "pt-BR"
  ],
- "ms": 41092,
+ "ms": 36363,
  "A_vs_B": {
   "cache": {
    "compared": 9071,
@@ -19,18 +19,41 @@
   },
   "urls": {
    "compared": 2982,
-   "identical": 2982,
+   "identical": 2976,
    "different": 0,
-   "missingInB": 0,
+   "missingInB": 6,
    "examples": [],
-   "missing": []
+   "missing": [
+    "tr|icon:star@1",
+    "en|icon:star@1",
+    "es|icon:star@1",
+    "de|icon:star@1",
+    "fr|icon:star@1",
+    "pt-BR|icon:star@1"
+   ]
   },
   "frames": {
    "compared": 258,
-   "identical": 258,
-   "different": 0,
+   "identical": 240,
+   "different": 18,
    "missingInB": 0,
-   "examples": [],
+   "examples": [
+    "tr|PierFishing@0.5",
+    "tr|PierFishing@1.7",
+    "tr|PierFishing@3.3",
+    "en|PierFishing@0.5",
+    "en|PierFishing@1.7",
+    "en|PierFishing@3.3",
+    "es|PierFishing@0.5",
+    "es|PierFishing@1.7",
+    "es|PierFishing@3.3",
+    "de|PierFishing@0.5",
+    "de|PierFishing@1.7",
+    "de|PierFishing@3.3",
+    "fr|PierFishing@0.5",
+    "fr|PierFishing@1.7",
+    "fr|PierFishing@3.3"
+   ],
    "missing": []
   }
  },
@@ -45,7 +68,56 @@
   },
   "urls": {
    "compared": 2982,
-   "identical": 2982,
+   "identical": 2976,
+   "different": 0,
+   "missingInB": 6,
+   "examples": [],
+   "missing": [
+    "tr|icon:star@1",
+    "en|icon:star@1",
+    "es|icon:star@1",
+    "de|icon:star@1",
+    "fr|icon:star@1",
+    "pt-BR|icon:star@1"
+   ]
+  },
+  "frames": {
+   "compared": 258,
+   "identical": 240,
+   "different": 18,
+   "missingInB": 0,
+   "examples": [
+    "tr|PierFishing@0.5",
+    "tr|PierFishing@1.7",
+    "tr|PierFishing@3.3",
+    "en|PierFishing@0.5",
+    "en|PierFishing@1.7",
+    "en|PierFishing@3.3",
+    "es|PierFishing@0.5",
+    "es|PierFishing@1.7",
+    "es|PierFishing@3.3",
+    "de|PierFishing@0.5",
+    "de|PierFishing@1.7",
+    "de|PierFishing@3.3",
+    "fr|PierFishing@0.5",
+    "fr|PierFishing@1.7",
+    "fr|PierFishing@3.3"
+   ],
+   "missing": []
+  }
+ },
+ "B_vs_C": {
+  "cache": {
+   "compared": 9071,
+   "identical": 9071,
+   "different": 0,
+   "missingInB": 0,
+   "examples": [],
+   "missing": []
+  },
+  "urls": {
+   "compared": 2976,
+   "identical": 2976,
    "different": 0,
    "missingInB": 0,
    "examples": [],
@@ -60,14 +132,15 @@
    "missing": []
   }
  },
+ "note": "Faz 4 (v5) bilinçli görsel/metin değişiklikleri içerir (adlar, martılar, rehber); A=v1 ile farklar beklenir. Varlık doğruluğu ölçütü B (atlas) ↔ C (aynı sürüm, prosedürel).",
  "B_assetStats": {
   "enabled": true,
   "stats": {
-   "hits": 6213,
+   "hits": 6212,
    "fallbacks": 0,
    "fallbackKeys": [],
    "pbHits": 384,
-   "loadMs": 77,
+   "loadMs": 59,
    "bytes": 3938828,
    "pages": 42,
    "errors": []
@@ -88,8 +161,8 @@
   "pt-BR|EndDay ERR Cannot read properties of undefined (reading 'endCash')"
  ],
  "driverMs": {
-  "A": 15448,
-  "B": 8410,
-  "C": 15633
+  "A": 13529,
+  "B": 8017,
+  "C": 13366
  }
 }

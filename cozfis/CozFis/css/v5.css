@@ -1,0 +1,27 @@
+/* v5.css — Faz 4 oyuncu geri bildirimi (style.css'e dokunmadan üstüne yazar) */
+/* 4. tam ekran: arayüz güvenli alanın tamamı, canvas ekranın tamamı */
+#frame.v5cover{overflow:visible;box-shadow:none;background:transparent}
+#app{background:#100c18}
+/* 2. rehber kartı */
+#objective{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--u)*30px);max-width:min(80%,calc(var(--u)*430px));width:max-content;z-index:40;pointer-events:none}
+.v5tut{pointer-events:auto;background:#fff6e0;color:#2a1e14;border:calc(var(--u)*2px) solid #3a2414;border-radius:calc(var(--u)*5px);box-shadow:0 calc(var(--u)*2px) 0 #3a2414,0 4px 18px rgba(0,0,0,.45);padding:.4em .7em .5em;line-height:1.3}
+.v5tut .v5h{display:flex;align-items:center;gap:.6em;font-size:.78em;color:#7a5228;font-weight:bold;margin-bottom:.2em}
+.v5tut .v5h button{margin-left:auto;background:none;border:0;color:#7a5228;font-size:1.25em;line-height:1;padding:0 .2em;min-width:28px;min-height:28px}
+.v5tut .v5t b{color:#b0401a}
+.v5tut .btn{margin-top:.45em}
+.v5dots{display:flex;gap:3px}.v5dots i{width:6px;height:6px;border-radius:50%;background:#d8c49a}.v5dots i.on{background:#e8a020}
+.v5-hl{position:relative;z-index:3;outline:calc(var(--u)*2px) solid #ffd84a;outline-offset:2px;animation:v5glow 1.1s ease-in-out infinite}
+@keyframes v5glow{0%,100%{box-shadow:0 0 0 0 rgba(255,216,74,.9)}50%{box-shadow:0 0 0 calc(var(--u)*7px) rgba(255,216,74,0)}}
+/* 3. yürüme düğmeleri: büyük, mavi, yazılı */
+#bottom .btn.mv.walk{flex-direction:column;gap:0;min-width:max(66px,calc(var(--u)*54px));min-height:max(60px,calc(var(--u)*46px));border-image-source:var(--skin-btnB);color:#fff;padding:0 .4em}
+#bottom .btn.mv.walk.down,#bottom .btn.mv.walk:active{border-image-source:var(--skin-btnP)}
+#bottom .btn.mv.walk img{width:calc(var(--u)*22px)}
+#bottom .btn.mv.walk .wl{font-size:.72em;font-weight:bold;letter-spacing:.03em;text-shadow:0 1px 0 #102040}
+/* 5. av noktası düğmeleri ve çıkış */
+#bottom .btn.mv.v5spot{min-width:auto;padding:0 .5em;gap:.25em;border-image-source:var(--skin-btnB);color:#fff}
+#bottom .btn.mv.v5spot .v5s{font-size:.74em;font-weight:bold;max-width:7.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #102040}
+#bottom.fishing .btn.v5exit{border-image-source:var(--skin-btnG);color:#0e2a12;padding:0 .55em}
+#bottom.fishing .btn.v5exit .v5x{font-size:.78em;font-weight:bold;white-space:nowrap}
+.v5pulse{animation:v5glow 1s ease-in-out 4}
+/* 8. ad alanı */
+.v5-need{outline:2px solid #e8483a;outline-offset:1px}

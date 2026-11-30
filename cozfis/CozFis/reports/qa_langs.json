@@ -1,7 +1,7 @@
 {
  "tr": {
-  "n": 149,
-  "ok": 149,
+  "n": 139,
+  "ok": 139,
   "bad": [],
   "lang": "tr",
   "assets": true,
@@ -10,52 +10,52 @@
   "errors": []
  },
  "en": {
-  "n": 149,
-  "ok": 149,
+  "n": 139,
+  "ok": 139,
   "bad": [],
   "lang": "en",
   "assets": true,
-  "hits": 158,
+  "hits": 156,
   "missing": 0,
   "errors": []
  },
  "es": {
-  "n": 149,
-  "ok": 149,
+  "n": 139,
+  "ok": 139,
   "bad": [],
   "lang": "es",
   "assets": true,
-  "hits": 157,
+  "hits": 156,
   "missing": 0,
   "errors": []
  },
  "de": {
-  "n": 149,
-  "ok": 149,
+  "n": 139,
+  "ok": 139,
   "bad": [],
   "lang": "de",
   "assets": true,
-  "hits": 159,
+  "hits": 156,
   "missing": 0,
   "errors": []
  },
  "fr": {
-  "n": 149,
-  "ok": 149,
+  "n": 139,
+  "ok": 139,
   "bad": [],
   "lang": "fr",
   "assets": true,
-  "hits": 158,
+  "hits": 156,
   "missing": 0,
   "errors": []
  },
  "pt-BR": {
-  "n": 149,
-  "ok": 149,
+  "n": 139,
+  "ok": 139,
   "bad": [],
   "lang": "pt-BR",
   "assets": true,
-  "hits": 157,
+  "hits": 156,
   "missing": 0,
   "errors": []
  }

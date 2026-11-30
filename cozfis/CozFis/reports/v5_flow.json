@@ -1,0 +1,265 @@
+{
+ "checks": {
+  "tam ekran: canvas ekranı tamamen kaplar, 16:9 korunur": {
+   "ok": true,
+   "info": {
+    "l": 0,
+    "t": 0,
+    "r": 915,
+    "b": 515,
+    "vw": 915,
+    "vh": 412,
+    "ratio": 1.777
+   }
+  },
+  "ad alanı boş başlar (yer tutucu \"Adını yaz\")": {
+   "ok": true,
+   "info": {
+    "value": "",
+    "ph": "Adını yaz"
+   }
+  },
+  "ad yazılmadan oyun başlamaz": {
+   "ok": true
+  },
+  "adı yazınca oyun başlar": {
+   "ok": true
+  },
+  "rehber 1/8: yürüme düğmeleri parlıyor": {
+   "ok": true,
+   "info": {
+    "step": 0,
+    "text": "Hoş geldin! Yürümek için sol alttaki ◀ ▶ düğmelerine basılı tut.",
+    "hl": [
+     "-1",
+     "1"
+    ]
+   }
+  },
+  "sahneye dokunmak karakteri yürütmez": {
+   "ok": true
+  },
+  "yürüyünce rehber 2/8 (limana git)": {
+   "ok": true,
+   "info": {
+    "moved": 243,
+    "t": {
+     "step": 1,
+     "text": "Sağa doğru yürüyerek limana git. İskelenin ucunda ortada İskele Ucu – Balık Tut düğmesi çıkınca ona dokun.",
+     "hl": [
+      "1"
+     ]
+    }
+   }
+  },
+  "iskele kapısında yeşil düğme parlıyor": {
+   "ok": true,
+   "info": {
+    "step": 1,
+    "text": "Sağa doğru yürüyerek limana git. İskelenin ucunda ortada İskele Ucu – Balık Tut düğmesi çıkınca ona dokun.",
+    "hl": [
+     "interact"
+    ]
+   }
+  },
+  "rehber 3/8: OLTA AT düğmesi parlıyor": {
+   "ok": true,
+   "info": {
+    "step": 2,
+    "text": "Sağ alttaki OLTA AT düğmesine basılı tut. Güç dolunca bırak; oltan suya uçar.",
+    "hl": [
+     "castBtn"
+    ]
+   }
+  },
+  "av noktası düğmelerinde komşu nokta adları + \"Kasabaya dön\"": {
+   "ok": true,
+   "info": [
+    "Kasabaya dön",
+    "Kumlu Kıyı",
+    "Dalgakıran"
+   ]
+  },
+  "rehber 4/8: şamandıra batınca dokun": {
+   "ok": true,
+   "info": {
+    "step": 3,
+    "text": "Şimdi bekle. Şamandıra suya batınca (! işareti) aynı düğmeye hemen dokun.",
+    "hl": [
+     "castBtn"
+    ]
+   }
+  },
+  "balık kaçınca \"tekrar olta at\" yönergesi": {
+   "ok": true,
+   "info": {
+    "step": 3,
+    "text": "Balık kaçtı, sorun değil! OLTA AT düğmesiyle tekrar olta at.",
+    "hl": [
+     "castBtn"
+    ]
+   }
+  },
+  "rehber 5/8: sar (basılı tut)": {
+   "ok": true,
+   "info": {
+    "step": 4,
+    "text": "Balık takıldı! Sarmak için düğmeye basılı tut. Misina kırmızıya yaklaşırsa bırak, rahatlayınca yeniden bas.",
+    "hl": [
+     "castBtn"
+    ]
+   }
+  },
+  "rehber 6/8: \"Kasabaya dön\" parlıyor": {
+   "ok": true,
+   "info": {
+    "step": 5,
+    "text": "Tebrikler, ilk balığın! Alttaki ◀ ▶ düğmeleri seni yandaki avlanma noktalarına götürür. Balığı satmak için Kasabaya dön düğmesine dokun.",
+    "hl": [
+     "backTown"
+    ]
+   }
+  },
+  "rehber 7/8: balık haline git": {
+   "ok": true,
+   "info": {
+    "step": 6,
+    "text": "Şimdi Victor'un Balık Hali binasına yürü ve kapıda çıkan yeşil düğmeye dokun.",
+    "hl": [
+     "-1"
+    ]
+   }
+  },
+  "balık halinde satış düğmesi parlıyor": {
+   "ok": true,
+   "info": {
+    "step": 6,
+    "text": "Parlayan satış düğmesine dokunarak balığını sat.",
+    "hl": [
+     "mSell",
+     "mSellAll"
+    ]
+   }
+  },
+  "rehber 8/8: özet + Tamam düğmesi": {
+   "ok": true,
+   "info": {
+    "step": 7,
+    "text": "Harika, temel döngüyü öğrendin: balık tut → sat → donanımını geliştir. Kazandıkça daha iyi olta ve yem al, sonra tekne atölyesinden tekne alıp denize açıl. Yardım her zaman sol üstteki ☰ menüsünde.",
+    "hl": []
+   }
+  },
+  "Tamam → rehber biter": {
+   "ok": true,
+   "info": {
+    "step": 8,
+    "text": "",
+    "hl": []
+   }
+  },
+  "Ayarlar › Rehberi baştan başlat": {
+   "ok": true,
+   "info": {
+    "step": 0,
+    "text": "Hoş geldin! Yürümek için sol alttaki ◀ ▶ düğmelerine basılı tut.",
+    "hl": [
+     "-1",
+     "1"
+    ]
+   }
+  },
+  "✕ ile rehber kapanır": {
+   "ok": true,
+   "info": {
+    "step": 0,
+    "text": "",
+    "hl": []
+   }
+  },
+  "görevler: menüde Birlik/Hikâyeler yok, kapı yok, takip kutusu gizli": {
+   "ok": true,
+   "info": {
+    "menu": false,
+    "people": false,
+    "door": false,
+    "track": "none",
+    "guild": null,
+    "unlocks": [
+     "shore",
+     "binoc",
+     "trophy"
+    ]
+   }
+  },
+  "karakter adları uluslararası": {
+   "ok": true,
+   "info": {
+    "npc": [
+     "Mia",
+     "Victor",
+     "Hugo",
+     "Lily",
+     "Leo",
+     "Rosa Teyze",
+     "Nora",
+     "Tim",
+     "Muhtar Oscar",
+     "Otto Usta",
+     "Nico Dayı",
+     "Noah",
+     "Emma"
+    ],
+    "fleet": [
+     "Kai",
+     "Balıkçı Lena",
+     "Ivan",
+     "Ella",
+     "Paul",
+     "Zoe",
+     "Omar",
+     "Ava"
+    ]
+   }
+  },
+  "rehber, yürüme düğmesi ve adlar 6 dilde": {
+   "ok": true,
+   "info": {
+    "en": [
+     "Welcome! To walk, press and hold the ◀ ▶ buttons at the bottom left.",
+     "Auntie Rosa",
+     "Walk"
+    ],
+    "es": [
+     "¡Bienvenido! Para caminar, mantén pulsados los botones ◀ ▶ de abajo a la izquierda.",
+     "Tía Rosa",
+     "Andar"
+    ],
+    "de": [
+     "Willkommen! Zum Gehen die Knöpfe ◀ ▶ unten links gedrückt halten.",
+     "Tante Rosa",
+     "Gehen"
+    ],
+    "fr": [
+     "Bienvenue ! Pour marcher, maintiens les boutons ◀ ▶ en bas à gauche.",
+     "Tata Rosa",
+     "Marcher"
+    ],
+    "pt-BR": [
+     "Bem-vindo! Para andar, segure os botões ◀ ▶ no canto inferior esquerdo.",
+     "Tia Rosa",
+     "Andar"
+    ],
+    "tr": [
+     "Hoş geldin! Yürümek için sol alttaki ◀ ▶ düğmelerine basılı tut.",
+     "Rosa Teyze",
+     "Yürü"
+    ]
+   }
+  },
+  "sayfa hatası yok": {
+   "ok": true,
+   "info": []
+  }
+ },
+ "pass": true
+}

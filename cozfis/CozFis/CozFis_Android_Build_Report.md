@@ -202,3 +202,19 @@ Emülatör kapatılıp yeniden çalıştırıldığında 66/66 geçti.
 
 Oyun kodu, 6 dil ve kayıt sistemi bu adımda değişmedi; yalnızca imza yapılandırması ve belgeler eklendi.
 Sonraki her yüklemede `android/version.properties` dosyasındaki `versionCode` artırılmalıdır.
+
+## 10. v0.4.0 (versionCode 2) — oyuncu geri bildirimi sürümü (30.11.2026)
+
+Değişikliklerin ayrıntısı `CozFis_v0.4_Degisiklikler.md` dosyasındadır: görevlerin kaldırılması, yeni rehber, yalnız düğmeyle hareket,
+tam ekran, av noktası/çıkış etiketleri, iskelede havada yürüme düzeltmesi, martılar ve uluslararası karakter adları.
+
+| | |
+|---|---|
+| Çıktı | `dist/CozFis_Release.aab`, 7.070.883 bayt (6,74 MB) |
+| Paket / sürüm | `com.aygforge.cozfis`, versionCode **2**, versionName **0.4.0**, minSdk 24, targetSdk 36 |
+| İmza | upload anahtarı `cozfis-upload`. `jarsigner -verify` → **jar verified**; sertifika SHA-256 `3C:66:C7:9F:…:39:AE:B7` (1. sürümle aynı) |
+| jarsigner uyarıları | Kendinden imzalı sertifika ve AGP'nin zip girdi sırası. Upload anahtarlı AAB'lerde olağandır |
+| Testler | Kabul testleri 139/139 × 6 dil · akış testi 24/24 · Android kabuk simülasyonu 16/16 · atlas↔prosedürel piksel/ekran eşitliği · kayıt uyumluluğu · çevrimdışı tarama |
+| Gerçek cihaz | Hâlâ test edilmedi. `CozFis_Android_Test_Checklist.md` maddeleri bu sürümde de geçerli |
+
+Google Play'e yüklerken aynı uygulamaya **yeni sürüm** olarak yükleyin. versionCode 2 olduğu için kapalı testteki 1. sürümün üzerine güncelleme olarak gelir.

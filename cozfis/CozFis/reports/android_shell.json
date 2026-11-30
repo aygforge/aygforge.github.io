@@ -4,16 +4,17 @@
   "açılış: AndroidShell yerel modda, ana menü": {
    "ok": true
   },
-  "ölçek: 16:9 korunur, ortalanır, canvas fiziksel piksel, yumuşatma kapalı": {
+  "ölçek (Faz 4 tam ekran): 16:9 korunur, ekran kaplanır, canvas fiziksel piksel, yumuşatma kapalı": {
    "ok": true,
    "info": {
     "vw": 863,
     "vh": 360,
-    "fw": 640,
-    "fh": 360,
-    "fx": 112,
-    "cw": 1680,
-    "ch": 945,
+    "l": 0,
+    "t": 0,
+    "w": 863,
+    "h": 486,
+    "cw": 2265,
+    "ch": 1276,
     "dpr": 2.625,
     "smooth": false
    }
@@ -21,9 +22,9 @@
   "güvenli alan: --safe-area-inset-left 48px → oyun alanı kesikten uzak": {
    "ok": true,
    "info": {
-    "left": 136,
-    "right": 87,
-    "w": 640
+    "left": 48,
+    "right": 0,
+    "w": 815
    }
   },
   "dokunma: dil seçimi (EN) dokunuşla çalışır, tercih saklanır": {
@@ -105,11 +106,11 @@
   "içe aktarma: dosya seçiciden gelen kayıt doğrulanır ve onay penceresi açılır": {
    "ok": true
   },
-  "149 kabul testi (Android kabuğu etkin)": {
+  "kabul testlerinin tamamı (Android kabuğu etkin)": {
    "ok": true,
    "info": {
-    "n": 149,
-    "ok": 149,
+    "n": 139,
+    "ok": 139,
     "bad": []
    }
   },

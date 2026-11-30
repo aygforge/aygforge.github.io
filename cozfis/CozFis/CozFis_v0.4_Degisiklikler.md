@@ -1,0 +1,130 @@
+# CozFis v0.4.0 (versionCode 2) — Oyuncu Geri Bildirimi Düzeltmeleri
+
+Değişikliklerin tamamı tek bir modülde, oyunun kendi katmanlama düzeniyle (v2/v3/v4 gibi) yapıldı:
+`src/core/13_v5_polish.js` + `css/v5.css`. Önceki modüller yerinde duruyor. Bunun iki istisnası var:
+- iki kabul testi yeni kurallara uyarlandı (§Testler);
+- metinler, yalnızca ad kelimeleri ve yeni mesajlar değişecek şekilde güncellendi.
+
+Kayıt şeması (5), kayıt anahtarları, ekonomi, balık olasılıkları ve mücadele kuralları **değişmedi**.
+
+## 1. Görevler kaldırıldı
+
+Oyuncunun "görev" olarak gördüğü iki sistem kapatıldı:
+
+- **Kasaba Hikâyeleri:** ekrandaki "HİKÂYELER — … ile konuş" kutusu, NPC görev adımları, inceleme düğmesi ve
+  menü/kişiler panelindeki Hikâyeler düğmeleri.
+- **Balıkçı Birliği haftalık görevleri:** Birlik panosu, kasabadaki Birlik girişi, görev bildirimleri ve "Birlik panosu açıldı" duyurusu.
+
+Korunanlar:
+- **İlanlar (Sipariş Panosu):** balık satmanın temel yoludur, görev değildir.
+- **Filo görevlendirme:** tekne otomasyonudur.
+- **Hatıra Albümü:** trofeleri gösterir.
+
+Eski kayıtlardaki hikâye/birlik verileri silinmez, yalnızca kullanılmaz. Daha önce kazanılmış ödüller oyuncuda kalır.
+Kasabadaki Birlik panosu tabelası çizimin parçası olarak görünmeye devam eder, ancak etkileşimi yoktur.
+
+## 2. Yeni rehber (eski öğretici kaldırıldı)
+
+Eski tek satırlık "İskeleye yürü ve Efe ile tanış ✕" şeridi kaldırıldı. Yerine **8 adımlı, düğmeleri parlatarak gösteren**
+bir rehber geldi. Rehber ekranın üst ortasında okunaklı bir kartta görünür; kartta adım sayacı, ilerleme noktaları ve kapatma (✕) düğmesi vardır.
+
+| Adım | Oyuncuya söylenen | Parlayan öğe | Ne zaman geçer |
+|---|---|---|---|
+| 1 | ◀ ▶ düğmelerine basılı tutarak yürü | Yürü düğmeleri | 60 px yürüyünce |
+| 2 | Sağa, limana yürü; iskele ucunda çıkan "İskele Ucu – Balık Tut" düğmesine dokun | Sağ düğme → iskeleye gelince yeşil düğme | İskelede |
+| 3 | OLTA AT'a basılı tut, güç dolunca bırak | OLTA AT | Olta suya atılınca |
+| 4 | Şamandıra batınca (!) hemen dokun | OLTA AT | Balık takılınca |
+| 5 | Basılı tutarak sar; misina kırmızıya yaklaşınca bırak | OLTA AT | İlk balık tutulunca |
+| 6 | ◀ ▶ yandaki noktalara götürür; satmak için "Kasabaya dön" | Kasabaya dön | Kasabaya dönünce |
+| 7 | Victor'un Balık Hali'ne yürü ve sat | Doğru yöndeki Yürü düğmesi → kapıda yeşil düğme → Sat düğmeleri | İlk satışta |
+| 8 | Temel döngü özeti (tut → sat → geliştir), yardımın yeri | — | "Tamam" |
+
+- Balık kaçarsa 3–5. adımlarda metin kendiliğinden "Balık kaçtı, sorun değil! Tekrar olta at" olur.
+- Kart; panel, onay penceresi ya da fotoğraf modu açıkken gizlenir. Balık halinde satış adımında görünür kalır.
+- **Ayarlar › Rehber › Rehberi baştan başlat** düğmesi rehberi yeniden başlatır.
+- Eski kayıtlarda satış yapılmışsa rehber "tamamlandı" sayılır ve gösterilmez.
+- Rehberin tüm metinleri 6 dilde yazıldı.
+
+## 3. Hareket yalnız düğmelerle
+
+- Sahneye dokunarak yürüme kasabada ve evde kaldırıldı.
+- Teknede şamandıraya dokunarak sürme de kaldırıldı; A/B/C nokta düğmeleri duruyor. Dürbünle kaydırma korundu.
+- Yürüme düğmeleri büyütüldü, maviye boyandı ve "Yürü" yazısı eklendi.
+- Kasabadaki ipucu artık şunu söylüyor: "◀ ▶ ile yürü · Kapıya gelince yeşil düğmeye dokun".
+- Yardım metnindeki iki eski cümle de 6 dilde güncellendi.
+
+## 4. Telefonlarda tam ekran (siyah kenar yok)
+
+- Oyun 640×360 mantıksal çözünürlüğü ve 16:9 oranını korur, ama artık ekranın tamamını **kaplar**.
+- Geniş telefonlarda (19,5:9 – 20:9) fazla kalan yükseklik sahneye göre kırpılır. Kırpma çoğunlukla gökyüzünden yapılır:
+  - Kasaba ve iskele: çoğunlukla üstten.
+  - Ana menü ve karakter oluşturma: alttan; logo ve portre görünür kalır.
+- Arayüz (üst bilgi çubuğu, alt düğmeler) güvenli alanın tamamına yayılır. Çentik veya kamera deliği arayüzü kesmez; canvas onların altına da uzanır.
+- Av ekranındaki canvas göstergeleri (mesafe/gerilim çubuğu, nokta adı satırı) kırpılan bölgenin altına kaydırılır, kesilmez.
+- Fotoğraf modu, kadrajın tamamı görünsün diye eski (kenar boşluklu) görünümü kullanır.
+- Piksel grafik keskin kalır (yumuşatma kapalı).
+
+## 5. Av noktası geçişleri ve çıkış
+
+- İskelede ◀ ▶ düğmelerinin üzerinde **gidilecek noktanın adı** yazar ("◀ Kumlu Kıyı", "Dalgakıran ▶"). Gidilecek nokta yoksa o düğme gizlenir.
+  Teknede de aynı şekilde çalışır ("Kayalık Kıyı ▶").
+- Mücadele sırasında bu düğmeler eskisi gibi yön okuna döner.
+- Çıkış düğmesi artık yeşil ve **"Kasabaya dön" / "Limana dön"** yazılıdır. Eskiden yalnızca bir kapı simgesiydi.
+- İlk 6 avda, balık tutulduktan sonra çıkış düğmesi birkaç saniye parlar. Rehberin 6. adımı da bunu anlatır.
+
+## 6. İskele geçişinde havada yürüme düzeltildi
+
+- Nokta değiştirirken karakter artık bulunduğu platformun **gerçek zemininde** yürür (iskele tahtası, eğimli kum, dalgakıran)
+  ve platformun ucunda durur.
+- Basılan yönde yer yoksa (ör. iskele ucunda sağa basılınca) karakter suya yürümez; karaya doğru yürür ve kararan geçişle yeni noktada belirir.
+
+## 7. Limandaki martılar
+
+- İki duran martı, iskele babalarının (bollard) arasında havada duruyordu. Artık iki babanın tam üstüne oturuyorlar (x 2430 ve 2910).
+- Uçan martılar değişmedi.
+
+## 8. Karakter adları ve boş ad alanı
+
+Bütün karakter adları uluslararası adlarla değiştirildi. Değişiklik 6 dilde, her dilde 91 metin parçasında yapıldı;
+Türkçe ekler ve Almanca iyelik ekleri yeni ada göre ayarlandı (`tools/i18n/rename-characters.js`).
+
+| Eski | Yeni | Rol |
+|---|---|---|
+| Efe | **Leo** | Deneyimli balıkçı |
+| Zeynep | **Mia** | Olta dükkânı |
+| Nihat | **Victor** | Balık hali |
+| Bora | **Hugo** | Tekne atölyesi |
+| Bahar | **Lily** | Lokanta |
+| Fatma Teyze | **Rosa Teyze** | Fırın |
+| Selin | **Nora** | Butik |
+| Kerem | **Tim** | Ev eşyaları |
+| Muhtar Hasan | **Muhtar Oscar** | Şenlik meydanı |
+| Halil Usta | **Otto Usta** | Çay bahçesi |
+| Ali Dayı | **Nico Dayı** | İskele balıkçısı |
+| Mert | **Noah** | İskele balıkçısı |
+| Elif | **Emma** | İskele balıkçısı |
+| Selçuk (rakip) | **Marco** | Yarışma şampiyonu |
+| Filo: Tuna, Selin, Ozan, Melis, Rıza, Duru, Kemal, Nil | **Kai, Lena, Ivan, Ella, Paul, Zoe, Omar, Ava** | Ücretli balıkçılar |
+
+- "Bahar Balık Şenliği" (mevsim) ve "Deniz" (deniz) kelimeleri ad olmadığı için değişmedi.
+- Karakter oluşturma ekranında ad alanı artık **boş** gelir; içinde "Adını yaz" ipucu görünür. Ad yazılmadan oyun başlamaz.
+- Eski kayıtlarda oyuncunun kendi adı aynen kalır.
+
+## Testler (bu sürümde çalıştırıldı)
+
+| Test | Sonuç |
+|---|---|
+| Kabul testleri (6 dil) | **139/139** her dilde |
+| Faz 4 akış testi (`tests/v5-flow.js`, 915×412 dokunmatik) | **24/24**. Kapsam: boş ad koruması, 8 rehber adımı gerçek tıklamalarla, dokunarak yürüme kapalı, görevler kapalı, yeni adlar, nokta etiketleri, tam ekran, 6 dil |
+| Atlas ↔ prosedürel piksel doğrulama (6 dil) | 9.071/9.071 önbellek, 2.976/2.976 data-URL, 258/258 sahne karesi aynı |
+| Faz 1 v1 ile karşılaştırma | Yalnızca beklenen farklar: 18 kasaba karesi (martılar) |
+
+Kabul testlerindeki değişiklikler:
+- 149 testten 10'u kaldırılan Birlik/Hikâye sistemlerini sınıyordu (v4-45…62) ve listeden çıkarıldı.
+- Test 15 ("Ölçekleme") artık yeni tam ekran kuralını sınıyor: 16:9 korunur ve ekran kaplanır.
+- Test v4-63, Birlik kapısının artık olmamasını sınıyor.
+
+Bilinen sınırlar:
+- Rehber kartı, iskelede canvas'a yazılan nokta bilgisi satırının üstüne gelebilir. Kart okunur, satır kısmen örtülür.
+- Teknede kırpma, gökyüzünü ve en alttaki deniz tabanının birkaç satırını gizler.
+- Bu sürüm de yalnızca masaüstü Chromium'un mobil öykünmesinde test edildi. Gerçek telefon testi için `CozFis_Android_Test_Checklist.md` kullanılmalı.

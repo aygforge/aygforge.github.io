@@ -281,7 +281,7 @@ const QA = {
         const bad = Save.unpack(j.replace('"cash":1234', '"cash":99999')); const bad2 = Save.unpack('{oops'); return { ok: ok && !bad.ok && !bad2.ok, info: bad.msg };
       });
       T('14b. Atomik işlem: çift dokunmada çifte para yok', () => { fresh(); Inv.add('bag', 'kefal', 1); const c = S.cash; Market.sell('kefal', 1, ['bag']); Market.sell('kefal', 1, ['bag']); return S.cash === c + FISH.kefal.base_price; });
-      T('15. Ölçekleme: 640×360 oranı korunur', () => { const fr = $('frame'); const w = parseFloat(fr.style.width), h = parseFloat(fr.style.height); return { ok: Math.abs(w / h - 16 / 9) < 0.02, info: w + '×' + h }; });
+      T('15. Ölçekleme: 640×360 oranı korunur; ekran tamamen kaplanır (Faz 4 tam ekran)', () => { const w = parseFloat(cvs.style.width), h = parseFloat(cvs.style.height); const cover = Game.photo || (w >= window.innerWidth - 1 && h >= window.innerHeight - 1); return { ok: Math.abs(w / h - 16 / 9) < 0.02 && cover, info: w + '×' + h + ' / ' + window.innerWidth + '×' + window.innerHeight }; });
       T('18. Şenlik takvimi: her mevsimde 14–15. gün birer şenlik', () => { fresh(); const found = []; for (let d = 1; d <= 112; d++) { const f = World.festival(d); if (f) found.push(f.season + World.seasonDay(d)); } return { ok: found.join() === 'spring14,spring15,summer14,summer15,autumn14,autumn15,winter14,winter15', info: found.join() }; });
       T('19. Yarışma: 8 atış enerji harcamaz, rakipler puan toplar, ilk üçe kupa ve ödül, ikinci kez katılınamaz', () => {
         fresh(); S.day = 14; World.startDay(); const f = World.festival(); if (!f) return false;

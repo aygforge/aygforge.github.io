@@ -4,10 +4,12 @@ set -u; cd "$(dirname "$0")/.."; rc=0
 step() { echo "=== $1"; shift; "$@" || { echo "!!! BAŞARISIZ: $*"; rc=1; }; }
 step "çevrimdışı statik tarama" node tools/validate/offline-check.js
 step "dağıtım (dist/)"           node tools/build/build.js
-step "piksel doğrulama A/B/C"    node tools/validate/pixel-validate.js
-step "ekran A/B (11 ekran × 6 dil)" node tests/screens-ab.js
+step "piksel doğrulama B↔C (+A=v1 bilgi)"    node tools/validate/pixel-validate.js
+step "ekran atlas↔prosedürel (11 ekran × 6 dil)" node tests/screens-ab.js
 step "QA 149 × 6 dil"            node tests/qa-langs.js
 step "kayıt uyumluluğu"          node tests/save-compat.js
 step "duman testleri"            node tests/smoke.js
+step "Android kabuğu (simülasyon)"  node tests/android-shell.js
+step "Faz 4 akışı (rehber, hareket, adlar)" node tests/v5-flow.js
 step "performans"                node tests/perf.js --runs 3
 exit $rc

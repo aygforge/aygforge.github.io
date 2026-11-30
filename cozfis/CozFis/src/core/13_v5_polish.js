@@ -1,0 +1,238 @@
+'use strict';
+/* =====================================================================
+   13_v5_polish.js : Faz 4 oyuncu geri bildirimi (oyunun v2/v3/v4 katmanlama düzeniyle, önceki modüllere dokunmadan)
+     1. Görevler kaldırıldı  : Kasaba Hikâyeleri ve Balıkçı Birliği haftalık görevleri (veri/şema aynı kalır, sistem kapalı)
+     2. Yeni rehber          : eski 4 adımlı hedef şeridi yerine 8 adımlı, düğmeleri parlatarak gösteren rehber
+     3. Hareket              : sahneye dokunarak yürüme kaldırıldı; büyük, yazılı "Yürü" düğmeleri
+     4. Tam ekran            : canvas ekranı tamamen kaplar (en-boy korunur, sahneye göre gökyüzünden kırpılır),
+                               arayüz güvenli alanın tamamını kullanır; fotoğraf modunda eski tam görünüm
+     5. Av noktası geçişleri : ◀ ▶ düğmelerinde komşu noktanın adı; "Kasabaya dön / Limana dön" yazılı çıkış düğmesi
+     6. İskele geçişi        : karakter platformun gerçek zemininde yürür (havada yürümez), kenarda durur
+     7. Martılar             : limandaki duran martılar iskele babalarının üstüne oturtuldu
+     8. Karakter adları      : uluslararası adlar (metinler tools/i18n/rename-characters.js ile); karakter adı alanı boş
+   Kayıt şeması (5), anahtarlar, ekonomi ve balık tutma kuralları değişmez.
+   ===================================================================== */
+const V5 = (() => {
+  const view = { x0: 0, y0: 0, x1: LW, y1: LH, cover: false };
+
+  /* ---------------- 8. karakter adları (kod içindeki sabit adlar) ---------------- */
+  const NEW = { zeynep: 'Mia', nihat: 'Victor', bora: 'Hugo', bahar: 'Lily', efe: 'Leo', selin: 'Nora', kerem: 'Tim', mert: 'Noah', elif: 'Emma' };
+  const setName = (o, v) => { const d = Object.getOwnPropertyDescriptor(o, 'name'); if (d && !d.get) o.name = v; };
+  for (const id in NEW) if (NPCS[id]) setName(NPCS[id], NEW[id]);
+  for (const d of TOWN_DOORS) if (NEW[d.id]) setName(d, NEW[d.id]);
+  const FLEET = { tuna: 'Kai', ozan: 'Ivan', melis: 'Ella', duru: 'Zoe', kemal: 'Omar', nil: 'Ava' };
+  for (const f of (V3.fleetNpc || [])) if (FLEET[f.id]) setName(f, FLEET[f.id]);
+
+  /* karakter oluşturma: ad alanı boş başlar; ad yazılmadan oyun başlamaz */
+  {
+    const CC = Game.scenes.CharacterCreator; const _enter = CC.enter.bind(CC);
+    CC.enter = function (p) { _enter(p); if (!(p && p.look && p.look.name)) { this.look.name = ''; if (Game.scene === this) UI.charCreator(this); } };
+    const _ui = UI.charCreator.bind(UI);
+    UI.charCreator = function (cc) {
+      _ui(cc); const inp = this.sceneui.querySelector('input[data-cc=name]');
+      if (inp) { inp.placeholder = _t('v5.name_placeholder'); inp.autocomplete = 'off'; inp.spellcheck = false; inp.addEventListener('input', () => inp.classList.remove('v5-need')); }
+    };
+    const _sg = UI.A.startGame;
+    UI.A.startGame = function (d) {
+      const cc = Game.scenes.CharacterCreator; const inp = this.sceneui.querySelector('input[data-cc=name]');
+      if (inp) cc.look.name = inp.value;
+      if (!String(cc.look.name || '').trim()) { this.toastNow(_t('v5.name_required'), 'warn'); Sound.sfx('error'); if (inp) { inp.classList.add('v5-need'); inp.focus(); } return; }
+      return _sg.call(this, d);
+    };
+  }
+
+  /* ---------------- 1. görevler: Kasaba Hikâyeleri + Balıkçı Birliği kapalı ---------------- */
+  Guild.open = () => false; Guild.ensure = () => null; Guild.ev = () => { };
+  for (const f of ['check', 'auto', 'onSpot', 'onTripEnd', 'track']) Stories[f] = function () { };
+  Stories.canTalk = () => false; Stories.inspectable = () => [];
+  Unlocks.list = Unlocks.list.filter(u => !['guild', 'efe', 'boatStories', 'kerem'].includes(u.key));
+  for (let i = TOWN_DOORS.length - 1; i >= 0; i--) if (TOWN_DOORS[i].id === 'guild') TOWN_DOORS.splice(i, 1);
+  UI.storyTracker = function () { const el = $('storytrack'); if (el) { el.style.display = 'none'; el.innerHTML = ''; el._h = ''; } };
+  UI.storyBox = () => '';
+  const stripQuests = html => html.replace(/<button[^>]*data-p="(Guild|Stories)"[^>]*>[\s\S]*?<\/button>/g, '');
+  for (const P of ['Menu', 'People', 'HomeGoods', 'Dialog', 'Help', 'Journal']) {
+    const f = UI.P[P]; if (!f) continue;
+    UI.P[P] = function (...a) { const r = f.apply(this, a); if (r && r.html) r.html = stripQuests(r.html); return r; };
+  }
+  { const _st = UI.P.Stories; UI.P.Stories = function () { this.tab.st = 'album'; const r = _st.call(this); r.tabs = ''; r.title = _t('ui4.hatira_albumu'); r.icon = 'album'; return r; }; }
+  /* kaldırılan sistemlerin kabul testleri artık geçerli değil (sistem kapalı) — testler listeden çıkarılır */
+  const REMOVED_TESTS = /^v4-(4[5-9]|5[0-9]|6[0-2])\b/;
+  if (QA.v4Tests) { const _vt = QA.v4Tests; QA.v4Tests = function (T, H) { return _vt((name, fn) => { if (REMOVED_TESTS.test(name)) return; return T(name, fn); }, H); }; }
+
+  /* ---------------- 3. hareket: yalnız düğmelerle ---------------- */
+  Game.scenes.Town.tap = function () { };
+  Game.scenes.Home.tap = function () { };
+  { const BF = Game.scenes.BoatFishing; const _bt = BF.tap.bind(BF); BF.tap = function (x, y) { if (this.bin) return _bt(x, y); };   /* şamandıraya dokunarak sürme kapalı (A/B/C düğmeleri var); dürbün kaydırma korunur */ }
+  const walkButtons = root => {
+    root.querySelectorAll('.bl [data-hold]').forEach(b => {
+      const d = +b.dataset.hold; b.classList.add('walk');
+      b.innerHTML = d < 0 ? `${img('left', 2)}<span class="wl">${esc(_t('v5.walk'))}</span>` : `${img('right', 2)}<span class="wl">${esc(_t('v5.walk'))}</span>`;
+    });
+  };
+  for (const bar of ['townBar', 'homeBar']) {
+    const f = UI[bar].bind(UI);
+    UI[bar] = function (sc) { f(sc); walkButtons(this.bottom); const h = this.bottom.querySelector('.bc .hint'); if (h) h.textContent = _t('v5.town_hint'); };
+  }
+
+  /* ---------------- 5. av noktası geçişleri ve çıkış ---------------- */
+  let prevPhase = null, pulseTm = 0;
+  function fishNav() {
+    const bl = UI.bottom && UI.bottom.querySelector('.bl'); if (!bl) return;
+    const ex = bl.querySelector('[data-a=backTown],[data-a=backHarbor]');
+    if (ex && !ex.querySelector('.v5x')) { ex.classList.add('v5exit'); const l = ex.querySelector('.lbl'); if (l) l.remove(); ex.insertAdjacentHTML('beforeend', `<span class="v5x">${esc(_t(ex.dataset.a === 'backTown' ? 'v5.back_town' : 'v5.back_harbor'))}</span>`); }
+    const ph = Fishing.phase, ready = ph === 'READY', sc = Game.scene; let names = null;
+    if (Game.sceneName === 'PierFishing' && sc) { const i = sc.idx; names = [i > 0 ? SPOTS[PIER_SPOTS[i - 1]].name : null, i < PIER_SPOTS.length - 1 ? SPOTS[PIER_SPOTS[i + 1]].name : null]; }
+    else if (Game.sceneName === 'BoatFishing' && sc && sc.rid) { const ids = REGION[sc.rid].spot_ids, i = sc.spotIdx(); names = [i > 0 ? SPOTS[ids[i - 1]].name : null, i < ids.length - 1 ? SPOTS[ids[i + 1]].name : null]; }
+    bl.querySelectorAll('[data-hold]').forEach(b => {
+      const d = +b.dataset.hold, nm = ready && names ? names[d < 0 ? 0 : 1] : null, key = (ready ? 'R' : 'F') + (nm || '');
+      if (b._v5 !== key) { b._v5 = key; b.classList.toggle('v5spot', !!nm); b.innerHTML = nm ? (d < 0 ? `${img('left', 2)}<span class="v5s">${esc(nm)}</span>` : `<span class="v5s">${esc(nm)}</span>${img('right', 2)}`) : img(d < 0 ? 'left' : 'right', 2); }
+      b.style.visibility = ready && names && !nm ? 'hidden' : '';
+    });
+    /* balık tutulduktan sonra çıkış düğmesi birkaç saniye parlar (ilk 6 avda) */
+    if (ex && ready && ['CATCH_RESULT', 'STORAGE_DECISION', 'OUTCOME'].includes(prevPhase) && totalCatches() <= 6) { ex.classList.add('v5pulse'); clearTimeout(pulseTm); pulseTm = setTimeout(() => { const e = UI.bottom.querySelector('.v5exit'); if (e) e.classList.remove('v5pulse'); }, 4500); }
+    prevPhase = ph;
+  }
+  { const _fb = UI.fishBar.bind(UI); UI.fishBar = function (sc) { _fb(sc); fishNav(); }; const _fu = UI.fishBarUpdate.bind(UI); UI.fishBarUpdate = function () { _fu(); fishNav(); }; }
+
+  /* ---------------- 6. iskele: karakter gerçek zeminde yürür ---------------- */
+  const PIER_WALK = [[12, 280], [12, 186], [12, 206]];
+  const pierGround = (i, x) => i === 0 ? Math.round(PIER_SURF - 30 + Math.pow(clamp(x, 0, 299) / 300, 1.6) * 36) - 1 : PIER_STAND[i][1];
+  function pierWalker(sc) {
+    const [sx0, sy0] = PIER_STAND[sc.idx]; if (!(sc.trans > 0)) return { x: sx0, y: sy0, pose: null, flip: false };
+    if (sc.trans >= 1.4) return { x: sx0, y: sy0, pose: 'idle0', flip: false };          // yeni noktada belirir
+    const [a, b] = PIER_WALK[sc.idx]; let dir = sc.transDir;
+    if ((dir > 0 ? b - sx0 : sx0 - a) < 60) dir = -dir;                                 // o yönde yer yoksa karaya doğru yürü
+    const x = clamp(sx0 + dir * 110 * sc.trans, a, b); const moving = x > a && x < b;
+    return { x, y: pierGround(sc.idx, x), pose: moving ? 'walk' + (Math.floor(Game.t * 8) % 4) : 'idle0', flip: dir < 0 };
+  }
+  Game.scenes.PierFishing.render = function (g, dt) {
+    const wx = S.world.weather.sakin_liman, pal = REGION_PAL.sakin_liman, season = World.season(); const art = regionArt('sakin_liman', season);
+    const cam = SPOT_X[this.idx] - 180;
+    drawSky(g, 'pier', pal.sky, wx, PIER_SURF, cam);
+    g.drawImage(art.far, -Math.round(cam * 0.15), PIER_SURF - SURF); g.drawImage(art.mid, -Math.round(cam * 0.45), PIER_SURF - SURF);
+    drawWater(g, 'pier', pal, wx, PIER_SURF, cam); g.drawImage(art.bed, -cam, PIER_SURF + 10);
+    g.drawImage(pierArt(this.idx, season), 0, 0);
+    { const PF = [['elif', 196], ['ali', 96], ['mert', 132]][this.idx]; const fx = PF[1]; const fy = this.idx === 0 ? Math.round(PIER_SURF - 30 + Math.pow(fx / 300, 1.6) * 36) : PIER_STAND[this.idx][1]; npcFisher(g, PF[0], fx, fy, PIER_SURF, 12 + this.idx * 2, 0, false); }
+    if (Comp.active() || (S.comp && S.comp.done)) festBunting(g, 0, view.y0, LW, 30, World.festival());
+    drawUnderTint(g, pal, PIER_SURF); drawSurface(g, 'pier', pal, PIER_SURF, cam);
+    const w = pierWalker(this); const pose = this.trans > 0 ? w.pose : fishingPose(Fishing.phase, Fishing.t);
+    drawPerson(g, S.player, pose, w.x, w.y, this.trans > 0 && w.flip);
+    if (this.trans === 0) { const h = handPt(S.player, pose, w.x, w.y); this.tipPt = drawRod(g, h[0], h[1], pose, Fishing.rodBend(), S.gear.rod); }
+    Fishing.render(g, 0);
+    drawWeatherFx(g, wx, PIER_SURF, dt); seasonFx(g, season, dt, LH);
+    if (this.trans > 0) { const a = this.trans < 1.4 ? clamp((this.trans - 0.9) / 0.5, 0, 1) : clamp(1 - (this.trans - 1.4) / 0.8, 0, 1); g.globalAlpha = a; g.fillStyle = '#100c18'; g.fillRect(0, 0, LW, LH); g.globalAlpha = 1; }
+    if (S.comp && FEST[S.comp.fest]) { const c = S.comp, f = FEST[c.fest]; const st = Comp.standings(); const x = Math.min(470, Math.floor(view.x1) - 170), y = 44 + Math.round(view.y0); g.fillStyle = 'rgba(20,14,26,0.78)'; g.fillRect(x, y, 166, 20 + st.length * 9); drawText(g, f.comp_name, x + 4, y + 4, '#ffe08a'); drawText(g, _t('scene.kalan_atis_n_n', [c.castsLeft, COMP.casts]), x + 4, y + 12, '#e8e0f0'); st.forEach((r, i) => { const yy = y + 21 + i * 9; if (r.player) { g.fillStyle = 'rgba(255,224,138,0.25)'; g.fillRect(x + 2, yy - 2, 162, 9); } drawText(g, (i + 1) + '. ' + r.name.split(' (')[0], x + 4, yy, i === 0 ? '#ffe070' : '#ffffff'); const s2 = Comp.fmt(f.comp, r.score); drawText(g, s2, x + 162 - textWidth(s2), yy, '#c8e8ff'); }); }
+    drawText(g, _t('scene.sakin_liman_n_n_n', [SPOTS[PIER_SPOTS[this.idx]].name, V3.dayparts[Dayparts.cur()].name, V3.methods[Methods.cur()].short]), 8 + Math.round(view.x0), 56 + Math.round(view.y0), '#fff6e0', 1, '#1a1426');
+    Fishing.renderHUD(g);
+  };
+
+  /* ---------------- 7. martılar iskele babalarının üstünde ---------------- */
+  {
+    const T = Game.scenes.Town; const _r = T.render.bind(T);
+    const MOVE = { 2458: 2428, 2878: 2908 };       // baba x: TOWN_WATER_X+30+k·120 → 2430, 2910; martının ayakları sprite'ın 4-5. sütununda
+    T.render = function (g, dt) {
+      const gull = Atlas.get('gullS', gullStandPB), cam = this.cam, di = g.drawImage;
+      g.drawImage = function (im, x, y, ...r) { if (im === gull && !r.length) { const to = MOVE[Math.round(x + cam)]; if (to != null) x = to - cam; } return di.call(this, im, x, y, ...r); };
+      try { return _r(g, dt); } finally { delete g.drawImage; }
+    };
+  }
+
+  /* ---------------- 4. tam ekran (kaplama) ---------------- */
+  const ANCHOR = { Town: 0.8, PierFishing: 0.75, BoatFishing: 0.65, Home: 0.5, MainMenu: 0, CharacterCreator: 0.15, SeaMap: 0.5, Shore: 0.5, EndDay: 0.3 };   // 1 = kırpma tamamen üstten (gökyüzü), 0 = tamamen alttan
+  const _oldResize = resize;
+  window.removeEventListener('resize', _oldResize); if (window.visualViewport) window.visualViewport.removeEventListener('resize', _oldResize);
+  resize = function () {
+    const vw = window.innerWidth, vh = window.innerHeight; const ins = safeInsets();
+    const portrait = vh > vw * 1.08 && Math.min(vw, vh) < 900;
+    document.body.classList.toggle('portrait', portrait); Game.portrait = portrait;
+    const aw = Math.max(100, vw - ins.l - ins.r), ah = Math.max(100, vh - ins.t - ins.b);
+    const fr = $('frame'); const dpr = Math.min(3, window.devicePixelRatio || 1);
+    SCALE = Math.min(aw / LW, ah / LH);
+    const contain = !!Game.photo;
+    let fx, fy, fw, fh, cx, cy, cw, ch;
+    if (contain) {                                                    // fotoğraf modu: kadrajın tamamı görünür (eski davranış)
+      fw = Math.floor(LW * SCALE); fh = Math.floor(LH * SCALE); fx = Math.round(ins.l + (aw - fw) / 2); fy = Math.round(ins.t + (ah - fh) / 2);
+      cw = fw; ch = fh; cx = 0; cy = 0;
+    } else {                                                          // arayüz: güvenli alanın tamamı · canvas: ekranın tamamı
+      fw = aw; fh = ah; fx = ins.l; fy = ins.t;
+      const cs = Math.max(vw / LW, vh / LH); cw = Math.ceil(LW * cs); ch = Math.ceil(LH * cs);
+      const a = ANCHOR[Game.sceneName] != null ? ANCHOR[Game.sceneName] : 0.5;
+      cx = Math.round((vw - cw) / 2) - fx; cy = Math.round((vh - ch) * a) - fy;
+    }
+    fr.style.left = fx + 'px'; fr.style.top = fy + 'px'; fr.style.width = fw + 'px'; fr.style.height = fh + 'px';
+    fr.style.setProperty('--u', SCALE.toFixed(4)); fr.classList.toggle('v5cover', !contain);
+    Object.assign(cvs.style, { left: cx + 'px', top: cy + 'px', width: cw + 'px', height: ch + 'px', right: 'auto', bottom: 'auto' });
+    const pw = Math.round(cw * dpr), ph = Math.round(ch * dpr); if (cvs.width !== pw) cvs.width = pw; if (cvs.height !== ph) cvs.height = ph;
+    sctx.imageSmoothingEnabled = false;
+    const s = cw / LW;                                                 // görünür mantıksal dikdörtgen (arayüz alanı içinde)
+    view.cover = !contain; view.x0 = Math.max(0, -cx / s); view.y0 = Math.max(0, -cy / s); view.x1 = Math.min(LW, (fw - cx) / s); view.y1 = Math.min(LH, (fh - cy) / s);
+  };
+  window.addEventListener('resize', resize); if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+  { const _go = go; go = function (name, params) { const r = _go(name, params); resize(); return r; }; }
+  if (typeof Photo !== 'undefined') for (const f of ['open', 'close']) { const o = Photo[f]; if (o) Photo[f] = function (...a) { const r = o.apply(this, a); resize(); return r; }; }
+  /* av ekranı göstergeleri ve tekne bilgi satırı kırpılan üst bölgenin altına kaydırılır */
+  { const _hud = Fishing.renderHUD.bind(Fishing); Fishing.renderHUD = function (g) { const dy = Math.round(view.y0); if (!dy) return _hud(g); g.save(); g.translate(0, dy); try { return _hud(g); } finally { g.restore(); } }; }
+  {
+    const BF = Game.scenes.BoatFishing; const _br = BF.render.bind(BF);
+    BF.render = function (g, dt) {
+      if (!view.y0 && !view.x0) return _br(g, dt);
+      const dt0 = drawText; drawText = function (t, s, x, y, ...r) { if (t === g && x === 8 && y === 56) { x += Math.round(view.x0); y += Math.round(view.y0); } return dt0(t, s, x, y, ...r); };
+      try { return _br(g, dt); } finally { drawText = dt0; }
+    };
+  }
+
+  /* ---------------- 2. yeni rehber ---------------- */
+  const FISH_ACTIVE = ['CAST_FLYING', 'WAITING', 'BITE_WINDOW'], FIGHT = ['REELING', 'QUICK_PULL'], AFTER = ['CATCH_RESULT', 'STORAGE_DECISION', 'OUTCOME'];
+  const inFishing = () => Game.sceneName === 'PierFishing' || Game.sceneName === 'BoatFishing';
+  /* baştan başlatılan rehber, geçmiş istatistikleri değil başlatmadan sonraki ilerlemeyi sayar */
+  const caught = () => totalCatches() - ((S.tutorial.v5 && S.tutorial.v5.base && S.tutorial.v5.base.c) || 0);
+  const sold = () => S.stats.totalSales - ((S.tutorial.v5 && S.tutorial.v5.base && S.tutorial.v5.base.s) || 0);
+  const door = id => TOWN_DOORS.find(d => d.id === id);
+  const towards = id => { const d = door(id), sc = Game.scene; if (!d || Game.sceneName !== 'Town') return null; if (sc.near && sc.near.id === id) return '#bottom [data-a=interact]'; return d.x < sc.p.x ? '#bottom [data-hold="-1"]' : '#bottom [data-hold="1"]'; };
+  const fishingText = () => FIGHT.includes(Fishing.phase) ? _t('v5.tut.reel') : FISH_ACTIVE.includes(Fishing.phase) ? _t('v5.tut.bite') : (S.tutorial.v5.tries ? _t('v5.tut.recast', [_t('ui.olta_at')]) : _t('v5.tut.cast', [_t('ui.olta_at')]));
+  const STEPS = [
+    { id: 'walk', text: () => _t('v5.tut.walk'), target: () => Game.sceneName === 'Town' ? '#bottom .bl [data-hold]' : null, done: t => t.walked >= 60 || caught() > 0 },
+    { id: 'pier', text: () => _t('v5.tut.pier', [esc(door('pier') ? door('pier').name : '')]), target: () => towards('pier'), done: () => inFishing() || caught() > 0 },
+    { id: 'cast', text: fishingText, target: () => inFishing() ? '#castBtn' : towards('pier'), done: () => (inFishing() && [...FISH_ACTIVE, ...FIGHT, ...AFTER].includes(Fishing.phase)) || caught() > 0 },
+    { id: 'bite', text: fishingText, target: () => inFishing() ? '#castBtn' : towards('pier'), done: () => (inFishing() && [...FIGHT, ...AFTER].includes(Fishing.phase)) || caught() > 0 },
+    { id: 'reel', text: fishingText, target: () => inFishing() ? '#castBtn' : towards('pier'), done: () => caught() > 0 },
+    { id: 'leave', text: () => _t('v5.tut.leave', [esc(_t('v5.back_town'))]), target: () => Game.sceneName === 'PierFishing' && Fishing.phase === 'READY' ? '#bottom [data-a=backTown]' : null, done: () => Game.sceneName === 'Town' || sold() > 0, hideIn: AFTER },
+    { id: 'sell', text: () => UI.panel === 'FishMarket' ? _t('v5.tut.sell_panel') : _t('v5.tut.sell', [esc(door('market') ? door('market').name : '')]), target: () => UI.panel === 'FishMarket' ? '#panel [data-a=mSell],#panel [data-a=mSellAll]' : towards('market'), done: () => sold() > 0, panelOk: 'FishMarket' },
+    { id: 'done', text: () => _t('v5.tut.done'), ok: true, done: () => false }
+  ];
+  const Tut = {
+    STEPS,
+    st() { if (!S || !S.tutorial) return null; if (!S.tutorial.v5) S.tutorial.v5 = { step: S.stats.totalSales > 0 ? STEPS.length : 0, walked: 0, tries: 0 }; return S.tutorial.v5; },
+    cur() { const t = this.st(); if (!t || t.skipped || t.step >= STEPS.length) return null; return STEPS[t.step]; },
+    advance() { const t = this.st(); if (!t || t.skipped) return; let moved = false; while (t.step < STEPS.length && STEPS[t.step].done(t)) { t.step++; moved = true; } if (moved) Save.soon(); },
+    skip() { const t = this.st(); if (t) { t.skipped = true; Save.soon(); } this.render(true); },
+    ok() { const t = this.st(); if (t) { t.step = Math.min(STEPS.length, t.step + 1); Save.soon(); } this.render(true); },
+    restart() { if (!S) return; S.tutorial.v5 = { step: 0, walked: 0, tries: 0, base: { c: totalCatches(), s: S.stats.totalSales } }; Save.soon(); this.render(true); },
+    _html: null, _hl: [],
+    render(force) {
+      const el = UI.objEl; if (!el) return;
+      let html = '', targets = [];
+      const s = S && Game.scene && this.cur();
+      const scenes = ['Town', 'PierFishing', 'BoatFishing', 'Home'];
+      const show = s && scenes.includes(Game.sceneName) && !Game.photo && !UI.modal && (!UI.panel || UI.panel === s.panelOk) && !(s.hideIn && s.hideIn.includes(Fishing.phase)) && el.style.display !== 'none';
+      if (show) {
+        const t = this.st(), n = STEPS.length;
+        html = `<div class="v5tut"><div class="v5h"><span>${esc(_t('v5.tut.title'))} · ${esc(_t('v5.tut.step', [Math.min(t.step + 1, n), n]))}</span><span class="v5dots">${STEPS.map((x, i) => `<i class="${i <= t.step ? 'on' : ''}"></i>`).join('')}</span><button data-a="v5TutSkip" title="${esc(_t('v5.tut.skip'))}">✕</button></div><div class="v5t">${s.text()}</div>${s.ok ? `<button class="btn g sm" data-a="v5TutOk">${esc(_t('v5.tut.ok'))}</button>` : ''}</div>`;
+        const sel = s.target && s.target(); if (sel) targets = [...document.querySelectorAll(sel)];
+      }
+      if (force || html !== this._html) { this._html = html; el.innerHTML = html; }
+      for (const e of this._hl) if (!targets.includes(e)) e.classList.remove('v5-hl');
+      for (const e of targets) e.classList.add('v5-hl');
+      this._hl = targets;
+    },
+    _lastPh: null,
+    tick() { try { if (!S || !Game.scene) { Tut.render(); return; } const t = Tut.st(); const ph = Fishing.phase; if (t && FISH_ACTIVE.includes(ph) && !FISH_ACTIVE.includes(Tut._lastPh)) t.tries = (t.tries || 0) + 1; Tut._lastPh = ph; Tut.advance(); Tut.render(); } catch (e) { console.warn('[rehber]', e); } }
+  };
+  UI.objective = function () { Tut.render(); };
+  Object.assign(UI.A, { v5TutSkip() { Tut.skip(); }, v5TutOk() { Tut.ok(); }, v5TutRestart() { Tut.restart(); this.toastNow(_t('v5.tut.restarted'), 'good'); this.closePanel(); } });
+  { const T = Game.scenes.Town; const _u = T.update.bind(T); T.update = function (dt) { const x0 = this.p ? this.p.x : 0; _u(dt); const t = S && S.tutorial && S.tutorial.v5; if (t && t.step === 0 && this.p) t.walked = (t.walked || 0) + Math.abs(this.p.x - x0); }; }
+  { const _set = UI.P.Settings; UI.P.Settings = function (...a) { const r = _set.apply(this, a); if (r && r.html && S) r.html = r.html.replace(/<button[^>]*data-a="(un)?skipTut"[^>]*>[\s\S]*?<\/button>/g, '') + `<h4>${esc(_t('v5.tut.title'))}</h4><div class="btns left"><button class="btn sm" data-a="v5TutRestart">${esc(_t('v5.tut.restart'))}</button></div>`; return r; }; }
+  setInterval(Tut.tick, 200);
+
+  return { view, Tut, NEW, FLEET, pierWalker, pierGround };
+})();

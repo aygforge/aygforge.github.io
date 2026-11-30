@@ -40,7 +40,10 @@ const setup = (name) => {
   return Game.sceneName;
 };
 
-async function shot(browser, url, lang, name, waitAll) {
+async function shot(browser, url, lang, name, waitAll) {   /* yük altında nadiren açılış beklemesi aşılırsa bir kez yeniden dener */
+  try { return await shot1(browser, url, lang, name, waitAll); } catch (e) { console.warn('yeniden deneniyor:', lang, name, e.message.split('\n')[0]); return await shot1(browser, url, lang, name, waitAll); }
+}
+async function shot1(browser, url, lang, name, waitAll) {
   const p = await browser.newPage({ viewport: { width: 844, height: 390 }, locale: lang });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(l => {
@@ -49,7 +52,7 @@ async function shot(browser, url, lang, name, waitAll) {
     const T = 1767225600000; Date.now = () => T; window.requestAnimationFrame = () => 0;
   }, lang);
   await p.goto(url);
-  await p.waitForFunction(() => typeof Game !== 'undefined' && Game.scene && document.getElementById('boot').style.display === 'none', null, { timeout: 60000 });
+  await p.waitForFunction(() => typeof Game !== 'undefined' && Game.scene && document.getElementById('boot').style.display === 'none', null, { timeout: 120000 });
   if (waitAll) await p.waitForFunction(() => AssetManager.ready && AssetManager.stats.pages === Object.keys(AssetManager.manifest.pages).length, null, { timeout: 60000 });
   const scene = await p.evaluate(setup, name);
   await p.evaluate(() => document.fonts && document.fonts.ready); await p.waitForTimeout(150);
@@ -57,7 +60,8 @@ async function shot(browser, url, lang, name, waitAll) {
 }
 (async () => {
   const server = require('../tools/serve-lib.js').start(ROOT, 0); const port = await server.ready;
-  const A = `http://localhost:${port}/reference/CozFis_Multilanguage_v1.html`, B = `http://localhost:${port}/index.html?assets=all`;
+  /* A: varsayılan olarak aynı sürümün prosedürel çizimi (?assets=off); --ref v1 ile Faz 1 tek dosyası */
+  const A = process.argv.includes('--ref') ? `http://localhost:${port}/reference/CozFis_Multilanguage_v1.html` : `http://localhost:${port}/index.html?assets=off`, B = `http://localhost:${port}/index.html?assets=all`;
   const browser = await chromium.launch(); const cmp = await browser.newPage();
   await cmp.goto(`http://localhost:${port}/assets/sprites.json`);
   const dir = path.join(ROOT, 'reports/screens'); fs.mkdirSync(dir, { recursive: true });

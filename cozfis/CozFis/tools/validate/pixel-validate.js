@@ -44,6 +44,8 @@ function diff(a, b) {
     langs: LANGS, ms: Date.now() - t0,
     A_vs_B: { cache: diff(A.cache, B.cache), urls: diff(A.urls, B.urls), frames: diff(A.frames, B.frames) },
     A_vs_C: { cache: diff(A.cache, C.cache), urls: diff(A.urls, C.urls), frames: diff(A.frames, C.frames) },
+    B_vs_C: { cache: diff(C.cache, B.cache), urls: diff(C.urls, B.urls), frames: diff(C.frames, B.frames) },
+    note: 'Faz 4 (v5) bilinçli görsel/metin değişiklikleri içerir (adlar, martılar, rehber); A=v1 ile farklar beklenir. Varlık doğruluğu ölçütü B (atlas) ↔ C (aynı sürüm, prosedürel).',
     B_assetStats: B.am, errors: { A: A.errs, B: B.errs, C: C.errs },
     frameErrors: Object.entries(B.frames).filter(([k, v]) => /^ERR/.test(v)).map(([k, v]) => k + ' ' + v).slice(0, 10),
     driverMs: { A: A.ms, B: B.ms, C: C.ms }
@@ -52,8 +54,9 @@ function diff(a, b) {
   const s = x => `${x.identical}/${x.compared} aynı, ${x.different} farklı, ${x.missingInB} eksik`;
   console.log('A↔B önbellek:', s(rep.A_vs_B.cache)); console.log('A↔B data-URL:', s(rep.A_vs_B.urls)); console.log('A↔B sahne kareleri:', s(rep.A_vs_B.frames));
   console.log('A↔C önbellek:', s(rep.A_vs_C.cache), '| kareler:', s(rep.A_vs_C.frames));
+  console.log('B↔C (ölçüt) önbellek:', s(rep.B_vs_C.cache), '| data-URL:', s(rep.B_vs_C.urls), '| kareler:', s(rep.B_vs_C.frames));
   console.log('B atlas istatistikleri:', JSON.stringify(B.am && B.am.stats), 'hatalar:', JSON.stringify(rep.errors));
   await browser.close(); server.close();
-  const ok = !rep.A_vs_B.cache.different && !rep.A_vs_B.frames.different && !rep.A_vs_B.urls.different && !rep.A_vs_B.cache.missingInB;
+  const ok = !rep.B_vs_C.cache.different && !rep.B_vs_C.frames.different && !rep.B_vs_C.urls.different && !rep.B_vs_C.cache.missingInB;
   process.exit(ok ? 0 : 2);
 })().catch(e => { console.error(e); process.exit(1); });
