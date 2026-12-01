@@ -1146,7 +1146,8 @@ await run('P03 drag targeting: curved arrow to a PART, damage preview == resolut
   const log0 = (await page.evaluate(() => window.__TFW__.presenterLog())).length;
   const before = await combatOf(page);
   await touch(page, 'touchEnd', []);
-  await touch(page, 'touchEnd', []); // a second release must not play again
+  // a duplicate release (synthetic pointerup on every likely pointer id) must not play again
+  await page.evaluate((pt) => { for (let id = 0; id < 4; id++) window.dispatchEvent(new PointerEvent('pointerup', { pointerId: id, clientX: pt.x, clientY: pt.y, pointerType: 'touch' })); }, to);
   await page.waitForTimeout(60);
   await presenterIdle(page);
   const after = await combatOf(page);
