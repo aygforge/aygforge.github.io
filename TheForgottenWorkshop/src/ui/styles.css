@@ -408,3 +408,22 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .pile-exhaust.pulse { box-shadow: 0 0 0 3px #c08aff, 0 0 20px rgba(170,110,255,0.9); }
 @keyframes pilePulse { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .reduced-motion .pile-btn.pulse { animation: none; }
+/* compact Satchel layout for 360–432 px tall landscape screens */
+.inv-body .tabs { align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.inv-body .tabs .btn.tab { min-height: 40px; padding: 2px 12px; }
+.inv-body .slot-counter { margin-left: 6px; }
+.inv-filters { gap: 3px; margin: 2px 0 6px; }
+.btn.chip-btn { min-height: 30px; padding: 1px 7px; font-size: 0.68rem; }
+.inv-grid { grid-template-columns: repeat(4, 56px); gap: 5px; }
+.inv-slot { width: 56px; height: 56px; }
+.inv-slot .mat-tile { width: 50px; height: 50px; }
+.inv-slot .mat-tile img { width: 42px; height: 42px; }
+.bundle-item { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 96px; text-align: center; }
+.bundle-item small { font-size: 0.62rem; color: var(--parch-dim); line-height: 1.1; }
+.inv-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.btn.chip-btn { min-height: 44px; flex: none; }
+.inv-main { flex-direction: column; gap: 6px; }
+.inv-grid { grid-template-columns: repeat(8, 56px); }
+@media (max-width: 560px) { .inv-grid { grid-template-columns: repeat(4, 56px); } }
+.inv-detail { min-width: 0; }
+.inv-detail p { margin: 2px 0; }

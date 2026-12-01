@@ -1310,7 +1310,7 @@ await run('P03 combat Satchel is read-only (no discard/claim, no tap-through)', 
   await page.touchscreen.tap(vp.width * 0.5, vp.height * 0.95); // backdrop / hand area under the modal
   await page.waitForTimeout(150);
   check(await domHash(page) === snap, 'tap under the modal does not reach the hand');
-  await page.tap('[data-testid=btn-inv-close]');
+  await page.tap('[data-testid=inventory-modal] [data-testid=modal-close]');
   await page.waitForTimeout(150);
 });
 
@@ -1379,7 +1379,7 @@ await run('P03 part break + removal: layered visuals, notices, intent HUD update
   await page.waitForTimeout(80);
   check(await page.isVisible('[data-testid=deck-grid]'), 'deck tab shows the deck');
   evidence.p3_deckTab = await shot(page, 'p3_12b_inventory_deck_tab');
-  await page.tap('[data-testid=btn-inv-close]');
+  await page.tap('[data-testid=inventory-modal] [data-testid=modal-close]');
   // reload after claim: no duplicate loot, inventory intact
   await page.evaluate(() => window.__TFW__.flush());
   await page.reload();
@@ -1662,7 +1662,7 @@ await run('P03 standalone file:// offline: explore -> combat -> arrow drag -> pa
   await page.tap('[data-testid=btn-inventory]');
   await page.waitForSelector('[data-testid=inventory-modal]');
   evidence.p3_fileInventory = await shot(page, 'p3_30_file_inventory');
-  await page.tap('[data-testid=btn-inv-close]');
+  await page.tap('[data-testid=inventory-modal] [data-testid=modal-close]');
   await page.evaluate(() => window.__TFW__.flush());
   const backend = p1.save.backend;
   await page.reload();

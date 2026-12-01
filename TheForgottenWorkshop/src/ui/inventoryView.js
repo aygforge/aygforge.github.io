@@ -30,8 +30,8 @@ export function matTile(matId, qty, { testid = null, cls = '' } = {}) {
   );
 }
 
-export function bundleRow(bundle, testid) {
-  return h('div', { class: 'bundle-row', 'data-testid': testid }, ...bundle.map((b) => matTile(b.mat, b.qty, { testid: `${testid}-${b.mat}` })));
+export function bundleRow(bundle, testid, { labels = true } = {}) {
+  return h('div', { class: 'bundle-row', 'data-testid': testid }, ...bundle.map((b) => h('div', { class: 'bundle-item' }, matTile(b.mat, b.qty, { testid: `${testid}-${b.mat}` }), labels ? h('small', {}, `${matName(b.mat)} · ${qualityName(getMaterial(b.mat).quality)}`) : null)));
 }
 
 /** Battle salvage: per-source lines + merged bundle. */
@@ -99,9 +99,9 @@ export function inventoryBody(run, state, cb, { readonly }) {
       if (!readonly) onTap(b, () => cb.onClaim(p.id));
       return h('div', { class: 'pending-entry', 'data-testid': `pending-${p.id}` }, bundleRow(p.bundle, `pending-bundle-${p.id}`), need ? h('small', { class: 'bad' }, t('inv.pending.needs', { n: need })) : null, b);
     }) : [h('p', {}, t('inv.pending.none'))]));
+  tabs.append(h('span', { class: 'slot-counter', 'data-testid': 'inv-slot-counter' }, t('inv.slots', { used: info.used, cap: info.capacity })), readonly ? h('span', { class: 'status-line locked', 'data-testid': 'inv-readonly' }, t('inv.readonly')) : '');
   return [
     tabs,
-    h('div', { class: 'inv-head' }, h('span', { class: 'slot-counter', 'data-testid': 'inv-slot-counter' }, t('inv.slots', { used: info.used, cap: info.capacity })), readonly ? h('span', { class: 'status-line locked', 'data-testid': 'inv-readonly' }, t('inv.readonly')) : null),
     filters,
     h('div', { class: 'inv-main' }, h('div', { class: 'inv-grid', 'data-testid': 'inv-grid' }, ...slots), detail),
     pendBox,

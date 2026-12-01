@@ -716,7 +716,7 @@ export class App {
         });
       },
     };
-    this.modals.show({ title: t('inv.title'), testid: 'inventory-modal', body: inventoryBody(run, state, cb, { readonly }).filter(Boolean), buttons: [{ label: t('ui.close'), testid: 'btn-inv-close', onClick: (c) => c() }] });
+    this.modals.show({ title: t('inv.title'), testid: 'inventory-modal', body: inventoryBody(run, state, cb, { readonly }).filter(Boolean), });
     panelBody = this.overlay.querySelector('[data-testid=inventory-modal] .body');
     panelBody.classList.add('inv-body');
   }
