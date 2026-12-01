@@ -1,0 +1,34 @@
+// Enemy + encounter registry and deterministic encounter binding per combat room.
+import storageHalls from '../../data/enemies/storage_halls.json';
+import { Rng, deriveSeed } from '../core/rng.js';
+
+const SETS = [storageHalls];
+export const ENEMY_DEFS = new Map();
+export const ENCOUNTERS = new Map();
+for (const s of SETS) {
+  for (const e of s.enemies) ENEMY_DEFS.set(e.id, Object.freeze({ ...e, biome: s.biome }));
+  for (const enc of s.encounters) ENCOUNTERS.set(enc.id, Object.freeze({ ...enc, biome: s.biome }));
+}
+export function getEnemyDef(id) {
+  const d = ENEMY_DEFS.get(id);
+  if (!d) throw new Error('Unknown enemy ' + id);
+  return d;
+}
+export function getEncounter(id) {
+  const e = ENCOUNTERS.get(id);
+  if (!e) throw new Error('Unknown encounter ' + id);
+  return e;
+}
+export function getMove(enemyDefId, moveId) {
+  const m = getEnemyDef(enemyDefId).moves.find((x) => x.id === moveId);
+  if (!m) throw new Error(`Unknown move ${enemyDefId}.${moveId}`);
+  return m;
+}
+
+/** Deterministic encounter for a combat room: depends only on (seed, biome, x, y, tier). */
+export function bindEncounter(seed, biome, room) {
+  const pool = [...ENCOUNTERS.values()].filter((e) => e.biome === biome && e.tier === (room.tier || 'early'));
+  if (!pool.length) throw new Error(`No encounter for ${biome}/${room.tier}`);
+  const rng = new Rng(deriveSeed(seed, 'encounter', biome, room.x, room.y));
+  return rng.pick(pool);
+}

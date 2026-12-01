@@ -4,7 +4,7 @@ import { GameController, CMD, OBJECTIVE_REACH_GATE } from '../../src/core/comman
 import { EventBus } from '../../src/core/events.js';
 import { hashObject } from '../../src/core/hash.js';
 import { DIRS, cellKey } from '../../src/dungeon/grid.js';
-import { findPath, dirsToCommands, turnTo, findCycle } from '../fixtures/pathing.js';
+import { findPath, dirsToCommands, turnTo, findCycle, resolveCombatRooms } from '../fixtures/pathing.js';
 
 function setup(seed) {
   const events = new EventBus();
@@ -12,6 +12,7 @@ function setup(seed) {
   events.on('*', (e) => log.push(e.type));
   const run = createRun({ seed, now: 1 });
   const ctl = new GameController({ run, events });
+  resolveCombatRooms(run, ctl.topology); // traversal tests: combat rooms are covered by combat tests
   return { run, ctl, events, log };
 }
 const stateHash = (run) => hashObject({ pose: run.pose, fog: run.fog, stats: { steps: run.stats.steps, turns: run.stats.turns }, ledgers: run.ledgers, rng: run.rngStates });

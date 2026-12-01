@@ -30,6 +30,6 @@
     "lantern": "#ffb35c",
     "playerLight": "#ffdcb0"
   },
-  "audio": { "music": "mus_storage_explore", "ambience": "amb_storage_halls" },
+  "audio": { "music": "mus_storage_explore", "combat": "mus_storage_combat", "ambience": "amb_storage_halls" },
   "decorSet": "storage_halls_decor"
 }

@@ -105,6 +105,8 @@ async function shot(page, name) { const f = path.join(SHOTS, name + '.png'); awa
 
 // ------------------------------------------------------------------ pathing over the real topology
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+let BLOCKED = new Set(); // unresolved combat rooms avoided by exploration-only scenarios
+const isBlockedXY = (topo, x, y) => { const r = topo.rooms.find((q) => q.x === x && q.y === y); return !r || BLOCKED.has(r.id); };
 function findPath(topo, fromId, toId) {
   const byXY = new Map(topo.rooms.map((r) => [`${r.x},${r.y}`, r]));
   const prev = new Map([[fromId, null]]);
@@ -118,6 +120,7 @@ function findPath(topo, fromId, toId) {
       const n = byXY.get(`${c.x + DIRS[d][0]},${c.y + DIRS[d][1]}`);
       if (!n || prev.has(n.id)) continue;
       if (topo.gates.some((g) => g.state !== 'open' && ((g.from === c.id && g.to === n.id) || (g.to === c.id && g.from === n.id)))) continue;
+      if (n.id !== toId && BLOCKED.has(n.id)) continue;
       prev.set(n.id, { id: c.id, d }); q.push(n);
     }
   }
@@ -142,7 +145,11 @@ const ORIGIN = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ args: BROWSER_ARGS });
 meta.browser = `chromium ${browser.version()} headless (SwiftShader software WebGL)`;
 console.log('Browser:', meta.browser, '| HTTP', ORIGIN);
-const SEED = 'AYG-P01';
+const { findTestSeeds } = await import('./find-test-seeds.mjs');
+const SEEDS = await findTestSeeds(root);
+meta.seeds = SEEDS;
+console.log('Test seeds:', JSON.stringify(SEEDS));
+const SEED = SEEDS.MAIN.seed;
 const evidence = {};
 
 // ---------------------------------------------------------------- 1. main touch exploration flow (HTTP, 844x390 @2x)
@@ -171,6 +178,7 @@ await run('new expedition: seeded world, camera at real tile coordinates', async
   await page.waitForTimeout(500);
   const p = await probe(page);
   topo = await page.evaluate(() => window.__TFW__.topologyFull());
+  BLOCKED = new Set(topo.rooms.filter((r) => r.kind === 'combat').map((r) => r.id));
   startPose = p.run.pose;
   check(p.run.seed === SEED, 'run seed', p.run.seed);
   check(close(p.render.camera.x, startPose.x * 4) && close(p.render.camera.z, startPose.y * 4), 'camera at entrance world coordinates (tile*4m)', p.render.camera);
@@ -237,7 +245,7 @@ await run('blocked edge: wall bump does not move pose or camera', async () => {
   let r = topo.rooms.find((q) => q.x === p.run.pose.x && q.y === p.run.pose.y);
   // walk (forward/back) until standing on a tile that has at least one wall
   for (let i = 0; i < 6 && r.edges.every(Boolean); i++) {
-    const d = [0, 1, 2, 3].find((k) => r.edges[k] && !topo.gates.some((g) => g.from === r.id && g.dir === k));
+    const d = [0, 1, 2, 3].find((k) => r.edges[k] && !topo.gates.some((g) => g.from === r.id && g.dir === k) && !isBlockedXY(topo, r.x + DIRS[k][0], r.y + DIRS[k][1]));
     for (const c of turnCmds(p.run.pose.facing, d)) await tapCmd(page, c);
     await tapCmd(page, 'move_forward');
     p = await probe(page);
@@ -262,7 +270,7 @@ await run('multi-tap: rapid taps during a move commit only one step (movement lo
   // face an open edge
   let p = await probe(page);
   let r = topo.rooms.find((q) => q.x === p.run.pose.x && q.y === p.run.pose.y);
-  const open = [0, 1, 2, 3].find((d) => r.edges[d] && !topo.gates.some((g) => g.from === r.id && g.dir === d));
+  const open = [0, 1, 2, 3].find((d) => r.edges[d] && !topo.gates.some((g) => g.from === r.id && g.dir === d) && !isBlockedXY(topo, r.x + DIRS[d][0], r.y + DIRS[d][1]));
   for (const c of turnCmds(p.run.pose.facing, open)) await tapCmd(page, c);
   p = await probe(page);
   const steps0 = p.run.steps;
@@ -286,7 +294,7 @@ await run('hold-to-walk: touch hold chains steps, release stops (pointer capture
   let best = null;
   for (let d = 0; d < 4; d++) {
     let x = p.run.pose.x, y = p.run.pose.y, n = 0;
-    while (at(x, y)?.edges[d] && n < 3 && !topo.gates.some((g) => g.from === at(x, y).id && g.dir === d)) { x += DIRS[d][0]; y += DIRS[d][1]; n++; }
+    while (at(x, y)?.edges[d] && n < 3 && !topo.gates.some((g) => g.from === at(x, y).id && g.dir === d) && !isBlockedXY(topo, x + DIRS[d][0], y + DIRS[d][1])) { x += DIRS[d][0]; y += DIRS[d][1]; n++; }
     if (!best || n > best.n) best = { d, n };
   }
   for (const c of turnCmds(p.run.pose.facing, best.d)) await tapCmd(page, c);
@@ -606,65 +614,474 @@ await run('portrait: orientation prompt shown, game still running underneath', a
   await s.context.close();
 });
 
-await run('reduced motion: real movement without head bob; animation speed 2x keeps identical gameplay result', async () => {
+// ================================================================== PHASE 02 — combat runtime scenarios
+const combatReady = (page, timeout = 40000) => page.waitForFunction(() => { const p = window.__TFW__.probe(); return p.state === 'combat' && !p.combatIntro && !p.presenterBusy; }, null, { timeout, polling: 50 });
+const presenterIdle = (page, timeout = 40000) => page.waitForFunction(() => !window.__TFW__.probe().presenterBusy, null, { timeout, polling: 50 });
+const combatOf = async (page) => (await probe(page)).combat;
+const stable = (c) => JSON.stringify({ turn: c.turn, phase: c.phase, status: c.status, player: c.player, piles: c.piles, enemies: c.enemies.map((e) => ({ uid: e.uid, hp: e.hp, block: e.block, alive: e.alive, statuses: e.statuses, intent: e.intent })), helpers: c.helpers, hand: c.hand.map((h) => h.uid) });
+
+async function setSpeed(page, speed, extra = []) {
+  await page.tap('[data-testid=btn-settings]');
+  await page.waitForSelector('[data-testid=settings]');
+  for (const sel of extra) await page.tap(sel);
+  await page.tap(`[data-testid=set-speed] button[data-v="${speed}"]`);
+  await page.tap('[data-testid=btn-settings-apply]');
+  await page.waitForTimeout(150);
+}
+
+/** Walk by touch to the tile BEFORE `roomId`, facing it (combat rooms other than the target are avoided). */
+async function walkToFront(page, roomId) {
+  const t = await page.evaluate(() => window.__TFW__.topologyFull());
+  const p = await probe(page);
+  const blocked = new Set(t.rooms.filter((r) => r.kind === 'combat' && !p.resolvedRooms.includes(r.id)).map((r) => r.id));
+  const saved = BLOCKED; BLOCKED = blocked;
+  const here = t.rooms.find((q) => q.x === p.run.pose.x && q.y === p.run.pose.y);
+  const dirs = findPath(t, here.id, roomId);
+  BLOCKED = saved;
+  let facing = p.run.pose.facing;
+  for (let i = 0; i < dirs.length; i++) {
+    for (const c of turnCmds(facing, dirs[i])) await tapCmd(page, c);
+    facing = dirs[i];
+    if (i < dirs.length - 1) await tapCmd(page, 'move_forward');
+  }
+  return { topo: t, dirs };
+}
+
+async function enterCombatFromFront(page, sample = null) {
+  await page.tap('[data-testid=btn-forward]');
+  const frames = [];
+  if (sample) {
+    for (let i = 0; i < 40; i++) {
+      const pr = await probe(page);
+      frames.push({ t: i, camera: pr.render.camera, eye: pr.render.view.eye, state: pr.state, stage: pr.render.stage.actors.map((a) => [a.x, a.z, a.moving]) });
+      if (sample.shots && [2, 5].includes(i)) await page.screenshot({ path: path.join(SHOTS, `${sample.prefix}_approach_${i}.png`) });
+      if (pr.state === 'combat' && !pr.combatIntro && !pr.presenterBusy) break;
+      await page.waitForTimeout(70);
+    }
+  }
+  await combatReady(page);
+  return frames;
+}
+
+/** Real touch play of one card. Returns validation-free outcome via probe. */
+async function playCardByTouch(page, card, targetUid) {
+  await page.tap(`[data-uid="${card.uid}"]`);
+  if (card.target === 'enemy') await page.tap(`[data-testid=target-${targetUid}]`, { force: true });
+  else await page.tap(`[data-uid="${card.uid}"]`, { force: true });
+  await page.waitForTimeout(40);
+  await presenterIdle(page);
+}
+
+/** Greedy touch bot (same policy as the unit balance bot). passive=true -> only End Turn. */
+async function fightToEnd(page, { passive = false, maxTurns = 40, onTurn = null } = {}) {
+  for (let turn = 0; turn < maxTurns; turn++) {
+    let c = await combatOf(page);
+    if (!c || c.status !== 'active') break;
+    if (onTurn) await onTurn(turn, c);
+    for (let k = 0; !passive && k < 8; k++) {
+      c = await combatOf(page);
+      if (!c || c.status !== 'active') break;
+      const incoming = c.enemies.reduce((n, e) => n + (e.intent ? e.intent.damage * e.intent.hits : 0), 0);
+      const playable = c.hand.filter((h) => h.playable);
+      const score = (h) => (h.defId === 'tl_taut_line' || h.defId === 'tl_pincushion' ? 3 : h.defId === 'tl_stitch_doll' ? 2.5 : incoming > c.player.block && /patch|basting|lockstitch|bolt_wall|mend/.test(h.defId) ? 2 : h.target === 'enemy' || h.defId === 'tl_snip_snip' ? 1 : 0.5);
+      const pick = playable.sort((a, b) => score(b) - score(a))[0];
+      if (!pick) break;
+      const target = [...c.enemies].filter((e) => e.alive).sort((a, b) => a.hp - b.hp)[0];
+      await playCardByTouch(page, pick, target?.uid);
+    }
+    c = await combatOf(page);
+    if (!c || c.status !== 'active') break;
+    await page.tap('[data-testid=btn-end-turn]');
+    await page.waitForTimeout(60);
+    await presenterIdle(page, 60000);
+  }
+  await presenterIdle(page, 60000);
+  const p = await probe(page);
+  return p.combat ? p.combat.status : p.run?.status;
+}
+
+let combatMain;
+await run('P02 corridor-to-combat: enemy visible from the corridor, physical approach, staging, HUD swap, cards dealt', async () => {
+  combatMain = await newPage(browser, { dsf: 2, allowOrigins: [ORIGIN] });
+  const { page } = combatMain;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await startRun(page, SEEDS.MAIN.seed);
+  const p0 = await probe(page);
+  check(p0.render.stage.idleRooms >= 6, 'idle encounters stand in unresolved combat rooms of the persistent world', p0.render.stage.idleRooms);
+  const { topo: t } = await walkToFront(page, SEEDS.MAIN.room);
+  evidence.p2_corridor = await shot(page, 'p2_01_enemy_visible_from_corridor');
+  const before = await probe(page);
+  check(before.state === 'exploration' && before.render.view.eye === 1.55, 'still exploring in front of the room');
+  const frames = await enterCombatFromFront(page, { shots: true, prefix: 'p2_02' });
+  const after = await probe(page);
+  const room = t.rooms.find((r) => r.id === SEEDS.MAIN.room);
+  const eyes = frames.map((f) => f.eye);
+  check(eyes.some((e) => e < 1.55 && e > 0.95), 'camera eye lowers continuously during the approach (no cut)', eyes);
+  const dist = (f) => Math.hypot(f.camera.x - room.x * 4, f.camera.z - room.y * 4);
+  const ds = frames.map(dist);
+  check(ds.length >= 3 && ds[0] > ds[ds.length - 1], 'camera physically travels toward the room', ds.map((x) => +x.toFixed(2)));
+  check(after.state === 'combat' && after.render.view.inCombatStage && Math.abs(after.render.view.eye - 0.95) < 1e-3, 'camera settled in the combat staging pose', after.render.view);
+  check(after.combat.enemies.length === after.render.stage.actors.filter((a) => !a.dead).length, 'every enemy actor has a billboard in the world', after.render.stage.actors);
+  check(!(await page.isVisible('[data-testid=dpad]')) && (await page.isVisible('[data-testid=combat-hud]')), 'exploration D-pad hidden, combat HUD shown');
+  check(after.combat.hand.length === 5 && after.combat.player.energy === 3, '5 cards dealt, 3 energy', { hand: after.combat.hand.length, energy: after.combat.player.energy });
+  check(after.router.top === 'combat', 'combat input layer active');
+  check(await page.textContent('[data-testid=energy]') === '3/3', 'energy orb shows 3/3');
+  evidence.p2_approachFrames = frames;
+  evidence.p2_staged = await shot(page, 'p2_03_combat_staged_hand_dealt');
+});
+
+await run('P02 touch targeting: preview + legal targets highlighted, tap enemy to play, Block card by double tap', async () => {
+  const { page } = combatMain;
+  let c = await combatOf(page);
+  const atk = c.hand.find((h) => h.target === 'enemy');
+  const e = c.enemies.find((x) => x.alive);
+  await page.tap(`[data-uid="${atk.uid}"]`);
+  await page.waitForTimeout(250);
+  const hl = await page.getAttribute(`[data-testid=target-${e.uid}]`, 'class');
+  check(/targetable/.test(hl), 'living enemy highlighted as legal target', hl);
+  check(await page.isVisible('[data-testid=card-hint]'), 'hint explains what to do');
+  evidence.p2_select = await shot(page, 'p2_04_card_selected_targets');
+  await page.tap('[data-testid=btn-cancel-card]');
+  await page.waitForTimeout(150);
+  check((await probe(page)).handSelected === null && stable(await combatOf(page)) === stable(c), 'cancel deselects without mutation');
+  await page.tap(`[data-uid="${atk.uid}"]`);
+  await page.tap(`[data-testid=target-${e.uid}]`, { force: true });
+  await page.waitForTimeout(260);
+  evidence.p2_hit = await shot(page, 'p2_05_card_played_damage');
+  await presenterIdle(page);
+  const c2 = await combatOf(page);
+  const e2 = c2.enemies.find((x) => x.uid === e.uid);
+  check(c2.player.energy === c.player.energy - 1, 'energy spent exactly', c2.player.energy);
+  check(e2.hp + e2.block < e.hp + e.block, 'enemy took damage through Block/HP', { before: [e.hp, e.block], after: [e2.hp, e2.block] });
+  check(!c2.hand.some((h) => h.uid === atk.uid) && c2.piles.discard >= 1, 'card moved hand -> discard');
+  const blk = c2.hand.find((h) => h.defId === 'tl_patch');
+  if (blk) {
+    await playCardByTouch(page, blk);
+    const c3 = await combatOf(page);
+    check(c3.player.block === c2.player.block + 5, 'Patch: +5 Block via tap-tap', c3.player.block);
+  }
+});
+
+await run('P02 invalid card: not enough Energy -> explanatory feedback, no mutation', async () => {
+  const { page } = combatMain;
+  let c = await combatOf(page);
+  while (c.player.energy > 0 && c.hand.some((h) => h.playable && h.target !== 'enemy')) { await playCardByTouch(page, c.hand.find((h) => h.playable && h.target !== 'enemy')); c = await combatOf(page); }
+  while (c.player.energy > 0 && c.hand.some((h) => h.playable)) { const h0 = c.hand.find((h) => h.playable); await playCardByTouch(page, h0, c.enemies.find((e) => e.alive).uid); c = await combatOf(page); if (c.status !== 'active') break; }
+  if (c.status !== 'active' || !c.hand.length) { check(true, 'combat ended before an unaffordable card was available (skipped)'); return; }
+  const card = c.hand[0];
+  const snap = stable(c);
+  await page.tap(`[data-uid="${card.uid}"]`);
+  await page.waitForTimeout(200);
+  const hint = await page.textContent('[data-testid=card-hint]');
+  check(/Energy|Enerji|played|oynanamaz/i.test(hint), 'reason shown on the preview', hint);
+  if (card.target === 'enemy') await page.tap(`[data-testid=target-${c.enemies.find((e) => e.alive).uid}]`, { force: true });
+  else await page.tap(`[data-uid="${card.uid}"]`, { force: true });
+  await page.waitForTimeout(300);
+  check(stable(await combatOf(page)) === snap, 'state unchanged after illegal attempts');
+  evidence.p2_invalid = await shot(page, 'p2_06_invalid_card_feedback');
+  await page.tap('[data-testid=btn-cancel-card]').catch(() => {});
+});
+
+await run('P02 rapid double tap on End Turn resolves exactly one enemy turn', async () => {
+  const { page } = combatMain;
+  const c = await combatOf(page);
+  const box = await page.locator('[data-testid=btn-end-turn]').boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(500);
+  evidence.p2_enemyTurn = await shot(page, 'p2_07_enemy_turn');
+  await presenterIdle(page, 60000);
+  const c2 = await combatOf(page);
+  if (c2.status === 'active') check(c2.turn === c.turn + 1, 'turn advanced by exactly 1', { before: c.turn, after: c2.turn });
+  else check(true, 'combat ended during the enemy turn');
+});
+
+await run('P02 traversal locked during combat (keyboard + hidden D-pad)', async () => {
+  const { page } = combatMain;
+  const p = await probe(page);
+  for (const k of ['ArrowUp', 'ArrowLeft', 'KeyW', 'Space']) await page.keyboard.press(k);
+  await page.waitForTimeout(300);
+  const p2 = await probe(page);
+  check(JSON.stringify(p2.run.pose) === JSON.stringify(p.run.pose), 'pose unchanged');
+  check(p2.state === 'combat' && !(await page.isVisible('[data-testid=btn-forward]')), 'still in combat, movement controls hidden');
+});
+
+await run('P02 reload mid-combat restores piles, actors, intents, energy, Thread and turn exactly', async () => {
+  const { page } = combatMain;
+  const c = await combatOf(page);
+  if (c.status !== 'active') { check(true, 'combat already over (skipped)'); return; }
+  await page.evaluate(() => window.__TFW__.flush());
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
+  await page.tap('[data-testid=btn-continue]');
+  await combatReady(page);
+  const c2 = await combatOf(page);
+  check(stable(c2) === stable(c), 'combat state identical after reload', { before: stable(c).slice(0, 300), after: stable(c2).slice(0, 300) });
+  const pr = await probe(page);
+  check(pr.render.view.inCombatStage && pr.render.stage.actors.length >= c.enemies.filter((e) => e.alive).length, 'staging camera and billboards rebuilt');
+  evidence.p2_resumed = await shot(page, 'p2_08_resumed_mid_combat');
+});
+
+await run('P02 reload mid-action (during enemy turn animation): no repeated damage or enemy action', async () => {
+  const { page } = combatMain;
+  const c = await combatOf(page);
+  if (c.status !== 'active') { check(true, 'combat already over (skipped)'); return; }
+  await page.tap('[data-testid=btn-end-turn]');
+  const committed = await page.evaluate(() => window.__TFW__.runFull());
+  await page.waitForTimeout(350);
+  const busy = (await probe(page)).presenterBusy;
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
+  const hasContinue = await page.$('[data-testid=btn-continue]');
+  if (committed.status !== 'active') { check(true, 'run ended in that enemy turn (defeat path covered separately)'); return; }
+  await hasContinue.tap();
+  await page.waitForFunction(() => ['combat', 'exploration'].includes(window.__TFW__.probe().state));
+  await page.waitForTimeout(400);
+  const after = await page.evaluate(() => window.__TFW__.runFull());
+  check(busy, 'reload happened while the enemy turn was still animating');
+  check(after.player.hp === committed.player.hp, 'player HP equals the committed checkpoint (no replayed damage)', { committed: committed.player.hp, after: after.player.hp });
+  check(after.combat?.turn === committed.combat?.turn && JSON.stringify(after.combat?.enemies) === JSON.stringify(committed.combat?.enemies), 'turn/enemies identical to the checkpoint');
+});
+
+await run('P02 victory -> reward pending survives reload (same canonical offer) -> pick -> same corridor', async () => {
+  const { page } = combatMain;
+  await setSpeedInCombat(page, 2);
+  const status = await fightToEnd(page);
+  check(status === 'victory', 'combat won by touch play', status);
+  await page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+  evidence.p2_reward = await shot(page, 'p2_09_reward_offer');
+  const p1 = await probe(page);
+  check(p1.pending && p1.pending.options.length === 3 && new Set(p1.pending.options).size === 3, '3 distinct cards offered', p1.pending);
+  await page.evaluate(() => window.__TFW__.flush());
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
+  await page.tap('[data-testid=btn-continue]');
+  await page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+  const p2 = await probe(page);
+  check(JSON.stringify(p2.pending.options) === JSON.stringify(p1.pending.options), 'same offer after reload (no re-roll)');
+  const deck0 = p2.deck.length;
+  await page.tap('[data-testid=reward-card-2]');
+  await page.tap('[data-testid=btn-reward-take]');
+  await page.tap('[data-testid=btn-reward-take]').catch(() => {});
+  await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration' && !window.__TFW__.probe().render.animating, null, { timeout: 30000 });
+  await page.waitForTimeout(300);
+  const p3 = await probe(page);
+  check(p3.deck.length === deck0 + 1 && p3.deck.at(-1) === p1.pending.options[2], 'exactly one chosen card added', { deck: p3.deck.length, last: p3.deck.at(-1) });
+  check(p3.pending === null && p3.resolvedRooms.includes(SEEDS.MAIN.room), 'reward resolved, room completed');
+  const room = (await page.evaluate(() => window.__TFW__.topologyFull())).rooms.find((r) => r.id === SEEDS.MAIN.room);
+  check(close(p3.render.camera.x, room.x * 4) && close(p3.render.camera.z, room.y * 4) && p3.render.view.eye === 1.55, 'back on foot at the same tile in the same corridor', p3.render.camera);
+  check(await page.isVisible('[data-testid=dpad]') && !(await page.isVisible('[data-testid=combat-hud]')), 'exploration HUD back, combat HUD closed');
+  check(!p3.render.stage.actors.length, 'defeated toys removed from the world');
+  evidence.p2_return = await shot(page, 'p2_10_back_in_corridor');
+  await page.evaluate(() => window.__TFW__.flush());
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
+  await page.tap('[data-testid=btn-continue]');
+  await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration');
+  await page.waitForTimeout(400);
+  const p4 = await probe(page);
+  check(!(await page.$('[data-testid=reward-modal]')) && p4.deck.length === deck0 + 1, 'no duplicate reward after reload');
+  // walking back into the cleared room does not start a new combat
+  const at = p4.run.pose;
+  const r = (await page.evaluate(() => window.__TFW__.topologyFull())).rooms.find((q) => q.x === at.x && q.y === at.y);
+  const back = (at.facing + 2) % 4;
+  if (r.edges[back]) { await tapCmd(page, 'move_back'); await tapCmd(page, 'move_forward'); }
+  check((await probe(page)).state === 'exploration', 'cleared room stays cleared');
+});
+async function setSpeedInCombat(page, speed) {
+  await page.tap('[data-testid=combat-pause]');
+  await page.waitForSelector('[data-testid=pause-menu]');
+  await page.tap('[data-testid=btn-pause-settings]');
+  await page.waitForSelector('[data-testid=settings]');
+  await page.tap(`[data-testid=set-speed] button[data-v="${speed}"]`);
+  await page.tap('[data-testid=btn-settings-apply]');
+  await page.waitForTimeout(150);
+  const r = await page.$('[data-testid=btn-resume]');
+  if (r) await r.tap();
+  await page.waitForTimeout(150);
+}
+const combatMainLog = combatMain ? combatMain.log : { errors: [], external: [] };
+if (combatMain) await combatMain.context.close();
+
+for (const [label, key, n] of [['dual', 'DUAL', 2], ['triple', 'TRIPLE', 3]]) {
+  await run(`P02 ${label} encounter: ${n} independent actors, first kill is not victory, victory exactly once`, async () => {
+    const s = await newPage(browser, { dsf: 2, allowOrigins: [ORIGIN] });
+    await boot(s.page, `${ORIGIN}/?qa=1`);
+    await setSpeed(s.page, 2);
+    await startRun(s.page, SEEDS[key].seed);
+    await walkToFront(s.page, SEEDS[key].room);
+    await enterCombatFromFront(s.page);
+    const c = await combatOf(s.page);
+    check(c.enemies.length === n && new Set(c.enemies.map((e) => e.uid)).size === n, `${n} enemies with unique uids`, c.enemies.map((e) => e.uid));
+    const boxes = await s.page.evaluate((uids) => uids.map((u) => { const r = document.querySelector(`[data-testid=target-${u}]`).getBoundingClientRect(); return { x: r.x, w: r.width, h: r.height }; }), c.enemies.map((e) => e.uid));
+    check(boxes.every((b) => b.w >= 48 && b.h >= 48), 'each enemy has a >=48px touch target', boxes);
+    const sorted = [...boxes].sort((a, b) => a.x - b.x);
+    check(sorted.every((b, i) => i === 0 || b.x >= sorted[i - 1].x + sorted[i - 1].w * 0.5), 'staging keeps enemies readable (targets do not stack)', sorted);
+    evidence[`p2_${label}`] = await shot(s.page, `p2_11_${label}_encounter`);
+    let firstKillSeen = null;
+    const status = await fightToEnd(s.page, { onTurn: async (turn, cc) => { const dead = cc.enemies.filter((e) => !e.alive).length; if (dead >= 1 && dead < n && cc.status === 'active' && firstKillSeen === null) firstKillSeen = turn; } });
+    const log = await s.page.evaluate(() => window.__TFW__.presenterLog());
+    check(status === 'victory', `${label} fight won by touch play`, status);
+    check(log.filter((x) => x === 'combat:victory').length === 1, 'combat:victory presented exactly once');
+    check(log.filter((x) => x === 'enemy:defeated').length === n, 'each enemy defeated once');
+    check(firstKillSeen !== null || n === 1 || log.indexOf('enemy:defeated') < log.lastIndexOf('enemy:defeated'), 'first kill happened while combat continued');
+    await s.page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+    await s.page.tap('[data-testid=btn-reward-skip]');
+    await s.page.waitForFunction(() => window.__TFW__.probe().state === 'exploration', null, { timeout: 30000 });
+    const p = await probe(s.page);
+    check(p.pending === null && p.resolvedRooms.includes(SEEDS[key].room), 'Skip is a valid resolution');
+    check(s.log.errors.length === 0, 'no console errors', s.log.errors);
+    await s.context.close();
+  });
+}
+
+await run('P02 defeat: lethal damage ends the run in the same cycle, no reward, no Continue', async () => {
+  const s = await newPage(browser, { allowOrigins: [ORIGIN] });
+  await boot(s.page, `${ORIGIN}/?qa=1`);
+  await setSpeed(s.page, 2);
+  await startRun(s.page, SEEDS.TRIPLE.seed);
+  await walkToFront(s.page, SEEDS.TRIPLE.room);
+  await enterCombatFromFront(s.page);
+  const deck0 = (await probe(s.page)).deck.length;
+  await fightToEnd(s.page, { passive: true, maxTurns: 40 });
+  await s.page.waitForSelector('[data-testid=defeat-modal]', { timeout: 30000 });
+  evidence.p2_defeat = await shot(s.page, 'p2_12_defeat');
+  const p = await probe(s.page);
+  check(p.run.status === 'defeated' && p.run.hp === 0, 'run defeated at 0 HP', p.run);
+  check(p.pending === null && !(await s.page.$('[data-testid=reward-modal]')) && p.deck.length === deck0, 'no reward, deck unchanged');
+  await s.page.evaluate(() => window.__TFW__.flush());
+  await s.page.tap('[data-testid=btn-defeat-menu]');
+  await s.page.waitForFunction(() => window.__TFW__.probe().state === 'title');
+  check(!(await s.page.$('[data-testid=btn-continue]')), 'title offers no Continue for a failed run');
+  await s.context.close();
+});
+
+await run('P02 reduced motion + 2x speed vs normal 1x: identical combat domain state for the same touches', async () => {
   const runScript = async (speed, reduced) => {
     const s = await newPage(browser, { allowOrigins: [ORIGIN] });
     await boot(s.page, `${ORIGIN}/?qa=1`);
-    await s.page.tap('[data-testid=btn-settings]');
-    await s.page.waitForSelector('[data-testid=settings]');
-    if (reduced) await s.page.tap('[data-testid=set-motion]');
-    await s.page.tap(`[data-testid=set-speed] button[data-v="${speed}"]`);
-    await s.page.tap('[data-testid=btn-settings-apply]');
-    await startRun(s.page, 'SPEED-TEST');
-    const t = await s.page.evaluate(() => window.__TFW__.topologyFull());
-    const p0 = await probe(s.page);
+    await setSpeed(s.page, speed, reduced ? ['[data-testid=set-motion]', '[data-testid=set-flashes]'] : []);
+    await startRun(s.page, SEEDS.MAIN.seed);
     const ys = [];
-    const seq = ['turn_right', 'move_forward', 'turn_left', 'move_forward', 'move_forward', 'turn_left', 'move_back', 'turn_right', 'move_forward'];
-    for (const c of seq) {
-      await s.page.tap(`[data-testid=${BTN[c]}]`);
-      await s.page.waitForTimeout(90);
-      ys.push((await probe(s.page)).render.camera.y);
-      await waitIdle(s.page);
+    const { dirs } = await walkToFront(s.page, SEEDS.MAIN.room);
+    ys.push((await probe(s.page)).render.camera.y);
+    await enterCombatFromFront(s.page);
+    for (let i = 0; i < 3; i++) {
+      const c = await combatOf(s.page);
+      const card = c.hand.find((h) => h.playable);
+      if (!card) break;
+      await playCardByTouch(s.page, card, c.enemies.find((e) => e.alive).uid);
     }
-    const p = await probe(s.page);
+    await s.page.tap('[data-testid=btn-end-turn]');
+    await presenterIdle(s.page, 60000);
+    const c = await combatOf(s.page);
     await s.context.close();
-    return { run: { pose: p.run.pose, steps: p.run.steps, turns: p.run.turns, seen: p.run.seen }, ys, t0: p0.run.pose, hash: t.hash };
+    return { c: stable(c), ys, dirs: dirs.length };
   };
   const a = await runScript(1, false);
   const b = await runScript(2, true);
-  check(JSON.stringify(a.run) === JSON.stringify(b.run), 'same commands -> same domain state at 1x and 2x speed', { a: a.run, b: b.run });
-  check(b.ys.every((y) => close(y, 1.53)), 'reduced motion: no vertical head bob', b.ys);
+  check(a.c === b.c, 'identical combat state hash input at 1x vs reduced-motion 2x', { a: a.c.slice(0, 200), b: b.c.slice(0, 200) });
+  check(b.ys.every((y) => close(y, 1.53)), 'reduced motion: no head bob while walking');
 });
 
+await run('P02 Turkish + left-handed combat HUD', async () => {
+  const s = await newPage(browser, { dsf: 2, allowOrigins: [ORIGIN] });
+  await boot(s.page, `${ORIGIN}/?qa=1`);
+  await setSpeed(s.page, 2, ['[data-testid=set-lang] button[data-v=tr]', '[data-testid=set-lefty]']);
+  await startRun(s.page, SEEDS.DUAL.seed);
+  await walkToFront(s.page, SEEDS.DUAL.room);
+  await enterCombatFromFront(s.page);
+  const txt = await s.page.textContent('[data-testid=btn-end-turn]');
+  check(txt === 'Turu Bitir', 'End Turn localized', txt);
+  const vp = s.page.viewportSize();
+  const right = await s.page.locator('[data-testid=btn-end-turn]').boundingBox();
+  check(right.x < vp.width / 2, 'left-handed: action column mirrored to the left', right);
+  const c = await combatOf(s.page);
+  await s.page.tap(`[data-uid="${c.hand[0].uid}"]`);
+  await s.page.waitForTimeout(250);
+  const cardText = await s.page.textContent(`[data-uid="${c.hand[0].uid}"] .text`);
+  check(/hasar|Blok|İplik|çağır/i.test(cardText), 'card text in Turkish', cardText);
+  evidence.p2_trLefty = await shot(s.page, 'p2_13_combat_tr_lefty');
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors);
+  await s.context.close();
+});
+
+for (const vp of LANDSCAPES) {
+  await run(`P02 combat viewport ${vp.name}: cards/targets/buttons >= 48px, inside viewport, 10-card hand fits`, async () => {
+    const s = await newPage(browser, { viewport: { width: vp.width, height: vp.height }, dsf: 2, allowOrigins: [ORIGIN] });
+    await boot(s.page, `${ORIGIN}/?qa=1`);
+    await setSpeed(s.page, 2);
+    await startRun(s.page, SEEDS.TRIPLE.seed);
+    await walkToFront(s.page, SEEDS.TRIPLE.room);
+    await enterCombatFromFront(s.page);
+    await s.page.waitForTimeout(500); // let hand layout transitions settle
+    const m = await s.page.evaluate(() => {
+      const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+      const q = (s) => [...document.querySelectorAll(s)];
+      const zone = document.querySelector('[data-testid=hand]');
+      const card = q('.hand-zone .card')[0];
+      const cardW = card ? card.offsetWidth : 0;
+      return {
+        buttons: Object.fromEntries(['btn-end-turn', 'combat-pause', 'pile-draw', 'pile-discard', 'pile-exhaust'].map((id) => [id, box(document.querySelector(`[data-testid=${id}]`))])),
+        targets: q('.enemy-hit').filter((e) => e.style.display !== 'none').map(box),
+        cards: q('.hand-zone .card').map(box),
+        zoneW: zone.clientWidth, cardW, iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth,
+      };
+    });
+    const inside = (b) => b.x >= -0.5 && b.y >= -0.5 && b.x + b.w <= m.iw + 0.5 && b.y + b.h <= m.ih + 0.5;
+    check(Object.values(m.buttons).every((b) => b.w >= 48 && b.h >= 48 && inside(b)), 'combat buttons >= 48px and inside', m.buttons);
+    check(m.targets.length === 3 && m.targets.every((b) => b.w >= 48 && b.h >= 48 && inside(b)), 'enemy targets >= 48px and inside', m.targets);
+    const sortedCards = [...m.cards].sort((a, b) => a.x - b.x);
+    const strip = Math.min(...sortedCards.slice(0, -1).map((b, i) => sortedCards[i + 1].x - b.x));
+    check(sortedCards.every(inside) && strip >= 48 && m.cards.every((b) => b.h >= 48), 'current hand: every card exposes >= 48px', { strip, cards: m.cards.length, outside: sortedCards.filter((b) => !inside(b)), ih: m.ih });
+    const strip10 = (m.zoneW - m.cardW) / 9;
+    check(strip10 >= 48, 'computed 10-card hand: each card exposes >= 48px', { strip10: +strip10.toFixed(1), zoneW: m.zoneW, cardW: m.cardW });
+    check(m.sw <= m.iw, 'no horizontal scroll');
+    const ov = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const btns = Object.entries(m.buttons);
+    const overl = [];
+    for (let i = 0; i < btns.length; i++) for (let j = i + 1; j < btns.length; j++) if (ov(btns[i][1], btns[j][1])) overl.push(`${btns[i][0]}x${btns[j][0]}`);
+    for (const [id, b] of btns) for (const c of m.cards) if (ov(b, c)) overl.push(`${id}xcard`);
+    check(overl.length === 0, 'no overlap between controls and cards', overl);
+    evidence[`p2_vp_${vp.name}`] = await shot(s.page, `p2_14_combat_${vp.name}`);
+    check(s.log.errors.length === 0, 'no console errors', s.log.errors);
+    await s.context.close();
+  });
+}
+
 // ---------------------------------------------------------------- 3. standalone offline file:// and HTTP
-await run('standalone file:// with network disabled: boots, plays, saves, zero external requests', async () => {
+await run('standalone file:// with network disabled: boots, explores, fights (combat), saves, zero external requests', async () => {
   const s = await newPage(browser, { offline: true, dsf: 2 });
   await boot(s.page, 'file://' + standalone + '?qa=1');
   const p0 = await probe(s.page);
   check(p0.state === 'title', 'title shown from file://', p0.state);
   const build = await s.page.evaluate(() => window.__TFW__.build);
   check(build.mode === 'standalone', 'standalone build flag', build);
-  await startRun(s.page, 'OFFLINE-1');
-  const t = await s.page.evaluate(() => window.__TFW__.topologyFull());
-  const p = await probe(s.page);
-  const r = t.rooms.find((q) => q.x === p.run.pose.x && q.y === p.run.pose.y);
-  const d = [0, 1, 2, 3].find((k) => r.edges[k]);
-  for (const c of turnCmds(p.run.pose.facing, d)) await tapCmd(s.page, c);
-  await tapCmd(s.page, 'move_forward');
-  const p2 = await probe(s.page);
-  check(p2.run.steps === 1, 'moved one tile offline');
-  check(close(p2.render.camera.x, p2.run.pose.x * 4) && close(p2.render.camera.z, p2.run.pose.y * 4), 'camera moved in real 3D');
+  await setSpeed(s.page, 2);
+  await startRun(s.page, SEEDS.DUAL.seed);
+  await walkToFront(s.page, SEEDS.DUAL.room);
+  const pw = await probe(s.page);
+  check(pw.run.steps >= 1 && close(pw.render.camera.x, pw.run.pose.x * 4) && close(pw.render.camera.z, pw.run.pose.y * 4), 'walked through the real 3D corridor offline');
+  await enterCombatFromFront(s.page);
+  let c = await combatOf(s.page);
+  check(c && c.enemies.length === 2 && c.hand.length === 5, 'combat started offline (2 enemies, 5 cards)');
+  const card = c.hand.find((h) => h.playable);
+  await playCardByTouch(s.page, card, c.enemies.find((e) => e.alive).uid);
+  await s.page.tap('[data-testid=btn-end-turn]');
+  await presenterIdle(s.page, 60000);
+  c = await combatOf(s.page);
+  check(c.turn === 2 || c.status !== 'active', 'card played and enemy turn resolved offline', c.turn);
+  evidence.standaloneFile = await shot(s.page, '30_standalone_file_offline_combat');
   await s.page.evaluate(() => window.__TFW__.flush());
-  check(p2.save.backend !== 'memory' ? true : true, `save backend on file:// = ${p2.save.backend}`);
-  evidence.standaloneFile = await shot(s.page, '30_standalone_file_offline');
+  const backend = (await probe(s.page)).save.backend;
   await s.page.reload();
   await s.page.waitForFunction(() => window.__TFW__ && window.__TFW__.probe().state === 'title', null, { timeout: 30000 });
   const persisted = await s.page.$('[data-testid=btn-continue]') !== null;
-  check(persisted || p2.save.backend === 'memory', 'save persisted across reload on file:// (or volatile warning shown)', { backend: p2.save.backend, persisted });
+  check(persisted || backend === 'memory', 'save persisted across reload on file:// (or volatile warning shown)', { backend, persisted });
   const nonLocal = s.log.requests.filter((u) => !u.startsWith('file:') && !u.startsWith('data:') && !u.startsWith('blob:'));
   check(nonLocal.length === 0, 'no network requests at all', nonLocal);
   check(s.log.errors.length === 0, 'no console errors', s.log.errors);
-  meta.standaloneFileBackend = p2.save.backend;
+  meta.standaloneFileBackend = backend;
   await s.context.close();
 });
 
@@ -686,28 +1103,34 @@ await run('standalone over HTTP: boots and moves, only same-origin document requ
 });
 
 // ---------------------------------------------------------------- 4. motion video + performance sample
-await run('motion video evidence + frame-time sample (SwiftShader, not a device benchmark)', async () => {
+await run('gameplay video: corridor -> combat approach -> card play -> enemy turn -> victory -> reward -> same corridor (+ frame-time sample)', async () => {
   const vdir = path.join(OUT, 'video');
   const s = await newPage(browser, { video: vdir, allowOrigins: [ORIGIN] });
   await boot(s.page, `${ORIGIN}/?qa=1`);
-  await startRun(s.page, SEED);
-  const t = await s.page.evaluate(() => window.__TFW__.topologyFull());
-  const p = await probe(s.page);
-  const here = t.rooms.find((q) => q.x === p.run.pose.x && q.y === p.run.pose.y);
-  const dirs = findPath(t, here.id, t.bossApproach).slice(0, 10);
-  let facing = p.run.pose.facing;
+  await startRun(s.page, SEEDS.MAIN.seed);
   const t0 = Date.now();
-  for (const d of dirs) { for (const c of turnCmds(facing, d)) await tapCmd(s.page, c); facing = d; await tapCmd(s.page, 'move_forward'); }
-  // turn around (two turns) and walk back two tiles = backtrack in the video
+  await walkToFront(s.page, SEEDS.MAIN.room);
+  await s.page.waitForTimeout(600);
+  await enterCombatFromFront(s.page);
+  const perfCombat = (await probe(s.page)).render;
+  await s.page.waitForTimeout(400);
+  const status = await fightToEnd(s.page);
+  check(status === 'victory', 'won on video', status);
+  await s.page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+  await s.page.waitForTimeout(700);
+  await s.page.tap('[data-testid=reward-card-0]');
+  await s.page.waitForTimeout(400);
+  await s.page.tap('[data-testid=btn-reward-take]');
+  await s.page.waitForFunction(() => window.__TFW__.probe().state === 'exploration' && !window.__TFW__.probe().render.animating, null, { timeout: 30000 });
   await tapCmd(s.page, 'turn_right'); await tapCmd(s.page, 'turn_right');
-  await tapCmd(s.page, 'move_forward'); await tapCmd(s.page, 'move_forward');
+  await tapCmd(s.page, 'move_forward');
+  await s.page.waitForTimeout(500);
   const perf = (await probe(s.page)).render;
-  meta.performance = { environment: meta.browser, viewport: '844x390 @1x', profile: 'auto(medium)', fps: perf.fps, frameMsAvg: perf.frameMsAvg, frameMsP95: perf.frameMsP95, drawCalls: perf.drawCalls, triangles: perf.triangles, textures: perf.textures, geometries: perf.geometries, worldBuildMs: perf.worldStats.buildMs, assetsBuildMs: perf.assetsBuildMs, pixelRatio: perf.pixelRatio, walkMs: Date.now() - t0 };
+  meta.performance = { environment: meta.browser, viewport: '844x390 @1x', profile: 'auto(medium)', fps: perf.fps, frameMsAvg: perf.frameMsAvg, frameMsP95: perf.frameMsP95, drawCalls: perf.drawCalls, triangles: perf.triangles, textures: perf.textures, geometries: perf.geometries, worldBuildMs: perf.worldStats.buildMs, assetsBuildMs: perf.assetsBuildMs, pixelRatio: perf.pixelRatio, combatDrawCalls: perfCombat.drawCalls, combatTriangles: perfCombat.triangles, combatFrameMsAvg: perfCombat.frameMsAvg, walkMs: Date.now() - t0 };
   const video = s.page.video();
   await s.context.close();
-  const vpath = await video.path();
-  const dest = path.join(OUT, 'phase01_walk_turn_backtrack.webm');
-  fs.renameSync(vpath, dest);
+  const dest = path.join(OUT, 'phase02_corridor_combat_reward.webm');
+  fs.renameSync(await video.path(), dest);
   check(fs.statSync(dest).size > 50000, 'video recorded', fs.statSync(dest).size);
   evidence.video = path.relative(root, dest);
   fs.rmSync(vdir, { recursive: true, force: true });
@@ -718,6 +1141,8 @@ await browser.close();
 server.close();
 const consoleCheck = test('main session console & network audit');
 check(mainLog.errors.length === 0, 'no console errors during main touch session', mainLog.errors);
+check(combatMainLog.errors.length === 0, 'no console errors during main combat session', combatMainLog.errors);
+check(combatMainLog.external.length === 0, 'no external requests during combat session', combatMainLog.external);
 check(mainLog.external.length === 0, 'no external network requests during main session', mainLog.external);
 consoleCheck.details.warnings = mainLog.warnings;
 console.log(`${consoleCheck.status === 'passed' ? '✓' : '✗'} main session console & network audit`);

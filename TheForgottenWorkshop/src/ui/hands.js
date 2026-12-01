@@ -13,7 +13,12 @@ export class HandsView {
     layer.append(this.left, this.right);
     this.t = 0;
     this.visible = true;
+    this.recoilT = 0;
+    this.recoilKind = null;
   }
+  /** Short presentation-only hand reaction: 'attack' (scissors thrust), 'cast' (spool lift), 'hit' (both jolt). */
+  recoil(kind) { this.recoilKind = kind; this.recoilT = 1; }
+  setCombat(on) { this.layer.classList.toggle('combat', on); }
   setVisible(v) { this.visible = v; this.layer.classList.toggle('hidden', !v); }
   update(dt, s) {
     if (!this.visible) return;
@@ -28,8 +33,16 @@ export class HandsView {
     const rx = (-turn * 3.2 - step * 0.6) * vh;
     const ly = (bob * 2.4 + breathe + nudge * -12) * vh * 0.6 + (bob ? Math.max(0, step) * vh * 0.8 : 0);
     const ry = (bob * 2.4 - breathe + nudge * -18) * vh * 0.6 + (bob ? Math.max(0, -step) * vh * 0.8 : 0);
-    this.left.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px) rotate(${(-turn * 3 + step * 0.8).toFixed(2)}deg)`;
-    this.right.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px) rotate(${(-turn * 3 - step * 0.8 - nudge * 25).toFixed(2)}deg)`;
+    let rax = 0, ray = 0, rar = 0, lay = 0, lar = 0;
+    if (this.recoilT > 0) {
+      this.recoilT = Math.max(0, this.recoilT - dt * 3.2);
+      const k = Math.sin((1 - this.recoilT) * Math.PI) * (s.reduced ? 0.35 : 1);
+      if (this.recoilKind === 'attack') { rax = -k * vh * 9; ray = -k * vh * 12; rar = -k * 22; }
+      else if (this.recoilKind === 'cast') { lay = -k * vh * 8; lar = k * 10; }
+      else if (this.recoilKind === 'hit') { ray = k * vh * 7; lay = k * vh * 7; rar = k * 6; lar = -k * 6; }
+    }
+    this.left.style.transform = `translate(${lx.toFixed(1)}px, ${(ly + lay).toFixed(1)}px) rotate(${(-turn * 3 + step * 0.8 + lar).toFixed(2)}deg)`;
+    this.right.style.transform = `translate(${(rx + rax).toFixed(1)}px, ${(ry + ray).toFixed(1)}px) rotate(${(-turn * 3 - step * 0.8 - nudge * 25 + rar).toFixed(2)}deg)`;
   }
 }
 

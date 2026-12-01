@@ -1,0 +1,276 @@
+{
+ "biome": "storage_halls",
+ "enemies": [
+  {
+   "id": "patched_rabbit",
+   "role": "normal",
+   "baseHP": 32,
+   "baseBlock": 0,
+   "art": "enemy_patched_rabbit",
+   "size": [
+    1.15,
+    1.3
+   ],
+   "silhouette": "tall_ears",
+   "moves": [
+    {
+     "id": "nibble",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 7,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "hop_flurry",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 4,
+       "hits": 2,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "fluff_up",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 6,
+       "target": "self"
+      },
+      {
+       "op": "applyStatus",
+       "status": "taut",
+       "stacks": 1,
+       "target": "self"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "weighted",
+    "first": "nibble",
+    "weights": {
+     "nibble": 3,
+     "hop_flurry": 3,
+     "fluff_up": 2
+    },
+    "maxRepeat": {
+     "nibble": 2,
+     "hop_flurry": 2,
+     "fluff_up": 1
+    }
+   },
+   "loot": null,
+   "parts": null,
+   "locName": "enemy.patched_rabbit.name"
+  },
+  {
+   "id": "wooden_sentry",
+   "role": "normal",
+   "baseHP": 38,
+   "baseBlock": 0,
+   "art": "enemy_wooden_sentry",
+   "size": [
+    1.05,
+    1.5
+   ],
+   "silhouette": "spear_shield",
+   "startStatuses": {
+    "splinters": 1
+   },
+   "moves": [
+    {
+     "id": "brace",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 10,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "spear_thrust",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 10,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "rattle",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 6,
+       "type": "impact",
+       "target": "player"
+      },
+      {
+       "op": "applyStatus",
+       "status": "frayed",
+       "stacks": 1,
+       "target": "player"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "cycle",
+    "order": [
+     "brace",
+     "spear_thrust",
+     "rattle"
+    ],
+    "start": "random"
+   },
+   "loot": null,
+   "parts": null,
+   "locName": "enemy.wooden_sentry.name"
+  },
+  {
+   "id": "tin_mouse",
+   "role": "normal",
+   "baseHP": 24,
+   "baseBlock": 0,
+   "art": "enemy_tin_mouse",
+   "size": [
+    0.95,
+    0.85
+   ],
+   "silhouette": "low_round",
+   "moves": [
+    {
+     "id": "scurry",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 2,
+       "hits": 3,
+       "type": "mechanical",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "gnaw",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 5,
+       "type": "mechanical",
+       "target": "player"
+      },
+      {
+       "op": "addCard",
+       "card": "st_tangle",
+       "pile": "discard",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "squeak",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 3,
+       "target": "self"
+      },
+      {
+       "op": "applyStatus",
+       "status": "slack",
+       "stacks": 1,
+       "target": "player"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "weighted",
+    "first": "scurry",
+    "weights": {
+     "scurry": 3,
+     "gnaw": 2,
+     "squeak": 2
+    },
+    "maxRepeat": {
+     "scurry": 2,
+     "gnaw": 1,
+     "squeak": 1
+    }
+   },
+   "loot": null,
+   "parts": null,
+   "locName": "enemy.tin_mouse.name"
+  }
+ ],
+ "encounters": [
+  {
+   "id": "sh_e01",
+   "tier": "early",
+   "enemies": [
+    "patched_rabbit"
+   ]
+  },
+  {
+   "id": "sh_e02",
+   "tier": "early",
+   "enemies": [
+    "wooden_sentry"
+   ]
+  },
+  {
+   "id": "sh_e03",
+   "tier": "early",
+   "enemies": [
+    "tin_mouse",
+    "tin_mouse"
+   ]
+  },
+  {
+   "id": "sh_m01",
+   "tier": "mid",
+   "enemies": [
+    "patched_rabbit",
+    "tin_mouse"
+   ]
+  },
+  {
+   "id": "sh_m02",
+   "tier": "mid",
+   "enemies": [
+    "tin_mouse",
+    "wooden_sentry"
+   ]
+  },
+  {
+   "id": "sh_l01",
+   "tier": "late",
+   "enemies": [
+    "tin_mouse",
+    "patched_rabbit",
+    "tin_mouse"
+   ]
+  },
+  {
+   "id": "sh_l02",
+   "tier": "late",
+   "enemies": [
+    "patched_rabbit",
+    "wooden_sentry",
+    "tin_mouse"
+   ]
+  }
+ ]
+}

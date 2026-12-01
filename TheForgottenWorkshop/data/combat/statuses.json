@@ -1,0 +1,8 @@
+{
+  "statuses": [
+    { "id": "frayed", "kind": "debuff", "stacking": "duration", "decay": "owner_turn_end", "icon": "frayed", "params": { "damageTakenMult": 1.5 }, "locName": "status.frayed.name", "locDesc": "status.frayed.desc" },
+    { "id": "slack", "kind": "debuff", "stacking": "duration", "decay": "owner_turn_end", "icon": "slack", "params": { "damageDealtMult": 0.75 }, "locName": "status.slack.name", "locDesc": "status.slack.desc" },
+    { "id": "taut", "kind": "buff", "stacking": "intensity", "decay": "none", "icon": "taut", "params": { "attackBonusPerStack": 1 }, "locName": "status.taut.name", "locDesc": "status.taut.desc" },
+    { "id": "splinters", "kind": "buff", "stacking": "intensity", "decay": "none", "icon": "splinters", "params": { "thornsPerStack": 1 }, "locName": "status.splinters.name", "locDesc": "status.splinters.desc" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "pool": "special",
+  "owner": "any",
+  "cards": [
+    { "id": "st_tangle", "type": "status", "rarity": "special", "cost": 0, "target": "none", "unplayable": true, "ethereal": true, "effects": [], "art": "card_st_tangle" },
+    { "id": "cu_moth_eaten", "type": "curse", "rarity": "special", "cost": 0, "target": "none", "unplayable": true, "effects": [], "endOfTurnInHand": [{ "op": "loseHp", "amount": 1, "target": "self" }], "art": "card_cu_moth_eaten" }
+  ]
+}

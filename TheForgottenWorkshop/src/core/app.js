@@ -21,6 +21,13 @@ import { ExplorationHud } from '../ui/hud.js';
 import { HandsView, handsLayer } from '../ui/hands.js';
 import { ModalManager, confirmModal, titleScreen, newExpeditionBody, settingsBody, fullMapBody, orientationPrompt, loadingScreen, fatalScreen, badgeCanvas } from '../ui/screens.js';
 import { DebugPanel } from '../debug/debugPanel.js';
+import { CombatHud } from '../ui/combatHud.js';
+import { CombatPresenter, displayFromRun } from '../ui/combatPresenter.js';
+import { validatePlay, combatSummary } from '../combat/combatService.js';
+import { bindEncounter, getEnemyDef } from '../enemies/enemyRegistry.js';
+import { getCharacter } from './contentRegistry.js';
+import { cardEl } from '../ui/cardView.js';
+import { effectiveDef } from '../cards/cardRegistry.js';
 
 const MENU_SEED = 'WORKSHOP';
 const REPEATABLE = new Set([CMD.FORWARD, CMD.BACK]);
@@ -86,6 +93,25 @@ export class App {
       onHoldStart: (c) => this.holdStart(c),
       onHoldEnd: (c) => this.holdEnd(c),
     });
+    this.combatHud = new CombatHud(this.hudLayer, {
+      stage: () => this.renderer.stage,
+      validate: (uid, target) => (this.controller.run?.combat ? validatePlay(this.controller.run, getCharacter(this.controller.run.character), uid, target) : { ok: false, reason: 'no_combat' }),
+      onPlay: (uid, target) => this.combatCommand(CMD.PLAY_CARD, { uid, target }),
+      onEndTurn: () => this.combatCommand(CMD.END_TURN),
+      onPause: () => this.openPause(),
+      onPile: (p) => this.openPile(p),
+      isBusy: () => this.presenter.busy || this.combatIntro || !this.router.isTop('combat'),
+      audio: (id) => this.audio.play(id),
+    });
+    this.presenter = new CombatPresenter({
+      hud: this.combatHud,
+      stage: { hit: (u, k) => this.renderer.stage.hit(u, k), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a) },
+      audio: this.audio,
+      hands: { recoil: (k) => this.hands.recoil(k) },
+      getRun: () => this.controller.run,
+      settings: () => this.profile.settings,
+      onShake: (a) => this.renderer.shake(a),
+    });
     this.modals = new ModalManager(this.overlay, this.router, this.audio);
     this.controller = new GameController({ run: null, events: this.events });
     this.#wireEvents();
@@ -146,8 +172,8 @@ export class App {
       this.hands.left.remove(); this.hands.right.remove();
       this.#createRenderer();
       this.hands = new HandsView(this.handsLayerEl, this.renderer.handsCanvases);
-      this.hands.setVisible(this.state === 'exploration');
-      if (this.state === 'exploration' && pose) this.renderer.loadWorld(this.controller.topology, pose);
+      this.hands.setVisible(this.state === 'exploration' || this.state === 'combat');
+      if ((this.state === 'exploration' || this.state === 'combat') && pose) this.enterExploration();
       else this.#loadMenuWorld();
     }
     if (next.showFps && !this.debugPanel) this.debugPanel = new DebugPanel(this, { full: this.debug });
@@ -159,6 +185,7 @@ export class App {
   #loadMenuWorld() {
     const topo = generateDungeon(MENU_SEED, this.content.biome);
     const entrance = topo.rooms.find((r) => r.id === topo.entrance);
+    this.renderer.stage.clearAll();
     this.renderer.loadWorld(topo, { x: entrance.x, y: entrance.y, facing: entrance.edges.findIndex(Boolean) });
     this.renderer.idleDrift = true;
   }
@@ -166,6 +193,7 @@ export class App {
   showTitle() {
     this.state = 'title';
     this.modals.closeAll();
+    this.#teardownCombatUi();
     this.unrouteExploration?.();
     this.unrouteExploration = null;
     this.held = null;
@@ -176,6 +204,7 @@ export class App {
     this.titleEl?.remove();
     const run = this.profile.run;
     const hasRun = !!(run && run.status === 'active');
+    // (a defeated run is over: no Continue)
     this.titleEl = titleScreen({
       hasRun,
       runInfo: hasRun ? t('title.run_info', { seed: run.seed, tiles: run.fog.visited.length, time: fmtTime(run.stats.playtimeMs) }) : '',
@@ -233,9 +262,12 @@ export class App {
     this.modals.closeAll();
     this.titleEl?.remove();
     this.titleEl = null;
+    this.#teardownCombatUi();
     this.controller.setRun(this.profile.run);
     this.renderer.idleDrift = false;
-    this.renderer.loadWorld(this.controller.topology, this.controller.run.pose);
+    const run = this.controller.run;
+    this.renderer.loadWorld(this.controller.topology, run.pose);
+    this.renderer.stage.syncWorld(this.controller.topology, run.resolvedRooms, (room) => this.#idleFor(room), run.combat?.roomId || null);
     this.state = 'exploration';
     this.hud.setVisible(true);
     this.hands.setVisible(true);
@@ -248,6 +280,158 @@ export class App {
     this.audio.playAmbience(this.content.biome.audio.ambience);
     this.#refreshHud();
     this.#logEvent('scene', { to: 'exploration', seed: this.controller.run.seed });
+    if (run.combat) this.#resumeCombat();
+  }
+
+  // ------------------------------------------------------------------ combat flow
+  #idleFor(room) {
+    return bindEncounter(this.controller.run.seed, this.controller.run.biome, room).enemies.map((id) => getEnemyDef(id));
+  }
+
+  #stageCombat(instant) {
+    const run = this.controller.run;
+    const room = this.controller.grid.roomById(run.combat.roomId);
+    this.renderer.stage.beginCombat(room, run.pose.facing, run.combat.enemies, (id) => getEnemyDef(id), { instant });
+    for (const hl of run.combat.helpers) if (hl.alive) this.renderer.stage.showHelper(hl.uid, hl.defId, 'helper_stitch_doll', run.pose, { instant: true });
+  }
+
+  #resumeCombat() {
+    this.renderer.snapCombat(this.controller.run.pose);
+    this.#stageCombat(true);
+    this.#enterCombatUi(null, { resume: true });
+  }
+
+  #enterCombatUi(startEvents, { resume = false } = {}) {
+    const run = this.controller.run;
+    this.state = 'combat';
+    this.held = null;
+    this.hud.setVisible(false);
+    this.hands.setCombat(true);
+    this.unrouteExploration?.();
+    this.unrouteExploration = null;
+    this.unrouteCombat?.();
+    this.unrouteCombat = this.router.push('combat', (cmd) => {
+      if (cmd === 'pause' || cmd === 'back') { this.openPause(); return true; }
+      if (['move_forward', 'move_back', 'turn_left', 'turn_right', 'interact'].includes(cmd)) { this.controller.dispatch(cmd); return true; } // domain rejects: traversal locked
+      return true;
+    });
+    this.audio.playMusic(this.content.biome.audio.combat);
+    const d = displayFromRun(run);
+    if (startEvents) {
+      // Cards are dealt by the presenter from the start events.
+      d.piles.draw += d.hand.length; d.hand = [];
+      d.enemies.forEach((e) => { e.intent = e.intent; });
+      d.turn = 1;
+    }
+    this.combatHud.show(!resume);
+    this.combatHud.setDisplay(d);
+    if (startEvents) {
+      this.combatIntro = true;
+      this.presenter.play(startEvents, { cause: 'start' }).then(() => { this.combatIntro = false; this.#afterBatch(); });
+    } else this.#afterBatch();
+  }
+
+  #teardownCombatUi() {
+    this.combatHud?.hide();
+    this.hands?.setCombat(false);
+    this.unrouteCombat?.();
+    this.unrouteCombat = null;
+    this.combatIntro = false;
+    this.pendingStart = null;
+  }
+
+  combatCommand(type, payload = {}) {
+    if (this.state !== 'combat' || !this.router.isTop('combat') || this.presenter.busy || this.combatIntro) return { ok: false, reason: 'busy' };
+    this.audio.unlock();
+    return this.controller.dispatch(type, payload);
+  }
+
+  #onCombatBatch(b) {
+    for (const e of b.events) {
+      if (e.type === 'combat:victory') this.profile.meta.stats.combatsWon = (this.profile.meta.stats.combatsWon || 0) + 1;
+      if (e.type === 'run:defeated') this.profile.meta.stats.defeats = (this.profile.meta.stats.defeats || 0) + 1;
+    }
+    if (b.cause === 'start') {
+      this.pendingStart = b.events;
+      this.#stageCombat(false);
+      return;
+    }
+    this.presenter.play(b.events, { cause: b.cause }).then(() => this.#afterBatch());
+  }
+
+  #afterBatch() {
+    const run = this.controller.run;
+    if (!run || this.state !== 'combat') return;
+    if (run.status === 'defeated') this.openDefeat();
+    else if (run.combat?.status === 'victory' && run.pending) this.openReward();
+  }
+
+  openReward() {
+    const run = this.controller.run;
+    const p = run.pending;
+    if (!p || this.modals.stack.some((m) => m.el.querySelector('[data-testid=reward-modal]'))) return;
+    let picked = null;
+    let done = false;
+    const cards = p.options.map((defId, i) => {
+      const el = cardEl({ uid: `rw${i}`, defId, upgrade: 0 }, { energyCost: effectiveDef(defId).cost });
+      el.setAttribute('data-testid', `reward-card-${i}`);
+      onTap(el, () => { picked = i; cards.forEach((c, k) => c.classList.toggle('picked', k === i)); takeBtn.disabled = false; this.audio.play('ui_tap'); });
+      return el;
+    });
+    let takeBtn;
+    const finish = (choice, close) => {
+      if (done) return;
+      done = true;
+      const r = this.controller.dispatch(choice === 'skip' ? CMD.SKIP_REWARD : CMD.CHOOSE_REWARD, { index: choice });
+      close();
+      if (r.ok) { this.audio.play('reward_pick'); this.toast(r.card ? t('reward.added', { card: t(`card.${r.card.defId}.name`) }) : t('reward.skipped')); }
+    };
+    this.modals.show({
+      title: t('reward.title'), testid: 'reward-modal', dismissable: false,
+      body: [h('p', { style: { margin: '0 0 4px', fontSize: '0.85rem', color: 'var(--parch-dim)' } }, t('reward.sub')), h('div', { class: 'reward-cards' }, ...cards)],
+      buttons: [
+        { label: t('reward.skip'), testid: 'btn-reward-skip', onClick: (c) => finish('skip', c) },
+        { label: t('reward.take'), kind: 'primary', testid: 'btn-reward-take', disabled: true, onClick: (c) => { if (picked !== null) finish(picked, c); } },
+      ],
+    });
+    takeBtn = this.overlay.querySelector('[data-testid=btn-reward-take]');
+  }
+
+  openDefeat() {
+    if (this.modals.stack.some((m) => m.el.querySelector('[data-testid=defeat-modal]'))) return;
+    const run = this.controller.run;
+    this.persist('defeat');
+    this.modals.show({
+      title: t('defeat.title'), testid: 'defeat-modal', dismissable: false, narrow: true,
+      body: [h('p', {}, t('defeat.text')), h('dl', { class: 'kv' }, h('dt', {}, t('summary.seed')), h('dd', {}, run.seed), h('dt', {}, t('summary.tiles')), h('dd', {}, String(run.fog.visited.length)), h('dt', {}, t('summary.time')), h('dd', {}, fmtTime(run.stats.playtimeMs)))],
+      buttons: [
+        { label: t('defeat.menu'), testid: 'btn-defeat-menu', onClick: (c) => { c(); this.showTitle(); } },
+        { label: t('defeat.new'), kind: 'primary', testid: 'btn-defeat-new', onClick: (c) => { c(); this.showTitle(); this.openNewExpedition(); } },
+      ],
+    });
+  }
+
+  #exitCombat(e) {
+    this.#teardownCombatUi();
+    this.renderer.stage.endCombat(e.roomId);
+    this.renderer.animateCombatExit(this.controller.run.pose);
+    this.state = 'exploration';
+    this.hud.setVisible(true);
+    this.unrouteExploration?.();
+    this.unrouteExploration = this.router.push('exploration', (cmd, payload, { locked }) => this.#explorationCommand(cmd, locked));
+    this.audio.playMusic(this.content.biome.audio.music);
+    this.#refreshHud();
+  }
+
+  openPile(name) {
+    const c = this.controller.run?.combat;
+    if (!c) return;
+    let uids = [...c.piles[name]];
+    if (name === 'draw') uids.sort((a, b) => t(`card.${c.cards[a].defId}.name`).localeCompare(t(`card.${c.cards[b].defId}.name`)));
+    this.modals.show({
+      title: t(`combat.pile.${name}.title`, { n: uids.length }), testid: `pile-modal-${name}`,
+      body: [name === 'draw' ? h('p', { style: { fontSize: '0.78rem', color: 'var(--parch-dim)' } }, t('combat.pile.order_hidden')) : null, uids.length ? h('div', { class: 'pile-grid' }, ...uids.map((u) => cardEl(c.cards[u]))) : h('p', {}, t('combat.pile.empty'))],
+    });
   }
 
   // ------------------------------------------------------------------ input
@@ -265,6 +449,12 @@ export class App {
   holdEnd(cmd) { if (this.held === cmd) this.held = null; }
 
   #onMotionEnd(tw) {
+    if (tw.combat === 'enter' && this.pendingStart) {
+      const evs = this.pendingStart;
+      this.pendingStart = null;
+      this.#enterCombatUi(evs);
+      return;
+    }
     if (this.state !== 'exploration') return;
     this.#refreshHud();
     if (this.held && REPEATABLE.has(this.held) && tw.kind === 'move' && this.router.isTop('exploration')) {
@@ -329,6 +519,7 @@ export class App {
     const ev = this.events;
     ev.on('*', ({ type, payload }) => this.#logEvent(type, summarize(payload)));
     ev.on('pose:moved', (e) => {
+      if (e.combat) { this.held = null; this.combatIntro = true; this.renderer.animateCombatEntry(e.from, e.to); this.audio.play('step_wood'); return; }
       this.renderer.animateMove(e.from, e.to, { chained: this.chain, backwards: e.kind === 'back' });
       this.audio.play(e.kind === 'back' ? 'step_back' : 'step_wood');
     });
@@ -340,6 +531,9 @@ export class App {
       if (this.profile.settings.screenShake) this.platform.vibrate(18);
     });
     ev.on('room:entered', () => this.audio.play('door_creak'));
+    ev.on('combat:batch', (b) => this.#onCombatBatch(b));
+    ev.on('combat:closed', (e) => this.#exitCombat(e));
+    ev.on('command:rejected', (e) => { if (this.state === 'combat' && e.reason !== 'in_combat') this.audio.play('error_buzz'); });
     ev.on('domain:commit', (e) => this.persist(e.reason));
     ev.on('objective:completed', () => { this.audio.play('objective_chime'); });
     ev.on('interact:gate', (e) => this.openGate(e.firstTime));
@@ -376,7 +570,8 @@ export class App {
     this.hands.update(dt, this.renderer.handsState());
     const v = this.renderer.view;
     this.audio.updateListener(v.x, v.z, v.yaw);
-    if (this.state === 'exploration' && this.controller.run && document.visibilityState === 'visible') {
+    if (this.state === 'combat') this.combatHud.tick();
+    if ((this.state === 'exploration' || this.state === 'combat') && this.controller.run && document.visibilityState === 'visible') {
       this.controller.run.stats.playtimeMs += dt * 1000;
       if (this.profile.settings.quality === 'auto' && !this.autoQualityStep && this.renderer.monitor.frames > 240 && this.renderer.monitor.avg() > 26) {
         this.autoQualityStep = 'scaled-down';
@@ -413,7 +608,9 @@ export class App {
       badgeCanvas(info.kindDef.badgeArt, 96),
       h('p', {}, t(`room.${kind}.desc`)),
       h('div', { style: { clear: 'both' } }),
-      phase > 1
+      info.resolved && kind === 'combat'
+        ? h('span', { class: 'status-line ok', 'data-testid': 'room-status' }, t('room.combat.cleared'))
+        : phase > 1
         ? h('span', { class: 'status-line locked', 'data-testid': 'room-status' }, t('room.locked.long', { phase: String(phase).padStart(2, '0') }))
         : h('span', { class: 'status-line ok', 'data-testid': 'room-status' }, t('room.explore.long')),
     ];
@@ -453,15 +650,17 @@ export class App {
     const run = this.controller.run;
     const locked = (phase) => h('span', { class: 'status-line locked' }, t('ui.locked_phase', { phase }));
     this.modals.show({
-      title: t('inv.title'), narrow: true, testid: 'inventory-modal',
-      body: h('dl', { class: 'kv' },
-        h('dt', {}, t('inv.character')), h('dd', {}, t('char.tailor.name')),
-        h('dt', {}, 'HP'), h('dd', {}, `${run.player.hp} / ${run.player.maxHp}`),
-        h('dt', {}, t('res.thread')), h('dd', {}, locked('02')),
-        h('dt', {}, t('inv.deck')), h('dd', {}, locked('02')),
-        h('dt', {}, t('inv.materials')), h('dd', {}, locked('03')),
-        h('dt', {}, t('inv.equipment')), h('dd', {}, locked('05')),
-      ),
+      title: t('inv.title'), testid: 'inventory-modal',
+      body: [
+        h('dl', { class: 'kv' },
+          h('dt', {}, t('inv.character')), h('dd', {}, t('char.tailor.name')),
+          h('dt', {}, 'HP'), h('dd', {}, `${run.player.hp} / ${run.player.maxHp}`),
+          h('dt', {}, t('inv.deck_title')), h('dd', { 'data-testid': 'deck-count' }, t('inv.deck_count', { n: run.deck.length })),
+          h('dt', {}, t('inv.materials')), h('dd', {}, locked('03')),
+          h('dt', {}, t('inv.equipment')), h('dd', {}, locked('05')),
+        ),
+        h('div', { class: 'pile-grid', style: { marginTop: '10px' }, 'data-testid': 'deck-grid' }, ...run.deck.map((c) => cardEl(c))),
+      ],
       buttons: [{ label: t('ui.close'), onClick: (c) => c() }],
     });
   }
@@ -610,6 +809,13 @@ export class App {
           topology: app.controller?.topology ? { hash: app.controller.topology.hash, ...topologyStats(app.controller.topology), entrance: app.controller.topology.entrance, boss: app.controller.topology.boss, bossApproach: app.controller.topology.bossApproach } : null,
           render: app.renderer ? app.renderer.probe() : null,
           router: { top: app.router.top()?.name || null, layers: app.router.layers.map((l) => l.name) },
+          combat: run?.combat ? { ...combatSummary(run), roomId: run.combat.roomId, encounterId: run.combat.encounterId, hand: run.combat.piles.hand.map((u) => { const v = validatePlay(run, getCharacter(run.character), u, null); return { uid: u, defId: run.combat.cards[u].defId, target: effectiveDef(run.combat.cards[u].defId).target, playable: v.ok || v.reason === 'needs_target', reason: v.ok ? null : v.reason }; }) } : null,
+          pending: run?.pending ? { id: run.pending.id, options: [...run.pending.options], state: run.pending.state } : null,
+          deck: run ? run.deck.map((c) => c.defId) : null,
+          resolvedRooms: run ? [...run.resolvedRooms] : null,
+          presenterBusy: !!app.presenter?.busy,
+          combatIntro: !!app.combatIntro,
+          handSelected: app.combatHud?.selected || null,
           modalOpen: !!app.modals?.open,
           save: { ...app.save?.status, revision: app.save?.revision, latestSlot: app.save?.latestSlot, last: app.lastSave, load: app.loadStatus ? { status: app.loadStatus.status, revision: app.loadStatus.revision, migratedFrom: app.loadStatus.migratedFrom, errors: app.loadStatus.errors } : null },
           settings: { ...app.profile?.settings },
@@ -632,6 +838,8 @@ export class App {
         exportText: () => app.save.exportText(app.profile),
         importText: (text) => app.#handleImportText(text),
         trace: () => app.renderer.debugTrace.slice(),
+        runFull: () => JSON.parse(JSON.stringify(app.controller.run)),
+        presenterLog: () => app.presenter.log.slice(),
       });
     }
     window.__TFW__ = probe;

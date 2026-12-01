@@ -3,7 +3,10 @@
 import { DungeonGridService } from '../dungeon/traversal.js';
 import { runTopology } from './runState.js';
 import { turnLeft, turnRight, opposite, DIRS } from '../dungeon/grid.js';
-import { getRoomKind } from './contentRegistry.js';
+import { getRoomKind, getCharacter } from './contentRegistry.js';
+import { startCombat, playCard, endTurn } from '../combat/combatService.js';
+import { offerCombatReward, resolveReward } from '../combat/rewardAuthority.js';
+import { bindEncounter } from '../enemies/enemyRegistry.js';
 
 export const CMD = Object.freeze({
   FORWARD: 'move_forward',
@@ -11,7 +14,12 @@ export const CMD = Object.freeze({
   TURN_LEFT: 'turn_left',
   TURN_RIGHT: 'turn_right',
   INTERACT: 'interact',
+  PLAY_CARD: 'play_card',
+  END_TURN: 'end_turn',
+  CHOOSE_REWARD: 'choose_reward',
+  SKIP_REWARD: 'skip_reward',
 });
+const TRAVERSAL = new Set(['move_forward', 'move_back', 'turn_left', 'turn_right', 'interact']);
 
 export const OBJECTIVE_REACH_GATE = 'p01_reach_keeper_gate';
 
@@ -28,11 +36,23 @@ export class GameController {
   currentRoom() { return this.grid.room(this.run.pose.x, this.run.pose.y); }
   facingProbe() { const p = this.run.pose; return this.grid.probe(p.x, p.y, p.facing); }
 
+  get character() { return getCharacter(this.run.character); }
+  inCombat() { return !!(this.run && (this.run.combat || this.run.pending)); }
+
   /** Returns a result object; never throws for illegal player input (illegal = no mutation). */
-  dispatch(type) {
+  dispatch(type, payload = {}) {
     const run = this.run;
     if (!run || run.status !== 'active') return { ok: false, reason: 'no_active_run' };
+    // Traversal is locked while a combat or its reward is unresolved.
+    if (TRAVERSAL.has(type) && this.inCombat()) {
+      this.events.emit('command:rejected', { type, reason: 'in_combat' });
+      return { ok: false, reason: 'in_combat' };
+    }
     switch (type) {
+      case CMD.PLAY_CARD: return this.#combatCommand(type, () => playCard(run, this.character, payload.uid, payload.target || null));
+      case CMD.END_TURN: return this.#combatCommand(type, () => endTurn(run, this.character));
+      case CMD.CHOOSE_REWARD: return this.#reward(payload.index);
+      case CMD.SKIP_REWARD: return this.#reward('skip');
       case CMD.FORWARD: return this.#move(run.pose.facing, 'forward');
       case CMD.BACK: return this.#move(opposite(run.pose.facing), 'back');
       case CMD.TURN_LEFT: return this.#turn(-1);
@@ -55,10 +75,16 @@ export class GameController {
     run.stats.steps++;
     this.grid.reveal(run.fog, run.pose);
     const room = res.target;
-    this.events.emit('pose:moved', { from, to: { ...run.pose }, dir, kind, room });
+    let combatEvents = null;
+    if (room.kind === 'combat' && !run.resolvedRooms.includes(room.id) && !run.combat) {
+      const enc = bindEncounter(run.seed, run.biome, room);
+      combatEvents = startCombat(run, this.character, { roomId: room.id, encounterId: enc.id, entryPose: from });
+    }
+    this.events.emit('pose:moved', { from, to: { ...run.pose }, dir, kind, room, combat: !!combatEvents });
     if (room.kind !== 'corridor') this.events.emit('room:entered', { room, kindDef: getRoomKind(room.kind) });
-    this.events.emit('domain:commit', { reason: 'traversal' });
-    return { ok: true, committed: true, pose: { ...run.pose } };
+    if (combatEvents) this.events.emit('combat:batch', { cause: 'start', events: combatEvents });
+    this.events.emit('domain:commit', { reason: combatEvents ? 'combat_start' : 'traversal' });
+    return { ok: true, committed: true, pose: { ...run.pose }, combat: !!combatEvents };
   }
 
   #turn(delta) {
@@ -72,12 +98,57 @@ export class GameController {
     return { ok: true, committed: true, pose: { ...run.pose } };
   }
 
+  #combatCommand(type, fn) {
+    const run = this.run;
+    if (!run.combat || run.combat.status !== 'active') {
+      this.events.emit('command:rejected', { type, reason: 'no_combat' });
+      return { ok: false, reason: 'no_combat' };
+    }
+    const r = fn();
+    if (!r.ok) {
+      this.events.emit('command:rejected', { type, reason: r.reason });
+      return r;
+    }
+    const events = r.events;
+    const c = run.combat;
+    if (c.status === 'victory' && !run.ledgers.combats[c.roomId]) {
+      run.ledgers.combats[c.roomId] = { outcome: 'victory', turn: c.turn };
+      const { record } = offerCombatReward(run, this.character, c.roomId);
+      if (record) events.push({ type: 'reward:offered', seq: ++c.seq, reward: record });
+    } else if (c.status === 'defeat' && run.status === 'active') {
+      run.status = 'defeated';
+      run.ledgers.combats[c.roomId] = { outcome: 'defeat', turn: c.turn };
+      events.push({ type: 'run:defeated', seq: ++c.seq, roomId: c.roomId });
+    }
+    this.events.emit('combat:batch', { cause: type, events });
+    this.events.emit('domain:commit', { reason: type });
+    return { ok: true, events, status: c.status };
+  }
+
+  #reward(choice) {
+    const run = this.run;
+    const pending = run.pending;
+    const r = resolveReward(run, choice);
+    if (!r.ok) {
+      this.events.emit('command:rejected', { type: 'reward', reason: r.reason });
+      return r;
+    }
+    const roomId = pending.sourceId;
+    if (!run.resolvedRooms.includes(roomId)) run.resolvedRooms.push(roomId);
+    const combat = run.combat;
+    run.combat = null;
+    this.events.emit('reward:resolved', { record: r.record, card: r.card, roomId });
+    this.events.emit('combat:closed', { roomId, entryPose: combat?.entryPose || null, pose: { ...run.pose } });
+    this.events.emit('domain:commit', { reason: 'reward' });
+    return { ok: true, card: r.card };
+  }
+
   /** Context interaction for the tile the player stands on / faces. */
   describeInteraction() {
     const room = this.currentRoom();
     const probe = this.facingProbe();
     if (probe.reason === 'sealed' && probe.gate) return { type: 'gate', gate: probe.gate, room };
-    if (room.kind !== 'corridor') return { type: 'room', room, kindDef: getRoomKind(room.kind) };
+    if (room.kind !== 'corridor') return { type: 'room', room, kindDef: getRoomKind(room.kind), resolved: this.run.resolvedRooms.includes(room.id) };
     return { type: 'none', room };
   }
 

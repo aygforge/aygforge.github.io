@@ -47,3 +47,19 @@ keşif/dünya/kayıt ile ilgili kısımlar uygulanmıştır.
 | Auto kalite | Medium ile başlar; 240 kare sonra ortalama >26 ms ise render ölçeği 0.7'ye iner | ölçüm tabanlı |
 | Dekor | Phase 01: 18 Storage Halls dekor tipi (hedef 25 Phase 04) | prompt: "25-decor nihai B1 hedefini Phase 4'te tamamla" |
 | npm | `.npmrc` `legacy-peer-deps=true` | npm 10.9 arborist peer-set hatası (`edgesOut` null) — sürümler yine de sabit |
+
+## Phase 02 kararları (Ek B somutlaştırması)
+
+| Konu | Karar |
+|---|---|
+| Thread | Savaş başı 1, üst sınır 5, savaş bitince sıfırlanır; kartlar `threadCost` veya `spendThread` ile harcar |
+| Starter deste | Kırpma×4 (1E, 6 Kesme), Yama×4 (1E, 5 Blok), Teyel Dikişi (1E, 5 Kesme + 1 İplik), Dikiş Bebeği (1E + 1 İplik) |
+| Dikiş Bebeği | 8 Can, en fazla 1; bloğu geçen saldırı hasarının %50'sini (aşağı yuvarla, Canı kadar) üstlenir; tur sonunda öndeki düşmana 3 Kesme; yeniden çağrılırsa tam onarılır |
+| Block | Oyuncu Bloğu oyuncu turu başında, düşman Bloğu düşman turu başında temizlenir |
+| Hasar sırası | taban + Gergin → ×0.75 Gevşek (aşağı) → ×1.5 Yıpranmış (aşağı) → Blok → yardımcı payı → Can → Kıymık dikeni (saldırı sayılmaz) |
+| El sınırı | 10; çekilemeyen kart çekme destesinde kalır (Ek B) |
+| Intent | Gösterilen hasar, düşmanın aksiyon anındaki gerçek hasarıdır (sıradaki önceki düşmanların oyuncuya uygulayacağı statüler dahil) |
+| Düşman bloğu | Düşmanın kendi turu başında temizlenir; böylece savunma hamlesi oyuncunun sonraki turunda etkili olur |
+| Ödül | Seçilebilir 3 farklı kart; ağırlık yaygın 3, nadir 1; seed + oda kimliğinden türetilir; Status/Curse havuza girmez |
+| Yenilgi | Can 0 aynı çözüm döngüsünde yenilgi; ödül yok, oda temizlenmez, run `defeated`, Devam Et sunulmaz |
+| Savaş kamerası | Kapıdan 0.4 m içeride, göz 0.95 m (diz çökmüş), −0.12 rad eğim; düşman hattı oda merkezinin 1.6 m ötesinde |

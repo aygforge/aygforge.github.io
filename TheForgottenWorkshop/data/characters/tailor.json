@@ -2,8 +2,18 @@
   "id": "tailor",
   "locName": "char.tailor.name",
   "locDesc": "char.tailor.desc",
-  "resource": { "id": "thread", "locName": "res.thread", "availablePhase": 2 },
-  "baseStats": { "maxHp": 72 },
+  "resource": { "id": "thread", "locName": "res.thread", "availablePhase": 2, "max": 5, "startOfCombat": 1, "resetAfterCombat": true },
+  "baseStats": { "maxHp": 72, "energyPerTurn": 3, "drawPerTurn": 5, "handCap": 10 },
+  "starterDeck": [
+    { "card": "tl_snip", "count": 4 },
+    { "card": "tl_patch", "count": 4 },
+    { "card": "tl_running_stitch", "count": 1 },
+    { "card": "tl_stitch_doll", "count": 1 }
+  ],
+  "rewardPool": "tailor",
+  "helpers": {
+    "stitch_doll": { "maxHp": 8, "cap": 1, "share": 0.5, "endOfTurn": [{ "op": "damage", "amount": 3, "type": "cut", "target": "front_enemy" }], "art": "helper_stitch_doll", "locName": "helper.stitch_doll.name", "locDesc": "helper.stitch_doll.desc" }
+  },
   "handsArt": "hands_tailor",
   "portraitArt": "portrait_tailor",
   "availablePhase": 1

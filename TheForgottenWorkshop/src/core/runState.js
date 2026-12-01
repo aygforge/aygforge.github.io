@@ -3,8 +3,18 @@ import { generateDungeon, packTopology, unpackTopology } from '../dungeon/genera
 import { DungeonGridService } from '../dungeon/traversal.js';
 import { Rng, deriveSeed } from './rng.js';
 import { getBiome, getCharacter } from './contentRegistry.js';
+import { makeInstance } from '../cards/cardRegistry.js';
+import { validateCombat } from '../combat/combatService.js';
 
-export const RUN_VERSION = 1;
+/** Starter deck instances with stable uids c1..cN (deterministic, order = data order). */
+export function starterDeck(charDef) {
+  const deck = [];
+  let n = 1;
+  for (const { card, count } of charDef.starterDeck) for (let i = 0; i < count; i++) deck.push(makeInstance(`c${n++}`, card));
+  return deck;
+}
+
+export const RUN_VERSION = 2;
 
 export function createRun({ seed, character = 'tailor', biome = 'storage_halls', mode = 'expedition', now = 0 }) {
   const biomeDef = getBiome(biome);
@@ -24,16 +34,19 @@ export function createRun({ seed, character = 'tailor', biome = 'storage_halls',
     pose: { x: entrance.x, y: entrance.y, facing },
     fog: { seen: [], visited: [] },
     player: { hp: charDef.baseStats.maxHp, maxHp: charDef.baseStats.maxHp },
-    deck: [],
+    deck: starterDeck(charDef),
+    nextUid: 0,
     inventory: null,
     equipment: null,
     combat: null,
     pending: null,
     rngStates: { gameplay: new Rng(deriveSeed(seed, 'gameplay')).getState() },
-    ledgers: { objectives: {} },
+    ledgers: { objectives: {}, rewards: {}, combats: {} },
+    resolvedRooms: [],
     stats: { steps: 0, turns: 0, interactions: 0, startedAt: now, playtimeMs: 0 },
     status: 'active',
   };
+  run.nextUid = run.deck.length + 1;
   new DungeonGridService(topology).reveal(run.fog, run.pose);
   return run;
 }
@@ -47,7 +60,7 @@ export function validateRun(run) {
   const errors = [];
   if (!run || typeof run !== 'object') return ['run missing'];
   if (run.v !== RUN_VERSION) errors.push(`run version ${run.v}`);
-  for (const k of ['seed', 'character', 'biome', 'topology', 'pose', 'fog', 'player', 'rngStates', 'ledgers', 'stats']) {
+  for (const k of ['seed', 'character', 'biome', 'topology', 'pose', 'fog', 'player', 'rngStates', 'ledgers', 'stats', 'deck']) {
     if (run[k] === undefined) errors.push(`run.${k} missing`);
   }
   if (errors.length) return errors;
@@ -60,5 +73,9 @@ export function validateRun(run) {
   if (!(run.player.hp >= 0 && run.player.hp <= run.player.maxHp)) errors.push('invalid hp');
   if (!Array.isArray(run.fog.seen) || !Array.isArray(run.fog.visited)) errors.push('invalid fog');
   if (!Array.isArray(run.rngStates.gameplay) || run.rngStates.gameplay.length !== 4) errors.push('invalid rng state');
+  if (!Array.isArray(run.deck) || !run.deck.length) errors.push('deck missing');
+  if (!run.ledgers.rewards || !Array.isArray(run.resolvedRooms)) errors.push('ledgers missing');
+  if (run.combat) errors.push(...validateCombat(run).map((e) => 'combat: ' + e));
+  if (run.pending && !run.pending.id) errors.push('invalid pending reward');
   return errors;
 }

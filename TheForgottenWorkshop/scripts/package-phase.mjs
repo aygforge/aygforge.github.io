@@ -1,4 +1,4 @@
-// npm run package:phase — assemble release/phase01 deliverables from REAL test outputs.
+// npm run package:phase — assemble release/phaseNN deliverables from REAL test outputs.
 // Re-runs unit tests (JSON reporter) and content validation, reads browser results, then writes:
 //   TheForgottenWorkshop_Phase01_Standalone.html, _Source.zip, _QA_Report.md, _Report.md, _VisualEvidence.zip
 import fs from 'node:fs';
@@ -6,8 +6,49 @@ import path from 'node:path';
 import { execSync, spawnSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const P = 'Phase01';
-const REL = path.join(root, 'release', 'phase01');
+const manifest0 = JSON.parse(fs.readFileSync(path.join(root, 'data/content_manifest.json'), 'utf8'));
+const PP = String(manifest0.phase).padStart(2, '0');
+const P = `Phase${PP}`;
+const REL = path.join(root, 'release', `phase${PP}`);
+const DOCS = path.join(root, 'docs', `phase${PP}`);
+fs.mkdirSync(DOCS, { recursive: true });
+const PHASE_SYSTEMS = {
+  1: [
+    'Vite project, pinned three.js, offline standalone packer (classic IIFE, inline CSS)',
+    'App/SceneFlow, GameController command pipeline, EventBus, InputRouter layers',
+    'Serializable RunState, deterministic sfc32 RNG with derived streams',
+    'Seeded square-grid generator with B1 quota, loops, branches, dead ends, sealed boss gate, validation & deterministic retry',
+    'Seed+coordinate room/decor binding (exploration-order independent)',
+    'DungeonGridService traversal + fog-of-war',
+    'Three.js modular world: floors/walls/ceilings, posts/beams, door thresholds (5 door styles), route badges, 18 Storage Halls decor types',
+    'RenderBridge: perspective camera at world coordinates, eased tile moves, 90° yaw turns, head bob/sway/FOV offsets, bump, lantern light pool, door tap picking',
+    'Procedural art generators: 9 seamless surfaces, 30-sprite prop/badge atlas, persistent Tailor hands',
+    'Landscape touch HUD: D-pad (hold-to-walk), interact/satchel, minimap + full map, pause, settings, left-handed mirror, TR/EN',
+    'AudioManager (Web Audio buses, unlock, crossfade, suspend/resume, spatial emitter) + procedural bank',
+    'SaveManager: IndexedDB→localStorage→memory probe, A/B slots, revision, checksum, read-back, migrations, export/import with confirmation',
+    'Quality profiles (low/medium/high/auto), DPR clamp, 30fps cap on low, context loss/restore, background suspend',
+    'Debug panel (?debug=1) and QA probe (?qa=1)',
+  ],
+  2: [
+    'CardDef/CardInstance registry, data-driven upgrade patches, card text derived from effect parameters (TR/EN)',
+    'Central EffectResolver (14 opcodes incl. conditional), status lifecycle (Frayed/Slack/Taut/Splinters), damage pipeline (Taut→Slack→Frayed→Block→helper share→HP→thorns)',
+    'CombatService: 3 energy / 5 draw / hand cap 10, draw/discard/exhaust/powers piles, deterministic shuffle, turn lifecycle, enemy action queue, intents with exact previews, victory/defeat exact-once',
+    'Tailor: Thread resource (start 1, cap 5), starter deck (Snip×4, Patch×4, Running Stitch, Stitch Doll), Stitch Doll helper (damage sharing, end-of-turn snip, repair, command), 14-card reward pool + Tangle status + Moth-Eaten curse',
+    'Storage Halls production enemies: Patched Rabbit 32, Wooden Sentry 38, Tin Mouse 24 — distinct AI/intents; 7 encounter templates (single/dual/triple, early/mid/late) bound per combat room by seed',
+    'RewardAuthority: seeded canonical 3-card offer, pick or Skip, exact-once ledger, tile completion',
+    'Persistent corridor-to-combat: idle billboard enemies in rooms, physical camera approach to a kneeling staging pose, enemies step into line, HUD swap, dealt hand; return to the same tile on foot',
+    'ActorStage billboards: idle bob, lunge, hit flash, defeat fade/shrink, shadow squash, helper billboard',
+    'Mobile combat HUD: HP/Block/Energy/Thread/statuses, enemy HP/Block/intent/statuses, piles + viewers, tap-preview-target, drag-and-drop, explanatory invalid feedback, End Turn, turn banners',
+    'Combat presentation timeline: deal/play/discard animations, damage numbers, block absorb, Cut slash FX, hands recoil, screen shake, hurt vignette, victory/defeat; reduced motion/flashes and 1×/1.5×/2× never change results',
+    'Original card illustrations (20) and enemy/helper sprites (4); combat music + 25 new SFX ids',
+    'Save schema 2 + migration 1→2 (real Phase 01 export), mid-combat / mid-action / pending-reward resume',
+  ],
+};
+const PHASE_META = {
+  1: { name: '3D Dungeon Foundation', next: 'PHASE 02 — Tactical Combat Engine', video: 'phase01_walk_turn_backtrack.webm' },
+  2: { name: 'Tactical Combat Engine', next: 'PHASE 03 — Salvage & Inventory', video: 'phase02_corridor_combat_reward.webm' },
+};
+const PM = PHASE_META[manifest0.phase];
 fs.mkdirSync(REL, { recursive: true });
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/content_manifest.json'), 'utf8'));
@@ -33,7 +74,7 @@ const seedAudit = JSON.parse(fs.readFileSync(path.join(root, 'tests/output/seed-
 const allGreen = unit.failed === 0 && vt.status === 0 && br.failed === 0 && cv.status === 0;
 const status = {
   phase: 1,
-  name: '3D Dungeon Foundation',
+  name: PM.name,
   buildVersion: pkg.version,
   contentSchemaVersion: manifest.schemaVersion,
   contentVersion: manifest.contentVersion,
@@ -41,27 +82,14 @@ const status = {
   generatorVersion: 1,
   three: JSON.parse(fs.readFileSync(path.join(root, 'node_modules/three/package.json'), 'utf8')).version,
   completed: allGreen,
-  completedSystems: [
-    'Vite project, pinned three.js, offline standalone packer (classic IIFE, inline CSS)',
-    'App/SceneFlow, GameController command pipeline, EventBus, InputRouter layers',
-    'Serializable RunState, deterministic sfc32 RNG with derived streams',
-    'Seeded square-grid generator with B1 quota, loops, branches, dead ends, sealed boss gate, validation & deterministic retry',
-    'Seed+coordinate room/decor binding (exploration-order independent)',
-    'DungeonGridService traversal + fog-of-war',
-    'Three.js modular world: floors/walls/ceilings, posts/beams, door thresholds (5 door styles), route badges, 18 Storage Halls decor types',
-    'RenderBridge: perspective camera at world coordinates, eased tile moves, 90° yaw turns, head bob/sway/FOV offsets, bump, lantern light pool, door tap picking',
-    'Procedural art generators: 9 seamless surfaces, 30-sprite prop/badge atlas, persistent Tailor hands',
-    'Landscape touch HUD: D-pad (hold-to-walk), interact/satchel, minimap + full map, pause, settings, left-handed mirror, TR/EN',
-    'AudioManager (Web Audio buses, unlock, crossfade, suspend/resume, spatial emitter) + procedural bank: 2 music, 1 ambience, 11 SFX ids / 21 variants',
-    'SaveManager: IndexedDB→localStorage→memory probe, A/B slots, revision, checksum, read-back, migration 0→1, export/import with confirmation',
-    'Quality profiles (low/medium/high/auto), DPR clamp, 30fps cap on low, context loss/restore, background suspend',
-    'Debug panel (?debug=1) and QA probe (?qa=1)',
-  ],
+  completedSystems: Object.entries(PHASE_SYSTEMS).filter(([k]) => Number(k) <= manifest0.phase).flatMap(([k, v]) => v.map((x) => `P${String(k).padStart(2, '0')}: ${x}`)),
   openIssues: [
     'Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).',
     'Audio playback was exercised only as API/unlock state in headless Chromium; real listening NOT RUN.',
     'Storage Halls decor at 18/25 (25 required by Phase 04 scope).',
-    'Combat/elite/cache/event/safe/workshop rooms are explorable but sealed; their content arrives in Phases 02–05.',
+    'Elite/cache/event/safe/workshop rooms are explorable but sealed; their content arrives in Phases 03–05. Enemy parts/salvage and materials are Phase 03.',
+    'Phase 02 encounters: 7 of the 16 Storage Halls templates (remaining templates, 5 more normals, Toy Captain and the Keeper are Phase 04).',
+    'Balance numbers come from an automated greedy bot (tests/output/balance.json), not from human playtests.',
     'Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds.',
   ],
   testStatus: {
@@ -71,7 +99,7 @@ const status = {
     generatorSeeds: { seeds: seedAudit.seeds.length, failed: seedAudit.seeds.filter((s) => !s.ok).length },
     physicalDevice: 'NOT RUN',
   },
-  nextPhase: 'PHASE 02 — Tactical Combat Engine',
+  nextPhase: PM.next,
   generatedAt: new Date().toISOString(),
 };
 fs.writeFileSync(path.join(root, 'docs/PHASE_STATUS.json'), JSON.stringify(status, null, 2));
@@ -136,7 +164,9 @@ ${(ev.moveFrames || []).map((f) => `| ${f.i} | ${f.animating} | ${f.camera.x} | 
 
 Screenshots at 2× DPR take longer than one 0.44 s move under software GL, so only the first captured frame is mid-move; the camera probe confirms interpolation (value strictly between tiles). For continuous motion see the recorded video and \`motion_strip_from_video_4fps.png\` (12 consecutive frames at 4 fps from the same session).
 
-Route walked by touch to the Keeper's Gate (seed AYG-P01): ${br.pathLog.length} tile moves, camera verified at \`tile×4 m\` after each arrival.
+Route walked by touch to the Keeper's Gate (seed ${br.seeds?.MAIN?.seed || '-'}): ${br.pathLog.length} tile moves, camera verified at \`tile×4 m\` after each arrival.
+
+${combatSection()}
 
 ## 6. Viewports & input
 
@@ -175,7 +205,8 @@ Physical Android FPS/thermal/memory: **NOT RUN**.
 ## 10. Screenshots (real runtime captures)
 
 ${shotList.map((f) => `- \`screens/${f}\``).join('\n')}
-- \`phase01_walk_turn_backtrack.webm\` — recorded browser session: walking, turning at forks, turning around and backtracking.
+- \`${PM.video}\` — recorded browser session (real runtime).
+- \`motion_strip_from_video.png\` — 12 evenly spaced frames from that recording.
 
 ## 11. Known issues
 
@@ -185,7 +216,7 @@ ${br.results.filter((r) => r.status !== 'passed').map((r) => `- FAILED scenario:
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), qa);
 
 // 7) development report from template
-const tpl = fs.readFileSync(path.join(root, 'docs/phase01/DEVELOPMENT_REPORT.template.md'), 'utf8');
+const tpl = fs.readFileSync(path.join(root, 'docs/phase${PP}/DEVELOPMENT_REPORT.template.md'), 'utf8');
 const report = tpl
   .replace(/\{\{VERSION\}\}/g, pkg.version)
   .replace(/\{\{CONTENT\}\}/g, manifest.contentVersion)
@@ -197,8 +228,8 @@ const report = tpl
   .replace(/\{\{SIZE\}\}/g, `${(fs.statSync(path.join(REL, `TheForgottenWorkshop_${P}_Standalone.html`)).size / 1024).toFixed(0)} KiB`)
   .replace(/\{\{PERF\}\}/g, `${perf.frameMsAvg} ms avg / ${perf.drawCalls} draw calls / ${perf.triangles} triangles (SwiftShader software GL, not a phone)`);
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Report.md`), report);
-fs.copyFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), path.join(root, 'docs/phase01/QA_Report.md'));
-fs.copyFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Report.md`), path.join(root, 'docs/phase01/Report.md'));
+fs.copyFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), path.join(DOCS, 'QA_Report.md'));
+fs.copyFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Report.md`), path.join(DOCS, 'Report.md'));
 
 // 8) visual evidence zip
 const evDir = path.join(root, 'tests/browser/output');
@@ -206,9 +237,11 @@ const evZip = path.join(REL, `TheForgottenWorkshop_${P}_VisualEvidence.zip`);
 fs.rmSync(evZip, { force: true });
 fs.copyFileSync(path.join(root, 'tests/browser/output/../../output/seed-audit.json'), path.join(evDir, 'seed-audit.json'));
 // Consecutive real frames from the recorded session (walk + turn segment), 4 fps contact sheet.
-const strip = sh(`ffmpeg -loglevel error -y -ss 13 -t 3 -i "${evDir}/phase01_walk_turn_backtrack.webm" -vf "fps=4,scale=640:-1,tile=4x3" -frames:v 1 "${evDir}/motion_strip_from_video_4fps.png"`);
+const dur = parseFloat(sh(`ffprobe -v error -show_entries format=duration -of csv=p=0 "${evDir}/${PM.video}"`).stdout) || 30;
+const strip = sh(`ffmpeg -loglevel error -y -i "${evDir}/${PM.video}" -vf "fps=${(12 / dur).toFixed(4)},scale=640:-1,tile=4x3" -frames:v 1 "${evDir}/motion_strip_from_video.png"`);
 if (strip.status !== 0) console.warn('ffmpeg strip skipped:', strip.stderr);
-execSync(`cd "${evDir}" && zip -qr "${evZip}" screens phase01_walk_turn_backtrack.webm results.json seed-audit.json ${fs.existsSync(path.join(evDir, 'motion_strip_from_video_4fps.png')) ? 'motion_strip_from_video_4fps.png' : ''}`);
+if (fs.existsSync(path.join(root, 'tests/output/balance.json'))) fs.copyFileSync(path.join(root, 'tests/output/balance.json'), path.join(evDir, 'balance.json'));
+execSync(`cd "${evDir}" && zip -qr "${evZip}" screens ${PM.video} results.json seed-audit.json ${fs.existsSync(path.join(evDir, 'balance.json')) ? 'balance.json' : ''} ${fs.existsSync(path.join(evDir, 'motion_strip_from_video.png')) ? 'motion_strip_from_video.png' : ''}`);
 
 // 9) source zip (no node_modules, dist, release archives, outputs)
 const srcZip = path.join(REL, `TheForgottenWorkshop_${P}_Source.zip`);
@@ -218,3 +251,24 @@ execSync(`cd "${root}" && zip -qr "${srcZip}" ${include.join(' ')} -x '*/node_mo
 console.log('Release written to', path.relative(root, REL));
 for (const f of fs.readdirSync(REL)) console.log(' -', f, (fs.statSync(path.join(REL, f)).size / 1024).toFixed(0), 'KiB');
 console.log('All gates green:', allGreen);
+
+function combatSection() {
+  const balPath = path.join(root, 'tests/output/balance.json');
+  if (manifest0.phase < 2 || !fs.existsSync(balPath)) return '';
+  const bal = JSON.parse(fs.readFileSync(balPath, 'utf8'));
+  const frames = br.evidence.p2_approachFrames || [];
+  return `### Corridor-to-combat approach (camera probe, consecutive samples)
+
+| # | state | camera x | camera z | eye height |
+|---|---|---|---|---|
+${frames.map((f, i) => `| ${i} | ${f.state} | ${f.camera.x} | ${f.camera.z} | ${f.eye.toFixed(3)} |`).join('\n')}
+
+### Combat balance (automated greedy bot, Tailor starter deck, full HP, 60 seeds per encounter)
+
+| Encounter | Tier | Enemies | Win rate | Avg HP left (of 72) | Avg turns |
+|---|---|---|---|---|---|
+${Object.entries(bal).map(([k, v]) => `| ${k} | ${v.tier} | ${v.enemies} | ${(v.winRate * 100).toFixed(0)}% | ${v.avgHpLeft} | ${v.avgTurns} |`).join('\n')}
+
+Browser test seeds (chosen deterministically by \`scripts/find-test-seeds.mjs\` from real generator output): \`${JSON.stringify(br.seeds || {})}\`
+`;
+}

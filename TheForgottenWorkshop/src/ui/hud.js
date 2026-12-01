@@ -88,7 +88,7 @@ export class ExplorationHud {
       const badge = interaction.type === 'gate' ? 'badge_boss' : interaction.kindDef.badgeArt;
       this.#setBadge(badge);
       this.promptTitle.textContent = interaction.type === 'gate' ? t('gate.keeper.name') : t(`room.${kind}.name`);
-      this.promptSub.textContent = interaction.type === 'gate' ? t('gate.sealed.short') : (interaction.kindDef.availablePhase > 1 ? t('room.locked.short', { phase: String(interaction.kindDef.availablePhase).padStart(2, '0') }) : t('room.explore.short'));
+      this.promptSub.textContent = interaction.type === 'gate' ? t('gate.sealed.short') : interaction.resolved && kind === 'combat' ? t('room.combat.cleared') : (interaction.kindDef.availablePhase > 1 ? t('room.locked.short', { phase: String(interaction.kindDef.availablePhase).padStart(2, '0') }) : t('room.explore.short'));
       this.prompt.classList.remove('hidden');
     } else this.prompt.classList.add('hidden');
   }

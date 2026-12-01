@@ -98,6 +98,32 @@ export const SFX_BANK = {
     const base = [392, 349, 440][v];
     bell(am, out, t, base, 0.32, 2.4, [1, 2.76, 5.4, 8.93]);
   } },
+  // ---- combat (Phase 02)
+  combat_start: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 110, type: 'sawtooth', gain: 0.12, attack: 0.02, decay: 0.6, slideTo: 82 }); [220, 233, 330].forEach((f, i) => bell(am, out, t + 0.05 + i * 0.09, f, 0.12, 0.8, [1, 2.4, 4.1])); } },
+  turn_bell: { variants: 1, play(am, out, v, t) { bell(am, out, t, 784, 0.12, 0.9); bell(am, out, t + 0.08, 1175, 0.08, 0.7); } },
+  card_draw: { variants: 2, play(am, out, v, t) { noiseBurst(am, out, t, { freq: v ? 3400 : 2900, q: 1.5, gain: 0.12, attack: 0.01, decay: 0.07 }); } },
+  card_shuffle: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 6; i++) noiseBurst(am, out, t + i * 0.035, { freq: 2600 + i * 120, q: 1.2, gain: 0.08, decay: 0.04 }); } },
+  card_play: { variants: 2, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 1800, sweepTo: v ? 4200 : 3600, q: 1, gain: 0.16, attack: 0.02, decay: 0.12 }); } },
+  card_discard: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 2400, sweepTo: 900, q: 1, gain: 0.1, attack: 0.02, decay: 0.16 }); } },
+  slash_cut: { variants: 3, play(am, out, v, t) { noiseBurst(am, out, t, { freq: [5200, 4600, 5800][v], sweepTo: 1800, q: 2.4, gain: 0.32, attack: 0.004, decay: 0.12 }); tone(am, out, t, { freq: [1900, 2100, 1700][v], type: 'triangle', gain: 0.05, decay: 0.08, slideTo: 900 }); } },
+  hit_impact: { variants: 2, play(am, out, v, t) { tone(am, out, t, { freq: v ? 140 : 120, gain: 0.45, decay: 0.12, slideTo: 60 }); noiseBurst(am, out, t, { freq: 700, q: 1, gain: 0.3, decay: 0.08 }); } },
+  thorns: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 3; i++) noiseBurst(am, out, t + i * 0.03, { freq: 3800, q: 6, gain: 0.12, decay: 0.03 }); } },
+  player_hurt: { variants: 2, play(am, out, v, t) { tone(am, out, t, { freq: v ? 90 : 78, gain: 0.6, decay: 0.2, slideTo: 42 }); noiseBurst(am, out, t, { freq: 420, type: 'lowpass', q: 0.7, gain: 0.4, decay: 0.16 }); } },
+  block_hit: { variants: 1, play(am, out, v, t) { [512, 769, 1043].forEach((f) => tone(am, out, t, { freq: f, type: 'triangle', gain: 0.07, decay: 0.22 })); noiseBurst(am, out, t, { freq: 1500, q: 2, gain: 0.15, decay: 0.05 }); } },
+  block_gain: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 600, sweepTo: 1400, q: 0.8, gain: 0.14, attack: 0.03, decay: 0.15 }); tone(am, out, t + 0.04, { freq: 392, type: 'triangle', gain: 0.06, decay: 0.2 }); } },
+  status_debuff: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 330, type: 'sine', gain: 0.1, decay: 0.3, slideTo: 196 }); } },
+  status_buff: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 262, type: 'sine', gain: 0.1, decay: 0.28, slideTo: 440 }); } },
+  thread_gain: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 988, type: 'triangle', gain: 0.06, decay: 0.12, slideTo: 1319 }); } },
+  helper_summon: { variants: 1, play(am, out, v, t) { [523, 659, 784].forEach((f, i) => bell(am, out, t + i * 0.07, f, 0.1, 0.6)); } },
+  helper_snip: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 6000, sweepTo: 2500, q: 3, gain: 0.18, decay: 0.06 }); } },
+  helper_break: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 900, sweepTo: 300, q: 0.8, gain: 0.25, decay: 0.3 }); } },
+  heal: { variants: 1, play(am, out, v, t) { [659, 880].forEach((f, i) => bell(am, out, t + i * 0.08, f, 0.08, 0.6)); } },
+  enemy_whoosh: { variants: 2, play(am, out, v, t) { noiseBurst(am, out, t, { freq: v ? 500 : 420, sweepTo: 1800, q: 0.7, gain: 0.22, attack: 0.08, decay: 0.12 }); } },
+  enemy_defeat: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 330, type: 'square', gain: 0.05, decay: 0.5, slideTo: 82 }); noiseBurst(am, out, t + 0.05, { freq: 1200, sweepTo: 200, q: 0.8, gain: 0.2, attack: 0.02, decay: 0.4 }); } },
+  victory: { variants: 1, play(am, out, v, t) { [523, 659, 784, 1047].forEach((f, i) => bell(am, out, t + i * 0.12, f, 0.18, 1.4)); tone(am, out, t + 0.5, { freq: 262, type: 'triangle', gain: 0.1, attack: 0.05, decay: 1.2 }); } },
+  defeat: { variants: 1, play(am, out, v, t) { [392, 330, 262, 196].forEach((f, i) => bell(am, out, t + i * 0.25, f, 0.14, 1.6, [1, 2.76, 5.4])); } },
+  error_buzz: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 150, type: 'square', gain: 0.06, decay: 0.12 }); tone(am, out, t + 0.1, { freq: 130, type: 'square', gain: 0.06, decay: 0.12 }); } },
+  reward_pick: { variants: 1, play(am, out, v, t) { [784, 988, 1319].forEach((f, i) => bell(am, out, t + i * 0.06, f, 0.12, 0.8)); } },
 };
 
 // ---------------------------------------------------------------- music (scheduled sequencers)
@@ -180,7 +206,28 @@ function composeMenu() {
   return notes;
 }
 
+function composeCombat() {
+  // E minor, driving 8ths: low ostinato + music-box stabs; distinct from exploration/menu.
+  const bars = 8;
+  const notes = new Array(bars * 8).fill(null);
+  const bass = [40, 40, 47, 40, 43, 40, 47, 45];
+  const prog = [[64, 67, 71], [60, 64, 67], [62, 66, 69], [59, 63, 66]];
+  for (let b = 0; b < bars; b++) {
+    for (let i = 0; i < 8; i++) notes[b * 8 + i] = [[bass[i] + (b % 4 === 3 ? -2 : 0), i % 2 ? 0.45 : 0.75, 0.5]];
+    const ch = prog[b % 4];
+    notes[b * 8 + 2].push(...ch.map((n) => [n + 12, 0.5, 0.6]));
+    notes[b * 8 + 5].push([ch[2] + 12, 0.6, 0.5]);
+    if (b % 2) notes[b * 8 + 7].push([ch[1] + 24, 0.45, 0.4]);
+  }
+  return notes;
+}
+function combatVoice(am, out, t, f, vel, len) {
+  if (f < 120) { tone(am, out, t, { freq: f, type: 'sawtooth', gain: 0.045 * vel, attack: 0.005, decay: Math.max(0.12, len * 0.6) }); tone(am, out, t, { freq: f / 2, type: 'sine', gain: 0.1 * vel, attack: 0.005, decay: 0.2 }); }
+  else bell(am, out, t, f, 0.1 * vel, Math.max(0.4, len), [1, 2.0, 3.01]);
+}
+
 export const MUSIC_BANK = {
+  mus_storage_combat: { start: (am, out) => sequencer(am, out, { bpm: 132, bars: 8, notes: composeCombat(), voice: combatVoice, pad: dronePad(28) }) },
   mus_storage_explore: { start: (am, out) => sequencer(am, out, { bpm: 68, bars: 16, notes: composeExploration(), voice: musicBoxVoice, pad: dronePad(45) }) },
   mus_menu: { start: (am, out) => sequencer(am, out, { bpm: 58, bars: 8, notes: composeMenu(), voice: pianoVoice, pad: dronePad(38) }) },
 };

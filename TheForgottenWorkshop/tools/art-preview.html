@@ -4,11 +4,15 @@
 import { buildPropAtlas } from '../assets/generators/props.js';
 import { buildHands } from '../assets/generators/hands.js';
 import { SURFACE_GENERATORS } from '../assets/generators/textures.js';
+import { buildEnemyAtlas } from '../assets/generators/enemies.js';
+import { renderCardArt, CARD_ART_IDS } from '../assets/generators/cardArt.js';
 const out = document.getElementById('out');
 const which = new URLSearchParams(location.search).get('w') || 'atlas';
 const t0 = performance.now();
 if (which === 'atlas') { const a = buildPropAtlas(1536); a.canvas.style.width='900px'; out.appendChild(a.canvas); }
 if (which === 'hands') { const h = buildHands(512); for (const c of [h.left,h.right]) { c.style.width='420px'; out.appendChild(c);} }
+if (which === 'enemies') { const a = buildEnemyAtlas(1024); a.canvas.style.width='800px'; out.appendChild(a.canvas); }
+if (which === 'cards') { for (const id of CARD_ART_IDS) { const t = id.includes('_st_')?'status':id.includes('_cu_')?'curse':/snip|slash|stitch$|whip|ripper|unravel|running/.test(id)?'attack':/taut|pincushion/.test(id)?'power':'skill'; const c = renderCardArt(id, t, 240); c.style.width='200px'; out.appendChild(c);} }
 if (which === 'tex') { for (const [k,f] of Object.entries(SURFACE_GENERATORS)) { const c=f(256); c.title=k; out.appendChild(c);} }
 document.title = 'done ' + Math.round(performance.now()-t0);
 </script></body></html>

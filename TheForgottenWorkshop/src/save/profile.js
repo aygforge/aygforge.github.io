@@ -23,7 +23,7 @@ export function createProfile(now = 0) {
     profileId: 'p_' + now.toString(36),
     createdAt: now,
     settings: { ...DEFAULT_SETTINGS },
-    meta: { objectives: {}, stats: { expeditionsStarted: 0, stepsTotal: 0 } },
+    meta: { objectives: {}, stats: { expeditionsStarted: 0, stepsTotal: 0, defeats: 0, combatsWon: 0 } },
     ledger: { claims: {} },
     run: null,
     debugProfile: false,

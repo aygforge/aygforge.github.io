@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { SURFACE_GENERATORS } from '../../assets/generators/textures.js';
 import { buildPropAtlas } from '../../assets/generators/props.js';
 import { buildHands } from '../../assets/generators/hands.js';
+import { buildEnemyAtlas } from '../../assets/generators/enemies.js';
 
 export class AssetRegistry {
   constructor(profile, maxAnisotropy = 1) {
@@ -24,6 +25,9 @@ export class AssetRegistry {
     const atlas = buildPropAtlas(this.profile.atlasTex);
     this.atlas = { texture: this.#tex(atlas.canvas, false), rects: atlas.rects };
     this.hands = buildHands(this.profile.handsTex);
+    const ea = buildEnemyAtlas(Math.min(2048, this.profile.atlasTex));
+    this.enemyAtlas = { texture: this.#tex(ea.canvas, false), rects: ea.rects };
+    this.shadowTex = this.#tex(radialShadow(128), false);
     this.buildMs = performance.now() - t0;
     return this;
   }
@@ -48,10 +52,25 @@ export class AssetRegistry {
     return r;
   }
   has(id) { return this.textures.has(id) || (this.atlas && id in this.atlas.rects); }
-  markAllDirty() { for (const t of this.textures.values()) t.needsUpdate = true; if (this.atlas) this.atlas.texture.needsUpdate = true; }
+  markAllDirty() { for (const t of this.textures.values()) t.needsUpdate = true; if (this.atlas) this.atlas.texture.needsUpdate = true; if (this.enemyAtlas) this.enemyAtlas.texture.needsUpdate = true; if (this.shadowTex) this.shadowTex.needsUpdate = true; }
   dispose() {
     for (const t of this.textures.values()) t.dispose();
     this.atlas?.texture.dispose();
+    this.enemyAtlas?.texture.dispose();
+    this.shadowTex?.dispose();
     this.textures.clear();
   }
+}
+
+function radialShadow(px) {
+  const c = document.createElement('canvas');
+  c.width = c.height = px;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2);
+  gr.addColorStop(0, 'rgba(8,4,2,0.75)');
+  gr.addColorStop(0.6, 'rgba(8,4,2,0.35)');
+  gr.addColorStop(1, 'rgba(8,4,2,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, px, px);
+  return c;
 }

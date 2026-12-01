@@ -5,10 +5,10 @@ import { EventBus } from '../../src/core/events.js';
 import { SaveManager } from '../../src/save/saveManager.js';
 import { MemoryBackend } from '../../src/save/backends.js';
 import { createProfile, validateProfile } from '../../src/save/profile.js';
-import { findPath, dirsToCommands, turnTo } from '../fixtures/pathing.js';
+import { findPath, dirsToCommands, turnTo, resolveCombatRooms } from '../fixtures/pathing.js';
 
 async function newSave(be) {
-  const sm = new SaveManager({ backends: [be], schemaVersion: 1, contentVersion: 'it', validatePayload: validateProfile });
+  const sm = new SaveManager({ backends: [be], schemaVersion: 2, contentVersion: 'it', validatePayload: validateProfile });
   await sm.init();
   return sm;
 }
@@ -21,6 +21,7 @@ describe('integration: explore -> save at every commit -> kill -> resume -> obje
     profile.run = createRun({ seed: 'IT-RESUME', now: 1 });
     const events = new EventBus();
     let ctl = new GameController({ run: profile.run, events });
+    resolveCombatRooms(profile.run, ctl.topology);
     const commits = [];
     events.on('domain:commit', () => commits.push(sm.save(profile)));
     const topo = ctl.topology;

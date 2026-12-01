@@ -78,3 +78,8 @@ export function findCycle(topo) {
   }
   return null;
 }
+
+/** TEST SETUP: mark every combat room resolved so traversal-only tests can walk anywhere. */
+export function resolveCombatRooms(run, topo) {
+  run.resolvedRooms = topo.rooms.filter((r) => r.kind === 'combat').map((r) => r.id);
+}

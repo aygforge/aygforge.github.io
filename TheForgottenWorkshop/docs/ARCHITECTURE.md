@@ -52,3 +52,25 @@ touch / keyboard / world tap
 | 10 Meta | `profile.meta`, `profile.ledger.claims`, run-vs-profile save scopes |
 | 12 Audio/polish | `AudioManager` buses + replaceable bank IDs; quality profiles |
 | 13 Android | `BrowserPlatform` surface (fullscreen, orientation, lifecycle, storage, files) → Capacitor adapter |
+
+## Phase 02 — combat in the same pipeline
+
+```
+HUD tap/drag ──► App.combatCommand ──► InputRouter('combat' top) ──► GameController.dispatch(PLAY_CARD|END_TURN|CHOOSE_REWARD|SKIP_REWARD)
+                                                                     │ validatePlay (pure)  → reject = no mutation, 'command:rejected'
+                                                                     │ CombatService → EffectResolver (single interpreter) → events[]
+                                                                     │ victory → ledger + RewardAuthority.offer (exact-once) / defeat → run.status
+                                                                     └► 'combat:batch' + 'domain:commit' (save)
+'combat:batch' ──► CombatPresenter (timed replay of events; display advanced from payloads; re-synced to RunState at the end)
+```
+
+* **Entering combat** is part of the traversal command: arriving on an unresolved combat tile commits the pose AND the new
+  `run.combat` in the same command. Presentation: `RenderBridge.animateCombatEntry` walks the camera through the door to
+  the staging pose while `ActorStage.beginCombat` walks the idle billboards into a line; the HUD swap and card deal happen
+  when the camera arrives.
+* **Atomic enemy turn**: `END_TURN` resolves the whole enemy action queue in one commit; the presenter only replays it.
+  Killing the app mid-animation reloads the committed state — damage/actions are never re-executed.
+* **Exactly-once**: `combat.status` gates victory/defeat; `run.ledgers.combats[room]` and `run.ledgers.rewards[id]` gate
+  reward creation/claiming; `run.resolvedRooms` gates re-entering a cleared room.
+* **Phase 03 hooks**: damage events carry `dmgType` (cut/impact/mechanical/neutral/thorns); EnemyDef has `parts`/`loot`
+  (null until Phase 03); RewardAuthority already models pending records with revisions.

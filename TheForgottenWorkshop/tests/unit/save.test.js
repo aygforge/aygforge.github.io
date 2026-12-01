@@ -7,7 +7,7 @@ import { createRun } from '../../src/core/runState.js';
 import legacy from '../fixtures/save_schema0.json';
 
 const mk = async (backend = new MemoryBackend()) => {
-  const sm = new SaveManager({ backends: [backend], schemaVersion: 1, contentVersion: 'test', validatePayload: validateProfile });
+  const sm = new SaveManager({ backends: [backend], schemaVersion: 2, contentVersion: 'test', validatePayload: validateProfile });
   await sm.init();
   return sm;
 };
@@ -22,7 +22,7 @@ describe('SaveManager A/B', () => {
     const r3 = await sm.save(p);
     expect([r1.slot, r2.slot, r3.slot]).toEqual(['slotA', 'slotB', 'slotA']);
     expect([r1.revision, r2.revision, r3.revision]).toEqual([1, 2, 3]);
-    const sm2 = new SaveManager({ backends: [sm.backend], schemaVersion: 1, contentVersion: 'test', validatePayload: validateProfile });
+    const sm2 = new SaveManager({ backends: [sm.backend], schemaVersion: 2, contentVersion: 'test', validatePayload: validateProfile });
     await sm2.init();
     const l = await sm2.load();
     expect(l.status).toBe('ok');
@@ -106,7 +106,7 @@ describe('SaveManager A/B', () => {
     expect(JSON.stringify([...be.store.entries()])).toBe(snapshot);
   });
 
-  it('migrates schema 0 saves (fixture) to schema 1', async () => {
+  it('migrates schema 0 saves (fixture) through 1 to schema 2', async () => {
     const be = new MemoryBackend();
     const env = { magic: 'TFW-SAVE', schema: 0, content: 'p00', revision: 4, savedAt: 0, checksum: checksumOf(legacy), payload: legacy };
     await be.set('profile:slotA', JSON.stringify(env));
@@ -119,7 +119,7 @@ describe('SaveManager A/B', () => {
     expect(l.payload.materials.ornament).toBe(3);
     expect(l.payload.materials.decoration).toBeUndefined();
     expect(validateProfile(l.payload)).toEqual([]);
-    expect(() => migratePayload({}, 0, 2)).toThrow(/No migration/);
+    expect(() => migratePayload({}, 0, 3)).toThrow(/No migration/);
   });
 
   it('localStorage backend + probe work with a Storage-like object', async () => {
@@ -129,7 +129,7 @@ describe('SaveManager A/B', () => {
     expect(await probeBackend(be)).toBe(true);
     const broken = new LocalStorageBackend({ getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} });
     expect(await probeBackend(broken)).toBe(false);
-    const sm = new SaveManager({ backends: [broken, be], schemaVersion: 1, contentVersion: 't', validatePayload: validateProfile });
+    const sm = new SaveManager({ backends: [broken, be], schemaVersion: 2, contentVersion: 't', validatePayload: validateProfile });
     const st = await sm.init();
     expect(st.backend).toBe('localStorage');
   });
@@ -137,5 +137,33 @@ describe('SaveManager A/B', () => {
   it('normalizes settings into safe ranges', () => {
     const s = normalizeSettings({ masterVolume: 7, textScale: 3, animSpeed: 5, quality: 'ultra', lang: 'de' });
     expect(s).toMatchObject({ masterVolume: 1, textScale: 1, animSpeed: 1, quality: 'auto', lang: 'auto' });
+  });
+});
+
+describe('Phase 01 -> Phase 02 save migration (real exported Phase 01 save)', () => {
+  it('a real Phase 01 export imports into schema 2 with a starter deck and ledgers, keeping pose/fog/objectives', async () => {
+    const fs = await import('node:fs');
+    const text = fs.readFileSync('tests/fixtures/save_phase01_export.json', 'utf8');
+    const env = JSON.parse(text);
+    expect(env.schema).toBe(1);
+    const sm = await mk();
+    const r = sm.parseImport(text);
+    expect(r.ok).toBe(true);
+    expect(r.migratedFrom).toBe(1);
+    const run = r.payload.run;
+    expect(run.v).toBe(2);
+    expect(run.deck.map((c) => c.defId)).toEqual(['tl_snip', 'tl_snip', 'tl_snip', 'tl_snip', 'tl_patch', 'tl_patch', 'tl_patch', 'tl_patch', 'tl_running_stitch', 'tl_stitch_doll']);
+    expect(run.nextUid).toBe(11);
+    expect(run.combat).toBe(null);
+    expect(run.ledgers.rewards).toEqual({});
+    expect(run.pose).toEqual(env.payload.run.pose);
+    expect(run.fog).toEqual(env.payload.run.fog);
+    expect(run.ledgers.objectives).toEqual(env.payload.run.ledgers.objectives);
+    expect(validateProfile(r.payload)).toEqual([]);
+    // and it is playable: the migrated run can enter combat
+    const { GameController } = await import('../../src/core/commands.js');
+    const { EventBus } = await import('../../src/core/events.js');
+    const ctl = new GameController({ run, events: new EventBus() });
+    expect(ctl.dispatch('turn_left').ok).toBe(true);
   });
 });

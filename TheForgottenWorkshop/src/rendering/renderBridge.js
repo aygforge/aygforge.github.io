@@ -3,6 +3,8 @@
 // Nothing in here can change gameplay results.
 import * as THREE from 'three';
 import { WorldBuilder, WORLD, tileCenter, yawOf, dirVec } from './worldBuilder.js';
+import { ActorStage, COMBAT_STAGE } from './actorStage.js';
+export { COMBAT_STAGE };
 import { AssetRegistry } from './assetRegistry.js';
 import { FrameMonitor } from '../engine/quality.js';
 
@@ -19,7 +21,7 @@ export class RenderBridge {
     this.onFatal = onFatal;
     this.settings = { reducedMotion: false, animSpeed: 1, screenShake: true };
     this.monitor = new FrameMonitor(120);
-    this.view = { x: 0, z: 0, yaw: 0, bob: 0, sway: 0, fovKick: 0, nudge: 0 };
+    this.view = { x: 0, z: 0, yaw: 0, bob: 0, sway: 0, fovKick: 0, nudge: 0, eye: WORLD.EYE, pitch: -0.02 };
     this.tween = null;
     this.motionListeners = new Set();
     this.lastFrameAt = 0;
@@ -73,6 +75,7 @@ export class RenderBridge {
     this.scene.add(this.pickGroup);
     this.assets = new AssetRegistry(this.profile, renderer.capabilities.getMaxAnisotropy()).build();
     this.builder = new WorldBuilder({ assets: this.assets, decorSet: this.content.decorSet, roomKinds: this.content.roomKinds, profile: this.profile });
+    this.stage = new ActorStage({ scene: this.scene, assets: this.assets, bridge: this });
     this.resize();
   }
 
@@ -118,6 +121,8 @@ export class RenderBridge {
   snapTo(pose) {
     const c = tileCenter(pose.x, pose.y);
     this.view.x = c.x; this.view.z = c.z; this.view.yaw = yawOf(pose.facing);
+    this.view.eye = WORLD.EYE; this.view.pitch = -0.02;
+    this.inCombatStage = false;
     this.tween = null;
     this.pose = { ...pose };
     this.#assignLamps(true);
@@ -156,6 +161,58 @@ export class RenderBridge {
     this.tween = { kind: 'bump', t: 0, dur: this.#dur(0.26), dir, from: { x: this.view.x, z: this.view.z, yaw: this.view.yaw }, to: { x: this.view.x, z: this.view.z, yaw: this.view.yaw }, ease: linear };
   }
 
+  // ------------------------------------------------------------------ combat staging
+  /** Combat stance: camera stops just inside the doorway, kneels slightly and looks at the enemy line. */
+  stagingFor(pose) {
+    const c = tileCenter(pose.x, pose.y);
+    const d = dirVec(pose.facing);
+    return { x: c.x - d.x * COMBAT_STAGE.back, z: c.z - d.z * COMBAT_STAGE.back, eye: COMBAT_STAGE.eye, pitch: COMBAT_STAGE.pitch };
+  }
+
+  /** Physical approach: from the previous tile through the door to the staging point. */
+  animateCombatEntry(from, to) {
+    const st = this.stagingFor(to);
+    this.pose = { ...to };
+    this.inCombatStage = true;
+    this.tween = {
+      kind: 'move', t: 0, dur: this.#dur(1.05),
+      from: { x: this.view.x, z: this.view.z, yaw: this.view.yaw, eye: this.view.eye, pitch: this.view.pitch },
+      to: { x: st.x, z: st.z, yaw: this.view.yaw, eye: st.eye, pitch: st.pitch },
+      ease: easeInOut, combat: 'enter', startedAt: performance.now(),
+    };
+    this.#assignLamps(false);
+    this.#trace('combat_enter', { from, to });
+  }
+
+  /** Stand up and walk from the staging point back to the tile centre (same corridor). */
+  animateCombatExit(pose) {
+    const c = tileCenter(pose.x, pose.y);
+    this.pose = { ...pose };
+    this.inCombatStage = false;
+    this.tween = {
+      kind: 'move', t: 0, dur: this.#dur(0.7),
+      from: { x: this.view.x, z: this.view.z, yaw: this.view.yaw, eye: this.view.eye, pitch: this.view.pitch },
+      to: { x: c.x, z: c.z, yaw: yawOf(pose.facing), eye: WORLD.EYE, pitch: -0.02 },
+      ease: easeInOut, combat: 'exit', startedAt: performance.now(),
+    };
+    this.#trace('combat_exit', { pose });
+  }
+
+  snapCombat(pose) {
+    this.snapTo(pose);
+    const st = this.stagingFor(pose);
+    Object.assign(this.view, { x: st.x, z: st.z, eye: st.eye, pitch: st.pitch });
+    this.inCombatStage = true;
+    this.#applyCamera();
+  }
+
+  /** Screen position (CSS px within the container) of a world point. */
+  project(v3) {
+    const p = v3.clone().project(this.camera);
+    const w = this.container.clientWidth, h = this.container.clientHeight;
+    return { x: (p.x * 0.5 + 0.5) * w, y: (-p.y * 0.5 + 0.5) * h, visible: p.z < 1 && p.z > -1 };
+  }
+
   #trace(kind, data) {
     this.debugTrace.push({ kind, at: Math.round(performance.now()), ...data });
     if (this.debugTrace.length > 50) this.debugTrace.shift();
@@ -165,6 +222,7 @@ export class RenderBridge {
     const tw = this.tween;
     this.tween = null;
     this.view.x = tw.to.x; this.view.z = tw.to.z;
+    if (tw.to.eye !== undefined) { this.view.eye = tw.to.eye; this.view.pitch = tw.to.pitch; }
     // normalise yaw into [-PI, PI) but keep it continuous with the canonical facing
     this.view.yaw = yawOf(this.pose.facing);
     this.view.nudge = 0;
@@ -182,6 +240,10 @@ export class RenderBridge {
       if (tw.kind === 'move') {
         this.view.x = tw.from.x + (tw.to.x - tw.from.x) * k;
         this.view.z = tw.from.z + (tw.to.z - tw.from.z) * k;
+        if (tw.to.eye !== undefined) {
+          this.view.eye = tw.from.eye + (tw.to.eye - tw.from.eye) * k;
+          this.view.pitch = tw.from.pitch + (tw.to.pitch - tw.from.pitch) * k;
+        }
         moving = true;
         this.walkPhase += dt / tw.dur;
       } else if (tw.kind === 'turn') {
@@ -198,16 +260,21 @@ export class RenderBridge {
     this.view.sway += (swayTarget - this.view.sway) * Math.min(1, dt * 12);
     const fovTarget = moving && !rm ? (tw?.backwards ? -1.5 : 2.5) : 0;
     this.view.fovKick += (fovTarget - this.view.fovKick) * Math.min(1, dt * 6);
+    if (this.shakeT > 0) this.shakeT = Math.max(0, this.shakeT - dt * 3.5);
     this.#updateLamps(dt);
     this.#applyCamera();
+    this.stage?.update(dt, this.camera, this.settings);
   }
+
+  shake(amount = 1) { this.shakeT = Math.max(this.shakeT || 0, amount); }
 
   #applyCamera() {
     const v = this.view;
     const fwd = new THREE.Vector3(-Math.sin(v.yaw), 0, -Math.cos(v.yaw));
-    this.camera.position.set(v.x + fwd.x * v.nudge, WORLD.EYE + v.bob * 0.05 - 0.02, v.z + fwd.z * v.nudge);
+    const shake = this.shakeT > 0 && this.settings.screenShake && !this.settings.reducedMotion ? Math.sin(performance.now() / 18) * this.shakeT * 0.035 : 0;
+    this.camera.position.set(v.x + fwd.x * v.nudge + shake, v.eye + v.bob * 0.05 - 0.02, v.z + fwd.z * v.nudge);
     const drift = this.idleDrift && !this.settings.reducedMotion ? Math.sin(performance.now() / 6500) * 0.32 : 0;
-    this.camera.rotation.set(-0.02 + v.bob * 0.006, v.yaw + drift, v.sway * 0.03);
+    this.camera.rotation.set(v.pitch + v.bob * 0.006, v.yaw + drift, v.sway * 0.03 + shake * 0.3);
     const fov = this.baseFov + v.fovKick;
     if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this.camera.updateMatrixWorld();
@@ -337,6 +404,8 @@ export class RenderBridge {
       textures: info.memory.textures,
       pixelRatio: +this.pixelRatio.toFixed(3),
       worldStats: this.world?.stats || null,
+      view: { eye: +this.view.eye.toFixed(3), pitch: +this.view.pitch.toFixed(3), inCombatStage: !!this.inCombatStage },
+      stage: this.stage ? this.stage.probe() : null,
       assetsBuildMs: Math.round(this.assets.buildMs),
       contextLost: this.contextLost,
     };
@@ -345,6 +414,7 @@ export class RenderBridge {
   dispose() {
     this.stop();
     this.world?.dispose();
+    this.stage?.dispose();
     this.builder.disposeMaterials();
     this.assets.dispose();
     this.renderer.dispose();
