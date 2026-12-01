@@ -552,7 +552,13 @@ export class CombatHud {
     const cardH = parseFloat(getComputedStyle(this.root).getPropertyValue('--card-h')) || this.hand.clientHeight - 14;
     const cardW = cardH * 0.72;
     const n = ids.length;
-    const spacing = n > 1 ? Math.min(cardW + 6, (zoneW - cardW) / (n - 1)) : 0;
+    // fan: rotation per card shrinks with hand size; the rotated top corners of the outer cards
+    // reach cardH*sin(maxRot) sideways, so that overhang is kept inside the zone (no clipping/overlap)
+    const rotStep = n > 7 ? 0 : n > 6 ? 0.9 : 3; // 8+ cards: flat arc, every pixel goes to the visible strips
+    const maxRot = (rotStep * Math.max(0, n - 1)) / 2;
+    const overhang = Math.ceil(cardH * Math.sin((maxRot * Math.PI) / 180)) + 2;
+    const usable = zoneW - 2 * overhang;
+    const spacing = n > 1 ? Math.min(cardW + 6, (usable - cardW) / (n - 1)) : 0;
     const total = cardW + spacing * Math.max(0, n - 1);
     const x0 = (zoneW - total) / 2;
     const compact = cardH < 128;
@@ -574,7 +580,7 @@ export class CombatHud {
       const left = x0 + i * spacing;
       el.style.left = `${left}px`;
       el.style.zIndex = String(10 + i);
-      el.dataset.rot = String((i - mid) * (n > 6 ? 1.8 : 3));
+      el.dataset.rot = String((i - mid) * rotStep);
       const rest = `translateY(${-(mid - Math.abs(i - mid)) * (n > 6 ? 1.2 : 2.5)}px) rotate(${el.dataset.rot}deg)`;
       if (this.selected !== inst.uid && this.gesture.uid !== inst.uid) el.style.transform = rest;
       el.classList.toggle('unplayable-now', !this.#playable(inst.uid));
