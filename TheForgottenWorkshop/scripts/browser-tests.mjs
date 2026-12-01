@@ -1114,6 +1114,12 @@ for (const vp of LANDSCAPES) {
 
 // ================================================================== PHASE 03 — salvage, inventory & combat UX
 const gst = async (page) => (await probe(page)).gesture;
+/** Wait until the hand's card positions stop moving (CSS left/transform transitions are slow under software GL). */
+async function handSettled(page, timeout = 6000) {
+  const sample = () => page.evaluate(() => [...document.querySelectorAll('.hand-zone .card')].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)}:${Math.round(r.y)}`; }).join(','));
+  let prev = await sample();
+  for (const t0 = Date.now(); Date.now() - t0 < timeout;) { await page.waitForTimeout(300); const cur = await sample(); if (cur === prev) return; prev = cur; }
+}
 const domHash = async (page) => stable(await combatOf(page));
 const previewText = (page) => page.evaluate(() => { const el = document.querySelector('[data-testid=damage-preview]'); return el && !el.classList.contains('hidden') ? el.innerText : null; });
 const minusNums = (txt) => [...(txt || '').matchAll(/[−-](\d+)/g)].map((m) => +m[1]);
@@ -1561,7 +1567,7 @@ for (const vp of LANDSCAPES) {
     const res = {};
     for (const n of [1, 4, 5, 7, 10]) {
       await page.evaluate((k) => window.__TFW__.qaSetHand(k), n);
-      await page.waitForTimeout(500);
+      await handSettled(page);
       const m = await page.evaluate(() => {
         const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
         return { cards: [...document.querySelectorAll('.hand-zone .card')].map(box), btns: ['btn-end-turn', 'energy', 'pile-draw', 'pile-discard', 'pile-exhaust', 'combat-pause'].map((id) => box(document.querySelector(`[data-testid=${id}]`))), iw: innerWidth, ih: innerHeight };
@@ -1576,7 +1582,7 @@ for (const vp of LANDSCAPES) {
       evidence[`p3_hand_${vp.name}_${n}`] = await shot(page, `p3_20_hand_${vp.name}_${n}`);
     }
     await page.evaluate(() => window.__TFW__.qaSetHand(10));
-    await page.waitForTimeout(400);
+    await handSettled(page);
     const c = await combatOf(page);
     for (const e of c.enemies.filter((x) => x.alive)) {
       const cc = await combatOf(page);
