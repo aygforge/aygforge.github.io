@@ -433,9 +433,14 @@ await run('minimap & full map (fog of war, no teleport), satchel shows locked fu
   await page.waitForSelector('[data-testid=inventory-modal]');
   evidence.satchel = await shot(page, '14_satchel_locked');
   const txt = await page.textContent('[data-testid=inventory-modal]');
-  check(/Phase 03/.test(txt) && /Phase 05/.test(txt), 'future systems (materials P03, equipment P05) explicitly shown as locked', txt.slice(0, 200));
+  // Phase 03 contract change (justified): materials are LIVE now (8-slot bag), so only equipment stays locked;
+  // the deck moved to the Satchel's Deck tab. Both facts are asserted, nothing weakened.
+  check(/0\s*\/\s*8/.test(txt) && /Phase 05/.test(txt) && !/Phase 03/.test(txt), 'materials live (0/8 slots), future equipment (P05) explicitly shown as locked', txt.slice(0, 200));
+  await page.tap('[data-testid=inv-tab-deck]');
+  await page.waitForTimeout(100);
+  const txt2 = await page.textContent('[data-testid=inventory-modal]');
   const deckCards = await page.locator('[data-testid=deck-grid] .card').count();
-  check(/10 (cards|kart)/.test(txt) && deckCards === 10, 'real 10-card starter deck listed in the satchel', deckCards);
+  check(/10 (cards|kart)/.test(txt2) && deckCards === 10, 'real 10-card starter deck listed in the satchel (Deck tab)', deckCards);
   await page.tap('[data-testid=modal-close]');
   await page.waitForTimeout(200);
 });
