@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Art Preview</title>
+<style>body{background:#333;margin:0;color:#ddd;font:12px sans-serif} canvas{margin:4px;vertical-align:top;background:repeating-conic-gradient(#555 0 25%,#444 0 50%) 0 0/16px 16px}</style></head>
+<body><div id="out"></div><script type="module">
+import { buildPropAtlas } from '../assets/generators/props.js';
+import { buildHands } from '../assets/generators/hands.js';
+import { SURFACE_GENERATORS } from '../assets/generators/textures.js';
+const out = document.getElementById('out');
+const which = new URLSearchParams(location.search).get('w') || 'atlas';
+const t0 = performance.now();
+if (which === 'atlas') { const a = buildPropAtlas(1536); a.canvas.style.width='900px'; out.appendChild(a.canvas); }
+if (which === 'hands') { const h = buildHands(512); for (const c of [h.left,h.right]) { c.style.width='420px'; out.appendChild(c);} }
+if (which === 'tex') { for (const [k,f] of Object.entries(SURFACE_GENERATORS)) { const c=f(256); c.title=k; out.appendChild(c);} }
+document.title = 'done ' + Math.round(performance.now()-t0);
+</script></body></html>

@@ -1,0 +1,35 @@
+{
+  "id": "storage_halls_decor",
+  "biome": "storage_halls",
+  "targetCount": 25,
+  "phase01Count": 18,
+  "decor": [
+    { "id": "sh_wall_sconce", "builder": "sconce", "anchor": "wall", "span": 1, "weight": 5, "light": true, "art": ["lantern_glow", "sconce_lantern"], "locName": "decor.sh_wall_sconce" },
+    { "id": "sh_shelf_jars", "builder": "shelf", "anchor": "wall", "span": 1, "weight": 4, "art": ["shelf_jars", "shelf_toys"], "locName": "decor.sh_shelf_jars" },
+    { "id": "sh_crate_stack", "builder": "crates", "anchor": "wall", "span": 1, "weight": 5, "art": ["tex_crate"], "locName": "decor.sh_crate_stack" },
+    { "id": "sh_fabric_rolls", "builder": "fabricRolls", "anchor": "wall", "span": 1, "weight": 3, "art": ["tex_fabric"], "locName": "decor.sh_fabric_rolls" },
+    { "id": "sh_teddy", "builder": "cutout", "anchor": "wall", "span": 1, "weight": 3, "art": ["cut_teddy"], "size": [1.0, 1.05], "locName": "decor.sh_teddy" },
+    { "id": "sh_tin_soldier", "builder": "cutout", "anchor": "wall", "span": 1, "weight": 2, "art": ["cut_tin_soldier"], "size": [0.62, 1.45], "locName": "decor.sh_tin_soldier" },
+    { "id": "sh_rocking_horse", "builder": "cutout", "anchor": "wall", "span": 1, "weight": 2, "art": ["cut_rocking_horse"], "size": [1.5, 1.2], "locName": "decor.sh_rocking_horse" },
+    { "id": "sh_dress_form", "builder": "cutout", "anchor": "wall", "span": 1, "weight": 2, "art": ["cut_dress_form"], "size": [0.8, 1.75], "locName": "decor.sh_dress_form" },
+    { "id": "sh_jack_box", "builder": "cutout", "anchor": "wall", "span": 1, "weight": 2, "art": ["cut_jack_box"], "size": [0.7, 1.0], "locName": "decor.sh_jack_box" },
+    { "id": "sh_rag_doll", "builder": "cutout", "anchor": "wall", "span": 1, "weight": 2, "art": ["cut_rag_doll"], "size": [0.75, 0.9], "locName": "decor.sh_rag_doll" },
+    { "id": "sh_painting", "builder": "painting", "anchor": "wallHigh", "span": 1, "weight": 2, "art": ["cut_painting"], "size": [1.1, 0.85], "locName": "decor.sh_painting" },
+    { "id": "sh_pegboard", "builder": "painting", "anchor": "wallHigh", "span": 1, "weight": 2, "art": ["cut_pegboard"], "size": [1.3, 0.9], "locName": "decor.sh_pegboard" },
+    { "id": "sh_stuffing_sacks", "builder": "cutout", "anchor": "corner", "span": 1, "weight": 3, "art": ["cut_sacks"], "size": [1.1, 0.95], "locName": "decor.sh_stuffing_sacks" },
+    { "id": "sh_barrel", "builder": "barrel", "anchor": "corner", "span": 1, "weight": 3, "art": ["tex_crate"], "locName": "decor.sh_barrel" },
+    { "id": "sh_toy_blocks", "builder": "blocks", "anchor": "corner", "span": 1, "weight": 3, "art": ["tex_blocks"], "locName": "decor.sh_toy_blocks" },
+    { "id": "sh_cobweb", "builder": "cobweb", "anchor": "ceilingCorner", "span": 1, "weight": 3, "art": ["cut_cobweb"], "locName": "decor.sh_cobweb" },
+    { "id": "sh_bunting", "builder": "bunting", "anchor": "ceiling", "span": 1, "weight": 2, "art": ["cut_bunting"], "locName": "decor.sh_bunting" },
+    { "id": "sh_marionette", "builder": "hanging", "anchor": "ceiling", "span": 1, "weight": 1, "art": ["cut_marionette"], "size": [0.7, 1.2], "locName": "decor.sh_marionette" }
+  ],
+  "centerpieces": {
+    "cache": { "builder": "chest", "art": ["tex_crate"] },
+    "safe": { "builder": "cutout", "art": ["cut_bedroll"], "size": [1.6, 0.8] },
+    "workshop": { "builder": "workbench", "art": ["tex_crate"] },
+    "event": { "builder": "cutout", "art": ["cut_music_box"], "size": [0.9, 0.95] },
+    "combat": { "builder": "cutout", "art": ["cut_toy_pile"], "size": [1.5, 0.9] },
+    "elite": { "builder": "cutout", "art": ["cut_drum_banner"], "size": [1.2, 1.6] },
+    "entrance": { "builder": "cutout", "art": ["cut_coat_rack"], "size": [0.7, 1.8] }
+  }
+}

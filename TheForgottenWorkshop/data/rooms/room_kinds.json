@@ -1,0 +1,13 @@
+{
+  "roomKinds": [
+    { "id": "entrance", "badgeArt": "badge_entrance", "door": "arch", "availablePhase": 1, "locName": "room.entrance.name", "locDesc": "room.entrance.desc" },
+    { "id": "corridor", "badgeArt": null, "door": null, "availablePhase": 1, "locName": "room.corridor.name", "locDesc": "room.corridor.desc" },
+    { "id": "combat", "badgeArt": "badge_combat", "door": "plank", "availablePhase": 2, "locName": "room.combat.name", "locDesc": "room.combat.desc" },
+    { "id": "elite", "badgeArt": "badge_elite", "door": "painted", "availablePhase": 4, "locName": "room.elite.name", "locDesc": "room.elite.desc" },
+    { "id": "boss", "badgeArt": "badge_boss", "door": "gate", "availablePhase": 4, "locName": "room.boss.name", "locDesc": "room.boss.desc" },
+    { "id": "workshop", "badgeArt": "badge_workshop", "door": "painted", "availablePhase": 4, "locName": "room.workshop.name", "locDesc": "room.workshop.desc" },
+    { "id": "safe", "badgeArt": "badge_safe", "door": "curtain", "availablePhase": 4, "locName": "room.safe.name", "locDesc": "room.safe.desc" },
+    { "id": "cache", "badgeArt": "badge_cache", "door": "plank", "availablePhase": 3, "locName": "room.cache.name", "locDesc": "room.cache.desc" },
+    { "id": "event", "badgeArt": "badge_event", "door": "curtain", "availablePhase": 4, "locName": "room.event.name", "locDesc": "room.event.desc" }
+  ]
+}

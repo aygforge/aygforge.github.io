@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "p01.1",
+  "phase": 1,
+  "biomes": ["storage_halls"],
+  "characters": ["tailor"]
+}

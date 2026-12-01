@@ -1,0 +1,10 @@
+{
+  "id": "tailor",
+  "locName": "char.tailor.name",
+  "locDesc": "char.tailor.desc",
+  "resource": { "id": "thread", "locName": "res.thread", "availablePhase": 2 },
+  "baseStats": { "maxHp": 72 },
+  "handsArt": "hands_tailor",
+  "portraitArt": "portrait_tailor",
+  "availablePhase": 1
+}

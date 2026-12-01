@@ -1,0 +1,536 @@
+{
+ "profileId": "p_legacy",
+ "createdAt": 1,
+ "options": {
+  "lang": "tr",
+  "masterVolume": 0.5,
+  "musicVolume": 0.5,
+  "sfxVolume": 0.5,
+  "ambienceVolume": 0.5,
+  "muted": false,
+  "textScale": 1,
+  "reducedMotion": false,
+  "reducedFlashes": false,
+  "screenShake": true,
+  "animSpeed": 1,
+  "leftHanded": true,
+  "quality": "low",
+  "showFps": false
+ },
+ "materials": {
+  "cloth": 2,
+  "decoration": 3
+ },
+ "run": {
+  "v": 1,
+  "id": "run_LEGACY-0_1",
+  "seed": "LEGACY-0",
+  "mode": "expedition",
+  "character": "tailor",
+  "biome": "storage_halls",
+  "topology": {
+   "version": 1,
+   "seed": "LEGACY-0",
+   "biome": "storage_halls",
+   "attempt": 0,
+   "width": 9,
+   "height": 9,
+   "entrance": "r_4_8",
+   "entranceFacing": 0,
+   "boss": "r_1_0",
+   "bossApproach": "r_0_0",
+   "gates": [
+    {
+     "id": "gate_boss",
+     "from": "r_0_0",
+     "to": "r_1_0",
+     "dir": 1,
+     "state": "sealed",
+     "opensInPhase": 4
+    }
+   ],
+   "rooms": [
+    [
+     0,
+     0,
+     6,
+     "corridor",
+     "",
+     14,
+     1
+    ],
+    [
+     1,
+     0,
+     8,
+     "boss",
+     "",
+     15,
+     1
+    ],
+    [
+     0,
+     1,
+     5,
+     "combat",
+     "late",
+     13,
+     1
+    ],
+    [
+     6,
+     1,
+     4,
+     "cache",
+     "",
+     11,
+     0
+    ],
+    [
+     0,
+     2,
+     7,
+     "corridor",
+     "",
+     12,
+     1
+    ],
+    [
+     1,
+     2,
+     14,
+     "combat",
+     "mid",
+     11,
+     1
+    ],
+    [
+     2,
+     2,
+     12,
+     "corridor",
+     "",
+     10,
+     1
+    ],
+    [
+     4,
+     2,
+     6,
+     "event",
+     "",
+     8,
+     0
+    ],
+    [
+     5,
+     2,
+     10,
+     "corridor",
+     "",
+     9,
+     0
+    ],
+    [
+     6,
+     2,
+     11,
+     "corridor",
+     "",
+     10,
+     0
+    ],
+    [
+     7,
+     2,
+     8,
+     "safe",
+     "",
+     11,
+     0
+    ],
+    [
+     0,
+     3,
+     5,
+     "cache",
+     "",
+     13,
+     0
+    ],
+    [
+     1,
+     3,
+     1,
+     "corridor",
+     "",
+     12,
+     0
+    ],
+    [
+     2,
+     3,
+     3,
+     "elite",
+     "",
+     9,
+     1
+    ],
+    [
+     3,
+     3,
+     10,
+     "corridor",
+     "",
+     8,
+     1
+    ],
+    [
+     4,
+     3,
+     13,
+     "corridor",
+     "",
+     7,
+     1
+    ],
+    [
+     8,
+     3,
+     4,
+     "safe",
+     "",
+     9,
+     0
+    ],
+    [
+     0,
+     4,
+     1,
+     "corridor",
+     "",
+     14,
+     0
+    ],
+    [
+     4,
+     4,
+     3,
+     "corridor",
+     "",
+     6,
+     1
+    ],
+    [
+     5,
+     4,
+     12,
+     "combat",
+     "mid",
+     5,
+     1
+    ],
+    [
+     8,
+     4,
+     5,
+     "corridor",
+     "",
+     8,
+     0
+    ],
+    [
+     0,
+     5,
+     6,
+     "workshop",
+     "",
+     7,
+     0
+    ],
+    [
+     1,
+     5,
+     10,
+     "corridor",
+     "",
+     6,
+     0
+    ],
+    [
+     2,
+     5,
+     14,
+     "corridor",
+     "",
+     5,
+     0
+    ],
+    [
+     3,
+     5,
+     10,
+     "corridor",
+     "",
+     4,
+     0
+    ],
+    [
+     4,
+     5,
+     12,
+     "combat",
+     "early",
+     3,
+     0
+    ],
+    [
+     5,
+     5,
+     5,
+     "corridor",
+     "",
+     4,
+     1
+    ],
+    [
+     8,
+     5,
+     5,
+     "corridor",
+     "",
+     7,
+     0
+    ],
+    [
+     0,
+     6,
+     5,
+     "corridor",
+     "",
+     6,
+     0
+    ],
+    [
+     2,
+     6,
+     5,
+     "combat",
+     "mid",
+     4,
+     0
+    ],
+    [
+     4,
+     6,
+     7,
+     "corridor",
+     "",
+     2,
+     1
+    ],
+    [
+     5,
+     6,
+     11,
+     "combat",
+     "early",
+     3,
+     1
+    ],
+    [
+     6,
+     6,
+     10,
+     "corridor",
+     "",
+     4,
+     0
+    ],
+    [
+     7,
+     6,
+     10,
+     "corridor",
+     "",
+     5,
+     0
+    ],
+    [
+     8,
+     6,
+     13,
+     "combat",
+     "mid",
+     6,
+     0
+    ],
+    [
+     0,
+     7,
+     3,
+     "corridor",
+     "",
+     5,
+     0
+    ],
+    [
+     1,
+     7,
+     10,
+     "event",
+     "",
+     4,
+     0
+    ],
+    [
+     2,
+     7,
+     13,
+     "corridor",
+     "",
+     3,
+     0
+    ],
+    [
+     4,
+     7,
+     7,
+     "combat",
+     "early",
+     1,
+     1
+    ],
+    [
+     5,
+     7,
+     8,
+     "corridor",
+     "",
+     2,
+     0
+    ],
+    [
+     8,
+     7,
+     5,
+     "corridor",
+     "",
+     7,
+     0
+    ],
+    [
+     2,
+     8,
+     3,
+     "corridor",
+     "",
+     2,
+     0
+    ],
+    [
+     3,
+     8,
+     10,
+     "corridor",
+     "",
+     1,
+     0
+    ],
+    [
+     4,
+     8,
+     11,
+     "entrance",
+     "",
+     0,
+     1
+    ],
+    [
+     5,
+     8,
+     8,
+     "cache",
+     "",
+     1,
+     0
+    ],
+    [
+     6,
+     8,
+     2,
+     "corridor",
+     "",
+     10,
+     0
+    ],
+    [
+     7,
+     8,
+     10,
+     "workshop",
+     "",
+     9,
+     0
+    ],
+    [
+     8,
+     8,
+     9,
+     "corridor",
+     "",
+     8,
+     0
+    ]
+   ],
+   "hash": "10ee017e",
+   "loopsAdded": 2
+  },
+  "pose": {
+   "x": 4,
+   "y": 8,
+   "dir": "E"
+  },
+  "fog": {
+   "seen": [
+    "4,8",
+    "4,7",
+    "5,8",
+    "3,8",
+    "4,6",
+    "4,5"
+   ],
+   "visited": [
+    "4,8"
+   ]
+  },
+  "player": {
+   "hp": 72,
+   "maxHp": 72
+  },
+  "deck": [],
+  "inventory": null,
+  "equipment": null,
+  "combat": null,
+  "pending": null,
+  "rngStates": {
+   "gameplay": [
+    3745934190,
+    653083159,
+    2810907805,
+    1751756788
+   ]
+  },
+  "ledgers": {
+   "objectives": {}
+  },
+  "stats": {
+   "steps": 0,
+   "turns": 0,
+   "interactions": 0,
+   "startedAt": 1,
+   "playtimeMs": 0
+  },
+  "status": "active"
+ }
+}

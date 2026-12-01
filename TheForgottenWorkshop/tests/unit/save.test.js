@@ -1,0 +1,141 @@
+import { describe, it, expect } from 'vitest';
+import { SaveManager, checksumOf } from '../../src/save/saveManager.js';
+import { MemoryBackend, LocalStorageBackend, probeBackend } from '../../src/save/backends.js';
+import { createProfile, validateProfile, normalizeSettings } from '../../src/save/profile.js';
+import { migratePayload } from '../../src/save/migrations.js';
+import { createRun } from '../../src/core/runState.js';
+import legacy from '../fixtures/save_schema0.json';
+
+const mk = async (backend = new MemoryBackend()) => {
+  const sm = new SaveManager({ backends: [backend], schemaVersion: 1, contentVersion: 'test', validatePayload: validateProfile });
+  await sm.init();
+  return sm;
+};
+const profileWithRun = (seed = 'SAVE-1') => { const p = createProfile(1); p.run = createRun({ seed, now: 1 }); return p; };
+
+describe('SaveManager A/B', () => {
+  it('alternates slots with monotonic revisions and loads the newest', async () => {
+    const sm = await mk();
+    const p = profileWithRun();
+    const r1 = await sm.save(p); p.run.pose.facing = (p.run.pose.facing + 1) % 4;
+    const r2 = await sm.save(p);
+    const r3 = await sm.save(p);
+    expect([r1.slot, r2.slot, r3.slot]).toEqual(['slotA', 'slotB', 'slotA']);
+    expect([r1.revision, r2.revision, r3.revision]).toEqual([1, 2, 3]);
+    const sm2 = new SaveManager({ backends: [sm.backend], schemaVersion: 1, contentVersion: 'test', validatePayload: validateProfile });
+    await sm2.init();
+    const l = await sm2.load();
+    expect(l.status).toBe('ok');
+    expect(l.revision).toBe(3);
+    expect(l.payload.run.pose).toEqual(p.run.pose);
+  });
+
+  it('falls back to the previous valid slot when the newest is corrupt (no silent wipe)', async () => {
+    const be = new MemoryBackend();
+    const sm = await mk(be);
+    const p = profileWithRun();
+    await sm.save(p);
+    const keep = JSON.parse(JSON.stringify(p));
+    p.run.stats.steps = 99;
+    const r2 = await sm.save(p);
+    await be.set(sm.key(r2.slot), (await be.get(sm.key(r2.slot))).replace('"steps":99', '"steps":98'));
+    const l = await (await mk(be)).load();
+    expect(l.status).toBe('recovered');
+    expect(l.revision).toBe(1);
+    expect(l.payload.run.stats.steps).toBe(keep.run.stats.steps);
+    expect(l.errors.join()).toMatch(/checksum/);
+  });
+
+  it('reports corrupt (not empty) when both slots are invalid, keeping raw data', async () => {
+    const be = new MemoryBackend();
+    const sm = await mk(be);
+    await sm.save(profileWithRun());
+    await sm.save(profileWithRun());
+    await sm.corruptSlot('slotA');
+    await be.set(sm.key('slotB'), 'not json');
+    const l = await (await mk(be)).load();
+    expect(l.status).toBe('corrupt');
+    expect(await be.get(sm.key('slotB'))).toBe('not json');
+  });
+
+  it('read-back failure leaves the previous save as latest', async () => {
+    class Lying extends MemoryBackend { constructor() { super(); this.lie = false; } async get(k) { const v = await super.get(k); return this.lie && k.includes('slotB') ? v.slice(0, -5) : v; } }
+    const be = new Lying();
+    const sm = await mk(be);
+    const p = profileWithRun();
+    await sm.save(p);
+    be.lie = true;
+    const r = await sm.save(p);
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe('readback');
+    expect(sm.revision).toBe(1);
+    expect(sm.latestSlot).toBe('slotA');
+  });
+
+  it('coalesces rapid saves and serializes writes', async () => {
+    const sm = await mk();
+    const p = profileWithRun();
+    const results = await Promise.all(Array.from({ length: 10 }, (_, i) => { p.run.stats.steps = i; return sm.save(p); }));
+    expect(results.every((r) => r.ok)).toBe(true);
+    const l = await sm.load();
+    expect(l.payload.run.stats.steps).toBe(9);
+    expect(sm.revision).toBeLessThanOrEqual(10);
+  });
+
+  it('rejects invalid payloads before writing', async () => {
+    const sm = await mk();
+    const bad = profileWithRun(); bad.run.pose.x = 999;
+    const r = await sm.save(bad);
+    expect(r.ok).toBe(false);
+    expect(sm.revision).toBe(0);
+  });
+
+  it('export -> import round-trips; invalid import does not touch storage', async () => {
+    const be = new MemoryBackend();
+    const sm = await mk(be);
+    const p = profileWithRun('EXP-1');
+    await sm.save(p);
+    const text = sm.exportText(p);
+    const ok = sm.parseImport(text);
+    expect(ok.ok).toBe(true);
+    expect(ok.payload.run.seed).toBe('EXP-1');
+    const snapshot = JSON.stringify([...be.store.entries()]);
+    for (const bad of ['', 'garbage', '{"magic":"NOPE"}', text.replace('"EXP-1"', '"EXP-2"'), JSON.stringify({ ...JSON.parse(text), schema: 99 })]) {
+      expect(sm.parseImport(bad).ok).toBe(false);
+    }
+    expect(JSON.stringify([...be.store.entries()])).toBe(snapshot);
+  });
+
+  it('migrates schema 0 saves (fixture) to schema 1', async () => {
+    const be = new MemoryBackend();
+    const env = { magic: 'TFW-SAVE', schema: 0, content: 'p00', revision: 4, savedAt: 0, checksum: checksumOf(legacy), payload: legacy };
+    await be.set('profile:slotA', JSON.stringify(env));
+    const sm = await mk(be);
+    const l = await sm.load();
+    expect(l.status).toBe('ok');
+    expect(l.migratedFrom).toBe(0);
+    expect(l.payload.settings.lang).toBe('tr');
+    expect(l.payload.run.pose.facing).toBe(1);
+    expect(l.payload.materials.ornament).toBe(3);
+    expect(l.payload.materials.decoration).toBeUndefined();
+    expect(validateProfile(l.payload)).toEqual([]);
+    expect(() => migratePayload({}, 0, 2)).toThrow(/No migration/);
+  });
+
+  it('localStorage backend + probe work with a Storage-like object', async () => {
+    const mem = new Map();
+    const storage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+    const be = new LocalStorageBackend(storage);
+    expect(await probeBackend(be)).toBe(true);
+    const broken = new LocalStorageBackend({ getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} });
+    expect(await probeBackend(broken)).toBe(false);
+    const sm = new SaveManager({ backends: [broken, be], schemaVersion: 1, contentVersion: 't', validatePayload: validateProfile });
+    const st = await sm.init();
+    expect(st.backend).toBe('localStorage');
+  });
+
+  it('normalizes settings into safe ranges', () => {
+    const s = normalizeSettings({ masterVolume: 7, textScale: 3, animSpeed: 5, quality: 'ultra', lang: 'de' });
+    expect(s).toMatchObject({ masterVolume: 1, textScale: 1, animSpeed: 1, quality: 'auto', lang: 'auto' });
+  });
+});
