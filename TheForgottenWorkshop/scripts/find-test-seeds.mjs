@@ -2,6 +2,7 @@
 // MAIN  : Keeper's Gate reachable without crossing combat rooms, an early fight close by
 // DUAL  : a 'mid' (2-enemy) combat room reachable without crossing other combat rooms
 // TRIPLE: a 'late' (3-enemy) combat room reachable without crossing other combat rooms
+// CACHE : a Material Cache room reachable without crossing combat rooms (Phase 03)
 import { createServer } from 'vite';
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -37,7 +38,7 @@ export async function findTestSeeds(root) {
     const { bindEncounter } = await server.ssrLoadModule('/src/enemies/enemyRegistry.js');
     const biome = getBiome('storage_halls');
     const out = {};
-    for (let i = 0; i < 400 && Object.keys(out).length < 3; i++) {
+    for (let i = 0; i < 400 && Object.keys(out).length < 4; i++) {
       const seed = `P02-${i}`;
       const topo = generateDungeon(seed, biome);
       const combats = topo.rooms.filter((r) => r.kind === 'combat');
@@ -49,6 +50,8 @@ export async function findTestSeeds(root) {
       const mid = routes.filter((x) => x.r.tier === 'mid' && x.dirs.length <= 7).sort((a, b) => a.dirs.length - b.dirs.length)[0];
       if (!out.DUAL && mid) out.DUAL = { seed, room: mid.r.id, steps: mid.dirs.length, encounter: mid.enc.id };
       const late = routes.filter((x) => x.r.tier === 'late' && x.dirs.length <= 9).sort((a, b) => a.dirs.length - b.dirs.length)[0];
+      const caches = topo.rooms.filter((r) => r.kind === 'cache').map((r) => ({ r, dirs: pathAvoiding(topo, topo.entrance, r.id, blocked) })).filter((x) => x.dirs && x.dirs.length <= 8).sort((a, b) => a.dirs.length - b.dirs.length);
+      if (!out.CACHE && caches[0]) out.CACHE = { seed, room: caches[0].r.id, steps: caches[0].dirs.length };
       if (!out.TRIPLE && late) out.TRIPLE = { seed, room: late.r.id, steps: late.dirs.length, encounter: late.enc.id };
     }
     return out;

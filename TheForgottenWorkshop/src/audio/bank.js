@@ -124,6 +124,22 @@ export const SFX_BANK = {
   defeat: { variants: 1, play(am, out, v, t) { [392, 330, 262, 196].forEach((f, i) => bell(am, out, t + i * 0.25, f, 0.14, 1.6, [1, 2.76, 5.4])); } },
   error_buzz: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 150, type: 'square', gain: 0.06, decay: 0.12 }); tone(am, out, t + 0.1, { freq: 130, type: 'square', gain: 0.06, decay: 0.12 }); } },
   reward_pick: { variants: 1, play(am, out, v, t) { [784, 988, 1319].forEach((f, i) => bell(am, out, t + i * 0.06, f, 0.12, 0.8)); } },
+  // ---- Phase 03: targeting, deck lifecycle, salvage, inventory
+  target_start: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 440, type: 'triangle', gain: 0.05, attack: 0.01, decay: 0.12, slideTo: 620 }); } },
+  target_valid: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 880, type: 'sine', gain: 0.06, decay: 0.08 }); tone(am, out, t + 0.04, { freq: 1175, type: 'sine', gain: 0.04, decay: 0.08 }); } },
+  target_invalid: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 196, type: 'triangle', gain: 0.06, decay: 0.1, slideTo: 165 }); } },
+  target_cancel: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 1600, sweepTo: 700, q: 1, gain: 0.06, attack: 0.01, decay: 0.1 }); } },
+  card_retain: { variants: 1, play(am, out, v, t) { bell(am, out, t, 660, 0.06, 0.5); tone(am, out, t + 0.05, { freq: 990, type: 'triangle', gain: 0.03, decay: 0.15 }); } },
+  card_exhaust: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 900, sweepTo: 5200, q: 0.9, gain: 0.12, attack: 0.05, decay: 0.32 }); tone(am, out, t, { freq: 520, type: 'sine', gain: 0.04, decay: 0.35, slideTo: 1560 }); } },
+  hit_mechanical: { variants: 2, play(am, out, v, t) { tone(am, out, t, { freq: v ? 1320 : 1180, type: 'square', gain: 0.05, decay: 0.05 }); noiseBurst(am, out, t, { freq: 3200, q: 4, gain: 0.16, decay: 0.05 }); tone(am, out, t + 0.03, { freq: 210, gain: 0.18, decay: 0.08, slideTo: 120 }); } },
+  part_damaged: { variants: 2, play(am, out, v, t) { noiseBurst(am, out, t, { freq: v ? 1900 : 1500, q: 2.5, gain: 0.12, decay: 0.06 }); } },
+  part_broken: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 2400, sweepTo: 400, q: 0.7, gain: 0.32, attack: 0.003, decay: 0.28 }); tone(am, out, t, { freq: 180, gain: 0.3, decay: 0.2, slideTo: 70 }); [1400, 1900].forEach((f, i) => tone(am, out, t + 0.05 + i * 0.05, { freq: f, type: 'triangle', gain: 0.05, decay: 0.12 })); } },
+  part_removed: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 4; i++) noiseBurst(am, out, t + i * 0.05, { freq: 3000 - i * 400, q: 3, gain: 0.12, decay: 0.04 }); tone(am, out, t + 0.22, { freq: 330, type: 'triangle', gain: 0.1, decay: 0.3, slideTo: 495 }); bell(am, out, t + 0.3, 880, 0.08, 0.6); } },
+  material_pickup: { variants: 2, play(am, out, v, t) { bell(am, out, t, v ? 1047 : 988, 0.08, 0.5); noiseBurst(am, out, t, { freq: 2200, q: 1.5, gain: 0.06, decay: 0.05 }); } },
+  quality_reveal: { variants: 1, play(am, out, v, t) { [1047, 1319, 1568, 2093].forEach((f, i) => bell(am, out, t + i * 0.07, f, 0.09, 0.9)); } },
+  inventory_full: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 220, type: 'square', gain: 0.05, decay: 0.15 }); tone(am, out, t + 0.14, { freq: 175, type: 'square', gain: 0.05, decay: 0.2 }); noiseBurst(am, out, t, { freq: 500, q: 1, gain: 0.1, decay: 0.12 }); } },
+  inventory_discard: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 1200, sweepTo: 300, q: 0.8, gain: 0.14, attack: 0.01, decay: 0.25 }); } },
+  cache_open: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 140, type: 'sawtooth', gain: 0.06, attack: 0.05, decay: 0.4, slideTo: 210 }); noiseBurst(am, out, t, { freq: 800, q: 0.6, gain: 0.1, attack: 0.08, decay: 0.3 }); bell(am, out, t + 0.35, 784, 0.1, 0.8); } },
 };
 
 // ---------------------------------------------------------------- music (scheduled sequencers)

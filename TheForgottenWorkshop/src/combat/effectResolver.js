@@ -3,7 +3,9 @@
 // Every mutation emits a domain event; presentation replays events and never computes results.
 import { emit, actor, PLAYER, livingEnemies, livingHelpers, drawCards, withRng, nextUid } from './combatState.js';
 import { addStatus, attackDamage, stacks, getStatusDef } from './statusRules.js';
-import { getCardDef } from '../cards/cardRegistry.js';
+import { getCardDef, energyCost } from '../cards/cardRegistry.js';
+import { findPart, partDef, partDamageAmount, dismantleAmount, bodyDamageTakenMult, isMoveDisabled, activeModifiers } from '../salvage/partRules.js';
+import { planIntent } from './enemyAI.js';
 
 /**
  * @param ctx { run, combat, ev, character }
@@ -45,6 +47,11 @@ function resolveOne(ctx, eff, src) {
       let base = eff.amount;
       if (eff.amountFrom?.source === 'thread') base = c.player.thread * eff.amountFrom.mult;
       const hits = eff.hits || 1;
+      // A card aimed at a part routes its (untargeted) damage effects to that part's durability only.
+      if (!eff.target && src.targetPart) {
+        for (let h = 0; h < hits; h++) { if (c.status !== 'active') return; partHit(ctx, src, src.targetPart, base, eff.type || 'neutral'); }
+        return;
+      }
       for (let h = 0; h < hits; h++) {
         for (const id of ids) {
           if (c.status !== 'active') return;
@@ -140,8 +147,57 @@ function resolveOne(ctx, eff, src) {
         getCardDef(eff.card);
         const uid = nextUid(ctx.run, 'c');
         c.cards[uid] = { uid, defId: eff.card, upgrade: 0, costMod: 0, temporary: true };
-        c.piles[eff.pile || 'discard'].push(uid);
-        emit(ctx, 'card:created', { uid, defId: eff.card, pile: eff.pile || 'discard', by: src.id });
+        let pile = eff.pile || 'discard';
+        if (pile === 'hand' && c.piles.hand.length >= c.rules.handCap) pile = 'discard'; // never lost, never over cap
+        c.piles[pile].push(uid);
+        emit(ctx, 'card:created', { uid, defId: eff.card, pile, by: src.id });
+      }
+      return;
+    }
+    // ---------------------------------------------------------- parts (Phase 03)
+    case 'dismantle': { if (src.targetPart) dismantlePart(ctx, src.targetPart, eff.amount); return; }
+    case 'exposePart': {
+      const f = src.targetPart && findPart(c, src.targetPart);
+      if (f && f.part.state !== 'removed' && !f.part.exposed) { f.part.exposed = true; emit(ctx, 'part:exposed', { pid: f.part.pid, enemy: f.enemy.uid }); }
+      return;
+    }
+    case 'loosenPart': {
+      const f = src.targetPart && findPart(c, src.targetPart);
+      if (f && f.part.state !== 'removed') { f.part.loose += eff.stacks; emit(ctx, 'part:loosened', { pid: f.part.pid, enemy: f.enemy.uid, loose: f.part.loose }); }
+      return;
+    }
+    case 'securePart': {
+      // enemy effect: secure one of its own parts (blocks the next dismantle attempt)
+      const e = actor(ctx, src.id);
+      const p = (e.parts || []).find((x) => x.partId === eff.part && x.state !== 'removed');
+      if (p && !p.secured) { p.secured = true; emit(ctx, 'part:secured', { pid: p.pid, enemy: e.uid }); }
+      return;
+    }
+    case 'repairPart': {
+      const e = actor(ctx, src.id);
+      const parts = (e.parts || []).filter((x) => x.state === 'active' && (!eff.part || x.partId === eff.part) && x.durability < x.maxDurability);
+      const p = parts.sort((a, b) => a.durability / a.maxDurability - b.durability / b.maxDurability)[0];
+      if (p) { const before = p.durability; p.durability = Math.min(p.maxDurability, p.durability + eff.amount); emit(ctx, 'part:repaired', { pid: p.pid, enemy: e.uid, amount: p.durability - before, durability: p.durability }); }
+      return;
+    }
+    // ---------------------------------------------------------- deck lifecycle (Phase 03)
+    case 'discard': {
+      const hand = c.piles.hand;
+      const n = Math.min(eff.amount, hand.length);
+      const picked = withRng(c, 'card', (r) => r.shuffle(hand).slice(0, n));
+      for (const uid of picked) { hand.splice(hand.indexOf(uid), 1); c.piles.discard.push(uid); }
+      if (picked.length) emit(ctx, 'cards:discarded', { uids: picked });
+      return;
+    }
+    case 'drawNextTurn': c.player.nextTurn.draw += eff.amount; emit(ctx, 'modifier:next_turn', { ...c.player.nextTurn }); return;
+    case 'energyNextTurn': c.player.nextTurn.energy += eff.amount; emit(ctx, 'modifier:next_turn', { ...c.player.nextTurn }); return;
+    case 'costModify': {
+      const pool = c.piles.hand.filter((u) => energyCost(c.cards[u]) > 0);
+      const picks = eff.scope === 'hand' ? pool : pool.length ? [withRng(c, 'card', (r) => r.pick(pool))] : [];
+      for (const uid of picks) {
+        const inst = c.cards[uid];
+        if (eff.duration === 'combat') inst.costMod = (inst.costMod || 0) + eff.amount; else inst.tempCostMod = (inst.tempCostMod || 0) + eff.amount;
+        emit(ctx, 'card:cost_changed', { uid, cost: energyCost(inst) });
       }
       return;
     }
@@ -171,7 +227,8 @@ export function helperAct(ctx, h, reason) {
 export function dealAttack(ctx, src, tgt, base, type, meta = {}) {
   const c = ctx.combat;
   const attacker = src.id === PLAYER ? actor(ctx, PLAYER) : actor(ctx, src.id);
-  const amount = attackDamage(base, attacker.statuses, tgt.statuses);
+  let amount = attackDamage(base, attacker.statuses, tgt.statuses);
+  if (tgt.kind === 'enemy') { const k = bodyDamageTakenMult(tgt); if (k !== 1) amount = Math.floor(amount * k); }
   const blocked = Math.min(tgt.block, amount);
   tgt.block -= blocked;
   let rem = amount - blocked;
@@ -231,5 +288,72 @@ export function checkDeath(ctx, a) {
     c.status = 'victory';
     c.phase = 'ended';
     emit(ctx, 'combat:victory', { turn: c.turn });
+  }
+}
+
+// ------------------------------------------------------------------ part lifecycle
+function recordSalvage(ctx, enemy, part, outcome) {
+  ctx.combat.salvage.push({ pid: part.pid, partId: part.partId, enemy: enemy.uid, enemyDef: enemy.defId, outcome, turn: ctx.combat.turn, pristine: outcome === 'removed' && part.removedExposed && !part.everBroken });
+}
+
+function afterPartTransition(ctx, enemy) {
+  // Immediate status removals granted by part state (e.g. Splinters lost with the shield).
+  for (const m of activeModifiers(enemy)) {
+    if (m.type === 'removeStatus' && enemy.statuses[m.status]) { delete enemy.statuses[m.status]; emit(ctx, 'status:removed', { target: enemy.uid, status: m.status }); }
+  }
+  // Intent revalidation: a disabled move is replaced now; value changes are re-shown.
+  if (enemy.alive && enemy.intent && isMoveDisabled(enemy, enemy.intent.moveId)) {
+    const old = enemy.intent.moveId;
+    planIntent(ctx, enemy, { revalidate: true });
+    emit(ctx, 'intent:revalidated', { enemy: enemy.uid, from: old, to: enemy.intent.moveId });
+  } else if (enemy.alive) emit(ctx, 'intent:updated', { enemy: enemy.uid });
+}
+
+/** Part damage hit: Taut/Slack of the attacker, then weakness x1.25 (floor) and Exposed x1.5 (floor). */
+export function partHit(ctx, src, pid, base, dmgType) {
+  const f = findPart(ctx.combat, pid);
+  if (!f || !f.enemy.alive || f.part.state === 'removed') return;
+  const { part, enemy } = f;
+  const attacker = src.id === PLAYER ? actor(ctx, PLAYER) : actor(ctx, src.id);
+  const pre = attackDamage(base, attacker.statuses, {});
+  const { amount, weak, exposedBonus } = partDamageAmount(enemy.defId, part, pre, dmgType);
+  if (part.exposed) part.exposed = false;
+  if (part.state === 'broken') { emit(ctx, 'part:damaged', { pid, enemy: enemy.uid, dmgType, amount: 0, weak, exposed: exposedBonus, durability: 0, maxDurability: part.maxDurability, state: 'broken', cardUid: src.cardUid || null }); return; }
+  part.durability = Math.max(0, part.durability - amount);
+  emit(ctx, 'part:damaged', { pid, enemy: enemy.uid, dmgType, amount, weak, exposed: exposedBonus, durability: part.durability, maxDurability: part.maxDurability, state: part.state, cardUid: src.cardUid || null });
+  if (part.durability === 0 && part.state === 'active') {
+    part.state = 'broken';
+    part.everBroken = true;
+    part.secured = false;
+    recordSalvage(ctx, enemy, part, 'broken');
+    emit(ctx, 'part:broken', { pid, partId: part.partId, enemy: enemy.uid });
+    afterPartTransition(ctx, enemy);
+  }
+}
+
+/** Dismantle: progress += amount + Loose (Exposed x1.5); Secured negates one attempt. Removal is terminal. */
+export function dismantlePart(ctx, pid, base) {
+  const f = findPart(ctx.combat, pid);
+  if (!f || !f.enemy.alive || f.part.state === 'removed') return;
+  const { part, enemy } = f;
+  const def = partDef(enemy.defId, part.partId);
+  if (part.state === 'broken' && !def.removableWhenBroken) return;
+  if (part.secured) {
+    part.secured = false;
+    emit(ctx, 'part:secure_blocked', { pid, enemy: enemy.uid });
+    return;
+  }
+  const { amount, exposedBonus } = dismantleAmount(part, base);
+  const wasExposed = part.exposed;
+  if (part.exposed) part.exposed = false;
+  part.progress = Math.min(part.resistance, part.progress + amount);
+  emit(ctx, 'part:dismantled', { pid, enemy: enemy.uid, amount, progress: part.progress, resistance: part.resistance, exposed: exposedBonus });
+  if (part.progress >= part.resistance) {
+    part.state = 'removed';
+    part.removedExposed = wasExposed;
+    part.exposed = false; part.secured = false;
+    recordSalvage(ctx, enemy, part, 'removed');
+    emit(ctx, 'part:removed', { pid, partId: part.partId, enemy: enemy.uid, pristine: wasExposed && !part.everBroken });
+    afterPartTransition(ctx, enemy);
   }
 }

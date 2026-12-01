@@ -54,6 +54,8 @@ export class ExplorationHud {
     bindPress(this.interactBtn, { onTap: () => onCommand('interact') });
     this.satchelBtn = iconBtn('satchel', 'icon-btn', 'inventory', { 'data-testid': 'btn-inventory' });
     bindPress(this.satchelBtn, { onTap: () => onCommand('inventory') });
+    this.pendingBadge = h('span', { class: 'pending-badge hidden', 'data-testid': 'pending-badge' });
+    this.satchelBtn.appendChild(this.pendingBadge);
     this.actions = h('div', { class: 'actions', 'data-testid': 'actions' }, h('div', { class: 'row' }, this.satchelBtn), this.interactBtn);
 
     this.promptIcon = h('canvas', { width: 80, height: 80 });
@@ -82,13 +84,20 @@ export class ExplorationHud {
     // interaction affordance
     const ready = interaction.type !== 'none';
     this.interactBtn.classList.toggle('ready', ready);
-    this.interactLabel.textContent = interaction.type === 'gate' ? t('hud.interact.gate') : interaction.type === 'room' ? t('hud.interact.inspect') : t('hud.interact.none');
+    const isCache = interaction.type === 'room' && interaction.room.kind === 'cache';
+    const cacheRec = isCache ? run.caches?.[interaction.room.id] : null;
+    this.interactLabel.textContent = interaction.type === 'gate' ? t('hud.interact.gate') : isCache && !interaction.resolved ? t('hud.interact.cache') : interaction.type === 'room' ? t('hud.interact.inspect') : t('hud.interact.none');
+    const pend = (run.pendingLoot || []).length;
+    void cacheRec;
+    this.pendingBadge.classList.toggle('hidden', !pend);
+    this.pendingBadge.textContent = pend ? String(pend) : '';
+    this.satchelBtn.title = pend ? t('hud.pending_loot', { n: pend }) : t('hud.satchel');
     if (interaction.type === 'room' || interaction.type === 'gate') {
       const kind = interaction.type === 'gate' ? 'boss' : interaction.room.kind;
       const badge = interaction.type === 'gate' ? 'badge_boss' : interaction.kindDef.badgeArt;
       this.#setBadge(badge);
       this.promptTitle.textContent = interaction.type === 'gate' ? t('gate.keeper.name') : t(`room.${kind}.name`);
-      this.promptSub.textContent = interaction.type === 'gate' ? t('gate.sealed.short') : interaction.resolved && kind === 'combat' ? t('room.combat.cleared') : (interaction.kindDef.availablePhase > 1 ? t('room.locked.short', { phase: String(interaction.kindDef.availablePhase).padStart(2, '0') }) : t('room.explore.short'));
+      this.promptSub.textContent = interaction.type === 'gate' ? t('gate.sealed.short') : interaction.resolved && kind === 'combat' ? t('room.combat.cleared') : kind === 'cache' ? (interaction.resolved ? t('room.cache.cleared') : t('room.cache.open')) : (interaction.kindDef.availablePhase > 1 ? t('room.locked.short', { phase: String(interaction.kindDef.availablePhase).padStart(2, '0') }) : t('room.explore.short'));
       this.prompt.classList.remove('hidden');
     } else this.prompt.classList.add('hidden');
   }

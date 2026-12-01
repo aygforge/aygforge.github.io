@@ -28,6 +28,9 @@ import { bindEncounter, getEnemyDef } from '../enemies/enemyRegistry.js';
 import { getCharacter } from './contentRegistry.js';
 import { cardEl } from '../ui/cardView.js';
 import { effectiveDef } from '../cards/cardRegistry.js';
+import { previewPlay } from '../combat/preview.js';
+import { planAdd, getMaterial } from '../inventory/inventoryService.js';
+import { inventoryBody, lootBody, bundleRow, matName } from '../ui/inventoryView.js';
 
 const MENU_SEED = 'WORKSHOP';
 const REPEATABLE = new Set([CMD.FORWARD, CMD.BACK]);
@@ -95,8 +98,10 @@ export class App {
     });
     this.combatHud = new CombatHud(this.hudLayer, {
       stage: () => this.renderer.stage,
-      validate: (uid, target) => (this.controller.run?.combat ? validatePlay(this.controller.run, getCharacter(this.controller.run.character), uid, target) : { ok: false, reason: 'no_combat' }),
-      onPlay: (uid, target) => this.combatCommand(CMD.PLAY_CARD, { uid, target }),
+      validate: (uid, target, part = null) => (this.controller.run?.combat ? validatePlay(this.controller.run, getCharacter(this.controller.run.character), uid, target, part) : { ok: false, reason: 'no_combat' }),
+      preview: (uid, target, part = null) => (this.controller.run?.combat ? previewPlay(this.controller.run, getCharacter(this.controller.run.character), uid, target, part) : null),
+      onPlay: (uid, target, part = null) => this.combatCommand(CMD.PLAY_CARD, { uid, target, part }),
+      speed: () => this.profile.settings.animSpeed || 1,
       onEndTurn: () => this.combatCommand(CMD.END_TURN),
       onPause: () => this.openPause(),
       onPile: (p) => this.openPile(p),
@@ -105,7 +110,7 @@ export class App {
     });
     this.presenter = new CombatPresenter({
       hud: this.combatHud,
-      stage: { hit: (u, k) => this.renderer.stage.hit(u, k), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a) },
+      stage: { hit: (u, k) => this.renderer.stage.hit(u, k), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a), setPartState: (u, l, st, o) => this.renderer.stage.setPartState(u, l, st, o) },
       audio: this.audio,
       hands: { recoil: (k) => this.hands.recoil(k) },
       getRun: () => this.controller.run,
@@ -366,7 +371,43 @@ export class App {
     else if (run.combat?.status === 'victory' && run.pending) this.openReward();
   }
 
+  /** Victory flow step 1: battle salvage (Take all / Leave for later). Then the card reward. */
   openReward() {
+    const run = this.controller.run;
+    const p = run.pending;
+    if (!p || this.modals.stack.some((m) => m.el.querySelector('[data-testid=reward-modal], [data-testid=loot-modal]'))) return;
+    if (p.kind === 'combat' && p.materials?.state === 'offered') { this.openLoot(); return; }
+    this.openCardReward();
+  }
+
+  openLoot() {
+    const run = this.controller.run;
+    const mats = run.pending.materials;
+    let done = false;
+    const plan = planAdd(run.inventory, mats.bundle);
+    const full = plan.ok ? 0 : plan.missingSlots;
+    if (mats.bundle.some((b) => getMaterial(b.mat).quality === 'pristine')) this.audio.play('quality_reveal');
+    const next = (close) => { close(); setTimeout(() => this.openCardReward(), 30); };
+    this.modals.show({
+      title: t('loot.title'), testid: 'loot-modal', dismissable: false,
+      body: lootBody(mats, { full }),
+      buttons: [
+        { label: t('loot.leave'), testid: 'btn-loot-leave', onClick: (c) => { if (done) return; done = true; const r = this.controller.dispatch(CMD.LEAVE_MATERIALS); if (r.ok) this.toast(t('loot.left')); next(c); } },
+        { label: t('loot.take_all'), kind: 'primary', testid: 'btn-loot-take', disabled: full ? true : null, onClick: (c) => {
+          if (done) return;
+          const r = this.controller.dispatch(CMD.CLAIM_MATERIALS);
+          if (!r.ok) { this.audio.play('inventory_full'); this.toast(t('inv.full', { n: r.missingSlots || 1 }), 3200); return; }
+          done = true;
+          this.audio.play('material_pickup');
+          this.toast(t('loot.taken'));
+          next(c);
+        } },
+      ],
+    });
+    if (full) this.audio.play('inventory_full');
+  }
+
+  openCardReward() {
     const run = this.controller.run;
     const p = run.pending;
     if (!p || this.modals.stack.some((m) => m.el.querySelector('[data-testid=reward-modal]'))) return;
@@ -538,6 +579,8 @@ export class App {
     ev.on('objective:completed', () => { this.audio.play('objective_chime'); });
     ev.on('interact:gate', (e) => this.openGate(e.firstTime));
     ev.on('interact:room', (info) => this.openRoom(info));
+    ev.on('interact:cache', (e) => this.openCache(e));
+    ev.on('loot:changed', () => this.#refreshHud());
     ev.on('interact:none', () => this.toast(t('hud.interact.nothing')));
   }
 
@@ -646,22 +689,61 @@ export class App {
     this.#refreshHud();
   }
 
-  openInventory() {
+  openInventory(opts = {}) {
     const run = this.controller.run;
-    const locked = (phase) => h('span', { class: 'status-line locked' }, t('ui.locked_phase', { phase }));
+    if (!run) return;
+    const readonly = !!run.combat;
+    const state = { tab: opts.tab || 'materials', type: 'all', quality: 'all', selected: null };
+    let panelBody = null;
+    const cb = {
+      rerender: () => { if (!panelBody) return; const sc = panelBody.scrollTop; panelBody.replaceChildren(...inventoryBody(this.controller.run, state, cb, { readonly: !!this.controller.run.combat }).filter(Boolean)); panelBody.scrollTop = sc; },
+      missing: (bundle) => { const pl = planAdd(this.controller.run.inventory, bundle); return pl.ok ? 0 : pl.missingSlots; },
+      onClaim: (id) => {
+        const r = this.controller.dispatch(CMD.CLAIM_PENDING, { id });
+        if (r.ok) { this.audio.play('material_pickup'); this.toast(t('inv.claimed')); }
+        else if (r.reason === 'inventory_full') { this.audio.play('inventory_full'); this.toast(t('inv.full', { n: r.missingSlots || 1 }), 3200); }
+        cb.rerender(); this.#refreshHud();
+      },
+      onDiscard: (slot, qty) => {
+        const s0 = this.controller.run.inventory.slots[slot];
+        if (!s0) return;
+        const m = getMaterial(s0.mat);
+        confirmModal(this.modals, { title: t('inv.discard.confirm.title'), text: t('inv.discard.confirm.text', { qty, name: matName(s0.mat), quality: t(`quality.${m.quality}`) }), confirmLabel: t('inv.discard'), danger: true, testid: 'confirm-discard' }).then((ok) => {
+          if (!ok) return;
+          const r = this.controller.dispatch(CMD.DISCARD_MATERIAL, { slot, qty, confirmed: true });
+          if (r.ok) { this.audio.play('inventory_discard'); this.toast(t('inv.discarded', { qty, name: matName(s0.mat) })); if (!this.controller.run.inventory.slots[slot]) state.selected = null; }
+          cb.rerender(); this.#refreshHud();
+        });
+      },
+    };
+    this.modals.show({ title: t('inv.title'), testid: 'inventory-modal', body: inventoryBody(run, state, cb, { readonly }).filter(Boolean), buttons: [{ label: t('ui.close'), testid: 'btn-inv-close', onClick: (c) => c() }] });
+    panelBody = this.overlay.querySelector('[data-testid=inventory-modal] .body');
+    panelBody.classList.add('inv-body');
+  }
+
+  openCache(e) {
+    const rec = e.record;
+    const run = this.controller.run;
+    this.#refreshHud();
+    if (rec.state === 'claimed') {
+      this.modals.show({ title: t('cache.title'), narrow: true, testid: 'cache-modal', body: [badgeCanvas('badge_cache', 96), h('p', { 'data-testid': 'cache-empty' }, t('cache.empty')), h('div', { style: { clear: 'both' } })], buttons: [{ label: t('ui.close'), testid: 'btn-cache-close', onClick: (c) => c() }] });
+      return;
+    }
+    this.audio.play('cache_open');
+    const pl = planAdd(run.inventory, rec.bundle);
     this.modals.show({
-      title: t('inv.title'), testid: 'inventory-modal',
-      body: [
-        h('dl', { class: 'kv' },
-          h('dt', {}, t('inv.character')), h('dd', {}, t('char.tailor.name')),
-          h('dt', {}, 'HP'), h('dd', {}, `${run.player.hp} / ${run.player.maxHp}`),
-          h('dt', {}, t('inv.deck_title')), h('dd', { 'data-testid': 'deck-count' }, t('inv.deck_count', { n: run.deck.length })),
-          h('dt', {}, t('inv.materials')), h('dd', {}, locked('03')),
-          h('dt', {}, t('inv.equipment')), h('dd', {}, locked('05')),
-        ),
-        h('div', { class: 'pile-grid', style: { marginTop: '10px' }, 'data-testid': 'deck-grid' }, ...run.deck.map((c) => cardEl(c))),
+      title: t('cache.title'), narrow: true, testid: 'cache-modal',
+      body: [h('p', {}, t('cache.text')), bundleRow(rec.bundle, 'cache-bundle'), pl.ok ? null : h('p', { class: 'status-line locked', 'data-testid': 'cache-full' }, `${t('inv.full', { n: pl.missingSlots })} ${t('cache.full')}`)],
+      buttons: [
+        { label: t('cache.leave'), testid: 'btn-cache-leave', onClick: (c) => c() },
+        { label: t('cache.take'), kind: 'primary', testid: 'btn-cache-take', onClick: (c) => {
+          const r = this.controller.dispatch(CMD.CLAIM_CACHE);
+          if (!r.ok) { this.audio.play('inventory_full'); this.toast(t('inv.full', { n: r.missingSlots || 1 }), 3200); return; }
+          this.audio.play('material_pickup');
+          this.toast(t('cache.taken'));
+          c(); this.#refreshHud();
+        } },
       ],
-      buttons: [{ label: t('ui.close'), onClick: (c) => c() }],
     });
   }
 
@@ -671,6 +753,7 @@ export class App {
   }
 
   openPause() {
+    this.combatHud?.cancelGesture('pause');
     if (this.modals.open) { this.modals.closeTop(); return; }
     const run = this.controller.run;
     const item = (label, test, fn, cls = '') => onTap(h('button', { class: `btn ${cls}`, type: 'button', 'data-testid': test }, label), fn);
@@ -681,6 +764,7 @@ export class App {
         h('div', { class: 'menu-list' },
           item(t('pause.resume'), 'btn-resume', () => close(), 'primary'),
           item(t('map.title'), 'btn-map', () => { close(); this.openMap(); }),
+          item(t('inv.title'), 'btn-pause-satchel', () => { close(); this.openInventory(); }),
           item(t('title.settings'), 'btn-pause-settings', () => this.openSettings()),
           item(t('pause.export'), 'btn-export', () => this.exportSave()),
           item(t('title.import'), 'btn-pause-import', () => this.importSave()),
@@ -809,8 +893,15 @@ export class App {
           topology: app.controller?.topology ? { hash: app.controller.topology.hash, ...topologyStats(app.controller.topology), entrance: app.controller.topology.entrance, boss: app.controller.topology.boss, bossApproach: app.controller.topology.bossApproach } : null,
           render: app.renderer ? app.renderer.probe() : null,
           router: { top: app.router.top()?.name || null, layers: app.router.layers.map((l) => l.name) },
-          combat: run?.combat ? { ...combatSummary(run), roomId: run.combat.roomId, encounterId: run.combat.encounterId, hand: run.combat.piles.hand.map((u) => { const v = validatePlay(run, getCharacter(run.character), u, null); return { uid: u, defId: run.combat.cards[u].defId, target: effectiveDef(run.combat.cards[u].defId).target, playable: v.ok || v.reason === 'needs_target', reason: v.ok ? null : v.reason }; }) } : null,
-          pending: run?.pending ? { id: run.pending.id, options: [...run.pending.options], state: run.pending.state } : null,
+          combat: run?.combat ? { ...combatSummary(run), roomId: run.combat.roomId, encounterId: run.combat.encounterId, hand: run.combat.piles.hand.map((u) => { const v = validatePlay(run, getCharacter(run.character), u, null); return { uid: u, defId: run.combat.cards[u].defId, target: effectiveDef(run.combat.cards[u].defId).target, playable: v.ok || v.reason === 'needs_target' || v.reason === 'needs_part', reason: v.ok ? null : v.reason }; }),
+            parts: run.combat.enemies.flatMap((e) => (e.parts || []).map((p) => ({ pid: p.pid, enemy: e.uid, partId: p.partId, state: p.state, durability: p.durability, progress: p.progress, resistance: p.resistance, exposed: p.exposed, loose: p.loose, secured: p.secured }))),
+            nextTurn: { ...(run.combat.player.nextTurn || {}) }, piles: { draw: run.combat.piles.draw.length, discard: run.combat.piles.discard.length, exhaust: run.combat.piles.exhaust.length, hand: run.combat.piles.hand.length },
+            salvage: (run.combat.salvage || []).length, stageParts: Object.fromEntries(run.combat.enemies.map((e) => [e.uid, app.renderer.stage.partStates(e.uid)])) } : null,
+          pending: run?.pending ? { id: run.pending.id, options: [...run.pending.options], state: run.pending.state, materials: run.pending.materials ? { state: run.pending.materials.state, bundle: run.pending.materials.bundle.map((b) => ({ ...b })) } : null } : null,
+          inventory: run ? { capacity: run.inventory.capacity, slots: run.inventory.slots.map((x) => (x ? { ...x } : null)) } : null,
+          pendingLoot: run ? run.pendingLoot.map((x) => ({ id: x.id, bundle: x.bundle.map((b) => ({ ...b })) })) : null,
+          caches: run ? JSON.parse(JSON.stringify(run.caches)) : null,
+          gesture: app.combatHud?.probe ? app.combatHud.probe() : null,
           deck: run ? run.deck.map((c) => c.defId) : null,
           resolvedRooms: run ? [...run.resolvedRooms] : null,
           presenterBusy: !!app.presenter?.busy,
@@ -840,6 +931,32 @@ export class App {
         trace: () => app.renderer.debugTrace.slice(),
         runFull: () => JSON.parse(JSON.stringify(app.controller.run)),
         presenterLog: () => app.presenter.log.slice(),
+        // QA-only layout fixture: deals exactly n cards (1..10) by moving cards between piles and, if
+        // the deck is too small, adding QA copies of Snip. Used ONLY by viewport hand-size tests.
+        qaSetHand: (n) => {
+          const c = app.controller.run?.combat;
+          if (!c) return false;
+          const pool = [...c.piles.hand, ...c.piles.draw, ...c.piles.discard];
+          for (let i = 0; pool.length < n; i++) { const uid = `qa${i}`; c.cards[uid] = { uid, defId: 'tl_snip', upgrade: 0, costMod: 0, temporary: true }; pool.push(uid); }
+          c.piles.hand = pool.slice(0, n); c.piles.draw = pool.slice(n); c.piles.discard = [];
+          c.player.energy = Math.max(c.player.energy, 3);
+          app.combatHud.cancelGesture('qa'); app.combatHud.deselect(false);
+          app.presenter.sync();
+          return true;
+        },
+        qaFillInventory: (keepFree = 0) => {
+          const inv = app.controller.run.inventory;
+          const fill = ['cloth', 'stuffing', 'wood', 'metal', 'mechanism', 'ornament', 'cloth', 'wood'];
+          const q = ['damaged', 'damaged', 'damaged', 'damaged', 'damaged', 'damaged', 'pristine', 'pristine'];
+          for (let i = 0; i < inv.capacity; i++) inv.slots[i] = i < inv.capacity - keepFree ? { mat: `${fill[i]}_${q[i]}`, qty: 20 } : null;
+          app.persist('qa'); app.#refreshHud();
+          return true;
+        },
+        cardRect: (uid) => { const el = app.combatHud.cardEls.get(uid); if (!el) return null; const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, w: b.width, h: b.height }; },
+        targetCenter: (id) => { const p = app.combatHud.screenOf(id); const rr = app.combatHud.root.getBoundingClientRect(); return { x: p.x + rr.left, y: p.y + rr.top }; },
+        partRects: () => app.combatHud.probe().regions,
+        bodyPoint: (uid) => app.combatHud.bodyPoint(uid),
+        teleport: (x, y, facing) => { const run = app.controller.run; run.pose = { x, y, facing }; app.renderer.snapTo?.(run.pose); app.#refreshHud(); return true; },
       });
     }
     window.__TFW__ = probe;

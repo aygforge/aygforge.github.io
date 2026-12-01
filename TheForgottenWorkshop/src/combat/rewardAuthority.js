@@ -1,10 +1,17 @@
-// RewardAuthority: canonical, exact-once rewards. Offers are rolled once from a seed derived from
-// (run seed, source room) and stored as a pending RewardRecord; reload never re-rolls.
+// RewardAuthority: the single canonical authority for combat rewards (card offer + battle salvage
+// materials), pending loot and Material Cache rewards. Everything is rolled once from seeds derived
+// from (run seed, source id), stored as records, and claimed exactly once through ledgers.
+// Inventory insertion is atomic (InventoryService); a bundle that does not fit stays pending.
 import { Rng, deriveSeed } from '../core/rng.js';
 import { poolCards, makeInstance } from '../cards/cardRegistry.js';
 import { nextUid } from './combatState.js';
+import { getEnemyDef } from '../enemies/enemyRegistry.js';
+import { partDef } from '../salvage/partRules.js';
+import { addBundleAtomic, normalizeBundle, matId } from '../inventory/inventoryService.js';
+import cacheTable from '../../data/loot/storage_halls_cache.json';
 
 const RARITY_WEIGHT = { common: 3, uncommon: 1, rare: 0.35 };
+const CACHE_TABLES = { storage_halls: cacheTable };
 
 export function rollCardOffer(seed, sourceId, pool, count = 3) {
   const rng = new Rng(deriveSeed(seed, 'reward', 'cards', sourceId));
@@ -17,29 +24,134 @@ export function rollCardOffer(seed, sourceId, pool, count = 3) {
   return picks;
 }
 
-/** Create the pending reward for a won combat (idempotent: existing record is returned). */
-export function offerCombatReward(run, character, sourceId) {
-  const id = `rw_${sourceId}`;
-  if (run.ledgers.rewards[id]) return { record: null, already: run.ledgers.rewards[id] };
-  if (run.pending && run.pending.id === id) return { record: run.pending, already: null };
-  const record = { id, kind: 'card_offer', sourceId, state: 'offered', options: rollCardOffer(run.seed, sourceId, character.rewardPool), selected: null, revision: 1 };
-  run.pending = record;
-  return { record, already: null };
+/**
+ * Battle salvage: body loot for every defeated enemy + one loot line per part by its FINAL state
+ * (removed beats broken -> never both). Pristine replaces the removal loot only under the
+ * explicit content rule (removed while Exposed and never Broken). Deterministic per (seed, room).
+ */
+export function computeBattleLoot(run) {
+  const c = run.combat;
+  const lines = [];
+  for (const e of c.enemies) {
+    const def = getEnemyDef(e.defId);
+    if (!e.alive && def.loot?.body) {
+      const rng = new Rng(deriveSeed(run.seed, 'loot', 'body', c.roomId, e.uid));
+      for (let i = 0; i < (def.loot.body.picks || 1); i++) lines.push({ source: 'body', enemy: e.uid, enemyDef: e.defId, items: rng.weighted(def.loot.body.entries).items });
+    }
+    for (const p of e.parts || []) {
+      if (p.state === 'active') continue;
+      const pd = partDef(e.defId, p.partId);
+      const pristine = p.state === 'removed' && p.removedExposed && !p.everBroken && pd.loot.pristine;
+      const items = pristine ? pd.loot.pristine : p.state === 'removed' ? pd.loot.removed : pd.loot.broken;
+      lines.push({ source: 'part', enemy: e.uid, enemyDef: e.defId, partId: p.partId, outcome: p.state, pristine: !!pristine, items });
+    }
+  }
+  const bundle = lines.length ? normalizeBundle(lines.flatMap((l) => l.items)) : [];
+  return { lines, bundle };
 }
 
-/** choice: index 0..2 or 'skip'. Validates fully before any mutation. */
+/** Victory: create the combined reward record (idempotent). */
+export function offerCombatReward(run, character, sourceId) {
+  const id = `rw_${sourceId}`;
+  if (run.ledgers.rewards[`${id}:card`] || run.ledgers.rewards[id]) return { record: null };
+  if (run.pending && run.pending.id === id) return { record: run.pending };
+  const loot = computeBattleLoot(run);
+  const record = {
+    id, kind: 'combat', sourceId, state: 'offered', revision: 1,
+    options: rollCardOffer(run.seed, sourceId, character.rewardPool), selected: null,
+    materials: { id: `${id}:materials`, state: loot.bundle.length ? 'offered' : 'none', bundle: loot.bundle, lines: loot.lines },
+  };
+  run.pending = record;
+  return { record };
+}
+
+const claimedKey = (run, key) => !!run.ledgers.rewards[key];
+
+/** Take the battle materials into the inventory (atomic) — or leave them as pending loot. */
+export function claimCombatMaterials(run) {
+  const p = run.pending;
+  if (!p || p.kind !== 'combat' || p.materials.state !== 'offered') return { ok: false, reason: 'no_materials' };
+  if (claimedKey(run, p.materials.id)) return { ok: false, reason: 'already_claimed' };
+  const r = addBundleAtomic(run.inventory, p.materials.bundle);
+  if (!r.ok) return { ok: false, reason: r.reason, missingSlots: r.missingSlots };
+  run.ledgers.rewards[p.materials.id] = { state: 'claimed', via: 'victory' };
+  p.materials = { ...p.materials, state: 'claimed' };
+  p.revision++;
+  return { ok: true, bundle: p.materials.bundle };
+}
+
+export function leaveCombatMaterials(run) {
+  const p = run.pending;
+  if (!p || p.kind !== 'combat' || p.materials.state !== 'offered') return { ok: false, reason: 'no_materials' };
+  movePendingMaterials(run, p);
+  return { ok: true };
+}
+
+function movePendingMaterials(run, p) {
+  if (!run.pendingLoot.some((x) => x.id === p.materials.id)) run.pendingLoot.push({ id: p.materials.id, source: 'combat', sourceId: p.sourceId, bundle: p.materials.bundle });
+  p.materials = { ...p.materials, state: 'pending' };
+  p.revision++;
+}
+
+/** Card pick (index) or 'skip'. Unclaimed materials are never lost: they move to pending loot. */
 export function resolveReward(run, choice) {
   const p = run.pending;
   if (!p || p.state !== 'offered') return { ok: false, reason: 'no_pending_reward' };
-  if (run.ledgers.rewards[p.id]) return { ok: false, reason: 'already_claimed' };
+  const cardKey = p.kind === 'combat' ? `${p.id}:card` : p.id;
+  if (run.ledgers.rewards[cardKey]) return { ok: false, reason: 'already_claimed' };
   let card = null;
   if (choice !== 'skip') {
     if (!Number.isInteger(choice) || choice < 0 || choice >= p.options.length) return { ok: false, reason: 'invalid_choice' };
     card = makeInstance(nextUid(run, 'c'), p.options[choice], 0);
     run.deck.push(card);
   }
-  run.ledgers.rewards[p.id] = { state: choice === 'skip' ? 'skipped' : 'claimed', card: card ? card.defId : null, uid: card ? card.uid : null };
+  if (p.kind === 'combat' && p.materials.state === 'offered') movePendingMaterials(run, p);
+  run.ledgers.rewards[cardKey] = { state: choice === 'skip' ? 'skipped' : 'claimed', card: card ? card.defId : null, uid: card ? card.uid : null };
   const done = { ...p, state: choice === 'skip' ? 'skipped' : 'claimed', selected: choice, revision: p.revision + 1 };
   run.pending = null;
   return { ok: true, record: done, card };
+}
+
+/** Claim a pending loot entry from the inventory screen (after freeing space). */
+export function claimPendingLoot(run, lootId) {
+  const i = run.pendingLoot.findIndex((x) => x.id === lootId);
+  if (i < 0) return { ok: false, reason: 'no_such_loot' };
+  if (claimedKey(run, lootId)) return { ok: false, reason: 'already_claimed' };
+  const entry = run.pendingLoot[i];
+  const r = addBundleAtomic(run.inventory, entry.bundle);
+  if (!r.ok) return { ok: false, reason: r.reason, missingSlots: r.missingSlots };
+  run.pendingLoot.splice(i, 1);
+  run.ledgers.rewards[lootId] = { state: 'claimed', via: 'pending' };
+  return { ok: true, bundle: entry.bundle };
+}
+
+// ------------------------------------------------------------------ Material Cache rooms
+export function rollCacheReward(seed, biome, roomId) {
+  const table = CACHE_TABLES[biome];
+  if (!table) throw new Error('No cache table for ' + biome);
+  const rng = new Rng(deriveSeed(seed, 'cache', biome, roomId));
+  const items = [];
+  for (let i = 0; i < table.picks; i++) { const e = rng.weighted(table.entries); items.push({ mat: matId(e.material, table.quality), qty: e.qty }); }
+  return normalizeBundle(items);
+}
+
+/** First open binds the canonical bundle to the room; reopening never re-rolls. */
+export function openCache(run, roomId) {
+  const rec = run.caches[roomId];
+  if (rec) return { ok: true, record: rec, first: false };
+  const record = { id: `cache_${roomId}`, roomId, state: 'opened', bundle: rollCacheReward(run.seed, run.biome, roomId) };
+  run.caches[roomId] = record;
+  return { ok: true, record, first: true };
+}
+
+export function claimCache(run, roomId) {
+  const rec = run.caches[roomId];
+  if (!rec || rec.state !== 'opened') return { ok: false, reason: rec ? 'already_claimed' : 'not_opened' };
+  if (claimedKey(run, rec.id)) return { ok: false, reason: 'already_claimed' };
+  const r = addBundleAtomic(run.inventory, rec.bundle);
+  if (!r.ok) return { ok: false, reason: r.reason, missingSlots: r.missingSlots };
+  rec.state = 'claimed';
+  run.ledgers.rewards[rec.id] = { state: 'claimed', via: 'cache' };
+  if (!run.resolvedRooms.includes(roomId)) run.resolvedRooms.push(roomId);
+  return { ok: true, bundle: rec.bundle };
 }

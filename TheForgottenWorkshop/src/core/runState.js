@@ -5,6 +5,7 @@ import { Rng, deriveSeed } from './rng.js';
 import { getBiome, getCharacter } from './contentRegistry.js';
 import { makeInstance } from '../cards/cardRegistry.js';
 import { validateCombat } from '../combat/combatService.js';
+import { createInventory, validateInventory } from '../inventory/inventoryService.js';
 
 /** Starter deck instances with stable uids c1..cN (deterministic, order = data order). */
 export function starterDeck(charDef) {
@@ -14,7 +15,7 @@ export function starterDeck(charDef) {
   return deck;
 }
 
-export const RUN_VERSION = 2;
+export const RUN_VERSION = 3;
 
 export function createRun({ seed, character = 'tailor', biome = 'storage_halls', mode = 'expedition', now = 0 }) {
   const biomeDef = getBiome(biome);
@@ -36,7 +37,9 @@ export function createRun({ seed, character = 'tailor', biome = 'storage_halls',
     player: { hp: charDef.baseStats.maxHp, maxHp: charDef.baseStats.maxHp },
     deck: starterDeck(charDef),
     nextUid: 0,
-    inventory: null,
+    inventory: createInventory(),
+    pendingLoot: [],
+    caches: {},
     equipment: null,
     combat: null,
     pending: null,
@@ -76,6 +79,8 @@ export function validateRun(run) {
   if (!Array.isArray(run.deck) || !run.deck.length) errors.push('deck missing');
   if (!run.ledgers.rewards || !Array.isArray(run.resolvedRooms)) errors.push('ledgers missing');
   if (run.combat) errors.push(...validateCombat(run).map((e) => 'combat: ' + e));
+  errors.push(...validateInventory(run.inventory).map((e) => 'inventory: ' + e));
+  if (!Array.isArray(run.pendingLoot) || typeof run.caches !== 'object') errors.push('loot records missing');
   if (run.pending && !run.pending.id) errors.push('invalid pending reward');
   return errors;
 }

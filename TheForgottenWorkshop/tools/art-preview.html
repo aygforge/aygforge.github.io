@@ -4,7 +4,8 @@
 import { buildPropAtlas } from '../assets/generators/props.js';
 import { buildHands } from '../assets/generators/hands.js';
 import { SURFACE_GENERATORS } from '../assets/generators/textures.js';
-import { buildEnemyAtlas } from '../assets/generators/enemies.js';
+import { buildEnemyAtlas, renderEnemySprite } from '../assets/generators/enemies.js';
+import { renderMaterialIcon } from '../assets/generators/materials.js';
 import { renderCardArt, CARD_ART_IDS } from '../assets/generators/cardArt.js';
 const out = document.getElementById('out');
 const which = new URLSearchParams(location.search).get('w') || 'atlas';
@@ -13,6 +14,8 @@ if (which === 'atlas') { const a = buildPropAtlas(1536); a.canvas.style.width='9
 if (which === 'hands') { const h = buildHands(512); for (const c of [h.left,h.right]) { c.style.width='420px'; out.appendChild(c);} }
 if (which === 'enemies') { const a = buildEnemyAtlas(1024); a.canvas.style.width='800px'; out.appendChild(a.canvas); }
 if (which === 'cards') { for (const id of CARD_ART_IDS) { const t = id.includes('_st_')?'status':id.includes('_cu_')?'curse':/snip|slash|stitch$|whip|ripper|unravel|running/.test(id)?'attack':/taut|pincushion/.test(id)?'power':'skill'; const c = renderCardArt(id, t, 240); c.style.width='200px'; out.appendChild(c);} }
+if (which === 'mats') { for (const t of ['cloth','stuffing','wood','metal','mechanism','ornament']) for (const q of ['damaged','intact','pristine']) { const c = renderMaterialIcon(t,q,96); out.appendChild(c);} }
+if (which === 'combo') { for (const id of ['enemy_patched_rabbit','enemy_wooden_sentry','enemy_tin_mouse']) { for (const st of [{}, {arm:'broken',patch:'broken',eye:'broken',spear:'broken',hinge:'broken',shield:'broken',tail:'broken',key:'broken',shell:'broken'}, {arm:'removed',patch:'removed',eye:'removed',spear:'removed',hinge:'removed',shield:'removed',tail:'removed',key:'removed',shell:'removed'}]) { const c = renderEnemySprite(id, 260, st); out.appendChild(c);} } }
 if (which === 'tex') { for (const [k,f] of Object.entries(SURFACE_GENERATORS)) { const c=f(256); c.title=k; out.appendChild(c);} }
 document.title = 'done ' + Math.round(performance.now()-t0);
 </script></body></html>

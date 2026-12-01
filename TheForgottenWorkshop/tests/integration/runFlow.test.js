@@ -8,7 +8,7 @@ import { createProfile, validateProfile } from '../../src/save/profile.js';
 import { findPath, dirsToCommands, turnTo, resolveCombatRooms } from '../fixtures/pathing.js';
 
 async function newSave(be) {
-  const sm = new SaveManager({ backends: [be], schemaVersion: 2, contentVersion: 'it', validatePayload: validateProfile });
+  const sm = new SaveManager({ backends: [be], schemaVersion: 3, contentVersion: 'it', validatePayload: validateProfile });
   await sm.init();
   return sm;
 }

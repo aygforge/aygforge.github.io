@@ -1,8 +1,51 @@
 {
-  "pool": "special",
-  "owner": "any",
-  "cards": [
-    { "id": "st_tangle", "type": "status", "rarity": "special", "cost": 0, "target": "none", "unplayable": true, "ethereal": true, "effects": [], "art": "card_st_tangle" },
-    { "id": "cu_moth_eaten", "type": "curse", "rarity": "special", "cost": 0, "target": "none", "unplayable": true, "effects": [], "endOfTurnInHand": [{ "op": "loseHp", "amount": 1, "target": "self" }], "art": "card_cu_moth_eaten" }
-  ]
+ "pool": "special",
+ "owner": "any",
+ "cards": [
+  {
+   "id": "st_tangle",
+   "type": "status",
+   "rarity": "special",
+   "cost": 0,
+   "target": "none",
+   "unplayable": true,
+   "ethereal": true,
+   "effects": [],
+   "art": "card_st_tangle"
+  },
+  {
+   "id": "cu_moth_eaten",
+   "type": "curse",
+   "rarity": "special",
+   "cost": 0,
+   "target": "none",
+   "unplayable": true,
+   "effects": [],
+   "endOfTurnInHand": [
+    {
+     "op": "loseHp",
+     "amount": 1,
+     "target": "self"
+    }
+   ],
+   "art": "card_cu_moth_eaten"
+  },
+  {
+   "id": "sp_scrap_patch",
+   "type": "skill",
+   "rarity": "special",
+   "cost": 0,
+   "target": "self",
+   "temporary": true,
+   "exhaust": true,
+   "effects": [
+    {
+     "op": "block",
+     "amount": 3
+    }
+   ],
+   "art": "card_sp_scrap_patch",
+   "phase": 3
+  }
+ ]
 }

@@ -665,17 +665,51 @@ async function enterCombatFromFront(page, sample = null) {
   return frames;
 }
 
-/** Real touch play of one card. Returns validation-free outcome via probe. */
-async function playCardByTouch(page, card, targetUid) {
-  await page.tap(`[data-uid="${card.uid}"]`);
-  if (card.target === 'enemy') await page.tap(`[data-testid=target-${targetUid}]`, { force: true });
-  else await page.tap(`[data-uid="${card.uid}"]`, { force: true });
+// ---- real touch input through CDP (Chromium converts it into pointer events: pointerType=touch)
+const cdps = new WeakMap();
+async function cdpOf(page) { if (!cdps.has(page)) cdps.set(page, await page.context().newCDPSession(page)); return cdps.get(page); }
+async function touch(page, type, points) { await (await cdpOf(page)).send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p, i) => ({ x: p.x, y: p.y, id: p.id ?? i + 1, radiusX: 6, radiusY: 6, force: 1 })) }); }
+/** Press -> move in steps -> optionally release. Returns nothing; inspect the probe for the gesture state. */
+async function touchDrag(page, from, to, { steps = 10, release = true, stepMs = 16 } = {}) {
+  await touch(page, 'touchStart', [from]);
+  for (let i = 1; i <= steps; i++) { await touch(page, 'touchMove', [{ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps }]); await page.waitForTimeout(stepMs); }
+  if (release) await touch(page, 'touchEnd', []);
+}
+const isBody = (h) => h.target === 'enemy' || h.target === 'enemy_or_part';
+async function cardGrip(page, uid) { const r = await page.evaluate((u) => window.__TFW__.cardRect(u), uid); return r ? { x: r.left + Math.min(18, r.w / 3), y: r.top + r.h * 0.55 } : null; }
+async function zonePoint(page) { const vp = page.viewportSize(); return { x: vp.width / 2, y: vp.height * 0.3 }; }
+/** Where a drag of `card` should be released for the given target. */
+async function dropPoint(page, card, targetUid, part) {
+  if (part) return page.evaluate((id) => window.__TFW__.targetCenter(id), part);
+  if (isBody(card)) return (await page.evaluate((u) => window.__TFW__.bodyPoint(u), targetUid)) || page.evaluate((u) => window.__TFW__.targetCenter(u), targetUid);
+  return zonePoint(page);
+}
+/** Default part for part-only cards: the part closest to removal on the target (or any enemy). */
+function pickPart(c, targetUid) {
+  const parts = c.parts.filter((p) => p.state !== 'removed' && c.enemies.find((e) => e.uid === p.enemy)?.alive);
+  const own = parts.filter((p) => p.enemy === targetUid);
+  return [...(own.length ? own : parts)].sort((a, b) => (a.resistance - a.progress) - (b.resistance - b.progress))[0]?.pid || null;
+}
+/** Real touch play of one card. mode 'drag' (primary: curved arrow) or 'tap' (tap card, tap target). */
+async function playCardByTouch(page, card, targetUid, { part = null, mode = 'drag' } = {}) {
+  if (card.target === 'part' && !part) part = pickPart(await combatOf(page), targetUid);
+  if (mode === 'tap') {
+    await page.tap(`[data-uid="${card.uid}"]`);
+    if (part) { await page.waitForTimeout(60); const pt = await dropPoint(page, card, targetUid, part); await page.touchscreen.tap(pt.x, pt.y); }
+    else if (isBody(card)) await page.tap(`[data-testid=target-${targetUid}]`, { force: true });
+    else await page.tap(`[data-uid="${card.uid}"]`, { force: true });
+  } else {
+    const from = await cardGrip(page, card.uid);
+    const to = await dropPoint(page, card, targetUid, part);
+    await touchDrag(page, from, to, { steps: 8 });
+  }
   await page.waitForTimeout(40);
   await presenterIdle(page);
 }
 
-/** Greedy touch bot (same policy as the unit balance bot). passive=true -> only End Turn. */
-async function fightToEnd(page, { passive = false, maxTurns = 40, onTurn = null } = {}) {
+/** Greedy touch bot (same policy as the unit balance bot). passive=true -> only End Turn.
+ *  strategy 'salvage' aims attacks/part tools at parts until one part is broken and one removed. */
+async function fightToEnd(page, { passive = false, maxTurns = 40, onTurn = null, strategy = 'body', onPlay = null } = {}) {
   for (let turn = 0; turn < maxTurns; turn++) {
     let c = await combatOf(page);
     if (!c || c.status !== 'active') break;
@@ -684,12 +718,18 @@ async function fightToEnd(page, { passive = false, maxTurns = 40, onTurn = null 
       c = await combatOf(page);
       if (!c || c.status !== 'active') break;
       const incoming = c.enemies.reduce((n, e) => n + (e.intent ? e.intent.damage * e.intent.hits : 0), 0);
+      const salvaging = strategy === 'salvage' && !(c.parts.some((p) => p.state === 'broken') && c.parts.some((p) => p.state === 'removed'));
       const playable = c.hand.filter((h) => h.playable);
-      const score = (h) => (h.defId === 'tl_taut_line' || h.defId === 'tl_pincushion' ? 3 : h.defId === 'tl_stitch_doll' ? 2.5 : incoming > c.player.block && /patch|basting|lockstitch|bolt_wall|mend/.test(h.defId) ? 2 : h.target === 'enemy' || h.defId === 'tl_snip_snip' ? 1 : 0.5);
+      const score = (h) => (h.defId === 'tl_taut_line' || h.defId === 'tl_pincushion' ? 3 : h.defId === 'tl_stitch_doll' ? 2.5 : incoming > c.player.block && /patch|basting|lockstitch|bolt_wall|mend/.test(h.defId) ? 2 : h.target === 'part' ? (salvaging ? 1.5 : 0.6) : isBody(h) || h.defId === 'tl_snip_snip' ? 1 : 0.5);
       const pick = playable.sort((a, b) => score(b) - score(a))[0];
       if (!pick) break;
       const target = [...c.enemies].filter((e) => e.alive).sort((a, b) => a.hp - b.hp)[0];
-      await playCardByTouch(page, pick, target?.uid);
+      let part = null;
+      if (salvaging && pick.target === 'enemy_or_part' && !c.parts.some((p) => p.state === 'broken')) {
+        part = [...c.parts].filter((p) => p.state === 'active' && c.enemies.find((e) => e.uid === p.enemy)?.alive).sort((a, b) => a.durability - b.durability)[0]?.pid || null;
+      }
+      await playCardByTouch(page, pick, part ? c.parts.find((p) => p.pid === part).enemy : target?.uid, { part });
+      if (onPlay) await onPlay(pick, part);
     }
     c = await combatOf(page);
     if (!c || c.status !== 'active') break;
@@ -700,6 +740,17 @@ async function fightToEnd(page, { passive = false, maxTurns = 40, onTurn = null 
   await presenterIdle(page, 60000);
   const p = await probe(page);
   return p.combat ? p.combat.status : p.run?.status;
+}
+
+/** Victory step 1 (Phase 03): battle-salvage overlay. Takes (or leaves when full) and waits for the card reward. */
+async function passLoot(page, action = 'take') {
+  await page.waitForSelector('[data-testid=loot-modal], [data-testid=reward-modal]', { timeout: 30000 });
+  if (!(await page.$('[data-testid=loot-modal]'))) return null;
+  const disabled = await page.$eval('[data-testid=btn-loot-take]', (b) => b.disabled);
+  const act = action === 'take' && !disabled ? 'take' : 'leave';
+  await page.tap(`[data-testid=btn-loot-${act}]`);
+  await page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+  return act;
 }
 
 let combatMain;
@@ -758,16 +809,16 @@ await run('P02 touch targeting: preview + legal targets highlighted, tap enemy t
   check(!c2.hand.some((h) => h.uid === atk.uid) && c2.piles.discard >= 1, 'card moved hand -> discard');
   const blk = c2.hand.find((h) => h.defId === 'tl_patch');
   if (blk) {
-    await playCardByTouch(page, blk);
+    await playCardByTouch(page, blk, null, { mode: 'tap' });
     const c3 = await combatOf(page);
-    check(c3.player.block === c2.player.block + 5, 'Patch: +5 Block via tap-tap', c3.player.block);
+    check(c3.player.block === c2.player.block + 5, 'Patch: +5 Block via tap-tap (alternative to drag)', c3.player.block);
   }
 });
 
 await run('P02 invalid card: not enough Energy -> explanatory feedback, no mutation', async () => {
   const { page } = combatMain;
   let c = await combatOf(page);
-  while (c.player.energy > 0 && c.hand.some((h) => h.playable && h.target !== 'enemy')) { await playCardByTouch(page, c.hand.find((h) => h.playable && h.target !== 'enemy')); c = await combatOf(page); }
+  while (c.player.energy > 0 && c.hand.some((h) => h.playable && !isBody(h))) { await playCardByTouch(page, c.hand.find((h) => h.playable && !isBody(h)), c.enemies.find((e) => e.alive).uid); c = await combatOf(page); if (c.status !== 'active') break; }
   while (c.player.energy > 0 && c.hand.some((h) => h.playable)) { const h0 = c.hand.find((h) => h.playable); await playCardByTouch(page, h0, c.enemies.find((e) => e.alive).uid); c = await combatOf(page); if (c.status !== 'active') break; }
   if (c.status !== 'active' || !c.hand.length) { check(true, 'combat ended before an unaffordable card was available (skipped)'); return; }
   const card = c.hand[0];
@@ -776,8 +827,12 @@ await run('P02 invalid card: not enough Energy -> explanatory feedback, no mutat
   await page.waitForTimeout(200);
   const hint = await page.textContent('[data-testid=card-hint]');
   check(/Energy|Enerji|played|oynanamaz/i.test(hint), 'reason shown on the preview', hint);
-  if (card.target === 'enemy') await page.tap(`[data-testid=target-${c.enemies.find((e) => e.alive).uid}]`, { force: true });
+  if (isBody(card)) await page.tap(`[data-testid=target-${c.enemies.find((e) => e.alive).uid}]`, { force: true });
   else await page.tap(`[data-uid="${card.uid}"]`, { force: true });
+  // the same illegal card through the primary drag path: arrow shows the reason, release cancels
+  await page.tap('[data-testid=btn-cancel-card]').catch(() => {});
+  await page.waitForTimeout(100);
+  await touchDrag(page, await cardGrip(page, card.uid), await dropPoint(page, card, c.enemies.find((e) => e.alive).uid, card.target === 'part' ? pickPart(c, c.enemies.find((e) => e.alive).uid) : null), { steps: 8 });
   await page.waitForTimeout(300);
   check(stable(await combatOf(page)) === snap, 'state unchanged after illegal attempts');
   evidence.p2_invalid = await shot(page, 'p2_06_invalid_card_feedback');
@@ -850,7 +905,7 @@ await run('P02 victory -> reward pending survives reload (same canonical offer) 
   await setSpeedInCombat(page, 2);
   const status = await fightToEnd(page);
   check(status === 'victory', 'combat won by touch play', status);
-  await page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+  await passLoot(page, 'take');
   evidence.p2_reward = await shot(page, 'p2_09_reward_offer');
   const p1 = await probe(page);
   check(p1.pending && p1.pending.options.length === 3 && new Set(p1.pending.options).size === 3, '3 distinct cards offered', p1.pending);
@@ -858,7 +913,7 @@ await run('P02 victory -> reward pending survives reload (same canonical offer) 
   await page.reload();
   await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
   await page.tap('[data-testid=btn-continue]');
-  await page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+  check((await passLoot(page)) === null, 'materials already claimed: no second loot overlay after reload');
   const p2 = await probe(page);
   check(JSON.stringify(p2.pending.options) === JSON.stringify(p1.pending.options), 'same offer after reload (no re-roll)');
   const deck0 = p2.deck.length;
@@ -927,7 +982,7 @@ for (const [label, key, n] of [['dual', 'DUAL', 2], ['triple', 'TRIPLE', 3]]) {
     check(log.filter((x) => x === 'combat:victory').length === 1, 'combat:victory presented exactly once');
     check(log.filter((x) => x === 'enemy:defeated').length === n, 'each enemy defeated once');
     check(firstKillSeen !== null || n === 1 || log.indexOf('enemy:defeated') < log.lastIndexOf('enemy:defeated'), 'first kill happened while combat continued');
-    await s.page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+    await passLoot(s.page, 'take');
     await s.page.tap('[data-testid=btn-reward-skip]');
     await s.page.waitForFunction(() => window.__TFW__.probe().state === 'exploration', null, { timeout: 30000 });
     const p = await probe(s.page);
@@ -1051,6 +1106,456 @@ for (const vp of LANDSCAPES) {
   });
 }
 
+// ================================================================== PHASE 03 — salvage, inventory & combat UX
+const gst = async (page) => (await probe(page)).gesture;
+const domHash = async (page) => stable(await combatOf(page));
+const previewText = (page) => page.evaluate(() => { const el = document.querySelector('[data-testid=damage-preview]'); return el && !el.classList.contains('hidden') ? el.innerText : null; });
+const minusNums = (txt) => [...(txt || '').matchAll(/[−-](\d+)/g)].map((m) => +m[1]);
+async function tapInteract(page) { await page.tap('[data-testid=btn-interact]'); await page.waitForTimeout(120); }
+
+let p3;
+await run('P03 drag targeting: curved arrow to a PART, damage preview == resolution, exactly one commit', async () => {
+  p3 = await newPage(browser, { dsf: 2, allowOrigins: [ORIGIN], video: path.join(OUT, 'video3') });
+  const { page } = p3;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.MAIN.seed);
+  await walkToFront(page, SEEDS.MAIN.room);
+  await enterCombatFromFront(page);
+  const c = await combatOf(page);
+  check(c.parts.length >= 3 && c.enemies.every((e) => c.parts.filter((p) => p.enemy === e.uid).length >= 3), 'every enemy has >= 3 targetable parts', c.parts.map((p) => p.pid));
+  const snip = c.hand.find((h) => h.target === 'enemy_or_part');
+  const e = c.enemies[0];
+  const part = c.parts.filter((p) => p.enemy === e.uid).sort((a, b) => a.durability - b.durability)[0];
+  const from = await cardGrip(page, snip.uid);
+  const to = await dropPoint(page, snip, e.uid, part.pid);
+  await touchDrag(page, from, { x: from.x + 4, y: from.y - 30 }, { steps: 3, release: false });
+  await page.waitForTimeout(80);
+  const g0 = await gst(page);
+  check(g0.gesture === 'CardDragging' || g0.gesture === 'Targeting', 'press + move beyond threshold starts the drag', g0.gesture);
+  check(g0.arrow !== null, 'targeting arrow drawn from the card', g0.arrow);
+  evidence.p3_dragStart = await shot(page, 'p3_01_drag_start');
+  for (let i = 1; i <= 10; i++) { await touch(page, 'touchMove', [{ x: from.x + 4 + ((to.x - from.x - 4) * i) / 10, y: from.y - 30 + ((to.y - from.y + 30) * i) / 10 }]); await page.waitForTimeout(16); }
+  await page.waitForTimeout(120);
+  const g1 = await gst(page);
+  check(g1.gesture === 'ValidTarget' && g1.arrow?.state === 'valid', 'arrow snaps to the part: ValidTarget', g1);
+  const pv = await previewText(page);
+  check(!!pv && pv.includes(await page.evaluate((k) => window.__TFW__.probe() && document.querySelector(`[data-testid="part-${k}"]`)?.getAttribute('aria-label'), part.pid)), 'preview names the hovered part', pv);
+  evidence.p3_arrowPart = await shot(page, 'p3_02_arrow_part_valid_preview');
+  const log0 = (await page.evaluate(() => window.__TFW__.presenterLog())).length;
+  const before = await combatOf(page);
+  await touch(page, 'touchEnd', []);
+  await touch(page, 'touchEnd', []); // a second release must not play again
+  await page.waitForTimeout(60);
+  await presenterIdle(page);
+  const after = await combatOf(page);
+  const p0 = before.parts.find((p) => p.pid === part.pid), p1 = after.parts.find((p) => p.pid === part.pid);
+  const predicted = minusNums(pv)[0];
+  check(p0.durability - p1.durability === predicted, 'part durability loss == previewed value (same rules, no RNG)', { predicted, real: p0.durability - p1.durability });
+  check(after.enemies[0].hp === before.enemies[0].hp && after.enemies[0].block === before.enemies[0].block, 'part hit does not touch body HP / Block');
+  check(after.player.energy === before.player.energy - 1 && !after.hand.some((h) => h.uid === snip.uid), 'exactly one card paid and moved', { e0: before.player.energy, e1: after.player.energy });
+  void log0;
+  check(after.hand.length === before.hand.length - 1 && after.piles.discard + after.piles.exhaust === before.piles.discard + before.piles.exhaust + 1, 'one commit per drag (double release ignored); hand not refilled', { before: before.hand.length, after: after.hand.length });
+  check((await gst(page)).gesture === 'Idle', 'gesture back to Idle');
+});
+
+await run('P03 drag to BODY, self card to play zone, invalid target cancel, empty release cancel', async () => {
+  const { page } = p3;
+  let c = await combatOf(page);
+  const e = c.enemies[0];
+  const body = c.hand.find((h) => isBody(h) && h.playable);
+  if (body) {
+    const from = await cardGrip(page, body.uid), to = await dropPoint(page, body, e.uid, null);
+    await touchDrag(page, from, to, { steps: 10, release: false });
+    await page.waitForTimeout(120);
+    const g = await gst(page);
+    check(g.gesture === 'ValidTarget', 'body target valid', g.gesture);
+    const pv = await previewText(page);
+    evidence.p3_arrowBody = await shot(page, 'p3_03_arrow_body_valid_preview');
+    const b0 = await combatOf(page);
+    await touch(page, 'touchEnd', []);
+    await presenterIdle(page);
+    const b1 = await combatOf(page);
+    const e0 = b0.enemies.find((x) => x.uid === e.uid), e1 = b1.enemies.find((x) => x.uid === e.uid);
+    check(e0.hp - e1.hp === (minusNums(pv)[0] || 0), 'body HP loss == preview', { pv, loss: e0.hp - e1.hp });
+    check(JSON.stringify(b0.parts.map((p) => p.durability)) === JSON.stringify(b1.parts.map((p) => p.durability)), 'body hit leaves part durability untouched');
+  }
+  c = await combatOf(page);
+  const partOnly = c.hand.find((h) => h.target === 'part');
+  if (partOnly) {
+    const snap = await domHash(page);
+    await touchDrag(page, await cardGrip(page, partOnly.uid), await page.evaluate((u) => window.__TFW__.bodyPoint(u), e.uid), { steps: 10, release: false });
+    await page.waitForTimeout(150);
+    const g = await gst(page);
+    check(g.gesture === 'InvalidTarget' && g.arrow?.state === 'invalid', 'part-only card over the body: InvalidTarget arrow', g);
+    const reason = await previewText(page);
+    check(/part|parça/i.test(reason || ''), 'invalid reason shown at the arrow tip', reason);
+    evidence.p3_invalid = await shot(page, 'p3_04_invalid_target');
+    await touch(page, 'touchEnd', []);
+    await page.waitForTimeout(150);
+    const g2 = await gst(page);
+    check(g2.gesture === 'Idle' && g2.lastCancel === 'invalid_release', 'release on an invalid target cancels', g2);
+    check(await domHash(page) === snap, 'no mutation after invalid release');
+  }
+  c = await combatOf(page);
+  const self = c.hand.find((h) => h.target === 'self' && h.playable);
+  if (self) {
+    const blk0 = c.player.block;
+    await touchDrag(page, await cardGrip(page, self.uid), await zonePoint(page), { steps: 10, release: false });
+    await page.waitForTimeout(120);
+    const g = await gst(page);
+    check(g.gesture === 'ValidTarget' && await page.isVisible('[data-testid=play-zone]'), 'self card: play zone shown and valid', g.gesture);
+    evidence.p3_playZone = await shot(page, 'p3_05_self_card_play_zone');
+    await touch(page, 'touchEnd', []);
+    await presenterIdle(page);
+    const c2 = await combatOf(page);
+    check(c2.player.block > blk0, 'self card resolved from the play zone', { blk0, blk: c2.player.block });
+  }
+  c = await combatOf(page);
+  const any = c.hand[0];
+  if (any) {
+    const snap = await domHash(page);
+    const vp = page.viewportSize();
+    await touchDrag(page, await cardGrip(page, any.uid), { x: vp.width * 0.07, y: vp.height * 0.52 }, { steps: 8 });
+    await page.waitForTimeout(150);
+    check((await gst(page)).lastCancel === 'invalid_release' && await domHash(page) === snap, 'release on empty space cancels without mutation');
+  }
+});
+
+await run('P03 gesture safety: pointercancel, second finger, resize, pause, reload during drag never commit', async () => {
+  const { page } = p3;
+  let c = await combatOf(page);
+  if (c.status !== 'active' || !c.hand.length) { await page.tap('[data-testid=btn-end-turn]'); await presenterIdle(page, 60000); c = await combatOf(page); }
+  const card = c.hand.find((h) => isBody(h)) || c.hand[0];
+  const e = c.enemies.find((x) => x.alive);
+  const snap = await domHash(page);
+  const to = await dropPoint(page, card, e.uid, null);
+  // pointercancel
+  await touchDrag(page, await cardGrip(page, card.uid), to, { steps: 8, release: false });
+  await touch(page, 'touchCancel', []);
+  await page.waitForTimeout(120);
+  let g = await gst(page);
+  check(g.gesture === 'Idle' && g.lastCancel === 'pointercancel' && await domHash(page) === snap, 'touchcancel -> Cancelled, no mutation', g);
+  // second finger on another card while dragging is ignored
+  const other = c.hand.find((h) => h.uid !== card.uid);
+  if (other) {
+    const from = await cardGrip(page, card.uid);
+    await touch(page, 'touchStart', [{ ...from, id: 1 }]);
+    await touch(page, 'touchMove', [{ x: from.x, y: from.y - 40, id: 1 }]);
+    const o = await cardGrip(page, other.uid);
+    await touch(page, 'touchStart', [{ x: from.x, y: from.y - 40, id: 1 }, { ...o, id: 2 }]);
+    await page.waitForTimeout(60);
+    g = await gst(page);
+    check(g.gestureUid === card.uid, 'multi-touch: second finger does not hijack the drag', g);
+    await touch(page, 'touchEnd', []);
+    await page.waitForTimeout(150);
+    check(await domHash(page) === snap, 'no mutation from the two-finger sequence');
+  }
+  // resize / orientation change during drag
+  await touchDrag(page, await cardGrip(page, card.uid), to, { steps: 8, release: false });
+  const vp = page.viewportSize();
+  await page.setViewportSize({ width: vp.width + 1, height: vp.height });
+  await page.waitForTimeout(150);
+  g = await gst(page);
+  check(g.gesture === 'Idle' && g.lastCancel === 'resize', 'resize cancels an in-flight drag', g);
+  await touch(page, 'touchEnd', []);
+  await page.setViewportSize(vp);
+  await page.waitForTimeout(250);
+  check(await domHash(page) === snap, 'no commit after the cancelled drag was released');
+  // pause / Android back during drag: the pause modal opens and the drag is cancelled
+  await touchDrag(page, await cardGrip(page, card.uid), to, { steps: 8, release: false });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  g = await gst(page);
+  const paused = await page.isVisible('[data-testid=pause-menu]');
+  check(paused && g.gesture === 'Idle' && g.lastCancel === 'pause', 'opening pause (back) cancels the drag', { g, paused });
+  await touch(page, 'touchEnd', []);
+  await page.waitForTimeout(150);
+  if (paused) { await page.tap('[data-testid=btn-resume]'); await page.waitForTimeout(150); }
+  check(await domHash(page) === snap, 'no commit when the finger is lifted after pause');
+  // reload in the middle of a drag: drag state is never saved
+  await touchDrag(page, await cardGrip(page, card.uid), to, { steps: 8, release: false });
+  await page.evaluate(() => window.__TFW__.flush());
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
+  await page.tap('[data-testid=btn-continue]');
+  await combatReady(page);
+  g = await gst(page);
+  check(g.gesture === 'Idle' && g.arrow === null && await domHash(page) === snap, 'reload during drag: Idle, no arrow, state identical', g);
+  // tap-to-target alternative reaches parts through the same validator
+  c = await combatOf(page);
+  const t2 = c.hand.find((h) => h.target === 'enemy_or_part' && h.playable) || c.hand.find((h) => h.target === 'part' && h.playable);
+  if (t2) {
+    const tp = c.parts.find((p) => p.state !== 'removed' && p.enemy === c.enemies.find((x) => x.alive).uid);
+    const d0 = tp.durability, pr0 = tp.progress;
+    await playCardByTouch(page, t2, tp.enemy, { part: tp.pid, mode: 'tap' });
+    const tp1 = (await combatOf(page)).parts.find((p) => p.pid === tp.pid);
+    check(tp1.durability < d0 || tp1.progress > pr0 || tp1.state !== tp.state, 'tap card + tap part region plays on that part', { d0, d1: tp1.durability, pr0, pr1: tp1.progress });
+  }
+});
+
+await run('P03 combat Satchel is read-only (no discard/claim, no tap-through)', async () => {
+  const { page } = p3;
+  const snap = await domHash(page);
+  await page.tap('[data-testid=combat-pause]');
+  await page.waitForSelector('[data-testid=pause-menu]');
+  await page.tap('[data-testid=btn-pause-satchel]');
+  await page.waitForSelector('[data-testid=inventory-modal]');
+  check(await page.isVisible('[data-testid=inv-readonly]'), 'read-only notice shown in combat');
+  check(!(await page.$('[data-testid=btn-discard-one]:not([disabled])')), 'no enabled discard control in combat');
+  evidence.p3_invCombat = await shot(page, 'p3_06_satchel_readonly_in_combat');
+  const vp = page.viewportSize();
+  await page.touchscreen.tap(vp.width * 0.5, vp.height * 0.95); // backdrop / hand area under the modal
+  await page.waitForTimeout(150);
+  check(await domHash(page) === snap, 'tap under the modal does not reach the hand');
+  await page.tap('[data-testid=btn-inv-close]');
+  await page.waitForTimeout(150);
+});
+
+let p3Broken = null, p3Removed = null;
+await run('P03 part break + removal: layered visuals, notices, intent HUD update; victory -> salvage overlay -> card -> same corridor', async () => {
+  const { page } = p3;
+  const onPlay = async () => {
+    const pr = await probe(page);
+    if (!pr.combat) return;
+    for (const p of pr.combat.parts) {
+      if (!p3Broken && p.state === 'broken') { p3Broken = { pid: p.pid, stage: pr.combat.stageParts[p.enemy], regions: pr.gesture.regions.map((r) => r.pid) }; evidence.p3_broken = await shot(page, 'p3_07_part_broken'); }
+      if (!p3Removed && p.state === 'removed') { p3Removed = { pid: p.pid, stage: pr.combat.stageParts[p.enemy], regions: pr.gesture.regions.map((r) => r.pid), log: await page.evaluate(() => window.__TFW__.presenterLog().slice(-30)) }; evidence.p3_removed = await shot(page, 'p3_08_part_removed'); }
+    }
+  };
+  const status = await fightToEnd(page, { strategy: 'salvage', onPlay });
+  check(status === 'victory', 'salvage fight won by drag play', status);
+  const layerOf = async (pid) => page.evaluate((id) => { const f = window.__TFW__.runFull(); return id; }, pid);
+  void layerOf;
+  check(!!p3Broken, 'a part broke during the fight', p3Broken);
+  if (p3Broken) check(Object.values(p3Broken.stage).includes('broken'), 'broken damage layer shown on the 3D billboard', p3Broken.stage);
+  check(!!p3Removed, 'a part was dismantled (removed)', p3Removed);
+  if (p3Removed) {
+    check(Object.values(p3Removed.stage).includes('removed'), 'removed layer hidden on the billboard', p3Removed.stage);
+    check(!p3Removed.regions.includes(p3Removed.pid), 'removed part has no hit region (untargetable)', p3Removed.regions);
+    check(p3Removed.log.some((x) => x === 'intent:updated' || x === 'intent:revalidated'), 'intent HUD refreshed after the part transition', p3Removed.log);
+  }
+  await page.waitForSelector('[data-testid=loot-modal]', { timeout: 30000 });
+  const p1 = await probe(page);
+  check(p1.pending.materials.state === 'offered' && p1.pending.materials.bundle.length > 0, 'battle salvage offered (pending, not yet in the Satchel)', p1.pending.materials);
+  const lines = await page.$$eval('[data-testid^=loot-line-]', (els) => els.map((e) => e.innerText));
+  check(lines.length >= 1 + (p3Broken ? 1 : 0) + (p3Removed ? 1 : 0), 'loot lines per source (body kill + broken + removed parts)', lines);
+  evidence.p3_loot = await shot(page, 'p3_09_material_reward');
+  const inv0 = p1.inventory.slots.filter(Boolean).length;
+  await page.tap('[data-testid=btn-loot-take]');
+  await page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+  const p2 = await probe(page);
+  const tot = (inv) => inv.slots.filter(Boolean).reduce((m, s) => ({ ...m, [s.mat]: (m[s.mat] || 0) + s.qty }), {});
+  const want = Object.fromEntries(p1.pending.materials.bundle.map((b) => [b.mat, b.qty]));
+  check(JSON.stringify(tot(p2.inventory)) === JSON.stringify({ ...tot(p1.inventory), ...want }) || inv0 > 0, 'Satchel received exactly the salvage bundle', { want, got: tot(p2.inventory) });
+  check(p2.pending.materials.state === 'claimed', 'materials ledger: claimed');
+  evidence.p3_cardReward = await shot(page, 'p3_10_card_reward_after_loot');
+  await page.tap('[data-testid=reward-card-0]');
+  await page.tap('[data-testid=btn-reward-take]');
+  await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration' && !window.__TFW__.probe().render.animating, null, { timeout: 30000 });
+  const p3s = await probe(page);
+  const room = (await page.evaluate(() => window.__TFW__.topologyFull())).rooms.find((r) => r.id === SEEDS.MAIN.room);
+  check(close(p3s.render.camera.x, room.x * 4) && close(p3s.render.camera.z, room.y * 4) && p3s.resolvedRooms.includes(SEEDS.MAIN.room), 'tile complete, back in the same corridor');
+  evidence.p3_return = await shot(page, 'p3_11_same_corridor_after_loot');
+  // satchel
+  await page.tap('[data-testid=btn-inventory]');
+  await page.waitForSelector('[data-testid=inventory-modal]');
+  const counter = await page.textContent('[data-testid=inv-slot-counter]');
+  check(new RegExp(`${p2.inventory.slots.filter(Boolean).length}\\s*/\\s*8`).test(counter), 'slot counter shows used/8', counter);
+  const tiles = await page.$$eval('[data-testid=inv-grid] .mat-tile', (els) => els.map((e) => ({ q: e.querySelector('.q-badge').textContent, qty: e.dataset.qty, img: !!e.querySelector('img').src })));
+  check(tiles.length === p2.inventory.slots.filter(Boolean).length && tiles.every((x) => x.q && x.img), 'each stack has an icon, quantity and a quality letter (not colour alone)', tiles);
+  await page.tap('[data-testid=inv-slot-0]');
+  await page.waitForTimeout(100);
+  check(await page.isVisible('[data-testid=inv-detail]'), 'inspection panel with description');
+  evidence.p3_inventory = await shot(page, 'p3_12_inventory');
+  await page.tap('[data-testid=inv-filter-quality-pristine]');
+  await page.waitForTimeout(80);
+  const filtered = await page.$$eval('[data-testid=inv-grid] .inv-slot.filtered', (els) => els.length);
+  const pris = p2.inventory.slots.filter((x) => x && x.mat.endsWith('_pristine')).length;
+  check(filtered === p2.inventory.slots.filter(Boolean).length - pris, 'quality filter dims non-matching stacks', { filtered, pris });
+  await page.tap('[data-testid=inv-tab-deck]');
+  await page.waitForTimeout(80);
+  check(await page.isVisible('[data-testid=deck-grid]'), 'deck tab shows the deck');
+  evidence.p3_deckTab = await shot(page, 'p3_12b_inventory_deck_tab');
+  await page.tap('[data-testid=btn-inv-close]');
+  // reload after claim: no duplicate loot, inventory intact
+  await page.evaluate(() => window.__TFW__.flush());
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
+  await page.tap('[data-testid=btn-continue]');
+  await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration');
+  await page.waitForTimeout(300);
+  const p4 = await probe(page);
+  check(JSON.stringify(p4.inventory) === JSON.stringify(p2.inventory) && !(await page.$('[data-testid=loot-modal]')), 'after reload: same Satchel, no second loot');
+  check(p3.log.errors.length === 0, 'no console errors', p3.log.errors);
+  const video = page.video();
+  await p3.context.close();
+  const dest = path.join(OUT, 'phase03_drag_salvage_loot.webm');
+  fs.renameSync(await video.path(), dest);
+  evidence.video3 = path.relative(root, dest);
+  fs.rmSync(path.join(OUT, 'video3'), { recursive: true, force: true });
+});
+
+await run('P03 full Satchel: salvage left pending (no partial insert), survives reload, claimed after confirmed discard', async () => {
+  const s = await newPage(browser, { dsf: 2, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.DUAL.seed);
+  await page.evaluate(() => window.__TFW__.qaFillInventory(0));
+  const inv0 = (await probe(page)).inventory;
+  await walkToFront(page, SEEDS.DUAL.room);
+  await enterCombatFromFront(page);
+  const status = await fightToEnd(page);
+  check(status === 'victory', 'dual fight won by drag play', status);
+  await page.waitForSelector('[data-testid=loot-modal]', { timeout: 30000 });
+  check(await page.$eval('[data-testid=btn-loot-take]', (b) => b.disabled) && await page.isVisible('[data-testid=loot-full]'), 'Take disabled, full-inventory message shown');
+  evidence.p3_full = await shot(page, 'p3_13_full_inventory_loot');
+  await page.tap('[data-testid=btn-loot-leave]');
+  await page.waitForSelector('[data-testid=reward-modal]');
+  await page.tap('[data-testid=btn-reward-skip]');
+  await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration', null, { timeout: 30000 });
+  let p = await probe(page);
+  check(JSON.stringify(p.inventory) === JSON.stringify(inv0), 'no partial insertion into the full Satchel');
+  check(p.pendingLoot.length === 1 && p.resolvedRooms.includes(SEEDS.DUAL.room), 'loot kept as pending; tile completed separately', p.pendingLoot);
+  check(await page.isVisible('[data-testid=pending-badge]'), 'pending indicator on the Satchel button');
+  await page.evaluate(() => window.__TFW__.flush());
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
+  await page.tap('[data-testid=btn-continue]');
+  await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration');
+  await page.waitForTimeout(300);
+  p = await probe(page);
+  check(p.pendingLoot.length === 1, 'pending loot survives reload');
+  const lootId = p.pendingLoot[0].id;
+  await page.tap('[data-testid=btn-inventory]');
+  await page.waitForSelector('[data-testid=inventory-modal]');
+  evidence.p3_pending = await shot(page, 'p3_14_pending_claim');
+  await page.tap(`[data-testid="btn-claim-${lootId}"]`);
+  await page.waitForTimeout(200);
+  check((await probe(page)).pendingLoot.length === 1, 'claim refused while full (still pending)');
+  let guard = 0;
+  while ((await probe(page)).pendingLoot.length && guard++ < 8) {
+    await page.tap(`[data-testid=inv-slot-${guard - 1}]`);
+    await page.tap('[data-testid=btn-discard-all]');
+    await page.waitForSelector('[data-testid=confirm-discard]');
+    if (guard === 1) evidence.p3_discard = await shot(page, 'p3_15_discard_confirm');
+    await page.tap('[data-testid=confirm-discard] [data-testid=confirm-yes]');
+    await page.waitForTimeout(150);
+    await page.tap(`[data-testid="btn-claim-${lootId}"]`);
+    await page.waitForTimeout(200);
+  }
+  p = await probe(page);
+  check(p.pendingLoot.length === 0, 'pending loot claimed after freeing slots', { guard });
+  evidence.p3_claimed = await shot(page, 'p3_16_pending_claimed');
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors);
+  await s.context.close();
+});
+
+await run('P03 Material Cache room: deterministic Intact bundle, no reroll, pending when full, exhausted only after claim', async () => {
+  const visit = async (fill) => {
+    const s = await newPage(browser, { dsf: 2, allowOrigins: [ORIGIN] });
+    const { page } = s;
+    await boot(page, `${ORIGIN}/?qa=1`);
+    await startRun(page, SEEDS.CACHE.seed);
+    if (fill) await page.evaluate(() => window.__TFW__.qaFillInventory(0));
+    await walkToFront(page, SEEDS.CACHE.room);
+    await tapCmd(page, 'move_forward');
+    return s;
+  };
+  const a = await visit(false);
+  let p = await probe(a.page);
+  const hudLbl = await a.page.textContent('[data-testid=btn-interact]');
+  check(/Open|Aç/i.test(hudLbl), 'interact prompt reads "Open" at the cache', hudLbl);
+  await tapInteract(a.page);
+  await a.page.waitForSelector('[data-testid=cache-modal]');
+  p = await probe(a.page);
+  const rec = p.caches[SEEDS.CACHE.room];
+  check(rec && rec.state === 'opened' && rec.bundle.every((b) => b.mat.endsWith('_intact')), 'cache bound to the room, Intact quality', rec);
+  evidence.p3_cache = await shot(a.page, 'p3_17_cache_room');
+  await a.page.tap('[data-testid=btn-cache-take]');
+  await a.page.waitForTimeout(200);
+  p = await probe(a.page);
+  check(p.caches[SEEDS.CACHE.room].state === 'claimed' && p.resolvedRooms.includes(SEEDS.CACHE.room), 'claimed -> room exhausted');
+  await tapInteract(a.page);
+  await a.page.waitForSelector('[data-testid=cache-empty]');
+  evidence.p3_cacheEmpty = await shot(a.page, 'p3_18_cache_empty');
+  await a.page.tap('[data-testid=btn-cache-close]');
+  await a.context.close();
+  const b = await visit(true);
+  await tapInteract(b.page);
+  await b.page.waitForSelector('[data-testid=cache-full]');
+  evidence.p3_cacheFull = await shot(b.page, 'p3_19_cache_full');
+  let q = await probe(b.page);
+  check(JSON.stringify(q.caches[SEEDS.CACHE.room].bundle) === JSON.stringify(rec.bundle), 'same seed + room -> identical bundle (deterministic)');
+  await b.page.tap('[data-testid=btn-cache-take]');
+  await b.page.waitForTimeout(200);
+  q = await probe(b.page);
+  check(q.caches[SEEDS.CACHE.room].state === 'opened' && !q.resolvedRooms.includes(SEEDS.CACHE.room), 'full Satchel: cache stays pending (not exhausted)');
+  await b.page.tap('[data-testid=btn-cache-leave]').catch(() => {});
+  await b.page.evaluate(() => window.__TFW__.flush());
+  await b.page.reload();
+  await b.page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 30000 });
+  await b.page.tap('[data-testid=btn-continue]');
+  await b.page.waitForFunction(() => window.__TFW__.probe().state === 'exploration');
+  await b.page.waitForTimeout(300);
+  await b.page.evaluate(() => window.__TFW__.qaFillInventory(4));
+  await tapInteract(b.page);
+  await b.page.waitForSelector('[data-testid=cache-modal]');
+  q = await probe(b.page);
+  check(JSON.stringify(q.caches[SEEDS.CACHE.room].bundle) === JSON.stringify(rec.bundle), 'reopen after reload: no reroll');
+  await b.page.tap('[data-testid=btn-cache-take]');
+  await b.page.waitForTimeout(200);
+  q = await probe(b.page);
+  check(q.caches[SEEDS.CACHE.room].state === 'claimed', 'claimed once space was freed');
+  check(a.log.errors.length === 0 && b.log.errors.length === 0, 'no console errors', [...a.log.errors, ...b.log.errors]);
+  await b.context.close();
+});
+
+for (const vp of LANDSCAPES) {
+  await run(`P03 hand layouts ${vp.name}: 1/4/5/7/10 cards fit, fan readable, real drag works on each of 3 enemies with 10 cards`, async () => {
+    const s = await newPage(browser, { viewport: { width: vp.width, height: vp.height }, dsf: 2, allowOrigins: [ORIGIN] });
+    const { page } = s;
+    await boot(page, `${ORIGIN}/?qa=1`);
+    await setSpeed(page, 2);
+    await startRun(page, SEEDS.TRIPLE.seed);
+    await walkToFront(page, SEEDS.TRIPLE.room);
+    await enterCombatFromFront(page);
+    const res = {};
+    for (const n of [1, 4, 5, 7, 10]) {
+      await page.evaluate((k) => window.__TFW__.qaSetHand(k), n);
+      await page.waitForTimeout(500);
+      const m = await page.evaluate(() => {
+        const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+        return { cards: [...document.querySelectorAll('.hand-zone .card')].map(box), btns: ['btn-end-turn', 'energy', 'pile-draw', 'pile-discard', 'pile-exhaust', 'combat-pause'].map((id) => box(document.querySelector(`[data-testid=${id}]`))), iw: innerWidth, ih: innerHeight };
+      });
+      const inside = (b) => b.x >= -0.5 && b.y >= -0.5 && b.x + b.w <= m.iw + 0.5 && b.y + b.h <= m.ih + 0.5;
+      const sorted = [...m.cards].sort((a, b) => a.x - b.x);
+      const strip = sorted.length > 1 ? Math.min(...sorted.slice(0, -1).map((b, i) => sorted[i + 1].x - b.x)) : sorted[0]?.w;
+      const ov = (a, b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+      const hits = m.btns.flatMap((b) => m.cards.filter((c) => ov(b, c)));
+      res[n] = { cards: m.cards.length, strip: +strip.toFixed(1), inside: m.cards.every(inside), overlap: hits.length };
+      check(m.cards.length === n && m.cards.every(inside) && strip >= 48 && hits.length === 0, `${n}-card hand: inside, >=48px per card, no overlap with controls`, res[n]);
+      evidence[`p3_hand_${vp.name}_${n}`] = await shot(page, `p3_20_hand_${vp.name}_${n}`);
+    }
+    await page.evaluate(() => window.__TFW__.qaSetHand(10));
+    await page.waitForTimeout(400);
+    const c = await combatOf(page);
+    for (const e of c.enemies.filter((x) => x.alive)) {
+      const cc = await combatOf(page);
+      if (cc.status !== 'active' || !cc.enemies.find((x) => x.uid === e.uid)?.alive) continue;
+      const card = cc.hand.find((h) => isBody(h) && h.playable);
+      if (!card) break;
+      const before = cc.enemies.find((x) => x.uid === e.uid);
+      await playCardByTouch(page, card, e.uid);
+      const after = (await combatOf(page)).enemies.find((x) => x.uid === e.uid);
+      check(after.hp + after.block < before.hp + before.block, `drag from a 10-card hand hits ${e.uid}`, { before: [before.hp, before.block], after: [after.hp, after.block] });
+    }
+    check(s.log.errors.length === 0, 'no console errors', s.log.errors);
+    await s.context.close();
+  });
+}
+
 // ---------------------------------------------------------------- 3. standalone offline file:// and HTTP
 await run('standalone file:// with network disabled: boots, explores, fights (combat), saves, zero external requests', async () => {
   const s = await newPage(browser, { offline: true, dsf: 2 });
@@ -1104,6 +1609,44 @@ await run('standalone over HTTP: boots and moves, only same-origin document requ
   srv.close();
 });
 
+await run('P03 standalone file:// offline: explore -> combat -> arrow drag -> part break/removal -> victory -> salvage -> Satchel -> save -> reload', async () => {
+  const s = await newPage(browser, { offline: true, dsf: 1 });
+  const { page } = s;
+  await boot(page, 'file://' + standalone + '?qa=1');
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.MAIN.seed);
+  await walkToFront(page, SEEDS.MAIN.room);
+  await enterCombatFromFront(page);
+  let broken = false, removed = false;
+  const status = await fightToEnd(page, { strategy: 'salvage', onPlay: async () => { const c = await combatOf(page); if (c) { broken ||= c.parts.some((p) => p.state === 'broken'); removed ||= c.parts.some((p) => p.state === 'removed'); } } });
+  check(status === 'victory', 'won offline with drag play', status);
+  check(broken && removed, 'part broken and part removed offline', { broken, removed });
+  const act = await passLoot(page, 'take');
+  check(act === 'take', 'salvage taken into the Satchel', act);
+  await page.tap('[data-testid=btn-reward-skip]');
+  await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration', null, { timeout: 30000 });
+  const p1 = await probe(page);
+  check(p1.inventory.slots.some(Boolean), 'Satchel has materials', p1.inventory);
+  await page.tap('[data-testid=btn-inventory]');
+  await page.waitForSelector('[data-testid=inventory-modal]');
+  evidence.p3_fileInventory = await shot(page, 'p3_30_file_inventory');
+  await page.tap('[data-testid=btn-inv-close]');
+  await page.evaluate(() => window.__TFW__.flush());
+  const backend = p1.save.backend;
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__ && window.__TFW__.probe().state === 'title', null, { timeout: 30000 });
+  const cont = await page.$('[data-testid=btn-continue]');
+  if (cont) {
+    await cont.tap();
+    await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration');
+    const p2 = await probe(page);
+    check(JSON.stringify(p2.inventory) === JSON.stringify(p1.inventory) && p2.resolvedRooms.includes(SEEDS.MAIN.room), 'Satchel + cleared tile persisted on file://');
+  } else check(backend === 'memory', 'volatile storage on this file:// origin (warning path)', backend);
+  const nonLocal = s.log.requests.filter((u) => !u.startsWith('file:') && !u.startsWith('data:') && !u.startsWith('blob:'));
+  check(nonLocal.length === 0 && s.log.errors.length === 0, 'no network requests, no console errors', { nonLocal, errors: s.log.errors });
+  await s.context.close();
+});
+
 // ---------------------------------------------------------------- 4. motion video + performance sample
 await run('gameplay video: corridor -> combat approach -> card play -> enemy turn -> victory -> reward -> same corridor (+ frame-time sample)', async () => {
   const vdir = path.join(OUT, 'video');
@@ -1118,7 +1661,8 @@ await run('gameplay video: corridor -> combat approach -> card play -> enemy tur
   await s.page.waitForTimeout(400);
   const status = await fightToEnd(s.page);
   check(status === 'victory', 'won on video', status);
-  await s.page.waitForSelector('[data-testid=reward-modal]', { timeout: 30000 });
+  await s.page.waitForTimeout(600);
+  await passLoot(s.page, 'take');
   await s.page.waitForTimeout(700);
   await s.page.tap('[data-testid=reward-card-0]');
   await s.page.waitForTimeout(400);

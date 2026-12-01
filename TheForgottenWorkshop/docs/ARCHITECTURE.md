@@ -74,3 +74,22 @@ HUD tap/drag ──► App.combatCommand ──► InputRouter('combat' top) ─
   reward creation/claiming; `run.resolvedRooms` gates re-entering a cleared room.
 * **Phase 03 hooks**: damage events carry `dmgType` (cut/impact/mechanical/neutral/thorns); EnemyDef has `parts`/`loot`
   (null until Phase 03); RewardAuthority already models pending records with revisions.
+
+## Phase 03 — salvage, inventory and the gesture layer
+
+```
+pointer/touch ──► CombatHud ──► CardGesture (pure state machine) ──hitTest──► part chips > part regions (smallest, then order) > body > play zone
+                                    │ validate (same validatePlay as tap path)          ◄── stage.regionRect(uid, PartDef.hitRegion)
+                                    │ hover ──► previewPlay(run clone) ── real playCard on a deep copy → diff (no RNG/state touched)
+                                    └ commit (exactly once) ──► onPlay(uid, target, part) ──► GameController.dispatch(PLAY_CARD {uid,target,part})
+EffectResolver: damage → partHit (weakness/exposed) | dismantlePart (loose/secured) → part:* events → afterPartTransition (modifiers, intent revalidation)
+victory ──► RewardAuthority.offerCombatReward: computeBattleLoot(final part states) + card offer → pending {card, materials}
+CLAIM_MATERIALS / LEAVE_MATERIALS / CLAIM_PENDING / DISCARD_MATERIAL / CLAIM_CACHE ──► InventoryService (plan → atomic commit) → 'loot:changed' + 'domain:commit'
+```
+
+* Gesture state is presentation-only and never saved; resize, orientation change, pause, app hidden and pointercancel
+  cancel it. Tap-to-target and drag call the same validator, so both reject the same illegal plays.
+* Part visuals: ActorStage builds each enemy from a base layer plus one layer per part (active / broken textures).
+  `setPartState` swaps or hides the layer and plays wobble/debris; resume applies the saved states without animation.
+* Ledgers: `run.ledgers.rewards['<id>:card']`, `['<id>:materials']`, `['cache_<room>']`, pending loot ids — every
+  claim checks the ledger first, so reload/replay never double-pays.

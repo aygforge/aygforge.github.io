@@ -43,10 +43,24 @@ const PHASE_SYSTEMS = {
     'Original card illustrations (20) and enemy/helper sprites (4); combat music + 25 new SFX ids',
     'Save schema 2 + migration 1→2 (real Phase 01 export), mid-combat / mid-action / pending-reward resume',
   ],
+  3: [
+    'Dynamic deck & hand: never refilled on play, draw 5 / cap 10 / overflow to discard, Innate opening hand, Retain, Ethereal (wins over Retain), Temporary cards, Draw X / Discard X / Exhaust, next-turn draw & energy modifiers, per-turn cost modifiers (11 new Tailor cards + Scrap Patch token)',
+    'CardGesture state machine (Idle/Pressed/Dragging/Targeting/Valid/Invalid/Commit/Cancelled) with curved SVG bezier targeting arrow, snap, valid/invalid styles, play zone for self/no-target cards, pointercancel/resize/orientation/pause/hidden cancellation, multi-touch guard, one commit per drag; tap-to-target kept on the same validator',
+    'Damage preview on hover: body HP/Block, part durability, dismantle progress, weakness/exposed bonus, break/remove/lethal flags — computed by playing the card on a deep clone through the real resolver (no RNG/state touched)',
+    'Enemy parts: 3 per enemy (9 PartDefs) with durability/dismantle resistance/weakness/hit regions/state modifiers; active/broken/removed + exposed/loose/secured; four damage types, weakness ×1.25 floor on part damage only; opcodes damage-part, dismantle, expose, loosen, secure, repair; intent revalidation when a move is disabled',
+    'Layered 3D enemy billboards: base + part layers, broken damage layer, removed layer really hidden, wobble/debris animations; projected part hit regions (≥48 px) + accessible part list with deterministic overlap resolution',
+    '18 material variants (6 types × Damaged/Intact/Pristine, stack 20, procedural icons); loot by source (body table, broken → Damaged, removed → Intact, removed while Exposed and never broken → Pristine); battle salvage ledger committed only on victory',
+    'InventoryService (8 slots, future 12/16/20/24): CanAddBundle, AddBundleAtomic, RemoveBundleAtomic, StackMerge, Inspection, ConfirmedDiscard, PendingRewardClaim — no partial insertion, no silent discard',
+    'Victory flow: salvage overlay (Take all / Leave for later) → card pick/Skip → tile complete → same corridor; pending loot kept separately and claimable from the Satchel',
+    'Satchel UI: 8 slots, icons, quantities, quality letter + frame pattern (not colour alone), slot counter, inspection, type/quality filters, confirmed discard, pending list, deck tab; read-only in combat',
+    'Material Cache rooms: GDD weights 3/3/3/3/1/1, Intact quality, deterministic seed+room roll bound on first open, never rerolled, stays pending when full, exhausted only after a successful claim',
+    'Save schema 3 + migration 2→3 (active Phase 02 combats get parts/modifiers/card RNG); drag state never saved; 14 new SFX ids',
+  ],
 };
 const PHASE_META = {
   1: { name: '3D Dungeon Foundation', next: 'PHASE 02 — Tactical Combat Engine', video: 'phase01_walk_turn_backtrack.webm' },
   2: { name: 'Tactical Combat Engine', next: 'PHASE 03 — Salvage & Inventory', video: 'phase02_corridor_combat_reward.webm' },
+  3: { name: 'Salvage, Inventory & Combat UX Upgrade', next: 'PHASE 04 — Storage Halls Complete', video: 'phase03_drag_salvage_loot.webm', extraVideos: ['phase02_corridor_combat_reward.webm'] },
 };
 const PM = PHASE_META[manifest0.phase];
 fs.mkdirSync(REL, { recursive: true });
@@ -87,8 +101,10 @@ const status = {
     'Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).',
     'Audio playback was exercised only as API/unlock state in headless Chromium; real listening NOT RUN.',
     'Storage Halls decor at 18/25 (25 required by Phase 04 scope).',
-    'Elite/cache/event/safe/workshop rooms are explorable but sealed; their content arrives in Phases 03–05. Enemy parts/salvage and materials are Phase 03.',
-    'Phase 02 encounters: 7 of the 16 Storage Halls templates (remaining templates, 5 more normals, Toy Captain and the Keeper are Phase 04).',
+    ...(manifest0.phase >= 3
+      ? ['Elite/event/safe/workshop rooms are explorable but sealed (Phases 04–05); Material Cache rooms are live.', 'Crafting, research, inventory upgrades, conversion and the Clockmaker/Carver are out of Phase 03 scope; materials only accumulate.', 'Hand-size layout tests (1/4/5/7/10 cards) use a QA-only fixture (qaSetHand) that deals cards between piles and, when the deck is smaller, adds QA copies of Snip; it is unreachable without ?qa=1.']
+      : ['Elite/cache/event/safe/workshop rooms are explorable but sealed; their content arrives in Phases 03–05. Enemy parts/salvage and materials are Phase 03.']),
+    'Storage Halls encounters: 7 of the 16 templates (remaining templates, 5 more normals, Toy Captain and the Keeper are Phase 04).',
     'Balance numbers come from an automated greedy bot (tests/output/balance.json), not from human playtests.',
     'Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds.',
   ],
@@ -206,7 +222,7 @@ Physical Android FPS/thermal/memory: **NOT RUN**.
 ## 10. Screenshots (real runtime captures)
 
 ${shotList.map((f) => `- \`screens_jpg/${f.replace(/\.png$/, ".jpg")}\``).join("\n")}\n\nScreenshots were captured as 2x-DPR PNG by Playwright and stored in the ZIP as high-quality JPEG (ffmpeg q=2) — same frames.
-- \`${PM.video}\` — recorded browser session (real runtime).
+- \`${PM.video}\` — recorded browser session (real runtime).${(PM.extraVideos || []).map((v) => `\n- \`${v}\` — regression video from the same run.`).join('')}
 - \`motion_strip_from_video.png\` — 12 evenly spaced frames from that recording.
 
 ## 11. Known issues
@@ -250,7 +266,7 @@ for (const f of fs.readdirSync(path.join(evDir, 'screens')).filter((x) => x.ends
   const r = sh(`ffmpeg -loglevel error -y -i "${evDir}/screens/${f}" -q:v 2 "${jpgDir}/${f.replace(/\.png$/, '.jpg')}"`);
   if (r.status !== 0) fs.copyFileSync(path.join(evDir, 'screens', f), path.join(jpgDir, f));
 }
-execSync(`cd "${evDir}" && zip -qr "${evZip}" screens_jpg ${PM.video} results.json seed-audit.json ${fs.existsSync(path.join(evDir, 'balance.json')) ? 'balance.json' : ''} ${fs.existsSync(path.join(evDir, 'motion_strip_from_video.png')) ? 'motion_strip_from_video.png' : ''}`);
+execSync(`cd "${evDir}" && zip -qr "${evZip}" screens_jpg ${PM.video} ${(PM.extraVideos || []).filter((v) => fs.existsSync(path.join(evDir, v))).join(' ')} results.json seed-audit.json ${fs.existsSync(path.join(evDir, 'balance.json')) ? 'balance.json' : ''} ${fs.existsSync(path.join(evDir, 'motion_strip_from_video.png')) ? 'motion_strip_from_video.png' : ''}`);
 
 // 9) source zip (no node_modules, dist, release archives, outputs)
 const srcZip = path.join(REL, `TheForgottenWorkshop_${P}_Source.zip`);
@@ -272,11 +288,16 @@ function combatSection() {
 |---|---|---|---|---|
 ${frames.map((f, i) => `| ${i} | ${f.state} | ${f.camera.x} | ${f.camera.z} | ${f.eye.toFixed(3)} |`).join('\n')}
 
-### Combat balance (automated greedy bot, Tailor starter deck, full HP, 60 seeds per encounter)
+### Combat balance (automated greedy bots through GameController)
 
-| Encounter | Tier | Enemies | Win rate | Avg HP left (of 72) | Avg turns |
-|---|---|---|---|---|---|
-${Object.entries(bal).map(([k, v]) => `| ${k} | ${v.tier} | ${v.enemies} | ${(v.winRate * 100).toFixed(0)}% | ${v.avgHpLeft} | ${v.avgTurns} |`).join('\n')}
+${bal.method || ''}
+
+${bal.decks ? Object.entries(bal.decks).map(([deck, strats]) => `#### Deck: ${deck}
+
+| Strategy | Encounter | Tier | Enemies | Win | Avg turns | Avg HP lost | Avg energy | Broken | Removed | Materials/win | D / I / P per win |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+${Object.entries(strats).flatMap(([st, per]) => Object.entries(per).map(([k, v]) => `| ${st} | ${k} | ${v.tier} | ${v.enemies} | ${(v.winRate * 100).toFixed(0)}% | ${v.avgTurns} | ${v.avgHpLost} | ${v.avgEnergy} | ${v.avgBroken} | ${v.avgRemoved} | ${v.avgMaterials} | ${v.qualityPerWin.damaged} / ${v.qualityPerWin.intact} / ${v.qualityPerWin.pristine} |`)).join('\n')}
+`).join('\n') : Object.entries(bal).map(([k, v]) => `| ${k} | ${v.tier} | ${v.enemies} | ${(v.winRate * 100).toFixed(0)}% | ${v.avgHpLeft} | ${v.avgTurns} |`).join('\n')}
 
 Browser test seeds (chosen deterministically by \`scripts/find-test-seeds.mjs\` from real generator output): \`${JSON.stringify(br.seeds || {})}\`
 `;

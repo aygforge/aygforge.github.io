@@ -1,0 +1,39 @@
+{
+ "id": "storage_halls_cache",
+ "biome": "storage_halls",
+ "picks": 1,
+ "quality": "intact",
+ "qualityNote": "GDD v1 \u00a719.1 does not state a quality; canonical cache rewards are Intact (Ek B assumption).",
+ "entries": [
+  {
+   "material": "cloth",
+   "qty": 2,
+   "weight": 3
+  },
+  {
+   "material": "stuffing",
+   "qty": 2,
+   "weight": 3
+  },
+  {
+   "material": "wood",
+   "qty": 2,
+   "weight": 3
+  },
+  {
+   "material": "metal",
+   "qty": 2,
+   "weight": 3
+  },
+  {
+   "material": "mechanism",
+   "qty": 1,
+   "weight": 1
+  },
+  {
+   "material": "ornament",
+   "qty": 1,
+   "weight": 1
+  }
+ ]
+}

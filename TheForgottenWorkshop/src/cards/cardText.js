@@ -7,7 +7,7 @@ const statusName = (id) => t(`status.${id}.name`);
 const helperName = (id) => t(`helper.${id}.name`);
 
 /** mods: { attackBonus, attackMult } shown live in hand (Taut/Slack) — optional. */
-export function describeEffects(effects, mods = null) {
+export function describeEffects(effects, mods = null, cardTarget = null) {
   const out = [];
   for (let i = 0; i < effects.length; i++) {
     const e = effects[i];
@@ -20,6 +20,8 @@ export function describeEffects(effects, mods = null) {
         else if (e.target === 'all_enemies') out.push(t((e.hits || 1) > 1 ? 'fx.damage_all_multi' : 'fx.damage_all', { n, type: ty, hits: e.hits }));
         else if (e.target === 'front_enemy') out.push(t('fx.damage_front', { n, type: ty }));
         else if (e.target === 'player') out.push(t((e.hits || 1) > 1 ? 'fx.enemy_attack_multi' : 'fx.enemy_attack', { n, hits: e.hits }));
+        else if (cardTarget === 'part') out.push(t((e.hits || 1) > 1 ? 'fx.damage_part_multi' : 'fx.damage_part', { n, type: ty, hits: e.hits }));
+        else if (cardTarget === 'enemy_or_part') out.push(t((e.hits || 1) > 1 ? 'fx.damage_any_multi' : 'fx.damage_any', { n, type: ty, hits: e.hits }));
         else out.push(t((e.hits || 1) > 1 ? 'fx.damage_multi' : 'fx.damage', { n, type: ty, hits: e.hits }));
         break;
       }
@@ -41,7 +43,16 @@ export function describeEffects(effects, mods = null) {
         out.push(t(k > 1 ? 'fx.helper_act_n' : 'fx.helper_act', { n: k, helper: helperName('stitch_doll') }));
         break;
       }
-      case 'addCard': out.push(t('fx.add_card', { n: e.count || 1, card: t(`card.${e.card}.name`) })); break;
+      case 'addCard': out.push(t(e.pile === 'hand' ? 'fx.add_card_hand' : 'fx.add_card', { n: e.count || 1, card: t(`card.${e.card}.name`) })); break;
+      case 'dismantle': out.push(t('fx.dismantle', { n: e.amount })); break;
+      case 'exposePart': out.push(t('fx.expose')); break;
+      case 'loosenPart': out.push(t('fx.loosen', { n: e.stacks })); break;
+      case 'securePart': out.push(t('fx.secure', { part: t(`part.${e.part}.name`) })); break;
+      case 'repairPart': out.push(t('fx.repair_part', { n: e.amount })); break;
+      case 'discard': out.push(t(e.amount === 1 ? 'fx.discard_random_one' : 'fx.discard_random', { n: e.amount })); break;
+      case 'drawNextTurn': out.push(t(e.amount >= 0 ? 'fx.draw_next_turn' : 'fx.draw_next_turn_neg', { n: Math.abs(e.amount) })); break;
+      case 'energyNextTurn': out.push(t('fx.energy_next_turn', { n: e.amount })); break;
+      case 'costModify': out.push(t(e.scope === 'hand' ? 'fx.cost_hand' : 'fx.cost_random', { n: Math.abs(e.amount), when: t(e.duration === 'combat' ? 'fx.when_combat' : 'fx.when_turn') })); break;
       case 'if':
         out.push(t('fx.if_helper', { helper: helperName('stitch_doll'), then: describeEffects(e.then, mods).join(' '), else: describeEffects(e.else || [], mods).join(' ') }));
         break;
@@ -56,9 +67,12 @@ export function describeCard(defId, upgrade = 0, mods = null) {
   const parts = [];
   if (d.requires?.helper) parts.push(t('kw.requires_helper', { helper: helperName('stitch_doll') }));
   if (d.requires?.threadMin) parts.push(t('kw.requires_thread', { n: d.requires.threadMin }));
-  parts.push(...describeEffects(d.effects, mods));
+  parts.push(...describeEffects(d.effects, mods, d.target));
   if (d.endOfTurnInHand) parts.push(t('fx.end_turn_hand', { text: describeEffects(d.endOfTurnInHand).join(' ') }));
   const kws = [];
+  if (d.innate) kws.push(t('kw.innate'));
+  if (d.retain) kws.push(t('kw.retain'));
+  if (d.temporary) kws.push(t('kw.temporary'));
   if (d.unplayable) kws.push(t('kw.unplayable'));
   if (d.ethereal) kws.push(t('kw.ethereal'));
   if (d.exhaust) kws.push(t('kw.exhaust'));

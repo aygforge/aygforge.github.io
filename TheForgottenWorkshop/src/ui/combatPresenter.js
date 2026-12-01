@@ -6,6 +6,9 @@ import { intentPreview } from '../combat/combatService.js';
 import { energyCost } from '../cards/cardRegistry.js';
 import { stacks } from '../combat/statusRules.js';
 import { getEnemyDef } from '../enemies/enemyRegistry.js';
+import { partDef } from '../salvage/partRules.js';
+
+const partView = (e, p) => { const pd = partDef(e.defId, p.partId); return { pid: p.pid, partId: p.partId, layer: pd.layer, hitRegion: pd.hitRegion, weak: pd.weak, state: p.state, durability: p.durability, maxDurability: p.maxDurability, progress: p.progress, resistance: p.resistance, exposed: !!p.exposed, loose: p.loose || 0, secured: !!p.secured }; };
 
 export function displayFromRun(run) {
   const c = run.combat;
@@ -14,13 +17,18 @@ export function displayFromRun(run) {
     turn: c.turn,
     phase: c.status === 'active' ? c.phase : 'ended',
     status: c.status,
-    player: { hp: run.player.hp, maxHp: run.player.maxHp, block: c.player.block, energy: c.player.energy, maxEnergy: c.player.maxEnergy, thread: c.player.thread, threadMax: c.rules.threadMax, statuses: { ...c.player.statuses } },
+    player: { hp: run.player.hp, maxHp: run.player.maxHp, block: c.player.block, energy: c.player.energy, maxEnergy: c.player.maxEnergy, thread: c.player.thread, threadMax: c.rules.threadMax, statuses: { ...c.player.statuses }, nextTurn: { ...(c.player.nextTurn || { draw: 0, energy: 0 }) } },
     piles: { draw: c.piles.draw.length, discard: c.piles.discard.length, exhaust: c.piles.exhaust.length },
     hand: c.piles.hand.map(inst),
-    enemies: c.enemies.map((e) => ({ uid: e.uid, defId: e.defId, hp: e.hp, maxHp: e.maxHp, block: e.block, alive: e.alive, statuses: { ...e.statuses }, intent: intentPreview(run, e.uid) })),
+    enemies: c.enemies.map((e) => ({ uid: e.uid, defId: e.defId, hp: e.hp, maxHp: e.maxHp, block: e.block, alive: e.alive, statuses: { ...e.statuses }, intent: intentPreview(run, e.uid), parts: (e.parts || []).map((p) => partView(e, p)) })),
     helpers: c.helpers.map((x) => ({ uid: x.uid, defId: x.defId, hp: x.hp, maxHp: x.maxHp, alive: x.alive })),
     mods: { attackBonus: stacks(c.player.statuses, 'taut'), attackMult: stacks(c.player.statuses, 'slack') ? 0.75 : 1 },
   };
+}
+
+function partOf(d, pid) {
+  for (const e of d.enemies) { const p = (e.parts || []).find((x) => x.pid === pid); if (p) return { e, p }; }
+  return { e: null, p: null };
 }
 
 export class CombatPresenter {
@@ -71,7 +79,7 @@ export class CombatPresenter {
         }
         case 'turn:player':
           flushDeal();
-          d.turn = ev.turn; d.phase = 'player'; d.player.energy = ev.energy; d.player.block = 0;
+          d.turn = ev.turn; d.phase = 'player'; d.player.energy = ev.energy; d.player.block = 0; d.player.nextTurn = { draw: 0, energy: 0 };
           this.hud.setDisplay(d);
           if (ev.turn > 1 || meta.cause !== 'start') { this.hud.banner(t('combat.your_turn')); this.audio.play('turn_bell'); await this.#wait(520); }
           break;
@@ -199,16 +207,103 @@ export class CombatPresenter {
         }
         case 'healed': { const a = actorOf(ev.target); if (a) a.hp = ev.hpAfter; this.hud.renderPlayer(); break; }
         case 'hp:lost': { const a = actorOf(ev.target); if (a) a.hp = ev.hpAfter; const p = this.hud.screenOf(ev.target); this.hud.float(p.x, p.y, `-${ev.amount}`, 'player'); this.hud.renderPlayer(); await this.#wait(220); break; }
-        case 'hand:discarded':
-          d.hand = [];
+        case 'hand:discarded': {
+          const kept = ev.retained || [];
+          this.hud.animateToPile(ev.discarded, 'discard');
+          if (ev.exhausted.length) { this.hud.animateToPile(ev.exhausted, 'exhaust'); this.audio.play('card_exhaust'); }
+          d.hand = d.hand.filter((c) => kept.includes(c.uid));
           d.piles.discard += ev.discarded.length;
           d.piles.exhaust += ev.exhausted.length;
           this.hud.renderHand(); this.hud.renderPiles();
-          this.audio.play('card_discard');
-          await this.#wait(250);
+          if (kept.length) { this.hud.markRetained(kept); this.audio.play('card_retain'); }
+          if (ev.discarded.length) this.audio.play('card_discard');
+          await this.#wait(kept.length ? 420 : 300);
           break;
+        }
+        case 'cards:discarded':
+          this.hud.animateToPile(ev.uids, 'discard');
+          d.hand = d.hand.filter((c) => !ev.uids.includes(c.uid));
+          d.piles.discard += ev.uids.length;
+          this.hud.renderHand(); this.hud.renderPiles();
+          this.audio.play('card_discard');
+          await this.#wait(300);
+          break;
+        case 'card:cost_changed': { const c = d.hand.find((x) => x.uid === ev.uid); if (c) c.cost = ev.cost; this.hud.renderHand(); break; }
+        case 'modifier:next_turn': d.player.nextTurn = { draw: ev.draw, energy: ev.energy }; this.hud.renderPlayer(); break;
+        case 'status:removed': { const a = actorOf(ev.target); if (a) delete a.statuses[ev.status]; const p = this.hud.screenOf(ev.target); this.hud.float(p.x, p.y - 30, `${t(`status.${ev.status}.name`)} ✕`, 'status'); this.hud.renderEnemies(); break; }
+        case 'intent:revalidated': case 'intent:updated': {
+          const e = d.enemies.find((x) => x.uid === ev.enemy);
+          if (e && run.combat) { e.intent = intentPreview(run, ev.enemy); this.hud.renderEnemies(); }
+          if (ev.type === 'intent:revalidated') { const p = this.hud.screenOf(ev.enemy); this.hud.float(p.x, p.y - 50, t('part.toast.intent_changed'), 'status'); await this.#wait(260); }
+          break;
+        }
+        case 'part:damaged': {
+          const { e, p } = partOf(d, ev.pid);
+          if (p) { p.durability = ev.durability; }
+          const pos = this.hud.screenOf(ev.pid);
+          this.stage.hit(ev.enemy, Math.min(1, ev.amount / 10));
+          this.hud.slash(ev.pid, ev.dmgType);
+          this.hud.float(pos.x + 10, pos.y, ev.amount ? `⚙${ev.amount}` : '0', `part${ev.weak ? ' weak' : ''}`);
+          if (ev.weak) this.hud.float(pos.x - 40, pos.y - 26, t('preview.weak'), 'status');
+          this.audio.play(ev.dmgType === 'mechanical' ? 'hit_mechanical' : ev.dmgType === 'cut' ? 'slash_cut' : 'hit_impact');
+          if (ev.amount) this.audio.play('part_damaged');
+          void e;
+          this.hud.renderEnemies();
+          await this.#wait(240);
+          break;
+        }
+        case 'part:broken': {
+          const { e, p } = partOf(d, ev.pid);
+          if (p) { p.state = 'broken'; p.durability = 0; p.secured = false; this.stage.setPartState(ev.enemy, p.layer, 'broken', { animate: true }); }
+          this.hud.partBurst(ev.pid, 'broken');
+          this.hud.banner(t('part.toast.broken', { part: t(`part.${ev.partId}.name`) }), 'part');
+          this.audio.play('part_broken');
+          this.onShake?.(0.4);
+          void e;
+          this.hud.renderEnemies();
+          await this.#wait(520);
+          break;
+        }
+        case 'part:dismantled': {
+          const { p } = partOf(d, ev.pid);
+          if (p) { p.progress = ev.progress; p.exposed = false; }
+          const pos = this.hud.screenOf(ev.pid);
+          this.hud.float(pos.x, pos.y, `🔧${ev.progress}/${ev.resistance}`, 'dismantle');
+          this.audio.play('hit_mechanical');
+          this.hud.renderEnemies();
+          await this.#wait(240);
+          break;
+        }
+        case 'part:removed': {
+          const { p } = partOf(d, ev.pid);
+          if (p) { p.state = 'removed'; p.exposed = false; p.secured = false; this.stage.setPartState(ev.enemy, p.layer, 'removed', { animate: true }); }
+          this.hud.partBurst(ev.pid, 'removed');
+          this.hud.banner(t(ev.pristine ? 'part.toast.removed_pristine' : 'part.toast.removed', { part: t(`part.${ev.partId}.name`) }), 'part');
+          this.audio.play('part_removed');
+          this.hud.renderEnemies();
+          await this.#wait(600);
+          break;
+        }
+        case 'part:exposed': case 'part:loosened': case 'part:secured': case 'part:secure_blocked': case 'part:repaired': {
+          const { p } = partOf(d, ev.pid);
+          if (p) {
+            if (ev.type === 'part:exposed') p.exposed = true;
+            if (ev.type === 'part:loosened') p.loose = ev.loose;
+            if (ev.type === 'part:secured') p.secured = true;
+            if (ev.type === 'part:secure_blocked') p.secured = false;
+            if (ev.type === 'part:repaired') p.durability = ev.durability;
+          }
+          const pos = this.hud.screenOf(ev.pid);
+          const key = { 'part:exposed': 'exposed', 'part:loosened': 'loosened', 'part:secured': 'secured', 'part:secure_blocked': 'secure_blocked', 'part:repaired': 'repaired' }[ev.type];
+          this.hud.float(pos.x, pos.y - 20, t(`part.toast.${key}`), 'status');
+          this.audio.play(ev.type === 'part:secure_blocked' || ev.type === 'part:secured' ? 'block_gain' : 'status_debuff');
+          this.hud.renderEnemies();
+          await this.#wait(240);
+          break;
+        }
         case 'card:created':
-          d.piles[ev.pile] = (d.piles[ev.pile] || 0) + 1;
+          if (ev.pile === 'hand') { const i = run.combat?.cards[ev.uid]; if (i) { d.hand.push({ uid: ev.uid, defId: i.defId, upgrade: i.upgrade || 0, cost: energyCost(i) }); dealt.push(ev.uid); flushDeal(); } }
+          else d.piles[ev.pile] = (d.piles[ev.pile] || 0) + 1;
           this.hud.float(this.hud.root.clientWidth * 0.12, this.hud.root.clientHeight * 0.45, `+${t(`card.${ev.defId}.name`)}`, 'status');
           this.hud.renderPiles();
           await this.#wait(240);

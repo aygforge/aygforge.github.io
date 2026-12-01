@@ -3,23 +3,29 @@
 Ayg Forge · first-person dungeon crawler × roguelite deckbuilder × salvage/crafting RPG.
 Three.js/WebGL, JavaScript ES modules, Vite. Android-first, landscape, touch-first, offline.
 
-**Current build: Phase 02 — Tactical Combat Engine** (see `docs/PHASE_STATUS.json`).
-Phase 01 (3D dungeon foundation) + turn-based card combat with the Tailor against Storage Halls toys
-(Patched Rabbit, Wooden Sentry, Tin Mouse; single/dual/triple encounters), seeded card rewards and full
-save/resume. Salvage, crafting, meta and the other biomes are later phases and are shown as explicitly
-locked in-game; nothing in this build fakes those systems.
+**Current build: Phase 03 — Salvage, Inventory & Combat UX Upgrade** (see `docs/PHASE_STATUS.json`).
+Phase 01 (3D dungeon foundation) + Phase 02 (turn-based card combat with the Tailor against Storage Halls toys)
++ Phase 03: drag-to-target cards with a curved arrow and live damage preview, enemy parts you can break or
+dismantle (layered 3D sprites), quality materials (6 types × Damaged/Intact/Pristine), an atomic 8-slot Satchel
+with pending loot, and Material Cache rooms. Crafting, research, meta and the other biomes are later phases and
+are shown as explicitly locked in-game; nothing in this build fakes those systems.
 
 ## Play on a phone
 
-* **Offline single file:** copy `TheForgottenWorkshop_Phase02_Standalone.html` (latest phase) to the phone and
+* **Offline single file:** copy `TheForgottenWorkshop_Phase03_Standalone.html` (latest phase) to the phone and
   open it in Chrome (Files app → open with Chrome). No internet, no install.
 * **Any static host:** the same file works over HTTP (e.g. GitHub Pages). An HTTP origin gives
   browsers the most reliable save storage.
 * Turn the phone sideways. Left D-pad: ↑ forward one tile, ↓ step back, ↶/↷ turn 90°.
   Hold ↑ to keep walking. Right: **Interact** (glows when something is here) and **Satchel**.
   Tap the minimap for the full map, ‖ for pause/settings/export. Tap a visible doorway to walk/turn toward it.
-* Walk into a room with the crossed-swords badge to fight: tap a card, then tap a glowing enemy (or drag the card
-  onto it); tap a non-target card twice (or **Play**); **End Turn** when done. Pick 1 of 3 reward cards or Skip.
+* Walk into a room with the crossed-swords badge to fight. **Drag a card**: a curved arrow follows your finger and
+  snaps to the body or to a part (shield, arm, key…); a tooltip previews body damage, part durability, dismantle
+  progress, weakness and break/remove. Release to play, release anywhere else to cancel. Self/no-target cards are
+  released in the dashed play zone. Tap-to-target still works (tap card → tap enemy or part). **End Turn** when done.
+* After a win: take the salvaged materials (or leave them pending), then pick 1 of 3 cards or Skip. The Satchel
+  (right button) shows 8 slots, filters, inspection, confirmed discard and pending loot. Chests in Material Cache
+  rooms open with **Open**.
 
 ## Commands
 
@@ -43,13 +49,15 @@ Query flags: `?debug=1` debug panel (seed/graph/FPS/draw calls/save tests — de
 ```
 src/core        app/scene flow, commands (validate→compute→commit→events), RNG, events, RunState, InputRouter, content registry/validator
 src/cards       CardDef registry, CardInstance helpers, card text derived from effect data
-src/combat      CombatService (turns, piles, AI/intents), EffectResolver, status rules, RewardAuthority
+src/combat      CombatService (turns, piles, AI/intents), EffectResolver, status rules, RewardAuthority (battle salvage, pending loot, caches), damage preview
+src/salvage     PartRules (part instances, weakness/exposed math, state modifiers)
+src/inventory   InventoryService (atomic bundles, stacks, discard, inspection)
 src/enemies     enemy + encounter registry, deterministic encounter binding
 src/engine      quality profiles, frame monitor
 src/dungeon     seeded grid generator, binding (room/decor from seed+coord), traversal + fog authority
 src/rendering   RenderBridge (camera, tweens, combat staging, lights, picking, loop), WorldBuilder, ActorStage (billboard enemies/helper), AssetRegistry
 src/audio       AudioManager (buses, unlock, crossfade, spatial), procedural replaceable bank
-src/ui          exploration HUD, combat HUD, card views, CombatPresenter timeline, hands overlay, minimap, screens/modals, styles
+src/ui          exploration HUD, combat HUD (CardGesture + targeting arrow), card views, CombatPresenter timeline, Satchel/loot/cache views, hands overlay, minimap, screens/modals, styles
 src/save        SaveManager (A/B, revision, checksum, read-back, migration, export/import), backends, profile
 src/platform    BrowserPlatform (fullscreen/orientation, lifecycle, storage persist, files) — Android adapter in Phase 13
 src/localization TR/EN catalog

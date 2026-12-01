@@ -65,10 +65,213 @@
      "nibble": 2,
      "hop_flurry": 2,
      "fluff_up": 1
-    }
+    },
+    "fallback": "nibble"
    },
-   "loot": null,
-   "parts": null,
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "cloth",
+         "quality": "damaged",
+         "qty": 1
+        },
+        {
+         "material": "stuffing",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 3
+      },
+      {
+       "items": [
+        {
+         "material": "stuffing",
+         "quality": "damaged",
+         "qty": 2
+        }
+       ],
+       "weight": 2
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "parts": [
+    {
+     "id": "rabbit_arm",
+     "durability": 9,
+     "dismantle": 8,
+     "weak": "cut",
+     "layer": "arm",
+     "broken": [
+      {
+       "type": "hitsDelta",
+       "move": "hop_flurry",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "hop_flurry"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "cloth",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 2
+       }
+      ],
+      "pristine": [
+       {
+        "material": "cloth",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.rabbit_arm.name",
+     "hitRegion": {
+      "x": 64,
+      "y": 48,
+      "w": 26,
+      "h": 30
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "rabbit_patch",
+     "durability": 12,
+     "dismantle": 10,
+     "weak": "cut",
+     "layer": "patch",
+     "broken": [
+      {
+       "type": "blockDelta",
+       "move": "fluff_up",
+       "value": -3
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "fluff_up"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "stuffing",
+        "quality": "damaged",
+        "qty": 2
+       }
+      ],
+      "removed": [
+       {
+        "material": "stuffing",
+        "quality": "intact",
+        "qty": 2
+       },
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "stuffing",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.rabbit_patch.name",
+     "hitRegion": {
+      "x": 28,
+      "y": 58,
+      "w": 24,
+      "h": 24
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "rabbit_eye",
+     "durability": 5,
+     "dismantle": 7,
+     "weak": "impact",
+     "layer": "eye",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "damageDelta",
+       "value": -2
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "ornament",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "ornament",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.rabbit_eye.name",
+     "hitRegion": {
+      "x": 35,
+      "y": 28,
+      "w": 15,
+      "h": 15
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
    "locName": "enemy.patched_rabbit.name"
   },
   {
@@ -92,6 +295,11 @@
       {
        "op": "block",
        "amount": 10,
+       "target": "self"
+      },
+      {
+       "op": "securePart",
+       "part": "sentry_shield",
        "target": "self"
       }
      ]
@@ -123,6 +331,18 @@
        "target": "player"
       }
      ]
+    },
+    {
+     "id": "shove",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 5,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
     }
    ],
    "ai": {
@@ -132,10 +352,219 @@
      "spear_thrust",
      "rattle"
     ],
-    "start": "random"
+    "start": "random",
+    "fallback": "shove"
    },
-   "loot": null,
-   "parts": null,
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "wood",
+         "quality": "damaged",
+         "qty": 2
+        }
+       ],
+       "weight": 3
+      },
+      {
+       "items": [
+        {
+         "material": "wood",
+         "quality": "damaged",
+         "qty": 1
+        },
+        {
+         "material": "metal",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 2
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "parts": [
+    {
+     "id": "sentry_shield",
+     "durability": 14,
+     "dismantle": 12,
+     "weak": "impact",
+     "layer": "shield",
+     "broken": [
+      {
+       "type": "blockDelta",
+       "move": "brace",
+       "value": -5
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "brace"
+      },
+      {
+       "type": "removeStatus",
+       "status": "splinters"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "wood",
+        "quality": "damaged",
+        "qty": 2
+       }
+      ],
+      "removed": [
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 2
+       }
+      ],
+      "pristine": [
+       {
+        "material": "wood",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.sentry_shield.name",
+     "hitRegion": {
+      "x": 10,
+      "y": 40,
+      "w": 30,
+      "h": 42
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "sentry_spear",
+     "durability": 10,
+     "dismantle": 9,
+     "weak": "cut",
+     "layer": "spear",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "spear_thrust",
+       "value": -4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "spear_thrust"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "wood",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.sentry_spear.name",
+     "hitRegion": {
+      "x": 66,
+      "y": 0,
+      "w": 16,
+      "h": 60
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "sentry_hinge",
+     "durability": 6,
+     "dismantle": 8,
+     "weak": "mechanical",
+     "layer": "hinge",
+     "broken": [
+      {
+       "type": "statusDelta",
+       "move": "rattle",
+       "status": "frayed",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "rattle"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "mechanism",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.sentry_hinge.name",
+     "hitRegion": {
+      "x": 40,
+      "y": 58,
+      "w": 20,
+      "h": 16
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
    "locName": "enemy.wooden_sentry.name"
   },
   {
@@ -208,10 +637,207 @@
      "scurry": 2,
      "gnaw": 1,
      "squeak": 1
-    }
+    },
+    "fallback": "gnaw"
    },
-   "loot": null,
-   "parts": null,
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "metal",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 3
+      },
+      {
+       "items": [
+        {
+         "material": "mechanism",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 1
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "parts": [
+    {
+     "id": "mouse_tail",
+     "durability": 6,
+     "dismantle": 6,
+     "weak": "cut",
+     "layer": "tail",
+     "broken": [
+      {
+       "type": "hitsDelta",
+       "move": "scurry",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "scurry"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.mouse_tail.name",
+     "hitRegion": {
+      "x": 78,
+      "y": 40,
+      "w": 22,
+      "h": 36
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "mouse_key",
+     "durability": 7,
+     "dismantle": 7,
+     "weak": "mechanical",
+     "layer": "key",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "damageDelta",
+       "value": -1
+      },
+      {
+       "type": "disableMove",
+       "move": "squeak"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "mechanism",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 2
+       }
+      ],
+      "pristine": [
+       {
+        "material": "mechanism",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.mouse_key.name",
+     "hitRegion": {
+      "x": 48,
+      "y": 26,
+      "w": 22,
+      "h": 22
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "mouse_shell",
+     "durability": 10,
+     "dismantle": 10,
+     "weak": "impact",
+     "layer": "shell",
+     "broken": [
+      {
+       "type": "blockDelta",
+       "move": "squeak",
+       "value": -2
+      }
+     ],
+     "removed": [
+      {
+       "type": "bodyDamageTakenMult",
+       "value": 1.5
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 2
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.mouse_shell.name",
+     "hitRegion": {
+      "x": 24,
+      "y": 48,
+      "w": 56,
+      "h": 30
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
    "locName": "enemy.tin_mouse.name"
   }
  ],

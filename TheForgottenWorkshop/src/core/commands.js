@@ -5,7 +5,8 @@ import { runTopology } from './runState.js';
 import { turnLeft, turnRight, opposite, DIRS } from '../dungeon/grid.js';
 import { getRoomKind, getCharacter } from './contentRegistry.js';
 import { startCombat, playCard, endTurn } from '../combat/combatService.js';
-import { offerCombatReward, resolveReward } from '../combat/rewardAuthority.js';
+import { offerCombatReward, resolveReward, claimCombatMaterials, leaveCombatMaterials, claimPendingLoot, openCache, claimCache } from '../combat/rewardAuthority.js';
+import { discardFromSlot } from '../inventory/inventoryService.js';
 import { bindEncounter } from '../enemies/enemyRegistry.js';
 
 export const CMD = Object.freeze({
@@ -18,6 +19,11 @@ export const CMD = Object.freeze({
   END_TURN: 'end_turn',
   CHOOSE_REWARD: 'choose_reward',
   SKIP_REWARD: 'skip_reward',
+  CLAIM_MATERIALS: 'claim_materials',
+  LEAVE_MATERIALS: 'leave_materials',
+  CLAIM_PENDING: 'claim_pending',
+  DISCARD_MATERIAL: 'discard_material',
+  CLAIM_CACHE: 'claim_cache',
 });
 const TRAVERSAL = new Set(['move_forward', 'move_back', 'turn_left', 'turn_right', 'interact']);
 
@@ -49,7 +55,16 @@ export class GameController {
       return { ok: false, reason: 'in_combat' };
     }
     switch (type) {
-      case CMD.PLAY_CARD: return this.#combatCommand(type, () => playCard(run, this.character, payload.uid, payload.target || null));
+      case CMD.PLAY_CARD: return this.#combatCommand(type, () => playCard(run, this.character, payload.uid, payload.target || null, payload.part || null));
+      case CMD.CLAIM_MATERIALS: return this.#loot(type, () => claimCombatMaterials(run));
+      case CMD.LEAVE_MATERIALS: return this.#loot(type, () => leaveCombatMaterials(run));
+      case CMD.CLAIM_PENDING: return this.#loot(type, () => (run.combat ? { ok: false, reason: 'in_combat' } : claimPendingLoot(run, payload.id)));
+      case CMD.DISCARD_MATERIAL: return this.#loot(type, () => (run.combat ? { ok: false, reason: 'in_combat' } : discardFromSlot(run.inventory, payload.slot, payload.qty, payload.confirmed === true)));
+      case CMD.CLAIM_CACHE: return this.#loot(type, () => {
+        const room = this.currentRoom();
+        if (run.combat || room.kind !== 'cache') return { ok: false, reason: 'no_cache_here' };
+        return claimCache(run, room.id);
+      });
       case CMD.END_TURN: return this.#combatCommand(type, () => endTurn(run, this.character));
       case CMD.CHOOSE_REWARD: return this.#reward(payload.index);
       case CMD.SKIP_REWARD: return this.#reward('skip');
@@ -125,6 +140,18 @@ export class GameController {
     return { ok: true, events, status: c.status };
   }
 
+  /** Inventory/loot transactions: validate+commit inside the service (atomic), then events + save. */
+  #loot(type, fn) {
+    const r = fn();
+    if (!r.ok) {
+      this.events.emit('command:rejected', { type, reason: r.reason, missingSlots: r.missingSlots });
+      return r;
+    }
+    this.events.emit('loot:changed', { type, result: r });
+    this.events.emit('domain:commit', { reason: type });
+    return r;
+  }
+
   #reward(choice) {
     const run = this.run;
     const pending = run.pending;
@@ -165,6 +192,12 @@ export class GameController {
       if (first) this.events.emit('objective:completed', { id: OBJECTIVE_REACH_GATE });
       this.events.emit('domain:commit', { reason: 'objective' });
       return { ok: true, type: 'gate', firstTime: first };
+    }
+    if (info.type === 'room' && info.room.kind === 'cache') {
+      const r = openCache(run, info.room.id);
+      this.events.emit('interact:cache', { room: info.room, record: r.record, first: r.first });
+      if (r.first) this.events.emit('domain:commit', { reason: 'cache_open' });
+      return { ok: true, type: 'cache', record: r.record };
     }
     if (info.type === 'room') {
       this.events.emit('interact:room', info);

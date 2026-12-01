@@ -9,6 +9,12 @@ import { CARD_ART_IDS } from '../../assets/generators/cardArt.js';
 import { CARD_DEFS, CARD_TYPES, RARITIES } from '../cards/cardRegistry.js';
 import { ENEMY_DEFS, ENCOUNTERS } from '../enemies/enemyRegistry.js';
 import { STATUS_DEFS } from '../combat/statusRules.js';
+import { MATERIALS } from '../inventory/inventoryService.js';
+import { DAMAGE_TYPES } from '../salvage/partRules.js';
+import { ENEMY_LAYERS } from '../../assets/generators/enemies.js';
+import { MATERIAL_ICONS } from '../../assets/generators/materials.js';
+import cacheTable from '../../data/loot/storage_halls_cache.json';
+const MOD_TYPES = ['damageDelta', 'hitsDelta', 'blockDelta', 'disableMove', 'statusDelta', 'removeStatus', 'bodyDamageTakenMult'];
 
 const BUILDERS = new Set(['sconce', 'shelf', 'crates', 'fabricRolls', 'cutout', 'painting', 'barrel', 'blocks', 'cobweb', 'bunting', 'hanging', 'chest', 'workbench']);
 const ANCHORS = new Set(['wall', 'wallHigh', 'corner', 'ceiling', 'ceilingCorner']);
@@ -64,7 +70,7 @@ export function validateContent() {
     if (!(c.baseStats.maxHp > 0)) errors.push(`char ${c.id} maxHp`);
   }
   // cards
-  const OPS = new Set(['damage', 'block', 'gainThread', 'spendThread', 'draw', 'gainEnergy', 'heal', 'loseHp', 'applyStatus', 'summon', 'repairHelper', 'helperAct', 'addCard', 'if']);
+  const OPS = new Set(['damage', 'block', 'gainThread', 'spendThread', 'draw', 'gainEnergy', 'heal', 'loseHp', 'applyStatus', 'summon', 'repairHelper', 'helperAct', 'addCard', 'if', 'dismantle', 'exposePart', 'loosenPart', 'securePart', 'repairPart', 'discard', 'drawNextTurn', 'energyNextTurn', 'costModify']);
   const checkEffects = (effs, where) => {
     for (const e of effs || []) {
       if (!OPS.has(e.op)) errors.push(`${where}: unknown op ${e.op}`);
@@ -79,7 +85,9 @@ export function validateContent() {
     uniq(`card:${c.id}`, 'cards');
     if (!CARD_TYPES.includes(c.type)) errors.push(`card ${c.id} type`);
     if (!RARITIES.includes(c.rarity)) errors.push(`card ${c.id} rarity`);
-    if (!['enemy', 'none', 'all_enemies'].includes(c.target)) errors.push(`card ${c.id} target`);
+    if (!['enemy', 'part', 'enemy_or_part', 'self', 'none', 'all_enemies', 'random_enemy'].includes(c.target)) errors.push(`card ${c.id} target`);
+    const partOps = (c.effects || []).filter((e) => ['dismantle', 'exposePart', 'loosenPart'].includes(e.op));
+    if (partOps.length && !['part', 'enemy_or_part'].includes(c.target)) errors.push(`card ${c.id} has part ops but target ${c.target}`);
     if (!art.has(c.art)) errors.push(`card ${c.id} art ${c.art} missing`);
     if (!(c.cost >= 0)) errors.push(`card ${c.id} cost`);
     locKey(`card.${c.id}.name`, `card ${c.id}`);
@@ -95,6 +103,27 @@ export function validateContent() {
     locKey(e.locName, `enemy ${e.id}`);
     for (const m of e.moves) { checkEffects(m.effects, `enemy ${e.id}.${m.id}`); locKey(`move.${m.id}`, `enemy ${e.id}`); }
     const ids = e.moves.map((m) => m.id);
+    if (!e.ai.fallback || !ids.includes(e.ai.fallback)) errors.push(`enemy ${e.id} ai fallback missing`);
+    if (!e.parts || e.parts.length < 3) errors.push(`enemy ${e.id} needs >= 3 parts`);
+    for (const pt of e.parts || []) {
+      uniq(`part:${pt.id}`, `enemy ${e.id}`);
+      locKey(pt.locName, `part ${pt.id}`);
+      if (!DAMAGE_TYPES.includes(pt.weak)) errors.push(`part ${pt.id} weak type`);
+      if (!(pt.durability > 0 && pt.dismantle > 0)) errors.push(`part ${pt.id} stats`);
+      if (!ENEMY_LAYERS[e.art]?.includes(pt.layer)) errors.push(`part ${pt.id} layer ${pt.layer} not drawn by ${e.art}`);
+      const hr = pt.hitRegion;
+      if (!hr || hr.x < 0 || hr.y < 0 || hr.x + hr.w > 100 || hr.y + hr.h > 100) errors.push(`part ${pt.id} hitRegion`);
+      for (const m of [...pt.broken, ...pt.removed]) {
+        if (!MOD_TYPES.includes(m.type)) errors.push(`part ${pt.id} modifier ${m.type}`);
+        if (m.move && !ids.includes(m.move)) errors.push(`part ${pt.id} modifier move ${m.move}`);
+        if (m.type === 'disableMove' && m.move === e.ai.fallback) errors.push(`part ${pt.id} disables the fallback move`);
+      }
+      if (!pt.broken.length || !pt.removed.length) errors.push(`part ${pt.id} must change behaviour when broken and removed`);
+      for (const k of ['broken', 'removed']) for (const l of pt.loot[k] || []) if (!MATERIALS.has(`${l.material}_${l.quality}`)) errors.push(`part ${pt.id} loot ${l.material}_${l.quality}`);
+      if (!(pt.loot.broken.every((l) => l.quality === 'damaged'))) errors.push(`part ${pt.id}: broken loot should be Damaged`);
+      if (!(pt.loot.removed.every((l) => l.quality === 'intact'))) errors.push(`part ${pt.id}: removed loot should be Intact`);
+    }
+    for (const en of e.loot?.body?.entries || []) for (const l of en.items) if (!MATERIALS.has(`${l.material}_${l.quality}`)) errors.push(`enemy ${e.id} body loot ${l.material}`);
     if (e.ai.type === 'cycle' && !e.ai.order.every((x) => ids.includes(x))) errors.push(`enemy ${e.id} ai cycle refs`);
     if (e.ai.type === 'weighted' && !Object.keys(e.ai.weights).every((x) => ids.includes(x))) errors.push(`enemy ${e.id} ai weight refs`);
   }
@@ -104,6 +133,11 @@ export function validateContent() {
   }
   for (const tier of ['early', 'mid', 'late']) if (![...ENCOUNTERS.values()].some((e) => e.tier === tier)) errors.push(`no ${tier} encounter`);
   for (const s of STATUS_DEFS.values()) { locKey(s.locName, `status ${s.id}`); locKey(s.locDesc, `status ${s.id}`); }
+  // materials & cache
+  if (MATERIALS.size !== 18) errors.push(`expected 18 material variants, got ${MATERIALS.size}`);
+  for (const m of MATERIALS.values()) { locKey(m.locName, `mat ${m.id}`); locKey(m.locQuality, `mat ${m.id}`); locKey(m.locDesc, `mat ${m.id}`); if (!MATERIAL_ICONS.includes(m.icon)) errors.push(`mat ${m.id} icon`); if (m.stack !== 20) errors.push(`mat ${m.id} stack`); }
+  if (cacheTable.entries.reduce((n, e) => n + e.weight, 0) !== 14) errors.push('cache table weight must total 14 (GDD)');
+  for (const en of cacheTable.entries) if (!MATERIALS.has(`${en.material}_${cacheTable.quality}`)) errors.push('cache material ' + en.material);
   // catalogs parity
   const langs = Object.keys(CATALOGS);
   for (const l of langs) for (const k of Object.keys(CATALOGS[l])) for (const o of langs) if (!(k in CATALOGS[o])) errors.push(`loc key ${k} in ${l} missing in ${o}`);
@@ -127,6 +161,8 @@ export function validateContent() {
     encounters: ENCOUNTERS.size,
     statuses: STATUS_DEFS.size,
     cardArt: CARD_ART_IDS.length,
+    parts: [...ENEMY_DEFS.values()].reduce((n, e) => n + (e.parts || []).length, 0),
+    materials: MATERIALS.size,
   };
   return { ok: errors.length === 0, errors, warnings, counts };
 }

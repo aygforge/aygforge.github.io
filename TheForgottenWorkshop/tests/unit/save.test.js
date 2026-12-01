@@ -7,7 +7,7 @@ import { createRun } from '../../src/core/runState.js';
 import legacy from '../fixtures/save_schema0.json';
 
 const mk = async (backend = new MemoryBackend()) => {
-  const sm = new SaveManager({ backends: [backend], schemaVersion: 2, contentVersion: 'test', validatePayload: validateProfile });
+  const sm = new SaveManager({ backends: [backend], schemaVersion: 3, contentVersion: 'test', validatePayload: validateProfile });
   await sm.init();
   return sm;
 };
@@ -22,7 +22,7 @@ describe('SaveManager A/B', () => {
     const r3 = await sm.save(p);
     expect([r1.slot, r2.slot, r3.slot]).toEqual(['slotA', 'slotB', 'slotA']);
     expect([r1.revision, r2.revision, r3.revision]).toEqual([1, 2, 3]);
-    const sm2 = new SaveManager({ backends: [sm.backend], schemaVersion: 2, contentVersion: 'test', validatePayload: validateProfile });
+    const sm2 = new SaveManager({ backends: [sm.backend], schemaVersion: 3, contentVersion: 'test', validatePayload: validateProfile });
     await sm2.init();
     const l = await sm2.load();
     expect(l.status).toBe('ok');
@@ -106,7 +106,7 @@ describe('SaveManager A/B', () => {
     expect(JSON.stringify([...be.store.entries()])).toBe(snapshot);
   });
 
-  it('migrates schema 0 saves (fixture) through 1 to schema 2', async () => {
+  it('migrates schema 0 saves (fixture) through 1 and 2 to schema 3', async () => {
     const be = new MemoryBackend();
     const env = { magic: 'TFW-SAVE', schema: 0, content: 'p00', revision: 4, savedAt: 0, checksum: checksumOf(legacy), payload: legacy };
     await be.set('profile:slotA', JSON.stringify(env));
@@ -119,7 +119,7 @@ describe('SaveManager A/B', () => {
     expect(l.payload.materials.ornament).toBe(3);
     expect(l.payload.materials.decoration).toBeUndefined();
     expect(validateProfile(l.payload)).toEqual([]);
-    expect(() => migratePayload({}, 0, 3)).toThrow(/No migration/);
+    expect(() => migratePayload({}, 0, 4)).toThrow(/No migration/);
   });
 
   it('localStorage backend + probe work with a Storage-like object', async () => {
@@ -129,7 +129,7 @@ describe('SaveManager A/B', () => {
     expect(await probeBackend(be)).toBe(true);
     const broken = new LocalStorageBackend({ getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} });
     expect(await probeBackend(broken)).toBe(false);
-    const sm = new SaveManager({ backends: [broken, be], schemaVersion: 2, contentVersion: 't', validatePayload: validateProfile });
+    const sm = new SaveManager({ backends: [broken, be], schemaVersion: 3, contentVersion: 't', validatePayload: validateProfile });
     const st = await sm.init();
     expect(st.backend).toBe('localStorage');
   });
@@ -141,7 +141,7 @@ describe('SaveManager A/B', () => {
 });
 
 describe('Phase 01 -> Phase 02 save migration (real exported Phase 01 save)', () => {
-  it('a real Phase 01 export imports into schema 2 with a starter deck and ledgers, keeping pose/fog/objectives', async () => {
+  it('a real Phase 01 export imports into schema 3 (Phase 02 starter deck at migration time, empty 8-slot inventory), keeping pose/fog/objectives', async () => {
     const fs = await import('node:fs');
     const text = fs.readFileSync('tests/fixtures/save_phase01_export.json', 'utf8');
     const env = JSON.parse(text);
@@ -151,7 +151,11 @@ describe('Phase 01 -> Phase 02 save migration (real exported Phase 01 save)', ()
     expect(r.ok).toBe(true);
     expect(r.migratedFrom).toBe(1);
     const run = r.payload.run;
-    expect(run.v).toBe(2);
+    expect(run.v).toBe(3);
+    expect(run.inventory.capacity).toBe(8);
+    expect(run.inventory.slots.every((x) => x === null)).toBe(true);
+    expect(run.pendingLoot).toEqual([]);
+    // Saves created before Phase 03 keep the deck they were migrated with (Phase 02 starter).
     expect(run.deck.map((c) => c.defId)).toEqual(['tl_snip', 'tl_snip', 'tl_snip', 'tl_snip', 'tl_patch', 'tl_patch', 'tl_patch', 'tl_patch', 'tl_running_stitch', 'tl_stitch_doll']);
     expect(run.nextUid).toBe(11);
     expect(run.combat).toBe(null);
@@ -165,5 +169,63 @@ describe('Phase 01 -> Phase 02 save migration (real exported Phase 01 save)', ()
     const { EventBus } = await import('../../src/core/events.js');
     const ctl = new GameController({ run, events: new EventBus() });
     expect(ctl.dispatch('turn_left').ok).toBe(true);
+  });
+});
+
+describe('Phase 02 -> Phase 03 save migration (real exports produced by the v0.2.0 code)', () => {
+  const load = async (name) => {
+    const fs = await import('node:fs');
+    const text = fs.readFileSync(`tests/fixtures/${name}`, 'utf8');
+    const sm = await mk();
+    return { env: JSON.parse(text), r: sm.parseImport(text) };
+  };
+  it('an ACTIVE Phase 02 combat resumes in Phase 03: same piles/HP/intents, parts at full durability, nextTurn + card RNG added', async () => {
+    const { env, r } = await load('save_phase02_midcombat_export.json');
+    expect(env.schema).toBe(2);
+    expect(env.payload.run.combat.status).toBe('active');
+    expect(r.ok).toBe(true);
+    expect(r.migratedFrom).toBe(2);
+    const run = r.payload.run, old = env.payload.run.combat, c = run.combat;
+    expect(run.v).toBe(3);
+    expect(c.piles).toEqual(old.piles); // nothing re-dealt or refilled
+    expect(c.enemies.map((e) => [e.uid, e.hp, e.block, e.intent?.moveId])).toEqual(old.enemies.map((e) => [e.uid, e.hp, e.block, e.intent?.moveId]));
+    expect(c.player.nextTurn).toEqual({ draw: 0, energy: 0 });
+    expect(c.salvage).toEqual([]);
+    expect(c.rng.card).toBeTruthy();
+    for (const e of c.enemies) {
+      expect(e.parts.length).toBe(3);
+      for (const p of e.parts) expect([p.state, p.durability === p.maxDurability, p.progress]).toEqual(['active', true, 0]);
+    }
+    expect(run.inventory.capacity).toBe(8);
+    expect(validateProfile(r.payload)).toEqual([]);
+    // still playable through the Phase 03 pipeline (part targeting included)
+    const { GameController, CMD } = await import('../../src/core/commands.js');
+    const { EventBus } = await import('../../src/core/events.js');
+    const ctl = new GameController({ run, events: new EventBus() });
+    c.player.energy = 3;
+    const snip = c.piles.hand.find((u) => c.cards[u].defId === 'tl_snip');
+    if (snip) {
+      const pid = c.enemies.find((e) => e.alive).parts[0].pid;
+      expect(ctl.dispatch(CMD.PLAY_CARD, { uid: snip, target: null, part: pid }).ok).toBe(true);
+      expect(c.enemies.flatMap((e) => e.parts).find((p) => p.pid === pid).durability).toBeLessThan(c.enemies.flatMap((e) => e.parts).find((p) => p.pid === pid).maxDurability);
+    }
+    expect(ctl.dispatch(CMD.END_TURN).ok).toBe(true);
+  });
+  it('a pending Phase 02 card reward stays claimable exactly once; materials record is "none" (no retroactive loot)', async () => {
+    const { env, r } = await load('save_phase02_pending_reward_export.json');
+    expect(env.payload.run.pending.kind).toBe('card_offer');
+    const run = r.payload.run;
+    expect(run.pending.kind).toBe('combat');
+    expect(run.pending.options).toEqual(env.payload.run.pending.options);
+    expect(run.pending.materials.state).toBe('none');
+    const { GameController, CMD } = await import('../../src/core/commands.js');
+    const { EventBus } = await import('../../src/core/events.js');
+    const ctl = new GameController({ run, events: new EventBus() });
+    const deck0 = run.deck.length;
+    expect(ctl.dispatch(CMD.CHOOSE_REWARD, { index: 1 }).ok).toBe(true);
+    expect(run.deck.length).toBe(deck0 + 1);
+    expect(run.deck.at(-1).defId).toBe(env.payload.run.pending.options[1]);
+    expect(ctl.dispatch(CMD.CHOOSE_REWARD, { index: 0 }).ok).toBe(false);
+    expect(run.pendingLoot).toEqual([]);
   });
 });

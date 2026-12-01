@@ -24,16 +24,32 @@ export class ActorStage {
     this.shadowMat = new THREE.MeshBasicMaterial({ map: assets.shadowTex, transparent: true, depthWrite: false, fog: true });
   }
 
-  #makeVisual({ defId, art, size, pos }) {
-    const r = this.assets.enemyAtlas.rects[art];
+  #layerMesh(rectId, mat, z) {
+    const r = this.assets.enemyAtlas.rects[rectId];
+    if (!r) throw new Error('missing enemy atlas cell ' + rectId);
     const geo = new THREE.PlaneGeometry(1, 1);
     const uv = geo.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, r[0] + uv.getX(i) * (r[2] - r[0]), r[1] + uv.getY(i) * (r[3] - r[1]));
-    geo.translate(0, 0.5, 0);
+    geo.translate(0, 0.5, z);
+    return new THREE.Mesh(geo, mat);
+  }
+
+  /** Layered billboard: base + (active, broken) mesh per part layer, one shared material. */
+  #makeVisual({ defId, art, size, pos, layers = null }) {
     const mat = new THREE.MeshLambertMaterial({ map: this.assets.enemyAtlas.texture, alphaTest: 0.45, side: THREE.DoubleSide, emissive: new THREE.Color(0x2a1a10) });
-    const body = new THREE.Mesh(geo, mat);
+    const body = new THREE.Group();
+    const layerMeshes = {};
+    if (layers) {
+      body.add(this.#layerMesh(`${art}:base`, mat, 0));
+      layers.forEach((layer, i) => {
+        const active = this.#layerMesh(`${art}:${layer}`, mat, 0.004 * (i + 1));
+        const broken = this.#layerMesh(`${art}:${layer}:broken`, mat, 0.004 * (i + 1));
+        broken.visible = false;
+        body.add(active, broken);
+        layerMeshes[layer] = { active, broken, state: 'active' };
+      });
+    } else body.add(this.#layerMesh(art, mat, 0));
     const w = size[0] * 1.08, h = size[1] * 1.08;
-    // sprite cell is square with feet at ~0.97: scale to the larger dimension
     const s = Math.max(w, h);
     body.scale.set(s, s, 1);
     body.position.y = -s * 0.02;
@@ -45,7 +61,47 @@ export class ActorStage {
     root.add(shadow, body);
     root.position.copy(pos);
     this.group.add(root);
-    return { defId, root, body, shadow, mat, size: s, home: pos.clone(), target: pos.clone(), from: pos.clone(), moveT: 1, moveDur: 0.8, phase: pos.x * 1.7 + pos.z, lungeT: 0, lungeDir: new THREE.Vector3(), hitT: 0, dead: false, deadT: 0, opacity: 1, uid: null };
+    return { defId, art, root, body, shadow, mat, layers: layerMeshes, debris: [], size: s, home: pos.clone(), target: pos.clone(), from: pos.clone(), moveT: 1, moveDur: 0.8, phase: pos.x * 1.7 + pos.z, lungeT: 0, lungeDir: new THREE.Vector3(), hitT: 0, wobbleT: 0, dead: false, deadT: 0, uid: null };
+  }
+
+  /** Part visual state: active -> broken swaps the layer; removed hides it and throws debris. */
+  setPartState(uid, layer, state, { animate = true } = {}) {
+    const v = this.byUid.get(uid);
+    const L = v?.layers[layer];
+    if (!L || L.state === state) return;
+    const prev = L.state;
+    L.state = state;
+    L.active.visible = state === 'active';
+    L.broken.visible = state === 'broken';
+    if (!animate) return;
+    v.wobbleT = 1;
+    if (state === 'removed') {
+      const src = prev === 'broken' ? L.broken : L.active;
+      const m = new THREE.MeshLambertMaterial({ map: this.assets.enemyAtlas.texture, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, emissive: new THREE.Color(0x6a4a20) });
+      const debris = new THREE.Mesh(src.geometry, m);
+      debris.position.z = 0.03;
+      v.body.add(debris);
+      v.debris.push({ mesh: debris, t: 0, dir: layer.length % 2 ? 1 : -1 });
+    }
+  }
+
+  partStates(uid) { const v = this.byUid.get(uid); return v ? Object.fromEntries(Object.entries(v.layers).map(([k, x]) => [k, x.state])) : {}; }
+
+  /** Screen rect (CSS px) of a sprite-space region {x,y,w,h} in 0..100 drawing units. */
+  regionRect(uid, region, pad = 0.05) {
+    const v = this.byUid.get(uid);
+    if (!v || v.dead) return null;
+    const s = v.size;
+    const th = v.body.rotation.y;
+    const right = new THREE.Vector3(Math.cos(th), 0, -Math.sin(th));
+    const base = v.root.position.clone().add(v.body.position);
+    const pt = (u, w) => {
+      const fx = pad + (u / 100) * (1 - 2 * pad), fy = pad + (w / 100) * (1 - 2 * pad);
+      return this.bridge.project(base.clone().addScaledVector(right, (fx - 0.5) * s).add(new THREE.Vector3(0, (1 - fy) * s, 0)));
+    };
+    const ps = [pt(region.x, region.y), pt(region.x + region.w, region.y), pt(region.x, region.y + region.h), pt(region.x + region.w, region.y + region.h)];
+    const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+    return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys), visible: ps.every((p) => p.visible) };
   }
 
   clearAll() {
@@ -57,7 +113,8 @@ export class ActorStage {
 
   #dispose(v) {
     this.group.remove(v.root);
-    v.body.geometry.dispose();
+    v.body.traverse((o) => { if (o.isMesh && !v.debris.some((d) => d.mesh === o)) o.geometry.dispose(); });
+    for (const d of v.debris) d.mesh.material.dispose();
     v.shadow.geometry.dispose();
     v.mat.dispose();
   }
@@ -72,7 +129,7 @@ export class ActorStage {
       const list = defs.map((d, i) => {
         const a = (i / Math.max(1, defs.length)) * Math.PI * 2 + room.x;
         const off = defs.length > 1 ? new THREE.Vector3(Math.cos(a) * 0.55, 0, Math.sin(a) * 0.55) : new THREE.Vector3();
-        return this.#makeVisual({ defId: d.id, art: d.art, size: d.size, pos: c.clone().add(off) });
+        return this.#makeVisual({ defId: d.id, art: d.art, size: d.size, pos: c.clone().add(off), layers: (d.parts || []).map((p) => p.layer) });
       });
       this.rooms.set(room.id, list);
     }
@@ -88,8 +145,12 @@ export class ActorStage {
     enemies.forEach((e, i) => {
       let v = list[i];
       const d = defOf(e.defId);
-      if (!v) { v = this.#makeVisual({ defId: e.defId, art: d.art, size: d.size, pos: c.clone() }); list.push(v); }
+      if (!v) { v = this.#makeVisual({ defId: e.defId, art: d.art, size: d.size, pos: c.clone(), layers: (d.parts || []).map((p) => p.layer) }); list.push(v); }
       v.uid = e.uid;
+      for (const p of e.parts || []) {
+        const layer = (d.parts || []).find((x) => x.id === p.partId)?.layer;
+        if (layer) this.setPartStateOn(v, layer, p.state);
+      }
       // middle enemy a touch further back so all three read clearly
       const depth = COMBAT_STAGE.enemyAhead + (enemies.length === 3 && i === 1 ? 0.35 : 0);
       const target = c.clone().addScaledVector(fwd, depth).addScaledVector(right, offs[i]);
@@ -99,6 +160,14 @@ export class ActorStage {
     });
     this.rooms.set(room.id, list);
     this.activeRoom = room.id;
+  }
+
+  setPartStateOn(v, layer, state) {
+    const L = v.layers[layer];
+    if (!L) return;
+    L.state = state;
+    L.active.visible = state === 'active';
+    L.broken.visible = state === 'broken';
   }
 
   endCombat(roomId) {
@@ -208,10 +277,23 @@ export class ActorStage {
         v.mat.emissive.setRGB(0.16, 0.1, 0.06);
         v.body.rotation.z = 0;
       }
+      if (v.wobbleT > 0) {
+        v.wobbleT = Math.max(0, v.wobbleT - dt * speed * 3);
+        if (!rm) { v.body.rotation.z += Math.sin(v.wobbleT * 30) * 0.08 * v.wobbleT; v.body.scale.set(v.size * (1 + 0.06 * v.wobbleT), v.size * (1 - 0.05 * v.wobbleT), 1); }
+        if (v.wobbleT === 0) v.body.scale.set(v.size, v.size, 1);
+      }
+      for (const d of [...v.debris]) {
+        d.t += dt * speed * 1.6;
+        d.mesh.position.set(d.dir * d.t * (rm ? 0.2 : 0.9), (rm ? 0 : Math.sin(Math.min(1, d.t) * Math.PI) * 0.35) - d.t * 0.3, 0.03 + d.t * 0.2);
+        d.mesh.rotation.z = rm ? 0 : d.dir * d.t * 2.5;
+        d.mesh.material.opacity = Math.max(0, 1 - d.t);
+        if (d.t >= 1) { v.body.remove(d.mesh); d.mesh.material.dispose(); v.debris.splice(v.debris.indexOf(d), 1); }
+      }
       if (v.dead) {
         v.deadT = Math.min(1, v.deadT + dt * speed * 1.6);
         const k = v.deadT;
         v.body.scale.set(v.size * (1 - k * 0.5), v.size * (1 - k * 0.85), 1);
+        v.debris.forEach((d) => { d.mesh.visible = false; });
         v.body.rotation.z = (rm ? 0 : 0.5) * k;
         v.mat.transparent = true;
         v.mat.opacity = 1 - k;
@@ -224,7 +306,7 @@ export class ActorStage {
   probe() {
     return {
       idleRooms: this.rooms.size,
-      actors: [...this.byUid.entries()].map(([uid, v]) => ({ uid, defId: v.defId, x: +v.root.position.x.toFixed(2), z: +v.root.position.z.toFixed(2), dead: v.dead, moving: v.moveT < 1 })),
+      actors: [...this.byUid.entries()].map(([uid, v]) => ({ uid, defId: v.defId, x: +v.root.position.x.toFixed(2), z: +v.root.position.z.toFixed(2), dead: v.dead, moving: v.moveT < 1, layers: Object.fromEntries(Object.entries(v.layers).map(([k, L]) => [k, { state: L.state, activeVisible: L.active.visible, brokenVisible: L.broken.visible }])) })),
       helper: this.helper ? this.helper.uid : null,
     };
   }

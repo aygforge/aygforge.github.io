@@ -7,6 +7,8 @@ import { resolveEffects, helperAct, evalCond, dealAttack } from './effectResolve
 import { decayStatuses, attackDamage, stacks } from './statusRules.js';
 import { effectiveDef, energyCost, threadCost, getCardDef } from '../cards/cardRegistry.js';
 import { getEnemyDef, getEncounter, getMove } from '../enemies/enemyRegistry.js';
+import { planIntent, intentPreview } from './enemyAI.js';
+import { createParts, effectiveMoveEffects, findPart, partTargetable } from '../salvage/partRules.js';
 
 export const COMBAT_VERSION = 1;
 
@@ -38,7 +40,7 @@ export function startCombat(run, character, { roomId, encounterId, entryPose }) 
     turn: 0,
     entryPose: { ...entryPose },
     rules,
-    player: { block: 0, energy: 0, maxEnergy: rules.energyPerTurn, thread: rules.threadStart, statuses: {} },
+    player: { block: 0, energy: 0, maxEnergy: rules.energyPerTurn, thread: rules.threadStart, statuses: {}, nextTurn: { draw: 0, energy: 0 } },
     cards: {},
     piles: { draw: [], hand: [], discard: [], exhaust: [], powers: [], resolving: [] },
     enemies: [],
@@ -47,18 +49,24 @@ export function startCombat(run, character, { roomId, encounterId, entryPose }) 
       shuffle: new Rng(deriveSeed(seedBase, 'shuffle')).getState(),
       ai: new Rng(deriveSeed(seedBase, 'ai')).getState(),
       target: new Rng(deriveSeed(seedBase, 'target')).getState(),
+      card: new Rng(deriveSeed(seedBase, 'card')).getState(),
     },
+    salvage: [],
     stats: { cardsPlayed: 0, damageDealt: 0, damageTaken: 0 },
     seq: 0,
   };
   run.combat = combat;
   const ctx = mkCtx(run, character);
   for (const inst of run.deck) combat.cards[inst.uid] = { uid: inst.uid, defId: inst.defId, upgrade: inst.upgrade || 0, costMod: 0 };
-  combat.piles.draw = shuffleInto(ctx, run.deck.map((c) => c.uid));
+  const shuffled = shuffleInto(ctx, run.deck.map((c) => c.uid));
+  // Innate: deterministic deck order, placed on top of the shuffled pile.
+  const innate = run.deck.filter((c) => effectiveDef(c.defId, c.upgrade).innate).map((c) => c.uid);
+  combat.piles.draw = [...innate, ...shuffled.filter((u) => !innate.includes(u))];
+  combat.openingDraw = Math.min(rules.handCap, Math.max(rules.drawPerTurn, innate.length));
   enc.enemies.forEach((defId, slot) => {
     const d = getEnemyDef(defId);
     const uid = nextUid(run, 'e');
-    combat.enemies.push({ uid, id: uid, kind: 'enemy', defId, slot, hp: d.baseHP, maxHp: d.baseHP, block: d.baseBlock || 0, statuses: { ...(d.startStatuses || {}) }, alive: true, primary: true, intent: null, history: [], cycle: null });
+    combat.enemies.push({ uid, id: uid, kind: 'enemy', defId, slot, hp: d.baseHP, maxHp: d.baseHP, block: d.baseBlock || 0, statuses: { ...(d.startStatuses || {}) }, alive: true, primary: true, intent: null, history: [], cycle: null, parts: createParts(defId, uid) });
   });
   emit(ctx, 'combat:started', { roomId, encounterId, enemies: combat.enemies.map((e) => ({ uid: e.uid, defId: e.defId, slot: e.slot, hp: e.hp })) });
   for (const e of combat.enemies) planIntent(ctx, e);
@@ -71,14 +79,18 @@ function startPlayerTurn(ctx) {
   c.turn += 1;
   c.phase = 'player';
   c.player.block = 0;
-  c.player.energy = c.player.maxEnergy;
-  emit(ctx, 'turn:player', { turn: c.turn, energy: c.player.energy });
-  drawCards(ctx, c.rules.drawPerTurn);
+  const mod = c.player.nextTurn || { draw: 0, energy: 0 };
+  c.player.energy = Math.max(0, c.player.maxEnergy + mod.energy);
+  const base = c.turn === 1 && c.openingDraw ? c.openingDraw : c.rules.drawPerTurn;
+  const drawN = Math.max(0, base + mod.draw);
+  c.player.nextTurn = { draw: 0, energy: 0 };
+  emit(ctx, 'turn:player', { turn: c.turn, energy: c.player.energy, draw: drawN, drawMod: mod.draw, energyMod: mod.energy, retained: c.piles.hand.length });
+  drawCards(ctx, drawN);
 }
 
 // ------------------------------------------------------------------ play card
 /** Pure validation (no mutation). Returns { ok, reason?, def, cost, tcost }. */
-export function validatePlay(run, character, uid, targetId) {
+export function validatePlay(run, character, uid, targetId, partId = null) {
   const c = run.combat;
   if (!c || c.status !== 'active') return { ok: false, reason: 'no_combat' };
   if (c.phase !== 'player') return { ok: false, reason: 'not_your_turn' };
@@ -92,18 +104,30 @@ export function validatePlay(run, character, uid, targetId) {
   if (def.requires?.threadMin && c.player.thread < def.requires.threadMin) return { ok: false, reason: 'no_thread', def };
   if (cost > c.player.energy) return { ok: false, reason: 'no_energy', def, cost };
   if (tcost > c.player.thread) return { ok: false, reason: 'no_thread', def, tcost };
-  if (def.target === 'enemy') {
-    if (!targetId) return { ok: false, reason: 'needs_target', def };
-    const e = enemyByUid(c, targetId);
+  const t = def.target;
+  if (t === 'enemy' || t === 'part' || t === 'enemy_or_part') {
+    if (t === 'part' && !partId) return { ok: false, reason: 'needs_part', def };
+    if (!targetId && !partId) return { ok: false, reason: 'needs_target', def };
+    let enemyUid = targetId;
+    if (partId) {
+      if (t === 'enemy') return { ok: false, reason: 'body_only', def };
+      const f = findPart(c, partId);
+      if (!f) return { ok: false, reason: 'invalid_part', def };
+      if (targetId && targetId !== f.enemy.uid) return { ok: false, reason: 'part_actor_mismatch', def };
+      if (f.part.state === 'removed') return { ok: false, reason: 'part_removed', def };
+      if (!partTargetable(c, partId)) return { ok: false, reason: 'invalid_target', def };
+      enemyUid = f.enemy.uid;
+    }
+    const e = enemyByUid(c, enemyUid);
     if (!e || !e.alive) return { ok: false, reason: 'invalid_target', def };
-  } else if (targetId) {
+  } else if (targetId || partId) {
     return { ok: false, reason: 'no_target_needed', def };
   }
   return { ok: true, def, cost, tcost };
 }
 
-export function playCard(run, character, uid, targetId) {
-  const v = validatePlay(run, character, uid, targetId);
+export function playCard(run, character, uid, targetId, partId = null) {
+  const v = validatePlay(run, character, uid, targetId, partId);
   if (!v.ok) return { ok: false, reason: v.reason, events: [] };
   const ctx = mkCtx(run, character);
   const c = ctx.combat;
@@ -113,8 +137,9 @@ export function playCard(run, character, uid, targetId) {
   removeFrom(c.piles.hand, uid);
   c.piles.resolving.push(uid);
   c.stats.cardsPlayed++;
-  emit(ctx, 'card:played', { uid, defId: def.id, target: targetId || null, cost, tcost, energy: c.player.energy, thread: c.player.thread, cardType: def.type });
-  resolveEffects(ctx, def.effects, { id: PLAYER, side: 'player', targetId, cardUid: uid });
+  const enemyUid = partId ? findPart(c, partId).enemy.uid : targetId || null;
+  emit(ctx, 'card:played', { uid, defId: def.id, target: enemyUid, part: partId || null, cost, tcost, energy: c.player.energy, thread: c.player.thread, cardType: def.type });
+  resolveEffects(ctx, def.effects, { id: PLAYER, side: 'player', targetId: enemyUid, targetPart: partId || null, cardUid: uid });
   removeFrom(c.piles.resolving, uid);
   const dest = def.type === 'power' ? 'powers' : def.exhaust ? 'exhaust' : 'discard';
   c.piles[dest].push(uid);
@@ -136,13 +161,16 @@ export function endTurn(run, character) {
     if (def.endOfTurnInHand && c.status === 'active') resolveEffects(ctx, def.endOfTurnInHand, { id: PLAYER, side: 'player', cardUid: uid });
   }
   if (c.status !== 'active') return { ok: true, events: ctx.ev };
-  const exhausted = [], discarded = [];
+  const exhausted = [], discarded = [], retained = [];
   for (const uid of [...c.piles.hand]) {
     const def = effectiveDef(c.cards[uid].defId, c.cards[uid].upgrade);
-    removeFrom(c.piles.hand, uid);
-    if (def.ethereal) { c.piles.exhaust.push(uid); exhausted.push(uid); } else if (!def.retain) { c.piles.discard.push(uid); discarded.push(uid); } else c.piles.hand.push(uid);
+    // Lifecycle priority: Ethereal (exhaust) > Retain (stay) > discard.
+    if (def.ethereal) { removeFrom(c.piles.hand, uid); c.piles.exhaust.push(uid); exhausted.push(uid); }
+    else if (def.retain) retained.push(uid);
+    else { removeFrom(c.piles.hand, uid); c.piles.discard.push(uid); discarded.push(uid); }
   }
-  emit(ctx, 'hand:discarded', { discarded, exhausted });
+  for (const inst of Object.values(c.cards)) if (inst.tempCostMod) inst.tempCostMod = 0; // "this turn" cost changes expire
+  emit(ctx, 'hand:discarded', { discarded, exhausted, retained });
   // Helpers act at the end of the player's turn.
   for (const h of livingHelpers(c)) { if (c.status !== 'active') break; helperAct(ctx, h, 'turn_end'); }
   if (c.status !== 'active') return { ok: true, events: ctx.ev };
@@ -166,7 +194,7 @@ function runEnemyTurn(ctx) {
     if (!e.alive || !e.intent) continue;
     const move = getMove(e.defId, e.intent.moveId);
     emit(ctx, 'enemy:acts', { enemy: uid, moveId: move.id });
-    resolveEffects(ctx, move.effects, { id: uid, side: 'enemy' });
+    resolveEffects(ctx, effectiveMoveEffects(e, move), { id: uid, side: 'enemy' });
     e.history.push(move.id);
     if (e.history.length > 6) e.history.shift();
   }
@@ -178,59 +206,8 @@ function runEnemyTurn(ctx) {
   for (const e of livingEnemies(c)) planIntent(ctx, e);
 }
 
-// ------------------------------------------------------------------ AI / intents
-export function planIntent(ctx, e) {
-  const def = getEnemyDef(e.defId);
-  const ai = def.ai;
-  let moveId;
-  if (ai.type === 'cycle') {
-    if (e.cycle === null || e.cycle === undefined) e.cycle = ai.start === 'random' ? withRng(ctx.combat, 'ai', (r) => r.int(0, ai.order.length - 1)) : 0;
-    else e.cycle = (e.cycle + 1) % ai.order.length;
-    moveId = ai.order[e.cycle];
-  } else if (ai.type === 'weighted') {
-    if (!e.history.length && !e.intent && ai.first) moveId = ai.first;
-    else {
-      const options = def.moves.filter((m) => {
-        const max = ai.maxRepeat?.[m.id];
-        if (!max) return true;
-        const tail = e.history.slice(-max);
-        return !(tail.length === max && tail.every((x) => x === m.id));
-      });
-      moveId = withRng(ctx.combat, 'ai', (r) => r.weighted(options, (m) => ai.weights[m.id] || 1)).id;
-    }
-  } else throw new Error('Unknown AI type ' + ai.type);
-  e.intent = { moveId };
-  emit(ctx, 'intent:planned', { enemy: e.uid, moveId });
-}
-
-/** Intent as shown to the player (real numbers after Taut/Slack/Frayed). Pure. */
-export function intentPreview(run, enemyUid) {
-  const c = run.combat;
-  const e = enemyByUid(c, enemyUid);
-  if (!e || !e.alive || !e.intent) return null;
-  const move = getMove(e.defId, e.intent.moveId);
-  // Project player statuses as they will be when this enemy acts: debuffs applied to the player
-  // by enemies earlier in the action queue (slot order) already count.
-  const projected = { ...c.player.statuses };
-  for (const o of livingEnemies(c)) {
-    if (o.slot >= e.slot) break;
-    if (!o.intent) continue;
-    for (const eff of getMove(o.defId, o.intent.moveId).effects) {
-      if (eff.op === 'applyStatus' && eff.target === 'player') projected[eff.status] = (projected[eff.status] || 0) + eff.stacks;
-    }
-  }
-  const out = { moveId: move.id, kinds: [], damage: 0, hits: 0, block: 0, statuses: [], cards: [] };
-  for (const eff of move.effects) {
-    if (eff.op === 'damage') {
-      out.kinds.push((eff.hits || 1) > 1 ? 'attack_multi' : 'attack');
-      out.damage = attackDamage(eff.amount, e.statuses, projected);
-      out.hits = eff.hits || 1;
-    } else if (eff.op === 'block') { out.kinds.push('block'); out.block += eff.amount; }
-    else if (eff.op === 'applyStatus') { out.kinds.push(eff.target === 'self' ? 'buff' : 'debuff'); out.statuses.push({ id: eff.status, stacks: eff.stacks, target: eff.target }); }
-    else if (eff.op === 'addCard') { out.kinds.push('status_card'); out.cards.push({ card: eff.card, count: eff.count || 1 }); }
-  }
-  return out;
-}
+// AI / intents live in enemyAI.js (shared with the EffectResolver for intent revalidation).
+export { planIntent, intentPreview };
 
 export function combatSummary(run) {
   const c = run.combat;
@@ -257,6 +234,12 @@ export function validateCombat(run) {
     try { getEnemyDef(e.defId); } catch { errors.push('unknown enemy ' + e.defId); }
     if (e.hp < 0 || e.hp > e.maxHp) errors.push('enemy hp out of range');
     if (!e.alive && e.intent) errors.push('dead enemy has intent');
+    for (const p of e.parts || []) {
+      if (!['active', 'broken', 'removed'].includes(p.state)) errors.push('bad part state');
+      if (p.durability < 0 || p.durability > p.maxDurability) errors.push('part durability out of range');
+      if (p.progress < 0 || p.progress > p.resistance) errors.push('part progress out of range');
+      if (p.parent !== e.uid) errors.push('part parent mismatch');
+    }
   }
   for (const id of Object.keys(c.cards)) { try { getCardDef(c.cards[id].defId); } catch { errors.push('unknown card def'); } }
   if (!['active', 'victory', 'defeat'].includes(c.status)) errors.push('bad combat status');

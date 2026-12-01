@@ -63,3 +63,21 @@ keşif/dünya/kayıt ile ilgili kısımlar uygulanmıştır.
 | Ödül | Seçilebilir 3 farklı kart; ağırlık yaygın 3, nadir 1; seed + oda kimliğinden türetilir; Status/Curse havuza girmez |
 | Yenilgi | Can 0 aynı çözüm döngüsünde yenilgi; ödül yok, oda temizlenmez, run `defeated`, Devam Et sunulmaz |
 | Savaş kamerası | Kapıdan 0.4 m içeride, göz 0.95 m (diz çökmüş), −0.12 rad eğim; düşman hattı oda merkezinin 1.6 m ötesinde |
+
+## Phase 03 kararları (Ek B somutlaştırması)
+
+| Konu | Karar |
+|---|---|
+| El | Kart oynanınca el doldurulmaz; tur başında 5 (+/− sonraki tur modifikatörü, en az 0) çekilir; el sınırı 10, çekilemeyen kart çekme destesinde kalır; ele eklenmek istenen kart el doluysa ıskartaya gider (asla kaybolmaz) |
+| Innate | Açılış elinde garanti: innate kartlar deste sırasıyla çekme destesinin üstüne konur; açılış çekişi `min(10, max(5, innate sayısı))` |
+| Retain / Ethereal | Tur sonu önceliği Ethereal > Retain > ıskarta. Retain kart elde kalır ve normal çekiş yine yapılır |
+| Temporary | Savaşa özgü kopya; `run.deck`'e girmez; oynanınca tükenir |
+| Maliyet modifikatörü | `tempCostMod` her tur başında sıfırlanır; `costMod` kalıcıdır; maliyet 0'ın altına inmez |
+| Hedef sınıfları | enemy (gövde), part (parça), enemy_or_part, self, all_enemies, random_enemy, none; self/hedefsiz kartlar oyun bölgesine bırakılır |
+| Parça hasarı | taban + Gergin → ×0.75 Gevşek → zayıflık ×1.25 (aşağı, yalnız parça hasarına) → Açıkta ×1.5 (aşağı, tüketilir). Kırık parça 0 alır. Gövde Canı ve parça dayanıklılığı ayrıdır |
+| Söküm | ilerleme += miktar + Gevşek; Açıkta ×1.5; Sabitlenmiş bir denemeyi tamamen boşa çıkarır; kırık parça sökülebilir; söküm terminaldir |
+| Loot | Gövde öldürme: düşman tablosu; kırık parça: Damaged; sökülmüş parça: Intact; Pristine yalnızca Açıkta iken sökülen ve hiç kırılmamış parça. Loot parçanın SON durumundan bir kez hesaplanır (çift loot yok) |
+| Savaş ganimeti | Yalnızca zaferde ledger'a yazılır; yenilgide hiç loot yok. Önce materyal ekranı (Hepsini al / Sonraya bırak), sonra kart ödülü. Alınmayan materyaller bekleyen loot olur, karo tamamlanması ayrıdır |
+| Envanter | 8 slot (12/16/20/24 ileride), yığın 20, önce mevcut yığınlar, sonra en düşük boş slot; paket tamamen sığmazsa hiçbir şey eklenmez; atma onaylı; depo yok |
+| Material Cache | GDD tablosu (ağırlık 3/3/3/3/1/1 = 14, 1 çekiliş), kalite Intact (GDD kaliteyi belirtmiyor — varsayım), seed + oda kimliğinden ilk açılışta bağlanır, yeniden zarlanmaz; doluysa sandık açık/bekler halde kalır, ancak başarılı alımdan sonra tükenir |
+| Kayıt | Şema 3; 2→3 migrasyonu envanter/bekleyen loot/sandıkları ekler, aktif Phase 02 savaşına tam dayanıklılıkta parçalar, `nextTurn`, kart RNG akışı ekler ve bekleyen kart ödülünü "materyal yok" kaydına çevirir. Sürükleme durumu asla kaydedilmez |

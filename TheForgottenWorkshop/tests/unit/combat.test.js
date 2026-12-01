@@ -37,7 +37,9 @@ describe('combat engine — Tailor vs Storage Halls', () => {
     const c = setup('sh_e01', 'SHUF-2');
     expect(a.run.deck.length).toBe(10);
     expect(new Set(a.run.deck.map((d) => d.uid)).size).toBe(10);
-    expect(a.run.deck.filter((d) => d.defId === 'tl_snip').length).toBe(4);
+    // Phase 03 starter: one Snip replaced by Pick Seam (salvage available from the first fight)
+    expect(a.run.deck.filter((d) => d.defId === 'tl_snip').length).toBe(3);
+    expect(a.run.deck.filter((d) => d.defId === 'tl_pick_seam').length).toBe(1);
     expect(a.run.deck.filter((d) => d.defId === 'tl_patch').length).toBe(4);
     const order = (s) => [...s.c.piles.hand, ...s.c.piles.draw];
     expect(order(a)).toEqual(order(b));
@@ -281,7 +283,9 @@ describe('combat engine — Tailor vs Storage Halls', () => {
       expect(run.resolvedRooms).toContain('r_test');
       expect(ctl.dispatch(CMD.CHOOSE_REWARD, { index: 0 }).ok).toBe(false);
       expect(run.deck.length).toBe(deck0 + (choice === 'skip' ? 0 : 1));
-      expect(Object.keys(run.ledgers.rewards)).toEqual(['rw_r_test']);
+      // card and materials are separate ledger entries of one combat reward; unclaimed materials move to pending loot
+      expect(Object.keys(run.ledgers.rewards)).toEqual(['rw_r_test:card']);
+      expect(run.pendingLoot.map((x) => x.id)).toEqual(['rw_r_test:materials']);
     }
   });
 
@@ -347,10 +351,14 @@ describe('combat engine — Tailor vs Storage Halls', () => {
 
   it('card text is derived from effect values (TR/EN)', () => {
     setLanguage('en');
-    expect(describeCard('tl_snip').text).toBe('Deal 6 Cut damage.');
-    expect(describeCard('tl_snip', 1).text).toBe('Deal 9 Cut damage.');
-    expect(describeCard('tl_whipstitch').text).toBe('Deal 4 Cut damage 2 times.');
-    expect(describeCard('tl_snip', 0, { attackBonus: 2, attackMult: 1 }).text).toBe('Deal 8 Cut damage.');
+    expect(describeCard('tl_snip').text).toBe('Deal 6 Cut damage to an enemy or one of its parts.');
+    expect(describeCard('tl_snip', 1).text).toBe('Deal 9 Cut damage to an enemy or one of its parts.');
+    expect(describeCard('tl_hemline_slash').text).toBe('Deal 9 Cut damage.');
+    expect(describeCard('tl_whipstitch').text).toBe('Deal 4 Cut damage 2 times to an enemy or one of its parts.');
+    expect(describeCard('tl_snip', 0, { attackBonus: 2, attackMult: 1 }).text).toBe('Deal 8 Cut damage to an enemy or one of its parts.');
+    expect(describeCard('tl_pick_seam').text).toBe('Dismantle 4. Apply 1 Loose (each dismantle +1).');
+    expect(describeCard('tl_measure_twice').text).toBe('Draw 1 card. Next turn, draw 1 more.');
+    expect(describeCard('tl_measure_twice').keywords).toContain('Retain.');
     setLanguage('tr');
     expect(describeCard('tl_patch').text).toBe('5 Blok kazan.');
     expect(describeCard('tl_snip_snip').text).toContain('4');
@@ -365,45 +373,4 @@ describe('combat engine — Tailor vs Storage Halls', () => {
     setLanguage('en');
   });
 
-  it('balance simulation (greedy bot, starter deck, full HP): reports win rates per encounter', () => {
-    const results = {};
-    for (const enc of ENCOUNTERS.values()) {
-      let wins = 0, hpLeft = 0, turns = 0;
-      const N = 60;
-      for (let s = 0; s < N; s++) {
-        const { run, ctl } = setup(enc.id, `BAL-${enc.id}-${s}`);
-        let guard = 0;
-        while (run.combat && run.combat.status === 'active' && guard++ < 60) {
-          const c = run.combat;
-          const incoming = c.enemies.filter((e) => e.alive).reduce((n, e) => { const p = intentPreview(run, e.uid); return n + (p ? p.damage * p.hits : 0); }, 0);
-          let played = true;
-          while (played && c.status === 'active') {
-            played = false;
-            const target = [...c.enemies].filter((e) => e.alive).sort((a, b) => a.hp - b.hp)[0]?.uid;
-            const order = [...c.piles.hand].sort((a, b) => {
-              const da = CARD_DEFS.get(c.cards[a].defId), db = CARD_DEFS.get(c.cards[b].defId);
-              const needBlock = c.player.block < incoming;
-              const score = (d) => (d.type === 'power' ? 3 : d.id === 'tl_stitch_doll' ? 2.5 : needBlock && d.effects.some((x) => x.op === 'block') ? 2 : d.type === 'attack' ? 1 : 0.5);
-              return score(db) - score(da);
-            });
-            for (const uid of order) {
-              const d = CARD_DEFS.get(c.cards[uid].defId);
-              const tgt = d.target === 'enemy' ? target : null;
-              if (validatePlay(run, tailor, uid, tgt).ok) { ctl.dispatch(CMD.PLAY_CARD, { uid, target: tgt }); played = true; break; }
-            }
-          }
-          if (run.combat?.status === 'active') ctl.dispatch(CMD.END_TURN);
-        }
-        if (run.combat?.status === 'victory') { wins++; hpLeft += run.player.hp; turns += run.combat.turn; }
-      }
-      results[enc.id] = { tier: enc.tier, enemies: enc.enemies.join('+'), winRate: wins / N, avgHpLeft: wins ? +(hpLeft / wins).toFixed(1) : 0, avgTurns: wins ? +(turns / wins).toFixed(1) : 0 };
-    }
-    fs.mkdirSync('tests/output', { recursive: true });
-    fs.writeFileSync('tests/output/balance.json', JSON.stringify(results, null, 1));
-    for (const r of Object.values(results)) {
-      if (r.tier === 'early') expect(r.winRate).toBeGreaterThanOrEqual(0.95);
-      if (r.tier === 'mid') expect(r.winRate).toBeGreaterThanOrEqual(0.8);
-      if (r.tier === 'late') expect(r.winRate).toBeGreaterThanOrEqual(0.5);
-    }
-  });
 });

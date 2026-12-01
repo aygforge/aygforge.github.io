@@ -1,0 +1,392 @@
+{
+ "schema": 1,
+ "qualities": [
+  "damaged",
+  "intact",
+  "pristine"
+ ],
+ "types": [
+  "cloth",
+  "stuffing",
+  "wood",
+  "metal",
+  "mechanism",
+  "ornament"
+ ],
+ "aliases": {
+  "decoration": "ornament"
+ },
+ "stackLimit": 20,
+ "inventory": {
+  "startSlots": 8,
+  "capacityLevels": [
+   8,
+   12,
+   16,
+   20,
+   24
+  ]
+ },
+ "materials": [
+  {
+   "id": "cloth_damaged",
+   "type": "cloth",
+   "quality": "damaged",
+   "tier": 1,
+   "stack": 20,
+   "icon": "mat_cloth",
+   "color": "#b8463a",
+   "crafting": {
+    "category": "cloth",
+    "qualityTier": 1,
+    "tags": [
+     "fabric",
+     "patch"
+    ]
+   },
+   "locName": "mat.cloth.name",
+   "locQuality": "quality.damaged",
+   "locDesc": "mat.cloth.desc"
+  },
+  {
+   "id": "cloth_intact",
+   "type": "cloth",
+   "quality": "intact",
+   "tier": 2,
+   "stack": 20,
+   "icon": "mat_cloth",
+   "color": "#b8463a",
+   "crafting": {
+    "category": "cloth",
+    "qualityTier": 2,
+    "tags": [
+     "fabric",
+     "patch"
+    ]
+   },
+   "locName": "mat.cloth.name",
+   "locQuality": "quality.intact",
+   "locDesc": "mat.cloth.desc"
+  },
+  {
+   "id": "cloth_pristine",
+   "type": "cloth",
+   "quality": "pristine",
+   "tier": 3,
+   "stack": 20,
+   "icon": "mat_cloth",
+   "color": "#b8463a",
+   "crafting": {
+    "category": "cloth",
+    "qualityTier": 3,
+    "tags": [
+     "fabric",
+     "patch"
+    ]
+   },
+   "locName": "mat.cloth.name",
+   "locQuality": "quality.pristine",
+   "locDesc": "mat.cloth.desc"
+  },
+  {
+   "id": "stuffing_damaged",
+   "type": "stuffing",
+   "quality": "damaged",
+   "tier": 1,
+   "stack": 20,
+   "icon": "mat_stuffing",
+   "color": "#efe7d8",
+   "crafting": {
+    "category": "stuffing",
+    "qualityTier": 1,
+    "tags": [
+     "padding",
+     "plush"
+    ]
+   },
+   "locName": "mat.stuffing.name",
+   "locQuality": "quality.damaged",
+   "locDesc": "mat.stuffing.desc"
+  },
+  {
+   "id": "stuffing_intact",
+   "type": "stuffing",
+   "quality": "intact",
+   "tier": 2,
+   "stack": 20,
+   "icon": "mat_stuffing",
+   "color": "#efe7d8",
+   "crafting": {
+    "category": "stuffing",
+    "qualityTier": 2,
+    "tags": [
+     "padding",
+     "plush"
+    ]
+   },
+   "locName": "mat.stuffing.name",
+   "locQuality": "quality.intact",
+   "locDesc": "mat.stuffing.desc"
+  },
+  {
+   "id": "stuffing_pristine",
+   "type": "stuffing",
+   "quality": "pristine",
+   "tier": 3,
+   "stack": 20,
+   "icon": "mat_stuffing",
+   "color": "#efe7d8",
+   "crafting": {
+    "category": "stuffing",
+    "qualityTier": 3,
+    "tags": [
+     "padding",
+     "plush"
+    ]
+   },
+   "locName": "mat.stuffing.name",
+   "locQuality": "quality.pristine",
+   "locDesc": "mat.stuffing.desc"
+  },
+  {
+   "id": "wood_damaged",
+   "type": "wood",
+   "quality": "damaged",
+   "tier": 1,
+   "stack": 20,
+   "icon": "mat_wood",
+   "color": "#a8784a",
+   "crafting": {
+    "category": "wood",
+    "qualityTier": 1,
+    "tags": [
+     "frame",
+     "carving"
+    ]
+   },
+   "locName": "mat.wood.name",
+   "locQuality": "quality.damaged",
+   "locDesc": "mat.wood.desc"
+  },
+  {
+   "id": "wood_intact",
+   "type": "wood",
+   "quality": "intact",
+   "tier": 2,
+   "stack": 20,
+   "icon": "mat_wood",
+   "color": "#a8784a",
+   "crafting": {
+    "category": "wood",
+    "qualityTier": 2,
+    "tags": [
+     "frame",
+     "carving"
+    ]
+   },
+   "locName": "mat.wood.name",
+   "locQuality": "quality.intact",
+   "locDesc": "mat.wood.desc"
+  },
+  {
+   "id": "wood_pristine",
+   "type": "wood",
+   "quality": "pristine",
+   "tier": 3,
+   "stack": 20,
+   "icon": "mat_wood",
+   "color": "#a8784a",
+   "crafting": {
+    "category": "wood",
+    "qualityTier": 3,
+    "tags": [
+     "frame",
+     "carving"
+    ]
+   },
+   "locName": "mat.wood.name",
+   "locQuality": "quality.pristine",
+   "locDesc": "mat.wood.desc"
+  },
+  {
+   "id": "metal_damaged",
+   "type": "metal",
+   "quality": "damaged",
+   "tier": 1,
+   "stack": 20,
+   "icon": "mat_metal",
+   "color": "#9aa4ae",
+   "crafting": {
+    "category": "metal",
+    "qualityTier": 1,
+    "tags": [
+     "plate",
+     "spring"
+    ]
+   },
+   "locName": "mat.metal.name",
+   "locQuality": "quality.damaged",
+   "locDesc": "mat.metal.desc"
+  },
+  {
+   "id": "metal_intact",
+   "type": "metal",
+   "quality": "intact",
+   "tier": 2,
+   "stack": 20,
+   "icon": "mat_metal",
+   "color": "#9aa4ae",
+   "crafting": {
+    "category": "metal",
+    "qualityTier": 2,
+    "tags": [
+     "plate",
+     "spring"
+    ]
+   },
+   "locName": "mat.metal.name",
+   "locQuality": "quality.intact",
+   "locDesc": "mat.metal.desc"
+  },
+  {
+   "id": "metal_pristine",
+   "type": "metal",
+   "quality": "pristine",
+   "tier": 3,
+   "stack": 20,
+   "icon": "mat_metal",
+   "color": "#9aa4ae",
+   "crafting": {
+    "category": "metal",
+    "qualityTier": 3,
+    "tags": [
+     "plate",
+     "spring"
+    ]
+   },
+   "locName": "mat.metal.name",
+   "locQuality": "quality.pristine",
+   "locDesc": "mat.metal.desc"
+  },
+  {
+   "id": "mechanism_damaged",
+   "type": "mechanism",
+   "quality": "damaged",
+   "tier": 1,
+   "stack": 20,
+   "icon": "mat_mechanism",
+   "color": "#c8a050",
+   "crafting": {
+    "category": "mechanism",
+    "qualityTier": 1,
+    "tags": [
+     "gear",
+     "clockwork"
+    ]
+   },
+   "locName": "mat.mechanism.name",
+   "locQuality": "quality.damaged",
+   "locDesc": "mat.mechanism.desc"
+  },
+  {
+   "id": "mechanism_intact",
+   "type": "mechanism",
+   "quality": "intact",
+   "tier": 2,
+   "stack": 20,
+   "icon": "mat_mechanism",
+   "color": "#c8a050",
+   "crafting": {
+    "category": "mechanism",
+    "qualityTier": 2,
+    "tags": [
+     "gear",
+     "clockwork"
+    ]
+   },
+   "locName": "mat.mechanism.name",
+   "locQuality": "quality.intact",
+   "locDesc": "mat.mechanism.desc"
+  },
+  {
+   "id": "mechanism_pristine",
+   "type": "mechanism",
+   "quality": "pristine",
+   "tier": 3,
+   "stack": 20,
+   "icon": "mat_mechanism",
+   "color": "#c8a050",
+   "crafting": {
+    "category": "mechanism",
+    "qualityTier": 3,
+    "tags": [
+     "gear",
+     "clockwork"
+    ]
+   },
+   "locName": "mat.mechanism.name",
+   "locQuality": "quality.pristine",
+   "locDesc": "mat.mechanism.desc"
+  },
+  {
+   "id": "ornament_damaged",
+   "type": "ornament",
+   "quality": "damaged",
+   "tier": 1,
+   "stack": 20,
+   "icon": "mat_ornament",
+   "color": "#c25a7a",
+   "crafting": {
+    "category": "ornament",
+    "qualityTier": 1,
+    "tags": [
+     "decoration",
+     "finish"
+    ]
+   },
+   "locName": "mat.ornament.name",
+   "locQuality": "quality.damaged",
+   "locDesc": "mat.ornament.desc"
+  },
+  {
+   "id": "ornament_intact",
+   "type": "ornament",
+   "quality": "intact",
+   "tier": 2,
+   "stack": 20,
+   "icon": "mat_ornament",
+   "color": "#c25a7a",
+   "crafting": {
+    "category": "ornament",
+    "qualityTier": 2,
+    "tags": [
+     "decoration",
+     "finish"
+    ]
+   },
+   "locName": "mat.ornament.name",
+   "locQuality": "quality.intact",
+   "locDesc": "mat.ornament.desc"
+  },
+  {
+   "id": "ornament_pristine",
+   "type": "ornament",
+   "quality": "pristine",
+   "tier": 3,
+   "stack": 20,
+   "icon": "mat_ornament",
+   "color": "#c25a7a",
+   "crafting": {
+    "category": "ornament",
+    "qualityTier": 3,
+    "tags": [
+     "decoration",
+     "finish"
+    ]
+   },
+   "locName": "mat.ornament.name",
+   "locQuality": "quality.pristine",
+   "locDesc": "mat.ornament.desc"
+  }
+ ]
+}

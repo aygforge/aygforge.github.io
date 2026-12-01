@@ -1,3 +1,5 @@
+import { Rng, deriveSeed } from '../core/rng.js';
+import { createParts } from '../salvage/partRules.js';
 // Sequential, tested save migrations. Never silently wipes data.
 // Schema 0 = pre-release prototype profile layout (used by fixtures and any early dev saves).
 export const MIGRATIONS = {
@@ -40,6 +42,32 @@ MIGRATIONS[1] = (p) => {
     r.v = 2;
     out.run = r;
   }
+  return out;
+};
+
+// 2 -> 3 (Phase 03): inventory, pending loot, caches, part instances, deck-lifecycle fields.
+// Active Phase 02 combats keep HP/turn/intents/piles exactly; parts are initialised at full
+// durability (no retroactive part damage or loot), new RNG stream 'card' is derived from the seed.
+MIGRATIONS[2] = (p) => {
+  const out = { ...p };
+  if (!out.run) return out;
+  const r = JSON.parse(JSON.stringify(out.run));
+  r.inventory = r.inventory || { capacity: 8, slots: Array(8).fill(null) };
+  r.pendingLoot = r.pendingLoot || [];
+  r.caches = r.caches || {};
+  if (r.combat) {
+    const c = r.combat;
+    c.player.nextTurn = c.player.nextTurn || { draw: 0, energy: 0 };
+    c.salvage = c.salvage || [];
+    if (!c.rng.card) c.rng.card = new Rng(deriveSeed(deriveSeed(r.seed, 'combat', c.roomId), 'card')).getState();
+    for (const e of c.enemies) if (!e.parts) e.parts = createParts(e.defId, e.uid);
+  }
+  if (r.pending && r.pending.kind === 'card_offer') {
+    // Phase 02 pending card offer: keep the canonical options; no battle salvage existed then.
+    r.pending = { ...r.pending, kind: 'combat', materials: { id: `${r.pending.id}:materials`, state: 'none', bundle: [], lines: [] } };
+  }
+  r.v = 3;
+  out.run = r;
   return out;
 };
 
