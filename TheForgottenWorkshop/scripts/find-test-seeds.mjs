@@ -31,7 +31,7 @@ export function pathAvoiding(topo, fromId, toId, blocked) {
 }
 
 export async function findTestSeeds(root) {
-  const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+  const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
   try {
     const { generateDungeon } = await server.ssrLoadModule('/src/dungeon/generator.js');
     const { getBiome } = await server.ssrLoadModule('/src/core/contentRegistry.js');

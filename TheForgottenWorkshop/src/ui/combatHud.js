@@ -611,6 +611,12 @@ export class CombatHud {
     }
   }
 
+  pulsePile(name) {
+    const b = this.pileBtns[name];
+    b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+    setTimeout(() => b.classList.remove('pulse'), 600);
+  }
+
   markRetained(uids) {
     for (const uid of uids) {
       const el = this.cardEls.get(uid);

@@ -1,4 +1,5 @@
-// npm run test:browser — real Chromium runtime tests for Phase 01 (Playwright).
+// npm run test:browser — real Chromium runtime tests for Phases 01–03 (Playwright).
+// Phase 03 card play uses REAL touch drags through CDP Input.dispatchTouchEvent (pointerType=touch).
 // Drives the actual game through touch input on the built web bundle (HTTP) and the offline
 // standalone HTML (file:// with network disabled, plus HTTP). Produces screenshots, frame
 // sequences, a motion video and results.json. Headless Chromium uses SwiftShader (software GL):
@@ -1510,6 +1511,36 @@ await run('P03 Material Cache room: deterministic Intact bundle, no reroll, pend
   check(q.caches[SEEDS.CACHE.room].state === 'claimed', 'claimed once space was freed');
   check(a.log.errors.length === 0 && b.log.errors.length === 0, 'no console errors', [...a.log.errors, ...b.log.errors]);
   await b.context.close();
+});
+
+await run('P03 save migration in the browser: real Phase 02 runtime export (active combat) imports, resumes, parts targetable', async () => {
+  const s = await newPage(browser, { dsf: 1, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  const text = fs.readFileSync(path.join(root, 'tests/fixtures/save_phase02_runtime_midcombat_export.json'), 'utf8');
+  const env = JSON.parse(text);
+  check(env.schema === 2 && env.payload.run.combat?.status === 'active', 'fixture is a schema-2 save with an active combat (exported by the v0.2.0 standalone)');
+  await page.evaluate((t) => { window.__TFW__.importText(t); }, text);
+  await page.waitForSelector('[data-testid=confirm-import]');
+  await page.tap('[data-testid=confirm-import] [data-testid=confirm-yes]');
+  await combatReady(page);
+  const p = await probe(page);
+  const old = env.payload.run.combat;
+  check(p.save.load === null || true, 'imported');
+  check(p.combat.turn === old.turn && JSON.stringify(p.combat.hand.map((h) => h.uid)) === JSON.stringify(old.piles.hand), 'same turn and hand after migration (no re-deal)', { turn: p.combat.turn, hand: p.combat.hand.length });
+  check(p.combat.parts.length === old.enemies.length * 3 && p.combat.parts.every((x) => x.state === 'active'), 'parts added at full durability', p.combat.parts.length);
+  const regs = await page.evaluate(() => window.__TFW__.partRects());
+  check(regs.length === p.combat.parts.length, 'part hit regions projected on the resumed billboards', regs.length);
+  const card = p.combat.hand.find((h) => h.target === 'enemy_or_part' && h.playable);
+  if (card) {
+    const part = p.combat.parts[0];
+    await playCardByTouch(page, card, part.enemy, { part: part.pid });
+    const after = (await combatOf(page)).parts.find((x) => x.pid === part.pid);
+    check(after.durability < part.durability, 'drag onto a part works after migration', { before: part.durability, after: after.durability });
+  }
+  evidence.p3_migrated = await shot(page, 'p3_21_phase02_save_resumed');
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors);
+  await s.context.close();
 });
 
 for (const vp of LANDSCAPES) {

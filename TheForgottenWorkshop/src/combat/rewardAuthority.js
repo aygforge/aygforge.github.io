@@ -36,14 +36,14 @@ export function computeBattleLoot(run) {
     const def = getEnemyDef(e.defId);
     if (!e.alive && def.loot?.body) {
       const rng = new Rng(deriveSeed(run.seed, 'loot', 'body', c.roomId, e.uid));
-      for (let i = 0; i < (def.loot.body.picks || 1); i++) lines.push({ source: 'body', enemy: e.uid, enemyDef: e.defId, items: rng.weighted(def.loot.body.entries).items });
+      for (let i = 0; i < (def.loot.body.picks || 1); i++) lines.push({ source: 'body', enemy: e.uid, enemyDef: e.defId, items: normalizeBundle(rng.weighted(def.loot.body.entries).items) });
     }
     for (const p of e.parts || []) {
       if (p.state === 'active') continue;
       const pd = partDef(e.defId, p.partId);
       const pristine = p.state === 'removed' && p.removedExposed && !p.everBroken && pd.loot.pristine;
       const items = pristine ? pd.loot.pristine : p.state === 'removed' ? pd.loot.removed : pd.loot.broken;
-      lines.push({ source: 'part', enemy: e.uid, enemyDef: e.defId, partId: p.partId, outcome: p.state, pristine: !!pristine, items });
+      lines.push({ source: 'part', enemy: e.uid, enemyDef: e.defId, partId: p.partId, outcome: p.state, pristine: !!pristine, items: normalizeBundle(items) });
     }
   }
   const bundle = lines.length ? normalizeBundle(lines.flatMap((l) => l.items)) : [];

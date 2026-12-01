@@ -1,0 +1,747 @@
+{
+ "magic": "TFW-SAVE",
+ "schema": 2,
+ "content": "p02.1",
+ "revision": 6,
+ "savedAt": 1796150913811,
+ "checksum": "a4ad0e22",
+ "payload": {
+  "profileId": "p_mx51umus",
+  "createdAt": 1796150866996,
+  "settings": {
+   "lang": "auto",
+   "masterVolume": 0.8,
+   "musicVolume": 0.55,
+   "sfxVolume": 0.8,
+   "ambienceVolume": 0.6,
+   "muted": false,
+   "textScale": 1,
+   "reducedMotion": false,
+   "reducedFlashes": false,
+   "screenShake": true,
+   "animSpeed": 1,
+   "leftHanded": false,
+   "quality": "auto",
+   "showFps": false
+  },
+  "meta": {
+   "objectives": {},
+   "stats": {
+    "expeditionsStarted": 1,
+    "stepsTotal": 0,
+    "defeats": 0,
+    "combatsWon": 0
+   }
+  },
+  "ledger": {
+   "claims": {}
+  },
+  "run": {
+   "v": 2,
+   "id": "run_P02-75_mx51uw3k",
+   "seed": "P02-75",
+   "mode": "expedition",
+   "character": "tailor",
+   "biome": "storage_halls",
+   "topology": {
+    "version": 1,
+    "seed": "P02-75",
+    "biome": "storage_halls",
+    "attempt": 0,
+    "width": 9,
+    "height": 9,
+    "entrance": "r_5_8",
+    "entranceFacing": 0,
+    "boss": "r_2_0",
+    "bossApproach": "r_3_0",
+    "gates": [
+     {
+      "id": "gate_boss",
+      "from": "r_3_0",
+      "to": "r_2_0",
+      "dir": 3,
+      "state": "sealed",
+      "opensInPhase": 4
+     }
+    ],
+    "rooms": [
+     [
+      2,
+      0,
+      2,
+      "boss",
+      "",
+      11,
+      1
+     ],
+     [
+      3,
+      0,
+      10,
+      "corridor",
+      "",
+      10,
+      1
+     ],
+     [
+      4,
+      0,
+      14,
+      "elite",
+      "",
+      9,
+      1
+     ],
+     [
+      5,
+      0,
+      14,
+      "corridor",
+      "",
+      10,
+      1
+     ],
+     [
+      6,
+      0,
+      12,
+      "combat",
+      "late",
+      9,
+      1
+     ],
+     [
+      8,
+      0,
+      4,
+      "cache",
+      "",
+      11,
+      0
+     ],
+     [
+      4,
+      1,
+      5,
+      "corridor",
+      "",
+      8,
+      0
+     ],
+     [
+      5,
+      1,
+      1,
+      "cache",
+      "",
+      11,
+      0
+     ],
+     [
+      6,
+      1,
+      7,
+      "corridor",
+      "",
+      8,
+      1
+     ],
+     [
+      7,
+      1,
+      10,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      8,
+      1,
+      9,
+      "corridor",
+      "",
+      10,
+      0
+     ],
+     [
+      3,
+      2,
+      2,
+      "corridor",
+      "",
+      8,
+      0
+     ],
+     [
+      4,
+      2,
+      15,
+      "workshop",
+      "",
+      7,
+      0
+     ],
+     [
+      5,
+      2,
+      12,
+      "corridor",
+      "",
+      8,
+      0
+     ],
+     [
+      6,
+      2,
+      7,
+      "corridor",
+      "",
+      7,
+      1
+     ],
+     [
+      7,
+      2,
+      8,
+      "event",
+      "",
+      8,
+      0
+     ],
+     [
+      2,
+      3,
+      2,
+      "corridor",
+      "",
+      8,
+      0
+     ],
+     [
+      3,
+      3,
+      10,
+      "combat",
+      "mid",
+      7,
+      0
+     ],
+     [
+      4,
+      3,
+      13,
+      "corridor",
+      "",
+      6,
+      0
+     ],
+     [
+      5,
+      3,
+      1,
+      "safe",
+      "",
+      9,
+      0
+     ],
+     [
+      6,
+      3,
+      5,
+      "corridor",
+      "",
+      6,
+      1
+     ],
+     [
+      8,
+      3,
+      4,
+      "cache",
+      "",
+      8,
+      0
+     ],
+     [
+      4,
+      4,
+      7,
+      "corridor",
+      "",
+      5,
+      0
+     ],
+     [
+      5,
+      4,
+      14,
+      "corridor",
+      "",
+      4,
+      1
+     ],
+     [
+      6,
+      4,
+      11,
+      "corridor",
+      "",
+      5,
+      1
+     ],
+     [
+      7,
+      4,
+      10,
+      "combat",
+      "mid",
+      6,
+      0
+     ],
+     [
+      8,
+      4,
+      13,
+      "corridor",
+      "",
+      7,
+      0
+     ],
+     [
+      2,
+      5,
+      2,
+      "corridor",
+      "",
+      8,
+      0
+     ],
+     [
+      3,
+      5,
+      10,
+      "combat",
+      "mid",
+      7,
+      0
+     ],
+     [
+      4,
+      5,
+      9,
+      "corridor",
+      "",
+      6,
+      0
+     ],
+     [
+      5,
+      5,
+      5,
+      "workshop",
+      "",
+      3,
+      1
+     ],
+     [
+      8,
+      5,
+      5,
+      "combat",
+      "late",
+      8,
+      0
+     ],
+     [
+      5,
+      6,
+      5,
+      "corridor",
+      "",
+      2,
+      1
+     ],
+     [
+      7,
+      6,
+      2,
+      "combat",
+      "late",
+      10,
+      0
+     ],
+     [
+      8,
+      6,
+      13,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      3,
+      7,
+      2,
+      "safe",
+      "",
+      3,
+      0
+     ],
+     [
+      4,
+      7,
+      10,
+      "corridor",
+      "",
+      2,
+      0
+     ],
+     [
+      5,
+      7,
+      15,
+      "corridor",
+      "",
+      1,
+      1
+     ],
+     [
+      6,
+      7,
+      10,
+      "combat",
+      "early",
+      2,
+      0
+     ],
+     [
+      7,
+      7,
+      12,
+      "corridor",
+      "",
+      3,
+      0
+     ],
+     [
+      8,
+      7,
+      1,
+      "event",
+      "",
+      10,
+      0
+     ],
+     [
+      5,
+      8,
+      3,
+      "entrance",
+      "",
+      0,
+      1
+     ],
+     [
+      6,
+      8,
+      10,
+      "corridor",
+      "",
+      1,
+      0
+     ],
+     [
+      7,
+      8,
+      9,
+      "combat",
+      "early",
+      2,
+      0
+     ]
+    ],
+    "hash": "2dbbb90b",
+    "loopsAdded": 2
+   },
+   "pose": {
+    "x": 6,
+    "y": 7,
+    "facing": 1
+   },
+   "fog": {
+    "seen": [
+     "5,8",
+     "5,7",
+     "6,8",
+     "5,6",
+     "5,5",
+     "5,4",
+     "6,7",
+     "4,7",
+     "7,7"
+    ],
+    "visited": [
+     "5,8",
+     "5,7",
+     "6,7"
+    ]
+   },
+   "player": {
+    "hp": 61,
+    "maxHp": 72
+   },
+   "deck": [
+    {
+     "uid": "c1",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c2",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c3",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c4",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c5",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c6",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c7",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c8",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c9",
+     "defId": "tl_running_stitch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c10",
+     "defId": "tl_stitch_doll",
+     "upgrade": 0,
+     "costMod": 0
+    }
+   ],
+   "nextUid": 12,
+   "inventory": null,
+   "equipment": null,
+   "combat": {
+    "v": 1,
+    "id": "cb_r_6_7",
+    "roomId": "r_6_7",
+    "encounterId": "sh_e02",
+    "status": "active",
+    "phase": "player",
+    "turn": 2,
+    "entryPose": {
+     "x": 5,
+     "y": 7,
+     "facing": 1
+    },
+    "rules": {
+     "energyPerTurn": 3,
+     "drawPerTurn": 5,
+     "handCap": 10,
+     "threadMax": 5,
+     "threadStart": 1
+    },
+    "player": {
+     "block": 0,
+     "energy": 3,
+     "maxEnergy": 3,
+     "thread": 2,
+     "statuses": {}
+    },
+    "cards": {
+     "c1": {
+      "uid": "c1",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c2": {
+      "uid": "c2",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c3": {
+      "uid": "c3",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c4": {
+      "uid": "c4",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c5": {
+      "uid": "c5",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c6": {
+      "uid": "c6",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c7": {
+      "uid": "c7",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c8": {
+      "uid": "c8",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c9": {
+      "uid": "c9",
+      "defId": "tl_running_stitch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c10": {
+      "uid": "c10",
+      "defId": "tl_stitch_doll",
+      "upgrade": 0,
+      "costMod": 0
+     }
+    },
+    "piles": {
+     "draw": [],
+     "hand": [
+      "c5",
+      "c3",
+      "c6",
+      "c10",
+      "c7"
+     ],
+     "discard": [
+      "c9",
+      "c4",
+      "c2",
+      "c1",
+      "c8"
+     ],
+     "exhaust": [],
+     "powers": [],
+     "resolving": []
+    },
+    "enemies": [
+     {
+      "uid": "e11",
+      "id": "e11",
+      "kind": "enemy",
+      "defId": "wooden_sentry",
+      "slot": 0,
+      "hp": 33,
+      "maxHp": 38,
+      "block": 0,
+      "statuses": {
+       "splinters": 1
+      },
+      "alive": true,
+      "primary": true,
+      "intent": {
+       "moveId": "rattle"
+      },
+      "history": [
+       "spear_thrust"
+      ],
+      "cycle": 2
+     }
+    ],
+    "helpers": [],
+    "rng": {
+     "shuffle": [
+      3257687848,
+      2200034834,
+      339368239,
+      1161567531
+     ],
+     "ai": [
+      922549535,
+      1401057748,
+      2678198716,
+      639875222
+     ],
+     "target": [
+      3790375446,
+      3228256286,
+      3432170427,
+      2342813661
+     ]
+    },
+    "stats": {
+     "cardsPlayed": 1,
+     "damageDealt": 0,
+     "damageTaken": 0
+    },
+    "seq": 17
+   },
+   "pending": null,
+   "rngStates": {
+    "gameplay": [
+     2940278240,
+     1675377709,
+     4124043349,
+     333209673
+    ]
+   },
+   "ledgers": {
+    "objectives": {},
+    "rewards": {},
+    "combats": {}
+   },
+   "resolvedRooms": [],
+   "stats": {
+    "steps": 2,
+    "turns": 1,
+    "interactions": 0,
+    "startedAt": 1796150878976,
+    "playtimeMs": 11300
+   },
+   "status": "active"
+  },
+  "debugProfile": false
+ }
+}

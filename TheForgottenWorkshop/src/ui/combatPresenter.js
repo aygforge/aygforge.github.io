@@ -120,6 +120,8 @@ export class CombatPresenter {
         case 'card:moved':
           if (ev.to === 'discard' || ev.to === 'exhaust') d.piles[ev.to]++;
           this.hud.renderPiles();
+          if (ev.to === 'exhaust' || ev.to === 'discard') this.hud.pulsePile(ev.to);
+          if (ev.to === 'exhaust') this.audio.play('card_exhaust');
           break;
         case 'damage': {
           const tgt = actorOf(ev.target);

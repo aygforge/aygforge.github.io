@@ -301,6 +301,11 @@ describe('C. battle salvage & rewards', () => {
     const lines = s.run.pending.materials.lines;
     expect(lines.filter((l) => l.source === 'part').map((l) => [l.partId, l.outcome, l.pristine])).toEqual([['rabbit_arm', 'broken', false], ['rabbit_patch', 'removed', false], ['rabbit_eye', 'removed', true]]);
     expect(lines.filter((l) => l.source === 'body').length).toBe(1);
+    // every loot line is a canonical bundle (what the salvage overlay renders), summing to the merged bundle
+    for (const l of lines) for (const it of l.items) expect(MATERIALS.has(it.mat) && Number.isInteger(it.qty)).toBe(true);
+    const sum = {};
+    for (const l of lines) for (const it of l.items) sum[it.mat] = (sum[it.mat] || 0) + it.qty;
+    expect(Object.fromEntries(s.run.pending.materials.bundle.map((x) => [x.mat, x.qty]))).toEqual(sum);
     const b = Object.fromEntries(s.run.pending.materials.bundle.map((x) => [x.mat, x.qty]));
     expect(b.cloth_damaged >= 1 && b.stuffing_intact === 2 && b.ornament_pristine === 1).toBe(true);
     expect(b.ornament_intact).toBeUndefined();
