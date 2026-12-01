@@ -134,6 +134,8 @@ ${br.results.filter((r) => r.status !== 'passed').map((r) => `### FAILED: ${r.na
 |---|---|---|---|---|
 ${(ev.moveFrames || []).map((f) => `| ${f.i} | ${f.animating} | ${f.camera.x} | ${f.camera.z} | ${f.camera.yaw} |`).join('\n')}
 
+Screenshots at 2× DPR take longer than one 0.44 s move under software GL, so only the first captured frame is mid-move; the camera probe confirms interpolation (value strictly between tiles). For continuous motion see the recorded video and \`motion_strip_from_video_4fps.png\` (12 consecutive frames at 4 fps from the same session).
+
 Route walked by touch to the Keeper's Gate (seed AYG-P01): ${br.pathLog.length} tile moves, camera verified at \`tile×4 m\` after each arrival.
 
 ## 6. Viewports & input
@@ -202,8 +204,11 @@ fs.copyFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Report.md`), path.join
 const evDir = path.join(root, 'tests/browser/output');
 const evZip = path.join(REL, `TheForgottenWorkshop_${P}_VisualEvidence.zip`);
 fs.rmSync(evZip, { force: true });
-fs.copyFileSync(path.join(root, 'tests/output/seed-audit.json'), path.join(evDir, 'seed-audit.json'));
-execSync(`cd "${evDir}" && zip -qr "${evZip}" screens phase01_walk_turn_backtrack.webm results.json seed-audit.json`);
+fs.copyFileSync(path.join(root, 'tests/browser/output/../../output/seed-audit.json'), path.join(evDir, 'seed-audit.json'));
+// Consecutive real frames from the recorded session (walk + turn segment), 4 fps contact sheet.
+const strip = sh(`ffmpeg -loglevel error -y -ss 13 -t 3 -i "${evDir}/phase01_walk_turn_backtrack.webm" -vf "fps=4,scale=640:-1,tile=4x3" -frames:v 1 "${evDir}/motion_strip_from_video_4fps.png"`);
+if (strip.status !== 0) console.warn('ffmpeg strip skipped:', strip.stderr);
+execSync(`cd "${evDir}" && zip -qr "${evZip}" screens phase01_walk_turn_backtrack.webm results.json seed-audit.json ${fs.existsSync(path.join(evDir, 'motion_strip_from_video_4fps.png')) ? 'motion_strip_from_video_4fps.png' : ''}`);
 
 // 9) source zip (no node_modules, dist, release archives, outputs)
 const srcZip = path.join(REL, `TheForgottenWorkshop_${P}_Source.zip`);

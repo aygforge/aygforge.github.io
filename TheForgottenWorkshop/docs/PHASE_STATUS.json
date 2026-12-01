@@ -1,0 +1,64 @@
+{
+  "phase": 1,
+  "name": "3D Dungeon Foundation",
+  "buildVersion": "0.1.0",
+  "contentSchemaVersion": 1,
+  "contentVersion": "p01.1",
+  "saveSchemaVersion": 1,
+  "generatorVersion": 1,
+  "three": "0.186.1",
+  "completed": true,
+  "completedSystems": [
+    "Vite project, pinned three.js, offline standalone packer (classic IIFE, inline CSS)",
+    "App/SceneFlow, GameController command pipeline, EventBus, InputRouter layers",
+    "Serializable RunState, deterministic sfc32 RNG with derived streams",
+    "Seeded square-grid generator with B1 quota, loops, branches, dead ends, sealed boss gate, validation & deterministic retry",
+    "Seed+coordinate room/decor binding (exploration-order independent)",
+    "DungeonGridService traversal + fog-of-war",
+    "Three.js modular world: floors/walls/ceilings, posts/beams, door thresholds (5 door styles), route badges, 18 Storage Halls decor types",
+    "RenderBridge: perspective camera at world coordinates, eased tile moves, 90° yaw turns, head bob/sway/FOV offsets, bump, lantern light pool, door tap picking",
+    "Procedural art generators: 9 seamless surfaces, 30-sprite prop/badge atlas, persistent Tailor hands",
+    "Landscape touch HUD: D-pad (hold-to-walk), interact/satchel, minimap + full map, pause, settings, left-handed mirror, TR/EN",
+    "AudioManager (Web Audio buses, unlock, crossfade, suspend/resume, spatial emitter) + procedural bank: 2 music, 1 ambience, 11 SFX ids / 21 variants",
+    "SaveManager: IndexedDB→localStorage→memory probe, A/B slots, revision, checksum, read-back, migration 0→1, export/import with confirmation",
+    "Quality profiles (low/medium/high/auto), DPR clamp, 30fps cap on low, context loss/restore, background suspend",
+    "Debug panel (?debug=1) and QA probe (?qa=1)"
+  ],
+  "openIssues": [
+    "Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).",
+    "Audio playback was exercised only as API/unlock state in headless Chromium; real listening NOT RUN.",
+    "Storage Halls decor at 18/25 (25 required by Phase 04 scope).",
+    "Combat/elite/cache/event/safe/workshop rooms are explorable but sealed; their content arrives in Phases 02–05.",
+    "Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds."
+  ],
+  "testStatus": {
+    "unit": {
+      "command": "npm run test",
+      "exit": 0,
+      "total": 48,
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "command": "npm run test:browser",
+      "total": 27,
+      "passed": 27,
+      "failed": 0,
+      "checks": 116,
+      "failedChecks": 0,
+      "browser": "chromium 158.0.8127.36 headless (SwiftShader software WebGL)"
+    },
+    "content": {
+      "command": "npm run validate:content",
+      "exit": 0
+    },
+    "generatorSeeds": {
+      "seeds": 120,
+      "failed": 0
+    },
+    "physicalDevice": "NOT RUN"
+  },
+  "nextPhase": "PHASE 02 — Tactical Combat Engine",
+  "generatedAt": "2026-12-01T12:58:56.941Z"
+}
