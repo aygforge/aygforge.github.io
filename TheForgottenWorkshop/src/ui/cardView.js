@@ -32,5 +32,8 @@ export function cardEl(inst, opts = {}) {
     h('div', { class: 'ctype' }, `${t(`cardtype.${def.type}`)} · ${t(`rarity.${def.rarity}`)}`),
     h('div', { class: 'text' }, [desc.text, ...desc.keywords].filter(Boolean).join(' ')),
   );
+  const len = [desc.text, ...desc.keywords].join(' ').length;
+  if (len > 95) el.classList.add('longer-text');
+  else if (len > 60) el.classList.add('long-text');
   return el;
 }

@@ -73,7 +73,7 @@ const seedAudit = JSON.parse(fs.readFileSync(path.join(root, 'tests/output/seed-
 // 4) phase status
 const allGreen = unit.failed === 0 && vt.status === 0 && br.failed === 0 && cv.status === 0;
 const status = {
-  phase: 1,
+  phase: manifest0.phase,
   name: PM.name,
   buildVersion: pkg.version,
   contentSchemaVersion: manifest.schemaVersion,
@@ -115,7 +115,7 @@ const seeds = seedAudit.seeds;
 const avg = (k) => (seeds.reduce((a, s) => a + (s[k] || 0), 0) / seeds.length).toFixed(1);
 const minOf = (k) => Math.min(...seeds.map((s) => s[k]));
 const perf = br.performance || {};
-const qa = `# The Forgotten Workshop — Phase 01 QA Report
+const qa = `# The Forgotten Workshop — Phase ${PP} QA Report
 
 Build v${pkg.version} · content ${manifest.contentVersion} · schema ${manifest.schemaVersion} · generated ${new Date().toISOString()}
 Overall: **${allGreen ? 'ALL AUTOMATED GATES PASSED' : 'FAILURES PRESENT — see below'}**
@@ -199,12 +199,13 @@ Software-rasterised WebGL (SwiftShader, CPU) — frame rate here says nothing ab
 | world build | ${perf.worldBuildMs} ms |
 | procedural asset build | ${perf.assetsBuildMs} ms |
 | render pixel ratio | ${perf.pixelRatio} |
+| combat (3D staging, enemies on screen): draw calls / triangles / avg frame | ${perf.combatDrawCalls ?? '-'} / ${perf.combatTriangles ?? '-'} / ${perf.combatFrameMsAvg ?? '-'} ms |
 
 Physical Android FPS/thermal/memory: **NOT RUN**.
 
 ## 10. Screenshots (real runtime captures)
 
-${shotList.map((f) => `- \`screens/${f}\``).join('\n')}
+${shotList.map((f) => `- \`screens_jpg/${f.replace(/\.png$/, ".jpg")}\``).join("\n")}\n\nScreenshots were captured as 2x-DPR PNG by Playwright and stored in the ZIP as high-quality JPEG (ffmpeg q=2) — same frames.
 - \`${PM.video}\` — recorded browser session (real runtime).
 - \`motion_strip_from_video.png\` — 12 evenly spaced frames from that recording.
 
@@ -216,7 +217,7 @@ ${br.results.filter((r) => r.status !== 'passed').map((r) => `- FAILED scenario:
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), qa);
 
 // 7) development report from template
-const tpl = fs.readFileSync(path.join(root, 'docs/phase${PP}/DEVELOPMENT_REPORT.template.md'), 'utf8');
+const tpl = fs.readFileSync(path.join(DOCS, 'DEVELOPMENT_REPORT.template.md'), 'utf8');
 const report = tpl
   .replace(/\{\{VERSION\}\}/g, pkg.version)
   .replace(/\{\{CONTENT\}\}/g, manifest.contentVersion)
@@ -241,7 +242,15 @@ const dur = parseFloat(sh(`ffprobe -v error -show_entries format=duration -of cs
 const strip = sh(`ffmpeg -loglevel error -y -i "${evDir}/${PM.video}" -vf "fps=${(12 / dur).toFixed(4)},scale=640:-1,tile=4x3" -frames:v 1 "${evDir}/motion_strip_from_video.png"`);
 if (strip.status !== 0) console.warn('ffmpeg strip skipped:', strip.stderr);
 if (fs.existsSync(path.join(root, 'tests/output/balance.json'))) fs.copyFileSync(path.join(root, 'tests/output/balance.json'), path.join(evDir, 'balance.json'));
-execSync(`cd "${evDir}" && zip -qr "${evZip}" screens ${PM.video} results.json seed-audit.json ${fs.existsSync(path.join(evDir, 'balance.json')) ? 'balance.json' : ''} ${fs.existsSync(path.join(evDir, 'motion_strip_from_video.png')) ? 'motion_strip_from_video.png' : ''}`);
+// Real 2x-DPR PNG captures are converted to high-quality JPEG (same frames) to keep the download phone-friendly.
+const jpgDir = path.join(evDir, 'screens_jpg');
+fs.rmSync(jpgDir, { recursive: true, force: true });
+fs.mkdirSync(jpgDir);
+for (const f of fs.readdirSync(path.join(evDir, 'screens')).filter((x) => x.endsWith('.png'))) {
+  const r = sh(`ffmpeg -loglevel error -y -i "${evDir}/screens/${f}" -q:v 2 "${jpgDir}/${f.replace(/\.png$/, '.jpg')}"`);
+  if (r.status !== 0) fs.copyFileSync(path.join(evDir, 'screens', f), path.join(jpgDir, f));
+}
+execSync(`cd "${evDir}" && zip -qr "${evZip}" screens_jpg ${PM.video} results.json seed-audit.json ${fs.existsSync(path.join(evDir, 'balance.json')) ? 'balance.json' : ''} ${fs.existsSync(path.join(evDir, 'motion_strip_from_video.png')) ? 'motion_strip_from_video.png' : ''}`);
 
 // 9) source zip (no node_modules, dist, release archives, outputs)
 const srcZip = path.join(REL, `TheForgottenWorkshop_${P}_Source.zip`);

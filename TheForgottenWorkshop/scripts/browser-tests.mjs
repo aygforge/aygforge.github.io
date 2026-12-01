@@ -432,7 +432,9 @@ await run('minimap & full map (fog of war, no teleport), satchel shows locked fu
   await page.waitForSelector('[data-testid=inventory-modal]');
   evidence.satchel = await shot(page, '14_satchel_locked');
   const txt = await page.textContent('[data-testid=inventory-modal]');
-  check(/Phase 02/.test(txt) && /Phase 03/.test(txt), 'future systems explicitly shown as locked');
+  check(/Phase 03/.test(txt) && /Phase 05/.test(txt), 'future systems (materials P03, equipment P05) explicitly shown as locked', txt.slice(0, 200));
+  const deckCards = await page.locator('[data-testid=deck-grid] .card').count();
+  check(/10 (cards|kart)/.test(txt) && deckCards === 10, 'real 10-card starter deck listed in the satchel', deckCards);
   await page.tap('[data-testid=modal-close]');
   await page.waitForTimeout(200);
 });

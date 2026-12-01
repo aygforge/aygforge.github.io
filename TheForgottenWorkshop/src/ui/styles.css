@@ -293,3 +293,7 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .pile-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 .pile-grid .card { position: relative; bottom: 0; --card-h: 150px; }
 .pile-grid .card .text { display: block; }
+
+.card.long-text .text { font-size: calc(var(--card-h) * 0.056); line-height: 1.1; }
+.card.longer-text .text { font-size: calc(var(--card-h) * 0.049); line-height: 1.07; }
+.reward-cards .card { --card-h: min(58vh, 260px); }
