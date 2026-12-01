@@ -726,7 +726,7 @@ async function fightToEnd(page, { passive = false, maxTurns = 40, onTurn = null,
       if (!pick) break;
       const target = [...c.enemies].filter((e) => e.alive).sort((a, b) => a.hp - b.hp)[0];
       let part = null;
-      if (salvaging && pick.target === 'enemy_or_part' && !c.parts.some((p) => p.state === 'broken')) {
+      if (salvaging && pick.target === 'enemy_or_part') { // keep the body alive until a part is broken AND one is removed
         part = [...c.parts].filter((p) => p.state === 'active' && c.enemies.find((e) => e.uid === p.enemy)?.alive).sort((a, b) => a.durability - b.durability)[0]?.pid || null;
       }
       await playCardByTouch(page, pick, part ? c.parts.find((p) => p.pid === part).enemy : target?.uid, { part });
