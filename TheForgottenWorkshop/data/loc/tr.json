@@ -675,5 +675,6 @@
   "complete.restart": "Keşfi yeniden başlat",
   "complete.none": "—",
   "loot.source.elite": "Elit ganimeti",
-  "loot.source.boss": "Bekçinin hazinesi"
+  "loot.source.boss": "Bekçinin hazinesi",
+  "workshop.empty": "Çantan boş."
 }

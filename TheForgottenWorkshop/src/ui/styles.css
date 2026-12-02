@@ -463,3 +463,7 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .complete-kv dd { font-weight: 700; }
 .complete-sub { font-style: italic; }
 .hp-line { font-weight: 700; color: #ffcfc8; }
+.event-layout { display: grid; grid-template-columns: minmax(160px, 42%) 1fr; gap: 12px; align-items: start; }
+.event-left .event-art { width: 100%; margin: 0; }
+.event-right { min-width: 0; }
+@media (max-aspect-ratio: 1/1) { .event-layout { grid-template-columns: 1fr; } }

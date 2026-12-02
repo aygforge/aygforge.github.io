@@ -675,5 +675,6 @@
   "complete.restart": "Restart Expedition",
   "complete.none": "—",
   "loot.source.elite": "Elite spoils",
-  "loot.source.boss": "The Keeper's hoard"
+  "loot.source.boss": "The Keeper's hoard",
+  "workshop.empty": "Your Satchel is empty."
 }

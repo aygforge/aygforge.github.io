@@ -4,17 +4,17 @@
 import { h, onTap } from './dom.js';
 import { t } from '../localization/i18n.js';
 import { renderEventArt } from '../../assets/generators/events.js';
-import { getEventDef, eventOptionPreview, safeState } from '../rooms/roomService.js';
+import { getEventDef, eventOptionPreview, safeState, restAmount } from '../rooms/roomService.js';
 import { bundleRow, matName } from './inventoryView.js';
 import { planAdd } from '../inventory/inventoryService.js';
 import { fmtTime } from './format.js';
 
 export function safeBody(run, roomId, onRest) {
   const s = safeState(run, roomId);
-  const rest = h('button', { class: 'btn primary', type: 'button', 'data-testid': 'btn-rest', disabled: s.canRest ? null : true }, t('safe.rest', { n: s.heal }));
+  const rest = h('button', { class: 'btn primary', type: 'button', 'data-testid': 'btn-rest', disabled: s.canRest ? null : true }, t('safe.rest', { n: s.canRest ? s.heal : restAmount(run) }));
   if (s.canRest) onTap(rest, onRest);
   return [
-    h('p', {}, t('safe.text', { n: s.heal || Math.floor(run.player.maxHp * 0.2) })),
+    h('p', {}, t('safe.text', { n: restAmount(run) })),
     h('p', { class: 'hp-line' }, `HP ${run.player.hp} / ${run.player.maxHp}`),
     s.used ? h('span', { class: 'status-line locked', 'data-testid': 'safe-used' }, t('safe.used'))
       : s.full ? h('span', { class: 'status-line locked', 'data-testid': 'safe-full' }, t('safe.full')) : null,
@@ -45,13 +45,14 @@ export function eventBody(run, roomId, character, onChoose) {
     if (!done) onTap(b, () => onChoose(o.id));
     return b;
   });
-  return [
-    art,
-    h('p', { class: 'event-text' }, t(`event.${def.id}.text`)),
-    rec.state === 'resolved' ? h('span', { class: 'status-line ok', 'data-testid': 'event-resolved' }, t('event.resolved', { choice: t(`event.${def.id}.${rec.choice}`) })) : null,
-    rec.pending ? h('span', { class: 'status-line locked', 'data-testid': 'event-pending' }, t('event.pending')) : null,
-    h('div', { class: 'event-opts' }, ...opts),
-  ];
+  // landscape layout: illustration on the left, text + options on the right (scrolls on its own)
+  return [h('div', { class: 'event-layout' },
+    h('div', { class: 'event-left' }, art),
+    h('div', { class: 'event-right' },
+      h('p', { class: 'event-text' }, t(`event.${def.id}.text`)),
+      rec.state === 'resolved' ? h('span', { class: 'status-line ok', 'data-testid': 'event-resolved' }, t('event.resolved', { choice: t(`event.${def.id}.${rec.choice}`) })) : null,
+      rec.pending ? h('span', { class: 'status-line locked', 'data-testid': 'event-pending' }, t('event.pending')) : null,
+      h('div', { class: 'event-opts' }, ...opts)))];
 }
 
 export function workshopBody(run, roomId) {
@@ -61,7 +62,7 @@ export function workshopBody(run, roomId) {
     h('p', {}, t('workshop.text')),
     h('span', { class: 'status-line locked', 'data-testid': 'workshop-locked' }, t('workshop.locked')),
     h('h3', {}, `${t('workshop.inventory')} · ${t('inv.slots', { used: used.length, cap: run.inventory.capacity })}`),
-    used.length ? bundleRow(used.map((s) => ({ mat: s.mat, qty: s.qty })), 'workshop-inv') : h('p', { class: 'muted' }, t('inv.pending.none')),
+    used.length ? bundleRow(used.map((s) => ({ mat: s.mat, qty: s.qty })), 'workshop-inv') : h('p', { class: 'muted' }, t('workshop.empty')),
     h('small', { class: 'muted', 'data-testid': 'workshop-visits' }, t('workshop.visits', { n: st.visits })),
   ];
 }
