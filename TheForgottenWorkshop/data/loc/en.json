@@ -583,5 +583,12 @@
   "card.tl_reinforced_seam.name": "Reinforced Seam",
   "card.tl_shearing_flurry.name": "Shearing Flurry",
   "card.tl_pull_taut.name": "Pull Taut",
-  "card.tl_frayed_edge.name": "Frayed Edge"
+  "card.tl_frayed_edge.name": "Frayed Edge",
+  "decor.sh_sewing_machine": "Old sewing machine",
+  "decor.sh_jester_puppet": "Hanging jester puppet",
+  "decor.sh_windup_box": "Clockwork box",
+  "decor.sh_cloth_rack": "Fabric bolt rack",
+  "decor.sh_broken_car": "Broken toy car",
+  "decor.sh_toy_chest": "Lidded toy chest",
+  "decor.sh_tool_board": "Workshop tool board"
 }

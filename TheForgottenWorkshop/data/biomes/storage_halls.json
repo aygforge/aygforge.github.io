@@ -4,25 +4,66 @@
   "locName": "biome.storage_halls.name",
   "generator": {
     "version": 1,
-    "grid": { "width": 9, "height": 9 },
-    "mainPath": { "min": 13, "max": 17 },
-    "tiles": { "min": 40, "max": 50 },
-    "branchLength": { "min": 1, "max": 4 },
-    "loops": { "min": 2, "max": 3, "minGraphDistance": 4 },
+    "grid": {
+      "width": 9,
+      "height": 9
+    },
+    "mainPath": {
+      "min": 13,
+      "max": 17
+    },
+    "tiles": {
+      "min": 40,
+      "max": 50
+    },
+    "branchLength": {
+      "min": 1,
+      "max": 4
+    },
+    "loops": {
+      "min": 2,
+      "max": 3,
+      "minGraphDistance": 4
+    },
     "minDeadEnds": 3,
     "minEntranceBossManhattan": 6,
     "maxAttempts": 24
   },
   "quota": {
-    "combat": { "min": 6, "max": 8 },
-    "elite": { "min": 1, "max": 1 },
-    "workshop": { "min": 2, "max": 2 },
-    "safe": { "min": 2, "max": 2 },
-    "cache": { "min": 3, "max": 3 },
-    "event": { "min": 2, "max": 2 },
-    "boss": { "min": 1, "max": 1 }
+    "combat": {
+      "min": 6,
+      "max": 8
+    },
+    "elite": {
+      "min": 1,
+      "max": 1
+    },
+    "workshop": {
+      "min": 2,
+      "max": 2
+    },
+    "safe": {
+      "min": 2,
+      "max": 2
+    },
+    "cache": {
+      "min": 3,
+      "max": 3
+    },
+    "event": {
+      "min": 2,
+      "max": 2
+    },
+    "boss": {
+      "min": 1,
+      "max": 1
+    }
   },
-  "combatTiers": { "early": 2, "mid": 2, "late": 1 },
+  "combatTiers": {
+    "early": 2,
+    "mid": 2,
+    "late": 1
+  },
   "palette": {
     "fog": "#16110f",
     "ambientSky": "#7f8aa6",
@@ -30,6 +71,12 @@
     "lantern": "#ffb35c",
     "playerLight": "#ffdcb0"
   },
-  "audio": { "music": "mus_storage_explore", "combat": "mus_storage_combat", "ambience": "amb_storage_halls" },
+  "audio": {
+    "music": "mus_storage_explore",
+    "combat": "mus_storage_combat",
+    "ambience": "amb_storage_halls",
+    "elite": "mus_storage_elite",
+    "boss": "mus_storage_boss"
+  },
   "decorSet": "storage_halls_decor"
 }

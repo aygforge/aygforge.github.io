@@ -4,9 +4,14 @@
 // the staging camera. All animation is presentation-only (domain results arrive via events).
 import * as THREE from 'three';
 import { tileCenter, dirVec, rightVec, WORLD } from './worldBuilder.js';
+import { ENEMY_OVERLAYS } from '../../assets/generators/enemies.js';
 
 export const COMBAT_STAGE = Object.freeze({ back: 1.6, eye: 0.95, pitch: -0.12, enemyAhead: 1.6 });
 const LINE_SPACING = { 1: [0], 2: [-0.72, 0.72], 3: [-1.18, 0, 1.18] };
+// Elite/boss staging: the primary actor stands centre-back (big), supports take the side slots in
+// front of it, so they never cover the primary's part regions. Offsets: [right, extra depth].
+const SUPPORT_SLOTS = [[-1.32, -0.35], [1.32, -0.35]];
+const PRIMARY_DEPTH = { line: 0, elite: 0.25, boss: 0.7 };
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 export class ActorStage {
@@ -35,7 +40,7 @@ export class ActorStage {
   }
 
   /** Layered billboard: base + (active, broken) mesh per part layer, one shared material. */
-  #makeVisual({ defId, art, size, pos, layers = null }) {
+  #makeVisual({ defId, art, size, pos, layers = null, overlays = [] }) {
     const mat = new THREE.MeshLambertMaterial({ map: this.assets.enemyAtlas.texture, alphaTest: 0.45, side: THREE.DoubleSide, emissive: new THREE.Color(0x2a1a10) });
     const body = new THREE.Group();
     const layerMeshes = {};
@@ -43,10 +48,11 @@ export class ActorStage {
       body.add(this.#layerMesh(`${art}:base`, mat, 0));
       layers.forEach((layer, i) => {
         const active = this.#layerMesh(`${art}:${layer}`, mat, 0.004 * (i + 1));
-        const broken = this.#layerMesh(`${art}:${layer}:broken`, mat, 0.004 * (i + 1));
+        const broken = overlays.includes(layer) ? new THREE.Group() : this.#layerMesh(`${art}:${layer}:broken`, mat, 0.004 * (i + 1));
         broken.visible = false;
         body.add(active, broken);
         layerMeshes[layer] = { active, broken, state: 'active' };
+        if (overlays.includes(layer)) { active.visible = false; layerMeshes[layer].state = 'hidden'; layerMeshes[layer].overlay = true; }
       });
     } else body.add(this.#layerMesh(art, mat, 0));
     const w = size[0] * 1.08, h = size[1] * 1.08;
@@ -64,11 +70,24 @@ export class ActorStage {
     return { defId, art, root, body, shadow, mat, layers: layerMeshes, debris: [], size: s, home: pos.clone(), target: pos.clone(), from: pos.clone(), moveT: 1, moveDur: 0.8, phase: pos.x * 1.7 + pos.z, lungeT: 0, lungeDir: new THREE.Vector3(), hitT: 0, wobbleT: 0, dead: false, deadT: 0, uid: null };
   }
 
+  #visualFor(d, pos) {
+    return this.#makeVisual({ defId: d.id, art: d.art, size: d.size, pos, layers: [...(d.parts || []).map((p) => p.layer), ...(ENEMY_OVERLAYS[d.art] || [])], overlays: ENEMY_OVERLAYS[d.art] || [] });
+  }
+
+  /** Presentation-only phase overlays (e.g. the Keeper's Phase 2 glow). */
+  setPhase(uid, phase, overlayByPhase = {}) {
+    const v = this.byUid.get(uid);
+    if (!v) return;
+    const show = new Set(Object.entries(overlayByPhase).filter(([p]) => Number(p) <= phase).flatMap(([, l]) => l));
+    for (const [k, L] of Object.entries(v.layers)) if (L.overlay) { L.active.visible = show.has(k); L.state = show.has(k) ? 'active' : 'hidden'; }
+    if (show.size) v.wobbleT = 1;
+  }
+
   /** Part visual state: active -> broken swaps the layer; removed hides it and throws debris. */
   setPartState(uid, layer, state, { animate = true } = {}) {
     const v = this.byUid.get(uid);
     const L = v?.layers[layer];
-    if (!L || L.state === state) return;
+    if (!L || L.overlay || L.state === state) return;
     const prev = L.state;
     L.state = state;
     L.active.visible = state === 'active';
@@ -123,13 +142,13 @@ export class ActorStage {
   syncWorld(topology, resolved, idleFor, activeRoomId = null) {
     this.clearAll();
     for (const room of topology.rooms) {
-      if (room.kind !== 'combat' || resolved.includes(room.id) || room.id === activeRoomId) continue;
+      if (!['combat', 'elite', 'boss'].includes(room.kind) || resolved.includes(room.id) || room.id === activeRoomId) continue;
       const defs = idleFor(room);
       const c = tileCenter(room.x, room.y);
       const list = defs.map((d, i) => {
         const a = (i / Math.max(1, defs.length)) * Math.PI * 2 + room.x;
         const off = defs.length > 1 ? new THREE.Vector3(Math.cos(a) * 0.55, 0, Math.sin(a) * 0.55) : new THREE.Vector3();
-        return this.#makeVisual({ defId: d.id, art: d.art, size: d.size, pos: c.clone().add(off), layers: (d.parts || []).map((p) => p.layer) });
+        return this.#visualFor(d, c.clone().add(off));
       });
       this.rooms.set(room.id, list);
     }
@@ -141,30 +160,66 @@ export class ActorStage {
     const c = tileCenter(room.x, room.y);
     const fwd = dirVec(facing);
     const right = rightVec(facing);
-    const offs = LINE_SPACING[enemies.length] || LINE_SPACING[3];
+    const primaries = enemies.filter((e) => e.primary !== false);
+    const staging = primaries.length === 1 ? (primaries[0].role === 'boss' ? 'boss' : primaries[0].role === 'elite' ? 'elite' : 'line') : 'line';
+    this.staging = { room, c, fwd, right, mode: staging, defOf, slots: {} };
+    const offs = LINE_SPACING[primaries.length] || LINE_SPACING[3];
+    let pi = 0;
     enemies.forEach((e, i) => {
       let v = list[i];
       const d = defOf(e.defId);
-      if (!v) { v = this.#makeVisual({ defId: e.defId, art: d.art, size: d.size, pos: c.clone(), layers: (d.parts || []).map((p) => p.layer) }); list.push(v); }
+      if (!v || v.defId !== e.defId) { v = this.#visualFor(d, c.clone()); list.push(v); }
       v.uid = e.uid;
       for (const p of e.parts || []) {
         const layer = (d.parts || []).find((x) => x.id === p.partId)?.layer;
         if (layer) this.setPartStateOn(v, layer, p.state);
       }
-      // middle enemy a touch further back so all three read clearly
-      const depth = COMBAT_STAGE.enemyAhead + (enemies.length === 3 && i === 1 ? 0.35 : 0);
-      const target = c.clone().addScaledVector(fwd, depth).addScaledVector(right, offs[i]);
+      let target;
+      if (e.primary === false) target = this.#supportSlot(e.uid);
+      else {
+        // middle enemy a touch further back so all three read clearly; bosses stand back to fit the frame
+        const depth = COMBAT_STAGE.enemyAhead + (primaries.length === 3 && pi === 1 ? 0.35 : 0) + PRIMARY_DEPTH[staging];
+        target = c.clone().addScaledVector(fwd, depth).addScaledVector(right, offs[pi] || 0);
+        pi += 1;
+      }
       this.#moveTo(v, target, instant ? 0 : 0.85);
       if (!e.alive) { v.dead = true; v.deadT = 1; v.root.visible = false; }
       this.byUid.set(e.uid, v);
+      if (e.phase > 1) this.setPhase(e.uid, e.phase, d.overlayByPhase);
     });
     this.rooms.set(room.id, list);
     this.activeRoom = room.id;
   }
 
+  /** Free side slot for a support (deterministic: first free slot, re-used after a support falls). */
+  #supportSlot(uid) {
+    const st = this.staging;
+    const taken = new Set(Object.entries(st.slots).filter(([u]) => { const v = this.byUid.get(u); return v && !v.dead; }).map(([, i]) => i));
+    let i = 0;
+    while (taken.has(i) && i < SUPPORT_SLOTS.length - 1) i++;
+    st.slots[uid] = i;
+    const [r, dz] = SUPPORT_SLOTS[i];
+    return st.c.clone().addScaledVector(st.fwd, COMBAT_STAGE.enemyAhead + dz).addScaledVector(st.right, r);
+  }
+
+  /** Mid-combat summon: the support pops out next to its summoner and walks to a free side slot. */
+  addCombatActor(e, d, fromUid = null) {
+    if (!this.staging) return;
+    const list = this.rooms.get(this.staging.room.id) || [];
+    const from = this.byUid.get(fromUid);
+    const v = this.#visualFor(d, from ? from.root.position.clone() : this.staging.c.clone());
+    v.uid = e.uid;
+    list.push(v);
+    this.rooms.set(this.staging.room.id, list);
+    this.byUid.set(e.uid, v);
+    v.body.scale.set(v.size * 0.2, v.size * 0.2, 1);
+    v.wobbleT = 1;
+    this.#moveTo(v, this.#supportSlot(e.uid), 0.6);
+  }
+
   setPartStateOn(v, layer, state) {
     const L = v.layers[layer];
-    if (!L) return;
+    if (!L || L.overlay) return;
     L.state = state;
     L.active.visible = state === 'active';
     L.broken.visible = state === 'broken';

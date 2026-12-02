@@ -17,6 +17,12 @@ export const INTENT_ICONS = {
   buff: SVG('<path d="M12 19V5M6 11l6-6 6 6"/>'),
   debuff: SVG('<path d="M4 12c3-6 6 6 9 0s6 6 7 0"/>'),
   status_card: SVG('<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 10c2-2 4 2 6 0M9 14c2-2 4 2 6 0"/>'),
+  summon: SVG('<circle cx="12" cy="8" r="3.5"/><path d="M5 21c1-5 4-7 7-7s6 2 7 7M19 3v5M16.5 5.5h5"/>'),
+  command: SVG('<ellipse cx="12" cy="9" rx="7" ry="3"/><path d="M5 9v7c0 1.7 3.1 3 7 3s7-1.3 7-3V9M8 3l3 4M16 3l-3 4"/>'),
+  charge: SVG('<rect x="4" y="9" width="16" height="10" rx="1.5"/><path d="M9 13h6M7 9V6h10v3"/>'),
+  prepare: SVG('<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/>'),
+  shield_ally: SVG('<path d="M12 3l6 2.6v4.4c0 4.4-2.6 7-6 8.8-3.4-1.8-6-4.4-6-8.8V5.6z"/><path d="M3 20l4-3M21 20l-4-3"/>'),
+  repair: SVG('<path d="M14 6a4 4 0 0 0 5 5l-8 8-3-3 8-8a4 4 0 0 0-2-2zM5 19l-1 1"/>'),
 };
 const STATUS_ICON = { frayed: INTENT_ICONS.debuff, slack: SVG('<path d="M4 8c4 8 12 8 16 0"/>'), taut: SVG('<path d="M3 12h18M6 8v8M18 8v8"/>'), splinters: SVG('<path d="M4 20l6-6M10 20l4-8M16 20l2-10"/>') };
 const PART_STATE_ICON = { active: '●', broken: '◐', removed: '✕' };
@@ -194,7 +200,11 @@ export class CombatHud {
         const blk = h('span', { class: 'c-block zero' }, '0');
         const ch = h('div', { class: 'chips' });
         const partRow = h('div', { class: 'part-pips', 'data-testid': `parts-${e.uid}` });
-        const ui = h('div', { class: 'enemy-ui', 'data-testid': `enemy-${e.uid}` }, intent, h('div', { class: 'ename' }, t(def.locName)), h('div', { class: 'bar-row' }, h('div', { class: 'hpbar' }, hp.fill, hp.text), blk), partRow, ch);
+        const role = e.role || def.role || 'normal';
+        const tag = role === 'normal' ? null : h('span', { class: `role-tag ${role}`, 'data-testid': `role-${e.uid}` }, t(role === 'support' ? 'combat.support' : `combat.${role}`));
+        const res = h('div', { class: 'res-row', 'data-testid': `resources-${e.uid}` });
+        const phase = h('span', { class: 'phase-tag hidden', 'data-testid': `phase-${e.uid}` });
+        const ui = h('div', { class: `enemy-ui role-${role}`, 'data-testid': `enemy-${e.uid}` }, intent, h('div', { class: 'ename' }, tag, t(def.locName), phase), h('div', { class: 'bar-row' }, h('div', { class: 'hpbar' }, hp.fill, hp.text), blk), res, partRow, ch);
         const hit = h('div', { class: 'enemy-hit', 'data-testid': `target-${e.uid}`, 'data-uid': e.uid, role: 'button', 'aria-label': t(def.locName) });
         bindPress(hit, { onTap: () => this.#tapEnemy(e.uid) });
         const regions = (e.parts || []).map((p) => {
@@ -204,7 +214,7 @@ export class CombatHud {
           return { pid: p.pid, el: r };
         });
         this.enemyLayer.append(hit, ui);
-        el = { ui, hit, hp, intent, blk, ch, partRow, regions };
+        el = { ui, hit, hp, intent, blk, ch, partRow, regions, res, phase };
         this.enemyEls.set(e.uid, el);
       }
       el.hp.fill.style.width = `${Math.max(0, Math.round((e.hp / e.maxHp) * 100))}%`;
@@ -212,6 +222,15 @@ export class CombatHud {
       el.blk.textContent = String(e.block);
       el.blk.classList.toggle('zero', !e.block);
       el.ch.replaceChildren(...chips(e.statuses));
+      // generic resources (e.g. Collection n/max, the max can shrink when a part is removed)
+      el.res.replaceChildren(...Object.entries(e.resources || {}).map(([id, r]) => h('div', { class: 'res', 'data-res': id, 'data-value': String(r.value), 'data-max': String(r.max) },
+        h('span', { class: 'lbl' }, `${t(`combat.${id}`)} ${r.value}/${r.max}`),
+        h('span', { class: 'segs' }, ...Array.from({ length: r.max }, (_, i) => h('i', { class: i < r.value ? 'on' : '' }))))));
+      el.phase.classList.toggle('hidden', !(e.phases > 1));
+      el.phase.textContent = e.phases > 1 ? t('combat.phase_n', { n: e.phase }) : '';
+      el.phase.dataset.phase = String(e.phase || 1);
+      el.ui.classList.toggle('phase2', (e.phase || 1) >= 2);
+      el.ui.classList.toggle('absorbing', !!e.interceptor);
       el.partRow.replaceChildren(...(e.parts || []).map((p) => h('span', { class: `pip ${p.state}${p.exposed ? ' exposed' : ''}${p.secured ? ' secured' : ''}`, title: `${t(`part.${p.partId}.name`)} · ${t(`partstate.${p.state}`)}`, 'data-pid': p.pid, 'data-state': p.state }, PART_STATE_ICON[p.state])));
       el.ui.classList.toggle('dead', !e.alive);
       el.hit.style.display = e.alive ? '' : 'none';

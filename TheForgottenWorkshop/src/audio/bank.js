@@ -139,6 +139,39 @@ export const SFX_BANK = {
   quality_reveal: { variants: 1, play(am, out, v, t) { [1047, 1319, 1568, 2093].forEach((f, i) => bell(am, out, t + i * 0.07, f, 0.09, 0.9)); } },
   inventory_full: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 220, type: 'square', gain: 0.05, decay: 0.15 }); tone(am, out, t + 0.14, { freq: 175, type: 'square', gain: 0.05, decay: 0.2 }); noiseBurst(am, out, t, { freq: 500, q: 1, gain: 0.1, decay: 0.12 }); } },
   inventory_discard: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 1200, sweepTo: 300, q: 0.8, gain: 0.14, attack: 0.01, decay: 0.25 }); } },
+  // ---- Phase 04: roster attacks, elite/boss, rooms, completion
+  atk_button_doll: { variants: 2, play(am, out, v, t) { noiseBurst(am, out, t, { freq: v ? 6400 : 5600, sweepTo: 2600, q: 4, gain: 0.16, decay: 0.07 }); tone(am, out, t + 0.03, { freq: 1400, type: 'triangle', gain: 0.04, decay: 0.1, slideTo: 900 }); } },
+  atk_block_caterpillar: { variants: 3, play(am, out, v, t) { for (let i = 0; i < 3; i++) { tone(am, out, t + i * 0.07, { freq: [520, 460, 600][v] - i * 40, type: 'square', gain: 0.05, decay: 0.05 }); noiseBurst(am, out, t + i * 0.07, { freq: 1100, q: 3, gain: 0.14, decay: 0.04 }); } } },
+  atk_windup_duck: { variants: 2, play(am, out, v, t) { for (let i = 0; i < 5; i++) noiseBurst(am, out, t + i * 0.025, { freq: 3600, q: 8, gain: 0.08, decay: 0.015 }); tone(am, out, t + 0.14, { freq: v ? 420 : 380, type: 'sawtooth', gain: 0.07, attack: 0.01, decay: 0.16, slideTo: 300 }); } },
+  atk_plush_bear: { variants: 2, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 300, type: 'lowpass', q: 0.6, gain: 0.5, attack: 0.02, decay: 0.22 }); tone(am, out, t, { freq: v ? 72 : 64, gain: 0.35, decay: 0.25, slideTo: 40 }); } },
+  atk_toybox_mimic: { variants: 2, play(am, out, v, t) { tone(am, out, t, { freq: 160, type: 'square', gain: 0.08, decay: 0.08, slideTo: 90 }); noiseBurst(am, out, t + 0.02, { freq: 900, q: 1.4, gain: 0.32, attack: 0.002, decay: 0.09 }); noiseBurst(am, out, t + 0.12, { freq: 2400, q: 6, gain: 0.08, decay: 0.12 }); } },
+  atk_toy_captain: { variants: 2, play(am, out, v, t) { noiseBurst(am, out, t, { freq: v ? 5200 : 4600, sweepTo: 1600, q: 2.2, gain: 0.28, attack: 0.004, decay: 0.12 }); tone(am, out, t + 0.05, { freq: 1760, type: 'triangle', gain: 0.05, decay: 0.3 }); } },
+  atk_grand_toy_keeper: { variants: 2, play(am, out, v, t) { tone(am, out, t, { freq: v ? 58 : 52, type: 'sawtooth', gain: 0.18, attack: 0.01, decay: 0.45, slideTo: 34 }); noiseBurst(am, out, t, { freq: 420, q: 0.7, gain: 0.45, decay: 0.3 }); for (let i = 0; i < 3; i++) noiseBurst(am, out, t + 0.12 + i * 0.05, { freq: 2800 - i * 500, q: 5, gain: 0.08, decay: 0.04 }); } },
+  atk_tin_recruit: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 4200, sweepTo: 2000, q: 3, gain: 0.14, decay: 0.06 }); } },
+  atk_lost_tinling: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 2; i++) { tone(am, out, t + i * 0.08, { freq: 1180, type: 'square', gain: 0.04, decay: 0.04 }); noiseBurst(am, out, t + i * 0.08, { freq: 3000, q: 5, gain: 0.1, decay: 0.03 }); } } },
+  atk_lost_plush: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 360, type: 'lowpass', q: 0.6, gain: 0.32, attack: 0.02, decay: 0.16 }); } },
+  recruit_summon: { variants: 1, play(am, out, v, t) { [392, 523, 659].forEach((f, i) => tone(am, out, t + i * 0.09, { freq: f, type: 'square', gain: 0.045, attack: 0.01, decay: 0.12 })); } },
+  bell_summon: { variants: 1, play(am, out, v, t) { bell(am, out, t, 311, 0.2, 2.2, [1, 2.76, 5.4, 8.9]); bell(am, out, t + 0.5, 311, 0.12, 1.8, [1, 2.76, 5.4]); } },
+  captain_command: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 8; i++) noiseBurst(am, out, t + i * 0.045, { freq: 260 + i * 8, type: 'lowpass', q: 0.8, gain: 0.18 + i * 0.02, decay: 0.05 }); tone(am, out, t + 0.38, { freq: 98, gain: 0.3, decay: 0.3 }); } },
+  collection_gain: { variants: 2, play(am, out, v, t) { bell(am, out, t, v ? 988 : 880, 0.07, 0.4); noiseBurst(am, out, t, { freq: 2600, q: 3, gain: 0.05, decay: 0.05 }); } },
+  perfect_prepare: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 110, type: 'sawtooth', gain: 0.08, attack: 0.3, decay: 1.2, slideTo: 220 }); for (let i = 0; i < 6; i++) tone(am, out, t + i * 0.12, { freq: 660 + i * 110, type: 'triangle', gain: 0.03, decay: 0.1 }); } },
+  perfect_execute: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 180, type: 'lowpass', q: 0.6, gain: 0.7, attack: 0.002, decay: 0.5 }); tone(am, out, t, { freq: 46, gain: 0.5, decay: 0.6, slideTo: 30 }); for (let i = 0; i < 5; i++) noiseBurst(am, out, t + 0.05 * i, { freq: 3400 - i * 400, q: 4, gain: 0.1, decay: 0.05 }); } },
+  reassemble: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 6; i++) { tone(am, out, t + i * 0.06, { freq: 700 + (i % 3) * 140, type: 'square', gain: 0.03, decay: 0.04 }); noiseBurst(am, out, t + i * 0.06, { freq: 3200, q: 6, gain: 0.06, decay: 0.03 }); } } },
+  support_absorb: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 330, type: 'triangle', gain: 0.07, decay: 0.3, slideTo: 495 }); noiseBurst(am, out, t, { freq: 1400, q: 1.2, gain: 0.12, attack: 0.03, decay: 0.2 }); } },
+  boss_phase: { variants: 1, play(am, out, v, t) { [196, 185, 174, 147].forEach((f, i) => bell(am, out, t + i * 0.18, f, 0.16, 1.4, [1, 2.4, 4.1])); noiseBurst(am, out, t, { freq: 240, type: 'lowpass', q: 0.6, gain: 0.5, attack: 0.05, decay: 0.8 }); } },
+  boss_defeat: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 10; i++) noiseBurst(am, out, t + i * 0.07, { freq: 2600 - i * 200, q: 3, gain: 0.12, decay: 0.08 }); [262, 330, 392, 523].forEach((f, i) => bell(am, out, t + 0.6 + i * 0.15, f, 0.14, 1.6)); } },
+  keeper_entrance: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 41, gain: 0.4, attack: 0.2, decay: 1.6 }); bell(am, out, t + 0.4, 220, 0.12, 2.2, [1, 2.76, 5.4]); bell(am, out, t + 0.9, 165, 0.12, 2.4, [1, 2.76, 5.4]); } },
+  guard_break: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 2400, sweepTo: 800, q: 2, gain: 0.16, decay: 0.12 }); tone(am, out, t, { freq: 620, type: 'triangle', gain: 0.05, decay: 0.15, slideTo: 300 }); } },
+  gate_open: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 70, type: 'sawtooth', gain: 0.1, attack: 0.1, decay: 1.2, slideTo: 110 }); noiseBurst(am, out, t, { freq: 500, q: 0.6, gain: 0.16, attack: 0.2, decay: 0.9 }); bell(am, out, t + 0.8, 392, 0.1, 1.2); } },
+  safe_rest: { variants: 1, play(am, out, v, t) { [523, 659, 784].forEach((f, i) => bell(am, out, t + i * 0.22, f, 0.07, 1.6)); tone(am, out, t, { freq: 262, type: 'sine', gain: 0.06, attack: 0.4, decay: 1.4 }); } },
+  event_drawer: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 700, q: 1, gain: 0.2, attack: 0.05, decay: 0.3, sweepTo: 1200 }); tone(am, out, t + 0.3, { freq: 160, type: 'square', gain: 0.05, decay: 0.1 }); } },
+  event_nest: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 400, type: 'lowpass', q: 0.5, gain: 0.18, attack: 0.2, decay: 0.8 }); bell(am, out, t + 0.2, 784, 0.04, 1.2); } },
+  event_music_box: { variants: 1, play(am, out, v, t) { [76, 79, 83, 81, 79].forEach((m, i) => bell(am, out, t + i * 0.24, 440 * Math.pow(2, (m - 69) / 12) * 0.97, 0.06, 1.0, [1, 2.0, 3.01])); } },
+  event_sewing_kit: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 4; i++) noiseBurst(am, out, t + i * 0.09, { freq: 5800, sweepTo: 3000, q: 4, gain: 0.07, decay: 0.05 }); } },
+  event_whisper: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 3; i++) noiseBurst(am, out, t + i * 0.35, { freq: 1800 + i * 300, q: 6, gain: 0.05, attack: 0.15, decay: 0.3 }); } },
+  event_pattern: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 3000, sweepTo: 1500, q: 1.2, gain: 0.1, attack: 0.04, decay: 0.3 }); bell(am, out, t + 0.25, 1047, 0.05, 0.8); } },
+  workshop_tools: { variants: 2, play(am, out, v, t) { for (let i = 0; i < 3; i++) { tone(am, out, t + i * 0.16, { freq: (v ? 880 : 740) + i * 60, type: 'triangle', gain: 0.04, decay: 0.12 }); noiseBurst(am, out, t + i * 0.16, { freq: 2200, q: 4, gain: 0.06, decay: 0.04 }); } } },
+  biome_complete: { variants: 1, play(am, out, v, t) { [523, 659, 784, 1047, 1319].forEach((f, i) => bell(am, out, t + i * 0.16, f, 0.16, 2.0)); tone(am, out, t + 0.8, { freq: 262, type: 'triangle', gain: 0.12, attack: 0.1, decay: 2.2 }); } },
   cache_open: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 140, type: 'sawtooth', gain: 0.06, attack: 0.05, decay: 0.4, slideTo: 210 }); noiseBurst(am, out, t, { freq: 800, q: 0.6, gain: 0.1, attack: 0.08, decay: 0.3 }); bell(am, out, t + 0.35, 784, 0.1, 0.8); } },
 };
 
@@ -242,7 +275,36 @@ function combatVoice(am, out, t, f, vel, len) {
   else bell(am, out, t, f, 0.1 * vel, Math.max(0.4, len), [1, 2.0, 3.01]);
 }
 
+function composeBoss() {
+  // D minor, heavy 3/4-feel ostinato with a tolling bell motif (the Keeper's collar).
+  const bars = 8;
+  const notes = new Array(bars * 8).fill(null);
+  const bass = [38, 38, 45, 38, 41, 38, 45, 44];
+  const prog = [[62, 65, 69], [58, 62, 65], [60, 64, 67], [57, 61, 64]];
+  for (let b = 0; b < bars; b++) {
+    for (let i = 0; i < 8; i++) notes[b * 8 + i] = [[bass[(i + b) % 8] - (b >= 4 ? 2 : 0), i % 3 === 0 ? 0.9 : 0.4, 0.45]];
+    const ch = prog[b % 4];
+    notes[b * 8].push([ch[0] + 12, 0.7, 2]);
+    notes[b * 8 + 3].push(...ch.map((n) => [n + 12, 0.45, 0.8]));
+    notes[b * 8 + 6].push([ch[2] + 24, 0.5, 0.6]);
+  }
+  return notes;
+}
+function composeElite() {
+  // tension layer over a marching snare-like ostinato (drum = Command Drum)
+  const bars = 8;
+  const notes = new Array(bars * 8).fill(null);
+  const bass = [43, 43, 50, 43, 46, 43, 50, 48];
+  for (let b = 0; b < bars; b++) {
+    for (let i = 0; i < 8; i++) notes[b * 8 + i] = [[bass[i], i % 2 ? 0.5 : 0.8, 0.4]];
+    if (b % 2 === 0) notes[b * 8 + 4].push([67 + (b % 4), 0.6, 1.2]);
+    if (b % 2 === 1) notes[b * 8 + 2].push([70, 0.5, 0.8], [74, 0.4, 0.8]);
+  }
+  return notes;
+}
 export const MUSIC_BANK = {
+  mus_storage_boss: { start: (am, out) => sequencer(am, out, { bpm: 104, bars: 8, notes: composeBoss(), voice: combatVoice, pad: dronePad(26) }) },
+  mus_storage_elite: { start: (am, out) => sequencer(am, out, { bpm: 120, bars: 8, notes: composeElite(), voice: combatVoice, pad: dronePad(31) }) },
   mus_storage_combat: { start: (am, out) => sequencer(am, out, { bpm: 132, bars: 8, notes: composeCombat(), voice: combatVoice, pad: dronePad(28) }) },
   mus_storage_explore: { start: (am, out) => sequencer(am, out, { bpm: 68, bars: 16, notes: composeExploration(), voice: musicBoxVoice, pad: dronePad(45) }) },
   mus_menu: { start: (am, out) => sequencer(am, out, { bpm: 58, bars: 8, notes: composeMenu(), voice: pianoVoice, pad: dronePad(38) }) },

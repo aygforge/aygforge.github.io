@@ -427,3 +427,25 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 @media (max-width: 560px) { .inv-grid { grid-template-columns: repeat(4, 56px); } }
 .inv-detail { min-width: 0; }
 .inv-detail p { margin: 2px 0; }
+
+/* ===================== Phase 04: roles, resources, boss phase ===================== */
+.role-tag { display: inline-block; margin-right: 4px; padding: 0 5px; border-radius: 5px; font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; vertical-align: middle; }
+.role-tag.elite { background: #6a2a8a; color: #f2d8ff; }
+.role-tag.boss { background: #8a1a1a; color: #ffe0c8; }
+.role-tag.support { background: #3a4a5a; color: #d8e8f8; }
+.phase-tag { margin-left: 4px; font-size: 0.62rem; color: #ffd27a; }
+.enemy-ui.role-boss { min-width: 150px; }
+.enemy-ui.role-boss .ename { font-size: 0.86rem; }
+.enemy-ui.role-support { transform: translate(-50%, -100%) scale(0.86); }
+.enemy-ui.phase2 .hpbar i { background: linear-gradient(90deg, #ff5a2a, #b81a1a); }
+.enemy-ui.absorbing .ename::after { content: ' 🛡'; }
+.res-row { display: flex; flex-direction: column; gap: 1px; align-items: center; }
+.res-row .res { display: flex; align-items: center; gap: 4px; font-size: 0.62rem; color: #f2e2b8; text-shadow: 0 1px 2px #000; }
+.res-row .segs { display: inline-flex; gap: 2px; }
+.res-row .segs i { width: 8px; height: 8px; border-radius: 2px; background: rgba(0,0,0,0.5); border: 1px solid #c8a050; }
+.res-row .segs i.on { background: #e0b040; box-shadow: 0 0 4px #ffd860; }
+.intent.summon, .intent.command { color: #e8c8ff; }
+.intent.charge { color: #ffe08a; }
+.intent.prepare { color: #ff9a7a; animation: pulse 1s ease-in-out infinite; }
+.reduced-motion .intent.prepare { animation: none; }
+.intent.shield_ally, .intent.repair { color: #bfe3ff; }

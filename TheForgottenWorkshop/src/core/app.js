@@ -320,7 +320,9 @@ export class App {
       if (['move_forward', 'move_back', 'turn_left', 'turn_right', 'interact'].includes(cmd)) { this.controller.dispatch(cmd); return true; } // domain rejects: traversal locked
       return true;
     });
-    this.audio.playMusic(this.content.biome.audio.combat);
+    const ctxMusic = { elite: this.content.biome.audio.elite, boss: this.content.biome.audio.boss }[run.combat?.context];
+    this.audio.playMusic(ctxMusic || this.content.biome.audio.combat);
+    if (run.combat?.context === 'boss' && !resume) this.audio.play('keeper_entrance');
     const d = displayFromRun(run);
     if (startEvents) {
       // Cards are dealt by the presenter from the start events.

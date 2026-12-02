@@ -510,6 +510,108 @@ function badgeEvent(ctx) {
   }
 }
 
+
+// ---------- Phase 04 decor (7 new, distinct silhouettes) ----------
+function sewingMachine(ctx) {
+  groundShadow(ctx, 50, 95, 34, 4);
+  paint(ctx, rectPath(14, 70, 72, 8, 2), '#6a4426', { lw: 1.6 });
+  for (const x of [18, 78]) paint(ctx, rectPath(x, 78, 5, 18, 1.5), '#3a2a1a', { lw: 1.2 });
+  ctx.save(); ctx.beginPath(); ctx.ellipse(50, 86, 10, 10, 0, 0, Math.PI * 2); ctx.restore();
+  paint(ctx, ellipsePath(50, 88, 9, 9), 'rgba(0,0,0,0)', { lw: 1.6, shade: 0, light: 0 });
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; strokeLine(ctx, [[50, 88], [50 + Math.cos(a) * 9, 88 + Math.sin(a) * 9]], INK, 1); }
+  const body = P([[24, 70], [24, 40], [34, 30], [76, 30], [80, 38], [80, 52], [70, 52], [66, 44], [40, 44], [38, 70]]);
+  paint(ctx, body, '#1e1e24', { bounds: [24, 30, 56, 40], light: 0.5 });
+  strokeLine(ctx, [[36, 36], [72, 36]], '#c8a050', 1.4);
+  for (let i = 0; i < 5; i++) dot(ctx, 40 + i * 7, 33, 0.9, '#e0c050', false);
+  paint(ctx, rectPath(68, 52, 6, 12, 1), '#8a8a90', { lw: 1.1, light: 0.5 });
+  strokeLine(ctx, [[71, 64], [71, 70]], '#c8ccd2', 0.9);
+  paint(ctx, ellipsePath(82, 40, 5, 7), '#3a3a40', { lw: 1.3, light: 0.4 });
+  paint(ctx, rectPath(44, 22, 5, 10, 1), '#b8463a', { lw: 1 });
+  strokeLine(ctx, [[46.5, 22], [46.5, 18], [60, 30]], '#e8d8b0', 0.7);
+}
+function jesterPuppet(ctx) {
+  strokeLine(ctx, [[50, 0], [50, 14]], '#c8b898', 0.8);
+  for (const x of [36, 64]) strokeLine(ctx, [[50, 2], [x, 30]], '#c8b898', 0.6);
+  paint(ctx, rectPath(38, 0, 24, 4, 1), '#6a4426', { lw: 1 });
+  const hat = polyPath([[38, 20], [28, 8], [40, 14], [50, 4], [60, 14], [72, 8], [62, 20]]);
+  paint(ctx, hat, '#7a3e8a', { lw: 1.3 });
+  for (const [x, y] of [[28, 8], [50, 4], [72, 8]]) dot(ctx, x, y, 2, '#e0c050', true, 0.6);
+  paint(ctx, ellipsePath(50, 26, 9, 9), '#efe2d0', { lw: 1.4 });
+  dot(ctx, 46, 25, 1.2, INK, false); dot(ctx, 54, 25, 1.2, INK, false);
+  strokeLine(ctx, [[45, 30], [50, 32], [55, 30]], '#8a2a2a', 1, true);
+  const body = P([[40, 36], [60, 36], [64, 66], [36, 66]]);
+  paint(ctx, body, '#c83a3a', { bounds: [36, 36, 28, 30] });
+  ctx.save(); ctx.clip(body); ctx.fillStyle = '#3f6e8a'; ctx.fillRect(50, 36, 14, 30); ctx.restore();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke(body);
+  for (const [a, b] of [[[40, 40], [26, 54]], [[60, 40], [74, 52]]]) strokeLine(ctx, [a, b], '#efe2d0', 3);
+  for (const x of [44, 56]) strokeLine(ctx, [[x, 66], [x + (x < 50 ? -4 : 4), 90]], x < 50 ? '#3f6e8a' : '#c83a3a', 3.4);
+}
+function windupBox(ctx) {
+  groundShadow(ctx, 50, 94, 30, 4);
+  const box = rectPath(22, 50, 56, 44, 3);
+  paint(ctx, box, '#8a5a30', { bounds: [22, 50, 56, 44] });
+  ctx.save(); ctx.clip(box); woodGrain(ctx, 22, 50, 56, 44, artRng('windbox'), { lines: 4 }); ctx.restore();
+  ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(box);
+  paint(ctx, rectPath(30, 58, 40, 28, 2), '#1a1412', { lw: 1.2, shade: 0, light: 0 });
+  for (const [x, y, r] of [[42, 70, 8], [58, 66, 6], [56, 80, 5]]) {
+    const pts = []; for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; const rr = i % 2 ? r * 0.78 : r; pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+    paint(ctx, polyPath(pts), '#c8a050', { lw: 1, light: 0.5 });
+    dot(ctx, x, y, r * 0.3, '#3a2a14', true, 0.6);
+  }
+  paint(ctx, rectPath(76, 66, 10, 4, 1), '#c8a050', { lw: 1.1 });
+  for (const dy of [-1, 1]) paint(ctx, P([[86, 68], [92, 68 + dy * 10], [96, 68 + dy * 6], [90, 68 + dy * 2]]), '#d8b060', { lw: 1.1, light: 0.5 });
+}
+function clothRack(ctx) {
+  groundShadow(ctx, 50, 95, 36, 4);
+  for (const x of [16, 84]) paint(ctx, rectPath(x - 2, 14, 4, 82, 1), '#6a4426', { lw: 1.2 });
+  for (const y of [20, 52]) paint(ctx, rectPath(14, y, 72, 4, 1), '#7a5030', { lw: 1.2 });
+  const cols = ['#b8463a', '#3f6e8a', '#d7a73a', '#5a7a4a', '#7a3e5e', '#c8a07a'];
+  for (let i = 0; i < 6; i++) {
+    const x = 20 + i * 11;
+    paint(ctx, rectPath(x, 24, 9, 26, 2), cols[i], { lw: 1.2 });
+    paint(ctx, ellipsePath(x + 4.5, 24, 4.5, 1.6), shadeHex(cols[i], 0.2), { lw: 0.9 });
+    paint(ctx, rectPath(x + (i % 2) * 2, 56, 9, 36, 2), cols[(i + 3) % 6], { lw: 1.2 });
+  }
+  stitches(ctx, [[22, 90], [80, 90]], '#efe2c4', 0.8, [1.6, 1.2], false);
+}
+function brokenToyCar(ctx) {
+  groundShadow(ctx, 50, 94, 36, 4);
+  const body = P([[12, 74], [16, 60], [34, 56], [42, 44], [70, 44], [80, 58], [90, 62], [88, 76], [14, 78]]);
+  paint(ctx, body, '#c83a3a', { bounds: [12, 44, 78, 34], light: 0.5 });
+  paint(ctx, P([[44, 47], [68, 47], [74, 57], [40, 57]]), '#9ac8e0', { lw: 1.3, light: 0.6 });
+  strokeLine(ctx, [[50, 48], [58, 56], [54, 52], [66, 50]], '#ffffff', 0.7);
+  strokeLine(ctx, [[30, 64], [36, 70], [33, 74]], '#3a0a08', 1.1);
+  for (const [x, rot] of [[28, 0], [74, 0.5]]) { paint(ctx, ellipsePath(x, 80, 9, 9), '#1a1a1a', { lw: 1.4 }); paint(ctx, ellipsePath(x, 80, 3.4, 3.4), '#c8ccd2', { lw: 0.9 }); void rot; }
+  paint(ctx, ellipsePath(90, 92, 6, 6), '#1a1a1a', { lw: 1.2 }); // loose wheel
+  paint(ctx, ellipsePath(90, 92, 2.4, 2.4), '#c8ccd2', { lw: 0.8 });
+  paint(ctx, rectPath(84, 60, 6, 4, 1), '#ffe08a', { lw: 0.8 });
+}
+function toyChest(ctx) {
+  groundShadow(ctx, 50, 95, 38, 4);
+  const box = rectPath(14, 52, 72, 42, 3);
+  paint(ctx, box, '#3f6e8a', { bounds: [14, 52, 72, 42] });
+  ctx.save(); ctx.clip(box); woodGrain(ctx, 14, 52, 72, 42, artRng('toychest'), { lines: 4 }); ctx.restore();
+  ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(box);
+  const lid = polyPath([[12, 52], [88, 52], [84, 30], [16, 34]]);
+  paint(ctx, lid, '#4a7a9a', { bounds: [12, 30, 76, 22], light: 0.45 });
+  for (const x of [26, 50, 74]) { strokeLine(ctx, [[x, 54], [x, 92]], '#e0c050', 1.6); }
+  for (const [x, y, c] of [[30, 30, '#b8463a'], [52, 26, '#e0c050'], [70, 29, '#7a3e5e']]) paint(ctx, ellipsePath(x, y, 5, 4), c, { lw: 1 });
+  paint(ctx, rectPath(46, 58, 8, 8, 1), '#c8a050', { lw: 1, light: 0.6 });
+}
+function toolBoard(ctx) {
+  paint(ctx, rectPath(6, 8, 88, 84, 2), '#8a6a44', { lw: 1.8 });
+  ctx.save(); ctx.clip(rectPath(6, 8, 88, 84, 2)); for (let y = 14; y < 92; y += 7) for (let x = 12; x < 92; x += 7) dot(ctx, x, y, 0.8, '#4a3420', false); ctx.restore();
+  paint(ctx, polyPath([[16, 20], [20, 20], [22, 60], [14, 60]]), '#8a8a90', { lw: 1.1, light: 0.5 }); // file
+  paint(ctx, rectPath(30, 18, 6, 30, 2), '#7a5030', { lw: 1 }); paint(ctx, rectPath(26, 16, 14, 7, 1.5), '#8a8a90', { lw: 1, light: 0.5 }); // mallet
+  for (const [x, c] of [[50, '#b8463a'], [58, '#3f6e8a'], [66, '#d7a73a']]) { paint(ctx, rectPath(x, 20, 6, 10, 1), c, { lw: 1 }); strokeLine(ctx, [[x + 3, 30], [x + 3, 46]], '#c8ccd2', 1.2); } // screwdrivers
+  paint(ctx, ellipsePath(80, 26, 6, 6), 'rgba(0,0,0,0)', { lw: 2, shade: 0, light: 0 });
+  strokeLine(ctx, [[80, 32], [80, 50]], '#c8ccd2', 1.6); // key
+  for (let i = 0; i < 3; i++) paint(ctx, ellipsePath(26 + i * 14, 74, 5, 5), ['#b8463a', '#5a7a4a', '#c8a07a'][i], { lw: 1 }); // spools
+  paint(ctx, polyPath([[60, 66], [86, 60], [88, 64], [62, 70]]), '#c8ccd2', { lw: 1, light: 0.6 }); // scissors blade
+  paint(ctx, polyPath([[60, 70], [86, 78], [84, 82], [58, 74]]), '#c8ccd2', { lw: 1, light: 0.6 });
+  paint(ctx, ellipsePath(58, 70, 3, 3), '#b8463a', { lw: 0.9 });
+}
+
 export const ATLAS_SPRITES = [
   ['cut_teddy', teddy], ['cut_tin_soldier', tinSoldier], ['cut_rocking_horse', rockingHorse], ['cut_dress_form', dressForm],
   ['cut_jack_box', jackBox], ['cut_rag_doll', ragDoll], ['cut_painting', painting], ['cut_pegboard', pegboard],
@@ -519,9 +621,11 @@ export const ATLAS_SPRITES = [
   ['shelf_toys', shelfToys], ['cut_gate', cutoutGate],
   ['badge_entrance', badgeEntrance], ['badge_combat', badgeCombat], ['badge_elite', badgeElite], ['badge_boss', badgeBoss],
   ['badge_workshop', badgeWorkshop], ['badge_safe', badgeSafe], ['badge_cache', badgeCache], ['badge_event', badgeEvent],
+  ['cut_sewing_machine', sewingMachine], ['cut_jester_puppet', jesterPuppet], ['cut_windup_box', windupBox], ['cut_cloth_rack', clothRack],
+  ['cut_broken_car', brokenToyCar], ['cut_toy_chest', toyChest], ['cut_tool_board', toolBoard],
 ];
 
-export const ATLAS_GRID = 6;
+export const ATLAS_GRID = 7; // Phase 04: 37 sprites
 
 /**
  * Build the prop/badge atlas. Returns { canvas, rects } where rects[id] = [u0, v0, u1, v1]

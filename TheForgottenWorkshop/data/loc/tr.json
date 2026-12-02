@@ -583,5 +583,12 @@
   "card.tl_reinforced_seam.name": "Güçlendirilmiş Dikiş",
   "card.tl_shearing_flurry.name": "Makas Fırtınası",
   "card.tl_pull_taut.name": "Gergin Çek",
-  "card.tl_frayed_edge.name": "Yıpranmış Kenar"
+  "card.tl_frayed_edge.name": "Yıpranmış Kenar",
+  "decor.sh_sewing_machine": "Eski dikiş makinesi",
+  "decor.sh_jester_puppet": "Asılı soytarı kukla",
+  "decor.sh_windup_box": "Kurmalı mekanizma kutusu",
+  "decor.sh_cloth_rack": "Kumaş rulosu rafı",
+  "decor.sh_broken_car": "Kırık oyuncak araba",
+  "decor.sh_toy_chest": "Kapaklı oyuncak sandığı",
+  "decor.sh_tool_board": "Atölye alet panosu"
 }

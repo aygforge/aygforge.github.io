@@ -72,6 +72,8 @@ export class AudioManager {
 
   #ready() { return this.ctx && this.ctx.state === 'running'; }
 
+  has(id) { return !!SFX_BANK[id]; }
+
   play(id, opts = {}) {
     this.counts[id] = (this.counts[id] || 0) + 1;
     if (!this.#ready()) return false;

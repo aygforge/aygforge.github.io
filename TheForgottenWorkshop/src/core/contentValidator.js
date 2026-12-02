@@ -53,8 +53,10 @@ export function validateContent() {
       for (const a of d.art) if (!art.has(a)) errors.push(`decor ${d.id} art ${a} missing`);
       locKey(d.locName, `decor ${d.id}`);
     }
-    if (ds.decor.length !== ds.phase01Count) errors.push(`decor count ${ds.decor.length} != declared phase01Count ${ds.phase01Count}`);
-    if (ds.decor.length < ds.targetCount) warnings.push(`decor ${ds.id}: ${ds.decor.length}/${ds.targetCount} (target completed in Phase 04)`);
+    if (ds.decor.length !== ds.declaredCount) errors.push(`decor count ${ds.decor.length} != declaredCount ${ds.declaredCount}`);
+    if (ds.decor.length < ds.targetCount) errors.push(`decor ${ds.id}: ${ds.decor.length}/${ds.targetCount} (Phase 04 requires the full set)`);
+    const artSet = ds.decor.map((d) => `${d.builder}:${d.art.join('+')}`); // same builder + same art = a recolour duplicate
+    if (new Set(artSet).size !== artSet.length) errors.push(`decor ${ds.id}: two decor types share the same art (no recolour duplicates)`);
     for (const [kind, c] of Object.entries(ds.centerpieces)) {
       if (!CONTENT.roomKinds[kind]) errors.push(`centerpiece for unknown kind ${kind}`);
       if (!BUILDERS.has(c.builder)) errors.push(`centerpiece ${kind} builder`);
