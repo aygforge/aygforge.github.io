@@ -253,7 +253,7 @@ describe('B/C. targets and enemy parts', () => {
     const eye = part(c, 0, 'rabbit_eye');
     ctl.dispatch(CMD.PLAY_CARD, { uid: give(c, 'tl_snip'), part: eye.pid });
     const nib = effectiveMoveEffects(rabbit, getMove('patched_rabbit', 'nibble'));
-    expect(nib[0].amount).toBe(7 - 1);
+    expect(nib[0].amount).toBe(getMove('patched_rabbit', 'nibble').effects[0].amount - 1); // broken eye: -1 (base retuned in Phase 04)
     // sentry: shield removed -> loses Splinters; mouse: shell removed -> body takes x1.5
     const s2 = setup('sh_m02', 'MOD2');
     const mouse = s2.c.enemies[0];

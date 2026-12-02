@@ -32,6 +32,7 @@ import { resourceMax, resourceValue } from '../../src/combat/actorRules.js';
 import { effectiveMoveEffects, isMoveDisabled } from '../../src/salvage/partRules.js';
 
 const tailor = getCharacter('tailor');
+const mvAmt = (enemy, move) => getEnemyDef(enemy).moves.find((m) => m.id === move).effects.find((e) => e.op === 'damage').amount;
 function fight(enc, seed = 'P4') {
   const run = createRun({ seed, now: 1 });
   const events = new EventBus();
@@ -107,7 +108,7 @@ describe('B. Storage Halls roster: 8 normals with their own AI', () => {
     endTurn(s);
     expect(d.flags.wound).toBe(true);
     expect(d.intent.moveId).toBe('release');
-    expect(intentPreview(s.run, d.uid).damage).toBe(17);
+    expect(intentPreview(s.run, d.uid).damage).toBe(mvAmt('windup_duck', 'release'));
     removePart(s, d, 'duck_key');
     expect(d.flags.wound).toBeUndefined();
     expect(d.intent.moveId).not.toBe('release');
@@ -359,12 +360,12 @@ describe('E. Grand Toy Keeper boss', () => {
     const { s, k } = boss();
     k.intent = { moveId: 'sorting_claw' };
     breakPart(s, k, 'keeper_claw');
-    expect(intentPreview(s.run, k.uid).damage).toBe(9);
+    expect(intentPreview(s.run, k.uid).damage).toBe(mvAmt('grand_toy_keeper', 'sorting_claw') - 4); // canonical: broken = claw damage -4
     removePart(s, k, 'keeper_claw');
     expect(k.intent.moveId).not.toBe('sorting_claw');
     for (let t = 0; t < 8; t++) { s.run.player.hp = 72; endTurn(s); expect(k.intent.moveId).not.toBe('sorting_claw'); }
   });
-  it('Perfect Order: Prepare at effective max, Execute next turn (26), Making Core broken -> 16, removed -> prepared flag cancelled', () => {
+  it('Perfect Order: Prepare at effective max, Execute next turn (authored damage), Making Core broken -> 16 (canonical), removed -> prepared flag cancelled', () => {
     const { s, k } = boss();
     k.block = 0; hitBody(s, k, 115);
     expect(k.phase).toBe(2);
@@ -373,7 +374,8 @@ describe('E. Grand Toy Keeper boss', () => {
     endTurn(s); s.run.player.hp = 99; s.run.player.maxHp = 99;
     expect(k.flags.perfect_order).toBe(true);
     expect(k.intent.moveId).toBe('perfect_order_execute');
-    expect(intentPreview(s.run, k.uid).damage).toBe(26);
+    expect(intentPreview(s.run, k.uid).damage).toBe(mvAmt('grand_toy_keeper', 'perfect_order_execute'));
+    expect(mvAmt('grand_toy_keeper', 'perfect_order_execute')).toBeGreaterThan(16); // a broken core must actually weaken it
     breakPart(s, k, 'keeper_core');
     expect(intentPreview(s.run, k.uid).damage).toBe(16);
     s.batches.length = 0; s.c.player.block = 0;
@@ -512,13 +514,14 @@ describe('F. Safe Room (GDD Ek A §19.2)', () => {
   it('heal = max(1, floor(MaxHP*0.20)), MaxHP clamp, one successful use; full HP: disabled and NOT consumed; no refresh', () => {
     const { run, topo } = explore();
     const safe = roomOf(topo, 'safe');
-    expect(restAmount(run)).toBe(Math.max(1, Math.floor(72 * 0.2)));
+    const max = run.player.maxHp;
+    expect(restAmount(run)).toBe(Math.max(1, Math.floor(max * 0.2)));
     expect(rest(run, safe.id)).toEqual({ ok: false, reason: 'full_hp' });
     expect(run.roomState[safe.id]).toBeUndefined(); // not consumed
-    run.player.hp = 66;
+    run.player.hp = max - 6;
     const r = rest(run, safe.id);
     expect(r.ok).toBe(true);
-    expect(run.player.hp).toBe(72); // clamped
+    expect(run.player.hp).toBe(max); // clamped
     run.player.hp = 10;
     expect(rest(run, safe.id).reason).toBe('already_used');
     expect(run.player.hp).toBe(10);

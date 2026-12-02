@@ -9,7 +9,7 @@ import { attackDamage } from '../../src/combat/statusRules.js';
 import { hashObject } from '../../src/core/hash.js';
 import { describeCard } from '../../src/cards/cardText.js';
 import { CARD_DEFS } from '../../src/cards/cardRegistry.js';
-import { ENCOUNTERS } from '../../src/enemies/enemyRegistry.js';
+import { getMove, ENCOUNTERS } from '../../src/enemies/enemyRegistry.js';
 import { setLanguage } from '../../src/localization/i18n.js';
 
 const tailor = getCharacter('tailor');
@@ -173,8 +173,11 @@ describe('combat engine — Tailor vs Storage Halls', () => {
     const dollHp = doll.hp;
     ctl.dispatch(CMD.END_TURN);
     const dmg = batches.at(-1).events.find((x) => x.type === 'damage' && x.target === 'player');
-    expect(dmg.shared).toBe(Math.min(dollHp, Math.floor(10 * 0.5)));
-    expect(playerHp - run.player.hp).toBe(10 - dmg.shared);
+    // Phase 04 balance pass retuned Spear Thrust; the sharing rule is asserted on the real amount.
+    const thrust = getMove('wooden_sentry', 'spear_thrust').effects[0].amount;
+    expect(dmg.amount).toBe(thrust);
+    expect(dmg.shared).toBe(Math.min(dollHp, Math.floor(thrust * 0.5)));
+    expect(playerHp - run.player.hp).toBe(thrust - dmg.shared);
     expect(batches.at(-1).events.some((x) => x.type === 'helper:acts' && x.reason === 'turn_end')).toBe(true);
   });
 
