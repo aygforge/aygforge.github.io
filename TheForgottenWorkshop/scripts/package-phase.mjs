@@ -427,7 +427,7 @@ Authored (non-canonical, GDD gives no number) values tuned in Phase 04 from the 
 
 ## 6. Findings (honest)
 
-1. **Body Rush is still the most reliable full-run strategy** (${pct(S.body_rush.completionRate)} completion). Part-focused bots (${pct(S.selective_part_break.completionRate)} / ${pct(S.selective_dismantle.completionRate)}) and the hybrid (${pct(S.adaptive_hybrid.completionRate)}) finish less often, mostly because they spend more turns per fight and arrive at the Captain/Keeper with less HP.
+1. **Defensive/Balanced and Body Rush are the most reliable full-run strategies** (${pct(S.defensive.completionRate)} and ${pct(S.body_rush.completionRate)} completion; Defensive wins the Keeper more often once it gets there, ${pct(S.defensive.bossVictoryRate)} vs ${pct(S.body_rush.bossVictoryRate)}, Body Rush reaches the boss more often, ${pct(S.body_rush.bossReachRate)} vs ${pct(S.defensive.bossReachRate)}). Part-focused bots (${pct(S.selective_part_break.completionRate)} / ${pct(S.selective_dismantle.completionRate)}) and the hybrid (${pct(S.adaptive_hybrid.completionRate)}) finish less often, mostly because they spend more turns per fight and lose more runs before or at the Toy Captain.
 2. **Salvage pays in materials, not survival:** Selective Dismantle removes ${S.selective_dismantle.partsPerRun.removed} parts and gets ${S.selective_dismantle.qualityPerRun.intact} Intact materials per run vs ${S.body_rush.qualityPerRun.intact} for Body Rush. Pristine stays at 0 for the bots (requires removing an Exposed, never-broken part — the bots do not plan Expose → Dismantle).
 3. **Boss fights are long for the Defensive (${S.defensive.avgBossTurns} turns) and Dismantle bots;** the Keeper is beaten ${S.defensive.bossVictories.bodyOnly} times body-only vs ${S.defensive.bossVictories.partFocused} part-focused by Defensive, while Dismantle wins are all part-focused (${S.selective_dismantle.bossVictories.partFocused}).
 4. **The elite is the main wall for the Adaptive Hybrid bot** (${S.adaptive_hybrid.defeatCauses.sh_elite_captain || 0} of its defeats). Command (12 + immediate recruit attacks) punishes slow fights.
@@ -458,7 +458,7 @@ function p04Section() {
 
 | Template | Seed · room · steps | Enemies | Intents shown | HP lost after 1 enemy turn |
 |---|---|---|---|---|
-${Object.entries(enc).map(([k, v]) => `| ${k} | ${encSeeds[k] ? `${encSeeds[k].seed} · ${encSeeds[k].room} · ${encSeeds[k].steps}` : '-'} | ${v.defs.join(' + ')} | ${v.intents.join(', ')} | ${v.hpLost} |`).join('\n')}
+${Object.entries(enc).filter(([, v]) => v && v.defs).map(([k, v]) => `| ${k} | ${encSeeds[k] ? `${encSeeds[k].seed} · ${encSeeds[k].room} · ${encSeeds[k].steps}` : '-'} | ${v.defs.join(' + ')} | ${v.intents.join(', ')} | ${v.hpLost} |`).join('\n')}
 
 ### Six events (runtime)
 

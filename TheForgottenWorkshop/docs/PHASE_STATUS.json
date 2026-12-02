@@ -1,10 +1,10 @@
 {
-  "phase": 3,
-  "name": "Salvage, Inventory & Combat UX Upgrade",
-  "buildVersion": "0.3.0",
-  "contentSchemaVersion": 3,
-  "contentVersion": "p03.1",
-  "saveSchemaVersion": 3,
+  "phase": 4,
+  "name": "Storage Halls Complete & Balance Stabilization",
+  "buildVersion": "0.4.0",
+  "contentSchemaVersion": 4,
+  "contentVersion": "p04.1",
+  "saveSchemaVersion": 4,
   "generatorVersion": 1,
   "three": "0.186.1",
   "completed": true,
@@ -45,34 +45,41 @@
     "P03: Victory flow: salvage overlay (Take all / Leave for later) → card pick/Skip → tile complete → same corridor; pending loot kept separately and claimable from the Satchel",
     "P03: Satchel UI: 8 slots, icons, quantities, quality letter + frame pattern (not colour alone), slot counter, inspection, type/quality filters, confirmed discard, pending list, deck tab; read-only in combat",
     "P03: Material Cache rooms: GDD weights 3/3/3/3/1/1, Intact quality, deterministic seed+room roll bound on first open, never rerolled, stays pending when full, exhausted only after a successful claim",
-    "P03: Save schema 3 + migration 2→3 (active Phase 02 combats get parts/modifiers/card RNG); drag state never saved; 14 new SFX ids"
+    "P03: Save schema 3 + migration 2→3 (active Phase 02 combats get parts/modifiers/card RNG); drag state never saved; 14 new SFX ids",
+    "P04: Stabilization: Vite dep-scan \"Request is outdated\" root-caused (Node scripts started a dev server that crawled release HTML and was closed mid-scan) and fixed with one shared SSR loader (scripts/lib/viteNode.mjs, regression-tested); card accounting by category in content validation",
+    "P04: Generic actor contracts (no boss-ID code): primary/support roles, support cap, summon sequences with duplicate skip, cooldowns ticked on scheduled planning, phases, resources with effective max, flags, condition language, priority AI per phase with fallbacks, immediate ally actions with recursion guard, damage interceptor, defeat triggers, support dismissal on victory",
+    "P04: 5 new Storage Halls enemies (Button-Eyed Doll 34, Block Caterpillar 42, Wind-up Duck 36, Plush Bear 52, Toy Box Mimic 44) with unique AI, 3 parts each, layered sprites, loot, TR/EN, SFX; 16 normal encounter templates (5 early / 6 mid / 5 late) with weight, difficulty, staging and deterministic seed+room binding",
+    "P04: Toy Captain elite (86 HP, 8 Block, Command Drum / Tin Sword / Rank Badge, Command = 12 damage + immediate ally actions, Tin Recruit 14 HP support, cap 2); elite victory opens the Keeper's Gate (animated portcullis)",
+    "P04: Grand Toy Keeper boss (220 HP, 15 Block, 4 parts, Collection 0/6 with effective max, phase 2 at ≤50% exactly once, Bell cycle Tinling → Blockling → Plush, Perfect Order Prepare/Execute, Reassemble, Support Absorb interceptor, canonical loot and boss reward), arena geometry, boss/elite music, completion flag exact-once and Storage Halls Complete summary (next biome assembly_floor, no auto transition)",
+    "P04: Non-combat rooms: Safe Room (heal max(1, floor(MaxHP×20%)), disabled and not consumed at full HP, one use), revisitable Workshop shell, 6 events with original art, exact previews, atomic exact-once choices and pending-on-full-Satchel",
+    "P04: Storage Halls decor 25/25 unique types; biome progression quota and gate rule; Phase 01 gate objective demoted to a discovery (never a victory)",
+    "P04: Save schema 4 + migration 3→4 with an explicit legacy policy; full-run balance simulation through the production GameController (5 strategies × 100 seeds); merged per-actor meshes + idle distance culling + pick-plane leak fix"
   ],
   "openIssues": [
     "Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).",
-    "Audio playback was exercised only as API/unlock state in headless Chromium; real listening NOT RUN.",
-    "Storage Halls decor at 18/25 (25 required by Phase 04 scope).",
-    "Elite/event/safe/workshop rooms are explorable but sealed (Phases 04–05); Material Cache rooms are live.",
-    "Crafting, research, inventory upgrades, conversion and the Clockmaker/Carver are out of Phase 03 scope; materials only accumulate.",
-    "Hand-size layout tests (1/4/5/7/10 cards) use a QA-only fixture (qaSetHand) that deals cards between piles and, when the deck is smaller, adds QA copies of Snip; it is unreachable without ?qa=1.",
-    "Storage Halls encounters: 7 of the 16 templates (remaining templates, 5 more normals, Toy Captain and the Keeper are Phase 04).",
-    "Balance numbers come from an automated greedy bot (tests/output/balance.json), not from human playtests.",
+    "Audio playback was exercised only as API/unlock state and play counters in headless Chromium; real listening NOT RUN.",
+    "Manual human playtest NOT RUN; balance numbers come from five automated bot strategies through the production GameController (see Balance Report), not from people.",
+    "Balance: the Selective Part Break / Selective Dismantle / Adaptive Hybrid bots complete the biome less often than Body Rush; boss fights of the Defensive and Dismantle bots are long. Reported, not hidden; no canonical value was changed to mask it.",
+    "Hand-size layout screenshots (1/4/5/7/10) still use the QA-only qaSetHand fixture in the browser; the same sizes are reached with real cards through the production deck lifecycle in a unit test.",
+    "One event scenario fills the Satchel with the QA-only qaFillInventory fixture to exercise the full-inventory pending path (no HP, card, energy or flag is touched).",
+    "Workshop is a revisitable shell: crafting, research and Satchel upgrades are Phase 05. Next biome (Assembly Floor) is recorded but locked.",
     "Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds."
   ],
   "testStatus": {
     "unit": {
       "command": "npm run test",
       "exit": 0,
-      "total": 104,
-      "passed": 104,
+      "total": 143,
+      "passed": 143,
       "failed": 0,
       "skipped": 0
     },
     "browser": {
       "command": "npm run test:browser",
-      "total": 56,
-      "passed": 56,
+      "total": 65,
+      "passed": 65,
       "failed": 0,
-      "checks": 326,
+      "checks": 604,
       "failedChecks": 0,
       "browser": "chromium 158.0.8127.36 headless (SwiftShader software WebGL)"
     },
@@ -86,6 +93,6 @@
     },
     "physicalDevice": "NOT RUN"
   },
-  "nextPhase": "PHASE 04 — Storage Halls Complete",
-  "generatedAt": "2026-12-01T23:49:23.872Z"
+  "nextPhase": "PHASE 05 — Workshop & Crafting",
+  "generatedAt": "2026-12-02T15:20:25.774Z"
 }
