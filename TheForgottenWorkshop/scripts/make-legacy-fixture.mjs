@@ -1,7 +1,7 @@
-import { createServer } from 'vite';
 import fs from 'node:fs';
-const server = await createServer({ root: process.cwd(), server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
-const { createRun } = await server.ssrLoadModule('/src/core/runState.js');
+import { withViteNode } from './lib/viteNode.mjs';
+await withViteNode(process.cwd(), async (load) => {
+const { createRun } = await load('/src/core/runState.js');
 const run = createRun({ seed: 'LEGACY-0', now: 1 });
 const { facing, ...rest } = run.pose;
 run.pose = { ...rest, dir: 'E' };
@@ -11,6 +11,7 @@ const legacy = {
   materials: { cloth: 2, decoration: 3 },
   run,
 };
-fs.writeFileSync('tests/fixtures/save_schema0.json', JSON.stringify(legacy, null, 1));
-await server.close();
+// Writes to a scratch name so the committed fixture is never silently regenerated.
+fs.writeFileSync(process.env.OUT || 'tests/fixtures/save_schema0.regen.json', JSON.stringify(legacy, null, 1));
 console.log('fixture written');
+});

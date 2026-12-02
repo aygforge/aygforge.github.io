@@ -37,7 +37,10 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     define,
-    server: { host: true },
+    server: { host: true, watch: { ignored: ['**/dist/**', '**/release/**', '**/tests/browser/output/**', '**/tests/output/**'] } },
+    // Dev-server dependency discovery only needs the real app entries; never crawl dist/ or release/
+    // standalone builds (each inlines the whole bundle) or generated test output.
+    optimizeDeps: { entries: ['index.html', 'tools/art-preview.html'] },
     build: { outDir: 'dist/web', emptyOutDir: true, assetsInlineLimit: 100000000, sourcemap: false, chunkSizeWarningLimit: 1200 },
   };
 });

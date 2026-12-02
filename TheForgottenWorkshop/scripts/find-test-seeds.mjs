@@ -3,7 +3,7 @@
 // DUAL  : a 'mid' (2-enemy) combat room reachable without crossing other combat rooms
 // TRIPLE: a 'late' (3-enemy) combat room reachable without crossing other combat rooms
 // CACHE : a Material Cache room reachable without crossing combat rooms (Phase 03)
-import { createServer } from 'vite';
+import { withViteNode } from './lib/viteNode.mjs';
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 export function pathAvoiding(topo, fromId, toId, blocked) {
@@ -31,11 +31,10 @@ export function pathAvoiding(topo, fromId, toId, blocked) {
 }
 
 export async function findTestSeeds(root) {
-  const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
-  try {
-    const { generateDungeon } = await server.ssrLoadModule('/src/dungeon/generator.js');
-    const { getBiome } = await server.ssrLoadModule('/src/core/contentRegistry.js');
-    const { bindEncounter } = await server.ssrLoadModule('/src/enemies/enemyRegistry.js');
+  return withViteNode(root, async (load) => {
+    const { generateDungeon } = await load('/src/dungeon/generator.js');
+    const { getBiome } = await load('/src/core/contentRegistry.js');
+    const { bindEncounter } = await load('/src/enemies/enemyRegistry.js');
     const biome = getBiome('storage_halls');
     const out = {};
     for (let i = 0; i < 400 && Object.keys(out).length < 4; i++) {
@@ -55,9 +54,7 @@ export async function findTestSeeds(root) {
       if (!out.TRIPLE && late) out.TRIPLE = { seed, room: late.r.id, steps: late.dirs.length, encounter: late.enc.id };
     }
     return out;
-  } finally {
-    await server.close();
-  }
+  });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

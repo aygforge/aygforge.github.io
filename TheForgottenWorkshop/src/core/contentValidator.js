@@ -164,5 +164,36 @@ export function validateContent() {
     parts: [...ENEMY_DEFS.values()].reduce((n, e) => n + (e.parts || []).length, 0),
     materials: MATERIALS.size,
   };
-  return { ok: errors.length === 0, errors, warnings, counts };
+  const cardAccounting = accountCards();
+  // A temporary token / status / upgrade variant must never be miscounted as a collectible card.
+  if (cardAccounting.collectibleTailor + cardAccounting.statusCurse + cardAccounting.tokens !== cardAccounting.baseDefs) errors.push('card accounting does not add up');
+  return { ok: errors.length === 0, errors, warnings, counts, cardAccounting };
+}
+
+/**
+ * Card accounting against the 210 unique base CardDef target (GDD: 50 per character ×3 + 20 neutral
+ * common + 30 crafted + 10 status/curse/special). Upgrade variants are patches on a base CardDef and
+ * are NOT separate cards; temporary tokens and status/curse cards are tracked in their own bucket.
+ */
+export function accountCards(starterDeck = CONTENT.characters.tailor?.starterDeck || []) {
+  const defs = [...CARD_DEFS.values()];
+  const tailor = defs.filter((c) => c.owner === 'tailor');
+  const collectible = tailor.filter((c) => !c.temporary && !['status', 'curse'].includes(c.type));
+  const rewardEligible = collectible.filter((c) => c.rarity !== 'starter' && c.rarity !== 'special');
+  const starterIds = new Set(starterDeck.map((e) => e.card || e.id || e));
+  return {
+    baseDefs: defs.length,
+    collectibleTailor: collectible.length,
+    starterDefinitions: collectible.filter((c) => c.rarity === 'starter').length,
+    starterDeckDistinct: starterIds.size,
+    rewardEligible: rewardEligible.length,
+    rewardByRarity: Object.fromEntries(['common', 'uncommon', 'rare'].map((r) => [r, rewardEligible.filter((c) => c.rarity === r).length])),
+    neutralCommon: defs.filter((c) => c.owner === 'common' || c.owner === 'neutral').length,
+    crafted: defs.filter((c) => c.crafted).length,
+    statusCurse: defs.filter((c) => ['status', 'curse'].includes(c.type)).length,
+    tokens: defs.filter((c) => c.temporary && !['status', 'curse'].includes(c.type)).length,
+    upgradeVariants: defs.filter((c) => c.upgrade).length,
+    starterDeckInstances: starterDeck.reduce((n, e) => n + (e.count || 1), 0),
+    towardTarget210: { tailor: `${collectible.length}/50`, neutralCommon: '0/20', crafted: '0/30', statusCurseSpecial: `${defs.filter((c) => ['status', 'curse'].includes(c.type) || c.temporary).length}/10` },
+  };
 }
