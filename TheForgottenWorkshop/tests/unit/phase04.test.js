@@ -696,3 +696,28 @@ describe('QA. hand sizes 10 / 7 / 4 / 1 with REAL cards through the production d
     expect(sizes).toEqual([10, 7, 4, 1]);
   });
 });
+
+describe('H. completion presentation order (regression: summary never opened)', () => {
+  it('replaying the recorded body-rush trace emits biome:completed exactly once and BEFORE the boss combat:closed', async () => {
+    const fs = await import('node:fs');
+    const trace = JSON.parse(fs.readFileSync(new URL('../fixtures/traces/fullrun_body_rush.json', import.meta.url), 'utf8'));
+    const run = createRun({ seed: trace.seed, now: 1 });
+    const events = new EventBus();
+    const order = [];
+    for (const t of ['biome:completed', 'combat:closed', 'reward:resolved']) events.on(t, () => order.push(t));
+    const ctl = new GameController({ run, events });
+    const MAP = { forward: CMD.FORWARD, back: CMD.BACK, turn_left: CMD.TURN_LEFT, turn_right: CMD.TURN_RIGHT, interact: CMD.INTERACT, end_turn: CMD.END_TURN, claim_materials: CMD.CLAIM_MATERIALS, leave_materials: CMD.LEAVE_MATERIALS, skip_reward: CMD.SKIP_REWARD, claim_cache: CMD.CLAIM_CACHE, rest: CMD.REST };
+    for (const [name, ...a] of trace.commands) {
+      if (name === 'play') ctl.dispatch(CMD.PLAY_CARD, { uid: a[0], target: a[1], part: a[2] });
+      else if (name === 'choose_reward') ctl.dispatch(CMD.CHOOSE_REWARD, { index: a[0] });
+      else if (name === 'event_choose') ctl.dispatch(CMD.EVENT_CHOOSE, { option: a[0] });
+      else if (name === 'discard') ctl.dispatch(CMD.DISCARD_MATERIAL, { slot: a[0], qty: a[1], confirmed: true });
+      else if (name === 'claim_pending') ctl.dispatch(CMD.CLAIM_PENDING, { id: a[0] });
+      else ctl.dispatch(MAP[name]);
+    }
+    expect(run.ledgers.biomes.storage_halls).toBeTruthy();
+    expect(order.filter((x) => x === 'biome:completed').length).toBe(1);
+    const i = order.indexOf('biome:completed');
+    expect(order[i + 1]).toBe('combat:closed'); // the boss fight's close comes right after the completion
+  });
+});

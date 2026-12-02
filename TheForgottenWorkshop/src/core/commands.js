@@ -191,14 +191,17 @@ export class GameController {
     if (r.card) (run.stats.cardsTaken = run.stats.cardsTaken || []).push(r.card.defId);
     const combat = run.combat;
     run.combat = null;
-    this.events.emit('reward:resolved', { record: r.record, card: r.card, roomId });
-    this.events.emit('combat:closed', { roomId, entryPose: combat?.entryPose || null, pose: { ...run.pose } });
-    // Biome completion (boss reward resolved): exactly once, after supports/loot/reward/tile.
+    // Biome completion (boss reward resolved): exactly once, after supports/loot/reward/tile. Emitted BEFORE
+    // combat:closed so presentation layers that leave combat synchronously already know the biome is done.
+    let completed = null;
     if (pending.completion && !run.ledgers.biomes?.[run.biome]) {
       run.ledgers.biomes = run.ledgers.biomes || {};
       run.ledgers.biomes[run.biome] = { flag: pending.completion.flag, roomId, steps: run.stats.steps, next: pending.completion.next };
-      this.events.emit('biome:completed', { biome: run.biome, flag: pending.completion.flag, next: pending.completion.next, summary: completionSummary(run) });
+      completed = { biome: run.biome, flag: pending.completion.flag, next: pending.completion.next, summary: completionSummary(run) };
     }
+    this.events.emit('reward:resolved', { record: r.record, card: r.card, roomId });
+    if (completed) this.events.emit('biome:completed', completed);
+    this.events.emit('combat:closed', { roomId, entryPose: combat?.entryPose || null, pose: { ...run.pose } });
     this.events.emit('domain:commit', { reason: 'reward' });
     return { ok: true, card: r.card };
   }

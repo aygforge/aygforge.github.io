@@ -658,7 +658,8 @@ export class App {
     ev.on('interact:event', (e) => this.openEvent(e));
     ev.on('interact:workshop', (e) => this.openWorkshop(e));
     ev.on('room:resolved', () => this.#refreshHud());
-    ev.on('biome:completed', (e) => { this.pendingCompletion = e; });
+    // shown once the combat exit presentation finishes; if the fight UI is already gone, shown directly
+    ev.on('biome:completed', (e) => { if (this.state === 'combat') this.pendingCompletion = e; else setTimeout(() => this.openCompletion(e.summary), 1100); });
     ev.on('loot:changed', () => this.#refreshHud());
     ev.on('interact:none', () => this.toast(t('hud.interact.nothing')));
   }
