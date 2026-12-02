@@ -72,6 +72,7 @@ export class WorldBuilder {
     this.lightAnchors = [];
     this.cornerPosts = new Set();
     this.bindings = {};
+    this.gateMeshes = [];
     for (const room of topo.rooms) {
       const binding = bindRoom(topo.seed, topo.biome, room, this.decorSet);
       this.bindings[room.id] = binding;
@@ -101,13 +102,16 @@ export class WorldBuilder {
       meshes++;
       tris += (merged.index ? merged.index.count : merged.attributes.position.count) / 3;
     }
-    const stats = { meshes, triangles: Math.round(tris), tiles: topo.rooms.length, lights: this.lightAnchors.length, buildMs: Math.round(performance.now() - t0) };
+    for (const gm of this.gateMeshes) group.add(gm);
+    const gates = new Map(this.gateMeshes.map((g) => [g.userData.gateId, g]));
+    const stats = { meshes: meshes + this.gateMeshes.length * 2, triangles: Math.round(tris), tiles: topo.rooms.length, lights: this.lightAnchors.length, buildMs: Math.round(performance.now() - t0) };
     this.buckets = null;
     return {
       group,
       lightAnchors: this.lightAnchors,
       stats,
       bindings: this.bindings,
+      gates,
       dispose: () => group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }),
     };
   }
@@ -205,15 +209,41 @@ export class WorldBuilder {
   }
 
   #buildBossChamber(room, c) {
-    // A looming silhouette of the Keeper's collection behind the sealed gate (not the boss itself).
-    const sprites = ['cut_drum_banner', 'cut_toy_pile', 'cut_marionette', 'cut_tin_soldier'];
-    sprites.forEach((id, i) => {
-      const r = this.assets.rect(id);
-      const g = remapUV(new THREE.PlaneGeometry(1.6, 1.6), r[0], r[2], r[1], r[3]);
-      const off = new THREE.Vector3((i - 1.5) * 0.9, 0.8, (i % 2) * 0.6 - 0.4);
-      this.#add(room, 'cutout', g, this.#m(c.clone().add(off), (i - 1.5) * 0.2), '#7a6a7a');
+    // Phase 04 arena: the Keeper's sorting floor. A raised round dais, a brass sorting ring, four
+    // pillars of stacked toy blocks, a bell frame hanging over the dais and shelves of collected toys
+    // against the closed walls. The boss billboard itself stands on the dais (ActorStage).
+    this.#add(room, 'fabric', new THREE.CylinderGeometry(1.75, 1.85, 0.08, 28), this.#m(c.clone().setY(0.04)), '#6a2030');
+    this.#add(room, 'metal', new THREE.CylinderGeometry(1.32, 1.32, 0.03, 28, 1, true), this.#m(c.clone().setY(0.09)), '#e0c050');
+    this.#add(room, 'metal', new THREE.CylinderGeometry(0.5, 0.5, 0.03, 18), this.#m(c.clone().setY(0.095)), '#8a6a20');
+    for (let k = 0; k < 4; k++) {
+      const diag = dirVec(k).add(dirVec((k + 1) % 4));
+      const base = c.clone().addScaledVector(diag, T / 2 - 0.42);
+      for (let i = 0; i < 4; i++) {
+        const s = 0.42 - i * 0.04;
+        const g = new THREE.BoxGeometry(s, s, s);
+        const cell = (k * 4 + i) % 8;
+        remapUV(g, (cell % 4) * 0.25, (cell % 4) * 0.25 + 0.25, Math.floor(cell / 4) ? 0 : 0.5, Math.floor(cell / 4) ? 0.5 : 1);
+        let y = 0; for (let j = 0; j < i; j++) y += 0.42 - j * 0.04;
+        this.#add(room, 'blocks', g, this.#m(base.clone().setY(y + s / 2), (k + i) * 0.4), '#ffffff');
+      }
+    }
+    // bell frame over the far half of the dais
+    const back = c.clone().addScaledVector(dirVec(this.#closedSide(room)), 0.9);
+    this.#add(room, 'trim', new THREE.BoxGeometry(2.4, 0.14, 0.14), this.#m(back.clone().setY(H - 0.45)), '#c8b8a8');
+    for (const sx of [-1.15, 1.15]) this.#add(room, 'trim', new THREE.BoxGeometry(0.12, H - 0.45, 0.12), this.#m(back.clone().addScaledVector(rightVec(this.#closedSide(room)), sx).setY((H - 0.45) / 2)), '#c8b8a8');
+    this.#add(room, 'metal', new THREE.ConeGeometry(0.32, 0.5, 14, 1, true), this.#m(back.clone().setY(H - 0.8)), '#e0b040');
+    this.#add(room, 'metal', new THREE.SphereGeometry(0.07, 8, 6), this.#m(back.clone().setY(H - 1.08)), '#8a6a20');
+    // collected toys on the closed walls (never on a doorway)
+    const sprites = ['cut_toy_pile', 'cut_marionette', 'cut_tin_soldier', 'cut_drum_banner'];
+    [0, 1, 2, 3].filter((d) => !room.edges[d]).forEach((d, i) => {
+      const wall = c.clone().addScaledVector(dirVec(d), T / 2 - 0.25);
+      this.#add(room, 'trim', new THREE.BoxGeometry(2.0, 0.06, 0.36), this.#m(wall.clone().setY(1.25), yawOf(d)), '#d8c8b8');
+      this.#sprite(room, sprites[i % sprites.length], 1.1, 1.1, wall.clone().setY(1.28 + 0.53), yawOf(d), 'cutout', '#c8b8c0');
+      this.#sprite(room, sprites[(i + 2) % sprites.length], 1.0, 1.0, wall.clone().addScaledVector(rightVec(d), 0.7).setY(0.5), yawOf(d), 'cutout', '#b8a8b0');
     });
   }
+
+  #closedSide(room) { const d = [0, 1, 2, 3].find((k) => !room.edges[k] && room.edges[(k + 2) % 4]); return d ?? [0, 1, 2, 3].find((k) => !room.edges[k]) ?? 0; }
 
   #sprite(room, id, w, h, pos, rotY, mat = 'cutout', tint = '#ffffff') {
     const r = this.assets.rect(id);
@@ -286,7 +316,12 @@ export class WorldBuilder {
         const [w, h] = p.size || [1, 1];
         const sc = 1 + rng.range(-0.06, 0.06);
         const centerpiece = p.decorId.startsWith('center_');
-        this.#sprite(room, p.art[0], w * sc * 1.1, h * sc * 1.1, at(centerpiece ? 0.45 : 0.3, (h * sc * 1.1) / 2 - 0.02, centerpiece ? 0 : along), yaw + rng.range(-0.08, 0.08));
+        // In fight rooms the centerpiece stands flush against the wall and off to one side, behind the
+        // combat staging line, so it can never cover an enemy or its part targets.
+        const fightRoom = ['combat', 'elite'].includes(room.kind);
+        const inward = centerpiece ? (fightRoom ? 0.1 : 0.45) : 0.3;
+        const side = centerpiece ? (fightRoom ? (room.x + room.y) % 2 ? 1.45 : -1.45 : 0) : along;
+        this.#sprite(room, p.art[0], w * sc * 1.1, h * sc * 1.1, at(inward, (h * sc * 1.1) / 2 - 0.02, side), yaw + rng.range(-0.08, 0.08));
         break;
       }
       case 'painting': {
@@ -427,8 +462,20 @@ export class WorldBuilder {
       }
       this.#add(a, 'metal', new THREE.CylinderGeometry(0.03, 0.03, dw + 0.2, 6), this.#m(new THREE.Vector3(bp.x, dh - 0.05, bp.z).addScaledVector(dv, intoSign * (wt / 2 + 0.06)), yaw, 1, 0, Math.PI / 2), '#ffffff');
     } else if (style === 'gate') {
-      this.#sprite(a, 'cut_gate', dw, dh, new THREE.Vector3(bp.x, dh / 2, bp.z), yaw, 'cutout', '#d0c8c0');
-      this.#sprite(a, 'cut_gate', dw, dh, new THREE.Vector3(bp.x, dh / 2, bp.z).addScaledVector(dv, 0.01), yaw + Math.PI, 'cutout', '#d0c8c0');
+      // The boss gate is a separate (non-merged) portcullis so it can rise when the elite falls.
+      const gate = this.topo.gates.find((g) => (g.from === a.id && g.to === b.id) || (g.from === b.id && g.to === a.id));
+      const r0 = this.assets.rect('cut_gate');
+      const grp = new THREE.Group();
+      for (const [off, rot] of [[0, 0], [0.01, Math.PI]]) {
+        const g = remapUV(new THREE.PlaneGeometry(dw, dh), r0[0], r0[2], r0[1], r0[3]);
+        const m = new THREE.Mesh(g, this.materials.cutout);
+        m.position.copy(new THREE.Vector3(bp.x, dh / 2, bp.z).addScaledVector(dv, off));
+        m.rotation.y = yaw + rot;
+        grp.add(m);
+      }
+      grp.userData = { gateId: gate?.id, closedY: 0, openY: dh - 0.25 };
+      grp.position.y = gate?.state === 'open' ? grp.userData.openY : 0;
+      this.gateMeshes.push(grp);
     }
     // Physical route badges above the door on each face that looks at a different room kind.
     const lintelY = dh + (H - dh) / 2 + 0.06;

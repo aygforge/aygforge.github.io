@@ -69,14 +69,17 @@ export class ExplorationHud {
 
   setVisible(v) { this.root.classList.toggle('hidden', !v); }
 
-  update({ run, character, biomeName, topology, objectiveDone, roomsFound, roomsTotal, interaction }) {
+  update({ run, character, biomeName, topology, objectiveDone, roomsFound, roomsTotal, interaction, progression = null }) {
     const p = run.player;
     this.charName.textContent = character;
     this.biomeName.textContent = biomeName;
     this.hp.fill.style.width = `${Math.round((p.hp / p.maxHp) * 100)}%`;
     this.hp.text.textContent = `${p.hp} / ${p.maxHp}`;
-    this.objective.classList.toggle('done', objectiveDone);
-    this.objTitle.textContent = objectiveDone ? t('hud.objective.done') : t('hud.objective.find_gate');
+    // Phase 04 biome progression replaces the Phase 01 "find the gate" milestone
+    const stage = progression?.stage;
+    this.objective.classList.toggle('done', stage ? stage === 'complete' : objectiveDone);
+    this.objective.dataset.stage = stage || (objectiveDone ? 'gate_found' : 'find_gate');
+    this.objTitle.textContent = stage ? t(`hud.objective.${stage}`) : objectiveDone ? t('hud.objective.done') : t('hud.objective.find_gate');
     this.objSub.textContent = t('hud.objective.rooms', { found: roomsFound, total: roomsTotal, tiles: run.fog.visited.length, tilesTotal: topology.rooms.length });
     this.compass.textContent = t(`dir.${FACING_LETTERS[run.pose.facing]}`);
     this.facingLabel.textContent = t(`dir.${FACING_LETTERS[run.pose.facing]}`);
@@ -86,7 +89,8 @@ export class ExplorationHud {
     this.interactBtn.classList.toggle('ready', ready);
     const isCache = interaction.type === 'room' && interaction.room.kind === 'cache';
     const cacheRec = isCache ? run.caches?.[interaction.room.id] : null;
-    this.interactLabel.textContent = interaction.type === 'gate' ? t('hud.interact.gate') : isCache && !interaction.resolved ? t('hud.interact.cache') : interaction.type === 'room' ? t('hud.interact.inspect') : t('hud.interact.none');
+    const kindLabel = interaction.type === 'room' && !interaction.resolved ? { cache: 'hud.interact.cache', safe: 'hud.interact.rest', event: 'hud.interact.event' }[interaction.room.kind] : null;
+    this.interactLabel.textContent = interaction.type === 'gate' ? t('hud.interact.gate') : kindLabel ? t(kindLabel) : interaction.type === 'room' && interaction.room.kind === 'workshop' ? t('hud.interact.workshop') : interaction.type === 'room' ? t('hud.interact.inspect') : t('hud.interact.none');
     const pend = (run.pendingLoot || []).length;
     void cacheRec;
     this.pendingBadge.classList.toggle('hidden', !pend);
@@ -97,7 +101,7 @@ export class ExplorationHud {
       const badge = interaction.type === 'gate' ? 'badge_boss' : interaction.kindDef.badgeArt;
       this.#setBadge(badge);
       this.promptTitle.textContent = interaction.type === 'gate' ? t('gate.keeper.name') : t(`room.${kind}.name`);
-      this.promptSub.textContent = interaction.type === 'gate' ? t('gate.sealed.short') : interaction.resolved && kind === 'combat' ? t('room.combat.cleared') : kind === 'cache' ? (interaction.resolved ? t('room.cache.cleared') : t('room.cache.open')) : (interaction.kindDef.availablePhase > 1 ? t('room.locked.short', { phase: String(interaction.kindDef.availablePhase).padStart(2, '0') }) : t('room.explore.short'));
+      this.promptSub.textContent = interaction.type === 'gate' ? t('gate.sealed.short') : interaction.resolved && ['combat', 'elite', 'boss'].includes(kind) ? t(`room.${kind}.cleared`) : kind === 'cache' ? (interaction.resolved ? t('room.cache.cleared') : t('room.cache.open')) : kind === 'safe' ? t(interaction.resolved ? 'room.safe.used' : 'room.safe.ready') : kind === 'event' ? t(interaction.resolved ? 'room.event.resolved' : 'room.event.open') : kind === 'workshop' ? t('room.workshop.open') : (interaction.kindDef.availablePhase > 1 ? t('room.locked.short', { phase: String(interaction.kindDef.availablePhase).padStart(2, '0') }) : t('room.explore.short'));
       this.prompt.classList.remove('hidden');
     } else this.prompt.classList.add('hidden');
   }

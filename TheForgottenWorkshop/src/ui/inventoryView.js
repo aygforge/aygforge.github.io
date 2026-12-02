@@ -37,6 +37,7 @@ export function bundleRow(bundle, testid, { labels = true } = {}) {
 /** Battle salvage: per-source lines + merged bundle. */
 export function lootBody(materials, { full = 0 } = {}) {
   const lines = (materials.lines || []).map((l, i) => {
+    if (!l.enemyDef) return h('div', { class: 'loot-line context', 'data-testid': `loot-line-${i}` }, h('span', { class: 'src' }, t(`loot.source.${l.source}`)), h('span', { class: 'items' }, ...l.items.map((it) => matTile(it.mat, it.qty, { cls: 'small' }))));
     const enemy = t(getEnemyDef(l.enemyDef).locName);
     const src = l.source === 'body'
       ? `${enemy} · ${t('loot.body_kill')}`

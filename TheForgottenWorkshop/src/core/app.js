@@ -31,6 +31,11 @@ import { effectiveDef } from '../cards/cardRegistry.js';
 import { previewPlay } from '../combat/preview.js';
 import { planAdd, getMaterial } from '../inventory/inventoryService.js';
 import { inventoryBody, lootBody, bundleRow, matName } from '../ui/inventoryView.js';
+import { safeBody, eventBody, workshopBody, completionBody } from '../ui/roomViews.js';
+import { fmtTime } from '../ui/format.js';
+import { completionSummary } from './commands.js';
+import { getEventDef } from '../rooms/roomService.js';
+const getEventDefSafe = (id) => { try { return getEventDef(id); } catch { return null; } };
 
 const MENU_SEED = 'WORKSHOP';
 const REPEATABLE = new Set([CMD.FORWARD, CMD.BACK]);
@@ -110,7 +115,7 @@ export class App {
     });
     this.presenter = new CombatPresenter({
       hud: this.combatHud,
-      stage: { hit: (u, k) => this.renderer.stage.hit(u, k), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a), setPartState: (u, l, st, o) => this.renderer.stage.setPartState(u, l, st, o) },
+      stage: { hit: (u, k) => this.renderer.stage.hit(u, k), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a), setPartState: (u, l, st, o) => this.renderer.stage.setPartState(u, l, st, o), addCombatActor: (e, d, by) => this.renderer.stage.addCombatActor(e, d, by), setPhase: (u, p, o) => this.renderer.stage.setPhase(u, p, o) },
       audio: this.audio,
       hands: { recoil: (k) => this.hands.recoil(k) },
       getRun: () => this.controller.run,
@@ -464,6 +469,73 @@ export class App {
     this.unrouteExploration = this.router.push('exploration', (cmd, payload, { locked }) => this.#explorationCommand(cmd, locked));
     this.audio.playMusic(this.content.biome.audio.music);
     this.#refreshHud();
+    // progression presentation after the fight: the portcullis rises / the biome summary opens
+    for (const g of this.controller.topology.gates) if (g.state === 'open' && this.renderer.world?.gates?.get(g.id)?.position.y === 0) {
+      setTimeout(() => { this.renderer.openGate(g.id); this.audio.play('gate_open'); this.toast(t('gate.opened'), 3200); }, 900);
+    }
+    if (this.pendingCompletion) { const e = this.pendingCompletion; this.pendingCompletion = null; setTimeout(() => this.openCompletion(e.summary), 1100); }
+  }
+
+  openSafe(e) {
+    const run = this.controller.run;
+    const close = this.modals.show({
+      title: t('safe.title'), narrow: true, testid: 'safe-modal',
+      body: [badgeCanvas('badge_safe', 96), ...safeBody(run, e.room.id, () => {
+        const r = this.controller.dispatch(CMD.REST);
+        if (r.ok) { this.audio.play('safe_rest'); this.toast(t('safe.done', { n: r.healed })); close(); this.#refreshHud(); }
+      })],
+      buttons: [{ label: t('safe.leave'), testid: 'btn-safe-leave', onClick: (c) => c() }],
+    });
+  }
+
+  openEvent(e) {
+    const run = this.controller.run;
+    const roomId = e.room.id;
+    const def = run.roomState[roomId];
+    let panel = null;
+    const rerender = () => panel && panel.replaceChildren(...eventBody(this.controller.run, roomId, this.controller.character, choose).filter(Boolean));
+    const choose = (option) => {
+      if (this.eventBusy) return; // input lock: one transaction at a time
+      this.eventBusy = true;
+      const r = this.controller.dispatch(CMD.EVENT_CHOOSE, { option });
+      this.eventBusy = false;
+      if (r.ok) { this.audio.play(r.result.materials.length ? 'material_pickup' : r.result.heal ? 'safe_rest' : 'ui_tap'); if (r.result.hpLoss) this.audio.play('player_hurt'); }
+      else if (r.reason === 'inventory_full') { this.audio.play('inventory_full'); this.toast(t('event.full', { n: r.missingSlots || 1 }), 3600); }
+      rerender();
+      this.#refreshHud();
+    };
+    this.audio.play(getEventDefSafe(def.eventId)?.sfx || 'ui_open');
+    this.modals.show({
+      title: t(`event.${def.eventId}.title`), testid: 'event-modal',
+      body: eventBody(run, roomId, this.controller.character, choose).filter(Boolean),
+      buttons: [{ label: t('ui.close'), testid: 'btn-event-close', onClick: (c) => c() }],
+    });
+    panel = this.overlay.querySelector('[data-testid=event-modal] .body');
+    panel.classList.add('event-body');
+  }
+
+  openWorkshop(e) {
+    this.audio.play('workshop_tools');
+    this.modals.show({
+      title: t('workshop.title'), testid: 'workshop-modal',
+      body: [badgeCanvas('badge_workshop', 96), ...workshopBody(this.controller.run, e.room.id)],
+      buttons: [{ label: t('inv.title'), testid: 'btn-workshop-satchel', onClick: (c) => { c(); this.openInventory(); } }, { label: t('ui.close'), kind: 'primary', testid: 'btn-workshop-close', onClick: (c) => c() }],
+    });
+  }
+
+  openCompletion(summary) {
+    this.audio.play('biome_complete');
+    this.persist('biome_complete');
+    const cont = { label: t('complete.continue'), testid: 'btn-complete-continue', disabled: true, onClick: () => {} };
+    this.modals.show({
+      title: t('complete.title'), testid: 'complete-modal', dismissable: false,
+      body: completionBody(summary || completionSummary(this.controller.run)),
+      buttons: [
+        cont,
+        { label: t('complete.menu'), testid: 'btn-complete-menu', onClick: (c) => { c(); this.showTitle(); } },
+        { label: t('complete.restart'), kind: 'primary', testid: 'btn-complete-restart', onClick: (c) => { c(); this.showTitle(); this.openNewExpedition(); } },
+      ],
+    });
   }
 
   openPile(name) {
@@ -582,6 +654,11 @@ export class App {
     ev.on('interact:gate', (e) => this.openGate(e.firstTime));
     ev.on('interact:room', (info) => this.openRoom(info));
     ev.on('interact:cache', (e) => this.openCache(e));
+    ev.on('interact:safe', (e) => this.openSafe(e));
+    ev.on('interact:event', (e) => this.openEvent(e));
+    ev.on('interact:workshop', (e) => this.openWorkshop(e));
+    ev.on('room:resolved', () => this.#refreshHud());
+    ev.on('biome:completed', (e) => { this.pendingCompletion = e; });
     ev.on('loot:changed', () => this.#refreshHud());
     ev.on('interact:none', () => this.toast(t('hud.interact.nothing')));
   }
@@ -639,6 +716,7 @@ export class App {
       biomeName: t(this.content.biome.locName),
       topology: topo,
       objectiveDone: !!run.ledgers.objectives[OBJECTIVE_REACH_GATE],
+      progression: this.controller.progression(),
       roomsFound: special.filter((r) => seen.has(`${r.x},${r.y}`)).length,
       roomsTotal: special.length,
       interaction: this.controller.describeInteraction(),
@@ -653,9 +731,9 @@ export class App {
       badgeCanvas(info.kindDef.badgeArt, 96),
       h('p', {}, t(`room.${kind}.desc`)),
       h('div', { style: { clear: 'both' } }),
-      info.resolved && kind === 'combat'
-        ? h('span', { class: 'status-line ok', 'data-testid': 'room-status' }, t('room.combat.cleared'))
-        : phase > 1
+      info.resolved && ['combat', 'elite', 'boss'].includes(kind)
+        ? h('span', { class: 'status-line ok', 'data-testid': 'room-status' }, t(`room.${kind === 'combat' ? 'combat' : kind}.cleared`))
+        : phase > this.buildInfo.phase
         ? h('span', { class: 'status-line locked', 'data-testid': 'room-status' }, t('room.locked.long', { phase: String(phase).padStart(2, '0') }))
         : h('span', { class: 'status-line ok', 'data-testid': 'room-status' }, t('room.explore.long')),
     ];
@@ -680,6 +758,7 @@ export class App {
         h('p', {}, t('gate.keeper.desc')),
         h('div', { style: { clear: 'both' } }),
         h('span', { class: 'status-line ok', 'data-testid': 'gate-status' }, firstTime ? t('gate.objective.first') : t('gate.objective.again')),
+        h('span', { class: `status-line ${this.controller.progression().gateOpen ? 'ok' : 'locked'}`, 'data-testid': 'gate-progress' }, t(this.controller.progression().gateOpen ? 'gate.status.open' : 'gate.status.sealed')),
         h('p', { style: { marginTop: '10px' } }, t('gate.not_victory')),
         dl,
       ],
@@ -954,6 +1033,31 @@ export class App {
           app.persist('qa'); app.#refreshHud();
           return true;
         },
+        // QA replay: issue one recorded player command through the SAME paths the UI uses
+        // (input router for traversal, combatCommand + presenter for combat, the controller for
+        // modal decisions). Resolves when presentation is idle. No state is written directly.
+        qaCommand: async (name, ...args) => {
+          const idle = () => new Promise((res) => { const tick = () => (app.presenter.busy || app.combatIntro || app.renderer.isAnimating() ? setTimeout(tick, 30) : res()); tick(); });
+          await idle();
+          let r;
+          const MOVE = { forward: CMD.FORWARD, back: CMD.BACK, turn_left: CMD.TURN_LEFT, turn_right: CMD.TURN_RIGHT, interact: 'interact' };
+          if (MOVE[name]) { app.modals.closeAll(); r = app.command(MOVE[name]); }
+          else if (name === 'play') r = app.combatCommand(CMD.PLAY_CARD, { uid: args[0], target: args[1] || null, part: args[2] || null });
+          else if (name === 'end_turn') r = app.combatCommand(CMD.END_TURN);
+          else {
+            const map = { claim_materials: [CMD.CLAIM_MATERIALS], leave_materials: [CMD.LEAVE_MATERIALS], choose_reward: [CMD.CHOOSE_REWARD, { index: args[0] }], skip_reward: [CMD.SKIP_REWARD], claim_cache: [CMD.CLAIM_CACHE], rest: [CMD.REST], event_choose: [CMD.EVENT_CHOOSE, { option: args[0] }], discard: [CMD.DISCARD_MATERIAL, { slot: args[0], qty: args[1], confirmed: true }], claim_pending: [CMD.CLAIM_PENDING, { id: args[0] }] };
+            const m = map[name];
+            if (!m) throw new Error('unknown replay command ' + name);
+            if (['claim_materials', 'leave_materials', 'choose_reward', 'skip_reward'].includes(name)) app.modals.closeAll();
+            r = app.controller.dispatch(m[0], m[1] || {});
+            if (!['claim_materials', 'leave_materials'].includes(name)) app.modals.closeAll();
+          }
+          await new Promise((res) => setTimeout(res, 30));
+          await idle();
+          return r && typeof r === 'object' ? { ok: r.ok !== false, reason: r.reason || null } : { ok: !!r };
+        },
+        visualInfo: () => [...app.renderer.stage.byUid.entries()].map(([u, v]) => ({ u, def: v.defId, color: v.mat.color.getHexString(), em: v.mat.emissive.getHexString(), op: v.mat.opacity, tr: v.mat.transparent, vis: v.root.visible, dead: v.dead, scale: v.body.scale.x.toFixed(2), meshes: v.body.children.filter((m) => m.visible).length, fog: v.mat.fog })),
+        lights: () => app.renderer.lampPool.map((l) => ({ i: +l.intensity.toFixed(2), x: +l.position.x.toFixed(2), y: +l.position.y.toFixed(2), z: +l.position.z.toFixed(2) })).filter((l) => l.i > 0),
         cardRect: (uid) => { const el = app.combatHud.cardEls.get(uid); if (!el) return null; const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, w: b.width, h: b.height }; },
         targetCenter: (id) => { const p = app.combatHud.screenOf(id); const rr = app.combatHud.root.getBoundingClientRect(); return { x: p.x + rr.left, y: p.y + rr.top }; },
         partRects: () => app.combatHud.probe().regions,
@@ -970,11 +1074,7 @@ function safeLocalStorage() {
   return null;
 }
 
-export function fmtTime(ms) {
-  const s = Math.floor((ms || 0) / 1000);
-  const m = Math.floor(s / 60);
-  return `${m}:${String(s % 60).padStart(2, '0')}`;
-}
+export { fmtTime };
 
 function summarize(p) {
   if (!p || typeof p !== 'object') return p;

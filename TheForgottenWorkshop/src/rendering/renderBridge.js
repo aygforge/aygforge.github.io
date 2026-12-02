@@ -118,6 +118,15 @@ export class RenderBridge {
     return this.world.stats;
   }
 
+  /** Raise the boss portcullis (presentation of the domain gate state). */
+  openGate(gateId, { instant = false } = {}) {
+    const g = this.world?.gates?.get(gateId);
+    if (!g) return false;
+    if (instant) { g.position.y = g.userData.openY; return true; }
+    this.gateAnim = { g, from: g.position.y, to: g.userData.openY, t: 0 };
+    return true;
+  }
+
   snapTo(pose) {
     const c = tileCenter(pose.x, pose.y);
     this.view.x = c.x; this.view.z = c.z; this.view.yaw = yawOf(pose.facing);
@@ -264,6 +273,12 @@ export class RenderBridge {
     this.#updateLamps(dt);
     this.#applyCamera();
     this.stage?.update(dt, this.camera, this.settings);
+    if (this.gateAnim) {
+      const a = this.gateAnim;
+      a.t = Math.min(1, a.t + dt / 1.6);
+      a.g.position.y = a.from + (a.to - a.from) * (1 - Math.pow(1 - a.t, 3));
+      if (a.t >= 1) this.gateAnim = null;
+    }
   }
 
   shake(amount = 1) { this.shakeT = Math.max(this.shakeT || 0, amount); }

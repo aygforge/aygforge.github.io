@@ -3084,8 +3084,8 @@
    "baseBlock": 15,
    "art": "enemy_grand_toy_keeper",
    "size": [
-    2.2,
-    2.55
+    1.75,
+    1.95
    ],
    "silhouette": "keeper_cabinet",
    "moves": [

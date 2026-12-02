@@ -449,3 +449,17 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .intent.prepare { color: #ff9a7a; animation: pulse 1s ease-in-out infinite; }
 .reduced-motion .intent.prepare { animation: none; }
 .intent.shield_ally, .intent.repair { color: #bfe3ff; }
+/* Phase 04 rooms */
+.event-body .event-art { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto 6px; border-radius: 8px; border: 1.5px solid var(--panel-edge); }
+.event-text { font-style: italic; color: var(--parch); margin: 4px 0 8px; }
+.event-opts { display: flex; flex-direction: column; gap: 6px; }
+.btn.event-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; min-height: 56px; padding: 6px 10px; }
+.btn.event-opt.chosen { box-shadow: 0 0 0 2px #ffd27a; }
+.event-opt .preview { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.76rem; }
+.event-opt .cost { color: #ff9a8a; font-weight: 700; }
+.event-opt .gain { color: #a8e0a0; font-weight: 700; }
+.event-opt .bad { color: #ff9a8a; }
+.muted { color: var(--parch-dim); }
+.complete-kv dd { font-weight: 700; }
+.complete-sub { font-style: italic; }
+.hp-line { font-weight: 700; color: #ffcfc8; }

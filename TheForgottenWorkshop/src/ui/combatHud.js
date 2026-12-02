@@ -286,12 +286,14 @@ export class CombatHud {
       const box = stage.screenBox(e.uid);
       if (!el || !box) continue;
       const ph = el.ui.offsetHeight || 60, pw = el.ui.offsetWidth || 110;
-      let top = Math.max(ph + 4, box.top - 2);
+      let top = Math.max(ph + 4, box.top - 2); // eslint-disable-line prefer-const
       for (const b of blockers) {
         const l = b.left - rr.left, r = b.right - rr.left, bt = b.bottom - rr.top, tp = b.top - rr.top;
         if (box.x + pw / 2 > l - 4 && box.x - pw / 2 < r + 4 && top > tp && top - ph < bt + 4) top = bt + ph + 6;
       }
-      el.ui.style.left = `${box.x}px`;
+      // a boss docks its plate at the top centre so it never covers the boss's own part targets
+      if (e.role === 'boss') { top = ph + 2; el.ui.style.left = `${Math.min(this.root.clientWidth * 0.72, this.root.clientWidth - pw / 2 - (this.root.querySelector(".c-top-right")?.offsetWidth || 90) - 14)}px`; }
+      else el.ui.style.left = `${box.x}px`;
       el.ui.style.top = `${top}px`;
       const w = Math.max(72, box.right - box.left);
       const bottom = Math.min(box.bottom, handTop - 4);

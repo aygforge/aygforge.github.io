@@ -7,6 +7,7 @@ import { SURFACE_GENERATORS } from '../assets/generators/textures.js';
 import { buildEnemyAtlas, renderEnemySprite } from '../assets/generators/enemies.js';
 import { renderMaterialIcon } from '../assets/generators/materials.js';
 import { renderCardArt, CARD_ART_IDS } from '../assets/generators/cardArt.js';
+import { renderEventArt, EVENT_ART_IDS } from '../assets/generators/events.js';
 const out = document.getElementById('out');
 const which = new URLSearchParams(location.search).get('w') || 'atlas';
 const t0 = performance.now();
@@ -17,6 +18,7 @@ if (which === 'cards') { for (const id of CARD_ART_IDS) { const t = id.includes(
 if (which === 'mats') { for (const t of ['cloth','stuffing','wood','metal','mechanism','ornament']) for (const q of ['damaged','intact','pristine']) { const c = renderMaterialIcon(t,q,96); out.appendChild(c);} }
 if (which === 'combo') { for (const id of ['enemy_patched_rabbit','enemy_wooden_sentry','enemy_tin_mouse']) { for (const st of [{}, {arm:'broken',patch:'broken',eye:'broken',spear:'broken',hinge:'broken',shield:'broken',tail:'broken',key:'broken',shell:'broken'}, {arm:'removed',patch:'removed',eye:'removed',spear:'removed',hinge:'removed',shield:'removed',tail:'removed',key:'removed',shell:'removed'}]) { const c = renderEnemySprite(id, 260, st); out.appendChild(c);} } }
 if (which === 'roster') { const ids = (new URLSearchParams(location.search).get('ids') || '').split(',').filter(Boolean); for (const id of ids) for (const st of ['active','broken','removed']) { const states = new Proxy({}, { get: (_, k) => (k === 'phase2' ? (st === 'removed' ? 'active' : 'removed') : st) }); const c = renderEnemySprite(id, 220, states); c.title = id + ' ' + st; out.appendChild(c); } }
+if (which === 'events') { for (const id of EVENT_ART_IDS) { const c = renderEventArt(id, 320); c.title = id; out.appendChild(c); } }
 if (which === 'tex') { for (const [k,f] of Object.entries(SURFACE_GENERATORS)) { const c=f(256); c.title=k; out.appendChild(c);} }
 document.title = 'done ' + Math.round(performance.now()-t0);
 </script></body></html>

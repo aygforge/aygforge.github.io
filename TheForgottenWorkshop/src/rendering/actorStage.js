@@ -10,8 +10,8 @@ export const COMBAT_STAGE = Object.freeze({ back: 1.6, eye: 0.95, pitch: -0.12, 
 const LINE_SPACING = { 1: [0], 2: [-0.72, 0.72], 3: [-1.18, 0, 1.18] };
 // Elite/boss staging: the primary actor stands centre-back (big), supports take the side slots in
 // front of it, so they never cover the primary's part regions. Offsets: [right, extra depth].
-const SUPPORT_SLOTS = [[-1.32, -0.35], [1.32, -0.35]];
-const PRIMARY_DEPTH = { line: 0, elite: 0.25, boss: 0.7 };
+const SUPPORT_SLOTS = [[-1.12, -0.55], [1.12, -0.55]];
+const PRIMARY_DEPTH = { line: 0, elite: 0.15, boss: 0.1 };
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 export class ActorStage {
@@ -71,7 +71,11 @@ export class ActorStage {
   }
 
   #visualFor(d, pos) {
-    return this.#makeVisual({ defId: d.id, art: d.art, size: d.size, pos, layers: [...(d.parts || []).map((p) => p.layer), ...(ENEMY_OVERLAYS[d.art] || [])], overlays: ENEMY_OVERLAYS[d.art] || [] });
+    const v = this.#makeVisual({ defId: d.id, art: d.art, size: d.size, pos, layers: [...(d.parts || []).map((p) => p.layer), ...(ENEMY_OVERLAYS[d.art] || [])], overlays: ENEMY_OVERLAYS[d.art] || [] });
+    // the boss stands right under the arena lamps: keep its dark palette readable instead of washed out
+    // Dark-palette sprites (the boss) would be washed out by the shared warm emissive lift.
+    if (d.role === 'boss') { v.emBase = [0.03, 0.015, 0.02]; v.mat.color.setRGB(1.25, 1.18, 1.22); }
+    return v;
   }
 
   /** Presentation-only phase overlays (e.g. the Keeper's Phase 2 glow). */
@@ -175,7 +179,8 @@ export class ActorStage {
         if (layer) this.setPartStateOn(v, layer, p.state);
       }
       let target;
-      if (e.primary === false) target = this.#supportSlot(e.uid);
+      if (e.primary === false && !e.alive) target = c.clone(); // fallen supports keep no slot
+      else if (e.primary === false) target = this.#supportSlot(e.uid);
       else {
         // middle enemy a touch further back so all three read clearly; bosses stand back to fit the frame
         const depth = COMBAT_STAGE.enemyAhead + (primaries.length === 3 && pi === 1 ? 0.35 : 0) + PRIMARY_DEPTH[staging];
@@ -194,7 +199,7 @@ export class ActorStage {
   /** Free side slot for a support (deterministic: first free slot, re-used after a support falls). */
   #supportSlot(uid) {
     const st = this.staging;
-    const taken = new Set(Object.entries(st.slots).filter(([u]) => { const v = this.byUid.get(u); return v && !v.dead; }).map(([, i]) => i));
+    const taken = new Set(Object.entries(st.slots).filter(([u]) => { const v = this.byUid.get(u); return u !== uid && v && !v.dead; }).map(([, i]) => i));
     let i = 0;
     while (taken.has(i) && i < SUPPORT_SLOTS.length - 1) i++;
     st.slots[uid] = i;
@@ -326,10 +331,12 @@ export class ActorStage {
       if (v.hitT > 0) {
         v.hitT = Math.max(0, v.hitT - dt * speed * 4);
         const k = settings.reducedFlashes ? v.hitT * 0.35 : v.hitT;
-        v.mat.emissive.setRGB(0.16 + k * 0.9, 0.1 + k * 0.45, 0.06 + k * 0.3);
+        const eb = v.emBase || [0.16, 0.1, 0.06];
+        v.mat.emissive.setRGB(eb[0] + k * 0.9, eb[1] + k * 0.45, eb[2] + k * 0.3);
         v.body.rotation.z = rm ? 0 : Math.sin(v.hitT * 18) * 0.06 * v.hitT;
       } else {
-        v.mat.emissive.setRGB(0.16, 0.1, 0.06);
+        const eb = v.emBase || [0.16, 0.1, 0.06];
+        v.mat.emissive.setRGB(eb[0], eb[1], eb[2]);
         v.body.rotation.z = 0;
       }
       if (v.wobbleT > 0) {
