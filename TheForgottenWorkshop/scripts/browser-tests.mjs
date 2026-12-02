@@ -1840,6 +1840,13 @@ await run('P04 Toy Captain elite: entered by touch, recruit summon, Command = im
     const log0 = (await p2.evaluate(() => window.__TFW__.presenterLog())).length;
     const c0 = await runFull(p2);
     if (c0.combat?.status !== 'active') break;
+    // defend only (Block cards by touch) so the Tailor survives until the Captain's Command
+    for (let j = 0; j < 4; j++) {
+      const cc = await combatOf(p2);
+      const blk = cc.hand.find((h) => h.playable && /patch|basting|lockstitch|bolt_wall|reinforced|patient/.test(h.defId));
+      if (!blk) break;
+      await playCardByTouch(p2, blk, null);
+    }
     await p2.tap('[data-testid=btn-end-turn]');
     await p2.waitForTimeout(60);
     await presenterIdle(p2, 60000);
@@ -1853,6 +1860,7 @@ await run('P04 Toy Captain elite: entered by touch, recruit summon, Command = im
     check(types.slice(i).includes('ally:immediate'), 'Command is followed by immediate ally actions', types.slice(i, i + 8));
     evidence.p04.captainCommandLog = types.slice(Math.max(0, i - 2), i + 8);
     evidence.p04.captainCommand = await shot(p2, 'p4_captain_after_command');
+    check((await runFull(p2)).player.hp > 0, 'Tailor alive after the Command turn', (await runFull(p2)).player.hp);
     const rl2 = await reloadContinue(p2);
     check(rl2.same, 'reload after an immediate ally action restores identical state (no re-execution)');
     const again = (await p2.evaluate(() => window.__TFW__.presenterLog())).filter((e) => e === 'command:issued').length;
