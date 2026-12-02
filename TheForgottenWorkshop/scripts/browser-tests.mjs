@@ -2085,7 +2085,9 @@ await run('P04 six events at runtime: art + exact previews, choice == preview, e
 });
 
 // ---------------------------------------------------------------- H + persistence: full-biome runtime replays
-const RELOAD_AT = ['after_event', 'after_safe_room', 'elite_mid', 'elite_after_command', 'boss_mid', 'boss_support_defeated', 'boss_part_removed', 'boss_phase2', 'boss_perfect_order_pending', 'boss_interceptor_active', 'boss_reward_pending', 'after_completion'];
+// after_completion is reloaded explicitly AFTER the summary modal has been checked (a reload in between would
+// legitimately drop the one-time presentation, which is not re-issued by design)
+const RELOAD_AT = ['after_event', 'after_safe_room', 'elite_mid', 'elite_after_command', 'boss_mid', 'boss_support_defeated', 'boss_part_removed', 'boss_phase2', 'boss_perfect_order_pending', 'boss_interceptor_active', 'boss_reward_pending'];
 const SHOT_AT = { elite_with_support: 'p4_replay_elite_recruit', elite_after_command: 'p4_replay_captain_command', boss_mid: 'p4_replay_keeper_phase1', boss_part_removed: 'p4_replay_keeper_part_removed', boss_phase2: 'p4_replay_keeper_phase2', boss_perfect_order_pending: 'p4_replay_perfect_order_prepare', boss_interceptor_active: 'p4_replay_support_absorb', boss_reward_pending: 'p4_replay_boss_reward' };
 async function replayTrace(page, trace, { tag, reloads = true, from = 0, log }) {
   const seen = {};
@@ -2126,7 +2128,7 @@ await run('P04 full Storage Halls runtime replay over HTTP (selective-dismantle 
   const log = {};
   const { seen, reloadResults, failed } = await replayTrace(page, trace, { tag: 'http', log });
   check(failed.length === 0, 'every recorded command accepted by the runtime', failed.slice(0, 5));
-  for (const k of RELOAD_AT) check(k in seen, `checkpoint reached: ${k}`, seen);
+  for (const k of [...RELOAD_AT, 'after_completion']) check(k in seen, `checkpoint reached: ${k}`, seen);
   for (const r of log.rests) check(r.after - r.before === Math.min(r.max - r.before, Math.max(1, Math.floor(r.max * 0.2))), 'Safe Room heal = max(1, floor(MaxHP × 20%)) capped at missing HP', r);
   await page.waitForSelector('[data-testid=complete-modal]', { timeout: 30000 });
   const fin = await runFull(page);
@@ -2138,6 +2140,7 @@ await run('P04 full Storage Halls runtime replay over HTTP (selective-dismantle 
   evidence.p04.completeHttp = await shot(page, 'p4_storage_halls_complete');
   // after completion: reload keeps the completion, the summary is not granted again
   const rl = await reloadContinue(page);
+  reloadResults.after_completion = rl.same;
   check(rl.same && !!rl.after.ledgers.biomes.storage_halls, 'completion survives reload unchanged');
   check(!(await page.$('[data-testid=complete-modal]')), 'completion summary not re-issued by a reload');
   evidence.p04.replayHttp = { seed: trace.seed, strategy: trace.strategy, commands: trace.commands.length, checkpoints: seen, reloads: reloadResults, seconds: Math.round((Date.now() - t0) / 1000), hp: fin.player.hp, rests: log.rests };

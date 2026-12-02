@@ -192,6 +192,7 @@ ${br.results.map(fmtRes).join('\n')}
 
 ${br.results.filter((r) => r.status !== 'passed').map((r) => `### FAILED: ${r.name}\n${r.checks.filter((c) => !c.ok).map((c) => `- ${c.msg}: \`${JSON.stringify(c.detail ?? '').slice(0, 400)}\``).join('\n')}\n${r.errors.join('\n')}`).join('\n\n')}
 
+${(br.reruns || []).length ? `### Scenarios re-run after a test-side fix (original failures kept on record)\n\n| Scenario | Original | Original failed checks / errors | Re-run | Reason |\n|---|---|---|---|---|\n${br.reruns.map((r) => `| ${r.name.replace(/\|/g, '/')} | ${r.originalStatus} | ${[...r.originalFailedChecks, ...r.originalErrors].join('; ').replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 300)} | ${r.rerunStatus} | ${r.reason} |`).join('\n')}\n\nThe product build was not changed between the full run and these re-runs; only the test scripts listed in the reason column.\n` : ''}
 ### Motion evidence (camera probe during one forward move, sequential frames)
 
 | frame | animating | camera x | camera z | yaw |
