@@ -15,7 +15,12 @@ export function starterDeck(charDef) {
   return deck;
 }
 
-export const RUN_VERSION = 3;
+export const RUN_VERSION = 4;
+
+/** Run statistics used by the biome completion summary (all derived from committed domain events). */
+export function emptyRunStats(now = 0) {
+  return { steps: 0, turns: 0, interactions: 0, startedAt: now, playtimeMs: 0, combatTurns: 0, combats: { normal: 0, elite: 0, boss: 0 }, parts: { broken: 0, removed: 0 }, materials: {}, quality: { damaged: 0, intact: 0, pristine: 0 }, cardsTaken: [], nonCombatResolved: 0 };
+}
 
 export function createRun({ seed, character = 'tailor', biome = 'storage_halls', mode = 'expedition', now = 0 }) {
   const biomeDef = getBiome(biome);
@@ -44,9 +49,10 @@ export function createRun({ seed, character = 'tailor', biome = 'storage_halls',
     combat: null,
     pending: null,
     rngStates: { gameplay: new Rng(deriveSeed(seed, 'gameplay')).getState() },
-    ledgers: { objectives: {}, rewards: {}, combats: {} },
+    ledgers: { objectives: {}, rewards: {}, combats: {}, biomes: {} },
+    roomState: {},
     resolvedRooms: [],
-    stats: { steps: 0, turns: 0, interactions: 0, startedAt: now, playtimeMs: 0 },
+    stats: emptyRunStats(now),
     status: 'active',
   };
   run.nextUid = run.deck.length + 1;

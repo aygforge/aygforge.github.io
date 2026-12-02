@@ -4,13 +4,30 @@ import { emit, withRng, livingEnemies, enemyByUid } from './combatState.js';
 import { attackDamage } from './statusRules.js';
 import { getEnemyDef, getMove } from '../enemies/enemyRegistry.js';
 import { isMoveDisabled, effectiveMoveEffects } from '../salvage/partRules.js';
+import { cooldownReady, tickCooldowns, condHolds, resourceValue, resourceMax } from './actorRules.js';
 
-export function planIntent(ctx, e, { revalidate = false } = {}) {
+/**
+ * Plan the next intent. Scheduled planning (revalidate=false) ticks cooldowns once per normal turn;
+ * revalidation (a part disabled the planned move) never does. A move is eligible when no part
+ * disables it, its cooldown is ready and its own `when` conditions hold (conditional abilities).
+ */
+export function planIntent(ctx, e, { revalidate = false, tick = !revalidate } = {}) {
   const def = getEnemyDef(e.defId);
   const ai = def.ai;
-  const allowed = (id) => !isMoveDisabled(e, id) && !getMove(e.defId, id).fallbackOnly;
+  if (tick) tickCooldowns(e);
+  const allowed = (id) => {
+    const m = getMove(e.defId, id);
+    return !isMoveDisabled(e, id) && !m.fallbackOnly && cooldownReady(e, id) && condHolds(ctx, e, m.when);
+  };
   let moveId = null;
-  if (ai.type === 'cycle') {
+  if (ai.type === 'priority') {
+    // Ordered rules per phase; first eligible rule wins (deterministic, no RNG).
+    const rules = (ai.phases?.[e.phase || 1] || ai.rules || []);
+    for (const r of rules) {
+      if (revalidate && e.intent && r.move === e.intent.moveId) continue;
+      if (allowed(r.move) && condHolds(ctx, e, r.when)) { moveId = r.move; break; }
+    }
+  } else if (ai.type === 'cycle') {
     for (let k = 0; k < ai.order.length; k++) {
       if (e.cycle === null || e.cycle === undefined) e.cycle = ai.start === 'random' ? withRng(ctx.combat, 'ai', (r) => r.int(0, ai.order.length - 1)) : 0;
       else e.cycle = (e.cycle + 1) % ai.order.length;
@@ -30,7 +47,7 @@ export function planIntent(ctx, e, { revalidate = false } = {}) {
       if (options.length) moveId = withRng(ctx.combat, 'ai', (r) => r.weighted(options, (m) => ai.weights[m.id] || 1)).id;
     }
   } else throw new Error('Unknown AI type ' + ai.type);
-  if (!moveId) moveId = ai.fallback; // every enemy defines a fallback that no part can disable
+  if (!moveId) moveId = (ai.phaseFallback?.[e.phase || 1]) || ai.fallback; // content fallback: never softlocks
   e.intent = { moveId };
   emit(ctx, 'intent:planned', { enemy: e.uid, moveId, revalidate });
 }
@@ -61,6 +78,13 @@ export function intentPreview(run, enemyUid) {
     else if (eff.op === 'applyStatus') { out.kinds.push(eff.target === 'self' ? 'buff' : 'debuff'); out.statuses.push({ id: eff.status, stacks: eff.stacks, target: eff.target }); }
     else if (eff.op === 'addCard') { out.kinds.push('status_card'); out.cards.push({ card: eff.card, count: eff.count || 1 }); }
     else if (eff.op === 'securePart') { out.secures.push(eff.part); }
+    else if (eff.op === 'summonSupport') { out.kinds.push('summon'); }
+    else if (eff.op === 'commandAllies') { out.kinds.push('command'); out.command = true; }
+    else if (eff.op === 'gainResource') { out.kinds.push('charge'); out.resource = { id: eff.resource, amount: eff.amount, value: resourceValue(e, eff.resource), max: resourceMax(e, eff.resource) }; }
+    else if (eff.op === 'setFlag') { out.kinds.push('prepare'); out.prepare = eff.flag; }
+    else if (eff.op === 'interceptor') { out.kinds.push('shield_ally'); }
+    else if (eff.op === 'repairPart') { out.kinds.push('repair'); }
   }
+  if (move.telegraph) out.telegraph = move.telegraph;
   return out;
 }

@@ -127,12 +127,14 @@ export class GameController {
     const events = r.events;
     const c = run.combat;
     if (c.status === 'victory' && !run.ledgers.combats[c.roomId]) {
-      run.ledgers.combats[c.roomId] = { outcome: 'victory', turn: c.turn };
+      run.ledgers.combats[c.roomId] = { outcome: 'victory', turn: c.turn, context: c.context || 'normal' };
+      recordCombatStats(run, c);
       const { record } = offerCombatReward(run, this.character, c.roomId);
       if (record) events.push({ type: 'reward:offered', seq: ++c.seq, reward: record });
     } else if (c.status === 'defeat' && run.status === 'active') {
       run.status = 'defeated';
-      run.ledgers.combats[c.roomId] = { outcome: 'defeat', turn: c.turn };
+      run.ledgers.combats[c.roomId] = { outcome: 'defeat', turn: c.turn, context: c.context || 'normal' };
+      run.stats.combatTurns = (run.stats.combatTurns || 0) + c.turn;
       events.push({ type: 'run:defeated', seq: ++c.seq, roomId: c.roomId });
     }
     this.events.emit('combat:batch', { cause: type, events });
@@ -162,10 +164,17 @@ export class GameController {
     }
     const roomId = pending.sourceId;
     if (!run.resolvedRooms.includes(roomId)) run.resolvedRooms.push(roomId);
+    if (r.card) (run.stats.cardsTaken = run.stats.cardsTaken || []).push(r.card.defId);
     const combat = run.combat;
     run.combat = null;
     this.events.emit('reward:resolved', { record: r.record, card: r.card, roomId });
     this.events.emit('combat:closed', { roomId, entryPose: combat?.entryPose || null, pose: { ...run.pose } });
+    // Biome completion (boss reward resolved): exactly once, after supports/loot/reward/tile.
+    if (pending.completion && !run.ledgers.biomes?.[run.biome]) {
+      run.ledgers.biomes = run.ledgers.biomes || {};
+      run.ledgers.biomes[run.biome] = { flag: pending.completion.flag, roomId, steps: run.stats.steps, next: pending.completion.next };
+      this.events.emit('biome:completed', { biome: run.biome, flag: pending.completion.flag, next: pending.completion.next, summary: completionSummary(run) });
+    }
     this.events.emit('domain:commit', { reason: 'reward' });
     return { ok: true, card: r.card };
   }
@@ -209,4 +218,28 @@ export class GameController {
 
   /** World-space helper for presentation. */
   static dirVector(d) { return DIRS[d]; }
+}
+
+
+/** Combat statistics committed with the victory (parts from the battle salvage ledger). */
+function recordCombatStats(run, c) {
+  const st = run.stats;
+  st.combatTurns = (st.combatTurns || 0) + c.turn;
+  st.combats = st.combats || { normal: 0, elite: 0, boss: 0 };
+  st.combats[c.context || 'normal'] = (st.combats[c.context || 'normal'] || 0) + 1;
+  st.parts = st.parts || { broken: 0, removed: 0 };
+  for (const s of c.salvage || []) st.parts[s.outcome] = (st.parts[s.outcome] || 0) + 1;
+}
+
+/** Storage Halls Complete summary (pure; derived from run ledgers/stats). */
+export function completionSummary(run) {
+  const st = run.stats;
+  return {
+    character: run.character, seed: run.seed, playtimeMs: st.playtimeMs, turns: st.turns, combatTurns: st.combatTurns || 0,
+    combats: { ...(st.combats || {}) }, nonCombatResolved: st.nonCombatResolved || 0,
+    tilesVisited: run.fog.visited.length, parts: { ...(st.parts || {}) },
+    materials: { ...(st.materials || {}) }, quality: { ...(st.quality || {}) },
+    cardsTaken: [...(st.cardsTaken || [])], deckSize: run.deck.length, hp: run.player.hp, maxHp: run.player.maxHp,
+    next: run.ledgers.biomes?.[run.biome]?.next || null,
+  };
 }

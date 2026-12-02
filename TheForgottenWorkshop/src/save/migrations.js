@@ -71,6 +71,40 @@ MIGRATIONS[2] = (p) => {
   return out;
 };
 
+// Schema 3 -> 4 (Phase 04: Storage Halls Complete). Legacy-run compatibility policy:
+// * the stored topology is kept as-is (never silently regenerated); unresolved rooms bind their
+//   content deterministically from (seed, room) when entered, exactly like a new run;
+// * the Phase 01–03 "reach the Keeper's Gate" objective stays an objective record — it is NEVER
+//   converted into a boss victory or a biome completion;
+// * pose, fog, cleared rooms, deck, inventory, pending loot, caches and reward ledgers are kept;
+// * an active Phase 03 combat gains the generic actor fields (resources/cooldowns/flags/phase/turn
+//   counter) with neutral values, so the fight resumes exactly where it was.
+MIGRATIONS[3] = (p) => {
+  const out = { ...p };
+  if (!out.run) return out;
+  const r = JSON.parse(JSON.stringify(out.run));
+  r.ledgers.biomes = r.ledgers.biomes || {};
+  r.roomState = r.roomState || {};
+  const st = r.stats || {};
+  r.stats = { combatTurns: 0, combats: { normal: Object.values(r.ledgers.combats || {}).filter((x) => x.outcome === 'victory').length, elite: 0, boss: 0 }, parts: { broken: 0, removed: 0 }, materials: {}, quality: { damaged: 0, intact: 0, pristine: 0 }, cardsTaken: [], nonCombatResolved: 0, ...st };
+  for (const v of Object.values(r.ledgers.combats || {})) if (!v.context) v.context = 'normal';
+  r.legacy = { fromSchema: 3, policy: 'keep_topology_bind_unresolved_on_entry', gateObjectiveIsNotVictory: true };
+  if (r.combat) {
+    const c = r.combat;
+    c.context = c.context || 'normal';
+    c.ledger = c.ledger || { defeatTriggers: {}, commandDepth: 0 };
+    for (const e of c.enemies) {
+      e.role = e.role || 'normal';
+      if (e.primary === undefined) e.primary = true;
+      if (e.summonedBy === undefined) e.summonedBy = null;
+      for (const [k, v] of Object.entries({ resources: {}, cooldowns: {}, flags: {}, turnCount: (e.history || []).length, phase: 1, summonSeq: 0, interceptor: null })) if (e[k] === undefined) e[k] = v;
+    }
+  }
+  r.v = 4;
+  out.run = r;
+  return out;
+};
+
 export function migratePayload(payload, fromSchema, toSchema) {
   let p = payload;
   for (let v = fromSchema; v < toSchema; v++) {

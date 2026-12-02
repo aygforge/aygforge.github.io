@@ -6,6 +6,9 @@ import { addStatus, attackDamage, stacks, getStatusDef } from './statusRules.js'
 import { getCardDef, energyCost } from '../cards/cardRegistry.js';
 import { findPart, partDef, partDamageAmount, dismantleAmount, bodyDamageTakenMult, isMoveDisabled, activeModifiers } from '../salvage/partRules.js';
 import { planIntent } from './enemyAI.js';
+import { changeResource, clampResources, createEnemyActor, livingSupports, supportCap, nextSummon, checkPhase, isPrimary, condHolds, ensureActorState } from './actorRules.js';
+import { getEnemyDef, getMove } from '../enemies/enemyRegistry.js';
+import { effectiveMoveEffects } from '../salvage/partRules.js';
 
 /**
  * @param ctx { run, combat, ev, character }
@@ -31,6 +34,18 @@ function targetsFor(ctx, eff, src, fallback) {
     case 'random_enemy': {
       const alive = livingEnemies(c);
       return alive.length ? [withRng(c, 'target', (r) => r.pick(alive)).uid] : [];
+    }
+    // enemy-side ally selectors (supports protecting their summoner / the primary actor)
+    case 'summoner': case 'primary_ally': {
+      const me = c.enemies.find((e) => e.uid === src.id);
+      const owner = me?.summonedBy && c.enemies.find((e) => e.uid === me.summonedBy && e.alive);
+      const prim = owner || livingEnemies(c).find((e) => isPrimary(e) && e.uid !== src.id);
+      return prim ? [prim.uid] : [];
+    }
+    case 'weakest_ally': {
+      const pool = livingEnemies(c).filter((e) => e.uid !== src.id);
+      const w = [...pool].sort((a, b) => (isPrimary(b) - isPrimary(a)) || a.hp / a.maxHp - b.hp / b.maxHp)[0];
+      return w ? [w.uid] : [];
     }
     default: throw new Error('Unknown target selector ' + sel);
   }
@@ -84,6 +99,15 @@ function resolveOne(ctx, eff, src) {
       return;
     }
     case 'draw': drawCards(ctx, eff.amount); return;
+    case 'reduceBlock': {
+      // Guard break: strips Block without dealing damage (e.g. the Button-Eyed Doll unpicks your guard).
+      for (const id of targetsFor(ctx, eff, src, sourceIsPlayerSide(src) ? 'enemy' : 'player')) {
+        const a = actor(ctx, id);
+        const n = Math.min(a.block, eff.amount);
+        if (n > 0) { a.block -= n; emit(ctx, 'block:reduced', { target: id, amount: n, blockAfter: a.block }); }
+      }
+      return;
+    }
     case 'gainEnergy': c.player.energy += eff.amount; emit(ctx, 'energy:changed', { energy: c.player.energy }); return;
     case 'heal': {
       for (const id of targetsFor(ctx, eff, src, 'self')) {
@@ -101,6 +125,7 @@ function resolveOne(ctx, eff, src) {
         a.hp -= loss;
         emit(ctx, 'hp:lost', { target: id, amount: loss, hpAfter: a.hp });
         checkDeath(ctx, a);
+        afterDamaged(ctx, a);
       }
       return;
     }
@@ -174,10 +199,79 @@ function resolveOne(ctx, eff, src) {
       return;
     }
     case 'repairPart': {
-      const e = actor(ctx, src.id);
-      const parts = (e.parts || []).filter((x) => x.state === 'active' && (!eff.part || x.partId === eff.part) && x.durability < x.maxDurability);
-      const p = parts.sort((a, b) => a.durability / a.maxDurability - b.durability / b.maxDurability)[0];
-      if (p) { const before = p.durability; p.durability = Math.min(p.maxDurability, p.durability + eff.amount); emit(ctx, 'part:repaired', { pid: p.pid, enemy: e.uid, amount: p.durability - before, durability: p.durability }); }
+      // Repairs ACTIVE parts only (broken/removed are terminal). scope 'allies' = any living enemy-side
+      // actor (primary first). Eligible target = lowest durability ratio; ties by actor slot then part order.
+      const me = actor(ctx, src.id);
+      const owners = eff.scope === 'allies' ? [...livingEnemies(c)].sort((a, b) => isPrimary(b) - isPrimary(a) || a.slot - b.slot) : [me];
+      const cand = [];
+      for (const o of owners) (o.parts || []).forEach((x, i) => { if (x.state === 'active' && (!eff.part || x.partId === eff.part) && x.durability < x.maxDurability) cand.push({ o, x, i }); });
+      cand.sort((a, b) => a.x.durability / a.x.maxDurability - b.x.durability / b.x.maxDurability || a.o.slot - b.o.slot || a.i - b.i);
+      const pick = cand[0];
+      if (pick) { const p = pick.x; const before = p.durability; p.durability = Math.min(p.maxDurability, p.durability + eff.amount); emit(ctx, 'part:repaired', { pid: p.pid, enemy: pick.o.uid, amount: p.durability - before, durability: p.durability }); }
+      else emit(ctx, 'part:repair_none', { by: src.id });
+      return;
+    }
+    // ---------------------------------------------------------- generic actor contracts (Phase 04, GDD U1/U4/U5)
+    case 'summonSupport': {
+      const me = actor(ctx, src.id);
+      ensureActorState(me);
+      if (livingSupports(c, me).length >= supportCap(me)) { emit(ctx, 'summon:capped', { by: me.uid }); return; }
+      const nxt = eff.sequence ? nextSummon(c, me, eff.sequence) : { defId: eff.support, index: 0 };
+      if (!nxt) { emit(ctx, 'summon:none', { by: me.uid }); return; }
+      if (eff.sequence) me.summonSeq = (nxt.index + 1) % eff.sequence.length;
+      const slot = Math.max(...c.enemies.map((e) => e.slot)) + 1;
+      const s = createEnemyActor(ctx.run, nxt.defId, slot, { primary: false, summonedBy: me.uid });
+      s.justSummoned = c.phase === 'enemy';
+      c.enemies.push(s);
+      emit(ctx, 'enemy:summoned', { enemy: s.uid, defId: s.defId, by: me.uid, slot, hp: s.hp });
+      planIntent(ctx, s, { tick: false });
+      return;
+    }
+    case 'commandAllies': {
+      // U4 immediate ally action: deterministic snapshot by slot, re-validated before each action,
+      // does not consume the ally's scheduled turn/counter/cooldown, no recursive commands.
+      const me = actor(ctx, src.id);
+      if (src.immediate || c.ledger?.commandDepth > 0) { emit(ctx, 'command:blocked', { by: me.uid }); return; }
+      c.ledger = c.ledger || {};
+      c.ledger.commandDepth = 1;
+      const snapshot = livingSupports(c, me).map((x) => x.uid);
+      emit(ctx, 'command:issued', { by: me.uid, allies: snapshot });
+      for (const uid of snapshot) {
+        if (c.status !== 'active' || ctx.run.player.hp <= 0) break;
+        const ally = c.enemies.find((e) => e.uid === uid);
+        if (!ally || !ally.alive) { emit(ctx, 'ally:skipped', { ally: uid }); continue; }
+        const def = getEnemyDef(ally.defId);
+        if (!def.immediateMove) continue;
+        const move = getMove(ally.defId, def.immediateMove);
+        emit(ctx, 'ally:immediate', { ally: uid, moveId: move.id, by: me.uid });
+        resolveEffects(ctx, effectiveMoveEffects(ally, move), { id: uid, side: 'enemy', immediate: true });
+      }
+      c.ledger.commandDepth = 0;
+      return;
+    }
+    case 'gainResource': { const me = actor(ctx, src.id); ensureActorState(me); changeResource(ctx, me, eff.resource, eff.amount); return; }
+    case 'spendResource': {
+      const me = actor(ctx, src.id);
+      ensureActorState(me);
+      const cur = me.resources?.[eff.resource]?.value || 0;
+      changeResource(ctx, me, eff.resource, -(eff.amount === 'all' ? cur : Math.min(cur, eff.amount)));
+      return;
+    }
+    case 'setFlag': { const me = actor(ctx, src.id); me.flags = { ...(me.flags || {}), [eff.flag]: eff.value ?? true }; emit(ctx, 'flag:set', { actor: me.uid, flag: eff.flag }); return; }
+    case 'clearFlag': { const me = actor(ctx, src.id); if (me.flags?.[eff.flag]) { delete me.flags[eff.flag]; emit(ctx, 'flag:cleared', { actor: me.uid, flag: eff.flag }); } return; }
+    case 'interceptor': {
+      // Support Absorb: the first living support in priority order will take one full body-damage
+      // instance aimed at this actor until its next normal turn.
+      const me = actor(ctx, src.id);
+      const sup = (eff.priority || []).map((d) => livingSupports(c, me).find((x) => x.defId === d)).find(Boolean);
+      if (!sup) { emit(ctx, 'interceptor:none', { actor: me.uid }); return; }
+      me.interceptor = { by: sup.uid, set: c.turn };
+      emit(ctx, 'interceptor:set', { actor: me.uid, by: sup.uid });
+      return;
+    }
+    case 'ifActor': {
+      const me = actor(ctx, src.id);
+      resolveEffects(ctx, condHolds(ctx, me, eff.when) ? eff.then : eff.else || [], src);
       return;
     }
     // ---------------------------------------------------------- deck lifecycle (Phase 03)
@@ -227,6 +321,17 @@ export function helperAct(ctx, h, reason) {
 export function dealAttack(ctx, src, tgt, base, type, meta = {}) {
   const c = ctx.combat;
   const attacker = src.id === PLAYER ? actor(ctx, PLAYER) : actor(ctx, src.id);
+  // Temporary damage interceptor (Support Absorb): one full body-damage instance is redirected.
+  if (tgt.kind === 'enemy' && tgt.interceptor && sourceIsPlayerSide(src)) {
+    const by = c.enemies.find((e) => e.uid === tgt.interceptor.by);
+    tgt.interceptor = null;
+    if (by && by.alive) {
+      emit(ctx, 'interceptor:absorbed', { actor: tgt.uid, by: by.uid, hit: meta.hit || 1 });
+      dealAttack(ctx, src, by, base, type, meta);
+      return;
+    }
+    emit(ctx, 'interceptor:expired', { actor: tgt.uid, by: by?.uid || null });
+  }
   let amount = attackDamage(base, attacker.statuses, tgt.statuses);
   if (tgt.kind === 'enemy') { const k = bodyDamageTakenMult(tgt); if (k !== 1) amount = Math.floor(amount * k); }
   const blocked = Math.min(tgt.block, amount);
@@ -254,6 +359,7 @@ export function dealAttack(ctx, src, tgt, base, type, meta = {}) {
     if (h.hp <= 0) { h.hp = 0; h.alive = false; emit(ctx, 'helper:destroyed', { helper: h.uid }); }
   }
   checkDeath(ctx, tgt);
+  afterDamaged(ctx, tgt);
   // Splinters: being hit by an attack hurts the attacker (not itself an attack: no thorns loop).
   const thorns = stacks(tgt.statuses, 'splinters');
   if (thorns > 0 && c.status === 'active' && attacker.alive && amount > 0) {
@@ -283,12 +389,38 @@ export function checkDeath(ctx, a) {
   a.block = 0;
   a.intent = null; // dead actors keep no intent / queue entry
   if (a.kind === 'helper') { emit(ctx, 'helper:destroyed', { helper: a.uid }); return; }
-  emit(ctx, 'enemy:defeated', { target: a.uid, defId: a.defId });
-  if (c.status === 'active' && livingEnemies(c).filter((e) => e.primary !== false).length === 0) {
+  a.interceptor = null;
+  emit(ctx, 'enemy:defeated', { target: a.uid, defId: a.defId, primary: isPrimary(a) });
+  // Support defeat trigger: data-driven, exactly once per actor (ledger survives save/reload).
+  const od = getEnemyDef(a.defId).onDefeat;
+  c.ledger = c.ledger || { defeatTriggers: {} };
+  c.ledger.defeatTriggers = c.ledger.defeatTriggers || {};
+  if (od && !c.ledger.defeatTriggers[a.uid] && c.status === 'active') {
+    c.ledger.defeatTriggers[a.uid] = c.turn;
+    emit(ctx, 'defeat:trigger', { actor: a.uid, defId: a.defId });
+    resolveEffects(ctx, od, { id: a.uid, side: 'enemy', trigger: true });
+  }
+  // Interceptors pointing at a dead support are dropped.
+  for (const e of c.enemies) if (e.interceptor?.by === a.uid) { e.interceptor = null; emit(ctx, 'interceptor:expired', { actor: e.uid, by: a.uid }); }
+  if (c.status === 'active' && livingEnemies(c).filter(isPrimary).length === 0) {
     c.status = 'victory';
     c.phase = 'ended';
-    emit(ctx, 'combat:victory', { turn: c.turn });
+    // Encounter completion: remaining supports leave the fight (no independent reward or loot).
+    for (const s of livingEnemies(c)) { s.alive = false; s.intent = null; s.interceptor = null; emit(ctx, 'support:dismissed', { target: s.uid, defId: s.defId }); }
+    emit(ctx, 'combat:victory', { turn: c.turn, context: c.context || 'normal' });
   }
+}
+
+/** Phase transitions after any HP loss: exactly once, only for living actors; intent is re-planned. */
+function afterDamaged(ctx, a) {
+  if (!a || a.kind !== 'enemy' || !a.alive || ctx.combat.status !== 'active') return;
+  const next = checkPhase(ctx, a);
+  if (!next) return;
+  if (next.onEnter) resolveEffects(ctx, next.onEnter, { id: a.uid, side: 'enemy' });
+  if (!a.alive || ctx.combat.status !== 'active') return;
+  const old = a.intent?.moveId;
+  planIntent(ctx, a, { tick: false });
+  emit(ctx, 'intent:revalidated', { enemy: a.uid, from: old, to: a.intent.moveId, reason: 'phase' });
 }
 
 // ------------------------------------------------------------------ part lifecycle
@@ -300,7 +432,10 @@ function afterPartTransition(ctx, enemy) {
   // Immediate status removals granted by part state (e.g. Splinters lost with the shield).
   for (const m of activeModifiers(enemy)) {
     if (m.type === 'removeStatus' && enemy.statuses[m.status]) { delete enemy.statuses[m.status]; emit(ctx, 'status:removed', { target: enemy.uid, status: m.status }); }
+    if (m.type === 'clearFlag' && enemy.flags?.[m.flag]) { delete enemy.flags[m.flag]; emit(ctx, 'flag:cleared', { actor: enemy.uid, flag: m.flag, reason: 'part' }); }
   }
+  // A reduced effective maximum clamps the current resource value immediately.
+  if (enemy.resources && Object.keys(enemy.resources).length) clampResources(ctx, enemy);
   // Intent revalidation: a disabled move is replaced now; value changes are re-shown.
   if (enemy.alive && enemy.intent && isMoveDisabled(enemy, enemy.intent.moveId)) {
     const old = enemy.intent.moveId;

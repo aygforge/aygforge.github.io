@@ -8,7 +8,8 @@ import { decayStatuses, attackDamage, stacks } from './statusRules.js';
 import { effectiveDef, energyCost, threadCost, getCardDef } from '../cards/cardRegistry.js';
 import { getEnemyDef, getEncounter, getMove } from '../enemies/enemyRegistry.js';
 import { planIntent, intentPreview } from './enemyAI.js';
-import { createParts, effectiveMoveEffects, findPart, partTargetable } from '../salvage/partRules.js';
+import { createEnemyActor, moveCooldown, ensureActorState } from './actorRules.js';
+import { effectiveMoveEffects, findPart, partTargetable } from '../salvage/partRules.js';
 
 export const COMBAT_VERSION = 1;
 
@@ -63,11 +64,9 @@ export function startCombat(run, character, { roomId, encounterId, entryPose }) 
   const innate = run.deck.filter((c) => effectiveDef(c.defId, c.upgrade).innate).map((c) => c.uid);
   combat.piles.draw = [...innate, ...shuffled.filter((u) => !innate.includes(u))];
   combat.openingDraw = Math.min(rules.handCap, Math.max(rules.drawPerTurn, innate.length));
-  enc.enemies.forEach((defId, slot) => {
-    const d = getEnemyDef(defId);
-    const uid = nextUid(run, 'e');
-    combat.enemies.push({ uid, id: uid, kind: 'enemy', defId, slot, hp: d.baseHP, maxHp: d.baseHP, block: d.baseBlock || 0, statuses: { ...(d.startStatuses || {}) }, alive: true, primary: true, intent: null, history: [], cycle: null, parts: createParts(defId, uid) });
-  });
+  enc.enemies.forEach((defId, slot) => combat.enemies.push(createEnemyActor(run, defId, slot)));
+  combat.context = enc.context || 'normal'; // normal | elite | boss
+  combat.ledger = { defeatTriggers: {}, immediate: 0 };
   emit(ctx, 'combat:started', { roomId, encounterId, enemies: combat.enemies.map((e) => ({ uid: e.uid, defId: e.defId, slot: e.slot, hp: e.hp })) });
   for (const e of combat.enemies) planIntent(ctx, e);
   startPlayerTurn(ctx);
@@ -191,9 +190,15 @@ function runEnemyTurn(ctx) {
   for (const uid of queue) {
     if (c.status !== 'active') return;
     const e = enemyByUid(c, uid);
-    if (!e.alive || !e.intent) continue;
+    if (!e.alive || !e.intent) continue; // re-validated: actors that died earlier in the queue never act
+    ensureActorState(e);
+    if (e.interceptor) { emit(ctx, 'interceptor:expired', { actor: e.uid, by: e.interceptor.by }); e.interceptor = null; }
     const move = getMove(e.defId, e.intent.moveId);
-    emit(ctx, 'enemy:acts', { enemy: uid, moveId: move.id });
+    emit(ctx, 'enemy:acts', { enemy: uid, moveId: move.id, role: e.role });
+    // Scheduled (normal) turn: counters and cooldowns advance here only — never for immediate actions.
+    e.turnCount = (e.turnCount || 0) + 1;
+    const cd = moveCooldown(e, move);
+    if (cd) e.cooldowns[move.id] = cd;
     resolveEffects(ctx, effectiveMoveEffects(e, move), { id: uid, side: 'enemy' });
     e.history.push(move.id);
     if (e.history.length > 6) e.history.shift();
@@ -203,7 +208,10 @@ function runEnemyTurn(ctx) {
     const d = decayStatuses(e.statuses);
     if (d.length) emit(ctx, 'status:decayed', { target: e.uid, changes: d });
   }
-  for (const e of livingEnemies(c)) planIntent(ctx, e);
+  for (const e of livingEnemies(c)) {
+    if (e.justSummoned) { delete e.justSummoned; continue; } // planned when it arrived
+    planIntent(ctx, e);
+  }
 }
 
 // AI / intents live in enemyAI.js (shared with the EffectResolver for intent revalidation).

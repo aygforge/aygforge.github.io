@@ -10,11 +10,11 @@ import { CARD_DEFS, CARD_TYPES, RARITIES } from '../cards/cardRegistry.js';
 import { ENEMY_DEFS, ENCOUNTERS } from '../enemies/enemyRegistry.js';
 import { STATUS_DEFS } from '../combat/statusRules.js';
 import { MATERIALS } from '../inventory/inventoryService.js';
-import { DAMAGE_TYPES } from '../salvage/partRules.js';
+import { DAMAGE_TYPES, MODIFIER_TYPES } from '../salvage/partRules.js';
 import { ENEMY_LAYERS } from '../../assets/generators/enemies.js';
 import { MATERIAL_ICONS } from '../../assets/generators/materials.js';
 import cacheTable from '../../data/loot/storage_halls_cache.json';
-const MOD_TYPES = ['damageDelta', 'hitsDelta', 'blockDelta', 'disableMove', 'statusDelta', 'removeStatus', 'bodyDamageTakenMult'];
+const MOD_TYPES = MODIFIER_TYPES;
 
 const BUILDERS = new Set(['sconce', 'shelf', 'crates', 'fabricRolls', 'cutout', 'painting', 'barrel', 'blocks', 'cobweb', 'bunting', 'hanging', 'chest', 'workbench']);
 const ANCHORS = new Set(['wall', 'wallHigh', 'corner', 'ceiling', 'ceilingCorner']);
@@ -70,7 +70,8 @@ export function validateContent() {
     if (!(c.baseStats.maxHp > 0)) errors.push(`char ${c.id} maxHp`);
   }
   // cards
-  const OPS = new Set(['damage', 'block', 'gainThread', 'spendThread', 'draw', 'gainEnergy', 'heal', 'loseHp', 'applyStatus', 'summon', 'repairHelper', 'helperAct', 'addCard', 'if', 'dismantle', 'exposePart', 'loosenPart', 'securePart', 'repairPart', 'discard', 'drawNextTurn', 'energyNextTurn', 'costModify']);
+  const OPS = new Set(['damage', 'block', 'gainThread', 'spendThread', 'draw', 'gainEnergy', 'heal', 'loseHp', 'applyStatus', 'summon', 'repairHelper', 'helperAct', 'addCard', 'if', 'dismantle', 'exposePart', 'loosenPart', 'securePart', 'repairPart', 'discard', 'drawNextTurn', 'energyNextTurn', 'costModify',
+    'reduceBlock', 'summonSupport', 'commandAllies', 'gainResource', 'spendResource', 'setFlag', 'clearFlag', 'interceptor', 'ifActor']);
   const checkEffects = (effs, where) => {
     for (const e of effs || []) {
       if (!OPS.has(e.op)) errors.push(`${where}: unknown op ${e.op}`);
@@ -78,7 +79,9 @@ export function validateContent() {
       if (e.op === 'addCard' && !CARD_DEFS.has(e.card)) errors.push(`${where}: unknown card ${e.card}`);
       if (e.op === 'summon' && !CONTENT.characters.tailor.helpers[e.helper]) errors.push(`${where}: unknown helper ${e.helper}`);
       if (e.op === 'damage' && !(e.amount >= 0) ) errors.push(`${where}: damage amount`);
-      if (e.op === 'if') { checkEffects(e.then, where); checkEffects(e.else, where); }
+      if (e.op === 'if' || e.op === 'ifActor') { checkEffects(e.then, where); checkEffects(e.else, where); }
+      if (e.op === 'summonSupport') for (const sid of e.sequence || [e.support]) if (ENEMY_DEFS.get(sid)?.role !== 'support') errors.push(`${where}: summon target ${sid} is not a support`);
+      if (e.op === 'interceptor') for (const sid of e.priority || []) if (ENEMY_DEFS.get(sid)?.role !== 'support') errors.push(`${where}: interceptor ${sid}`);
     }
   };
   for (const c of CARD_DEFS.values()) {
@@ -104,7 +107,18 @@ export function validateContent() {
     for (const m of e.moves) { checkEffects(m.effects, `enemy ${e.id}.${m.id}`); locKey(`move.${m.id}`, `enemy ${e.id}`); }
     const ids = e.moves.map((m) => m.id);
     if (!e.ai.fallback || !ids.includes(e.ai.fallback)) errors.push(`enemy ${e.id} ai fallback missing`);
-    if (!e.parts || e.parts.length < 3) errors.push(`enemy ${e.id} needs >= 3 parts`);
+    if (e.role !== 'support' && (!e.parts || e.parts.length < 3)) errors.push(`enemy ${e.id} needs >= 3 parts`);
+    if (e.role === 'support' && (e.loot || (e.parts || []).length)) errors.push(`support ${e.id} must have no independent loot/parts`);
+    if (e.role === 'boss' && (e.parts || []).length < 4) errors.push(`boss ${e.id} needs its 4 parts`);
+    for (const id of Object.keys(e.resources || {})) if (!(e.resources[id].max > 0)) errors.push(`enemy ${e.id} resource ${id}`);
+    if (e.ai.type === 'priority') {
+      const rules = e.ai.rules || Object.values(e.ai.phases || {}).flat();
+      for (const r of rules) if (!ids.includes(r.move)) errors.push(`enemy ${e.id} priority rule move ${r.move}`);
+      for (const f of Object.values(e.ai.phaseFallback || {})) if (!ids.includes(f)) errors.push(`enemy ${e.id} phase fallback ${f}`);
+    }
+    for (const ph of e.phases || []) if (!e.ai.phases?.[ph.id]) errors.push(`enemy ${e.id} phase ${ph.id} has no AI rules`);
+    if (e.immediateMove && !ids.includes(e.immediateMove)) errors.push(`enemy ${e.id} immediateMove`);
+    for (const m of e.moves) if (m.when) for (const c of m.when) if (Object.keys(c).length !== 1) errors.push(`enemy ${e.id}.${m.id} condition`);
     for (const pt of e.parts || []) {
       uniq(`part:${pt.id}`, `enemy ${e.id}`);
       locKey(pt.locName, `part ${pt.id}`);
@@ -128,9 +142,20 @@ export function validateContent() {
     if (e.ai.type === 'weighted' && !Object.keys(e.ai.weights).every((x) => ids.includes(x))) errors.push(`enemy ${e.id} ai weight refs`);
   }
   for (const enc of ENCOUNTERS.values()) {
-    if (!enc.enemies.length || enc.enemies.length > 3) errors.push(`encounter ${enc.id} size`);
+    if (!enc.enemies.length || enc.enemies.length > 3) errors.push(`encounter ${enc.id} size`); // max 3 primary actors
     for (const id of enc.enemies) if (!ENEMY_DEFS.has(id)) errors.push(`encounter ${enc.id} unknown enemy ${id}`);
+    for (const id of enc.enemies) if (ENEMY_DEFS.get(id)?.role === 'support') errors.push(`encounter ${enc.id} lists a support as primary`);
+    for (const k of ['weight', 'difficulty', 'staging', 'context']) if (enc[k] === undefined) errors.push(`encounter ${enc.id} missing ${k}`);
+    locKey(`encounter.${enc.id}.name`, `encounter ${enc.id}`);
   }
+  const normals = [...ENCOUNTERS.values()].filter((e) => e.context === 'normal');
+  const byTier = (t) => normals.filter((e) => e.tier === t).length;
+  if (normals.length !== 16) errors.push(`expected 16 normal encounters, got ${normals.length}`);
+  if (byTier('early') !== 5 || byTier('mid') !== 6 || byTier('late') !== 5) errors.push('normal encounter tiers must be 5/6/5');
+  const sig = normals.map((e) => [...e.enemies].sort().join('+'));
+  if (new Set(sig).size !== sig.length) errors.push('two normal encounters differ only by enemy order');
+  if ([...ENEMY_DEFS.values()].filter((e) => e.role === 'normal').length !== 8) errors.push('Storage Halls needs 8 normal enemies');
+  if (![...ENCOUNTERS.values()].some((e) => e.context === 'elite') || ![...ENCOUNTERS.values()].some((e) => e.context === 'boss')) errors.push('missing elite/boss encounter');
   for (const tier of ['early', 'mid', 'late']) if (![...ENCOUNTERS.values()].some((e) => e.tier === tier)) errors.push(`no ${tier} encounter`);
   for (const s of STATUS_DEFS.values()) { locKey(s.locName, `status ${s.id}`); locKey(s.locDesc, `status ${s.id}`); }
   // materials & cache
@@ -158,6 +183,11 @@ export function validateContent() {
     cards: CARD_DEFS.size,
     tailorCards: [...CARD_DEFS.values()].filter((c) => c.owner === 'tailor').length,
     enemies: ENEMY_DEFS.size,
+    normalEnemies: [...ENEMY_DEFS.values()].filter((e) => e.role === 'normal').length,
+    elites: [...ENEMY_DEFS.values()].filter((e) => e.role === 'elite').length,
+    bosses: [...ENEMY_DEFS.values()].filter((e) => e.role === 'boss').length,
+    supports: [...ENEMY_DEFS.values()].filter((e) => e.role === 'support').length,
+    normalEncounters: [...ENCOUNTERS.values()].filter((e) => e.context === 'normal').length,
     encounters: ENCOUNTERS.size,
     statuses: STATUS_DEFS.size,
     cardArt: CARD_ART_IDS.length,

@@ -3,6 +3,7 @@ import storageHalls from '../../data/enemies/storage_halls.json';
 import { Rng, deriveSeed } from '../core/rng.js';
 
 const SETS = [storageHalls];
+export const BIOME_REWARDS = Object.fromEntries(SETS.map((s) => [s.biome, s.rewards || {}]));
 export const ENEMY_DEFS = new Map();
 export const ENCOUNTERS = new Map();
 for (const s of SETS) {
@@ -27,8 +28,10 @@ export function getMove(enemyDefId, moveId) {
 
 /** Deterministic encounter for a combat room: depends only on (seed, biome, x, y, tier). */
 export function bindEncounter(seed, biome, room) {
-  const pool = [...ENCOUNTERS.values()].filter((e) => e.biome === biome && e.tier === (room.tier || 'early'));
-  if (!pool.length) throw new Error(`No encounter for ${biome}/${room.tier}`);
+  // elite / boss rooms bind their context encounter; normal combat rooms draw from their tier by weight
+  const context = room.kind === 'elite' ? 'elite' : room.kind === 'boss' ? 'boss' : 'normal';
+  const pool = [...ENCOUNTERS.values()].filter((e) => e.biome === biome && (context === 'normal' ? e.context === 'normal' && e.tier === (room.tier || 'early') : e.context === context));
+  if (!pool.length) throw new Error(`No encounter for ${biome}/${context}/${room.tier}`);
   const rng = new Rng(deriveSeed(seed, 'encounter', biome, room.x, room.y));
-  return rng.pick(pool);
+  return rng.weighted(pool, (e) => e.weight || 1);
 }

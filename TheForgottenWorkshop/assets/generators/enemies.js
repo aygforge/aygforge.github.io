@@ -3,6 +3,7 @@
 // targetable part + a generated BROKEN variant of every part layer. Layers share one coordinate
 // space so they stack exactly on the billboard; removed parts simply hide their layer.
 import { makeCanvas, smoothPath, polyPath, ellipsePath, rectPath, paint, strokeLine, stitches, dot, grain, artRng, INK, woodGrain } from './paint.js';
+import { doll, caterpillar, duck, bear, mimic, captain, keeper, tinRecruit, lostTinling, lostBlockling, lostPlush } from './enemiesP4.js';
 
 const P = (pts) => smoothPath(pts);
 
@@ -189,8 +190,22 @@ const ENEMIES = {
   enemy_patched_rabbit: { layers: rabbit, order: ['patch', 'arm', 'eye'], broken: { arm: 'tear', patch: 'tear', eye: 'crack' }, pivot: { arm: [68, 58], patch: [39, 70], eye: [42, 36] } },
   enemy_wooden_sentry: { layers: sentry, order: ['hinge', 'spear', 'shield'], broken: { spear: 'snap', hinge: 'bend', shield: 'crack' }, pivot: { spear: [73, 52], hinge: [50, 69], shield: [26, 60] } },
   enemy_tin_mouse: { layers: mouse, order: ['shell', 'tail', 'key'], broken: { tail: 'bend', key: 'bend', shell: 'dent' }, pivot: { tail: [82, 70], key: [57, 46], shell: [50, 64] } },
+  // Phase 04 roster
+  enemy_button_doll: { layers: doll, order: ['spool', 'arm', 'eyes'], broken: { spool: 'tear', arm: 'bend', eyes: 'crack' }, pivot: { spool: [26, 47], arm: [70, 56], eyes: [50, 34] } },
+  enemy_block_caterpillar: { layers: caterpillar, order: ['rear', 'middle', 'head'], broken: { rear: 'crack', middle: 'crack', head: 'snap' }, pivot: { rear: [21, 69], middle: [46, 62], head: [73, 51] } },
+  enemy_windup_duck: { layers: duck, order: ['feet', 'key', 'beak'], broken: { feet: 'bend', key: 'bend', beak: 'dent' }, pivot: { feet: [50, 88], key: [14, 54], beak: [86, 38] } },
+  enemy_plush_bear: { layers: bear, order: ['chest', 'arm', 'heart'], broken: { chest: 'tear', arm: 'tear', heart: 'tear' }, pivot: { chest: [50, 66], arm: [82, 44], heart: [48, 47] } },
+  enemy_toybox_mimic: { layers: mimic, order: ['lid', 'tongue', 'lock'], broken: { lid: 'crack', tongue: 'bend', lock: 'dent' }, pivot: { lid: [50, 28], tongue: [72, 48], lock: [50, 70] } },
+  enemy_toy_captain: { layers: captain, order: ['drum', 'sword', 'badge'], broken: { drum: 'tear', sword: 'snap', badge: 'dent' }, pivot: { drum: [26, 70], sword: [80, 30], badge: [57, 47] } },
+  enemy_grand_toy_keeper: { layers: keeper, order: ['drawer', 'claw', 'bell', 'core', 'phase2'], overlays: ['phase2'], broken: { drawer: 'crack', claw: 'bend', bell: 'dent', core: 'crack', phase2: 'crack' }, pivot: { drawer: [49, 73], claw: [88, 48], bell: [50, 38], core: [50, 50], phase2: [50, 50] } },
+  enemy_tin_recruit: { layers: { base: tinRecruit }, order: [], broken: {}, pivot: {} },
+  enemy_lost_tinling: { layers: { base: lostTinling }, order: [], broken: {}, pivot: {} },
+  enemy_lost_blockling: { layers: { base: lostBlockling }, order: [], broken: {}, pivot: {} },
+  enemy_lost_plush: { layers: { base: lostPlush }, order: [], broken: {}, pivot: {} },
 };
 export const ENEMY_LAYERS = Object.fromEntries(Object.entries(ENEMIES).map(([k, v]) => [k, v.order.slice()]));
+/** Presentation-only layers (not parts) that start hidden, e.g. the boss Phase 2 overlay. */
+export const ENEMY_OVERLAYS = Object.fromEntries(Object.entries(ENEMIES).map(([k, v]) => [k, (v.overlays || []).slice()]));
 export const ENEMY_SPRITES = [...Object.keys(ENEMIES).map((k) => [k, null]), ['helper_stitch_doll', stitchDoll]];
 
 /** Broken look: deform around a pivot, then cracks/tears only inside the layer's own pixels. */
@@ -224,21 +239,23 @@ function drawBroken(ctx, fn, style, pivot, rng) {
 
 /** Atlas cells: `${art}:base`, `${art}:${layer}`, `${art}:${layer}:broken`, helper. 5x5 grid. */
 export function buildEnemyAtlas(size) {
-  const canvas = makeCanvas(size, size);
-  const ctx = canvas.getContext('2d');
-  const grid = 5;
-  const cell = size / grid;
-  const pad = cell * 0.05;
   const rects = {};
   const jobs = [];
   for (const [art, e] of Object.entries(ENEMIES)) {
     jobs.push([`${art}:base`, (c) => e.layers.base(c)]);
     for (const layer of e.order) {
       jobs.push([`${art}:${layer}`, (c) => e.layers[layer](c)]);
+      if ((e.overlays || []).includes(layer)) continue; // overlays have no broken variant
       jobs.push([`${art}:${layer}:broken`, (c) => drawBroken(c, e.layers[layer], e.broken[layer], e.pivot[layer], artRng(`broken:${art}:${layer}`))]);
     }
   }
   jobs.push(['helper_stitch_doll', stitchDoll]);
+  // One shared atlas texture for every combat actor (one material, batched draw calls).
+  const grid = Math.ceil(Math.sqrt(jobs.length));
+  const canvas = makeCanvas(size, size);
+  const ctx = canvas.getContext('2d');
+  const cell = size / grid;
+  const pad = cell * 0.05;
   jobs.forEach(([id, draw], i) => {
     const cx = (i % grid) * cell, cy = Math.floor(i / grid) * cell;
     // draw each layer in isolation on a scratch canvas so source-atop effects only touch it
@@ -252,7 +269,7 @@ export function buildEnemyAtlas(size) {
     ctx.drawImage(scratch, cx, cy);
     rects[id] = [cx / size, 1 - (cy + cell) / size, (cx + cell) / size, 1 - cy / size];
   });
-  return { canvas, rects, pad: 0.05 };
+  return { canvas, rects, pad: 0.05, cells: jobs.length, grid };
 }
 
 /** Full composite (all parts active) for UI portraits. */
@@ -266,7 +283,7 @@ export function renderEnemySprite(id, px, partStates = {}) {
   e.layers.base(ctx);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const layer of e.order) {
-    const st = partStates[layer] || 'active';
+    const st = partStates[layer] || ((e.overlays || []).includes(layer) ? 'removed' : 'active');
     if (st === 'removed') continue;
     const s2 = makeCanvas(px, px);
     const x = s2.getContext('2d');

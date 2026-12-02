@@ -87,7 +87,7 @@ describe('balance audit: Body Rush vs Part Break vs Dismantle', () => {
       report.decks[deckName] = {};
       for (const strategy of ['body_rush', 'part_break', 'dismantle']) {
         const per = {};
-        for (const enc of ENCOUNTERS.values()) {
+        for (const enc of [...ENCOUNTERS.values()].filter((e) => e.context === 'normal')) { // elite/boss: full-run sims (phase04)
           const rs = Array.from({ length: N }, (_, i) => simulate(enc.id, `BAL3-${enc.id}-${i}`, strategy, extra));
           const wins = rs.filter((r) => r.win);
           const avg = (k, set = rs) => +(set.reduce((n, r) => n + r[k], 0) / Math.max(1, set.length)).toFixed(2);

@@ -6,6 +6,8 @@ import { getEnemyDef } from '../enemies/enemyRegistry.js';
 export const WEAKNESS_MULT = 1.25;
 export const EXPOSED_MULT = 1.5;
 export const DAMAGE_TYPES = ['cut', 'impact', 'mechanical', 'neutral'];
+export const MODIFIER_TYPES = ['damageDelta', 'hitsDelta', 'blockDelta', 'disableMove', 'statusDelta', 'removeStatus', 'bodyDamageTakenMult',
+  'damageSet', 'cooldownSet', 'cooldownDelta', 'resourceMaxDelta', 'resourceGainSet', 'resourceGainDelta', 'clearFlag'];
 
 export function partDef(enemyDefId, partId) {
   const p = (getEnemyDef(enemyDefId).parts || []).find((x) => x.id === partId);
@@ -63,9 +65,12 @@ export function effectiveMoveEffects(enemy, move) {
       if (m.type === 'hitsDelta' && e.op === 'damage') out.hits = Math.max(1, (out.hits || 1) + m.value);
       if (m.type === 'blockDelta' && e.op === 'block') out.amount = Math.max(0, out.amount + m.value);
       if (m.type === 'statusDelta' && e.op === 'applyStatus' && e.status === m.status) out.stacks = Math.max(0, out.stacks + m.value);
+      if (m.type === 'damageSet' && e.op === 'damage') out.amount = m.value;
+      if (m.type === 'resourceGainSet' && e.op === 'gainResource' && e.resource === m.resource) out.amount = m.value;
+      if (m.type === 'resourceGainDelta' && e.op === 'gainResource' && e.resource === m.resource) out.amount = Math.max(0, out.amount + m.value);
     }
     return out;
-  }).filter((e) => !(e.op === 'applyStatus' && e.stacks === 0));
+  }).filter((e) => !(e.op === 'applyStatus' && e.stacks === 0) && !(e.op === 'gainResource' && e.amount === 0));
 }
 
 /** Pure calculation shared by resolution and drag preview. */

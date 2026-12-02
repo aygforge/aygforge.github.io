@@ -839,6 +839,2795 @@
     }
    ],
    "locName": "enemy.tin_mouse.name"
+  },
+  {
+   "id": "button_doll",
+   "role": "normal",
+   "baseHP": 34,
+   "baseBlock": 0,
+   "art": "enemy_button_doll",
+   "size": [
+    1.0,
+    1.45
+   ],
+   "silhouette": "ragdoll_needle",
+   "moves": [
+    {
+     "id": "needle_jab",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 4,
+       "type": "cut",
+       "target": "player",
+       "hits": 2
+      }
+     ]
+    },
+    {
+     "id": "stitch_shut",
+     "effects": [
+      {
+       "op": "applyStatus",
+       "status": "slack",
+       "stacks": 2,
+       "target": "player"
+      },
+      {
+       "op": "addCard",
+       "card": "st_tangle",
+       "pile": "discard",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "unpick_guard",
+     "effects": [
+      {
+       "op": "reduceBlock",
+       "amount": 8,
+       "target": "player"
+      },
+      {
+       "op": "damage",
+       "amount": 7,
+       "type": "cut",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "mend_self",
+     "effects": [
+      {
+       "op": "repairPart",
+       "amount": 3
+      },
+      {
+       "op": "block",
+       "amount": 7,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "flail",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 5,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "weighted",
+    "first": "stitch_shut",
+    "weights": {
+     "needle_jab": 3,
+     "stitch_shut": 2,
+     "unpick_guard": 3,
+     "mend_self": 1
+    },
+    "maxRepeat": {
+     "needle_jab": 2,
+     "stitch_shut": 1,
+     "unpick_guard": 1,
+     "mend_self": 1
+    },
+    "fallback": "flail"
+   },
+   "parts": [
+    {
+     "id": "doll_spool",
+     "durability": 8,
+     "dismantle": 8,
+     "weak": "mechanical",
+     "layer": "spool",
+     "broken": [
+      {
+       "type": "blockDelta",
+       "move": "mend_self",
+       "value": -4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "mend_self"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "cloth",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "mechanism",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.doll_spool.name",
+     "hitRegion": {
+      "x": 14,
+      "y": 32,
+      "w": 22,
+      "h": 28
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "doll_arm",
+     "durability": 10,
+     "dismantle": 9,
+     "weak": "cut",
+     "layer": "arm",
+     "broken": [
+      {
+       "type": "hitsDelta",
+       "move": "needle_jab",
+       "value": -1
+      },
+      {
+       "type": "damageDelta",
+       "move": "unpick_guard",
+       "value": -3
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "needle_jab"
+      },
+      {
+       "type": "disableMove",
+       "move": "unpick_guard"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "cloth",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.doll_arm.name",
+     "hitRegion": {
+      "x": 58,
+      "y": 40,
+      "w": 28,
+      "h": 30
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "doll_eyes",
+     "durability": 6,
+     "dismantle": 7,
+     "weak": "impact",
+     "layer": "eyes",
+     "broken": [
+      {
+       "type": "statusDelta",
+       "move": "stitch_shut",
+       "status": "slack",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "stitch_shut"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "ornament",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "ornament",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.doll_eyes.name",
+     "hitRegion": {
+      "x": 35,
+      "y": 27,
+      "w": 30,
+      "h": 14
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "cloth",
+         "quality": "damaged",
+         "qty": 2
+        }
+       ],
+       "weight": 3
+      },
+      {
+       "items": [
+        {
+         "material": "cloth",
+         "quality": "damaged",
+         "qty": 1
+        },
+        {
+         "material": "ornament",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 2
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "locName": "enemy.button_doll.name",
+   "sfx": "button_doll"
+  },
+  {
+   "id": "block_caterpillar",
+   "role": "normal",
+   "baseHP": 42,
+   "baseBlock": 0,
+   "art": "enemy_block_caterpillar",
+   "size": [
+    1.5,
+    1.25
+   ],
+   "silhouette": "segmented_blocks",
+   "moves": [
+    {
+     "id": "segment_roll",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 3,
+       "type": "impact",
+       "target": "player",
+       "hits": 3
+      }
+     ]
+    },
+    {
+     "id": "curl_up",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 10,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "headbutt",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 11,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "stack_up",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 6,
+       "target": "self"
+      },
+      {
+       "op": "applyStatus",
+       "status": "taut",
+       "stacks": 1,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "nudge",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 6,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "cycle",
+    "order": [
+     "curl_up",
+     "segment_roll",
+     "headbutt",
+     "stack_up"
+    ],
+    "start": "random",
+    "fallback": "nudge"
+   },
+   "parts": [
+    {
+     "id": "cat_rear",
+     "durability": 10,
+     "dismantle": 9,
+     "weak": "cut",
+     "layer": "rear",
+     "broken": [
+      {
+       "type": "blockDelta",
+       "move": "curl_up",
+       "value": -4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "stack_up"
+      },
+      {
+       "type": "bodyDamageTakenMult",
+       "value": 1.25
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "wood",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 2
+       }
+      ],
+      "pristine": [
+       {
+        "material": "wood",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.cat_rear.name",
+     "hitRegion": {
+      "x": 6,
+      "y": 54,
+      "w": 30,
+      "h": 30
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "cat_middle",
+     "durability": 14,
+     "dismantle": 12,
+     "weak": "impact",
+     "layer": "middle",
+     "broken": [
+      {
+       "type": "hitsDelta",
+       "move": "segment_roll",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "curl_up"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "wood",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 2
+       }
+      ],
+      "pristine": [
+       {
+        "material": "wood",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.cat_middle.name",
+     "hitRegion": {
+      "x": 31,
+      "y": 44,
+      "w": 31,
+      "h": 36
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "cat_head",
+     "durability": 12,
+     "dismantle": 10,
+     "weak": "impact",
+     "layer": "head",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "headbutt",
+       "value": -4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "headbutt"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "wood",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.cat_head.name",
+     "hitRegion": {
+      "x": 56,
+      "y": 18,
+      "w": 36,
+      "h": 50
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "wood",
+         "quality": "damaged",
+         "qty": 2
+        }
+       ],
+       "weight": 3
+      },
+      {
+       "items": [
+        {
+         "material": "wood",
+         "quality": "damaged",
+         "qty": 1
+        },
+        {
+         "material": "stuffing",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 2
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "locName": "enemy.block_caterpillar.name",
+   "sfx": "block_caterpillar"
+  },
+  {
+   "id": "windup_duck",
+   "role": "normal",
+   "baseHP": 36,
+   "baseBlock": 0,
+   "art": "enemy_windup_duck",
+   "size": [
+    1.2,
+    1.3
+   ],
+   "silhouette": "tin_duck_key",
+   "moves": [
+    {
+     "id": "wind_up",
+     "effects": [
+      {
+       "op": "setFlag",
+       "flag": "wound"
+      },
+      {
+       "op": "block",
+       "amount": 5,
+       "target": "self"
+      }
+     ],
+     "telegraph": "wound"
+    },
+    {
+     "id": "release",
+     "when": [
+      {
+       "flag": "wound"
+      }
+     ],
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 17,
+       "type": "impact",
+       "target": "player"
+      },
+      {
+       "op": "clearFlag",
+       "flag": "wound"
+      }
+     ]
+    },
+    {
+     "id": "peck",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 7,
+       "type": "cut",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "waddle",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 3,
+       "type": "mechanical",
+       "target": "player",
+       "hits": 2
+      },
+      {
+       "op": "applyStatus",
+       "status": "frayed",
+       "stacks": 1,
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "flap",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 5,
+       "type": "impact",
+       "target": "player"
+      },
+      {
+       "op": "clearFlag",
+       "flag": "wound"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "priority",
+    "rules": [
+     {
+      "move": "release",
+      "when": [
+       {
+        "flag": "wound"
+       }
+      ]
+     },
+     {
+      "move": "wind_up",
+      "when": [
+       {
+        "turnModulo": {
+         "every": 3,
+         "offset": 0
+        }
+       }
+      ]
+     },
+     {
+      "move": "peck",
+      "when": [
+       {
+        "turnModulo": {
+         "every": 3,
+         "offset": 2
+        }
+       }
+      ]
+     },
+     {
+      "move": "waddle"
+     }
+    ],
+    "fallback": "flap"
+   },
+   "parts": [
+    {
+     "id": "duck_key",
+     "durability": 7,
+     "dismantle": 7,
+     "weak": "mechanical",
+     "layer": "key",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "release",
+       "value": -6
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "wind_up"
+      },
+      {
+       "type": "disableMove",
+       "move": "release"
+      },
+      {
+       "type": "clearFlag",
+       "flag": "wound"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "mechanism",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "mechanism",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.duck_key.name",
+     "hitRegion": {
+      "x": 0,
+      "y": 36,
+      "w": 26,
+      "h": 34
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "duck_beak",
+     "durability": 9,
+     "dismantle": 8,
+     "weak": "impact",
+     "layer": "beak",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "peck",
+       "value": -3
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "peck"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.duck_beak.name",
+     "hitRegion": {
+      "x": 74,
+      "y": 28,
+      "w": 24,
+      "h": 16
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "duck_feet",
+     "durability": 8,
+     "dismantle": 9,
+     "weak": "mechanical",
+     "layer": "feet",
+     "broken": [
+      {
+       "type": "hitsDelta",
+       "move": "waddle",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "waddle"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "mechanism",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.duck_feet.name",
+     "hitRegion": {
+      "x": 30,
+      "y": 74,
+      "w": 44,
+      "h": 24
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "metal",
+         "quality": "damaged",
+         "qty": 2
+        }
+       ],
+       "weight": 3
+      },
+      {
+       "items": [
+        {
+         "material": "metal",
+         "quality": "damaged",
+         "qty": 1
+        },
+        {
+         "material": "mechanism",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 2
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "locName": "enemy.windup_duck.name",
+   "sfx": "windup_duck"
+  },
+  {
+   "id": "plush_bear",
+   "role": "normal",
+   "baseHP": 52,
+   "baseBlock": 0,
+   "art": "enemy_plush_bear",
+   "size": [
+    1.35,
+    1.7
+   ],
+   "silhouette": "big_plush",
+   "moves": [
+    {
+     "id": "maul",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 14,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "soft_guard",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 14,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "bear_hug",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 8,
+       "type": "impact",
+       "target": "player"
+      },
+      {
+       "op": "applyStatus",
+       "status": "frayed",
+       "stacks": 1,
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "restuff",
+     "effects": [
+      {
+       "op": "heal",
+       "amount": 6,
+       "target": "self"
+      },
+      {
+       "op": "block",
+       "amount": 4,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "paw",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 7,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "weighted",
+    "first": "soft_guard",
+    "weights": {
+     "maul": 3,
+     "soft_guard": 2,
+     "bear_hug": 2,
+     "restuff": 1
+    },
+    "maxRepeat": {
+     "maul": 1,
+     "soft_guard": 1,
+     "bear_hug": 1,
+     "restuff": 1
+    },
+    "fallback": "paw"
+   },
+   "parts": [
+    {
+     "id": "bear_chest",
+     "durability": 16,
+     "dismantle": 12,
+     "weak": "cut",
+     "layer": "chest",
+     "broken": [
+      {
+       "type": "blockDelta",
+       "move": "soft_guard",
+       "value": -6
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "soft_guard"
+      },
+      {
+       "type": "bodyDamageTakenMult",
+       "value": 1.25
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "stuffing",
+        "quality": "damaged",
+        "qty": 2
+       }
+      ],
+      "removed": [
+       {
+        "material": "stuffing",
+        "quality": "intact",
+        "qty": 2
+       },
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "stuffing",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "stuffing",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.bear_chest.name",
+     "hitRegion": {
+      "x": 33,
+      "y": 50,
+      "w": 35,
+      "h": 34
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "bear_arm",
+     "durability": 12,
+     "dismantle": 10,
+     "weak": "cut",
+     "layer": "arm",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "maul",
+       "value": -5
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "maul"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "cloth",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "stuffing",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "cloth",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "stuffing",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.bear_arm.name",
+     "hitRegion": {
+      "x": 66,
+      "y": 22,
+      "w": 34,
+      "h": 42
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "bear_heart",
+     "durability": 8,
+     "dismantle": 10,
+     "weak": "impact",
+     "layer": "heart",
+     "broken": [
+      {
+       "type": "disableMove",
+       "move": "restuff"
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "restuff"
+      },
+      {
+       "type": "damageDelta",
+       "move": "bear_hug",
+       "value": -3
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "ornament",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "ornament",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.bear_heart.name",
+     "hitRegion": {
+      "x": 40,
+      "y": 40,
+      "w": 16,
+      "h": 16
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "stuffing",
+         "quality": "damaged",
+         "qty": 2
+        },
+        {
+         "material": "cloth",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 3
+      },
+      {
+       "items": [
+        {
+         "material": "stuffing",
+         "quality": "damaged",
+         "qty": 3
+        }
+       ],
+       "weight": 2
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "locName": "enemy.plush_bear.name",
+   "sfx": "plush_bear"
+  },
+  {
+   "id": "toybox_mimic",
+   "role": "normal",
+   "baseHP": 44,
+   "baseBlock": 0,
+   "art": "enemy_toybox_mimic",
+   "size": [
+    1.3,
+    1.4
+   ],
+   "silhouette": "toy_chest",
+   "moves": [
+    {
+     "id": "lock_tight",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 9,
+       "target": "self"
+      },
+      {
+       "op": "securePart",
+       "part": "mimic_lock"
+      },
+      {
+       "op": "clearFlag",
+       "flag": "lid_open"
+      }
+     ]
+    },
+    {
+     "id": "creak_open",
+     "effects": [
+      {
+       "op": "setFlag",
+       "flag": "lid_open"
+      },
+      {
+       "op": "applyStatus",
+       "status": "taut",
+       "stacks": 1,
+       "target": "self"
+      }
+     ],
+     "telegraph": "lid_open"
+    },
+    {
+     "id": "spring_bite",
+     "when": [
+      {
+       "flag": "lid_open"
+      }
+     ],
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 13,
+       "type": "cut",
+       "target": "player"
+      },
+      {
+       "op": "clearFlag",
+       "flag": "lid_open"
+      }
+     ]
+    },
+    {
+     "id": "toy_barrage",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 3,
+       "type": "impact",
+       "target": "player",
+       "hits": 3
+      },
+      {
+       "op": "addCard",
+       "card": "st_tangle",
+       "pile": "discard",
+       "count": 1
+      }
+     ]
+    },
+    {
+     "id": "snap_shut",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 12,
+       "target": "self"
+      },
+      {
+       "op": "clearFlag",
+       "flag": "lid_open"
+      }
+     ]
+    },
+    {
+     "id": "rattle_lid",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 6,
+       "type": "impact",
+       "target": "player"
+      },
+      {
+       "op": "clearFlag",
+       "flag": "lid_open"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "priority",
+    "rules": [
+     {
+      "move": "spring_bite",
+      "when": [
+       {
+        "flag": "lid_open"
+       }
+      ]
+     },
+     {
+      "move": "lock_tight",
+      "when": [
+       {
+        "turnModulo": {
+         "every": 4,
+         "offset": 0
+        }
+       }
+      ]
+     },
+     {
+      "move": "creak_open",
+      "when": [
+       {
+        "turnModulo": {
+         "every": 4,
+         "offset": 1
+        }
+       }
+      ]
+     },
+     {
+      "move": "toy_barrage",
+      "when": [
+       {
+        "turnModulo": {
+         "every": 4,
+         "offset": 3
+        }
+       }
+      ]
+     },
+     {
+      "move": "snap_shut"
+     }
+    ],
+    "fallback": "rattle_lid"
+   },
+   "parts": [
+    {
+     "id": "mimic_lid",
+     "durability": 14,
+     "dismantle": 11,
+     "weak": "impact",
+     "layer": "lid",
+     "broken": [
+      {
+       "type": "blockDelta",
+       "move": "snap_shut",
+       "value": -6
+      },
+      {
+       "type": "blockDelta",
+       "move": "lock_tight",
+       "value": -4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "snap_shut"
+      },
+      {
+       "type": "bodyDamageTakenMult",
+       "value": 1.25
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "wood",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 2
+       }
+      ],
+      "pristine": [
+       {
+        "material": "wood",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.mimic_lid.name",
+     "hitRegion": {
+      "x": 12,
+      "y": 12,
+      "w": 76,
+      "h": 30
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "mimic_tongue",
+     "durability": 9,
+     "dismantle": 8,
+     "weak": "cut",
+     "layer": "tongue",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "spring_bite",
+       "value": -5
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "spring_bite"
+      },
+      {
+       "type": "clearFlag",
+       "flag": "lid_open"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "mechanism",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.mimic_tongue.name",
+     "hitRegion": {
+      "x": 52,
+      "y": 36,
+      "w": 48,
+      "h": 20
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "mimic_lock",
+     "durability": 8,
+     "dismantle": 10,
+     "weak": "mechanical",
+     "layer": "lock",
+     "broken": [
+      {
+       "type": "hitsDelta",
+       "move": "toy_barrage",
+       "value": -1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "lock_tight"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.mimic_lock.name",
+     "hitRegion": {
+      "x": 40,
+      "y": 56,
+      "w": 20,
+      "h": 24
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "wood",
+         "quality": "damaged",
+         "qty": 1
+        },
+        {
+         "material": "ornament",
+         "quality": "damaged",
+         "qty": 1
+        }
+       ],
+       "weight": 3
+      },
+      {
+       "items": [
+        {
+         "material": "wood",
+         "quality": "damaged",
+         "qty": 2
+        }
+       ],
+       "weight": 2
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "locName": "enemy.toybox_mimic.name",
+   "sfx": "toybox_mimic"
+  },
+  {
+   "id": "tin_recruit",
+   "role": "support",
+   "baseHP": 14,
+   "baseBlock": 0,
+   "art": "enemy_tin_recruit",
+   "size": [
+    0.8,
+    1.05
+   ],
+   "silhouette": "tin_recruit",
+   "moves": [
+    {
+     "id": "recruit_jab",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 4,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "recruit_guard",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 3,
+       "target": "summoner"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "priority",
+    "rules": [
+     {
+      "move": "recruit_guard",
+      "when": [
+       {
+        "turnModulo": {
+         "every": 2,
+         "offset": 1
+        }
+       }
+      ]
+     },
+     {
+      "move": "recruit_jab"
+     }
+    ],
+    "fallback": "recruit_jab"
+   },
+   "parts": [],
+   "loot": null,
+   "locName": "enemy.tin_recruit.name",
+   "sfx": "tin_recruit",
+   "immediateMove": "recruit_jab"
+  },
+  {
+   "id": "lost_tinling",
+   "role": "support",
+   "baseHP": 12,
+   "baseBlock": 0,
+   "art": "enemy_lost_tinling",
+   "size": [
+    0.75,
+    0.9
+   ],
+   "silhouette": "lost_tinling",
+   "moves": [
+    {
+     "id": "tinker",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 3,
+       "type": "mechanical",
+       "target": "player",
+       "hits": 2
+      },
+      {
+       "op": "repairPart",
+       "amount": 1,
+       "scope": "allies"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "priority",
+    "rules": [
+     {
+      "move": "tinker"
+     }
+    ],
+    "fallback": "tinker"
+   },
+   "parts": [],
+   "loot": null,
+   "locName": "enemy.lost_tinling.name",
+   "sfx": "lost_tinling",
+   "immediateMove": "tinker"
+  },
+  {
+   "id": "lost_blockling",
+   "role": "support",
+   "baseHP": 18,
+   "baseBlock": 0,
+   "art": "enemy_lost_blockling",
+   "size": [
+    0.8,
+    0.95
+   ],
+   "silhouette": "lost_blockling",
+   "moves": [
+    {
+     "id": "brick_up",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 5,
+       "target": "primary_ally"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "priority",
+    "rules": [
+     {
+      "move": "brick_up"
+     }
+    ],
+    "fallback": "brick_up"
+   },
+   "parts": [],
+   "loot": null,
+   "locName": "enemy.lost_blockling.name",
+   "sfx": "lost_blockling",
+   "immediateMove": "brick_up"
+  },
+  {
+   "id": "lost_plush",
+   "role": "support",
+   "baseHP": 16,
+   "baseBlock": 0,
+   "art": "enemy_lost_plush",
+   "size": [
+    0.8,
+    1.0
+   ],
+   "silhouette": "lost_plush",
+   "moves": [
+    {
+     "id": "plush_swat",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 5,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "priority",
+    "rules": [
+     {
+      "move": "plush_swat"
+     }
+    ],
+    "fallback": "plush_swat"
+   },
+   "parts": [],
+   "loot": null,
+   "locName": "enemy.lost_plush.name",
+   "sfx": "lost_plush",
+   "immediateMove": "plush_swat",
+   "onDefeat": [
+    {
+     "op": "block",
+     "amount": 3,
+     "target": "primary_ally"
+    }
+   ]
+  },
+  {
+   "id": "toy_captain",
+   "role": "elite",
+   "baseHP": 86,
+   "baseBlock": 8,
+   "art": "enemy_toy_captain",
+   "size": [
+    1.25,
+    1.85
+   ],
+   "silhouette": "tin_officer",
+   "moves": [
+    {
+     "id": "summon_recruit",
+     "cooldown": 3,
+     "effects": [
+      {
+       "op": "summonSupport",
+       "support": "tin_recruit"
+      }
+     ]
+    },
+    {
+     "id": "command",
+     "cooldown": 2,
+     "when": [
+      {
+       "alliesAlive": 1
+      }
+     ],
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 12,
+       "type": "impact",
+       "target": "player"
+      },
+      {
+       "op": "commandAllies"
+      }
+     ]
+    },
+    {
+     "id": "saber_slash",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 10,
+       "type": "cut",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "parade_guard",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 10,
+       "target": "self"
+      },
+      {
+       "op": "applyStatus",
+       "status": "taut",
+       "stacks": 1,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "pommel_strike",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 7,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "priority",
+    "rules": [
+     {
+      "move": "summon_recruit",
+      "when": [
+       {
+        "supportsBelowCap": true
+       }
+      ]
+     },
+     {
+      "move": "command"
+     },
+     {
+      "move": "saber_slash",
+      "when": [
+       {
+        "turnModulo": {
+         "every": 2,
+         "offset": 0
+        }
+       }
+      ]
+     },
+     {
+      "move": "parade_guard"
+     }
+    ],
+    "fallback": "pommel_strike"
+   },
+   "parts": [
+    {
+     "id": "captain_drum",
+     "durability": 12,
+     "dismantle": 11,
+     "weak": "cut",
+     "layer": "drum",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "command",
+       "value": -4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "command"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "cloth",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "cloth",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "cloth",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.captain_drum.name",
+     "hitRegion": {
+      "x": 10,
+      "y": 54,
+      "w": 32,
+      "h": 30
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "captain_sword",
+     "durability": 10,
+     "dismantle": 10,
+     "weak": "impact",
+     "layer": "sword",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "saber_slash",
+       "value": -4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "saber_slash"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 2
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.captain_sword.name",
+     "hitRegion": {
+      "x": 62,
+      "y": 0,
+      "w": 36,
+      "h": 54
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "captain_badge",
+     "durability": 8,
+     "dismantle": 9,
+     "weak": "mechanical",
+     "layer": "badge",
+     "broken": [
+      {
+       "type": "cooldownDelta",
+       "move": "summon_recruit",
+       "value": 1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "summon_recruit"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "ornament",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "ornament",
+        "quality": "pristine",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.captain_badge.name",
+     "hitRegion": {
+      "x": 49,
+      "y": 37,
+      "w": 16,
+      "h": 18
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
+   "loot": {
+    "body": {
+     "picks": 1,
+     "entries": [
+      {
+       "items": [
+        {
+         "material": "metal",
+         "quality": "intact",
+         "qty": 1
+        },
+        {
+         "material": "cloth",
+         "quality": "intact",
+         "qty": 1
+        }
+       ],
+       "weight": 1
+      }
+     ]
+    },
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "locName": "enemy.toy_captain.name",
+   "sfx": "toy_captain",
+   "supportCap": 2
+  },
+  {
+   "id": "grand_toy_keeper",
+   "role": "boss",
+   "baseHP": 220,
+   "baseBlock": 15,
+   "art": "enemy_grand_toy_keeper",
+   "size": [
+    2.2,
+    2.55
+   ],
+   "silhouette": "keeper_cabinet",
+   "moves": [
+    {
+     "id": "bell_summon",
+     "cooldown": 3,
+     "effects": [
+      {
+       "op": "summonSupport",
+       "sequence": [
+        "lost_tinling",
+        "lost_blockling",
+        "lost_plush"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "drawer_collect",
+     "effects": [
+      {
+       "op": "gainResource",
+       "resource": "collection",
+       "amount": 2
+      },
+      {
+       "op": "block",
+       "amount": 8,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "sorting_claw",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 13,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "keeper_stomp",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 9,
+       "type": "impact",
+       "target": "player"
+      }
+     ]
+    },
+    {
+     "id": "perfect_order_prepare",
+     "when": [
+      {
+       "notFlag": "perfect_order"
+      }
+     ],
+     "telegraph": "perfect_order",
+     "effects": [
+      {
+       "op": "setFlag",
+       "flag": "perfect_order"
+      },
+      {
+       "op": "block",
+       "amount": 12,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "perfect_order_execute",
+     "when": [
+      {
+       "flag": "perfect_order"
+      }
+     ],
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 26,
+       "type": "impact",
+       "target": "player"
+      },
+      {
+       "op": "spendResource",
+       "resource": "collection",
+       "amount": "all"
+      },
+      {
+       "op": "clearFlag",
+       "flag": "perfect_order"
+      }
+     ]
+    },
+    {
+     "id": "reassemble",
+     "cooldown": 3,
+     "effects": [
+      {
+       "op": "repairPart",
+       "amount": 3
+      },
+      {
+       "op": "gainResource",
+       "resource": "collection",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "support_absorb",
+     "cooldown": 2,
+     "effects": [
+      {
+       "op": "interceptor",
+       "priority": [
+        "lost_blockling",
+        "lost_plush",
+        "lost_tinling"
+       ]
+      },
+      {
+       "op": "block",
+       "amount": 6,
+       "target": "self"
+      }
+     ]
+    },
+    {
+     "id": "scatter_sweep",
+     "fallbackOnly": true,
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 5,
+       "type": "impact",
+       "target": "player",
+       "hits": 3
+      }
+     ]
+    }
+   ],
+   "ai": {
+    "type": "priority",
+    "phases": {
+     "1": [
+      {
+       "move": "bell_summon",
+       "when": [
+        {
+         "canSummon": [
+          "lost_tinling",
+          "lost_blockling",
+          "lost_plush"
+         ]
+        }
+       ]
+      },
+      {
+       "move": "drawer_collect",
+       "when": [
+        {
+         "turnModulo": {
+          "every": 2,
+          "offset": 1
+         }
+        }
+       ]
+      },
+      {
+       "move": "sorting_claw"
+      }
+     ],
+     "2": [
+      {
+       "move": "perfect_order_execute",
+       "when": [
+        {
+         "flag": "perfect_order"
+        }
+       ]
+      },
+      {
+       "move": "perfect_order_prepare",
+       "when": [
+        {
+         "resourceAtMax": "collection"
+        }
+       ]
+      },
+      {
+       "move": "reassemble",
+       "when": [
+        {
+         "selfDamagedActivePart": true
+        }
+       ]
+      },
+      {
+       "move": "support_absorb",
+       "when": [
+        {
+         "allyOfDef": [
+          "lost_tinling",
+          "lost_blockling",
+          "lost_plush"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "phaseFallback": {
+     "1": "keeper_stomp",
+     "2": "scatter_sweep"
+    },
+    "fallback": "keeper_stomp"
+   },
+   "parts": [
+    {
+     "id": "keeper_claw",
+     "durability": 12,
+     "dismantle": 10,
+     "weak": "impact",
+     "layer": "claw",
+     "broken": [
+      {
+       "type": "damageDelta",
+       "move": "sorting_claw",
+       "value": -4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "sorting_claw"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 2
+       },
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.keeper_claw.name",
+     "hitRegion": {
+      "x": 74,
+      "y": 28,
+      "w": 26,
+      "h": 44
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "keeper_drawer",
+     "durability": 14,
+     "dismantle": 12,
+     "weak": "mechanical",
+     "layer": "drawer",
+     "broken": [
+      {
+       "type": "resourceGainSet",
+       "move": "drawer_collect",
+       "resource": "collection",
+       "value": 1
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "drawer_collect"
+      },
+      {
+       "type": "resourceMaxDelta",
+       "resource": "collection",
+       "value": -2
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "wood",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 2
+       },
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "wood",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "wood",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.keeper_drawer.name",
+     "hitRegion": {
+      "x": 28,
+      "y": 60,
+      "w": 42,
+      "h": 24
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "keeper_bell",
+     "durability": 8,
+     "dismantle": 11,
+     "weak": "impact",
+     "layer": "bell",
+     "broken": [
+      {
+       "type": "cooldownSet",
+       "move": "bell_summon",
+       "value": 4
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "bell_summon"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "metal",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "metal",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "metal",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.keeper_bell.name",
+     "hitRegion": {
+      "x": 30,
+      "y": 26,
+      "w": 40,
+      "h": 20
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    },
+    {
+     "id": "keeper_core",
+     "durability": 16,
+     "dismantle": 14,
+     "weak": "mechanical",
+     "layer": "core",
+     "broken": [
+      {
+       "type": "damageSet",
+       "move": "perfect_order_execute",
+       "value": 16
+      }
+     ],
+     "removed": [
+      {
+       "type": "disableMove",
+       "move": "perfect_order_prepare"
+      },
+      {
+       "type": "disableMove",
+       "move": "perfect_order_execute"
+      },
+      {
+       "type": "clearFlag",
+       "flag": "perfect_order"
+      }
+     ],
+     "loot": {
+      "broken": [
+       {
+        "material": "mechanism",
+        "quality": "damaged",
+        "qty": 1
+       }
+      ],
+      "removed": [
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 2
+       },
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ],
+      "pristine": [
+       {
+        "material": "mechanism",
+        "quality": "pristine",
+        "qty": 1
+       },
+       {
+        "material": "mechanism",
+        "quality": "intact",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "quality": "intact",
+        "qty": 1
+       }
+      ]
+     },
+     "locName": "part.keeper_core.name",
+     "hitRegion": {
+      "x": 40,
+      "y": 41,
+      "w": 20,
+      "h": 19
+     },
+     "targetRestrictions": {
+      "whileAlive": true,
+      "notRemoved": true
+     },
+     "removableWhenBroken": true
+    }
+   ],
+   "loot": {
+    "body": null,
+    "pristineRule": "removed_while_exposed_never_broken"
+   },
+   "locName": "enemy.grand_toy_keeper.name",
+   "sfx": "grand_toy_keeper",
+   "supportCap": 2,
+   "resources": {
+    "collection": {
+     "start": 0,
+     "max": 6
+    }
+   },
+   "phases": [
+    {
+     "id": 2,
+     "when": {
+      "hpPctLte": 50
+     },
+     "onEnter": []
+    }
+   ],
+   "overlayByPhase": {
+    "2": [
+     "phase2"
+    ]
+   }
   }
  ],
  "encounters": [
@@ -847,14 +3636,24 @@
    "tier": "early",
    "enemies": [
     "patched_rabbit"
-   ]
+   ],
+   "weight": 1,
+   "difficulty": 1,
+   "staging": "line",
+   "context": "normal",
+   "theme": "lone fast attacker"
   },
   {
    "id": "sh_e02",
    "tier": "early",
    "enemies": [
     "wooden_sentry"
-   ]
+   ],
+   "weight": 1,
+   "difficulty": 1,
+   "staging": "line",
+   "context": "normal",
+   "theme": "defensive sentry"
   },
   {
    "id": "sh_e03",
@@ -862,7 +3661,12 @@
    "enemies": [
     "tin_mouse",
     "tin_mouse"
-   ]
+   ],
+   "weight": 1,
+   "difficulty": 1,
+   "staging": "line",
+   "context": "normal",
+   "theme": "two light mice"
   },
   {
    "id": "sh_m01",
@@ -870,7 +3674,12 @@
    "enemies": [
     "patched_rabbit",
     "tin_mouse"
-   ]
+   ],
+   "weight": 1,
+   "difficulty": 2,
+   "staging": "line",
+   "context": "normal",
+   "theme": "speed + attrition"
   },
   {
    "id": "sh_m02",
@@ -878,7 +3687,12 @@
    "enemies": [
     "tin_mouse",
     "wooden_sentry"
-   ]
+   ],
+   "weight": 1,
+   "difficulty": 2,
+   "staging": "line",
+   "context": "normal",
+   "theme": "mice behind a shield"
   },
   {
    "id": "sh_l01",
@@ -887,7 +3701,12 @@
     "tin_mouse",
     "patched_rabbit",
     "tin_mouse"
-   ]
+   ],
+   "weight": 1,
+   "difficulty": 3,
+   "staging": "line",
+   "context": "normal",
+   "theme": "swarm around a rabbit"
   },
   {
    "id": "sh_l02",
@@ -896,7 +3715,204 @@
     "patched_rabbit",
     "wooden_sentry",
     "tin_mouse"
-   ]
+   ],
+   "weight": 1,
+   "difficulty": 3,
+   "staging": "line",
+   "context": "normal",
+   "theme": "mixed patrol"
+  },
+  {
+   "id": "sh_e04",
+   "tier": "early",
+   "enemies": [
+    "button_doll"
+   ],
+   "weight": 1,
+   "difficulty": 1,
+   "staging": "line",
+   "context": "normal",
+   "theme": "status and guard break"
+  },
+  {
+   "id": "sh_e05",
+   "tier": "early",
+   "enemies": [
+    "windup_duck"
+   ],
+   "weight": 1,
+   "difficulty": 1,
+   "staging": "line",
+   "context": "normal",
+   "theme": "telegraphed wind-up release"
+  },
+  {
+   "id": "sh_m03",
+   "tier": "mid",
+   "enemies": [
+    "block_caterpillar"
+   ],
+   "weight": 1,
+   "difficulty": 2,
+   "staging": "line",
+   "context": "normal",
+   "theme": "heavy segmented guard"
+  },
+  {
+   "id": "sh_m04",
+   "tier": "mid",
+   "enemies": [
+    "toybox_mimic"
+   ],
+   "weight": 1,
+   "difficulty": 2,
+   "staging": "line",
+   "context": "normal",
+   "theme": "lid cycle ambush"
+  },
+  {
+   "id": "sh_m05",
+   "tier": "mid",
+   "enemies": [
+    "button_doll",
+    "tin_mouse"
+   ],
+   "weight": 1,
+   "difficulty": 2,
+   "staging": "line",
+   "context": "normal",
+   "theme": "slack + tangles deck clog"
+  },
+  {
+   "id": "sh_m06",
+   "tier": "mid",
+   "enemies": [
+    "windup_duck",
+    "patched_rabbit"
+   ],
+   "weight": 1,
+   "difficulty": 2,
+   "staging": "line",
+   "context": "normal",
+   "theme": "burst turn on a timer"
+  },
+  {
+   "id": "sh_l03",
+   "tier": "late",
+   "enemies": [
+    "plush_bear",
+    "button_doll"
+   ],
+   "weight": 1,
+   "difficulty": 3,
+   "staging": "line",
+   "context": "normal",
+   "theme": "tank with a guard-breaker"
+  },
+  {
+   "id": "sh_l04",
+   "tier": "late",
+   "enemies": [
+    "block_caterpillar",
+    "windup_duck"
+   ],
+   "weight": 1,
+   "difficulty": 3,
+   "staging": "line",
+   "context": "normal",
+   "theme": "guard + timed burst"
+  },
+  {
+   "id": "sh_l05",
+   "tier": "late",
+   "enemies": [
+    "toybox_mimic",
+    "wooden_sentry"
+   ],
+   "weight": 1,
+   "difficulty": 3,
+   "staging": "line",
+   "context": "normal",
+   "theme": "two shields, two burst windows"
+  },
+  {
+   "id": "sh_elite_captain",
+   "tier": "elite",
+   "enemies": [
+    "toy_captain"
+   ],
+   "weight": 1,
+   "difficulty": 4,
+   "staging": "elite",
+   "context": "elite",
+   "theme": "commander with recruits"
+  },
+  {
+   "id": "sh_boss_keeper",
+   "tier": "boss",
+   "enemies": [
+    "grand_toy_keeper"
+   ],
+   "weight": 1,
+   "difficulty": 5,
+   "staging": "boss",
+   "context": "boss",
+   "theme": "Grand Toy Keeper"
   }
- ]
+ ],
+ "supports": [
+  "tin_recruit",
+  "lost_tinling",
+  "lost_blockling",
+  "lost_plush"
+ ],
+ "rewards": {
+  "elite": {
+   "cards": 3,
+   "rarityWeights": {
+    "common": 2,
+    "uncommon": 2,
+    "rare": 1
+   },
+   "materials": [
+    {
+     "material": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "material": "metal",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "materialsNote": "Elite base reward (authored; GDD gives none): Intact quality"
+  },
+  "boss": {
+   "cards": 3,
+   "materials": [
+    {
+     "material": "mechanism",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "material": "wood",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "material": "ornament",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "materialsNote": "GDD Ek A §18 boss reward: 2 Mechanism + 1 Wood + 1 Ornament; quality not specified -> Intact (GDD Ek B)",
+   "completionFlag": "storage_halls_complete",
+   "next": {
+    "biome": "assembly_floor",
+    "auto_transition": false
+   }
+  }
+ }
 }

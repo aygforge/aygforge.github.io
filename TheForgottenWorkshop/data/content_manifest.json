@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 3,
-  "contentVersion": "p03.1",
-  "phase": 3,
+  "schemaVersion": 4,
+  "contentVersion": "p04.1",
+  "phase": 4,
   "biomes": [
     "storage_halls"
   ],

@@ -218,7 +218,12 @@ describe('combat engine — Tailor vs Storage Halls', () => {
       expect(new Set(c.enemies.map((e) => e.uid)).size).toBe(n);
       expect(c.enemies.map((e) => e.slot)).toEqual([...Array(n).keys()]);
     }
-    expect([...ENCOUNTERS.values()].map((e) => e.enemies.length).sort()).toEqual([1, 1, 2, 2, 2, 3, 3]);
+    // Phase 04 contract change: the library grew from 7 to the full 16 normal templates (+ elite + boss).
+    // Still asserted: 1–3 primary actors per normal encounter, and every size class is present.
+    const normal = [...ENCOUNTERS.values()].filter((e) => e.context === 'normal');
+    expect(normal.length).toBe(16);
+    expect(normal.every((e) => e.enemies.length >= 1 && e.enemies.length <= 3)).toBe(true);
+    expect(new Set(normal.map((e) => e.enemies.length))).toEqual(new Set([1, 2, 3]));
   });
 
   it('dead actors leave the queue and intents; first kill is not victory; last kill is victory exactly once', () => {
