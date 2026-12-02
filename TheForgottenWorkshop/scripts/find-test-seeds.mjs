@@ -3,6 +3,7 @@
 // DUAL  : a 'mid' (2-enemy) combat room reachable without crossing other combat rooms
 // TRIPLE: a 'late' (3-enemy) combat room reachable without crossing other combat rooms
 // CACHE : a Material Cache room reachable without crossing combat rooms (Phase 03)
+// ELITE/SAFE/EVENT/WORKSHOP (Phase 04). Every route also avoids the elite room (its fight starts on entry).
 import { withViteNode } from './lib/viteNode.mjs';
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -37,11 +38,12 @@ export async function findTestSeeds(root) {
     const { bindEncounter } = await load('/src/enemies/enemyRegistry.js');
     const biome = getBiome('storage_halls');
     const out = {};
-    for (let i = 0; i < 600 && Object.keys(out).length < 8; i++) {
+    for (let i = 0; i < 3000 && Object.keys(out).length < 8; i++) {
       const seed = `P02-${i}`;
       const topo = generateDungeon(seed, biome);
       const combats = topo.rooms.filter((r) => r.kind === 'combat');
-      const blocked = new Set(combats.map((r) => r.id));
+      // Phase 04: the elite room starts the Toy Captain fight on entry, so exploration routes avoid it too
+      const blocked = new Set(topo.rooms.filter((r) => r.kind === 'combat' || r.kind === 'elite').map((r) => r.id));
       const routes = combats.map((r) => ({ r, dirs: pathAvoiding(topo, topo.entrance, r.id, blocked), enc: bindEncounter(seed, 'storage_halls', r) })).filter((x) => x.dirs);
       const gate = pathAvoiding(topo, topo.entrance, topo.bossApproach, blocked);
       const early = routes.filter((x) => x.r.tier === 'early' && x.enc.enemies.length === 1 && x.dirs.length <= 4).sort((a, b) => a.dirs.length - b.dirs.length)[0];
@@ -66,4 +68,56 @@ export async function findTestSeeds(root) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const path = await import('node:path');
   console.log(JSON.stringify(await findTestSeeds(path.resolve(path.dirname(process.argv[1]), '..')), null, 1));
+}
+
+/**
+ * Phase 04 runtime evidence: for every normal encounter template, the first generator seed in which
+ * a combat room bound to that template (real seed+room binding) is reachable from the entrance
+ * without crossing another combat room. Returned with the turn-by-turn route the browser walks.
+ */
+export async function findEncounterSeeds(root, { maxSteps = 5, maxSeeds = 4000 } = {}) {
+  return withViteNode(root, async (load) => {
+    const { generateDungeon } = await load('/src/dungeon/generator.js');
+    const { getBiome } = await load('/src/core/contentRegistry.js');
+    const { bindEncounter, ENCOUNTERS } = await load('/src/enemies/enemyRegistry.js');
+    const biome = getBiome('storage_halls');
+    const wanted = new Set([...ENCOUNTERS.values()].filter((e) => e.biome === 'storage_halls' && e.context === 'normal').map((e) => e.id));
+    const out = {};
+    for (let i = 0; i < maxSeeds && Object.keys(out).length < wanted.size; i++) {
+      const seed = `P04-${i}`;
+      const topo = generateDungeon(seed, biome);
+      const combats = topo.rooms.filter((r) => r.kind === 'combat');
+      const blocked = new Set(topo.rooms.filter((r) => r.kind === 'combat' || r.kind === 'elite').map((r) => r.id));
+      for (const r of combats) {
+        const enc = bindEncounter(seed, 'storage_halls', r);
+        if (!wanted.has(enc.id) || out[enc.id]) continue;
+        const dirs = pathAvoiding(topo, topo.entrance, r.id, blocked);
+        if (dirs && dirs.length <= maxSteps) out[enc.id] = { seed, room: r.id, tier: r.tier, enemies: enc.enemies.map((e) => (typeof e === 'string' ? e : e.def || e.id)), dirs };
+      }
+    }
+    return out;
+  });
+}
+
+/** Phase 04: for each of the 6 Storage Halls events, a seed whose event room bound to it is reachable on foot. */
+export async function findEventSeeds(root, { maxSteps = 6, maxSeeds = 4000 } = {}) {
+  return withViteNode(root, async (load) => {
+    const { generateDungeon } = await load('/src/dungeon/generator.js');
+    const { getBiome } = await load('/src/core/contentRegistry.js');
+    const { eventBindings } = await load('/src/rooms/roomService.js');
+    const events = (await load('/data/events/storage_halls.json')).default.events.map((e) => e.id);
+    const biome = getBiome('storage_halls');
+    const out = {};
+    for (let i = 0; i < maxSeeds && Object.keys(out).length < events.length; i++) {
+      const seed = `P04E-${i}`;
+      const topo = generateDungeon(seed, biome);
+      const blocked = new Set(topo.rooms.filter((r) => r.kind === 'combat' || r.kind === 'elite').map((r) => r.id));
+      for (const [roomId, ev] of Object.entries(eventBindings(seed, 'storage_halls', topo))) {
+        if (out[ev]) continue;
+        const dirs = pathAvoiding(topo, topo.entrance, roomId, blocked);
+        if (dirs && dirs.length <= maxSteps) out[ev] = { seed, room: roomId, dirs };
+      }
+    }
+    return out;
+  });
 }

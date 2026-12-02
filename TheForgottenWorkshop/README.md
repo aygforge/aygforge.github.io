@@ -3,16 +3,18 @@
 Ayg Forge · first-person dungeon crawler × roguelite deckbuilder × salvage/crafting RPG.
 Three.js/WebGL, JavaScript ES modules, Vite. Android-first, landscape, touch-first, offline.
 
-**Current build: Phase 03 — Salvage, Inventory & Combat UX Upgrade** (see `docs/PHASE_STATUS.json`).
-Phase 01 (3D dungeon foundation) + Phase 02 (turn-based card combat with the Tailor against Storage Halls toys)
-+ Phase 03: drag-to-target cards with a curved arrow and live damage preview, enemy parts you can break or
-dismantle (layered 3D sprites), quality materials (6 types × Damaged/Intact/Pristine), an atomic 8-slot Satchel
-with pending loot, and Material Cache rooms. Crafting, research, meta and the other biomes are later phases and
-are shown as explicitly locked in-game; nothing in this build fakes those systems.
+**Current build: Phase 04 — Storage Halls Complete & Balance Stabilization** (see `docs/PHASE_STATUS.json`).
+Phase 01 (3D dungeon foundation) + Phase 02 (turn-based card combat with the Tailor) + Phase 03 (drag-to-target
+cards, enemy parts, quality materials, Satchel, Material Cache) + Phase 04: the whole first biome is playable from
+the entrance to the boss — 8 normal enemies in 16 encounter templates, the **Toy Captain** elite (his defeat opens
+the Keeper's Gate), the two-phase **Grand Toy Keeper** boss with summoned support toys and four breakable parts,
+Safe Rooms, six events, a Workshop shell, 25 decor types and the **Storage Halls Complete** summary. Crafting,
+research, meta and the other biomes are later phases and are shown as explicitly locked in-game; nothing in this
+build fakes those systems.
 
 ## Play on a phone
 
-* **Offline single file:** copy `TheForgottenWorkshop_Phase03_Standalone.html` (latest phase) to the phone and
+* **Offline single file:** copy `TheForgottenWorkshop_Phase04_Standalone.html` (latest phase) to the phone and
   open it in Chrome (Files app → open with Chrome). No internet, no install.
 * **Any static host:** the same file works over HTTP (e.g. GitHub Pages). An HTTP origin gives
   browsers the most reliable save storage.
@@ -26,6 +28,11 @@ are shown as explicitly locked in-game; nothing in this build fakes those system
 * After a win: take the salvaged materials (or leave them pending), then pick 1 of 3 cards or Skip. The Satchel
   (right button) shows 8 slots, filters, inspection, confirmed discard and pending loot. Chests in Material Cache
   rooms open with **Open**.
+* Safe Rooms (bed badge) heal 20 % of max HP once (disabled, and not used up, while you are at full HP). Event rooms
+  show an illustrated choice with exact costs/rewards; Workshops can be visited any time (crafting comes in Phase 05).
+* The Keeper's Gate stays sealed until you defeat the **Toy Captain** in the elite room. Beyond it the Grand Toy
+  Keeper rings its bell for support toys, collects (Collection 0/6) and, below half HP, prepares *Perfect Order* —
+  break the Making Core or the Collection Drawer to blunt it.
 
 ## Commands
 
@@ -37,7 +44,9 @@ are shown as explicitly locked in-game; nothing in this build fakes those system
 | `npm run standalone` | single-file offline build → `dist/TheForgottenWorkshop_Standalone.html` (inline CSS + classic IIFE script, no module imports/fetch/CDN) |
 | `npm run test` | Vitest unit + integration suites (generator 120 seeds, binding 100 seeds, traversal, combat rules/edge cases + balance bot, save/migration, router, content, audio) |
 | `npm run test:browser` | Playwright/Chromium runtime suite over `dist/web` (HTTP) and the standalone (file:// offline + HTTP); writes `tests/browser/output/` |
-| `npm run validate:content` | content audit (IDs, references, art IDs, TR/EN keys, counts) |
+| `npm run validate:content` | content audit (IDs, references, art IDs, TR/EN keys, counts, card accounting by category) |
+| `npm run balance:fullrun` | full Storage Halls runs through the production GameController: 5 bot strategies × 100 seeds → `tests/output/fullrun_balance.json` |
+| `node scripts/make-fullrun-trace.mjs` | record a completing full-biome command trace (seed + commands) for the browser replays (`TFW_STRATEGY`, `TFW_REQUIRE`, `TFW_TRACE_OUT`) |
 | `npm run package:phase` | assembles `release/phaseNN/` for the phase in `data/content_manifest.json` (standalone, source ZIP, reports, visual evidence ZIP) |
 | `npm run release` | all of the above in order |
 
@@ -49,7 +58,8 @@ Query flags: `?debug=1` debug panel (seed/graph/FPS/draw calls/save tests — de
 ```
 src/core        app/scene flow, commands (validate→compute→commit→events), RNG, events, RunState, InputRouter, content registry/validator
 src/cards       CardDef registry, CardInstance helpers, card text derived from effect data
-src/combat      CombatService (turns, piles, AI/intents), EffectResolver, status rules, RewardAuthority (battle salvage, pending loot, caches), damage preview
+src/combat      CombatService (turns, piles, AI/intents), actorRules (roles, supports, cooldowns, phases, resources, conditions), EffectResolver, status rules, RewardAuthority (battle salvage, pending loot, caches), damage preview
+src/rooms       RoomService (Safe Room rest, deterministic event binding + atomic choices, Workshop visits)
 src/salvage     PartRules (part instances, weakness/exposed math, state modifiers)
 src/inventory   InventoryService (atomic bundles, stacks, discard, inspection)
 src/enemies     enemy + encounter registry, deterministic encounter binding

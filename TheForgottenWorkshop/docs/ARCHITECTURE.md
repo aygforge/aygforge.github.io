@@ -1,4 +1,4 @@
-# Architecture (Phase 01 baseline)
+# Architecture (Phase 01 baseline, extended through Phase 04)
 
 ## Single gameplay authority
 
@@ -93,3 +93,31 @@ CLAIM_MATERIALS / LEAVE_MATERIALS / CLAIM_PENDING / DISCARD_MATERIAL / CLAIM_CAC
   `setPartState` swaps or hides the layer and plays wobble/debris; resume applies the saved states without animation.
 * Ledgers: `run.ledgers.rewards['<id>:card']`, `['<id>:materials']`, `['cache_<room>']`, pending loot ids — every
   claim checks the ledger first, so reload/replay never double-pays.
+
+## Phase 04 — generic actor contracts, progression and rooms
+
+```
+data/enemies/<biome>.json ── EnemyDef { role, resources, phases, supports, ai: { type: priority, phases: {n: [rule…]}, phaseFallback } }
+                                │
+CombatService.enemyTurn ──► planIntent(ctx, e, {tick}) ──► first rule whose `when` holds (condition language in actorRules.evalActorCond)
+      │                         cooldowns tick only on scheduled planning; justSummoned actors skip their first plan
+      ├─ EffectResolver ops: summonSupport (sequence, cap, duplicate skip) · commandAllies (immediate ally actions, depth guard,
+      │   revalidated intents, stops if the player dies) · gainResource/spendResource (effective max) · setFlag/clearFlag ·
+      │   interceptor (one full body-damage instance) · ifActor
+      ├─ afterDamaged ──► checkPhase (exactly once, recorded on the actor) ──► boss:phase event
+      └─ checkDeath ──► defeat triggers (ledger, once) · victory dismisses supports (no loot, no reward)
+Part modifiers (partRules.MODIFIER_TYPES) change moves, cooldowns, resource max/gain and clear flags — no enemy-ID code anywhere.
+
+GameController: entering a combat/elite/boss room starts its fight · elite victory opens run.gates (overlay on the topology) ·
+boss reward with completion → ledgers.biomes[biome] (exact once) → 'biome:completed' → Storage Halls Complete summary
+RoomService: rest (safe) · openEvent/chooseEvent (eventBindings: seed-wide draw without replacement; atomic, pending when the
+Satchel is full, exact once) · visitWorkshop (revisitable shell)
+```
+
+* Progression stage (`controller.progression()`): `defeat_elite` → `face_keeper` → `complete`; the Phase 01 gate objective is a
+  discovery only. Save schema 4 (`MIGRATIONS[3]`) adds biomes ledger, room state, gates and extended stats; legacy saves keep
+  their topology and never count the old gate objective as a victory.
+* Rendering: one merged mesh per actor (base + part layers), idle room actors culled by distance, support slots beside the
+  primary, boss arena geometry and a separate portcullis mesh animated by `RenderBridge.openGate`.
+* QA: `__TFW__.qaCommand` replays recorded player commands through the same input router / combat command / controller paths;
+  `scripts/make-fullrun-trace.mjs` records traces, `scripts/make-stage-save.mjs` exports real saves at chosen fight states.

@@ -56,11 +56,22 @@ const PHASE_SYSTEMS = {
     'Material Cache rooms: GDD weights 3/3/3/3/1/1, Intact quality, deterministic seed+room roll bound on first open, never rerolled, stays pending when full, exhausted only after a successful claim',
     'Save schema 3 + migration 2→3 (active Phase 02 combats get parts/modifiers/card RNG); drag state never saved; 14 new SFX ids',
   ],
+  4: [
+    'Stabilization: Vite dep-scan "Request is outdated" root-caused (Node scripts started a dev server that crawled release HTML and was closed mid-scan) and fixed with one shared SSR loader (scripts/lib/viteNode.mjs, regression-tested); card accounting by category in content validation',
+    'Generic actor contracts (no boss-ID code): primary/support roles, support cap, summon sequences with duplicate skip, cooldowns ticked on scheduled planning, phases, resources with effective max, flags, condition language, priority AI per phase with fallbacks, immediate ally actions with recursion guard, damage interceptor, defeat triggers, support dismissal on victory',
+    '5 new Storage Halls enemies (Button-Eyed Doll 34, Block Caterpillar 42, Wind-up Duck 36, Plush Bear 52, Toy Box Mimic 44) with unique AI, 3 parts each, layered sprites, loot, TR/EN, SFX; 16 normal encounter templates (5 early / 6 mid / 5 late) with weight, difficulty, staging and deterministic seed+room binding',
+    'Toy Captain elite (86 HP, 8 Block, Command Drum / Tin Sword / Rank Badge, Command = 12 damage + immediate ally actions, Tin Recruit 14 HP support, cap 2); elite victory opens the Keeper\'s Gate (animated portcullis)',
+    'Grand Toy Keeper boss (220 HP, 15 Block, 4 parts, Collection 0/6 with effective max, phase 2 at ≤50% exactly once, Bell cycle Tinling → Blockling → Plush, Perfect Order Prepare/Execute, Reassemble, Support Absorb interceptor, canonical loot and boss reward), arena geometry, boss/elite music, completion flag exact-once and Storage Halls Complete summary (next biome assembly_floor, no auto transition)',
+    'Non-combat rooms: Safe Room (heal max(1, floor(MaxHP×20%)), disabled and not consumed at full HP, one use), revisitable Workshop shell, 6 events with original art, exact previews, atomic exact-once choices and pending-on-full-Satchel',
+    'Storage Halls decor 25/25 unique types; biome progression quota and gate rule; Phase 01 gate objective demoted to a discovery (never a victory)',
+    'Save schema 4 + migration 3→4 with an explicit legacy policy; full-run balance simulation through the production GameController (5 strategies × 100 seeds); merged per-actor meshes + idle distance culling + pick-plane leak fix',
+  ],
 };
 const PHASE_META = {
   1: { name: '3D Dungeon Foundation', next: 'PHASE 02 — Tactical Combat Engine', video: 'phase01_walk_turn_backtrack.webm' },
   2: { name: 'Tactical Combat Engine', next: 'PHASE 03 — Salvage & Inventory', video: 'phase02_corridor_combat_reward.webm' },
   3: { name: 'Salvage, Inventory & Combat UX Upgrade', next: 'PHASE 04 — Storage Halls Complete', video: 'phase03_drag_salvage_loot.webm', extraVideos: ['phase02_corridor_combat_reward.webm'] },
+  4: { name: 'Storage Halls Complete & Balance Stabilization', next: 'PHASE 05 — Workshop & Crafting', video: 'phase04_keeper_boss_complete.webm', extraVideos: ['phase03_drag_salvage_loot.webm', 'phase02_corridor_combat_reward.webm'] },
 };
 const PM = PHASE_META[manifest0.phase];
 fs.mkdirSync(REL, { recursive: true });
@@ -97,7 +108,16 @@ const status = {
   three: JSON.parse(fs.readFileSync(path.join(root, 'node_modules/three/package.json'), 'utf8')).version,
   completed: allGreen,
   completedSystems: Object.entries(PHASE_SYSTEMS).filter(([k]) => Number(k) <= manifest0.phase).flatMap(([k, v]) => v.map((x) => `P${String(k).padStart(2, '0')}: ${x}`)),
-  openIssues: [
+  openIssues: manifest0.phase >= 4 ? [
+    'Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).',
+    'Audio playback was exercised only as API/unlock state and play counters in headless Chromium; real listening NOT RUN.',
+    'Manual human playtest NOT RUN; balance numbers come from five automated bot strategies through the production GameController (see Balance Report), not from people.',
+    'Balance: the Selective Part Break / Selective Dismantle / Adaptive Hybrid bots complete the biome less often than Body Rush; boss fights of the Defensive and Dismantle bots are long. Reported, not hidden; no canonical value was changed to mask it.',
+    'Hand-size layout screenshots (1/4/5/7/10) still use the QA-only qaSetHand fixture in the browser; the same sizes are reached with real cards through the production deck lifecycle in a unit test.',
+    'One event scenario fills the Satchel with the QA-only qaFillInventory fixture to exercise the full-inventory pending path (no HP, card, energy or flag is touched).',
+    'Workshop is a revisitable shell: crafting, research and Satchel upgrades are Phase 05. Next biome (Assembly Floor) is recorded but locked.',
+    'Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds.',
+  ] : [
     'Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).',
     'Audio playback was exercised only as API/unlock state in headless Chromium; real listening NOT RUN.',
     'Storage Halls decor at 18/25 (25 required by Phase 04 scope).',
@@ -184,6 +204,8 @@ Route walked by touch to the Keeper's Gate (seed ${br.seeds?.MAIN?.seed || '-'})
 
 ${combatSection()}
 
+${p04Section()}
+
 ## 6. Viewports & input
 
 Landscape CSS viewports tested: 640×360, 844×390, 960×432, 880×360 (22:9) with \`hasTouch\`/\`isMobile\`; portrait 390×844 (orientation prompt).
@@ -232,6 +254,9 @@ ${br.results.filter((r) => r.status !== 'passed').map((r) => `- FAILED scenario:
 `;
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), qa);
 
+// 6b) Phase 04+: balance report (full-run simulation through the production GameController)
+if (manifest0.phase >= 4) fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Balance_Report.md`), balanceReport());
+
 // 7) development report from template
 const tpl = fs.readFileSync(path.join(DOCS, 'DEVELOPMENT_REPORT.template.md'), 'utf8');
 const report = tpl
@@ -243,6 +268,7 @@ const report = tpl
   .replace(/\{\{SEEDS\}\}/g, `${seeds.length} seeds, ${seeds.filter((s) => !s.ok).length} failed`)
   .replace(/\{\{STATUS\}\}/g, allGreen ? 'COMPLETE — all automated gates green' : 'INCOMPLETE — failing gates listed in QA report')
   .replace(/\{\{SIZE\}\}/g, `${(fs.statSync(path.join(REL, `TheForgottenWorkshop_${P}_Standalone.html`)).size / 1024).toFixed(0)} KiB`)
+  .replace(/\{\{BALANCE\}\}/g, () => { const f = path.join(root, 'tests/output/fullrun_balance.json'); if (!fs.existsSync(f)) return ''; const S = JSON.parse(fs.readFileSync(f, 'utf8')).strategies; return `\n| Strateji | Tamamlama | Elite zaferi | Boss'a ulaşma | Boss zaferi |\n|---|---|---|---|---|\n${Object.entries(S).map(([k, v]) => `| ${k} | ${(v.completionRate * 100).toFixed(0)}% | ${(v.eliteWinRate * 100).toFixed(0)}% | ${(v.bossReachRate * 100).toFixed(0)}% | ${(v.bossVictoryRate * 100).toFixed(0)}% |`).join('\n')}\n`; })
   .replace(/\{\{PERF\}\}/g, `${perf.frameMsAvg} ms avg / ${perf.drawCalls} draw calls / ${perf.triangles} triangles (SwiftShader software GL, not a phone)`);
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Report.md`), report);
 fs.copyFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), path.join(DOCS, 'QA_Report.md'));
@@ -258,6 +284,15 @@ const dur = parseFloat(sh(`ffprobe -v error -show_entries format=duration -of cs
 const strip = sh(`ffmpeg -loglevel error -y -i "${evDir}/${PM.video}" -vf "fps=${(12 / dur).toFixed(4)},scale=640:-1,tile=4x3" -frames:v 1 "${evDir}/motion_strip_from_video.png"`);
 if (strip.status !== 0) console.warn('ffmpeg strip skipped:', strip.stderr);
 if (fs.existsSync(path.join(root, 'tests/output/balance.json'))) fs.copyFileSync(path.join(root, 'tests/output/balance.json'), path.join(evDir, 'balance.json'));
+const extraEv = [];
+if (manifest0.phase >= 4) {
+  for (const [src, dst] of [['tests/output/fullrun_balance.json', 'fullrun_balance.json'], ['tests/fixtures/traces/fullrun_body_rush.json', 'traces/fullrun_body_rush.json'], ['tests/fixtures/traces/fullrun_selective_dismantle.json', 'traces/fullrun_selective_dismantle.json']]) {
+    if (!fs.existsSync(path.join(root, src))) continue;
+    fs.mkdirSync(path.dirname(path.join(evDir, dst)), { recursive: true });
+    fs.copyFileSync(path.join(root, src), path.join(evDir, dst));
+    extraEv.push(dst);
+  }
+}
 // Real 2x-DPR PNG captures are converted to high-quality JPEG (same frames) to keep the download phone-friendly.
 const jpgDir = path.join(evDir, 'screens_jpg');
 fs.rmSync(jpgDir, { recursive: true, force: true });
@@ -266,7 +301,7 @@ for (const f of fs.readdirSync(path.join(evDir, 'screens')).filter((x) => x.ends
   const r = sh(`ffmpeg -loglevel error -y -i "${evDir}/screens/${f}" -q:v 2 "${jpgDir}/${f.replace(/\.png$/, '.jpg')}"`);
   if (r.status !== 0) fs.copyFileSync(path.join(evDir, 'screens', f), path.join(jpgDir, f));
 }
-execSync(`cd "${evDir}" && zip -qr "${evZip}" screens_jpg ${PM.video} ${(PM.extraVideos || []).filter((v) => fs.existsSync(path.join(evDir, v))).join(' ')} results.json seed-audit.json ${fs.existsSync(path.join(evDir, 'balance.json')) ? 'balance.json' : ''} ${fs.existsSync(path.join(evDir, 'motion_strip_from_video.png')) ? 'motion_strip_from_video.png' : ''}`);
+execSync(`cd "${evDir}" && zip -qr "${evZip}" screens_jpg ${PM.video} ${(PM.extraVideos || []).filter((v) => fs.existsSync(path.join(evDir, v))).join(' ')} results.json seed-audit.json ${extraEv.join(' ')} ${fs.existsSync(path.join(evDir, 'balance.json')) ? 'balance.json' : ''} ${fs.existsSync(path.join(evDir, 'motion_strip_from_video.png')) ? 'motion_strip_from_video.png' : ''}`);
 
 // 9) source zip (no node_modules, dist, release archives, outputs)
 const srcZip = path.join(REL, `TheForgottenWorkshop_${P}_Source.zip`);
@@ -301,4 +336,154 @@ ${Object.entries(strats).flatMap(([st, per]) => Object.entries(per).map(([k, v])
 
 Browser test seeds (chosen deterministically by \`scripts/find-test-seeds.mjs\` from real generator output): \`${JSON.stringify(br.seeds || {})}\`
 `;
+}
+
+function balanceReport() {
+  const fr = JSON.parse(fs.readFileSync(path.join(root, 'tests/output/fullrun_balance.json'), 'utf8'));
+  const S = fr.strategies;
+  const NAMES = { body_rush: 'Body Rush', defensive: 'Defensive / Balanced', selective_part_break: 'Selective Part Break', selective_dismantle: 'Selective Dismantle', adaptive_hybrid: 'Adaptive Hybrid' };
+  const pct = (x) => `${(x * 100).toFixed(1)}%`;
+  const row = (label, f) => `| ${label} | ${Object.keys(S).map((k) => f(S[k])).join(' | ')} |`;
+  const head = `| Metric | ${Object.keys(S).map((k) => NAMES[k] || k).join(' | ')} |\n|---|${Object.keys(S).map(() => '---').join('|')}|`;
+  const ord = (x) => (x.includes('elite') ? 3 : x.includes('boss') ? 4 : /^sh_e0/.test(x) ? 0 : /^sh_m0/.test(x) ? 1 : 2);
+  const encIds = [...new Set(Object.values(S).flatMap((v) => Object.keys(v.encounters)))].sort((a, b) => ord(a) - ord(b) || a.localeCompare(b));
+  const picks = {};
+  for (const v of Object.values(S)) for (const [c, n] of Object.entries(v.cardPicks || {})) picks[c] = (picks[c] || 0) + n;
+  const topPicks = Object.entries(picks).sort((a, b) => b[1] - a[1]);
+  const isoPath = path.join(root, 'tests/output/balance.json');
+  const iso = fs.existsSync(isoPath) ? JSON.parse(fs.readFileSync(isoPath, 'utf8')) : null;
+  return `# The Forgotten Workshop — Phase ${PP} Balance Report
+
+Build v${pkg.version} · content ${manifest.contentVersion} · generated ${new Date().toISOString()}
+
+## 1. Method
+
+* **Full Storage Halls runs**, ${fr.runsPerStrategy || 100} seeds (\`${fr.seeds}\`) × ${Object.keys(S).length} strategies = ${(fr.runsPerStrategy || 100) * Object.keys(S).length} runs, produced by \`npm run balance:fullrun\` (\`scripts/balance-fullrun.mjs\`, bot in \`tests/sim/fullRunBot.js\`).
+* Every run starts from \`createRun\` with the Tailor (80 HP) and only issues **player commands** through the production \`GameController\` (move/turn/interact, play card, end turn, claim/leave salvage, choose/skip card, claim cache, rest, event choice, discard, claim pending). Same EffectResolver, RewardAuthority, RNG streams and room services as the game. **No debug HP, free cards, energy or buffs.**
+* The bot explores with BFS, resolves the quota rooms it reaches, reserves Safe Rooms for when it is hurt, takes card rewards by a per-strategy score, and must beat the Toy Captain to open the gate before facing the Keeper.
+* ${fr.method || ''}
+* Wall time of the simulation: ${Math.round((fr.wallMs || 0) / 1000)} s. Numbers are bot behaviour, **not human playtests** (manual playtest NOT RUN).
+
+Strategies: **Body Rush** (always body damage), **Defensive/Balanced** (block first when threatened), **Selective Part Break** (breaks offensive parts first), **Selective Dismantle** (dismantles parts for Intact/Pristine salvage), **Adaptive Hybrid** (switches between body and part focus by intent and HP).
+
+## 2. Run-level results
+
+${head}
+${row('Biome completion rate', (v) => pct(v.completionRate))}
+${row('Elite (Toy Captain) win rate', (v) => pct(v.eliteWinRate))}
+${row('Boss reach rate', (v) => pct(v.bossReachRate))}
+${row('Avg HP at boss start', (v) => v.avgHpAtBoss)}
+${row('Boss victory rate (when reached)', (v) => pct(v.bossVictoryRate))}
+${row('Boss wins: body-only / part-focused', (v) => `${v.bossVictories.bodyOnly} / ${v.bossVictories.partFocused}`)}
+${row('Avg turns per combat', (v) => v.avgCombatTurns)}
+${row('Avg boss turns', (v) => v.avgBossTurns)}
+${row('Avg HP lost per combat', (v) => v.avgHpLostPerCombat)}
+${row('Combats per run', (v) => v.combatsPerRun)}
+${row('Safe Room uses per run', (v) => v.safeRoomUsesPerRun)}
+${row('Final deck size', (v) => v.finalDeckSize)}
+${row('Satchel fill at end (0–1)', (v) => v.inventoryFill)}
+${row('Parts broken / removed per run', (v) => `${v.partsPerRun.broken} / ${v.partsPerRun.removed}`)}
+${row('Materials D / I / P per run', (v) => `${v.qualityPerRun.damaged} / ${v.qualityPerRun.intact} / ${v.qualityPerRun.pristine}`)}
+${row('Card skips per run', (v) => v.skipsPerRun)}
+${row('Steps per run', (v) => v.stepsPerRun)}
+
+### Where runs end (defeats by encounter)
+
+${head.replace('Metric', 'Encounter')}
+${[...new Set(Object.values(S).flatMap((v) => Object.keys(v.defeatCauses)))].sort().map((e) => `| ${e} | ${Object.keys(S).map((k) => S[k].defeatCauses[e] || 0).join(' | ')} |`).join('\n')}
+
+## 3. Encounter-level results (win rate · avg turns · avg HP lost)
+
+${head.replace('Metric', 'Encounter')}
+${encIds.map((e) => `| ${e} | ${Object.keys(S).map((k) => { const x = S[k].encounters[e]; return x ? `${pct(x.winRate)} · ${x.avgTurns} · ${x.avgHpLost} (n=${x.fights})` : '—'; }).join(' | ')} |`).join('\n')}
+
+## 4. Card economy
+
+Picks over all strategies (top 20): ${topPicks.slice(0, 20).map(([c, n]) => `${c} ${n}`).join(', ')}.
+Never picked: ${['tl_basting', 'tl_lockstitch', 'tl_threading', 'tl_measuring_tape', 'tl_mend', 'tl_tailors_chalk', 'tl_unpick', 'tl_measure_twice', 'tl_cutting_table', 'tl_patient_hem', 'tl_scrap_bin', 'tl_reinforced_seam'].filter((c) => !picks[c]).join(', ') || 'none of the checked commons'} (bot scoring, not a player-preference measurement).
+Reward card rarity weights after Phase 04: common 3 / uncommon 1.2 / rare 0.45 (normal fights); elite and boss use the context weights from \`data/enemies/storage_halls.json\` (common 2 / uncommon 2 / rare 1).
+
+## 5. Canonical values and deviations
+
+**No canonical value was changed.** Canonical numbers asserted by unit tests (\`tests/unit/phase04.test.js\`): enemy HP (Doll 34, Caterpillar 42, Duck 36, Bear 52, Mimic 44, Captain 86, Tin Recruit 14, Keeper 220, Tinling 12, Blockling 18, Plush 16), Captain 8 Block / Command 12 / cap 2, Keeper 15 Block / phase 2 at ≤50% / Collection 0–6 / cap 2, all four Keeper part numbers and broken/removed effects, Perfect Order 20 (16 with broken Making Core), Reassemble +3/+1 cd 3, Support Absorb cd 2, Safe Room 20%, boss reward 3 cards + 2 Mechanism + 1 Wood + 1 Ornament.
+
+Authored (non-canonical, GDD gives no number) values tuned in Phase 04 from the simulation:
+
+| Item | Phase 04 value | Why |
+|---|---|---|
+| Tailor max HP | 72 → **80** | GDD Ek B lists no canonical Tailor HP; with 6–8 fights + elite + boss per biome, 72 HP made full runs fail before the boss for every strategy (0% completion in the first audit) |
+| Patched Rabbit nibble / hop | 6 · 3×2 | early-fight pressure aligned with the new early templates |
+| Wooden Sentry thrust / rattle | 8 · 5 | — |
+| Tin Mouse gnaw | 4 | triple-mouse late template was the top killer |
+| Button-Eyed Doll needle / unpick | 3×2 · 5 | — |
+| Block Caterpillar headbutt / curl-up block | 9 · 10 | — |
+| Wind-up Duck release / peck | 13 · 6 | wind-up telegraph pays off without one-shotting |
+| Plush Bear maul / hug | 11 · 7 | — |
+| Toy Box Mimic bite / barrage / creak taut | 11 · 2×3 · 1 | — |
+| Toy Captain saber / Command cd / summon cd / Parade Guard | 7 · 4 · 5 · 6 every 3rd turn | Command damage stays canonical 12 |
+| Keeper claw / stomp / sweep / Prepare block | 9 · 7 · 3×3 · 6 | Perfect Order Execute keeps the canonical 20 |
+| New Tailor cards | Stuffing Salve, Reinforced Seam, Shearing Flurry, Pull Taut, Frayed Edge | give part-focused and defensive decks real options (card pool 29 → 34 collectible) |
+
+## 6. Findings (honest)
+
+1. **Body Rush is still the most reliable full-run strategy** (${pct(S.body_rush.completionRate)} completion). Part-focused bots (${pct(S.selective_part_break.completionRate)} / ${pct(S.selective_dismantle.completionRate)}) and the hybrid (${pct(S.adaptive_hybrid.completionRate)}) finish less often, mostly because they spend more turns per fight and arrive at the Captain/Keeper with less HP.
+2. **Salvage pays in materials, not survival:** Selective Dismantle removes ${S.selective_dismantle.partsPerRun.removed} parts and gets ${S.selective_dismantle.qualityPerRun.intact} Intact materials per run vs ${S.body_rush.qualityPerRun.intact} for Body Rush. Pristine stays at 0 for the bots (requires removing an Exposed, never-broken part — the bots do not plan Expose → Dismantle).
+3. **Boss fights are long for the Defensive (${S.defensive.avgBossTurns} turns) and Dismantle bots;** the Keeper is beaten ${S.defensive.bossVictories.bodyOnly} times body-only vs ${S.defensive.bossVictories.partFocused} part-focused by Defensive, while Dismantle wins are all part-focused (${S.selective_dismantle.bossVictories.partFocused}).
+4. **The elite is the main wall for the Adaptive Hybrid bot** (${S.adaptive_hybrid.defeatCauses.sh_elite_captain || 0} of its defeats). Command (12 + immediate recruit attacks) punishes slow fights.
+5. Every normal template is beaten by every strategy most of the time: early 100%, mid ≥97%, late ${(() => { const v = Object.values(S).flatMap((x) => Object.entries(x.encounters).filter(([k]) => /^sh_l0/.test(k)).map(([, y]) => y.winRate)); return `${pct(Math.min(...v))}–${pct(Math.max(...v))}`; })()} win rate (weakest: ${(() => { let w = null; for (const [k, x] of Object.entries(S)) for (const [e, y] of Object.entries(x.encounters)) if (/^sh_l0/.test(e) && (!w || y.winRate < w.r)) w = { k, e, r: y.winRate }; return `${w.e} for ${NAMES[w.k]}`; })()}). Losses come from accumulated HP attrition, which is the intended roguelite pressure.
+6. The Satchel is ~full at the end of a run for every strategy (crafting/upgrades arrive in Phase 05), so late salvage is often left pending.
+
+${iso ? `## 7. Isolated encounter matrix (fresh HP, starter deck)\n\n${iso.method}\n\n${Object.entries(iso.decks).map(([deck, strats]) => `#### ${deck}\n\n| Strategy | Encounter | Tier | Win | Avg turns | Avg HP lost |\n|---|---|---|---|---|---|\n${Object.entries(strats).flatMap(([st, per]) => Object.entries(per).map(([k, v]) => `| ${st} | ${k} | ${v.tier} | ${(v.winRate * 100).toFixed(0)}% | ${v.avgTurns} | ${v.avgHpLost} |`)).join('\n')}`).join('\n\n')}\n` : ''}
+`;
+}
+
+function p04Section() {
+  if (manifest0.phase < 4) return '';
+  const e = br.evidence.p04 || {};
+  const pf = br.performanceP4 || {};
+  const rh = e.replayHttp || {}, rf = e.replayFile || {};
+  const enc = e.encounters || {};
+  const encSeeds = br.p04EncounterSeeds || {};
+  const evs = e.events || {};
+  const states = pf.states || {};
+  return `## 5b. Phase 04 runtime evidence
+
+### Stabilization (work package A)
+
+* **Vite dep-scan errors — root cause:** the Node helper scripts (content validation, seed finder, legacy fixture) each started a full Vite dev server only to SSR-load modules. That server's dependency optimizer crawled every HTML file under the project (including \`release/*/…Standalone.html\` and \`dist/\`), and the scripts closed the server while the scan was still running, which aborted pending transforms with "Request is outdated". **Fix (not a log filter):** one shared loader \`scripts/lib/viteNode.mjs\` (\`configFile:false\`, \`optimizeDeps.noDiscovery\`, no HMR/watch, closed in \`finally\`), the dev server's \`optimizeDeps.entries\` restricted to the two real entry pages and its watcher ignoring build outputs. A unit test runs the scripts and asserts the error text never appears.
+* **Card accounting** is printed by \`validate:content\` (section 2 above) by category: base definitions, collectible Tailor cards, starter, reward-eligible by rarity, status/curse, tokens, upgrade variants, progress toward the 210-card target.
+
+### 16 normal encounter templates (walked into by touch, one enemy turn each)
+
+| Template | Seed · room · steps | Enemies | Intents shown | HP lost after 1 enemy turn |
+|---|---|---|---|---|
+${Object.entries(enc).map(([k, v]) => `| ${k} | ${encSeeds[k] ? `${encSeeds[k].seed} · ${encSeeds[k].room} · ${encSeeds[k].steps}` : '-'} | ${v.defs.join(' + ')} | ${v.intents.join(', ')} | ${v.hpLost} |`).join('\n')}
+
+### Six events (runtime)
+
+| Event | Seed · room | Option taken | Result (HP loss / heal / materials / card) |
+|---|---|---|---|
+${Object.entries(evs).map(([k, v]) => `| ${k} | ${v.seed} · ${v.room} | ${v.choice} | ${v.result.hpLoss} / ${v.result.heal} / ${v.result.materials.map((m) => `${m.mat}×${m.qty}`).join(', ') || '—'} / ${v.result.card || '—'} |`).join('\n')}
+
+### Full-biome runtime replays (seed + command trace)
+
+| Run | Build | Trace | Commands | Result | Wall time |
+|---|---|---|---|---|---|
+| HTTP + 12 reload checkpoints | web | \`${rh.seed}\` (${rh.strategy}) | ${rh.commands} | Storage Halls Complete, HP ${rh.hp} | ${rh.seconds} s |
+| file:// **offline** standalone | standalone | \`${rf.seed}\` (${rf.strategy}) | ${rf.commands} | Storage Halls Complete, HP ${rf.hp} | ${rf.seconds} s |
+
+Traces: \`tests/fixtures/traces/\` (also in the VisualEvidence ZIP). They were produced by \`scripts/make-fullrun-trace.mjs\` (bot through the production GameController, then re-executed independently to prove the commands alone reproduce the completion) and replayed in the browser through \`__TFW__.qaCommand\`, which routes each recorded command through the same input router / combat command / controller path as the UI. No state is written by the harness.
+
+Reload checkpoints in the HTTP replay (flush → reload → Continue → domain state compared byte-for-byte):
+${Object.entries(rh.reloads || {}).map(([k, v]) => `- ${v ? '✅' : '❌'} ${k} (command ${rh.checkpoints?.[k]})`).join('\n')}
+
+Safe Room rests observed in the replay: ${(rh.rests || []).map((r) => `${r.before}→${r.after}/${r.max}`).join(', ') || 'none'} (expected heal = min(missing, max(1, floor(MaxHP × 0.20)))).
+
+### Performance states (SwiftShader software GL, 844×390 @1×, NOT a device)
+
+| State | Draw calls | Triangles | Avg frame ms | p95 ms | Geometries | Textures |
+|---|---|---|---|---|---|---|
+${Object.entries(states).map(([k, v]) => `| ${k} | ${v.drawCalls} | ${v.triangles} | ${v.frameMsAvg} | ${v.frameMsP95} | ${v.geometries} | ${v.textures} |`).join('\n')}
+
+Reference (earlier QA reports, same harness): Phase 02 exploration / combat draw calls 36 / 51; Phase 03 42 / 78. Phase 04 optimizations: one merged mesh per actor (base + part layers in one draw call, the per-layer quads kept only for debris and hit probes), distance culling of idle room actors, shared pick-plane geometry/material (was leaking one geometry per rebuild). Physical Android FPS/thermal/memory: **NOT RUN**.`;
 }

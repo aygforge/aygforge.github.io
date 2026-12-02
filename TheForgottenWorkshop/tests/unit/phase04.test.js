@@ -659,3 +659,40 @@ describe('I. full Storage Halls runs through the production GameController', () 
     for (const r of rs.filter((x) => x.completed)) expect(r.combats.some((c) => c.context === 'elite' && c.result === 'victory') && r.combats.some((c) => c.context === 'boss' && c.result === 'victory')).toBe(true);
   }, 120000);
 });
+
+describe('QA. hand sizes 10 / 7 / 4 / 1 with REAL cards through the production deck lifecycle', () => {
+  it('Innate opening hand reaches the cap, Exhaust plays shrink it, next-turn draw refills it — no hand injection', () => {
+    const run = createRun({ seed: 'HANDS', now: 1 });
+    // deck composition only (as card rewards would): ten Innate+Exhaust Spare Bobbins on top of the starter
+    for (let i = 0; i < 10; i++) run.deck.push({ uid: `cB${i}`, defId: 'tl_spare_bobbin', upgrade: 0, costMod: 0 });
+    const ctl = new GameController({ run, events: new EventBus() });
+    startCombat(run, tailor, { roomId: 'r_hands', encounterId: 'sh_e02', entryPose: { ...run.pose } });
+    const c = run.combat;
+    const sizes = [c.piles.hand.length];
+    expect(sizes[0]).toBe(10); // Innate fills the opening hand up to the hand cap
+    for (let k = 0; k < 3; k++) { expect(ctl.dispatch(CMD.PLAY_CARD, { uid: c.piles.hand.find((u) => c.cards[u].defId === 'tl_spare_bobbin') }).ok).toBe(true); }
+    sizes.push(c.piles.hand.length);
+    expect(sizes[1]).toBe(7);
+    expect(c.piles.exhaust.length).toBe(3); // Exhaust, never back to the draw pile
+    ctl.dispatch(CMD.END_TURN);
+    expect(c.piles.hand.length).toBe(5); // normal draw; energyNextTurn from the bobbins pays for the next plays
+    expect(c.player.energy).toBe(3 + 3);
+    const playable = () => c.piles.hand.find((u) => validatePlay(run, tailor, u, null).ok || ['needs_target', 'needs_part'].includes(validatePlay(run, tailor, u, null).reason));
+    const playOne = () => {
+      const u = playable();
+      const def = c.cards[u].defId;
+      const e = c.enemies.find((x) => x.alive);
+      const r = validatePlay(run, tailor, u, null);
+      const args = r.reason === 'needs_part' ? { part: e.parts.find((p) => p.state !== 'removed').pid } : r.reason === 'needs_target' ? { target: e.uid } : {};
+      expect(ctl.dispatch(CMD.PLAY_CARD, { uid: u, ...args }).ok, def).toBe(true);
+    };
+    playOne();
+    sizes.push(c.piles.hand.length);
+    expect(sizes[2]).toBe(4);
+    playOne(); playOne(); playOne();
+    sizes.push(c.piles.hand.length);
+    expect(sizes[3]).toBe(1);
+    expect(validateCombat(run)).toEqual([]);
+    expect(sizes).toEqual([10, 7, 4, 1]);
+  });
+});

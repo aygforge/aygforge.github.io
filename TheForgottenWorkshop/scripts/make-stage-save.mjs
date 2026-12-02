@@ -1,13 +1,15 @@
 // Dev/QA helper: replay a recorded full-run trace in Node with the production GameController until
 // a chosen combat context starts, then export a real save envelope (no state is edited by hand).
-// Usage: node scripts/make-stage-save.mjs <context:boss|elite> <outFile>
+// Usage: node scripts/make-stage-save.mjs <context:boss|elite> <outFile> [phase] [minSupports]  (TFW_TRACE = trace file)
+// Prints one JSON line; traceIndex = number of trace commands replayed (continuation point when no
+// passive turns were added).
 import fs from 'node:fs';
 import path from 'node:path';
 import { withViteNode } from './lib/viteNode.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const [ctxWanted = 'boss', outFile = 'tests/output/stage_save.json', phaseWanted = '1', minSupports = '0'] = process.argv.slice(2);
-const trace = JSON.parse(fs.readFileSync(path.join(root, 'tests/output/fullrun_trace.json'), 'utf8'));
+const trace = JSON.parse(fs.readFileSync(path.join(root, process.env.TFW_TRACE || 'tests/fixtures/traces/fullrun_body_rush.json'), 'utf8'));
 await withViteNode(root, async (load) => {
   const { createRun } = await load('/src/core/runState.js');
   const { GameController, CMD } = await load('/src/core/commands.js');
@@ -32,11 +34,12 @@ await withViteNode(root, async (load) => {
   }
   // For staging/perf captures with N living supports: once the fight is reached, keep ending turns
   // (a passive player — real commands only) until enough supports are on the field.
-  for (let k = 0; k < 20 && run.combat?.context === ctxWanted && run.combat.status === 'active' && run.combat.enemies.filter((e) => e.primary === false && e.alive).length < Number(minSupports); k++) ctl.dispatch(CMD.END_TURN);
+  let extra = 0;
+  for (let k = 0; k < 20 && run.combat?.context === ctxWanted && run.combat.status === 'active' && run.combat.enemies.filter((e) => e.primary === false && e.alive).length < Number(minSupports); k++) { ctl.dispatch(CMD.END_TURN); extra++; }
   const sm = new SaveManager({ backends: [new MemoryBackend()], schemaVersion: SCHEMA_VERSION, contentVersion: CONTENT_VERSION, validatePayload: validateProfile });
   await sm.init();
   const profile = createProfile();
   profile.run = run;
   fs.writeFileSync(path.join(root, outFile), sm.exportText(profile));
-  console.log('commands', n, 'context', run.combat?.context, 'turn', run.combat?.turn, 'phase', run.combat?.enemies[0].phase);
+  console.log(JSON.stringify({ traceIndex: n, passiveTurns: extra, context: run.combat?.context, turn: run.combat?.turn, phase: run.combat?.enemies[0].phase, supports: run.combat?.enemies.filter((e) => e.primary === false && e.alive).length }));
 });

@@ -81,3 +81,19 @@ keşif/dünya/kayıt ile ilgili kısımlar uygulanmıştır.
 | Envanter | 8 slot (12/16/20/24 ileride), yığın 20, önce mevcut yığınlar, sonra en düşük boş slot; paket tamamen sığmazsa hiçbir şey eklenmez; atma onaylı; depo yok |
 | Material Cache | GDD tablosu (ağırlık 3/3/3/3/1/1 = 14, 1 çekiliş), kalite Intact (GDD kaliteyi belirtmiyor — varsayım), seed + oda kimliğinden ilk açılışta bağlanır, yeniden zarlanmaz; doluysa sandık açık/bekler halde kalır, ancak başarılı alımdan sonra tükenir |
 | Kayıt | Şema 3; 2→3 migrasyonu envanter/bekleyen loot/sandıkları ekler, aktif Phase 02 savaşına tam dayanıklılıkta parçalar, `nextTurn`, kart RNG akışı ekler ve bekleyen kart ödülünü "materyal yok" kaydına çevirir. Sürükleme durumu asla kaydedilmez |
+
+## Phase 04 kararları (Ek B somutlaştırması)
+
+| Konu | Karar |
+|---|---|
+| Canonical değerler | Ek A §16–19 / §33 değerleri (5 yeni düşman HP'si, Toy Captain, Tin Recruit, Grand Toy Keeper, 4 parça, 3 destek, Collection, faz eşiği, Perfect Order, Reassemble, Support Absorb, Safe Room %20, boss ödülü) aynen uygulandı ve unit testlerle sabitlendi; hiçbiri denge için değiştirilmedi |
+| Kapı kuralı | Keeper's Gate yalnızca Toy Captain (elite) yenilince açılır. Phase 01'deki "kapıya ulaş" hedefi artık sadece keşif kaydıdır, asla zafer sayılmaz. Biyom tamamlanması = Keeper'ın yenilmesi + boss ödülünün işlenmesi |
+| Terzi Canı | 72 → 80 (GDD canonical bir Terzi Canı vermiyor; tam biyom simülasyonunda 72 ile hiçbir strateji boss'a ulaşamadı) |
+| Yazarlık değerleri | GDD'nin sayı vermediği düşman hamle hasarları ve bekleme süreleri simülasyonla ayarlandı; liste Balance Report §5'te |
+| Destek aktörleri | support_only; loot, kart ödülü ve tamamlanma sayımı yok; zaferde sahneden çekilir; ilk turlarında plan yapmaz (justSummoned) |
+| Command | Captain'in 12 hasarından sonra yaşayan müttefikler hemen hareket eder: tur/cooldown/sayaç tüketmez, niyet yeniden doğrulanır, iç içe Command yok, oyuncu ölürse durur |
+| Faz geçişi | ≤%50'de tam bir kez; kayıt/yükleme yeniden tetiklemez (aktör üzerinde saklanır) |
+| Cache / olay kalitesi | GDD kaliteyi belirtmediği için Material Cache ve olay ödülleri Intact (olaylardaki tek tük Damaged satırlar veri dosyasında açık) |
+| Olaylar | Kanonik 3 olay (Jammed Drawer, Soft Nest, Faded Music Box) + 3 özgün olay. Bağlama: seed'e göre tüm olay odaları için tekrarsız çekiliş. Seçim atomik ve tek sefer; Çanta doluysa hiçbir şey uygulanmaz, seçim beklemede kalır |
+| Safe Room | İyileşme max(1, floor(MaxHP×0.20)), eksik Can ile sınırlı; tam Canda buton kapalı ve oda tüketilmez; tek kullanım |
+| Kayıt | Şema 4; 3→4 migrasyonu: topoloji korunur, eski kapı hedefi zafer sayılmaz, aktif savaş aktörlerine nötr genel alanlar (kaynak/bekleme/bayrak/faz) eklenir |

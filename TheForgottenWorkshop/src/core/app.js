@@ -1050,7 +1050,9 @@ export class App {
             if (!m) throw new Error('unknown replay command ' + name);
             if (['claim_materials', 'leave_materials', 'choose_reward', 'skip_reward'].includes(name)) app.modals.closeAll();
             r = app.controller.dispatch(m[0], m[1] || {});
-            if (!['claim_materials', 'leave_materials'].includes(name)) app.modals.closeAll();
+            // close the decision modal the command answered; inventory housekeeping (discard / claim
+            // pending) leaves whatever is open (e.g. the Storage Halls Complete summary) untouched
+            if (['choose_reward', 'skip_reward', 'claim_cache', 'rest', 'event_choose'].includes(name)) app.modals.closeAll();
           }
           await new Promise((res) => setTimeout(res, 30));
           await idle();

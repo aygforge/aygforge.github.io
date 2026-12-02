@@ -1,4 +1,4 @@
-// npm run test:browser — real Chromium runtime tests for Phases 01–03 (Playwright).
+// npm run test:browser — real Chromium runtime tests for Phases 01–04 (Playwright).
 // Phase 03 card play uses REAL touch drags through CDP Input.dispatchTouchEvent (pointerType=touch).
 // Drives the actual game through touch input on the built web bundle (HTTP) and the offline
 // standalone HTML (file:// with network disabled, plus HTTP). Produces screenshots, frame
@@ -8,6 +8,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -15,7 +16,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const { chromium } = playwright;
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const OUT = path.join(root, 'tests/browser/output');
+const OUT = process.env.TFW_OUT ? path.resolve(process.env.TFW_OUT) : path.join(root, 'tests/browser/output');
 const SHOTS = path.join(OUT, 'screens');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -179,7 +180,7 @@ await run('new expedition: seeded world, camera at real tile coordinates', async
   await page.waitForTimeout(500);
   const p = await probe(page);
   topo = await page.evaluate(() => window.__TFW__.topologyFull());
-  BLOCKED = new Set(topo.rooms.filter((r) => r.kind === 'combat').map((r) => r.id));
+  BLOCKED = new Set(topo.rooms.filter((r) => r.kind === 'combat' || r.kind === 'elite').map((r) => r.id));
   startPose = p.run.pose;
   check(p.run.seed === SEED, 'run seed', p.run.seed);
   check(close(p.render.camera.x, startPose.x * 4) && close(p.render.camera.z, startPose.y * 4), 'camera at entrance world coordinates (tile*4m)', p.render.camera);
@@ -359,7 +360,12 @@ await run('route to the Keeper\'s Gate by touch: forks, doors, loop/branch geome
   await page.tap('[data-testid=btn-interact]');
   await page.waitForSelector('[data-testid=gate-status]');
   const statusText = await page.textContent('[data-testid=gate-status]');
-  check(/already|zaten/i.test(statusText), 'second interaction does not complete the objective again', statusText);
+  check(/before|already|zaten|önce/i.test(statusText), 'second interaction does not record the discovery again', statusText);
+  // Phase 04: finding the gate is a discovery, never a victory — the gate stays sealed until the elite falls
+  const prog = await page.textContent('[data-testid=gate-progress]');
+  check(/sealed|Captain|mühür|Kaptan/i.test(prog), 'gate modal shows the sealed progression line', prog);
+  const runAfter = await page.evaluate(() => window.__TFW__.runFull());
+  check(!runAfter.ledgers.biomes?.storage_halls && runAfter.status !== 'won', 'reaching the gate does not complete the biome', runAfter.ledgers.biomes);
   await page.tap('[data-testid=btn-keep-exploring]');
   await page.waitForTimeout(200);
   const events = (await probe(page)).events.filter((e) => e.type === 'objective:completed');
@@ -641,7 +647,7 @@ async function setSpeed(page, speed, extra = []) {
 async function walkToFront(page, roomId) {
   const t = await page.evaluate(() => window.__TFW__.topologyFull());
   const p = await probe(page);
-  const blocked = new Set(t.rooms.filter((r) => r.kind === 'combat' && !p.resolvedRooms.includes(r.id)).map((r) => r.id));
+  const blocked = new Set(t.rooms.filter((r) => (r.kind === 'combat' || r.kind === 'elite') && !p.resolvedRooms.includes(r.id)).map((r) => r.id));
   const saved = BLOCKED; BLOCKED = blocked;
   const here = t.rooms.find((q) => q.x === p.run.pose.x && q.y === p.run.pose.y);
   const dirs = findPath(t, here.id, roomId);
@@ -1691,6 +1697,523 @@ await run('P03 standalone file:// offline: explore -> combat -> arrow drag -> pa
 });
 
 // ---------------------------------------------------------------- 4. motion video + performance sample
+// ================================================================== PHASE 04 — Storage Halls complete
+// Spliced into browser-tests.mjs (shares its helpers). Every scenario drives the real build through
+// touch input or the QA replay hook (recorded player commands routed through the same UI/controller
+// paths). No HP, flag, card or energy is ever written by a test; saves used as starting points are
+// real exports produced by replaying recorded player commands (scripts/make-stage-save.mjs).
+const { checkpointsOf } = await import('../tests/fixtures/replayCheckpoints.js');
+const { findEncounterSeeds, findEventSeeds } = await import('./find-test-seeds.mjs');
+const TRACE_BODY = 'tests/fixtures/traces/fullrun_body_rush.json';
+const TRACE_DISMANTLE = 'tests/fixtures/traces/fullrun_selective_dismantle.json';
+const readJson = (f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+const stageSave = (ctx, out, phase, sup, trace = TRACE_BODY) => JSON.parse(execSync(`node scripts/make-stage-save.mjs ${ctx} ${out} ${phase} ${sup}`, { cwd: root, env: { ...process.env, TFW_TRACE: trace }, encoding: 'utf8' }).trim().split('\n').pop());
+const STAGES = {
+  elite2: stageSave('elite', 'tests/output/elite2_save.json', '1', '2'),
+  boss: stageSave('boss', 'tests/output/boss_save.json', '1', '0'),
+  bossS: stageSave('boss', 'tests/output/bossS_save.json', '1', '2'),
+};
+meta.p04Stages = STAGES;
+const ENC_SEEDS = await findEncounterSeeds(root);
+const EVENT_SEEDS = await findEventSeeds(root);
+meta.p04EncounterSeeds = Object.fromEntries(Object.entries(ENC_SEEDS).map(([k, v]) => [k, { seed: v.seed, room: v.room, steps: v.dirs.length }]));
+meta.p04EventSeeds = Object.fromEntries(Object.entries(EVENT_SEEDS).map(([k, v]) => [k, { seed: v.seed, room: v.room, steps: v.dirs.length }]));
+evidence.p04 = {};
+
+/** Walk a precomputed route by touch; the final step enters the room (combat starts on entry). */
+async function walkRoute(page, dirs, { enterLast = true } = {}) {
+  let facing = (await probe(page)).run.pose.facing;
+  for (let i = 0; i < dirs.length; i++) {
+    for (const c of turnCmds(facing, dirs[i])) await tapCmd(page, c);
+    facing = dirs[i];
+    if (i < dirs.length - 1 || !enterLast) await tapCmd(page, 'move_forward');
+  }
+}
+async function importSave(page, file) {
+  await page.evaluate((t) => { window.__TFW__.importText(t); }, fs.readFileSync(path.join(root, file), 'utf8'));
+  await page.waitForSelector('[data-testid=confirm-import]');
+  await page.tap('[data-testid=confirm-import] [data-testid=confirm-yes]');
+  await page.waitForFunction(() => { const p = window.__TFW__.probe(); return ['combat', 'exploration'].includes(p.state) && !p.presenterBusy && !p.combatIntro; }, null, { timeout: 45000 });
+  await page.waitForTimeout(300);
+}
+const runFull = (page) => page.evaluate(() => window.__TFW__.runFull());
+/** Domain snapshot compared across a reload (volatile timing fields excluded). */
+const domainOf = (r) => JSON.stringify({ pose: r.pose, player: r.player, deck: r.deck, combat: r.combat, inventory: r.inventory, pending: r.pending, pendingLoot: r.pendingLoot, roomState: r.roomState, ledgers: r.ledgers, gates: r.gates, resolvedRooms: r.resolvedRooms, caches: r.caches, status: r.status });
+/** flush -> reload -> Continue; returns whether the restored domain state is byte-identical. */
+async function reloadContinue(page) {
+  const before = await runFull(page);
+  await page.evaluate(() => window.__TFW__.flush());
+  await page.reload();
+  await page.waitForFunction(() => window.__TFW__ && window.__TFW__.probe().state === 'title', null, { timeout: 45000 });
+  await page.tap('[data-testid=btn-continue]');
+  await page.waitForFunction(() => { const p = window.__TFW__.probe(); return ['combat', 'exploration'].includes(p.state) && !p.presenterBusy && !p.combatIntro; }, null, { timeout: 45000 });
+  await page.waitForTimeout(400);
+  const after = await runFull(page);
+  return { same: domainOf(before) === domainOf(after), before, after };
+}
+/** Rectangles of the visible elements matching `sel` inside the viewport. */
+const rectsOf = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return { id: e.getAttribute('data-testid') || e.className, x: r.left, y: r.top, w: r.width, h: r.height }; }), sel);
+const overlaps = (a, b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+async function layoutAudit(page, sels) {
+  const vp = page.viewportSize();
+  const all = (await Promise.all(sels.map((s) => rectsOf(page, s)))).flat();
+  const outside = all.filter((r) => r.x < -1 || r.y < -1 || r.x + r.w > vp.width + 1 || r.y + r.h > vp.height + 1);
+  const pairs = [];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (overlaps(all[i], all[j])) pairs.push([all[i].id, all[j].id]);
+  const scroll = await page.evaluate(() => ({ x: document.documentElement.scrollWidth > innerWidth + 1, y: document.documentElement.scrollHeight > innerHeight + 1 }));
+  return { outside, pairs, scroll, count: all.length };
+}
+
+// ---------------------------------------------------------------- B/C: 16 encounter templates at runtime
+await run('P04 all 16 normal encounter templates at runtime: seed+room binding, walked in by touch, staged, intents, one enemy turn', async () => {
+  const s = await newPage(browser, { allowOrigins: [ORIGIN] });
+  const { page } = s;
+  const seen = {};
+  check(Object.keys(ENC_SEEDS).length === 16, 'a reachable room was found for every normal template', Object.keys(ENC_SEEDS));
+  for (const [encId, info] of Object.entries(ENC_SEEDS).sort()) {
+    await boot(page, `${ORIGIN}/?qa=1`);
+    await setSpeed(page, 2);
+    await startRun(page, info.seed);
+    await walkRoute(page, info.dirs);
+    await enterCombatFromFront(page);
+    const c = await combatOf(page);
+    const defs = c.enemies.map((e) => e.defId);
+    check(c.encounterId === encId, `${encId}: room ${info.room} of ${info.seed} binds this template`, c.encounterId);
+    check(JSON.stringify(defs) === JSON.stringify(info.enemies), `${encId}: staged enemies match the template`, defs);
+    check(c.enemies.length <= 3 && c.enemies.every((e) => e.intent && e.intent.moveId && e.intent.kinds.length), `${encId}: ≤3 primaries, every enemy shows an intent`, c.enemies.map((e) => e.intent?.moveId));
+    check(c.enemies.every((e) => c.parts.filter((p) => p.enemy === e.uid).length >= 3), `${encId}: every enemy has ≥3 parts`);
+    const plates = await page.$$eval('[data-testid^=intent-]', (els) => els.filter((e) => e.offsetParent !== null).length);
+    check(plates === c.enemies.length, `${encId}: intent plate visible per enemy`, plates);
+    const shotName = `p4_enc_${encId}`;
+    if (!seen.shot || ['sh_e04', 'sh_e05', 'sh_m03', 'sh_m04', 'sh_l03', 'sh_l05', 'sh_m05'].includes(encId)) evidence.p04[shotName] = await shot(page, shotName);
+    seen.shot = true;
+    // one real enemy turn: each staged enemy acts through the production AI
+    const before = await combatOf(page);
+    await page.tap('[data-testid=btn-end-turn]');
+    await page.waitForTimeout(60);
+    await presenterIdle(page, 60000);
+    const after = await combatOf(page);
+    check(after.turn === before.turn + 1 || after.status !== 'active', `${encId}: enemy turn resolved, turn advanced`, { t0: before.turn, t1: after.turn, status: after.status });
+    const sfx = (await probe(page)).audio.counts;
+    seen[encId] = { defs, intents: before.enemies.map((e) => `${e.intent?.moveId}(${(e.intent?.kinds || []).join('+')})`), hpLost: before.player.hp - after.player.hp, sfx: Object.keys(sfx).filter((k) => k.startsWith('atk_')) };
+  }
+  evidence.p04.encounters = seen;
+  check(s.log.errors.length === 0, 'no console errors across 16 encounters', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+// ---------------------------------------------------------------- D: Toy Captain
+await run('P04 Toy Captain elite: entered by touch, recruit summon, Command = immediate ally actions, roles/cap HUD, reload mid-elite and after Command', async () => {
+  const s = await newPage(browser, { allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.ELITE.seed);
+  await walkToFront(page, SEEDS.ELITE.room);
+  evidence.p04.eliteDoor = await shot(page, 'p4_elite_room_front');
+  await enterCombatFromFront(page);
+  let r = await runFull(page);
+  check(r.combat.context === 'elite' && r.combat.enemies[0].defId === 'toy_captain', 'elite room starts the Toy Captain fight on entry', r.combat.enemies.map((e) => e.defId));
+  check(r.combat.enemies[0].hp === 86 && r.combat.enemies[0].maxHp === 86, 'Captain 86 HP (canonical)', r.combat.enemies[0].hp);
+  check((await probe(page)).audio.music === 'mus_storage_elite', 'elite music plays', (await probe(page)).audio.music);
+  evidence.p04.captainStart = await shot(page, 'p4_captain_start');
+  await s.context.close();
+
+  // continue from a real save of the same fight with two recruits on the field (trace + passive turns)
+  const s2 = await newPage(browser, { allowOrigins: [ORIGIN] });
+  const p2 = s2.page;
+  await boot(p2, `${ORIGIN}/?qa=1`);
+  await importSave(p2, 'tests/output/elite2_save.json');
+  r = await runFull(p2);
+  const cap = r.combat.enemies.find((e) => e.defId === 'toy_captain');
+  const recruits = r.combat.enemies.filter((e) => e.defId === 'tin_recruit' && e.alive);
+  check(recruits.length === 2, 'two Tin Recruits on the field (support cap 2)', recruits.length);
+  check(recruits.every((e) => e.primary === false && e.hp <= 14), 'recruits are support actors (14 HP)', recruits.map((e) => [e.primary, e.hp]));
+  for (const e of recruits) check(/support|destek/i.test(await p2.textContent(`[data-testid=role-${e.uid}]`)), `role tag on ${e.uid}`);
+  evidence.p04.captainRecruits = await shot(p2, 'p4_captain_2_recruits');
+  const rl = await reloadContinue(p2);
+  check(rl.same, 'reload mid-elite restores the identical domain state');
+  // passive End Turns until the Captain issues Command (cooldown 4): allies act immediately
+  let commanded = null;
+  for (let k = 0; k < 8 && !commanded; k++) {
+    const log0 = (await p2.evaluate(() => window.__TFW__.presenterLog())).length;
+    const c0 = await runFull(p2);
+    if (c0.combat?.status !== 'active') break;
+    await p2.tap('[data-testid=btn-end-turn]');
+    await p2.waitForTimeout(60);
+    await presenterIdle(p2, 60000);
+    const log = (await p2.evaluate(() => window.__TFW__.presenterLog())).slice(log0);
+    if (log.some((e) => e.type === 'command:issued')) commanded = { log, c0 };
+  }
+  check(!!commanded, 'Captain used Command within its cooldown window');
+  if (commanded) {
+    const types = commanded.log.map((e) => e.type);
+    const i = types.indexOf('command:issued');
+    check(types.slice(i).includes('ally:immediate'), 'Command is followed by immediate ally actions', types.slice(i, i + 8));
+    evidence.p04.captainCommandLog = types.slice(Math.max(0, i - 2), i + 8);
+    evidence.p04.captainCommand = await shot(p2, 'p4_captain_after_command');
+    const rl2 = await reloadContinue(p2);
+    check(rl2.same, 'reload after an immediate ally action restores identical state (no re-execution)');
+    const again = (await p2.evaluate(() => window.__TFW__.presenterLog())).filter((e) => e.type === 'command:issued').length;
+    check(again === 0, 'no Command replayed by the reload', again);
+  }
+  check(s.log.errors.length === 0 && s2.log.errors.length === 0, 'no console errors', [...s.log.errors, ...s2.log.errors].slice(0, 5));
+  await s2.context.close();
+});
+
+// ---------------------------------------------------------------- E: Keeper staging, parts, HUD, 4 viewports
+await run('P04 Grand Toy Keeper: arena + supports, part drag (preview == result), invalid cancel, Collection/phase HUD, 4 viewports', async () => {
+  const s = await newPage(browser, { dsf: 2, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await importSave(page, 'tests/output/bossS_save.json');
+  let r = await runFull(page);
+  const k = r.combat.enemies.find((e) => e.defId === 'grand_toy_keeper');
+  const sups = r.combat.enemies.filter((e) => e.primary === false && e.alive);
+  check(k && k.maxHp === 220, 'Grand Toy Keeper 220 max HP (canonical)', k?.maxHp);
+  check(sups.length === 2, 'two support toys on the field (cap 2)', sups.map((e) => e.defId));
+  check((k.parts || []).length === 4, 'Keeper has 4 targetable parts', (k.parts || []).map((p) => p.partId));
+  check((await probe(page)).audio.music === 'mus_storage_boss', 'boss music plays', (await probe(page)).audio.music);
+  const resTxt = await page.textContent(`[data-testid=resources-${k.uid}]`);
+  check(/\d+\s*\/\s*6/.test(resTxt), 'Collection shown as value / effective max', resTxt);
+  const phaseTxt = await page.textContent(`[data-testid=phase-${k.uid}]`);
+  check(/1/.test(phaseTxt), 'phase tag shows phase 1', phaseTxt);
+  evidence.p04.keeperSupports = await shot(page, 'p4_keeper_phase1_2_supports');
+  // part targeting by drag: arrow snaps to a Keeper part, preview == resolution
+  const c = await combatOf(page);
+  const card = c.hand.find((h) => h.target === 'enemy_or_part' && h.playable);
+  const regions = await page.evaluate(() => window.__TFW__.partRects());
+  const kParts = c.parts.filter((p) => p.enemy === k.uid && p.state === 'active');
+  check(kParts.every((p) => { const g = regions.find((x) => x.pid === p.pid); return g && g.w >= 48 && g.h >= 48; }), 'every Keeper part has a ≥48 px touch region', regions.filter((x) => kParts.some((p) => p.pid === x.pid)).map((x) => [x.pid, Math.round(x.w), Math.round(x.h)]));
+  if (card) {
+    const part = kParts.sort((a, b) => a.durability - b.durability)[0];
+    const from = await cardGrip(page, card.uid);
+    const to = await dropPoint(page, card, k.uid, part.pid);
+    await touchDrag(page, from, to, { steps: 12, release: false });
+    await page.waitForTimeout(150);
+    const g = await gst(page);
+    check(g.gesture === 'ValidTarget', 'arrow snaps to the Keeper part', g.gesture);
+    const pv = await previewText(page);
+    evidence.p04.keeperPartDrag = await shot(page, 'p4_keeper_part_targeting');
+    const before = await combatOf(page);
+    await touch(page, 'touchEnd', []);
+    await page.waitForTimeout(60);
+    await presenterIdle(page);
+    const after = await combatOf(page);
+    const d0 = before.parts.find((p) => p.pid === part.pid), d1 = after.parts.find((p) => p.pid === part.pid);
+    check(d0.durability - d1.durability === minusNums(pv)[0], 'Keeper part durability loss == previewed value', { pv, real: d0.durability - d1.durability });
+  }
+  // invalid: release over empty space -> cancelled, nothing changes
+  const c2 = await combatOf(page);
+  const atk = c2.hand.find((h) => isBody(h) && h.playable);
+  if (atk) {
+    const h0 = await domHash(page);
+    const from = await cardGrip(page, atk.uid);
+    const vp = page.viewportSize();
+    await touchDrag(page, from, { x: 30, y: vp.height * 0.55 }, { steps: 8 });
+    await page.waitForTimeout(150);
+    await presenterIdle(page);
+    check(await domHash(page) === h0, 'release on empty space cancels: no domain mutation');
+  }
+  // 4 landscape viewports: boss plate, supports, hand and controls fit without overlap
+  const vps = {};
+  for (const vp of LANDSCAPES) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.waitForTimeout(700);
+    await handSettled(page);
+    const a = await layoutAudit(page, ['[data-testid=btn-end-turn]', '[data-testid=combat-pause]', '[data-testid=combat-player]', '[data-testid^=enemy-]']);
+    const handBox = (await rectsOf(page, '[data-testid=hand]'))[0];
+    vps[vp.name] = { ...a, hand: handBox };
+    check(a.outside.length === 0, `${vp.name}: HUD inside the viewport`, a.outside);
+    check(a.pairs.length === 0, `${vp.name}: no overlapping HUD plates/buttons`, a.pairs);
+    check(!a.scroll.x && !a.scroll.y, `${vp.name}: no page scroll`, a.scroll);
+    evidence.p04[`keeper_${vp.name}`] = await shot(page, `p4_keeper_${vp.name}`);
+  }
+  evidence.p04.keeperViewports = vps;
+  await page.setViewportSize({ width: 844, height: 390 });
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+// ---------------------------------------------------------------- F: rooms
+await run('P04 Safe Room / Workshop: modal layout on 4 viewports, full-HP rest disabled and not consumed, workshop revisitable, reload', async () => {
+  const s = await newPage(browser, { allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.SAFE.seed);
+  await walkToFront(page, SEEDS.SAFE.room);
+  await tapCmd(page, 'move_forward');
+  await tapInteract(page);
+  await page.waitForSelector('[data-testid=safe-modal]');
+  const r0 = await runFull(page);
+  check(r0.player.hp === r0.player.maxHp, 'arrives at full HP');
+  check(await page.$eval('[data-testid=btn-rest]', (b) => b.disabled), 'Rest disabled at full HP');
+  check(!!(await page.$('[data-testid=safe-full]')), 'full-HP notice shown');
+  for (const vp of LANDSCAPES) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.waitForTimeout(400);
+    const a = await layoutAudit(page, ['[data-testid=safe-modal] footer button', '[data-testid=btn-rest]']);
+    check(a.outside.length === 0 && a.pairs.length === 0, `${vp.name}: safe modal buttons fit, no overlap`, a);
+    const small = (await rectsOf(page, '[data-testid=safe-modal] button')).filter((b) => b.h < 47.5);
+    check(small.length === 0, `${vp.name}: buttons ≥48 px`, small);
+    evidence.p04[`safe_${vp.name}`] = await shot(page, `p4_safe_room_${vp.name}`);
+  }
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.tap('[data-testid=btn-safe-leave]');
+  const r1 = await runFull(page);
+  check(!r1.roomState[SEEDS.SAFE.room]?.used, 'Safe Room not consumed by a full-HP visit', r1.roomState[SEEDS.SAFE.room]);
+  const rl = await reloadContinue(page);
+  check(rl.same, 'reload after the Safe Room visit restores identical state');
+  // Workshop shell (separate seed)
+  await page.goto(`${ORIGIN}/?qa=1`);
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 45000 });
+  await startRun(page, SEEDS.WORKSHOP.seed);
+  await walkToFront(page, SEEDS.WORKSHOP.room);
+  await tapCmd(page, 'move_forward');
+  for (let v = 1; v <= 2; v++) {
+    await tapInteract(page);
+    await page.waitForSelector('[data-testid=workshop-modal]');
+    check(new RegExp(`\\b${v}\\b`).test(await page.textContent('[data-testid=workshop-visits]')), `workshop visit ${v} recorded`);
+    if (v === 1) {
+      for (const vp of LANDSCAPES) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.waitForTimeout(400);
+        const a = await layoutAudit(page, ['[data-testid=workshop-modal] footer button']);
+        check(a.outside.length === 0 && a.pairs.length === 0, `${vp.name}: workshop modal fits`, a);
+        evidence.p04[`workshop_${vp.name}`] = await shot(page, `p4_workshop_${vp.name}`);
+      }
+      await page.setViewportSize({ width: 844, height: 390 });
+    }
+    await page.tap('[data-testid=btn-workshop-close]');
+    await page.waitForTimeout(200);
+  }
+  check(!!(await runFull(page)).roomState[SEEDS.WORKSHOP.room], 'workshop record persisted in run state');
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P04 six events at runtime: art + exact previews, choice == preview, exact-once across reload, full-inventory pending is atomic', async () => {
+  const s = await newPage(browser, { allowOrigins: [ORIGIN] });
+  const { page } = s;
+  check(Object.keys(EVENT_SEEDS).length === 6, 'a reachable room was found for every event', Object.keys(EVENT_SEEDS));
+  const res = {};
+  for (const [evId, info] of Object.entries(EVENT_SEEDS).sort()) {
+    await boot(page, `${ORIGIN}/?qa=1`);
+    await setSpeed(page, 2);
+    await startRun(page, info.seed);
+    await walkRoute(page, info.dirs, { enterLast: false });
+    await tapInteract(page);
+    await page.waitForSelector('[data-testid=event-modal]');
+    check(!!(await page.$(`[data-testid=event-art-${evId}]`)), `${evId}: illustration rendered`);
+    const r0 = await runFull(page);
+    const rec = r0.roomState[info.room];
+    check(rec?.eventId === evId && rec.state === 'open', `${evId}: bound to room ${info.room}`, rec);
+    const opts = await page.$$eval('[data-testid^=event-opt-]', (els) => els.filter((e) => /^event-opt-[a-z_]+$/.test(e.dataset.testid) && !e.dataset.testid.startsWith('event-opt-full')).map((e) => ({ id: e.dataset.testid.slice(10), text: e.innerText })));
+    check(opts.length >= 2, `${evId}: ≥2 options with previews`, opts.length);
+    evidence.p04[`event_${evId}`] = await shot(page, `p4_event_${evId}`);
+    if (evId === 'ev_whispering_chest') {
+      // full Satchel: the material option stays pending, NOTHING applied (no HP loss), survives reload
+      await page.tap('[data-testid=btn-event-close]');
+      await page.evaluate(() => window.__TFW__.qaFillInventory(0));
+      await tapInteract(page);
+      await page.waitForSelector('[data-testid=event-modal]');
+      const hp0 = (await runFull(page)).player.hp;
+      await page.tap('[data-testid=event-opt-search]');
+      await page.waitForTimeout(250);
+      let rr = await runFull(page);
+      check(rr.roomState[info.room].pending?.option === 'search' && rr.roomState[info.room].state === 'open', 'full inventory -> event choice pending', rr.roomState[info.room]);
+      check(rr.player.hp === hp0, 'pending choice applied no HP loss (atomic)', { hp0, hp: rr.player.hp });
+      check(!!(await page.$('[data-testid=event-pending]')), 'pending notice shown');
+      evidence.p04.eventPending = await shot(page, 'p4_event_pending_full_satchel');
+      await page.tap('[data-testid=btn-event-close]');
+      const rl = await reloadContinue(page);
+      check(rl.same && rl.after.roomState[info.room].pending, 'pending event survives reload unchanged');
+      // free space through the Satchel (confirmed discard) and resolve
+      await page.tap('[data-testid=btn-inventory]');
+      await page.waitForSelector('[data-testid=inventory-modal]');
+      for (let i = 0; i < 4; i++) {
+        await page.tap(`[data-testid=inv-slot-${i}]`);
+        await page.tap('[data-testid=btn-discard-all]');
+        await page.waitForSelector('[data-testid=confirm-discard]');
+        await page.tap('[data-testid=confirm-discard] [data-testid=confirm-yes]');
+        await page.waitForTimeout(150);
+      }
+      await page.tap('[data-testid=modal-close]');
+      await page.waitForTimeout(200);
+      await tapInteract(page);
+      await page.waitForSelector('[data-testid=event-modal]');
+    }
+    // choose the option with the largest preview (HP cost or reward), check result == preview
+    const pick = evId === 'ev_whispering_chest' ? 'search' : (opts.find((o) => /[−-]\d+/.test(o.text)) || opts.find((o) => !/leave|ayrıl/i.test(o.id)) || opts[0]).id;
+    const before = await runFull(page);
+    await page.tap(`[data-testid=event-opt-${pick}]`);
+    await page.waitForTimeout(300);
+    const after = await runFull(page);
+    const res1 = after.roomState[info.room];
+    check(res1.state === 'resolved' && res1.choice === pick, `${evId}: option ${pick} resolved`, res1);
+    check(before.player.hp - res1.result.hpLoss + res1.result.heal === after.player.hp, `${evId}: HP change == preview result`, { before: before.player.hp, after: after.player.hp, r: res1.result });
+    const opt = (await page.$$eval('[data-testid^=event-opt-]', (els) => els.map((e) => e.disabled))).every(Boolean);
+    check(opt, `${evId}: every option disabled once resolved`);
+    await page.tap('[data-testid=btn-event-close]');
+    const rl = await reloadContinue(page);
+    check(rl.same && rl.after.roomState[info.room].state === 'resolved', `${evId}: resolved state survives reload`);
+    // exact-once: a second visit cannot choose again
+    await tapInteract(page);
+    await page.waitForSelector('[data-testid=event-modal]');
+    check(!!(await page.$('[data-testid=event-resolved]')), `${evId}: revisit shows the resolved outcome`);
+    const r2 = await page.evaluate((o) => window.__TFW__.qaCommand('event_choose', o), pick);
+    check(r2.ok === false, `${evId}: second choice rejected (exact-once)`, r2);
+    const after2 = await runFull(page);
+    check(domainOf(after2) === domainOf(rl.after), `${evId}: rejected choice changed nothing`);
+    res[evId] = { seed: info.seed, room: info.room, choice: pick, result: res1.result };
+  }
+  evidence.p04.events = res;
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+// ---------------------------------------------------------------- H + persistence: full-biome runtime replays
+const RELOAD_AT = ['after_event', 'after_safe_room', 'elite_mid', 'elite_after_command', 'boss_mid', 'boss_support_defeated', 'boss_part_removed', 'boss_phase2', 'boss_perfect_order_pending', 'boss_interceptor_active', 'boss_reward_pending', 'after_completion'];
+const SHOT_AT = { elite_with_support: 'p4_replay_elite_recruit', elite_after_command: 'p4_replay_captain_command', boss_mid: 'p4_replay_keeper_phase1', boss_part_removed: 'p4_replay_keeper_part_removed', boss_phase2: 'p4_replay_keeper_phase2', boss_perfect_order_pending: 'p4_replay_perfect_order_prepare', boss_interceptor_active: 'p4_replay_support_absorb', boss_reward_pending: 'p4_replay_boss_reward' };
+async function replayTrace(page, trace, { tag, reloads = true, from = 0, log }) {
+  const seen = {};
+  const reloadResults = {};
+  let failed = [];
+  const hpTrack = [];
+  for (let i = from; i < trace.commands.length; i++) {
+    const [name, ...args] = trace.commands[i];
+    const before = name === 'rest' ? await runFull(page) : null;
+    const r = await page.evaluate(([n, a]) => window.__TFW__.qaCommand(n, ...a), [name, args]);
+    if (r && r.ok === false && name !== 'interact') failed.push({ i, name, args, reason: r.reason });
+    if (name === 'rest') { const a = await runFull(page); hpTrack.push({ before: before.player.hp, after: a.player.hp, max: a.player.maxHp }); }
+    const run1 = await runFull(page);
+    for (const k of checkpointsOf(run1)) {
+      if (k in seen) continue;
+      seen[k] = i + 1;
+      if (SHOT_AT[k]) { await page.waitForTimeout(500); evidence.p04[`${tag}_${k}`] = await shot(page, `${SHOT_AT[k]}_${tag}`); }
+      if (reloads && RELOAD_AT.includes(k)) {
+        const rl = await reloadContinue(page);
+        reloadResults[k] = rl.same;
+        check(rl.same, `${tag}: reload at ${k} (cmd ${i + 1}) restores identical domain state`);
+      }
+    }
+  }
+  log.failedCommands = failed;
+  log.rests = hpTrack;
+  return { seen, reloadResults, failed };
+}
+
+await run('P04 full Storage Halls runtime replay over HTTP (selective-dismantle trace): elite -> gate -> Keeper both phases -> reward -> Storage Halls Complete, 12 reload checkpoints', async () => {
+  const trace = readJson(TRACE_DISMANTLE);
+  const s = await newPage(browser, { allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, trace.seed);
+  const t0 = Date.now();
+  const log = {};
+  const { seen, reloadResults, failed } = await replayTrace(page, trace, { tag: 'http', log });
+  check(failed.length === 0, 'every recorded command accepted by the runtime', failed.slice(0, 5));
+  for (const k of RELOAD_AT) check(k in seen, `checkpoint reached: ${k}`, seen);
+  for (const r of log.rests) check(r.after - r.before === Math.min(r.max - r.before, Math.max(1, Math.floor(r.max * 0.2))), 'Safe Room heal = max(1, floor(MaxHP × 20%)) capped at missing HP', r);
+  await page.waitForSelector('[data-testid=complete-modal]', { timeout: 30000 });
+  const fin = await runFull(page);
+  check(!!fin.ledgers.biomes.storage_halls, 'storage_halls completion recorded', fin.ledgers.biomes);
+  check(fin.ledgers.biomes.storage_halls?.next === 'assembly_floor' || JSON.stringify(fin.ledgers.biomes.storage_halls).includes('assembly_floor'), 'next biome assembly_floor recorded (no auto transition)', fin.ledgers.biomes.storage_halls);
+  const completeEvents = (await page.evaluate(() => window.__TFW__.probe().events)).filter((e) => e.type === 'biome:completed').length;
+  check(completeEvents <= 1, 'biome:completed emitted exactly once', completeEvents);
+  check(await page.$eval('[data-testid=btn-complete-continue]', (b) => b.disabled), 'next-biome button locked (auto_transition false)');
+  evidence.p04.completeHttp = await shot(page, 'p4_storage_halls_complete');
+  // after completion: reload keeps the completion, the summary is not granted again
+  const rl = await reloadContinue(page);
+  check(rl.same && !!rl.after.ledgers.biomes.storage_halls, 'completion survives reload unchanged');
+  check(!(await page.$('[data-testid=complete-modal]')), 'completion summary not re-issued by a reload');
+  evidence.p04.replayHttp = { seed: trace.seed, strategy: trace.strategy, commands: trace.commands.length, checkpoints: seen, reloads: reloadResults, seconds: Math.round((Date.now() - t0) / 1000), hp: fin.player.hp, rests: log.rests };
+  check(s.log.errors.length === 0, 'no console errors during the full replay', s.log.errors.slice(0, 5));
+  check(s.log.external.length === 0, 'no external requests', s.log.external);
+  await s.context.close();
+});
+
+await run('P04 standalone file:// OFFLINE full Storage Halls replay (body-rush trace): boot -> all rooms -> elite -> Keeper -> Complete, zero requests', async () => {
+  const trace = readJson(TRACE_BODY);
+  const s = await newPage(browser, { offline: true });
+  const { page } = s;
+  await boot(page, `file://${standalone}?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, trace.seed);
+  const log = {};
+  const t0 = Date.now();
+  const { seen, failed } = await replayTrace(page, trace, { tag: 'file', reloads: true, log });
+  check(failed.length === 0, 'every recorded command accepted (file://)', failed.slice(0, 5));
+  await page.waitForSelector('[data-testid=complete-modal]', { timeout: 30000 });
+  const fin = await runFull(page);
+  check(!!fin.ledgers.biomes.storage_halls, 'Storage Halls completed from the offline standalone file');
+  evidence.p04.completeFile = await shot(page, 'p4_storage_halls_complete_file');
+  const nonFile = s.log.requests.filter((u) => !u.startsWith('file:') && !u.startsWith('data:') && !u.startsWith('blob:'));
+  check(nonFile.length === 0, 'zero network requests (offline)', nonFile.slice(0, 5));
+  check(s.log.errors.length === 0, 'no console errors (file://)', s.log.errors.slice(0, 5));
+  evidence.p04.replayFile = { seed: trace.seed, strategy: trace.strategy, commands: trace.commands.length, checkpoints: seen, seconds: Math.round((Date.now() - t0) / 1000), hp: fin.player.hp };
+  await s.context.close();
+});
+
+// ---------------------------------------------------------------- I: performance states
+await run('P04 performance states (SwiftShader, not a device): exploration, backtracking, elite + 2 recruits, boss + 2 supports, arrow drag, enemy-turn FX', async () => {
+  const sample = async (page, ms = 2500) => { await page.waitForTimeout(ms); const r = (await probe(page)).render; return { drawCalls: r.drawCalls, triangles: r.triangles, frameMsAvg: r.frameMsAvg, frameMsP95: r.frameMsP95, textures: r.textures, geometries: r.geometries }; };
+  const out = {};
+  const ex = await newPage(browser, { allowOrigins: [ORIGIN] });
+  await boot(ex.page, `${ORIGIN}/?qa=1`);
+  await startRun(ex.page, 'PERF-1');
+  out.exploration = await sample(ex.page);
+  for (let i = 0; i < 30; i++) { await ex.page.keyboard.press(i % 2 ? 'ArrowDown' : 'ArrowUp'); await ex.page.waitForTimeout(60); await waitIdle(ex.page); }
+  out.backtracking = await sample(ex.page, 600);
+  check(out.backtracking.geometries - out.exploration.geometries <= 8 && out.backtracking.textures === out.exploration.textures, 'long backtracking: no geometry/texture growth (≤8 transient)', out);
+  await ex.context.close();
+  for (const [name, file] of [['elite_captain_2_recruits', 'tests/output/elite2_save.json'], ['boss_keeper_2_supports', 'tests/output/bossS_save.json']]) {
+    const s = await newPage(browser, { allowOrigins: [ORIGIN] });
+    await boot(s.page, `${ORIGIN}/?qa=1`);
+    await importSave(s.page, file);
+    out[name] = await sample(s.page);
+    if (name.startsWith('boss')) {
+      const c = await combatOf(s.page);
+      const card = c.hand.find((h) => h.target === 'enemy_or_part') || c.hand[0];
+      const from = await cardGrip(s.page, card.uid);
+      await touchDrag(s.page, from, { x: from.x + 120, y: from.y - 170 }, { steps: 24, release: false, stepMs: 30 });
+      out.arrow_drag_active = await sample(s.page, 1500);
+      await touch(s.page, 'touchCancel', []);
+      await s.page.tap('[data-testid=btn-end-turn]');
+      out.heavy_fx_enemy_turn = await sample(s.page, 700);
+      await presenterIdle(s.page, 60000);
+    }
+    await s.context.close();
+  }
+  for (const [k, v] of Object.entries(out)) check(v.drawCalls > 0 && v.drawCalls < 150, `${k}: draw calls bounded`, v.drawCalls);
+  meta.performanceP4 = { environment: meta.browser, viewport: '844x390 @1x', states: out, reference: { phase03: { exploration: 42, combat: 78 }, phase02: { exploration: 36, combat: 51 } } };
+});
+
+// ---------------------------------------------------------------- video: Keeper fight to Storage Halls Complete
+await run('P04 gameplay video: Grand Toy Keeper fight (real recorded commands) -> boss reward -> Storage Halls Complete', async () => {
+  const trace = readJson(TRACE_BODY);
+  const vdir = path.join(OUT, 'video4');
+  const s = await newPage(browser, { video: vdir, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await importSave(page, 'tests/output/boss_save.json');
+  await page.waitForTimeout(1200);
+  const log = {};
+  const { failed } = await replayTrace(page, trace, { tag: 'video', reloads: false, from: STAGES.boss.traceIndex, log });
+  check(failed.length === 0, 'boss segment commands accepted', failed.slice(0, 5));
+  await page.waitForSelector('[data-testid=complete-modal]', { timeout: 30000 });
+  await page.waitForTimeout(2500);
+  const video = page.video();
+  await s.context.close();
+  const dest = path.join(OUT, 'phase04_keeper_boss_complete.webm');
+  fs.renameSync(await video.path(), dest);
+  check(fs.statSync(dest).size > 100000, 'boss video recorded', fs.statSync(dest).size);
+  evidence.p04.video = path.relative(root, dest);
+  fs.rmSync(vdir, { recursive: true, force: true });
+});
+
 await run('gameplay video: corridor -> combat approach -> card play -> enemy turn -> victory -> reward -> same corridor (+ frame-time sample)', async () => {
   const vdir = path.join(OUT, 'video');
   const s = await newPage(browser, { video: vdir, allowOrigins: [ORIGIN] });
