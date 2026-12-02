@@ -578,5 +578,10 @@
   "boss.summon": "{name} answers the bell",
   "elite.command": "Command!",
   "elite.recruit": "A recruit joins",
-  "support.dismissed": "The supports scatter"
+  "support.dismissed": "The supports scatter",
+  "card.tl_stuffing_salve.name": "Stuffing Salve",
+  "card.tl_reinforced_seam.name": "Reinforced Seam",
+  "card.tl_shearing_flurry.name": "Shearing Flurry",
+  "card.tl_pull_taut.name": "Pull Taut",
+  "card.tl_frayed_edge.name": "Frayed Edge"
 }

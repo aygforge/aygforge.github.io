@@ -10,7 +10,7 @@ import { partDef } from '../salvage/partRules.js';
 import { addBundleAtomic, normalizeBundle, matId } from '../inventory/inventoryService.js';
 import cacheTable from '../../data/loot/storage_halls_cache.json';
 
-const RARITY_WEIGHT = { common: 3, uncommon: 1, rare: 0.35 };
+const RARITY_WEIGHT = { common: 3, uncommon: 1.2, rare: 0.45 }; // Phase 04: rare cards exist now
 const CACHE_TABLES = { storage_halls: cacheTable };
 
 export function rollCardOffer(seed, sourceId, pool, count = 3, weights = RARITY_WEIGHT) {

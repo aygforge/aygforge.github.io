@@ -578,5 +578,10 @@
   "boss.summon": "{name} çana koştu",
   "elite.command": "Komut!",
   "elite.recruit": "Bir er katıldı",
-  "support.dismissed": "Destekler dağıldı"
+  "support.dismissed": "Destekler dağıldı",
+  "card.tl_stuffing_salve.name": "Dolgu Merhemi",
+  "card.tl_reinforced_seam.name": "Güçlendirilmiş Dikiş",
+  "card.tl_shearing_flurry.name": "Makas Fırtınası",
+  "card.tl_pull_taut.name": "Gergin Çek",
+  "card.tl_frayed_edge.name": "Yıpranmış Kenar"
 }

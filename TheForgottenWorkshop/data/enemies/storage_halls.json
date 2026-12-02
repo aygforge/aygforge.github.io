@@ -18,7 +18,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 7,
+       "amount": 6,
        "type": "impact",
        "target": "player"
       }
@@ -29,7 +29,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 4,
+       "amount": 3,
        "hits": 2,
        "type": "impact",
        "target": "player"
@@ -309,7 +309,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 10,
+       "amount": 8,
        "type": "impact",
        "target": "player"
       }
@@ -320,7 +320,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 6,
+       "amount": 5,
        "type": "impact",
        "target": "player"
       },
@@ -596,7 +596,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 5,
+       "amount": 4,
        "type": "mechanical",
        "target": "player"
       },
@@ -857,7 +857,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 4,
+       "amount": 3,
        "type": "cut",
        "target": "player",
        "hits": 2
@@ -891,7 +891,7 @@
       },
       {
        "op": "damage",
-       "amount": 7,
+       "amount": 5,
        "type": "cut",
        "target": "player"
       }
@@ -1213,7 +1213,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 11,
+       "amount": 9,
        "type": "impact",
        "target": "player"
       }
@@ -1523,7 +1523,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 17,
+       "amount": 13,
        "type": "impact",
        "target": "player"
       },
@@ -1538,7 +1538,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 7,
+       "amount": 6,
        "type": "cut",
        "target": "player"
       }
@@ -1856,7 +1856,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 14,
+       "amount": 11,
        "type": "impact",
        "target": "player"
       }
@@ -1877,7 +1877,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 8,
+       "amount": 7,
        "type": "impact",
        "target": "player"
       },
@@ -2226,7 +2226,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 13,
+       "amount": 11,
        "type": "cut",
        "target": "player"
       },
@@ -2241,7 +2241,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 3,
+       "amount": 2,
        "type": "impact",
        "target": "player",
        "hits": 3
@@ -2769,7 +2769,7 @@
    "moves": [
     {
      "id": "summon_recruit",
-     "cooldown": 3,
+     "cooldown": 5,
      "effects": [
       {
        "op": "summonSupport",
@@ -2779,7 +2779,7 @@
     },
     {
      "id": "command",
-     "cooldown": 2,
+     "cooldown": 4,
      "when": [
       {
        "alliesAlive": 1
@@ -2802,7 +2802,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 10,
+       "amount": 7,
        "type": "cut",
        "target": "player"
       }
@@ -2813,7 +2813,7 @@
      "effects": [
       {
        "op": "block",
-       "amount": 10,
+       "amount": 6,
        "target": "self"
       },
       {
@@ -2852,18 +2852,18 @@
       "move": "command"
      },
      {
-      "move": "saber_slash",
+      "move": "parade_guard",
       "when": [
        {
         "turnModulo": {
-         "every": 2,
-         "offset": 0
+         "every": 3,
+         "offset": 2
         }
        }
       ]
      },
      {
-      "move": "parade_guard"
+      "move": "saber_slash"
      }
     ],
     "fallback": "pommel_strike"
@@ -3110,11 +3110,6 @@
        "op": "gainResource",
        "resource": "collection",
        "amount": 2
-      },
-      {
-       "op": "block",
-       "amount": 8,
-       "target": "self"
       }
      ]
     },
@@ -3123,7 +3118,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 13,
+       "amount": 9,
        "type": "impact",
        "target": "player"
       }
@@ -3135,7 +3130,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 9,
+       "amount": 7,
        "type": "impact",
        "target": "player"
       }
@@ -3156,7 +3151,7 @@
       },
       {
        "op": "block",
-       "amount": 12,
+       "amount": 6,
        "target": "self"
       }
      ]
@@ -3171,7 +3166,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 26,
+       "amount": 20,
        "type": "impact",
        "target": "player"
       },
@@ -3212,11 +3207,6 @@
         "lost_plush",
         "lost_tinling"
        ]
-      },
-      {
-       "op": "block",
-       "amount": 6,
-       "target": "self"
       }
      ]
     },
@@ -3226,7 +3216,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 5,
+       "amount": 3,
        "type": "impact",
        "target": "player",
        "hits": 3

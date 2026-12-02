@@ -621,6 +621,123 @@
    },
    "art": "card_tl_scrap_bin",
    "phase": 3
+  },
+  {
+   "id": "tl_stuffing_salve",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "heal",
+     "amount": 6,
+     "target": "self"
+    }
+   ],
+   "exhaust": true,
+   "art": "card_tl_stuffing_salve",
+   "phase": 4,
+   "upgrade": {
+    "effects.0.amount": 9
+   }
+  },
+  {
+   "id": "tl_reinforced_seam",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 8
+    },
+    {
+     "op": "gainThread",
+     "amount": 1
+    }
+   ],
+   "art": "card_tl_reinforced_seam",
+   "phase": 4,
+   "upgrade": {
+    "effects.0.amount": 11
+   }
+  },
+  {
+   "id": "tl_shearing_flurry",
+   "type": "attack",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 7,
+     "hits": 2,
+     "type": "cut"
+    },
+    {
+     "op": "applyStatus",
+     "status": "taut",
+     "stacks": 1,
+     "target": "self"
+    }
+   ],
+   "art": "card_tl_shearing_flurry",
+   "phase": 4,
+   "upgrade": {
+    "effects.0.amount": 9
+   }
+  },
+  {
+   "id": "tl_pull_taut",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "cut"
+    },
+    {
+     "op": "applyStatus",
+     "status": "taut",
+     "stacks": 1,
+     "target": "self"
+    }
+   ],
+   "art": "card_tl_pull_taut",
+   "phase": 4,
+   "upgrade": {
+    "effects.0.amount": 7
+   }
+  },
+  {
+   "id": "tl_frayed_edge",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "frayed",
+     "stacks": 1
+    },
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "cut"
+    }
+   ],
+   "art": "card_tl_frayed_edge",
+   "phase": 4,
+   "upgrade": {
+    "effects.1.amount": 7
+   }
   }
  ]
 }
