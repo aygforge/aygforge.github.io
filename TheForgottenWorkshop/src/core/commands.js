@@ -5,6 +5,7 @@ import { runTopology } from './runState.js';
 import { turnLeft, turnRight, opposite, DIRS } from '../dungeon/grid.js';
 import { getRoomKind, getCharacter } from './contentRegistry.js';
 import { startCombat, playCard, endTurn } from '../combat/combatService.js';
+import { rest, chooseEvent, openEvent, visitWorkshop, safeState } from '../rooms/roomService.js';
 import { offerCombatReward, resolveReward, claimCombatMaterials, leaveCombatMaterials, claimPendingLoot, openCache, claimCache } from '../combat/rewardAuthority.js';
 import { discardFromSlot } from '../inventory/inventoryService.js';
 import { bindEncounter } from '../enemies/enemyRegistry.js';
@@ -24,6 +25,8 @@ export const CMD = Object.freeze({
   CLAIM_PENDING: 'claim_pending',
   DISCARD_MATERIAL: 'discard_material',
   CLAIM_CACHE: 'claim_cache',
+  REST: 'rest',
+  EVENT_CHOOSE: 'event_choose',
 });
 const TRAVERSAL = new Set(['move_forward', 'move_back', 'turn_left', 'turn_right', 'interact']);
 
@@ -37,7 +40,20 @@ export class GameController {
   setRun(run) {
     this.run = run || null;
     this.topology = run ? runTopology(run) : null;
+    // Gate states are run progression (the packed topology stays immutable and hash-stable).
+    if (run) for (const g of this.topology.gates) if (run.gates?.[g.id]) g.state = run.gates[g.id];
     this.grid = run ? new DungeonGridService(this.topology) : null;
+  }
+
+  /** Storage Halls progression stage (HUD objective + gate rule). Pure. */
+  progression() {
+    const run = this.run;
+    const topo = this.topology;
+    const elite = topo.rooms.find((r) => r.kind === 'elite');
+    const eliteDone = !!(elite && run.ledgers.combats[elite.id]?.outcome === 'victory');
+    const complete = !!run.ledgers.biomes?.[run.biome];
+    const gate = topo.gates.find((g) => g.to === topo.boss);
+    return { stage: complete ? 'complete' : eliteDone ? 'face_keeper' : 'defeat_elite', eliteRoom: elite?.id || null, eliteDone, gateOpen: gate?.state === 'open', complete, bossRoom: topo.boss };
   }
   currentRoom() { return this.grid.room(this.run.pose.x, this.run.pose.y); }
   facingProbe() { const p = this.run.pose; return this.grid.probe(p.x, p.y, p.facing); }
@@ -65,6 +81,8 @@ export class GameController {
         if (run.combat || room.kind !== 'cache') return { ok: false, reason: 'no_cache_here' };
         return claimCache(run, room.id);
       });
+      case CMD.REST: return this.#room(type, (room) => (room.kind === 'safe' ? rest(run, room.id) : { ok: false, reason: 'not_a_safe_room' }));
+      case CMD.EVENT_CHOOSE: return this.#room(type, (room) => (room.kind === 'event' ? chooseEvent(run, this.character, room.id, payload.option) : { ok: false, reason: 'not_an_event_room' }));
       case CMD.END_TURN: return this.#combatCommand(type, () => endTurn(run, this.character));
       case CMD.CHOOSE_REWARD: return this.#reward(payload.index);
       case CMD.SKIP_REWARD: return this.#reward('skip');
@@ -91,7 +109,7 @@ export class GameController {
     this.grid.reveal(run.fog, run.pose);
     const room = res.target;
     let combatEvents = null;
-    if (room.kind === 'combat' && !run.resolvedRooms.includes(room.id) && !run.combat) {
+    if (['combat', 'elite', 'boss'].includes(room.kind) && !run.resolvedRooms.includes(room.id) && !run.combat) {
       const enc = bindEncounter(run.seed, run.biome, room);
       combatEvents = startCombat(run, this.character, { roomId: room.id, encounterId: enc.id, entryPose: from });
     }
@@ -129,6 +147,12 @@ export class GameController {
     if (c.status === 'victory' && !run.ledgers.combats[c.roomId]) {
       run.ledgers.combats[c.roomId] = { outcome: 'victory', turn: c.turn, context: c.context || 'normal' };
       recordCombatStats(run, c);
+      // Progression rule: defeating the elite opens the boss gate (exactly once).
+      if (c.context === 'elite') for (const g of this.topology.gates.filter((x) => x.to === this.topology.boss && x.state !== 'open')) {
+        g.state = 'open';
+        run.gates = { ...(run.gates || {}), [g.id]: 'open' };
+        events.push({ type: 'gate:opened', seq: ++c.seq, gate: g.id });
+      }
       const { record } = offerCombatReward(run, this.character, c.roomId);
       if (record) events.push({ type: 'reward:offered', seq: ++c.seq, reward: record });
     } else if (c.status === 'defeat' && run.status === 'active') {
@@ -179,6 +203,21 @@ export class GameController {
     return { ok: true, card: r.card };
   }
 
+  /** Non-combat room transactions (atomic in RoomService), then events + save. */
+  #room(type, fn) {
+    if (this.inCombat()) { this.events.emit('command:rejected', { type, reason: 'in_combat' }); return { ok: false, reason: 'in_combat' }; }
+    const room = this.currentRoom();
+    const r = fn(room);
+    if (!r.ok) {
+      this.events.emit('command:rejected', { type, reason: r.reason, missingSlots: r.missingSlots });
+      if (r.reason === 'inventory_full') this.events.emit('domain:commit', { reason: 'event_pending' }); // pending marker
+      return r;
+    }
+    this.events.emit('room:resolved', { type, room, result: r });
+    this.events.emit('domain:commit', { reason: type });
+    return r;
+  }
+
   /** Context interaction for the tile the player stands on / faces. */
   describeInteraction() {
     const room = this.currentRoom();
@@ -201,6 +240,23 @@ export class GameController {
       if (first) this.events.emit('objective:completed', { id: OBJECTIVE_REACH_GATE });
       this.events.emit('domain:commit', { reason: 'objective' });
       return { ok: true, type: 'gate', firstTime: first };
+    }
+    if (info.type === 'room' && info.room.kind === 'safe') {
+      this.events.emit('interact:safe', { room: info.room, state: safeState(run, info.room.id) });
+      return { ok: true, type: 'safe' };
+    }
+    if (info.type === 'room' && info.room.kind === 'event') {
+      const r = openEvent(run, info.room.id, this.topology);
+      if (!r.ok) return r;
+      this.events.emit('interact:event', { room: info.room, record: r.record, first: r.first });
+      if (r.first) this.events.emit('domain:commit', { reason: 'event_open' });
+      return { ok: true, type: 'event', record: r.record };
+    }
+    if (info.type === 'room' && info.room.kind === 'workshop') {
+      const r = visitWorkshop(run, info.room.id);
+      this.events.emit('interact:workshop', { room: info.room, record: r.record });
+      this.events.emit('domain:commit', { reason: 'workshop_visit' });
+      return { ok: true, type: 'workshop' };
     }
     if (info.type === 'room' && info.room.kind === 'cache') {
       const r = openCache(run, info.room.id);

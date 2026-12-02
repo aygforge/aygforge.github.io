@@ -493,3 +493,153 @@ import * as actorRulesMod from '../../src/combat/actorRules.js';
 import * as aiMod from '../../src/combat/enemyAI.js';
 function await_import_actorRules() { return actorRulesMod; }
 function await_import_ai() { return aiMod; }
+
+// ------------------------------------------------------------------ F. non-combat rooms
+import { rest, safeState, restAmount, eventBindings, openEvent, chooseEvent, eventOptionPreview, EVENT_DEFS, getEventDef, visitWorkshop } from '../../src/rooms/roomService.js';
+import { runTopology } from '../../src/core/runState.js';
+
+function explore(seed = 'P4-ROOMS') {
+  const run = createRun({ seed, now: 1 });
+  const events = new EventBus();
+  const ctl = new GameController({ run, events });
+  const topo = runTopology(run);
+  return { run, ctl, topo, events };
+}
+const roomOf = (topo, kind) => topo.rooms.find((r) => r.kind === kind);
+const fullInv = (run, free = 0) => { for (let i = 0; i < run.inventory.capacity; i++) run.inventory.slots[i] = i < run.inventory.capacity - free ? { mat: ['cloth', 'stuffing', 'wood', 'metal', 'mechanism', 'ornament', 'cloth', 'wood'][i] + '_pristine', qty: 20 } : null; };
+
+describe('F. Safe Room (GDD Ek A §19.2)', () => {
+  it('heal = max(1, floor(MaxHP*0.20)), MaxHP clamp, one successful use; full HP: disabled and NOT consumed; no refresh', () => {
+    const { run, topo } = explore();
+    const safe = roomOf(topo, 'safe');
+    expect(restAmount(run)).toBe(Math.max(1, Math.floor(72 * 0.2)));
+    expect(rest(run, safe.id)).toEqual({ ok: false, reason: 'full_hp' });
+    expect(run.roomState[safe.id]).toBeUndefined(); // not consumed
+    run.player.hp = 66;
+    const r = rest(run, safe.id);
+    expect(r.ok).toBe(true);
+    expect(run.player.hp).toBe(72); // clamped
+    run.player.hp = 10;
+    expect(rest(run, safe.id).reason).toBe('already_used');
+    expect(run.player.hp).toBe(10);
+    const clone = JSON.parse(JSON.stringify(run)); // reload
+    expect(safeState(clone, safe.id).used).toBe(true);
+    run.player.maxHp = 3; run.player.hp = 1;
+    expect(restAmount(run)).toBe(1); // minimum 1
+  });
+});
+
+describe('F. Storage Halls events', () => {
+  it('6 unique events (3 canonical), >=2 options each, art + loc ids, deterministic binding without repeats', () => {
+    expect(EVENT_DEFS.size).toBe(6);
+    expect([...EVENT_DEFS.values()].filter((e) => e.canonical).map((e) => e.id)).toEqual(['ev_jammed_drawer', 'ev_soft_nest', 'ev_faded_music_box']);
+    for (const e of EVENT_DEFS.values()) expect(e.options.length).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < 40; i++) {
+      const { run, topo } = explore(`EVB-${i}`);
+      const a = eventBindings(run.seed, run.biome, topo), b = eventBindings(run.seed, run.biome, topo);
+      expect(a).toEqual(b);
+      const ids = Object.values(a);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+  it('Jammed Drawer: Pry = 6 nonlethal HP + 1 Mechanism; Leave = valid no-op; full inventory -> NO HP loss, transaction pending', () => {
+    const { run, topo } = explore('EVJ');
+    const room = roomOf(topo, 'event');
+    openEvent(run, room.id, topo);
+    run.roomState[room.id].eventId = 'ev_jammed_drawer';
+    fullInv(run);
+    const hp0 = run.player.hp;
+    const r = chooseEvent(run, tailor, room.id, 'pry');
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe('inventory_full');
+    expect(run.player.hp).toBe(hp0);
+    expect(run.roomState[room.id].state).toBe('open');
+    expect(run.roomState[room.id].pending.option).toBe('pry');
+    fullInv(run, 1);
+    run.player.hp = 4; // nonlethal: stops at 1
+    expect(chooseEvent(run, tailor, room.id, 'pry').ok).toBe(true);
+    expect(run.player.hp).toBe(1);
+    expect(run.inventory.slots.some((s) => s?.mat === 'mechanism_intact')).toBe(true);
+    expect(chooseEvent(run, tailor, room.id, 'leave').reason).toBe('already_resolved'); // exact once
+    expect(run.resolvedRooms).toContain(room.id);
+    const { run: r2, topo: t2 } = explore('EVJ2');
+    const room2 = roomOf(t2, 'event');
+    openEvent(r2, room2.id, t2); r2.roomState[room2.id].eventId = 'ev_jammed_drawer';
+    const snap = JSON.stringify({ hp: r2.player.hp, inv: r2.inventory });
+    expect(chooseEvent(r2, tailor, room2.id, 'leave').ok).toBe(true);
+    expect(JSON.stringify({ hp: r2.player.hp, inv: r2.inventory })).toBe(snap);
+  });
+  it('every option of every event applies exactly its previewed effect', () => {
+    for (const ev of EVENT_DEFS.values()) {
+      for (const opt of ev.options) {
+        const { run, topo } = explore(`EVALL-${ev.id}`);
+        const room = roomOf(topo, 'event');
+        openEvent(run, room.id, topo);
+        run.roomState[room.id].eventId = ev.id;
+        run.player.hp = 50;
+        const pv = eventOptionPreview(run, room.id, opt, tailor);
+        const deck0 = run.deck.length;
+        const r = chooseEvent(run, tailor, room.id, opt.id);
+        expect(r.ok, `${ev.id}.${opt.id}`).toBe(true);
+        expect(run.player.hp).toBe(50 - pv.hpLoss + pv.heal);
+        const tot = {}; for (const s of run.inventory.slots) if (s) tot[s.mat] = (tot[s.mat] || 0) + s.qty;
+        expect(tot).toEqual(Object.fromEntries(pv.materials.map((m) => [m.mat, m.qty])));
+        expect(run.deck.length).toBe(deck0 + (pv.card ? 1 : 0));
+        if (pv.card) expect(run.deck.at(-1).defId).toBe(pv.card);
+      }
+    }
+  });
+  it('event binding survives reload; a revisit never re-rolls or re-opens a resolved event', () => {
+    const { run, topo } = explore('EVR');
+    const room = roomOf(topo, 'event');
+    const a = openEvent(run, room.id, topo);
+    const clone = JSON.parse(JSON.stringify(run));
+    expect(openEvent(clone, room.id, topo).record.eventId).toBe(a.record.eventId);
+    expect(openEvent(clone, room.id, topo).first).toBe(false);
+  });
+});
+
+describe('F. Workshop shell', () => {
+  it('revisitable, never exhausted, crafting not active', () => {
+    const { run, topo } = explore();
+    const w = roomOf(topo, 'workshop');
+    visitWorkshop(run, w.id); visitWorkshop(run, w.id);
+    expect(run.roomState[w.id].visits).toBe(2);
+    expect(run.resolvedRooms).not.toContain(w.id);
+  });
+});
+
+describe('H. progression', () => {
+  it('the boss gate stays sealed until the elite is defeated, then opens exactly once (and survives reload)', () => {
+    const { run, ctl, topo } = explore('PROG');
+    expect(ctl.progression().stage).toBe('defeat_elite');
+    expect(topo.gates[0].state).toBe('sealed');
+    const elite = roomOf(topo, 'elite');
+    run.pose = { ...run.pose, x: elite.x, y: elite.y };
+    startCombat(run, tailor, { roomId: elite.id, encounterId: 'sh_elite_captain', entryPose: run.pose });
+    const cap = run.combat.enemies[0];
+    cap.hp = 1; cap.block = 0;
+    run.combat.player.energy = 3;
+    const u = run.combat.piles.hand.find((x) => validatePlay(run, tailor, x, cap.uid).ok);
+    const r = ctl.dispatch(CMD.PLAY_CARD, { uid: u, target: cap.uid });
+    expect(r.events.some((e) => e.type === 'gate:opened')).toBe(true);
+    expect(ctl.grid.topo.gates[0].state).toBe('open');
+    expect(run.gates.gate_boss).toBe('open');
+    expect(ctl.progression().stage).toBe('face_keeper');
+    const ctl2 = new GameController({ run: JSON.parse(JSON.stringify(run)), events: new EventBus() });
+    expect(ctl2.topology.gates[0].state).toBe('open');
+  });
+  it('legacy Phase 01-03 "reached the gate" objective is never a boss victory or biome completion', async () => {
+    const { MIGRATIONS } = await import('../../src/save/migrations.js');
+    const { run } = explore('LEG');
+    run.v = 3; delete run.ledgers.biomes; delete run.roomState;
+    run.ledgers.objectives.p01_reach_keeper_gate = { at: 10 };
+    const out = MIGRATIONS[3]({ run }).run;
+    expect(out.v).toBe(4);
+    expect(out.ledgers.biomes).toEqual({});
+    expect(out.legacy.gateObjectiveIsNotVictory).toBe(true);
+    expect(out.ledgers.objectives.p01_reach_keeper_gate).toBeDefined();
+    const ctl = new GameController({ run: out, events: new EventBus() });
+    expect(ctl.progression().stage).toBe('defeat_elite');
+  });
+});

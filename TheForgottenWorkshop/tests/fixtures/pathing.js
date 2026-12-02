@@ -79,7 +79,9 @@ export function findCycle(topo) {
   return null;
 }
 
-/** TEST SETUP: mark every combat room resolved so traversal-only tests can walk anywhere. */
+/** TEST SETUP: mark every fight room resolved so traversal-only tests can walk anywhere.
+ *  Phase 04: the elite room is a real fight too (it was an inert sealed-content room before). The boss
+ *  room stays behind its gate, which these tests check is sealed. */
 export function resolveCombatRooms(run, topo) {
-  run.resolvedRooms = topo.rooms.filter((r) => r.kind === 'combat').map((r) => r.id);
+  run.resolvedRooms = topo.rooms.filter((r) => r.kind === 'combat' || r.kind === 'elite').map((r) => r.id);
 }

@@ -1,0 +1,50 @@
+{
+  "biome": "storage_halls",
+  "safeRoom": { "healPct": 0.2, "min": 1, "uses": 1, "note": "GDD Ek A §19.2: floor(MaxHP × 0.20), minimum 1, MaxHP clamp, one successful use, disabled at full HP without consuming the use" },
+  "events": [
+    {
+      "id": "ev_jammed_drawer", "canonical": true, "art": "event_jammed_drawer", "sfx": "event_drawer", "weight": 1,
+      "options": [
+        { "id": "pry", "effects": { "hpLoss": 6, "materials": [ { "material": "mechanism", "quality": "intact", "qty": 1 } ] } },
+        { "id": "leave", "effects": {} }
+      ]
+    },
+    {
+      "id": "ev_soft_nest", "canonical": true, "art": "event_soft_nest", "sfx": "event_nest", "weight": 1,
+      "options": [
+        { "id": "rest", "effects": { "healPct": 0.12, "healMin": 1 } },
+        { "id": "salvage", "effects": { "materials": [ { "material": "cloth", "quality": "intact", "qty": 1 }, { "material": "stuffing", "quality": "intact", "qty": 1 } ] } }
+      ]
+    },
+    {
+      "id": "ev_faded_music_box", "canonical": true, "art": "event_music_box", "sfx": "event_music_box", "weight": 1,
+      "options": [
+        { "id": "keep", "effects": { "materials": [ { "material": "ornament", "quality": "intact", "qty": 1 } ] } },
+        { "id": "strip", "effects": { "hpLoss": 4, "materials": [ { "material": "metal", "quality": "intact", "qty": 1 }, { "material": "mechanism", "quality": "intact", "qty": 1 } ] } }
+      ]
+    },
+    {
+      "id": "ev_sewing_kit", "canonical": false, "art": "event_sewing_kit", "sfx": "event_sewing_kit", "weight": 1,
+      "options": [
+        { "id": "gather", "effects": { "materials": [ { "material": "cloth", "quality": "intact", "qty": 2 }, { "material": "mechanism", "quality": "damaged", "qty": 1 } ] } },
+        { "id": "patch_up", "effects": { "healPct": 0.1, "healMin": 1 } },
+        { "id": "leave", "effects": {} }
+      ]
+    },
+    {
+      "id": "ev_whispering_chest", "canonical": false, "art": "event_whispering_chest", "sfx": "event_whisper", "weight": 1,
+      "options": [
+        { "id": "search", "effects": { "hpLoss": 8, "materials": [ { "material": "ornament", "quality": "intact", "qty": 1 }, { "material": "mechanism", "quality": "intact", "qty": 1 }, { "material": "stuffing", "quality": "intact", "qty": 2 } ] } },
+        { "id": "safe_bits", "effects": { "materials": [ { "material": "stuffing", "quality": "damaged", "qty": 1 }, { "material": "cloth", "quality": "damaged", "qty": 1 } ] } },
+        { "id": "leave", "effects": {} }
+      ]
+    },
+    {
+      "id": "ev_forgotten_pattern", "canonical": false, "art": "event_forgotten_pattern", "sfx": "event_pattern", "weight": 1,
+      "options": [
+        { "id": "study", "effects": { "card": "deterministic_reward_pool" } },
+        { "id": "salvage", "effects": { "materials": [ { "material": "cloth", "quality": "intact", "qty": 1 }, { "material": "ornament", "quality": "damaged", "qty": 1 } ] } }
+      ]
+    }
+  ]
+}
