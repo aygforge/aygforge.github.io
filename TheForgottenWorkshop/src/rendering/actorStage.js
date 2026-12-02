@@ -3,6 +3,7 @@
 // from the corridor. On combat start the same billboards step into a readable line in front of
 // the staging camera. All animation is presentation-only (domain results arrive via events).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tileCenter, dirVec, rightVec, WORLD } from './worldBuilder.js';
 import { ENEMY_OVERLAYS } from '../../assets/generators/enemies.js';
 
@@ -39,18 +40,25 @@ export class ActorStage {
     return new THREE.Mesh(geo, mat);
   }
 
-  /** Layered billboard: base + (active, broken) mesh per part layer, one shared material. */
+  /**
+   * Layered billboard: base + (active, broken) quad per part layer. The quads are never drawn on their
+   * own: the visible ones are merged into ONE mesh per actor (one draw call), rebuilt only when a part
+   * state or phase overlay changes. The quads stay as sources for debris and the QA probe.
+   */
   #makeVisual({ defId, art, size, pos, layers = null, overlays = [] }) {
     const mat = new THREE.MeshLambertMaterial({ map: this.assets.enemyAtlas.texture, alphaTest: 0.45, side: THREE.DoubleSide, emissive: new THREE.Color(0x2a1a10) });
     const body = new THREE.Group();
     const layerMeshes = {};
+    const quads = [];
+    let base;
     if (layers) {
-      body.add(this.#layerMesh(`${art}:base`, mat, 0));
+      base = this.#layerMesh(`${art}:base`, mat, 0);
+      quads.push(base);
       layers.forEach((layer, i) => {
         const active = this.#layerMesh(`${art}:${layer}`, mat, 0.004 * (i + 1));
-        const broken = overlays.includes(layer) ? new THREE.Group() : this.#layerMesh(`${art}:${layer}:broken`, mat, 0.004 * (i + 1));
+        const broken = overlays.includes(layer) ? { visible: false, geometry: null } : this.#layerMesh(`${art}:${layer}:broken`, mat, 0.004 * (i + 1));
         broken.visible = false;
-        body.add(active, broken);
+        quads.push(active, broken);
         layerMeshes[layer] = { active, broken, state: 'active' };
         if (overlays.includes(layer)) { active.visible = false; layerMeshes[layer].state = 'hidden'; layerMeshes[layer].overlay = true; }
       });
@@ -67,7 +75,21 @@ export class ActorStage {
     root.add(shadow, body);
     root.position.copy(pos);
     this.group.add(root);
-    return { defId, art, root, body, shadow, mat, layers: layerMeshes, debris: [], size: s, home: pos.clone(), target: pos.clone(), from: pos.clone(), moveT: 1, moveDur: 0.8, phase: pos.x * 1.7 + pos.z, lungeT: 0, lungeDir: new THREE.Vector3(), hitT: 0, wobbleT: 0, dead: false, deadT: 0, uid: null };
+    const v = { defId, art, root, body, shadow, mat, layers: layerMeshes, base, quads, merged: null, debris: [], size: s, home: pos.clone(), target: pos.clone(), from: pos.clone(), moveT: 1, moveDur: 0.8, phase: pos.x * 1.7 + pos.z, lungeT: 0, lungeDir: new THREE.Vector3(), hitT: 0, wobbleT: 0, dead: false, deadT: 0, uid: null };
+    if (layers) this.#rebuild(v);
+    return v;
+  }
+
+  /** Merge the base + every visible layer quad (in draw order) into the actor's single mesh. */
+  #rebuild(v) {
+    if (!v.base) return;
+    const geos = [v.base.geometry];
+    for (const L of Object.values(v.layers)) { if (L.active.visible) geos.push(L.active.geometry); if (L.broken.visible && L.broken.geometry) geos.push(L.broken.geometry); }
+    const merged = mergeGeometries(geos, false);
+    if (v.merged) { v.body.remove(v.merged); v.merged.geometry.dispose(); }
+    v.merged = new THREE.Mesh(merged, v.mat);
+    v.merged.name = 'actor:' + v.defId;
+    v.body.add(v.merged);
   }
 
   #visualFor(d, pos) {
@@ -84,6 +106,7 @@ export class ActorStage {
     if (!v) return;
     const show = new Set(Object.entries(overlayByPhase).filter(([p]) => Number(p) <= phase).flatMap(([, l]) => l));
     for (const [k, L] of Object.entries(v.layers)) if (L.overlay) { L.active.visible = show.has(k); L.state = show.has(k) ? 'active' : 'hidden'; }
+    this.#rebuild(v);
     if (show.size) v.wobbleT = 1;
   }
 
@@ -96,6 +119,7 @@ export class ActorStage {
     L.state = state;
     L.active.visible = state === 'active';
     L.broken.visible = state === 'broken';
+    this.#rebuild(v);
     if (!animate) return;
     v.wobbleT = 1;
     if (state === 'removed') {
@@ -137,6 +161,7 @@ export class ActorStage {
   #dispose(v) {
     this.group.remove(v.root);
     v.body.traverse((o) => { if (o.isMesh && !v.debris.some((d) => d.mesh === o)) o.geometry.dispose(); });
+    for (const q of v.quads || []) q.geometry?.dispose();
     for (const d of v.debris) d.mesh.material.dispose();
     v.shadow.geometry.dispose();
     v.mat.dispose();
@@ -228,6 +253,7 @@ export class ActorStage {
     L.state = state;
     L.active.visible = state === 'active';
     L.broken.visible = state === 'broken';
+    this.#rebuild(v);
   }
 
   endCombat(roomId) {
@@ -309,6 +335,12 @@ export class ActorStage {
     const speed = settings.animSpeed || 1;
     const all = [...[...this.rooms.values()].flat(), ...(this.helper ? [this.helper] : [])];
     for (const v of all) {
+      // idle encounters beyond the fog are not drawn at all (combat actors always are)
+      if (!v.uid && !v.dead && this.cullDistance) {
+        const dx = camera.position.x - v.root.position.x, dz = camera.position.z - v.root.position.z;
+        v.root.visible = dx * dx + dz * dz < this.cullDistance * this.cullDistance;
+        if (!v.root.visible) continue;
+      }
       if (v.moveT < 1) {
         v.moveT = Math.min(1, v.moveT + (dt * speed) / v.moveDur);
         v.root.position.lerpVectors(v.from, v.target, ease(v.moveT));

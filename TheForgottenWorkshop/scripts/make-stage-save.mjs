@@ -6,7 +6,7 @@ import path from 'node:path';
 import { withViteNode } from './lib/viteNode.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const [ctxWanted = 'boss', outFile = 'tests/output/stage_save.json', phaseWanted = '1'] = process.argv.slice(2);
+const [ctxWanted = 'boss', outFile = 'tests/output/stage_save.json', phaseWanted = '1', minSupports = '0'] = process.argv.slice(2);
 const trace = JSON.parse(fs.readFileSync(path.join(root, 'tests/output/fullrun_trace.json'), 'utf8'));
 await withViteNode(root, async (load) => {
   const { createRun } = await load('/src/core/runState.js');
@@ -30,6 +30,9 @@ await withViteNode(root, async (load) => {
     else if (name === 'claim_pending') ctl.dispatch(CMD.CLAIM_PENDING, { id: a[0] });
     else ctl.dispatch(MAP[name]);
   }
+  // For staging/perf captures with N living supports: once the fight is reached, keep ending turns
+  // (a passive player — real commands only) until enough supports are on the field.
+  for (let k = 0; k < 20 && run.combat?.context === ctxWanted && run.combat.status === 'active' && run.combat.enemies.filter((e) => e.primary === false && e.alive).length < Number(minSupports); k++) ctl.dispatch(CMD.END_TURN);
   const sm = new SaveManager({ backends: [new MemoryBackend()], schemaVersion: SCHEMA_VERSION, contentVersion: CONTENT_VERSION, validatePayload: validateProfile });
   await sm.init();
   const profile = createProfile();

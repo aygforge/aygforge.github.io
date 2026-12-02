@@ -76,6 +76,7 @@ export class RenderBridge {
     this.assets = new AssetRegistry(this.profile, renderer.capabilities.getMaxAnisotropy()).build();
     this.builder = new WorldBuilder({ assets: this.assets, decorSet: this.content.decorSet, roomKinds: this.content.roomKinds, profile: this.profile });
     this.stage = new ActorStage({ scene: this.scene, assets: this.assets, bridge: this });
+    this.stage.cullDistance = (this.profile.fogFar || 14) + 1.5; // beyond the fog an actor is invisible anyway
     this.resize();
   }
 
@@ -349,15 +350,18 @@ export class RenderBridge {
 
   // ------------------------------------------------------------------ picking (tap doors)
   #rebuildPicks() {
+    // Pick planes share one geometry + material (Phase 04: no per-move allocations / leaks).
     this.pickGroup.clear();
     if (!this.pose || !this.topology) return;
     const room = this.topology.rooms.find((r) => r.x === this.pose.x && r.y === this.pose.y);
     if (!room) return;
     const c = tileCenter(room.x, room.y);
-    const mat = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
+    this.pickMat = this.pickMat || new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
+    this.pickGeo = this.pickGeo || new THREE.PlaneGeometry(WORLD.TILE * 0.9, WORLD.HEIGHT);
+    const mat = this.pickMat;
     for (let d = 0; d < 4; d++) {
       if (!room.edges[d]) continue;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.TILE * 0.9, WORLD.HEIGHT), mat);
+      const m = new THREE.Mesh(this.pickGeo, mat);
       m.position.copy(c).addScaledVector(dirVec(d), WORLD.TILE / 2).setY(WORLD.HEIGHT / 2);
       m.rotation.y = yawOf(d);
       m.userData.dir = d;

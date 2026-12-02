@@ -646,3 +646,16 @@ describe('H. progression', () => {
     expect(ctl.progression().stage).toBe('defeat_elite');
   });
 });
+
+// ------------------------------------------------------------------ I. full-run sanity (sample; the 5×100 audit is npm run balance:fullrun)
+import { playFullRun } from '../sim/fullRunBot.js';
+describe('I. full Storage Halls runs through the production GameController', () => {
+  it('a run is deterministic for a seed, never stalls, and a sample of body-rush runs can complete the biome', () => {
+    const a = playFullRun('FULL-3', 'body_rush'), b = playFullRun('FULL-3', 'body_rush');
+    expect(JSON.stringify(a.trace.commands)).toBe(JSON.stringify(b.trace.commands));
+    const rs = Array.from({ length: 10 }, (_, i) => playFullRun(`FULL-${i}`, 'body_rush'));
+    expect(rs.every((r) => r.completed || r.status === 'defeated')).toBe(true); // no softlock: every run ends
+    expect(rs.some((r) => r.completed)).toBe(true);
+    for (const r of rs.filter((x) => x.completed)) expect(r.combats.some((c) => c.context === 'elite' && c.result === 'victory') && r.combats.some((c) => c.context === 'boss' && c.result === 'victory')).toBe(true);
+  }, 120000);
+});
