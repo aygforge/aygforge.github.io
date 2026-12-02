@@ -75,7 +75,7 @@ export class CombatPresenter {
     const flushDeal = () => { if (dealt.length) { this.hud.renderHand({ deal: dealt }); dealt = []; } };
     for (const ev of events) {
       this.log.push(ev.type);
-      if (this.log.length > 200) this.log.shift();
+      if (this.log.length > 2000) this.log.shift(); // QA trace of presented events (bounded)
       switch (ev.type) {
         case 'combat:started': {
           const names = ev.enemies.map((e) => t(getEnemyDef(e.defId).locName));

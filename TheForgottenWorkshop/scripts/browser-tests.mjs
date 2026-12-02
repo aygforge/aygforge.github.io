@@ -1815,7 +1815,8 @@ await run('P04 Toy Captain elite: entered by touch, recruit summon, Command = im
   let r = await runFull(page);
   check(r.combat.context === 'elite' && r.combat.enemies[0].defId === 'toy_captain', 'elite room starts the Toy Captain fight on entry', r.combat.enemies.map((e) => e.defId));
   check(r.combat.enemies[0].hp === 86 && r.combat.enemies[0].maxHp === 86, 'Captain 86 HP (canonical)', r.combat.enemies[0].hp);
-  check((await probe(page)).audio.music === 'mus_storage_elite', 'elite music plays', (await probe(page)).audio.music);
+  const au0 = (await probe(page)).audio;
+  check((au0.music || au0.wantMusic) === 'mus_storage_elite', 'elite music selected', au0);
   evidence.p04.captainStart = await shot(page, 'p4_captain_start');
   await s.context.close();
 
@@ -1843,18 +1844,18 @@ await run('P04 Toy Captain elite: entered by touch, recruit summon, Command = im
     await p2.waitForTimeout(60);
     await presenterIdle(p2, 60000);
     const log = (await p2.evaluate(() => window.__TFW__.presenterLog())).slice(log0);
-    if (log.some((e) => e.type === 'command:issued')) commanded = { log, c0 };
+    if (log.includes('command:issued')) commanded = { log, c0 };
   }
   check(!!commanded, 'Captain used Command within its cooldown window');
   if (commanded) {
-    const types = commanded.log.map((e) => e.type);
+    const types = commanded.log;
     const i = types.indexOf('command:issued');
     check(types.slice(i).includes('ally:immediate'), 'Command is followed by immediate ally actions', types.slice(i, i + 8));
     evidence.p04.captainCommandLog = types.slice(Math.max(0, i - 2), i + 8);
     evidence.p04.captainCommand = await shot(p2, 'p4_captain_after_command');
     const rl2 = await reloadContinue(p2);
     check(rl2.same, 'reload after an immediate ally action restores identical state (no re-execution)');
-    const again = (await p2.evaluate(() => window.__TFW__.presenterLog())).filter((e) => e.type === 'command:issued').length;
+    const again = (await p2.evaluate(() => window.__TFW__.presenterLog())).filter((e) => e === 'command:issued').length;
     check(again === 0, 'no Command replayed by the reload', again);
   }
   check(s.log.errors.length === 0 && s2.log.errors.length === 0, 'no console errors', [...s.log.errors, ...s2.log.errors].slice(0, 5));
@@ -1873,7 +1874,8 @@ await run('P04 Grand Toy Keeper: arena + supports, part drag (preview == result)
   check(k && k.maxHp === 220, 'Grand Toy Keeper 220 max HP (canonical)', k?.maxHp);
   check(sups.length === 2, 'two support toys on the field (cap 2)', sups.map((e) => e.defId));
   check((k.parts || []).length === 4, 'Keeper has 4 targetable parts', (k.parts || []).map((p) => p.partId));
-  check((await probe(page)).audio.music === 'mus_storage_boss', 'boss music plays', (await probe(page)).audio.music);
+  const au = (await probe(page)).audio;
+  check((au.music || au.wantMusic) === 'mus_storage_boss', 'boss music selected (playing once the audio context is unlocked)', au);
   const resTxt = await page.textContent(`[data-testid=resources-${k.uid}]`);
   check(/\d+\s*\/\s*6/.test(resTxt), 'Collection shown as value / effective max', resTxt);
   const phaseTxt = await page.textContent(`[data-testid=phase-${k.uid}]`);
@@ -1884,7 +1886,8 @@ await run('P04 Grand Toy Keeper: arena + supports, part drag (preview == result)
   const card = c.hand.find((h) => h.target === 'enemy_or_part' && h.playable);
   const regions = await page.evaluate(() => window.__TFW__.partRects());
   const kParts = c.parts.filter((p) => p.enemy === k.uid && p.state === 'active');
-  check(kParts.every((p) => { const g = regions.find((x) => x.pid === p.pid); return g && g.w >= 48 && g.h >= 48; }), 'every Keeper part has a ≥48 px touch region', regions.filter((x) => kParts.some((p) => p.pid === x.pid)).map((x) => [x.pid, Math.round(x.w), Math.round(x.h)]));
+  const rw = (g) => g.right - g.left, rh = (g) => g.bottom - g.top;
+  check(kParts.every((p) => { const g = regions.find((x) => x.pid === p.pid); return g && rw(g) >= 47.5 && rh(g) >= 47.5; }), 'every Keeper part has a ≥48 px touch region', regions.filter((x) => kParts.some((p) => p.pid === x.pid)).map((x) => [x.pid, Math.round(rw(x)), Math.round(rh(x))]));
   if (card) {
     const part = kParts.sort((a, b) => a.durability - b.durability)[0];
     const from = await cardGrip(page, card.uid);

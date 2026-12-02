@@ -281,18 +281,26 @@ export class CombatHud {
     const handTop = vh - this.hand.offsetHeight;
     const blockers = [this.root.querySelector('.c-player'), this.root.querySelector('.c-piles'), this.root.querySelector('.c-top-right')].map((el) => el.getBoundingClientRect());
     const rr = this.root.getBoundingClientRect();
+    // a boss docks its plate at the top right so it never covers the boss's own part targets; the docked
+    // plate is then a blocker for the support plates (they slide below it instead of overlapping)
+    const bossX = (pw) => Math.min(this.root.clientWidth * 0.72, this.root.clientWidth - pw / 2 - (this.root.querySelector('.c-top-right')?.offsetWidth || 90) - 14);
+    const bossE = this.d.enemies.find((x) => x.role === 'boss' && this.enemyEls.get(x.uid));
+    if (bossE) {
+      const bu = this.enemyEls.get(bossE.uid).ui;
+      const bph = bu.offsetHeight || 60, bpw = bu.offsetWidth || 110, bx = bossX(bpw);
+      blockers.push({ left: rr.left + bx - bpw / 2, right: rr.left + bx + bpw / 2, top: rr.top + 2, bottom: rr.top + bph + 2 });
+    }
     for (const e of this.d.enemies) {
       const el = this.enemyEls.get(e.uid);
       const box = stage.screenBox(e.uid);
       if (!el || !box) continue;
       const ph = el.ui.offsetHeight || 60, pw = el.ui.offsetWidth || 110;
       let top = Math.max(ph + 4, box.top - 2); // eslint-disable-line prefer-const
-      for (const b of blockers) {
+      for (const b of (e.role === 'boss' ? blockers.slice(0, 3) : blockers)) {
         const l = b.left - rr.left, r = b.right - rr.left, bt = b.bottom - rr.top, tp = b.top - rr.top;
         if (box.x + pw / 2 > l - 4 && box.x - pw / 2 < r + 4 && top > tp && top - ph < bt + 4) top = bt + ph + 6;
       }
-      // a boss docks its plate at the top centre so it never covers the boss's own part targets
-      if (e.role === 'boss') { top = ph + 2; el.ui.style.left = `${Math.min(this.root.clientWidth * 0.72, this.root.clientWidth - pw / 2 - (this.root.querySelector(".c-top-right")?.offsetWidth || 90) - 14)}px`; }
+      if (e.role === 'boss') { top = ph + 2; el.ui.style.left = `${bossX(pw)}px`; }
       else el.ui.style.left = `${box.x}px`;
       el.ui.style.top = `${top}px`;
       const w = Math.max(72, box.right - box.left);

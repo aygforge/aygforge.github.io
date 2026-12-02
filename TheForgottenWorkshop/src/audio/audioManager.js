@@ -170,7 +170,7 @@ export class AudioManager {
     if (this.ctx && this.ctx.state === 'suspended') { this.ctx.resume().then(() => { this.state = 'running'; }).catch(() => {}); }
   }
   stats() {
-    return { state: this.ctx ? this.ctx.state : this.state, music: this.music?.id || null, ambience: this.ambience?.id || null, counts: { ...this.counts }, emitters: this.emitters.size };
+    return { state: this.ctx ? this.ctx.state : this.state, music: this.music?.id || null, wantMusic: this.wantMusic, ambience: this.ambience?.id || null, counts: { ...this.counts }, emitters: this.emitters.size };
   }
 }
 
