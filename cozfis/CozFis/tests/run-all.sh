@@ -11,5 +11,6 @@ step "kayıt uyumluluğu"          node tests/save-compat.js
 step "duman testleri"            node tests/smoke.js
 step "Android kabuğu (simülasyon)"  node tests/android-shell.js
 step "Faz 4 akışı (rehber, hareket, adlar)" node tests/v5-flow.js
+step "titreşim + konum etiketi"     node tests/haptics.js
 step "performans"                node tests/perf.js --runs 3
 exit $rc

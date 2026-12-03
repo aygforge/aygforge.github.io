@@ -15,6 +15,19 @@
 const V5 = (() => {
   const view = { x0: 0, y0: 0, x1: LW, y1: LH, cover: false };
 
+  /* ---------------- 9. okunaklı konum etiketi (iskele / tekne / kıyı) ---------------- */
+  const Loc = {
+    el: null, text: '', at: 0,
+    set(t) { this.text = t; this.at = performance.now(); this.show(); },
+    show() {
+      if (!this.el) { this.el = document.createElement('div'); this.el.id = 'v5loc'; $('frame').appendChild(this.el); }
+      const on = !!this.text && ['PierFishing', 'BoatFishing', 'Shore'].includes(Game.sceneName) && !Game.photo && performance.now() - this.at < 1500;
+      if (this.el.textContent !== this.text) this.el.textContent = this.text;
+      this.el.style.display = on ? '' : 'none'; $('frame').classList.toggle('v5hasloc', on);
+    },
+    clear() { this.text = ''; this.show(); }
+  };
+
   /* ---------------- 8. karakter adları (kod içindeki sabit adlar) ---------------- */
   const NEW = { zeynep: 'Mia', nihat: 'Victor', bora: 'Hugo', bahar: 'Lily', efe: 'Leo', selin: 'Nora', kerem: 'Tim', mert: 'Noah', elif: 'Emma' };
   const setName = (o, v) => { const d = Object.getOwnPropertyDescriptor(o, 'name'); if (d && !d.get) o.name = v; };
@@ -122,7 +135,7 @@ const V5 = (() => {
     drawWeatherFx(g, wx, PIER_SURF, dt); seasonFx(g, season, dt, LH);
     if (this.trans > 0) { const a = this.trans < 1.4 ? clamp((this.trans - 0.9) / 0.5, 0, 1) : clamp(1 - (this.trans - 1.4) / 0.8, 0, 1); g.globalAlpha = a; g.fillStyle = '#100c18'; g.fillRect(0, 0, LW, LH); g.globalAlpha = 1; }
     if (S.comp && FEST[S.comp.fest]) { const c = S.comp, f = FEST[c.fest]; const st = Comp.standings(); const x = Math.min(470, Math.floor(view.x1) - 170), y = 44 + Math.round(view.y0); g.fillStyle = 'rgba(20,14,26,0.78)'; g.fillRect(x, y, 166, 20 + st.length * 9); drawText(g, f.comp_name, x + 4, y + 4, '#ffe08a'); drawText(g, _t('scene.kalan_atis_n_n', [c.castsLeft, COMP.casts]), x + 4, y + 12, '#e8e0f0'); st.forEach((r, i) => { const yy = y + 21 + i * 9; if (r.player) { g.fillStyle = 'rgba(255,224,138,0.25)'; g.fillRect(x + 2, yy - 2, 162, 9); } drawText(g, (i + 1) + '. ' + r.name.split(' (')[0], x + 4, yy, i === 0 ? '#ffe070' : '#ffffff'); const s2 = Comp.fmt(f.comp, r.score); drawText(g, s2, x + 162 - textWidth(s2), yy, '#c8e8ff'); }); }
-    drawText(g, _t('scene.sakin_liman_n_n_n', [SPOTS[PIER_SPOTS[this.idx]].name, V3.dayparts[Dayparts.cur()].name, V3.methods[Methods.cur()].short]), 8 + Math.round(view.x0), 56 + Math.round(view.y0), '#fff6e0', 1, '#1a1426');
+    Loc.set([REGION.sakin_liman.name, SPOTS[PIER_SPOTS[this.idx]].name, V3.dayparts[Dayparts.cur()].name, V3.methods[Methods.cur()].short].join(' · '));   /* okunaklı HTML konum etiketi (eskiden 3×5 piksel yazı) */
     Fishing.renderHUD(g);
   };
 
@@ -168,18 +181,76 @@ const V5 = (() => {
     view.cover = !contain; view.x0 = Math.max(0, -cx / s); view.y0 = Math.max(0, -cy / s); view.x1 = Math.min(LW, (fw - cx) / s); view.y1 = Math.min(LH, (fh - cy) / s);
   };
   window.addEventListener('resize', resize); if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
-  { const _go = go; go = function (name, params) { const r = _go(name, params); resize(); return r; }; }
+  { const _go = go; go = function (name, params) { Loc.clear(); const r = _go(name, params); resize(); return r; }; }
   if (typeof Photo !== 'undefined') for (const f of ['open', 'close']) { const o = Photo[f]; if (o) Photo[f] = function (...a) { const r = o.apply(this, a); resize(); return r; }; }
   /* av ekranı göstergeleri ve tekne bilgi satırı kırpılan üst bölgenin altına kaydırılır */
   { const _hud = Fishing.renderHUD.bind(Fishing); Fishing.renderHUD = function (g) { const dy = Math.round(view.y0); if (!dy) return _hud(g); g.save(); g.translate(0, dy); try { return _hud(g); } finally { g.restore(); } }; }
   {
-    const BF = Game.scenes.BoatFishing; const _br = BF.render.bind(BF);
-    BF.render = function (g, dt) {
-      if (!view.y0 && !view.x0) return _br(g, dt);
-      const dt0 = drawText; drawText = function (t, s, x, y, ...r) { if (t === g && x === 8 && y === 56) { x += Math.round(view.x0); y += Math.round(view.y0); } return dt0(t, s, x, y, ...r); };
-      try { return _br(g, dt); } finally { drawText = dt0; }
-    };
+    /* tekne ve kıyı sahnelerinin sol üstteki (8,56) konum satırı canvas'a değil, okunaklı HTML etiketine yazılır */
+    for (const name of ['BoatFishing', 'Shore']) {
+      const SC = Game.scenes[name]; if (!SC) continue; const _r = SC.render.bind(SC);
+      SC.render = function (g, dt) {
+        const dt0 = drawText; drawText = function (t, str, x, y, ...r) { if (t === g && x === 8 && y === 56) { Loc.set(String(str)); return; } return dt0(t, str, x, y, ...r); };
+        try { return _r(g, dt); } finally { drawText = dt0; }
+      };
+    }
   }
+
+  /* ---------------- 10. titreşim (dokunsal geri bildirim) ----------------
+     Oyunda zaten navigator.vibrate çağrıları ve "Titreşim" ayarı (SETTINGS.vibrate) vardı, fakat Android uygulamasında titreşim
+     izni olmadığı için hiç çalışmıyordu. Artık:
+       • tüm navigator.vibrate çağrıları Android'de Capacitor Haptics eklentisine yönlendirilir (desenler parça parça çalınır),
+       • takılma anındaki zayıf 30 ms titreşim güçlü bir darbeye çevrilir,
+       • yeni olaylar: sararken gerilime göre hızlanan tıkırtılar, yakalama (başarı), kaçma/kopma, sıçrama uyarısı.
+     Ayar: mevcut Ayarlar › Titreşim (kapalıysa hiçbir titreşim çalmaz). Kabul testleri sırasında (QA sessiz) titreşim yok. */
+  const Haptic = (() => {
+    const C = window.Capacitor; const native = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
+    const H = native && C.Plugins ? C.Plugins.Haptics : null;
+    const webVib = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
+    const PAT = { tick: 8, tickHard: 20, hook: [45, 35, 70], jump: 50, catch: [30, 60, 30, 60, 110], snap: 320, escape: [80, 60, 80] };
+    const stats = {}; const lastBy = {}; let hooking = false;
+    const on = () => !(SETTINGS && SETTINGS.vibrate === false) && !(typeof QA !== 'undefined' && QA.silent) && !document.hidden && !(typeof AndroidShell !== 'undefined' && AndroidShell.native && !AndroidShell.state.active);
+    function play(p) {                                  // ham desen: sayı (ms) veya [titre, bekle, titre, …]
+      if (H) { const seq = Array.isArray(p) ? p : [p]; let t = 0; seq.forEach((d, i) => { if (i % 2 === 0 && d > 0) { const go = () => { try { H.vibrate({ duration: Math.round(d) }); } catch (e) { } }; t ? setTimeout(go, t) : go(); } t += d; }); return true; }
+      return webVib ? webVib(p) : false;
+    }
+    function fire(kind, force) {
+      if (!force && !on()) return false; const now = performance.now(); if (!kind.startsWith('tick') && now - (lastBy[kind] || -1e9) < 120) return false; lastBy[kind] = now; stats[kind] = (stats[kind] || 0) + 1;
+      try {
+        if (H) switch (kind) {
+          case 'tick': H.impact({ style: 'LIGHT' }); break; case 'tickHard': case 'jump': H.impact({ style: 'MEDIUM' }); break;
+          case 'hook': H.impact({ style: 'HEAVY' }); break; case 'catch': H.notification({ type: 'SUCCESS' }); break; case 'escape': H.notification({ type: 'WARNING' }); break;
+          default: play(PAT[kind]);
+        } else play(PAT[kind]);
+      } catch (e) { }
+      return true;
+    }
+    /* oyunun kendi titreşim çağrıları (vuruş, dip vuruşu, çekiş, özel hareket): ayar + Android yönlendirmesi; takılmada güçlü darbe */
+    if (navigator.vibrate || H) navigator.vibrate = function (p) { if (!on()) return false; if (hooking) return fire('hook'); stats.game = (stats.game || 0) + 1; return play(p); };
+    { const _hk = Fishing.hook.bind(Fishing); Fishing.hook = function (...a) { hooking = true; try { return _hk(...a); } finally { hooking = false; } }; }
+    /* yeni olaylar: ses olaylarına bağlanır (ses kapalı olsa da titreşim ayrı ayardır) */
+    const SFX = { jumpwarn: 'jump', snap: 'snap', escape: 'escape' };
+    const _sfx = Sound.sfx.bind(Sound);
+    Sound.sfx = function (n) { if (SFX[n] && Fishing.ctx) fire(SFX[n]); return _sfx(n); };
+    /* yakalama + sarma tıkırtıları (aşama geçişi ve gerilim; tıkırtı aralığı oyun zamanıyla) */
+    let prev = null, acc = 0;
+    const _up = Fishing.update.bind(Fishing);
+    Fishing.update = function (dt) {
+      const r = _up(dt); const ph = this.phase;
+      if (ph !== prev) { if ((ph === 'CATCH_RESULT' || ph === 'STORAGE_DECISION') && this.lastOutcome === 'catch' && (prev === 'REELING' || prev === 'QUICK_PULL')) fire('catch'); prev = ph; acc = 0; }
+      if (ph === 'REELING' && this.holding) {
+        const t = clamp(this.tension || 0, 0, 100), hard = t > RC.break_threshold_above;
+        acc += dt; const iv = hard ? 0.09 : 0.26 - 0.14 * (t / 100);
+        if (acc >= iv) { acc = 0; fire(hard ? 'tickHard' : 'tick'); }
+      }
+      return r;
+    };
+    const _pr = Fishing.press.bind(Fishing);
+    Fishing.press = function (...a) { const quick = this.phase === 'QUICK_PULL'; const r = _pr(...a); if (quick) fire('tick'); return r; };
+    /* Ayarlar › Titreşim açılınca örnek titreşim */
+    document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.set === 'vibrate' && t.checked) fire('hook', true); });
+    return { fire, play, stats, get native() { return !!H; } };
+  })();
 
   /* ---------------- 2. yeni rehber ---------------- */
   const FISH_ACTIVE = ['CAST_FLYING', 'WAITING', 'BITE_WINDOW'], FIGHT = ['REELING', 'QUICK_PULL'], AFTER = ['CATCH_RESULT', 'STORAGE_DECISION', 'OUTCOME'];
@@ -231,8 +302,11 @@ const V5 = (() => {
   UI.objective = function () { Tut.render(); };
   Object.assign(UI.A, { v5TutSkip() { Tut.skip(); }, v5TutOk() { Tut.ok(); }, v5TutRestart() { Tut.restart(); this.toastNow(_t('v5.tut.restarted'), 'good'); this.closePanel(); } });
   { const T = Game.scenes.Town; const _u = T.update.bind(T); T.update = function (dt) { const x0 = this.p ? this.p.x : 0; _u(dt); const t = S && S.tutorial && S.tutorial.v5; if (t && t.step === 0 && this.p) t.walked = (t.walked || 0) + Math.abs(this.p.x - x0); }; }
-  { const _set = UI.P.Settings; UI.P.Settings = function (...a) { const r = _set.apply(this, a); if (r && r.html && S) r.html = r.html.replace(/<button[^>]*data-a="(un)?skipTut"[^>]*>[\s\S]*?<\/button>/g, '') + `<h4>${esc(_t('v5.tut.title'))}</h4><div class="btns left"><button class="btn sm" data-a="v5TutRestart">${esc(_t('v5.tut.restart'))}</button></div>`; return r; }; }
-  setInterval(Tut.tick, 200);
+  { const _set = UI.P.Settings; UI.P.Settings = function (...a) {
+      const r = _set.apply(this, a); if (!r || !r.html) return r;
+      if (S) r.html = r.html.replace(/<button[^>]*data-a="(un)?skipTut"[^>]*>[\s\S]*?<\/button>/g, '') + `<h4>${esc(_t('v5.tut.title'))}</h4><div class="btns left"><button class="btn sm" data-a="v5TutRestart">${esc(_t('v5.tut.restart'))}</button></div>`;
+      return r; }; }
+  setInterval(() => { Tut.tick(); Loc.show(); }, 200);
 
-  return { view, Tut, NEW, FLEET, pierWalker, pierGround };
+  return { view, Tut, NEW, FLEET, pierWalker, pierGround, Loc, Haptic };
 })();

@@ -1,0 +1,216 @@
+{
+ "checks": {
+  "[native] varsayılan: titreşim açık; Haptics eklentisi kullanılır": {
+   "ok": true,
+   "info": [
+    true,
+    true
+   ]
+  },
+  "[native] vuruşta titreşim (oyunun deseni Haptics'e yönlendirildi)": {
+   "ok": true,
+   "info": {
+    "bitePhase": "BITE_WINDOW",
+    "bite": [
+     "vibrate:{\"duration\":60}"
+    ],
+    "hook": [
+     "impact:{\"style\":\"HEAVY\"}"
+    ],
+    "reel": [
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}"
+    ],
+    "heldFrames": 80,
+    "catch": [
+     "notification:{\"type\":\"SUCCESS\"}"
+    ],
+    "phase": "CATCH_RESULT"
+   }
+  },
+  "[native] takılınca güçlü titreşim (eski zayıf 30 ms yerine, çift titreşim yok)": {
+   "ok": true,
+   "info": [
+    "impact:{\"style\":\"HEAVY\"}"
+   ]
+  },
+  "[native] sararken tıkırtılar (basılı tutulan karelerle orantılı)": {
+   "ok": true,
+   "info": {
+    "n": 6,
+    "held": 80,
+    "first": [
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}"
+    ]
+   }
+  },
+  "[native] yakalamada başarı titreşimi": {
+   "ok": true,
+   "info": {
+    "bitePhase": "BITE_WINDOW",
+    "bite": [
+     "vibrate:{\"duration\":60}"
+    ],
+    "hook": [
+     "impact:{\"style\":\"HEAVY\"}"
+    ],
+    "reel": [
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}"
+    ],
+    "heldFrames": 80,
+    "catch": [
+     "notification:{\"type\":\"SUCCESS\"}"
+    ],
+    "phase": "CATCH_RESULT"
+   }
+  },
+  "[native] kaçma ve kopmada titreşim": {
+   "ok": true,
+   "info": [
+    "notification:{\"type\":\"WARNING\"}",
+    "vibrate:{\"duration\":320}"
+   ]
+  },
+  "[native] ayar kapalıyken titreşim yok": {
+   "ok": true,
+   "info": 0
+  },
+  "[native] kabul testleri sırasında (QA sessiz) titreşim yok": {
+   "ok": true,
+   "info": 0
+  },
+  "Ayarlar › (mevcut) Titreşim anahtarı: kapatılır, kaydedilir, açınca örnek titreşim": {
+   "ok": true,
+   "info": {
+    "exists": true,
+    "checked": true,
+    "label": "Titreşim Vuruşta, balık takılınca, sararken ve yakalayınca (destekleyen cihazlarda)",
+    "afterOff": false,
+    "saved": false,
+    "afterOn": true,
+    "sample": [
+     "impact:{\"style\":\"HEAVY\"}"
+    ]
+   }
+  },
+  "konum etiketi: iskelede okunaklı HTML (≥11 px), kasabada gizli": {
+   "ok": true,
+   "info": {
+    "text": "Sakin Liman · Kumlu Kıyı · Gündüz · Şamandıra",
+    "vis": "block",
+    "font": 11.0549,
+    "town": "none"
+   }
+  },
+  "[native] sayfa hatası yok": {
+   "ok": true,
+   "info": []
+  },
+  "[web] varsayılan: titreşim açık; navigator.vibrate kullanılır": {
+   "ok": true,
+   "info": [
+    true,
+    false
+   ]
+  },
+  "[web] vuruşta titreşim (oyunun deseni navigator.vibrate)": {
+   "ok": true,
+   "info": {
+    "bitePhase": "BITE_WINDOW",
+    "bite": [
+     "vibrate:[60,40,60]"
+    ],
+    "hook": [
+     "vibrate:[45,35,70]"
+    ],
+    "reel": [
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8"
+    ],
+    "heldFrames": 80,
+    "catch": [
+     "vibrate:[30,60,30,60,110]"
+    ],
+    "phase": "CATCH_RESULT"
+   }
+  },
+  "[web] takılınca güçlü titreşim (eski zayıf 30 ms yerine, çift titreşim yok)": {
+   "ok": true,
+   "info": [
+    "vibrate:[45,35,70]"
+   ]
+  },
+  "[web] sararken tıkırtılar (basılı tutulan karelerle orantılı)": {
+   "ok": true,
+   "info": {
+    "n": 6,
+    "held": 80,
+    "first": [
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8"
+    ]
+   }
+  },
+  "[web] yakalamada başarı titreşimi": {
+   "ok": true,
+   "info": {
+    "bitePhase": "BITE_WINDOW",
+    "bite": [
+     "vibrate:[60,40,60]"
+    ],
+    "hook": [
+     "vibrate:[45,35,70]"
+    ],
+    "reel": [
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8",
+     "vibrate:8"
+    ],
+    "heldFrames": 80,
+    "catch": [
+     "vibrate:[30,60,30,60,110]"
+    ],
+    "phase": "CATCH_RESULT"
+   }
+  },
+  "[web] kaçma ve kopmada titreşim": {
+   "ok": true,
+   "info": [
+    "vibrate:[80,60,80]",
+    "vibrate:320"
+   ]
+  },
+  "[web] ayar kapalıyken titreşim yok": {
+   "ok": true,
+   "info": 0
+  },
+  "[web] kabul testleri sırasında (QA sessiz) titreşim yok": {
+   "ok": true,
+   "info": 0
+  },
+  "[web] sayfa hatası yok": {
+   "ok": true,
+   "info": []
+  }
+ },
+ "pass": true
+}

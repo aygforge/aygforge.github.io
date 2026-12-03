@@ -1,6 +1,6 @@
 # CozFis v0.4.x — Oyuncu Geri Bildirimi Düzeltmeleri
 
-v0.4.0 = versionCode 2 · v0.4.1 = versionCode 3 (karakter unvanları kaldırıldı)
+v0.4.0 = versionCode 2 · v0.4.1 = versionCode 3 (karakter unvanları kaldırıldı) · v0.4.2 = versionCode 4 (okunaklı konum etiketi, titreşim)
 
 Değişikliklerin tamamı tek bir modülde, oyunun kendi katmanlama düzeniyle (v2/v3/v4 gibi) yapıldı:
 `src/core/13_v5_polish.js` + `css/v5.css`. Önceki modüller yerinde duruyor. Bunun iki istisnası var:
@@ -131,3 +131,36 @@ Bilinen sınırlar:
 - Rehber kartı, iskelede canvas'a yazılan nokta bilgisi satırının üstüne gelebilir. Kart okunur, satır kısmen örtülür.
 - Teknede kırpma, gökyüzünü ve en alttaki deniz tabanının birkaç satırını gizler.
 - Bu sürüm de yalnızca masaüstü Chromium'un mobil öykünmesinde test edildi. Gerçek telefon testi için `CozFis_Android_Test_Checklist.md` kullanılmalı.
+
+## v0.4.2 (versionCode 4) — oyuncu geri bildirimi: konum yazısı ve titreşim
+
+**Konum yazısı:** İskele, tekne ve Kıyı Keşfi sahnelerinde sol üstteki "SAKİN LİMAN · İSKELE UCU · …" satırı oyunun 3×5 piksellik
+bitmap fontuyla canvas'a çiziliyordu ve telefonda okunmuyordu. Artık üst çubuğun hemen altında, koyu zeminli ve normal yazı boyutunda
+bir HTML etiketi olarak görünür; örnek: "Sakin Liman · İskele Ucu · Gündüz · Şamandıra". Rehber kartı açıksa etiketin altına iner.
+
+**Titreşim:** Oyunda zaten titreşim çağrıları ve Ayarlar'da bir "Titreşim" anahtarı vardı, fakat Android uygulamasında titreşim izni
+olmadığı için hiç çalışmıyordu. Bu sürümde:
+
+| An | Titreşim |
+|---|---|
+| Şamandıra batınca (vuruş) | Oyunun mevcut deseni (60-40-60 ms); dip oltasında 90-40-90 |
+| Balık takılınca | Güçlü darbe (eskiden zayıf bir 30 ms'ydi) |
+| Sararken (basılı tutarken) | Hafif makara tıkırtıları; gerilim arttıkça sıklaşır (0,26 → 0,12 sn) |
+| Misina kopma sınırına yaklaşınca | Sert, hızlı tıkırtılar (0,09 sn) |
+| Hızlı çekişte her dokunuş | Hafif tıkırtı |
+| Balık çekişi, özel hamle uyarısı | Oyunun mevcut titreşimleri |
+| Sıçrama uyarısı | Orta darbe |
+| Yakalama | Başarı deseni |
+| Balık kaçınca / misina kopunca | Uyarı deseni / uzun titreşim (320 ms) |
+
+- **Ayar:** Mevcut **Ayarlar › Titreşim** anahtarı kullanılır; açıklaması 6 dilde güncellendi. Anahtar açılınca örnek bir titreşim çalar.
+  Kapalıyken hiçbir titreşim çalmaz.
+- **Çalışma şekli:** Android'de `@capacitor/haptics` 8.0.2 eklentisi kullanılır. Oyunun tüm `navigator.vibrate` çağrıları bu eklentiye
+  yönlendirildiği için çift titreşim olmaz. Uygulama arka plandayken ve kabul testleri sırasında titreşim çalmaz.
+- **İzin:** `android.permission.VIBRATE` eklendi. Bu "normal" bir izindir: kurulumda otomatik verilir, kullanıcıya soru sorulmaz ve
+  Play'deki veri güvenliği formunu etkilemez.
+
+**Testler:** Kabul testleri 139/139 × 6 dil · akış 24/24 · Android kabuk simülasyonu 16/16 · `tests/haptics.js` 20/20 ·
+atlas↔prosedürel piksel eşitliği · çevrimdışı tarama.
+`tests/haptics.js` vuruş → takılma → sarma → yakalama → kaçma/kopma akışını gerçek balık tutma koduyla sürer; hem Android eklenti
+yolunu hem tarayıcı yolunu, ayar kapalıyken ve test sırasında sessizliği sınar.

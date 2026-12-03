@@ -25,3 +25,6 @@
 .v5pulse{animation:v5glow 1s ease-in-out 4}
 /* 8. ad alanı */
 .v5-need{outline:2px solid #e8483a;outline-offset:1px}
+/* 9. okunaklı konum etiketi (iskele / tekne / kıyı) — eski 3×5 piksel yazının yerine */
+#v5loc{position:absolute;left:calc(var(--u)*4px);top:calc(var(--u)*29px);z-index:4;pointer-events:none;max-width:min(60%,calc(var(--u)*330px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(20,14,26,.78);color:#fff6e0;font-weight:bold;font-size:.92em;letter-spacing:.01em;padding:.22em .65em;border-radius:calc(var(--u)*4px);border:1px solid rgba(255,246,224,.18);text-shadow:0 1px 0 #000}
+#frame.v5hasloc #objective{top:calc(var(--u)*50px)}
