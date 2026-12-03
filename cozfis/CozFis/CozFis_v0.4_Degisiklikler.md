@@ -1,6 +1,6 @@
 # CozFis v0.4.x — Oyuncu Geri Bildirimi Düzeltmeleri
 
-v0.4.0 = versionCode 2 · v0.4.1 = versionCode 3 (karakter unvanları kaldırıldı) · v0.4.2 = versionCode 4 (okunaklı konum etiketi, titreşim)
+v0.4.0 = versionCode 2 · v0.4.1 = versionCode 3 (karakter unvanları kaldırıldı) · v0.4.2 = versionCode 4 (okunaklı konum etiketi, titreşim) · v0.4.3 = versionCode 5 (arka plan karanlık ekranı, takılan yürüme)
 
 Değişikliklerin tamamı tek bir modülde, oyunun kendi katmanlama düzeniyle (v2/v3/v4 gibi) yapıldı:
 `src/core/13_v5_polish.js` + `css/v5.css`. Önceki modüller yerinde duruyor. Bunun iki istisnası var:
@@ -164,3 +164,24 @@ olmadığı için hiç çalışmıyordu. Bu sürümde:
 atlas↔prosedürel piksel eşitliği · çevrimdışı tarama.
 `tests/haptics.js` vuruş → takılma → sarma → yakalama → kaçma/kopma akışını gerçek balık tutma koduyla sürer; hem Android eklenti
 yolunu hem tarayıcı yolunu, ayar kapalıyken ve test sırasında sessizliği sınar.
+
+## v0.4.3 (versionCode 5) — arka plan dönüşünde karanlık ekran ve takılan yürüme
+
+**Karanlık ekran:** Uygulama arka plana alınıp geri açıldığında üst çubuk görünüyor ama oyun alanı koyu kalıyordu.
+- **Sebep:** Android WebView, uygulama arka plandayken GPU'daki canvas içeriklerini atabiliyor. Oyun bütün sprite'ları ve sahne
+  katmanlarını önbellek canvas'larında tutuyor. Dönüşte ana döngü çizmeye devam ediyordu ama kaynak canvas'lar boş olduğu için ekran
+  zemin rengiyle dolu görünüyordu.
+- **Düzeltme:** Uygulama öne dönünce (Android `resume`, tarayıcıda görünürlük olayı) ve tarayıcı canvas bağlamının kaybolup geri
+  geldiğini bildirdiğinde bütün canvas önbellekleri (`Atlas.cache`, yazı önbelleği, akvaryum) boşaltılır ve ekran yeniden boyutlandırılır.
+  Görseller PNG atlaslarından yeniden kesilir. Bu, dil değiştirmede zaten kullanılan güvenli yoldur.
+
+**Takılan yürüme:** Karakter bazen düğme bırakıldığı hâlde yürümeye devam ediyordu.
+- **Sebep:** Kasabada bir kapının önüne gelince alt çubuk yeniden çiziliyor ve basılı ◀ ▶ düğmesi DOM'dan siliniyordu. Parmak kalkınca
+  "bırakıldı" olayı silinen düğmeye ulaşmıyordu. Yürürken uygulama arka plana alınınca da aynı durum oluşabiliyordu.
+- **Düzeltme:** Basılışlar artık işaretçi kimliğiyle merkezde tutuluyor ve bırakma pencere düzeyinde yakalanıyor. Yeniden çizilen düğme
+  basılı görünümünü koruyor. Arka plana geçişte, odak kaybında ve sahne değişiminde bütün basılışlar sıfırlanıyor.
+
+**Testler:** `tests/resume-hold.js` 8/8. Canvas içeriğinin kaybı taklit edilince ekran gerçekten kararıyor (%0,1 aydınlık piksel); Android
+`resume` ve tarayıcı görünürlük olayından sonra görüntü tamamen geri geliyor (%100). Gerçek dokunuşla basılı tutarken çubuğun yeniden
+çizildiği durumda, arka plana geçişte ve odak kaybında karakter duruyor.
+Kabul testleri 139/139 × 6 dil · akış · titreşim · Android kabuğu · kayıt uyumluluğu · çevrimdışı tarama.

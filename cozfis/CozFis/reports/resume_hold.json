@@ -1,0 +1,80 @@
+{
+ "checks": {
+  "karanlık ekran: içerik kaybolunca ekran kararır, Android resume sonrası geri gelir": {
+   "ok": true,
+   "info": {
+    "before": 1,
+    "lost": 0.001,
+    "after": 1,
+    "refreshes": 2,
+    "why": "active"
+   }
+  },
+  "karanlık ekran: içerik kaybolunca ekran kararır, tarayıcı visibilitychange sonrası geri gelir": {
+   "ok": true,
+   "info": {
+    "before": 1,
+    "lost": 0.001,
+    "after": 1,
+    "refreshes": 3,
+    "why": "visible"
+   }
+  },
+  "basılı tut → yürür; bırakınca durur": {
+   "ok": true,
+   "info": {
+    "mid": {
+     "moving": 1,
+     "before": false
+    },
+    "move": 0,
+    "x1": 643,
+    "x2": 643,
+    "stopped": true,
+    "down": 0
+   }
+  },
+  "tutarken alt çubuk yeniden çizilse de (kapı önü) bırakınca durur": {
+   "ok": true,
+   "info": {
+    "mid": {
+     "moving": 1,
+     "replaced": true,
+     "stillDown": true
+    },
+    "move": 0,
+    "x1": 638,
+    "x2": 638,
+    "stopped": true,
+    "down": 0
+   }
+  },
+  "yürürken uygulama arka plana geçince hareket durur ve dönünce kendiliğinden yürümez": {
+   "ok": true,
+   "info": {
+    "m0": 1,
+    "m1": 0,
+    "moved": 0
+   }
+  },
+  "yürürken pencere odağı kaybolunca hareket durur ve dönünce kendiliğinden yürümez": {
+   "ok": true,
+   "info": {
+    "m0": 1,
+    "m1": 0,
+    "moved": 0
+   }
+  },
+  "iskelede ▶ basınca nokta değişimi başlar (davranış korunur)": {
+   "ok": true,
+   "info": {
+    "trans": true
+   }
+  },
+  "sayfa hatası yok": {
+   "ok": true,
+   "info": []
+  }
+ },
+ "pass": true
+}

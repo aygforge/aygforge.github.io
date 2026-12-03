@@ -308,5 +308,58 @@ const V5 = (() => {
       return r; }; }
   setInterval(() => { Tut.tick(); Loc.show(); }, 200);
 
-  return { view, Tut, NEW, FLEET, pierWalker, pierGround, Loc, Haptic };
+  /* ---------------- 11. arka plandan dönünce karanlık ekran ----------------
+     Android WebView, uygulama arka plandayken GPU'daki canvas içeriklerini atabilir. Ana döngü her karede çizmeye devam eder
+     ama önbellekteki sprite/katman canvas'ları boş kalır → ekran oyunun zemin rengiyle (koyu) dolu görünür.
+     Çözüm: öne dönüşte ve canvas bağlamı kaybolduğunda/geri geldiğinde tüm canvas önbellekleri boşaltılır; görseller PNG
+     atlaslarından (yoksa prosedürel) yeniden üretilir — dil değiştirmedeki (UI.relocalize) ile aynı yol. */
+  const Gfx = {
+    refreshes: 0, last: '',
+    refresh(why) {
+      try { Atlas.cache.clear(); TXT.clear(); if (typeof AQ_SWIM !== 'undefined') for (const k in AQ_SWIM) delete AQ_SWIM[k]; } catch (e) { }
+      try { resize(); } catch (e) { }
+      this.refreshes++; this.last = why;
+    }
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) Gfx.refresh('visible'); });
+  window.addEventListener('pageshow', e => { if (e.persisted) Gfx.refresh('pageshow'); });
+  cvs.addEventListener('contextrestored', () => Gfx.refresh('contextrestored'));
+  cvs.addEventListener('contextlost', e => { e.preventDefault(); });          // varsayılan: tarayıcı bağlamı geri yükler
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+    const App = window.Capacitor.Plugins.App;
+    App.addListener('resume', () => Gfx.refresh('resume'));
+    App.addListener('appStateChange', st => { if (st && st.isActive) Gfx.refresh('active'); });
+  }
+
+  /* ---------------- 12. yürüme düğmeleri: takılı kalan basılı tutma ----------------
+     Eski bağlama her düğmeye ayrı dinleyici koyuyordu. Kapı önüne gelince alt çubuk yeniden çizildiğinde basılı düğme DOM'dan
+     silinir, parmak kalkınca "bırakıldı" olayı ona ulaşmaz ve karakter yürümeye devam eder. Artık basılışlar işaretçi kimliğiyle
+     merkezde tutulur; bırakma pencere düzeyinde yakalanır. Arka plan, odak kaybı ve sahne değişiminde tüm basılışlar sıfırlanır. */
+  const Hold = {
+    active: new Map(),                                     // pointerId → yön
+    dirs() { return [...this.active.values()]; },
+    apply() {
+      const ds = this.dirs(), d = ds.length ? ds[ds.length - 1] : 0, sc = Game.scene;
+      if (sc && sc.input && this._d !== d) { this._d = d; sc.input(d); }
+      document.querySelectorAll('#bottom [data-hold]').forEach(b => b.classList.toggle('down', ds.includes(+b.dataset.hold)));
+    },
+    down(id, dir) { this.active.delete(id); this.active.set(id, dir); this._d = null; this.apply(); },
+    up(id) { if (this.active.delete(id)) this.apply(); },
+    clear(why) { const had = this.active.size || this._d; this.active.clear(); if (had) { const sc = Game.scene; this._d = 0; if (sc && sc.input) sc.input(0); } document.querySelectorAll('#bottom [data-hold].down').forEach(b => b.classList.remove('down')); this.lastClear = why; }
+  };
+  UI.bindHolds = function (sc) {
+    this.bottom.querySelectorAll('[data-hold]').forEach(b => {
+      if (Hold.dirs().includes(+b.dataset.hold)) b.classList.add('down');            // yeniden çizilen çubukta basılı görünüm korunur
+      b.addEventListener('pointerdown', e => { e.preventDefault(); Sound.start(); Hold.down(e.pointerId, +b.dataset.hold); try { b.setPointerCapture(e.pointerId); } catch (x) { } });
+    });
+  };
+  for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => Hold.up(e.pointerId), true);
+  window.addEventListener('blur', () => Hold.clear('blur'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Hold.clear('hidden'); });
+  { const _go = go; go = function (name, params) { Hold.clear('scene'); return _go(name, params); }; }
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+    const App = window.Capacitor.Plugins.App; App.addListener('pause', () => Hold.clear('pause')); App.addListener('appStateChange', st => { if (st && !st.isActive) Hold.clear('background'); });
+  }
+
+  return { view, Tut, NEW, FLEET, pierWalker, pierGround, Loc, Haptic, Gfx, Hold };
 })();
