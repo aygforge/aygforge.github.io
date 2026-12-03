@@ -1,33 +1,34 @@
 {
  "checks": {
-  "[native] varsayılan: titreşim açık; Haptics eklentisi kullanılır": {
+  "[native] varsayılan: titreşim açık (ayar true); yol = cozfis": {
    "ok": true,
    "info": [
     true,
-    true
+    true,
+    "cozfis"
    ]
   },
-  "[native] vuruşta titreşim (oyunun deseni Haptics'e yönlendirildi)": {
+  "[native] vuruşta titreşim (oyunun deseni cozfis yoluna yönlendirildi)": {
    "ok": true,
    "info": {
     "bitePhase": "BITE_WINDOW",
     "bite": [
-     "vibrate:{\"duration\":60}"
+     "pattern:{\"pattern\":[60,40,60],\"amplitude\":255}"
     ],
     "hook": [
-     "impact:{\"style\":\"HEAVY\"}"
+     "pattern:{\"pattern\":[45,35,70],\"amplitude\":255}"
     ],
     "reel": [
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}"
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}"
     ],
     "heldFrames": 80,
     "catch": [
-     "notification:{\"type\":\"SUCCESS\"}"
+     "pattern:{\"pattern\":[30,60,30,60,110],\"amplitude\":230}"
     ],
     "phase": "CATCH_RESULT"
    }
@@ -35,7 +36,7 @@
   "[native] takılınca güçlü titreşim (eski zayıf 30 ms yerine, çift titreşim yok)": {
    "ok": true,
    "info": [
-    "impact:{\"style\":\"HEAVY\"}"
+    "pattern:{\"pattern\":[45,35,70],\"amplitude\":255}"
    ]
   },
   "[native] sararken tıkırtılar (basılı tutulan karelerle orantılı)": {
@@ -44,9 +45,9 @@
     "n": 6,
     "held": 80,
     "first": [
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}"
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}"
     ]
    }
   },
@@ -55,22 +56,22 @@
    "info": {
     "bitePhase": "BITE_WINDOW",
     "bite": [
-     "vibrate:{\"duration\":60}"
+     "pattern:{\"pattern\":[60,40,60],\"amplitude\":255}"
     ],
     "hook": [
-     "impact:{\"style\":\"HEAVY\"}"
+     "pattern:{\"pattern\":[45,35,70],\"amplitude\":255}"
     ],
     "reel": [
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}",
-     "impact:{\"style\":\"LIGHT\"}"
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}",
+     "pattern:{\"pattern\":[14],\"amplitude\":110}"
     ],
     "heldFrames": 80,
     "catch": [
-     "notification:{\"type\":\"SUCCESS\"}"
+     "pattern:{\"pattern\":[30,60,30,60,110],\"amplitude\":230}"
     ],
     "phase": "CATCH_RESULT"
    }
@@ -78,8 +79,8 @@
   "[native] kaçma ve kopmada titreşim": {
    "ok": true,
    "info": [
-    "notification:{\"type\":\"WARNING\"}",
-    "vibrate:{\"duration\":320}"
+    "pattern:{\"pattern\":[80,60,80],\"amplitude\":230}",
+    "pattern:{\"pattern\":[320],\"amplitude\":255}"
    ]
   },
   "[native] ayar kapalıyken titreşim yok": {
@@ -100,8 +101,19 @@
     "saved": false,
     "afterOn": true,
     "sample": [
-     "impact:{\"style\":\"HEAVY\"}"
+     "pattern:{\"pattern\":[45,35,70],\"amplitude\":255}"
     ]
+   }
+  },
+  "Ayarlar › \"Titreşimi dene\": anahtarın altında, eklentiye desen gönderir ve durum yazar": {
+   "ok": true,
+   "info": {
+    "btn": true,
+    "after": true,
+    "calls": [
+     "pattern:{\"pattern\":[30,60,30,60,110],\"amplitude\":230}"
+    ],
+    "info": "Titreşim gönderildi. Hissetmediysen telefonun titreşim ayarlarını (medya/dokunma titreşimi) kontrol et."
    }
   },
   "konum etiketi: iskelede okunaklı HTML (≥11 px), kasabada gizli": {
@@ -117,14 +129,110 @@
    "ok": true,
    "info": []
   },
-  "[web] varsayılan: titreşim açık; navigator.vibrate kullanılır": {
+  "[capacitor] varsayılan: titreşim açık (ayar true); yol = capacitor": {
    "ok": true,
    "info": [
     true,
-    false
+    true,
+    "capacitor"
    ]
   },
-  "[web] vuruşta titreşim (oyunun deseni navigator.vibrate)": {
+  "[capacitor] vuruşta titreşim (oyunun deseni capacitor yoluna yönlendirildi)": {
+   "ok": true,
+   "info": {
+    "bitePhase": "BITE_WINDOW",
+    "bite": [
+     "vibrate:{\"duration\":60}"
+    ],
+    "hook": [
+     "impact:{\"style\":\"HEAVY\"}"
+    ],
+    "reel": [
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}"
+    ],
+    "heldFrames": 80,
+    "catch": [
+     "notification:{\"type\":\"SUCCESS\"}"
+    ],
+    "phase": "CATCH_RESULT"
+   }
+  },
+  "[capacitor] takılınca güçlü titreşim (eski zayıf 30 ms yerine, çift titreşim yok)": {
+   "ok": true,
+   "info": [
+    "impact:{\"style\":\"HEAVY\"}"
+   ]
+  },
+  "[capacitor] sararken tıkırtılar (basılı tutulan karelerle orantılı)": {
+   "ok": true,
+   "info": {
+    "n": 6,
+    "held": 80,
+    "first": [
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}"
+    ]
+   }
+  },
+  "[capacitor] yakalamada başarı titreşimi": {
+   "ok": true,
+   "info": {
+    "bitePhase": "BITE_WINDOW",
+    "bite": [
+     "vibrate:{\"duration\":60}"
+    ],
+    "hook": [
+     "impact:{\"style\":\"HEAVY\"}"
+    ],
+    "reel": [
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}",
+     "impact:{\"style\":\"LIGHT\"}"
+    ],
+    "heldFrames": 80,
+    "catch": [
+     "notification:{\"type\":\"SUCCESS\"}"
+    ],
+    "phase": "CATCH_RESULT"
+   }
+  },
+  "[capacitor] kaçma ve kopmada titreşim": {
+   "ok": true,
+   "info": [
+    "notification:{\"type\":\"WARNING\"}",
+    "vibrate:{\"duration\":320}"
+   ]
+  },
+  "[capacitor] ayar kapalıyken titreşim yok": {
+   "ok": true,
+   "info": 0
+  },
+  "[capacitor] kabul testleri sırasında (QA sessiz) titreşim yok": {
+   "ok": true,
+   "info": 0
+  },
+  "[capacitor] sayfa hatası yok": {
+   "ok": true,
+   "info": []
+  },
+  "[web] varsayılan: titreşim açık (ayar true); yol = web": {
+   "ok": true,
+   "info": [
+    true,
+    false,
+    "web"
+   ]
+  },
+  "[web] vuruşta titreşim (oyunun deseni web yoluna yönlendirildi)": {
    "ok": true,
    "info": {
     "bitePhase": "BITE_WINDOW",
@@ -135,12 +243,12 @@
      "vibrate:[45,35,70]"
     ],
     "reel": [
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8"
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14"
     ],
     "heldFrames": 80,
     "catch": [
@@ -161,9 +269,9 @@
     "n": 6,
     "held": 80,
     "first": [
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8"
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14"
     ]
    }
   },
@@ -178,12 +286,12 @@
      "vibrate:[45,35,70]"
     ],
     "reel": [
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8",
-     "vibrate:8"
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14",
+     "vibrate:14"
     ],
     "heldFrames": 80,
     "catch": [

@@ -28,3 +28,8 @@
 /* 9. okunaklı konum etiketi (iskele / tekne / kıyı) — eski 3×5 piksel yazının yerine */
 #v5loc{position:absolute;left:calc(var(--u)*4px);top:calc(var(--u)*29px);z-index:4;pointer-events:none;max-width:min(60%,calc(var(--u)*330px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(20,14,26,.78);color:#fff6e0;font-weight:bold;font-size:.92em;letter-spacing:.01em;padding:.22em .65em;border-radius:calc(var(--u)*4px);border:1px solid rgba(255,246,224,.18);text-shadow:0 1px 0 #000}
 #frame.v5hasloc #objective{top:calc(var(--u)*50px)}
+
+/* v0.4.4 — Ayarlar › Titreşimi dene */
+#panel .v5vib { margin: 2px 0 2px; }
+#panel .v5vibinfo { font-size: 12px; line-height: 1.35; opacity: .85; margin: 0 0 8px; min-height: 0; }
+#panel .v5vibinfo:empty { display: none; }

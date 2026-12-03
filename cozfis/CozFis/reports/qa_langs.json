@@ -15,7 +15,7 @@
   "bad": [],
   "lang": "en",
   "assets": true,
-  "hits": 156,
+  "hits": 157,
   "missing": 0,
   "errors": []
  },
@@ -35,7 +35,7 @@
   "bad": [],
   "lang": "de",
   "assets": true,
-  "hits": 157,
+  "hits": 155,
   "missing": 0,
   "errors": []
  },
@@ -45,7 +45,7 @@
   "bad": [],
   "lang": "fr",
   "assets": true,
-  "hits": 155,
+  "hits": 156,
   "missing": 0,
   "errors": []
  },
@@ -55,7 +55,7 @@
   "bad": [],
   "lang": "pt-BR",
   "assets": true,
-  "hits": 156,
+  "hits": 155,
   "missing": 0,
   "errors": []
  }

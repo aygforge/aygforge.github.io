@@ -185,3 +185,24 @@ yolunu hem tarayıcı yolunu, ayar kapalıyken ve test sırasında sessizliği s
 `resume` ve tarayıcı görünürlük olayından sonra görüntü tamamen geri geliyor (%100). Gerçek dokunuşla basılı tutarken çubuğun yeniden
 çizildiği durumda, arka plana geçişte ve odak kaybında karakter duruyor.
 Kabul testleri 139/139 × 6 dil · akış · titreşim · Android kabuğu · kayıt uyumluluğu · çevrimdışı tarama.
+
+## v0.4.4 (versionCode 6) — titreşim gerçek cihazda çalışmıyordu
+
+**Olası neden:** v0.4.2'deki titreşim Capacitor Haptics eklentisiyle gönderiliyordu. Bu eklenti titreşimi *kullanım türü belirtmeden*
+(USAGE_UNKNOWN) yollar; Android 13+ ve bazı üreticiler (ör. dokunma titreşimi kapalıysa ya da sessiz/rahatsız etme modunda) bu tür
+titreşimleri sessizce bastırabiliyor. Ayrıca hatalar yutulduğu için sorun görünmüyordu ve Ayarlar'daki Titreşim anahtarı ilk açılışta
+kapalı *görünüyordu* (ayar tanımsızdı).
+
+**Düzeltme:**
+- Yeni yerel eklenti `android/app/src/main/java/com/aygforge/cozfis/CozFisHapticsPlugin.java` (MainActivity'de kayıtlı):
+  titreşimi açıkça oyun/medya türünde gönderir — API 33+ `VibrationAttributes.USAGE_MEDIA`, API 26–32 `AudioAttributes.USAGE_GAME`,
+  daha eski sürümlerde eski desen API'si. Şiddet kontrolü olan cihazlarda olaya göre güç (tıkırtı 110, takılma 255, yakalama 230 …).
+  Titreşim motoru yoksa dokunma geri bildirimine düşer. Her çağrı logcat'e yazılır (etiket `CozFisHaptics`).
+- JS (`13_v5_polish.js` › Haptic): önce CozFisHaptics, yoksa Capacitor Haptics, en son `navigator.vibrate`. Hatalar `V5.Haptic.diag.lastError`'a yazılır.
+- Titreşim ayarı varsayılan olarak **açık** kaydedilir; anahtar artık işaretli görünür.
+- Ayarlar › Titreşim altında **"Titreşimi dene"** düğmesi: örnek titreşim gönderir ve durumu yazar (motor yok / telefon sessiz modda / hata) — 6 dil.
+- Çok kısa tıkırtılar 8 ms → 14 ms (bazı motorlar 10 ms altını hiç hissettirmiyor).
+
+**Testler:** `tests/haptics.js` artık üç yolu sınar (CozFisHaptics, yalnız Capacitor Haptics, web) + "Titreşimi dene" düğmesi — 30/30.
+Desen→dalga biçimi dönüşümü için JVM birim testi `CozFisHapticsPatternTest` (3/3). `tests/run-all.sh` tamamı geçti.
+Not: Bu ortamda gerçek cihaz yok; titreşimin elle hissedilmesi gerçek telefonda doğrulanmalı (Ayarlar › Titreşimi dene).

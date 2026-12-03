@@ -1,33 +1,41 @@
 {
  "langs": [
   "tr",
-  "en"
+  "en",
+  "es",
+  "de",
+  "fr",
+  "pt-BR"
  ],
- "ms": 18242,
+ "ms": 38224,
  "A_vs_B": {
   "cache": {
-   "compared": 5395,
-   "identical": 5395,
+   "compared": 9071,
+   "identical": 9071,
    "different": 0,
    "missingInB": 0,
    "examples": [],
    "missing": []
   },
   "urls": {
-   "compared": 994,
-   "identical": 992,
+   "compared": 2982,
+   "identical": 2976,
    "different": 0,
-   "missingInB": 2,
+   "missingInB": 6,
    "examples": [],
    "missing": [
     "tr|icon:star@1",
-    "en|icon:star@1"
+    "en|icon:star@1",
+    "es|icon:star@1",
+    "de|icon:star@1",
+    "fr|icon:star@1",
+    "pt-BR|icon:star@1"
    ]
   },
   "frames": {
-   "compared": 86,
-   "identical": 80,
-   "different": 6,
+   "compared": 258,
+   "identical": 240,
+   "different": 18,
    "missingInB": 0,
    "examples": [
     "tr|PierFishing@0.5",
@@ -35,35 +43,48 @@
     "tr|PierFishing@3.3",
     "en|PierFishing@0.5",
     "en|PierFishing@1.7",
-    "en|PierFishing@3.3"
+    "en|PierFishing@3.3",
+    "es|PierFishing@0.5",
+    "es|PierFishing@1.7",
+    "es|PierFishing@3.3",
+    "de|PierFishing@0.5",
+    "de|PierFishing@1.7",
+    "de|PierFishing@3.3",
+    "fr|PierFishing@0.5",
+    "fr|PierFishing@1.7",
+    "fr|PierFishing@3.3"
    ],
    "missing": []
   }
  },
  "A_vs_C": {
   "cache": {
-   "compared": 5395,
-   "identical": 5395,
+   "compared": 9071,
+   "identical": 9071,
    "different": 0,
    "missingInB": 0,
    "examples": [],
    "missing": []
   },
   "urls": {
-   "compared": 994,
-   "identical": 992,
+   "compared": 2982,
+   "identical": 2976,
    "different": 0,
-   "missingInB": 2,
+   "missingInB": 6,
    "examples": [],
    "missing": [
     "tr|icon:star@1",
-    "en|icon:star@1"
+    "en|icon:star@1",
+    "es|icon:star@1",
+    "de|icon:star@1",
+    "fr|icon:star@1",
+    "pt-BR|icon:star@1"
    ]
   },
   "frames": {
-   "compared": 86,
-   "identical": 80,
-   "different": 6,
+   "compared": 258,
+   "identical": 240,
+   "different": 18,
    "missingInB": 0,
    "examples": [
     "tr|PierFishing@0.5",
@@ -71,31 +92,40 @@
     "tr|PierFishing@3.3",
     "en|PierFishing@0.5",
     "en|PierFishing@1.7",
-    "en|PierFishing@3.3"
+    "en|PierFishing@3.3",
+    "es|PierFishing@0.5",
+    "es|PierFishing@1.7",
+    "es|PierFishing@3.3",
+    "de|PierFishing@0.5",
+    "de|PierFishing@1.7",
+    "de|PierFishing@3.3",
+    "fr|PierFishing@0.5",
+    "fr|PierFishing@1.7",
+    "fr|PierFishing@3.3"
    ],
    "missing": []
   }
  },
  "B_vs_C": {
   "cache": {
-   "compared": 5395,
-   "identical": 5395,
+   "compared": 9071,
+   "identical": 9071,
    "different": 0,
    "missingInB": 0,
    "examples": [],
    "missing": []
   },
   "urls": {
-   "compared": 992,
-   "identical": 992,
+   "compared": 2976,
+   "identical": 2976,
    "different": 0,
    "missingInB": 0,
    "examples": [],
    "missing": []
   },
   "frames": {
-   "compared": 86,
-   "identical": 86,
+   "compared": 258,
+   "identical": 258,
    "different": 0,
    "missingInB": 0,
    "examples": [],
@@ -106,11 +136,11 @@
  "B_assetStats": {
   "enabled": true,
   "stats": {
-   "hits": 2252,
+   "hits": 6212,
    "fallbacks": 0,
    "fallbackKeys": [],
-   "pbHits": 288,
-   "loadMs": 57,
+   "pbHits": 384,
+   "loadMs": 47,
    "bytes": 3938828,
    "pages": 42,
    "errors": []
@@ -124,11 +154,15 @@
  },
  "frameErrors": [
   "tr|EndDay ERR Cannot read properties of undefined (reading 'endCash')",
-  "en|EndDay ERR Cannot read properties of undefined (reading 'endCash')"
+  "en|EndDay ERR Cannot read properties of undefined (reading 'endCash')",
+  "es|EndDay ERR Cannot read properties of undefined (reading 'endCash')",
+  "de|EndDay ERR Cannot read properties of undefined (reading 'endCash')",
+  "fr|EndDay ERR Cannot read properties of undefined (reading 'endCash')",
+  "pt-BR|EndDay ERR Cannot read properties of undefined (reading 'endCash')"
  ],
  "driverMs": {
-  "A": 6719,
-  "B": 4118,
-  "C": 6150
+  "A": 13050,
+  "B": 8819,
+  "C": 15297
  }
 }

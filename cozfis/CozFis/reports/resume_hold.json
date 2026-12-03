@@ -4,7 +4,7 @@
    "ok": true,
    "info": {
     "before": 1,
-    "lost": 0.001,
+    "lost": 0.002,
     "after": 1,
     "refreshes": 2,
     "why": "active"
@@ -14,7 +14,7 @@
    "ok": true,
    "info": {
     "before": 1,
-    "lost": 0.001,
+    "lost": 0.002,
     "after": 1,
     "refreshes": 3,
     "why": "visible"
@@ -28,8 +28,8 @@
      "before": false
     },
     "move": 0,
-    "x1": 643,
-    "x2": 643,
+    "x1": 642,
+    "x2": 642,
     "stopped": true,
     "down": 0
    }

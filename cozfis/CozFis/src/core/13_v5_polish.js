@@ -204,15 +204,27 @@ const V5 = (() => {
        • yeni olaylar: sararken gerilime göre hızlanan tıkırtılar, yakalama (başarı), kaçma/kopma, sıçrama uyarısı.
      Ayar: mevcut Ayarlar › Titreşim (kapalıysa hiçbir titreşim çalmaz). Kabul testleri sırasında (QA sessiz) titreşim yok. */
   const Haptic = (() => {
+    /* v0.4.4: Android'de önce CozFis'in kendi eklentisi (titreşimi oyun/medya türünde gönderir; Capacitor Haptics'in türsüz
+       titreşimleri bazı cihazlarda bastırılıyordu), yoksa Capacitor Haptics, en son navigator.vibrate. Hatalar yutulmaz: lastError. */
     const C = window.Capacitor; const native = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
-    const H = native && C.Plugins ? C.Plugins.Haptics : null;
+    const V = native && C.Plugins && C.Plugins.CozFisHaptics && typeof C.Plugins.CozFisHaptics.pattern === 'function' ? C.Plugins.CozFisHaptics : null;
+    const H = !V && native && C.Plugins ? C.Plugins.Haptics : null;
     const webVib = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
-    const PAT = { tick: 8, tickHard: 20, hook: [45, 35, 70], jump: 50, catch: [30, 60, 30, 60, 110], snap: 320, escape: [80, 60, 80] };
-    const stats = {}; const lastBy = {}; let hooking = false;
+    /* desen [titre, bekle, …] ms + şiddet (1–255) */
+    const PAT = { tick: [14], tickHard: [24], hook: [45, 35, 70], jump: [50], catch: [30, 60, 30, 60, 110], snap: [320], escape: [80, 60, 80] };
+    const AMP = { tick: 110, tickHard: 190, hook: 255, jump: 200, catch: 230, snap: 255, escape: 230 };
+    const stats = {}; const lastBy = {}; let hooking = false; const diag = { path: V ? 'cozfis' : H ? 'capacitor' : webVib ? 'web' : 'none', lastMode: '', lastError: '' };
+    /* anahtar açık görünsün (davranış zaten açıktı); ayarlar açılışta Save.settings() ile yüklenir */
+    const defOn = o => { if (o && (o.vibrate === undefined || o.vibrate === null)) o.vibrate = true; return o; };
+    { const _st = Save.settings.bind(Save); Save.settings = function (...a) { return defOn(_st(...a)); }; } defOn(SETTINGS);
     const on = () => !(SETTINGS && SETTINGS.vibrate === false) && !(typeof QA !== 'undefined' && QA.silent) && !document.hidden && !(typeof AndroidShell !== 'undefined' && AndroidShell.native && !AndroidShell.state.active);
-    function play(p) {                                  // ham desen: sayı (ms) veya [titre, bekle, titre, …]
-      if (H) { const seq = Array.isArray(p) ? p : [p]; let t = 0; seq.forEach((d, i) => { if (i % 2 === 0 && d > 0) { const go = () => { try { H.vibrate({ duration: Math.round(d) }); } catch (e) { } }; t ? setTimeout(go, t) : go(); } t += d; }); return true; }
-      return webVib ? webVib(p) : false;
+    const fail = e => { diag.lastError = String((e && (e.message || e.code)) || e); console.warn('[CozFis] titreşim:', diag.lastError); };
+    const norm = p => (Array.isArray(p) ? p : [p]).map(x => Math.max(0, Math.round(+x || 0)));
+    function play(p, amp) {                             // ham desen: sayı (ms) veya [titre, bekle, titre, …]
+      const seq = norm(p); if (!seq.some(x => x > 0)) return false;
+      if (V) { try { Promise.resolve(V.pattern({ pattern: seq, amplitude: amp || 255 })).then(r => { diag.lastMode = (r && r.mode) || '?'; if (/^error/.test(diag.lastMode)) fail(diag.lastMode); }, fail); } catch (e) { fail(e); } return true; }
+      if (H) { let t = 0; seq.forEach((d, i) => { if (i % 2 === 0 && d > 0) { const go = () => { try { Promise.resolve(H.vibrate({ duration: d })).catch(fail); } catch (e) { fail(e); } }; t ? setTimeout(go, t) : go(); } t += d; }); return true; }
+      try { return webVib ? webVib(seq.length === 1 ? seq[0] : seq) : false; } catch (e) { fail(e); return false; }
     }
     function fire(kind, force) {
       if (!force && !on()) return false; const now = performance.now(); if (!kind.startsWith('tick') && now - (lastBy[kind] || -1e9) < 120) return false; lastBy[kind] = now; stats[kind] = (stats[kind] || 0) + 1;
@@ -220,13 +232,15 @@ const V5 = (() => {
         if (H) switch (kind) {
           case 'tick': H.impact({ style: 'LIGHT' }); break; case 'tickHard': case 'jump': H.impact({ style: 'MEDIUM' }); break;
           case 'hook': H.impact({ style: 'HEAVY' }); break; case 'catch': H.notification({ type: 'SUCCESS' }); break; case 'escape': H.notification({ type: 'WARNING' }); break;
-          default: play(PAT[kind]);
-        } else play(PAT[kind]);
-      } catch (e) { }
+          default: play(PAT[kind], AMP[kind]);
+        } else play(PAT[kind], AMP[kind]);
+      } catch (e) { fail(e); }
       return true;
     }
+    /* cihaz bilgisi (Ayarlar › Titreşimi dene) */
+    async function info() { const r = { path: diag.path, lastMode: diag.lastMode, lastError: diag.lastError }; if (V && typeof V.info === 'function') { try { Object.assign(r, await V.info()); } catch (e) { r.infoError = String(e && e.message || e); } } return r; }
     /* oyunun kendi titreşim çağrıları (vuruş, dip vuruşu, çekiş, özel hareket): ayar + Android yönlendirmesi; takılmada güçlü darbe */
-    if (navigator.vibrate || H) navigator.vibrate = function (p) { if (!on()) return false; if (hooking) return fire('hook'); stats.game = (stats.game || 0) + 1; return play(p); };
+    if (navigator.vibrate || H || V) navigator.vibrate = function (p) { if (!on()) return false; if (hooking) return fire('hook'); stats.game = (stats.game || 0) + 1; return play(p); };
     { const _hk = Fishing.hook.bind(Fishing); Fishing.hook = function (...a) { hooking = true; try { return _hk(...a); } finally { hooking = false; } }; }
     /* yeni olaylar: ses olaylarına bağlanır (ses kapalı olsa da titreşim ayrı ayardır) */
     const SFX = { jumpwarn: 'jump', snap: 'snap', escape: 'escape' };
@@ -249,7 +263,7 @@ const V5 = (() => {
     Fishing.press = function (...a) { const quick = this.phase === 'QUICK_PULL'; const r = _pr(...a); if (quick) fire('tick'); return r; };
     /* Ayarlar › Titreşim açılınca örnek titreşim */
     document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.set === 'vibrate' && t.checked) fire('hook', true); });
-    return { fire, play, stats, get native() { return !!H; } };
+    return { fire, play, info, stats, diag, get native() { return !!(V || H); } };
   })();
 
   /* ---------------- 2. yeni rehber ---------------- */
@@ -300,11 +314,23 @@ const V5 = (() => {
     tick() { try { if (!S || !Game.scene) { Tut.render(); return; } const t = Tut.st(); const ph = Fishing.phase; if (t && FISH_ACTIVE.includes(ph) && !FISH_ACTIVE.includes(Tut._lastPh)) t.tries = (t.tries || 0) + 1; Tut._lastPh = ph; Tut.advance(); Tut.render(); } catch (e) { console.warn('[rehber]', e); } }
   };
   UI.objective = function () { Tut.render(); };
+  UI.A.v5VibTest = async function () {
+    const el = () => document.getElementById('v5vibinfo'); const ok = Haptic.fire('catch', true); await new Promise(r => setTimeout(r, 250));
+    const i = await Haptic.info(); const msg = [];
+    if (i.path === 'none' || !ok) msg.push(_t('v5.vib.unsupported'));
+    else if (i.hasVibrator === false) msg.push(_t('v5.vib.none'));
+    else msg.push(_t('v5.vib.sent'));
+    if (i.ringerMode === 0) msg.push(_t('v5.vib.silent'));
+    if (i.lastError) msg.push(_t('v5.vib.error', [i.lastError]));
+    if (el()) { el().textContent = msg.join(' '); el().title = JSON.stringify(i); }
+  };
   Object.assign(UI.A, { v5TutSkip() { Tut.skip(); }, v5TutOk() { Tut.ok(); }, v5TutRestart() { Tut.restart(); this.toastNow(_t('v5.tut.restarted'), 'good'); this.closePanel(); } });
   { const T = Game.scenes.Town; const _u = T.update.bind(T); T.update = function (dt) { const x0 = this.p ? this.p.x : 0; _u(dt); const t = S && S.tutorial && S.tutorial.v5; if (t && t.step === 0 && this.p) t.walked = (t.walked || 0) + Math.abs(this.p.x - x0); }; }
   { const _set = UI.P.Settings; UI.P.Settings = function (...a) {
       const r = _set.apply(this, a); if (!r || !r.html) return r;
       if (S) r.html = r.html.replace(/<button[^>]*data-a="(un)?skipTut"[^>]*>[\s\S]*?<\/button>/g, '') + `<h4>${esc(_t('v5.tut.title'))}</h4><div class="btns left"><button class="btn sm" data-a="v5TutRestart">${esc(_t('v5.tut.restart'))}</button></div>`;
+      /* v0.4.4: Titreşim anahtarının hemen altına "Titreşimi dene" + durum satırı */
+      r.html = r.html.replace(/(<label[^>]*>(?:(?!<\/label>)[\s\S])*data-set="?vibrate"?[\s\S]*?<\/label>)/, `$1<div class="btns left v5vib"><button class="btn sm" data-a="v5VibTest">${esc(_t('v5.vib.test'))}</button></div><div id="v5vibinfo" class="v5vibinfo"></div>`);
       return r; }; }
   setInterval(() => { Tut.tick(); Loc.show(); }, 200);
 
