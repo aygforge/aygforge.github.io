@@ -15,7 +15,7 @@
 import { StorageAdapter } from '../platform/StorageAdapter.js';
 import { MYSTERY_POOL } from '../data/packages.js';
 import { clamp, hashStr } from './util.js';
-import { CHAPTERS } from '../data/chapters.js';
+import { CHAPTERS, EPISODE_ORDER, EPISODE_KEY, unlockCap } from '../data/chapters.js';
 import { SKIN_IDS, DEFAULT_SKIN, LEGACY_SKINS } from '../data/cosmetics.js';
 import { ENEMY_ORDER } from '../data/enemies.js';
 import { GARAGE_MAX, GARAGE_ORDER } from '../data/garage.js';
@@ -34,13 +34,13 @@ export const Save = (() => {
     return {
       v: SAVE_VERSION, level: 1, xp: 0, coins: 0, garage,
       unlocked: 1, stars: Array(NCH).fill(0), bestTime: Array(NCH).fill(0), completed: Array(NCH).fill(false),
-      episodes: { coffee: false },
+      episodes: { coffee: false, burger: false, sushi: false, doner: false },
       stats: { deliveries: 0, failures: 0, kills: 0, eliteKills: 0, pkg70: 0, fragileDone: 0, heavyDone: 0, threeStarRuns: 0, runs: 0, mastery: 0, bossKills: 0, upgrades: 0 },
       book, quests: { claimed: {} }, milestones: { unlocked: {}, claimed: {} }, mastery: {},
       cosmetics: { owned: [DEFAULT_SKIN], selected: DEFAULT_SKIN },
       settings: { master: true, music: true, sfx: true, shake: true, vibe: true, reducedMotion: false, lowGfx: false, leftHanded: false, joySize: 1, fireSize: 1, ctrlOpacity: 1 },
       tutorial: {}, settled: [], runCounter: 0,
-      bossClears: { COF: false }, legacyFinalClear: false, mysteries: {}, mysteryAttempts: 0,
+      bossClears: { COF: false, BRG: false, SUS: false, DON: false }, legacyFinalClear: false, mysteries: {}, mysteryAttempts: 0,
       ledger: { grants: {}, runSeq: 0, log: [] },
       legacy: { source: null, gdevelopDetected: false, cosmetics: [], refunded: {}, migratedAt: null },
     };
@@ -61,12 +61,13 @@ export const Save = (() => {
       d.completed[i] = bool(Array.isArray(r.completed) ? r.completed[i] : false, false);
       if (d.completed[i] && i + 2 > d.unlocked) d.unlocked = Math.min(NCH, i + 2);
     }
+    const bc = obj(r.bossClears); EPISODE_ORDER.forEach(ep => { d.bossClears[ep] = bool(bc[ep], false); });
+    d.unlocked = Math.min(d.unlocked, unlockCap(d)); // boss gate: never past a district final whose boss is not beaten
     // Episode completion requires the mandatory boss + delivery (Phase 04). A legacy C12 clear without a boss flag
     // stays a legacy record; no boss victory is invented from old data.
-    const bc = obj(r.bossClears); d.bossClears.COF = bool(bc.COF, false);
-    const legacyDone = bool(obj(r.episodes).coffee, false) || d.completed[NCH - 1];
+    const legacyDone = bool(obj(r.episodes).coffee, false) || d.completed[11];
     d.legacyFinalClear = bool(r.legacyFinalClear, false) || (!d.bossClears.COF && legacyDone && !('bossClears' in r));
-    d.episodes.coffee = d.bossClears.COF;
+    EPISODE_ORDER.forEach(ep => { d.episodes[EPISODE_KEY[ep]] = d.bossClears[ep]; });
     const my = obj(r.mysteries); for (const k in my) { const m = obj(my[k]); if (/^campaign:[A-Z]{3}:C\d\d$/.test(k) && MYSTERY_POOL.includes(m.rule)) d.mysteries[k] = { rule: m.rule, attempt: Math.floor(num(m.attempt, 1, 1, 1e9)) }; }
     d.mysteryAttempts = Math.floor(num(r.mysteryAttempts, 0, 0, 1e9));
     const st = obj(r.stats); for (const k in d.stats) d.stats[k] = Math.floor(num(st[k], 0, 0, 1e9));
@@ -74,7 +75,7 @@ export const Save = (() => {
     const q = obj(obj(r.quests).claimed); QUESTS.forEach(x => { if (q[x.id] === true) d.quests.claimed[x.id] = true; });
     const ms = obj(r.milestones), mu = obj(ms.unlocked), mc = obj(ms.claimed);
     MILESTONES.forEach(x => { if (mu[x.id] === true) d.milestones.unlocked[x.id] = true; if (mc[x.id] === true) d.milestones.claimed[x.id] = true; });
-    const ma = obj(r.mastery); for (const k in ma) if (ma[k] === true && /^C\d\d_\d$/.test(k)) d.mastery[k] = true;
+    const ma = obj(r.mastery); for (const k in ma) if (ma[k] === true && /^([A-Z]{3}_)?C\d\d_\d$/.test(k)) d.mastery[k] = true;
     const co = obj(r.cosmetics);
     d.cosmetics.owned = Array.from(new Set([DEFAULT_SKIN].concat(Array.isArray(co.owned) ? co.owned.filter(x => SKIN_IDS.includes(x)) : []))).sort((a, b) => SKIN_IDS.indexOf(a) - SKIN_IDS.indexOf(b));
     d.cosmetics.selected = d.cosmetics.owned.includes(co.selected) ? co.selected : DEFAULT_SKIN;
@@ -91,7 +92,7 @@ export const Save = (() => {
     // already-paid one-time rewards from before the ledger existed are recorded, so they can never pay twice
     QUESTS.forEach(x => { if (d.quests.claimed[x.id] && d.ledger.grants['quest:' + x.id] == null) d.ledger.grants['quest:' + x.id] = x.reward; });
     MILESTONES.forEach(x => { if (d.milestones.claimed[x.id] && d.ledger.grants['ms:' + x.id] == null) d.ledger.grants['ms:' + x.id] = x.reward; });
-    if (d.bossClears.COF && d.ledger.grants['boss:COF'] == null) d.ledger.grants['boss:COF'] = 0;
+    EPISODE_ORDER.forEach(ep => { if (d.bossClears[ep] && d.ledger.grants['boss:' + ep] == null) d.ledger.grants['boss:' + ep] = 0; });
     if (d.runCounter > d.ledger.runSeq && d.settled.length) d.ledger.runSeq = d.runCounter;
     const lg = obj(r.legacy);
     d.legacy.source = ['html5_v1', 'gdevelop_v1'].includes(lg.source) ? lg.source : null; d.legacy.gdevelopDetected = bool(lg.gdevelopDetected, false);

@@ -4,7 +4,7 @@ import { RewardLedger } from './RewardLedger.js';
 import { CONFIG } from '../data/config.js';
 import { chapterKey } from '../data/ids.js';
 import { Save } from '../core/SaveManager.js';
-import { CHAPTERS, MASTERY_CHECK, MASTERY_REWARD, MASTERY_TEXT } from '../data/chapters.js';
+import { CHAPTERS, EPISODE_KEY, MASTERY_CHECK, MASTERY_REWARD, MASTERY_TEXT, unlockCap, xpBase } from '../data/chapters.js';
 import { COSMETICS } from '../data/cosmetics.js';
 import { GARAGE_MAX, garageCost } from '../data/garage.js';
 import { MILESTONES, QUESTS, xpToNext } from '../data/quests.js';
@@ -25,7 +25,7 @@ export const Progression = (() => {
     s.settled.push(run.id); if (s.settled.length > 40) s.settled.splice(0, s.settled.length - 40);
     RewardLedger.claimRun(run.seq);
     if (run.reason === 'quit') { Save.write(); return res; } // abort: Mystery rule stays fixed (no free reroll)
-    if (run.mysteryRule && s.mysteries) delete s.mysteries[chapterKey('campaign', 'COF', ch.n)]; // real terminal result -> new Mystery next attempt
+    if (run.mysteryRule && s.mysteries) delete s.mysteries[chapterKey('campaign', ch.ep, ch.local)]; // real terminal result -> new Mystery next attempt
     const qBefore = QUESTS.filter(q => questDone(s, q)).map(q => q.id);
     const base = ch.coins; res.base = base;
     if (run.success) {
@@ -42,13 +42,15 @@ export const Progression = (() => {
       if (m.eliteBounty) pct += Math.min(0.2, 0.05 * (st.eliteKills || 0));
       res.skillBonus = Math.round(base * Math.min(0.85, pct));
       res.pkgBonus = Math.round(base * ((run.pkg && run.pkg.reward) || 1) - base); // package reward (Mystery: +40 % once)
-      if (ch.boss && st.bossKill && !s.bossClears.COF && !RewardLedger.has('boss:COF')) { res.bossFirst = CONFIG.bossFirstClearCoins.COF || 0; RewardLedger.mark('boss:COF', res.bossFirst); s.bossClears.COF = true; s.legacyFinalClear = false; }
+      const ep = ch.ep, bk = 'boss:' + ep;
+      if (ch.boss && st.bossKill && !s.bossClears[ep] && !RewardLedger.has(bk)) { res.bossFirst = CONFIG.bossFirstClearCoins[ep] || 0; RewardLedger.mark(bk, res.bossFirst); s.bossClears[ep] = true; if (ep === 'COF') s.legacyFinalClear = false; }
       res.coins = base + res.firstBonus + res.perfBonus + res.killBonus + res.skillBonus + res.pkgBonus + (res.bossFirst || 0);
-      res.xp = 40 + 15 * ch.n; if (res.first) res.xp = Math.round(res.xp * 1.5); if (stars === 3) res.xp += 10;
+      res.xp = xpBase(ch); if (res.first) res.xp = Math.round(res.xp * 1.5); if (stars === 3) res.xp += 10;
       s.completed[i] = true; res.prevStars = s.stars[i]; if (stars > s.stars[i]) s.stars[i] = stars;
       if (!s.bestTime[i] || st.time < s.bestTime[i]) { res.newBest = !!s.bestTime[i]; s.bestTime[i] = Math.round(st.time * 10) / 10; }
-      if (ch.n < CHAPTERS.length && s.unlocked < ch.n + 1) { s.unlocked = ch.n + 1; res.unlockedNext = true; }
-      if (ch.boss && s.bossClears.COF && !s.episodes.coffee) { s.episodes.coffee = true; res.epComplete = true; }
+      // linear unlock inside a district; a district final opens the next district only after its boss is beaten
+      if (ch.n < CHAPTERS.length && s.unlocked < ch.n + 1 && ch.n + 1 <= unlockCap(s)) { s.unlocked = ch.n + 1; res.unlockedNext = true; if (ch.boss) res.districtUnlocked = CHAPTERS[ch.n].ep; }
+      if (ch.boss && s.bossClears[ep] && !s.episodes[EPISODE_KEY[ep]]) { s.episodes[EPISODE_KEY[ep]] = true; res.epComplete = true; }
       if (st.bossKill) s.stats.bossKills = (s.stats.bossKills || 0) + 1;
       s.stats.deliveries++; if (st.pkgPct >= 0.7) s.stats.pkg70++;
       const rid = run.pkg ? run.pkg.ruleId : ch.pkg; if (rid === 'FRAGILE_ORDER') s.stats.fragileDone++; if (rid === 'HEAVY_PACKAGE') s.stats.heavyDone++; if (stars === 3) s.stats.threeStarRuns++;
@@ -59,7 +61,7 @@ export const Progression = (() => {
     } else {
       s.stats.failures++;
       const pr = st.progress || 0;
-      if (pr >= 0.3 && st.time >= 15) { res.consolation = Math.min(Math.round(base * 0.15 * pr), Math.round(base * 0.15)); res.coins = res.consolation; res.xp = Math.round((20 + 5 * ch.n) * pr * 0.5); }
+      if (pr >= 0.3 && st.time >= 15) { res.consolation = Math.min(Math.round(base * 0.15 * pr), Math.round(base * 0.15)); res.coins = res.consolation; res.xp = Math.round((xpBase(ch) / 3 + 7) * pr * 0.5); }
     }
     s.stats.kills += st.kills; s.stats.eliteKills += st.eliteKills;
     if (res.coins > 0) RewardLedger.grant('run:' + (run.seq != null ? run.seq : run.id), res.coins);

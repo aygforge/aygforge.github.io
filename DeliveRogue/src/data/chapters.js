@@ -10,6 +10,8 @@
  * DC Drip Cultist, CD Cream Drifter, MM Mug Mimic, GK Grinder Knight, SJ Steam Jugger.
  * steam: hazard cycle {idle, warn, active}. picks: start skill picks. cp: has checkpoint.
  */
+import { CHAPTERS_EXT } from './chapters_ext.js';
+
 export const CHAPTERS = [
   { n: 1, name: 'First Cup', pkg: 'STANDARD_ORDER', type: 'STANDARD', legacyPkg: 'STANDARD_ORDER', timer: 60, enemies: 6, picks: 1, cp: false, coins: 60, diff: 1, intro: ['BB'],
     steam: { idle: 2.2, warn: 0.8, active: 1.0 }, tut: ['tut_time'],
@@ -60,7 +62,24 @@ export const CHAPTERS = [
     boss: 'COF_B_LatteArtDragon', layout: [['END_FINAL', ''], ['BOSS_ARENA', ''], ['BOSS_PREP', ''], ['NARROW', 'CD LI'], ['SERP', ''], ['REGISTER', 'DC BB'], ['JUGGER', 'SJ MM'], ['SPILL_WIDE', 'SS SS BG'], ['KITCHEN', ''], ['TUNNEL2', 'DC LI CD'], ['ARENA', 'GK BB BB'], ['CHECK', ''], ['SPLIT_LONG', 'CD BG DC SS SS'], ['SERP2', ''], ['BAR', 'MM MM LI'], ['STEAM2', 'DC BG'], ['QUEUE', 'BB'], ['SPILL', 'LI BB'], ['HALL', 'SS SS'], ['START', '']],
     mastery: [{ k: 'elite', n: 2 }, { k: 'risky' }, { k: 'pkg90' }] },
 ];
-CHAPTERS.forEach(c => { c.id = 'C' + String(c.n).padStart(2, '0'); c.fast = Math.round(c.timer * 0.75); c.tier = Math.min(3, Math.floor((c.n - 1) / 3)); });
+// Phase 06: Episodes 2–4 (generated, explicit data — see tools/gen_episodes.mjs). Campaign numbering:
+// `n` = global 1..48 (save arrays + linear unlock), `local` = 1..12 inside the episode (UI, difficulty tier,
+// Run XP table, route variants, Mystery key). Coffee ids stay C01..C12 so old saves, seeds and mastery keys hold.
+CHAPTERS.forEach(c => { c.ep = 'COF'; c.local = c.n; c.source = 'html5'; });
+CHAPTERS.push(...CHAPTERS_EXT);
+CHAPTERS.forEach(c => { if (c.ep === 'COF') c.id = 'C' + String(c.n).padStart(2, '0'); c.fast = Math.round(c.timer * 0.75); c.tier = Math.min(3, Math.floor((c.local - 1) / 3)); });
+export const EPISODE_ORDER = ['COF', 'BRG', 'SUS', 'DON'];
+/** Save `episodes` flag per district (Coffee keeps the Phase 01 key). */
+export const EPISODE_KEY = { COF: 'coffee', BRG: 'burger', SUS: 'sushi', DON: 'doner' };
+export const epIndex = ep => EPISODE_ORDER.indexOf(ep);
+export const epChapters = ep => CHAPTERS.filter(c => c.ep === ep);
+export const epFirst = ep => epIndex(ep) * 12 + 1;
+/** A district is open when it is Coffee or the previous district's boss was beaten (mandatory boss gate). */
+export const epOpen = (s, ep) => epIndex(ep) <= 0 || !!(s.bossClears && s.bossClears[EPISODE_ORDER[epIndex(ep) - 1]]);
+/** Highest global chapter the boss gates allow (the final of the first district whose boss is not yet cleared). */
+export const unlockCap = s => { for (const ep of EPISODE_ORDER) if (!(s.bossClears && s.bossClears[ep])) return epFirst(ep) + 11; return CHAPTERS.length; };
+/** Courier XP base for a clear: Coffee formula unchanged, later districts add +30 per district. */
+export const xpBase = ch => 40 + 15 * ch.local + 30 * epIndex(ch.ep);
 export const ACTIVE_CAP = [4, 5, 6, 8];
 export const MASTERY_REWARD = 40;
 export const MASTERY_TEXT = {

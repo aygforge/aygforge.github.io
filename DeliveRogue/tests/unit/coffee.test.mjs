@@ -3,7 +3,8 @@ import './_storage.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PACKAGES, MYSTERY_POOL, FINAL_FORBIDDEN, pkgOf, CHAPTER_TYPES } from '../../src/data/packages.js';
-import { CHAPTERS } from '../../src/data/chapters.js';
+import { CHAPTERS as ALL_CHAPTERS } from '../../src/data/chapters.js';
+const CHAPTERS = ALL_CHAPTERS.filter(c => c.ep === 'COF'); // Coffee rules (Phase 04); other districts: episodes.test.mjs
 import { MapBuilder } from '../../src/systems/MapBuilder.js';
 import { resolveMystery, PackageRules } from '../../src/systems/PackageRules.js';
 import { Save } from '../../src/core/SaveManager.js';

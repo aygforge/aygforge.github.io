@@ -9,6 +9,7 @@ import { T } from '../core/i18n.js';
 import { View } from '../core/state.js';
 import { esc, fmtTime1 } from '../core/util.js';
 import { CHAPTERS, MASTERY_REWARD } from '../data/chapters.js';
+import { districtOf } from '../data/districts.js';
 import { xpToNext } from '../data/quests.js';
 import { icon } from '../ui/icons.js';
 import { backdrop } from '../ui/SceneArt.js';
@@ -23,9 +24,9 @@ export const RunSummary = {
     const r = run.settled || {}, st = run.stats, ch = run.ch, s = Save.data, need = xpToNext(s.level), ok = run.success;
     const hasNext = ok && ch.n < CHAPTERS.length && s.unlocked >= ch.n + 1;
     const badges = [
-      r.epComplete ? `<span class="rs-b gold">${T('epCompleteShort')}</span>` : '',
+      r.epComplete ? `<span class="rs-b gold">${T('epCompleteShort', districtOf(ch.ep).name)}</span>` : '', r.districtUnlocked ? `<span class="rs-b gold">${districtOf(r.districtUnlocked).icon} ${T('districtOpen', districtOf(r.districtUnlocked).name)}</span>` : '',
       r.first ? `<span class="rs-b">${T('firstBonus')} +${r.firstBonus}</span>` : '',
-      r.perfBonus ? `<span class="rs-b">★ +${r.perfBonus}</span>` : '', r.pkgBonus ? `<span class="rs-b">${T('pkgBonus')} +${r.pkgBonus}</span>` : '', r.bossFirst ? `<span class="rs-b gold">🐉 ${T('bossFirstClear')} +${r.bossFirst}</span>` : '', r.skillBonus ? `<span class="rs-b">✦ +${r.skillBonus}</span>` : '', r.killBonus ? `<span class="rs-b">${T('killBonus')} +${r.killBonus}</span>` : '',
+      r.perfBonus ? `<span class="rs-b">★ +${r.perfBonus}</span>` : '', r.pkgBonus ? `<span class="rs-b">${T('pkgBonus')} +${r.pkgBonus}</span>` : '', r.bossFirst ? `<span class="rs-b gold">${districtOf(ch.ep).icon} ${T('bossFirstClear')} +${r.bossFirst}</span>` : '', r.skillBonus ? `<span class="rs-b">✦ +${r.skillBonus}</span>` : '', r.killBonus ? `<span class="rs-b">${T('killBonus')} +${r.killBonus}</span>` : '',
       r.unlockedNext ? `<span class="rs-b gold">${T('nextUnlocked')}</span>` : '', r.newBest ? `<span class="rs-b blue">${T('newBest')}</span>` : '',
       r.levelUps ? `<span class="rs-b gold">${T('levelUp', s.level)}</span>` : '',
     ].join('');
@@ -34,7 +35,7 @@ export const RunSummary = {
     const pkgPct = Math.round((st.pkgPct || 0) * 100);
     ctx.root.innerHTML = `<div class="rs ${ok ? 'win' : 'lose'}">
       <div class="rs-banner"><div class="rs-gem l"></div><div class="rs-title">${ok ? T('deliveryComplete') : T('deliveryFailed')}</div><div class="rs-gem r"></div></div>
-      <div class="rs-sub">${T('chapter')} ${ch.n} · ${esc(ch.name)}</div>
+      <div class="rs-sub">${districtOf(ch.ep).name} · ${T('chapter')} ${ch.local} · ${esc(ch.name)}</div>
       ${ok ? `<div class="rs-stars">${stars(r.stars || 0, 3, 'big')}</div>` : `<div class="rs-reason">${T('fail_' + run.reason)}</div>`}
       <div class="rs-xp"><span class="rs-xpic">${icon('xp')}</span><div class="rs-xpb"><div class="rs-xpl">${T('level')} ${s.level}<span>+<b data-c="xp">0</b> XP</span></div>${bar(s.xp / need, 'cyan')}<small>${s.xp}/${need}</small></div></div>
       ${row(icon('skull'), T('kills'), `<span data-c="kills">0</span>${st.eliteKills ? ` <em class="rs-el">${st.eliteKills} ${T('elite')}</em>` : ''}`)}

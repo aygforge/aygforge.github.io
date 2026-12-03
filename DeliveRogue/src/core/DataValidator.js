@@ -12,6 +12,7 @@ import { EPISODE_IDS } from '../data/ids.js';
 import { MapBuilder } from '../systems/MapBuilder.js';
 import { Nav } from '../systems/Nav.js';
 import { TILE } from './util.js';
+import { BOSSES } from '../data/bosses.js';
 
 export const ARCHETYPES = ['Disruptor', 'Runner', 'Bruiser', 'Tank', 'Boss', 'Swarm', 'Ranged', 'Caster'];
 export const ARCHETYPE_COUNTS = { Disruptor: 20, Runner: 19, Bruiser: 16, Tank: 15, Boss: 10, Swarm: 9, Ranged: 6, Caster: 5 };
@@ -48,17 +49,24 @@ export function validateData({ maps = false } = {}) {
   // garage
   GARAGE_ORDER.forEach(k => { if (!GARAGE[k]) err('garage missing ' + k); });
   // chapters
-  if (CHAPTERS.length !== 12) err('Coffee chapter count ' + CHAPTERS.length);
+  if (CHAPTERS.length !== 48) err('campaign chapter count ' + CHAPTERS.length);
+  const EPS = ['COF', 'BRG', 'SUS', 'DON'];
+  EPS.forEach(ep => { const c = CHAPTERS.filter(x => x.ep === ep); if (c.length !== 12) err(ep + ' chapter count ' + c.length); if (!c[11] || !c[11].boss || ENEMY_DB[c[11].boss].ep !== ep || !BOSSES[c[11].boss]) err(ep + ' final without own boss'); });
   CHAPTERS.forEach((ch, i) => {
-    if (ch.n !== i + 1 || ch.id !== 'C' + String(i + 1).padStart(2, '0')) err('chapter numbering ' + ch.id);
+    const ei = EPS.indexOf(ch.ep), local = i - ei * 12 + 1, wantId = ch.ep === 'COF' ? 'C' + String(local).padStart(2, '0') : `${ch.ep}_C${String(local).padStart(2, '0')}`;
+    if (ch.n !== i + 1 || ch.local !== local || ch.id !== wantId) err('chapter numbering ' + ch.id);
+    if (!!ch.boss !== (local === 12)) err(ch.id + ' boss only on the district final');
+    if (!['html5', 'gdevelop_manifest', 'new_design'].includes(ch.source)) err(ch.id + ' missing source label');
     if (!PACKAGES[ch.pkg]) err(ch.id + ' unknown package ' + ch.pkg);
     let count = 0;
     ch.layout.forEach(([seg, en]) => {
       if (!SEGS[seg]) err(ch.id + ' unknown segment ' + seg);
       en.split(/\s+/).filter(Boolean).forEach(s => {
         count++;
-        if (!ENEMY_SHORT[s]) err(ch.id + ' unknown enemy ' + s);
-        else if ((ENEMY_INTRO[s] || 99) > ch.n) err(ch.id + ' enemy before intro ' + s);
+        const d = ENEMY_DB[ENEMY_SHORT[s]];
+        if (!d) err(ch.id + ' unknown enemy ' + s);
+        else if (d.ep !== ch.ep) err(ch.id + ' enemy from another district ' + s);
+        else if ((ch.ep === 'COF' ? ENEMY_INTRO[s] || 99 : d.intro) > ch.local) err(ch.id + ' enemy before intro ' + s);
       });
     });
     if (count !== ch.enemies) err(`${ch.id} enemy count ${count} != ${ch.enemies}`);

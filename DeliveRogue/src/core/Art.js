@@ -1,5 +1,7 @@
 // core/Art.js — migrated verbatim from DeliveRogue.html (Phase 01 Core Migration).
 import { drawGlyph } from './SkillGlyphs.js';
+import { registerExt } from './ArtEnemiesExt.js';
+import { DISTRICTS } from '../data/districts.js';
 import { COLS, TAU, TILE, VIEW_W } from './util.js';
 import { COSMETICS } from '../data/cosmetics.js';
 import { ENEMY_DB, ENEMY_SHORT } from '../data/enemies.js';
@@ -272,6 +274,7 @@ export const Art = (() => {
     if (hot) { g.strokeStyle = 'rgba(255,90,40,.9)'; g.lineWidth = 1.2; rr(g, 7, 9 + b, 32, 28, 9); g.stroke(); }
     g.fillStyle = 'rgba(255,255,255,.55)'; ell(g, 17.5, 1 + b - (f % 2), 2.5, 2); g.fill(); ell(g, 28.5, 0 + b - ((f + 1) % 2), 2.5, 2); g.fill();
   };
+  registerExt(E, { rr, fs, ell, dot, line, shadow, OUT }); // Episodes 2–4 sprites (core/ArtEnemiesExt.js)
   /* Latte Art Dragon (boss, 84×78): latte cup body with foam wings, caramel dragon head, latte-art heart. */
   E.LD = (g, f, v) => {
     const fl = [0, 2, 3, 2][f % 4], rage = v === 'p3' ? 2 : v === 'p2' ? 1 : 0;
@@ -440,6 +443,25 @@ export const Art = (() => {
     else if (h > 0.94) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + 4, y + 16, 8, 1); }
   }
   /** Render rows [r0, r1) of the world grid into an offscreen chunk canvas. */
+  /** District tileset pass (Phase 06): hue grade + floor pattern + district props on machine tiles. Coffee = no-op. */
+  function themePass(g, world, r0, r1, at) {
+    const D = DISTRICTS[world.ch.ep]; if (!D || !D.theme.hue) return;
+    const y0 = r0 * TILE, h = (r1 - r0) * TILE;
+    g.save(); g.globalCompositeOperation = 'hue'; g.globalAlpha = D.theme.hueAlpha; g.fillStyle = D.theme.hue; g.fillRect(0, y0, VIEW_W, h); g.restore();
+    for (let r = r0; r < r1; r++) for (let c = 0; c < COLS; c++) {
+      const t = at(c, r), x = c * TILE, y = r * TILE;
+      if (t === TT.FLOOR) {
+        if (D.theme.floor === 'checker' && (c + r) % 2 === 0) { g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(x, y, TILE, TILE); }
+        else if (D.theme.floor === 'tatami') { g.strokeStyle = 'rgba(30,60,40,.18)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1); if ((c + r) % 3 === 0) { g.fillStyle = 'rgba(255,250,220,.08)'; g.fillRect(x, y, TILE, TILE / 2); } }
+        else if (D.theme.floor === 'mosaic' && (c * 7 + r * 3) % 5 === 0) { g.fillStyle = 'rgba(255,220,150,.16)'; g.beginPath(); g.moveTo(x + 12, y + 3); g.lineTo(x + 21, y + 12); g.lineTo(x + 12, y + 21); g.lineTo(x + 3, y + 12); g.fill(); }
+      } else if (t === TT.MACHINE && tileHash(c, r, 11) < 0.55) {
+        const cx = x + 12, cy = y + 6;
+        if (world.ch.ep === 'BRG') { rr(g, cx - 8, cy - 3, 16, 7, 2); fs(g, '#f2c14e', '#3a2414', 0.8); g.fillStyle = '#9aa3ad'; g.fillRect(cx - 9, cy - 5, 18, 2); }
+        else if (world.ch.ep === 'SUS') { ell(g, cx, cy, 8, 3.5); fs(g, '#f4f1ea', '#3a2414', 0.8); ell(g, cx - 2, cy - 1, 2.5, 1.6); fs(g, '#ff8a6a', null); ell(g, cx + 3, cy - 1, 2.5, 1.6); fs(g, '#fffdf4', null); }
+        else if (world.ch.ep === 'DON') { rr(g, cx - 2, cy - 9, 4, 14, 1); fs(g, '#9aa3ad'); ell(g, cx, cy - 2, 5, 6); fs(g, '#c0703a', '#3a2414', 0.8); }
+      }
+    }
+  }
   function renderChunk(world, r0, r1) {
     const [cv, g] = mk(VIEW_W, (r1 - r0) * TILE);
     g.translate(0, -r0 * TILE);
@@ -555,7 +577,7 @@ export const Art = (() => {
         if (h > 0.5) { rr(g, x + 13, y + 12, 5, 4, 1); fs(g, '#e9c46a', OUT, 0.5); }
       } else if (t === TT.BOX) {
         if (h < 0.5) { rr(g, x + 2, y + 1, 20, 20, 2); fs(g, '#b98552'); g.fillStyle = '#8a5a2e'; g.fillRect(x + 3, y + 7, 18, 1.2); g.fillRect(x + 3, y + 14, 18, 1.2); line(g, x + 3, y + 2, x + 21, y + 20, '#8a5a2e', 1.2); g.fillStyle = '#7a4a2c'; g.fillRect(x + 2, y + 18, 20, 4); }
-        else { ell(g, x + 12, y + 13, 10, 9.5); fs(g, '#c9a878'); g.fillStyle = '#8a6a44'; g.font = 'bold 6px sans-serif'; g.textAlign = 'center'; g.fillText('KAHVE', x + 12, y + 14); ell(g, x + 12, y + 4.5, 4, 2.4); fs(g, '#b3925f'); }
+        else { ell(g, x + 12, y + 13, 10, 9.5); fs(g, '#c9a878'); g.fillStyle = '#8a6a44'; g.font = 'bold 6px sans-serif'; g.textAlign = 'center'; g.fillText(({ BRG: 'SOS', SUS: 'PİRİNÇ', DON: 'UN' }[world.ch.ep] || 'KAHVE'), x + 12, y + 14); ell(g, x + 12, y + 4.5, 4, 2.4); fs(g, '#b3925f'); }
       } else if (t === TT.PLANT) {
         ell(g, x + 12, y + 20, 8, 3); fs(g, 'rgba(0,0,0,.25)', null);
         rr(g, x + 6, y + 11, 12, 10, 2); fs(g, '#c0643a'); g.fillStyle = '#9a4a28'; g.fillRect(x + 6.5, y + 11.5, 11, 2.5);
@@ -564,6 +586,7 @@ export const Art = (() => {
     }
     // start mark
     if (world.start) { const sx = world.start.x, sy = world.start.y; if (sy >= r0 * TILE - TILE && sy <= r1 * TILE + TILE) { g.strokeStyle = 'rgba(255,241,220,.5)'; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath(); g.arc(sx, sy, 13, 0, TAU); g.stroke(); g.setLineDash([]); } }
+    themePass(g, world, r0, r1, at);
     return cv;
   }
   return { R, sprite, register, get: k => registry.get(k) || cache.get(k), draw, flashOf, courier, enemy, cart, pickup, healSt, checkSign, customer, skillIcon, garageIcon, pkgIcon, url, portrait, courierPortrait, renderChunk, TT, rr, ell, star };

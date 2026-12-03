@@ -49,7 +49,7 @@ export const Game = (() => {
   /* ---------- run setup ---------- */
   /** Mystery rule for this chapter attempt: fixed in the save until a real terminal result (no free reroll). */
   function mysteryFor(ch) {
-    const s = Save.data, key = chapterKey('campaign', 'COF', ch.n);
+    const s = Save.data, key = chapterKey('campaign', ch.ep, ch.local);
     s.mysteries = s.mysteries || {};
     if (!s.mysteries[key]) { s.mysteries[key] = { attempt: (s.mysteryAttempts = (s.mysteryAttempts || 0) + 1), rule: null }; s.mysteries[key].rule = resolveMystery(key, s.mysteries[key].attempt, ch); Save.write(); }
     return s.mysteries[key].rule;
@@ -131,8 +131,8 @@ export const Game = (() => {
     while (run.xp >= RUN_XP_PER_LEVEL - 1e-6) { run.xp = Math.max(0, run.xp - RUN_XP_PER_LEVEL); run.level++; run.pendingPicks++; const p = G.player; Fx.text(p.x, p.y - 44, T('runLevelUp', run.level), '#7fe1ff', 12, 1.3); Fx.ring(p.x, p.y - 10, '#7fe1ff', 44); Audio.play('checkpoint'); }
   }
   /** Boss helper (unique id, active immediately, no rewards). */
-  function spawnHelper(sh, x, y, uid) {
-    const d = ENEMY_DB[ENEMY_SHORT[sh]], hp = d.hp[G.run.ch.tier];
+  function spawnHelper(sh, x, y, uid, hpMul = 1) {
+    const d = ENEMY_DB[ENEMY_SHORT[sh]], hp = Math.round(d.hp[G.run.ch.tier] * hpMul);
     const e = { idx: G.enemies.length, uid, helper: true, id: d.id, d, sh, ai: d.ai, x, y, half: d.half, hp, maxHp: hp, home: { x, y }, active: true, state: 'chase',
       t: 0, cd: 0.6, ccd: 2, mcd: 1, dirx: 0, diry: 1, face: 1, flash: 0, slowT: 0, burn: null, poison: null, dotT: 0, vuln: 0, dead: false, deadT: 0, anim: 0, shots: 0, stuck: 0, wob: 0, lx: 0, ly: 0, jz: 0, steamCyc: -1, seen: true };
     if (Nav.blocked(e.x, e.y, e.half, true)) Nav.unstick(e, true);
@@ -242,7 +242,7 @@ export const Game = (() => {
     if (e.boss) { const bk = Save.data.book[e.id]; if (bk) bk.def++; run.stats.kills++; Fx.burst(e.x, e.y - 40, '#fff1dc', 40, 180, 3.5); Fx.ring(e.x, e.y - 30, '#ffd166', 110, 1); Audio.play('win'); if (G.player.target === e) G.player.target = null; BossArena.onDeath(run); return; }
     run.stats.kills++; if (e.d.elite) run.stats.eliteKills++;
     const bk = Save.data.book[e.id]; if (bk) bk.def++;
-    const col = { BB: '#6b3b1f', SS: '#fffaf2', LI: '#e9cfa6', BG: '#6fae4c', DC: '#5a3524', MM: '#f1ebdf', CD: '#fffaf0', GK: '#9aa3ad', SJ: '#c27a3a' }[e.sh];
+    const col = { BB: '#6b3b1f', SS: '#fffaf2', LI: '#e9cfa6', BG: '#6fae4c', DC: '#5a3524', MM: '#f1ebdf', CD: '#fffaf0', GK: '#9aa3ad', SJ: '#c27a3a' }[e.sh] || (e.d.prof && e.d.prof.col) || '#fff1dc';
     Fx.burst(e.x, e.y - e.d.h * 0.4, col, e.d.elite ? 26 : 12, e.d.elite ? 140 : 90, e.d.elite ? 3 : 2.2);
     Fx.ring(e.x, e.y - e.d.h * 0.4, '#fff1dc', e.d.elite ? 50 : 24);
     Audio.play('kill'); if (e.d.elite) { Fx.shake(6); Fx.text(e.x, e.y - 50, 'ELİT YENİLDİ!', '#ffd166', 13, 1.4); }
@@ -275,6 +275,8 @@ export const Game = (() => {
       if (f && (v.x * f.x + v.y * f.y) / mag > 0.6) { spd *= 1.14; p.shortcut = true; }
     }
     p.slowed = false; for (const pd of G.puddles) if (dist2(p.x, p.y, pd.x, pd.y) < pd.r * pd.r) { p.slowed = true; break; }
+    if ((p.slowT = (p.slowT || 0) - dt) > 0) p.slowed = true; // slowing hits (soda, ayran, spice)
+    if (p.poisonT > 0 && run.picked) { p.poisonT -= dt; const pv = Math.min(p.hp, 2.5 * dt); p.hp -= pv; run.stats.playerDmg += pv; } // eel poison (damage over time)
     if (p.slowed) spd *= 1 - 0.45 * (1 - m.slowResist);
     // Phase 03 movement skills
     if (m.turbo && run.picked) {
@@ -402,7 +404,7 @@ export const Game = (() => {
       b.x += b.vx * dt; b.y += b.vy * dt;
       if (Nav.isSolidT(Nav.tileAt(Math.floor(b.x / TILE), Math.floor(b.y / TILE)))) { Fx.burst(b.x, b.y, '#7a4a28', 5, 50, 1.6, 0.3); dead = true; }
       else if (Math.abs(b.x - p.x) < p.half + b.r && Math.abs(b.y - (p.y - 8)) < p.half + 4 + b.r) {
-        hurtPlayer(b.dmg, { kx: b.vx / 160, ky: b.vy / 160, kf: 60 }); Fx.burst(b.x, b.y, '#7a4a28', 6, 60, 1.8, 0.3); dead = true;
+        if (hurtPlayer(b.dmg, { kx: b.vx / 160, ky: b.vy / 160, kf: 60 }) && b.slow) p.slowT = Math.max(p.slowT || 0, b.slow); Fx.burst(b.x, b.y, b.col || '#7a4a28', 6, 60, 1.8, 0.3); dead = true;
       }
       if (dead) G.eproj.splice(i, 1);
     }
@@ -473,16 +475,21 @@ export const Game = (() => {
     G.enemies = G.enemies.filter(e => !e.dead || e.deadT > 0);
   }
   const meleeHit = (e, cx, cy, r) => dist(cx, cy, G.player.x, G.player.y - 4) < r + G.player.half;
+  /** Lob / puddle kinds (Disruptor attack profiles). */
+  const LOBS = {
+    latte: { col: '#f3e1c4', r: 22, dur: 4.5, hit: 4 }, wasabi: { col: '#8ccf4d', r: 22, dur: 4, hit: 6, dot: 2 }, lava: { col: '#ff7a3a', r: 22, dur: 3.5, hit: 7, dot: 4 },
+    grease: { col: '#e0b060', r: 22, dur: 5, hit: 3 }, soy: { col: '#5a3a20', r: 26, dur: 6, hit: 3 }, tear: { col: 'rgba(185,139,214,.9)', r: 34, dur: 4.5, hit: 2 },
+  };
   const AI = {
     /* Bean Bandit: fast chaser, telegraphed short lunge that can be side-stepped */
     runner(e, dt, dP, p) {
       e.cd -= dt;
       if (e.state === 'chase') {
         steer(e, p.x, p.y, e.d.speed, dt);
-        if (dP < 34 && e.cd <= 0) { e.state = 'windup'; e.t = e.d.windup; const d = dP || 1; e.lx = (p.x - e.x) / d; e.ly = (p.y - e.y) / d; }
+        if (dP < 34 && e.cd <= 0) { e.state = 'windup'; e.t = e.d.windup * (e.d.prof && e.d.prof.quick ? 0.65 : 1); const d = dP || 1; e.lx = (p.x - e.x) / d; e.ly = (p.y - e.y) / d; }
       } else if (e.state === 'windup') { e.t -= dt; if (e.t <= 0) { e.state = 'strike'; e.t = 0.13; } }
       else if (e.state === 'strike') {
-        e.t -= dt; Nav.move(e, e.lx * 210 * dt, e.ly * 210 * dt, true);
+        e.t -= dt; const lg = (e.d.prof && e.d.prof.lunge) || 210; Nav.move(e, e.lx * lg * dt, e.ly * lg * dt, true);
         if (e.t <= 0) { if (meleeHit(e, e.x + e.lx * 6, e.y + e.ly * 6, 13)) hurtPlayer(e.d.dmg, { kx: e.lx, ky: e.ly, kf: 90 }); e.state = 'recover'; e.t = 0.35; e.cd = e.d.cd; }
       } else if (e.state === 'recover') { e.t -= dt; if (e.t <= 0) e.state = 'chase'; }
       else e.state = 'chase';
@@ -490,7 +497,7 @@ export const Game = (() => {
     /* Sugar Sprite: quick wobbling swarm with light contact damage */
     swarm(e, dt, dP, p) {
       e.cd -= dt; e.wob += dt * 6;
-      const px = -(p.y - e.y), py = p.x - e.x, pl = Math.hypot(px, py) || 1, w = Math.sin(e.wob) * 26;
+      const px = -(p.y - e.y), py = p.x - e.x, pl = Math.hypot(px, py) || 1, w = Math.sin(e.wob) * ((e.d.prof && e.d.prof.wobble) || 26);
       steer(e, p.x + px / pl * w, p.y + py / pl * w, e.d.speed, dt);
       if (dP < e.half + p.half + 5 && e.cd <= 0) { hurtPlayer(e.d.dmg, { kx: (p.x - e.x) / (dP || 1), ky: (p.y - e.y) / (dP || 1), kf: 40 }); e.cd = e.d.cd; }
     },
@@ -502,7 +509,7 @@ export const Game = (() => {
         if (e.t <= 0) {
           const lead = 0.55; let tx = p.x + p.vx * lead, ty = p.y + p.vy * lead;
           const dd = dist(tx, ty, p.x, p.y); if (dd > 60) { tx = p.x + (tx - p.x) / dd * 60; ty = p.y + (ty - p.y) / dd * 60; }
-          G.lobs.push({ x0: e.x, y0: e.y - 14, x: e.x, y: e.y - 14, tx, ty, t: 0, dur: 0.75, kind: 'latte' }); Audio.play('splash');
+          G.lobs.push({ x0: e.x, y0: e.y - 14, x: e.x, y: e.y - 14, tx, ty, t: 0, dur: 0.75, kind: (e.d.prof && e.d.prof.lob) || 'latte' }); Audio.play('splash');
           e.state = 'chase'; e.cd = e.d.cd;
         }
         return;
@@ -513,6 +520,84 @@ export const Game = (() => {
       else if (dist(e.x, e.y, gx, gy) > 30) steer(e, gx, gy, e.d.speed, dt);
       e.face = p.x < e.x ? -1 : 1;
       if (e.cd <= 0 && dP < 175 && Nav.los(e.x, e.y - 8, p.x, p.y - 8)) { e.state = 'windup'; e.t = e.d.windup; }
+    },
+    /* Ranged (Soda Sprayer / Chopstick Bandit / Ayran Slosher / Yogurt Splash): keeps a distance band, telegraphed
+       volley of prof.n shots (spread, speed, slow-on-hit per profile). */
+    ranged(e, dt, dP, p) {
+      const pr = e.d.prof || {}, [near, far] = pr.keep || [110, 170];
+      e.cd -= dt; e.face = p.x < e.x ? -1 : 1;
+      const see = Nav.los(e.x, e.y - 12, p.x, p.y - 8);
+      if (e.state === 'windup') {
+        e.t -= dt;
+        if (e.t <= 0) {
+          const a = Math.atan2(p.y - 8 - (e.y - 14), p.x - e.x), n = pr.n || 1;
+          for (let k = 0; k < n; k++) { const aa = a + (n > 1 ? (k - (n - 1) / 2) * (pr.spread || 0.2) : 0); G.eproj.push({ x: e.x, y: e.y - 14, vx: Math.cos(aa) * (pr.sp || 160), vy: Math.sin(aa) * (pr.sp || 160), life: 2.4, dmg: e.d.dmg, r: pr.r || 3.5, col: pr.col, slow: pr.slow || 0 }); }
+          Audio.play('splash', 0.1); e.state = 'chase'; e.cd = e.d.cd;
+        }
+        return;
+      }
+      if (dP < near) away(e, p.x, p.y, e.d.speed, dt);
+      else if (dP > far || !see) steer(e, p.x, p.y, e.d.speed, dt);
+      if (e.cd <= 0 && see && dP < e.d.range) { e.state = 'windup'; e.t = e.d.windup; }
+    },
+    /* Roller (Pickle Roller): aims (telegraphed line), then rolls straight, bouncing off walls up to prof.bounces. */
+    roller(e, dt, dP, p) {
+      const pr = e.d.prof || {};
+      e.cd -= dt;
+      if (e.state === 'chase' || e.state === 'idle') {
+        steer(e, p.x, p.y, e.d.speed * 0.45, dt);
+        if (e.cd <= 0 && dP < 170 && Nav.los(e.x, e.y, p.x, p.y)) { e.state = 'windup'; e.t = e.d.windup; const d = dP || 1; e.lx = (p.x - e.x) / d; e.ly = (p.y - e.y) / d; e.bnc = pr.bounces || 2; }
+      } else if (e.state === 'windup') { e.t -= dt; if (e.t <= 0) { e.state = 'roll'; e.t = 1.6; e.hitP = false; Audio.play('leap'); } }
+      else if (e.state === 'roll') {
+        e.t -= dt; const sp = pr.roll || 150, h = Nav.move(e, e.lx * sp * dt, e.ly * sp * dt, true);
+        if ((h.hx || h.hy) && e.bnc-- > 0) { if (h.hx) e.lx = -e.lx; if (h.hy) e.ly = -e.ly; Fx.burst(e.x, e.y, '#6fae4c', 5, 60, 1.6); }
+        else if (h.hx || h.hy) e.t = 0;
+        if (!e.hitP && dist(e.x, e.y, p.x, p.y) < e.half + p.half + 3) { e.hitP = true; hurtPlayer(e.d.dmg, { kx: e.lx, ky: e.ly, kf: 140 }); }
+        if (e.t <= 0) { e.state = 'recover'; e.t = 0.7; e.vuln = 0.7; e.cd = e.d.cd; }
+      } else if (e.state === 'recover') { e.t -= dt; if (e.t <= 0) e.state = 'chase'; }
+      else e.state = 'chase';
+    },
+    /* Trapper (Tray Troll / Soy Sauce Slime / Onion Djinn): keeps mid range, tosses a lingering trap (prof.trap)
+       onto the courier's path; Soy Sauce Slime also leaves a short slick trail. */
+    trapper(e, dt, dP, p) {
+      const pr = e.d.prof || {};
+      e.cd -= dt; e.face = p.x < e.x ? -1 : 1;
+      if (e.state === 'windup') {
+        e.t -= dt;
+        if (e.t <= 0) {
+          const f = Nav.flowDir(G.world.dropField, p.x, p.y) || { x: 0, y: -1 }, tx = p.x + f.x * 40, ty = p.y + f.y * 40;
+          G.lobs.push({ x0: e.x, y0: e.y - 14, x: e.x, y: e.y - 14, tx, ty, t: 0, dur: 0.8, kind: pr.trap || 'grease' }); Audio.play('splash');
+          e.state = 'chase'; e.cd = e.d.cd;
+        }
+        return;
+      }
+      if (dP < 90) away(e, p.x, p.y, e.d.speed, dt); else if (dP > 140) steer(e, p.x, p.y, e.d.speed, dt);
+      if (pr.trail && (e.trT = (e.trT || 0) - dt) <= 0) { e.trT = 1.2; if (!Nav.blocked(e.x, e.y, 2, false)) G.puddles.push({ x: e.x, y: e.y, r: 14, t: 2.5, max: 2.5, kind: 'soy', col: LOBS.soy.col, dot: 0, tick: 0 }); }
+      if (e.cd <= 0 && dP < e.d.range && Nav.los(e.x, e.y - 8, p.x, p.y - 8)) { e.state = 'windup'; e.t = e.d.windup; }
+    },
+    /* Assassin (Eel Assassin / Spice Enforcer, elite): marks the courier's spot (visible ring), blinks next to it
+       after the warning and strikes; poison or slow per profile. Vulnerable recovery after each strike. */
+    assassin(e, dt, dP, p) {
+      const pr = e.d.prof || {};
+      e.cd -= dt; e.face = p.x < e.x ? -1 : 1;
+      if (e.state === 'mark') {
+        e.t -= dt;
+        if (e.t <= 0) {
+          const a = Math.atan2(e.ly - e.y, e.lx - e.x), bx = e.lx - Math.cos(a) * 18, by = e.ly - Math.sin(a) * 18;
+          Fx.ring(e.x, e.y - 10, '#9b6bff', 20, 0.3); if (!Nav.blocked(bx, by, e.half, true)) { e.x = bx; e.y = by; }
+          Fx.ring(e.x, e.y - 10, '#9b6bff', 26, 0.3); e.state = 'strike'; e.t = 0.12;
+        }
+      } else if (e.state === 'strike') {
+        e.t -= dt;
+        if (e.t <= 0) {
+          if (dist(e.lx, e.ly, p.x, p.y) < 26) { if (hurtPlayer(e.d.dmg, { kx: (p.x - e.x) / (dP || 1), ky: (p.y - e.y) / (dP || 1), kf: 110 })) { if (pr.slow) p.slowT = Math.max(p.slowT || 0, pr.slow); if (pr.poison) p.poisonT = pr.poison; } }
+          Fx.ring(e.lx, e.ly, '#ff5a8a', 26, 0.3); Audio.play('slam'); e.state = 'recover'; e.t = 0.9; e.vuln = 0.9; e.cd = e.d.cd;
+        }
+      } else if (e.state === 'recover') { e.t -= dt; if (e.t <= 0) e.state = 'chase'; }
+      else {
+        if (dP > 120) steer(e, p.x, p.y, e.d.speed, dt); else if (dP < 70) away(e, p.x, p.y, e.d.speed, dt);
+        if (e.cd <= 0 && dP < 200 && Nav.los(e.x, e.y - 8, p.x, p.y - 8)) { e.state = 'mark'; e.t = e.d.windup; e.lx = p.x; e.ly = p.y; Audio.play('warn', 0.2); }
+      }
     },
     /* Barista Goblin: slow bruiser, long visible windup, vulnerable recovery */
     bruiser(e, dt, dP, p) {
@@ -538,14 +623,14 @@ export const Game = (() => {
         e.t -= dt;
         if (e.t <= 0) {
           const a = Math.atan2(p.y - 8 - (e.y - 18), p.x - e.x), n = e.state === 'charge3' ? 3 : 1;
-          for (let k = 0; k < n; k++) { const aa = a + (n > 1 ? (k - 1) * 0.26 : 0), sp = n > 1 ? 140 : 160; G.eproj.push({ x: e.x, y: e.y - 18, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: 2.2, dmg: e.d.dmg, r: n > 1 ? 4.5 : 3.5, big: n > 1 }); }
+          for (let k = 0; k < n; k++) { const aa = a + (n > 1 ? (k - 1) * 0.26 : 0), sp = n > 1 ? 140 : 160; G.eproj.push({ x: e.x, y: e.y - 18, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: 2.2, dmg: e.d.dmg, r: n > 1 ? 4.5 : 3.5, big: n > 1, col: e.d.prof && e.d.prof.col, slow: n > 1 && e.d.prof && e.d.prof.slowOrb ? 1.2 : 0 }); }
           e.state = 'chase'; e.cd = e.d.cd;
         }
         return;
       }
       if (dP < 105) away(e, p.x, p.y, e.d.speed, dt);
       else if (dP > 165 || !see) steer(e, p.x, p.y, e.d.speed, dt);
-      if (e.cd <= 0 && see && dP < 195) { e.shots++; if (e.shots % 3 === 0) { e.state = 'charge3'; e.t = 0.65; Audio.play('charge'); } else { e.state = 'windup'; e.t = e.d.windup; } }
+      if (e.cd <= 0 && see && dP < 195) { e.shots++; if (e.shots % ((e.d.prof && e.d.prof.triple) || 3) === 0) { e.state = 'charge3'; e.t = 0.65; Audio.play('charge'); } else { e.state = 'windup'; e.t = e.d.windup; } }
     },
     /* Mug Mimic: disguised; alerts with '!' and leaps to the spot the player stood on */
     mimic(e, dt, dP, p) {
@@ -613,7 +698,7 @@ export const Game = (() => {
         if (e.t <= 0) {
           const f = Nav.flowDir(G.world.dropField, p.x, p.y) || { x: 0, y: -1 };
           const pts = [[p.x, p.y], [p.x + p.vx * 0.7 + f.x * 30, p.y + p.vy * 0.7 + f.y * 30], [p.x + G.run.rng.range(-60, 60), p.y + G.run.rng.range(-50, 20)]];
-          for (const [x, y] of pts) { if (Nav.blocked(x, y, 4, false)) continue; G.zones.push({ x, y, r: 26, t: 0, warn: 1.0, act: 0.7, hit: false, src: e }); }
+          for (const [x, y] of pts) { if (Nav.blocked(x, y, 4, false)) continue; G.zones.push({ x, y, r: 26, t: 0, warn: 1.0, act: 0.7, hit: false, src: e, kind: (e.d.prof && e.d.prof.zone) || 'steam' }); }
           e.state = 'chase'; e.cd = e.d.cd;
         }
       } else if (e.state === 'slam') {
@@ -655,12 +740,17 @@ export const Game = (() => {
       const l = G.lobs[i]; l.t += dt; const k = Math.min(1, l.t / l.dur);
       l.x = lerp(l.x0, l.tx, k); l.y = lerp(l.y0, l.ty, k) - Math.sin(k * Math.PI) * 30;
       if (k >= 1) {
-        if (!Nav.blocked(l.tx, l.ty, 2, false)) G.puddles.push({ x: l.tx, y: l.ty, r: 22, t: 4.5, max: 4.5 });
-        if (dist(l.tx, l.ty, p.x, p.y) < 16) hurtPlayer(4, {});
-        Fx.burst(l.tx, l.ty, '#f3e1c4', 8, 60, 2); G.lobs.splice(i, 1);
+        const L = LOBS[l.kind] || LOBS.latte;
+        if (!Nav.blocked(l.tx, l.ty, 2, false)) G.puddles.push({ x: l.tx, y: l.ty, r: L.r, t: L.dur, max: L.dur, kind: l.kind, col: L.col, dot: L.dot || 0, tick: 0 });
+        if (dist(l.tx, l.ty, p.x, p.y) < 16) hurtPlayer(L.hit, {});
+        Fx.burst(l.tx, l.ty, L.col, 8, 60, 2); G.lobs.splice(i, 1);
       }
     }
-    for (let i = G.puddles.length - 1; i >= 0; i--) { G.puddles[i].t -= dt; if (G.puddles[i].t <= 0) G.puddles.splice(i, 1); }
+    for (let i = G.puddles.length - 1; i >= 0; i--) {
+      const pd = G.puddles[i]; pd.t -= dt;
+      if (pd.dot && (pd.tick -= dt) <= 0 && dist2(p.x, p.y, pd.x, pd.y) < pd.r * pd.r) { pd.tick = 0.6; hurtPlayer(pd.dot, {}); } // burning puddles (lava / wasabi)
+      if (pd.t <= 0) G.puddles.splice(i, 1);
+    }
     // moving service carts — fair dynamic obstacles
     for (const c of G.carts) {
       const ox = c.x; c.x += c.vx * dt;

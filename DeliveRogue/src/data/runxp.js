@@ -17,7 +17,7 @@ export const xpRow = n => RUN_XP_TABLE.find(r => n >= r.from && n <= r.to);
 /** Per-source XP values for a built world + chapter (pure). */
 export function xpPlan(ch, world) {
   // route segments: everything between start (bottom) and the final drop (top), excluding the boss arena
-  const row = xpRow(ch.n), routeSegs = world.segs.filter((s, i) => i > 0 && i < world.segs.length - 1 && s.name !== 'BOSS_ARENA');
+  const row = xpRow(ch.local || ch.n), routeSegs = world.segs.filter((s, i) => i > 0 && i < world.segs.length - 1 && s.name !== 'BOSS_ARENA');
   const cp = world.checkpoint ? Math.round(row.route * CHECKPOINT_SHARE) : 0;
   const mids = (world.drops || []).length - 1, drop = mids > 0 ? row.route * MID_DROP_SHARE / mids : 0;
   const seg = (row.route - cp - drop * mids) / Math.max(1, routeSegs.length);

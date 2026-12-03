@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.7.0-phase06 — Episode Expansion I (MegaBoyBurger, Asabi Sushi, Dönerse Senindir)
+- Campaign grows from 12 to 48 chapters: Coffee C01–C12 unchanged (ids, layouts, seeds, mastery keys), then
+  BRG / SUS / DON with 12 chapters each. Global `n` (save arrays, linear unlock) + episode-local `local` (UI,
+  difficulty tier, Run XP table, route variants from local chapter 4, Mystery key `campaign:<EP>:Cxx`).
+- Chapter data is generated once by `tools/gen_episodes.mjs` into explicit, reviewable `src/data/chapters_ext.js`
+  (deterministic; `npm run check:episodes`). Source labels on every chapter:
+  - BRG / SUS `gdevelop_manifest`: title, chapter type, package, multi-drop count, checkpoint and coins come from
+    the GDevelop manifest (`reference/manifests/gdevelop_chapter_manifest.json`, extracted from DR2(21).json);
+    STANDARD_ORDER slots get the master-prompt package themes (BRG XL / Fizzy, SUS VIP). Manifest timers are kept
+    as `sourceTimer`; timers are recomputed from the real route length. Legacy manifest enemy names are not used.
+  - DON `new_design`: no source manifest exists; titles, types, Hot / Heavy themes and coins are new design.
+- Canonical rosters: 27 new normal / elite enemies + 3 bosses (names / roles from DeliveRogue_Enemy_Listesi.json),
+  district stat multipliers, original procedural sprites (`core/ArtEnemiesExt.js`). New AI archetypes: ranged
+  (straight / slowing shots), roller (telegraphed line roll), trapper (lob + soy trail), assassin (mark → strike),
+  plus profile variants of runner / swarm / imp / caster / jugger. New floor effects: wasabi / lava (burn), grease,
+  soy, tear (slow); slowing and poison player debuffs.
+- District identity (`data/districts.js`): tileset theme pass (hue, checker / tatami / mosaic floor, props),
+  district hazard names, 12 new district segments (fryer line, drive-thru, conveyor, knife rail, spit row, …).
+- Bosses (new design, shared BossArena): mechanics generalised into types (cone, sweep, circles, rain, summon,
+  slam, ring, wave with safe gaps, dash, chase vortex) with persistent floor zones. MegaBoyBurger Titan (slam,
+  patty barrage, grease, charge, Cheese Raider helpers), Asabi Oni Roll (rice waves, roll, spin, wasabi, Tempura
+  Roach helpers at half HP), Döner Tornado Titan (tornado, oil, spice rain, spin, Pita Pirate helpers). Boss timers
+  95 / 100 / 105 s; first clear 500 / 600 / 700 coins once (ledger `boss:<EP>`). Coffee boss unchanged.
+- District unlock: linear inside a district; a district final opens the next district only after its boss is
+  beaten (settlement + save validation cap; forged or legacy saves cannot skip). RunPrep district chips (open /
+  locked with reason), district-aware RunPrep, intro, HUD, RunSummary ("<district> açıldı!"), Main Menu, courier
+  book. New milestones: Burger / Sushi / Döner district complete. Courier XP base +30 per district (Coffee same).
+- Tests: `tests/unit/episodes.test.mjs` (6), `tests/smoke/campaign_runtime.mjs` (54), screenshots script.
+
 ## 0.6.0-phase05 — Garage & Save System
 - Garage 8 × 20 (motor, helmet, jacket, POS, bag, tires, brakes, battery), linear stats only, price
   round(base × 1.20^level), all available from the start; run-start garage snapshot (no in-run changes).

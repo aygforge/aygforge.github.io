@@ -10,7 +10,8 @@ import { Art } from '../core/Art.js';
 import { T } from '../core/i18n.js';
 import { View } from '../core/state.js';
 import { esc, fmtTime1 } from '../core/util.js';
-import { CHAPTERS } from '../data/chapters.js';
+import { CHAPTERS, EPISODE_ORDER, epOpen } from '../data/chapters.js';
+import { DISTRICTS } from '../data/districts.js';
 import { ENEMY_DB, ENEMY_ORDER } from '../data/enemies.js';
 import { MILESTONES, QUESTS } from '../data/quests.js';
 import { Progression } from '../systems/Progression.js';
@@ -97,9 +98,13 @@ export const MetaHub = {
       return `<div class="bk-e p-card p-navy"><img alt="" src="${Art.url(Art.portrait(d.short))}"><div><b>${d.name}${d.role === 'Elite' ? ` <span class="bk-elite">${T('elite')}</span>` : ''}</b>
         <small>${T('role')}: ${d.role} · ${T('archetype')}: ${d.arch}</small><p>${d.desc}</p><small>${T('encounters')}: ${b.enc} · ${T('defeats')}: ${b.def}</small></div></div>`;
     }).join('');
-    const chs = CHAPTERS.map((c, i) => `<div class="bk-ch"><span>${c.n}. ${esc(c.name)}</span>${stars(s.stars[i], 3, 'xs')}<small>${s.bestTime[i] ? fmtTime1(s.bestTime[i]) : '—'}</small></div>`).join('');
-    return `<div class="mh sub">${this.head(T('courierBook'))}<div class="p-scroll bk">
-      <div class="bk-d p-card p-navy"><b>☕ Coffee District</b><small>${T('coffeeInfo')}</small>${chs}</div>${ents}</div></div>`;
+    // one card per district: open districts list their 12 chapters, locked ones show the boss gate
+    const dist = EPISODE_ORDER.map(ep => {
+      const D = DISTRICTS[ep], open = epOpen(s, ep);
+      const chs = open ? CHAPTERS.filter(c => c.ep === ep).map(c => { const i = c.n - 1; return `<div class="bk-ch"><span>${c.local}. ${esc(c.name)}</span>${stars(s.stars[i], 3, 'xs')}<small>${s.bestTime[i] ? fmtTime1(s.bestTime[i]) : '—'}</small></div>`; }).join('') : `<small>${icon('lock')} ${T('districtLocked', D.name, DISTRICTS[EPISODE_ORDER[EPISODE_ORDER.indexOf(ep) - 1]].name)}</small>`;
+      return `<div class="bk-d p-card p-navy"><b>${D.icon} ${D.name}</b>${ep === 'COF' ? `<small>${T('coffeeInfo')}</small>` : ''}${chs}</div>`;
+    }).join('');
+    return `<div class="mh sub">${this.head(T('courierBook'))}<div class="p-scroll bk">${dist}${ents}</div></div>`;
   },
   onClick(e, ctx) {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;

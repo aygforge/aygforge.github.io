@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "phase": "05",
+  "phase": "06",
   "note": "Phase 01: all runtime visuals are procedural (core/Art.js, cached offscreen canvases). Real bitmaps referenced by the GDevelop project (DR2(21).json resources) were NOT included in the delivered package; they are listed as missing and keep the procedural fallback. Replace via AssetManager.loadImage(id, url, meta) — gameplay code only calls Art.get(id).",
   "statusLegend": {
     "procedural": "drawn in code, active",
@@ -211,6 +211,102 @@
       ],
       "status": "procedural",
       "source": "core/Art.js GICON"
+    },
+    {
+      "group": "enemies.BRG",
+      "logicalIds": [
+        "BRG_N_FryThief",
+        "BRG_N_CheeseRaider",
+        "BRG_N_SodaSprayer",
+        "BRG_N_PickleRoller",
+        "BRG_N_TrayTroll",
+        "BRG_N_MayoBlop",
+        "BRG_N_NuggetNinja",
+        "BRG_E_SesameBruiser",
+        "BRG_E_DeepFryJuggernaut"
+      ],
+      "status": "procedural",
+      "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
+    },
+    {
+      "group": "boss.BRG",
+      "logicalIds": [
+        "BRG_B_MegaboyburgerTitan"
+      ],
+      "status": "procedural",
+      "source": "core/ArtEnemiesExt.js (3 phase variants)"
+    },
+    {
+      "group": "tiles.BRG",
+      "logicalIds": [
+        "tileset:BRG"
+      ],
+      "status": "procedural",
+      "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
+    },
+    {
+      "group": "enemies.SUS",
+      "logicalIds": [
+        "SUS_N_GingerNinja",
+        "SUS_N_TempuraRoach",
+        "SUS_N_ChopstickBandit",
+        "SUS_N_WasabiWisp",
+        "SUS_N_SoySauceSlime",
+        "SUS_N_MisoMonk",
+        "SUS_N_SushiRollGolem",
+        "SUS_E_KatanaChef",
+        "SUS_E_EelAssassin"
+      ],
+      "status": "procedural",
+      "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
+    },
+    {
+      "group": "boss.SUS",
+      "logicalIds": [
+        "SUS_B_AsabiOniRoll"
+      ],
+      "status": "procedural",
+      "source": "core/ArtEnemiesExt.js (3 phase variants)"
+    },
+    {
+      "group": "tiles.SUS",
+      "logicalIds": [
+        "tileset:SUS"
+      ],
+      "status": "procedural",
+      "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
+    },
+    {
+      "group": "enemies.DON",
+      "logicalIds": [
+        "DON_N_SumacSneak",
+        "DON_N_PitaPirate",
+        "DON_N_AyranSlosher",
+        "DON_N_LavaLahmacunImp",
+        "DON_N_OnionDjinn",
+        "DON_N_YogurtSplash",
+        "DON_N_GarlicVampire",
+        "DON_E_UstaOcakbasi",
+        "DON_E_SpiceEnforcer"
+      ],
+      "status": "procedural",
+      "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
+    },
+    {
+      "group": "boss.DON",
+      "logicalIds": [
+        "DON_B_DonerTornadoTitan"
+      ],
+      "status": "procedural",
+      "source": "core/ArtEnemiesExt.js (3 phase variants)"
+    },
+    {
+      "group": "tiles.DON",
+      "logicalIds": [
+        "tileset:DON"
+      ],
+      "status": "procedural",
+      "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
     }
   ],
   "originalSkins": [

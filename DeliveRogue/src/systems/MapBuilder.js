@@ -18,7 +18,7 @@ export const MapBuilder = (() => {
   }
   /** Seeded variant choice per segment (0 for tutorial chapters / non-combat segments / when disabled). */
   function chooseVariants(ch, seed) {
-    if (seed == null || !CONFIG.routeVariants || ch.n < CONFIG.variantFromChapter) return ch.layout.map(() => 0);
+    if (seed == null || !CONFIG.routeVariants || (ch.local || ch.n) < CONFIG.variantFromChapter) return ch.layout.map(() => 0);
     const rng = RNG((seed ^ 0xA5A5F00D) >>> 0);
     return ch.layout.map(([name, en]) => (en && VARIANT_SAFE(name)) ? Math.floor(rng.next() * 3) : 0);
   }

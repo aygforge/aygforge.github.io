@@ -1,4 +1,5 @@
-// data/enemies.js — migrated verbatim from DeliveRogue.html (Phase 01 Core Migration).
+// data/enemies.js — migrated verbatim from DeliveRogue.html (Phase 01 Core Migration); Episodes 2–4 merged in Phase 06.
+import { ENEMY_EXT, BOSS_EXT } from './enemies_ext.js';
 
 /** Enemy archetypes. hp[] indexed by chapter tier (C1-3, C4-6, C7-9, C10-12). */
 export const ENEMY_DB = {
@@ -33,7 +34,10 @@ export const ENEMY_DB = {
     hp: [1400, 1400, 1400, 1400], speed: 34, half: 24, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 84, h: 78,
     desc: 'Coffee District\'in son bekçisi. Kahve nefesini yelpaze gibi püskürtür, buhar patlamaları ve kafein yağmuru yağdırır. Can %70 ve %30\'a inince öfkelenir; ikinci evrede şeker perileri çağırır.' },
 };
-export const ENEMY_ORDER = ['COF_N_BeanBandit', 'COF_N_SugarSprite', 'COF_N_LatteImp', 'COF_N_BaristaGoblin', 'COF_N_DripCultist', 'COF_N_CreamDrifter', 'COF_N_MugMimic', 'COF_E_GrinderKnight', 'COF_E_SteamJugger', 'COF_B_LatteArtDragon'];
+// Phase 06: Episodes 2–4 runtime profiles (canonical identities) are merged into the same database.
+for (const e of [...ENEMY_EXT, ...BOSS_EXT]) ENEMY_DB[e.id] = e;
+export const ENEMY_ORDER = ['COF_N_BeanBandit', 'COF_N_SugarSprite', 'COF_N_LatteImp', 'COF_N_BaristaGoblin', 'COF_N_DripCultist', 'COF_N_CreamDrifter', 'COF_N_MugMimic', 'COF_E_GrinderKnight', 'COF_E_SteamJugger', 'COF_B_LatteArtDragon', ...ENEMY_EXT.slice(0, 9).map(e => e.id), BOSS_EXT[0].id, ...ENEMY_EXT.slice(9, 18).map(e => e.id), BOSS_EXT[1].id, ...ENEMY_EXT.slice(18).map(e => e.id), BOSS_EXT[2].id];
+for (const k in ENEMY_DB) if (!ENEMY_DB[k].ep) ENEMY_DB[k].ep = 'COF';
 export const ENEMY_SHORT = {}; for (const k in ENEMY_DB) ENEMY_SHORT[ENEMY_DB[k].short] = k;
 /** Chapter in which each enemy is introduced (placement validation). */
 export const ENEMY_INTRO = { BB: 1, SS: 2, LI: 3, BG: 4, DC: 5, CD: 6, GK: 7, MM: 8, SJ: 10, LD: 12 };

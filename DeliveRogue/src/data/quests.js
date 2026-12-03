@@ -20,6 +20,9 @@ export const MILESTONES = [
   { id: 'm_3star', name: 'Kusursuz Servis', text: 'İlk 3 yıldızlı bölüm', icon: '⭐', reward: 100, check: s => s.stars.some(x => x >= 3) },
   { id: 'm_ch7', name: 'Kahve Molası', text: '7. bölümün kilidini aç', icon: '☕', reward: 150, check: s => s.unlocked >= 7 },
   { id: 'm_coffee', name: 'Coffee District Fatihi', text: 'Coffee District\'i tamamla', icon: '🏆', reward: 400, check: s => !!s.episodes.coffee },
+  { id: 'm_burger', name: 'Burger Fatihi', text: 'MegaBoyBurger\'ı tamamla', icon: '🍔', reward: 500, check: s => !!s.episodes.burger },
+  { id: 'm_sushi', name: 'Suşi Ustası', text: 'Asabi Sushi\'yi tamamla', icon: '🍣', reward: 600, check: s => !!s.episodes.sushi },
+  { id: 'm_doner', name: 'Döner Efsanesi', text: 'Dönerse Senindir\'i tamamla', icon: '🥙', reward: 700, check: s => !!s.episodes.doner },
   { id: 'm_18', name: 'Yıldız Toplayıcı', text: 'Toplam 18 yıldıza ulaş', icon: '🌟', reward: 200, check: s => s.stars.reduce((a, b) => a + b, 0) >= 18 },
   { id: 'm_36', name: 'Kahve Efsanesi', text: 'Toplam 36 yıldıza ulaş', icon: '👑', reward: 500, check: s => s.stars.reduce((a, b) => a + b, 0) >= 36 },
 ];

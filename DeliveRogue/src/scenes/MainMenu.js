@@ -3,9 +3,9 @@
 import { Save } from '../core/SaveManager.js';
 import { T } from '../core/i18n.js';
 import { esc } from '../core/util.js';
-import { CHAPTERS } from '../data/chapters.js';
+import { CHAPTERS, EPISODE_KEY, EPISODE_ORDER, epFirst } from '../data/chapters.js';
+import { districtOf } from '../data/districts.js';
 import { EPISODE_IDS } from '../data/ids.js';
-import { Progression } from '../systems/Progression.js';
 import { icon } from '../ui/icons.js';
 import { bar, btn, stars } from '../ui/UITheme.js';
 import { App } from '../ui/App.js';
@@ -14,21 +14,22 @@ export const MainMenu = {
   id: 'MainMenu', hub: true, navIndex: 0, canvas: 'menu',
   enter(ctx) { this.render(ctx); ctx.on(ctx.root, 'click', e => this.onClick(e, ctx)); },
   render(ctx) {
-    const s = Save.data, done = s.completed.filter(Boolean).length, total = Progression.totalStars();
-    const next = Math.min(CHAPTERS.length, s.unlocked), ch = CHAPTERS[next - 1], started = s.stats.runs > 0 || done > 0;
-    const allDone = !!s.episodes.coffee;
-    const locked = EPISODE_IDS.length - 1; // restaurants after Coffee (content arrives in Phases 06–08)
+    const s = Save.data, next = Math.min(CHAPTERS.length, s.unlocked), ch = CHAPTERS[next - 1], D = districtOf(ch.ep), f0 = epFirst(ch.ep) - 1;
+    const done = s.completed.slice(f0, f0 + 12).filter(Boolean).length, total = s.stars.slice(f0, f0 + 12).reduce((a, b) => a + b, 0);
+    const started = s.stats.runs > 0 || s.completed.some(Boolean);
+    const allDone = EPISODE_ORDER.every(ep => s.episodes[EPISODE_KEY[ep]]);
+    const locked = EPISODE_IDS.length - 1 - EPISODE_ORDER.indexOf(ch.ep); // restaurants after the current one
     ctx.root.innerHTML = `<div class="mm">
       <div class="mm-logo"><div class="mm-t">Delive<b>Rogue</b></div><div class="mm-s">${T('subtitle')}</div></div>
       <div class="mm-ep p-panel p-steel">
-        <div class="mm-ep-h"><span class="mm-ep-ic">☕</span><div><div class="mm-ep-k">${T('episodeN', 1)}</div><div class="mm-ep-n">Coffee District</div></div>${stars(Math.min(3, Math.floor(total / 12)), 3, 'sm')}</div>
+        <div class="mm-ep-h"><span class="mm-ep-ic">${D.icon}</span><div><div class="mm-ep-k">${T('episodeN', D.ep)}</div><div class="mm-ep-n">${D.name}</div></div>${stars(Math.min(3, Math.floor(total / 12)), 3, 'sm')}</div>
         <div class="mm-ep-row"><span>${T('chapters')}</span><b>${done}/12</b></div>${bar(done / 12, 'gold')}
         <div class="mm-ep-row"><span>${T('stars')}</span><b>${total}/36</b></div>${bar(total / 36, 'blue')}
         <div class="mm-ep-more">${icon('lock')}<span>${T('mm_moreEpisodes', locked)}</span></div>
       </div>
       <div class="mm-cta">
         ${btn(`${icon('play')}<span class="mm-cta-l">${started ? T('continue') : T('play')}</span>`, 'data-a="play"', 'orange', 'mm-play')}
-        <div class="mm-next">${allDone ? T('mm_allDone') : `${T('chapter')} ${ch.n} · ${esc(ch.name)}`}</div>
+        <div class="mm-next">${allDone ? T('mm_allDone') : `${T('chapter')} ${ch.local} · ${esc(ch.name)}`}</div>
       </div>
       <div class="mm-ver">v0.3 · AYG FORGE</div></div>`;
   },

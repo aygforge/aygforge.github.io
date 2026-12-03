@@ -2,7 +2,7 @@
 
 Portrait mobile action roguelite — HTML5 Canvas, ES modules, Vite. **AYG FORGE**
 
-Current state: **Phase 05 — Garage & Save System** (on top of Phases 01–04).
+Current state: **Phase 06 — Episode Expansion I** (MegaBoyBurger, Asabi Sushi, Dönerse Senindir; on top of Phases 01–05).
 Coffee District gameplay (12 chapters) is unchanged; the UI is now 8 independent scenes with a persistent
 TopBar / NavigationBar, transitions and a premium cartoon art direction. See `docs/MIGRATION.md` (Phase 01)
 and `docs/SCENES.md` (Phase 02).
