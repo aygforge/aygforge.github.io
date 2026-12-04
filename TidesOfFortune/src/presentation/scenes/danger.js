@@ -413,15 +413,16 @@ export const DANGER_SCENES = {
     weather: () => [weather({ dark: 0.1 })],
     setup: (c) => [
       shipEntity(c, 'enc3', 'pirate', 2, { x: 0, y: -440, scale: 0.85 }),
-      shipEntity(c, 'enc', 'pirate', 3, { x: side * 200, y: -360, scale: 0.9 }),
-      shipEntity(c, 'enc2', 'pirate', 2, { x: -side * 200, y: -380, scale: 0.85 }),
+      // yan gemiler arkamızdan gelip yetişir (rotaları öndeki gemininkini kesmez)
+      shipEntity(c, 'enc', 'pirate', 3, { x: alongside(c, 0.9, 3), y: 360, rot: 0, scale: 0.9 }),
+      shipEntity(c, 'enc2', 'pirate', 2, { x: -alongside(c, 0.85, 2), y: 390, rot: 0, scale: 0.85 }),
     ],
     approach: (c) => [
-      par(S('speed', { v: 24 }), cam({ x: 0, y: -95 }, 0.25), move('enc3', { x: -40, y: -c.len / 2 - 48, rot: Math.PI / 2 }, 3.2)),
+      par(S('speed', { v: 24 }), cam({ x: 0, y: -95 }, 0.25), move('enc3', { x: 0, y: -c.len / 2 - 75, rot: Math.PI / 2 }, 3.2)),
       par(react('danger', side), lookout('Üç gemi… boğazı kapatmışlar!', { dur: 2.4, hold: 0.4 })),
       par(slow(5),
-        move('enc', { x: alongside(c, 0.9, 3), y: -10, rot: 0, sails: 'furled' }, 3),
-        move('enc2', { x: -alongside(c, 0.85, 2), y: 16, rot: 0, sails: 'furled' }, 3, { wait: false }),
+        move('enc', { y: -10, sails: 'furled' }, 3),
+        move('enc2', { y: 16, sails: 'furled' }, 3, { wait: false }),
         move('enc3', { sails: 'furled' }, 1, { wait: false })),
       par(stop(), say('CAPTAIN', 'Kuşatıldık! Herkes yerine!', 2.2, 0.4)),
       call((d) => { for (const id of ['enc', 'enc2', 'enc3']) { const e = d.world.get(id); if (e) e.agitated = true; } }),
@@ -438,10 +439,11 @@ export const DANGER_SCENES = {
       ],
       (c) => [ // Rüşvet
         cap('Ne kadar istiyorsunuz?', 2, 0.6),
-        spawn({ id: 'boat', kind: 'rowboat', x: side * 40, y: -c.len / 2 - 40, opts: { npcs: ['pirate', 'pirate'], dir: 'down' } }),
-        move('boat', { x: besides(c, 24), y: -c.len / 2 + 30 }, 1.6),
+        spawn({ id: 'boat', kind: 'rowboat', x: 0, y: -c.len / 2 - 32, opts: { npcs: ['pirate', 'pirate'], dir: 'down' } }),
+        move('boat', { y: -c.len / 2 - 17 }, 1.6),
         S('chest', { from: 'ship', to: 'boat' }),
-        par(move('boat', { x: side * 60, y: -c.len / 2 - 40, alpha: 0 }, 1.8), say('enc3', 'Yol açık, tüccar.', 2, 0.3), move('enc3', { x: -side * 260, rot: Math.PI * 1.4 }, 3, { wait: false })),
+        par(move('boat', { y: -c.len / 2 - 32, alpha: 0 }, 1.8), say('enc3', 'Yol açık, tüccar.', 2, 0.3)), remove('boat'),
+        move('enc3', { x: -side * 260, rot: Math.PI * 1.4 }, 3, { wait: false }),
       ],
       (c, info) => [ // Diego
         par(work(['CREW_DIEGO'], rail(side), 'Eski dostlarına sesleniyor', 5, 1), only('CREW_DIEGO', 'Hey, Kanlı Jack! Benim, Diego!', { dur: 2.6 })),
@@ -465,7 +467,7 @@ export const DANGER_SCENES = {
       par(go(30), S('heel', { rot: 0 }), camReset(),
         move('enc', { y: c.len / 2 + 260, alpha: 0 }, 3.2),
         move('enc2', { y: c.len / 2 + 280, alpha: 0 }, 3.2, { wait: false }),
-        move('enc3', { y: c.len / 2 + 240, alpha: 0 }, 3.6, { wait: false }),
+        move('enc3', { x: -side * 300, y: -c.len / 2 - 60, rot: Math.PI * 1.4 }, 3.6, { wait: false }),
         move('boat', { alpha: 0 }, 1, { wait: false })),
       remove('enc2'), remove('enc3'), remove('boat'),
     ],
@@ -476,8 +478,8 @@ export const DANGER_SCENES = {
     thieves: true,
     weather: () => [weather({ night: true, dark: 0.1 })],
     setup: (c) => [
-      spawn({ id: 'enc', kind: 'raft', x: side * 30, y: -320 }),
-      spawn({ id: 'light', kind: 'lantern', x: side * 30, y: -326, layer: 1 }),
+      spawn({ id: 'enc', kind: 'raft', x: besides(c, 26), y: -320 }),
+      spawn({ id: 'light', kind: 'lantern', x: besides(c, 26), y: -326, layer: 1 }),
       shipEntity(c, 'pir', 'pirate', 2, { x: side * 90, y: -460, alpha: 0, rot: 0, sails: 'furled' }),
     ],
     approach: (c) => [
@@ -495,10 +497,10 @@ export const DANGER_SCENES = {
     ],
     opts: [
       (c, info) => [ // Yaklaş
-        par(S('speed', { v: 4 }), move('enc', { y: -c.len / 2 - 24, x: besides(c, 20) }, 2.5), move('light', { y: -c.len / 2 - 30, x: besides(c, 20) }, 2.5, { wait: false })),
+        par(S('speed', { v: 4 }), move('enc', { y: -c.len / 2 - 24, x: besides(c, 24) }, 2.5), move('light', { y: -c.len / 2 - 30, x: besides(c, 24) }, 2.5, { wait: false })),
         ...(info.success
           ? [board('cast', 'castaway', rail(side), rail(side), { dy: -20, say: 'Tanrı sizi korusun!', endState: 'idle' }), S('say', { actor: 'cast', text: 'Al, bu keseyi sakladım!', dur: 2.2, hold: 1 })]
-          : [par(move('pir', { alpha: 1, x: alongside(c, 1, 2, 4), y: -10, rot: 0 }, 2.4), sfx('horn'), react('danger', side)), say('pir', 'Ha! Kim kurtarıyor kimi şimdi?', 2.4, 0.8), S('fire', { from: 'pir', to: 'ship', n: 2, hit: true })]),
+          : [par(move('pir', { alpha: 1, x: alongside(c, 1, 2, 30), y: 50, rot: 0 }, 2.4), sfx('horn'), react('danger', side)), say('pir', 'Ha! Kim kurtarıyor kimi şimdi?', 2.4, 0.8), S('fire', { from: 'pir', to: 'ship', n: 2, hit: true })]),
       ],
       (c) => [ // Yara
         par(work(['CREW_YARA'], 'bow', 'Karanlığa ok gönderiyor', 4, 1), only('CREW_YARA', 'Arkada biri var.', { dur: 2 })),
@@ -523,7 +525,7 @@ export const DANGER_SCENES = {
     thieves: true,
     setup: (c) => [spawn({ id: 'enc', kind: 'rowboat', x: besides(c, 28), y: -280, opts: { npcs: ['customs', 'soldier'], dir: 'up' } }), shipEntity(c, 'far', 'warship', 2, { x: side * 230, y: -380, scale: 0.7, sails: 'furled', rot: 0 })],
     approach: (c) => [
-      par(move('enc', { y: 0 }, 4), move('far', { y: -220 }, 4, { wait: false }), slow(4), cam({ x: side * 50, y: -20 }, 0.3)),
+      par(move('enc', { y: 0 }, 4), move('far', { y: -110 }, 4, { wait: false }), slow(4), cam({ x: side * 50, y: -20 }, 0.3)),
       par(stop(), react('fortune', side)),
       board('cust', 'customs', rail(side), 'center', { say: 'Gümrük! Defterler… ve ambar.', face: 'up' }),
     ],

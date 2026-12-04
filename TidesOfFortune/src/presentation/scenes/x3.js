@@ -41,7 +41,7 @@ export const X3_SCENES = {
     opts: [
       (c) => [S('coins', { from: 'ship', to: 'enc', n: 8 }), unhook('enc'), move('sand', { x: besides(c, 26, side), y: 0 }, 2), board('h1', 'castaway', rail(side), 'center', { say: 'Kurtulduk!' }), crewSay([], 'Hoş geldiniz.', { dur: 1.6 })],
       (c, info) => [par(go(14), S('shipTo', { x: side * 30 })), work(['CREW_BJORN', 'CAPTAIN'], rail(side), 'Halatı kesip atıyor', 3, 0.6), S('throw', { from: { rail: side }, to: 'sand', kind: 'rope', arc: 12 }), ...(info.success ? [unhook('enc'), rope('sand', true), move('sand', { x: 0, y: c.len / 2 + 34 }, 2.4), par(sfx('cheer'), float('Kurtarıldı!', '#9ae0a0'))] : [S('fire', { from: 'enc', to: 'ship', n: 2, hit: true }), unhook('enc'), move('sand', { x: besides(c, 24, side), y: 10 }, 2), fx('splash', { rail: side }, 18)])],
-      (c) => [cap('Mesafeyi koruyun.', 1.8, 0.4), par(sailAwayUp(c, 'enc'), move('sand', { y: -440 }, 3, { wait: false }))],
+      (c) => [cap('Mesafeyi koruyun.', 1.8, 0.4), par(sailAwayUp(c, 'enc'), move('sand', { x: side * 205, y: -350 }, 3, { wait: false }))], // sandal gemiyi arayı koruyarak izler
     ],
     from: () => 'sand',
     exit: (c) => [unhook('enc'), unhook('sand'), offAll(), par(sailAwayUp(c, 'enc'), move('sand', { y: 440 }, 3, { wait: false })), remove('enc'), remove('sand'), go(30)],

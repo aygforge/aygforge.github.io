@@ -32,11 +32,19 @@ function units(run) {
  * sıralı alt adımlardır ([par(...), wait(n)] kalıbı): bunlar sırayla açılır. Önceden bu kalıptaki
  * eşzamanlı grup sessizce atlanıyordu.
  */
+const PAR = Symbol.for('tof.par');
+/** par() grubunu ve içindeki tüm alt grupları tek bir eşzamanlı gruba düzleştirir */
+function flatPar(g, out = []) {
+  for (const a of g) { if (!a) continue; if (Array.isArray(a)) flatPar(a, out); else out.push(a); }
+  return out;
+}
 export function normSteps(list) {
   const out = [];
   for (const s of list || []) {
     if (!s) continue;
-    if (Array.isArray(s) && s.some(Array.isArray)) out.push(...normSteps(s));
+    // par(...) içindeki alt gruplar da aynı anda çalışır (eskiden sıraya diziliyordu: yaklaşmada nesneler birbirini bekliyordu)
+    if (Array.isArray(s) && s[PAR]) { const g = flatPar(s); if (g.length) out.push(g); }
+    else if (Array.isArray(s) && s.some(Array.isArray)) out.push(...normSteps(s));
     else if (Array.isArray(s)) { const g = s.filter(Boolean); if (g.length) out.push(g); }
     else out.push(s);
   }
@@ -266,7 +274,11 @@ export class EncounterDirector {
       const step = this.steps.shift();
       let d = 0;
       this.stepUntil = null;
-      for (const a of [].concat(step)) { d = Math.max(d, this.exec(a, false) || 0); if (a.type === 'until') this.stepUntil = a.fn; }
+      // aynı anda hareket edecek nesnelerin hedefleri: dolanma/çakışma hesabı bunları mevcut yerlerinde engel saymasın
+      const acts = [].concat(step);
+      this.world.groupTargets = new Map(acts.filter((a) => a && a.type === 'move' && a.to && (a.to.x != null || a.to.y != null)).map((a) => [a.id, a.to]));
+      for (const a of acts) { d = Math.max(d, this.exec(a, false) || 0); if (a.type === 'until') this.stepUntil = a.fn; }
+      this.world.groupTargets = null;
       this.stepDur = d;
       this.stepT = 0;
     }
@@ -287,7 +299,12 @@ export class EncounterDirector {
       return ref;
     };
     switch (a.type) {
-      case 'spawn': w.spawn({ ...a.e }); return 0;
+      case 'spawn': {
+        const e = w.spawn({ ...a.e });
+        // gövdeli nesne (gemi/tekne/sal) başka bir gövdenin üstünde doğmasın
+        if (w.hullOf(e) && a.overlap !== true && !e.overlap) { const p = w.clearSpot(e, e.x, e.y, e.rot); e.x = p.x; }
+        return 0;
+      }
       case 'remove': w.remove(a.id); return 0;
       case 'move': {
         const e = w.get(a.id);
@@ -297,6 +314,29 @@ export class EncounterDirector {
         // gemimiz hızlanıp onu geçiyormuş gibi aşağı kayarak geride kalır. Sönerek kaybolan (alpha→0) çıkışlar korunur.
         if (this.phase === PH.EXIT && a.to.y != null && a.to.y < -250 && (a.to.alpha == null || a.to.alpha > 0.3) && /boat|ship|raft/i.test(e.kind || '') && w.retire(e)) {
           return a.wait === false ? 0 : 0.9;
+        }
+        // gövdeli nesne başka bir gövdenin (bizim gemi dahil) üstüne denk gelen bir noktaya gönderilmesin: hedefi dışarı kaydır
+        if (w.hullOf(e) && a.overlap !== true && !e.overlap && (a.to.x != null || a.to.y != null) && (a.to.alpha == null || a.to.alpha > 0.2)) {
+          const tx = a.to.x ?? e.x, ty = a.to.y ?? e.y;
+          const p = w.clearSpot(e, tx, ty, a.to.rot ?? e.rot);
+          if (p.x !== tx) a = { ...a, to: { ...a.to, x: p.x } };
+        }
+        // yol başka bir gövdenin içinden geçiyorsa dolan (ara noktalar; toplam süre aynı)
+        const via = w.hullOf(e) && a.overlap !== true && !e.overlap && (a.to.x != null || a.to.y != null) ? w.detour(e, a.to.x ?? e.x, a.to.y ?? e.y, a.to.rot) : null;
+        if (via) {
+          const pts = [{ x: e.x, y: e.y }, ...via, { x: a.to.x ?? e.x, y: a.to.y ?? e.y }];
+          const segs = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y));
+          const total = segs.reduce((x, y) => x + y, 0) || 1;
+          const legs = via.map((p, i) => ({ to: { x: p.x, y: p.y }, dur: (a.dur * segs[i]) / total }));
+          legs.push({ to: a.to, dur: (a.dur * segs[segs.length - 1]) / total });
+          const run = (i) => {
+            const L = legs[i]; const from = {};
+            for (const k of Object.keys(L.to)) from[k] = e[k] ?? 0;
+            e.tween = { from, to: L.to, t: 0, dur: Math.max(0.05, L.dur), ease: i === legs.length - 1 ? a.ease : 'linear', done: i < legs.length - 1 ? () => run(i + 1) : undefined };
+          };
+          run(0);
+          e.drift = false;
+          return a.wait === false ? 0 : a.dur;
         }
         const from = {};
         for (const k of Object.keys(a.to)) from[k] = e[k] ?? 0;

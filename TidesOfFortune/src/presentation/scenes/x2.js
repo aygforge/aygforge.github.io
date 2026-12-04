@@ -18,7 +18,8 @@ const dropPlank = (id = 'enc') => call((d) => { const e = d.world.get(id); if (e
 /** Halatla küçük tekneyi çekme: halat bağlanır, tekne dümen suyuna geçer */
 const attachRope = (side, id) => call((d) => { const e = d.world.get(id); const L = d.world.layout(); if (e) e.hooks = [{ x0: e.x, y0: e.y, x1: d.world.ship.x, y1: d.world.ship.y + L.len / 2 - 4 }]; d.hooks.sfx?.('hook'); });
 const ropeSnap = (id) => par(call((d) => { const e = d.world.get(id); if (e) e.hooks = null; }), sfx('hook'), S('shake', { amount: 5 }));
-const towSmallBoat = (c, id) => [move(id, { x: 0, y: c.len / 2 + 40 }, 2.4), move(id, { y: c.len / 2 + 28 }, 1.2)];
+// önce yanımızdan geriye, sonra kıçın arkasına geçer (gövdemizin içinden geçmez)
+const towSmallBoat = (c, id) => [move(id, { y: c.len / 2 + 40 }, 1.4), move(id, { x: 0, y: c.len / 2 + 40 }, 1.0), move(id, { y: c.len / 2 + 28 }, 1.2)];
 /** Yan yana seyir (eskort/yarış) */
 const escortParallel = (id, x, y = 0, dur = 2.4) => move(id, { x, y, rot: 0, sails: 'full' }, dur);
 const overtakeShip = (id, x, dy) => move(id, { x, y: dy }, 2.2);
@@ -404,7 +405,7 @@ Object.assign(X2_SCENES, {
     opts: [
       (c, info) => [move('raft', { x: -(c.beam / 2 + 30), y: 0 }, 2), board('cw1', 'castaway', rail(-side), 'center', { endState: 'sit', wait: false }), board('cw2', 'castaway', rail(-side), 'center', { dx: 10, endState: 'sit' }), ...(info.text?.includes('Pita') ? [par(deckProp('pot', 'cauldron', 'galley'), work(['CREW_PITA'], 'galley', 'Kazazedelere çorba dağıtıyor', 4))] : []), S('say', { actor: 'cw1', text: 'Varo bizi ölüme terk etti!', dur: 2.2, hold: 0.4 })],
       (c, info) => [...approachShip(c, 'enc', 3, 0.85, 20), ...(info.success ? [work(['CREW_YARA'], rail(side), 'Belge çantasını kapıyor', 2, 0.6), transferDocuments('enc', 'ship')] : [S('fire', { from: 'enc', to: 'ship', n: 3, hit: true })])],
-      () => [par(work(['CREW_YARA'], 'mast', 'Eski filonun gizli işaretini çekiyor', 4, 0.6), signalFlags('mast', ['#1a1a1a', '#e0c040', '#1a1a1a'])), spawn({ id: 'msg', kind: 'rowboat', x: side * 150, y: -60, opts: { npcs: ['soldier'], dir: 'left' } }), move('msg', { x: besides(c0(), 16), y: 0 }, 2), transferDocuments('msg', 'ship'), move('msg', { x: side * 200, y: -100 }, 2)],
+      () => [par(work(['CREW_YARA'], 'mast', 'Eski filonun gizli işaretini çekiyor', 4, 0.6), signalFlags('mast', ['#1a1a1a', '#e0c040', '#1a1a1a'])), spawn({ id: 'msg', kind: 'rowboat', x: 0, y: -300, opts: { npcs: ['soldier'], dir: 'down' } }), move('msg', { x: 0, y: -c0().len / 2 - 20 }, 2), transferDocuments('msg', 'ship'), move('msg', { x: side * 200, y: -100 }, 2)],
       (c) => closeYara(c, side),
     ],
     exit: (c) => [remove('flags'), remove('pot'), remove('msg'), offAll('cargo'), par(move('enc', { y: -440 }, 3), move('raft', { y: 300 }, 3, { wait: false })), remove('enc'), remove('raft'), go(30)],
@@ -435,7 +436,7 @@ Object.assign(X2_SCENES, {
     intro: () => [T(0.3)],
     opts: [
       () => [S('cargoUse', { goods: [], at: 'galley' }), ...[cookingSmoke('galley'), work(['CREW_PITA'], 'galley', 'Erzaktan yemek yapıyor', 6, 1)], ...crewEatTogether(), S('say', { actor: 'h1', text: 'Yıllardır böyle yemek yemedik…', dur: 2.2, hold: 0.4 })],
-      () => [spawn({ id: 'fb', kind: 'rowboat', x: -side * 140, y: -100, opts: { npcs: ['villager'], dir: 'right', cargo: ['GOOD_FISH'] } }), move('fb', { x: -(74 / 2 + 30), y: 0 }, 2), S('coins', { from: 'ship', to: 'fb', n: 4 }), S('throw', { from: 'fb', to: 'ship', kind: 'crate', good: 'GOOD_FISH', arc: 16 }), move('fb', { y: 240 }, 2), cookingSmoke('galley'), work(['CREW_PITA'], 'galley', 'Yemeği yetiştiriyor', 4)],
+      (c) => [spawn({ id: 'fb', kind: 'rowboat', x: -side * 140, y: -100, opts: { npcs: ['villager'], dir: side < 0 ? 'left' : 'right', cargo: ['GOOD_FISH'] } }), move('fb', { x: -side * (c.beam / 2 + 26), y: 0 }, 2), S('coins', { from: 'ship', to: 'fb', n: 4 }), S('throw', { from: 'fb', to: 'ship', kind: 'crate', good: 'GOOD_FISH', arc: 16 }), move('fb', { y: 240 }, 2), cookingSmoke('galley'), work(['CREW_PITA'], 'galley', 'Yemeği yetiştiriyor', 4)],
       (c, info) => [cookingSmoke('galley'), work(['CREW_PITA'], 'galley', 'Kalan malzemeyle mucize çorba', 5, 1), info.success ? par(sfx('cheer'), S('say', { actor: 'h2', text: 'Bu çorba bir mucize!', dur: 2, hold: 0.4 })) : only('CREW_PITA', 'Biraz sulu oldu…', { dur: 1.6 })],
       () => [only('CREW_PITA', 'Peki, kaptan…', { dur: 1.6 }), par(unboard('h1', rail(side)), unboard('h2', rail(side), { wait: false }))],
       () => [cap('Pita olmadan bu hikâye yarım kalacak.', 2, 0.6)],

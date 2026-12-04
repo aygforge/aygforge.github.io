@@ -15,6 +15,28 @@ import { iconCanvas } from '../icons.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
+/** Gövde ölçüleri (gemi dışı): [en, boy] */
+const HULL_DIMS = { rowboat: [16, 32], boat: [16, 30], raft: [24, 17], tentBoat: [20, 32], pressBoat: [52, 22] };
+/** Denizde serbest yüzen nesneler: bir geminin yanında doğsa da ona bağlanmaz */
+const FREE_FLOAT = new Set(['chest', 'crate', 'barrel', 'bottle', 'timber', 'swimmer', 'raceBuoy', 'iceBit', 'iceFloes', 'jumpFish', 'fishSchool', 'tinyFish', 'shoal', 'gull', 'birds', 'ball', 'arrow', 'wave', 'net', 'bigNet']);
+/** Eşlik nesnelerini taşıyabilen (gövdesi ölçülmeyen) büyük nesneler */
+const CARRIER = /isle|island|lighthouse|fort|cave|wreck|iceberg|reef|whale|turtle/i;
+/** Döndürülmüş iki dikdörtgen kesişiyor mu (ayırıcı eksen testi); pad: aradaki en az boşluk */
+function obbHit(a, b, pad = 0) {
+  const axes = [a.r, a.r + Math.PI / 2, b.r, b.r + Math.PI / 2];
+  const proj = (o, ang) => {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    const cx = o.x * c + o.y * s;
+    const ex = Math.abs((o.w / 2) * Math.cos(o.r - ang)) + Math.abs((o.h / 2) * Math.sin(o.r - ang));
+    return [cx - ex, cx + ex];
+  };
+  for (const ang of axes) {
+    const [a0, a1] = proj(a, ang); const [b0, b1] = proj(b, ang);
+    if (a1 + pad <= b0 || b1 + pad <= a0) return false;
+  }
+  return true;
+}
+
 /** Kayarak değil yerinde sönerek ayrılan efekt/atmosfer nesneleri */
 const FADE_KINDS = new Set(['duelPlank', 'fog', 'mist', 'glowRing', 'glowPatch', 'sparkles', 'stars', 'smoke', 'spray', 'splash', 'bubbles', 'soundRings', 'lightBeam', 'lightOrb', 'windStreaks', 'rainbow', 'moon', 'stormFront', 'seaGlyphs', 'reverseCurrent', 'frost', 'shadow', 'danger', 'mechSphere', 'glassWave', 'spark', 'flare', 'whirlpool']);
 
@@ -60,9 +82,99 @@ export class World {
   // ───────── Varlıklar ─────────
   spawn(e) {
     const ent = { id: e.id || 'e' + this.idSeq++, x: 0, y: 0, rot: 0, alpha: 1, scale: 1, t: 0, drift: true, ...e };
+    // Eşlik nesnesi: bir taşıyıcının (gemi, tekne, sal, ada…) dibinde doğan küçük nesne ona bağlanır;
+    // taşıyıcı hareket edince onunla gider, ayrılınca onunla ayrılır (sahne nesneyi ayrıca hareket ettirirse o geçerli).
+    if (ent.follow === undefined && !ent.local && !ent.screen && !ent.persist && !this.hullOf(ent) && !CARRIER.test(ent.kind || '') && !FREE_FLOAT.has(ent.kind)) {
+      let best = null, bd = Infinity;
+      for (const p of this.entities) {
+        if (p.leaving || p.persist || p.local || !(this.hullOf(p) || CARRIER.test(p.kind || ''))) continue;
+        const hb = this.hullOf(p);
+        const reach = hb ? Math.max(hb.w, hb.h) / 2 + 10 : 45; // gemide: gövdenin üzerinde/dibinde
+        const d = Math.hypot(p.x - ent.x, p.y - ent.y);
+        if (d <= reach && d < bd) { bd = d; best = p; }
+      }
+      if (best) ent.follow = { p: best, lx: best.x, ly: best.y };
+    }
     this.entities.push(ent);
     return ent;
   }
+
+  /** Gövde dikdörtgeni (gemi/tekne/sal): { x, y, w, h, r } ya da null */
+  hullOf(e, at = null) {
+    let w, h;
+    if (e.kind === 'ship') { const t = topShip(e.level || 2); w = t.beam * (e.scale || 1); h = t.len * (e.scale || 1); }
+    else {
+      const d = HULL_DIMS[e.kind]; if (!d) return null;
+      const horiz = /left|right/.test(e.opts?.dir || ''); // sola/sağa dönük sandal yatay çizilir
+      w = d[horiz ? 1 : 0] * (e.scale || 1); h = d[horiz ? 0 : 1] * (e.scale || 1);
+    }
+    return { x: at?.x ?? e.x, y: at?.y ?? e.y, w, h, r: at?.rot ?? e.rot ?? 0 };
+  }
+
+  /**
+   * Düz yol başka bir gövdeyi (bizim gemi ya da duran bir gemi/tekne) kesiyorsa dolanma ara noktaları döndürür:
+   * engelin dış tarafına çık → o yanda ilerle → hedefe in. Kesmiyorsa null.
+   */
+  detour(e, tx, ty, trot) {
+    const me0 = this.hullOf(e);
+    if (!me0) return null;
+    const obstacles = [this.ourHull()];
+    for (const o of this.entities) { if (o === e || o.leaving || o.tween || this.groupTargets?.has(o.id) || (o.alpha ?? 1) < 0.2) continue; const hb = this.hullOf(o); if (hb) obstacles.push(hb); }
+    const rot = trot ?? e.rot ?? 0;
+    for (const ob of obstacles) {
+      // uç noktalar engelin içindeyse dolanma anlamsız (hedef çakışması clearSpot ile çözülür)
+      if (obbHit(this.hullOf(e, { x: e.x, y: e.y, rot: e.rot }), ob) || obbHit(this.hullOf(e, { x: tx, y: ty, rot }), ob)) continue;
+      let hit = false;
+      for (let k = 1; k < 12 && !hit; k++) { const f = k / 12; hit = obbHit(this.hullOf(e, { x: e.x + (tx - e.x) * f, y: e.y + (ty - e.y) * f, rot }), ob, -3); } // yalnız gerçek bindirme (yan yana değmek dolanma sebebi değil)
+      if (!hit) continue;
+      const latX = (b, r) => Math.abs((b.w / 2) * Math.cos(r)) + Math.abs((b.h / 2) * Math.sin(r)); // yatay yarı genişlik
+      const latY = (b, r) => Math.abs((b.w / 2) * Math.sin(r)) + Math.abs((b.h / 2) * Math.cos(r)); // dikey yarı boy
+      const s0 = Math.sign(e.x - ob.x), s1 = Math.sign(tx - ob.x);
+      if (s0 && s1 && s0 !== s1) {
+        // engelin öbür yanına geçiyor: önünden ya da arkasından (yakın olan uçtan) dolan
+        const up = (e.y + ty) / 2 <= ob.y;
+        const cy = ob.y + (up ? -1 : 1) * (latY(ob, ob.r) + latY(me0, rot) + 6);
+        return [{ x: e.x, y: cy }, { x: tx, y: cy }];
+      }
+      // aynı yanda kalıyor: engelin dış tarafından geç
+      const dir = s0 || s1 || 1;
+      const sx = ob.x + dir * (latX(ob, ob.r) + latX(me0, rot) + 6);
+      return [{ x: sx, y: e.y }, { x: sx, y: ty }];
+    }
+    return null;
+  }
+
+  /** Bizim geminin gövdesi */
+  ourHull() {
+    const L = this.layout();
+    return { x: this.ship.x, y: this.ship.y, w: L.beam, h: L.len, r: this.ship.rot || 0 };
+  }
+
+  /**
+   * Bir gövdenin hedef noktası başka bir gövdeyle (bizim gemi dahil) çakışıyorsa hedefi yatayda dışarı kaydırır.
+   * Diğer gövdeler için hareket ediyorlarsa varacakları nokta esas alınır. Döner: { x, y } (gerekmiyorsa aynı nokta).
+   */
+  clearSpot(e, x, y, rot, pad = 1) {
+    const others = [this.ourHull()];
+    for (const o of this.entities) {
+      if (o === e || o.leaving || (o.alpha ?? 1) < 0.2) continue;
+      const g = this.groupTargets?.get(o.id);
+      const tt = g || o.tween?.to;
+      const to = tt ? { x: tt.x ?? o.x, y: tt.y ?? o.y, rot: tt.rot ?? o.rot } : null;
+      const hb = this.hullOf(o, to);
+      if (hb) others.push(hb);
+    }
+    const free = (cx) => { const me = this.hullOf(e, { x: cx, y, rot }); return !me || !others.some((o) => obbHit(me, o, pad)); };
+    if (free(x)) return { x, y };
+    // en yakın boş yer; önce gemimizden uzak yöne bakılır (hiçbir zaman bir gövdenin içine itilmez)
+    const away = Math.sign(x - this.ship.x) || 1;
+    for (let d = 3; d <= 240; d += 3) {
+      if (free(x + away * d)) return { x: x + away * d, y };
+      if (free(x - away * d)) return { x: x - away * d, y };
+    }
+    return { x, y };
+  }
+
 
   get(id) {
     return this.entities.find((e) => e.id === id);
@@ -94,8 +206,18 @@ export class World {
     e.say = null;
     if (e.hooks) { e.hooksK = e.hooksK ?? 1; e.hooksRetract = true; }
     const still = fade || FADE_KINDS.has(e.kind) || !!e.local || !!e.screen || (e.layer || 0) >= 3 || this.mode !== 'sail';
-    const ahead = Math.abs(e.x - this.ship.x) < 130 && e.y < this.ship.y + 40;
-    e.leaving = { still, vx: !still && ahead ? (Math.sign(e.x - this.ship.x) || 1) * 70 : 0, fade: FADE_KINDS.has(e.kind) ? 0.9 : 0.5 };
+    // gövdemizle çakışmadan geçebilmesi için gereken yatay açıklık (gemiyse boyuna göre: enine duran gemi de sığsın)
+    const L = this.layout();
+    const half = e.kind === 'ship' ? (topShip(e.level || 2).len * (e.scale || 1)) / 2 : 22;
+    const clearX = L.beam / 2 + half + 8;
+    const sideDir = Math.sign(e.x - this.ship.x) || 1;
+    const ahead = !still && e.y < this.ship.y + L.len / 2 && Math.abs(e.x - this.ship.x) < clearX;
+    e.leaving = { still, side: sideDir, clearX: ahead ? clearX : 0, fade: FADE_KINDS.has(e.kind) ? 0.9 : 0.5 };
+    // taşıyıcıyla ayrılan eşlik nesneleri: aynı hareketle gider (yerinde sönen türler söner)
+    for (const c of this.entities) if (c.follow?.p === e && !c.leaving && !c.persist) {
+      c.id = `${c.id}~${this.idSeq++}`; c.encounter = false; c.tween = null; c.drift = false; c.say = null;
+      c.leaving = FADE_KINDS.has(c.kind) || still ? { still: true, fade: 0.6 } : { ...e.leaving };
+    }
     return true;
   }
 
@@ -227,9 +349,11 @@ export class World {
         if (L.still) { e.alpha = (e.alpha ?? 1) - dt / L.fade; if (e.alpha <= 0) e.dead = true; }
         else {
           L.age = (L.age || 0) + dt;
+          // rotamızın önündeyse önce yana açılır (gövdemizin içinden geçmesin), sonra kayar
+          const blocking = L.clearX && Math.abs(e.x - this.ship.x) < L.clearX;
+          if (blocking) e.x += L.side * 90 * dt;
           // gemimiz ilerliyor (ve hızlanıyor): nesne yavaşça başlayıp hızlanarak aşağı kayar, geride kalır
-          e.y += (Math.max(this.speed, 30) + Math.min(70, L.age * 28)) * dt;
-          e.x += L.vx * dt;
+          e.y += (blocking ? 10 : Math.max(this.speed, 30) + Math.min(70, L.age * 28)) * dt;
           if (this.toScreen(e.x, e.y, this.W || 640, this.H || 360).y > (this.H || 360) + 220) e.dead = true;
         }
       } else if (e.tween) {
@@ -239,7 +363,17 @@ export class World {
         const k = tw.ease === 'in' ? f * f : tw.ease === 'linear' ? f : 1 - (1 - f) * (1 - f);
         for (const key of Object.keys(tw.to)) e[key] = tw.from[key] + (tw.to[key] - tw.from[key]) * k;
         if (f >= 1) { e.tween = null; tw.done?.(); }
-      } else if (e.drift) e.y += this.speed * dt;
+      } else if (e.drift && !e.follow?.p) e.y += this.speed * dt;
+      if (e.follow?.p) {
+        const F = e.follow, p = F.p;
+        if (!this.entities.includes(p) || p.dead) e.follow = null;
+        else {
+          // nesnenin kendi konum hareketi yoksa (yalnız solma/dönme olabilir) taşıyıcıyla birlikte gider
+          const ownMove = e.tween && (e.tween.to.x != null || e.tween.to.y != null);
+          if (!ownMove && !e.leaving) { e.x += p.x - F.lx; e.y += p.y - F.ly; if (e.tween) { if (e.tween.from.x != null) e.tween.from.x += p.x - F.lx; } }
+          F.lx = p.x; F.ly = p.y;
+        }
+      }
       if (e.walkers) for (const w of e.walkers) this.updateWalker(w, dt);
       if (e.hooks) {
         // halat/iskele uçları kendi gemisine bağlı: gemi hareket ederse uç onunla gelir

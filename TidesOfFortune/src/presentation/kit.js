@@ -8,7 +8,10 @@ import { PET_BY_ID } from '../data/pets.js';
 import { topShip } from '../rendering/td/TopShip.js';
 
 export const S = (type, o = {}) => ({ type, ...o });
-export const par = (...a) => a.filter(Boolean); // eşzamanlı adım
+/** Eşzamanlı adım grubu. İşaretlidir: içindeki alt gruplar (ör. slow()/stop()/go()) da AYNI anda çalışır,
+ *  sıraya dizilmez (normSteps). İşaretsiz diziler adım listesi olarak kalır. */
+export const PAR = Symbol.for('tof.par');
+export const par = (...a) => { const g = a.filter(Boolean); Object.defineProperty(g, PAR, { value: true }); return g; };
 export const wait = (dur) => S('wait', { dur });
 
 // ───────── Yardımcılar ─────────
@@ -356,6 +359,23 @@ export function def(specFn) {
 /** Sandalla kıyıya çıkış: sandal kıyıya gider, (sahne), geri döner */
 export function landing(c, side, npcs, onIsland, pre = [], dist = 70) {
   const ix = side * (c.beam / 2 + dist);
+  // hedef yanımızdaki bir gemiyse: sandal onun içinden geçmez, pruvasının önüne gidip döner
+  const enc = c.world?.get?.('enc');
+  if (enc && enc.kind === 'ship' && Math.abs(enc.x - ix) < 120) {
+    const L = topShip(enc.level || 2);
+    const bowY = Math.min(-c.len / 2, enc.y - (L.len * (enc.scale || 1)) / 2) - 22;
+    const bx = besides(c, 16, side);
+    return [
+      ...pre,
+      gather(rail(side), 'Sandalı indiriyor', { n: 2, run: true, dur: 3 }),
+      spawn({ id: 'boat', kind: 'rowboat', x: bx, y: bowY, opts: { npcs, dir: side < 0 ? 'left' : 'right' } }),
+      move('boat', { x: enc.x, y: bowY }, 1.8),
+      ...onIsland,
+      S('opts', { id: 'boat', opts: { dir: side < 0 ? 'right' : 'left' } }),
+      move('boat', { x: bx, y: bowY }, 1.8),
+      remove('boat'),
+    ];
+  }
   return [
     ...pre,
     gather(rail(side), 'Sandalı indiriyor', { n: 2, run: true, dur: 3 }),

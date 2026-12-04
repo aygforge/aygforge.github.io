@@ -3,6 +3,7 @@
 import { ALL_EVENTS, EVENT_BY_ID } from './data/events.js';
 import { PET_BY_ID } from './data/pets.js';
 import { CONTRACTS } from './systems/X1System.js';
+import { topShip } from './rendering/td/TopShip.js';
 
 /** Bir koşul ağacını (req / when) karşılayacak şekilde run'ı düzenle */
 function satisfy(run, r) {
@@ -65,6 +66,8 @@ export function installDevHooks(T) {
   T0 = T;
   window.__tofIsArrival = (id) => ARRIVAL.has(id);
   window.__tofAllEvents = () => ALL_EVENTS.map((e) => e.id);
+  // Çakışma denetimi (tools/overlapaudit.cjs): gemi gövdesi ölçüleri
+  window.__tofShipDims = (lv) => { const t = topShip(lv || 2); return { beam: t.beam, len: t.len }; };
   window.__tofEventInfo = (id) => ({ options: EVENT_BY_ID[id].options.length, auto: (EVENT_BY_ID[id].auto || []).length });
   window.__tofForceEvent = (id, k) => {
     const { core, ui } = T;

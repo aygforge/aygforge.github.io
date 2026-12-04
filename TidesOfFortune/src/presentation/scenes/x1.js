@@ -98,7 +98,7 @@ export const X1_SCENES = {
     thieves: true,
     setup: (c) => [shipEntity(c, 'pir', 'pirate', 3, { x: side * 220, y: -300, scale: 0.85 }), spawn({ id: 'enc', kind: 'rowboat', x: side * 170, y: -240, alpha: 0, opts: { npcs: ['pirate', 'pirate'], dir: 'down' } }), spawn({ id: 'wf', kind: 'bidFlag', x: side * 170, y: -250, alpha: 0, layer: 1, opts: { col: '#f4f4f0' } })],
     approach: (c) => [
-      par(move('pir', { y: -200, rot: Math.PI * 0.9, sails: 'furled' }, 3), slow(5), cam({ x: side * 70, y: -80 }, 0.3)),
+      par(move('pir', { y: -150, rot: Math.PI * 0.9, sails: 'furled' }, 3), slow(5), cam({ x: side * 70, y: -80 }, 0.3)),
       par(move('enc', { alpha: 1, x: besides(c, 18), y: -16 }, 3), move('wf', { alpha: 1, x: besides(c, 22), y: -26 }, 3, { wait: false })),
       board('envoy', 'pirate', rail(side), 'center', { say: 'Ateşkes, kaptan. Sadece ticaret.', face: side < 0 ? 'left' : 'right' }),
     ],
@@ -198,8 +198,8 @@ export const X1_SCENES = {
   })),
 
   EVT_X1_F06: def((ev, side) => ({
-    setup: (c) => [0, 1, 2].map((i) => shipEntity(c, i ? 'cv' + i : 'enc', i === 1 ? 'guild' : 'merchant', 2, { x: side * (180 + i * 60), y: -360 - i * 50, scale: 0.75 })),
-    approach: (c) => [par(move('enc', { x: alongside(c, 0.75, 2, 20), y: -10, rot: 0, sails: 'full' }, 4), move('cv1', { x: side * 230, y: -140, rot: 0 }, 4, { wait: false }), move('cv2', { x: side * 230, y: 110, rot: 0 }, 4, { wait: false }), S('speed', { v: 20 }), cam({ x: side * 70, y: -10 }, 0.3, 0.95)), par(react('fortune', side), say('enc', 'Gümrüksüz pazar! Paralel seyre geçin!', 2.4, 0.6))],
+    setup: (c) => [0, 1, 2].map((i) => shipEntity(c, i ? 'cv' + i : 'enc', i === 1 ? 'guild' : 'merchant', 2, i === 2 ? { x: side * 240, y: 400, rot: 0, scale: 0.75 } : { x: side * (180 + i * 80), y: -360 - i * 50, scale: 0.75 })),
+    approach: (c) => [par(move('enc', { x: alongside(c, 0.75, 2, 20), y: -10, rot: 0, sails: 'full' }, 4), move('cv1', { x: side * 250, y: -150, rot: 0 }, 4, { wait: false }), move('cv2', { x: side * 240, y: 110, rot: 0 }, 4, { wait: false }), S('speed', { v: 20 }), cam({ x: side * 70, y: -10 }, 0.3, 0.95)), par(react('fortune', side), say('enc', 'Gümrüksüz pazar! Paralel seyre geçin!', 2.4, 0.6))],
     intro: () => [T(0.3)],
     opts: [
       () => [plank(side), S('coins', { from: 'ship', to: 'enc', n: 6 }), S('throw', { from: 'enc', to: 'ship', kind: 'crate', good: 'GOOD_SPICE', arc: 20 }), T(0.3), S('throw', { from: 'enc', to: 'ship', kind: 'crate', good: 'GOOD_SPICE', arc: 20 })],
@@ -214,7 +214,7 @@ export const X1_SCENES = {
   // ════════ C. GİZEM ════════
   EVT_X1_M01: def((ev, side) => ({
     weather: () => [weather({ preset: 'eerie' })],
-    setup: (c) => [shipEntity(c, 'enc', 'ghost', c.world.ship.level, { x: 0, y: 0, rot: Math.PI, alpha: 0, sails: 'full', crewNpc: [] })],
+    setup: (c) => [shipEntity(c, 'enc', 'ghost', c.world.ship.level, { x: 0, y: 0, rot: Math.PI, alpha: 0, sails: 'full', crewNpc: [], overlap: true /* yansımamız: bilerek gemimizin üstünde */ })],
     approach: () => [par(S('speed', { v: 0 }), S('sails', { state: 'furled' }), cam({ x: 0, y: 0 }, 0.3, 1.04)), par(move('enc', { alpha: 0.35 }, 2), sfx('magic')), move('enc', { rot: Math.PI * 0.82, x: side * 16 }, 3), crewSay([], 'Yansımamız… bize bakmıyor.', { dur: 2.4 })],
     intro: () => [T(0.3)],
     opts: [
@@ -334,7 +334,7 @@ export const X1_SCENES = {
   EVT_X1_DIS04: def((ev, side) => ({
     weather: () => [weather({ night: true, preset: 'dark' })],
     setup: (c) => [shipEntity(c, 'enc', 'warship', 4, { x: side * 60, y: -460, rot: Math.PI * 0.9, sails: 'furled', damage: 'critical', scale: 0.85, crewNpc: ['officer'] }), call((d) => { const e = d.world.get('enc'); if (e) e.fire = { dx: 0, dy: -10 }; })],
-    approach: (c) => [par(move('enc', { y: -c.len / 2 - 140 }, 4.5), slow(6), cam({ x: side * 20, y: -120 }, 0.32)), par(react('disaster', side), fx('fire', 'enc', 30)), say('enc', 'Yardım edin!', 2, 0.6)],
+    approach: (c) => [par(move('enc', { y: -c.len / 2 - 105 }, 4.5), slow(6), cam({ x: side * 20, y: -120 }, 0.32)), par(react('disaster', side), fx('fire', 'enc', 30)), say('enc', 'Yardım edin!', 2, 0.6)],
     intro: () => [fx('fire', 'enc', 20), T(0.3)],
     opts: [
       (c, info) => [par(work(['CREW_BJORN', 'CREW_OKSANA'], 'bow', 'Topu enkaza çeviriyor', 4), cam('enc', 0.3, 1.04)), S('fire', { from: { rail: 0, dy: -c.len / 2 }, to: 'enc', n: 3, hit: true }), ...(info.success ? [par(move('enc', { x: side * 200, rot: Math.PI * 0.6 }, 2.6), fx('splinter', 'enc', 40))] : [move('enc', { y: -c.len / 2 - 40 }, 1.6), par(fx('fire', 'ship', 30), S('deckFire', { on: true }), S('shake', { amount: 10 }), sfx('impact'))])],
@@ -450,8 +450,8 @@ export const X1_SCENES = {
   })),
   EVT_X1_ECHO_LIGHTKEEPER: def((ev, side) => ({
     weather: () => [weather({ fog: 0.8 })],
-    setup: (c) => [spawn({ id: 'enc', kind: 'rowboat', x: besides(c, 26), y: -260, opts: { npcs: ['keeper'], dir: 'up' } }), spawn({ id: 'lh', kind: 'lighthouseIsle', x: -side * 200, y: -360, opts: { r: 30, len: 140 } })],
-    approach: (c) => [par(move('enc', { y: -8 }, 4), move('lh', { y: -220 }, 4, { wait: false }), slow(6), cam({ x: side * 30, y: -40 }, 0.3))],
+    setup: (c) => [spawn({ id: 'enc', kind: 'rowboat', x: besides(c, 26), y: -260, opts: { npcs: ['keeper'], dir: 'up' } }), spawn({ id: 'lh', kind: 'lighthouseIsle', x: -side * 150, y: -360, opts: { r: 30, len: 140 } })],
+    approach: (c) => [par(move('enc', { y: -8 }, 4), move('lh', { y: -120 }, 4, { wait: false }), slow(6), cam({ x: side * 30, y: -40 }, 0.3))],
     intro: () => [say('enc', 'Bir zamanlar sönmüş bir feneri yeniden yakan bir kaptan vardı…', 3, 1)],
     opts: [() => [gather(rail(side), 'Yaşlı denizciyi dinliyor', { n: 3, dur: 5 }), par(weather({ fog: 0.3 }), sfx('magic')), crewSay([], 'Bak! Uzakta bir fener göz kırpıyor.', { dur: 2.4 })]],
     exit: () => [...driftAll(), weather({ restore: true }), T(0.6)],
@@ -608,8 +608,8 @@ Object.assign(X1_SCENES, {
     exit: (c) => [unplank(), offAll(rail(side)), sailAway(c)],
   })),
   CH_X1_SEAL_3: def((ev, side) => ({
-    setup: (c) => [0, 1, 2].map((i) => shipEntity(c, i ? 'cv' + i : 'enc', i ? 'merchant' : 'guild', 2, { x: side * (190 + i * 40), y: -360 - i * 60, scale: 0.72 })),
-    approach: (c) => [par(move('enc', { x: alongside(c, 0.72, 2, 20), y: -10, rot: 0 }, 4), move('cv1', { x: side * 230, y: -140, rot: 0 }, 4, { wait: false }), move('cv2', { x: side * 230, y: 110, rot: 0 }, 4, { wait: false }), S('speed', { v: 16 }), cam({ x: side * 70, y: 0 }, 0.3, 0.92)), say('enc', 'Belgeler bizde kalsın, kese sizde. Anlaştık mı?', 2.6, 0.6)],
+    setup: (c) => [0, 1, 2].map((i) => shipEntity(c, i ? 'cv' + i : 'enc', i ? 'merchant' : 'guild', 2, i === 2 ? { x: side * 240, y: 400, rot: 0, scale: 0.72 } : { x: side * (190 + i * 60), y: -360 - i * 60, scale: 0.72 })),
+    approach: (c) => [par(move('enc', { x: alongside(c, 0.72, 2, 20), y: -10, rot: 0 }, 4), move('cv1', { x: side * 250, y: -150, rot: 0 }, 4, { wait: false }), move('cv2', { x: side * 240, y: 110, rot: 0 }, 4, { wait: false }), S('speed', { v: 16 }), cam({ x: side * 70, y: 0 }, 0.3, 0.92)), say('enc', 'Belgeler bizde kalsın, kese sizde. Anlaştık mı?', 2.6, 0.6)],
     intro: () => [T(0.3)],
     opts: [
       () => [plank(side), S('icon', { icon: 'scroll', from: 'ship', to: 'enc' }), S('coins', { from: 'enc', to: 'ship', n: 10 })],

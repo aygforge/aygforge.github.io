@@ -36,7 +36,7 @@ export const CHAIN_SCENES = {
   })),
 
   CH_PIRATE_OFFER_2A: def((ev, side) => ({
-    setup: (c) => [shipEntity(c, 'pir', 'pirate', 3, { x: side * 210, y: -170, rot: Math.PI * 0.9, sails: 'furled', scale: 0.85 }), spawn({ id: 'enc', kind: 'rowboat', x: besides(c, 18), y: -16, opts: { npcs: ['pirateCaptain', 'pirate'], dir: 'down', cargo: ['GOOD_PIRATE_CHEST'] } })],
+    setup: (c) => [shipEntity(c, 'pir', 'pirate', 3, { x: side * 210, y: -110, rot: Math.PI * 0.9, sails: 'furled', scale: 0.85 }), spawn({ id: 'enc', kind: 'rowboat', x: besides(c, 18), y: -16, opts: { npcs: ['pirateCaptain', 'pirate'], dir: 'down', cargo: ['GOOD_PIRATE_CHEST'] } })],
     approach: () => [stop(), T(0.6)],
     intro: () => [say('enc', 'Bunu bir sonraki limana ulaştır. 300 altın. Soru yok.', 3, 0.8), par(sfx('chest'), crewSay([], 'İçinden metal sesleri geliyor…', { dur: 2.2 }))],
     opts: [
@@ -125,7 +125,7 @@ export const CHAIN_SCENES = {
 
   CH_HALF_SUNK_2B: def((ev, side) => ({
     setup: (c) => [deckProp('loot', 'chestOpen', 'cargo'), spawn({ id: 'enc', kind: 'rowboat', x: -side * 170, y: -200, opts: { npcs: ['villager'], dir: 'right' } })],
-    approach: (c) => [par(slow(8), gather('cargo', 'Ganimeti sayıyor', { n: 3 })), par(move('enc', { y: -150 }, 3), lookout('Uzakta bir balıkçı… bizi izliyor.', { dur: 2.4 }))],
+    approach: (c) => [par(slow(8), gather('cargo', 'Ganimeti sayıyor', { n: 3 })), par(move('enc', { y: -105 }, 3), lookout('Uzakta bir balıkçı… bizi izliyor.', { dur: 2.4 }))],
     intro: () => [T(0.4)],
     opts: [
       () => [par(fx('gold', 'ship', 20), sfx('coin')), cap('Ganimet bizim. Kimse bir şey kanıtlayamaz.', 2.4, 0.6), move('enc', { x: -side * 260, y: -260 }, 2.4)],
@@ -198,7 +198,7 @@ export const CHAIN_SCENES = {
   CH_STORM_2C: def((ev, side) => ({
     weather: () => [weather({ preset: 'storm', fx: ['rain', 'lightning'], dark: 0.2 })],
     setup: (c) => [spawn({ id: 'enc', kind: 'island', x: 0, y: -380, opts: { r: 70, palms: 2, ground: '#3f5a3a', ruins: true } }), spawn({ id: 'eye', kind: 'glowRing', x: 0, y: -380, opts: { col: '#c8d8ff' } })],
-    approach: (c) => [par(move('enc', { y: -c.len / 2 - 90 }, 5), move('eye', { y: -c.len / 2 - 90 }, 5, { wait: false }), S('flash', {}), slow(6)), par(lookout('Haritada olmayan bir ada! Fırtınanın gözünde!', { dur: 2.6 }), sfx('thunder'))],
+    approach: (c) => [par(move('enc', { y: -c.len / 2 - 60 }, 5), move('eye', { y: -c.len / 2 - 60 }, 5, { wait: false }), S('flash', {}), slow(6)), par(lookout('Haritada olmayan bir ada! Fırtınanın gözünde!', { dur: 2.6 }), sfx('thunder'))],
     intro: () => [T(0.4)],
     opts: [(c) => [par(go(16), cap('Kıyıya! Yanaşıyoruz!', 2, 0.4)), move('enc', { y: -c.len / 2 - 50 }, 2), par(S('speed', { v: 0 }), S('shake', { amount: 10 }), sfx('creak'), fx('splinter', { rail: 0, dy: -c.len / 2 }, 24))]],
     exit: () => [...driftAll(), T(1)],
@@ -369,7 +369,7 @@ export const CHAIN_SCENES = {
   CH_CURSE_2: def((ev, side) => ({
     mainId: null,
     weather: () => [weather({ preset: 'storm', fx: ['rain', 'lightning'], night: true, dark: 0.1 })],
-    setup: (c) => [deckProp('idolD', 'idolDeck', 'cargo'), shipEntity(c, 'ghost', 'ghost', 3, { x: -side * 200, y: -200, alpha: 0.3, rot: Math.PI, sails: 'furled' })],
+    setup: (c) => [deckProp('idolD', 'idolDeck', 'cargo'), shipEntity(c, 'ghost', 'ghost', 3, { x: -side * 190, y: -130, alpha: 0.3, rot: Math.PI, sails: 'furled' })],
     approach: () => [par(slow(8), sfx('ghost')), par(crewSay([], 'Ambardan inlemeler geliyor…', { dur: 2.4 }), S('flash', {})), crewSay(['CREW_COMPASS', 'CREW_FINN'], 'Pusula durmadan dönüyor!', { dur: 2.4 })],
     intro: () => [T(0.4)],
     opts: [
@@ -411,7 +411,7 @@ export const CHAIN_SCENES = {
       () => [cap('Kraliyet yanındayım.', 2, 0.6), say('e1', 'Avansın. Erzak ve barut taşıyacaksın.', 2.4, 0.4), S('coins', { from: 'e1', to: 'ship', n: 8 }), say('e2', 'Hainler!', 1.6, 0.4)],
       () => [cap('Asilerle birlikteyim.', 2, 0.6), S('throw', { from: 'e2', to: 'ship', kind: 'chest', arc: 30, burst: 'gold', sfx: 'coin' }), say('e2', 'Kazanırsak unutmayız!', 2.2, 0.6)],
       () => [par(work(['CREW_MEHMED'], 'center', 'İki amirali aynı masaya oturtuyor', 6, 0.6), deckProp('table', 'mapTable', 'center')), board('o1', 'officer', 'railL', 'center', { dx: -10, face: 'right', wait: false }), board('o2', 'deserter', 'railR', 'center', { dx: 10, face: 'left' }), only('CREW_MEHMED', 'Barış, savaştan daha kârlıdır beyler.', { dur: 2.8 }), par(sfx('cheer'), fx('spark', 'ship', 20))],
-      () => [cap('Bu savaş bizim değil.', 2.2, 0.6), par(go(28), S('shipTo', { x: -side * 40 }))],
+      () => [cap('Bu savaş bizim değil.', 2.2, 0.6), par(go(28), move('e1', { x: -200, y: -120 }, 2.4), move('e2', { x: 200, y: -120 }, 2.4, { wait: false }))],
     ],
     from: (info) => (oi(info) === 0 ? 'e1' : 'e2'),
     skip: (info) => (oi(info) <= 1 ? ['gold'] : []),
@@ -447,7 +447,7 @@ export const CHAIN_SCENES = {
   CH_LOST_CREW_2: def((ev, side) => ({
     weather: () => [weather({ fog: 1, dark: 0.08 })],
     setup: (c) => [spawn({ id: 'enc', kind: 'rocks', x: side * 60, y: -340, alpha: 0.4 })],
-    approach: (c) => [par(slow(5), move('enc', { y: -c.len / 2 - 90 }, 4.5)), sfx('whistle'), T(0.8), par(sfx('whistle'), crewSay([], 'Islık! Kayalıklardan geliyor!', { dur: 2.2 }))],
+    approach: (c) => [par(slow(5), move('enc', { y: -c.len / 2 - 55 }, 4.5)), sfx('whistle'), T(0.8), par(sfx('whistle'), crewSay([], 'Islık! Kayalıklardan geliyor!', { dur: 2.2 }))],
     intro: () => [T(0.4)],
     opts: [(c, info) => [par(S('speed', { v: 6 }), S('shipTo', { x: side * 24 }), move('enc', { y: -c.len / 2 - 40, alpha: 0.8 }, 3)), sfx('whistle'), ...(info.success ? [lookout('Ses netleşiyor!', { dur: 2 })] : [par(sfx('creak'), fx('splinter', { rail: side }, 20), S('shake', { amount: 7 })), lookout('Kayalara sürtündük… ama devam!', { dur: 2.2 })])]],
     exit: () => [...driftAll(), weather({ restore: true }), T(1)],

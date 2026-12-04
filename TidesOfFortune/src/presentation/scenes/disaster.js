@@ -83,7 +83,7 @@ export const DISASTER_SCENES = {
       spawn({ id: 'smk', kind: 'smoke', x: 0, y: -400, layer: 1, opts: { n: 12, h: 60 } }),
     ],
     approach: (c) => [
-      par(move('enc', { y: -c.len / 2 - 140 }, 4.5), ...[-2, -1, 1, 2].map((k) => move('f' + k, { x: k * 120 + (Math.abs(k) === 2 ? Math.sign(k) * 10 : 0), y: Math.abs(k) === 2 ? 10 : -c.len / 2 - 70, rot: Math.PI + k * 0.4 }, 4.5, { wait: false })), move('smk', { y: -c.len / 2 - 150 }, 4.5, { wait: false }), slow(5), cam({ x: 0, y: -120 }, 0.32, 0.96)),
+      par(move('enc', { y: -c.len / 2 - 115 }, 4.5), ...[-2, -1, 1, 2].map((k) => move('f' + k, { x: k * 120 + (Math.abs(k) === 2 ? Math.sign(k) * 10 : 0), y: Math.abs(k) === 2 ? 10 : -c.len / 2 - 70, rot: Math.PI + k * 0.4 }, 4.5, { wait: false })), move('smk', { y: -c.len / 2 - 150 }, 4.5, { wait: false }), slow(5), cam({ x: 0, y: -120 }, 0.32, 0.96)),
       par(react('disaster', side), sfx('drum'), lookout('Ufuk siyah yelkenlerle doldu…', { dur: 2.4 })),
       cap('Kuşatıldık.', 2, 0.8),
     ],
@@ -103,12 +103,14 @@ export const DISASTER_SCENES = {
       ],
       (c) => [
         par(S('flag', { up: true, color: '#f4f4f0' }), sfx('flag'), cap('Beyaz bayrak… hayatta kalmak her şeyden önemli.', 2.6, 0.6)),
-        move('enc', { x: side * 220, y: -20, rot: 0 }, 2.4), move('enc', { x: alongside(c, 0.85, 4, 2), y: -6 }, 1.4),
+        // yan gemilerin arasından değil: yan gemiler açılır, amiral bordamızın hizasına kayıp düz iner
+        par(move('f-1', { x: -175 }, 1.2), move('f1', { x: 175 }, 1.2, { wait: false })),
+        move('enc', { x: alongside(c, 0.85, 4, 2), y: -c.len / 2 - 140 }, 1.4), move('enc', { x: alongside(c, 0.85, 4, 2), y: -6 }, 2.4),
         say('enc', 'Akıllıca. Şimdi ambarı boşaltın!', 2.4, 0.6),
       ],
       (c, info) => [
         par(go(80), sfx('depart'), cap('Şu boşluk! Tüm yelkenler!', 2, 0.4), S('shipTo', { x: side * 50 })),
-        info.success ? par(move('f1', { y: 200 }, 2), move('f2', { y: 220 }, 2, { wait: false }), move('enc', { y: 160 }, 2, { wait: false })) : par(S('fire', { from: 'f' + (side > 0 ? 2 : -2), to: 'ship', n: 3, hit: true }), S('fire', { from: 'enc', to: 'ship', n: 2, hit: true })),
+        info.success ? par(move('f1', { y: 200 }, 2), move('f2', { y: 220 }, 2, { wait: false }), move('f-1', { y: 180 }, 2, { wait: false }), move('f-2', { y: 230 }, 2, { wait: false }), move('enc', { x: -side * 60, y: 160 }, 2, { wait: false })) : par(S('fire', { from: 'f' + (side > 0 ? 2 : -2), to: 'ship', n: 3, hit: true }), S('fire', { from: 'enc', to: 'ship', n: 2, hit: true })),
       ],
     ],
     from: () => 'enc',
