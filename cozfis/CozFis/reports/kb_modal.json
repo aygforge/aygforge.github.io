@@ -1,0 +1,307 @@
+{
+ "checks": {
+  "[en] olta ayarları penceresinde sağ üstte ✕ var, en alta kaydırınca da görünür, basınca kapanır": {
+   "ok": true,
+   "info": {
+    "open": true,
+    "scrollable": true,
+    "scrolled": 128,
+    "x": true,
+    "inView": true,
+    "closed": true
+   }
+  },
+  "[en] seçim zorunlu (sakla/sat) pencerede ✕ yok, diğerlerinde var": {
+   "ok": true,
+   "info": {
+    "decision": false,
+    "normal": true
+   }
+  },
+  "[en] klavye açılınca oyun yeniden ölçeklenmez/kırpılmaz (canvas ve çerçeve aynı)": {
+   "ok": true,
+   "info": {
+    "before": {
+     "cvs": [
+      "915px",
+      "515px",
+      "-15px"
+     ],
+     "frame": [
+      "915px",
+      "412px"
+     ]
+    },
+    "kb": {
+     "kb": true,
+     "focused": true,
+     "cvs": [
+      "915px",
+      "515px",
+      "-15px"
+     ],
+     "frame": [
+      "915px",
+      "412px"
+     ],
+     "field": {
+      "top": 12,
+      "bottom": 52,
+      "w": 420
+     },
+     "vh": 190,
+     "cap": "Name",
+     "done": "Done"
+    }
+   }
+  },
+  "[en] isim alanı görünür bölgenin üstünde, başlıklı şeritte": {
+   "ok": true,
+   "info": {
+    "kb": true,
+    "focused": true,
+    "cvs": [
+     "915px",
+     "515px",
+     "-15px"
+    ],
+    "frame": [
+     "915px",
+     "412px"
+    ],
+    "field": {
+     "top": 12,
+     "bottom": 52,
+     "w": 420
+    },
+    "vh": 190,
+    "cap": "Name",
+    "done": "Done"
+   }
+  },
+  "[en] klavyeyle yazılan isim oyuna geçer": {
+   "ok": true,
+   "info": "Deniz"
+  },
+  "[en] Enter/Tamam ile klavye kapanınca düzen aynen geri gelir": {
+   "ok": true,
+   "info": {
+    "before": {
+     "cvs": [
+      "915px",
+      "515px",
+      "-15px"
+     ],
+     "frame": [
+      "915px",
+      "412px"
+     ]
+    },
+    "after": {
+     "kb": false,
+     "focused": "BODY",
+     "cvs": [
+      "915px",
+      "515px",
+      "-15px"
+     ],
+     "frame": [
+      "915px",
+      "412px"
+     ],
+     "scroll": [
+      0,
+      0
+     ],
+     "inField": false
+    }
+   }
+  },
+  "[en] \"Tamam\" düğmesi klavyeyi kapatır": {
+   "ok": true,
+   "info": {
+    "kb": false,
+    "active": "BODY",
+    "cvs": [
+     "915px",
+     "515px",
+     "-15px"
+    ]
+   }
+  },
+  "[en] klavye geri tuşuyla kapanınca (odak kalsa da) düzen geri gelir": {
+   "ok": true,
+   "info": {
+    "kb": false,
+    "cvs": [
+     "915px",
+     "515px",
+     "-15px"
+    ]
+   }
+  },
+  "[en] metin alanı odakta değilken boyut değişimi normal ölçekler": {
+   "ok": true,
+   "info": [
+    "800px",
+    "450px"
+   ]
+  },
+  "[en] sayfa hatası yok": {
+   "ok": true,
+   "info": []
+  },
+  "[tr] olta ayarları penceresinde sağ üstte ✕ var, en alta kaydırınca da görünür, basınca kapanır": {
+   "ok": true,
+   "info": {
+    "open": true,
+    "scrollable": true,
+    "scrolled": 102,
+    "x": true,
+    "inView": true,
+    "closed": true
+   }
+  },
+  "[tr] seçim zorunlu (sakla/sat) pencerede ✕ yok, diğerlerinde var": {
+   "ok": true,
+   "info": {
+    "decision": false,
+    "normal": true
+   }
+  },
+  "[tr] klavye açılınca oyun yeniden ölçeklenmez/kırpılmaz (canvas ve çerçeve aynı)": {
+   "ok": true,
+   "info": {
+    "before": {
+     "cvs": [
+      "915px",
+      "515px",
+      "-15px"
+     ],
+     "frame": [
+      "915px",
+      "412px"
+     ]
+    },
+    "kb": {
+     "kb": true,
+     "focused": true,
+     "cvs": [
+      "915px",
+      "515px",
+      "-15px"
+     ],
+     "frame": [
+      "915px",
+      "412px"
+     ],
+     "field": {
+      "top": 12,
+      "bottom": 52,
+      "w": 420
+     },
+     "vh": 190,
+     "cap": "İsim",
+     "done": "Tamam"
+    }
+   }
+  },
+  "[tr] isim alanı görünür bölgenin üstünde, başlıklı şeritte": {
+   "ok": true,
+   "info": {
+    "kb": true,
+    "focused": true,
+    "cvs": [
+     "915px",
+     "515px",
+     "-15px"
+    ],
+    "frame": [
+     "915px",
+     "412px"
+    ],
+    "field": {
+     "top": 12,
+     "bottom": 52,
+     "w": 420
+    },
+    "vh": 190,
+    "cap": "İsim",
+    "done": "Tamam"
+   }
+  },
+  "[tr] klavyeyle yazılan isim oyuna geçer": {
+   "ok": true,
+   "info": "Deniz"
+  },
+  "[tr] Enter/Tamam ile klavye kapanınca düzen aynen geri gelir": {
+   "ok": true,
+   "info": {
+    "before": {
+     "cvs": [
+      "915px",
+      "515px",
+      "-15px"
+     ],
+     "frame": [
+      "915px",
+      "412px"
+     ]
+    },
+    "after": {
+     "kb": false,
+     "focused": "BODY",
+     "cvs": [
+      "915px",
+      "515px",
+      "-15px"
+     ],
+     "frame": [
+      "915px",
+      "412px"
+     ],
+     "scroll": [
+      0,
+      0
+     ],
+     "inField": false
+    }
+   }
+  },
+  "[tr] \"Tamam\" düğmesi klavyeyi kapatır": {
+   "ok": true,
+   "info": {
+    "kb": false,
+    "active": "BODY",
+    "cvs": [
+     "915px",
+     "515px",
+     "-15px"
+    ]
+   }
+  },
+  "[tr] klavye geri tuşuyla kapanınca (odak kalsa da) düzen geri gelir": {
+   "ok": true,
+   "info": {
+    "kb": false,
+    "cvs": [
+     "915px",
+     "515px",
+     "-15px"
+    ]
+   }
+  },
+  "[tr] metin alanı odakta değilken boyut değişimi normal ölçekler": {
+   "ok": true,
+   "info": [
+    "800px",
+    "450px"
+   ]
+  },
+  "[tr] sayfa hatası yok": {
+   "ok": true,
+   "info": []
+  }
+ },
+ "pass": true
+}

@@ -5,7 +5,7 @@
   "bad": [],
   "lang": "tr",
   "assets": true,
-  "hits": 157,
+  "hits": 155,
   "missing": 0,
   "errors": []
  },
@@ -15,7 +15,7 @@
   "bad": [],
   "lang": "en",
   "assets": true,
-  "hits": 157,
+  "hits": 156,
   "missing": 0,
   "errors": []
  },
@@ -25,7 +25,7 @@
   "bad": [],
   "lang": "es",
   "assets": true,
-  "hits": 155,
+  "hits": 156,
   "missing": 0,
   "errors": []
  },
@@ -35,7 +35,7 @@
   "bad": [],
   "lang": "de",
   "assets": true,
-  "hits": 155,
+  "hits": 156,
   "missing": 0,
   "errors": []
  },
@@ -55,7 +55,7 @@
   "bad": [],
   "lang": "pt-BR",
   "assets": true,
-  "hits": 155,
+  "hits": 156,
   "missing": 0,
   "errors": []
  }

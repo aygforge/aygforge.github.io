@@ -33,3 +33,20 @@
 #panel .v5vib { margin: 2px 0 2px; }
 #panel .v5vibinfo { font-size: 12px; line-height: 1.35; opacity: .85; margin: 0 0 8px; min-height: 0; }
 #panel .v5vibinfo:empty { display: none; }
+
+/* v0.4.5 — pencerelerde kaymayan ✕ (sağ üst) */
+#modal .dlg > .v5x { position: sticky; top: 0; float: right; z-index: 3; margin: -.2em -.3em .2em .5em; cursor: pointer; }
+
+/* v0.4.5 — ekran klavyesi açıkken: oyun tam boyda kalır, odaktaki alan görünür bölgenin üstündeki şeride taşınır */
+#v5kbbar { display: none; }
+body.v5kb #v5kbbar { display: flex; position: fixed; left: 0; right: 0; top: var(--v5kbtop, 0px); height: 64px; z-index: 1000; align-items: center; gap: 12px; margin: 0;
+  padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); box-sizing: border-box; background: #20152e;
+  box-shadow: 0 0 0 100vmax rgba(10, 6, 16, .6), 0 4px 18px rgba(0,0,0,.5);
+  font: 600 15px/1.2 "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif; color: #f6e7c8; text-align: left; }
+body.v5kb #v5kbbar .cap { flex: 0 1 auto; max-width: 22vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.v5kb #v5kbbar [data-kbdone] { margin-left: auto; font: 700 16px/1 "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif; padding: 10px 18px; color: #fff;
+  background: #4f9a4a; border: 2px solid #1f4a1c; border-radius: 6px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+body.v5kb .v5kbfield { position: fixed !important; z-index: 1001 !important; top: calc(var(--v5kbtop, 0px) + 12px) !important; left: 50% !important; transform: translateX(-50%) !important;
+  width: min(52vw, 420px) !important; height: 40px !important; margin: 0 !important; box-sizing: border-box; font-size: 18px !important; padding: 0 .6em !important;
+  background: #fffaf0 !important; color: #2a1608 !important; border: 2px solid #e0a83a !important; border-radius: 6px; opacity: 1 !important; }
+body.v5kb textarea.v5kbfield { height: min(40vh, calc(var(--v5kbh, 300px) - 24px)) !important; top: calc(var(--v5kbtop, 0px) + 72px) !important; width: min(80vw, 640px) !important; font-size: 14px !important; }

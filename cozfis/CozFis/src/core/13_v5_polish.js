@@ -150,12 +150,48 @@ const V5 = (() => {
     };
   }
 
+  /* ---------------- 4b. ekran klavyesi (v0.4.5) ----------------
+     Android'de klavye açılınca WebView kısalır (adjustResize) → eskiden oyun bu kısa alana yeniden ölçeklenip kırpılıyor, isim
+     alanı da klavyenin altında kalıyordu. Artık: bir metin alanı odaktayken pencere yalnızca dikeyde belirgin kısalırsa
+     düzen DEĞİŞMEZ (oyun tam boyda kalır, klavye altını örter) ve odaktaki alan, başlığıyla birlikte görünür bölgenin üstündeki
+     bir şeride taşınır (yalnızca CSS konumu; DOM'a dokunulmaz, odak/klavye kapanmaz). Klavye kapanınca/odak gidince eski hal. */
+  const KB = {
+    base: null, el: null,
+    isText(el) { return !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|number|tel|url|password)?$/i.test(el.getAttribute('type') || ''))); },
+    check(vw, vh) {
+      const el = document.activeElement, vv = window.visualViewport;
+      const h = vv ? Math.min(vh, vv.height) : vh;                    // klavye pencereyi küçültmeyip kaydırırsa (adjustPan) da yakala
+      if (this.isText(el) && this.base && Math.abs(vw - this.base.w) < 4 && h < this.base.h * 0.85) { this.on(el, h, vv && vh > h + 2 ? vv.offsetTop : 0); return true; }
+      if (this.el) this.off(); return false;
+    },
+    caption(el) { let sp = el.previousElementSibling; if (sp && sp.id === 'v5kbbar') sp = sp.previousElementSibling; const t = (sp && sp.tagName === 'SPAN' && sp.textContent) || el.getAttribute('placeholder') || ''; return t.trim(); },
+    on(el, vh, top) {
+      if (this.el !== el) { if (this.el) this.el.classList.remove('v5kbfield'); this.el = el; el.classList.add('v5kbfield'); }
+      let bar = document.getElementById('v5kbbar');
+      if (!bar) { bar = document.createElement('div'); bar.id = 'v5kbbar'; bar.innerHTML = '<span class="cap"></span><button type="button" data-kbdone="1"></button>';
+        bar.addEventListener('pointerdown', e => { e.preventDefault(); if (e.target.closest('[data-kbdone]')) KB.done(); }); }
+      /* şerit, alanla aynı katman bağlamına (alanın hemen yanına) konur → alan şeridin üstünde kalır; odak bozulmaz */
+      if (bar.parentNode !== el.parentNode || bar.nextSibling !== el) el.parentNode.insertBefore(bar, el);
+      bar.querySelector('.cap').textContent = this.caption(el); bar.querySelector('[data-kbdone]').textContent = _t('v5.kb.done');
+      document.body.classList.add('v5kb'); document.documentElement.style.setProperty('--v5kbh', vh + 'px'); document.documentElement.style.setProperty('--v5kbtop', Math.round(top || 0) + 'px');
+      if (!top) KB.unscroll();
+    },
+    /* odaklanınca tarayıcı taşma gizli kapsayıcıları kaydırabilir → arayüz kayık kalmasın */
+    unscroll() { window.scrollTo(0, 0); for (const el of [document.scrollingElement, document.body, $('frame')]) if (el && el.scrollTop) el.scrollTop = 0; const f = $('frame'); if (f && f.scrollLeft) f.scrollLeft = 0; },
+    off() { if (this.el) this.el.classList.remove('v5kbfield'); this.el = null; document.body.classList.remove('v5kb'); const bar = document.getElementById('v5kbbar'); if (bar) bar.remove(); this.unscroll(); },
+    done() { const el = this.el; this.off(); if (el) el.blur(); setTimeout(() => resize(), 60); },
+  };
+  document.addEventListener('keydown', e => { if (KB.el && e.target === KB.el && e.key === 'Enter' && KB.el.tagName !== 'TEXTAREA') { e.preventDefault(); KB.done(); } }, true);
+  document.addEventListener('focusout', e => { if (KB.el && e.target === KB.el) setTimeout(() => { if (document.activeElement !== e.target) { KB.off(); resize(); } }, 120); }, true);
+
   /* ---------------- 4. tam ekran (kaplama) ---------------- */
   const ANCHOR = { Town: 0.8, PierFishing: 0.75, BoatFishing: 0.65, Home: 0.5, MainMenu: 0, CharacterCreator: 0.15, SeaMap: 0.5, Shore: 0.5, EndDay: 0.3 };   // 1 = kırpma tamamen üstten (gökyüzü), 0 = tamamen alttan
   const _oldResize = resize;
   window.removeEventListener('resize', _oldResize); if (window.visualViewport) window.visualViewport.removeEventListener('resize', _oldResize);
   resize = function () {
-    const vw = window.innerWidth, vh = window.innerHeight; const ins = safeInsets();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    if (KB.check(vw, vh)) return;                                     // ekran klavyesi açık: düzeni koru (bkz. KB)
+    const ins = safeInsets();
     const portrait = vh > vw * 1.08 && Math.min(vw, vh) < 900;
     document.body.classList.toggle('portrait', portrait); Game.portrait = portrait;
     const aw = Math.max(100, vw - ins.l - ins.r), ah = Math.max(100, vh - ins.t - ins.b);
@@ -178,7 +214,7 @@ const V5 = (() => {
     const pw = Math.round(cw * dpr), ph = Math.round(ch * dpr); if (cvs.width !== pw) cvs.width = pw; if (cvs.height !== ph) cvs.height = ph;
     sctx.imageSmoothingEnabled = false;
     const s = cw / LW;                                                 // görünür mantıksal dikdörtgen (arayüz alanı içinde)
-    view.cover = !contain; view.x0 = Math.max(0, -cx / s); view.y0 = Math.max(0, -cy / s); view.x1 = Math.min(LW, (fw - cx) / s); view.y1 = Math.min(LH, (fh - cy) / s);
+    view.cover = !contain; view.x0 = Math.max(0, -cx / s); view.y0 = Math.max(0, -cy / s); view.x1 = Math.min(LW, (fw - cx) / s); view.y1 = Math.min(LH, (fh - cy) / s);    KB.base = { w: vw, h: vh };
   };
   window.addEventListener('resize', resize); if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
   { const _go = go; go = function (name, params) { Loc.clear(); const r = _go(name, params); resize(); return r; }; }
@@ -265,6 +301,19 @@ const V5 = (() => {
     document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.set === 'vibrate' && t.checked) fire('hook', true); });
     return { fire, play, info, stats, diag, get native() { return !!(V || H); } };
   })();
+
+  /* ---------------- 1b. pencerelere ✕ (v0.4.5) ----------------
+     showModal pencerelerinin (olta ayarları, yem seçimi, sefer raporu, fotoğraf …) kapatma düğmesi kaydırılan içeriğin sonunda
+     kalıyordu. Her pencereye sağ üstte kaymayan bir ✕ eklenir; davranışı Geri/Escape ile aynıdır. Balık "sakla/sat" kararı
+     (STORAGE_DECISION) gibi seçim zorunlu pencerelerde ✕ gösterilmez. */
+  const modalX = () => {
+    if (typeof Fishing !== 'undefined' && Fishing.phase === 'STORAGE_DECISION') return;
+    const d = UI.modalEl && UI.modalEl.querySelector('.dlg'); if (!d || d.querySelector(':scope > .v5x')) return;
+    const b = document.createElement('button'); b.className = 'x v5x'; b.type = 'button'; b.dataset.a = 'v5ModalX'; b.textContent = '✕'; b.setAttribute('aria-label', _t('v5.kb.close'));
+    d.insertBefore(b, d.firstChild);
+  };
+  { const _sm = UI.showModal; UI.showModal = function (...a) { const r = _sm.apply(this, a); try { modalX(); } catch (e) { console.warn('[✕]', e); } return r; }; }
+  UI.A.v5ModalX = function () { if (Fishing.phase === 'CATCH_RESULT' && this.A.catchClose) this.A.catchClose.call(this); else if (Fishing.phase !== 'STORAGE_DECISION') this.closeModal(); };
 
   /* ---------------- 2. yeni rehber ---------------- */
   const FISH_ACTIVE = ['CAST_FLYING', 'WAITING', 'BITE_WINDOW'], FIGHT = ['REELING', 'QUICK_PULL'], AFTER = ['CATCH_RESULT', 'STORAGE_DECISION', 'OUTCOME'];

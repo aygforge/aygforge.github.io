@@ -206,3 +206,22 @@ kapalı *görünüyordu* (ayar tanımsızdı).
 **Testler:** `tests/haptics.js` artık üç yolu sınar (CozFisHaptics, yalnız Capacitor Haptics, web) + "Titreşimi dene" düğmesi — 30/30.
 Desen→dalga biçimi dönüşümü için JVM birim testi `CozFisHapticsPatternTest` (3/3). `tests/run-all.sh` tamamı geçti.
 Not: Bu ortamda gerçek cihaz yok; titreşimin elle hissedilmesi gerçek telefonda doğrulanmalı (Ayarlar › Titreşimi dene).
+
+## v0.4.5 (versionCode 7) — oyuncu geri bildirimleri: pencereye ✕, klavye açılınca kırpılma
+
+v0.4.4'teki titreşim düzeltmesi gerçek cihazda doğrulandı (geliştirici bildirimi).
+
+**1. "add please cross for close window"** — Olta ayarları, yem seçimi, sefer raporu gibi pencereler (`UI.showModal`) sağ üstte
+kapatma düğmesi olmadan açılıyordu; "Tamam" düğmesi kaydırılan içeriğin en altında kaldığı için küçük ekranda görünmüyordu.
+Artık her pencerede sağ üstte, içerik kaydırılsa da yerinde kalan bir **✕** var (Geri/Escape ile aynı davranış; balık yakalama
+penceresinde sonucu kapatır). Seçim zorunlu "sakla/sat" penceresinde ✕ gösterilmez.
+
+**2. "it crops when keyboard on"** — Karakter oluşturmada isim alanına dokununca Android klavyesi pencereyi kısaltıyor, oyun bu
+kısa alana yeniden ölçeklenip kırpılıyor ve isim alanı klavyenin altında kalıyordu. Artık bir metin alanı odaktayken pencere
+yalnızca dikeyde kısalırsa düzen değişmez; alan, başlığı ("İsim") ve **Tamam** düğmesiyle birlikte ekranın üstündeki bir şeride
+taşınır. Enter, Tamam ya da geri tuşuyla klavye kapanınca her şey eski yerine döner. Klavyenin pencereyi kaydırdığı cihazlar
+(adjustPan) da `visualViewport` ile yakalanır; manifestte `windowSoftInputMode="adjustResize|stateHidden"` açıkça belirtildi.
+Diğer metin alanlarında (takım adı, kayıt içe/dışa aktarma) da aynı davranış geçerli.
+
+**Testler:** yeni `tests/kb-modal.js` (en + tr, 20/20; klavye, pencerenin kısaltılmasıyla taklit edildi), `tests/run-all.sh` tamamı geçti.
+Gerçek cihazda klavye davranışı telefonda doğrulanmalı.

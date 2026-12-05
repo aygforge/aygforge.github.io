@@ -24,7 +24,7 @@
    "pt-BR:Inventário Peixes ",
    "tr:Envanter Balıklar "
   ],
-  "atlasHits": 175,
+  "atlasHits": 176,
   "fallbacks": 0,
   "photoDataUrl": true,
   "remoteRequests": [],
@@ -43,7 +43,7 @@
   "pages": 9,
   "qa": "139/139",
   "bad": [],
-  "hits": 157,
+  "hits": 156,
   "errors": []
  },
  "offlineAfterLoad": {
