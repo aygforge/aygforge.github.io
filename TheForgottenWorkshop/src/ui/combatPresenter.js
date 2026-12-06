@@ -143,8 +143,10 @@ export class CombatPresenter {
             if (ev.shared) this.hud.float(pos.x - 140, pos.y + 40, t('combat.helper_shared', { n: ev.shared }), 'status');
             this.audio.play(ev.hpLoss ? 'player_hurt' : 'block_hit');
           } else {
-            this.stage.hit(ev.target, Math.min(1, ev.amount / 10));
-            if (ev.dmgType === 'cut' && ev.source === 'player') this.hud.slash(ev.target);
+            const absorbed = !ev.hpLoss && ev.blocked > 0;
+            this.stage.hit(ev.target, Math.min(1, ev.amount / 10), { type: ev.dmgType, blocked: absorbed, hits: ev.hits });
+            if (absorbed) this.hud.typeFx(ev.target, 'absorb');
+            else if (ev.source === 'player' || ev.dmgType) this.hud.typeFx(ev.target, ev.dmgType || 'neutral', { multi: ev.hits > 1 });
             if (ev.blocked) this.hud.float(pos.x - 30, pos.y - 20, `🛡${ev.blocked}`, 'block');
             this.hud.float(pos.x + 10, pos.y, ev.hpLoss ? String(ev.hpLoss) : '0');
             this.audio.play(ev.dmgType === 'cut' ? 'slash_cut' : ev.dmgType === 'thorns' ? 'thorns' : 'hit_impact');
@@ -314,8 +316,9 @@ export class CombatPresenter {
           const { e, p } = partOf(d, ev.pid);
           if (p) { p.durability = ev.durability; }
           const pos = this.hud.screenOf(ev.pid);
-          this.stage.hit(ev.enemy, Math.min(1, ev.amount / 10));
-          this.hud.slash(ev.pid, ev.dmgType);
+          // part-only hit: localized mask flash + nudge, never the body HP flash
+          if (p) this.stage.hitPart?.(ev.enemy, p.layer, { weak: ev.weak, type: ev.dmgType });
+          this.hud.typeFx(ev.pid, ev.dmgType, { weak: ev.weak, part: true });
           this.hud.float(pos.x + 10, pos.y, ev.amount ? `⚙${ev.amount}` : '0', `part${ev.weak ? ' weak' : ''}`);
           if (ev.weak) this.hud.float(pos.x - 40, pos.y - 26, t('preview.weak'), 'status');
           this.audio.play(ev.dmgType === 'mechanical' ? 'hit_mechanical' : ev.dmgType === 'cut' ? 'slash_cut' : 'hit_impact');
@@ -327,7 +330,7 @@ export class CombatPresenter {
         }
         case 'part:broken': {
           const { e, p } = partOf(d, ev.pid);
-          if (p) { p.state = 'broken'; p.durability = 0; p.secured = false; this.stage.setPartState(ev.enemy, p.layer, 'broken', { animate: true }); }
+          if (p) { p.state = 'broken'; p.durability = 0; p.secured = false; this.stage.setPartState(ev.enemy, p.layer, 'broken', { animate: true }); this.stage.breakChips?.(ev.enemy, p.layer); }
           this.hud.partBurst(ev.pid, 'broken');
           this.hud.banner(t('part.toast.broken', { part: t(`part.${ev.partId}.name`) }), 'part');
           this.audio.play('part_broken');

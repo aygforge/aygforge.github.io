@@ -1,6 +1,7 @@
 // Combat HUD (mobile-first landscape). Renders a DISPLAY model advanced by the CombatPresenter.
 // Primary card control: drag a card -> curved targeting arrow -> release on a body / part / play zone.
 // Alternative: tap a card, then tap a target. Both paths call the same validator and onPlay().
+import { smartPreviewLines } from './smartPreviewView.js';
 import { h, ICONS, iconBtn, bindPress, onTap } from './dom.js';
 import { t } from '../localization/i18n.js';
 import { cardEl } from './cardView.js';
@@ -437,6 +438,7 @@ export class CombatHud {
     const g = this.gesture;
     const dragging = [GS.DRAGGING, GS.TARGETING, GS.VALID, GS.INVALID].includes(g.state);
     this.root.dataset.gesture = g.state;
+    this.#syncStageTargeting();
     this.arrowSvg.classList.toggle('hidden', !dragging);
     const inst = this.d?.hand.find((c) => c.uid === g.uid);
     const def = inst ? effectiveDef(inst.defId, inst.upgrade) : null;
@@ -495,27 +497,14 @@ export class CombatHud {
     const key = `${g.uid}|${g.target.enemy}|${g.target.part || ''}`;
     if (this.previewKey !== key) {
       this.previewKey = key;
-      this.previewData = this.deps.preview(g.uid, g.target.kind === 'body' ? g.target.enemy : g.target.enemy, g.target.part || null);
+      this.previewData = this.deps.smartPreview ? this.deps.smartPreview(g.uid, { kind: g.target.part ? 'part' : 'body', enemy: g.target.enemy, part: g.target.part || null }) : null;
     }
-    const pv = this.previewData;
-    if (!pv?.ok) { this.dmgPreview.classList.add('hidden'); return; }
-    const lines = [];
-    if (g.target.part) {
-      const pp = pv.parts.find((x) => x.pid === g.target.part);
-      const name = t(`part.${(this.#partOf(g.target.part) || {}).partId}.name`);
-      lines.push(`<b>${name}</b>`);
-      if (pp) {
-        if (pp.secureBlocked) lines.push(`<span class="bad">${t('preview.secured')}</span>`);
-        if (pp.durabilityLoss) lines.push(`${t('preview.part', { n: pp.durabilityLoss })} <small>(${pp.durability}/${pp.maxDurability})</small>${pp.weak ? ` <span class="weak">${t('preview.weak')}</span>` : ''}${pp.exposedBonus ? ` <span class="weak">${t('preview.exposed')}</span>` : ''}`);
-        if (pp.progressGain) lines.push(`${t('preview.dismantle', { p: pp.progress, r: pp.resistance })} <small>(+${pp.progressGain})</small>`);
-        if (pp.breaks) lines.push(`<span class="hot">${t('preview.breaks')}</span>`);
-        if (pp.removes) lines.push(`<span class="hot">${t('preview.removes')}</span>`);
-      }
-    }
-    for (const e of pv.enemies) {
-      if (g.target.part && e.uid !== g.target.enemy) continue;
-      lines.push(`${t('preview.body', { n: e.hpLoss })}${e.blockLoss ? ` · ${t('preview.blocked', { n: e.blockLoss })}` : ''}${e.lethal ? ` <span class="hot">${t('preview.lethal')}</span>` : ''}`);
-    }
+    const sp = this.previewData;
+    if (!sp) { this.dmgPreview.classList.add('hidden'); return; }
+    const e = this.d.enemies.find((x) => x.uid === g.target.enemy);
+    const lines = smartPreviewLines(sp, e ? t(getEnemyDef(e.defId).locName) : '');
+    this.dmgPreview.dataset.kind = sp.kind;
+    this.dmgPreview.dataset.outcome = sp.part?.outcome || (sp.body.lethal ? 'lethal' : 'hit');
     if (!lines.length) { this.dmgPreview.classList.add('hidden'); return; }
     this.dmgPreview.className = 'dmg-preview';
     this.dmgPreview.innerHTML = lines.join('<br>');
@@ -766,7 +755,58 @@ export class CombatHud {
     if (refresh && this.d) { this.#refreshTargets(); this.renderHand(); }
   }
 
+  /**
+   * 3D targeting states from the current gesture / tap selection. Only VALID targets are highlighted
+   * (validated through the same validator as play): body cards -> silhouette rims, part cards -> part
+   * masks only. hover / selected (snapped & valid) / invalid are distinct states.
+   */
+  #syncStageTargeting() {
+    const stage = this.deps.stage?.();
+    if (!stage?.setTargeting || !this.d) return;
+    const g = this.gesture;
+    const dragging = [GS.DRAGGING, GS.TARGETING, GS.VALID, GS.INVALID].includes(g.state);
+    const uid = dragging ? g.uid : this.selected;
+    const inst = uid ? this.d.hand.find((c) => c.uid === uid) : null;
+    const spec = { bodies: {}, parts: [] };
+    if (inst) {
+      const def = effectiveDef(inst.defId, inst.upgrade);
+      const tg = dragging ? g.target : null;
+      if (this.eligibleFor !== uid) { this.eligibleFor = uid; this.eligibleCache = new Map(); }
+      const ok = (enemy, part) => { const k = `${enemy}|${part || ''}`; if (!this.eligibleCache.has(k)) this.eligibleCache.set(k, !!this.deps.validate?.(uid, enemy, part)?.ok); return this.eligibleCache.get(k); };
+      for (const e of this.d.enemies) {
+        if (!e.alive) continue;
+        if (BODY_TARGETS.has(def.target) || def.target === 'all_enemies') {
+          if (def.target === 'all_enemies' ? true : ok(e.uid, null)) {
+            let st = 'eligible';
+            if (tg && tg.kind === 'body' && tg.enemy === e.uid) st = g.state === GS.VALID ? 'selected' : g.state === GS.INVALID ? 'invalid' : 'hover';
+            if (def.target === 'all_enemies' && g.state === GS.VALID && tg?.kind === 'zone') st = 'selected';
+            if (tg?.kind === 'part' && tg.enemy === e.uid) st = null; // aiming a part: body rim off
+            if (st) spec.bodies[e.uid] = st;
+          }
+        }
+        const bodyAimed = tg && tg.kind === 'body' && tg.enemy === e.uid;
+        if (PART_TARGETS.has(def.target) && !bodyAimed) {
+          for (const p of e.parts || []) {
+            if (p.state === 'removed' || !ok(e.uid, p.pid)) continue;
+            let st = 'eligible';
+            if (tg && tg.part === p.pid) st = g.state === GS.VALID ? 'selected' : g.state === GS.INVALID ? 'invalid' : 'hover';
+            spec.parts.push({ uid: e.uid, layer: p.layer, state: st });
+          }
+        } else if (tg && tg.kind === 'part' && g.state === GS.INVALID) {
+          const p = (e.parts || []).find((x) => x.pid === tg.part);
+          if (p) spec.parts.push({ uid: e.uid, layer: p.layer, state: 'invalid' });
+        }
+      }
+    }
+    const key = JSON.stringify(spec);
+    if (key === this.stageTargetKey) return;
+    this.stageTargetKey = key;
+    this.targetSpec = spec;
+    stage.setTargeting(spec);
+  }
+
   #refreshTargets() {
+    this.#syncStageTargeting();
     let def = null;
     if (this.selected && this.d) {
       const inst = this.d.hand.find((c) => c.uid === this.selected);
@@ -809,7 +849,10 @@ export class CombatHud {
       el.classList.add('flying');
       el.style.transform = `translate(${to.x - (r.left - rr.left + r.width / 2)}px, ${to.y - (r.top - rr.top + r.height / 2)}px) scale(0.4) rotate(8deg)`;
     }
+    const pl = tg.kind === 'part' ? this.d.enemies.find((e) => e.uid === tg.enemy)?.parts?.find((p) => p.pid === tg.part)?.layer : null;
+    if (tg.kind === 'body' || tg.kind === 'part') this.deps.stage?.()?.commitFlash?.(tg.enemy, pl || null);
     this.deps.onPlay(uid, tg.kind === 'body' ? tg.enemy : null, tg.kind === 'part' ? tg.part : null);
+    this.#syncStageTargeting();
   }
 
   // ------------------------------------------------------------------ feedback
@@ -824,6 +867,26 @@ export class CombatHud {
     const el = h('div', { class: `slash-fx ${kind}`, style: { left: `${p.x}px`, top: `${p.y}px` }, html: `<svg viewBox="0 0 160 160"><path d="M20 130 Q80 70 145 20" stroke="${col}" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M30 140 Q85 85 150 35" stroke="#ff9a5a" stroke-width="3" stroke-linecap="round" fill="none"/></svg>` });
     this.fx.appendChild(el);
     setTimeout(() => el.remove(), 600);
+  }
+  /**
+   * Damage-type hit FX (distinct shapes, not recolours): cut = crossing slash streaks; impact =
+   * shock ring + dust puffs; mechanical = gear-tooth sparks + bolt ticks; neutral = star burst;
+   * absorb = shield arc. Part hits are smaller and anchored on the part.
+   */
+  typeFx(id, type = 'neutral', { weak = false, part = false, multi = false } = {}) {
+    const p = this.screenOf(id);
+    const kind = ['cut', 'impact', 'mechanical', 'absorb'].includes(type) ? type : 'neutral';
+    const SVG = {
+      cut: '<path class="s1" d="M24 132 Q80 74 140 22"/><path class="s2" d="M44 140 Q96 90 150 46"/><path class="s3" d="M18 112 Q70 66 120 18"/>',
+      impact: '<circle class="ring" cx="80" cy="80" r="26"/><circle class="ring r2" cx="80" cy="80" r="16"/><g class="dust"><circle cx="40" cy="96" r="9"/><circle cx="122" cy="92" r="8"/><circle cx="64" cy="124" r="7"/><circle cx="104" cy="122" r="7"/></g>',
+      mechanical: '<g class="gear"><path d="M80 52 l6 10 h12 l-4 11 9 8 -11 5 v12 l-11-4 -8 9 -5-11 h-12 l4-11 -9-8 11-5 v-12 l11 4z"/></g><g class="sparks"><rect x="30" y="40" width="8" height="8"/><rect x="124" y="46" width="7" height="7"/><rect x="38" y="118" width="7" height="7"/><rect x="118" y="114" width="8" height="8"/></g>',
+      neutral: '<path class="star" d="M80 40 L90 70 L120 80 L90 90 L80 120 L70 90 L40 80 L70 70 Z"/>',
+      absorb: '<path class="shield" d="M40 64 Q80 30 120 64"/><path class="shield s2" d="M48 76 Q80 48 112 76"/>',
+    };
+    const el = h('div', { class: `type-fx fx-${kind}${part ? ' part' : ''}${weak ? ' weak' : ''}${multi ? ' multi' : ''}`, 'data-fx': kind, style: { left: `${p.x}px`, top: `${p.y}px` }, html: `<svg viewBox="0 0 160 160">${SVG[kind]}</svg>` });
+    this.fx.appendChild(el);
+    if (weak) { const w = h('div', { class: 'type-fx weak-ring', style: { left: `${p.x}px`, top: `${p.y}px` } }); this.fx.appendChild(w); setTimeout(() => w.remove(), 700); }
+    setTimeout(() => el.remove(), 700);
   }
   partBurst(pid, kind) {
     const p = this.screenOf(pid);
@@ -850,6 +913,8 @@ export class CombatHud {
       partColumn: this.partColumn ? this.partColumn.enemy : null,
       regions: [...this.enemyEls.values()].flatMap((el) => el.regions.filter((r) => r.rect).map((r) => ({ pid: r.pid, ...r.rect }))),
       hand: this.d ? this.d.hand.map((c) => c.uid) : [],
+      targeting: this.targetSpec || null,
+      preview: this.dmgPreview.classList.contains('hidden') ? null : { kind: this.dmgPreview.dataset.kind || null, outcome: this.dmgPreview.dataset.outcome || null, text: this.dmgPreview.textContent },
     };
   }
 }

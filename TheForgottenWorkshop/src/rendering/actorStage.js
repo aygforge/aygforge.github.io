@@ -13,6 +13,25 @@ const LINE_SPACING = { 1: [0], 2: [-0.72, 0.72], 3: [-1.18, 0, 1.18] };
 // front of it, so they never cover the primary's part regions. Offsets: [right, extra depth].
 const SUPPORT_SLOTS = [[-1.12, -0.55], [1.12, -0.55]];
 const PRIMARY_DEPTH = { line: 0, elite: 0.15, boss: 0.1 };
+// Targeting highlight palette (Phase 05): body = silhouette rim behind the sprite, part = mask over
+// that part layer only. Colours + pulse + rim width differ per state (never colour alone).
+export const TARGET_STYLE = Object.freeze({
+  eligible: { color: 0xffc860, opacity: 0.38, scale: 1.035, pulse: true },
+  hover: { color: 0xfff2c0, opacity: 0.7, scale: 1.05, pulse: false },
+  selected: { color: 0xffd860, opacity: 0.95, scale: 1.06, pulse: false },
+  invalid: { color: 0xff5a4a, opacity: 0.75, scale: 1.045, pulse: false },
+  committed: { color: 0xffffff, opacity: 1, scale: 1.07, pulse: false },
+});
+export const PART_STYLE = Object.freeze({
+  eligible: { color: 0x8fd0ff, opacity: 0.22, pulse: true },
+  hover: { color: 0xbfe6ff, opacity: 0.5, pulse: false },
+  selected: { color: 0xffd860, opacity: 0.62, pulse: false },
+  invalid: { color: 0xff5a4a, opacity: 0.5, pulse: false },
+  hit: { color: 0xffffff, opacity: 0.8, pulse: false },
+  committed: { color: 0xffffff, opacity: 0.85, pulse: false },
+});
+const SIL_VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const SIL_FRAG = 'uniform sampler2D map; uniform vec3 color; uniform float opacity; varying vec2 vUv; void main() { vec4 c = texture2D(map, vUv); if (c.a < 0.45) discard; gl_FragColor = vec4(color, opacity); }';
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 export class ActorStage {
@@ -28,6 +47,69 @@ export class ActorStage {
     this.helper = null;
     this.t = 0;
     this.shadowMat = new THREE.MeshBasicMaterial({ map: assets.shadowTex, transparent: true, depthWrite: false, fog: true });
+  }
+
+  #silMat(tex) {
+    return new THREE.ShaderMaterial({ uniforms: { map: { value: tex }, color: { value: new THREE.Color(0xffffff) }, opacity: { value: 0 } }, vertexShader: SIL_VERT, fragmentShader: SIL_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  }
+
+  /**
+   * Targeting states. spec: { bodies: {uid: 'eligible'|'hover'|'selected'|'invalid'}, parts: [{uid, layer, state}] }.
+   * Body = silhouette rim; part = mask over that layer only (the body rim is off while a part is aimed).
+   */
+  setTargeting(spec = {}) {
+    for (const v of this.byUid.values()) {
+      const st = spec.bodies?.[v.uid] || null;
+      v.tState = st;
+      const parts = (spec.parts || []).filter((p) => p.uid === v.uid);
+      v.partTarget = Object.fromEntries(parts.map((p) => [p.layer, p.state]));
+      this.#syncHighlight(v);
+    }
+  }
+  /** Brief flash on release: committed body (rim) or committed part (mask). */
+  commitFlash(uid, layer = null) {
+    const v = this.byUid.get(uid);
+    if (!v) return;
+    v.flash = { layer, t: 1 };
+    this.#syncHighlight(v);
+  }
+  #syncHighlight(v) {
+    if (!v.base && !v.body.children.length) return;
+    const src = v.merged || v.body.children.find((m) => m.isMesh);
+    if (!src) return;
+    // body rim
+    const want = v.tState || (v.flash && !v.flash.layer ? 'committed' : null);
+    if (want && !v.dead) {
+      if (!v.rim) { v.rim = new THREE.Mesh(src.geometry, this.#silMat(this.assets.enemyAtlas.texture)); v.rim.renderOrder = 1; v.rim.name = 'target-rim'; v.body.add(v.rim); }
+      v.rim.geometry = src.geometry;
+      const sty = TARGET_STYLE[want];
+      v.rim.material.uniforms.color.value.setHex(sty.color);
+      v.rim.userData = { ...sty, state: want };
+      v.rim.scale.set(sty.scale, sty.scale * 1.01, 1);
+      v.rim.position.set(0, -0.01, -0.02);
+      v.rim.visible = true;
+    } else if (v.rim) v.rim.visible = false;
+    // part masks
+    v.masks = v.masks || {};
+    const flashLayer = v.flash?.layer || null;
+    for (const [layer, L] of Object.entries(v.layers)) {
+      const st = v.partTarget?.[layer] || (flashLayer === layer ? 'committed' : null) || (v.partHit?.layer === layer ? 'hit' : null);
+      const show = st && L.state !== 'removed' && L.state !== 'hidden' && !v.dead;
+      if (show) {
+        const geo = (L.state === 'broken' && L.broken.geometry ? L.broken : L.active).geometry;
+        if (!v.masks[layer]) { const m = new THREE.Mesh(geo, this.#silMat(this.assets.enemyAtlas.texture)); m.renderOrder = 3; m.position.z = 0.02; m.name = 'part-mask:' + layer; v.body.add(m); v.masks[layer] = m; }
+        const m = v.masks[layer];
+        m.geometry = geo;
+        const sty = PART_STYLE[st];
+        m.material.uniforms.color.value.setHex(sty.color);
+        m.userData = { ...sty, state: st };
+        m.visible = true;
+      } else if (v.masks[layer]) v.masks[layer].visible = false;
+    }
+  }
+  /** Highlight probe for QA: body rim state + visible part masks. */
+  targetingProbe() {
+    return [...this.byUid.values()].map((v) => ({ uid: v.uid, body: v.rim?.visible ? v.rim.userData.state : null, parts: Object.fromEntries(Object.entries(v.masks || {}).filter(([, m]) => m.visible).map(([k, m]) => [k, m.userData.state])) }));
   }
 
   #layerMesh(rectId, mat, z) {
@@ -90,6 +172,8 @@ export class ActorStage {
     v.merged = new THREE.Mesh(merged, v.mat);
     v.merged.name = 'actor:' + v.defId;
     v.body.add(v.merged);
+    if (v.rim) v.rim.geometry = merged;
+    if (v.uid) this.#syncHighlight(v);
   }
 
   #visualFor(d, pos) {
@@ -163,6 +247,8 @@ export class ActorStage {
     v.body.traverse((o) => { if (o.isMesh && !v.debris.some((d) => d.mesh === o)) o.geometry.dispose(); });
     for (const q of v.quads || []) q.geometry?.dispose();
     for (const d of v.debris) d.mesh.material.dispose();
+    v.rim?.material.dispose();
+    for (const m of Object.values(v.masks || {})) m.material.dispose();
     v.shadow.geometry.dispose();
     v.mat.dispose();
   }
@@ -305,16 +391,48 @@ export class ActorStage {
     v.lungeDir.copy(dir.normalize());
     v.lungeT = 1;
   }
-  hit(uid, strength = 1) {
+  /**
+   * Body hit reaction by damage type (distinct motion, not a recolour): cut = lateral shear,
+   * impact = knock-back + squash, mechanical = rattling jitter, neutral = short recoil.
+   * opts: { type, weak, blocked (fully absorbed by Block -> blue absorb pulse, no flesh flash), hits }
+   */
+  hit(uid, strength = 1, opts = {}) {
     const v = this.byUid.get(uid);
     if (!v) return;
+    const type = opts.type || 'neutral';
+    if (opts.blocked) { v.absorbT = 1; v.react = { type: 'absorb', t: 1 }; return; }
     v.hitT = Math.min(1, 0.6 + strength * 0.4);
+    v.react = { type, t: 1, k: Math.min(1, 0.5 + strength * 0.5) * (opts.weak ? 1.25 : 1), dir: (v.reactFlip = !v.reactFlip) ? 1 : -1 };
+  }
+  /** Part-only hit: flashes that part's mask and nudges it; no body HP flash. */
+  hitPart(uid, layer, opts = {}) {
+    const v = this.byUid.get(uid);
+    if (!v) return;
+    v.partHit = { layer, t: 1 };
+    v.react = { type: 'part', t: 1, k: opts.weak ? 0.7 : 0.45, dir: (v.reactFlip = !v.reactFlip) ? 1 : -1 };
+    this.#syncHighlight(v);
+  }
+  /** A part breaks: small chips fly from that layer (removal keeps its detach-fall debris). */
+  breakChips(uid, layer) {
+    const v = this.byUid.get(uid);
+    const L = v?.layers[layer];
+    if (!L || L.overlay) return;
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.MeshLambertMaterial({ map: this.assets.enemyAtlas.texture, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, emissive: new THREE.Color(0x553318) });
+      const chip = new THREE.Mesh(L.active.geometry, m);
+      chip.scale.set(0.3, 0.3, 1);
+      chip.position.z = 0.03;
+      v.body.add(chip);
+      v.debris.push({ mesh: chip, t: 0, dir: i % 2 ? 1 : -1, chip: i + 1 });
+    }
   }
   defeat(uid) {
     const v = this.byUid.get(uid);
     if (!v || v.dead) return;
     v.dead = true;
     v.deadT = 0;
+    v.tState = null; v.partTarget = {}; v.partHit = null; v.flash = null;
+    this.#syncHighlight(v);
   }
 
   /** Screen anchor of an actor: head top + bounding box (CSS px). */
@@ -371,6 +489,31 @@ export class ActorStage {
         v.mat.emissive.setRGB(eb[0], eb[1], eb[2]);
         v.body.rotation.z = 0;
       }
+      // typed reactions (presentation only)
+      if (v.react) {
+        const r = v.react;
+        r.t = Math.max(0, r.t - dt * speed * (r.type === 'mechanical' ? 3.2 : 4));
+        const k = (r.k || 0.6) * r.t;
+        if (!rm) {
+          if (r.type === 'cut') { v.body.rotation.z += r.dir * 0.16 * k; v.body.position.x += r.dir * 0.06 * k; }
+          else if (r.type === 'impact') { v.body.position.y -= 0.03 * k; v.body.scale.set(v.size * (1 + 0.08 * k), v.size * (1 - 0.1 * k), 1); v.body.translateZ(-0.18 * k); }
+          else if (r.type === 'mechanical') { v.body.position.x += Math.sin(this.t * 90) * 0.025 * k; v.body.rotation.z += Math.sin(this.t * 70) * 0.04 * k; }
+          else if (r.type === 'part') { v.body.rotation.z += r.dir * 0.05 * k; }
+          else if (r.type === 'absorb') { v.body.position.y += 0.01 * k; }
+          else { v.body.position.y -= 0.02 * k; }
+        }
+        if (r.type === 'impact' && r.t === 0) v.body.scale.set(v.size, v.size, 1);
+        if (r.t === 0) v.react = null;
+      }
+      if (v.absorbT > 0) { v.absorbT = Math.max(0, v.absorbT - dt * speed * 3); v.mat.emissive.setRGB(0.1, 0.16 + v.absorbT * 0.25, 0.22 + v.absorbT * 0.5); }
+      if (v.partHit) { v.partHit.t = Math.max(0, v.partHit.t - dt * speed * 3); if (v.masks?.[v.partHit.layer]) v.masks[v.partHit.layer].material.uniforms.opacity.value = 0.8 * v.partHit.t; if (v.partHit.t === 0) { v.partHit = null; this.#syncHighlight(v); } }
+      if (v.flash) { v.flash.t = Math.max(0, v.flash.t - dt * speed * 3.5); if (v.flash.t === 0) { v.flash = null; this.#syncHighlight(v); } }
+      if (v.rim?.visible) { const u = v.rim.userData; v.rim.material.uniforms.opacity.value = (u.pulse && !rm ? u.opacity * (0.65 + 0.35 * Math.sin(this.t * 5)) : u.opacity) * (v.flash && !v.flash.layer ? v.flash.t : 1); }
+      for (const [layer, m] of Object.entries(v.masks || {})) {
+        if (!m.visible || v.partHit?.layer === layer) continue;
+        const u = m.userData;
+        m.material.uniforms.opacity.value = (u.pulse && !rm ? u.opacity * (0.6 + 0.4 * Math.sin(this.t * 5)) : u.opacity) * (v.flash?.layer === layer ? v.flash.t : 1);
+      }
       if (v.wobbleT > 0) {
         v.wobbleT = Math.max(0, v.wobbleT - dt * speed * 3);
         if (!rm) { v.body.rotation.z += Math.sin(v.wobbleT * 30) * 0.08 * v.wobbleT; v.body.scale.set(v.size * (1 + 0.06 * v.wobbleT), v.size * (1 - 0.05 * v.wobbleT), 1); }
@@ -378,7 +521,8 @@ export class ActorStage {
       }
       for (const d of [...v.debris]) {
         d.t += dt * speed * 1.6;
-        d.mesh.position.set(d.dir * d.t * (rm ? 0.2 : 0.9), (rm ? 0 : Math.sin(Math.min(1, d.t) * Math.PI) * 0.35) - d.t * 0.3, 0.03 + d.t * 0.2);
+        if (d.chip) d.mesh.position.set(d.dir * d.t * (rm ? 0.1 : 0.4) * d.chip, 0.25 + (rm ? 0 : Math.sin(Math.min(1, d.t) * Math.PI) * 0.2) - d.t * 0.5, 0.03 + d.t * 0.1);
+        else d.mesh.position.set(d.dir * d.t * (rm ? 0.2 : 0.9), (rm ? 0 : Math.sin(Math.min(1, d.t) * Math.PI) * 0.35) - d.t * 0.3, 0.03 + d.t * 0.2);
         d.mesh.rotation.z = rm ? 0 : d.dir * d.t * 2.5;
         d.mesh.material.opacity = Math.max(0, 1 - d.t);
         if (d.t >= 1) { v.body.remove(d.mesh); d.mesh.material.dispose(); v.debris.splice(v.debris.indexOf(d), 1); }

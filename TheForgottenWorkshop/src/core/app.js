@@ -29,6 +29,7 @@ import { getCharacter } from './contentRegistry.js';
 import { cardEl } from '../ui/cardView.js';
 import { effectiveDef } from '../cards/cardRegistry.js';
 import { previewPlay } from '../combat/preview.js';
+import { buildSmartPreview } from '../combat/smartPreview.js';
 import { planAdd, getMaterial } from '../inventory/inventoryService.js';
 import { inventoryBody, lootBody, bundleRow, matName } from '../ui/inventoryView.js';
 import { safeBody, eventBody, completionBody } from '../ui/roomViews.js';
@@ -120,10 +121,16 @@ export class App {
       audio: (id) => this.audio.play(id),
       guidance: (enemyDefId, partId) => (this.controller.run?.workshop ? partGuidance(this.controller.run, enemyDefId, partId) : null),
       onConsumable: (uid) => this.#useConsumable(uid),
+      smartPreview: (uid, target) => {
+        const run = this.controller.run;
+        if (!run?.combat) return null;
+        const pv = previewPlay(run, getCharacter(run.character), uid, target.enemy, target.part);
+        return buildSmartPreview(run, pv, target, { guidance: (d, p) => (run.workshop ? partGuidance(run, d, p) : null) });
+      },
     });
     this.presenter = new CombatPresenter({
       hud: this.combatHud,
-      stage: { hit: (u, k) => this.renderer.stage.hit(u, k), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a), setPartState: (u, l, st, o) => this.renderer.stage.setPartState(u, l, st, o), addCombatActor: (e, d, by) => this.renderer.stage.addCombatActor(e, d, by), setPhase: (u, p, o) => this.renderer.stage.setPhase(u, p, o) },
+      stage: { hit: (u, k, o) => this.renderer.stage.hit(u, k, o), hitPart: (u, l, o) => this.renderer.stage.hitPart(u, l, o), breakChips: (u, l) => this.renderer.stage.breakChips(u, l), commitFlash: (u, l) => this.renderer.stage.commitFlash(u, l), setTargeting: (sp) => this.renderer.stage.setTargeting(sp), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a), setPartState: (u, l, st, o) => this.renderer.stage.setPartState(u, l, st, o), addCombatActor: (e, d, by) => this.renderer.stage.addCombatActor(e, d, by), setPhase: (u, p, o) => this.renderer.stage.setPhase(u, p, o) },
       audio: this.audio,
       hands: { recoil: (k) => this.hands.recoil(k) },
       getRun: () => this.controller.run,
@@ -1212,6 +1219,7 @@ export class App {
         targetCenter: (id) => { const p = app.combatHud.screenOf(id); const rr = app.combatHud.root.getBoundingClientRect(); return { x: p.x + rr.left, y: p.y + rr.top }; },
         partRects: () => app.combatHud.probe().regions,
         bodyPoint: (uid) => app.combatHud.bodyPoint(uid),
+        stageTargeting: () => app.renderer.stage.targetingProbe(),
         teleport: (x, y, facing) => { const run = app.controller.run; run.pose = { x, y, facing }; app.renderer.snapTo?.(run.pose); app.#refreshHud(); return true; },
       });
     }
