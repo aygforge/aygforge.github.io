@@ -1,10 +1,10 @@
 {
-  "phase": 4,
-  "name": "Storage Halls Complete & Balance Stabilization",
-  "buildVersion": "0.4.0",
-  "contentSchemaVersion": 4,
-  "contentVersion": "p04.1",
-  "saveSchemaVersion": 4,
+  "phase": 5,
+  "name": "Workshop, Crafting, Salvage UX & Game Feel Upgrade",
+  "buildVersion": "0.5.0",
+  "contentSchemaVersion": 5,
+  "contentVersion": "p05.1",
+  "saveSchemaVersion": 5,
   "generatorVersion": 1,
   "three": "0.186.1",
   "completed": true,
@@ -53,33 +53,42 @@
     "P04: Grand Toy Keeper boss (220 HP, 15 Block, 4 parts, Collection 0/6 with effective max, phase 2 at ≤50% exactly once, Bell cycle Tinling → Blockling → Plush, Perfect Order Prepare/Execute, Reassemble, Support Absorb interceptor, canonical loot and boss reward), arena geometry, boss/elite music, completion flag exact-once and Storage Halls Complete summary (next biome assembly_floor, no auto transition)",
     "P04: Non-combat rooms: Safe Room (heal max(1, floor(MaxHP×20%)), disabled and not consumed at full HP, one use), revisitable Workshop shell, 6 events with original art, exact previews, atomic exact-once choices and pending-on-full-Satchel",
     "P04: Storage Halls decor 25/25 unique types; biome progression quota and gate rule; Phase 01 gate objective demoted to a discovery (never a victory)",
-    "P04: Save schema 4 + migration 3→4 with an explicit legacy policy; full-run balance simulation through the production GameController (5 strategies × 100 seeds); merged per-actor meshes + idle distance culling + pick-plane leak fix"
+    "P04: Save schema 4 + migration 3→4 with an explicit legacy policy; full-run balance simulation through the production GameController (5 strategies × 100 seeds); merged per-actor meshes + idle distance culling + pick-plane leak fix",
+    "P05: Workshop data layers: 30 blueprints / 30 recipes / 30 products (23 equipment, 7 consumables; 15 Tailor, 15 common), 16 modules, 6 Bound Cards, planned Phase 06 IDs reserved; validator checks every reference",
+    "P05: WorkshopService atomic operations through GameController (craft, craft module, equip/unequip, upgrade, install/uninstall module, dismantle with confirm, repair, convert 3:1, Satchel expansion 12/16/20/24, card upgrade by type affinity, track recipe, use consumable) — one transaction id, exact-once, nothing partial on failure; equipment modifiers enter the central combat pipeline (no parallel resolver)",
+    "P05: Workshop mobile UI (8 tabs) with material allocation preview and explicit quality choice, before/after comparison, Satchel equipment tab, 3-slot combat consumable belt, tracked recipe HUD + part crafting hints, Workshop audio families",
+    "P05: Reward screen grouped by source (standard / broken / removed / Precision Salvage) with tracked + craftable summary; progression strip (elite / gate / boss) from real state; hidden seed (no seed UI outside the ?qa=1 / debug profile)",
+    "P05: Salvage onboarding coach (3 steps advanced only by committed events, skippable, stored in the profile, reopenable from Help)",
+    "P05: Combat feel: 3D targeting states (body silhouette rim vs part-layer mask; eligible / hover / selected / invalid / committed), smart body/part preview equal to the committed result (data-driven tactical consequences, loot, Pristine rule, tracked recipe), damage-type FX + typed enemy reactions; release commits exactly the previewed target",
+    "P05: Traversal: hold-to-walk guard (stops at forks, interactable rooms, unresolved fights ahead, sealed gates, bends, dead ends, modals, release) with HUD reason + route hints from seen state only; accelerate / cruise / decelerate step profiles; physical turn pivot; per-room-kind lighting ambience",
+    "P05: Asset registry metadata manifest (226 procedural entries: id, atlas region, size, anchor, mask, layer order, pivot, variants) ready for the Phase 12 art swap; save schema 5 + migration 4→5 that grants nothing"
   ],
   "openIssues": [
     "Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).",
-    "Audio playback was exercised only as API/unlock state and play counters in headless Chromium; real listening NOT RUN.",
-    "Manual human playtest NOT RUN; balance numbers come from five automated bot strategies through the production GameController (see Balance Report), not from people.",
-    "Balance: the Selective Part Break / Selective Dismantle / Adaptive Hybrid bots complete the biome less often than Body Rush; boss fights of the Defensive and Dismantle bots are long. Reported, not hidden; no canonical value was changed to mask it.",
-    "Hand-size layout screenshots (1/4/5/7/10) still use the QA-only qaSetHand fixture in the browser; the same sizes are reached with real cards through the production deck lifecycle in a unit test.",
-    "One event scenario fills the Satchel with the QA-only qaFillInventory fixture to exercise the full-inventory pending path (no HP, card, energy or flag is touched).",
-    "Workshop is a revisitable shell: crafting, research and Satchel upgrades are Phase 05. Next biome (Assembly Floor) is recorded but locked.",
+    "Audio (including the new Workshop sound families) was exercised only as API/unlock state and play counters in headless Chromium; real listening NOT RUN.",
+    "Manual human playtest NOT RUN; balance numbers come from five automated bot strategies (5 seeds each) through the production GameController, not from people.",
+    "Balance risk: with the Workshop the bots complete Storage Halls far more often (60–100%) than the same seeds without it (0–40%) and than the Phase 04 100-seed baseline (31–59%). Diagnostic ablation shows that any half of the Workshop toolkit alone flips most runs, i.e. the base biome sits on a narrow edge and the Workshop is a large power step. Only data-side tuning was applied (card upgrade cost +1 Damaged, Padded Vest / Apron max HP trimmed); no canonical value or enemy part mechanic was changed. A sample of 5 seeds per strategy is small — treat the rates as indicative.",
+    "Final art is not integrated (Phase 12): all Workshop products, modules, icons and enemy layers are procedural placeholders; the asset manifest describes the slots the final assets will fill.",
+    "Workshop UI scenarios grant materials with the QA-only qaFillInventory fixture (unreachable without ?qa=1) so every operation can be exercised by touch; the balance bots never use it and only spend their own salvage.",
+    "Hand-size layout screenshots still use the QA-only qaSetHand fixture; one event scenario fills the Satchel with qaFillInventory to exercise the full-inventory pending path.",
+    "Blueprints/products reach 30 of the 60 full-game target, modules 16 of 30, crafted cards 6 of 30 (Phase 05 scope); the next biome (Assembly Floor) is recorded but locked.",
     "Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds."
   ],
   "testStatus": {
     "unit": {
       "command": "npm run test",
       "exit": 0,
-      "total": 143,
-      "passed": 143,
+      "total": 180,
+      "passed": 180,
       "failed": 0,
       "skipped": 0
     },
     "browser": {
       "command": "npm run test:browser",
-      "total": 65,
-      "passed": 65,
+      "total": 79,
+      "passed": 79,
       "failed": 0,
-      "checks": 604,
+      "checks": 731,
       "failedChecks": 0,
       "browser": "chromium 158.0.8127.36 headless (SwiftShader software WebGL)"
     },
@@ -93,6 +102,6 @@
     },
     "physicalDevice": "NOT RUN"
   },
-  "nextPhase": "PHASE 05 — Workshop & Crafting",
-  "generatedAt": "2026-12-02T15:20:25.774Z"
+  "nextPhase": "PHASE 06 — (awaiting the Phase 06 specification)",
+  "generatedAt": "2026-12-06T13:07:59.047Z"
 }
