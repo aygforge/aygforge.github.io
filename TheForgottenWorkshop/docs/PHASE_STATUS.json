@@ -1,10 +1,10 @@
 {
-  "phase": 5,
-  "name": "Workshop, Crafting, Salvage UX & Game Feel Upgrade",
-  "buildVersion": "0.5.0",
-  "contentSchemaVersion": 5,
-  "contentVersion": "p05.1",
-  "saveSchemaVersion": 5,
+  "phase": 6,
+  "name": "Three Artisans & Complete First Playable Edition",
+  "buildVersion": "0.6.0",
+  "contentSchemaVersion": 6,
+  "contentVersion": "p06.1",
+  "saveSchemaVersion": 6,
   "generatorVersion": 1,
   "three": "0.186.1",
   "completed": true,
@@ -61,34 +61,43 @@
     "P05: Salvage onboarding coach (3 steps advanced only by committed events, skippable, stored in the profile, reopenable from Help)",
     "P05: Combat feel: 3D targeting states (body silhouette rim vs part-layer mask; eligible / hover / selected / invalid / committed), smart body/part preview equal to the committed result (data-driven tactical consequences, loot, Pristine rule, tracked recipe), damage-type FX + typed enemy reactions; release commits exactly the previewed target",
     "P05: Traversal: hold-to-walk guard (stops at forks, interactable rooms, unresolved fights ahead, sealed gates, bends, dead ends, modals, release) with HUD reason + route hints from seen state only; accelerate / cruise / decelerate step profiles; physical turn pivot; per-room-kind lighting ambience",
-    "P05: Asset registry metadata manifest (226 procedural entries: id, atlas region, size, anchor, mask, layer order, pivot, variants) ready for the Phase 12 art swap; save schema 5 + migration 4→5 that grants nothing"
+    "P05: Asset registry metadata manifest (226 procedural entries: id, atlas region, size, anchor, mask, layer order, pivot, variants) ready for the Phase 12 art swap; save schema 5 + migration 4→5 that grants nothing",
+    "P06: Stabilization: preview and commit resolve the same enemy UID + PartInstance id (6 card/target cases asserted equal); the part list never covers the aimed enemy and compacts on 360 px-high screens so it never reaches the hand; SmartPreview runs the real resolver on a clone (no state/RNG/card/reward change)",
+    "P06: Generic CharacterDef (data/characters/*.json): energy 3, draw 5, hand 10, 10-card starter deck, resource definition (start/max/turn-start/overflow/reset), starter Blueprints, build families, strengths, art ids; one generic resource on the combat player (no per-character resolver); new opcodes gainRes/spendRes/program/triggerProgram/advanceProgram/cancelProgram/repairMechanism/jamMechanism/markPart/clearMarks",
+    "P06: Tailor 50 cards (Thread + Stitch Doll helper); Clockmaker 50 cards (Wind-Up resource with jam-on-overflow, Program Queue with stable id/source/target/delay/trigger/order/cancel/early fire/fallback/exactly-once after reload, Main Mechanism that jams and is repaired, Stuck Gear jam card, Mechanical damage); Carver 50 cards (Sharpness only on Keen effects, dulls by 1; Carve Mark as a central status on the PartInstance, max 3, +2 part damage / +1 dismantle per mark; Precision Salvage keeps Pristine conditional)",
+    "P06: 210 unique cards (50/50/50 + 20 common + 30 crafted + 10 status/curse/special; Scrap Patch token not counted) with per-language text validation and a reachability audit; reward pools filtered to own + common, 3 options + Skip",
+    "P06: Workshop: 60 Blueprints / 60 recipes / 60 products (15 per artisan + 15 common), 30 modules, 30 Bound Cards; another artisan's discoveries are never offered; All / Mine / Common filters; 18 materials, Satchel 8→24, no new currency",
+    "P06: Character select (portrait, story, HP, resource, playstyle, builds, strengths, starter deck, starter Blueprints), choice remembered in the profile and fixed for the run, seed still hidden; per-character HUD (resource label + value + pips, Mechanism state text, Program Queue chips with delay, Carve Mark pips on parts) that never covers the hand, intents or End Turn",
+    "P06: Procedural art for the artisans (portraits, select images, first-person hands per character, resource icons, 30 product icons, 14 emblems, card art for every new card); asset manifest extended beyond the 226 Phase 05 entries; 9 new audio cues",
+    "P06: Save schema 6 + migration 5→6 (Phase 01–05 saves load as the Tailor; never converted to another artisan; nothing granted); 18-run artisan balance matrix + 6 targeted runs through the production GameController"
   ],
   "openIssues": [
     "Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).",
-    "Audio (including the new Workshop sound families) was exercised only as API/unlock state and play counters in headless Chromium; real listening NOT RUN.",
-    "Manual human playtest NOT RUN; balance numbers come from five automated bot strategies (5 seeds each) through the production GameController, not from people.",
-    "Balance risk: with the Workshop the bots complete Storage Halls far more often (60–100%) than the same seeds without it (0–40%) and than the Phase 04 100-seed baseline (31–59%). Diagnostic ablation shows that any half of the Workshop toolkit alone flips most runs, i.e. the base biome sits on a narrow edge and the Workshop is a large power step. Only data-side tuning was applied (card upgrade cost +1 Damaged, Padded Vest / Apron max HP trimmed); no canonical value or enemy part mechanic was changed. A sample of 5 seeds per strategy is small — treat the rates as indicative.",
-    "Final art is not integrated (Phase 12): all Workshop products, modules, icons and enemy layers are procedural placeholders; the asset manifest describes the slots the final assets will fill.",
-    "Workshop UI scenarios grant materials with the QA-only qaFillInventory fixture (unreachable without ?qa=1) so every operation can be exercised by touch; the balance bots never use it and only spend their own salvage.",
-    "Hand-size layout screenshots still use the QA-only qaSetHand fixture; one event scenario fills the Satchel with qaFillInventory to exercise the full-inventory pending path.",
-    "Blueprints/products reach 30 of the 60 full-game target, modules 16 of 30, crafted cards 6 of 30 (Phase 05 scope); the next biome (Assembly Floor) is recorded but locked.",
-    "Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds."
+    "Manual human playtest NOT RUN. Balance numbers are 18 matrix + 6 targeted bot runs (plus 3 harness smoke runs) through the production GameController — a small sample, indicative only.",
+    "Audio (including the 9 new artisan cues) was exercised only as API/play counters in headless Chromium; real listening NOT RUN.",
+    "Balance risk — Carver: the 18-run matrix ran on the pre-tuning build (Carver 1/6 completions, 4 of 5 defeats at the Toy Captain). After data-only tuning of two Carver starter cards the same seeds gave 2/5 in targeted runs; still the weakest artisan for the bots.",
+    "Balance risk — Clockmaker: 4/6 completions in the matrix (both defeats at the late encounter sh_l03 after attrition; 75 max HP); 0/1 in the one targeted Program-build run. From full HP the Clockmaker wins sh_l03 4/4 in encounter diagnostics. No further tuning: the targeted-run budget was spent.",
+    "Mechanic counters were not captured for the 18 matrix runs (instrumentation bug found afterwards; outcomes unaffected); the 6 targeted runs carry them.",
+    "Satchel expansion and Pristine-by-conversion were not chosen by the bots in any balance run (expansion 0, conversion→Pristine 0). Both operations are proven by unit tests and the Phase 05 Workshop UI scenario; Pristine was reached through precision dismantle once (Carver).",
+    "Workshop UI scenarios grant materials with the QA-only qaFillInventory fixture (unreachable without ?qa=1); balance bots never use it.",
+    "Final art is not integrated (Phase 12): portraits, hands, icons and card art are procedural placeholders addressed by stable asset ids.",
+    "Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds. Storage Halls Complete is not the end of the game; the Assembly Floor is recorded but locked."
   ],
   "testStatus": {
     "unit": {
       "command": "npm run test",
       "exit": 0,
-      "total": 180,
-      "passed": 180,
+      "total": 209,
+      "passed": 209,
       "failed": 0,
       "skipped": 0
     },
     "browser": {
       "command": "npm run test:browser",
-      "total": 79,
-      "passed": 79,
+      "total": 91,
+      "passed": 91,
       "failed": 0,
-      "checks": 731,
+      "checks": 857,
       "failedChecks": 0,
       "browser": "chromium 158.0.8127.36 headless (SwiftShader software WebGL)"
     },
@@ -102,6 +111,6 @@
     },
     "physicalDevice": "NOT RUN"
   },
-  "nextPhase": "PHASE 06 — (awaiting the Phase 06 specification)",
-  "generatedAt": "2026-12-06T13:07:59.047Z"
+  "nextPhase": "PHASE 07 — (awaiting the Phase 07 specification; not started)",
+  "generatedAt": "2026-12-06T22:14:58.664Z"
 }
