@@ -1,5 +1,7 @@
 import { Rng, deriveSeed } from '../core/rng.js';
 import { createParts } from '../salvage/partRules.js';
+import { createWorkshopState } from '../workshop/workshopService.js';
+import { emptyMods } from '../workshop/equipmentRules.js';
 // Sequential, tested save migrations. Never silently wipes data.
 // Schema 0 = pre-release prototype profile layout (used by fixtures and any early dev saves).
 export const MIGRATIONS = {
@@ -101,6 +103,26 @@ MIGRATIONS[3] = (p) => {
     }
   }
   r.v = 4;
+  out.run = r;
+  return out;
+};
+
+// Schema 4 -> 5 (Phase 05: Workshop & Crafting). Policy: nothing is granted for free.
+// * the run gains an EMPTY workshop state: the character's starting blueprints only (the same base
+//   blueprint set every new run starts with), no products, modules, consumables or materials;
+// * max HP gains an explicit base (equipment adds on top; there is none yet, so HP is unchanged);
+// * an active combat gets an empty equipment modifier snapshot (it started without equipment);
+// * the profile gains tutorial / codex records (empty: the salvage tutorial shows once).
+MIGRATIONS[4] = (p) => {
+  const out = { ...p, tutorials: { ...(p.tutorials || {}) }, codex: { blueprints: {}, ...(p.codex || {}) } };
+  if (!out.run) return out;
+  const r = JSON.parse(JSON.stringify(out.run));
+  if (!r.workshop) r.workshop = createWorkshopState(r.character);
+  delete r.equipment;
+  r.player.baseMaxHp = r.player.baseMaxHp ?? r.player.maxHp;
+  if (r.combat) r.combat.player.mods = r.combat.player.mods || emptyMods();
+  r.legacy = { ...(r.legacy || {}), toSchema5: { policy: 'empty_workshop_starting_blueprints_only' } };
+  r.v = 5;
   out.run = r;
   return out;
 };

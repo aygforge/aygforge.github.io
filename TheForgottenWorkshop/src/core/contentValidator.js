@@ -14,6 +14,8 @@ import { DAMAGE_TYPES, MODIFIER_TYPES } from '../salvage/partRules.js';
 import { ENEMY_LAYERS } from '../../assets/generators/enemies.js';
 import { MATERIAL_ICONS } from '../../assets/generators/materials.js';
 import cacheTable from '../../data/loot/storage_halls_cache.json';
+import { WORKSHOP_ICON_IDS } from '../../assets/generators/workshopIcons.js';
+import { BLUEPRINTS, RECIPES, PRODUCTS, MODULES, PLANNED, WORKSHOP_RULES, EFFECT_KINDS, linesValue, QUALITY_ORDER, contentCounts } from '../workshop/workshopData.js';
 const MOD_TYPES = MODIFIER_TYPES;
 
 const BUILDERS = new Set(['sconce', 'shelf', 'crates', 'fabricRolls', 'cutout', 'painting', 'barrel', 'blocks', 'cobweb', 'bunting', 'hanging', 'chest', 'workbench']);
@@ -197,8 +199,12 @@ export function validateContent() {
     materials: MATERIALS.size,
   };
   const cardAccounting = accountCards();
+  const ws = validateWorkshopContent();
+  errors.push(...ws);
+  counts.workshop = contentCounts();
+
   // A temporary token / status / upgrade variant must never be miscounted as a collectible card.
-  if (cardAccounting.collectibleTailor + cardAccounting.statusCurse + cardAccounting.tokens !== cardAccounting.baseDefs) errors.push('card accounting does not add up');
+  if (cardAccounting.collectibleTailor + cardAccounting.crafted + cardAccounting.statusCurse + cardAccounting.tokens !== cardAccounting.baseDefs) errors.push('card accounting does not add up');
   return { ok: errors.length === 0, errors, warnings, counts, cardAccounting };
 }
 
@@ -221,11 +227,66 @@ export function accountCards(starterDeck = CONTENT.characters.tailor?.starterDec
     rewardEligible: rewardEligible.length,
     rewardByRarity: Object.fromEntries(['common', 'uncommon', 'rare'].map((r) => [r, rewardEligible.filter((c) => c.rarity === r).length])),
     neutralCommon: defs.filter((c) => c.owner === 'common' || c.owner === 'neutral').length,
-    crafted: defs.filter((c) => c.crafted).length,
+    crafted: defs.filter((c) => c.pool === 'crafted').length,
+    boundCards: defs.filter((c) => c.pool === 'crafted' && c.bound).length,
     statusCurse: defs.filter((c) => ['status', 'curse'].includes(c.type)).length,
     tokens: defs.filter((c) => c.temporary && !['status', 'curse'].includes(c.type)).length,
     upgradeVariants: defs.filter((c) => c.upgrade).length,
     starterDeckInstances: starterDeck.reduce((n, e) => n + (e.count || 1), 0),
-    towardTarget210: { tailor: `${collectible.length}/50`, neutralCommon: '0/20', crafted: '0/30', statusCurseSpecial: `${defs.filter((c) => ['status', 'curse'].includes(c.type) || c.temporary).length}/10` },
+    towardTarget210: { tailor: `${collectible.length}/50`, neutralCommon: '0/20', crafted: `${defs.filter((c) => c.pool === 'crafted').length}/30`, statusCurseSpecial: `${defs.filter((c) => ['status', 'curse'].includes(c.type) || c.temporary).length}/10` },
   };
+}
+
+/**
+ * Workshop content audit (Phase 05): Blueprint <-> Recipe <-> Product references, effect kinds, material
+ * lines, module compatibility tags, loc keys, icons, bound cards, anti-loop dismantle values, and that
+ * planned (Phase 06) IDs never collide with production content.
+ */
+export function validateWorkshopContent() {
+  const errors = [];
+  const types = new Set(['cloth', 'stuffing', 'wood', 'metal', 'mechanism', 'ornament']);
+  const icons = new Set(WORKSHOP_ICON_IDS);
+  const loc = (k, w) => { for (const lang of Object.keys(CATALOGS)) if (!(k in CATALOGS[lang])) errors.push(`missing loc ${k} [${lang}] (${w})`); };
+  const lines = (ls, w) => { if (!Array.isArray(ls) || !ls.length) errors.push(`${w}: no material lines`); for (const l of ls || []) { if (!types.has(l.type)) errors.push(`${w}: bad type ${l.type}`); if (!QUALITY_ORDER.includes(l.quality)) errors.push(`${w}: bad quality`); if (!(Number.isInteger(l.qty) && l.qty > 0)) errors.push(`${w}: bad qty`); } };
+  const effects = (list, w) => { for (const e of list) { if (!EFFECT_KINDS.includes(e.kind)) errors.push(`${w}: unknown effect ${e.kind}`); if (e.kind === 'conditional') { if (!EFFECT_KINDS.includes(e.effect?.kind)) errors.push(`${w}: bad conditional`); if (!e.when || (e.when.helper === undefined && e.when.hpBelowPct === undefined)) errors.push(`${w}: bad condition`); } if (e.kind === 'startStatus' && !STATUS_DEFS.has(e.status)) errors.push(`${w}: unknown status`); } };
+  for (const b of BLUEPRINTS.values()) {
+    loc(b.locName, b.id);
+    for (const r of b.recipes) { const rc = RECIPES.get(r); if (!rc) errors.push(`${b.id}: recipe ${r} missing`); else if (rc.blueprint !== b.id) errors.push(`${b.id}: recipe back-reference`); }
+    for (const p of b.products) if (!PRODUCTS.has(p)) errors.push(`${b.id}: product ${p} missing`);
+    if (![1, 2, 3].includes(b.tier)) errors.push(`${b.id}: tier`);
+    if (b.character !== null && !CONTENT.characters[b.character]) errors.push(`${b.id}: character ${b.character} has no runtime support`);
+  }
+  for (const rc of RECIPES.values()) {
+    if (!BLUEPRINTS.has(rc.blueprint)) errors.push(`${rc.id}: blueprint`);
+    const pd = PRODUCTS.get(rc.product);
+    if (!pd) { errors.push(`${rc.id}: product`); continue; }
+    lines(rc.materials, rc.id);
+    for (const u of rc.upgrades) lines(u.materials, `${rc.id} upgrade ${u.level}`);
+    if (pd.kind === 'equipment' && rc.upgrades.length !== pd.levels.length - 1) errors.push(`${rc.id}: upgrade count != product levels`);
+    // No craft -> dismantle resource loop: the return is worth strictly less and never above Damaged.
+    const back = (pd.dismantle || []).map((x) => ({ qty: x.qty, quality: x.mat.split('_').pop() }));
+    if (linesValue(back) >= linesValue(rc.materials)) errors.push(`${rc.id}: dismantle return >= cost`);
+    if (back.some((x) => x.quality !== 'damaged')) errors.push(`${rc.id}: dismantle returns above Damaged`);
+  }
+  for (const p of PRODUCTS.values()) {
+    loc(p.locName, p.id); loc(p.locDesc, p.id);
+    if (!icons.has(p.art)) errors.push(`${p.id}: icon ${p.art} missing`);
+    if (p.kind === 'equipment') { if (!p.levels?.length) errors.push(`${p.id}: levels`); for (const l of p.levels || []) effects(l.effects, p.id); }
+    else if (p.kind === 'consumable') {
+      if (!p.use || !['combat', 'any'].includes(p.use.context) || !['none', 'part', 'enemy'].includes(p.use.target)) errors.push(`${p.id}: use`);
+      if (p.use?.context === 'any' && p.use.effects.some((e) => e.op !== 'heal')) errors.push(`${p.id}: out-of-combat use may only heal`);
+    } else errors.push(`${p.id}: kind`);
+    if (p.boundCard) { const c = CARD_DEFS.get(p.boundCard); if (!c || c.pool !== 'crafted' || !c.bound) errors.push(`${p.id}: bound card ${p.boundCard}`); }
+    if (p.durability && !p.repair?.perPoint?.length) errors.push(`${p.id}: durable product without repair cost`);
+  }
+  for (const m of MODULES.values()) {
+    loc(m.locName, m.id);
+    if (!icons.has(m.art)) errors.push(`${m.id}: icon ${m.art} missing`);
+    effects(m.effects, m.id); lines(m.recipe.materials, m.id);
+    const tags = new Set([...PRODUCTS.values()].flatMap((p) => p.tags).concat('any'));
+    if (!m.compatible.some((t) => tags.has(t))) errors.push(`${m.id}: compatible with nothing`);
+  }
+  for (const id of [...PLANNED.blueprints.map((x) => x.id), ...PLANNED.modules.map((x) => x.id)]) if (BLUEPRINTS.has(id) || MODULES.has(id)) errors.push(`planned id ${id} collides with production`);
+  for (const u of WORKSHOP_RULES.inventoryUpgrades) lines(u.materials, `inventory ${u.to}`);
+  return errors;
 }

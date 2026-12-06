@@ -9,6 +9,7 @@ import { planIntent } from './enemyAI.js';
 import { changeResource, clampResources, createEnemyActor, livingSupports, supportCap, nextSummon, checkPhase, isPrimary, condHolds, ensureActorState } from './actorRules.js';
 import { getEnemyDef, getMove } from '../enemies/enemyRegistry.js';
 import { effectiveMoveEffects } from '../salvage/partRules.js';
+import { bodyDamageBonus, partDamageBonus, weakHitBonus, dismantleBonus, blockBonus, helperDamageBonus, helperMaxHpBonus } from '../workshop/equipmentRules.js';
 
 /**
  * @param ctx { run, combat, ev, character }
@@ -62,11 +63,16 @@ function resolveOne(ctx, eff, src) {
       let base = eff.amount;
       if (eff.amountFrom?.source === 'thread') base = c.player.thread * eff.amountFrom.mult;
       const hits = eff.hits || 1;
+      const dtype = eff.type || 'neutral';
       // A card aimed at a part routes its (untargeted) damage effects to that part's durability only.
       if (!eff.target && src.targetPart) {
-        for (let h = 0; h < hits; h++) { if (c.status !== 'active') return; partHit(ctx, src, src.targetPart, base, eff.type || 'neutral'); }
+        const pb = src.id === PLAYER && src.cardUid ? partDamageBonus(ctx, dtype) : 0; // crafted equipment (Phase 05)
+        for (let h = 0; h < hits; h++) { if (c.status !== 'active') return; partHit(ctx, src, src.targetPart, base + pb, dtype); }
         return;
       }
+      // Crafted equipment: player card attacks gain the body bonus; helpers gain the helper bonus.
+      if (src.id === PLAYER && src.cardUid) base += bodyDamageBonus(ctx, dtype);
+      else if (src.helper) base += helperDamageBonus(ctx);
       for (let h = 0; h < hits; h++) {
         for (const id of ids) {
           if (c.status !== 'active') return;
@@ -81,8 +87,9 @@ function resolveOne(ctx, eff, src) {
       for (const id of targetsFor(ctx, eff, src, 'self')) {
         const a = actor(ctx, id);
         if (!a.alive) continue;
-        a.block += eff.amount;
-        emit(ctx, 'block:gained', { target: id, amount: eff.amount, blockAfter: a.block });
+        const amount = eff.amount + (id === PLAYER && src.id === PLAYER && src.cardUid ? blockBonus(ctx) : 0);
+        a.block += amount;
+        emit(ctx, 'block:gained', { target: id, amount, blockAfter: a.block });
       }
       return;
     }
@@ -147,7 +154,8 @@ function resolveOne(ctx, eff, src) {
         existing.hp = existing.maxHp;
         emit(ctx, 'helper:repaired', { helper: existing.uid, amount: existing.hp - before, hpAfter: existing.hp });
       } else if (livingHelpers(c).length < hdef.cap) {
-        const h = { uid: nextUid(ctx.run, 'h'), defId: eff.helper, kind: 'helper', side: 'player', hp: hdef.maxHp, maxHp: hdef.maxHp, block: 0, statuses: {}, alive: true };
+        const maxHp = hdef.maxHp + helperMaxHpBonus(ctx);
+        const h = { uid: nextUid(ctx.run, 'h'), defId: eff.helper, kind: 'helper', side: 'player', hp: maxHp, maxHp, block: 0, statuses: {}, alive: true };
         h.id = h.uid;
         c.helpers.push(h);
         emit(ctx, 'helper:summoned', { helper: h.uid, defId: h.defId, hp: h.hp });
@@ -180,7 +188,7 @@ function resolveOne(ctx, eff, src) {
       return;
     }
     // ---------------------------------------------------------- parts (Phase 03)
-    case 'dismantle': { if (src.targetPart) dismantlePart(ctx, src.targetPart, eff.amount); return; }
+    case 'dismantle': { if (src.targetPart) dismantlePart(ctx, src.targetPart, eff.amount + (src.id === PLAYER && src.cardUid ? dismantleBonus(ctx) : 0)); return; }
     case 'exposePart': {
       const f = src.targetPart && findPart(c, src.targetPart);
       if (f && f.part.state !== 'removed' && !f.part.exposed) { f.part.exposed = true; emit(ctx, 'part:exposed', { pid: f.part.pid, enemy: f.enemy.uid }); }
@@ -314,7 +322,7 @@ export function evalCond(ctx, cond) {
 export function helperAct(ctx, h, reason) {
   const hdef = ctx.character.helpers[h.defId];
   emit(ctx, 'helper:acts', { helper: h.uid, reason });
-  resolveEffects(ctx, hdef.endOfTurn, { id: h.uid, side: 'player' });
+  resolveEffects(ctx, hdef.endOfTurn, { id: h.uid, side: 'player', helper: true });
 }
 
 /** Attack hit: Taut/Slack/Frayed -> Block -> helper damage sharing -> HP -> Splinters thorns -> death. */
@@ -451,7 +459,9 @@ export function partHit(ctx, src, pid, base, dmgType) {
   const { part, enemy } = f;
   const attacker = src.id === PLAYER ? actor(ctx, PLAYER) : actor(ctx, src.id);
   const pre = attackDamage(base, attacker.statuses, {});
-  const { amount, weak, exposedBonus } = partDamageAmount(enemy.defId, part, pre, dmgType);
+  const r = partDamageAmount(enemy.defId, part, pre, dmgType);
+  const { weak, exposedBonus } = r;
+  const amount = r.amount + (weak && src.id === PLAYER && src.cardUid ? weakHitBonus(ctx) : 0);
   if (part.exposed) part.exposed = false;
   if (part.state === 'broken') { emit(ctx, 'part:damaged', { pid, enemy: enemy.uid, dmgType, amount: 0, weak, exposed: exposedBonus, durability: 0, maxDurability: part.maxDurability, state: 'broken', cardUid: src.cardUid || null }); return; }
   part.durability = Math.max(0, part.durability - amount);

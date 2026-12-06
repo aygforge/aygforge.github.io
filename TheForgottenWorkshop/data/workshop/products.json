@@ -1,0 +1,1721 @@
+{
+ "schema": 1,
+ "products": [
+  {
+   "id": "pr_tl_shears",
+   "blueprint": "bp_tl_shears",
+   "kind": "equipment",
+   "family": "shears",
+   "character": "tailor",
+   "tags": [
+    "tool",
+    "cut"
+   ],
+   "tier": 1,
+   "art": "prod_shears",
+   "locName": "pr.tl_shears.name",
+   "locDesc": "pr.tl_shears.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "cut"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1,
+       "dmgType": "cut"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_apron",
+   "blueprint": "bp_tl_apron",
+   "kind": "equipment",
+   "family": "apron",
+   "character": "tailor",
+   "tags": [
+    "armor"
+   ],
+   "tier": 1,
+   "art": "prod_apron",
+   "locName": "pr.tl_apron.name",
+   "locDesc": "pr.tl_apron.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    },
+    {
+     "mat": "stuffing_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      },
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      },
+      {
+       "kind": "maxHp",
+       "amount": 8
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 2
+      },
+      {
+       "kind": "maxHp",
+       "amount": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_thread_spool",
+   "blueprint": "bp_tl_thread_spool",
+   "kind": "equipment",
+   "family": "spool",
+   "character": "tailor",
+   "tags": [
+    "tool",
+    "thread"
+   ],
+   "tier": 1,
+   "art": "prod_spool",
+   "locName": "pr.tl_thread_spool.name",
+   "locDesc": "pr.tl_thread_spool.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startThread",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startThread",
+       "amount": 1
+      },
+      {
+       "kind": "threadMax",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startThread",
+       "amount": 2
+      },
+      {
+       "kind": "threadMax",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_precision_needle",
+   "blueprint": "bp_tl_precision_needle",
+   "kind": "equipment",
+   "family": "needle",
+   "character": "tailor",
+   "tags": [
+    "tool",
+    "salvage"
+   ],
+   "tier": 2,
+   "art": "prod_needle",
+   "locName": "pr.tl_precision_needle.name",
+   "locDesc": "pr.tl_precision_needle.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "dismantleBonus",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "dismantleBonus",
+       "amount": 2
+      },
+      {
+       "kind": "weakHitBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_guardian_harness",
+   "blueprint": "bp_tl_guardian_harness",
+   "kind": "equipment",
+   "family": "doll",
+   "character": "tailor",
+   "tags": [
+    "helper"
+   ],
+   "tier": 2,
+   "art": "prod_doll",
+   "locName": "pr.tl_guardian_harness.name",
+   "locDesc": "pr.tl_guardian_harness.desc",
+   "boundCard": "cr_guardian_stitch",
+   "dismantle": [
+    {
+     "mat": "stuffing_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "helperMaxHp",
+       "amount": 4
+      },
+      {
+       "kind": "helperDamage",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "helperMaxHp",
+       "amount": 6
+      },
+      {
+       "kind": "helperDamage",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "helperMaxHp",
+       "amount": 6
+      },
+      {
+       "kind": "helperDamage",
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_pinking_shears",
+   "blueprint": "bp_tl_pinking_shears",
+   "kind": "equipment",
+   "family": "pinking",
+   "character": "tailor",
+   "tags": [
+    "tool",
+    "cut",
+    "salvage"
+   ],
+   "tier": 2,
+   "art": "prod_pinking",
+   "locName": "pr.tl_pinking_shears.name",
+   "locDesc": "pr.tl_pinking_shears.desc",
+   "boundCard": "cr_pinking_cut",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 3,
+       "dmgType": "cut"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 3,
+       "dmgType": "cut"
+      },
+      {
+       "kind": "weakHitBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_patchwork_cloak",
+   "blueprint": "bp_tl_patchwork_cloak",
+   "kind": "equipment",
+   "family": "cloak",
+   "character": "tailor",
+   "tags": [
+    "armor"
+   ],
+   "tier": 2,
+   "art": "prod_cloak",
+   "locName": "pr.tl_patchwork_cloak.name",
+   "locDesc": "pr.tl_patchwork_cloak.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    },
+    {
+     "mat": "stuffing_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 5
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 7
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 9
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "durability": {
+    "max": 4,
+    "wear": "combat_start"
+   },
+   "repair": {
+    "perPoint": [
+     {
+      "type": "cloth",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_tl_measuring_tape",
+   "blueprint": "bp_tl_measuring_tape",
+   "kind": "equipment",
+   "family": "tape",
+   "character": "tailor",
+   "tags": [
+    "utility"
+   ],
+   "tier": 1,
+   "art": "prod_tape",
+   "locName": "pr.tl_measuring_tape.name",
+   "locDesc": "pr.tl_measuring_tape.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      },
+      {
+       "kind": "weakHitBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 2
+      },
+      {
+       "kind": "weakHitBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_thimble",
+   "blueprint": "bp_tl_thimble",
+   "kind": "equipment",
+   "family": "thimble",
+   "character": "tailor",
+   "tags": [
+    "armor",
+    "utility"
+   ],
+   "tier": 2,
+   "art": "prod_thimble",
+   "locName": "pr.tl_thimble.name",
+   "locDesc": "pr.tl_thimble.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "hpBelowPct": 0.5
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "hpBelowPct": 0.5
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 3
+       }
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "hpBelowPct": 0.5
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 3
+       }
+      },
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_master_kit",
+   "blueprint": "bp_tl_master_kit",
+   "kind": "equipment",
+   "family": "kit",
+   "character": "tailor",
+   "tags": [
+    "tool",
+    "cut",
+    "salvage"
+   ],
+   "tier": 3,
+   "art": "prod_kit",
+   "locName": "pr.tl_master_kit.name",
+   "locDesc": "pr.tl_master_kit.desc",
+   "boundCard": "cr_masters_seam",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "cut"
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 2
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_doll_pattern",
+   "blueprint": "bp_tl_doll_pattern",
+   "kind": "equipment",
+   "family": "pattern",
+   "character": "tailor",
+   "tags": [
+    "helper",
+    "utility"
+   ],
+   "tier": 3,
+   "art": "prod_pattern",
+   "locName": "pr.tl_doll_pattern.name",
+   "locDesc": "pr.tl_doll_pattern.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "stuffing_damaged",
+     "qty": 1
+    },
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startHelper",
+       "amount": 1,
+       "helper": "stitch_doll"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startHelper",
+       "amount": 1,
+       "helper": "stitch_doll"
+      },
+      {
+       "kind": "helperMaxHp",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startHelper",
+       "amount": 1,
+       "helper": "stitch_doll"
+      },
+      {
+       "kind": "helperMaxHp",
+       "amount": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_needle_bracer",
+   "blueprint": "bp_tl_needle_bracer",
+   "kind": "equipment",
+   "family": "bracer",
+   "character": "tailor",
+   "tags": [
+    "armor"
+   ],
+   "tier": 2,
+   "art": "prod_bracer",
+   "locName": "pr.tl_needle_bracer.name",
+   "locDesc": "pr.tl_needle_bracer.desc",
+   "boundCard": "cr_prickle_guard",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startStatus",
+       "amount": 2,
+       "status": "splinters"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startStatus",
+       "amount": 3,
+       "status": "splinters"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startStatus",
+       "amount": 3,
+       "status": "splinters"
+      },
+      {
+       "kind": "startBlock",
+       "amount": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_tl_silk_reel",
+   "blueprint": "bp_tl_silk_reel",
+   "kind": "consumable",
+   "family": "reel",
+   "character": "tailor",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_reel",
+   "locName": "pr.tl_silk_reel.name",
+   "locDesc": "pr.tl_silk_reel.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "none",
+    "effects": [
+     {
+      "op": "gainThread",
+      "amount": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_tl_mending_kit",
+   "blueprint": "bp_tl_mending_kit",
+   "kind": "consumable",
+   "family": "mending",
+   "character": "tailor",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_mending",
+   "locName": "pr.tl_mending_kit.name",
+   "locDesc": "pr.tl_mending_kit.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "any",
+    "target": "none",
+    "effects": [
+     {
+      "op": "heal",
+      "amount": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_tl_seam_ripper_tool",
+   "blueprint": "bp_tl_seam_ripper_tool",
+   "kind": "consumable",
+   "family": "ripper",
+   "character": "tailor",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_ripper",
+   "locName": "pr.tl_seam_ripper_tool.name",
+   "locDesc": "pr.tl_seam_ripper_tool.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "loosenPart",
+      "stacks": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_cm_mallet",
+   "blueprint": "bp_cm_mallet",
+   "kind": "equipment",
+   "family": "mallet",
+   "character": null,
+   "tags": [
+    "tool",
+    "impact"
+   ],
+   "tier": 1,
+   "art": "prod_mallet",
+   "locName": "pr.cm_mallet.name",
+   "locDesc": "pr.cm_mallet.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 3
+      },
+      {
+       "kind": "damageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_salvager_toolkit",
+   "blueprint": "bp_cm_salvager_toolkit",
+   "kind": "equipment",
+   "family": "toolkit",
+   "character": null,
+   "tags": [
+    "tool",
+    "salvage"
+   ],
+   "tier": 2,
+   "art": "prod_toolkit",
+   "locName": "pr.cm_salvager_toolkit.name",
+   "locDesc": "pr.cm_salvager_toolkit.desc",
+   "boundCard": "cr_pry_open",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startLoosen",
+       "amount": 1
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startLoosen",
+       "amount": 2
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startLoosen",
+       "amount": 2
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_padded_vest",
+   "blueprint": "bp_cm_padded_vest",
+   "kind": "equipment",
+   "family": "vest",
+   "character": null,
+   "tags": [
+    "armor"
+   ],
+   "tier": 1,
+   "art": "prod_vest",
+   "locName": "pr.cm_padded_vest.name",
+   "locDesc": "pr.cm_padded_vest.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "stuffing_damaged",
+     "qty": 1
+    },
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 6
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 10
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_pocket_watch",
+   "blueprint": "bp_cm_pocket_watch",
+   "kind": "equipment",
+   "family": "watch",
+   "character": null,
+   "tags": [
+    "utility",
+    "mechanical"
+   ],
+   "tier": 2,
+   "art": "prod_watch",
+   "locName": "pr.cm_pocket_watch.name",
+   "locDesc": "pr.cm_pocket_watch.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "firstTurnEnergy",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "firstTurnEnergy",
+       "amount": 1
+      },
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "firstTurnEnergy",
+       "amount": 1
+      },
+      {
+       "kind": "firstTurnDraw",
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_lucky_button",
+   "blueprint": "bp_cm_lucky_button",
+   "kind": "equipment",
+   "family": "button",
+   "character": null,
+   "tags": [
+    "utility"
+   ],
+   "tier": 1,
+   "art": "prod_button",
+   "locName": "pr.cm_lucky_button.name",
+   "locDesc": "pr.cm_lucky_button.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "ornament_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_tin_buckler",
+   "blueprint": "bp_cm_tin_buckler",
+   "kind": "equipment",
+   "family": "buckler",
+   "character": null,
+   "tags": [
+    "armor"
+   ],
+   "tier": 1,
+   "art": "prod_buckler",
+   "locName": "pr.cm_tin_buckler.name",
+   "locDesc": "pr.cm_tin_buckler.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 6
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 8
+      }
+     ]
+    }
+   ],
+   "durability": {
+    "max": 4,
+    "wear": "combat_start"
+   },
+   "repair": {
+    "perPoint": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_cm_clock_gauntlet",
+   "blueprint": "bp_cm_clock_gauntlet",
+   "kind": "equipment",
+   "family": "gauntlet",
+   "character": null,
+   "tags": [
+    "tool",
+    "mechanical"
+   ],
+   "tier": 3,
+   "art": "prod_gauntlet",
+   "locName": "pr.cm_clock_gauntlet.name",
+   "locDesc": "pr.cm_clock_gauntlet.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_lantern",
+   "blueprint": "bp_cm_lantern",
+   "kind": "equipment",
+   "family": "lantern",
+   "character": null,
+   "tags": [
+    "utility",
+    "salvage"
+   ],
+   "tier": 2,
+   "art": "prod_lantern",
+   "locName": "pr.cm_lantern.name",
+   "locDesc": "pr.cm_lantern.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "ornament_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_sturdy_boots",
+   "blueprint": "bp_cm_sturdy_boots",
+   "kind": "equipment",
+   "family": "boots",
+   "character": null,
+   "tags": [
+    "armor"
+   ],
+   "tier": 1,
+   "art": "prod_boots",
+   "locName": "pr.cm_sturdy_boots.name",
+   "locDesc": "pr.cm_sturdy_boots.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    },
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      },
+      {
+       "kind": "startBlock",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 2
+      },
+      {
+       "kind": "startBlock",
+       "amount": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_clamp",
+   "blueprint": "bp_cm_clamp",
+   "kind": "equipment",
+   "family": "clamp",
+   "character": null,
+   "tags": [
+    "tool",
+    "salvage"
+   ],
+   "tier": 2,
+   "art": "prod_clamp",
+   "locName": "pr.cm_clamp.name",
+   "locDesc": "pr.cm_clamp.desc",
+   "boundCard": null,
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 2
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 3
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 3
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_heirloom_box",
+   "blueprint": "bp_cm_heirloom_box",
+   "kind": "equipment",
+   "family": "musicbox",
+   "character": null,
+   "tags": [
+    "utility",
+    "armor"
+   ],
+   "tier": 3,
+   "art": "prod_musicbox",
+   "locName": "pr.cm_heirloom_box.name",
+   "locDesc": "pr.cm_heirloom_box.desc",
+   "boundCard": "cr_lullaby",
+   "dismantle": [
+    {
+     "mat": "ornament_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 6
+      },
+      {
+       "kind": "startBlock",
+       "amount": 4
+      },
+      {
+       "kind": "healAfterCombat",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 8
+      },
+      {
+       "kind": "startBlock",
+       "amount": 6
+      },
+      {
+       "kind": "healAfterCombat",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 10
+      },
+      {
+       "kind": "startBlock",
+       "amount": 6
+      },
+      {
+       "kind": "healAfterCombat",
+       "amount": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cm_bandage",
+   "blueprint": "bp_cm_bandage",
+   "kind": "consumable",
+   "family": "bandage",
+   "character": null,
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_bandage",
+   "locName": "pr.cm_bandage.name",
+   "locDesc": "pr.cm_bandage.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "any",
+    "target": "none",
+    "effects": [
+     {
+      "op": "heal",
+      "amount": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_cm_plank_shield",
+   "blueprint": "bp_cm_plank_shield",
+   "kind": "consumable",
+   "family": "plank",
+   "character": null,
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_plank",
+   "locName": "pr.cm_plank_shield.name",
+   "locDesc": "pr.cm_plank_shield.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "none",
+    "effects": [
+     {
+      "op": "block",
+      "amount": 10
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_cm_spring_coil",
+   "blueprint": "bp_cm_spring_coil",
+   "kind": "consumable",
+   "family": "spring",
+   "character": null,
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_spring",
+   "locName": "pr.cm_spring_coil.name",
+   "locDesc": "pr.cm_spring_coil.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "none",
+    "effects": [
+     {
+      "op": "draw",
+      "amount": 2
+     },
+     {
+      "op": "gainEnergy",
+      "amount": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_cm_oil_can",
+   "blueprint": "bp_cm_oil_can",
+   "kind": "consumable",
+   "family": "oilcan",
+   "character": null,
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_oilcan",
+   "locName": "pr.cm_oil_can.name",
+   "locDesc": "pr.cm_oil_can.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "part",
+    "effects": [
+     {
+      "op": "loosenPart",
+      "stacks": 3
+     }
+    ]
+   }
+  }
+ ]
+}

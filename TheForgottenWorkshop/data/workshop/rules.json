@@ -1,0 +1,191 @@
+{
+ "schema": 1,
+ "slots": {
+  "equipment": 3,
+  "modules": 3,
+  "consumables": 3,
+  "rack": 6
+ },
+ "qualityOrder": [
+  "damaged",
+  "intact",
+  "pristine"
+ ],
+ "qualityValue": {
+  "damaged": 1,
+  "intact": 3,
+  "pristine": 9
+ },
+ "convert": [
+  {
+   "from": "damaged",
+   "to": "intact",
+   "ratio": 3
+  },
+  {
+   "from": "intact",
+   "to": "pristine",
+   "ratio": 3
+  }
+ ],
+ "inventoryUpgrades": [
+  {
+   "to": 12,
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "to": 16,
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 3
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "to": 20,
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "mechanism",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "to": 24,
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    }
+   ]
+  }
+ ],
+ "cardUpgrade": {
+  "affinity": {
+   "attack": "metal",
+   "skill": "cloth",
+   "power": "ornament"
+  },
+  "cost": {
+   "starter": [
+    [
+     "affinity",
+     "damaged",
+     1
+    ]
+   ],
+   "common": [
+    [
+     "affinity",
+     "damaged",
+     2
+    ]
+   ],
+   "uncommon": [
+    [
+     "affinity",
+     "intact",
+     1
+    ],
+    [
+     "affinity",
+     "damaged",
+     1
+    ]
+   ],
+   "rare": [
+    [
+     "affinity",
+     "intact",
+     2
+    ]
+   ],
+   "crafted": [
+    [
+     "affinity",
+     "intact",
+     1
+    ]
+   ]
+  }
+ },
+ "discovery": {
+  "workshopFirstVisit": {
+   "count": 1,
+   "tiers": [
+    1,
+    2
+   ]
+  },
+  "cacheOpen": {
+   "count": 1,
+   "tiers": [
+    1,
+    2
+   ]
+  },
+  "eliteVictory": {
+   "count": 2,
+   "tiers": [
+    2,
+    3
+   ]
+  }
+ },
+ "txLedgerKeep": 40
+}

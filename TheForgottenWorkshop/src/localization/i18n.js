@@ -1,8 +1,11 @@
 // Central TR/EN catalog. UI text is never baked into art.
 import en from '../../data/loc/en.json';
 import tr from '../../data/loc/tr.json';
+import wsEn from '../../data/loc/workshop.en.json';
+import wsTr from '../../data/loc/workshop.tr.json';
 
-export const CATALOGS = { en, tr };
+// Phase 05: Workshop/crafting strings live in their own catalog files (merged; keys never collide).
+export const CATALOGS = { en: { ...en, ...wsEn }, tr: { ...tr, ...wsTr } };
 let current = 'en';
 const listeners = new Set();
 

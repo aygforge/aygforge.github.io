@@ -6,6 +6,7 @@ import { getBiome, getCharacter } from './contentRegistry.js';
 import { makeInstance } from '../cards/cardRegistry.js';
 import { validateCombat } from '../combat/combatService.js';
 import { createInventory, validateInventory } from '../inventory/inventoryService.js';
+import { createWorkshopState, validateWorkshop } from '../workshop/workshopService.js';
 
 /** Starter deck instances with stable uids c1..cN (deterministic, order = data order). */
 export function starterDeck(charDef) {
@@ -15,7 +16,7 @@ export function starterDeck(charDef) {
   return deck;
 }
 
-export const RUN_VERSION = 4;
+export const RUN_VERSION = 5;
 
 /** Run statistics used by the biome completion summary (all derived from committed domain events). */
 export function emptyRunStats(now = 0) {
@@ -39,13 +40,13 @@ export function createRun({ seed, character = 'tailor', biome = 'storage_halls',
     topology: packTopology(topology),
     pose: { x: entrance.x, y: entrance.y, facing },
     fog: { seen: [], visited: [] },
-    player: { hp: charDef.baseStats.maxHp, maxHp: charDef.baseStats.maxHp },
+    player: { hp: charDef.baseStats.maxHp, maxHp: charDef.baseStats.maxHp, baseMaxHp: charDef.baseStats.maxHp },
     deck: starterDeck(charDef),
     nextUid: 0,
     inventory: createInventory(),
     pendingLoot: [],
     caches: {},
-    equipment: null,
+    workshop: createWorkshopState(character),
     combat: null,
     pending: null,
     rngStates: { gameplay: new Rng(deriveSeed(seed, 'gameplay')).getState() },
@@ -88,5 +89,6 @@ export function validateRun(run) {
   errors.push(...validateInventory(run.inventory).map((e) => 'inventory: ' + e));
   if (!Array.isArray(run.pendingLoot) || typeof run.caches !== 'object') errors.push('loot records missing');
   if (run.pending && !run.pending.id) errors.push('invalid pending reward');
+  errors.push(...validateWorkshop(run).map((e) => 'workshop: ' + e));
   return errors;
 }

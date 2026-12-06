@@ -1,0 +1,1358 @@
+{
+ "schema": 1,
+ "recipes": [
+  {
+   "id": "rc_tl_shears",
+   "blueprint": "bp_tl_shears",
+   "product": "pr_tl_shears",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_apron",
+   "blueprint": "bp_tl_apron",
+   "product": "pr_tl_apron",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 3
+    },
+    {
+     "type": "stuffing",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "stuffing",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "stuffing",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_thread_spool",
+   "blueprint": "bp_tl_thread_spool",
+   "product": "pr_tl_thread_spool",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_precision_needle",
+   "blueprint": "bp_tl_precision_needle",
+   "product": "pr_tl_precision_needle",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_guardian_harness",
+   "blueprint": "bp_tl_guardian_harness",
+   "product": "pr_tl_guardian_harness",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "stuffing",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "cloth",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "stuffing",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "stuffing",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_pinking_shears",
+   "blueprint": "bp_tl_pinking_shears",
+   "product": "pr_tl_pinking_shears",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_patchwork_cloak",
+   "blueprint": "bp_tl_patchwork_cloak",
+   "product": "pr_tl_patchwork_cloak",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "stuffing",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "stuffing",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "stuffing",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_measuring_tape",
+   "blueprint": "bp_tl_measuring_tape",
+   "product": "pr_tl_measuring_tape",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_thimble",
+   "blueprint": "bp_tl_thimble",
+   "product": "pr_tl_thimble",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_master_kit",
+   "blueprint": "bp_tl_master_kit",
+   "product": "pr_tl_master_kit",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "pristine",
+     "qty": 1
+    },
+    {
+     "type": "cloth",
+     "quality": "pristine",
+     "qty": 1
+    },
+    {
+     "type": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "pristine",
+       "qty": 1
+      },
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_doll_pattern",
+   "blueprint": "bp_tl_doll_pattern",
+   "product": "pr_tl_doll_pattern",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "stuffing",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "stuffing",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "stuffing",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_needle_bracer",
+   "blueprint": "bp_tl_needle_bracer",
+   "product": "pr_tl_needle_bracer",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "cloth",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_tl_silk_reel",
+   "blueprint": "bp_tl_silk_reel",
+   "product": "pr_tl_silk_reel",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 2,
+   "upgrades": []
+  },
+  {
+   "id": "rc_tl_mending_kit",
+   "blueprint": "bp_tl_mending_kit",
+   "product": "pr_tl_mending_kit",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "stuffing",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_tl_seam_ripper_tool",
+   "blueprint": "bp_tl_seam_ripper_tool",
+   "product": "pr_tl_seam_ripper_tool",
+   "character": "tailor",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_cm_mallet",
+   "blueprint": "bp_cm_mallet",
+   "product": "pr_cm_mallet",
+   "character": null,
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_salvager_toolkit",
+   "blueprint": "bp_cm_salvager_toolkit",
+   "product": "pr_cm_salvager_toolkit",
+   "character": null,
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "mechanism",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_padded_vest",
+   "blueprint": "bp_cm_padded_vest",
+   "product": "pr_cm_padded_vest",
+   "character": null,
+   "materials": [
+    {
+     "type": "stuffing",
+     "quality": "damaged",
+     "qty": 3
+    },
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "stuffing",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "stuffing",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_pocket_watch",
+   "blueprint": "bp_cm_pocket_watch",
+   "product": "pr_cm_pocket_watch",
+   "character": null,
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_lucky_button",
+   "blueprint": "bp_cm_lucky_button",
+   "product": "pr_cm_lucky_button",
+   "character": null,
+   "materials": [
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_tin_buckler",
+   "blueprint": "bp_cm_tin_buckler",
+   "product": "pr_cm_tin_buckler",
+   "character": null,
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_clock_gauntlet",
+   "blueprint": "bp_cm_clock_gauntlet",
+   "product": "pr_cm_clock_gauntlet",
+   "character": null,
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "pristine",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_lantern",
+   "blueprint": "bp_cm_lantern",
+   "product": "pr_cm_lantern",
+   "character": null,
+   "materials": [
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_sturdy_boots",
+   "blueprint": "bp_cm_sturdy_boots",
+   "product": "pr_cm_sturdy_boots",
+   "character": null,
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_clamp",
+   "blueprint": "bp_cm_clamp",
+   "product": "pr_cm_clamp",
+   "character": null,
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_heirloom_box",
+   "blueprint": "bp_cm_heirloom_box",
+   "product": "pr_cm_heirloom_box",
+   "character": null,
+   "materials": [
+    {
+     "type": "ornament",
+     "quality": "pristine",
+     "qty": 1
+    },
+    {
+     "type": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "pristine",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cm_bandage",
+   "blueprint": "bp_cm_bandage",
+   "product": "pr_cm_bandage",
+   "character": null,
+   "materials": [
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "stuffing",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_cm_plank_shield",
+   "blueprint": "bp_cm_plank_shield",
+   "product": "pr_cm_plank_shield",
+   "character": null,
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_cm_spring_coil",
+   "blueprint": "bp_cm_spring_coil",
+   "product": "pr_cm_spring_coil",
+   "character": null,
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_cm_oil_can",
+   "blueprint": "bp_cm_oil_can",
+   "product": "pr_cm_oil_can",
+   "character": null,
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "stuffing",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  }
+ ]
+}

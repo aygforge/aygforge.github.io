@@ -127,12 +127,26 @@ const ARTS = {
   card_tl_shearing_flurry: (c) => { for (let i = 0; i < 3; i++) slash(c, [[18 + i * 14, 62], [44 + i * 14, 14]], i === 1 ? '#fff2c8' : 'rgba(255,240,200,0.8)', 2.4 - i * 0.4); paint(c, polyPath([[60, 40], [86, 22], [88, 26], [64, 44]]), '#c8ccd2', { lw: 1.3, light: 0.6 }); paint(c, polyPath([[60, 44], [86, 58], [84, 62], [58, 48]]), '#c8ccd2', { lw: 1.3, light: 0.6 }); paint(c, ellipsePath(58, 46, 4, 4), '#c8302a', { lw: 1 }); sparkle(c, 30, 20, 5); },
   card_tl_pull_taut: (c) => { strokeLine(c, [[10, 40], [90, 40]], '#c8302a', 2.6); for (const x of [10, 90]) paint(c, ellipsePath(x, 40, 4, 4), '#d8b050', { lw: 1.2 }); slash(c, [[30, 64], [62, 16]]); spool(c, 74, 58, 0.6, '#c8302a'); },
   card_tl_frayed_edge: (c) => { patch(c, 46, 40, 52, 34, '#7a5a3a', -0.08); for (let i = 0; i < 9; i++) strokeLine(c, [[72 + (i % 3) * 2, 24 + i * 4], [80 + (i % 2) * 6, 26 + i * 4]], '#e8d8b0', 1.1); slash(c, [[16, 64], [52, 14]], 'rgba(255,236,200,0.9)', 2.6); },
+  // Phase 05 Bound Cards (blueprint-linked): a small brass maker's stamp marks crafted art.
+  card_cr_guardian_stitch: (c) => { doll(c, 40, 40, 1.4); paint(c, P([[66, 18], [86, 22], [84, 44], [70, 56], [58, 44], [56, 22]]), '#4a6a8a', { lw: 1.8, light: 0.4 }); stitches(c, [[62, 26], [80, 28], [78, 44], [68, 50]], '#e8c84a', 1.3, [2, 1.6]); makerStamp(c); },
+  card_cr_pinking_cut: (c) => { const zz = []; for (let i = 0; i <= 12; i++) zz.push([12 + i * 6.4, 44 + (i % 2 ? -7 : 7)]); strokeLine(c, zz, 'rgba(255,236,200,0.95)', 3); scissors(c, 70, 28, 0.9, 1.0, 0.45, '#3a6a4a'); makerStamp(c); },
+  card_cr_prickle_guard: (c) => { paint(c, P([[50, 8], [74, 18], [70, 48], [50, 62], [30, 48], [26, 18]]), '#6a4a3a', { lw: 2, light: 0.3 }); for (let i = 0; i < 9; i++) { const a = -2.6 + i * 0.65; strokeLine(c, [[50 + Math.cos(a) * 18, 34 + Math.sin(a) * 18], [50 + Math.cos(a) * 30, 34 + Math.sin(a) * 30]], '#c0c6ce', 1.3); } makerStamp(c); },
+  card_cr_masters_seam: (c) => { patch(c, 46, 40, 62, 32, '#5a2a3a', -0.05); stitches(c, [[18, 40], [76, 40]], '#ffd98a', 2.2, [3, 2], false); scissors(c, 74, 22, 0.8, 0.9, 0.3, '#c8a050'); needle(c, 30, 12, 46, 30, '#ffd98a'); sparkle(c, 88, 52, 6, '#ffd98a'); makerStamp(c); },
+  card_cr_pry_open: (c) => { paint(c, rectPath(22, 26, 46, 30, 3), '#8a5a30', { lw: 1.8 }); paint(c, polyPath([[60, 22], [86, 12], [90, 18], [66, 30]]), '#9aa4ae', { lw: 1.4, light: 0.5 }); strokeLine(c, [[30, 26], [52, 20], [66, 26]], '#efe2c4', 1.4, true); sparkle(c, 54, 18, 4); makerStamp(c); },
+  card_cr_lullaby: (c) => { paint(c, rectPath(26, 30, 44, 28, 3), '#7a4a6a', { lw: 1.8 }); paint(c, rectPath(24, 24, 48, 8, 2), '#a8687a', { lw: 1.4 }); for (const [x, y] of [[66, 16], [78, 10], [86, 22]]) { paint(c, ellipsePath(x, y, 3, 2.4), '#efe2c4', { lw: 1 }); strokeLine(c, [[x + 3, y], [x + 3, y - 9]], '#efe2c4', 1.2); } makerStamp(c); },
   card_sp_scrap_patch: (c) => { patch(c, 50, 38, 40, 30, '#8a7a5a', 0.12); for (const [x, y] of [[30, 20], [72, 56]]) sparkle(c, x, y, 3); },
   card_st_tangle: (c) => { for (let k = 0; k < 7; k++) { const pts = []; for (let i = 0; i <= 14; i++) { const a = i * 0.9 + k; pts.push([50 + Math.cos(a) * (8 + k * 3) + Math.sin(i * 1.7) * 4, 36 + Math.sin(a * 1.3) * (6 + k * 2)]); } strokeLine(c, pts, k % 2 ? '#8a8a80' : '#b8b0a0', 1.2, true); } },
   card_cu_moth_eaten: (c) => { patch(c, 50, 44, 66, 30, '#6a5a3a'); for (const [x, y, r] of [[34, 42, 4], [58, 48, 5], [70, 38, 3], [44, 54, 2.5]]) paint(c, ellipsePath(x, y, r, r * 0.8), '#0d140c', { lw: 1, shade: 0 }); paint(c, P([[50, 14], [36, 6], [34, 20], [50, 18], [66, 20], [64, 6]]), '#8a8070', { lw: 1.4 }); strokeLine(c, [[50, 12], [50, 24]], INK, 2); },
 };
 
+function makerStamp(ctx) {
+  paint(ctx, ellipsePath(10, 60, 6, 6), '#c8a050', { lw: 1.2, light: 0.5 });
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; dot(ctx, 10 + Math.cos(a) * 6.5, 60 + Math.sin(a) * 6.5, 1.1, '#8a6a2a', false); }
+  dot(ctx, 10, 60, 1.8, '#5a3a18', false);
+}
+
 export const CARD_ART_IDS = Object.keys(ARTS);
+export const MOTIFS = { scissors, needle, spool, patch, doll, slash, sparkle, bolt };
 
 export function renderCardArt(id, type, w = 300) {
   const draw = ARTS[id];

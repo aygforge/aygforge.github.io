@@ -9,6 +9,7 @@ import { getEnemyDef, BIOME_REWARDS } from '../enemies/enemyRegistry.js';
 import { partDef } from '../salvage/partRules.js';
 import { addBundleAtomic, normalizeBundle, matId } from '../inventory/inventoryService.js';
 import cacheTable from '../../data/loot/storage_halls_cache.json';
+import { blueprintsFor, WORKSHOP_RULES } from '../workshop/workshopData.js';
 
 const RARITY_WEIGHT = { common: 3, uncommon: 1.2, rare: 0.45 }; // Phase 04: rare cards exist now
 const CACHE_TABLES = { storage_halls: cacheTable };
@@ -68,6 +69,7 @@ export function offerCombatReward(run, character, sourceId) {
     options: rollCardOffer(run.seed, sourceId, character.rewardPool, ctxReward?.cards || 3, ctxReward?.rarityWeights || RARITY_WEIGHT), selected: null,
     materials: { id: `${id}:materials`, state: bundle.length ? 'offered' : 'none', bundle, lines: loot.lines },
     completion: ctxReward?.completionFlag ? { flag: ctxReward.completionFlag, next: ctxReward.next } : null,
+    blueprints: context === 'elite' ? discoverBlueprints(run, 'eliteVictory', sourceId).found : [],
   };
   run.pending = record;
   return { record };
@@ -159,6 +161,7 @@ export function openCache(run, roomId) {
   const rec = run.caches[roomId];
   if (rec) return { ok: true, record: rec, first: false };
   const record = { id: `cache_${roomId}`, roomId, state: 'opened', bundle: rollCacheReward(run.seed, run.biome, roomId) };
+  record.blueprints = discoverBlueprints(run, 'cacheOpen', roomId).found; // tucked-away schematic (no Satchel space)
   run.caches[roomId] = record;
   return { ok: true, record, first: true };
 }
@@ -173,4 +176,28 @@ export function claimCache(run, roomId) {
   run.ledgers.rewards[rec.id] = { state: 'claimed', via: 'cache' };
   if (!run.resolvedRooms.includes(roomId)) run.resolvedRooms.push(roomId);
   return { ok: true, bundle: rec.bundle };
+}
+
+// ------------------------------------------------------------------ Blueprint discovery (Phase 05)
+/**
+ * Deterministic run discovery: (seed, source, sourceId) picks undiscovered, run-available blueprints
+ * of the source's tiers. Exactly once per source (ledger); no gameplay RNG stream is consumed.
+ * Rule keys: workshopFirstVisit | cacheOpen | eliteVictory (data/workshop/rules.json).
+ */
+export function discoverBlueprints(run, ruleKey, sourceId) {
+  const w = run.workshop;
+  const key = `bp_${ruleKey}_${sourceId}`;
+  if (!w || run.ledgers.rewards[key]) return { ok: true, found: [], already: true };
+  const rule = WORKSHOP_RULES.discovery[ruleKey];
+  const pool = blueprintsFor(run.character).filter((b) => !w.blueprints.includes(b.id) && rule.tiers.includes(b.tier)).sort((a, b) => a.id.localeCompare(b.id));
+  const rng = new Rng(deriveSeed(run.seed, 'blueprint', ruleKey, sourceId));
+  const found = [];
+  for (let k = 0; k < rule.count && pool.length; k++) {
+    const pick = rng.weighted(pool, (b) => (b.tier === 1 ? 3 : b.tier === 2 ? 2 : 1));
+    pool.splice(pool.indexOf(pick), 1);
+    found.push(pick.id);
+  }
+  for (const id of found) { w.blueprints.push(id); w.discovered[id] = { source: ruleKey, sourceId }; }
+  run.ledgers.rewards[key] = { state: 'claimed', blueprints: found };
+  return { ok: true, found };
 }

@@ -1,0 +1,761 @@
+{
+ "schema": 1,
+ "blueprints": [
+  {
+   "id": "bp_tl_shears",
+   "character": "tailor",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_tl_shears"
+   ],
+   "products": [
+    "pr_tl_shears"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_shears.name"
+  },
+  {
+   "id": "bp_tl_apron",
+   "character": "tailor",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_tl_apron"
+   ],
+   "products": [
+    "pr_tl_apron"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_apron.name"
+  },
+  {
+   "id": "bp_tl_thread_spool",
+   "character": "tailor",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_tl_thread_spool"
+   ],
+   "products": [
+    "pr_tl_thread_spool"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_thread_spool.name"
+  },
+  {
+   "id": "bp_tl_precision_needle",
+   "character": "tailor",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_tl_precision_needle"
+   ],
+   "products": [
+    "pr_tl_precision_needle"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_precision_needle.name"
+  },
+  {
+   "id": "bp_tl_guardian_harness",
+   "character": "tailor",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_tl_guardian_harness"
+   ],
+   "products": [
+    "pr_tl_guardian_harness"
+   ],
+   "boundCard": "cr_guardian_stitch",
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_guardian_harness.name"
+  },
+  {
+   "id": "bp_tl_pinking_shears",
+   "character": "tailor",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_tl_pinking_shears"
+   ],
+   "products": [
+    "pr_tl_pinking_shears"
+   ],
+   "boundCard": "cr_pinking_cut",
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_pinking_shears.name"
+  },
+  {
+   "id": "bp_tl_patchwork_cloak",
+   "character": "tailor",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_tl_patchwork_cloak"
+   ],
+   "products": [
+    "pr_tl_patchwork_cloak"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_patchwork_cloak.name"
+  },
+  {
+   "id": "bp_tl_measuring_tape",
+   "character": "tailor",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_tl_measuring_tape"
+   ],
+   "products": [
+    "pr_tl_measuring_tape"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_measuring_tape.name"
+  },
+  {
+   "id": "bp_tl_thimble",
+   "character": "tailor",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_tl_thimble"
+   ],
+   "products": [
+    "pr_tl_thimble"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_thimble.name"
+  },
+  {
+   "id": "bp_tl_master_kit",
+   "character": "tailor",
+   "tier": 3,
+   "rarity": "rare",
+   "recipes": [
+    "rc_tl_master_kit"
+   ],
+   "products": [
+    "pr_tl_master_kit"
+   ],
+   "boundCard": "cr_masters_seam",
+   "discovery": {
+    "start": false,
+    "sources": [
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_master_kit.name"
+  },
+  {
+   "id": "bp_tl_doll_pattern",
+   "character": "tailor",
+   "tier": 3,
+   "rarity": "rare",
+   "recipes": [
+    "rc_tl_doll_pattern"
+   ],
+   "products": [
+    "pr_tl_doll_pattern"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_doll_pattern.name"
+  },
+  {
+   "id": "bp_tl_needle_bracer",
+   "character": "tailor",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_tl_needle_bracer"
+   ],
+   "products": [
+    "pr_tl_needle_bracer"
+   ],
+   "boundCard": "cr_prickle_guard",
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_needle_bracer.name"
+  },
+  {
+   "id": "bp_tl_silk_reel",
+   "character": "tailor",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_tl_silk_reel"
+   ],
+   "products": [
+    "pr_tl_silk_reel"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_silk_reel.name"
+  },
+  {
+   "id": "bp_tl_mending_kit",
+   "character": "tailor",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_tl_mending_kit"
+   ],
+   "products": [
+    "pr_tl_mending_kit"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_mending_kit.name"
+  },
+  {
+   "id": "bp_tl_seam_ripper_tool",
+   "character": "tailor",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_tl_seam_ripper_tool"
+   ],
+   "products": [
+    "pr_tl_seam_ripper_tool"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.tl_seam_ripper_tool.name"
+  },
+  {
+   "id": "bp_cm_mallet",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_mallet"
+   ],
+   "products": [
+    "pr_cm_mallet"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_mallet.name"
+  },
+  {
+   "id": "bp_cm_salvager_toolkit",
+   "character": null,
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cm_salvager_toolkit"
+   ],
+   "products": [
+    "pr_cm_salvager_toolkit"
+   ],
+   "boundCard": "cr_pry_open",
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_salvager_toolkit.name"
+  },
+  {
+   "id": "bp_cm_padded_vest",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_padded_vest"
+   ],
+   "products": [
+    "pr_cm_padded_vest"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_padded_vest.name"
+  },
+  {
+   "id": "bp_cm_pocket_watch",
+   "character": null,
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cm_pocket_watch"
+   ],
+   "products": [
+    "pr_cm_pocket_watch"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_pocket_watch.name"
+  },
+  {
+   "id": "bp_cm_lucky_button",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_lucky_button"
+   ],
+   "products": [
+    "pr_cm_lucky_button"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_lucky_button.name"
+  },
+  {
+   "id": "bp_cm_tin_buckler",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_tin_buckler"
+   ],
+   "products": [
+    "pr_cm_tin_buckler"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_tin_buckler.name"
+  },
+  {
+   "id": "bp_cm_clock_gauntlet",
+   "character": null,
+   "tier": 3,
+   "rarity": "rare",
+   "recipes": [
+    "rc_cm_clock_gauntlet"
+   ],
+   "products": [
+    "pr_cm_clock_gauntlet"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_clock_gauntlet.name"
+  },
+  {
+   "id": "bp_cm_lantern",
+   "character": null,
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cm_lantern"
+   ],
+   "products": [
+    "pr_cm_lantern"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_lantern.name"
+  },
+  {
+   "id": "bp_cm_sturdy_boots",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_sturdy_boots"
+   ],
+   "products": [
+    "pr_cm_sturdy_boots"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_sturdy_boots.name"
+  },
+  {
+   "id": "bp_cm_clamp",
+   "character": null,
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cm_clamp"
+   ],
+   "products": [
+    "pr_cm_clamp"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache",
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_clamp.name"
+  },
+  {
+   "id": "bp_cm_heirloom_box",
+   "character": null,
+   "tier": 3,
+   "rarity": "rare",
+   "recipes": [
+    "rc_cm_heirloom_box"
+   ],
+   "products": [
+    "pr_cm_heirloom_box"
+   ],
+   "boundCard": "cr_lullaby",
+   "discovery": {
+    "start": false,
+    "sources": [
+     "elite"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_heirloom_box.name"
+  },
+  {
+   "id": "bp_cm_bandage",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_bandage"
+   ],
+   "products": [
+    "pr_cm_bandage"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_bandage.name"
+  },
+  {
+   "id": "bp_cm_plank_shield",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_plank_shield"
+   ],
+   "products": [
+    "pr_cm_plank_shield"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_plank_shield.name"
+  },
+  {
+   "id": "bp_cm_spring_coil",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_spring_coil"
+   ],
+   "products": [
+    "pr_cm_spring_coil"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_spring_coil.name"
+  },
+  {
+   "id": "bp_cm_oil_can",
+   "character": null,
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cm_oil_can"
+   ],
+   "products": [
+    "pr_cm_oil_can"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": [
+     "workshop",
+     "cache"
+    ]
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cm_oil_can.name"
+  }
+ ]
+}

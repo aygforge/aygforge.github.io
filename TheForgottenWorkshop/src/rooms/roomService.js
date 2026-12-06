@@ -4,7 +4,7 @@
 import { Rng, deriveSeed } from '../core/rng.js';
 import { normalizeBundle, planAdd } from '../inventory/inventoryService.js';
 import { makeInstance, poolCards } from '../cards/cardRegistry.js';
-import { grantBundle } from '../combat/rewardAuthority.js';
+import { grantBundle, discoverBlueprints } from '../combat/rewardAuthority.js';
 import { nextUid } from '../combat/combatState.js';
 import eventsData from '../../data/events/storage_halls.json';
 
@@ -130,6 +130,9 @@ export function chooseEvent(run, character, roomId, optionId) {
 export function visitWorkshop(run, roomId) {
   const rec = run.roomState[roomId] || { kind: 'workshop', visits: 0 };
   rec.visits += 1;
+  // Phase 05: the first visit of each Workshop reveals a schematic pinned to its board (exactly once).
+  const found = rec.visits === 1 ? discoverBlueprints(run, 'workshopFirstVisit', roomId).found : [];
+  if (found.length) rec.blueprints = found;
   run.roomState[roomId] = rec;
-  return { ok: true, record: rec };
+  return { ok: true, record: rec, found };
 }

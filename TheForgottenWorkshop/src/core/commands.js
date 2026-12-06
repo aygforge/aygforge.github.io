@@ -4,11 +4,12 @@ import { DungeonGridService } from '../dungeon/traversal.js';
 import { runTopology } from './runState.js';
 import { turnLeft, turnRight, opposite, DIRS } from '../dungeon/grid.js';
 import { getRoomKind, getCharacter } from './contentRegistry.js';
-import { startCombat, playCard, endTurn } from '../combat/combatService.js';
+import { startCombat, playCard, endTurn, useConsumable } from '../combat/combatService.js';
 import { rest, chooseEvent, openEvent, visitWorkshop, safeState } from '../rooms/roomService.js';
 import { offerCombatReward, resolveReward, claimCombatMaterials, leaveCombatMaterials, claimPendingLoot, openCache, claimCache } from '../combat/rewardAuthority.js';
 import { discardFromSlot } from '../inventory/inventoryService.js';
 import { bindEncounter } from '../enemies/enemyRegistry.js';
+import * as WS from '../workshop/workshopService.js';
 
 export const CMD = Object.freeze({
   FORWARD: 'move_forward',
@@ -27,7 +28,13 @@ export const CMD = Object.freeze({
   CLAIM_CACHE: 'claim_cache',
   REST: 'rest',
   EVENT_CHOOSE: 'event_choose',
+  WORKSHOP: 'workshop',
+  USE_CONSUMABLE: 'use_consumable',
 });
+
+/** Workshop operations: which need the player standing in a Workshop room. */
+const WORKSHOP_ROOM_OPS = new Set(['craft', 'craft_module', 'upgrade', 'install', 'uninstall', 'dismantle', 'repair', 'convert', 'expand', 'card_upgrade']);
+const WORKSHOP_ANYWHERE_OPS = new Set(['equip', 'unequip', 'track', 'use']);
 const TRAVERSAL = new Set(['move_forward', 'move_back', 'turn_left', 'turn_right', 'interact']);
 
 export const OBJECTIVE_REACH_GATE = 'p01_reach_keeper_gate';
@@ -84,6 +91,8 @@ export class GameController {
       case CMD.REST: return this.#room(type, (room) => (room.kind === 'safe' ? rest(run, room.id) : { ok: false, reason: 'not_a_safe_room' }));
       case CMD.EVENT_CHOOSE: return this.#room(type, (room) => (room.kind === 'event' ? chooseEvent(run, this.character, room.id, payload.option) : { ok: false, reason: 'not_an_event_room' }));
       case CMD.END_TURN: return this.#combatCommand(type, () => endTurn(run, this.character));
+      case CMD.USE_CONSUMABLE: return this.#combatCommand(type, () => useConsumable(run, this.character, payload.uid, payload.target || null, payload.part || null));
+      case CMD.WORKSHOP: return this.#workshop(payload);
       case CMD.CHOOSE_REWARD: return this.#reward(payload.index);
       case CMD.SKIP_REWARD: return this.#reward('skip');
       case CMD.FORWARD: return this.#move(run.pose.facing, 'forward');
@@ -153,6 +162,9 @@ export class GameController {
         run.gates = { ...(run.gates || {}), [g.id]: 'open' };
         events.push({ type: 'gate:opened', seq: ++c.seq, gate: g.id });
       }
+      // Crafted equipment: post-victory healing (data: healAfterCombat), applied once with the victory.
+      const heal = Math.min(c.player.mods?.healAfterCombat || 0, run.player.maxHp - run.player.hp);
+      if (heal > 0 && run.player.hp > 0) { run.player.hp += heal; events.push({ type: 'equipment:heal', seq: ++c.seq, amount: heal, hpAfter: run.player.hp }); }
       const { record } = offerCombatReward(run, this.character, c.roomId);
       if (record) events.push({ type: 'reward:offered', seq: ++c.seq, reward: record });
     } else if (c.status === 'defeat' && run.status === 'active') {
@@ -173,7 +185,7 @@ export class GameController {
       this.events.emit('command:rejected', { type, reason: r.reason, missingSlots: r.missingSlots });
       return r;
     }
-    this.events.emit('loot:changed', { type, result: r });
+    this.events.emit('loot:changed', { type, result: r, trackedReady: !!WS.trackingStatus(this.run)?.craftable });
     this.events.emit('domain:commit', { reason: type });
     return r;
   }
@@ -204,6 +216,43 @@ export class GameController {
     this.events.emit('combat:closed', { roomId, entryPose: combat?.entryPose || null, pose: { ...run.pose } });
     this.events.emit('domain:commit', { reason: 'reward' });
     return { ok: true, card: r.card };
+  }
+
+  /** Workshop operations (atomic in WorkshopService), then events + save. Illegal = no mutation. */
+  #workshop(payload) {
+    const run = this.run;
+    const op = payload.op;
+    const reject = (reason, extra = {}) => { this.events.emit('command:rejected', { type: 'workshop', op, reason, ...extra }); return { ok: false, reason, ...extra }; };
+    if (!run.workshop) return reject('no_workshop_state');
+    const anywhere = WORKSHOP_ANYWHERE_OPS.has(op);
+    if (!anywhere && !WORKSHOP_ROOM_OPS.has(op)) return reject('unknown_op');
+    if (op !== 'track' && this.inCombat()) return reject('in_combat');
+    if (!anywhere && this.currentRoom().kind !== 'workshop') return reject('not_in_workshop');
+    const o = { override: payload.override || {}, txId: payload.txId || null };
+    const tracked = WS.trackingStatus(run);
+    let r;
+    switch (op) {
+      case 'craft': r = WS.craft(run, payload.recipe, o); break;
+      case 'craft_module': r = WS.craftModule(run, payload.module, o); break;
+      case 'upgrade': r = WS.upgradeProduct(run, payload.uid, o); break;
+      case 'install': r = WS.installModule(run, payload.module, payload.product, o); break;
+      case 'uninstall': r = WS.uninstallModule(run, payload.module, o); break;
+      case 'dismantle': r = WS.dismantleItem(run, payload.uid, { confirmed: payload.confirmed === true, txId: o.txId }); break;
+      case 'repair': r = WS.repair(run, payload.uid, o); break;
+      case 'convert': r = WS.convert(run, payload.type, payload.from, payload.times || 1, o); break;
+      case 'expand': r = WS.expandInventory(run, o); break;
+      case 'card_upgrade': r = WS.upgradeCard(run, payload.card, o); break;
+      case 'equip': r = WS.equip(run, payload.uid, payload.slot ?? null); break;
+      case 'unequip': r = WS.unequip(run, payload.uid); break;
+      case 'track': r = WS.track(run, payload.id ?? null); break;
+      case 'use': r = WS.useConsumableOutside(run, payload.uid); break;
+      default: r = { ok: false, reason: 'unknown_op' };
+    }
+    if (!r.ok) return reject(r.reason, { missing: r.missing, missingSlots: r.missingSlots });
+    const after = WS.trackingStatus(run);
+    this.events.emit('workshop:changed', { op, result: r, trackedReady: !!(after?.craftable && !(tracked?.craftable && tracked.id === after.id)) });
+    this.events.emit('domain:commit', { reason: `workshop_${op}` });
+    return r;
   }
 
   /** Non-combat room transactions (atomic in RoomService), then events + save. */
@@ -257,7 +306,7 @@ export class GameController {
     }
     if (info.type === 'room' && info.room.kind === 'workshop') {
       const r = visitWorkshop(run, info.room.id);
-      this.events.emit('interact:workshop', { room: info.room, record: r.record });
+      this.events.emit('interact:workshop', { room: info.room, record: r.record, found: r.found || [] });
       this.events.emit('domain:commit', { reason: 'workshop_visit' });
       return { ok: true, type: 'workshop' };
     }

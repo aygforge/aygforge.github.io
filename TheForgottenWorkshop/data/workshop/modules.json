@@ -1,0 +1,637 @@
+{
+ "schema": 1,
+ "modules": [
+  {
+   "id": "md_honed_edge",
+   "compatible": [
+    "cut"
+   ],
+   "effects": [
+    {
+     "kind": "damageBonus",
+     "amount": 1,
+     "dmgType": "cut"
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": null,
+   "art": "mod_honed_edge",
+   "locName": "md.honed_edge.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_weighted_head",
+   "compatible": [
+    "impact",
+    "tool"
+   ],
+   "effects": [
+    {
+     "kind": "partDamageBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": null,
+   "art": "mod_weighted_head",
+   "locName": "md.weighted_head.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_fine_tooth",
+   "compatible": [
+    "salvage"
+   ],
+   "effects": [
+    {
+     "kind": "dismantleBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "ornament",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": null,
+   "art": "mod_fine_tooth",
+   "locName": "md.fine_tooth.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_quilted_lining",
+   "compatible": [
+    "armor"
+   ],
+   "effects": [
+    {
+     "kind": "blockBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "cloth",
+      "quality": "damaged",
+      "qty": 2
+     },
+     {
+      "type": "stuffing",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": null,
+   "art": "mod_quilted_lining",
+   "locName": "md.quilted_lining.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_brass_rivets",
+   "compatible": [
+    "armor"
+   ],
+   "effects": [
+    {
+     "kind": "maxHp",
+     "amount": 4
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": null,
+   "art": "mod_brass_rivets",
+   "locName": "md.brass_rivets.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_spare_bobbin",
+   "compatible": [
+    "tool",
+    "thread"
+   ],
+   "effects": [
+    {
+     "kind": "startThread",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "cloth",
+      "quality": "intact",
+      "qty": 1
+     },
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 2,
+   "character": null,
+   "art": "mod_spare_bobbin",
+   "locName": "md.spare_bobbin.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_button_eyes",
+   "compatible": [
+    "helper"
+   ],
+   "effects": [
+    {
+     "kind": "helperDamage",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "ornament",
+      "quality": "damaged",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": null,
+   "art": "mod_button_eyes",
+   "locName": "md.button_eyes.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "ornament_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_stuffed_padding",
+   "compatible": [
+    "helper",
+    "armor"
+   ],
+   "effects": [
+    {
+     "kind": "helperMaxHp",
+     "amount": 3
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "stuffing",
+      "quality": "damaged",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": null,
+   "art": "mod_stuffed_padding",
+   "locName": "md.stuffed_padding.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "stuffing_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_gear_train",
+   "compatible": [
+    "mechanical",
+    "utility"
+   ],
+   "effects": [
+    {
+     "kind": "firstTurnDraw",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "mechanism",
+      "quality": "intact",
+      "qty": 1
+     },
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 2,
+   "character": null,
+   "art": "mod_gear_train",
+   "locName": "md.gear_train.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_mainspring",
+   "compatible": [
+    "utility",
+    "mechanical"
+   ],
+   "effects": [
+    {
+     "kind": "firstTurnEnergy",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "mechanism",
+      "quality": "intact",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 2,
+   "character": null,
+   "art": "mod_mainspring",
+   "locName": "md.mainspring.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_magnifier",
+   "compatible": [
+    "utility",
+    "salvage"
+   ],
+   "effects": [
+    {
+     "kind": "weakHitBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "ornament",
+      "quality": "intact",
+      "qty": 1
+     },
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 2,
+   "character": null,
+   "art": "mod_magnifier",
+   "locName": "md.magnifier.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "ornament_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_lucky_charm",
+   "compatible": [
+    "any"
+   ],
+   "effects": [
+    {
+     "kind": "healAfterCombat",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "ornament",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "cloth",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": null,
+   "art": "mod_lucky_charm",
+   "locName": "md.lucky_charm.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "ornament_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_iron_plate",
+   "compatible": [
+    "armor"
+   ],
+   "effects": [
+    {
+     "kind": "startBlock",
+     "amount": 3
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "intact",
+      "qty": 1
+     },
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 2,
+   "character": null,
+   "art": "mod_iron_plate",
+   "locName": "md.iron_plate.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_thorn_tacks",
+   "compatible": [
+    "armor"
+   ],
+   "effects": [
+    {
+     "kind": "startStatus",
+     "amount": 1,
+     "status": "splinters"
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": null,
+   "art": "mod_thorn_tacks",
+   "locName": "md.thorn_tacks.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_steady_grip",
+   "compatible": [
+    "tool"
+   ],
+   "effects": [
+    {
+     "kind": "damageBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "wood",
+      "quality": "pristine",
+      "qty": 1
+     },
+     {
+      "type": "cloth",
+      "quality": "intact",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 3,
+   "character": null,
+   "art": "mod_steady_grip",
+   "locName": "md.steady_grip.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_pattern_notes",
+   "compatible": [
+    "helper",
+    "utility"
+   ],
+   "effects": [
+    {
+     "kind": "conditional",
+     "amount": 0,
+     "when": {
+      "helper": true
+     },
+     "effect": {
+      "kind": "damageBonus",
+      "amount": 1,
+      "dmgType": "cut"
+     }
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "cloth",
+      "quality": "intact",
+      "qty": 1
+     },
+     {
+      "type": "ornament",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 2,
+   "character": null,
+   "art": "mod_pattern_notes",
+   "locName": "md.pattern_notes.name",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    }
+   ]
+  }
+ ]
+}

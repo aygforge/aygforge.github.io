@@ -26,6 +26,8 @@ export function createProfile(now = 0) {
     meta: { objectives: {}, stats: { expeditionsStarted: 0, stepsTotal: 0, defeats: 0, combatsWon: 0 } },
     ledger: { claims: {} },
     run: null,
+    tutorials: {},
+    codex: { blueprints: {} },
     debugProfile: false,
   };
 }

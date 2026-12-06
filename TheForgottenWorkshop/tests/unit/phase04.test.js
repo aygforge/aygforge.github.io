@@ -12,7 +12,7 @@ describe('A. Phase 03 stabilization', () => {
   }, 60000);
   it('card accounting separates collectible, starter, reward-eligible, status/curse, tokens and upgrade variants', () => {
     const a = accountCards();
-    expect(a.collectibleTailor + a.statusCurse + a.tokens).toBe(a.baseDefs);
+    expect(a.collectibleTailor + a.crafted + a.statusCurse + a.tokens).toBe(a.baseDefs);
     expect(a.rewardEligible).toBe(a.collectibleTailor - a.starterDefinitions);
     expect(a.starterDeckInstances).toBe(10);
     expect(a.upgradeVariants).toBeLessThanOrEqual(a.baseDefs); // variants are patches, never extra cards

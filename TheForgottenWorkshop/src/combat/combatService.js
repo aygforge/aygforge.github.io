@@ -10,6 +10,8 @@ import { getEnemyDef, getEncounter, getMove } from '../enemies/enemyRegistry.js'
 import { planIntent, intentPreview } from './enemyAI.js';
 import { createEnemyActor, moveCooldown, ensureActorState } from './actorRules.js';
 import { effectiveMoveEffects, findPart, partTargetable } from '../salvage/partRules.js';
+import { equipmentAtCombatStart, emptyMods } from '../workshop/equipmentRules.js';
+import { consumableUse, consumeConsumable, itemLocation } from '../workshop/workshopService.js';
 
 export const COMBAT_VERSION = 1;
 
@@ -69,8 +71,29 @@ export function startCombat(run, character, { roomId, encounterId, entryPose }) 
   combat.ledger = { defeatTriggers: {}, immediate: 0 };
   emit(ctx, 'combat:started', { roomId, encounterId, enemies: combat.enemies.map((e) => ({ uid: e.uid, defId: e.defId, slot: e.slot, hp: e.hp })) });
   for (const e of combat.enemies) planIntent(ctx, e);
+  applyEquipmentStart(ctx);
   startPlayerTurn(ctx);
   return ctx.ev;
+}
+
+/**
+ * Phase 05: crafted equipment enters combat through the same pipeline. The modifier snapshot is
+ * stored on the combat (equipment cannot change mid-fight); start effects resolve as normal ops.
+ */
+function applyEquipmentStart(ctx) {
+  const c = ctx.combat;
+  const { mods, worn } = equipmentAtCombatStart(ctx.run);
+  c.player.mods = mods;
+  if (!mods.sources.length) return;
+  emit(ctx, 'equipment:active', { sources: mods.sources.map((s) => s.defId), worn });
+  if (mods.start.threadMax) c.rules.threadMax += mods.start.threadMax;
+  if (mods.start.thread) resolveEffects(ctx, [{ op: 'gainThread', amount: mods.start.thread }], { id: PLAYER, side: 'player', equipment: true });
+  for (const [status, n] of Object.entries(mods.start.statuses)) resolveEffects(ctx, [{ op: 'applyStatus', status, stacks: n, target: 'self' }], { id: PLAYER, side: 'player', equipment: true });
+  for (const helper of mods.start.helpers) if (ctx.character.helpers[helper]) resolveEffects(ctx, [{ op: 'summon', helper }], { id: PLAYER, side: 'player', equipment: true });
+  if (mods.start.loosen) for (const e of livingEnemies(c).filter((x) => x.primary !== false)) {
+    const part = (e.parts || []).find((p) => p.state === 'active');
+    if (part) resolveEffects(ctx, [{ op: 'loosenPart', stacks: mods.start.loosen }], { id: PLAYER, side: 'player', targetPart: part.pid, equipment: true });
+  }
 }
 
 function startPlayerTurn(ctx) {
@@ -79,9 +102,11 @@ function startPlayerTurn(ctx) {
   c.phase = 'player';
   c.player.block = 0;
   const mod = c.player.nextTurn || { draw: 0, energy: 0 };
-  c.player.energy = Math.max(0, c.player.maxEnergy + mod.energy);
+  const first = c.turn === 1 ? (c.player.mods || emptyMods()).start : null;
+  c.player.energy = Math.max(0, c.player.maxEnergy + mod.energy + (first?.energy || 0));
   const base = c.turn === 1 && c.openingDraw ? c.openingDraw : c.rules.drawPerTurn;
-  const drawN = Math.max(0, base + mod.draw);
+  const drawN = Math.max(0, base + mod.draw + (first?.draw || 0));
+  if (first?.block) { c.player.block = first.block; emit(ctx, 'block:gained', { target: PLAYER, amount: first.block, blockAfter: c.player.block, equipment: true }); }
   c.player.nextTurn = { draw: 0, energy: 0 };
   emit(ctx, 'turn:player', { turn: c.turn, energy: c.player.energy, draw: drawN, drawMod: mod.draw, energyMod: mod.energy, retained: c.piles.hand.length });
   drawCards(ctx, drawN);
@@ -143,6 +168,39 @@ export function playCard(run, character, uid, targetId, partId = null) {
   const dest = def.type === 'power' ? 'powers' : def.exhaust ? 'exhaust' : 'discard';
   c.piles[dest].push(uid);
   emit(ctx, 'card:moved', { uid, to: dest });
+  return { ok: true, events: ctx.ev };
+}
+
+// ------------------------------------------------------------------ consumables (Phase 05)
+/** Pure validation of a consumable use in combat (same rules for tap and drag). */
+export function validateConsumable(run, uid, targetId = null, partId = null) {
+  const c = run.combat;
+  if (!c || c.status !== 'active') return { ok: false, reason: 'no_combat' };
+  if (c.phase !== 'player') return { ok: false, reason: 'not_your_turn' };
+  const use = consumableUse(run, uid);
+  if (!use || itemLocation(run, uid)?.where !== 'consumables') return { ok: false, reason: 'not_usable' };
+  if (use.target === 'part') {
+    if (!partId) return { ok: false, reason: 'needs_part' };
+    const f = findPart(c, partId);
+    if (!f || !partTargetable(c, partId)) return { ok: false, reason: 'invalid_target' };
+    return { ok: true, use, enemyUid: f.enemy.uid };
+  }
+  if (use.target === 'enemy') {
+    const e = enemyByUid(c, targetId);
+    if (!e || !e.alive) return { ok: false, reason: 'needs_target' };
+    return { ok: true, use, enemyUid: e.uid };
+  }
+  if (targetId || partId) return { ok: false, reason: 'no_target_needed' };
+  return { ok: true, use, enemyUid: null };
+}
+export function useConsumable(run, character, uid, targetId = null, partId = null) {
+  const v = validateConsumable(run, uid, targetId, partId);
+  if (!v.ok) return { ok: false, reason: v.reason, events: [] };
+  const ctx = mkCtx(run, character);
+  const defId = run.workshop.items[uid].defId;
+  emit(ctx, 'consumable:used', { uid, defId, target: v.enemyUid, part: partId || null });
+  resolveEffects(ctx, v.use.effects, { id: PLAYER, side: 'player', targetId: v.enemyUid, targetPart: partId || null, consumable: uid });
+  consumeConsumable(run, uid);
   return { ok: true, events: ctx.ev };
 }
 

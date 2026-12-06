@@ -422,7 +422,7 @@ describe('save schema 3 + Phase 02 migration', () => {
     p.run = r2;
     const be = new MemoryBackend();
     await be.set('profile:slotA', JSON.stringify({ magic: 'TFW-SAVE', schema: 2, content: 'p02.1', revision: 7, savedAt: 0, checksum: checksumOf(p), payload: p }));
-    const sm = new SaveManager({ backends: [be], schemaVersion: 4, contentVersion: 't', validatePayload: validateProfile });
+    const sm = new SaveManager({ backends: [be], schemaVersion: 5, contentVersion: 't', validatePayload: validateProfile });
     await sm.init();
     const l = await sm.load();
     expect(l.status).toBe('ok');
@@ -442,7 +442,7 @@ describe('save schema 3 + Phase 02 migration', () => {
   it('same deterministic state hash after a save/load round trip mid-combat', async () => {
     const s = setup('sh_l02', 'HASH');
     const p = createProfile(1); p.run = s.run;
-    const sm = new SaveManager({ backends: [new MemoryBackend()], schemaVersion: 4, contentVersion: 't', validatePayload: validateProfile });
+    const sm = new SaveManager({ backends: [new MemoryBackend()], schemaVersion: 5, contentVersion: 't', validatePayload: validateProfile });
     await sm.init();
     s.c.player.energy = 9;
     s.ctl.dispatch(CMD.PLAY_CARD, { uid: give(s.c, 'tl_pick_seam'), part: s.c.enemies[1].parts[0].pid });
