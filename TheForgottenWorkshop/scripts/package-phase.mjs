@@ -117,8 +117,11 @@ if (!fs.existsSync(brPath)) throw new Error('Run npm run test:browser first');
 const br = JSON.parse(fs.readFileSync(brPath, 'utf8'));
 const seedAudit = JSON.parse(fs.readFileSync(path.join(root, 'tests/output/seed-audit.json'), 'utf8'));
 
+const fcPath = path.join(root, 'tests/output/final_bundle_check.json');
+const finalCheck = fs.existsSync(fcPath) ? JSON.parse(fs.readFileSync(fcPath, 'utf8')) : null;
+
 // 4) phase status
-const allGreen = unit.failed === 0 && vt.status === 0 && br.failed === 0 && cv.status === 0;
+const allGreen = unit.failed === 0 && vt.status === 0 && br.failed === 0 && cv.status === 0 && (!finalCheck || finalCheck.failed === 0);
 const status = {
   phase: manifest0.phase,
   name: PM.name,
@@ -206,7 +209,7 @@ Overall: **${allGreen ? 'ALL AUTOMATED GATES PASSED' : 'FAILURES PRESENT — see
 | \`npm run validate:content\` | ${cv.status} | ${cv.status === 0 ? 'OK' : 'FAILED'} |
 | \`npm run test\` (Vitest ${'4.1.12'}) | ${vt.status} | ${unit.passed} passed / ${unit.failed} failed / ${unit.skipped} skipped of ${unit.total} |
 | \`npm run test:browser\` (Playwright, ${br.browser}) | ${br.failed ? 1 : 0} | ${br.passed} passed / ${br.failed} failed of ${br.total} scenarios · ${br.checks - br.failedChecks}/${br.checks} checks |
-| Physical Android device | — | **NOT RUN** (no device/emulator in this environment) |
+${finalCheck ? `| Final release bundle re-check (\`${finalCheck.filter}\`) | ${finalCheck.failed ? 1 : 0} | ${finalCheck.passed}/${finalCheck.total} scenarios · ${finalCheck.checks - finalCheck.failedChecks}/${finalCheck.checks} checks — ${finalCheck.reason} |\n` : ''}| Physical Android device | — | **NOT RUN** (no device/emulator in this environment) |
 | Real audio listening | — | **NOT RUN** (headless; Web Audio unlock/state only) |
 
 ## 2. Content validation output
