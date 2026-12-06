@@ -11,6 +11,10 @@ import { getEnemyDef } from '../../src/enemies/enemyRegistry.js';
 import { partDef } from '../../src/salvage/partRules.js';
 import { safeState, eventOptionPreview, getEventDef } from '../../src/rooms/roomService.js';
 import { planAdd } from '../../src/inventory/inventoryService.js';
+import { workshopVisit, workshopWorth, useConsumables, healOutside } from './workshopBot.js';
+
+// Phase 05: bots use the Workshop by default; TFW_NO_WORKSHOP=1 reproduces the Phase 04 policy (control).
+const USE_WORKSHOP = !(typeof process !== 'undefined' && process.env?.TFW_NO_WORKSHOP === '1');
 
 export const STRATEGIES = ['body_rush', 'defensive', 'selective_part_break', 'selective_dismantle', 'adaptive_hybrid'];
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -126,6 +130,8 @@ export function fightCombat(ctl, strategy, log) {
   const run = ctl.run;
   let guard = 0;
   while (run.combat && run.combat.status === 'active' && guard++ < 70) {
+    if (USE_WORKSHOP) useConsumables(ctl, strategy, log, { incoming: incoming(run) });
+    if (run.combat.status !== 'active') break;
     let pick, k = 0;
     while (run.combat.status === 'active' && k++ < 12 && (pick = chooseCard(run, strategy, combatMode(run, strategy)))) {
       const r = ctl.dispatch(CMD.PLAY_CARD, { uid: pick.uid, target: pick.target, part: pick.part });
@@ -220,8 +226,13 @@ function handleRoom(ctl, strategy, log, stats) {
       if (r.ok) stats.events[rec.eventId + '.' + scored[0].o.id] = (stats.events[rec.eventId + '.' + scored[0].o.id] || 0) + 1;
     }
   }
-  if (room.kind === 'workshop') { ctl.dispatch(CMD.INTERACT); log.commands.push(['interact']); }
+  if (room.kind === 'workshop') {
+    ctl.dispatch(CMD.INTERACT); log.commands.push(['interact']);
+    if (USE_WORKSHOP) { workshopVisit(ctl, strategy, log, stats); stats.wsSig = invSig(run); }
+  }
 }
+
+const invSig = (run) => run.inventory.slots.map((x) => (x ? `${x.mat}:${x.qty}` : '-')).join('|') + `#${run.deck.length}`;
 
 // ------------------------------------------------------------------ navigation
 function bfs(ctl, from, goal, avoid) {
@@ -286,8 +297,13 @@ function nextTarget(ctl, strategy, stats) {
     const r = pick(combats.filter((x) => (x.tier || 'early') === tier));
     if (r) return r;
   }
+  // Phase 05: detour to a Workshop when the Satchel can buy something worthwhile (and it changed)
+  const wsWorth = USE_WORKSHOP && stats.wsSig !== invSig(run) && workshopWorth(run, strategy);
+  const workshops = topo.rooms.filter((r) => r.kind === 'workshop');
+  if (wsWorth) { const ws = pick(workshops); if (ws && dist(ws) <= 7) return ws; }
   const extra = pick(want);
   if (extra) return extra;
+  if (wsWorth) { const ws = pick(workshops); if (ws) return ws; }
   if (!prog.eliteDone) return topo.rooms.find((r) => r.id === prog.eliteRoom);
   if (hpPct < 0.75) { const safe = pick(unresolved('safe').filter((r) => safeState(run, r.id).canRest)); if (safe) return safe; }
   return topo.rooms.find((r) => r.id === topo.boss);
@@ -299,7 +315,7 @@ export function playFullRun(seed, strategy) {
   const events = new EventBus();
   const ctl = new GameController({ run, events });
   const log = { seed, strategy, commands: [] };
-  const stats = { combats: [], cardPicks: {}, skips: 0, safeUsed: 0, events: {}, lootLeft: 0, cachePending: 0, discarded: 0, skipRooms: new Set(), bossReachedHp: null, defeatBy: null, reachedBoss: false, reachedElite: false };
+  const stats = { workshopOps: {}, workshopVisits: 0, wsSig: null, combats: [], cardPicks: {}, skips: 0, safeUsed: 0, events: {}, lootLeft: 0, cachePending: 0, discarded: 0, skipRooms: new Set(), bossReachedHp: null, defeatBy: null, reachedBoss: false, reachedElite: false };
   let guard = 0;
   while (run.status === 'active' && !run.ledgers.biomes?.[run.biome] && guard++ < 400) {
     const target = nextTarget(ctl, strategy, stats);
@@ -327,6 +343,7 @@ export function playFullRun(seed, strategy) {
     }
     if (run.status !== 'active') break;
     handleRoom(ctl, strategy, log, stats);
+    if (USE_WORKSHOP) healOutside(ctl, log);
   }
   const inv = run.inventory.slots.filter(Boolean).length;
   log.finalDeck = run.deck.map((c) => ({ ...c }));
@@ -334,5 +351,10 @@ export function playFullRun(seed, strategy) {
     seed, strategy, completed: !!run.ledgers.biomes?.[run.biome], status: run.status, hp: run.player.hp, deck: run.deck.length,
     invUsed: inv, invCap: run.inventory.capacity, quality: { ...run.stats.quality }, materials: Object.values(run.stats.materials || {}).reduce((a, b) => a + b, 0),
     parts: { ...run.stats.parts }, steps: run.stats.steps, ...stats, skipRooms: [...stats.skipRooms], commands: log.commands.length, trace: log,
+    workshop: run.workshop ? {
+      equipped: run.workshop.equipment.filter(Boolean).map((u) => { const it = run.workshop.items[u]; return { defId: it.defId, level: it.level, modules: (it.modules || []).map((m) => run.workshop.items[m].defId) }; }),
+      blueprints: run.workshop.blueprints.length, stats: { ...run.workshop.stats }, upgradedCards: run.deck.filter((c) => c.upgrade > 0).length, boundCards: run.deck.filter((c) => c.bound).length,
+      maxHp: run.player.maxHp, invCap: run.inventory.capacity,
+    } : null,
   };
 }

@@ -104,7 +104,7 @@
       },
       {
        "kind": "maxHp",
-       "amount": 4
+       "amount": 3
       }
      ]
     },
@@ -116,7 +116,7 @@
       },
       {
        "kind": "maxHp",
-       "amount": 8
+       "amount": 5
       }
      ]
     },
@@ -128,7 +128,7 @@
       },
       {
        "kind": "maxHp",
-       "amount": 8
+       "amount": 6
       }
      ]
     }
@@ -1065,7 +1065,15 @@
      "effects": [
       {
        "kind": "maxHp",
-       "amount": 6
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 7
       }
      ]
     },
@@ -1074,14 +1082,6 @@
       {
        "kind": "maxHp",
        "amount": 10
-      }
-     ]
-    },
-    {
-     "effects": [
-      {
-       "kind": "maxHp",
-       "amount": 14
       }
      ]
     }

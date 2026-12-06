@@ -154,13 +154,13 @@ describe('Equipment, modules, upgrades, dismantle, repair', () => {
     const s = setup();
     s.run.workshop.blueprints.push('bp_cm_padded_vest');
     const vest = crafted(s, 'rc_cm_padded_vest', [{ mat: 'stuffing_damaged', qty: 3 }, { mat: 'cloth_damaged', qty: 1 }]);
-    expect(s.run.player.maxHp).toBe(86);
+    expect(s.run.player.maxHp).toBe(84);
     expect(s.run.player.hp).toBe(80);
-    s.run.player.hp = 86;
+    s.run.player.hp = 84;
     expect(W(s.ctl, 'unequip', { uid: vest }).ok).toBe(true);
     expect(s.run.player).toMatchObject({ hp: 80, maxHp: 80 });
     expect(W(s.ctl, 'equip', { uid: vest }).ok).toBe(true);
-    expect(s.run.player).toMatchObject({ hp: 80, maxHp: 86 });
+    expect(s.run.player).toMatchObject({ hp: 80, maxHp: 84 });
   });
   it('modules: incompatible rejected, unique counted once, install/uninstall loops never stack', () => {
     const s = setup();
@@ -201,7 +201,7 @@ describe('Equipment, modules, upgrades, dismantle, repair', () => {
     const count = () => s.run.deck.filter((c) => c.defId === 'cr_prickle_guard').length;
     expect(count()).toBe(1);
     for (let i = 0; i < 4; i++) { W(s.ctl, 'unequip', { uid: br }); expect(count()).toBe(0); W(s.ctl, 'equip', { uid: br }); expect(count()).toBe(1); }
-    give(s.run, [{ mat: 'cloth_intact', qty: 1 }]);
+    give(s.run, [{ mat: 'cloth_intact', qty: 1 }, { mat: 'cloth_damaged', qty: 1 }]);
     expect(W(s.ctl, 'card_upgrade', { card: cardUid }).ok).toBe(true);
     W(s.ctl, 'unequip', { uid: br }); W(s.ctl, 'equip', { uid: br });
     expect(s.run.deck.find((c) => c.uid === cardUid).upgrade).toBe(1);

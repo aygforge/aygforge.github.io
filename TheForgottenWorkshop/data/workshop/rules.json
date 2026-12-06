@@ -126,14 +126,14 @@
     [
      "affinity",
      "damaged",
-     1
+     2
     ]
    ],
    "common": [
     [
      "affinity",
      "damaged",
-     2
+     3
     ]
    ],
    "uncommon": [
@@ -145,7 +145,7 @@
     [
      "affinity",
      "damaged",
-     1
+     2
     ]
    ],
    "rare": [
@@ -153,12 +153,22 @@
      "affinity",
      "intact",
      2
+    ],
+    [
+     "affinity",
+     "damaged",
+     1
     ]
    ],
    "crafted": [
     [
      "affinity",
      "intact",
+     1
+    ],
+    [
+     "affinity",
+     "damaged",
      1
     ]
    ]
