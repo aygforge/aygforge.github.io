@@ -66,7 +66,7 @@ export function offerCombatReward(run, character, sourceId) {
   const bundle = loot.lines.length ? normalizeBundle(loot.lines.flatMap((l) => l.items)) : [];
   const record = {
     id, kind: 'combat', sourceId, context, state: 'offered', revision: 1,
-    options: rollCardOffer(run.seed, sourceId, character.rewardPool, ctxReward?.cards || 3, ctxReward?.rarityWeights || RARITY_WEIGHT), selected: null,
+    options: rollCardOffer(run.seed, sourceId, character.rewardPools || character.rewardPool, ctxReward?.cards || 3, ctxReward?.rarityWeights || RARITY_WEIGHT), selected: null,
     materials: { id: `${id}:materials`, state: bundle.length ? 'offered' : 'none', bundle, lines: loot.lines },
     completion: ctxReward?.completionFlag ? { flag: ctxReward.completionFlag, next: ctxReward.next } : null,
     blueprints: context === 'elite' ? discoverBlueprints(run, 'eliteVictory', sourceId).found : [],

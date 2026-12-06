@@ -11,11 +11,15 @@ describe('A. Phase 03 stabilization', () => {
     expect(out).not.toMatch(/dep-scan|Request is outdated|Failed to scan/);
   }, 60000);
   it('card accounting separates collectible, starter, reward-eligible, status/curse, tokens and upgrade variants', () => {
+    // Phase 06: 210 unique base CardDefs (50/50/50/20/30/10); tokens and upgrade variants never counted
     const a = accountCards();
-    expect(a.collectibleTailor + a.crafted + a.statusCurse + a.tokens).toBe(a.baseDefs);
-    expect(a.rewardEligible).toBe(a.collectibleTailor - a.starterDefinitions);
-    expect(a.starterDeckInstances).toBe(10);
-    expect(a.upgradeVariants).toBeLessThanOrEqual(a.baseDefs); // variants are patches, never extra cards
+    expect(a.unique210).toBe(210);
+    expect(a.byCategory).toEqual({ tailor: 50, clockmaker: 50, carver: 50, common: 20, crafted: 30, statusCurseSpecial: 10 });
+    expect(a.unique210 + a.tokens).toBe(a.baseDefs);
+    expect(a.tokenIds).toEqual(['sp_scrap_patch']);
+    expect(a.starterDeckInstances).toEqual({ tailor: 10, clockmaker: 10, carver: 10 });
+    expect(a.upgradeVariants).toBeLessThanOrEqual(a.unique210); // variants are patches, never extra cards
+    expect(a.unreachable).toEqual([]);
     expect(validateContent().cardAccounting).toEqual(a);
   });
 });
@@ -587,8 +591,9 @@ describe('F. Storage Halls events', () => {
         expect(run.player.hp).toBe(50 - pv.hpLoss + pv.heal);
         const tot = {}; for (const s of run.inventory.slots) if (s) tot[s.mat] = (tot[s.mat] || 0) + s.qty;
         expect(tot).toEqual(Object.fromEntries(pv.materials.map((m) => [m.mat, m.qty])));
-        expect(run.deck.length).toBe(deck0 + (pv.card ? 1 : 0));
-        if (pv.card) expect(run.deck.at(-1).defId).toBe(pv.card);
+        expect(run.deck.length).toBe(deck0 + (pv.card ? 1 : 0) + (pv.curse ? 1 : 0));
+        if (pv.card) expect(run.deck.some((x) => x.defId === pv.card)).toBe(true);
+        if (pv.curse) expect(run.deck.at(-1).defId).toBe(pv.curse);
       }
     }
   });

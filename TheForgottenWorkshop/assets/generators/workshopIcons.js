@@ -5,6 +5,8 @@ import { makeCanvas, smoothPath, polyPath, ellipsePath, rectPath, paint, strokeL
 import { MOTIFS } from './cardArt.js';
 
 const { scissors, needle, spool, patch, doll, slash, sparkle, bolt } = MOTIFS;
+const M = MOTIFS; // Phase 06 artisan motifs (gear, spring, clock, key, chisel, mallet, plank, notch, whet, shield, burst, punchCard)
+const rng6 = (id) => artRng('ws6' + id);
 const P = (pts) => smoothPath(pts);
 const gear = (c, x, y, r, col = '#c8a050', teeth = 10) => {
   const pts = [];
@@ -46,6 +48,38 @@ const PRODUCTS = {
   prod_plank: (c) => { wood(c, 20, 14, 60, 74, '#a8784a', 'pk'); strokeLine(c, [[20, 40], [80, 40]], INK, 1.4); strokeLine(c, [[20, 64], [80, 64]], INK, 1.4); for (const [x, y] of [[26, 22], [74, 22], [26, 80], [74, 80]]) dot(c, x, y, 2.2, '#5a6470'); },
   prod_spring: (c) => { const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push([50 + Math.cos(t * Math.PI * 12) * 20, 16 + t * 70]); } strokeLine(c, pts, INK, 4, true); strokeLine(c, pts, '#c8a050', 2.4, true); sparkle(c, 82, 20, 6); },
   prod_oilcan: (c) => { paint(c, P([[22, 86], [24, 50], [40, 40], [62, 40], [76, 50], [78, 86]]), '#b8463a', { lw: 2, light: 0.4 }); paint(c, polyPath([[60, 44], [92, 14], [94, 18], [66, 50]]), '#9aa4ae', { lw: 1.3 }); paint(c, P([[94, 20], [96, 26], [92, 28]]), '#3a2a1a', { lw: 1 }); },
+  // ---- Phase 06 · Clockmaker products
+  prod_clock_scissors: (c) => { scissors(c, 46, 56, 1.5, 0.55, 0.36, '#9aa4ae'); M.gear(c, 50, 52, 9, '#c8a050', 10, 0.2); },
+  prod_winder: (c) => { M.key(c, 50, 50, 2.2, -0.7); M.spring(c, 74, 74, 14, 20, '#c8a050', 4); },
+  prod_temporal: (c) => { M.clock(c, 46, 46, 22, 10, 2); M.spring(c, 78, 76, 12, 18, '#9aa4ae', 5); sparkle(c, 82, 18, 6, '#9ad0ff'); },
+  prod_escapement: (c) => { M.shield(c, 50, 52, 2.0, '#4a5a6a'); M.gear(c, 50, 52, 11, '#c8a050', 12, 0.1); },
+  prod_cog_shield: (c) => { M.gear(c, 50, 52, 30, '#7a7e86', 14, 0.15); paint(c, ellipsePath(50, 52, 14, 14), '#c8a050', { lw: 1.4, light: 0.5 }); },
+  prod_card_case: (c) => { paint(c, rectPath(18, 24, 64, 56, 5), '#5a3a28', { lw: 2 }); M.punchCard(c, 26, 32, 48, 30, rng6('case')); paint(c, rectPath(18, 66, 64, 14, 3), '#7a5a3a', { lw: 1.4 }); },
+  prod_mainspring: (c) => { M.spring(c, 50, 50, 30, 64, '#c8a050', 7); sparkle(c, 82, 18, 7); },
+  prod_chime: (c) => { paint(c, P([[30, 76], [34, 40], [50, 22], [66, 40], [70, 76]]), '#c8a050', { lw: 2, light: 0.55 }); paint(c, rectPath(26, 74, 48, 8, 3), '#a8803a', { lw: 1.4 }); dot(c, 50, 86, 4, '#7a5a2a'); strokeLine(c, [[50, 22], [50, 10]], '#5a3a18', 2); },
+  prod_balance_wheel: (c) => { paint(c, ellipsePath(50, 50, 30, 30), 'rgba(0,0,0,0)', { lw: 3 }); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; strokeLine(c, [[50, 50], [50 + Math.cos(a) * 30, 50 + Math.sin(a) * 30]], '#c8a050', 2.4); } paint(c, ellipsePath(50, 50, 7, 7), '#c8a050', { lw: 1.4 }); },
+  prod_wrench: (c) => { paint(c, polyPath([[30, 76], [64, 40], [70, 46], [36, 82]]), '#9aa4ae', { lw: 1.8, light: 0.5 }); paint(c, P([[58, 22], [78, 18], [84, 32], [76, 42], [66, 36], [62, 30]]), '#9aa4ae', { lw: 1.8, light: 0.5 }); M.gear(c, 28, 30, 9, '#c8a050', 8, 0.3); },
+  prod_tick_counter: (c) => { paint(c, rectPath(20, 30, 60, 40, 6), '#3a3020', { lw: 2 }); for (let i = 0; i < 3; i++) paint(c, rectPath(26 + i * 18, 38, 14, 24, 2), '#e8dcbc', { lw: 1.2 }); M.gear(c, 80, 78, 10, '#c8a050', 9, 0); },
+  prod_greaves: (c) => { for (const x of [36, 64]) paint(c, P([[x - 10, 20], [x + 10, 20], [x + 12, 70], [x + 4, 86], [x - 8, 86], [x - 12, 70]]), '#7a7e86', { lw: 1.8, light: 0.45 }); M.gear(c, 36, 46, 6, '#c8a050', 8); M.gear(c, 64, 46, 6, '#c8a050', 8); },
+  prod_reservoir: (c) => { paint(c, P([[36, 30], [64, 30], [72, 50], [70, 84], [30, 84], [28, 50]]), '#5a6a3a', { lw: 2, light: 0.4 }); paint(c, rectPath(42, 18, 16, 14, 2), '#c8a050', { lw: 1.4 }); dot(c, 50, 62, 7, 'rgba(240,200,90,0.85)'); },
+  prod_pendulum: (c) => { strokeLine(c, [[50, 10], [60, 70]], '#c8a050', 2.4); paint(c, ellipsePath(62, 76, 12, 12), '#c8a050', { lw: 1.8, light: 0.55 }); M.burst(c, 62, 76, 22, 'rgba(255,220,150,0.6)'); },
+  prod_regulator: (c) => { M.clock(c, 50, 50, 26, 4, 8); M.key(c, 80, 80, 0.8, 0.8); },
+  // ---- Phase 06 · Carver products
+  prod_chisel: (c) => { M.chisel(c, 50, 50, 2.6, 0.75); sparkle(c, 80, 20, 7); },
+  prod_carving_kit: (c) => { paint(c, rectPath(14, 40, 72, 44, 5), '#5a3a1a', { lw: 2 }); M.chisel(c, 36, 60, 1.2, 1.2); M.mallet(c, 64, 60, 1.0, -0.4); sparkle(c, 82, 22, 8, '#ffd98a'); },
+  prod_gouge: (c) => { for (let i = 0; i < 3; i++) M.chisel(c, 32 + i * 18, 52, 1.4, 0.3 + i * 0.25); },
+  prod_mark_mallet: (c) => { M.mallet(c, 50, 50, 2.2, 0.6); M.notch(c, 24, 80, 1.4); },
+  prod_grain_reader: (c) => { wood(c, 16, 40, 52, 40, '#a8784a', 'grain6'); paint(c, ellipsePath(62, 40, 16, 16), 'rgba(200,230,255,0.5)', { lw: 2 }); strokeLine(c, [[73, 51], [86, 64]], '#5a3a18', 4); },
+  prod_whittle: (c) => { paint(c, polyPath([[24, 74], [70, 28], [76, 32], [34, 80]]), '#c0c6ce', { lw: 1.6, light: 0.5 }); paint(c, rectPath(14, 70, 24, 12, 4), '#7a5a3a', { lw: 1.6 }); for (let i = 0; i < 3; i++) strokeLine(c, [[62 + i * 7, 70], [68 + i * 7, 66], [64 + i * 7, 76]], '#d8b880', 1.4, true); },
+  prod_burnisher: (c) => { paint(c, P([[30, 74], [60, 30], [70, 34], [42, 80]]), '#d8d0b8', { lw: 1.8, light: 0.6 }); paint(c, rectPath(18, 72, 22, 14, 4), '#7a5a3a', { lw: 1.6 }); sparkle(c, 70, 26, 10, '#fff2c8'); },
+  prod_sanding: (c) => { paint(c, rectPath(22, 36, 56, 30, 4), '#a8784a', { lw: 1.8 }); paint(c, rectPath(22, 60, 56, 10, 2), '#d8c090', { lw: 1.2 }); for (let i = 0; i < 14; i++) dot(c, 26 + (i * 3.7) % 50, 63 + (i % 3) * 2, 0.8, '#7a5a3a', false); },
+  prod_veneer: (c) => { M.shield(c, 50, 50, 2.0, '#8a5a2a'); c.save(); c.clip(P([[50, 14], [82, 26], [78, 66], [50, 86], [22, 66], [18, 26]])); woodGrain(c, 18, 14, 64, 72, rng6('veneer'), { lines: 5 }); c.restore(); },
+  prod_stamp: (c) => { paint(c, rectPath(38, 14, 24, 40, 4), '#7a5a3a', { lw: 1.6 }); paint(c, rectPath(28, 52, 44, 16, 3), '#4a3a2a', { lw: 1.6 }); M.notch(c, 50, 80, 1.8); },
+  prod_jig: (c) => { wood(c, 14, 24, 40, 28, '#a8784a', 'jig1'); wood(c, 46, 48, 40, 28, '#9a6a3a', 'jig2'); for (let i = 0; i < 3; i++) paint(c, polyPath([[46 + i * 10, 48], [52 + i * 10, 48], [54 + i * 10, 40], [44 + i * 10, 40]]), '#a8784a', { lw: 1 }); },
+  prod_wax: (c) => { paint(c, P([[30, 40], [70, 40], [74, 80], [26, 80]]), '#d8a040', { lw: 2, light: 0.5 }); paint(c, ellipsePath(50, 40, 20, 6), '#f0c878', { lw: 1.4 }); strokeLine(c, [[50, 34], [50, 18]], '#3a2a1a', 1.6); },
+  prod_heartwood: (c) => { paint(c, P([[50, 84], [24, 56], [24, 34], [38, 24], [50, 32], [62, 24], [76, 34], [76, 56]]), '#8a4a2a', { lw: 2, light: 0.4 }); c.save(); c.clip(P([[50, 84], [24, 56], [24, 34], [38, 24], [50, 32], [62, 24], [76, 34], [76, 56]])); woodGrain(c, 20, 20, 60, 66, rng6('heart'), { lines: 5 }); c.restore(); },
+  prod_lathe: (c) => { paint(c, rectPath(12, 60, 76, 12, 3), '#5a3a1a', { lw: 1.6 }); wood(c, 30, 40, 40, 18, '#c89a6a', 'lathe'); M.gear(c, 20, 48, 9, '#c8a050', 9); strokeLine(c, [[80, 48], [92, 32]], '#9aa4ae', 2.4); },
+  prod_marking_gauge: (c) => { paint(c, rectPath(14, 44, 72, 10, 2), '#a8784a', { lw: 1.6 }); paint(c, rectPath(52, 34, 18, 30, 3), '#7a5a3a', { lw: 1.6 }); for (let i = 0; i < 7; i++) strokeLine(c, [[18 + i * 5, 44], [18 + i * 5, 49]], INK, 0.8); M.notch(c, 30, 74, 1.2); },
 };
 
 // Modules: socket frame + emblem.
@@ -66,6 +100,21 @@ const EMBLEM = {
   thorn_tacks: (c) => { for (let i = 0; i < 5; i++) { const x = 38 + i * 6; paint(c, polyPath([[x - 3, 60], [x + 3, 60], [x, 40]]), '#c0c6ce', { lw: 1 }); } },
   steady_grip: (c) => { paint(c, rectPath(40, 32, 20, 36, 6), '#a8784a', { lw: 1.6 }); for (let y = 38; y < 66; y += 6) strokeLine(c, [[40, y], [60, y + 3]], '#5a3a18', 1.2); sparkle(c, 66, 32, 4, '#ffd98a'); },
   pattern_notes: (c) => { paint(c, polyPath([[36, 34], [64, 36], [62, 66], [34, 64]]), '#d8c8a0', { lw: 1.4 }); for (let i = 0; i < 4; i++) strokeLine(c, [[40, 42 + i * 6], [58, 43 + i * 6]], '#5a3a3a', 1); },
+  // ---- Phase 06 emblems
+  wind_key: (c) => M.key(c, 50, 50, 1.0, -0.6),
+  escapement_pin: (c) => { M.gear(c, 50, 50, 14, '#c8a050', 12, 0.2); strokeLine(c, [[42, 66], [58, 34]], '#9aa4ae', 2.4); },
+  cog_tooth: (c) => M.gear(c, 50, 50, 16, '#9aa4ae', 8, 0),
+  chime_spring: (c) => M.spring(c, 50, 50, 14, 30, '#c8a050', 5),
+  tick_regulator: (c) => M.clock(c, 50, 50, 15, 3, 0),
+  oil_seal: (c) => { paint(c, P([[50, 32], [62, 52], [58, 64], [50, 68], [42, 64], [38, 52]]), '#d8a040', { lw: 1.4, light: 0.5 }); },
+  jam_guard: (c) => { M.shield(c, 50, 50, 1.0, '#4a6a8a'); M.gear(c, 50, 50, 6, '#c8a050', 8); },
+  carve_edge: (c) => M.chisel(c, 50, 50, 1.1, 0.7),
+  grain_lens: (c) => { paint(c, ellipsePath(48, 48, 12, 12), 'rgba(200,230,255,0.5)', { lw: 2 }); strokeLine(c, [[56, 56], [64, 64]], '#5a3a18', 3); },
+  wax_coat: (c) => { paint(c, P([[50, 30], [62, 50], [58, 66], [42, 66], [38, 50]]), '#f0c878', { lw: 1.4, light: 0.6 }); sparkle(c, 64, 34, 4); },
+  dovetail_lock: (c) => { for (let i = 0; i < 3; i++) paint(c, polyPath([[36 + i * 10, 40], [44 + i * 10, 40], [46 + i * 10, 58], [34 + i * 10, 58]]), '#a8784a', { lw: 1.2 }); },
+  heartwood_inlay: (c) => paint(c, P([[50, 66], [36, 50], [38, 38], [50, 42], [62, 38], [64, 50]]), '#8a4a2a', { lw: 1.4, light: 0.4 }),
+  veneer_layer: (c) => { for (let i = 0; i < 3; i++) paint(c, rectPath(36, 36 + i * 9, 28, 7, 2), ['#c89a6a', '#a8784a', '#8a5a2a'][i], { lw: 1 }); },
+  mark_stamp: (c) => M.notch(c, 50, 52, 2.2),
 };
 const MODULES = Object.fromEntries(Object.entries(EMBLEM).map(([k, f]) => [`mod_${k}`, (c) => {
   paint(c, P([[50, 8], [86, 28], [86, 72], [50, 92], [14, 72], [14, 28]]), '#3a2a1a', { lw: 2.2 });

@@ -1,0 +1,1256 @@
+{
+ "pool": "clockmaker",
+ "owner": "clockmaker",
+ "cards": [
+  {
+   "id": "ck_gear_strike",
+   "type": "attack",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 6,
+     "type": "mechanical"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 9
+   },
+   "art": "card_ck_gear_strike",
+   "phase": 6
+  },
+  {
+   "id": "ck_brace_spring",
+   "type": "skill",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 5
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 8
+   },
+   "art": "card_ck_brace_spring",
+   "phase": 6
+  },
+  {
+   "id": "ck_wind_key",
+   "type": "skill",
+   "rarity": "starter",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "gainRes",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 3
+   },
+   "art": "card_ck_wind_key",
+   "phase": 6
+  },
+  {
+   "id": "ck_set_timer",
+   "type": "skill",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "program",
+     "delay": 1,
+     "trigger": "turn_start",
+     "fallback": "front",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 11,
+       "type": "mechanical"
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.effects.0.amount": 14
+   },
+   "art": "card_ck_set_timer",
+   "phase": 6
+  },
+  {
+   "id": "ck_spring_release",
+   "type": "attack",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 13,
+     "type": "mechanical"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 17
+   },
+   "art": "card_ck_spring_release",
+   "phase": 6,
+   "resCost": 2
+  },
+  {
+   "id": "ck_loosen_cog",
+   "type": "skill",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "dismantle",
+     "amount": 4
+    },
+    {
+     "op": "loosenPart",
+     "stacks": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 6
+   },
+   "art": "card_ck_loosen_cog",
+   "phase": 6
+  },
+  {
+   "id": "ck_cog_toss",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 4,
+     "type": "mechanical",
+     "hits": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 5
+   },
+   "art": "card_ck_cog_toss",
+   "phase": 6
+  },
+  {
+   "id": "ck_tick_tock",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 5
+    },
+    {
+     "op": "gainRes",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 8
+   },
+   "art": "card_ck_tick_tock",
+   "phase": 6
+  },
+  {
+   "id": "ck_ratchet",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 7,
+     "type": "mechanical"
+    },
+    {
+     "op": "gainRes",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 10
+   },
+   "art": "card_ck_ratchet",
+   "phase": 6
+  },
+  {
+   "id": "ck_overwind",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "gainRes",
+     "amount": 3
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 2
+   },
+   "art": "card_ck_overwind",
+   "phase": 6
+  },
+  {
+   "id": "ck_delayed_hammer",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "program",
+     "delay": 1,
+     "trigger": "turn_start",
+     "fallback": "front",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 16,
+       "type": "impact"
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.effects.0.amount": 20
+   },
+   "art": "card_ck_delayed_hammer",
+   "phase": 6
+  },
+  {
+   "id": "ck_alarm_bell",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "program",
+     "delay": 1,
+     "trigger": "turn_end",
+     "fallback": "fizzle",
+     "effects": [
+      {
+       "op": "block",
+       "amount": 11
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.effects.0.amount": 15
+   },
+   "art": "card_ck_alarm_bell",
+   "phase": 6
+  },
+  {
+   "id": "ck_calibrate",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 0,
+   "target": "part",
+   "effects": [
+    {
+     "op": "exposePart"
+    },
+    {
+     "op": "gainRes",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "gainRes",
+      "amount": 1
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "art": "card_ck_calibrate",
+   "phase": 6
+  },
+  {
+   "id": "ck_escapement",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 8,
+     "type": "mechanical"
+    },
+    {
+     "op": "if",
+     "cond": {
+      "mechanism": "running"
+     },
+     "then": [
+      {
+       "op": "draw",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 11
+   },
+   "art": "card_ck_escapement",
+   "phase": 6
+  },
+  {
+   "id": "ck_counterweight",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 7
+    },
+    {
+     "op": "if",
+     "cond": {
+      "resMin": 3
+     },
+     "then": [
+      {
+       "op": "block",
+       "amount": 5
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 10
+   },
+   "art": "card_ck_counterweight",
+   "phase": 6
+  },
+  {
+   "id": "ck_quick_release",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 0,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 6,
+     "type": "mechanical"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 9
+   },
+   "art": "card_ck_quick_release",
+   "phase": 6,
+   "resCost": 1
+  },
+  {
+   "id": "ck_oil_the_gears",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "repairMechanism"
+    },
+    {
+     "op": "block",
+     "amount": 6
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 9
+   },
+   "art": "card_ck_oil_the_gears",
+   "phase": 6
+  },
+  {
+   "id": "ck_pendulum_swing",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "all_enemies",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 4,
+     "type": "impact",
+     "target": "all_enemies"
+    },
+    {
+     "op": "block",
+     "amount": 3
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 6
+   },
+   "art": "card_ck_pendulum_swing",
+   "phase": 6
+  },
+  {
+   "id": "ck_spring_trap",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "program",
+     "delay": 1,
+     "trigger": "turn_start",
+     "fallback": "fizzle",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 8,
+       "type": "mechanical"
+      },
+      {
+       "op": "applyStatus",
+       "status": "slack",
+       "stacks": 2
+      }
+     ],
+     "refund": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.effects.0.amount": 11
+   },
+   "art": "card_ck_spring_trap",
+   "phase": 6
+  },
+  {
+   "id": "ck_gear_shield",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 7
+    },
+    {
+     "op": "if",
+     "cond": {
+      "programMin": 1
+     },
+     "then": [
+      {
+       "op": "block",
+       "amount": 4
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 10
+   },
+   "art": "card_ck_gear_shield",
+   "phase": 6
+  },
+  {
+   "id": "ck_pocket_cog",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 9,
+     "type": "mechanical"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 12
+   },
+   "art": "card_ck_pocket_cog",
+   "phase": 6
+  },
+  {
+   "id": "ck_reset_dial",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "cancelProgram",
+     "which": "newest",
+     "refund": 2
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 2
+   },
+   "art": "card_ck_reset_dial",
+   "phase": 6,
+   "requires": {
+    "programMin": 1
+   }
+  },
+  {
+   "id": "ck_chime_strike",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "frayed",
+     "stacks": 1
+    },
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "impact"
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 8
+   },
+   "art": "card_ck_chime_strike",
+   "phase": 6
+  },
+  {
+   "id": "ck_wind_up_punch",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 2,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 12,
+     "type": "mechanical"
+    },
+    {
+     "op": "gainRes",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 16
+   },
+   "art": "card_ck_wind_up_punch",
+   "phase": 6
+  },
+  {
+   "id": "ck_mainspring_burst",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 0,
+     "type": "mechanical",
+     "amountFrom": {
+      "source": "windup",
+      "mult": 4
+     }
+    },
+    {
+     "op": "spendRes",
+     "amount": "all"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.mult": 5
+   },
+   "art": "card_ck_mainspring_burst",
+   "phase": 6,
+   "requires": {
+    "resMin": 1
+   }
+  },
+  {
+   "id": "ck_clockwork_barrage",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "mechanical",
+     "hits": 3
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 6
+   },
+   "art": "card_ck_clockwork_barrage",
+   "phase": 6,
+   "resCost": 2
+  },
+  {
+   "id": "ck_triple_timer",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 2,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "program",
+     "delay": 1,
+     "trigger": "turn_start",
+     "fallback": "front",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 8,
+       "type": "mechanical",
+       "hits": 3
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.effects.0.amount": 10
+   },
+   "art": "card_ck_triple_timer",
+   "phase": 6
+  },
+  {
+   "id": "ck_early_chime",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "triggerProgram",
+     "count": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.count": 2
+   },
+   "art": "card_ck_early_chime",
+   "phase": 6,
+   "requires": {
+    "programMin": 1
+   }
+  },
+  {
+   "id": "ck_fast_forward",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "advanceProgram",
+     "amount": 1
+    },
+    {
+     "op": "block",
+     "amount": 6
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 9
+   },
+   "art": "card_ck_fast_forward",
+   "phase": 6
+  },
+  {
+   "id": "ck_momentum_engine",
+   "type": "power",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "momentum",
+     "stacks": 2,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "effects.0.stacks": 3
+   },
+   "art": "card_ck_momentum_engine",
+   "phase": 6
+  },
+  {
+   "id": "ck_flywheel",
+   "type": "power",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "flywheel",
+     "stacks": 1,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "cost": 0
+   },
+   "art": "card_ck_flywheel",
+   "phase": 6
+  },
+  {
+   "id": "ck_jam_breaker",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "if",
+     "cond": {
+      "mechanism": "jammed"
+     },
+     "then": [
+      {
+       "op": "repairMechanism"
+      },
+      {
+       "op": "damage",
+       "amount": 14,
+       "type": "impact"
+      }
+     ],
+     "else": [
+      {
+       "op": "damage",
+       "amount": 8,
+       "type": "impact"
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.then.1.amount": 18,
+    "effects.0.else.0.amount": 11
+   },
+   "art": "card_ck_jam_breaker",
+   "phase": 6
+  },
+  {
+   "id": "ck_overclock",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "gainEnergy",
+     "amount": 2
+    },
+    {
+     "op": "jamMechanism"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 3
+   },
+   "art": "card_ck_overclock",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "ck_pressure_valve",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 0,
+     "amountFrom": {
+      "source": "windup",
+      "mult": 3
+     }
+    },
+    {
+     "op": "spendRes",
+     "amount": "all"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.mult": 4
+   },
+   "art": "card_ck_pressure_valve",
+   "phase": 6,
+   "requires": {
+    "resMin": 1
+   }
+  },
+  {
+   "id": "ck_precision_gears",
+   "type": "power",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "taut",
+     "stacks": 1,
+     "target": "self"
+    },
+    {
+     "op": "gainRes",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.stacks": 2
+   },
+   "art": "card_ck_precision_gears",
+   "phase": 6
+  },
+  {
+   "id": "ck_scheduled_repair",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "program",
+     "delay": 2,
+     "trigger": "turn_start",
+     "fallback": "fizzle",
+     "effects": [
+      {
+       "op": "heal",
+       "amount": 5
+      },
+      {
+       "op": "repairMechanism"
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.effects.0.amount": 7
+   },
+   "art": "card_ck_scheduled_repair",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "ck_tension_coil",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "slack",
+     "stacks": 2
+    },
+    {
+     "op": "gainRes",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.stacks": 3
+   },
+   "art": "card_ck_tension_coil",
+   "phase": 6
+  },
+  {
+   "id": "ck_sprocket_saw",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 2,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 11,
+     "type": "mechanical"
+    },
+    {
+     "op": "loosenPart",
+     "stacks": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 14
+   },
+   "art": "card_ck_sprocket_saw",
+   "phase": 6
+  },
+  {
+   "id": "ck_counter_mechanism",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 6
+    },
+    {
+     "op": "program",
+     "delay": 1,
+     "trigger": "turn_start",
+     "fallback": "fizzle",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 8,
+       "type": "mechanical",
+       "target": "front_enemy"
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 9
+   },
+   "art": "card_ck_counter_mechanism",
+   "phase": 6
+  },
+  {
+   "id": "ck_mechanical_eye",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 0,
+   "target": "part",
+   "effects": [
+    {
+     "op": "exposePart"
+    },
+    {
+     "op": "program",
+     "delay": 1,
+     "trigger": "turn_start",
+     "fallback": "fizzle",
+     "effects": [
+      {
+       "op": "dismantle",
+       "amount": 5
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.1.effects.0.amount": 7
+   },
+   "art": "card_ck_mechanical_eye",
+   "phase": 6
+  },
+  {
+   "id": "ck_spring_loaded_guard",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 2,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 12
+    },
+    {
+     "op": "gainRes",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 16
+   },
+   "art": "card_ck_spring_loaded_guard",
+   "phase": 6
+  },
+  {
+   "id": "ck_brass_knuckle",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 6,
+     "type": "impact"
+    },
+    {
+     "op": "damage",
+     "amount": 0,
+     "type": "mechanical",
+     "amountFrom": {
+      "source": "program",
+      "mult": 3
+     }
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 9
+   },
+   "art": "card_ck_brass_knuckle",
+   "phase": 6
+  },
+  {
+   "id": "ck_grand_mainspring",
+   "type": "attack",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 0,
+     "type": "mechanical",
+     "amountFrom": {
+      "source": "windup",
+      "mult": 5,
+      "add": 6
+     }
+    },
+    {
+     "op": "spendRes",
+     "amount": "all"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.mult": 6
+   },
+   "art": "card_ck_grand_mainspring",
+   "phase": 6
+  },
+  {
+   "id": "ck_perpetual_motion",
+   "type": "power",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "flywheel",
+     "stacks": 1,
+     "target": "self"
+    },
+    {
+     "op": "applyStatus",
+     "status": "momentum",
+     "stacks": 2,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "cost": 1
+   },
+   "art": "card_ck_perpetual_motion",
+   "phase": 6
+  },
+  {
+   "id": "ck_master_schedule",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "advanceProgram",
+     "amount": 1
+    },
+    {
+     "op": "draw",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "cost": 0
+   },
+   "art": "card_ck_master_schedule",
+   "phase": 6
+  },
+  {
+   "id": "ck_chronometer",
+   "type": "power",
+   "rarity": "rare",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "rhythm",
+     "stacks": 1,
+     "target": "self"
+    },
+    {
+     "op": "applyStatus",
+     "status": "momentum",
+     "stacks": 1,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "cost": 0
+   },
+   "art": "card_ck_chronometer",
+   "phase": 6
+  },
+  {
+   "id": "ck_doomsday_clock",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 3,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "program",
+     "delay": 2,
+     "trigger": "turn_start",
+     "fallback": "front",
+     "effects": [
+      {
+       "op": "damage",
+       "amount": 40,
+       "type": "mechanical"
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.effects.0.amount": 52
+   },
+   "art": "card_ck_doomsday_clock",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "ck_gear_avalanche",
+   "type": "attack",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "all_enemies",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 6,
+     "type": "mechanical",
+     "hits": 2,
+     "target": "all_enemies"
+    },
+    {
+     "op": "addCard",
+     "card": "st_rust_flakes",
+     "pile": "discard",
+     "count": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 8
+   },
+   "art": "card_ck_gear_avalanche",
+   "phase": 6
+  },
+  {
+   "id": "ck_time_stop",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 15
+    },
+    {
+     "op": "energyNextTurn",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 20
+   },
+   "art": "card_ck_time_stop",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "ck_emergency_brake",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 0,
+     "amountFrom": {
+      "source": "windup",
+      "mult": 2,
+      "add": 4
+     }
+    },
+    {
+     "op": "spendRes",
+     "amount": "all"
+    },
+    {
+     "op": "repairMechanism"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.mult": 3
+   },
+   "art": "card_ck_emergency_brake",
+   "phase": 6
+  }
+ ]
+}

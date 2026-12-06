@@ -3,18 +3,26 @@
 import { h } from './dom.js';
 
 export class HandsView {
-  constructor(layer, canvases) {
+  constructor(layer, canvases, charId = 'tailor') {
     this.layer = layer;
+    this.setCanvases(canvases, charId);
+    this.t = 0;
+    this.visible = true;
+    this.recoilT = 0;
+    this.recoilKind = null;
+  }
+  /** Swap the hand art (Phase 06: each artisan has their own hands/tools). */
+  setCanvases(canvases, charId = 'tailor') {
+    if (this.charId === charId && this.left === canvases.left) return;
+    this.left?.remove(); this.right?.remove();
+    this.charId = charId;
     this.left = canvases.left; this.right = canvases.right;
     this.left.className = 'hand left';
     this.right.className = 'hand right';
     this.left.setAttribute('aria-hidden', 'true');
     this.right.setAttribute('aria-hidden', 'true');
-    layer.append(this.left, this.right);
-    this.t = 0;
-    this.visible = true;
-    this.recoilT = 0;
-    this.recoilKind = null;
+    this.layer.dataset.character = charId;
+    this.layer.append(this.left, this.right);
   }
   /** Short presentation-only hand reaction: 'attack' (scissors thrust), 'cast' (spool lift), 'hit' (both jolt). */
   recoil(kind) { this.recoilKind = kind; this.recoilT = 1; }

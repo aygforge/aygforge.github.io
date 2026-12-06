@@ -7,7 +7,7 @@ import { createRun } from '../../src/core/runState.js';
 import legacy from '../fixtures/save_schema0.json';
 
 const mk = async (backend = new MemoryBackend()) => {
-  const sm = new SaveManager({ backends: [backend], schemaVersion: 5, contentVersion: 'test', validatePayload: validateProfile });
+  const sm = new SaveManager({ backends: [backend], schemaVersion: 6, contentVersion: 'test', validatePayload: validateProfile });
   await sm.init();
   return sm;
 };
@@ -22,7 +22,7 @@ describe('SaveManager A/B', () => {
     const r3 = await sm.save(p);
     expect([r1.slot, r2.slot, r3.slot]).toEqual(['slotA', 'slotB', 'slotA']);
     expect([r1.revision, r2.revision, r3.revision]).toEqual([1, 2, 3]);
-    const sm2 = new SaveManager({ backends: [sm.backend], schemaVersion: 5, contentVersion: 'test', validatePayload: validateProfile });
+    const sm2 = new SaveManager({ backends: [sm.backend], schemaVersion: 6, contentVersion: 'test', validatePayload: validateProfile });
     await sm2.init();
     const l = await sm2.load();
     expect(l.status).toBe('ok');
@@ -119,7 +119,7 @@ describe('SaveManager A/B', () => {
     expect(l.payload.materials.ornament).toBe(3);
     expect(l.payload.materials.decoration).toBeUndefined();
     expect(validateProfile(l.payload)).toEqual([]);
-    expect(() => migratePayload({}, 0, 6)).toThrow(/No migration/); // beyond the newest schema (5) there is no step
+    expect(() => migratePayload({}, 0, 7)).toThrow(/No migration/); // beyond the newest schema (6) there is no step
   });
 
   it('localStorage backend + probe work with a Storage-like object', async () => {
@@ -129,7 +129,7 @@ describe('SaveManager A/B', () => {
     expect(await probeBackend(be)).toBe(true);
     const broken = new LocalStorageBackend({ getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem: () => {} });
     expect(await probeBackend(broken)).toBe(false);
-    const sm = new SaveManager({ backends: [broken, be], schemaVersion: 5, contentVersion: 't', validatePayload: validateProfile });
+    const sm = new SaveManager({ backends: [broken, be], schemaVersion: 6, contentVersion: 't', validatePayload: validateProfile });
     const st = await sm.init();
     expect(st.backend).toBe('localStorage');
   });
@@ -151,7 +151,7 @@ describe('Phase 01 -> Phase 02 save migration (real exported Phase 01 save)', ()
     expect(r.ok).toBe(true);
     expect(r.migratedFrom).toBe(1);
     const run = r.payload.run;
-    expect(run.v).toBe(5); // Phase 05: schema 5 (migrations chain through 4->5)
+    expect(run.v).toBe(6); // Phase 06: schema 6 (migrations chain through 5->6)
     expect(run.inventory.capacity).toBe(8);
     expect(run.inventory.slots.every((x) => x === null)).toBe(true);
     expect(run.pendingLoot).toEqual([]);
@@ -186,7 +186,7 @@ describe('Phase 02 -> Phase 03 save migration (real exports produced by the v0.2
     expect(r.ok).toBe(true);
     expect(r.migratedFrom).toBe(2);
     const run = r.payload.run, old = env.payload.run.combat, c = run.combat;
-    expect(run.v).toBe(5); // Phase 05: schema 5 (migrations chain through 4->5)
+    expect(run.v).toBe(6); // Phase 06: schema 6 (migrations chain through 5->6)
     expect(c.piles).toEqual(old.piles); // nothing re-dealt or refilled
     expect(c.enemies.map((e) => [e.uid, e.hp, e.block, e.intent?.moveId])).toEqual(old.enemies.map((e) => [e.uid, e.hp, e.block, e.intent?.moveId]));
     expect(c.player.nextTurn).toEqual({ draw: 0, energy: 0 });

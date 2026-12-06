@@ -2,14 +2,15 @@
 // New mechanics are added as opcodes here (never as name-based branches elsewhere).
 // Every mutation emits a domain event; presentation replays events and never computes results.
 import { emit, actor, PLAYER, livingEnemies, livingHelpers, drawCards, withRng, nextUid } from './combatState.js';
-import { addStatus, attackDamage, stacks, getStatusDef } from './statusRules.js';
+import { addStatus, attackDamage, stacks, getStatusDef, scaleEffects, statusHooks } from './statusRules.js';
+import { resId, resValue, changeRes, scheduleProgram, triggerProgramEarly, tickProgram, cancelProgram, repairMechanism, jamMechanism, mechanismState, markPart, clearMarks, partMarks, markParams } from '../characters/characterRules.js';
 import { getCardDef, energyCost } from '../cards/cardRegistry.js';
 import { findPart, partDef, partDamageAmount, dismantleAmount, bodyDamageTakenMult, isMoveDisabled, activeModifiers } from '../salvage/partRules.js';
 import { planIntent } from './enemyAI.js';
 import { changeResource, clampResources, createEnemyActor, livingSupports, supportCap, nextSummon, checkPhase, isPrimary, condHolds, ensureActorState } from './actorRules.js';
 import { getEnemyDef, getMove } from '../enemies/enemyRegistry.js';
 import { effectiveMoveEffects } from '../salvage/partRules.js';
-import { bodyDamageBonus, partDamageBonus, weakHitBonus, dismantleBonus, blockBonus, helperDamageBonus, helperMaxHpBonus } from '../workshop/equipmentRules.js';
+import { bodyDamageBonus, partDamageBonus, weakHitBonus, dismantleBonus, blockBonus, helperDamageBonus, helperMaxHpBonus, keenBonus, programDamageBonus, markDamageBonus } from '../workshop/equipmentRules.js';
 
 /**
  * @param ctx { run, combat, ev, character }
@@ -60,13 +61,15 @@ function resolveOne(ctx, eff, src) {
     case 'damage': {
       const fallback = sourceIsPlayerSide(src) ? 'enemy' : 'player';
       const ids = targetsFor(ctx, eff, src, fallback);
-      let base = eff.amount;
-      if (eff.amountFrom?.source === 'thread') base = c.player.thread * eff.amountFrom.mult;
+      let base = eff.amountFrom ? amountFrom(ctx, eff.amountFrom, src) : eff.amount;
       const hits = eff.hits || 1;
       const dtype = eff.type || 'neutral';
+      // Phase 06: programmed payloads gain Momentum (+ equipment) per hit.
+      if (src.programmed) base += stacks(c.player.statuses, 'momentum') * getStatusDef('momentum').params.programDamagePerStack + programDamageBonus(ctx);
       // A card aimed at a part routes its (untargeted) damage effects to that part's durability only.
       if (!eff.target && src.targetPart) {
-        const pb = src.id === PLAYER && src.cardUid ? partDamageBonus(ctx, dtype) : 0; // crafted equipment (Phase 05)
+        let pb = src.id === PLAYER && src.cardUid ? partDamageBonus(ctx, dtype) : 0; // crafted equipment (Phase 05)
+        if (eff.keen && src.id === PLAYER) pb += keenAmount(ctx); // Sharpness: eligible (Keen) part hits only
         for (let h = 0; h < hits; h++) { if (c.status !== 'active') return; partHit(ctx, src, src.targetPart, base + pb, dtype); }
         return;
       }
@@ -87,22 +90,47 @@ function resolveOne(ctx, eff, src) {
       for (const id of targetsFor(ctx, eff, src, 'self')) {
         const a = actor(ctx, id);
         if (!a.alive) continue;
-        const amount = eff.amount + (id === PLAYER && src.id === PLAYER && src.cardUid ? blockBonus(ctx) : 0);
+        const amount = (eff.amountFrom ? amountFrom(ctx, eff.amountFrom, src) : eff.amount) + (id === PLAYER && src.id === PLAYER && src.cardUid ? blockBonus(ctx) : 0);
         a.block += amount;
         emit(ctx, 'block:gained', { target: id, amount, blockAfter: a.block });
       }
       return;
     }
-    case 'gainThread': {
-      const before = c.player.thread;
-      c.player.thread = Math.min(c.rules.threadMax, c.player.thread + eff.amount);
-      emit(ctx, 'thread:changed', { delta: c.player.thread - before, thread: c.player.thread });
+    // Thread ops are the Tailor's names for the generic resource ops (kept: stable card data).
+    case 'gainThread': changeRes(ctx, 'thread', eff.amount); return;
+    case 'spendThread': changeRes(ctx, 'thread', -(eff.amount === 'all' ? resValue(c, 'thread') : Math.min(eff.amount, resValue(c, 'thread')))); return;
+    case 'gainRes': {
+      const id = eff.res || resId(c);
+      if (id !== resId(c)) return; // another character's resource: no effect (never converted)
+      changeRes(ctx, id, eff.amount);
       return;
     }
-    case 'spendThread': {
-      const n = eff.amount === 'all' ? c.player.thread : Math.min(eff.amount, c.player.thread);
-      c.player.thread -= n;
-      emit(ctx, 'thread:changed', { delta: -n, thread: c.player.thread });
+    case 'spendRes': {
+      const id = eff.res || resId(c);
+      if (id !== resId(c)) return;
+      changeRes(ctx, id, -(eff.amount === 'all' ? resValue(c, id) : Math.min(eff.amount, resValue(c, id))));
+      return;
+    }
+    // ---------------------------------------------------------- Clockmaker (Phase 06)
+    case 'program': scheduleProgram(ctx, eff, src); return;
+    case 'triggerProgram': triggerProgramEarly(ctx, eff.count || 1, resolveEffects); return;
+    case 'advanceProgram': tickProgram(ctx, 'any', resolveEffects, eff.amount || 1); return;
+    case 'cancelProgram': cancelProgram(ctx, eff.which || 'newest', eff.refund || 0); return;
+    case 'repairMechanism': repairMechanism(ctx, 'card'); return;
+    case 'jamMechanism': jamMechanism(ctx, 'card'); return;
+    // ---------------------------------------------------------- Carver (Phase 06)
+    case 'markPart': {
+      if (eff.scope === 'enemy') {
+        const f = src.targetPart ? findPart(c, src.targetPart) : null;
+        const e = f ? f.enemy : src.targetId ? actor(ctx, src.targetId) : null;
+        if (e?.alive) for (const p of e.parts || []) if (p.state !== 'removed') markPart(ctx, p.pid, eff.stacks);
+      } else if (src.targetPart) markPart(ctx, src.targetPart, eff.stacks);
+      return;
+    }
+    case 'clearMarks': { if (src.targetPart) clearMarks(ctx, src.targetPart, 'consumed'); return; }
+    // ---------------------------------------------------------- Tailor (Phase 06)
+    case 'blockHelper': {
+      for (const h of livingHelpers(c)) { h.block = (h.block || 0) + eff.amount; emit(ctx, 'block:gained', { target: h.uid, amount: eff.amount, blockAfter: h.block }); }
       return;
     }
     case 'draw': drawCards(ctx, eff.amount); return;
@@ -188,7 +216,14 @@ function resolveOne(ctx, eff, src) {
       return;
     }
     // ---------------------------------------------------------- parts (Phase 03)
-    case 'dismantle': { if (src.targetPart) dismantlePart(ctx, src.targetPart, eff.amount + (src.id === PLAYER && src.cardUid ? dismantleBonus(ctx) : 0)); return; }
+    case 'dismantle': {
+      if (!src.targetPart) return;
+      let n = (eff.amountFrom ? amountFrom(ctx, eff.amountFrom, src) : eff.amount) + (src.id === PLAYER && src.cardUid ? dismantleBonus(ctx) : 0);
+      if (src.id === PLAYER) n += stacks(c.player.statuses, 'steady_hand') * getStatusDef('steady_hand').params.dismantlePerStack;
+      if (eff.keen && src.id === PLAYER) n += keenAmount(ctx);
+      dismantlePart(ctx, src.targetPart, n);
+      return;
+    }
     case 'exposePart': {
       const f = src.targetPart && findPart(c, src.targetPart);
       if (f && f.part.state !== 'removed' && !f.part.exposed) { f.part.exposed = true; emit(ctx, 'part:exposed', { pid: f.part.pid, enemy: f.enemy.uid }); }
@@ -304,7 +339,7 @@ function resolveOne(ctx, eff, src) {
       return;
     }
     case 'if': {
-      const ok = evalCond(ctx, eff.cond);
+      const ok = evalCond(ctx, eff.cond, src);
       resolveEffects(ctx, ok ? eff.then : eff.else || [], src);
       return;
     }
@@ -313,10 +348,55 @@ function resolveOne(ctx, eff, src) {
   }
 }
 
-export function evalCond(ctx, cond) {
-  if (cond.helper !== undefined) return (livingHelpers(ctx.combat).length > 0) === cond.helper;
-  if (cond.threadMin !== undefined) return ctx.combat.player.thread >= cond.threadMin;
+export function evalCond(ctx, cond, src = {}) {
+  const c = ctx.combat;
+  if (cond.helper !== undefined) return (livingHelpers(c).length > 0) === cond.helper;
+  if (cond.threadMin !== undefined) return resValue(c, 'thread') >= cond.threadMin;
+  if (cond.resMin !== undefined) return resValue(c) >= cond.resMin;
+  if (cond.playedMin !== undefined) return (c.player.turnPlays || 0) >= cond.playedMin;
+  if (cond.mechanism !== undefined) return mechanismState(c) === cond.mechanism;
+  if (cond.programMin !== undefined) return (c.player.program?.length || 0) >= cond.programMin;
+  if (cond.marked !== undefined) { const f = src.targetPart && findPart(c, src.targetPart); return (partMarks(f?.part) > 0) === cond.marked; }
+  if (cond.exposed !== undefined) { const f = src.targetPart && findPart(c, src.targetPart); return !!f?.part.exposed === cond.exposed; }
+  if (cond.blockMin !== undefined) return c.player.block >= cond.blockMin;
   throw new Error('Unknown condition ' + JSON.stringify(cond));
+}
+
+/** Phase 06: derived amounts. source = a resource id | played | marks | program | block. */
+export function amountFrom(ctx, from, src = {}) {
+  const c = ctx.combat;
+  let v;
+  switch (from.source) {
+    case 'thread': case 'windup': case 'sharpness': v = resValue(c, from.source); break;
+    case 'played': v = c.player.turnPlays || 0; break;
+    case 'program': v = c.player.program?.length || 0; break;
+    case 'block': v = c.player.block; break;
+    case 'marks': {
+      const f = src.targetPart && findPart(c, src.targetPart);
+      if (f) v = partMarks(f.part);
+      else { const e = src.targetId && c.enemies.find((x) => x.uid === src.targetId); v = e ? (e.parts || []).reduce((n, p) => n + partMarks(p), 0) : 0; }
+      break;
+    }
+    default: throw new Error('Unknown amount source ' + from.source);
+  }
+  return Math.max(0, v * (from.mult ?? 1) + (from.add || 0));
+}
+
+/** Sharpness bonus for a Keen effect: current Sharpness + equipment Keen bonus (when Sharpness > 0). */
+function keenAmount(ctx) {
+  const c = ctx.combat;
+  if (resId(c) !== 'sharpness') return 0;
+  const s = resValue(c, 'sharpness');
+  return s > 0 ? s + keenBonus(ctx) : 0;
+}
+
+/** Status hooks (power statuses): run each hook once with its effects scaled by stacks. */
+export function runStatusHooks(ctx, hook) {
+  for (const s of statusHooks(ctx.combat.player.statuses, hook)) {
+    if (ctx.combat.status !== 'active') return;
+    emit(ctx, 'status:hook', { status: s.id, hook, stacks: s.n });
+    resolveEffects(ctx, scaleEffects(s.def.hooks[hook], s.n), { id: PLAYER, side: 'player', hook: s.id });
+  }
 }
 
 export function helperAct(ctx, h, reason) {
@@ -351,9 +431,13 @@ export function dealAttack(ctx, src, tgt, base, type, meta = {}) {
     const h = livingHelpers(c)[0];
     if (h) {
       const hdef = ctx.character.helpers[h.defId];
-      shared = Math.min(h.hp, Math.floor(rem * hdef.share));
+      // The helper takes its share on its own Block first (Phase 06 helper protection), then HP.
+      const want = Math.floor(rem * hdef.share);
+      const hb = Math.min(h.block || 0, want);
+      if (hb) h.block -= hb;
+      shared = hb + Math.min(h.hp, want - hb);
       if (shared > 0) {
-        h.hp -= shared;
+        h.hp -= shared - hb;
         rem -= shared;
         sharedBy = h.uid;
       }
@@ -458,7 +542,13 @@ export function partHit(ctx, src, pid, base, dmgType) {
   if (!f || !f.enemy.alive || f.part.state === 'removed') return;
   const { part, enemy } = f;
   const attacker = src.id === PLAYER ? actor(ctx, PLAYER) : actor(ctx, src.id);
-  const pre = attackDamage(base, attacker.statuses, {});
+  let pre = attackDamage(base, attacker.statuses, {});
+  // Phase 06: Carve Marks (bound to this PartInstance) and Brittle (on the parent) add flat part damage.
+  if (sourceIsPlayerSide(src)) {
+    const marks = partMarks(part);
+    if (marks) pre += marks * markParams().partDamagePerStack + (src.id === PLAYER ? markDamageBonus(ctx) : 0);
+    if (stacks(enemy.statuses, 'brittle')) pre += getStatusDef('brittle').params.partDamageTakenBonus;
+  }
   const r = partDamageAmount(enemy.defId, part, pre, dmgType);
   const { weak, exposedBonus } = r;
   const amount = r.amount + (weak && src.id === PLAYER && src.cardUid ? weakHitBonus(ctx) : 0);
@@ -488,7 +578,7 @@ export function dismantlePart(ctx, pid, base) {
     emit(ctx, 'part:secure_blocked', { pid, enemy: enemy.uid });
     return;
   }
-  const { amount, exposedBonus } = dismantleAmount(part, base);
+  const { amount, exposedBonus } = dismantleAmount(part, base + partMarks(part) * markParams().dismantlePerStack);
   const wasExposed = part.exposed;
   if (part.exposed) part.exposed = false;
   part.progress = Math.min(part.resistance, part.progress + amount);
@@ -497,6 +587,7 @@ export function dismantlePart(ctx, pid, base) {
     part.state = 'removed';
     part.removedExposed = wasExposed;
     part.exposed = false; part.secured = false;
+    if (partMarks(part)) clearMarks(ctx, pid, 'removed');
     recordSalvage(ctx, enemy, part, 'removed');
     emit(ctx, 'part:removed', { pid, partId: part.partId, enemy: enemy.uid, pristine: wasExposed && !part.everBroken });
     afterPartTransition(ctx, enemy);

@@ -1,6 +1,12 @@
 // Original card illustrations. Each art is composed from shared tailoring motifs on a
 // type-coloured vignette (art window 100x70 units). No text is baked in.
-import { makeCanvas, smoothPath, polyPath, ellipsePath, rectPath, paint, strokeLine, stitches, dot, grain, artRng, INK } from './paint.js';
+import { makeCanvas, smoothPath, polyPath, ellipsePath, rectPath, paint, strokeLine, stitches, dot, grain, artRng, INK, woodGrain } from './paint.js';
+import tailorCards from '../../data/cards/tailor.json';
+import clockmakerCards from '../../data/cards/clockmaker.json';
+import carverCards from '../../data/cards/carver.json';
+import commonCards from '../../data/cards/common.json';
+import specialCards from '../../data/cards/special.json';
+import craftedCards from '../../data/cards/crafted.json';
 
 const P = (pts) => smoothPath(pts);
 const BG = {
@@ -139,18 +145,194 @@ const ARTS = {
   card_cu_moth_eaten: (c) => { patch(c, 50, 44, 66, 30, '#6a5a3a'); for (const [x, y, r] of [[34, 42, 4], [58, 48, 5], [70, 38, 3], [44, 54, 2.5]]) paint(c, ellipsePath(x, y, r, r * 0.8), '#0d140c', { lw: 1, shade: 0 }); paint(c, P([[50, 14], [36, 6], [34, 20], [50, 18], [66, 20], [64, 6]]), '#8a8070', { lw: 1.4 }); strokeLine(c, [[50, 12], [50, 24]], INK, 2); },
 };
 
+// ---------------------------------------------------------------- Phase 06 motifs (Clockmaker / Carver / shared)
+function gearM(ctx, x, y, r, col = '#c8a050', teeth = 10, rot = 0) {
+  const pts = [];
+  for (let i = 0; i < teeth * 2; i++) { const a = rot + (i / (teeth * 2)) * Math.PI * 2; const rr = i % 2 ? r * 0.78 : r; pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+  paint(ctx, polyPath(pts), col, { lw: 1.3, light: 0.45 });
+  paint(ctx, ellipsePath(x, y, r * 0.3, r * 0.3), '#4a2e14', { lw: 1 });
+}
+function springM(ctx, x, y, w, h, col = '#c8a050', turns = 6) {
+  const pts = [];
+  for (let i = 0; i <= turns * 10; i++) { const t = i / (turns * 10); pts.push([x + Math.cos(t * Math.PI * 2 * turns) * w / 2, y - h / 2 + t * h]); }
+  strokeLine(ctx, pts, INK, 3, true); strokeLine(ctx, pts, col, 1.6, true);
+}
+function clockM(ctx, x, y, r, hour = 2, min = 9) {
+  paint(ctx, ellipsePath(x, y, r, r), '#c8a050', { lw: 1.6, light: 0.5 });
+  paint(ctx, ellipsePath(x, y, r * 0.8, r * 0.8), '#efe2c4', { lw: 1 });
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; strokeLine(ctx, [[x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62], [x + Math.cos(a) * r * 0.74, y + Math.sin(a) * r * 0.74]], INK, 0.8); }
+  const ha = (hour / 12) * Math.PI * 2 - Math.PI / 2, ma = (min / 12) * Math.PI * 2 - Math.PI / 2;
+  strokeLine(ctx, [[x, y], [x + Math.cos(ha) * r * 0.4, y + Math.sin(ha) * r * 0.4]], INK, 1.8);
+  strokeLine(ctx, [[x, y], [x + Math.cos(ma) * r * 0.62, y + Math.sin(ma) * r * 0.62]], INK, 1.3);
+  dot(ctx, x, y, 1.4, '#a8342e', false);
+}
+function keyM(ctx, x, y, s, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  paint(ctx, P([[-12, -6], [-4, -8], [-2, 0], [-4, 8], [-12, 6], [-14, 0]]), '#c8a050', { lw: 1.3, light: 0.5 });
+  paint(ctx, ellipsePath(-8, 0, 2.2, 2.2), '#4a2e14', { lw: 0.8, shade: 0 });
+  paint(ctx, rectPath(-2, -1.6, 18, 3.2, 1), '#c8a050', { lw: 1.2, light: 0.5 });
+  paint(ctx, rectPath(12, 1.6, 3, 4, 0.6), '#c8a050', { lw: 1 });
+  ctx.restore();
+}
+function punchCardM(ctx, x, y, w, h, rng) {
+  paint(ctx, rectPath(x, y, w, h, 1.5), '#e8dcbc', { lw: 1.4 });
+  for (let r = 0; r < 3; r++) for (let c = 0; c < Math.floor(w / 6); c++) if (rng.next() < 0.45) paint(ctx, rectPath(x + 3 + c * 6, y + 3 + r * (h - 6) / 3, 3, 3, 0.5), '#2a1a0e', { lw: 0, shade: 0, light: 0 });
+}
+function chiselM(ctx, x, y, s, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  paint(ctx, rectPath(-3, 2, 6, 18, 2), '#9a6a3a', { lw: 1.3 });
+  paint(ctx, polyPath([[-2.4, 2], [2.4, 2], [2.8, -14], [0, -18], [-2.8, -14]]), '#c0c6ce', { lw: 1.2, light: 0.5 });
+  strokeLine(ctx, [[0.6, 0], [1, -14]], 'rgba(255,255,255,0.7)', 0.6);
+  ctx.restore();
+}
+function malletM(ctx, x, y, s, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  paint(ctx, rectPath(-2, -2, 4, 24, 1.5), '#8a5a30', { lw: 1.2 });
+  paint(ctx, rectPath(-11, -12, 22, 11, 2), '#a8784a', { lw: 1.5 });
+  ctx.save(); ctx.clip(rectPath(-11, -12, 22, 11, 2)); woodGrain(ctx, -11, -12, 22, 11, artRng('mallet' + x + y), { lines: 3 }); ctx.restore();
+  ctx.restore();
+}
+function plankM(ctx, x, y, w, h, col, rng) {
+  paint(ctx, rectPath(x, y, w, h, 2), col, { lw: 1.5 });
+  ctx.save(); ctx.clip(rectPath(x, y, w, h, 2)); woodGrain(ctx, x, y, w, h, rng, { lines: 4 }); ctx.restore();
+}
+function notchM(ctx, x, y, s, col = '#f0c878') {
+  strokeLine(ctx, [[x - 4 * s, y - 4 * s], [x, y + 3 * s], [x + 4 * s, y - 4 * s]], INK, 2.6 * s);
+  strokeLine(ctx, [[x - 4 * s, y - 4 * s], [x, y + 3 * s], [x + 4 * s, y - 4 * s]], col, 1.3 * s);
+}
+function whetM(ctx, x, y, s) {
+  paint(ctx, P([[x - 14 * s, y + 4 * s], [x - 10 * s, y - 5 * s], [x + 14 * s, y - 5 * s], [x + 12 * s, y + 5 * s]]), '#6a7480', { lw: 1.4, light: 0.4 });
+  for (let i = 0; i < 4; i++) sparkle(ctx, x - 8 * s + i * 6 * s, y - 8 * s - (i % 2) * 3, 2.4);
+}
+function shieldM(ctx, x, y, s, col) {
+  paint(ctx, P([[x, y - 18 * s], [x + 16 * s, y - 12 * s], [x + 14 * s, y + 8 * s], [x, y + 18 * s], [x - 14 * s, y + 8 * s], [x - 16 * s, y - 12 * s]]), col, { lw: 1.8, light: 0.35 });
+}
+function burstM(ctx, x, y, r, col = 'rgba(255,214,150,0.85)') {
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; strokeLine(ctx, [[x + Math.cos(a) * r * 0.35, y + Math.sin(a) * r * 0.35], [x + Math.cos(a) * r, y + Math.sin(a) * r]], col, 1.6); }
+}
+function cardsFanM(ctx, x, y, n = 3) {
+  for (let i = 0; i < n; i++) { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.35 + i * 0.35); paint(ctx, rectPath(-6, -16, 12, 17, 1.5), '#e9dcbc', { lw: 1.1 }); ctx.restore(); }
+}
+function crossM(ctx, x, y, s, col = '#8ae0a0') { strokeLine(ctx, [[x - 5 * s, y], [x + 5 * s, y]], col, 2.6 * s); strokeLine(ctx, [[x, y - 5 * s], [x, y + 5 * s]], col, 2.6 * s); }
+
+const OWNER_TONE = {
+  clockmaker: { main: '#c8a050', alt: '#9aa4ae', accent: '#a8342e' },
+  carver: { main: '#a8784a', alt: '#6a8a4a', accent: '#f0c878' },
+  tailor: { main: '#c8302a', alt: '#3f6e8a', accent: '#e8c84a' },
+  any: { main: '#8aa0b4', alt: '#b8892e', accent: '#efe2c4' },
+};
+
+/**
+ * Phase 06 semantic composer: the art of every card without a hand-composed entry is DERIVED from
+ * its own data (owner, type, main effect, damage type) and placed with a per-ID seeded RNG, so each
+ * of the new cards gets an individual illustration that also reads correctly (a delayed hammer shows
+ * a clock + hammer; a Keen part cut shows a chisel + sparkle; a Carve Mark shows notches on wood).
+ */
+function composeArt(def) {
+  const tone = OWNER_TONE[def.owner] || OWNER_TONE.any;
+  const flat = [];
+  const walk = (l) => { for (const e of l || []) { flat.push(e); walk(e.then); walk(e.else); walk(e.effects); } };
+  walk(def.effects); walk(def.endOfTurnInHand);
+  const has = (op) => flat.some((e) => e.op === op);
+  const dmg = flat.find((e) => e.op === 'damage');
+  return (c) => {
+    const rng = artRng('p6:' + def.id);
+    const j = (n) => (rng.next() - 0.5) * n;
+    const rot = j(0.8);
+    if (def.type === 'curse' || def.type === 'status') {
+      if (def.id.includes('gear')) { gearM(c, 50 + j(6), 38, 18, '#8a7a5a', 9, rot); strokeLine(c, [[30, 20], [70, 56]], '#c83a3a', 3); }
+      else if (def.id.includes('shaving')) for (let i = 0; i < 7; i++) { const x = 18 + i * 11 + j(4), y = 30 + j(18); strokeLine(c, [[x, y], [x + 8, y + 4 + j(4)], [x + 4, y + 10]], '#d8b880', 1.6, true); }
+      else if (def.id.includes('thread')) { const pts = []; for (let i = 0; i <= 20; i++) pts.push([12 + i * 4, 36 + Math.sin(i * 1.3) * 10 + j(4)]); strokeLine(c, pts, '#c8302a', 1.6, true); spool(c, 82, 50, 0.7, '#c8302a'); }
+      else if (def.id.includes('rust')) for (let i = 0; i < 12; i++) paint(c, ellipsePath(20 + rng.next() * 60, 16 + rng.next() * 40, 2 + rng.next() * 4, 1.6 + rng.next() * 2.4, rng.next() * 3), '#9a4a22', { lw: 0.8 });
+      else if (def.id.includes('nerves')) for (let k = 0; k < 4; k++) { const pts = []; for (let i = 0; i <= 12; i++) pts.push([14 + i * 6, 20 + k * 10 + (i % 2 ? 4 : -4)]); strokeLine(c, pts, '#b8b0a0', 1.2); }
+      else if (def.id.includes('key')) { keyM(c, 50, 36, 1.6, 0.4); strokeLine(c, [[56, 30], [64, 22], [70, 28]], '#5a3a18', 2); }
+      else if (def.id.includes('tune')) for (const [x, y] of [[34, 30], [50, 22], [66, 34]]) { paint(c, ellipsePath(x, y + 10, 4, 3), '#8a9a80', { lw: 1 }); strokeLine(c, [[x + 4, y + 10], [x + 4, y - 4]], '#8a9a80', 1.4); }
+      else { for (let i = 0; i < 5; i++) strokeLine(c, [[50, 36], [50 + Math.cos(i * 1.3) * 30, 36 + Math.sin(i * 1.3) * 20]], 'rgba(160,220,120,0.5)', 1.2, true); paint(c, ellipsePath(50, 36, 8, 8), '#233020', { lw: 1.2 }); }
+      return;
+    }
+    // ---------------- primary motif by role
+    if (has('program') || has('triggerProgram') || has('advanceProgram') || has('cancelProgram')) {
+      clockM(c, 34 + j(6), 34 + j(4), 17, Math.floor(rng.next() * 12), Math.floor(rng.next() * 12));
+      punchCardM(c, 56, 40 + j(6), 34, 16, rng);
+      const sub = flat.find((e) => e.op === 'damage');
+      if (sub?.type === 'impact') malletM(c, 76, 26, 0.9, 0.6 + j(0.4));
+      else if (sub) gearM(c, 78, 22, 9, tone.main, 9, rot);
+      else if (flat.some((e) => e.op === 'block')) shieldM(c, 80, 24, 0.6, tone.alt);
+    } else if (has('markPart') || has('clearMarks')) {
+      plankM(c, 14, 22 + j(6), 72, 30, '#a8784a', rng);
+      const n = Math.max(1, (flat.find((e) => e.op === 'markPart')?.stacks || 1));
+      for (let i = 0; i < Math.min(3, n + 1); i++) notchM(c, 30 + i * 18 + j(4), 36 + j(6), 1.2);
+      if (dmg) slash(c, [[20, 64], [56, 30], [86, 12]]);
+      else chiselM(c, 84, 30, 1.1, 0.5 + j(0.3));
+    } else if (has('repairMechanism') || has('jamMechanism')) {
+      gearM(c, 40 + j(6), 38, 18, tone.main, 11, rot); gearM(c, 64, 26, 11, tone.alt, 8, -rot);
+      if (has('jamMechanism')) strokeLine(c, [[28, 18], [76, 56]], '#c83a3a', 3); else strokeLine(c, [[70, 56], [86, 40]], '#9aa4ae', 4);
+    } else if (dmg) {
+      const ty = dmg.type || 'neutral';
+      const hits = dmg.hits || 1;
+      if (ty === 'mechanical') { gearM(c, 34 + j(8), 40 + j(6), 15 + j(4), tone.main, 10, rot); if (hits > 1) gearM(c, 58, 24, 9, tone.alt, 8, rot); }
+      else if (ty === 'impact') { malletM(c, 40 + j(8), 40, 1.3 + j(0.2), -0.6 + j(0.4)); burstM(c, 66 + j(6), 30 + j(6), 16); }
+      else if (ty === 'cut') { if (def.owner === 'carver') chiselM(c, 44 + j(6), 40, 1.4, 0.7 + j(0.3)); else scissors(c, 44 + j(6), 40, 0.95, 0.8 + j(0.3), 0.35, tone.accent); }
+      else { paint(c, P([[30, 50], [36, 30], [52, 26], [60, 36], [56, 52], [40, 56]]), '#e2b48c', { lw: 1.6 }); burstM(c, 66, 30, 14); }
+      const path = dmg.target === 'all_enemies' ? [[8, 56], [50, 46], [94, 54]] : [[16 + j(8), 62], [52, 34 + j(8)], [88, 12 + j(8)]];
+      for (let h = 0; h < Math.min(3, hits); h++) slash(c, path.map(([x, y]) => [x + h * 6, y - h * 4]), 'rgba(255,236,200,0.9)', 2.6 - h * 0.5);
+      if (dmg.amountFrom?.source === 'windup' || has('spendRes')) springM(c, 82, 36, 12, 36, tone.main, 5);
+      if (dmg.amountFrom?.source === 'block') shieldM(c, 80, 40, 0.55, tone.alt);
+      if (dmg.amountFrom?.source === 'played') cardsFanM(c, 80, 56, 3);
+    } else if (has('dismantle') || has('exposePart') || has('loosenPart')) {
+      bolt(c, 18, 30 + j(6), 44, 12, '#7a6a5a');
+      if (def.owner === 'carver') chiselM(c, 72, 34, 1.3, 0.4 + j(0.3)); else keyM(c, 72, 30, 1.1, 0.8 + j(0.3));
+      if (has('exposePart')) for (let i = 0; i < 3; i++) sparkle(c, 30 + i * 12 + j(4), 20 + j(6), 3.4);
+    } else if (has('block') || has('blockHelper')) {
+      if (def.owner === 'carver') plankM(c, 26 + j(4), 12, 46, 46, '#9a6a3a', rng);
+      else if (def.owner === 'clockmaker') { gearM(c, 50 + j(4), 36, 22, tone.alt, 14, rot); gearM(c, 50, 36, 10, tone.main, 8, -rot); }
+      else shieldM(c, 50 + j(4), 36, 1.2, tone.alt);
+      if (has('blockHelper')) doll(c, 78, 40, 0.9);
+    } else if (has('gainRes') || has('spendRes')) {
+      if (def.owner === 'clockmaker') { keyM(c, 40, 36, 1.8, rot); springM(c, 74, 36, 14, 40, tone.main); }
+      else if (def.owner === 'carver') { whetM(c, 46 + j(6), 44, 1.4); chiselM(c, 76, 30, 1.1, 0.6); }
+      else spool(c, 50, 38, 1.3, tone.main);
+    } else if (def.type === 'power') {
+      const st = flat.find((e) => e.op === 'applyStatus')?.status || 'x';
+      const pal = { momentum: '#e8a040', flywheel: '#9aa4ae', steady_hand: '#e2b48c', whetstone: '#6a7480', rhythm: '#c8302a', guardian_thread: '#4a6a8a', taut: '#c8302a' };
+      paint(c, ellipsePath(50, 36, 22, 22), 'rgba(0,0,0,0)', { lw: 1.6, shade: 0, light: 0, ink: 'rgba(255,230,180,0.6)' });
+      if (st === 'flywheel' || st === 'momentum') gearM(c, 50, 36, 16, pal[st], 12, rot); else if (st === 'whetstone') whetM(c, 50, 40, 1.2); else if (st === 'steady_hand') chiselM(c, 50, 38, 1.4, 0.3); else spool(c, 50, 36, 1.2, pal[st] || tone.main);
+      for (let i = 0; i < 4; i++) sparkle(c, 50 + Math.cos(i * 1.57 + rot) * 30, 36 + Math.sin(i * 1.57 + rot) * 24, 3.2);
+    } else if (has('heal')) { crossM(c, 50, 36, 2.2); sparkle(c, 76, 20, 5); }
+    else if (has('draw')) { cardsFanM(c, 50, 50, 3 + Math.floor(rng.next() * 2)); }
+    else if (has('gainEnergy')) { burstM(c, 50, 36, 22, 'rgba(255,224,140,0.9)'); dot(c, 50, 36, 7, '#ffd98a'); }
+    else { sparkle(c, 50, 36, 12); }
+    // ---------------- secondary accents from the remaining effects
+    if (has('draw') && !has('program')) cardsFanM(c, 14, 62, 2);
+    if (flat.some((e) => e.keen)) { whetM(c, 20, 14, 0.6); }
+    if (has('applyStatus') && def.type !== 'power') sparkle(c, 86 + j(4), 58, 4, '#c8b8ff');
+    if (has('helperAct') || has('summon')) doll(c, 82, 46, 0.8);
+    if (has('addCard')) cardsFanM(c, 86, 64, 1);
+  };
+}
+
 function makerStamp(ctx) {
   paint(ctx, ellipsePath(10, 60, 6, 6), '#c8a050', { lw: 1.2, light: 0.5 });
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; dot(ctx, 10 + Math.cos(a) * 6.5, 60 + Math.sin(a) * 6.5, 1.1, '#8a6a2a', false); }
   dot(ctx, 10, 60, 1.8, '#5a3a18', false);
 }
 
+// Phase 06: every card art not hand-composed above is composed from its card's data (see composeArt).
+export const COMPOSED_ART_IDS = [];
+for (const pool of [tailorCards, clockmakerCards, carverCards, commonCards, specialCards, craftedCards]) {
+  for (const def of pool.cards) {
+    if (ARTS[def.art]) continue;
+    ARTS[def.art] = composeArt({ ...def, owner: def.character || pool.owner });
+    COMPOSED_ART_IDS.push(def.art);
+  }
+}
 export const CARD_ART_IDS = Object.keys(ARTS);
-export const MOTIFS = { scissors, needle, spool, patch, doll, slash, sparkle, bolt };
+export const MOTIFS = { scissors, needle, spool, patch, doll, slash, sparkle, bolt, gear: gearM, spring: springM, clock: clockM, key: keyM, chisel: chiselM, mallet: malletM, plank: plankM, notch: notchM, whet: whetM, shield: shieldM, burst: burstM, punchCard: punchCardM };
 
 export function renderCardArt(id, type, w = 300) {
   const draw = ARTS[id];
   if (!draw) throw new Error('Unknown card art ' + id);
+  if (COMPOSED_ART_IDS.includes(id)) type = type || 'skill';
   const h = Math.round(w * 0.7);
   const c = makeCanvas(w, h);
   const ctx = c.getContext('2d');

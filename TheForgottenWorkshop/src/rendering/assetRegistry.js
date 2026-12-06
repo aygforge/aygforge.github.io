@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { SURFACE_GENERATORS } from '../../assets/generators/textures.js';
 import { buildPropAtlas } from '../../assets/generators/props.js';
 import { buildHands } from '../../assets/generators/hands.js';
+import { buildCharacterHands } from '../../assets/generators/charactersArt.js';
 import { buildEnemyAtlas } from '../../assets/generators/enemies.js';
 import { buildAssetManifest } from '../../assets/assetManifest.js';
 
@@ -26,6 +27,7 @@ export class AssetRegistry {
     const atlas = buildPropAtlas(this.profile.atlasTex);
     this.atlas = { texture: this.#tex(atlas.canvas, false), rects: atlas.rects };
     this.hands = buildHands(this.profile.handsTex);
+    this.handsByChar = new Map([['tailor', this.hands]]);
     const ea = buildEnemyAtlas(Math.min(2048, this.profile.atlasTex));
     this.enemyAtlas = { texture: this.#tex(ea.canvas, false), rects: ea.rects };
     this.shadowTex = this.#tex(radialShadow(128), false);
@@ -41,6 +43,11 @@ export class AssetRegistry {
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.needsUpdate = true;
     return t;
+  }
+  /** Phase 06: first-person hands per character (built lazily, cached by character id). */
+  handsFor(charId = 'tailor') {
+    if (!this.handsByChar.has(charId)) this.handsByChar.set(charId, buildCharacterHands(this.profile.handsTex, charId));
+    return this.handsByChar.get(charId);
   }
   tex(id) {
     const t = this.textures.get(id);

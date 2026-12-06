@@ -1,8 +1,189 @@
 {
   "statuses": [
-    { "id": "frayed", "kind": "debuff", "stacking": "duration", "decay": "owner_turn_end", "icon": "frayed", "params": { "damageTakenMult": 1.5 }, "locName": "status.frayed.name", "locDesc": "status.frayed.desc" },
-    { "id": "slack", "kind": "debuff", "stacking": "duration", "decay": "owner_turn_end", "icon": "slack", "params": { "damageDealtMult": 0.75 }, "locName": "status.slack.name", "locDesc": "status.slack.desc" },
-    { "id": "taut", "kind": "buff", "stacking": "intensity", "decay": "none", "icon": "taut", "params": { "attackBonusPerStack": 1 }, "locName": "status.taut.name", "locDesc": "status.taut.desc" },
-    { "id": "splinters", "kind": "buff", "stacking": "intensity", "decay": "none", "icon": "splinters", "params": { "thornsPerStack": 1 }, "locName": "status.splinters.name", "locDesc": "status.splinters.desc" }
+    {
+      "id": "frayed",
+      "kind": "debuff",
+      "stacking": "duration",
+      "decay": "owner_turn_end",
+      "icon": "frayed",
+      "params": {
+        "damageTakenMult": 1.5
+      },
+      "locName": "status.frayed.name",
+      "locDesc": "status.frayed.desc"
+    },
+    {
+      "id": "slack",
+      "kind": "debuff",
+      "stacking": "duration",
+      "decay": "owner_turn_end",
+      "icon": "slack",
+      "params": {
+        "damageDealtMult": 0.75
+      },
+      "locName": "status.slack.name",
+      "locDesc": "status.slack.desc"
+    },
+    {
+      "id": "taut",
+      "kind": "buff",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "taut",
+      "params": {
+        "attackBonusPerStack": 1
+      },
+      "locName": "status.taut.name",
+      "locDesc": "status.taut.desc"
+    },
+    {
+      "id": "splinters",
+      "kind": "buff",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "splinters",
+      "params": {
+        "thornsPerStack": 1
+      },
+      "locName": "status.splinters.name",
+      "locDesc": "status.splinters.desc"
+    },
+    {
+      "id": "carve_mark",
+      "kind": "mark",
+      "scope": "part",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "carve_mark",
+      "params": {
+        "partDamagePerStack": 2,
+        "dismantlePerStack": 1,
+        "maxStacks": 3
+      },
+      "locName": "status.carve_mark.name",
+      "locDesc": "status.carve_mark.desc"
+    },
+    {
+      "id": "brittle",
+      "kind": "debuff",
+      "stacking": "duration",
+      "decay": "owner_turn_end",
+      "icon": "brittle",
+      "params": {
+        "partDamageTakenBonus": 2
+      },
+      "locName": "status.brittle.name",
+      "locDesc": "status.brittle.desc"
+    },
+    {
+      "id": "momentum",
+      "kind": "buff",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "momentum",
+      "params": {
+        "programDamagePerStack": 1
+      },
+      "locName": "status.momentum.name",
+      "locDesc": "status.momentum.desc"
+    },
+    {
+      "id": "steady_hand",
+      "kind": "buff",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "steady_hand",
+      "params": {
+        "dismantlePerStack": 1
+      },
+      "locName": "status.steady_hand.name",
+      "locDesc": "status.steady_hand.desc"
+    },
+    {
+      "id": "rhythm",
+      "kind": "buff",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "rhythm",
+      "params": {},
+      "hooks": {
+        "turnStart": [
+          {
+            "op": "gainRes",
+            "res": "thread",
+            "amount": 1,
+            "scale": "stacks"
+          }
+        ]
+      },
+      "locName": "status.rhythm.name",
+      "locDesc": "status.rhythm.desc"
+    },
+    {
+      "id": "guardian_thread",
+      "kind": "buff",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "guardian_thread",
+      "params": {},
+      "hooks": {
+        "turnStart": [
+          {
+            "op": "blockHelper",
+            "amount": 3,
+            "scale": "stacks"
+          }
+        ]
+      },
+      "locName": "status.guardian_thread.name",
+      "locDesc": "status.guardian_thread.desc"
+    },
+    {
+      "id": "flywheel",
+      "kind": "buff",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "flywheel",
+      "params": {},
+      "hooks": {
+        "turnEnd": [
+          {
+            "op": "if",
+            "cond": {
+              "mechanism": "running"
+            },
+            "then": [
+              {
+                "op": "block",
+                "amount": 3,
+                "scale": "stacks"
+              }
+            ]
+          }
+        ]
+      },
+      "locName": "status.flywheel.name",
+      "locDesc": "status.flywheel.desc"
+    },
+    {
+      "id": "whetstone",
+      "kind": "buff",
+      "stacking": "intensity",
+      "decay": "none",
+      "icon": "whetstone",
+      "params": {},
+      "hooks": {
+        "turnStart": [
+          {
+            "op": "gainRes",
+            "res": "sharpness",
+            "amount": 1,
+            "scale": "stacks"
+          }
+        ]
+      },
+      "locName": "status.whetstone.name",
+      "locDesc": "status.whetstone.desc"
+    }
   ]
 }

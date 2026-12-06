@@ -88,6 +88,7 @@ export class RenderBridge {
   }
 
   get handsCanvases() { return this.assets.hands; }
+  handsCanvasesFor(charId) { return this.assets.handsFor(charId); }
 
   setSettings(s) { Object.assign(this.settings, s); }
 

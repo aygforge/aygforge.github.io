@@ -4,6 +4,9 @@ import { h, ICONS, iconBtn, onTap } from './dom.js';
 import { t, getLanguage } from '../localization/i18n.js';
 import { drawMap, MAP_KIND_COLORS } from './minimap.js';
 import { renderSprite } from '../../assets/generators/props.js';
+import { renderPortrait, renderResourceIcon } from '../../assets/generators/charactersArt.js';
+import { CONTENT, CHARACTER_IDS } from '../core/contentRegistry.js';
+import { BLUEPRINTS } from '../workshop/workshopData.js';
 
 export class ModalManager {
   constructor(layer, router, audio) {
@@ -89,25 +92,59 @@ export function titleScreen({ hasRun, runInfo, buildInfo, onContinue, onNew, onS
   );
 }
 
-export function newExpeditionBody({ defaultSeed, onRandom, showSeed = false }) {
+/**
+ * New Expedition: choose one of the three artisans (Phase 06). The character is fixed for the whole
+ * run once started. Details show story, HP, resource, playstyle, starter deck, starter Blueprints and
+ * strengths. The technical seed stays hidden unless Debug/QA.
+ */
+export function newExpeditionBody({ defaultSeed, onRandom, showSeed = false, selected = 'tailor', onSelect = null }) {
   const seedInput = h('input', { type: 'text', maxlength: 16, value: defaultSeed, 'data-testid': 'seed-input', 'aria-label': t('new.seed'), inputmode: 'text', autocomplete: 'off', spellcheck: 'false' });
   const dice = iconBtn('dice', 'icon-btn', t('new.random'), { 'data-testid': 'btn-random-seed' });
   onTap(dice, () => { seedInput.value = onRandom(); });
-  const card = (id, sel, locked) => {
-    const c = h('canvas', { width: 112, height: 112 });
-    c.getContext('2d').drawImage(renderSprite(locked ? 'cut_marionette' : 'cut_dress_form', 112), 0, 0);
-    return h('div', { class: `char-card ${sel ? 'sel' : ''} ${locked ? 'locked' : ''}`, 'data-testid': `char-${id}` }, c,
-      h('div', {}, h('div', { class: 't' }, t(`char.${id}.name`)), h('div', { class: 's' }, locked ? t('char.locked', { phase: '06' }) : t(`char.${id}.desc`))));
+  let current = CONTENT.characters[selected] ? selected : 'tailor';
+  const canvasOf = (cv, px) => { const c = h('canvas', { width: px, height: px }); c.getContext('2d').drawImage(cv, 0, 0, px, px); return c; };
+  const cards = {};
+  const detail = h('div', { class: 'char-detail', 'data-testid': 'char-detail' });
+  const renderDetail = () => {
+    const ch = CONTENT.characters[current];
+    const deck = ch.starterDeck.map((e) => `${t(`card.${e.card}.name`)}${(e.count || 1) > 1 ? ` ×${e.count}` : ''}`).join(', ');
+    const bps = (ch.starterBlueprints || []).filter((id) => BLUEPRINTS.get(id)?.character === ch.id).map((id) => t(BLUEPRINTS.get(id).locName)).join(', ');
+    const row = (k, v, test) => [h('dt', {}, t(k)), h('dd', { 'data-testid': test }, v)];
+    detail.replaceChildren(
+      h('div', { class: 'cd-head' },
+        canvasOf(renderPortrait(ch.id, 160), 80),
+        h('div', {},
+          h('div', { class: 'cd-name' }, t(ch.locName)),
+          h('div', { class: 'cd-stats' },
+            h('span', { class: 'cd-hp', 'data-testid': 'char-hp' }, `♥ ${ch.baseStats.maxHp}`),
+            h('span', { class: 'cd-res', 'data-testid': 'char-resource' }, canvasOf(renderResourceIcon(`res_${ch.id}`, 48), 20), ` ${t(ch.resource.locName)} (${t('char.select.max', { n: ch.resource.max })})`)),
+          h('div', { class: 'cd-story' }, t(ch.storyLoc)))),
+      h('dl', { class: 'cd-list' },
+        ...row('char.select.playstyle', t(ch.playstyleLoc), 'char-playstyle'),
+        ...row('char.select.resource', t(`res.${ch.resource.id}.desc`), 'char-resource-desc'),
+        ...row('char.select.builds', ch.buildFamilies.map((b) => t(b.locName)).join(' · '), 'char-builds'),
+        ...row('char.select.strengths', ch.strengths.map((k) => t(`char.strength.${k}`)).join(' · '), 'char-strengths'),
+        ...row('char.select.deck', deck, 'char-deck'),
+        ...row('char.select.blueprints', bps, 'char-blueprints')),
+      h('p', { class: 'cd-note' }, t('char.select.fixed')),
+    );
   };
+  const pick = (id) => { current = id; for (const [k, el] of Object.entries(cards)) { el.classList.toggle('sel', k === id); el.setAttribute('aria-pressed', String(k === id)); } renderDetail(); onSelect?.(id); };
+  const card = (id) => {
+    const el = h('button', { type: 'button', class: `char-card ${id === current ? 'sel' : ''}`, 'data-testid': `char-${id}`, 'aria-pressed': String(id === current) }, canvasOf(renderPortrait(id, 112), 56),
+      h('div', {}, h('div', { class: 't' }, t(`char.${id}.name`)), h('div', { class: 's' }, t(`char.${id}.desc`))));
+    onTap(el, () => pick(id));
+    cards[id] = el;
+    return el;
+  };
+  renderDetail();
   const body = [
-    card('tailor', true, false),
-    card('clockmaker', false, true),
-    card('carver', false, true),
+    h('div', { class: 'char-select' }, h('div', { class: 'char-list' }, ...CHARACTER_IDS.map(card)), detail),
     // Hidden seed (Phase 05): the seed field exists only for Debug/QA profiles.
     showSeed ? h('div', { class: 'setting' }, h('label', {}, t('new.seed')), seedInput, dice) : null,
     showSeed ? h('p', { style: { fontSize: '0.78rem', color: 'var(--parch-dim)' } }, t('new.seed_hint')) : h('p', { style: { fontSize: '0.78rem', color: 'var(--parch-dim)' }, 'data-testid': 'new-unique-note' }, t('new.unique_hint')),
   ].filter(Boolean);
-  return { body, getSeed: () => (showSeed ? seedInput.value.trim().toUpperCase() : '') };
+  return { body, getSeed: () => (showSeed ? seedInput.value.trim().toUpperCase() : ''), getCharacter: () => current };
 }
 
 // ------------------------------------------------------------------ settings

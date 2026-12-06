@@ -10,6 +10,7 @@ import { CARD_ART_IDS } from './generators/cardArt.js';
 import { EVENT_ART_IDS } from './generators/events.js';
 import { MATERIAL_ICONS } from './generators/materials.js';
 import { WORKSHOP_ICON_IDS } from './generators/workshopIcons.js';
+import { CHARACTERS, RESOURCE_ICONS } from './generators/charactersArt.js';
 
 export const MANIFEST_VERSION = 1;
 
@@ -52,5 +53,12 @@ export function buildAssetManifest(sizes = { surfaceTex: 512, atlasTex: 2048 }) 
   ui(MATERIAL_ICONS, 'material-icon', 96, ['damaged', 'intact', 'pristine']);
   ui(WORKSHOP_ICON_IDS, 'workshop-icon', 96);
   entries.push({ id: 'hands', kind: 'hands', source: 'procedural', atlas: null, region: null, size: { w: sizes.handsTex || 512, h: sizes.handsTex || 512 }, anchor: { x: 0.5, y: 0 }, mask: 'alpha', layer: 10, variants: ['left', 'right'] });
+  // Phase 06: per-artisan hands, portraits, selection images and resource icons (replaceable by ID)
+  for (const ch of CHARACTERS) {
+    entries.push({ id: `hands_${ch}`, kind: 'hands', character: ch, aliasOf: ch === 'tailor' ? 'hands' : null, source: 'procedural', atlas: null, region: null, size: { w: sizes.handsTex || 512, h: sizes.handsTex || 512 }, anchor: { x: 0.5, y: 0 }, mask: 'alpha', layer: 10, variants: ['left', 'right'] });
+    entries.push({ id: `portrait_${ch}`, kind: 'portrait', character: ch, source: 'procedural', atlas: null, region: null, size: { w: 192, h: 192 }, anchor: CENTER, mask: 'opaque', layer: 0, variants: ['default'] });
+    entries.push({ id: `select_${ch}`, kind: 'character-select', character: ch, source: 'procedural', atlas: null, region: null, size: { w: 256, h: 256 }, anchor: CENTER, mask: 'opaque', layer: 0, variants: ['default'] });
+  }
+  ui(Object.keys(RESOURCE_ICONS), 'resource-icon', 64);
   return { version: MANIFEST_VERSION, count: entries.length, entries };
 }

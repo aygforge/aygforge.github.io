@@ -1353,6 +1353,1365 @@
    "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
+  },
+  {
+   "id": "rc_ck_clockwork_scissors",
+   "blueprint": "bp_ck_clockwork_scissors",
+   "product": "pr_ck_clockwork_scissors",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "mechanism",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_automatic_winder",
+   "blueprint": "bp_ck_automatic_winder",
+   "product": "pr_ck_automatic_winder",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_temporal_spring",
+   "blueprint": "bp_ck_temporal_spring",
+   "product": "pr_ck_temporal_spring",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_escapement_guard",
+   "blueprint": "bp_ck_escapement_guard",
+   "product": "pr_ck_escapement_guard",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_cog_shield",
+   "blueprint": "bp_ck_cog_shield",
+   "product": "pr_ck_cog_shield",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "mechanism",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_program_card_case",
+   "blueprint": "bp_ck_program_card_case",
+   "product": "pr_ck_program_card_case",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_mainspring_core",
+   "blueprint": "bp_ck_mainspring_core",
+   "product": "pr_ck_mainspring_core",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "pristine",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_chime_bell",
+   "blueprint": "bp_ck_chime_bell",
+   "product": "pr_ck_chime_bell",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_ck_balance_wheel",
+   "blueprint": "bp_ck_balance_wheel",
+   "product": "pr_ck_balance_wheel",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_jam_wrench",
+   "blueprint": "bp_ck_jam_wrench",
+   "product": "pr_ck_jam_wrench",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_ck_tick_counter",
+   "blueprint": "bp_ck_tick_counter",
+   "product": "pr_ck_tick_counter",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_gear_greaves",
+   "blueprint": "bp_ck_gear_greaves",
+   "product": "pr_ck_gear_greaves",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "stuffing",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "cloth",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_oil_reservoir",
+   "blueprint": "bp_ck_oil_reservoir",
+   "product": "pr_ck_oil_reservoir",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "mechanism",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_ck_pendulum_charm",
+   "blueprint": "bp_ck_pendulum_charm",
+   "product": "pr_ck_pendulum_charm",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_ck_regulator",
+   "blueprint": "bp_ck_regulator",
+   "product": "pr_ck_regulator",
+   "character": "clockmaker",
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "pristine",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_precision_chisel",
+   "blueprint": "bp_cv_precision_chisel",
+   "product": "pr_cv_precision_chisel",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_master_carving_kit",
+   "blueprint": "bp_cv_master_carving_kit",
+   "product": "pr_cv_master_carving_kit",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "pristine",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "pristine",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "pristine",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_gouge_set",
+   "blueprint": "bp_cv_gouge_set",
+   "product": "pr_cv_gouge_set",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_mallet_of_marks",
+   "blueprint": "bp_cv_mallet_of_marks",
+   "product": "pr_cv_mallet_of_marks",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 2
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_grain_reader",
+   "blueprint": "bp_cv_grain_reader",
+   "product": "pr_cv_grain_reader",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "ornament",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_whittle_knife",
+   "blueprint": "bp_cv_whittle_knife",
+   "product": "pr_cv_whittle_knife",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_burnisher",
+   "blueprint": "bp_cv_burnisher",
+   "product": "pr_cv_burnisher",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "ornament",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_sanding_block",
+   "blueprint": "bp_cv_sanding_block",
+   "product": "pr_cv_sanding_block",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "cloth",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_cv_veneer_guard",
+   "blueprint": "bp_cv_veneer_guard",
+   "product": "pr_cv_veneer_guard",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 3
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "cloth",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_carve_mark_stamp",
+   "blueprint": "bp_cv_carve_mark_stamp",
+   "product": "pr_cv_carve_mark_stamp",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_cv_dovetail_jig",
+   "blueprint": "bp_cv_dovetail_jig",
+   "product": "pr_cv_dovetail_jig",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 2
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "metal",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_wood_wax",
+   "blueprint": "bp_cv_wood_wax",
+   "product": "pr_cv_wood_wax",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "stuffing",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": []
+  },
+  {
+   "id": "rc_cv_heartwood_charm",
+   "blueprint": "bp_cv_heartwood_charm",
+   "product": "pr_cv_heartwood_charm",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "intact",
+     "qty": 2
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 3
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_lathe_crank",
+   "blueprint": "bp_cv_lathe_crank",
+   "product": "pr_cv_lathe_crank",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "mechanism",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "wood",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "intact",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "mechanism",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rc_cv_marking_gauge",
+   "blueprint": "bp_cv_marking_gauge",
+   "product": "pr_cv_marking_gauge",
+   "character": "carver",
+   "materials": [
+    {
+     "type": "wood",
+     "quality": "intact",
+     "qty": 1
+    },
+    {
+     "type": "metal",
+     "quality": "damaged",
+     "qty": 1
+    },
+    {
+     "type": "ornament",
+     "quality": "damaged",
+     "qty": 1
+    }
+   ],
+   "allowHigherQuality": true,
+   "output": 1,
+   "upgrades": [
+    {
+     "level": 1,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "damaged",
+       "qty": 2
+      },
+      {
+       "type": "metal",
+       "quality": "damaged",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "materials": [
+      {
+       "type": "wood",
+       "quality": "intact",
+       "qty": 1
+      },
+      {
+       "type": "ornament",
+       "quality": "intact",
+       "qty": 1
+      }
+     ]
+    }
+   ]
   }
  ]
 }

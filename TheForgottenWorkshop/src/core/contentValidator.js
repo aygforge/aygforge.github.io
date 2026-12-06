@@ -6,6 +6,10 @@ import { ATLAS_SPRITES } from '../../assets/generators/props.js';
 import { SURFACE_GENERATORS } from '../../assets/generators/textures.js';
 import { ENEMY_SPRITES } from '../../assets/generators/enemies.js';
 import { CARD_ART_IDS } from '../../assets/generators/cardArt.js';
+import { CHARACTER_ART_IDS } from '../../assets/generators/charactersArt.js';
+import { describeCard } from '../cards/cardText.js';
+import { setLanguage, getLanguage } from '../localization/i18n.js';
+import eventsData from '../../data/events/storage_halls.json';
 import { CARD_DEFS, CARD_TYPES, RARITIES } from '../cards/cardRegistry.js';
 import { ENEMY_DEFS, ENCOUNTERS } from '../enemies/enemyRegistry.js';
 import { STATUS_DEFS } from '../combat/statusRules.js';
@@ -24,7 +28,7 @@ const ANCHORS = new Set(['wall', 'wallHigh', 'corner', 'ceiling', 'ceilingCorner
 export function validateContent() {
   const errors = [];
   const warnings = [];
-  const art = new Set([...ATLAS_SPRITES.map(([id]) => id), ...Object.keys(SURFACE_GENERATORS), ...ENEMY_SPRITES.map(([id]) => id), ...CARD_ART_IDS, 'hands_tailor', 'portrait_tailor']);
+  const art = new Set([...ATLAS_SPRITES.map(([id]) => id), ...Object.keys(SURFACE_GENERATORS), ...ENEMY_SPRITES.map(([id]) => id), ...CARD_ART_IDS, ...CHARACTER_ART_IDS]);
   const locKey = (k, where) => { for (const lang of Object.keys(CATALOGS)) if (!(k in CATALOGS[lang])) errors.push(`missing loc key ${k} [${lang}] (${where})`); };
   const ids = new Set();
   const uniq = (id, where) => { if (ids.has(id)) errors.push(`duplicate id ${id} (${where})`); ids.add(id); };
@@ -74,22 +78,44 @@ export function validateContent() {
     }
     if (!b.audio?.music || !b.audio?.ambience) errors.push(`biome ${b.id} audio ids`);
   }
-  // characters
+  // characters (Phase 06: generic CharacterDef — one resolver, behaviour is data)
+  const RES = new Set(['thread', 'windup', 'sharpness']);
   for (const c of Object.values(CONTENT.characters)) {
     uniq(`char:${c.id}`, 'characters');
     locKey(c.locName, `char ${c.id}`); locKey(c.locDesc, `char ${c.id}`); locKey(c.resource.locName, `char ${c.id}`);
-    if (!art.has(c.handsArt)) errors.push(`char ${c.id} handsArt`);
+    for (const k of ['storyLoc', 'playstyleLoc']) if (c[k]) locKey(c[k], `char ${c.id}`); else errors.push(`char ${c.id} ${k}`);
+    for (const k of ['handsArt', 'portraitArt', 'selectArt', 'resourceIcon']) if (!art.has(c[k])) errors.push(`char ${c.id} ${k} ${c[k]} missing`);
     if (!(c.baseStats.maxHp > 0)) errors.push(`char ${c.id} maxHp`);
+    if (c.baseStats.energyPerTurn !== 3 || c.baseStats.drawPerTurn !== 5 || c.baseStats.handCap !== 10) errors.push(`char ${c.id} energy/draw/hand must be 3/5/10`);
+    if (!RES.has(c.resource.id)) errors.push(`char ${c.id} resource ${c.resource.id}`);
+    if (!(c.resource.max > 0) || !(c.resource.startOfCombat >= 0) || c.resource.startOfCombat > c.resource.max) errors.push(`char ${c.id} resource lifecycle`);
+    if (!['cap', 'jam'].includes(c.resource.overflow || 'cap')) errors.push(`char ${c.id} overflow`);
+    if (c.resource.overflow === 'jam' && !c.mechanism) errors.push(`char ${c.id} jam overflow needs a mechanism`);
+    if (c.mechanism && !CARD_DEFS.has(c.mechanism.jamCard)) errors.push(`char ${c.id} jamCard`);
+    const deckN = c.starterDeck.reduce((n, s) => n + (s.count || 1), 0);
+    if (deckN !== 10) errors.push(`char ${c.id} starter deck has ${deckN} cards (10 required)`);
+    for (const s of c.starterDeck) { const d = CARD_DEFS.get(s.card); if (!d) errors.push(`char ${c.id} starter card ${s.card} missing`); else if (d.owner !== c.id) errors.push(`char ${c.id} starter card ${s.card} owned by ${d.owner}`); }
+    for (const pool of c.rewardPools || []) if (pool !== 'common' && pool !== c.id) errors.push(`char ${c.id} rewardPool ${pool}`);
+    const startBps = [...BLUEPRINTS.values()].filter((b) => b.discovery?.start && (b.character === c.id || b.character === null)).map((b) => b.id).sort();
+    if (JSON.stringify([...(c.starterBlueprints || [])].sort()) !== JSON.stringify(startBps)) errors.push(`char ${c.id} starterBlueprints != derived start set`);
+    if (!(c.buildFamilies?.length >= 3)) errors.push(`char ${c.id} needs 3 build families`);
+    for (const b of c.buildFamilies || []) locKey(b.locName, `char ${c.id} build`);
   }
   // cards
   const OPS = new Set(['damage', 'block', 'gainThread', 'spendThread', 'draw', 'gainEnergy', 'heal', 'loseHp', 'applyStatus', 'summon', 'repairHelper', 'helperAct', 'addCard', 'if', 'dismantle', 'exposePart', 'loosenPart', 'securePart', 'repairPart', 'discard', 'drawNextTurn', 'energyNextTurn', 'costModify',
-    'reduceBlock', 'summonSupport', 'commandAllies', 'gainResource', 'spendResource', 'setFlag', 'clearFlag', 'interceptor', 'ifActor']);
+    'reduceBlock', 'summonSupport', 'commandAllies', 'gainResource', 'spendResource', 'setFlag', 'clearFlag', 'interceptor', 'ifActor',
+    'gainRes', 'spendRes', 'program', 'triggerProgram', 'advanceProgram', 'cancelProgram', 'repairMechanism', 'jamMechanism', 'markPart', 'clearMarks', 'blockHelper']);
+  const ALL_HELPERS = Object.assign({}, ...Object.values(CONTENT.characters).map((ch) => ch.helpers || {}));
+  const SOURCES = new Set(['thread', 'windup', 'sharpness', 'played', 'marks', 'program', 'block']);
   const checkEffects = (effs, where) => {
     for (const e of effs || []) {
       if (!OPS.has(e.op)) errors.push(`${where}: unknown op ${e.op}`);
       if (e.op === 'applyStatus' && !STATUS_DEFS.has(e.status)) errors.push(`${where}: unknown status ${e.status}`);
       if (e.op === 'addCard' && !CARD_DEFS.has(e.card)) errors.push(`${where}: unknown card ${e.card}`);
-      if (e.op === 'summon' && !CONTENT.characters.tailor.helpers[e.helper]) errors.push(`${where}: unknown helper ${e.helper}`);
+      if (e.op === 'summon' && !ALL_HELPERS[e.helper]) errors.push(`${where}: unknown helper ${e.helper}`);
+      if (e.amountFrom && !SOURCES.has(e.amountFrom.source)) errors.push(`${where}: amountFrom ${e.amountFrom.source}`);
+      if (e.op === 'program') { if (!(e.delay >= 1) || !['turn_start', 'turn_end'].includes(e.trigger || 'turn_start') || !['fizzle', 'front', 'body'].includes(e.fallback || 'fizzle')) errors.push(`${where}: program schedule`); checkEffects(e.effects, where + ' program'); }
+      if ((e.op === 'gainRes' || e.op === 'spendRes') && e.res && !SOURCES.has(e.res)) errors.push(`${where}: res ${e.res}`);
       if (e.op === 'damage' && !(e.amount >= 0) ) errors.push(`${where}: damage amount`);
       if (e.op === 'if' || e.op === 'ifActor') { checkEffects(e.then, where); checkEffects(e.else, where); }
       if (e.op === 'summonSupport') for (const sid of e.sequence || [e.support]) if (ENEMY_DEFS.get(sid)?.role !== 'support') errors.push(`${where}: summon target ${sid} is not a support`);
@@ -101,8 +127,20 @@ export function validateContent() {
     if (!CARD_TYPES.includes(c.type)) errors.push(`card ${c.id} type`);
     if (!RARITIES.includes(c.rarity)) errors.push(`card ${c.id} rarity`);
     if (!['enemy', 'part', 'enemy_or_part', 'self', 'none', 'all_enemies', 'random_enemy'].includes(c.target)) errors.push(`card ${c.id} target`);
-    const partOps = (c.effects || []).filter((e) => ['dismantle', 'exposePart', 'loosenPart'].includes(e.op));
+    const partOps = (c.effects || []).filter((e) => ['dismantle', 'exposePart', 'loosenPart', 'clearMarks'].includes(e.op) || (e.op === 'markPart' && e.scope !== 'enemy'));
     if (partOps.length && !['part', 'enemy_or_part'].includes(c.target)) errors.push(`card ${c.id} has part ops but target ${c.target}`);
+    if (!['any', ...Object.keys(CONTENT.characters)].includes(c.owner)) errors.push(`card ${c.id} owner ${c.owner}`);
+    if (c.resCost && c.owner === 'any') errors.push(`card ${c.id}: shared card with a character-resource cost`);
+    for (const k of Object.keys(c.requires || {})) if (!['helper', 'threadMin', 'resMin', 'mechanism', 'programMin'].includes(k)) errors.push(`card ${c.id} requires ${k}`);
+    // the card's own text is generated from its effects: it must resolve fully in every language
+    const lang0 = getLanguage();
+    for (const lang of Object.keys(CATALOGS)) for (const up of c.upgrade ? [0, 1] : [0]) {
+      let t = '';
+      setLanguage(lang);
+      try { const d = describeCard(c.id, up, null, c.owner === 'any' ? 'tailor' : c.owner); t = [d.name, d.text, ...d.keywords].join(' | '); } catch (err) { errors.push(`card ${c.id} text: ${err.message}`); }
+      if (!t.replace(/[| ]/g, '').length || /⟦|\{\w+\}|undefined|NaN|\b(fx|kw|res|status|card|helper|dmgtype)\.[a-z_]+/.test(t)) errors.push(`card ${c.id} text unresolved [${lang}${up ? '+' : ''}]: ${t.slice(0, 80)}`);
+    }
+    setLanguage(lang0);
     if (!art.has(c.art)) errors.push(`card ${c.id} art ${c.art} missing`);
     if (!(c.cost >= 0)) errors.push(`card ${c.id} cost`);
     locKey(`card.${c.id}.name`, `card ${c.id}`);
@@ -110,7 +148,6 @@ export function validateContent() {
     checkEffects(c.endOfTurnInHand, `card ${c.id}`);
     if (c.upgrade) for (const k of Object.keys(c.upgrade)) { const root = k.split('.')[0]; if (!(root in c)) errors.push(`card ${c.id} upgrade path ${k}`); }
   }
-  for (const id of CONTENT.characters.tailor.starterDeck.map((s) => s.card)) if (!CARD_DEFS.has(id)) errors.push(`starter card ${id} missing`);
   // enemies & encounters
   for (const e of ENEMY_DEFS.values()) {
     uniq(`enemy:${e.id}`, 'enemies');
@@ -212,43 +249,68 @@ export function validateContent() {
   counts.workshop = contentCounts();
 
   // A temporary token / status / upgrade variant must never be miscounted as a collectible card.
-  if (cardAccounting.collectibleTailor + cardAccounting.crafted + cardAccounting.statusCurse + cardAccounting.tokens !== cardAccounting.baseDefs) errors.push('card accounting does not add up');
+  const A = cardAccounting;
+  if (A.unique210 !== 210) errors.push(`unique card total ${A.unique210} != 210`);
+  for (const [k, want] of Object.entries({ tailor: 50, clockmaker: 50, carver: 50, common: 20, crafted: 30, statusCurseSpecial: 10 })) if (A.byCategory[k] !== want) errors.push(`card category ${k}: ${A.byCategory[k]}/${want}`);
+  if (A.unique210 + A.tokens !== A.baseDefs) errors.push('card accounting does not add up');
+  for (const id of A.unreachable) errors.push(`card ${id} is unreachable`);
   return { ok: errors.length === 0, errors, warnings, counts, cardAccounting };
 }
 
 /**
- * Card accounting against the 210 unique base CardDef target (GDD: 50 per character ×3 + 20 neutral
- * common + 30 crafted + 10 status/curse/special). Upgrade variants are patches on a base CardDef and
- * are NOT separate cards; temporary tokens and status/curse cards are tracked in their own bucket.
+ * Card accounting against the 210 unique base CardDef target (GDD: 50 per character ×3 + 20 common
+ * + 30 crafted + 10 status/curse/special). Upgrade variants are patches on a base CardDef and are NOT
+ * separate cards; temporary tokens (e.g. sp_scrap_patch) are tracked apart and never counted.
+ * Reachability: every counted card has at least one real source (starter deck, reward pool, product
+ * Bound Card, an addCard op / jam card / enemy move, or an event curse).
  */
-export function accountCards(starterDeck = CONTENT.characters.tailor?.starterDeck || []) {
+export function accountCards() {
   const defs = [...CARD_DEFS.values()];
-  const tailor = defs.filter((c) => c.owner === 'tailor');
-  const collectible = tailor.filter((c) => !c.temporary && !['status', 'curse'].includes(c.type));
-  const rewardEligible = collectible.filter((c) => c.rarity !== 'starter' && c.rarity !== 'special');
-  const starterIds = new Set(starterDeck.map((e) => e.card || e.id || e));
+  const isStatus = (c) => ['status', 'curse'].includes(c.type);
+  const tokens = defs.filter((c) => c.temporary && !isStatus(c));
+  const counted = defs.filter((c) => !tokens.includes(c));
+  const chars = Object.keys(CONTENT.characters);
+  const byCategory = Object.fromEntries(chars.map((id) => [id, counted.filter((c) => c.pool === id).length]));
+  byCategory.common = counted.filter((c) => c.pool === 'common').length;
+  byCategory.crafted = counted.filter((c) => c.pool === 'crafted').length;
+  byCategory.statusCurseSpecial = counted.filter((c) => c.pool === 'special').length;
+  // reachability sources
+  const src = new Map();
+  const add = (id, how) => { if (!src.has(id)) src.set(id, new Set()); src.get(id).add(how); };
+  for (const ch of Object.values(CONTENT.characters)) {
+    for (const s of ch.starterDeck) add(s.card, `starter:${ch.id}`);
+    for (const c of counted) if ((ch.rewardPools || [ch.rewardPool]).includes(c.pool) && ['common', 'uncommon', 'rare'].includes(c.rarity) && !c.bound && !isStatus(c)) add(c.id, `reward:${ch.id}`);
+    if (ch.mechanism?.jamCard) add(ch.mechanism.jamCard, 'jam');
+  }
+  for (const p of PRODUCTS.values()) if (p.boundCard) add(p.boundCard, `product:${p.id}`);
+  const walk = (effs, how) => { for (const e of effs || []) { if (e.op === 'addCard') add(e.card, how); walk(e.then, how); walk(e.else, how); walk(e.effects, how); } };
+  for (const c of defs) { walk(c.effects, `card:${c.id}`); walk(c.endOfTurnInHand, `card:${c.id}`); }
+  for (const e of ENEMY_DEFS.values()) for (const m of e.moves) walk(m.effects, `enemy:${e.id}`);
+  for (const ev of eventsData.events) for (const o of ev.options || []) if (o.effects?.curse) add(o.effects.curse, `event:${ev.id}`);
+  const rewardEligible = counted.filter((c) => [...(src.get(c.id) || [])].some((h) => h.startsWith('reward:')));
   return {
     baseDefs: defs.length,
-    collectibleTailor: collectible.length,
-    starterDefinitions: collectible.filter((c) => c.rarity === 'starter').length,
-    starterDeckDistinct: starterIds.size,
+    unique210: counted.length,
+    byCategory,
+    tokens: tokens.length,
+    tokenIds: tokens.map((c) => c.id),
+    starterDefinitions: counted.filter((c) => c.rarity === 'starter').length,
     rewardEligible: rewardEligible.length,
+    rewardByCharacter: Object.fromEntries(chars.map((id) => [id, rewardEligible.filter((c) => src.get(c.id).has(`reward:${id}`)).length])),
     rewardByRarity: Object.fromEntries(['common', 'uncommon', 'rare'].map((r) => [r, rewardEligible.filter((c) => c.rarity === r).length])),
-    neutralCommon: defs.filter((c) => c.owner === 'common' || c.owner === 'neutral').length,
-    crafted: defs.filter((c) => c.pool === 'crafted').length,
-    boundCards: defs.filter((c) => c.pool === 'crafted' && c.bound).length,
-    statusCurse: defs.filter((c) => ['status', 'curse'].includes(c.type)).length,
-    tokens: defs.filter((c) => c.temporary && !['status', 'curse'].includes(c.type)).length,
-    upgradeVariants: defs.filter((c) => c.upgrade).length,
-    starterDeckInstances: starterDeck.reduce((n, e) => n + (e.count || 1), 0),
-    towardTarget210: { tailor: `${collectible.length}/50`, neutralCommon: '0/20', crafted: `${defs.filter((c) => c.pool === 'crafted').length}/30`, statusCurseSpecial: `${defs.filter((c) => ['status', 'curse'].includes(c.type) || c.temporary).length}/10` },
+    boundCards: counted.filter((c) => c.pool === 'crafted' && c.bound).length,
+    statusCurse: counted.filter(isStatus).length,
+    upgradeVariants: counted.filter((c) => c.upgrade).length,
+    starterDeckInstances: Object.fromEntries(Object.values(CONTENT.characters).map((ch) => [ch.id, ch.starterDeck.reduce((n, e) => n + (e.count || 1), 0)])),
+    unreachable: counted.filter((c) => !src.has(c.id)).map((c) => c.id),
+    sources: Object.fromEntries([...src].map(([k, v]) => [k, [...v]])),
   };
 }
 
 /**
  * Workshop content audit (Phase 05): Blueprint <-> Recipe <-> Product references, effect kinds, material
- * lines, module compatibility tags, loc keys, icons, bound cards, anti-loop dismantle values, and that
- * planned (Phase 06) IDs never collide with production content.
+ * lines, module compatibility tags, loc keys, icons, bound cards (owner = product character), anti-loop
+ * dismantle values, and that no reserved planned ID collides with production content.
  */
 export function validateWorkshopContent() {
   const errors = [];
@@ -256,7 +318,7 @@ export function validateWorkshopContent() {
   const icons = new Set(WORKSHOP_ICON_IDS);
   const loc = (k, w) => { for (const lang of Object.keys(CATALOGS)) if (!(k in CATALOGS[lang])) errors.push(`missing loc ${k} [${lang}] (${w})`); };
   const lines = (ls, w) => { if (!Array.isArray(ls) || !ls.length) errors.push(`${w}: no material lines`); for (const l of ls || []) { if (!types.has(l.type)) errors.push(`${w}: bad type ${l.type}`); if (!QUALITY_ORDER.includes(l.quality)) errors.push(`${w}: bad quality`); if (!(Number.isInteger(l.qty) && l.qty > 0)) errors.push(`${w}: bad qty`); } };
-  const effects = (list, w) => { for (const e of list) { if (!EFFECT_KINDS.includes(e.kind)) errors.push(`${w}: unknown effect ${e.kind}`); if (e.kind === 'conditional') { if (!EFFECT_KINDS.includes(e.effect?.kind)) errors.push(`${w}: bad conditional`); if (!e.when || (e.when.helper === undefined && e.when.hpBelowPct === undefined)) errors.push(`${w}: bad condition`); } if (e.kind === 'startStatus' && !STATUS_DEFS.has(e.status)) errors.push(`${w}: unknown status`); } };
+  const effects = (list, w) => { for (const e of list) { if (!EFFECT_KINDS.includes(e.kind)) errors.push(`${w}: unknown effect ${e.kind}`); if (e.kind === 'conditional') { if (!EFFECT_KINDS.includes(e.effect?.kind)) errors.push(`${w}: bad conditional`); if (!e.when || (e.when.helper === undefined && e.when.hpBelowPct === undefined && e.when.mechanism === undefined && e.when.programMin === undefined)) errors.push(`${w}: bad condition`); } if (e.kind === 'startStatus' && !STATUS_DEFS.has(e.status)) errors.push(`${w}: unknown status`); } };
   for (const b of BLUEPRINTS.values()) {
     loc(b.locName, b.id);
     for (const r of b.recipes) { const rc = RECIPES.get(r); if (!rc) errors.push(`${b.id}: recipe ${r} missing`); else if (rc.blueprint !== b.id) errors.push(`${b.id}: recipe back-reference`); }
@@ -284,11 +346,12 @@ export function validateWorkshopContent() {
       if (!p.use || !['combat', 'any'].includes(p.use.context) || !['none', 'part', 'enemy'].includes(p.use.target)) errors.push(`${p.id}: use`);
       if (p.use?.context === 'any' && p.use.effects.some((e) => e.op !== 'heal')) errors.push(`${p.id}: out-of-combat use may only heal`);
     } else errors.push(`${p.id}: kind`);
-    if (p.boundCard) { const c = CARD_DEFS.get(p.boundCard); if (!c || c.pool !== 'crafted' || !c.bound) errors.push(`${p.id}: bound card ${p.boundCard}`); }
+    if (p.boundCard) { const c = CARD_DEFS.get(p.boundCard); if (!c || c.pool !== 'crafted' || !c.bound) errors.push(`${p.id}: bound card ${p.boundCard}`); else if (c.owner !== 'any' && c.owner !== p.character) errors.push(`${p.id}: bound card ${p.boundCard} owner ${c.owner} != product character ${p.character}`); }
     if (p.durability && !p.repair?.perPoint?.length) errors.push(`${p.id}: durable product without repair cost`);
   }
   for (const m of MODULES.values()) {
-    loc(m.locName, m.id);
+    loc(m.locName, m.id); if (m.locDesc) loc(m.locDesc, m.id);
+    if (m.character && !CONTENT.characters[m.character]) errors.push(`${m.id}: character ${m.character}`);
     if (!icons.has(m.art)) errors.push(`${m.id}: icon ${m.art} missing`);
     effects(m.effects, m.id); lines(m.recipe.materials, m.id);
     const tags = new Set([...PRODUCTS.values()].flatMap((p) => p.tags).concat('any'));

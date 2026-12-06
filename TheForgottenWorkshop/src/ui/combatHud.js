@@ -46,12 +46,15 @@ export class CombatHud {
     this.hp = { fill: h('i'), text: h('b') };
     this.blockEl = h('span', { class: 'c-block zero', 'data-testid': 'player-block' }, '0');
     this.threadEl = h('span', { class: 'c-thread', 'data-testid': 'player-thread' });
+    // Phase 06 artisan panel: Program Queue countdown + Main Mechanism (Clockmaker), Keen hint (Carver)
+    this.charEl = h('div', { class: 'c-row c-artisan', 'data-testid': 'player-artisan' });
     this.pChips = h('div', { class: 'chips', 'data-testid': 'player-statuses' });
     this.modEl = h('span', { class: 'next-mod hidden', 'data-testid': 'next-turn-mod' });
     this.root.appendChild(h('div', { class: 'plate c-player', 'data-testid': 'combat-player' },
       h('div', { class: 'c-row' }, h('span', { class: 'name', style: { fontFamily: 'var(--font)', color: 'var(--brass)' } }, t('char.tailor.name')), this.modEl),
       h('div', { class: 'c-row' }, h('div', { class: 'hpbar', 'data-testid': 'player-hp' }, this.hp.fill, this.hp.text), this.blockEl),
       h('div', { class: 'c-row' }, this.threadEl, this.pChips),
+      this.charEl,
     ));
     // piles
     this.pileBtns = {};
@@ -152,7 +155,7 @@ export class CombatHud {
     this.playBtn.textContent = '▶ ' + t('combat.play');
     this.playZone.firstChild.textContent = t('target.play_zone');
     for (const p of ['draw', 'discard', 'exhaust']) { this.pileBtns[p].querySelector('span').textContent = t(`combat.${p}`); this.pileBtns[p].setAttribute('aria-label', t(`combat.${p}`)); }
-    this.root.querySelector('.c-player .name').textContent = t('char.tailor.name');
+    this.root.querySelector('.c-player .name').textContent = t(`char.${this.d?.player?.character || 'tailor'}.name`);
     this.energyEl.title = t('combat.energy');
     this.blockEl.title = t('combat.block');
   }
@@ -179,8 +182,17 @@ export class CombatHud {
     this.hp.text.textContent = `${p.hp} / ${p.maxHp}`;
     this.blockEl.textContent = String(p.block);
     this.blockEl.classList.toggle('zero', !p.block);
-    this.threadEl.replaceChildren(h('span', { class: 'lbl' }, t('combat.thread')), ...Array.from({ length: p.threadMax }, (_, i) => h('i', { class: i < p.thread ? 'on' : '' })));
-    this.threadEl.setAttribute('data-value', String(p.thread));
+    // Character resource (Thread / Wind-Up / Sharpness): label + value text + pips (never colour alone)
+    const res = p.res || 'thread';
+    const val = res === 'thread' ? p.thread : p.resValue;
+    const max = res === 'thread' ? p.threadMax : p.resMax;
+    this.threadEl.className = `c-thread res-${res}`;
+    this.threadEl.replaceChildren(h('span', { class: 'lbl' }, `${t(`res.${res}`)} ${val}/${max}`), ...Array.from({ length: max }, (_, i) => h('i', { class: i < val ? 'on' : '' })));
+    this.threadEl.setAttribute('data-value', String(val));
+    this.threadEl.setAttribute('data-res', res);
+    this.threadEl.title = t(`res.${res}.desc`);
+    this.root.querySelector('.c-player .name').textContent = t(`char.${p.character || 'tailor'}.name`);
+    this.#renderArtisan(p);
     this.pChips.replaceChildren(...chips(p.statuses));
     const nt = p.nextTurn || { draw: 0, energy: 0 };
     const parts = [];
@@ -194,6 +206,24 @@ export class CombatHud {
     const playerTurn = this.d.phase === 'player';
     this.endBtn.disabled = !playerTurn;
     this.endBtn.classList.toggle('ready', playerTurn && !this.d.hand.some((c) => this.#playable(c.uid)));
+  }
+
+  #renderArtisan(p) {
+    const kids = [];
+    if (p.mechanism) {
+      const jam = p.mechanism.state === 'jammed';
+      kids.push(h('span', { class: `mech ${jam ? 'jammed' : 'running'}`, 'data-testid': 'player-mechanism', 'data-state': p.mechanism.state, title: t('hud.mech') }, jam ? '⛔ ' : '⚙ ', t(jam ? 'hud.mech.jammed' : 'hud.mech.running')));
+    }
+    if (p.character === 'clockmaker' || (p.program || []).length) {
+      const q = p.program || [];
+      kids.push(h('span', { class: 'prog-q', 'data-testid': 'program-queue', 'data-count': String(q.length) },
+        h('span', { class: 'lbl' }, `⏱ ${t('hud.program')}`),
+        ...(q.length ? q.slice(0, 4).map((e) => h('span', { class: `prog ${e.delay <= 1 ? 'due' : ''}`, 'data-testid': `program-${e.id}`, 'data-delay': String(e.delay), title: t('hud.program.aria', { card: e.defId ? t(`card.${e.defId}.name`) : '?', n: e.delay, when: t(`hud.program.when.${e.trigger}`) }) }, h('b', {}, String(e.delay)), (e.defId ? t(`card.${e.defId}.name`) : '?').slice(0, 10)))
+          : [h('span', { class: 'prog empty' }, '—')]),
+        q.length > 4 ? h('span', { class: 'prog more' }, `+${q.length - 4}`) : null));
+    }
+    this.charEl.replaceChildren(...kids);
+    this.charEl.classList.toggle('hidden', !kids.length);
   }
 
   renderPiles() { for (const p of ['draw', 'discard', 'exhaust']) this.pileBtns[p].querySelector('b').textContent = String(this.d.piles[p]); }
@@ -241,7 +271,7 @@ export class CombatHud {
       el.ui.classList.toggle('absorbing', !!e.interceptor);
       el.partRow.replaceChildren(...(e.parts || []).map((p) => {
         const g = this.#guide(e, p);
-        return h('span', { class: `pip ${p.state}${p.exposed ? ' exposed' : ''}${p.secured ? ' secured' : ''}${g ? ' craft' : ''}`, title: `${t(`part.${p.partId}.name`)} · ${t(`partstate.${p.state}`)}${g ? ` · ${t('target.craft_hint')}` : ''}`, 'data-pid': p.pid, 'data-state': p.state, 'data-craft': g ? '1' : null }, PART_STATE_ICON[p.state], g ? h('i', { class: 'craft-hint', 'data-testid': `craft-hint-${p.pid}` }, '⚒') : null);
+        return h('span', { class: `pip ${p.state}${p.exposed ? ' exposed' : ''}${p.secured ? ' secured' : ''}${g ? ' craft' : ''}${p.marks ? ' marked' : ''}`, title: `${t(`part.${p.partId}.name`)} · ${t(`partstate.${p.state}`)}${p.marks ? ` · ${t('hud.marks', { n: p.marks })}` : ''}${g ? ` · ${t('target.craft_hint')}` : ''}`, 'data-pid': p.pid, 'data-state': p.state, 'data-marks': p.marks ? String(p.marks) : null, 'data-craft': g ? '1' : null }, PART_STATE_ICON[p.state], p.marks ? h('i', { class: 'mark-n', 'data-testid': `marks-${p.pid}` }, `✕${p.marks}`) : null, g ? h('i', { class: 'craft-hint', 'data-testid': `craft-hint-${p.pid}` }, '⚒') : null);
       }));
       el.ui.classList.toggle('dead', !e.alive);
       el.hit.style.display = e.alive ? '' : 'none';
@@ -565,7 +595,7 @@ export class CombatHud {
       const el = h('div', { class: `part-chip ${p.state}`, 'data-testid': `part-chip-${p.pid}`, 'data-pid': p.pid, role: 'button' },
         h('b', {}, t(`part.${p.partId}.name`)),
         h('small', {}, `${t(`partstate.${p.state}`)} · ${p.durability}/${p.maxDurability} · ${t('part.dismantle')} ${p.progress}/${p.resistance}`),
-        h('small', { class: 'weak' }, t('part.weak', { type: t(`dmgtype.${p.weak}`) }) + (p.exposed ? ` · ${t('partstate.exposed')}` : '') + (p.loose ? ` · ${t('partstate.loose', { n: p.loose })}` : '') + (p.secured ? ` · ${t('partstate.secured')}` : '')),
+        h('small', { class: 'weak' }, t('part.weak', { type: t(`dmgtype.${p.weak}`) }) + (p.exposed ? ` · ${t('partstate.exposed')}` : '') + (p.loose ? ` · ${t('partstate.loose', { n: p.loose })}` : '') + (p.secured ? ` · ${t('partstate.secured')}` : '') + (p.marks ? ` · ${t('hud.marks', { n: p.marks })}` : '')),
         this.#guideLine(e, p));
       bindPress(el, { onTap: () => this.#tapPart(eu, p.pid) });
       return { pid: p.pid, el, rect: null };

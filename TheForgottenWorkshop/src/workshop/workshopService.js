@@ -125,6 +125,7 @@ export function craft(run, recipeId, { override = {}, txId } = {}) {
 export function moduleCraftPreview(run, moduleId, override = {}) {
   let md;
   try { md = getModule(moduleId); } catch { return { ok: false, reason: 'unknown_module' }; }
+  if (md.character && md.character !== run.character) return { ok: false, reason: 'wrong_character', module: md };
   const alloc = allocate(run.inventory, md.recipe.materials, { allowHigher: md.recipe.allowHigherQuality, override });
   const space = rackFree(run.workshop) > 0;
   const reason = !alloc.ok ? alloc.reason : !space ? 'rack_full' : null;
@@ -152,6 +153,7 @@ export function installPreview(run, moduleUid, productUid) {
   if (!p || p.kind !== 'product') return { ok: false, reason: 'not_a_product' };
   if (m.attachedTo) return { ok: false, reason: 'already_installed' };
   const md = getModule(m.defId), pd = getProduct(p.defId);
+  if (md.character && md.character !== run.character) return { ok: false, reason: 'wrong_character' };
   if (!moduleCompatible(md, pd)) return { ok: false, reason: 'incompatible' };
   if ((p.modules || []).length >= socketsAt(pd, p.level)) return { ok: false, reason: 'no_free_socket' };
   const equipped = w.equipment.includes(productUid);
@@ -209,6 +211,8 @@ export function equipPreview(run, uid, slot = null) {
   if (!it || it.kind === 'module') return { ok: false, reason: 'not_equippable' };
   const loc = itemLocation(run, uid);
   if (loc?.where !== 'rack') return { ok: false, reason: 'not_in_rack' };
+  const own = getProduct(it.defId).character;
+  if (own && own !== run.character) return { ok: false, reason: 'wrong_character' }; // Phase 06 compatibility
   const list = it.kind === 'consumable' ? w.consumables : w.equipment;
   const idx = slot ?? list.indexOf(null);
   if (idx < 0 || idx >= list.length) return { ok: false, reason: 'slots_full' };

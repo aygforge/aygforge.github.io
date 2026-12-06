@@ -33,15 +33,14 @@ const W = (ctl, op, extra = {}) => ctl.dispatch(CMD.WORKSHOP, { op, ...extra });
 const snap = (run) => JSON.stringify({ inv: run.inventory, ws: run.workshop, deck: run.deck, player: run.player });
 
 describe('Phase 05 content: Blueprint -> Recipe -> Product, modules', () => {
-  it('has the Phase 05 production scope and keeps the full-game targets as reserved IDs', () => {
+  it('has the full Phase 06 production scope (60 blueprints/products, 30 modules, no reserved IDs left)', () => {
     const c = contentCounts();
-    expect(c.blueprints).toBe(30);
-    expect(c.products).toBe(30);
-    expect(c.byCharacter).toEqual({ tailor: 15, common: 15 });
-    expect(c.modules).toBeGreaterThanOrEqual(15);
-    expect(c.blueprints + c.planned.blueprints).toBe(60);
-    expect(c.modules + c.planned.modules).toBe(30);
-    for (const p of PLANNED.blueprints) expect(BLUEPRINTS.has(p.id)).toBe(false); // planned IDs are never production content
+    expect(c.blueprints).toBe(60);
+    expect(c.products).toBe(60);
+    expect(c.byCharacter).toEqual({ tailor: 15, clockmaker: 15, carver: 15, common: 15 });
+    expect(c.modules).toBe(30);
+    expect(c.planned.blueprints + c.planned.modules).toBe(0);
+    for (const p of PLANNED.blueprints) expect(BLUEPRINTS.has(p.id)).toBe(false);
     expect(validateWorkshopContent()).toEqual([]);
   });
   it('dismantle never returns more than the craft cost (no craft/dismantle resource loop)', () => {
@@ -297,13 +296,16 @@ describe('Save migration 4 -> 5 and hidden seed', () => {
     give(run, [{ mat: 'wood_damaged', qty: 4 }]);
     const out = MIGRATIONS[4]({ run, settings: {} });
     expect(out.run.v).toBe(5);
+    const out6 = MIGRATIONS[5](out);
+    expect(out6.run.v).toBe(6);
+    expect(out6.run.character).toBe('tailor');
     expect(out.run.workshop.items).toEqual({});
     expect(out.run.workshop.equipment).toEqual([null, null, null]);
     expect(out.run.workshop.blueprints.every((id) => BLUEPRINTS.get(id).discovery.start)).toBe(true);
     expect(inspect(out.run.inventory).totals).toEqual({ wood_damaged: 4 });
     expect(out.run.player.baseMaxHp).toBe(80);
     expect(out.tutorials).toEqual({});
-    expect(validateRun(out.run)).toEqual([]);
+    expect(validateRun(out6.run)).toEqual([]);
   });
   it('the technical seed is shown only in debug/QA profiles', () => {
     expect(showTechnicalSeed({ debug: false, qa: false })).toBe(false);

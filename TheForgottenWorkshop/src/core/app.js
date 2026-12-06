@@ -197,7 +197,8 @@ export class App {
       this.renderer.dispose();
       this.hands.left.remove(); this.hands.right.remove();
       this.#createRenderer();
-      this.hands = new HandsView(this.handsLayerEl, this.renderer.handsCanvases);
+      const hc = this.controller.run?.character || 'tailor';
+      this.hands = new HandsView(this.handsLayerEl, this.renderer.handsCanvasesFor(hc), hc);
       this.hands.setVisible(this.state === 'exploration' || this.state === 'combat');
       if ((this.state === 'exploration' || this.state === 'combat') && pose) this.enterExploration();
       else this.#loadMenuWorld();
@@ -250,10 +251,10 @@ export class App {
 
   openNewExpedition() {
     const doOpen = () => {
-      const form = newExpeditionBody({ defaultSeed: this.#randomSeed(), onRandom: () => this.#randomSeed(), showSeed: this.showSeed() });
+      const form = newExpeditionBody({ defaultSeed: this.#randomSeed(), onRandom: () => this.#randomSeed(), showSeed: this.showSeed(), selected: this.profile.selectedCharacter || 'tailor' });
       this.modals.show({
         title: t('new.title'), body: form.body, testid: 'new-expedition',
-        buttons: [{ label: t('new.start'), kind: 'primary', testid: 'btn-start', onClick: (close) => { const seed = form.getSeed() || this.#randomSeed(); close(); this.startRun(seed); } }],
+        buttons: [{ label: t('new.start'), kind: 'primary', testid: 'btn-start', onClick: (close) => { const seed = form.getSeed() || this.#randomSeed(); const ch = form.getCharacter(); close(); this.startRun(seed, ch); } }],
       });
     };
     if (this.profile.run && this.profile.run.status === 'active') {
@@ -275,8 +276,11 @@ export class App {
   showSeed() { return showTechnicalSeed({ qa: this.qa, debug: this.debug, debugProfile: !!this.profile?.debugProfile }); }
   #seedRow(run, testid = null) { return this.showSeed() ? [h('dt', {}, t('summary.seed')), h('dd', { 'data-testid': testid }, run.seed)] : []; }
 
-  startRun(seed) {
-    const run = createRun({ seed, character: 'tailor', biome: 'storage_halls', now: Date.now() });
+  startRun(seed, character = this.profile.selectedCharacter || 'tailor') {
+    if (!CONTENT.characters[character]) character = 'tailor';
+    // The character is chosen once per run and never changes afterwards (run.character is immutable).
+    this.profile.selectedCharacter = character;
+    const run = createRun({ seed, character, biome: 'storage_halls', now: Date.now() });
     this.profile.run = run;
     this.profile.meta.stats.expeditionsStarted = (this.profile.meta.stats.expeditionsStarted || 0) + 1;
     this.persist('new_run');
@@ -296,6 +300,7 @@ export class App {
     this.controller.setRun(this.profile.run);
     this.renderer.idleDrift = false;
     const run = this.controller.run;
+    this.hands.setCanvases(this.renderer.handsCanvasesFor(run.character || 'tailor'), run.character || 'tailor');
     this.renderer.loadWorld(this.controller.topology, run.pose);
     this.renderer.stage.syncWorld(this.controller.topology, run.resolvedRooms, (room) => this.#idleFor(room), run.combat?.roomId || null);
     this.state = 'exploration';

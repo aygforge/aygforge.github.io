@@ -756,6 +756,696 @@
     "cost": null
    },
    "locName": "pr.cm_oil_can.name"
+  },
+  {
+   "id": "bp_ck_clockwork_scissors",
+   "character": "clockmaker",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_ck_clockwork_scissors"
+   ],
+   "products": [
+    "pr_ck_clockwork_scissors"
+   ],
+   "boundCard": "cr_clockwork_snip",
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_clockwork_scissors.name"
+  },
+  {
+   "id": "bp_ck_automatic_winder",
+   "character": "clockmaker",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_ck_automatic_winder"
+   ],
+   "products": [
+    "pr_ck_automatic_winder"
+   ],
+   "boundCard": "cr_auto_wind",
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_automatic_winder.name"
+  },
+  {
+   "id": "bp_ck_temporal_spring",
+   "character": "clockmaker",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_ck_temporal_spring"
+   ],
+   "products": [
+    "pr_ck_temporal_spring"
+   ],
+   "boundCard": "cr_temporal_shift",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_temporal_spring.name"
+  },
+  {
+   "id": "bp_ck_escapement_guard",
+   "character": "clockmaker",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_ck_escapement_guard"
+   ],
+   "products": [
+    "pr_ck_escapement_guard"
+   ],
+   "boundCard": "cr_escapement_ward",
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_escapement_guard.name"
+  },
+  {
+   "id": "bp_ck_cog_shield",
+   "character": "clockmaker",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_ck_cog_shield"
+   ],
+   "products": [
+    "pr_ck_cog_shield"
+   ],
+   "boundCard": "cr_cog_bash",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_cog_shield.name"
+  },
+  {
+   "id": "bp_ck_program_card_case",
+   "character": "clockmaker",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_ck_program_card_case"
+   ],
+   "products": [
+    "pr_ck_program_card_case"
+   ],
+   "boundCard": "cr_punch_card",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_program_card_case.name"
+  },
+  {
+   "id": "bp_ck_mainspring_core",
+   "character": "clockmaker",
+   "tier": 3,
+   "rarity": "rare",
+   "recipes": [
+    "rc_ck_mainspring_core"
+   ],
+   "products": [
+    "pr_ck_mainspring_core"
+   ],
+   "boundCard": "cr_mainspring_surge",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_mainspring_core.name"
+  },
+  {
+   "id": "bp_ck_chime_bell",
+   "character": "clockmaker",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_ck_chime_bell"
+   ],
+   "products": [
+    "pr_ck_chime_bell"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_chime_bell.name"
+  },
+  {
+   "id": "bp_ck_balance_wheel",
+   "character": "clockmaker",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_ck_balance_wheel"
+   ],
+   "products": [
+    "pr_ck_balance_wheel"
+   ],
+   "boundCard": "cr_balance_strike",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_balance_wheel.name"
+  },
+  {
+   "id": "bp_ck_jam_wrench",
+   "character": "clockmaker",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_ck_jam_wrench"
+   ],
+   "products": [
+    "pr_ck_jam_wrench"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_jam_wrench.name"
+  },
+  {
+   "id": "bp_ck_tick_counter",
+   "character": "clockmaker",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_ck_tick_counter"
+   ],
+   "products": [
+    "pr_ck_tick_counter"
+   ],
+   "boundCard": "cr_tick_count",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_tick_counter.name"
+  },
+  {
+   "id": "bp_ck_gear_greaves",
+   "character": "clockmaker",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_ck_gear_greaves"
+   ],
+   "products": [
+    "pr_ck_gear_greaves"
+   ],
+   "boundCard": "cr_gear_kick",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_gear_greaves.name"
+  },
+  {
+   "id": "bp_ck_oil_reservoir",
+   "character": "clockmaker",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_ck_oil_reservoir"
+   ],
+   "products": [
+    "pr_ck_oil_reservoir"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_oil_reservoir.name"
+  },
+  {
+   "id": "bp_ck_pendulum_charm",
+   "character": "clockmaker",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_ck_pendulum_charm"
+   ],
+   "products": [
+    "pr_ck_pendulum_charm"
+   ],
+   "boundCard": "cr_chime_toll",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_pendulum_charm.name"
+  },
+  {
+   "id": "bp_ck_regulator",
+   "character": "clockmaker",
+   "tier": 3,
+   "rarity": "rare",
+   "recipes": [
+    "rc_ck_regulator"
+   ],
+   "products": [
+    "pr_ck_regulator"
+   ],
+   "boundCard": "cr_wrench_turn",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.ck_regulator.name"
+  },
+  {
+   "id": "bp_cv_precision_chisel",
+   "character": "carver",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cv_precision_chisel"
+   ],
+   "products": [
+    "pr_cv_precision_chisel"
+   ],
+   "boundCard": "cr_chisel_through",
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_precision_chisel.name"
+  },
+  {
+   "id": "bp_cv_master_carving_kit",
+   "character": "carver",
+   "tier": 3,
+   "rarity": "rare",
+   "recipes": [
+    "rc_cv_master_carving_kit"
+   ],
+   "products": [
+    "pr_cv_master_carving_kit"
+   ],
+   "boundCard": "cr_master_carve",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_master_carving_kit.name"
+  },
+  {
+   "id": "bp_cv_gouge_set",
+   "character": "carver",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cv_gouge_set"
+   ],
+   "products": [
+    "pr_cv_gouge_set"
+   ],
+   "boundCard": "cr_gouge_set",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_gouge_set.name"
+  },
+  {
+   "id": "bp_cv_mallet_of_marks",
+   "character": "carver",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cv_mallet_of_marks"
+   ],
+   "products": [
+    "pr_cv_mallet_of_marks"
+   ],
+   "boundCard": "cr_mallet_mark",
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_mallet_of_marks.name"
+  },
+  {
+   "id": "bp_cv_grain_reader",
+   "character": "carver",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cv_grain_reader"
+   ],
+   "products": [
+    "pr_cv_grain_reader"
+   ],
+   "boundCard": "cr_grain_read",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_grain_reader.name"
+  },
+  {
+   "id": "bp_cv_whittle_knife",
+   "character": "carver",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cv_whittle_knife"
+   ],
+   "products": [
+    "pr_cv_whittle_knife"
+   ],
+   "boundCard": "cr_whittle",
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_whittle_knife.name"
+  },
+  {
+   "id": "bp_cv_burnisher",
+   "character": "carver",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cv_burnisher"
+   ],
+   "products": [
+    "pr_cv_burnisher"
+   ],
+   "boundCard": "cr_burnish",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_burnisher.name"
+  },
+  {
+   "id": "bp_cv_sanding_block",
+   "character": "carver",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cv_sanding_block"
+   ],
+   "products": [
+    "pr_cv_sanding_block"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_sanding_block.name"
+  },
+  {
+   "id": "bp_cv_veneer_guard",
+   "character": "carver",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cv_veneer_guard"
+   ],
+   "products": [
+    "pr_cv_veneer_guard"
+   ],
+   "boundCard": "cr_veneer",
+   "discovery": {
+    "start": true,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_veneer_guard.name"
+  },
+  {
+   "id": "bp_cv_carve_mark_stamp",
+   "character": "carver",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cv_carve_mark_stamp"
+   ],
+   "products": [
+    "pr_cv_carve_mark_stamp"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_carve_mark_stamp.name"
+  },
+  {
+   "id": "bp_cv_dovetail_jig",
+   "character": "carver",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cv_dovetail_jig"
+   ],
+   "products": [
+    "pr_cv_dovetail_jig"
+   ],
+   "boundCard": "cr_dovetail_lock",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_dovetail_jig.name"
+  },
+  {
+   "id": "bp_cv_wood_wax",
+   "character": "carver",
+   "tier": 1,
+   "rarity": "common",
+   "recipes": [
+    "rc_cv_wood_wax"
+   ],
+   "products": [
+    "pr_cv_wood_wax"
+   ],
+   "boundCard": null,
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_wood_wax.name"
+  },
+  {
+   "id": "bp_cv_heartwood_charm",
+   "character": "carver",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cv_heartwood_charm"
+   ],
+   "products": [
+    "pr_cv_heartwood_charm"
+   ],
+   "boundCard": "cr_sand_down",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_heartwood_charm.name"
+  },
+  {
+   "id": "bp_cv_lathe_crank",
+   "character": "carver",
+   "tier": 3,
+   "rarity": "rare",
+   "recipes": [
+    "rc_cv_lathe_crank"
+   ],
+   "products": [
+    "pr_cv_lathe_crank"
+   ],
+   "boundCard": "cr_lathe_spin",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_lathe_crank.name"
+  },
+  {
+   "id": "bp_cv_marking_gauge",
+   "character": "carver",
+   "tier": 2,
+   "rarity": "uncommon",
+   "recipes": [
+    "rc_cv_marking_gauge"
+   ],
+   "products": [
+    "pr_cv_marking_gauge"
+   ],
+   "boundCard": "cr_stamp_mark",
+   "discovery": {
+    "start": false,
+    "sources": []
+   },
+   "runAvailable": true,
+   "research": {
+    "phase": 10,
+    "cost": null
+   },
+   "locName": "pr.cv_marking_gauge.name"
   }
  ]
 }

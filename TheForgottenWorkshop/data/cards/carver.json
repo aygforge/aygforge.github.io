@@ -1,0 +1,1134 @@
+{
+ "pool": "carver",
+ "owner": "carver",
+ "cards": [
+  {
+   "id": "cv_mallet_tap",
+   "type": "attack",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 6,
+     "type": "impact"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 9
+   },
+   "art": "card_cv_mallet_tap",
+   "phase": 6
+  },
+  {
+   "id": "cv_wood_guard",
+   "type": "skill",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 5
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 8
+   },
+   "art": "card_cv_wood_guard",
+   "phase": 6
+  },
+  {
+   "id": "cv_hone",
+   "type": "skill",
+   "rarity": "starter",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "gainRes",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 3
+   },
+   "art": "card_cv_hone",
+   "phase": 6
+  },
+  {
+   "id": "cv_mark_grain",
+   "type": "skill",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "markPart",
+     "stacks": 2
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "cost": 0
+   },
+   "art": "card_cv_mark_grain",
+   "phase": 6
+  },
+  {
+   "id": "cv_precise_cut",
+   "type": "attack",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 7,
+     "type": "cut",
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 10
+   },
+   "art": "card_cv_precise_cut",
+   "phase": 6
+  },
+  {
+   "id": "cv_chisel_pry",
+   "type": "skill",
+   "rarity": "starter",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "dismantle",
+     "amount": 4,
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 6
+   },
+   "art": "card_cv_chisel_pry",
+   "phase": 6
+  },
+  {
+   "id": "cv_heavy_mallet",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 2,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 14,
+     "type": "impact"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 18
+   },
+   "art": "card_cv_heavy_mallet",
+   "phase": 6
+  },
+  {
+   "id": "cv_split_grain",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 8,
+     "type": "cut"
+    },
+    {
+     "op": "applyStatus",
+     "status": "brittle",
+     "stacks": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 11
+   },
+   "art": "card_cv_split_grain",
+   "phase": 6
+  },
+  {
+   "id": "cv_carvers_stance",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 7
+    },
+    {
+     "op": "gainRes",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 10
+   },
+   "art": "card_cv_carvers_stance",
+   "phase": 6
+  },
+  {
+   "id": "cv_survey",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "markPart",
+     "stacks": 1,
+     "scope": "enemy"
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 2
+   },
+   "art": "card_cv_survey",
+   "phase": 6
+  },
+  {
+   "id": "cv_gouge",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "markPart",
+     "stacks": 1
+    },
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "cut"
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 7
+   },
+   "art": "card_cv_gouge",
+   "phase": 6
+  },
+  {
+   "id": "cv_bark_shield",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 6
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 9
+   },
+   "art": "card_cv_bark_shield",
+   "phase": 6
+  },
+  {
+   "id": "cv_whetstone_pass",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "gainRes",
+     "amount": 2
+    },
+    {
+     "op": "block",
+     "amount": 4
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 7
+   },
+   "art": "card_cv_whetstone_pass",
+   "phase": 6
+  },
+  {
+   "id": "cv_shoulder_rush",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 0,
+     "type": "impact",
+     "amountFrom": {
+      "source": "block",
+      "mult": 1,
+      "add": 3
+     }
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.add": 6
+   },
+   "art": "card_cv_shoulder_rush",
+   "phase": 6
+  },
+  {
+   "id": "cv_crack_open",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "exposePart"
+    },
+    {
+     "op": "dismantle",
+     "amount": 2,
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 4
+   },
+   "art": "card_cv_crack_open",
+   "phase": 6
+  },
+  {
+   "id": "cv_knock_loose",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "impact"
+    },
+    {
+     "op": "loosenPart",
+     "stacks": 2
+    }
+   ],
+   "upgrade": {
+    "effects.1.stacks": 3
+   },
+   "art": "card_cv_knock_loose",
+   "phase": 6
+  },
+  {
+   "id": "cv_chip_away",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 0,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 4,
+     "type": "cut"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 6
+   },
+   "art": "card_cv_chip_away",
+   "phase": 6
+  },
+  {
+   "id": "cv_follow_the_grain",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 0,
+     "type": "cut",
+     "amountFrom": {
+      "source": "marks",
+      "mult": 3,
+      "add": 4
+     }
+    },
+    {
+     "op": "clearMarks"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.mult": 4
+   },
+   "art": "card_cv_follow_the_grain",
+   "phase": 6
+  },
+  {
+   "id": "cv_bracing_plank",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 2,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 13
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 17
+   },
+   "art": "card_cv_bracing_plank",
+   "phase": 6
+  },
+  {
+   "id": "cv_splinter_strike",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "frayed",
+     "stacks": 1
+    },
+    {
+     "op": "damage",
+     "amount": 6,
+     "type": "impact"
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 9
+   },
+   "art": "card_cv_splinter_strike",
+   "phase": 6
+  },
+  {
+   "id": "cv_measure_grain",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "draw",
+     "amount": 1
+    },
+    {
+     "op": "gainRes",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 2
+   },
+   "art": "card_cv_measure_grain",
+   "phase": 6
+  },
+  {
+   "id": "cv_wedge",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "impact"
+    },
+    {
+     "op": "dismantle",
+     "amount": 3,
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 5
+   },
+   "art": "card_cv_wedge",
+   "phase": 6
+  },
+  {
+   "id": "cv_rough_cut",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 11,
+     "type": "cut"
+    },
+    {
+     "op": "addCard",
+     "card": "st_wood_shavings",
+     "pile": "discard",
+     "count": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 15
+   },
+   "art": "card_cv_rough_cut",
+   "phase": 6
+  },
+  {
+   "id": "cv_sawdust_cloud",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "slack",
+     "stacks": 1,
+     "target": "all_enemies"
+    },
+    {
+     "op": "block",
+     "amount": 4
+    }
+   ],
+   "upgrade": {
+    "effects.0.stacks": 2
+   },
+   "art": "card_cv_sawdust_cloud",
+   "phase": 6
+  },
+  {
+   "id": "cv_steady_hand",
+   "type": "power",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "steady_hand",
+     "stacks": 2,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "effects.0.stacks": 3
+   },
+   "art": "card_cv_steady_hand",
+   "phase": 6
+  },
+  {
+   "id": "cv_whetstone",
+   "type": "power",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "whetstone",
+     "stacks": 1,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "cost": 0
+   },
+   "art": "card_cv_whetstone",
+   "phase": 6
+  },
+  {
+   "id": "cv_mark_and_strike",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "markPart",
+     "stacks": 1
+    },
+    {
+     "op": "damage",
+     "amount": 7,
+     "type": "cut",
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 10
+   },
+   "art": "card_cv_mark_and_strike",
+   "phase": 6
+  },
+  {
+   "id": "cv_master_cut",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 2,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 10,
+     "type": "cut",
+     "keen": true
+    },
+    {
+     "op": "if",
+     "cond": {
+      "marked": true
+     },
+     "then": [
+      {
+       "op": "dismantle",
+       "amount": 6
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 13
+   },
+   "art": "card_cv_master_cut",
+   "phase": 6
+  },
+  {
+   "id": "cv_hollow_out",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "dismantle",
+     "amount": 0,
+     "keen": true,
+     "amountFrom": {
+      "source": "marks",
+      "mult": 2,
+      "add": 3
+     }
+    },
+    {
+     "op": "clearMarks"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.add": 5
+   },
+   "art": "card_cv_hollow_out",
+   "phase": 6
+  },
+  {
+   "id": "cv_brittle_blow",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 8,
+     "type": "impact"
+    },
+    {
+     "op": "applyStatus",
+     "status": "brittle",
+     "stacks": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 11
+   },
+   "art": "card_cv_brittle_blow",
+   "phase": 6
+  },
+  {
+   "id": "cv_dovetail",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 8
+    },
+    {
+     "op": "if",
+     "cond": {
+      "resMin": 3
+     },
+     "then": [
+      {
+       "op": "block",
+       "amount": 5
+      }
+     ]
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 11
+   },
+   "art": "card_cv_dovetail",
+   "phase": 6
+  },
+  {
+   "id": "cv_battering_ram",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 2,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 17,
+     "type": "impact"
+    },
+    {
+     "op": "drawNextTurn",
+     "amount": -1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 22
+   },
+   "art": "card_cv_battering_ram",
+   "phase": 6
+  },
+  {
+   "id": "cv_engrave",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "markPart",
+     "stacks": 3
+    }
+   ],
+   "upgrade": {
+    "cost": 0
+   },
+   "art": "card_cv_engrave",
+   "phase": 6
+  },
+  {
+   "id": "cv_pristine_eye",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "exposePart"
+    },
+    {
+     "op": "draw",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 3
+   },
+   "art": "card_cv_pristine_eye",
+   "phase": 6,
+   "retain": true
+  },
+  {
+   "id": "cv_splitting_wedge",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 2,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 7,
+     "type": "impact",
+     "hits": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 9
+   },
+   "art": "card_cv_splitting_wedge",
+   "phase": 6
+  },
+  {
+   "id": "cv_heartwood_guard",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 9
+    },
+    {
+     "op": "gainRes",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 12
+   },
+   "art": "card_cv_heartwood_guard",
+   "phase": 6
+  },
+  {
+   "id": "cv_carve_the_path",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "all_enemies",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 6,
+     "type": "cut",
+     "target": "all_enemies"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 8
+   },
+   "art": "card_cv_carve_the_path",
+   "phase": 6
+  },
+  {
+   "id": "cv_true_edge",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "gainRes",
+     "amount": 3
+    }
+   ],
+   "upgrade": {
+    "exhaust": false
+   },
+   "art": "card_cv_true_edge",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "cv_reading_the_wood",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "markPart",
+     "stacks": 2,
+     "scope": "enemy"
+    }
+   ],
+   "upgrade": {
+    "cost": 0
+   },
+   "art": "card_cv_reading_the_wood",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "cv_planed_strike",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 9,
+     "type": "cut",
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 12
+   },
+   "art": "card_cv_planed_strike",
+   "phase": 6
+  },
+  {
+   "id": "cv_mallet_and_chisel",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 2,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 8,
+     "type": "impact"
+    },
+    {
+     "op": "dismantle",
+     "amount": 5,
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 7
+   },
+   "art": "card_cv_mallet_and_chisel",
+   "phase": 6
+  },
+  {
+   "id": "cv_counter_carve",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 7
+    },
+    {
+     "op": "applyStatus",
+     "status": "taut",
+     "stacks": 1,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 10
+   },
+   "art": "card_cv_counter_carve",
+   "phase": 6
+  },
+  {
+   "id": "cv_masterwork",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "part",
+   "effects": [
+    {
+     "op": "exposePart"
+    },
+    {
+     "op": "dismantle",
+     "amount": 6,
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.1.amount": 8
+   },
+   "art": "card_cv_masterwork",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "cv_grain_mastery",
+   "type": "power",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "steady_hand",
+     "stacks": 2,
+     "target": "self"
+    },
+    {
+     "op": "applyStatus",
+     "status": "whetstone",
+     "stacks": 1,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "cost": 1
+   },
+   "art": "card_cv_grain_mastery",
+   "phase": 6
+  },
+  {
+   "id": "cv_splinter_storm",
+   "type": "attack",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "all_enemies",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 6,
+     "type": "impact",
+     "hits": 2,
+     "target": "all_enemies"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 8
+   },
+   "art": "card_cv_splinter_storm",
+   "phase": 6
+  },
+  {
+   "id": "cv_heartwood_core",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 0,
+     "amountFrom": {
+      "source": "sharpness",
+      "mult": 4,
+      "add": 2
+     }
+    },
+    {
+     "op": "gainRes",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.mult": 5
+   },
+   "art": "card_cv_heartwood_core",
+   "phase": 6
+  },
+  {
+   "id": "cv_final_cut",
+   "type": "attack",
+   "rarity": "rare",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 0,
+     "type": "cut",
+     "keen": true,
+     "amountFrom": {
+      "source": "sharpness",
+      "mult": 4
+     }
+    },
+    {
+     "op": "spendRes",
+     "amount": "all"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.mult": 5
+   },
+   "art": "card_cv_final_cut",
+   "phase": 6,
+   "requires": {
+    "resMin": 2
+   }
+  },
+  {
+   "id": "cv_crushing_blow",
+   "type": "attack",
+   "rarity": "rare",
+   "cost": 3,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 26,
+     "type": "impact"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 33
+   },
+   "art": "card_cv_crushing_blow",
+   "phase": 6
+  },
+  {
+   "id": "cv_living_wood",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "heal",
+     "amount": 4
+    },
+    {
+     "op": "block",
+     "amount": 6
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 6
+   },
+   "art": "card_cv_living_wood",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "cv_strip_down",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "part",
+   "effects": [
+    {
+     "op": "dismantle",
+     "amount": 4,
+     "keen": true
+    },
+    {
+     "op": "dismantle",
+     "amount": 4,
+     "keen": true
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 5,
+    "effects.1.amount": 5
+   },
+   "art": "card_cv_strip_down",
+   "phase": 6,
+   "exhaust": true
+  }
+ ]
+}

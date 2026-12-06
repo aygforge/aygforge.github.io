@@ -1,0 +1,437 @@
+{
+ "pool": "common",
+ "owner": "any",
+ "cards": [
+  {
+   "id": "cm_strike",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 7,
+     "type": "neutral"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 10
+   },
+   "art": "card_cm_strike",
+   "phase": 6
+  },
+  {
+   "id": "cm_defend",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 6
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 9
+   },
+   "art": "card_cm_defend",
+   "phase": 6
+  },
+  {
+   "id": "cm_quick_draw",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "draw",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "exhaust": false
+   },
+   "art": "card_cm_quick_draw",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "cm_brace",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 5
+    },
+    {
+     "op": "drawNextTurn",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 8
+   },
+   "art": "card_cm_brace",
+   "phase": 6
+  },
+  {
+   "id": "cm_elbow_jab",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "impact"
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 8
+   },
+   "art": "card_cm_elbow_jab",
+   "phase": 6
+  },
+  {
+   "id": "cm_second_wind",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "heal",
+     "amount": 4
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 6
+   },
+   "art": "card_cm_second_wind",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "cm_scavenge",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "dismantle",
+     "amount": 3
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 5
+   },
+   "art": "card_cm_scavenge",
+   "phase": 6
+  },
+  {
+   "id": "cm_rummage",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "draw",
+     "amount": 3
+    },
+    {
+     "op": "discard",
+     "amount": 1,
+     "mode": "random"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 4
+   },
+   "art": "card_cm_rummage",
+   "phase": 6
+  },
+  {
+   "id": "cm_body_check",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 0,
+     "type": "impact",
+     "amountFrom": {
+      "source": "block",
+      "mult": 1
+     }
+    }
+   ],
+   "upgrade": {
+    "effects.0.amountFrom.add": 4
+   },
+   "art": "card_cm_body_check",
+   "phase": 6
+  },
+  {
+   "id": "cm_wild_swing",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "all_enemies",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 11,
+     "type": "neutral",
+     "target": "random_enemy"
+    },
+    {
+     "op": "addCard",
+     "card": "st_frayed_nerves",
+     "pile": "discard",
+     "count": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 14
+   },
+   "art": "card_cm_wild_swing",
+   "phase": 6
+  },
+  {
+   "id": "cm_shove",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 0,
+   "target": "enemy",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 3,
+     "type": "impact"
+    },
+    {
+     "op": "applyStatus",
+     "status": "slack",
+     "stacks": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 5
+   },
+   "art": "card_cm_shove",
+   "phase": 6
+  },
+  {
+   "id": "cm_bandage_wrap",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 5
+    },
+    {
+     "op": "heal",
+     "amount": 2
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 7
+   },
+   "art": "card_cm_bandage_wrap",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "cm_lucky_find",
+   "type": "skill",
+   "rarity": "uncommon",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "gainEnergy",
+     "amount": 1
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 2
+   },
+   "art": "card_cm_lucky_find",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "cm_focus",
+   "type": "power",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "applyStatus",
+     "status": "taut",
+     "stacks": 1,
+     "target": "self"
+    },
+    {
+     "op": "applyStatus",
+     "status": "rhythm",
+     "stacks": 1,
+     "target": "self"
+    }
+   ],
+   "upgrade": {
+    "cost": 0
+   },
+   "art": "card_cm_focus",
+   "phase": 6
+  },
+  {
+   "id": "cm_careful_step",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 7
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 10
+   },
+   "art": "card_cm_careful_step",
+   "phase": 6,
+   "retain": true
+  },
+  {
+   "id": "cm_crowbar",
+   "type": "attack",
+   "rarity": "uncommon",
+   "cost": 1,
+   "target": "part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 8,
+     "type": "impact"
+    },
+    {
+     "op": "exposePart"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 11
+   },
+   "art": "card_cm_crowbar",
+   "phase": 6
+  },
+  {
+   "id": "cm_kick",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "enemy_or_part",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 8,
+     "type": "impact"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 11
+   },
+   "art": "card_cm_kick",
+   "phase": 6
+  },
+  {
+   "id": "cm_dust_off",
+   "type": "skill",
+   "rarity": "common",
+   "cost": 0,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 3
+    },
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 5
+   },
+   "art": "card_cm_dust_off",
+   "phase": 6
+  },
+  {
+   "id": "cm_tool_toss",
+   "type": "attack",
+   "rarity": "common",
+   "cost": 1,
+   "target": "all_enemies",
+   "effects": [
+    {
+     "op": "damage",
+     "amount": 5,
+     "type": "neutral",
+     "target": "all_enemies"
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 7
+   },
+   "art": "card_cm_tool_toss",
+   "phase": 6
+  },
+  {
+   "id": "cm_last_stand",
+   "type": "skill",
+   "rarity": "rare",
+   "cost": 2,
+   "target": "self",
+   "effects": [
+    {
+     "op": "block",
+     "amount": 18
+    }
+   ],
+   "upgrade": {
+    "effects.0.amount": 24
+   },
+   "art": "card_cm_last_stand",
+   "phase": 6,
+   "exhaust": true
+  }
+ ]
+}

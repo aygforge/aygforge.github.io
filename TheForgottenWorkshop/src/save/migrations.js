@@ -127,6 +127,34 @@ MIGRATIONS[4] = (p) => {
   return out;
 };
 
+// Schema 5 -> 6 (Phase 06: Three Artisans). Policy: a migrated run KEEPS its character (every pre-06 run
+// is a Tailor run and is never converted); nothing is granted. Combat gains the generic character
+// fields with neutral values: resource id 'thread' (its value is the existing Thread), an empty Program
+// Queue, no Mechanism, a zero combo counter and part statuses (no Carve Marks). The profile remembers the
+// last selected character (default: the run's character, else Tailor).
+MIGRATIONS[5] = (p) => {
+  const out = { ...p };
+  out.selectedCharacter = p.selectedCharacter || p.run?.character || 'tailor';
+  if (!out.run) return out;
+  const r = JSON.parse(JSON.stringify(out.run));
+  r.character = r.character || 'tailor';
+  if (r.combat) {
+    const c = r.combat;
+    c.rules.resource = c.rules.resource || 'thread';
+    c.rules.resourceOverflow = c.rules.resourceOverflow || 'cap';
+    if (c.player.thread === undefined) c.player.thread = 0;
+    c.player.turnPlays = c.player.turnPlays || 0;
+    c.player.program = c.player.program || [];
+    c.player.mechanism = c.player.mechanism ?? null;
+    for (const e of c.enemies) for (const pt of e.parts || []) pt.statuses = pt.statuses || {};
+    for (const h of c.helpers || []) h.block = h.block || 0;
+  }
+  r.legacy = { ...(r.legacy || {}), toSchema6: { policy: 'keep_character_no_grants', character: r.character } };
+  r.v = 6;
+  out.run = r;
+  return out;
+};
+
 export function migratePayload(payload, fromSchema, toSchema) {
   let p = payload;
   for (let v = fromSchema; v < toSchema; v++) {

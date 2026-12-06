@@ -1,0 +1,155 @@
+{
+ "id": "carver",
+ "locName": "char.carver.name",
+ "locDesc": "char.carver.desc",
+ "resource": {
+  "id": "sharpness",
+  "locName": "res.sharpness",
+  "locDesc": "res.sharpness.desc",
+  "icon": "res_carver",
+  "availablePhase": 6,
+  "max": 5,
+  "startOfCombat": 1,
+  "turnStart": "keep",
+  "overflow": "cap",
+  "dullOnKeen": 1,
+  "resetAfterCombat": true
+ },
+ "carveMark": {
+  "status": "carve_mark",
+  "note": "Part-scoped central status bound to the PartInstance pid."
+ },
+ "baseStats": {
+  "maxHp": 85,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "handCap": 10
+ },
+ "starterDeck": [
+  {
+   "card": "cv_mallet_tap",
+   "count": 3
+  },
+  {
+   "card": "cv_wood_guard",
+   "count": 3
+  },
+  {
+   "card": "cv_hone",
+   "count": 1
+  },
+  {
+   "card": "cv_mark_grain",
+   "count": 1
+  },
+  {
+   "card": "cv_precise_cut",
+   "count": 1
+  },
+  {
+   "card": "cv_chisel_pry",
+   "count": 1
+  }
+ ],
+ "rewardPool": "carver",
+ "helpers": {},
+ "handsArt": "hands_carver",
+ "portraitArt": "portrait_carver",
+ "availablePhase": 6,
+ "statuses": [
+  "carve_mark",
+  "brittle",
+  "steady_hand",
+  "whetstone"
+ ],
+ "rules": {
+  "sharpness": "Sharpness persists between turns (cap 5). Only effects marked Keen add it (to part damage per hit or to dismantle); after a card with a Keen effect resolves, Sharpness dulls by 1. Body damage never uses Sharpness.",
+  "carveMark": "Carve Marks (max 3 per part) add +2 part damage per hit and +1 dismantle per Mark on that PartInstance only; removed with the part.",
+  "pristine": "Pristine still requires the existing rule: removed while Exposed and never Broken."
+ },
+ "cardPools": [
+  "carver",
+  "common"
+ ],
+ "rewardPools": [
+  "carver",
+  "common"
+ ],
+ "starterBlueprints": [
+  "bp_cm_padded_vest",
+  "bp_cm_lucky_button",
+  "bp_cm_sturdy_boots",
+  "bp_cm_bandage",
+  "bp_cm_plank_shield",
+  "bp_cv_precision_chisel",
+  "bp_cv_mallet_of_marks",
+  "bp_cv_whittle_knife",
+  "bp_cv_sanding_block",
+  "bp_cv_veneer_guard"
+ ],
+ "equipment": {
+  "characters": [
+   "carver",
+   null
+  ],
+  "note": "Products/Blueprints usable when product.character is this character or null (shared)."
+ },
+ "modules": {
+  "characters": [
+   "carver",
+   null
+  ]
+ },
+ "buildFamilies": [
+  {
+   "id": "heavy_impact",
+   "locName": "build.heavy_impact"
+  },
+  {
+   "id": "part_break",
+   "locName": "build.part_break"
+  },
+  {
+   "id": "precision_salvage",
+   "locName": "build.precision_salvage"
+  }
+ ],
+ "strengths": [
+  "impact",
+  "parts",
+  "salvage"
+ ],
+ "storyLoc": "char.carver.story",
+ "playstyleLoc": "char.carver.playstyle",
+ "mastery": {
+  "phase": 10,
+  "tracks": [
+   "heavy_impact",
+   "part_break",
+   "precision_salvage"
+  ],
+  "note": "Future mastery metadata only; no runtime effect in Phase 06."
+ },
+ "loadouts": [
+  {
+   "id": "carver_lo_1",
+   "build": "heavy_impact",
+   "available": true,
+   "phase": 6
+  },
+  {
+   "id": "carver_lo_2",
+   "build": "part_break",
+   "available": false,
+   "phase": 10
+  },
+  {
+   "id": "carver_lo_3",
+   "build": "precision_salvage",
+   "available": false,
+   "phase": 10
+  }
+ ],
+ "selectArt": "select_carver",
+ "resourceIcon": "res_carver"
+}

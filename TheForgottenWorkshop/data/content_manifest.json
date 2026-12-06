@@ -1,11 +1,13 @@
 {
-  "schemaVersion": 5,
-  "contentVersion": "p05.1",
-  "phase": 5,
-  "biomes": [
-    "storage_halls"
-  ],
-  "characters": [
-    "tailor"
-  ]
+ "schemaVersion": 6,
+ "contentVersion": "p06.1",
+ "phase": 6,
+ "biomes": [
+  "storage_halls"
+ ],
+ "characters": [
+  "tailor",
+  "clockmaker",
+  "carver"
+ ]
 }

@@ -153,7 +153,21 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .title-col > .btn { width: 100%; justify-content: flex-start; min-height: clamp(48px, 12.5vh, 58px); font-size: 1rem; }
 .title-meta { font-size: 0.7rem; color: var(--parch-dim); margin-top: 6px; }
 .title-foot { align-self: flex-end; text-align: right; font-size: 0.72rem; color: var(--parch-dim); max-width: 34vw; }
-.char-card { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; border: 2px solid var(--panel-edge); background: rgba(0,0,0,0.25); margin-bottom: 8px; min-height: 64px; }
+.char-card { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; border: 2px solid var(--panel-edge); background: rgba(0,0,0,0.25); margin-bottom: 8px; min-height: 64px; width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.char-select { display: flex; gap: 10px; align-items: flex-start; }
+.char-list { flex: 0 0 38%; min-width: 0; }
+.char-detail { flex: 1 1 auto; min-width: 0; font-size: 0.8rem; }
+.char-detail .cd-head { display: flex; gap: 10px; align-items: flex-start; }
+.char-detail .cd-head canvas { width: 72px; height: 72px; border-radius: 8px; border: 2px solid var(--brass); flex: 0 0 auto; }
+.char-detail .cd-name { font-family: var(--font); color: var(--brass); font-size: 1.05rem; }
+.char-detail .cd-stats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 2px 0; }
+.char-detail .cd-stats canvas { width: 18px; height: 18px; vertical-align: middle; }
+.char-detail .cd-story { color: var(--parch-dim); font-style: italic; }
+.char-detail .cd-list { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; margin: 8px 0 4px; }
+.char-detail .cd-list dt { color: var(--brass); white-space: nowrap; }
+.char-detail .cd-list dd { margin: 0; }
+.char-detail .cd-note { color: var(--parch-dim); font-size: 0.74rem; margin: 2px 0 0; }
+@media (max-width: 700px) { .char-select { flex-direction: column; } .char-list { flex-basis: auto; width: 100%; display: flex; gap: 6px; } .char-list .char-card { flex: 1 1 0; flex-direction: column; text-align: center; gap: 4px; padding: 6px; } .char-list .char-card .s { display: none; } }
 .char-card.sel { border-color: var(--brass); box-shadow: 0 0 0 2px rgba(216,176,80,0.25); }
 .char-card.locked { opacity: 0.55; }
 .char-card canvas { width: 56px; height: 56px; flex: 0 0 auto; }
@@ -195,6 +209,21 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .c-thread i { width: 12px; height: 16px; border-radius: 3px; border: 1.5px solid var(--ink); background: #3a2214; }
 .c-thread i.on { background: linear-gradient(180deg, #e0574a, #8a1e18); }
 .c-thread .lbl { font-size: 0.7rem; color: var(--parch-dim); margin-right: 2px; }
+.c-thread.res-windup i.on { background: linear-gradient(180deg, #e8c860, #8a6a1a); border-radius: 50%; }
+.c-thread.res-sharpness i.on { background: linear-gradient(180deg, #e8eef4, #6a7a8a); clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+.c-artisan { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; max-width: 46vw; font-size: 0.7rem; }
+.c-artisan.hidden { display: none; }
+.c-artisan .mech { padding: 1px 6px; border-radius: 9px; border: 1.5px solid var(--ink); font-weight: 700; }
+.c-artisan .mech.running { background: #3a5a3a; color: #e8f4e0; }
+.c-artisan .mech.jammed { background: #8a2a1a; color: #fff; animation: jamPulse 0.9s ease-in-out infinite alternate; }
+@keyframes jamPulse { from { box-shadow: 0 0 0 0 rgba(255,80,40,0.0); } to { box-shadow: 0 0 0 3px rgba(255,80,40,0.55); } }
+.c-artisan .prog-q { display: inline-flex; gap: 3px; align-items: center; }
+.c-artisan .prog-q .lbl { color: var(--parch-dim); }
+.c-artisan .prog { display: inline-flex; gap: 3px; align-items: center; padding: 1px 5px; border-radius: 6px; background: rgba(40,30,20,0.85); border: 1px solid #8a6a3a; white-space: nowrap; }
+.c-artisan .prog b { color: #ffd98a; }
+.c-artisan .prog.due { border-color: #ffd98a; }
+.pip .mark-n { font-style: normal; font-size: 0.62rem; color: #ffe0a0; margin-left: 1px; }
+.pip.marked { box-shadow: 0 0 0 2px rgba(240,200,120,0.75); }
 .chips { display: flex; gap: 3px; flex-wrap: wrap; }
 .chip { display: inline-flex; align-items: center; gap: 2px; height: 22px; padding: 0 5px; border-radius: 11px; font-size: 0.72rem; font-weight: 700; border: 1.5px solid var(--ink); background: #4a3a5a; color: #fff; cursor: help; }
 .chip.buff { background: #4a6a3a; } .chip.debuff { background: #7a3a4a; }
@@ -224,6 +253,8 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .card.curse { background: linear-gradient(180deg, #c8d0bc, #7f8c6e); }
 .card .cost { position: absolute; left: 3px; top: 3px; width: 26%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd98a, #b8642a 60%, #5a2a0e); border: 1.5px solid var(--ink); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: calc(var(--card-h) * 0.12); z-index: 2; text-shadow: 0 1px 0 #000; }
 .card .tcost { position: absolute; right: 3px; top: 3px; min-width: 18%; height: 18%; border-radius: 5px; background: linear-gradient(180deg, #e0574a, #8a1e18); border: 1.5px solid var(--ink); color: #fff; font-weight: 800; font-size: calc(var(--card-h) * 0.09); display: flex; align-items: center; justify-content: center; z-index: 2; }
+.card .tcost.res-windup { background: linear-gradient(180deg, #e8c860, #8a6a1a); color: #241608; }
+.card .tcost.res-sharpness { background: linear-gradient(180deg, #dfe6ee, #5a6a7a); color: #141a20; }
 .card .art { margin: 7% 6% 0; height: 42%; border-radius: 4px; border: 1.5px solid var(--ink); background-size: cover; background-position: center; }
 .card .name { font-family: var(--font); font-weight: 700; font-size: calc(var(--card-h) * 0.085); text-align: center; padding: 2px 3px 0; line-height: 1.05; }
 .card .ctype { font-size: calc(var(--card-h) * 0.058); text-align: center; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }

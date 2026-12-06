@@ -46,6 +46,138 @@
    ],
    "art": "card_sp_scrap_patch",
    "phase": 3
+  },
+  {
+   "id": "st_stuck_gear",
+   "type": "status",
+   "rarity": "special",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "repairMechanism"
+    }
+   ],
+   "art": "card_st_stuck_gear",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "st_wood_shavings",
+   "type": "status",
+   "rarity": "special",
+   "cost": 0,
+   "target": "none",
+   "effects": [],
+   "art": "card_st_wood_shavings",
+   "phase": 6,
+   "unplayable": true,
+   "ethereal": true
+  },
+  {
+   "id": "st_loose_thread",
+   "type": "status",
+   "rarity": "special",
+   "cost": 1,
+   "target": "self",
+   "effects": [
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ],
+   "art": "card_st_loose_thread",
+   "phase": 6,
+   "exhaust": true
+  },
+  {
+   "id": "st_rust_flakes",
+   "type": "status",
+   "rarity": "special",
+   "cost": 0,
+   "target": "none",
+   "effects": [],
+   "art": "card_st_rust_flakes",
+   "phase": 6,
+   "unplayable": true,
+   "endOfTurnInHand": [
+    {
+     "op": "loseHp",
+     "amount": 1,
+     "target": "self"
+    }
+   ]
+  },
+  {
+   "id": "st_frayed_nerves",
+   "type": "status",
+   "rarity": "special",
+   "cost": 0,
+   "target": "none",
+   "effects": [],
+   "art": "card_st_frayed_nerves",
+   "phase": 6,
+   "unplayable": true,
+   "endOfTurnInHand": [
+    {
+     "op": "discard",
+     "amount": 1,
+     "mode": "random"
+    }
+   ]
+  },
+  {
+   "id": "cu_bent_key",
+   "type": "curse",
+   "rarity": "special",
+   "cost": 0,
+   "target": "none",
+   "effects": [],
+   "art": "card_cu_bent_key",
+   "phase": 6,
+   "unplayable": true,
+   "endOfTurnInHand": [
+    {
+     "op": "drawNextTurn",
+     "amount": -1
+    }
+   ]
+  },
+  {
+   "id": "cu_haunting_tune",
+   "type": "curse",
+   "rarity": "special",
+   "cost": 0,
+   "target": "none",
+   "effects": [],
+   "art": "card_cu_haunting_tune",
+   "phase": 6,
+   "unplayable": true,
+   "endOfTurnInHand": [
+    {
+     "op": "applyStatus",
+     "status": "slack",
+     "stacks": 1,
+     "target": "self"
+    }
+   ]
+  },
+  {
+   "id": "cu_whispers",
+   "type": "curse",
+   "rarity": "special",
+   "cost": 0,
+   "target": "none",
+   "effects": [],
+   "art": "card_cu_whispers",
+   "phase": 6,
+   "unplayable": true,
+   "endOfTurnInHand": [
+    {
+     "op": "energyNextTurn",
+     "amount": -1
+    }
+   ]
   }
  ]
 }

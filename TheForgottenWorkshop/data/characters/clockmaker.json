@@ -1,0 +1,167 @@
+{
+ "id": "clockmaker",
+ "locName": "char.clockmaker.name",
+ "locDesc": "char.clockmaker.desc",
+ "resource": {
+  "id": "windup",
+  "locName": "res.windup",
+  "locDesc": "res.windup.desc",
+  "icon": "res_clockmaker",
+  "availablePhase": 6,
+  "max": 6,
+  "startOfCombat": 0,
+  "turnStart": "keep",
+  "overflow": "jam",
+  "resetAfterCombat": true
+ },
+ "mechanism": {
+  "startState": "running",
+  "windPerTurn": 1,
+  "jamCard": "st_stuck_gear",
+  "locName": "mech.name",
+  "locDesc": "mech.desc"
+ },
+ "programQueue": {
+  "triggers": [
+   "turn_start",
+   "turn_end"
+  ],
+  "fallbacks": [
+   "fizzle",
+   "front",
+   "body"
+  ],
+  "note": "Entries are plain JSON in combat.player.program; executed exactly once (removed before resolving)."
+ },
+ "baseStats": {
+  "maxHp": 75,
+  "energyPerTurn": 3,
+  "drawPerTurn": 5,
+  "handCap": 10
+ },
+ "starterDeck": [
+  {
+   "card": "ck_gear_strike",
+   "count": 3
+  },
+  {
+   "card": "ck_brace_spring",
+   "count": 3
+  },
+  {
+   "card": "ck_wind_key",
+   "count": 1
+  },
+  {
+   "card": "ck_set_timer",
+   "count": 1
+  },
+  {
+   "card": "ck_spring_release",
+   "count": 1
+  },
+  {
+   "card": "ck_loosen_cog",
+   "count": 1
+  }
+ ],
+ "rewardPool": "clockmaker",
+ "helpers": {},
+ "handsArt": "hands_clockmaker",
+ "portraitArt": "portrait_clockmaker",
+ "availablePhase": 6,
+ "statuses": [
+  "momentum",
+  "flywheel",
+  "rhythm"
+ ],
+ "rules": {
+  "windUp": "Wind-Up persists between turns (cap 6, equipment may raise it). A running Main Mechanism adds +1 at the start of each player turn. Any gain past the cap is lost AND jams the Mechanism; a jam adds a Stuck Gear (cost 1: repair) to hand. Wind-Up resets after combat.",
+  "program": "Program cards schedule their payload with a delay counted in player-turn starts (or ends). Due entries execute in scheduled order through the normal EffectResolver; a dead/removed target applies the card's printed fallback (fizzle / front enemy / body) — never a silent random retarget."
+ },
+ "cardPools": [
+  "clockmaker",
+  "common"
+ ],
+ "rewardPools": [
+  "clockmaker",
+  "common"
+ ],
+ "starterBlueprints": [
+  "bp_cm_padded_vest",
+  "bp_cm_lucky_button",
+  "bp_cm_sturdy_boots",
+  "bp_cm_bandage",
+  "bp_cm_plank_shield",
+  "bp_ck_clockwork_scissors",
+  "bp_ck_automatic_winder",
+  "bp_ck_escapement_guard",
+  "bp_ck_chime_bell",
+  "bp_ck_jam_wrench"
+ ],
+ "equipment": {
+  "characters": [
+   "clockmaker",
+   null
+  ],
+  "note": "Products/Blueprints usable when product.character is this character or null (shared)."
+ },
+ "modules": {
+  "characters": [
+   "clockmaker",
+   null
+  ]
+ },
+ "buildFamilies": [
+  {
+   "id": "windup_burst",
+   "locName": "build.windup_burst"
+  },
+  {
+   "id": "program_queue",
+   "locName": "build.program_queue"
+  },
+  {
+   "id": "mechanical_control",
+   "locName": "build.mechanical_control"
+  }
+ ],
+ "strengths": [
+  "mechanical",
+  "timing",
+  "control"
+ ],
+ "storyLoc": "char.clockmaker.story",
+ "playstyleLoc": "char.clockmaker.playstyle",
+ "mastery": {
+  "phase": 10,
+  "tracks": [
+   "windup_burst",
+   "program_queue",
+   "mechanical_control"
+  ],
+  "note": "Future mastery metadata only; no runtime effect in Phase 06."
+ },
+ "loadouts": [
+  {
+   "id": "clockmaker_lo_1",
+   "build": "windup_burst",
+   "available": true,
+   "phase": 6
+  },
+  {
+   "id": "clockmaker_lo_2",
+   "build": "program_queue",
+   "available": false,
+   "phase": 10
+  },
+  {
+   "id": "clockmaker_lo_3",
+   "build": "mechanical_control",
+   "available": false,
+   "phase": 10
+  }
+ ],
+ "selectArt": "select_clockmaker",
+ "resourceIcon": "res_clockmaker"
+}

@@ -3,7 +3,8 @@
 // ordered domain events. Called exclusively through GameController (validate→compute→commit→events).
 import { Rng, deriveSeed } from '../core/rng.js';
 import { emit, actor, PLAYER, livingEnemies, livingHelpers, drawCards, removeFrom, shuffleInto, withRng, nextUid, pileCounts, enemyByUid } from './combatState.js';
-import { resolveEffects, helperAct, evalCond, dealAttack } from './effectResolver.js';
+import { resolveEffects, helperAct, evalCond, dealAttack, runStatusHooks } from './effectResolver.js';
+import { resourceRules, characterCombatState, resId, resValue, changeRes, mechanismTurnStart, tickProgram, hasKeen, markPart, mechanismState } from '../characters/characterRules.js';
 import { decayStatuses, attackDamage, stacks } from './statusRules.js';
 import { effectiveDef, energyCost, threadCost, getCardDef } from '../cards/cardRegistry.js';
 import { getEnemyDef, getEncounter, getMove } from '../enemies/enemyRegistry.js';
@@ -20,8 +21,7 @@ export function rulesFor(character) {
     energyPerTurn: character.baseStats.energyPerTurn,
     drawPerTurn: character.baseStats.drawPerTurn,
     handCap: character.baseStats.handCap,
-    threadMax: character.resource.max,
-    threadStart: character.resource.startOfCombat,
+    ...resourceRules(character),
   };
 }
 
@@ -43,7 +43,7 @@ export function startCombat(run, character, { roomId, encounterId, entryPose }) 
     turn: 0,
     entryPose: { ...entryPose },
     rules,
-    player: { block: 0, energy: 0, maxEnergy: rules.energyPerTurn, thread: rules.threadStart, statuses: {}, nextTurn: { draw: 0, energy: 0 } },
+    player: { block: 0, energy: 0, maxEnergy: rules.energyPerTurn, statuses: {}, nextTurn: { draw: 0, energy: 0 }, ...characterCombatState(character, rules) },
     cards: {},
     piles: { draw: [], hand: [], discard: [], exhaust: [], powers: [], resolving: [] },
     enemies: [],
@@ -86,8 +86,16 @@ function applyEquipmentStart(ctx) {
   c.player.mods = mods;
   if (!mods.sources.length) return;
   emit(ctx, 'equipment:active', { sources: mods.sources.map((s) => s.defId), worn });
-  if (mods.start.threadMax) c.rules.threadMax += mods.start.threadMax;
-  if (mods.start.thread) resolveEffects(ctx, [{ op: 'gainThread', amount: mods.start.thread }], { id: PLAYER, side: 'player', equipment: true });
+  const res = resId(c);
+  // Thread-specific kinds only touch Thread; the generic kinds touch the character's own resource.
+  if (mods.start.threadMax && res === 'thread') c.rules.threadMax += mods.start.threadMax;
+  if (mods.start.resourceMax) c.rules[`${res}Max`] += mods.start.resourceMax;
+  if (mods.start.thread && res === 'thread') resolveEffects(ctx, [{ op: 'gainThread', amount: mods.start.thread }], { id: PLAYER, side: 'player', equipment: true });
+  if (mods.start.resource) changeRes(ctx, res, mods.start.resource, 'equipment');
+  if (mods.start.marks) for (const e of livingEnemies(c).filter((x) => x.primary !== false)) {
+    const part = (e.parts || []).find((p) => p.state === 'active');
+    if (part) markPart(ctx, part.pid, mods.start.marks);
+  }
   for (const [status, n] of Object.entries(mods.start.statuses)) resolveEffects(ctx, [{ op: 'applyStatus', status, stacks: n, target: 'self' }], { id: PLAYER, side: 'player', equipment: true });
   for (const helper of mods.start.helpers) if (ctx.character.helpers[helper]) resolveEffects(ctx, [{ op: 'summon', helper }], { id: PLAYER, side: 'player', equipment: true });
   if (mods.start.loosen) for (const e of livingEnemies(c).filter((x) => x.primary !== false)) {
@@ -101,6 +109,8 @@ function startPlayerTurn(ctx) {
   c.turn += 1;
   c.phase = 'player';
   c.player.block = 0;
+  c.player.turnPlays = 0;
+  for (const h of livingHelpers(c)) if (h.block) h.block = 0;
   const mod = c.player.nextTurn || { draw: 0, energy: 0 };
   const first = c.turn === 1 ? (c.player.mods || emptyMods()).start : null;
   c.player.energy = Math.max(0, c.player.maxEnergy + mod.energy + (first?.energy || 0));
@@ -109,7 +119,11 @@ function startPlayerTurn(ctx) {
   if (first?.block) { c.player.block = first.block; emit(ctx, 'block:gained', { target: PLAYER, amount: first.block, blockAfter: c.player.block, equipment: true }); }
   c.player.nextTurn = { draw: 0, energy: 0 };
   emit(ctx, 'turn:player', { turn: c.turn, energy: c.player.energy, draw: drawN, drawMod: mod.draw, energyMod: mod.energy, retained: c.piles.hand.length });
+  mechanismTurnStart(ctx); // Clockmaker: a running Main Mechanism winds itself (may jam on overflow)
   drawCards(ctx, drawN);
+  // Phase 06: power hooks, then the Program Queue (scheduled order) — both after the draw.
+  if (c.status === 'active') runStatusHooks(ctx, 'turnStart');
+  if (c.status === 'active') tickProgram(ctx, 'turn_start', resolveEffects);
 }
 
 // ------------------------------------------------------------------ play card
@@ -124,10 +138,15 @@ export function validatePlay(run, character, uid, targetId, partId = null) {
   if (def.unplayable) return { ok: false, reason: 'unplayable', def };
   const cost = energyCost(inst);
   const tcost = threadCost(inst);
+  const res = resId(c);
+  const noRes = res === 'thread' ? 'no_thread' : 'no_resource';
   if (def.requires?.helper && !livingHelpers(c).length) return { ok: false, reason: 'needs_helper', def };
-  if (def.requires?.threadMin && c.player.thread < def.requires.threadMin) return { ok: false, reason: 'no_thread', def };
+  if (def.requires?.threadMin && resValue(c, 'thread') < def.requires.threadMin) return { ok: false, reason: 'no_thread', def };
+  if (def.requires?.resMin && resValue(c) < def.requires.resMin) return { ok: false, reason: noRes, def };
+  if (def.requires?.mechanism && mechanismState(c) !== def.requires.mechanism) return { ok: false, reason: def.requires.mechanism === 'running' ? 'mechanism_jammed' : 'mechanism_running', def };
+  if (def.requires?.programMin && (c.player.program?.length || 0) < def.requires.programMin) return { ok: false, reason: 'no_program', def };
   if (cost > c.player.energy) return { ok: false, reason: 'no_energy', def, cost };
-  if (tcost > c.player.thread) return { ok: false, reason: 'no_thread', def, tcost };
+  if (tcost > resValue(c)) return { ok: false, reason: noRes, def, tcost };
   const t = def.target;
   if (t === 'enemy' || t === 'part' || t === 'enemy_or_part') {
     if (t === 'part' && !partId) return { ok: false, reason: 'needs_part', def };
@@ -157,13 +176,17 @@ export function playCard(run, character, uid, targetId, partId = null) {
   const c = ctx.combat;
   const { def, cost, tcost } = v;
   c.player.energy -= cost;
-  if (tcost) c.player.thread -= tcost;
+  const res = resId(c);
+  if (tcost) c.player[res] -= tcost;
   removeFrom(c.piles.hand, uid);
   c.piles.resolving.push(uid);
   c.stats.cardsPlayed++;
+  c.player.turnPlays = (c.player.turnPlays || 0) + 1;
   const enemyUid = partId ? findPart(c, partId).enemy.uid : targetId || null;
-  emit(ctx, 'card:played', { uid, defId: def.id, target: enemyUid, part: partId || null, cost, tcost, energy: c.player.energy, thread: c.player.thread, cardType: def.type });
+  emit(ctx, 'card:played', { uid, defId: def.id, target: enemyUid, part: partId || null, cost, tcost, res, energy: c.player.energy, thread: c.player.thread, resValue: c.player[res], cardType: def.type, plays: c.player.turnPlays });
   resolveEffects(ctx, def.effects, { id: PLAYER, side: 'player', targetId: enemyUid, targetPart: partId || null, cardUid: uid });
+  // Carver: a Keen card dulls the edge after it resolves (resource lifecycle, data: dullOnKeen).
+  if (c.rules.dullOnKeen && hasKeen(def.effects) && c.status === 'active') changeRes(ctx, res, -Math.min(c.rules.dullOnKeen, resValue(c)), 'dull');
   removeFrom(c.piles.resolving, uid);
   const dest = def.type === 'power' ? 'powers' : def.exhaust ? 'exhaust' : 'discard';
   c.piles[dest].push(uid);
@@ -230,6 +253,8 @@ export function endTurn(run, character) {
   emit(ctx, 'hand:discarded', { discarded, exhausted, retained });
   // Helpers act at the end of the player's turn.
   for (const h of livingHelpers(c)) { if (c.status !== 'active') break; helperAct(ctx, h, 'turn_end'); }
+  if (c.status === 'active') runStatusHooks(ctx, 'turnEnd');
+  if (c.status === 'active') tickProgram(ctx, 'turn_end', resolveEffects);
   if (c.status !== 'active') return { ok: true, events: ctx.ev };
   const pd = decayStatuses(c.player.statuses);
   if (pd.length) emit(ctx, 'status:decayed', { target: PLAYER, changes: pd });

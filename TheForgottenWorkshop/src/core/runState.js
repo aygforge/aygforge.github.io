@@ -16,7 +16,7 @@ export function starterDeck(charDef) {
   return deck;
 }
 
-export const RUN_VERSION = 5;
+export const RUN_VERSION = 6;
 
 /** Run statistics used by the biome completion summary (all derived from committed domain events). */
 export function emptyRunStats(now = 0) {

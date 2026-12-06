@@ -6,6 +6,7 @@
       "id": "ev_jammed_drawer", "canonical": true, "art": "event_jammed_drawer", "sfx": "event_drawer", "weight": 1,
       "options": [
         { "id": "pry", "effects": { "hpLoss": 6, "materials": [ { "material": "mechanism", "quality": "intact", "qty": 1 } ] } },
+        { "id": "force", "effects": { "materials": [ { "material": "mechanism", "quality": "intact", "qty": 2 } ], "curse": "cu_bent_key" } },
         { "id": "leave", "effects": {} }
       ]
     },
@@ -13,6 +14,7 @@
       "id": "ev_soft_nest", "canonical": true, "art": "event_soft_nest", "sfx": "event_nest", "weight": 1,
       "options": [
         { "id": "rest", "effects": { "healPct": 0.12, "healMin": 1 } },
+        { "id": "dig_deep", "effects": { "materials": [ { "material": "stuffing", "quality": "pristine", "qty": 1 } ], "curse": "cu_moth_eaten" } },
         { "id": "salvage", "effects": { "materials": [ { "material": "cloth", "quality": "intact", "qty": 1 }, { "material": "stuffing", "quality": "intact", "qty": 1 } ] } }
       ]
     },
@@ -20,6 +22,7 @@
       "id": "ev_faded_music_box", "canonical": true, "art": "event_music_box", "sfx": "event_music_box", "weight": 1,
       "options": [
         { "id": "keep", "effects": { "materials": [ { "material": "ornament", "quality": "intact", "qty": 1 } ] } },
+        { "id": "wind_it", "effects": { "healPct": 0.15, "healMin": 1, "curse": "cu_haunting_tune" } },
         { "id": "strip", "effects": { "hpLoss": 4, "materials": [ { "material": "metal", "quality": "intact", "qty": 1 }, { "material": "mechanism", "quality": "intact", "qty": 1 } ] } }
       ]
     },
@@ -35,6 +38,7 @@
       "id": "ev_whispering_chest", "canonical": false, "art": "event_whispering_chest", "sfx": "event_whisper", "weight": 1,
       "options": [
         { "id": "search", "effects": { "hpLoss": 8, "materials": [ { "material": "ornament", "quality": "intact", "qty": 1 }, { "material": "mechanism", "quality": "intact", "qty": 1 }, { "material": "stuffing", "quality": "intact", "qty": 2 } ] } },
+        { "id": "listen", "effects": { "card": "deterministic_reward_pool", "curse": "cu_whispers" } },
         { "id": "safe_bits", "effects": { "materials": [ { "material": "stuffing", "quality": "damaged", "qty": 1 }, { "material": "cloth", "quality": "damaged", "qty": 1 } ] } },
         { "id": "leave", "effects": {} }
       ]

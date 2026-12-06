@@ -37,3 +37,22 @@ export function attackDamage(base, attackerStatuses, defenderStatuses) {
   if (stacks(defenderStatuses, 'frayed') > 0) n = Math.floor(n * getStatusDef('frayed').params.damageTakenMult);
   return Math.max(0, n);
 }
+
+/** Phase 06: multiply the scalable amounts of hook effects by a status' stacks (pure copy). */
+export function scaleEffects(effects, k) {
+  return effects.map((e) => {
+    const o = { ...e };
+    if (o.scale === 'stacks') {
+      if (typeof o.amount === 'number') o.amount *= k;
+      if (typeof o.stacks === 'number') o.stacks *= k;
+    }
+    delete o.scale;
+    if (o.then) o.then = scaleEffects(o.then, k);
+    if (o.else) o.else = scaleEffects(o.else, k);
+    return o;
+  });
+}
+/** Statuses that carry a hook for this moment, in deterministic (id) order. */
+export function statusHooks(statuses, hook) {
+  return Object.keys(statuses || {}).sort().map((id) => ({ id, n: statuses[id], def: getStatusDef(id) })).filter((s) => s.def.hooks?.[hook] && s.n > 0);
+}

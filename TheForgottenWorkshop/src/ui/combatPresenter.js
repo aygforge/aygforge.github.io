@@ -14,7 +14,19 @@ export function enemyView(run, e) {
   const resources = Object.fromEntries(Object.entries(e.resources || {}).map(([id, r]) => [id, { value: r.value, max: resourceMax(e, id) }]));
   return { uid: e.uid, defId: e.defId, role: e.role || def.role || 'normal', primary: e.primary !== false, hp: e.hp, maxHp: e.maxHp, block: e.block, alive: e.alive, statuses: { ...e.statuses }, intent: intentPreview(run, e.uid), parts: (e.parts || []).map((p) => partView(e, p)), resources, phase: e.phase || 1, phases: (def.phases || []).length + 1, flags: { ...(e.flags || {}) }, interceptor: e.interceptor ? e.interceptor.by : null };
 }
-const partView = (e, p) => { const pd = partDef(e.defId, p.partId); return { pid: p.pid, partId: p.partId, layer: pd.layer, hitRegion: pd.hitRegion, weak: pd.weak, state: p.state, durability: p.durability, maxDurability: p.maxDurability, progress: p.progress, resistance: p.resistance, exposed: !!p.exposed, loose: p.loose || 0, secured: !!p.secured }; };
+const partView = (e, p) => { const pd = partDef(e.defId, p.partId); return { pid: p.pid, partId: p.partId, layer: pd.layer, hitRegion: pd.hitRegion, weak: pd.weak, state: p.state, durability: p.durability, maxDurability: p.maxDurability, progress: p.progress, resistance: p.resistance, exposed: !!p.exposed, loose: p.loose || 0, secured: !!p.secured, marks: stacks(p.statuses, 'carve_mark') }; };
+
+/** Phase 06: the character's own HUD state (resource, Program Queue, Main Mechanism). */
+export function characterView(run) {
+  const c = run.combat;
+  const res = c.rules.resource || 'thread';
+  return {
+    character: run.character || 'tailor', res, resValue: c.player[res] || 0, resMax: c.rules[`${res}Max`] ?? 0,
+    program: (c.player.program || []).map((e) => ({ id: e.id, defId: e.defId, delay: e.delay, trigger: e.trigger, seq: e.seq, target: e.target })).sort((a, b) => a.delay - b.delay || a.seq - b.seq),
+    mechanism: c.player.mechanism ? { ...c.player.mechanism } : null,
+    turnPlays: c.player.turnPlays || 0,
+  };
+}
 
 export function displayFromRun(run) {
   const c = run.combat;
@@ -23,7 +35,7 @@ export function displayFromRun(run) {
     turn: c.turn,
     phase: c.status === 'active' ? c.phase : 'ended',
     status: c.status,
-    player: { hp: run.player.hp, maxHp: run.player.maxHp, block: c.player.block, energy: c.player.energy, maxEnergy: c.player.maxEnergy, thread: c.player.thread, threadMax: c.rules.threadMax, statuses: { ...c.player.statuses }, nextTurn: { ...(c.player.nextTurn || { draw: 0, energy: 0 }) } },
+    player: { hp: run.player.hp, maxHp: run.player.maxHp, block: c.player.block, energy: c.player.energy, maxEnergy: c.player.maxEnergy, thread: c.player.thread || 0, threadMax: c.rules.threadMax || 0, statuses: { ...c.player.statuses }, nextTurn: { ...(c.player.nextTurn || { draw: 0, energy: 0 }) }, ...characterView(run) },
     piles: { draw: c.piles.draw.length, discard: c.piles.discard.length, exhaust: c.piles.exhaust.length },
     hand: c.piles.hand.map(inst),
     enemies: c.enemies.map((e) => enemyView(run, e)),
@@ -185,6 +197,51 @@ export class CombatPresenter {
           break;
         }
         case 'thread:changed': d.player.thread = ev.thread; this.hud.renderPlayer(); if (ev.delta > 0) this.audio.play('thread_gain'); break;
+        case 'player:resource': {
+          d.player.resValue = ev.value; d.player.resMax = ev.max;
+          if (ev.res === 'thread') d.player.thread = ev.value;
+          this.hud.renderPlayer();
+          if (ev.res === 'windup' && ev.delta > 0) this.audio.play('wind_tick');
+          if (ev.res === 'sharpness') this.audio.play(ev.delta > 0 ? 'sharpen' : 'dull');
+          if (ev.overflow) { const p = this.hud.screenOf('player'); this.hud.float(p.x, p.y - 30, `+${ev.overflow} ✕`, 'status'); }
+          break;
+        }
+        case 'program:added': {
+          d.player.program = [...(d.player.program || []), { id: ev.entry.id, defId: ev.entry.defId, delay: ev.entry.delay, trigger: ev.entry.trigger, seq: ev.entry.seq, target: ev.entry.target }].sort((a, b) => a.delay - b.delay || a.seq - b.seq);
+          this.hud.renderPlayer(); { const pp = this.hud.screenOf(ev.entry.target?.part || ev.entry.target?.enemy || 'player'); this.hud.float(pp.x, pp.y - 40, t('toast.program_set', { n: ev.entry.delay }), 'status'); }
+          this.audio.play('program_set'); await this.#wait(160); break;
+        }
+        case 'program:ticked': {
+          const m = new Map(ev.queue.map((x) => [x.id, x.delay]));
+          for (const e of d.player.program || []) if (m.has(e.id)) e.delay = m.get(e.id);
+          this.hud.renderPlayer(); break;
+        }
+        case 'program:executed': case 'program:fizzled': case 'program:cancelled': {
+          d.player.program = (d.player.program || []).filter((x) => x.id !== ev.id);
+          this.hud.renderPlayer();
+          const p = this.hud.screenOf(ev.target || ev.part || 'player');
+          const key = ev.type === 'program:executed' ? 'toast.program_fired' : ev.type === 'program:fizzled' ? 'toast.program_fizzled' : 'toast.program_cancelled';
+          this.hud.float(p.x, p.y - 50, t(key), 'status');
+          this.audio.play(ev.type === 'program:executed' ? 'program_fire' : 'program_fizzle');
+          await this.#wait(ev.type === 'program:executed' ? 260 : 200); break;
+        }
+        case 'mechanism:changed': case 'mechanism:guarded': {
+          if (ev.type === 'mechanism:changed' && d.player.mechanism) { d.player.mechanism.state = ev.state; d.player.mechanism.jams = ev.jams; }
+          this.hud.renderPlayer();
+          const p = this.hud.screenOf('player');
+          this.hud.float(p.x, p.y - 40, t(ev.type === 'mechanism:guarded' ? 'toast.mech_guarded' : ev.state === 'jammed' ? 'toast.mech_jammed' : 'toast.mech_running'), ev.state === 'jammed' ? 'player' : 'status');
+          this.audio.play(ev.state === 'jammed' ? 'mech_jam' : 'mech_repair');
+          if (ev.state === 'jammed') this.onShake?.(0.25);
+          await this.#wait(280); break;
+        }
+        case 'part:marked': case 'part:marks_cleared': {
+          const { p } = partOf(d, ev.pid);
+          if (p) p.marks = ev.type === 'part:marked' ? ev.marks : 0;
+          const pos = this.hud.screenOf(ev.pid);
+          if (ev.type === 'part:marked' && ev.added) { this.hud.float(pos.x, pos.y - 20, t('toast.marked', { n: ev.marks }), 'status'); this.audio.play('mark_carve'); }
+          else if (ev.type === 'part:marks_cleared') this.hud.float(pos.x, pos.y - 20, t('toast.marks_cleared'), 'status');
+          this.hud.renderEnemies(); await this.#wait(200); break;
+        }
         case 'energy:changed': d.player.energy = ev.energy; this.hud.renderPlayer(); break;
         case 'helper:summoned': {
           d.helpers.push({ uid: ev.helper, defId: ev.defId, hp: ev.hp, maxHp: ev.hp, alive: true });

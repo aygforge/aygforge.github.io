@@ -632,6 +632,594 @@
      "qty": 1
     }
    ]
+  },
+  {
+   "id": "md_wind_key",
+   "compatible": [
+    "mechanical"
+   ],
+   "effects": [
+    {
+     "kind": "startResource",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "mechanism",
+      "quality": "damaged",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": "clockmaker",
+   "art": "mod_wind_key",
+   "locName": "md.wind_key.name",
+   "locDesc": "md.wind_key.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_escapement_pin",
+   "compatible": [
+    "mechanical"
+   ],
+   "effects": [
+    {
+     "kind": "jamGuard",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "mechanism",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": "clockmaker",
+   "art": "mod_escapement_pin",
+   "locName": "md.escapement_pin.name",
+   "locDesc": "md.escapement_pin.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_cog_tooth",
+   "compatible": [
+    "mechanical",
+    "tool"
+   ],
+   "effects": [
+    {
+     "kind": "damageBonus",
+     "amount": 1,
+     "dmgType": "mechanical"
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "mechanism",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": null,
+   "art": "mod_cog_tooth",
+   "locName": "md.cog_tooth.name",
+   "locDesc": "md.cog_tooth.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_chime_spring",
+   "compatible": [
+    "mechanical",
+    "utility"
+   ],
+   "effects": [
+    {
+     "kind": "programDamageBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "mechanism",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "ornament",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": "clockmaker",
+   "art": "mod_chime_spring",
+   "locName": "md.chime_spring.name",
+   "locDesc": "md.chime_spring.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_tick_regulator",
+   "compatible": [
+    "mechanical",
+    "armor"
+   ],
+   "effects": [
+    {
+     "kind": "conditional",
+     "amount": 0,
+     "when": {
+      "mechanism": "running"
+     },
+     "effect": {
+      "kind": "blockBonus",
+      "amount": 1
+     }
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "mechanism",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": "clockmaker",
+   "art": "mod_tick_regulator",
+   "locName": "md.tick_regulator.name",
+   "locDesc": "md.tick_regulator.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_oil_seal",
+   "compatible": [
+    "armor",
+    "mechanical"
+   ],
+   "effects": [
+    {
+     "kind": "maxHp",
+     "amount": 3
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "stuffing",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": null,
+   "art": "mod_oil_seal",
+   "locName": "md.oil_seal.name",
+   "locDesc": "md.oil_seal.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "stuffing_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_jam_guard",
+   "compatible": [
+    "armor",
+    "mechanical"
+   ],
+   "effects": [
+    {
+     "kind": "conditional",
+     "amount": 0,
+     "when": {
+      "mechanism": "jammed"
+     },
+     "effect": {
+      "kind": "blockBonus",
+      "amount": 2
+     }
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": "clockmaker",
+   "art": "mod_jam_guard",
+   "locName": "md.jam_guard.name",
+   "locDesc": "md.jam_guard.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_carve_edge",
+   "compatible": [
+    "cut",
+    "salvage"
+   ],
+   "effects": [
+    {
+     "kind": "keenBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": "carver",
+   "art": "mod_carve_edge",
+   "locName": "md.carve_edge.name",
+   "locDesc": "md.carve_edge.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_grain_lens",
+   "compatible": [
+    "salvage",
+    "utility"
+   ],
+   "effects": [
+    {
+     "kind": "markDamageBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "ornament",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": "carver",
+   "art": "mod_grain_lens",
+   "locName": "md.grain_lens.name",
+   "locDesc": "md.grain_lens.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "ornament_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_wax_coat",
+   "compatible": [
+    "armor"
+   ],
+   "effects": [
+    {
+     "kind": "healAfterCombat",
+     "amount": 1
+    },
+    {
+     "kind": "maxHp",
+     "amount": 2
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "stuffing",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": null,
+   "art": "mod_wax_coat",
+   "locName": "md.wax_coat.name",
+   "locDesc": "md.wax_coat.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_dovetail_lock",
+   "compatible": [
+    "armor",
+    "tool"
+   ],
+   "effects": [
+    {
+     "kind": "startBlock",
+     "amount": 2
+    },
+    {
+     "kind": "blockBonus",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "wood",
+      "quality": "intact",
+      "qty": 1
+     },
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 2,
+   "character": "carver",
+   "art": "mod_dovetail_lock",
+   "locName": "md.dovetail_lock.name",
+   "locDesc": "md.dovetail_lock.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_heartwood_inlay",
+   "compatible": [
+    "any"
+   ],
+   "effects": [
+    {
+     "kind": "maxHp",
+     "amount": 3
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 2
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": null,
+   "art": "mod_heartwood_inlay",
+   "locName": "md.heartwood_inlay.name",
+   "locDesc": "md.heartwood_inlay.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_veneer_layer",
+   "compatible": [
+    "impact",
+    "tool"
+   ],
+   "effects": [
+    {
+     "kind": "damageBonus",
+     "amount": 1,
+     "dmgType": "impact"
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "metal",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": false,
+   "stacking": "additive",
+   "tier": 1,
+   "character": null,
+   "art": "mod_veneer_layer",
+   "locName": "md.veneer_layer.name",
+   "locDesc": "md.veneer_layer.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "md_mark_stamp",
+   "compatible": [
+    "impact",
+    "salvage"
+   ],
+   "effects": [
+    {
+     "kind": "startMark",
+     "amount": 1
+    }
+   ],
+   "recipe": {
+    "materials": [
+     {
+      "type": "wood",
+      "quality": "damaged",
+      "qty": 1
+     },
+     {
+      "type": "ornament",
+      "quality": "damaged",
+      "qty": 1
+     }
+    ],
+    "allowHigherQuality": true
+   },
+   "unique": true,
+   "stacking": "unique",
+   "tier": 1,
+   "character": "carver",
+   "art": "mod_mark_stamp",
+   "locName": "md.mark_stamp.name",
+   "locDesc": "md.mark_stamp.desc",
+   "upgrade": null,
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ]
   }
  ]
 }

@@ -1716,6 +1716,1693 @@
      }
     ]
    }
+  },
+  {
+   "id": "pr_ck_clockwork_scissors",
+   "blueprint": "bp_ck_clockwork_scissors",
+   "kind": "equipment",
+   "family": "clock_scissors",
+   "character": "clockmaker",
+   "tags": [
+    "tool",
+    "cut",
+    "mechanical"
+   ],
+   "tier": 1,
+   "art": "prod_clock_scissors",
+   "locName": "pr.ck_clockwork_scissors.name",
+   "locDesc": "pr.ck_clockwork_scissors.desc",
+   "boundCard": "cr_clockwork_snip",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "mechanical"
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_automatic_winder",
+   "blueprint": "bp_ck_automatic_winder",
+   "kind": "equipment",
+   "family": "winder",
+   "character": "clockmaker",
+   "tags": [
+    "tool",
+    "mechanical"
+   ],
+   "tier": 1,
+   "art": "prod_winder",
+   "locName": "pr.ck_automatic_winder.name",
+   "locDesc": "pr.ck_automatic_winder.desc",
+   "boundCard": "cr_auto_wind",
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 1
+      },
+      {
+       "kind": "resourceMax",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 2
+      },
+      {
+       "kind": "resourceMax",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_temporal_spring",
+   "blueprint": "bp_ck_temporal_spring",
+   "kind": "equipment",
+   "family": "temporal",
+   "character": "clockmaker",
+   "tags": [
+    "utility",
+    "mechanical"
+   ],
+   "tier": 2,
+   "art": "prod_temporal",
+   "locName": "pr.ck_temporal_spring.name",
+   "locDesc": "pr.ck_temporal_spring.desc",
+   "boundCard": "cr_temporal_shift",
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_escapement_guard",
+   "blueprint": "bp_ck_escapement_guard",
+   "kind": "equipment",
+   "family": "escapement",
+   "character": "clockmaker",
+   "tags": [
+    "armor",
+    "mechanical"
+   ],
+   "tier": 1,
+   "art": "prod_escapement",
+   "locName": "pr.ck_escapement_guard.name",
+   "locDesc": "pr.ck_escapement_guard.desc",
+   "boundCard": "cr_escapement_ward",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      },
+      {
+       "kind": "startBlock",
+       "amount": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_cog_shield",
+   "blueprint": "bp_ck_cog_shield",
+   "kind": "equipment",
+   "family": "cog_shield",
+   "character": "clockmaker",
+   "tags": [
+    "armor",
+    "mechanical"
+   ],
+   "tier": 1,
+   "art": "prod_cog_shield",
+   "locName": "pr.ck_cog_shield.name",
+   "locDesc": "pr.ck_cog_shield.desc",
+   "boundCard": "cr_cog_bash",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 5
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 7
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 9
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_program_card_case",
+   "blueprint": "bp_ck_program_card_case",
+   "kind": "equipment",
+   "family": "card_case",
+   "character": "clockmaker",
+   "tags": [
+    "utility"
+   ],
+   "tier": 2,
+   "art": "prod_card_case",
+   "locName": "pr.ck_program_card_case.name",
+   "locDesc": "pr.ck_program_card_case.desc",
+   "boundCard": "cr_punch_card",
+   "dismantle": [
+    {
+     "mat": "cloth_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      },
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 2
+      },
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_mainspring_core",
+   "blueprint": "bp_ck_mainspring_core",
+   "kind": "equipment",
+   "family": "mainspring",
+   "character": "clockmaker",
+   "tags": [
+    "utility",
+    "mechanical"
+   ],
+   "tier": 3,
+   "art": "prod_mainspring",
+   "locName": "pr.ck_mainspring_core.name",
+   "locDesc": "pr.ck_mainspring_core.desc",
+   "boundCard": "cr_mainspring_surge",
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "firstTurnEnergy",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "firstTurnEnergy",
+       "amount": 1
+      },
+      {
+       "kind": "startResource",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "firstTurnEnergy",
+       "amount": 1
+      },
+      {
+       "kind": "startResource",
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_chime_bell",
+   "blueprint": "bp_ck_chime_bell",
+   "kind": "consumable",
+   "family": "chime",
+   "character": "clockmaker",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_chime",
+   "locName": "pr.ck_chime_bell.name",
+   "locDesc": "pr.ck_chime_bell.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "none",
+    "effects": [
+     {
+      "op": "applyStatus",
+      "status": "slack",
+      "stacks": 2,
+      "target": "all_enemies"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_ck_balance_wheel",
+   "blueprint": "bp_ck_balance_wheel",
+   "kind": "equipment",
+   "family": "balance_wheel",
+   "character": "clockmaker",
+   "tags": [
+    "tool",
+    "mechanical"
+   ],
+   "tier": 2,
+   "art": "prod_balance_wheel",
+   "locName": "pr.ck_balance_wheel.name",
+   "locDesc": "pr.ck_balance_wheel.desc",
+   "boundCard": "cr_balance_strike",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_jam_wrench",
+   "blueprint": "bp_ck_jam_wrench",
+   "kind": "consumable",
+   "family": "wrench",
+   "character": "clockmaker",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_wrench",
+   "locName": "pr.ck_jam_wrench.name",
+   "locDesc": "pr.ck_jam_wrench.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "none",
+    "effects": [
+     {
+      "op": "repairMechanism"
+     },
+     {
+      "op": "block",
+      "amount": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_ck_tick_counter",
+   "blueprint": "bp_ck_tick_counter",
+   "kind": "equipment",
+   "family": "tick_counter",
+   "character": "clockmaker",
+   "tags": [
+    "utility",
+    "mechanical"
+   ],
+   "tier": 2,
+   "art": "prod_tick_counter",
+   "locName": "pr.ck_tick_counter.name",
+   "locDesc": "pr.ck_tick_counter.desc",
+   "boundCard": "cr_tick_count",
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "programMin": 1
+       },
+       "effect": {
+        "kind": "damageBonus",
+        "amount": 1
+       }
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "programMin": 1
+       },
+       "effect": {
+        "kind": "damageBonus",
+        "amount": 2
+       }
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "programMin": 1
+       },
+       "effect": {
+        "kind": "damageBonus",
+        "amount": 2
+       }
+      },
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_gear_greaves",
+   "blueprint": "bp_ck_gear_greaves",
+   "kind": "equipment",
+   "family": "greaves",
+   "character": "clockmaker",
+   "tags": [
+    "armor",
+    "mechanical"
+   ],
+   "tier": 1,
+   "art": "prod_greaves",
+   "locName": "pr.ck_gear_greaves.name",
+   "locDesc": "pr.ck_gear_greaves.desc",
+   "boundCard": "cr_gear_kick",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 6
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 8
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_oil_reservoir",
+   "blueprint": "bp_ck_oil_reservoir",
+   "kind": "consumable",
+   "family": "reservoir",
+   "character": "clockmaker",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_reservoir",
+   "locName": "pr.ck_oil_reservoir.name",
+   "locDesc": "pr.ck_oil_reservoir.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "loosenPart",
+      "stacks": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_ck_pendulum_charm",
+   "blueprint": "bp_ck_pendulum_charm",
+   "kind": "equipment",
+   "family": "pendulum",
+   "character": "clockmaker",
+   "tags": [
+    "utility"
+   ],
+   "tier": 2,
+   "art": "prod_pendulum",
+   "locName": "pr.ck_pendulum_charm.name",
+   "locDesc": "pr.ck_pendulum_charm.desc",
+   "boundCard": "cr_chime_toll",
+   "dismantle": [
+    {
+     "mat": "ornament_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 3
+      },
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 4
+      },
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_ck_regulator",
+   "blueprint": "bp_ck_regulator",
+   "kind": "equipment",
+   "family": "regulator",
+   "character": "clockmaker",
+   "tags": [
+    "tool",
+    "mechanical",
+    "salvage"
+   ],
+   "tier": 3,
+   "art": "prod_regulator",
+   "locName": "pr.ck_regulator.name",
+   "locDesc": "pr.ck_regulator.desc",
+   "boundCard": "cr_wrench_turn",
+   "dismantle": [
+    {
+     "mat": "mechanism_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 3
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_precision_chisel",
+   "blueprint": "bp_cv_precision_chisel",
+   "kind": "equipment",
+   "family": "chisel",
+   "character": "carver",
+   "tags": [
+    "tool",
+    "salvage",
+    "cut"
+   ],
+   "tier": 1,
+   "art": "prod_chisel",
+   "locName": "pr.cv_precision_chisel.name",
+   "locDesc": "pr.cv_precision_chisel.desc",
+   "boundCard": "cr_chisel_through",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      },
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "dismantleBonus",
+       "amount": 2
+      },
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_master_carving_kit",
+   "blueprint": "bp_cv_master_carving_kit",
+   "kind": "equipment",
+   "family": "carving_kit",
+   "character": "carver",
+   "tags": [
+    "tool",
+    "cut",
+    "salvage"
+   ],
+   "tier": 3,
+   "art": "prod_carving_kit",
+   "locName": "pr.cv_master_carving_kit.name",
+   "locDesc": "pr.cv_master_carving_kit.desc",
+   "boundCard": "cr_master_carve",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "keenBonus",
+       "amount": 2
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 2
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_gouge_set",
+   "blueprint": "bp_cv_gouge_set",
+   "kind": "equipment",
+   "family": "gouge",
+   "character": "carver",
+   "tags": [
+    "tool",
+    "cut"
+   ],
+   "tier": 2,
+   "art": "prod_gouge",
+   "locName": "pr.cv_gouge_set.name",
+   "locDesc": "pr.cv_gouge_set.desc",
+   "boundCard": "cr_gouge_set",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 1,
+       "dmgType": "cut"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "partDamageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      },
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "cut"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_mallet_of_marks",
+   "blueprint": "bp_cv_mallet_of_marks",
+   "kind": "equipment",
+   "family": "mark_mallet",
+   "character": "carver",
+   "tags": [
+    "tool",
+    "impact"
+   ],
+   "tier": 1,
+   "art": "prod_mark_mallet",
+   "locName": "pr.cv_mallet_of_marks.name",
+   "locDesc": "pr.cv_mallet_of_marks.desc",
+   "boundCard": "cr_mallet_mark",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startMark",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startMark",
+       "amount": 1
+      },
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "impact"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startMark",
+       "amount": 2
+      },
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "impact"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_grain_reader",
+   "blueprint": "bp_cv_grain_reader",
+   "kind": "equipment",
+   "family": "grain_reader",
+   "character": "carver",
+   "tags": [
+    "utility",
+    "salvage"
+   ],
+   "tier": 2,
+   "art": "prod_grain_reader",
+   "locName": "pr.cv_grain_reader.name",
+   "locDesc": "pr.cv_grain_reader.desc",
+   "boundCard": "cr_grain_read",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "markDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "markDamageBonus",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "markDamageBonus",
+       "amount": 2
+      },
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_whittle_knife",
+   "blueprint": "bp_cv_whittle_knife",
+   "kind": "equipment",
+   "family": "whittle",
+   "character": "carver",
+   "tags": [
+    "tool",
+    "cut"
+   ],
+   "tier": 1,
+   "art": "prod_whittle",
+   "locName": "pr.cv_whittle_knife.name",
+   "locDesc": "pr.cv_whittle_knife.desc",
+   "boundCard": "cr_whittle",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "cut"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      },
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_burnisher",
+   "blueprint": "bp_cv_burnisher",
+   "kind": "equipment",
+   "family": "burnisher",
+   "character": "carver",
+   "tags": [
+    "tool"
+   ],
+   "tier": 1,
+   "art": "prod_burnisher",
+   "locName": "pr.cv_burnisher.name",
+   "locDesc": "pr.cv_burnisher.desc",
+   "boundCard": "cr_burnish",
+   "dismantle": [
+    {
+     "mat": "metal_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 1
+      },
+      {
+       "kind": "resourceMax",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 2
+      },
+      {
+       "kind": "resourceMax",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_sanding_block",
+   "blueprint": "bp_cv_sanding_block",
+   "kind": "consumable",
+   "family": "sanding",
+   "character": "carver",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_sanding",
+   "locName": "pr.cv_sanding_block.name",
+   "locDesc": "pr.cv_sanding_block.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "part",
+    "effects": [
+     {
+      "op": "loosenPart",
+      "stacks": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_cv_veneer_guard",
+   "blueprint": "bp_cv_veneer_guard",
+   "kind": "equipment",
+   "family": "veneer",
+   "character": "carver",
+   "tags": [
+    "armor"
+   ],
+   "tier": 1,
+   "art": "prod_veneer",
+   "locName": "pr.cv_veneer_guard.name",
+   "locDesc": "pr.cv_veneer_guard.desc",
+   "boundCard": "cr_veneer",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 6
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 8
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_carve_mark_stamp",
+   "blueprint": "bp_cv_carve_mark_stamp",
+   "kind": "consumable",
+   "family": "stamp",
+   "character": "carver",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_stamp",
+   "locName": "pr.cv_carve_mark_stamp.name",
+   "locDesc": "pr.cv_carve_mark_stamp.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "combat",
+    "target": "part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_cv_dovetail_jig",
+   "blueprint": "bp_cv_dovetail_jig",
+   "kind": "equipment",
+   "family": "jig",
+   "character": "carver",
+   "tags": [
+    "armor",
+    "utility"
+   ],
+   "tier": 2,
+   "art": "prod_jig",
+   "locName": "pr.cv_dovetail_jig.name",
+   "locDesc": "pr.cv_dovetail_jig.desc",
+   "boundCard": "cr_dovetail_lock",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      },
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 2
+      },
+      {
+       "kind": "maxHp",
+       "amount": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_wood_wax",
+   "blueprint": "bp_cv_wood_wax",
+   "kind": "consumable",
+   "family": "wax",
+   "character": "carver",
+   "tags": [
+    "consumable"
+   ],
+   "tier": 1,
+   "art": "prod_wax",
+   "locName": "pr.cv_wood_wax.name",
+   "locDesc": "pr.cv_wood_wax.desc",
+   "boundCard": null,
+   "dismantle": [],
+   "modules": null,
+   "use": {
+    "kind": "use",
+    "context": "any",
+    "target": "none",
+    "effects": [
+     {
+      "op": "heal",
+      "amount": 8
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_cv_heartwood_charm",
+   "blueprint": "bp_cv_heartwood_charm",
+   "kind": "equipment",
+   "family": "heartwood",
+   "character": "carver",
+   "tags": [
+    "armor"
+   ],
+   "tier": 2,
+   "art": "prod_heartwood",
+   "locName": "pr.cv_heartwood_charm.name",
+   "locDesc": "pr.cv_heartwood_charm.desc",
+   "boundCard": "cr_sand_down",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 5
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 8
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 10
+      },
+      {
+       "kind": "healAfterCombat",
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_lathe_crank",
+   "blueprint": "bp_cv_lathe_crank",
+   "kind": "equipment",
+   "family": "lathe",
+   "character": "carver",
+   "tags": [
+    "tool",
+    "mechanical",
+    "cut"
+   ],
+   "tier": 3,
+   "art": "prod_lathe",
+   "locName": "pr.cv_lathe_crank.name",
+   "locDesc": "pr.cv_lathe_crank.desc",
+   "boundCard": "cr_lathe_spin",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2
+      },
+      {
+       "kind": "partDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_cv_marking_gauge",
+   "blueprint": "bp_cv_marking_gauge",
+   "kind": "equipment",
+   "family": "marking_gauge",
+   "character": "carver",
+   "tags": [
+    "utility",
+    "salvage"
+   ],
+   "tier": 2,
+   "art": "prod_marking_gauge",
+   "locName": "pr.cv_marking_gauge.name",
+   "locDesc": "pr.cv_marking_gauge.desc",
+   "boundCard": "cr_stamp_mark",
+   "dismantle": [
+    {
+     "mat": "wood_damaged",
+     "qty": 1
+    }
+   ],
+   "modules": {
+    "sockets": [
+     1,
+     1,
+     2
+    ]
+   },
+   "levels": [
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "weakHitBonus",
+       "amount": 3
+      },
+      {
+       "kind": "dismantleBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
   }
  ]
 }

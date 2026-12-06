@@ -8,7 +8,11 @@
   "availablePhase": 2,
   "max": 5,
   "startOfCombat": 1,
-  "resetAfterCombat": true
+  "resetAfterCombat": true,
+  "overflow": "cap",
+  "turnStart": "keep",
+  "icon": "res_tailor",
+  "locDesc": "res.thread.desc"
  },
  "baseStats": {
   "maxHp": 80,
@@ -64,5 +68,96 @@
   "innateOpeningHand": "Innate cards are placed on top of the shuffled draw pile in deck order; the opening draw is max(drawPerTurn, innateCount) capped by handCap.",
   "retainVsEthereal": "Ethereal wins: an unplayed Ethereal card is exhausted even if it also has Retain.",
   "drawModifier": "nextTurnDraw is consumed at the next player turn start; draw = max(0, drawPerTurn + nextTurnDraw)."
- }
+ },
+ "cardPools": [
+  "tailor",
+  "common"
+ ],
+ "rewardPools": [
+  "tailor",
+  "common"
+ ],
+ "starterBlueprints": [
+  "bp_tl_shears",
+  "bp_tl_apron",
+  "bp_tl_thread_spool",
+  "bp_tl_silk_reel",
+  "bp_tl_mending_kit",
+  "bp_cm_padded_vest",
+  "bp_cm_lucky_button",
+  "bp_cm_sturdy_boots",
+  "bp_cm_bandage",
+  "bp_cm_plank_shield"
+ ],
+ "equipment": {
+  "characters": [
+   "tailor",
+   null
+  ],
+  "note": "Products/Blueprints usable when product.character is this character or null (shared)."
+ },
+ "modules": {
+  "characters": [
+   "tailor",
+   null
+  ]
+ },
+ "buildFamilies": [
+  {
+   "id": "rapid_cut",
+   "locName": "build.rapid_cut"
+  },
+  {
+   "id": "stitch_doll",
+   "locName": "build.stitch_doll"
+  },
+  {
+   "id": "defensive_stitching",
+   "locName": "build.defensive_stitching"
+  }
+ ],
+ "strengths": [
+  "cut",
+  "helper",
+  "thread"
+ ],
+ "storyLoc": "char.tailor.story",
+ "playstyleLoc": "char.tailor.playstyle",
+ "mastery": {
+  "phase": 10,
+  "tracks": [
+   "rapid_cut",
+   "stitch_doll",
+   "defensive_stitching"
+  ],
+  "note": "Future mastery metadata only; no runtime effect in Phase 06."
+ },
+ "loadouts": [
+  {
+   "id": "tailor_lo_1",
+   "build": "rapid_cut",
+   "available": true,
+   "phase": 6
+  },
+  {
+   "id": "tailor_lo_2",
+   "build": "stitch_doll",
+   "available": false,
+   "phase": 10
+  },
+  {
+   "id": "tailor_lo_3",
+   "build": "defensive_stitching",
+   "available": false,
+   "phase": 10
+  }
+ ],
+ "selectArt": "select_tailor",
+ "resourceIcon": "res_tailor",
+ "statuses": [
+  "taut",
+  "splinters",
+  "rhythm",
+  "guardian_thread"
+ ]
 }

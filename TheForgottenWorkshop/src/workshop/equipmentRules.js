@@ -6,7 +6,8 @@ import { getProduct, getModule, productEffects } from './workshopData.js';
 export function emptyMods() {
   return {
     damage: {}, partDamage: {}, dismantle: 0, block: 0, weakHit: 0, helperDamage: 0, helperMaxHp: 0, healAfterCombat: 0, maxHp: 0,
-    start: { block: 0, thread: 0, threadMax: 0, draw: 0, energy: 0, statuses: {}, loosen: 0, helpers: [] },
+    keen: 0, programDamage: 0, markDamage: 0, windPerTurn: 0, jamGuard: 0,
+    start: { block: 0, thread: 0, threadMax: 0, draw: 0, energy: 0, statuses: {}, loosen: 0, helpers: [], resource: 0, resourceMax: 0, marks: 0 },
     conditional: [], sources: [],
   };
 }
@@ -60,6 +61,15 @@ function addEffect(mods, e) {
     case 'startStatus': mods.start.statuses[e.status] = (mods.start.statuses[e.status] || 0) + a; break;
     case 'startHelper': if (!mods.start.helpers.includes(e.helper)) mods.start.helpers.push(e.helper); break;
     case 'conditional': mods.conditional.push({ when: e.when, effect: e.effect }); break;
+    // Phase 06 character mechanics (each applies only where the character has the mechanic)
+    case 'startResource': mods.start.resource += a; break;
+    case 'resourceMax': mods.start.resourceMax += a; break;
+    case 'keenBonus': mods.keen += a; break;
+    case 'programDamageBonus': mods.programDamage += a; break;
+    case 'markDamageBonus': mods.markDamage += a; break;
+    case 'windPerTurn': mods.windPerTurn += a; break;
+    case 'jamGuard': mods.jamGuard += a; break;
+    case 'startMark': mods.start.marks += a; break;
     default: throw new Error('Unknown equipment effect ' + e.kind);
   }
 }
@@ -84,6 +94,8 @@ export function syncDerivedStats(run) {
 function condHolds(ctx, when) {
   if (when.helper !== undefined) return (ctx.combat.helpers.some((h) => h.alive)) === when.helper;
   if (when.hpBelowPct !== undefined) return ctx.run.player.hp < ctx.run.player.maxHp * when.hpBelowPct;
+  if (when.mechanism !== undefined) return ctx.combat.player.mechanism?.state === when.mechanism;
+  if (when.programMin !== undefined) return (ctx.combat.player.program?.length || 0) >= when.programMin;
   return false;
 }
 function sumWith(ctx, kind, base, pick) {
@@ -103,6 +115,9 @@ export const weakHitBonus = (ctx) => sumWith(ctx, 'weakHitBonus', (m) => m.weakH
 export const dismantleBonus = (ctx) => sumWith(ctx, 'dismantleBonus', (m) => m.dismantle || 0, (e) => e.amount);
 export const blockBonus = (ctx) => sumWith(ctx, 'blockBonus', (m) => m.block || 0, (e) => e.amount);
 export const helperDamageBonus = (ctx) => ctx.combat.player.mods?.helperDamage || 0;
+export const keenBonus = (ctx) => sumWith(ctx, 'keenBonus', (m) => m.keen || 0, (e) => e.amount);
+export const programDamageBonus = (ctx) => sumWith(ctx, 'programDamageBonus', (m) => m.programDamage || 0, (e) => e.amount);
+export const markDamageBonus = (ctx) => sumWith(ctx, 'markDamageBonus', (m) => m.markDamage || 0, (e) => e.amount);
 export const helperMaxHpBonus = (ctx) => ctx.combat.player.mods?.helperMaxHp || 0;
 
 /**

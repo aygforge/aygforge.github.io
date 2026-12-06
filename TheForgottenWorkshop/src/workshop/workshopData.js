@@ -21,7 +21,9 @@ export const qualityValue = (q) => rules.qualityValue[q];
 
 /** Effect kinds an equipment/module effect may use (validated by the content audit). */
 export const EFFECT_KINDS = ['damageBonus', 'partDamageBonus', 'dismantleBonus', 'blockBonus', 'startBlock', 'startThread', 'threadMax',
-  'firstTurnDraw', 'firstTurnEnergy', 'helperMaxHp', 'helperDamage', 'maxHp', 'healAfterCombat', 'weakHitBonus', 'startStatus', 'startLoosen', 'startHelper', 'conditional'];
+  'firstTurnDraw', 'firstTurnEnergy', 'helperMaxHp', 'helperDamage', 'maxHp', 'healAfterCombat', 'weakHitBonus', 'startStatus', 'startLoosen', 'startHelper', 'conditional',
+  // Phase 06 character mechanics
+  'startResource', 'resourceMax', 'keenBonus', 'programDamageBonus', 'markDamageBonus', 'windPerTurn', 'jamGuard', 'startMark'];
 
 const get = (map, kind) => (id) => { const d = map.get(id); if (!d) throw new Error(`Unknown ${kind} ${id}`); return d; };
 export const getBlueprint = get(BLUEPRINTS, 'blueprint');
@@ -61,7 +63,7 @@ export function contentCounts() {
   const prods = [...PRODUCTS.values()];
   return {
     blueprints: BLUEPRINTS.size, recipes: RECIPES.size, products: PRODUCTS.size, modules: MODULES.size,
-    byCharacter: { tailor: prods.filter((p) => p.character === 'tailor').length, common: prods.filter((p) => p.character === null).length },
+    byCharacter: { tailor: prods.filter((p) => p.character === 'tailor').length, clockmaker: prods.filter((p) => p.character === 'clockmaker').length, carver: prods.filter((p) => p.character === 'carver').length, common: prods.filter((p) => p.character === null).length },
     byKind: { equipment: prods.filter((p) => p.kind === 'equipment').length, consumable: prods.filter((p) => p.kind === 'consumable').length },
     boundCards: prods.filter((p) => p.boundCard).length,
     planned: { blueprints: PLANNED.blueprints.length, modules: PLANNED.modules.length },

@@ -75,7 +75,8 @@ export function eventOptionPreview(run, roomId, opt, character) {
   if (e.hpLoss) out.hpLossNominal = e.hpLoss;
   if (e.healPct) out.heal = Math.min(run.player.maxHp - run.player.hp, Math.max(e.healMin || 1, Math.floor(run.player.maxHp * e.healPct)));
   if (e.materials) out.materials = normalizeBundle(e.materials);
-  if (e.card) out.card = eventCard(run, roomId, character.rewardPool);
+  if (e.card) out.card = eventCard(run, roomId, character.rewardPools || character.rewardPool);
+  if (e.curse) out.curse = e.curse;
   return out;
 }
 
@@ -115,10 +116,13 @@ export function chooseEvent(run, character, roomId, optionId) {
     run.deck.push(card);
     (run.stats.cardsTaken = run.stats.cardsTaken || []).push(card.defId);
   }
+  // Phase 06: risky event options may add a Curse (shown in the option preview before choosing).
+  let curse = null;
+  if (pv.curse) { curse = makeInstance(nextUid(run, 'c'), pv.curse, 0); run.deck.push(curse); }
   rec.state = 'resolved';
   rec.choice = optionId;
   rec.pending = null;
-  rec.result = { hpLoss: pv.hpLoss, heal: pv.heal, materials: pv.materials, card: card ? card.defId : null };
+  rec.result = { hpLoss: pv.hpLoss, heal: pv.heal, materials: pv.materials, card: card ? card.defId : null, curse: curse ? curse.defId : null };
   run.ledgers.rewards[`ev_${roomId}`] = { state: 'claimed', option: optionId };
   resolveRoom(run, roomId);
   bump(run);
