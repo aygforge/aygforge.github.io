@@ -1723,6 +1723,8 @@ const readJson = (f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const stageSave = (ctx, out, phase, sup, trace = TRACE_BODY) => JSON.parse(execSync(`node scripts/make-stage-save.mjs ${ctx} ${out} ${phase} ${sup}`, { cwd: root, env: { ...process.env, TFW_TRACE: trace }, encoding: 'utf8' }).trim().split('\n').pop());
 const STAGES = {
   elite2: stageSave('elite', 'tests/output/elite2_save.json', '1', '2'),
+  // same trace, Captain fight turn 2 (one recruit): the Command scenario needs a Tailor who can survive passive turns
+  elite1: stageSave('elite', 'tests/output/elite1_save.json', '1', '1'),
   boss: stageSave('boss', 'tests/output/boss_save.json', '1', '0'),
   bossS: stageSave('boss', 'tests/output/bossS_save.json', '1', '2'),
 };
@@ -1847,6 +1849,9 @@ await run('P04 Toy Captain elite: entered by touch, recruit summon, Command = im
   evidence.p04.captainRecruits = await shot(p2, 'p4_captain_2_recruits');
   const rl = await reloadContinue(p2);
   check(rl.same, 'reload mid-elite restores the identical domain state');
+  // Command scenario from the earlier real save of the same fight (2 recruits cost ~44 HP of passive turns)
+  await boot(p2, `${ORIGIN}/?qa=1`);
+  await importSave(p2, 'tests/output/elite1_save.json');
   // passive End Turns until the Captain issues Command (cooldown 4): allies act immediately
   let commanded = null;
   for (let k = 0; k < 8 && !commanded; k++) {
