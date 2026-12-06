@@ -1,7 +1,7 @@
 // Combat HUD (mobile-first landscape). Renders a DISPLAY model advanced by the CombatPresenter.
 // Primary card control: drag a card -> curved targeting arrow -> release on a body / part / play zone.
 // Alternative: tap a card, then tap a target. Both paths call the same validator and onPlay().
-import { smartPreviewLines } from './smartPreviewView.js';
+import { smartPreviewLines, playerFxLines } from './smartPreviewView.js';
 import { h, ICONS, iconBtn, bindPress, onTap } from './dom.js';
 import { t } from '../localization/i18n.js';
 import { cardEl } from './cardView.js';
@@ -524,6 +524,18 @@ export class CombatHud {
     if (g.state === GS.INVALID) {
       this.dmgPreview.className = 'dmg-preview bad';
       this.dmgPreview.textContent = t(`combat.reason.${g.result?.reason || 'invalid_target'}`) || t('target.invalid');
+      this.#placeTip(ex, ey);
+      return;
+    }
+    if (g.state === GS.VALID && g.target.kind === 'zone' && this.deps.preview) {
+      // Self/untargeted cards: the same real-resolver clone preview, player-side lines only (Phase 06)
+      const zk = `${g.uid}|zone`;
+      if (this.previewKey !== zk) { this.previewKey = zk; const pv = this.deps.preview(g.uid, null); this.previewData = pv?.ok ? { zone: true, player: pv.player } : null; }
+      const zl = this.previewData?.zone ? playerFxLines(this.previewData.player) : [];
+      if (!zl.length) { this.dmgPreview.classList.add('hidden'); return; }
+      this.dmgPreview.className = 'dmg-preview';
+      this.dmgPreview.dataset.kind = 'self';
+      this.dmgPreview.innerHTML = zl.join('<br>');
       this.#placeTip(ex, ey);
       return;
     }

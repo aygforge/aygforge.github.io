@@ -11,12 +11,12 @@
    "effects": [
     {
      "op": "damage",
-     "amount": 6,
+     "amount": 7,
      "type": "impact"
     }
    ],
    "upgrade": {
-    "effects.0.amount": 9
+    "effects.0.amount": 10
    },
    "art": "card_cv_mallet_tap",
    "phase": 6
@@ -84,17 +84,17 @@
    "type": "attack",
    "rarity": "starter",
    "cost": 1,
-   "target": "part",
+   "target": "enemy_or_part",
    "effects": [
     {
      "op": "damage",
-     "amount": 7,
+     "amount": 8,
      "type": "cut",
      "keen": true
     }
    ],
    "upgrade": {
-    "effects.0.amount": 10
+    "effects.0.amount": 11
    },
    "art": "card_cv_precise_cut",
    "phase": 6

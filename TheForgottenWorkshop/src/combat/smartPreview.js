@@ -87,6 +87,7 @@ export function buildSmartPreview(run, pv, target, { guidance = null } = {}) {
   const g = guidance ? guidance(enemy.defId, p.partId) : null;
   out.part = {
     partId: p.partId, state: p.state, weak: pd.weak, weakHit: !!r.weak, exposed: p.exposed, exposedBonus: !!r.exposedBonus, secured: p.secured, secureBlocked: !!r.secureBlocked, loose: p.loose,
+    marks: r.marks ?? 0, marksAfter: r.marksAfter ?? r.marks ?? 0,
     durability: p.durability, durabilityAfter: r.durability, maxDurability: p.maxDurability, durabilityLoss: r.durabilityLoss,
     progress: p.progress, progressAfter: r.progress, resistance: p.resistance, progressGain: r.progressGain,
     outcome, toBreak: p.state === 'active' ? Math.max(0, r.durability) : 0, toRemove: Math.max(0, r.resistance - r.progress),

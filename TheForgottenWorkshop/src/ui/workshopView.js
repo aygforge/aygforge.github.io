@@ -10,7 +10,7 @@ import { matTile, qualityName } from './inventoryView.js';
 import { cardEl } from './cardView.js';
 import { renderWorkshopIcon } from '../../assets/generators/workshopIcons.js';
 import { getMaterial, inspect, matId, MATERIAL_TYPES } from '../inventory/inventoryService.js';
-import { getProduct, getModule, getRecipe, getBlueprint, MODULES, PLANNED, WORKSHOP_RULES, QUALITY_ORDER, qRank, productEffects, maxLevel, socketsAt, moduleCompatible, blueprintsFor } from '../workshop/workshopData.js';
+import { getProduct, getModule, getRecipe, getBlueprint, MODULES, WORKSHOP_RULES, QUALITY_ORDER, qRank, productEffects, maxLevel, socketsAt, moduleCompatible, blueprintsFor } from '../workshop/workshopData.js';
 import * as WS from '../workshop/workshopService.js';
 import { getCardDef, canUpgradeCard } from '../cards/cardRegistry.js';
 
@@ -127,6 +127,7 @@ function productDetail(run, def, { it = null, level = 0, extra = [] } = {}) {
       h('div', {},
         h('b', { class: 'ws-name', 'data-testid': 'ws-detail-name' }, productName(def)),
         h('small', { class: 'dim' }, [t(`ws.kind.${def.kind || 'module'}`), def.tier ? `T${def.tier}` : null, it ? lvText(it, def) : null].filter(Boolean).join(' · ')),
+        def.character ? h('small', { class: 'ws-char-tag', 'data-testid': 'ws-char-tag' }, t('ws.char_only', { char: t(`char.${def.character}.name`) })) : null,
         it ? h('small', { class: 'dim' }, whereText(run, it)) : null)),
     def.locDesc ? h('p', { class: 'ws-desc' }, t(def.locDesc)) : null,
     def.use ? h('p', { class: 'ws-use' }, useText(def.use)) : fxList(def.levels ? productEffects(def, lv) : def.effects || []),
@@ -139,10 +140,22 @@ function productDetail(run, def, { it = null, level = 0, extra = [] } = {}) {
   );
 }
 
+// ------------------------------------------------------------------ character filter (Phase 06)
+const FILTERS = ['all', 'mine', 'common'];
+function charFilter(state, owner, character) {
+  const f = state.filter || 'all';
+  if (owner && owner !== character) return false; // another artisan's design is never offered
+  return f === 'all' || (f === 'mine' ? owner === character : !owner);
+}
+function filterBar(state, cb) {
+  return h('div', { class: 'ws-filter', role: 'radiogroup', 'data-testid': 'ws-filter' }, ...FILTERS.map((k) => onTap(h('button', { type: 'button', class: `btn small ${((state.filter || 'all') === k) ? 'on' : ''}`, role: 'radio', 'aria-checked': String((state.filter || 'all') === k), 'data-testid': `ws-filter-${k}` }, t(`ws.filter.${k}`)), () => { state.filter = k; state.sel = null; cb.rerender(); })));
+}
+
 // ------------------------------------------------------------------ tabs
 const TAB_BUILDERS = {
   craft(run, state, cb) {
-    const bps = run.workshop.blueprints.map((b) => getBlueprint(b));
+    // Phase 06: discoveries are already limited to this artisan + common; the filter narrows further.
+    const bps = run.workshop.blueprints.map((b) => getBlueprint(b)).filter((b) => charFilter(state, b.character, run.character));
     const known = bps.map((b) => ({ b, rc: getRecipe(b.recipes[0]) }));
     known.sort((a, z) => a.b.tier - z.b.tier || a.b.id.localeCompare(z.b.id));
     const items = known.map(({ b, rc }) => {
@@ -151,11 +164,10 @@ const TAB_BUILDERS = {
       const tracked = run.workshop.tracked === rc.id;
       return listItem(state, cb, rc.id, { art: def.art, title: productName(def), sub: `${t(`ws.kind.${def.kind}`)} · T${def.tier}${tracked ? ' · ★' : ''}`, badge: pv.ok ? { text: '✓', cls: 'ok' } : { text: t('ws.badge.missing'), cls: 'no' }, testid: `ws-li-${rc.id}` });
     });
-    const total = blueprintsFor(run.character).length;
+    const total = blueprintsFor(run.character).filter((b) => charFilter(state, b.character, run.character)).length;
     const hidden = total - known.length;
-    const list = [sectionTitle(t('ws.blueprints', { n: known.length, total })), ...items,
-      hidden > 0 ? empty(t('ws.undiscovered', { n: hidden })) : null,
-      empty(t('ws.planned_note', { n: PLANNED.blueprints?.length || 30 }))];
+    const list = [filterBar(state, cb), sectionTitle(t('ws.blueprints', { n: known.length, total })), ...items,
+      hidden > 0 ? empty(t('ws.undiscovered', { n: hidden })) : null];
     if (!state.sel || !known.some((k) => k.rc.id === state.sel)) state.sel = known[0]?.rc.id || null;
     if (!state.sel) return { list, detail: empty(t('ws.none')), action: null };
     const rc = getRecipe(state.sel);
@@ -200,15 +212,17 @@ const TAB_BUILDERS = {
   modules(run, state, cb) {
     const w = run.workshop;
     const ownedMods = Object.values(w.items).filter((it) => it.kind === 'module').sort((a, b) => a.uid.localeCompare(b.uid));
-    const recipes = [...MODULES.values()].filter((m) => !m.character || m.character === run.character).sort((a, b) => a.tier - b.tier || a.id.localeCompare(b.id));
+    const recipes = [...MODULES.values()].filter((m) => (!m.character || m.character === run.character) && charFilter(state, m.character || null, run.character)).sort((a, b) => a.tier - b.tier || a.id.localeCompare(b.id));
     const active = WS.activeModules(run).length;
     const list = [
+      filterBar(state, cb),
       sectionTitle(t('ws.modules_owned', { n: active, max: WS.SLOTS.modules })),
       ...(ownedMods.length ? ownedMods.map((m) => { const md = getModule(m.defId); return listItem(state, cb, `own:${m.uid}`, { art: md.art, title: t(md.locName), sub: whereText(run, m), badge: m.attachedTo && w.equipment.includes(m.attachedTo) ? { text: t('ws.badge.active'), cls: 'ok' } : null, testid: `ws-li-own-${m.uid}` }); }) : [empty(t('ws.no_modules'))]),
       sectionTitle(t('ws.module_recipes')),
       ...recipes.map((md) => listItem(state, cb, `rc:${md.id}`, { art: md.art, title: t(md.locName), sub: `T${md.tier}${w.tracked === md.id ? ' · ★' : ''}`, badge: WS.moduleCraftPreview(run, md.id).ok ? { text: '✓', cls: 'ok' } : null, testid: `ws-li-${md.id}` })),
     ];
-    if (!state.sel || !(state.sel.startsWith('own:') ? w.items[state.sel.slice(4)] : MODULES.has(state.sel.slice(3)))) state.sel = ownedMods[0] ? `own:${ownedMods[0].uid}` : `rc:${recipes[0].id}`;
+    if (!state.sel || !(state.sel.startsWith('own:') ? w.items[state.sel.slice(4)] : MODULES.has(state.sel.slice(3)))) state.sel = ownedMods[0] ? `own:${ownedMods[0].uid}` : recipes[0] ? `rc:${recipes[0].id}` : null;
+    if (!state.sel) return { list, detail: empty(t('ws.none')), action: null };
     if (state.sel.startsWith('rc:')) {
       const md = getModule(state.sel.slice(3));
       const pv = WS.moduleCraftPreview(run, md.id, state.override);

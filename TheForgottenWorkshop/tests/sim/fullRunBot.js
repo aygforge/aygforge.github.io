@@ -16,9 +16,34 @@ import { workshopVisit, workshopWorth, useConsumables, healOutside } from './wor
 // Phase 05: bots use the Workshop by default; TFW_NO_WORKSHOP=1 reproduces the Phase 04 policy (control).
 const USE_WORKSHOP = !(typeof process !== 'undefined' && process.env?.TFW_NO_WORKSHOP === '1');
 
-export const STRATEGIES = ['body_rush', 'defensive', 'selective_part_break', 'selective_dismantle', 'adaptive_hybrid'];
+export const STRATEGIES = ['body_rush', 'defensive', 'selective_part_break', 'selective_dismantle', 'adaptive_hybrid', 'artisan_build'];
+// Phase 06: 'artisan_build' plays the character's signature build (Tailor: Stitch Doll & helpers,
+// Clockmaker: Program Queue + Wind-Up, Carver: Carve Marks + Precision Salvage).
+const BUILD_OPS = {
+  tailor: ['summon', 'repairHelper', 'helperAct', 'commandAllies', 'blockHelper'],
+  clockmaker: ['program', 'triggerProgram', 'advanceProgram', 'gainRes', 'spendRes'],
+  carver: ['markPart', 'clearMarks', 'dismantle', 'exposePart', 'loosenPart'],
+};
+const opsDeep = (effs, out = []) => { for (const e of effs || []) { out.push(e.op); opsDeep(e.then, out); opsDeep(e.else, out); opsDeep(e.effects, out); } return out; };
+/** Estimated immediate damage of a card (amountFrom sources read from the live combat). */
+function estDamage(run, def) {
+  const c = run.combat;
+  let n = 0;
+  for (const e of def.effects) {
+    if (e.op !== 'damage') continue;
+    let a = e.amount || 0;
+    if (e.amountFrom) {
+      const f = e.amountFrom; const src = f.source;
+      const v = src === 'played' ? (c.player.turnPlays || 0) : src === 'program' ? (c.player.program || []).length : src === 'block' ? c.player.block : src === 'marks' ? 2 : (c.player[src] || 0);
+      a = (f.add || 0) + (f.mult ?? 1) * v;
+    }
+    n += a * (e.hits || 1);
+  }
+  return n;
+}
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 const tailor = getCharacter('tailor');
+const charOf = (run) => getCharacter(run.character || 'tailor');
 
 // ------------------------------------------------------------------ combat policy
 function incoming(run) {
@@ -61,15 +86,33 @@ function chooseCard(run, strategy, mode) {
   };
   const lowest = focus(6);
   const cand = [];
+  const hand = c.piles.hand;
   for (const uid of c.piles.hand) {
     const inst = c.cards[uid];
     const def = effectiveDef(inst.defId, inst.upgrade);
     const ops = def.effects.map((x) => x.op);
+    const all = opsDeep(def.effects);
     const isBlock = ops.includes('block');
     const isAttack = ops.includes('damage');
-    const partTool = ops.some((o) => ['dismantle', 'exposePart', 'loosenPart'].includes(o));
+    const partTool = ops.some((o) => ['dismantle', 'exposePart', 'loosenPart', 'markPart'].includes(o));
+    const res = c.rules.resource || 'thread';
+    const rv = c.player[res] || 0, rmax = c.rules[`${res}Max`] ?? 0;
+    const mech = c.player.mechanism?.state || null;
+    const gain = def.effects.filter((e) => e.op === 'gainRes' || e.op === 'gainThread').reduce((n, e) => n + (e.amount || 0), 0);
     let score = 0, target = null, part = null;
-    if (ops.includes('heal')) score = run.player.maxHp - run.player.hp >= 6 ? 2.6 : 0;
+    // ---- Phase 06 artisan mechanics (generic: read from the card's own ops)
+    let artisan = null;
+    if (all.includes('repairMechanism') && ops.length <= 2 && !isAttack) artisan = mech === 'jammed' ? 3.4 : 0;
+    else if (ops.includes('jamMechanism')) artisan = mech === 'jammed' ? 2 : 0.15;
+    else if (ops.includes('triggerProgram') || ops.includes('advanceProgram')) artisan = (c.player.program || []).length ? 2.6 : 0;
+    else if (ops.includes('cancelProgram')) artisan = 0;
+    else if (gain && !isAttack && !isBlock && def.target !== 'part') {
+      // winding past the cap jams a running Mechanism: never over-wind on purpose
+      const jamRisk = c.rules.resourceOverflow === 'jam' && mech === 'running' && rv + gain + 1 > rmax;
+      artisan = jamRisk ? 0.05 : rv < rmax ? 2.1 + (strategy === 'artisan_build' ? 0.4 : 0) : 0.2;
+    }
+    if (artisan !== null) score = artisan;
+    else if (ops.includes('heal')) score = run.player.maxHp - run.player.hp >= 6 ? 2.6 : 0;
     else if (def.type === 'power' || inst.defId === 'tl_stitch_doll' || ops.includes('draw') || ops.includes('gainEnergy') || ops.includes('energyNextTurn')) score = 3;
     else if (isBlock) {
       const need = inc - c.player.block;
@@ -89,19 +132,32 @@ function chooseCard(run, strategy, mode) {
           const out = partTool ? 'removed' : 'broken';
           if (!partTool && p.state !== 'active') continue;
           const left = partTool ? p.resistance - p.progress : p.durability;
-          const v = partThreat(run, e, p, out) - left * 0.25 + (partTool ? 1 : 0);
+          let v = partThreat(run, e, p, out) - left * 0.25 + (partTool ? 1 : 0);
+          // precision salvage: expose first, then dismantle without breaking (Pristine stays conditional)
+          const pristineCand = mode === 'dismantle' && p.state === 'active' && !p.everBroken && !!partDef(e.defId, p.partId).loot?.pristine;
+          if (pristineCand) {
+            // Exposed is consumed by the next dismantle, so expose right before the finishing pry
+            const dis = def.effects.filter((x) => x.op === 'dismantle').reduce((n, x) => n + (x.amount || 0), 0) + (def.effects.some((x) => x.keen) ? (c.player.sharpness || 0) : 0);
+            if (!partTool && p.exposed) continue; // a plain hit would break the exposed part
+            if (ops.includes('exposePart') && dis) v += 3; // expose + dismantle in one card
+            else if (ops.includes('exposePart') && !p.exposed) v += left <= 7 ? 2.5 : -1;
+            else if (p.exposed && dis) v += isAttack ? 0.5 : 3;
+            else if (!p.exposed && dis >= left && hand.some((u) => effectiveDef(c.cards[u].defId, c.cards[u].upgrade).effects.some((x) => x.op === 'exposePart'))) v -= 2; // expose first
+            if (ops.includes('markPart')) v += 0.8;
+          }
           if (!best || v > best.v) best = { v, p, e };
         }
       }
       // selective: an attack goes into a part only when it neutralises a real threat soon
-      if (best && (def.target === 'part' || best.v >= 3)) { part = best.p.pid; score = def.target === 'part' ? 1.6 : 1.7; }
-      else if (def.target === 'enemy_or_part' && isAttack) { target = focus(def.effects.find((x) => x.op === 'damage').amount * (def.effects.find((x) => x.op === 'damage').hits || 1))?.uid; score = 1.2; }
+      if (best && (def.target === 'part' || best.v >= 3)) { part = best.p.pid; score = def.target === 'part' ? 1.6 : 1.7; if (ops.includes('markPart') && (mode === 'dismantle' || mode === 'part')) score += 0.4; }
+      else if (def.target === 'enemy_or_part' && isAttack) { target = focus(estDamage(run, def))?.uid; score = 1.2 + Math.min(1, estDamage(run, def) / 20); }
       else score = 0;
     } else if (def.target === 'enemy') { target = (prim.length ? [...prim].sort((a, b) => a.hp - b.hp)[0] : lowest)?.uid; score = isAttack ? 1.2 : 0.7; }
     else if (def.target === 'all_enemies') score = living.length > 1 ? 1.5 : 1.1;
     else score = 0.5;
     if (score <= 0) continue;
-    const v = validatePlay(run, tailor, uid, target, part);
+    if (strategy === 'artisan_build' && BUILD_OPS[run.character || 'tailor'].some((o) => all.includes(o))) score += 0.35;
+    const v = validatePlay(run, charOf(run), uid, target, part);
     if (v.ok) cand.push({ uid, target, part, score: score + (def.cost === 0 ? 0.3 : 0) });
   }
   cand.sort((a, b) => b.score - a.score);
@@ -116,6 +172,10 @@ function combatMode(run, strategy) {
     case 'defensive': return 'defensive';
     case 'selective_part_break': return hpPct > 0.3 ? 'part' : 'defensive';
     case 'selective_dismantle': return hpPct > 0.3 ? 'dismantle' : 'defensive';
+    case 'artisan_build': {
+      if (hpPct < 0.35) return 'defensive';
+      return run.character === 'carver' ? 'dismantle' : run.character === 'clockmaker' ? (c.context === 'boss' ? 'part' : 'body') : 'body';
+    }
     case 'adaptive_hybrid': {
       if (hpPct < 0.4) return 'defensive';
       if (c.context === 'boss') return 'part';
@@ -150,8 +210,9 @@ const CARD_VALUE = {
   selective_part_break: (d) => (d.target === 'enemy_or_part' || d.target === 'part' ? 2.6 : 1.5) + (d.effects.some((e) => e.op === 'block') ? 0.8 : 0),
   selective_dismantle: (d) => (d.effects.some((e) => ['dismantle', 'loosenPart', 'exposePart'].includes(e.op)) ? 3 : 1.5) + (d.effects.some((e) => e.op === 'block') ? 0.8 : 0),
   adaptive_hybrid: (d) => 2 + (d.effects.some((e) => e.op === 'block') ? 0.6 : 0) + (d.effects.some((e) => e.op === 'draw') ? 0.5 : 0),
+  artisan_build: (d, ch) => (BUILD_OPS[ch].some((o) => opsDeep(d.effects).includes(o)) ? 3 : 1.3) + (d.effects.some((e) => e.op === 'block') ? 0.5 : 0),
 };
-const cardValue = (strategy, d) => CARD_VALUE[strategy](d) + (d.effects.some((e) => e.op === 'heal') ? 1.5 : 0) + (d.rarity === 'rare' ? 1 : 0);
+const cardValue = (strategy, d, ch = 'tailor') => CARD_VALUE[strategy](d, ch) + (d.effects.some((e) => e.op === 'heal') ? 1.5 : 0) + (d.rarity === 'rare' ? 1 : 0);
 function resolveReward(ctl, strategy, log, stats) {
   const run = ctl.run;
   const p = run.pending;
@@ -161,7 +222,7 @@ function resolveReward(ctl, strategy, log, stats) {
     if (!r.ok) { ctl.dispatch(CMD.LEAVE_MATERIALS); stats.lootLeft++; log.commands.push(['leave_materials']); } else log.commands.push(['claim_materials']);
   }
   const deckSize = run.deck.length;
-  const opts = p.options.map((id, i) => ({ i, v: cardValue(strategy, getCardDef(id)) - (deckSize > 18 ? 2.5 : 0) }));
+  const opts = p.options.map((id, i) => ({ i, v: cardValue(strategy, getCardDef(id), run.character || 'tailor') - (deckSize > 18 ? 2.5 : 0) }));
   const best = opts.sort((a, b) => b.v - a.v)[0];
   if (best && best.v > 1.4) { ctl.dispatch(CMD.CHOOSE_REWARD, { index: best.i }); log.commands.push(['choose_reward', best.i]); stats.cardPicks[p.options[best.i]] = (stats.cardPicks[p.options[best.i]] || 0) + 1; }
   else { ctl.dispatch(CMD.SKIP_REWARD); log.commands.push(['skip_reward']); stats.skips++; }
@@ -212,13 +273,13 @@ function handleRoom(ctl, strategy, log, stats) {
       const def = getEventDef(rec.eventId);
       const hpPct = run.player.hp / run.player.maxHp;
       const scored = def.options.map((o) => {
-        const pv = eventOptionPreview(run, room.id, o, tailor);
+        const pv = eventOptionPreview(run, room.id, o, charOf(run));
         const fits = !pv.materials.length || planAdd(run.inventory, pv.materials).ok || pv.materials.length <= 2;
-        let v = pv.heal * (hpPct < 0.7 ? 0.5 : 0.1) + pv.materials.reduce((n, m) => n + m.qty * (m.mat.endsWith('intact') ? 1 : 0.6), 0) - pv.hpLoss * (hpPct < 0.5 ? 0.8 : 0.25) + (pv.card ? 2 : 0);
+        let v = pv.heal * (hpPct < 0.7 ? 0.5 : 0.1) + pv.materials.reduce((n, m) => n + m.qty * (m.mat.endsWith('intact') ? 1 : 0.6), 0) - pv.hpLoss * (hpPct < 0.5 ? 0.8 : 0.25) + (pv.card ? 2 : 0) - (pv.curse ? 2.5 : 0);
         if (!fits) v = -99;
         return { o, v };
       }).sort((a, b) => b.v - a.v);
-      const chosenPv = eventOptionPreview(run, room.id, scored[0].o, tailor);
+      const chosenPv = eventOptionPreview(run, room.id, scored[0].o, charOf(run));
       if (chosenPv.materials.length) makeRoom(ctl, chosenPv.materials, log, stats);
       const r = ctl.dispatch(CMD.EVENT_CHOOSE, { option: scored[0].o.id });
       if (!r.ok) stats.skipRooms.add(room.id);
@@ -310,11 +371,24 @@ function nextTarget(ctl, strategy, stats) {
 }
 
 // ------------------------------------------------------------------ one full run
-export function playFullRun(seed, strategy) {
-  const run = createRun({ seed, now: 1 });
+export function playFullRun(seed, strategy, character = 'tailor') {
+  const run = createRun({ seed, character, now: 1 });
   const events = new EventBus();
   const ctl = new GameController({ run, events });
-  const log = { seed, strategy, commands: [] };
+  const log = { seed, strategy, character, commands: [] };
+  // Phase 06 mechanic counters (read from committed domain events; never feed back into decisions)
+  const mech = {};
+  const MECH = ['program:added', 'program:executed', 'program:fizzled', 'program:cancelled', 'mechanism:changed', 'mechanism:guarded', 'part:marked', 'part:marks_cleared', 'helper:summoned', 'part:removed', 'part:broken'];
+  // combat events arrive bundled in 'combat:batch'; room/workshop events arrive on their own
+  const count = ({ type, payload }) => {
+    if (type === 'combat:batch') { for (const ev of payload?.events || []) count({ type: ev.type, payload: ev }); return; }
+    if (MECH.includes(type)) mech[type] = (mech[type] || 0) + 1;
+    if (type === 'mechanism:changed' && payload?.state === 'jammed') mech.jams = (mech.jams || 0) + 1;
+    if (type === 'player:resource' && payload?.delta > 0) mech.resGained = (mech.resGained || 0) + payload.delta;
+    if (type === 'player:resource' && payload?.overflow) mech.resOverflow = (mech.resOverflow || 0) + payload.overflow;
+    if (type === 'card:played' && payload?.defId) { const d = getCardDef(payload.defId); if (JSON.stringify(d.effects).includes('"keen":true')) mech.keenPlays = (mech.keenPlays || 0) + 1; }
+  };
+  events.on('*', count);
   const stats = { workshopOps: {}, workshopVisits: 0, wsSig: null, combats: [], cardPicks: {}, skips: 0, safeUsed: 0, events: {}, lootLeft: 0, cachePending: 0, discarded: 0, skipRooms: new Set(), bossReachedHp: null, defeatBy: null, reachedBoss: false, reachedElite: false };
   let guard = 0;
   while (run.status === 'active' && !run.ledgers.biomes?.[run.biome] && guard++ < 400) {
@@ -348,7 +422,7 @@ export function playFullRun(seed, strategy) {
   const inv = run.inventory.slots.filter(Boolean).length;
   log.finalDeck = run.deck.map((c) => ({ ...c }));
   return {
-    seed, strategy, completed: !!run.ledgers.biomes?.[run.biome], status: run.status, hp: run.player.hp, deck: run.deck.length,
+    mech, seed, strategy, character: run.character, completed: !!run.ledgers.biomes?.[run.biome], status: run.status, hp: run.player.hp, deck: run.deck.length,
     invUsed: inv, invCap: run.inventory.capacity, quality: { ...run.stats.quality }, materials: Object.values(run.stats.materials || {}).reduce((a, b) => a + b, 0),
     parts: { ...run.stats.parts }, steps: run.stats.steps, ...stats, skipRooms: [...stats.skipRooms], commands: log.commands.length, trace: log,
     workshop: run.workshop ? {

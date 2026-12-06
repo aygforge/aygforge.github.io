@@ -54,7 +54,23 @@ export function smartPreviewLines(sp, enemyName) {
     L.push(`${t('sp.damage', { n: b.hpLoss })}${b.blockLoss ? ` · ${t('sp.block_absorbs', { n: b.blockLoss })}` : ''}`);
     if (b.lethal) L.push(`<span class="hot">${t('preview.lethal')}</span>${b.quickKill ? ` · ${t('sp.quick_kill')}` : ''}${b.standardLoot ? ` · <small>${t('sp.standard_loot')}</small>` : ''}`);
   }
+  // Phase 06: artisan effects of the same resolution (resource, marks, Program Queue, Mechanism)
+  if (sp.kind === 'part' && sp.part && sp.part.marksAfter !== sp.part.marks) L.push(`<span class="fx">✕ ${t('hud.marks', { n: sp.part.marksAfter })}</span>`);
+  L.push(...playerFxLines(sp.player));
   if (sp.others?.length) L.push(`<small>${t('sp.others', { n: sp.others.length, dmg: sp.others.reduce((n, e) => n + e.hpLoss, 0) })}</small>`);
   if (sp.victory) L.push(`<span class="hot">${t('sp.victory')}</span>`);
+  return L;
+}
+
+/** Lines for the player-side consequences of a previewed play (shared by body/part/self previews). */
+export function playerFxLines(pl) {
+  const L = [];
+  if (!pl) return L;
+  if (pl.resDelta) L.push(`<span class="fx">${t(`res.${pl.res}`)} ${pl.resDelta > 0 ? '+' : ''}${pl.resDelta} → ${pl.resAfter}</span>`);
+  for (const e of pl.programAdded || []) L.push(`<span class="fx">⏱ ${t('toast.program_set', { n: e.delay })} · ${t(`hud.program.when.${e.trigger}`)}</span>`);
+  if (pl.programFired) L.push(`<span class="hot">⏱ ${t('toast.program_fired')} ×${pl.programFired}</span>`);
+  if (pl.programFizzled) L.push(`<span class="bad">⏱ ${t('toast.program_fizzled')} ×${pl.programFizzled}</span>`);
+  if (pl.programCancelled) L.push(`<span class="fx">⏱ ${t('toast.program_cancelled')}</span>`);
+  if (pl.mechanism) L.push(`<span class="${pl.mechanism === 'jammed' ? 'bad' : 'fx'}">⚙ ${t(pl.mechanism === 'jammed' ? 'toast.mech_jammed' : 'toast.mech_running')}</span>`);
   return L;
 }
