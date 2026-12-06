@@ -1,5 +1,5 @@
 // Merge a targeted re-run (TFW_ONLY=… TFW_OUT=<dir> npm run test:browser) into tests/browser/output after a
-// TEST-SIDE fix, without hiding the original failure: every replaced scenario is recorded in
+// test-side fix or an aborted run, without hiding the original failure: every replaced scenario is recorded in
 // results.reruns with its original status and failed checks, and the QA report lists them.
 // Usage: node scripts/merge-browser-reruns.mjs <rerunOutDir> "<reason>"
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ for (const r of re.results) {
   if (i >= 0) main.results[i] = r; else main.results.push(r);
 }
 for (const [k, v] of Object.entries(re.evidence?.p04 || {})) (main.evidence.p04 = main.evidence.p04 || {})[k] = v;
-for (const k of ['performanceP4']) if (re[k]) main[k] = re[k];
+for (const k of ['performanceP4', 'performance', 'p05Walk', 'p05AssetManifest']) if (re[k]) main[k] = re[k];
 for (const f of fs.readdirSync(path.join(dir, 'screens'))) fs.copyFileSync(path.join(dir, 'screens', f), path.join(MAIN, 'screens', f));
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.webm'))) fs.copyFileSync(path.join(dir, f), path.join(MAIN, f));
 main.passed = main.results.filter((r) => r.status === 'passed').length;
