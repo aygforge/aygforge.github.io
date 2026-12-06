@@ -1,0 +1,1265 @@
+{
+ "magic": "TFW-SAVE",
+ "schema": 4,
+ "content": "p04.1",
+ "revision": 0,
+ "savedAt": 1796221781349,
+ "checksum": "81f1a93d",
+ "payload": {
+  "profileId": "p_0",
+  "createdAt": 0,
+  "settings": {
+   "lang": "auto",
+   "masterVolume": 0.8,
+   "musicVolume": 0.55,
+   "sfxVolume": 0.8,
+   "ambienceVolume": 0.6,
+   "muted": false,
+   "textScale": 1,
+   "reducedMotion": false,
+   "reducedFlashes": false,
+   "screenShake": true,
+   "animSpeed": 1,
+   "leftHanded": false,
+   "quality": "auto",
+   "showFps": false
+  },
+  "meta": {
+   "objectives": {},
+   "stats": {
+    "expeditionsStarted": 0,
+    "stepsTotal": 0,
+    "defeats": 0,
+    "combatsWon": 0
+   }
+  },
+  "ledger": {
+   "claims": {}
+  },
+  "run": {
+   "v": 4,
+   "id": "run_RPL-2_1",
+   "seed": "RPL-2",
+   "mode": "expedition",
+   "character": "tailor",
+   "biome": "storage_halls",
+   "topology": {
+    "version": 1,
+    "seed": "RPL-2",
+    "biome": "storage_halls",
+    "attempt": 0,
+    "width": 9,
+    "height": 9,
+    "entrance": "r_6_8",
+    "entranceFacing": 0,
+    "boss": "r_3_0",
+    "bossApproach": "r_4_0",
+    "gates": [
+     {
+      "id": "gate_boss",
+      "from": "r_4_0",
+      "to": "r_3_0",
+      "dir": 3,
+      "state": "sealed",
+      "opensInPhase": 4
+     }
+    ],
+    "rooms": [
+     [
+      3,
+      0,
+      2,
+      "boss",
+      "",
+      15,
+      1
+     ],
+     [
+      4,
+      0,
+      10,
+      "corridor",
+      "",
+      14,
+      1
+     ],
+     [
+      5,
+      0,
+      14,
+      "workshop",
+      "",
+      13,
+      1
+     ],
+     [
+      6,
+      0,
+      10,
+      "corridor",
+      "",
+      12,
+      1
+     ],
+     [
+      7,
+      0,
+      10,
+      "combat",
+      "late",
+      11,
+      1
+     ],
+     [
+      8,
+      0,
+      12,
+      "corridor",
+      "",
+      10,
+      1
+     ],
+     [
+      5,
+      1,
+      3,
+      "corridor",
+      "",
+      12,
+      0
+     ],
+     [
+      6,
+      1,
+      10,
+      "combat",
+      "late",
+      11,
+      0
+     ],
+     [
+      7,
+      1,
+      10,
+      "corridor",
+      "",
+      10,
+      0
+     ],
+     [
+      8,
+      1,
+      13,
+      "elite",
+      "",
+      9,
+      1
+     ],
+     [
+      8,
+      2,
+      5,
+      "corridor",
+      "",
+      8,
+      1
+     ],
+     [
+      5,
+      3,
+      2,
+      "cache",
+      "",
+      8,
+      0
+     ],
+     [
+      6,
+      3,
+      14,
+      "corridor",
+      "",
+      7,
+      0
+     ],
+     [
+      7,
+      3,
+      12,
+      "corridor",
+      "",
+      8,
+      0
+     ],
+     [
+      8,
+      3,
+      5,
+      "combat",
+      "mid",
+      7,
+      1
+     ],
+     [
+      0,
+      4,
+      4,
+      "safe",
+      "",
+      10,
+      0
+     ],
+     [
+      3,
+      4,
+      2,
+      "safe",
+      "",
+      7,
+      0
+     ],
+     [
+      4,
+      4,
+      12,
+      "corridor",
+      "",
+      6,
+      0
+     ],
+     [
+      6,
+      4,
+      5,
+      "combat",
+      "mid",
+      6,
+      0
+     ],
+     [
+      7,
+      4,
+      3,
+      "corridor",
+      "",
+      7,
+      0
+     ],
+     [
+      8,
+      4,
+      13,
+      "corridor",
+      "",
+      6,
+      1
+     ],
+     [
+      0,
+      5,
+      5,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      4,
+      5,
+      7,
+      "corridor",
+      "",
+      5,
+      0
+     ],
+     [
+      5,
+      5,
+      10,
+      "event",
+      "",
+      6,
+      0
+     ],
+     [
+      6,
+      5,
+      13,
+      "corridor",
+      "",
+      5,
+      0
+     ],
+     [
+      8,
+      5,
+      5,
+      "combat",
+      "early",
+      5,
+      1
+     ],
+     [
+      0,
+      6,
+      5,
+      "workshop",
+      "",
+      8,
+      0
+     ],
+     [
+      4,
+      6,
+      5,
+      "combat",
+      "early",
+      4,
+      0
+     ],
+     [
+      6,
+      6,
+      3,
+      "cache",
+      "",
+      4,
+      0
+     ],
+     [
+      7,
+      6,
+      14,
+      "corridor",
+      "",
+      3,
+      1
+     ],
+     [
+      8,
+      6,
+      9,
+      "corridor",
+      "",
+      4,
+      1
+     ],
+     [
+      0,
+      7,
+      5,
+      "corridor",
+      "",
+      7,
+      0
+     ],
+     [
+      4,
+      7,
+      5,
+      "corridor",
+      "",
+      3,
+      0
+     ],
+     [
+      6,
+      7,
+      6,
+      "corridor",
+      "",
+      1,
+      1
+     ],
+     [
+      7,
+      7,
+      9,
+      "combat",
+      "mid",
+      2,
+      1
+     ],
+     [
+      0,
+      8,
+      3,
+      "cache",
+      "",
+      6,
+      0
+     ],
+     [
+      1,
+      8,
+      10,
+      "corridor",
+      "",
+      5,
+      0
+     ],
+     [
+      2,
+      8,
+      10,
+      "corridor",
+      "",
+      4,
+      0
+     ],
+     [
+      3,
+      8,
+      10,
+      "event",
+      "",
+      3,
+      0
+     ],
+     [
+      4,
+      8,
+      11,
+      "corridor",
+      "",
+      2,
+      0
+     ],
+     [
+      5,
+      8,
+      10,
+      "corridor",
+      "",
+      1,
+      0
+     ],
+     [
+      6,
+      8,
+      9,
+      "entrance",
+      "",
+      0,
+      1
+     ]
+    ],
+    "hash": "771fb93f",
+    "loopsAdded": 3
+   },
+   "pose": {
+    "x": 3,
+    "y": 0,
+    "facing": 3
+   },
+   "fog": {
+    "seen": [
+     "6,8",
+     "6,7",
+     "5,8",
+     "4,8",
+     "3,8",
+     "2,8",
+     "1,8",
+     "4,7",
+     "0,8",
+     "4,6",
+     "4,5",
+     "4,4",
+     "5,5",
+     "6,5",
+     "6,4",
+     "6,6",
+     "7,6",
+     "8,6",
+     "7,7",
+     "8,5",
+     "8,4",
+     "8,3",
+     "8,2",
+     "8,1",
+     "7,4",
+     "8,0",
+     "7,3",
+     "6,3",
+     "5,3",
+     "3,4",
+     "7,1",
+     "7,0",
+     "6,0",
+     "5,0",
+     "4,0",
+     "3,0",
+     "0,7",
+     "0,6",
+     "0,5",
+     "0,4",
+     "5,1"
+    ],
+    "visited": [
+     "6,8",
+     "5,8",
+     "4,8",
+     "4,7",
+     "4,6",
+     "4,5",
+     "5,5",
+     "6,5",
+     "6,6",
+     "7,6",
+     "8,6",
+     "8,5",
+     "8,4",
+     "8,3",
+     "7,4",
+     "7,3",
+     "6,3",
+     "6,4",
+     "4,4",
+     "3,4",
+     "7,7",
+     "8,2",
+     "8,1",
+     "8,0",
+     "7,0",
+     "5,3",
+     "3,8",
+     "2,8",
+     "1,8",
+     "0,8",
+     "0,7",
+     "0,6",
+     "0,5",
+     "0,4",
+     "6,7",
+     "6,0",
+     "5,0",
+     "4,0",
+     "3,0"
+    ]
+   },
+   "player": {
+    "hp": 51,
+    "maxHp": 80
+   },
+   "deck": [
+    {
+     "uid": "c1",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c2",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c3",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c4",
+     "defId": "tl_pick_seam",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c5",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c6",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c7",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c8",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c9",
+     "defId": "tl_running_stitch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c10",
+     "defId": "tl_stitch_doll",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c13",
+     "defId": "tl_pincushion",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c17",
+     "defId": "tl_taut_line",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c23",
+     "defId": "tl_stuffing_salve",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c28",
+     "defId": "tl_seam_ripper",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c35",
+     "defId": "tl_frayed_edge",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c41",
+     "defId": "tl_seam_ripper",
+     "upgrade": 0,
+     "costMod": 0
+    }
+   ],
+   "nextUid": 43,
+   "inventory": {
+    "capacity": 8,
+    "slots": [
+     {
+      "mat": "metal_damaged",
+      "qty": 5
+     },
+     {
+      "mat": "cloth_intact",
+      "qty": 2
+     },
+     {
+      "mat": "stuffing_intact",
+      "qty": 1
+     },
+     {
+      "mat": "metal_intact",
+      "qty": 8
+     },
+     {
+      "mat": "cloth_damaged",
+      "qty": 5
+     },
+     {
+      "mat": "mechanism_intact",
+      "qty": 1
+     },
+     {
+      "mat": "wood_damaged",
+      "qty": 3
+     },
+     {
+      "mat": "stuffing_damaged",
+      "qty": 2
+     }
+    ]
+   },
+   "pendingLoot": [],
+   "caches": {
+    "r_6_6": {
+     "id": "cache_r_6_6",
+     "roomId": "r_6_6",
+     "state": "claimed",
+     "bundle": [
+      {
+       "mat": "metal_intact",
+       "qty": 2
+      }
+     ]
+    },
+    "r_5_3": {
+     "id": "cache_r_5_3",
+     "roomId": "r_5_3",
+     "state": "claimed",
+     "bundle": [
+      {
+       "mat": "metal_intact",
+       "qty": 2
+      }
+     ]
+    },
+    "r_0_8": {
+     "id": "cache_r_0_8",
+     "roomId": "r_0_8",
+     "state": "claimed",
+     "bundle": [
+      {
+       "mat": "metal_intact",
+       "qty": 2
+      }
+     ]
+    }
+   },
+   "equipment": null,
+   "combat": {
+    "v": 1,
+    "id": "cb_r_3_0",
+    "roomId": "r_3_0",
+    "encounterId": "sh_boss_keeper",
+    "status": "active",
+    "phase": "player",
+    "turn": 1,
+    "entryPose": {
+     "x": 4,
+     "y": 0,
+     "facing": 3
+    },
+    "rules": {
+     "energyPerTurn": 3,
+     "drawPerTurn": 5,
+     "handCap": 10,
+     "threadMax": 5,
+     "threadStart": 1
+    },
+    "player": {
+     "block": 0,
+     "energy": 3,
+     "maxEnergy": 3,
+     "thread": 1,
+     "statuses": {},
+     "nextTurn": {
+      "draw": 0,
+      "energy": 0
+     }
+    },
+    "cards": {
+     "c1": {
+      "uid": "c1",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c2": {
+      "uid": "c2",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c3": {
+      "uid": "c3",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c4": {
+      "uid": "c4",
+      "defId": "tl_pick_seam",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c5": {
+      "uid": "c5",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c6": {
+      "uid": "c6",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c7": {
+      "uid": "c7",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c8": {
+      "uid": "c8",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c9": {
+      "uid": "c9",
+      "defId": "tl_running_stitch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c10": {
+      "uid": "c10",
+      "defId": "tl_stitch_doll",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c13": {
+      "uid": "c13",
+      "defId": "tl_pincushion",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c17": {
+      "uid": "c17",
+      "defId": "tl_taut_line",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c23": {
+      "uid": "c23",
+      "defId": "tl_stuffing_salve",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c28": {
+      "uid": "c28",
+      "defId": "tl_seam_ripper",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c35": {
+      "uid": "c35",
+      "defId": "tl_frayed_edge",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c41": {
+      "uid": "c41",
+      "defId": "tl_seam_ripper",
+      "upgrade": 0,
+      "costMod": 0
+     }
+    },
+    "piles": {
+     "draw": [
+      "c41",
+      "c4",
+      "c3",
+      "c9",
+      "c6",
+      "c28",
+      "c13",
+      "c7",
+      "c35",
+      "c23",
+      "c5"
+     ],
+     "hand": [
+      "c2",
+      "c8",
+      "c17",
+      "c10",
+      "c1"
+     ],
+     "discard": [],
+     "exhaust": [],
+     "powers": [],
+     "resolving": []
+    },
+    "enemies": [
+     {
+      "uid": "e42",
+      "id": "e42",
+      "kind": "enemy",
+      "defId": "grand_toy_keeper",
+      "slot": 0,
+      "role": "boss",
+      "hp": 220,
+      "maxHp": 220,
+      "block": 15,
+      "statuses": {},
+      "alive": true,
+      "primary": true,
+      "summonedBy": null,
+      "intent": {
+       "moveId": "bell_summon"
+      },
+      "history": [],
+      "cycle": null,
+      "parts": [
+       {
+        "pid": "e42.keeper_claw",
+        "partId": "keeper_claw",
+        "parent": "e42",
+        "maxDurability": 12,
+        "durability": 12,
+        "resistance": 10,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       },
+       {
+        "pid": "e42.keeper_drawer",
+        "partId": "keeper_drawer",
+        "parent": "e42",
+        "maxDurability": 14,
+        "durability": 14,
+        "resistance": 12,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       },
+       {
+        "pid": "e42.keeper_bell",
+        "partId": "keeper_bell",
+        "parent": "e42",
+        "maxDurability": 8,
+        "durability": 8,
+        "resistance": 11,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       },
+       {
+        "pid": "e42.keeper_core",
+        "partId": "keeper_core",
+        "parent": "e42",
+        "maxDurability": 16,
+        "durability": 16,
+        "resistance": 14,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       }
+      ],
+      "resources": {
+       "collection": {
+        "value": 0
+       }
+      },
+      "cooldowns": {},
+      "flags": {},
+      "turnCount": 0,
+      "phase": 1,
+      "summonSeq": 0,
+      "interceptor": null
+     }
+    ],
+    "helpers": [],
+    "rng": {
+     "shuffle": [
+      3937466075,
+      647642258,
+      1746394382,
+      3418789881
+     ],
+     "ai": [
+      2530814082,
+      242147847,
+      1288981720,
+      1039473179
+     ],
+     "target": [
+      2237619356,
+      3945610305,
+      2674461992,
+      1213122997
+     ],
+     "card": [
+      1363509597,
+      1030714038,
+      990088792,
+      2744843422
+     ]
+    },
+    "salvage": [],
+    "stats": {
+     "cardsPlayed": 0,
+     "damageDealt": 0,
+     "damageTaken": 0
+    },
+    "seq": 4,
+    "openingDraw": 5,
+    "context": "boss",
+    "ledger": {
+     "defeatTriggers": {},
+     "immediate": 0
+    }
+   },
+   "pending": null,
+   "rngStates": {
+    "gameplay": [
+     1939073521,
+     4160594148,
+     433956362,
+     3992557047
+    ]
+   },
+   "ledgers": {
+    "objectives": {},
+    "rewards": {
+     "rw_r_4_6:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_4_6:card": {
+      "state": "claimed",
+      "card": "tl_pincushion",
+      "uid": "c13"
+     },
+     "ev_r_5_5": {
+      "state": "claimed",
+      "option": "salvage"
+     },
+     "cache_r_6_6": {
+      "state": "claimed",
+      "via": "cache"
+     },
+     "rw_r_8_5:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_8_5:card": {
+      "state": "claimed",
+      "card": "tl_taut_line",
+      "uid": "c17"
+     },
+     "rw_r_8_3:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_8_3:card": {
+      "state": "claimed",
+      "card": "tl_stuffing_salve",
+      "uid": "c23"
+     },
+     "rw_r_6_4:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_6_4:card": {
+      "state": "claimed",
+      "card": "tl_seam_ripper",
+      "uid": "c28"
+     },
+     "rw_r_7_7:card": {
+      "state": "skipped",
+      "card": null,
+      "uid": null
+     },
+     "rw_r_7_7:materials": {
+      "state": "claimed",
+      "via": "pending"
+     },
+     "rw_r_8_1:card": {
+      "state": "claimed",
+      "card": "tl_frayed_edge",
+      "uid": "c35"
+     },
+     "rw_r_8_1:materials": {
+      "state": "claimed",
+      "via": "pending"
+     },
+     "rw_r_7_0:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_7_0:card": {
+      "state": "claimed",
+      "card": "tl_seam_ripper",
+      "uid": "c41"
+     },
+     "cache_r_5_3": {
+      "state": "claimed",
+      "via": "cache"
+     },
+     "ev_r_3_8": {
+      "state": "claimed",
+      "option": "leave"
+     },
+     "cache_r_0_8": {
+      "state": "claimed",
+      "via": "cache"
+     }
+    },
+    "combats": {
+     "r_4_6": {
+      "outcome": "victory",
+      "turn": 4,
+      "context": "normal"
+     },
+     "r_8_5": {
+      "outcome": "victory",
+      "turn": 3,
+      "context": "normal"
+     },
+     "r_8_3": {
+      "outcome": "victory",
+      "turn": 4,
+      "context": "normal"
+     },
+     "r_6_4": {
+      "outcome": "victory",
+      "turn": 8,
+      "context": "normal"
+     },
+     "r_7_7": {
+      "outcome": "victory",
+      "turn": 4,
+      "context": "normal"
+     },
+     "r_8_1": {
+      "outcome": "victory",
+      "turn": 9,
+      "context": "elite"
+     },
+     "r_7_0": {
+      "outcome": "victory",
+      "turn": 8,
+      "context": "normal"
+     }
+    },
+    "biomes": {}
+   },
+   "roomState": {
+    "r_5_5": {
+     "kind": "event",
+     "eventId": "ev_soft_nest",
+     "state": "resolved",
+     "choice": "salvage",
+     "pending": null,
+     "result": {
+      "hpLoss": 0,
+      "heal": 0,
+      "materials": [
+       {
+        "mat": "cloth_intact",
+        "qty": 1
+       },
+       {
+        "mat": "stuffing_intact",
+        "qty": 1
+       }
+      ],
+      "card": null
+     }
+    },
+    "r_3_4": {
+     "kind": "safe",
+     "used": true,
+     "healed": 16
+    },
+    "r_3_8": {
+     "kind": "event",
+     "eventId": "ev_jammed_drawer",
+     "state": "resolved",
+     "choice": "leave",
+     "pending": null,
+     "result": {
+      "hpLoss": 0,
+      "heal": 0,
+      "materials": [],
+      "card": null
+     }
+    },
+    "r_0_6": {
+     "kind": "workshop",
+     "visits": 2
+    },
+    "r_0_4": {
+     "kind": "safe",
+     "used": true,
+     "healed": 16
+    },
+    "r_5_0": {
+     "kind": "workshop",
+     "visits": 1
+    }
+   },
+   "resolvedRooms": [
+    "r_4_6",
+    "r_5_5",
+    "r_6_6",
+    "r_8_5",
+    "r_8_3",
+    "r_6_4",
+    "r_3_4",
+    "r_7_7",
+    "r_8_1",
+    "r_7_0",
+    "r_5_3",
+    "r_3_8",
+    "r_0_8",
+    "r_0_4"
+   ],
+   "stats": {
+    "steps": 89,
+    "turns": 49,
+    "interactions": 8,
+    "startedAt": 1,
+    "playtimeMs": 0,
+    "combatTurns": 40,
+    "combats": {
+     "normal": 6,
+     "elite": 1,
+     "boss": 0
+    },
+    "parts": {
+     "broken": 0,
+     "removed": 0
+    },
+    "materials": {
+     "metal_damaged": 5,
+     "cloth_intact": 2,
+     "stuffing_intact": 1,
+     "metal_intact": 8,
+     "cloth_damaged": 5,
+     "ornament_damaged": 2,
+     "mechanism_damaged": 1,
+     "stuffing_damaged": 2,
+     "wood_damaged": 3,
+     "mechanism_intact": 1
+    },
+    "quality": {
+     "damaged": 18,
+     "intact": 12,
+     "pristine": 0
+    },
+    "cardsTaken": [
+     "tl_pincushion",
+     "tl_taut_line",
+     "tl_stuffing_salve",
+     "tl_seam_ripper",
+     "tl_frayed_edge",
+     "tl_seam_ripper"
+    ],
+    "nonCombatResolved": 4
+   },
+   "status": "active",
+   "gates": {
+    "gate_boss": "open"
+   }
+  },
+  "debugProfile": false
+ }
+}

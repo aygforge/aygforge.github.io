@@ -129,11 +129,15 @@ export class CombatHud {
     const rr = this.root.getBoundingClientRect();
     const regs = [...this.enemyEls.values()].flatMap((x) => x.regions.map((r) => r.rect).filter(Boolean));
     const b = el.box;
-    const cands = [];
-    for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
-      const x = b.left + ((b.right - b.left) * i) / 8, y = b.top + ((b.bottom - b.top) * j) / 8;
-      if (regs.some((r) => x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4)) continue;
-      cands.push({ x, y, d: Math.hypot(x - (b.left + b.right) / 2, y - (b.top + b.bottom) / 2) });
+    // prefer points well clear of the (idle-animated) part regions; fall back to a tighter margin
+    let cands = [];
+    for (const pad of [14, 4]) {
+      for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) {
+        const x = b.left + ((b.right - b.left) * i) / 12, y = b.top + ((b.bottom - b.top) * j) / 12;
+        if (regs.some((r) => x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad)) continue;
+        cands.push({ x, y, d: Math.hypot(x - (b.left + b.right) / 2, y - (b.top + b.bottom) / 2) });
+      }
+      if (cands.length) break;
     }
     cands.sort((a, c) => a.d - c.d);
     return cands[0] ? { x: cands[0].x + rr.left, y: cands[0].y + rr.top } : null;
@@ -580,7 +584,9 @@ export class CombatHud {
     const cw = pc.el.offsetWidth || 160, chh = pc.el.offsetHeight || 170;
     const top = Math.max(60, Math.min(el.box.top, this.root.clientHeight - this.hand.offsetHeight - chh));
     const others = [...this.enemyEls.entries()].filter(([u, x]) => u !== pc.enemy && x.box && this.d.enemies.find((q) => q.uid === u)?.alive).map(([, x]) => x.box);
-    const overlap = (l) => others.reduce((n, b) => n + Math.max(0, Math.min(l + cw, b.right) - Math.max(l, b.left)) * Math.max(0, Math.min(top + chh, b.bottom) - Math.max(top, b.top)), 0);
+    const area = (l, b) => Math.max(0, Math.min(l + cw, b.right) - Math.max(l, b.left)) * Math.max(0, Math.min(top + chh, b.bottom) - Math.max(top, b.top));
+    // never cover the hovered enemy's own silhouette (its body must stay aimable), then avoid the others
+    const overlap = (l) => area(l, el.box) * 100 + others.reduce((n, b) => n + area(l, b), 0);
     const cands = [el.box.right + 6, el.box.left - cw - 6].map((l) => Math.min(W - cw - 8, Math.max(8, l)));
     const left = overlap(cands[0]) <= overlap(cands[1]) ? cands[0] : cands[1];
     pc.el.style.left = `${left}px`;
@@ -908,7 +914,7 @@ export class CombatHud {
   }
   probe() {
     return {
-      gesture: this.gesture.state, gestureUid: this.gesture.uid, lastCancel: this.gesture.lastCancel || null,
+      gesture: this.gesture.state, gestureUid: this.gesture.uid, lastCancel: this.gesture.lastCancel || null, target: this.gesture.target ? { ...this.gesture.target } : null, pos: this.gesture.pos ? { ...this.gesture.pos } : null,
       arrow: this.arrowSvg.classList.contains('hidden') ? null : { state: this.arrowSvg.dataset.state, end: this.arrowSvg.dataset.end },
       partColumn: this.partColumn ? this.partColumn.enemy : null,
       regions: [...this.enemyEls.values()].flatMap((el) => el.regions.filter((r) => r.rect).map((r) => ({ pid: r.pid, ...r.rect }))),

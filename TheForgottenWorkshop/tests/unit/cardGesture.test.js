@@ -25,6 +25,18 @@ function makeGesture(over = {}) {
 const path = (g, id, pts) => { for (const [x, y] of pts) g.move(id, x, y); };
 
 describe('CardGesture state machine', () => {
+  it('a stationary release commits exactly the previewed target, even if an overlay changed the hit-test since', () => {
+    let overlay = false;
+    const commits = [];
+    const hitTest = (x, y) => (overlay ? { kind: 'part', enemy: 'e1', part: 'e1.arm' } : x > 300 ? { kind: 'body', enemy: 'e1' } : { kind: 'none' });
+    const g = new CardGesture({ threshold: 14, hitTest, validate: () => ({ ok: true }), onCommit: (u, t) => commits.push(t) });
+    g.down(1, 'c', 100, 350);
+    g.move(1, 400, 120);
+    expect(g.target.kind).toBe('body');
+    overlay = true; // e.g. the part list opened after a dwell
+    expect(g.up(1, 400, 120)).toBe('commit');
+    expect(commits[0].kind).toBe('body');
+  });
   it('drag to an enemy body: Pressed -> Dragging -> Valid -> Commit, exactly one commit', () => {
     const { g, commits, states } = makeGesture();
     expect(g.down(1, 'c_atk', 400, 350)).toBe(true);

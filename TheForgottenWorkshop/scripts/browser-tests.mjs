@@ -1,4 +1,4 @@
-// npm run test:browser — real Chromium runtime tests for Phases 01–04 (Playwright).
+// npm run test:browser — real Chromium runtime tests for Phases 01–05 (Playwright).
 // Phase 03 card play uses REAL touch drags through CDP Input.dispatchTouchEvent (pointerType=touch).
 // Drives the actual game through touch input on the built web bundle (HTTP) and the offline
 // standalone HTML (file:// with network disabled, plus HTTP). Produces screenshots, frame
@@ -136,7 +136,7 @@ const yawOf = (f) => -f * Math.PI / 2;
 const close = (a, b, eps = 1e-3) => Math.abs(a - b) < eps;
 
 // ================================================================== main
-const webDir = path.join(root, 'dist/web');
+const webDir = process.env.TFW_WEB_DIR ? path.resolve(process.env.TFW_WEB_DIR) : path.join(root, 'dist/web');
 const standalone = path.join(root, 'dist/TheForgottenWorkshop_Standalone.html');
 if (!fs.existsSync(path.join(webDir, 'index.html')) || !fs.existsSync(standalone)) {
   console.error('Build first: npm run build && npm run standalone');
@@ -437,11 +437,16 @@ await run('minimap & full map (fog of war, no teleport), satchel shows locked fu
   await page.tap('[data-testid=modal-close]');
   await page.tap('[data-testid=btn-inventory]');
   await page.waitForSelector('[data-testid=inventory-modal]');
-  evidence.satchel = await shot(page, '14_satchel_locked');
+  evidence.satchel = await shot(page, '14_satchel');
   const txt = await page.textContent('[data-testid=inventory-modal]');
   // Phase 03 contract change (justified): materials are LIVE now (8-slot bag), so only equipment stays locked;
   // the deck moved to the Satchel's Deck tab. Both facts are asserted, nothing weakened.
-  check(/0\s*\/\s*8/.test(txt) && /Phase 05/.test(txt) && !/Phase 03/.test(txt), 'materials live (0/8 slots), future equipment (P05) explicitly shown as locked', txt.slice(0, 200));
+  // Phase 05 contract change (justified): equipment is LIVE now (Satchel Equipment tab, crafted in the
+  // Workshop), so no "locked until Phase 05" notice may remain; the tab must exist and show the empty loadout.
+  check(/0\s*\/\s*8/.test(txt) && !/Phase 0[345]/.test(txt), 'materials live (0/8 slots), no stale locked-phase notice', txt.slice(0, 200));
+  await page.tap('[data-testid=inv-tab-equipment]');
+  await page.waitForSelector('[data-testid=equipment-panel]');
+  check(!!(await page.$('[data-testid=equipment-panel]')), 'Equipment tab is live (Phase 05)');
   await page.tap('[data-testid=inv-tab-deck]');
   await page.waitForTimeout(100);
   const txt2 = await page.textContent('[data-testid=inventory-modal]');
@@ -688,6 +693,11 @@ async function touchDrag(page, from, to, { steps = 10, release = true, stepMs = 
   if (release) await touch(page, 'touchEnd', []);
 }
 const isBody = (h) => h.target === 'enemy' || h.target === 'enemy_or_part';
+/** pointermove is frame-aligned: wait until the gesture has really received the final finger position (not an earlier drag step). */
+async function settleAt(page, pt) {
+  await page.waitForFunction(([x, y]) => { const g = window.__TFW__.probe().gesture; const r = document.querySelector('.combat-hud, [data-testid=combat-hud]')?.getBoundingClientRect() || { left: 0, top: 0 }; return g?.pos && Math.hypot(g.pos.x + r.left - x, g.pos.y + r.top - y) < 1.5; }, [pt.x, pt.y], { timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(60);
+}
 async function cardGrip(page, uid) { const r = await page.evaluate((u) => window.__TFW__.cardRect(u), uid); return r ? { x: r.left + Math.min(18, r.w / 3), y: r.top + r.h * 0.55 } : null; }
 async function zonePoint(page) { const vp = page.viewportSize(); return { x: vp.width / 2, y: vp.height * 0.3 }; }
 /** Where a drag of `card` should be released for the given target. */
@@ -1738,7 +1748,7 @@ async function importSave(page, file) {
 }
 const runFull = (page) => page.evaluate(() => window.__TFW__.runFull());
 /** Domain snapshot compared across a reload (volatile timing fields excluded). */
-const domainOf = (r) => JSON.stringify({ pose: r.pose, player: r.player, deck: r.deck, combat: r.combat, inventory: r.inventory, pending: r.pending, pendingLoot: r.pendingLoot, roomState: r.roomState, ledgers: r.ledgers, gates: r.gates, resolvedRooms: r.resolvedRooms, caches: r.caches, status: r.status });
+const domainOf = (r) => JSON.stringify({ pose: r.pose, player: r.player, deck: r.deck, combat: r.combat, inventory: r.inventory, pending: r.pending, pendingLoot: r.pendingLoot, roomState: r.roomState, ledgers: r.ledgers, gates: r.gates, resolvedRooms: r.resolvedRooms, caches: r.caches, status: r.status, workshop: r.workshop });
 /** flush -> reload -> Continue; returns whether the restored domain state is byte-identical. */
 async function reloadContinue(page) {
   const before = await runFull(page);
@@ -1985,18 +1995,20 @@ await run('P04 Safe Room / Workshop: modal layout on 4 viewports, full-HP rest d
   for (let v = 1; v <= 2; v++) {
     await tapInteract(page);
     await page.waitForSelector('[data-testid=workshop-modal]');
-    check(new RegExp(`\\b${v}\\b`).test(await page.textContent('[data-testid=workshop-visits]')), `workshop visit ${v} recorded`);
+    // Phase 05: the Workshop shell became the full Workshop UI (no visit counter text); the visit is
+    // still recorded in the run state, which is what this check asserts.
+    check((await runFull(page)).roomState[SEEDS.WORKSHOP.room]?.visits === v, `workshop visit ${v} recorded`);
     if (v === 1) {
       for (const vp of LANDSCAPES) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.waitForTimeout(400);
-        const a = await layoutAudit(page, ['[data-testid=workshop-modal] footer button']);
+        const a = await layoutAudit(page, ['[data-testid=workshop-modal] [data-testid^=ws-tab-]', '[data-testid=workshop-modal] .ws-btns button']);
         check(a.outside.length === 0 && a.pairs.length === 0, `${vp.name}: workshop modal fits`, a);
         evidence.p04[`workshop_${vp.name}`] = await shot(page, `p4_workshop_${vp.name}`);
       }
       await page.setViewportSize({ width: 844, height: 390 });
     }
-    await page.tap('[data-testid=btn-workshop-close]');
+    await page.tap('[data-testid=workshop-modal] [data-testid=modal-close]');
     await page.waitForTimeout(200);
   }
   check(!!(await runFull(page)).roomState[SEEDS.WORKSHOP.room], 'workshop record persisted in run state');
@@ -2259,6 +2271,541 @@ await run('gameplay video: corridor -> combat approach -> card play -> enemy tur
   fs.renameSync(await video.path(), dest);
   check(fs.statSync(dest).size > 50000, 'video recorded', fs.statSync(dest).size);
   evidence.video = path.relative(root, dest);
+  fs.rmSync(vdir, { recursive: true, force: true });
+});
+
+// ================================================================== Phase 05 (Workshop, Crafting, Salvage UX & Game Feel)
+// Spliced into browser-tests.mjs (shares its helpers). Three phone viewports per the Phase 05 QA plan.
+const P05_VIEWPORTS = [
+  { name: '640x360', width: 640, height: 360 },
+  { name: '844x390', width: 844, height: 390 },
+  { name: '880x360', width: 880, height: 360 },
+];
+evidence.p05 = {};
+const wsOf = (page) => page.evaluate(() => { const r = window.__TFW__.runFull(); return { ws: r.workshop, inv: r.inventory, deck: r.deck, player: r.player }; });
+async function wsTab(page, k) { await page.tap(`[data-testid=ws-tab-${k}]`); await page.waitForSelector(`[data-testid=ws-panel-${k}]`); await page.waitForTimeout(80); }
+async function wsTapItem(page, testid) { await page.waitForSelector(`[data-testid="${testid}"]`, { state: 'attached', timeout: 4000 }).catch(async () => { console.log('   ws items present:', await page.$$eval('[data-testid^=ws-li-]', (els) => els.map((e) => e.dataset.testid).join(','))); }); await page.$eval(`[data-testid="${testid}"]`, (e) => e.scrollIntoView({ block: 'nearest' })); await page.tap(`[data-testid="${testid}"]`); await page.waitForTimeout(80); }
+async function wsAct(page, testid) { await page.$eval(`[data-testid="${testid}"]`, (e) => e.scrollIntoView({ block: 'nearest' })); await page.tap(`[data-testid="${testid}"]`); await page.waitForTimeout(120); }
+async function toWorkshop(page, { fill = true } = {}) {
+  await startRun(page, SEEDS.WORKSHOP.seed);
+  await walkToFront(page, SEEDS.WORKSHOP.room);
+  await tapCmd(page, 'move_forward');
+  // QA-only material grant for UI coverage (never used by the balance bots)
+  if (fill) await page.evaluate(() => window.__TFW__.qaFillInventory(2));
+  await tapInteract(page);
+  await page.waitForSelector('[data-testid=workshop-modal]');
+}
+
+await run('P05 hidden seed: no seed field / seed text in the normal UI, seed only in the QA profile', async () => {
+  const s = await newPage(browser, { viewport: { width: 640, height: 360 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/`);
+  await page.tap('[data-testid=btn-new]');
+  await page.waitForSelector('[data-testid=new-unique-note]');
+  check(!(await page.$('[data-testid=seed-input]')), 'no seed input in the normal new-expedition modal');
+  evidence.p05.hiddenSeed = await shot(page, 'p5_new_expedition_hidden_seed_640x360');
+  await page.tap('[data-testid=btn-start]');
+  await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration', null, { timeout: 20000 });
+  await waitIdle(page);
+  // no QA probe here: read the seed straight from the persisted save
+  // no QA commands here: the always-on automation probe still reports the internal seed
+  const r = { seed: await page.evaluate(() => window.__TFW__.probe().run?.seed || null) };
+  check(typeof r.seed === 'string' && r.seed.length > 0, 'a unique seed was still generated internally', r.seed);
+  await page.tap('[data-testid=btn-pause]');
+  await page.waitForTimeout(250);
+  check(!(await page.$('[data-testid=pause-seed]')), 'pause menu shows no seed');
+  const txt = await page.evaluate(() => document.body.innerText);
+  check(!txt.includes(r.seed), 'seed string appears nowhere in the visible UI');
+  // QA profile shows it
+  await page.goto(`${ORIGIN}/?qa=1`);
+  await page.waitForFunction(() => window.__TFW__?.probe().state === 'title', null, { timeout: 45000 });
+  await page.tap('[data-testid=btn-new]');
+  const abandon = await page.$('[data-testid=confirm-abandon] [data-testid=confirm-yes]');
+  if (abandon) await abandon.tap();
+  check(!!(await page.waitForSelector('[data-testid=seed-input]', { timeout: 5000 }).catch(() => null)), 'QA profile shows the seed field');
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+let p05WsPage = null;
+await run('P05 Workshop UI by touch: craft, track, equip, upgrade, module craft+install, card upgrade, convert, expand, dismantle (confirm), atomic + reload', async () => {
+  const s = await newPage(browser, { viewport: { width: 640, height: 360 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 2);
+  await toWorkshop(page);
+  const w0 = await wsOf(page);
+  check(Object.keys(w0.ws.items).length === 0 && w0.ws.equipment.every((x) => x === null), 'fresh run: no free equipment');
+  // craft: Tailor's Shears (starting blueprint) -> goes straight into an equipment slot
+  await wsTab(page, 'craft');
+  await wsTapItem(page, 'ws-li-rc_tl_shears');
+  evidence.p05.wsCraft = await shot(page, 'p5_workshop_craft_640x360');
+  await wsAct(page, 'ws-btn-track');
+  check((await wsOf(page)).ws.tracked === 'rc_tl_shears', 'recipe tracked');
+  await wsAct(page, 'ws-btn-craft');
+  let w = await wsOf(page);
+  const shears = w.ws.equipment.find((u) => u && w.ws.items[u].defId === 'pr_tl_shears');
+  check(!!shears, 'Shears crafted into an equipment slot', w.ws.equipment);
+  check(w.ws.stats.crafted === 1, 'exactly one craft committed', w.ws.stats);
+  const flash = await page.textContent('[data-testid=ws-flash]').catch(() => '');
+  check(!!flash, 'craft feedback shown', flash);
+  // consumable -> belt
+  await wsTapItem(page, 'ws-li-rc_cm_plank_shield');
+  await wsAct(page, 'ws-btn-craft');
+  w = await wsOf(page);
+  check(w.ws.consumables.some((u) => u && w.ws.items[u].defId === 'pr_cm_plank_shield'), 'Plank Shield placed on the consumable belt');
+  // upgrade
+  await wsTab(page, 'upgrade');
+  await wsTapItem(page, `ws-li-${shears}`);
+  check(!!(await page.$('[data-testid=ws-upgrade-compare]')), 'upgrade shows before/after comparison');
+  await wsAct(page, 'ws-btn-upgrade');
+  w = await wsOf(page);
+  check(w.ws.items[shears].level === 1, 'Shears upgraded to level 2 (index 1)', w.ws.items[shears].level);
+  // modules: craft Honed Edge and install it on the Shears
+  await wsTab(page, 'modules');
+  await wsTapItem(page, 'ws-li-md_honed_edge');
+  await wsAct(page, 'ws-btn-craft-module');
+  w = await wsOf(page);
+  const mod = Object.values(w.ws.items).find((it) => it.kind === 'module' && it.defId === 'md_honed_edge');
+  check(!!mod, 'module crafted to the rack');
+  if (mod) {
+    await wsTapItem(page, `ws-li-own-${mod.uid}`);
+    await wsAct(page, `ws-btn-install-${shears}`);
+    w = await wsOf(page);
+    check(w.ws.items[shears].modules.includes(mod.uid), 'module installed on the Shears');
+    evidence.p05.wsModules = await shot(page, 'p5_workshop_modules_640x360');
+  }
+  // card upgrade
+  await wsTab(page, 'cards');
+  const snip = w.deck.find((c) => c.defId === 'tl_snip' && !c.upgrade);
+  await wsTapItem(page, `ws-li-card-${snip.uid}`);
+  check(!!(await page.$('[data-testid=ws-card-compare]')), 'card upgrade shows before/after');
+  await wsAct(page, 'ws-btn-card-upgrade');
+  w = await wsOf(page);
+  check(w.deck.find((c) => c.uid === snip.uid).upgrade === 1, 'card upgraded (one copy only)', w.deck.filter((c) => c.defId === 'tl_snip').map((c) => c.upgrade));
+  // convert Damaged -> Intact
+  await wsTab(page, 'convert');
+  await wsTapItem(page, 'ws-li-mat-wood');
+  const before = w.inv.slots.filter(Boolean).reduce((o, x) => ((o[x.mat] = (o[x.mat] || 0) + x.qty), o), {});
+  await wsAct(page, 'ws-btn-convert-damaged');
+  w = await wsOf(page);
+  const after = w.inv.slots.filter(Boolean).reduce((o, x) => ((o[x.mat] = (o[x.mat] || 0) + x.qty), o), {});
+  check((before.wood_damaged || 0) - (after.wood_damaged || 0) === 3 && (after.wood_intact || 0) - (before.wood_intact || 0) === 1, '3 Damaged Wood -> 1 Intact Wood', { before: before.wood_damaged, after: after.wood_damaged });
+  // inventory expansion
+  await wsTab(page, 'inventory');
+  const cap0 = w.inv.capacity;
+  await wsAct(page, 'ws-btn-expand');
+  w = await wsOf(page);
+  check(w.inv.capacity > cap0, 'Satchel expanded', { cap0, cap: w.inv.capacity });
+  // dismantle the equipped Shears (consumables are not dismantlable by rule); its installed module returns to the rack
+  await wsTab(page, 'dismantle');
+  const dm = w.ws.items[shears];
+  const shearsMods = [...(dm.modules || [])];
+  await wsTapItem(page, `ws-li-${dm.uid}`);
+  check(!!(await page.$('[data-testid=ws-dismantle-returns]')), 'dismantle shows the returned materials first');
+  await wsAct(page, 'ws-btn-dismantle');
+  await page.waitForSelector('[data-testid=confirm-dismantle]');
+  await page.tap('[data-testid=confirm-dismantle] [data-testid=confirm-yes]');
+  await page.waitForTimeout(200);
+  w = await wsOf(page);
+  check(!w.ws.items[dm.uid] && w.ws.equipment.every((u) => u !== dm.uid), 'dismantled item removed for good (slot freed)');
+  check(shearsMods.every((m) => w.ws.rack.includes(m)), 'installed module returned to the rack', { shearsMods, rack: w.ws.rack });
+  // layout on the 3 phone viewports, every tab
+  for (const vp of P05_VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.waitForTimeout(250);
+    for (const k of ['craft', 'upgrade', 'modules', 'dismantle', 'inventory', 'repair', 'convert', 'cards']) {
+      await wsTab(page, k);
+      const a = await layoutAudit(page, ['[data-testid=workshop-modal] [data-testid^=ws-tab-]', '[data-testid=workshop-modal] .ws-btns button']);
+      check(a.outside.length === 0 && !a.scroll.x, `${vp.name} ${k}: tabs + action buttons inside the viewport, no horizontal scroll`, a);
+    }
+    await wsTab(page, 'craft');
+    evidence.p05[`ws_${vp.name}`] = await shot(page, `p5_workshop_${vp.name}`);
+  }
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.tap('[data-testid=modal-close]');
+  await page.waitForTimeout(200);
+  check(!!(await page.$('[data-testid=hud-tracked]:not(.hidden)')), 'tracked recipe plate on the exploration HUD');
+  const rl = await reloadContinue(page);
+  check(rl.same && JSON.stringify(rl.before.workshop) === JSON.stringify(rl.after.workshop), 'reload restores identical domain + Workshop state', rl.same);
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  p05WsPage = s;
+});
+
+await run('P05 Satchel equipment tab + consumable belt used in combat (Plank Shield = +10 Block through the combat pipeline)', async () => {
+  const s = p05WsPage || await newPage(browser, { viewport: { width: 640, height: 360 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  if (!p05WsPage) { await boot(page, `${ORIGIN}/?qa=1`); await setSpeed(page, 2); await toWorkshop(page); await page.tap('[data-testid=modal-close]'); }
+  // craft a Plank Shield again for the belt
+  await tapInteract(page);
+  await page.waitForSelector('[data-testid=workshop-modal]');
+  await wsTab(page, 'craft');
+  await wsTapItem(page, 'ws-li-rc_cm_plank_shield');
+  await wsAct(page, 'ws-btn-craft');
+  await page.tap('[data-testid=modal-close]');
+  await page.waitForTimeout(200);
+  await page.tap('[data-testid=btn-inventory]');
+  await page.waitForSelector('[data-testid=inv-tab-equipment]');
+  await page.tap('[data-testid=inv-tab-equipment]');
+  await page.waitForSelector('[data-testid=equipment-panel]');
+  const txt = await page.textContent('[data-testid=equipment-panel]');
+  check(txt.length > 0, 'equipment panel lists loadout + belt');
+  evidence.p05.satchelEquipment = await shot(page, 'p5_satchel_equipment_640x360');
+  await page.tap('[data-testid=modal-close]');
+  await page.waitForTimeout(200);
+  // walk to the nearest reachable normal fight
+  const t = await page.evaluate(() => window.__TFW__.topologyFull());
+  const p = await probe(page);
+  const here = t.rooms.find((q) => q.x === p.run.pose.x && q.y === p.run.pose.y);
+  const target = t.rooms.filter((r) => r.kind === 'combat' && !p.resolvedRooms.includes(r.id)).map((r) => ({ r, d: findPath(t, here.id, r.id) })).filter((x) => x.d).sort((a, b) => a.d.length - b.d.length)[0];
+  check(!!target, 'a normal fight is reachable');
+  await walkToFront(page, target.r.id);
+  await enterCombatFromFront(page);
+  await page.waitForSelector('[data-testid=consumable-belt] [data-testid=belt-0]');
+  const planks = (w0) => w0.ws.consumables.filter((u) => u && w0.ws.items[u]?.defId === 'pr_cm_plank_shield').length;
+  const n0 = planks(await wsOf(page));
+  const b0 = (await combatOf(page)).player.block;
+  await page.tap('[data-testid=belt-0]');
+  await presenterIdle(page);
+  const c1 = await combatOf(page);
+  check(c1.player.block === b0 + 10, 'belt item resolved through combat: +10 Block', { b0, b1: c1.player.block });
+  const w = await wsOf(page);
+  check(planks(w) === n0 - 1, 'exactly one consumable used up', { n0, n1: planks(w) });
+  evidence.p05.belt = await shot(page, 'p5_combat_belt_640x360');
+  const status = await fightToEnd(page);
+  check(status === 'victory', 'fight won', status);
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P05 salvage onboarding: 3 steps advance on committed events only, skippable, persisted in the profile, reopenable from Help', async () => {
+  const s = await newPage(browser, { viewport: { width: 844, height: 390 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1&tutorial=1`);
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.MAIN.seed);
+  await walkToFront(page, SEEDS.MAIN.room);
+  await enterCombatFromFront(page);
+  await page.waitForSelector('[data-testid=salvage-tutorial]');
+  check((await page.getAttribute('[data-testid=salvage-tutorial]', 'data-step')) === '0', 'starts at step 1 (hit the body)');
+  const main = await page.textContent('[data-testid=salvage-tutorial]');
+  check(/Düşmanı yenmek zorundasın|You must defeat/.test(main), 'core message shown', main.slice(0, 120));
+  evidence.p05.tutorial = await shot(page, 'p5_tutorial_step1_844x390');
+  // tapping the coach plate never plays or cancels anything
+  const hand0 = (await combatOf(page)).hand.length;
+  await page.tap('[data-testid=salvage-tutorial] .coach-h');
+  check((await combatOf(page)).hand.length === hand0, 'coach plate swallows taps (no combat input)');
+  // step 1: body damage
+  let c = await combatOf(page);
+  const atk = c.hand.find((h) => h.playable && isBody(h));
+  await playCardByTouch(page, atk, c.enemies.find((e) => e.alive).uid);
+  check((await page.getAttribute('[data-testid=salvage-tutorial]', 'data-step')) === '1', 'body hit advanced to step 2', await page.getAttribute('[data-testid=salvage-tutorial]', 'data-step'));
+  // skip
+  await page.tap('[data-testid=btn-tut-skip]');
+  await page.waitForTimeout(150);
+  check(!(await page.$('[data-testid=salvage-tutorial]')), 'Skip closes the coach');
+  const prof = await page.evaluate(() => window.__TFW__.profile?.() || null);
+  if (prof) check(prof.tutorials?.salvage?.state === 'skipped', 'profile records skipped', prof.tutorials);
+  // Help reopens the guide
+  // in combat the pause control is the combat HUD's own button
+  await page.tap('[data-testid=combat-pause]');
+  await page.waitForSelector('[data-testid=pause-menu]');
+  if (await page.$('[data-testid=btn-pause-help]')) {
+    await page.tap('[data-testid=btn-pause-help]');
+    await page.waitForSelector('[data-testid=help-modal]');
+    check(!!(await page.$('[data-testid=help-main]')), 'Help shows the salvage guide');
+  } else check(false, 'pause menu has Help');
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+for (const vp of P05_VIEWPORTS) {
+  await run(`P05 targeting + smart preview by touch @${vp.name}: body silhouette vs part mask, only valid targets, preview == result, off-target cancels`, async () => {
+    const s = await newPage(browser, { viewport: { width: vp.width, height: vp.height }, allowOrigins: [ORIGIN] });
+    const { page } = s;
+    await boot(page, `${ORIGIN}/?qa=1`);
+    await setSpeed(page, 2);
+    await startRun(page, SEEDS.DUAL.seed);
+    await walkToFront(page, SEEDS.DUAL.room);
+    await enterCombatFromFront(page);
+    let c = await combatOf(page);
+    const atk = c.hand.find((h) => h.playable && h.target === 'enemy_or_part') || c.hand.find((h) => h.playable && isBody(h));
+    const living = c.enemies.filter((e) => e.alive);
+    const e0 = living[0];
+    // hold on the body
+    const from = await cardGrip(page, atk.uid);
+    const bodyPt = await dropPoint(page, atk, e0.uid, null);
+    await touchDrag(page, from, bodyPt, { steps: 8, release: false });
+    await settleAt(page, bodyPt);
+    let g = (await probe(page)).gesture;
+    const st = await page.evaluate(() => window.__TFW__.stageTargeting());
+    check(g.targeting?.bodies?.[e0.uid] === 'selected', 'aimed body = selected', g.targeting);
+    check(living.slice(1).every((e) => g.targeting.bodies[e.uid] === 'eligible'), 'other living enemies = eligible');
+    check(!(g.targeting.parts || []).some((p) => p.enemy === e0.uid || p.uid === e0.uid), 'no part masks lit on the body-aimed enemy');
+    check(g.preview?.kind === 'body' && /\d+\s*→\s*\d+/.test(g.preview.text), 'body preview: HP before → after', g.preview);
+    check(!!st, 'stage targeting probe available', st);
+    if (vp.name === '844x390') evidence.p05.previewBody = await shot(page, 'p5_preview_body_844x390');
+    const pvText = g.preview.text;
+    const pvKind = g.preview?.kind;
+    const pvPart = (g.targeting?.parts || []).find((p) => p.state === 'selected');
+    const partsBefore = c.parts.map((p) => ({ ...p }));
+    const hpBefore = e0.hp;
+    await touch(page, 'touchEnd', []);
+    await presenterIdle(page);
+    c = await combatOf(page);
+    const m = pvText.match(/(\d+)\s*→\s*(\d+)/);
+    const e0b = c.enemies.find((e) => e.uid === e0.uid);
+    // whatever the held finger was showing is what must be committed (body: HP after; part: durability after, body untouched)
+    const changedPart = c.parts.find((p) => { const b = partsBefore.find((q) => q.pid === p.pid); return b && (b.durability !== p.durability || b.progress !== p.progress); });
+    const committedOk = pvKind === 'part' ? !!(m && changedPart && Number(m[2]) === Math.max(0, changedPart.durability) && e0b.hp === hpBefore) : !!(m && Number(m[2]) === Math.max(0, e0b.hp));
+    check(committedOk, `preview (${pvKind}${pvPart ? `:${pvPart.layer}` : ''}) equals the committed result`, { preview: m?.[2], hp: e0b.hp, hpBefore, card: atk.defId, aimed: e0.uid, parts: c.parts.filter((p) => p.enemy === e0.uid).map((p) => `${p.partId}:${p.durability}`) });
+    // part aim with the next part-capable card
+    c = await combatOf(page);
+    const pc = c.hand.find((h) => h.playable && (h.target === 'enemy_or_part' || h.target === 'part'));
+    const part = c.parts.find((p) => p.state !== 'removed' && c.enemies.find((e) => e.uid === p.enemy)?.alive);
+    if (pc && part) {
+      const f2 = await cardGrip(page, pc.uid);
+      const pp = await page.evaluate((id) => window.__TFW__.targetCenter(id), part.pid);
+      await touchDrag(page, f2, pp, { steps: 8, release: false });
+      await settleAt(page, pp);
+      g = (await probe(page)).gesture;
+      const mine = (g.targeting?.parts || []).find((p) => p.state === 'selected');
+      check(!!mine, 'aimed part = selected (part mask only)', g.targeting);
+      check(g.targeting?.bodies?.[part.enemy] !== 'selected', 'body rim not selected while aiming a part');
+      check(g.preview?.kind === 'part', 'part preview shown', g.preview);
+      if (vp.name === '844x390') evidence.p05.previewPart = await shot(page, 'p5_preview_part_844x390');
+      // drag off every target -> release cancels (nothing played)
+      const hand0 = (await combatOf(page)).hand.length;
+      await touch(page, 'touchMove', [{ x: 6, y: vp.height - 6 }]);
+      await page.waitForTimeout(80);
+      await touch(page, 'touchEnd', []);
+      await presenterIdle(page);
+      check((await combatOf(page)).hand.length === hand0, 'release off-target cancels: card stays in hand');
+    } else check(true, 'no part-capable card in this hand (skipped part aim)');
+    const tgt = await page.evaluate(() => window.__TFW__.stageTargeting());
+    check(!tgt || !Object.values(tgt.bodies || {}).includes('selected'), 'highlights cleared after cancel', tgt);
+    check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+    await s.context.close();
+  });
+}
+
+await run('P05 damage-type feedback: typed FX + only the hit enemy reacts; part-only hit leaves body HP unchanged', async () => {
+  const s = await newPage(browser, { viewport: { width: 844, height: 390 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 1);
+  await startRun(page, SEEDS.DUAL.seed);
+  await walkToFront(page, SEEDS.DUAL.room);
+  await enterCombatFromFront(page);
+  await page.evaluate(() => { window.__fx = []; new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('type-fx')) window.__fx.push(n.dataset.type || n.className); }).observe(document.body, { childList: true, subtree: true }); });
+  let c = await combatOf(page);
+  const pc = c.hand.find((h) => h.playable && (h.target === 'enemy_or_part' || h.target === 'part'));
+  const part = c.parts.find((p) => p.state === 'active' && c.enemies.find((e) => e.uid === p.enemy)?.alive);
+  if (pc && part) {
+    const en = c.enemies.find((e) => e.uid === part.enemy);
+    const others = c.enemies.filter((e) => e.uid !== en.uid).map((e) => e.hp);
+    await playCardByTouch(page, pc, en.uid, { part: part.pid });
+    const c2 = await combatOf(page);
+    check(c2.enemies.find((e) => e.uid === en.uid).hp === en.hp, 'part-only hit: body HP unchanged', { before: en.hp, after: c2.enemies.find((e) => e.uid === en.uid).hp });
+    check(JSON.stringify(c2.enemies.filter((e) => e.uid !== en.uid).map((e) => e.hp)) === JSON.stringify(others), 'other enemies untouched');
+  }
+  c = await combatOf(page);
+  const atk = c.hand.find((h) => h.playable && isBody(h));
+  if (atk) await playCardByTouch(page, atk, c.enemies.find((e) => e.alive).uid);
+  const fx = await page.evaluate(() => window.__fx);
+  check(fx.length > 0, 'typed hit FX spawned', fx);
+  check(fx.some((x) => /cut|impact|mechanical|neutral|absorb/.test(x)), 'FX carries the damage type', fx);
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P05 hold-to-walk: accelerates/cruises, stops at forks / rooms / fights ahead / gates / bends with a HUD reason; release stops within one tile', async () => {
+  const s = await newPage(browser, { viewport: { width: 844, height: 390 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await startRun(page, SEEDS.MAIN.seed);
+  const btn = async () => { const r = await page.$eval('[data-testid=btn-forward]', (e) => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }); return r; };
+  const stops = [];
+  for (let i = 0; i < 4; i++) {
+    // face an open way that does not step straight into an unresolved fight
+    const ok = await page.evaluate(() => {
+      const r = window.__TFW__.runFull(); const t = window.__TFW__.topologyFull(); const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      const at = new Map(t.rooms.map((x) => [`${x.x},${x.y}`, x])); const here = at.get(`${r.pose.x},${r.pose.y}`);
+      for (const k of [0, 1, 3, 2]) { const d = (r.pose.facing + k) % 4; if (!here.edges[d]) continue; const n = at.get(`${here.x + D[d][0]},${here.y + D[d][1]}`); if (!n || (['combat', 'elite', 'boss'].includes(n.kind) && !r.resolvedRooms.includes(n.id))) continue; return k; }
+      return -1;
+    });
+    if (ok < 0) break;
+    for (const c of ok === 1 ? ['turn_right'] : ok === 3 ? ['turn_left'] : ok === 2 ? ['turn_right', 'turn_right'] : []) await tapCmd(page, c);
+    const p0 = (await runFull(page)).pose;
+    const b = await btn();
+    await touch(page, 'touchStart', [b]);
+    await page.waitForFunction(() => window.__TFW__.walk().held === null || window.__TFW__.probe().state !== 'exploration', null, { timeout: 20000 }).catch(() => {});
+    const w = await page.evaluate(() => window.__TFW__.walk());
+    if (i === 0) evidence.p05.walkCue = await shot(page, 'p5_walk_stop_844x390');
+    await touch(page, 'touchEnd', []);
+    await waitIdle(page);
+    const p1 = (await runFull(page)).pose;
+    const st = (await probe(page)).state;
+    stops.push({ from: p0, to: p1, reason: w.lastStop?.reason, cue: w.cue });
+    if (st !== 'exploration') break;
+  }
+  check(stops.length > 0 && stops.every((x) => ['fork', 'room', 'enemy', 'gate', 'turn_left', 'turn_right', 'wall'].includes(x.reason)), 'every held walk ended at a guarded stop', stops);
+  check(stops.some((x) => Math.abs(x.to.x - x.from.x) + Math.abs(x.to.y - x.from.y) >= 1), 'held walking moved the player', stops);
+  check(stops.every((x) => x.cue && x.cue.reason === x.reason), 'HUD stop cue names the reason', stops.map((x) => x.cue));
+  const forks = stops.filter((x) => x.reason === 'fork');
+  if (forks.length) check(forks.every((x) => x.cue.routes.length >= 1), 'fork cue lists route reasons', forks.map((x) => x.cue));
+  // release mid-walk
+  const p0 = (await runFull(page)).pose;
+  const b = await btn();
+  await touch(page, 'touchStart', [b]);
+  await page.waitForTimeout(260);
+  await touch(page, 'touchEnd', []);
+  await waitIdle(page);
+  const p1 = (await runFull(page)).pose;
+  check(Math.abs(p1.x - p0.x) + Math.abs(p1.y - p0.y) <= 1, 'quick release: at most one tile', { p0, p1 });
+  meta.p05Walk = stops;
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P05 reward screen by source: standard / broken / removed groups, tracked + craftable summary; progression strip from real state', async () => {
+  const s = await newPage(browser, { viewport: { width: 880, height: 360 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.MAIN.seed);
+  const prog = await page.evaluate(() => ({ elite: document.querySelector('[data-testid=prog-elite]')?.dataset.done, gate: document.querySelector('[data-testid=prog-gate]')?.dataset.done, boss: document.querySelector('[data-testid=prog-boss]')?.dataset.done }));
+  check(prog.elite === '0' && prog.gate === '0' && prog.boss === '0', 'progression strip mirrors a fresh run', prog);
+  await walkToFront(page, SEEDS.MAIN.room);
+  await enterCombatFromFront(page);
+  const status = await fightToEnd(page, { strategy: 'salvage' });
+  check(status === 'victory', 'won with salvage play', status);
+  await page.waitForSelector('[data-testid=loot-modal]', { timeout: 30000 });
+  const groups = await page.evaluate(() => [...document.querySelectorAll('[data-testid^=loot-group-]')].map((e) => e.dataset.testid.replace('loot-group-', '')));
+  check(groups.includes('standard'), 'standard (body) group listed', groups);
+  check(groups.some((g) => g === 'broken' || g === 'removed'), 'part-state group listed (broken / removed)', groups);
+  check(!!(await page.$('[data-testid=loot-summary]')), 'summary line present');
+  evidence.p05.rewardGroups = await shot(page, 'p5_reward_groups_880x360');
+  await passLoot(page, 'take');
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P05 save migration in the browser: real Phase 04 (schema 4) mid-boss export -> schema 5, no free equipment/materials/blueprints, resumes', async () => {
+  const s = await newPage(browser, { viewport: { width: 844, height: 390 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  const src = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/save_phase04_boss_export.json'), 'utf8'));
+  check(src.schema === 4, 'fixture is a schema 4 export', src.schema);
+  await importSave(page, 'tests/fixtures/save_phase04_boss_export.json');
+  const r = await runFull(page);
+  check(!!r.workshop, 'workshop state created');
+  check(Object.keys(r.workshop.items).length === 0 && r.workshop.equipment.every((x) => x === null), 'no free equipment / items');
+  check(r.workshop.blueprints.every((b) => r.workshop.discovered[b]?.source === 'start'), 'only starting blueprints known', r.workshop.blueprints);
+  check((await probe(page)).state === 'combat', 'resumes in the boss fight');
+  const rl = await reloadContinue(page);
+  check(rl.same, 'reload after migration restores identical state');
+  const saved = await page.evaluate(() => window.__TFW__.exportText ? JSON.parse(window.__TFW__.exportText()).schema : null);
+  if (saved !== null) check(saved === 5, 'next save is schema 5', saved);
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P05 environment identity + asset metadata: Workshop lighting mood on entry, manifest covers every registered asset', async () => {
+  const s = await newPage(browser, { viewport: { width: 844, height: 390 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await startRun(page, SEEDS.WORKSHOP.seed);
+  const a0 = await page.evaluate(() => window.__TFW__.ambience());
+  await walkToFront(page, SEEDS.WORKSHOP.room);
+  await tapCmd(page, 'move_forward');
+  await page.waitForTimeout(1500);
+  const a1 = await page.evaluate(() => window.__TFW__.ambience());
+  check(a1.kind === 'workshop' && a1.lamp !== a0.lamp, 'lighting blends to the Workshop mood', { a0, a1 });
+  evidence.p05.workshopRoom = await shot(page, 'p5_workshop_room_lighting_844x390');
+  const m = await page.evaluate(() => window.__TFW__.assetManifest());
+  check(m.count > 200 && m.kinds['enemy-part'] > 0 && m.kinds.badge > 0, 'asset manifest populated', m);
+  meta.p05AssetManifest = m;
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P05 standalone file:// offline: hidden seed, explore, Workshop opens + crafts with salvage, zero external requests', async () => {
+  const s = await newPage(browser, { viewport: { width: 640, height: 360 }, offline: true });
+  const { page } = s;
+  await boot(page, `file://${standalone}?qa=1`);
+  await startRun(page, SEEDS.WORKSHOP.seed);
+  await walkToFront(page, SEEDS.WORKSHOP.room);
+  await tapCmd(page, 'move_forward');
+  await page.evaluate(() => window.__TFW__.qaFillInventory(2));
+  await tapInteract(page);
+  await page.waitForSelector('[data-testid=workshop-modal]');
+  await wsTab(page, 'craft');
+  await wsTapItem(page, 'ws-li-rc_cm_padded_vest');
+  await wsAct(page, 'ws-btn-craft');
+  const w = await wsOf(page);
+  check(Object.values(w.ws.items).some((it) => it.defId === 'pr_cm_padded_vest'), 'crafted offline from the standalone file');
+  check(w.player.maxHp > 80, 'equipment modifies max HP through the pipeline', w.player.maxHp);
+  await page.tap('[data-testid=modal-close]');
+  const n = await page.evaluate(() => window.__TFW__.flush && window.__TFW__.flush());
+  check(s.log.external.length === 0, 'zero external requests', s.log.external.slice(0, 5));
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+  // normal (non-QA) standalone: no seed field
+  const s2 = await newPage(browser, { viewport: { width: 640, height: 360 }, offline: true });
+  await boot(s2.page, `file://${standalone}`);
+  await s2.page.tap('[data-testid=btn-new]');
+  await s2.page.waitForSelector('[data-testid=new-unique-note]');
+  check(!(await s2.page.$('[data-testid=seed-input]')), 'standalone normal profile hides the seed');
+  check(s2.log.external.length === 0 && s2.log.errors.length === 0, 'clean offline boot', { ext: s2.log.external, err: s2.log.errors });
+  await s2.context.close();
+});
+
+await run('P05 video: Workshop craft/upgrade -> combat drag with smart preview -> typed hit (short combined clip)', async () => {
+  const vdir = path.join(OUT, 'p05video');
+  fs.mkdirSync(vdir, { recursive: true });
+  const s = await newPage(browser, { viewport: { width: 844, height: 390 }, allowOrigins: [ORIGIN], video: vdir });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await startRun(page, SEEDS.WORKSHOP.seed);
+  await walkToFront(page, SEEDS.WORKSHOP.room);
+  await tapCmd(page, 'move_forward');
+  await page.evaluate(() => window.__TFW__.qaFillInventory(2));
+  await tapInteract(page);
+  await page.waitForSelector('[data-testid=workshop-modal]');
+  await page.waitForTimeout(500);
+  await wsTab(page, 'craft');
+  await wsTapItem(page, 'ws-li-rc_tl_shears');
+  await page.waitForTimeout(500);
+  await wsAct(page, 'ws-btn-craft');
+  await page.waitForTimeout(700);
+  await wsTab(page, 'upgrade');
+  await page.waitForTimeout(500);
+  await wsAct(page, 'ws-btn-upgrade');
+  await page.waitForTimeout(700);
+  await page.tap('[data-testid=modal-close]');
+  await page.waitForTimeout(300);
+  const t = await page.evaluate(() => window.__TFW__.topologyFull());
+  const p = await probe(page);
+  const here = t.rooms.find((q) => q.x === p.run.pose.x && q.y === p.run.pose.y);
+  const target = t.rooms.filter((r) => r.kind === 'combat').map((r) => ({ r, d: findPath(t, here.id, r.id) })).filter((x) => x.d).sort((a, b) => a.d.length - b.d.length)[0];
+  await walkToFront(page, target.r.id);
+  await enterCombatFromFront(page);
+  const c = await combatOf(page);
+  const atk = c.hand.find((h) => h.playable && isBody(h));
+  const from = await cardGrip(page, atk.uid);
+  const to = await dropPoint(page, atk, c.enemies.find((e) => e.alive).uid, null);
+  await touchDrag(page, from, to, { steps: 16, release: false, stepMs: 40 });
+  await page.waitForTimeout(1200);
+  await touch(page, 'touchEnd', []);
+  await presenterIdle(page);
+  await page.waitForTimeout(1200);
+  const video = page.video();
+  await s.context.close();
+  const dest = path.join(OUT, 'phase05_workshop_combat.webm');
+  fs.renameSync(await video.path(), dest);
+  check(fs.statSync(dest).size > 50000, 'video recorded', fs.statSync(dest).size);
+  evidence.p05.video = path.relative(root, dest);
   fs.rmSync(vdir, { recursive: true, force: true });
 });
 

@@ -66,12 +66,23 @@ const PHASE_SYSTEMS = {
     'Storage Halls decor 25/25 unique types; biome progression quota and gate rule; Phase 01 gate objective demoted to a discovery (never a victory)',
     'Save schema 4 + migration 3→4 with an explicit legacy policy; full-run balance simulation through the production GameController (5 strategies × 100 seeds); merged per-actor meshes + idle distance culling + pick-plane leak fix',
   ],
+  5: [
+    'Workshop data layers: 30 blueprints / 30 recipes / 30 products (23 equipment, 7 consumables; 15 Tailor, 15 common), 16 modules, 6 Bound Cards, planned Phase 06 IDs reserved; validator checks every reference',
+    'WorkshopService atomic operations through GameController (craft, craft module, equip/unequip, upgrade, install/uninstall module, dismantle with confirm, repair, convert 3:1, Satchel expansion 12/16/20/24, card upgrade by type affinity, track recipe, use consumable) — one transaction id, exact-once, nothing partial on failure; equipment modifiers enter the central combat pipeline (no parallel resolver)',
+    'Workshop mobile UI (8 tabs) with material allocation preview and explicit quality choice, before/after comparison, Satchel equipment tab, 3-slot combat consumable belt, tracked recipe HUD + part crafting hints, Workshop audio families',
+    'Reward screen grouped by source (standard / broken / removed / Precision Salvage) with tracked + craftable summary; progression strip (elite / gate / boss) from real state; hidden seed (no seed UI outside the ?qa=1 / debug profile)',
+    'Salvage onboarding coach (3 steps advanced only by committed events, skippable, stored in the profile, reopenable from Help)',
+    'Combat feel: 3D targeting states (body silhouette rim vs part-layer mask; eligible / hover / selected / invalid / committed), smart body/part preview equal to the committed result (data-driven tactical consequences, loot, Pristine rule, tracked recipe), damage-type FX + typed enemy reactions; release commits exactly the previewed target',
+    'Traversal: hold-to-walk guard (stops at forks, interactable rooms, unresolved fights ahead, sealed gates, bends, dead ends, modals, release) with HUD reason + route hints from seen state only; accelerate / cruise / decelerate step profiles; physical turn pivot; per-room-kind lighting ambience',
+    'Asset registry metadata manifest (226 procedural entries: id, atlas region, size, anchor, mask, layer order, pivot, variants) ready for the Phase 12 art swap; save schema 5 + migration 4→5 that grants nothing',
+  ],
 };
 const PHASE_META = {
   1: { name: '3D Dungeon Foundation', next: 'PHASE 02 — Tactical Combat Engine', video: 'phase01_walk_turn_backtrack.webm' },
   2: { name: 'Tactical Combat Engine', next: 'PHASE 03 — Salvage & Inventory', video: 'phase02_corridor_combat_reward.webm' },
   3: { name: 'Salvage, Inventory & Combat UX Upgrade', next: 'PHASE 04 — Storage Halls Complete', video: 'phase03_drag_salvage_loot.webm', extraVideos: ['phase02_corridor_combat_reward.webm'] },
   4: { name: 'Storage Halls Complete & Balance Stabilization', next: 'PHASE 05 — Workshop & Crafting', video: 'phase04_keeper_boss_complete.webm', extraVideos: ['phase03_drag_salvage_loot.webm', 'phase02_corridor_combat_reward.webm'] },
+  5: { name: 'Workshop, Crafting, Salvage UX & Game Feel Upgrade', next: 'PHASE 06 — (awaiting the Phase 06 specification)', video: 'phase05_workshop_combat.webm', extraVideos: ['phase04_keeper_boss_complete.webm', 'phase03_drag_salvage_loot.webm'] },
 };
 const PM = PHASE_META[manifest0.phase];
 fs.mkdirSync(REL, { recursive: true });
@@ -108,7 +119,17 @@ const status = {
   three: JSON.parse(fs.readFileSync(path.join(root, 'node_modules/three/package.json'), 'utf8')).version,
   completed: allGreen,
   completedSystems: Object.entries(PHASE_SYSTEMS).filter(([k]) => Number(k) <= manifest0.phase).flatMap(([k, v]) => v.map((x) => `P${String(k).padStart(2, '0')}: ${x}`)),
-  openIssues: manifest0.phase >= 4 ? [
+  openIssues: manifest0.phase >= 5 ? [
+    'Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).',
+    'Audio (including the new Workshop sound families) was exercised only as API/unlock state and play counters in headless Chromium; real listening NOT RUN.',
+    'Manual human playtest NOT RUN; balance numbers come from five automated bot strategies (5 seeds each) through the production GameController, not from people.',
+    'Balance risk: with the Workshop the bots complete Storage Halls far more often (60–100%) than the same seeds without it (0–40%) and than the Phase 04 100-seed baseline (31–59%). Diagnostic ablation shows that any half of the Workshop toolkit alone flips most runs, i.e. the base biome sits on a narrow edge and the Workshop is a large power step. Only data-side tuning was applied (card upgrade cost +1 Damaged, Padded Vest / Apron max HP trimmed); no canonical value or enemy part mechanic was changed. A sample of 5 seeds per strategy is small — treat the rates as indicative.',
+    'Final art is not integrated (Phase 12): all Workshop products, modules, icons and enemy layers are procedural placeholders; the asset manifest describes the slots the final assets will fill.',
+    'Workshop UI scenarios grant materials with the QA-only qaFillInventory fixture (unreachable without ?qa=1) so every operation can be exercised by touch; the balance bots never use it and only spend their own salvage.',
+    'Hand-size layout screenshots still use the QA-only qaSetHand fixture; one event scenario fills the Satchel with qaFillInventory to exercise the full-inventory pending path.',
+    'Blueprints/products reach 30 of the 60 full-game target, modules 16 of 30, crafted cards 6 of 30 (Phase 05 scope); the next biome (Assembly Floor) is recorded but locked.',
+    'Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds.',
+  ] : manifest0.phase >= 4 ? [
     'Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).',
     'Audio playback was exercised only as API/unlock state and play counters in headless Chromium; real listening NOT RUN.',
     'Manual human playtest NOT RUN; balance numbers come from five automated bot strategies through the production GameController (see Balance Report), not from people.',
@@ -207,6 +228,8 @@ ${combatSection()}
 
 ${p04Section()}
 
+${p05Section()}
+
 ## 6. Viewports & input
 
 Landscape CSS viewports tested: 640×360, 844×390, 960×432, 880×360 (22:9) with \`hasTouch\`/\`isMobile\`; portrait 390×844 (orientation prompt).
@@ -256,7 +279,7 @@ ${br.results.filter((r) => r.status !== 'passed').map((r) => `- FAILED scenario:
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), qa);
 
 // 6b) Phase 04+: balance report (full-run simulation through the production GameController)
-if (manifest0.phase >= 4) fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Balance_Report.md`), balanceReport());
+if (manifest0.phase >= 4) fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Balance_Report.md`), manifest0.phase >= 5 ? balanceReportP05() : balanceReport());
 
 // 7) development report from template
 const tpl = fs.readFileSync(path.join(DOCS, 'DEVELOPMENT_REPORT.template.md'), 'utf8');
@@ -270,6 +293,7 @@ const report = tpl
   .replace(/\{\{STATUS\}\}/g, allGreen ? 'COMPLETE — all automated gates green' : 'INCOMPLETE — failing gates listed in QA report')
   .replace(/\{\{SIZE\}\}/g, `${(fs.statSync(path.join(REL, `TheForgottenWorkshop_${P}_Standalone.html`)).size / 1024).toFixed(0)} KiB`)
   .replace(/\{\{BALANCE\}\}/g, () => { const f = path.join(root, 'tests/output/fullrun_balance.json'); if (!fs.existsSync(f)) return ''; const S = JSON.parse(fs.readFileSync(f, 'utf8')).strategies; return `\n| Strateji | Tamamlama | Elite zaferi | Boss'a ulaşma | Boss zaferi |\n|---|---|---|---|---|\n${Object.entries(S).map(([k, v]) => `| ${k} | ${(v.completionRate * 100).toFixed(0)}% | ${(v.eliteWinRate * 100).toFixed(0)}% | ${(v.bossReachRate * 100).toFixed(0)}% | ${(v.bossVictoryRate * 100).toFixed(0)}% |`).join('\n')}\n`; })
+  .replace(/\{\{BALANCE_CMP\}\}/g, () => { const rd = (f) => { const q = path.join(root, 'tests/output', f); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q, 'utf8')).strategies : null; }; const W = rd('fullrun_balance.json'), C = rd('fullrun_balance_control.json'), B = rd('fullrun_balance_phase04.json'); if (!W) return ''; const f = (x) => (x == null ? '—' : `${(x * 100).toFixed(0)}%`); return `\n| Strateji | Workshop'lu | Kontrol (Workshop'suz) | Phase 04 referansı |\n|---|---|---|---|\n${Object.keys(W).map((k) => `| ${k} | ${f(W[k].completionRate)} | ${f(C?.[k]?.completionRate)} | ${f(B?.[k]?.completionRate)} |`).join('\n')}\n`; })
   .replace(/\{\{PERF\}\}/g, `${perf.frameMsAvg} ms avg / ${perf.drawCalls} draw calls / ${perf.triangles} triangles (SwiftShader software GL, not a phone)`);
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Report.md`), report);
 fs.copyFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), path.join(DOCS, 'QA_Report.md'));
@@ -287,7 +311,7 @@ if (strip.status !== 0) console.warn('ffmpeg strip skipped:', strip.stderr);
 if (fs.existsSync(path.join(root, 'tests/output/balance.json'))) fs.copyFileSync(path.join(root, 'tests/output/balance.json'), path.join(evDir, 'balance.json'));
 const extraEv = [];
 if (manifest0.phase >= 4) {
-  for (const [src, dst] of [['tests/output/fullrun_balance.json', 'fullrun_balance.json'], ['tests/fixtures/traces/fullrun_body_rush.json', 'traces/fullrun_body_rush.json'], ['tests/fixtures/traces/fullrun_selective_dismantle.json', 'traces/fullrun_selective_dismantle.json']]) {
+  for (const [src, dst] of [['tests/output/fullrun_balance.json', 'fullrun_balance.json'], ['tests/output/fullrun_balance_control.json', 'fullrun_balance_control_no_workshop.json'], ['tests/output/fullrun_balance_phase04.json', 'fullrun_balance_phase04_baseline.json'], ['tests/fixtures/traces/fullrun_body_rush.json', 'traces/fullrun_body_rush.json'], ['tests/fixtures/traces/fullrun_selective_dismantle.json', 'traces/fullrun_selective_dismantle.json']]) {
     if (!fs.existsSync(path.join(root, src))) continue;
     fs.mkdirSync(path.dirname(path.join(evDir, dst)), { recursive: true });
     fs.copyFileSync(path.join(root, src), path.join(evDir, dst));
@@ -487,4 +511,102 @@ Safe Room rests observed in the replay: ${(rh.rests || []).map((r) => `${r.befor
 ${Object.entries(states).map(([k, v]) => `| ${k} | ${v.drawCalls} | ${v.triangles} | ${v.frameMsAvg} | ${v.frameMsP95} | ${v.geometries} | ${v.textures} |`).join('\n')}
 
 Reference (earlier QA reports, same harness): Phase 02 exploration / combat draw calls 36 / 51; Phase 03 42 / 78. Phase 04 optimizations: one merged mesh per actor (base + part layers in one draw call, the per-layer quads kept only for debris and hit probes), distance culling of idle room actors, shared pick-plane geometry/material (was leaking one geometry per rebuild). Physical Android FPS/thermal/memory: **NOT RUN**.`;
+}
+
+function p05Section() {
+  if (manifest0.phase < 5) return '';
+  const p5 = br.results.filter((r) => /^P05 /.test(r.name));
+  return `## 5c. Phase 05 runtime scenarios (touch, real build)
+
+| Result | Scenario | Checks |
+|---|---|---|
+${p5.map((r) => `| ${r.status === 'passed' ? 'PASS' : 'FAIL'} | ${r.name.replace(/\|/g, '/')} | ${r.checks.filter((c) => c.ok).length}/${r.checks.length} |`).join('\n')}
+
+Viewports for targeting / smart preview: 640×360, 844×390, 880×360. Every Workshop operation is issued by tapping the real UI; the domain result is read back from the run state and compared with the preview. The Phase 04 schema-4 mid-boss export (\`tests/fixtures/save_phase04_boss_export.json\`) is imported in the browser and migrated to schema 5 without any free equipment, materials or completed blueprints.`;
+}
+
+function balanceReportP05() {
+  const rd = (f) => { const p = path.join(root, 'tests/output', f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
+  const fr = rd('fullrun_balance.json'), ctl = rd('fullrun_balance_control.json'), p4 = rd('fullrun_balance_phase04.json');
+  const S = fr.strategies;
+  const K = Object.keys(S);
+  const NAMES = { body_rush: 'Body Rush', defensive: 'Defensive / Balanced', selective_part_break: 'Selective Part Break', selective_dismantle: 'Selective Dismantle', adaptive_hybrid: 'Adaptive Hybrid' };
+  const pct = (x) => (x == null ? '—' : `${(x * 100).toFixed(0)}%`);
+  const head = (m) => `| ${m} | ${K.map((k) => NAMES[k] || k).join(' | ')} |\n|---|${K.map(() => '---').join('|')}|`;
+  const row = (label, f) => `| ${label} | ${K.map((k) => f(S[k], k)).join(' | ')} |`;
+  const cmp = (label, key) => `| ${label} | ${K.map((k) => `${pct(S[k][key])} · ${pct(ctl?.strategies[k]?.[key])} · ${pct(p4?.strategies[k]?.[key])}`).join(' | ')} |`;
+  const ops = ['craft', 'equip', 'upgrade', 'craft_module', 'install', 'card_upgrade', 'convert', 'expand', 'repair', 'dismantle'];
+  const prods = {};
+  for (const v of Object.values(S)) for (const [p, n] of Object.entries(v.workshop?.equippedProducts || {})) prods[p] = (prods[p] || 0) + n;
+  return `# The Forgotten Workshop — Phase ${PP} Balance Report
+
+Build v${pkg.version} · content ${manifest.contentVersion} · generated ${new Date().toISOString()}
+
+## 1. Method
+
+* **Full Storage Halls runs with the Workshop:** ${fr.runsPerStrategy} seeds (\`${fr.seeds}\`) × ${K.length} strategies = ${fr.runsPerStrategy * K.length} runs (\`npm run balance:fullrun\`, bot \`tests/sim/fullRunBot.js\` + \`tests/sim/workshopBot.js\`).
+* **Same-seed control without the Workshop:** ${ctl ? `${ctl.runsPerStrategy} × ${Object.keys(ctl.strategies).length} = ${ctl.runsPerStrategy * Object.keys(ctl.strategies).length} runs (\`TFW_NO_WORKSHOP=1\`)` : 'not available'}.
+* **Phase 04 baseline:** the v0.4.0 100-seed × 5-strategy audit (\`fullrun_balance_phase04_baseline.json\`). Different seed set and sample size — a reference level, not a paired comparison.
+* Every run starts from \`createRun\` (Tailor, 80 HP) and issues only **player commands** through the production \`GameController\`: movement, combat, salvage, rewards, rooms, and every Workshop operation (\`CMD.WORKSHOP\` craft / craft_module / equip / upgrade / install / card_upgrade / convert / expand / repair / dismantle, \`CMD.USE_CONSUMABLE\` in combat and outside). Materials come only from the bot's own salvage, caches and events. **No debug HP, free materials, unlimited energy or fake equipment.**
+* Workshop policy of the bot (per strategy weights): craft a better product and equip it into the weakest slot → convert only when that alone unlocks the best item → upgrade equipped items → repair → up to 2 card upgrades per visit → modules (socket / slot / unique checks first) → consumables → expand the Satchel at ≥70% fill. It detours to a Workshop when it is worthwhile and ≤7 steps away.
+* Sample size was kept proportionate (25 + 25 runs) as the specification asks; no 500-run sweep. **Disclosure:** while diagnosing the result in §4, about 175 additional cheap diagnostic runs were executed with the \`TFW_WS_ABLATE\` switch (subsets of the Workshop toolkit disabled). They are not part of the reported numbers.
+* Numbers are bot behaviour — **manual playtest NOT RUN**.
+
+## 2. With Workshop · without (same seeds) · Phase 04 baseline
+
+${head('Metric (Workshop · control · P04)')}
+${cmp('Biome completion', 'completionRate')}
+${cmp('Elite (Toy Captain) win', 'eliteWinRate')}
+${cmp('Boss reach', 'bossReachRate')}
+${cmp('Boss victory (when reached)', 'bossVictoryRate')}
+| Avg HP at boss start | ${K.map((k) => `${S[k].avgHpAtBoss ?? '—'} · ${ctl?.strategies[k]?.avgHpAtBoss ?? '—'} · ${p4?.strategies[k]?.avgHpAtBoss ?? '—'}`).join(' | ')} |
+
+## 3. Run-level results with the Workshop
+
+${head('Metric')}
+${row('Avg turns per combat', (v) => v.avgCombatTurns)}
+${row('Avg boss turns', (v) => v.avgBossTurns)}
+${row('Avg HP lost per combat', (v) => v.avgHpLostPerCombat)}
+${row('Combats per run', (v) => v.combatsPerRun)}
+${row('Safe Room uses per run', (v) => v.safeRoomUsesPerRun)}
+${row('Final deck size', (v) => v.finalDeckSize)}
+${row('Parts broken / removed per run', (v) => `${v.partsPerRun.broken} / ${v.partsPerRun.removed}`)}
+${row('Materials D / I / P per run', (v) => `${v.qualityPerRun.damaged} / ${v.qualityPerRun.intact} / ${v.qualityPerRun.pristine}`)}
+${row('Workshop visits per run', (v) => v.workshop?.visitsPerRun ?? '—')}
+${ops.map((o) => row(`Workshop ${o} per run`, (v) => v.workshop?.opsPerRun?.[o] ?? 0)).join('\n')}
+${row('Consumables used per run', (v) => v.workshop?.consumablesUsedPerRun ?? '—')}
+${row('Equipped items at end / avg level index', (v) => `${v.workshop?.equippedPerRun ?? '—'} / ${v.workshop?.avgEquipLevel ?? '—'}`)}
+${row('Modules installed per run', (v) => v.workshop?.modulesInstalledPerRun ?? '—')}
+${row('Upgraded cards / Bound Cards per run', (v) => `${v.workshop?.upgradedCardsPerRun ?? '—'} / ${v.workshop?.boundCardsPerRun ?? '—'}`)}
+${row('Blueprints known at end', (v) => v.workshop?.blueprintsKnown ?? '—')}
+${row('Final max HP', (v) => v.workshop?.finalMaxHp ?? '—')}
+
+Equipped at the end of runs (all strategies): ${Object.entries(prods).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} ×${n}`).join(', ') || '—'}.
+
+### Where runs end (defeats by encounter, with Workshop)
+
+${head('Encounter')}
+${[...new Set(Object.values(S).flatMap((v) => Object.keys(v.defeatCauses)))].sort().map((e) => `| ${e} | ${K.map((k) => S[k].defeatCauses[e] || 0).join(' | ')} |`).join('\n') || '| — | ' + K.map(() => '0').join(' | ') + ' |'}
+
+## 4. Reading the result
+
+1. The Workshop is a large power step for the bots: completion rises from ${K.map((k) => pct(ctl?.strategies[k]?.completionRate)).join(' / ')} (no Workshop, same seeds) to ${K.map((k) => pct(S[k].completionRate)).join(' / ')}.
+2. The diagnostic ablation (disclosed in §1) showed that disabling any half of the toolkit (cards+consumables or equipment+upgrades+modules) still flips most of the same runs, and disabling everything reproduces the control. The base biome therefore sits on a narrow edge where a few points of Block / damage / max HP decide the boss fight.
+3. Tactical play remains viable: Selective Part Break, Selective Dismantle and Adaptive Hybrid win every boss fight they reach; their lower completion comes from earlier HP attrition, not from the Keeper.
+4. **Decision:** keep moderate, data-only tuning (below) and report the remaining power level as a known risk for later biomes / human playtest, instead of nerfing canonical numbers or the part system.
+
+## 5. Tuning applied in Phase 05 (data only, authored non-canonical values)
+
+| Value | Before | After | Why |
+|---|---|---|---|
+| Card upgrade cost — starter | 1 Damaged (affinity) | 2 Damaged | card upgrades were the cheapest power per material |
+| Card upgrade cost — common | 2 Damaged | 3 Damaged | same |
+| Card upgrade cost — uncommon | 1 Intact + 1 Damaged | 1 Intact + 2 Damaged | same |
+| Card upgrade cost — rare | 2 Intact | 2 Intact + 1 Damaged | same |
+| Card upgrade cost — crafted | 1 Intact | 1 Intact + 1 Damaged | same |
+| Padded Vest max HP per level | 6 / 10 / 14 | 4 / 7 / 10 | flat max HP stacked with Safe Rooms |
+| Tailor's Apron max HP per level | 4 / 8 / 8 | 3 / 5 / 6 | same |
+
+**No canonical value was changed** (enemy HP / Block / moves, Keeper phases and parts, Safe Room 20%, rewards — asserted by \`tests/unit/phase04.test.js\`), and no part mechanic was removed or simplified.
+`;
 }

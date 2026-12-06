@@ -48,7 +48,9 @@ export class CardGesture {
   up(pointerId, x, y) {
     if (pointerId !== this.pointerId) return null;
     if (this.state === GS.PRESSED) { const uid = this.uid; this.reset(); this.onChange(this); this.onTap(uid); return 'tap'; }
-    if (x !== undefined) this.move(pointerId, x, y);
+    // Release where the finger already was: commit exactly the target the preview showed (no
+    // re-hit-test that could land on an overlay opened while dwelling). Moved since: re-resolve.
+    if (x !== undefined && (!this.pos || Math.hypot(x - this.pos.x, y - this.pos.y) > 2)) this.move(pointerId, x, y);
     if (this.state === GS.VALID && !this.committed) {
       this.committed = true;
       this.#set(GS.COMMIT);

@@ -1192,6 +1192,7 @@ export class App {
         importText: (text) => app.#handleImportText(text),
         trace: () => app.renderer.debugTrace.slice(),
         runFull: () => JSON.parse(JSON.stringify(app.controller.run)),
+        profile: () => JSON.parse(JSON.stringify({ tutorials: app.profile.tutorials || {}, settings: app.profile.settings })),
         presenterLog: () => app.presenter.log.slice(),
         // QA-only layout fixture: deals exactly n cards (1..10) by moving cards between piles and, if
         // the deck is too small, adding QA copies of Snip. Used ONLY by viewport hand-size tests.
