@@ -76,7 +76,7 @@ export function completionBody(sum) {
     h('p', { class: 'complete-sub' }, t('complete.sub')),
     h('dl', { class: 'kv complete-kv' },
       ...row('complete.character', t(`char.${sum.character}.name`)),
-      ...row('summary.seed', sum.seed, 'complete-seed'),
+      ...(sum.showSeed ? row('summary.seed', sum.seed, 'complete-seed') : []),
       ...row('complete.time', fmtTime(sum.playtimeMs)),
       ...row('complete.turns', `${sum.turns} / ${sum.combatTurns}`),
       ...row('complete.normal', String(sum.combats.normal || 0), 'complete-normal'),

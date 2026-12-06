@@ -31,7 +31,13 @@ import { effectiveDef } from '../cards/cardRegistry.js';
 import { previewPlay } from '../combat/preview.js';
 import { planAdd, getMaterial } from '../inventory/inventoryService.js';
 import { inventoryBody, lootBody, bundleRow, matName } from '../ui/inventoryView.js';
-import { safeBody, eventBody, workshopBody, completionBody } from '../ui/roomViews.js';
+import { safeBody, eventBody, completionBody } from '../ui/roomViews.js';
+import { workshopBody, trackedSummary, wsIconUrl } from '../ui/workshopView.js';
+import { getProduct, getModule, getBlueprint, getRecipe } from '../workshop/workshopData.js';
+import { trackingStatus, craftPreview, partGuidance, consumableUse } from '../workshop/workshopService.js';
+import { showTechnicalSeed } from './visibility.js';
+import { SalvageCoach, shouldStartTutorial, salvageGuideBody, TUTORIAL_ID } from '../ui/salvageTutorial.js';
+const WS_trackedReady = (run) => !!trackingStatus(run)?.craftable;
 import { fmtTime } from '../ui/format.js';
 import { completionSummary } from './commands.js';
 import { getEventDef } from '../rooms/roomService.js';
@@ -112,6 +118,8 @@ export class App {
       onPile: (p) => this.openPile(p),
       isBusy: () => this.presenter.busy || this.combatIntro || !this.router.isTop('combat'),
       audio: (id) => this.audio.play(id),
+      guidance: (enemyDefId, partId) => (this.controller.run?.workshop ? partGuidance(this.controller.run, enemyDefId, partId) : null),
+      onConsumable: (uid) => this.#useConsumable(uid),
     });
     this.presenter = new CombatPresenter({
       hud: this.combatHud,
@@ -217,7 +225,7 @@ export class App {
     // (a defeated run is over: no Continue)
     this.titleEl = titleScreen({
       hasRun,
-      runInfo: hasRun ? t('title.run_info', { seed: run.seed, tiles: run.fog.visited.length, time: fmtTime(run.stats.playtimeMs) }) : '',
+      runInfo: hasRun ? (this.showSeed() ? t('title.run_info', { seed: run.seed, tiles: run.fog.visited.length, time: fmtTime(run.stats.playtimeMs) }) : t('title.run_info_plain', { tiles: run.fog.visited.length, time: fmtTime(run.stats.playtimeMs) })) : '',
       buildInfo: this.buildInfo,
       saveStatus: this.#saveStatusText(),
       onContinue: () => this.continueRun(),
@@ -234,7 +242,7 @@ export class App {
 
   openNewExpedition() {
     const doOpen = () => {
-      const form = newExpeditionBody({ defaultSeed: this.#randomSeed(), onRandom: () => this.#randomSeed() });
+      const form = newExpeditionBody({ defaultSeed: this.#randomSeed(), onRandom: () => this.#randomSeed(), showSeed: this.showSeed() });
       this.modals.show({
         title: t('new.title'), body: form.body, testid: 'new-expedition',
         buttons: [{ label: t('new.start'), kind: 'primary', testid: 'btn-start', onClick: (close) => { const seed = form.getSeed() || this.#randomSeed(); close(); this.startRun(seed); } }],
@@ -254,6 +262,10 @@ export class App {
   }
 
   #randomSeed() { return makeSeedString(this.platform.entropy32()); }
+
+  /** Hidden seed: technical seed text is shown only for ?qa=1 / ?debug=1 / a debug profile. */
+  showSeed() { return showTechnicalSeed({ qa: this.qa, debug: this.debug, debugProfile: !!this.profile?.debugProfile }); }
+  #seedRow(run, testid = null) { return this.showSeed() ? [h('dt', {}, t('summary.seed')), h('dd', { 'data-testid': testid }, run.seed)] : []; }
 
   startRun(seed) {
     const run = createRun({ seed, character: 'tailor', biome: 'storage_halls', now: Date.now() });
@@ -337,13 +349,75 @@ export class App {
     }
     this.combatHud.show(!resume);
     this.combatHud.setDisplay(d);
+    this.#maybeStartTutorial(resume);
+    this.#refreshBelt();
     if (startEvents) {
       this.combatIntro = true;
       this.presenter.play(startEvents, { cause: 'start' }).then(() => { this.combatIntro = false; this.#afterBatch(); });
     } else this.#afterBatch();
   }
 
+  #refreshBelt() {
+    const run = this.controller.run;
+    if (!run?.workshop || !this.combatHud) return;
+    const c = run.combat;
+    this.combatHud.setBelt(run.workshop.consumables.map((uid) => {
+      if (!uid) return null;
+      const def = getProduct(run.workshop.items[uid].defId);
+      const name = t(def.locName);
+      return { uid, name, short: name.split(' ')[0], icon: wsIconUrl(def.art, 64), target: def.use.target, usable: !!(c && c.status === 'active' && c.phase === 'player') };
+    }));
+  }
+
+  /** Combat consumable: no-target uses resolve at once; part-targeted ones pick a part from an accessible list. */
+  #useConsumable(uid) {
+    const run = this.controller.run;
+    const use = consumableUse(run, uid);
+    if (!use) return;
+    const name = t(getProduct(run.workshop.items[uid].defId).locName);
+    if (use.target !== 'part') { const r = this.combatCommand(CMD.USE_CONSUMABLE, { uid }); if (!r.ok) { this.audio.play('error_buzz'); this.toast(t(`ws.reason.${r.reason}`)); } return; }
+    const opts = [];
+    for (const e of run.combat.enemies) if (e.alive) for (const p of e.parts || []) if (p.state !== 'removed') opts.push({ e, p });
+    this.modals.show({
+      title: t('belt.pick_part', { name }), narrow: true, testid: 'belt-part-modal',
+      body: h('div', { class: 'menu-list' }, ...opts.map(({ e, p }) => onTap(h('button', { class: 'btn', type: 'button', 'data-testid': `belt-part-${p.pid}` }, `${t(getEnemyDef(e.defId).locName)} · ${t(`part.${p.partId}.name`)} (${t(`partstate.${p.state}`)})`), () => {
+        this.modals.closeTop();
+        const r = this.combatCommand(CMD.USE_CONSUMABLE, { uid, part: p.pid });
+        if (!r.ok) { this.audio.play('error_buzz'); this.toast(t(`ws.reason.${r.reason}`)); }
+      }))),
+      buttons: [{ label: t('ui.cancel'), testid: 'btn-belt-cancel', onClick: (c) => c() }],
+    });
+  }
+
+  /** Salvage onboarding: first normal combat only (QA runs opt in with &tutorial=1). */
+  #maybeStartTutorial(resume) {
+    this.coach?.dispose();
+    this.coach = null;
+    const run = this.controller.run;
+    const optIn = this.query.get('tutorial') === '1';
+    if (resume || (this.qa && !optIn) || !shouldStartTutorial(this.profile, run.combat)) return;
+    this.coach = new SalvageCoach({ layer: this.hudLayer, audio: this.audio, onFinish: (state) => {
+      this.profile.tutorials = { ...(this.profile.tutorials || {}), [TUTORIAL_ID]: { state, at: Date.now() } };
+      this.#logEvent('tutorial', { id: TUTORIAL_ID, state });
+      this.persist('tutorial');
+    } });
+    this.coach.start();
+  }
+
+  openHelp() {
+    this.modals.show({
+      title: t('help.title'), testid: 'help-modal',
+      body: [h('h3', {}, t('tut.salvage.title')), ...salvageGuideBody()],
+      buttons: [
+        { label: t('help.replay'), testid: 'btn-help-replay', onClick: (c) => { if (this.profile.tutorials) delete this.profile.tutorials[TUTORIAL_ID]; this.persist('tutorial'); this.toast(t('help.replay_set')); c(); } },
+        { label: t('ui.close'), kind: 'primary', testid: 'btn-help-close', onClick: (c) => c() },
+      ],
+    });
+  }
+
   #teardownCombatUi() {
+    this.coach?.dispose();
+    this.coach = null;
     this.combatHud?.hide();
     this.hands?.setCombat(false);
     this.unrouteCombat?.();
@@ -359,6 +433,7 @@ export class App {
   }
 
   #onCombatBatch(b) {
+    this.coach?.onEvents(b.events);
     for (const e of b.events) {
       if (e.type === 'combat:victory') this.profile.meta.stats.combatsWon = (this.profile.meta.stats.combatsWon || 0) + 1;
       if (e.type === 'run:defeated') this.profile.meta.stats.defeats = (this.profile.meta.stats.defeats || 0) + 1;
@@ -374,6 +449,7 @@ export class App {
   #afterBatch() {
     const run = this.controller.run;
     if (!run || this.state !== 'combat') return;
+    this.#refreshBelt();
     if (run.status === 'defeated') this.openDefeat();
     else if (run.combat?.status === 'victory' && run.pending) this.openReward();
   }
@@ -397,7 +473,7 @@ export class App {
     const next = (close) => { close(); setTimeout(() => this.openCardReward(), 30); };
     this.modals.show({
       title: t('loot.title'), testid: 'loot-modal', dismissable: false,
-      body: lootBody(mats, { full }),
+      body: lootBody(mats, { full, summary: this.#lootSummary(run, mats) }),
       buttons: [
         { label: t('loot.leave'), testid: 'btn-loot-leave', onClick: (c) => { if (done) return; done = true; const r = this.controller.dispatch(CMD.LEAVE_MATERIALS); if (r.ok) this.toast(t('loot.left')); next(c); } },
         { label: t('loot.take_all'), kind: 'primary', testid: 'btn-loot-take', disabled: full ? true : null, onClick: (c) => {
@@ -412,6 +488,19 @@ export class App {
       ],
     });
     if (full) this.audio.play('inventory_full');
+  }
+
+  /** Reward summary (pure): tracked progress + blueprints that become craftable if the salvage is taken. */
+  #lootSummary(run, mats) {
+    const plan = planAdd(run.inventory, mats.bundle);
+    const after = plan.ok ? { ...run, inventory: { capacity: run.inventory.capacity, slots: plan.slots } } : run;
+    const st = trackingStatus(run);
+    const st2 = trackingStatus(after);
+    const cnt = (s) => s.lines.reduce((n, l) => n + (l.qty - l.missing), 0);
+    const tracked = st ? { name: st.isModule ? t(st.def.locName) : t(st.def.locName), have: cnt(st2), need: st.lines.reduce((n, l) => n + l.qty, 0), after: st2.craftable } : null;
+    const newCraftable = plan.ok ? run.workshop.blueprints.map((b) => getBlueprint(b).recipes[0]).filter((rc) => !craftPreview(run, rc).alloc?.ok && craftPreview(after, rc).alloc?.ok).map((rc) => t(getProduct(getRecipe(rc).product).locName)) : [];
+    const blueprints = (run.pending?.blueprints || []).map((id) => t(getProduct(getBlueprint(id).products[0]).locName));
+    return { tracked, newCraftable, blueprints };
   }
 
   openCardReward() {
@@ -451,7 +540,7 @@ export class App {
     this.persist('defeat');
     this.modals.show({
       title: t('defeat.title'), testid: 'defeat-modal', dismissable: false, narrow: true,
-      body: [h('p', {}, t('defeat.text')), h('dl', { class: 'kv' }, h('dt', {}, t('summary.seed')), h('dd', {}, run.seed), h('dt', {}, t('summary.tiles')), h('dd', {}, String(run.fog.visited.length)), h('dt', {}, t('summary.time')), h('dd', {}, fmtTime(run.stats.playtimeMs)))],
+      body: [h('p', {}, t('defeat.text')), h('dl', { class: 'kv' }, ...this.#seedRow(run), h('dt', {}, t('summary.tiles')), h('dd', {}, String(run.fog.visited.length)), h('dt', {}, t('summary.time')), h('dd', {}, fmtTime(run.stats.playtimeMs)))],
       buttons: [
         { label: t('defeat.menu'), testid: 'btn-defeat-menu', onClick: (c) => { c(); this.showTitle(); } },
         { label: t('defeat.new'), kind: 'primary', testid: 'btn-defeat-new', onClick: (c) => { c(); this.showTitle(); this.openNewExpedition(); } },
@@ -515,12 +604,65 @@ export class App {
   }
 
   openWorkshop(e) {
-    this.audio.play('workshop_tools');
-    this.modals.show({
-      title: t('workshop.title'), testid: 'workshop-modal',
-      body: [badgeCanvas('badge_workshop', 96), ...workshopBody(this.controller.run, e.room.id)],
-      buttons: [{ label: t('inv.title'), testid: 'btn-workshop-satchel', onClick: (c) => { c(); this.openInventory(); } }, { label: t('ui.close'), kind: 'primary', testid: 'btn-workshop-close', onClick: (c) => c() }],
-    });
+    const run = this.controller.run;
+    if (e?.found?.length) { this.audio.play('blueprint_found'); this.toast(t('ws.blueprints_found', { list: e.found.map((id) => t(getProduct(getBlueprint(id).products[0]).locName)).join(', ') }), 3600); }
+    else this.audio.play('workshop_open');
+    const state = { tab: this.wsTab || 'craft', sel: null, override: {} };
+    let panelBody = null;
+    const cb = {
+      flash: e?.found?.length ? { text: t('ws.blueprints_found', { list: e.found.map((id) => t(getProduct(getBlueprint(id).products[0]).locName)).join(', ') }), cls: 'ok' } : null,
+      rerender: () => { if (!panelBody?.isConnected) return; const lists = [...panelBody.querySelectorAll('.ws-col')].map((c) => c.scrollTop); panelBody.replaceChildren(...workshopBody(this.controller.run, state, cb)); [...panelBody.querySelectorAll('.ws-col')].forEach((c, i) => { c.scrollTop = lists[i] || 0; }); },
+      setTab: (k) => { state.tab = k; this.wsTab = k; state.sel = null; state.override = {}; cb.flash = null; this.audio.play('ui_tap'); cb.rerender(); },
+      select: (key) => { if (state.sel !== key) state.override = {}; state.sel = key; cb.flash = null; this.audio.play('ui_tap'); cb.rerender(); },
+      act: (op, payload) => this.#workshopAct(op, payload, cb),
+      confirmDismantle: (uid, name) => {
+        confirmModal(this.modals, { title: t('ws.dismantle_confirm.title'), text: t('ws.dismantle_confirm.text', { name }), confirmLabel: t('ws.dismantle'), danger: true, testid: 'confirm-dismantle' }).then((ok) => {
+          if (ok) this.#workshopAct('dismantle', { uid, confirmed: true }, cb);
+        });
+      },
+    };
+    this.modals.show({ title: t('workshop.title'), testid: 'workshop-modal', wide: true, body: workshopBody(run, state, cb), onClose: () => { this.#refreshHud(); } });
+    panelBody = this.overlay.querySelector('[data-testid=workshop-modal] .body');
+    panelBody.classList.add('ws-body');
+  }
+
+  /** One Workshop transaction: input lock + txId (double-tap safe), dispatch, feedback, re-render. */
+  #workshopAct(op, payload, cb) {
+    if (this.wsBusy) return { ok: false, reason: 'busy' };
+    this.wsBusy = true;
+    this.wsTx = (this.wsTx || 0) + 1;
+    let r;
+    try { r = this.controller.dispatch(CMD.WORKSHOP, { op, ...payload, txId: `ui_${this.controller.run.workshop.tx.seq}_${this.wsTx}_${op}` }); }
+    finally { this.wsBusy = false; }
+    const OK_SFX = { craft: 'craft_complete', craft_module: 'module_craft', upgrade: 'upgrade_complete', install: 'module_install', uninstall: 'module_install', dismantle: 'dismantle_product', repair: 'repair', convert: 'convert', expand: 'inventory_expand', card_upgrade: 'upgrade_complete', equip: 'equip', unequip: 'equip', track: 'recipe_tracked', use: 'heal' };
+    if (r.ok) {
+      this.audio.play(OK_SFX[op] || 'ui_tap');
+      const msg = this.#workshopMessage(op, payload, r);
+      if (cb) cb.flash = { text: msg, cls: 'ok' };
+      else this.toast(msg);
+      if (op !== 'track' && this.controller.run.workshop.tracked && WS_trackedReady(this.controller.run)) { if (!this.wsReadyShown) { this.audio.play('recipe_complete'); this.toast(t('ws.tracked_ready_toast'), 3000); } this.wsReadyShown = true; } else this.wsReadyShown = false;
+    } else {
+      this.audio.play(r.reason === 'inventory_full' ? 'inventory_full' : 'error_buzz');
+      const msg = t(`ws.reason.${r.reason || 'unknown'}`);
+      if (cb) cb.flash = { text: msg, cls: 'bad' }; else this.toast(msg, 3000);
+    }
+    cb?.rerender();
+    this.#refreshHud();
+    return r;
+  }
+
+  #workshopMessage(op, payload, r) {
+    const run = this.controller.run;
+    switch (op) {
+      case 'craft': return t('ws.done.craft', { name: t(getProduct(r.product).locName) });
+      case 'craft_module': return t('ws.done.craft', { name: t(getModule(payload.module).locName) });
+      case 'upgrade': return t('ws.done.upgrade', { n: r.level + 1 });
+      case 'convert': return t('ws.done.convert', { n: r.give[0].qty, name: matName(r.give[0].mat) });
+      case 'expand': return t('ws.done.expand', { n: r.capacity });
+      case 'track': return run.workshop.tracked ? t('ws.done.track') : t('ws.done.untrack');
+      case 'use': return t('safe.done', { n: r.healed });
+      default: return t(`ws.done.${op}`);
+    }
   }
 
   openCompletion(summary) {
@@ -529,7 +671,7 @@ export class App {
     const cont = { label: t('complete.continue'), testid: 'btn-complete-continue', disabled: true, onClick: () => {} };
     this.modals.show({
       title: t('complete.title'), testid: 'complete-modal', dismissable: false,
-      body: completionBody(summary || completionSummary(this.controller.run)),
+      body: completionBody({ ...(summary || completionSummary(this.controller.run)), showSeed: this.showSeed() }),
       buttons: [
         cont,
         { label: t('complete.menu'), testid: 'btn-complete-menu', onClick: (c) => { c(); this.showTitle(); } },
@@ -592,6 +734,7 @@ export class App {
         this.controller.dispatch(CMD.INTERACT);
         return true;
       case 'inventory': this.openInventory(); return true;
+      case 'inventory_equipment': this.openInventory({ tab: 'equipment' }); return true;
       case 'pause': case 'back': this.openPause(); return true;
       case 'map': this.openMap(); return true;
       default: return false;
@@ -721,6 +864,8 @@ export class App {
       roomsFound: special.filter((r) => seen.has(`${r.x},${r.y}`)).length,
       roomsTotal: special.length,
       interaction: this.controller.describeInteraction(),
+      biomeOrder: Math.max(1, CONTENT.manifest?.biomes?.indexOf(run.biome) + 1 || 1),
+      tracked: trackedSummary(run),
     });
   }
 
@@ -750,7 +895,7 @@ export class App {
       h('dt', {}, t('summary.steps')), h('dd', {}, String(run.stats.steps)),
       h('dt', {}, t('summary.turns')), h('dd', {}, String(run.stats.turns)),
       h('dt', {}, t('summary.time')), h('dd', {}, fmtTime(run.stats.playtimeMs)),
-      h('dt', {}, t('summary.seed')), h('dd', {}, run.seed),
+      ...this.#seedRow(run),
     );
     this.modals.show({
       title: t('gate.keeper.name'), testid: 'gate-modal',
@@ -780,6 +925,7 @@ export class App {
     const cb = {
       rerender: () => { if (!panelBody) return; const sc = panelBody.scrollTop; panelBody.replaceChildren(...inventoryBody(this.controller.run, state, cb, { readonly: !!this.controller.run.combat }).filter(Boolean)); panelBody.scrollTop = sc; },
       missing: (bundle) => { const pl = planAdd(this.controller.run.inventory, bundle); return pl.ok ? 0 : pl.missingSlots; },
+      act: (op, payload) => { this.#workshopAct(op, payload, null); cb.rerender(); },
       onClaim: (id) => {
         const r = this.controller.dispatch(CMD.CLAIM_PENDING, { id });
         if (r.ok) { this.audio.play('material_pickup'); this.toast(t('inv.claimed')); }
@@ -848,13 +994,14 @@ export class App {
           item(t('map.title'), 'btn-map', () => { close(); this.openMap(); }),
           item(t('inv.title'), 'btn-pause-satchel', () => { close(); this.openInventory(); }),
           item(t('title.settings'), 'btn-pause-settings', () => this.openSettings()),
+          item(t('help.title'), 'btn-pause-help', () => this.openHelp()),
           item(t('pause.export'), 'btn-export', () => this.exportSave()),
           item(t('title.import'), 'btn-pause-import', () => this.importSave()),
           item(t('title.new'), 'btn-pause-new', () => { close(); this.openNewExpedition(); }),
           item(t('pause.main_menu'), 'btn-main-menu', () => { this.persist('menu'); this.showTitle(); }),
         ),
         h('dl', { class: 'kv', style: { marginTop: '12px' } },
-          h('dt', {}, t('summary.seed')), h('dd', { 'data-testid': 'pause-seed' }, run.seed),
+          ...this.#seedRow(run, 'pause-seed'),
           h('dt', {}, t('summary.time')), h('dd', {}, fmtTime(run.stats.playtimeMs)),
           h('dt', {}, t('pause.save')), h('dd', { 'data-testid': 'pause-save' }, this.#saveStatusText()),
           h('dt', {}, t('pause.build')), h('dd', {}, `v${this.buildInfo.version} · P${String(this.buildInfo.phase).padStart(2, '0')} · ${this.buildInfo.mode}`),
@@ -904,7 +1051,7 @@ export class App {
       this.modals.show({ title: t('import.invalid.title'), narrow: true, testid: 'import-invalid', body: h('p', {}, t('import.invalid.text', { reason: r.error })), buttons: [{ label: t('ui.close'), onClick: (c) => c() }] });
       return Promise.resolve(false);
     }
-    return confirmModal(this.modals, { title: t('import.confirm.title'), text: t('import.confirm.text', { rev: r.revision, seed: r.payload.run?.seed || '—' }), confirmLabel: t('import.confirm.yes'), danger: true, testid: 'confirm-import' }).then(async (ok) => {
+    return confirmModal(this.modals, { title: t('import.confirm.title'), text: t('import.confirm.text', { rev: r.revision, seed: this.showSeed() ? (r.payload.run?.seed || '—') : '—' }), confirmLabel: t('import.confirm.yes'), danger: true, testid: 'confirm-import' }).then(async (ok) => {
       if (!ok) return false;
       this.profile = r.payload;
       this.controller.setRun(null);

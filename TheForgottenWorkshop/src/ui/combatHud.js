@@ -62,6 +62,9 @@ export class CombatHud {
       piles.appendChild(b);
     }
     this.root.appendChild(piles);
+    // consumable belt (Phase 05): up to 3 crafted consumables, used through the combat pipeline
+    this.belt = h('div', { class: 'c-belt', 'data-testid': 'consumable-belt' });
+    this.root.appendChild(this.belt);
     this.turnEl = h('span', { class: 'turn-counter', 'data-testid': 'turn-counter' });
     const pause = iconBtn('pause', 'icon-btn', 'pause', { 'data-testid': 'combat-pause' });
     onTap(pause, () => deps.onPause());
@@ -231,7 +234,10 @@ export class CombatHud {
       el.phase.dataset.phase = String(e.phase || 1);
       el.ui.classList.toggle('phase2', (e.phase || 1) >= 2);
       el.ui.classList.toggle('absorbing', !!e.interceptor);
-      el.partRow.replaceChildren(...(e.parts || []).map((p) => h('span', { class: `pip ${p.state}${p.exposed ? ' exposed' : ''}${p.secured ? ' secured' : ''}`, title: `${t(`part.${p.partId}.name`)} · ${t(`partstate.${p.state}`)}`, 'data-pid': p.pid, 'data-state': p.state }, PART_STATE_ICON[p.state])));
+      el.partRow.replaceChildren(...(e.parts || []).map((p) => {
+        const g = this.#guide(e, p);
+        return h('span', { class: `pip ${p.state}${p.exposed ? ' exposed' : ''}${p.secured ? ' secured' : ''}${g ? ' craft' : ''}`, title: `${t(`part.${p.partId}.name`)} · ${t(`partstate.${p.state}`)}${g ? ` · ${t('target.craft_hint')}` : ''}`, 'data-pid': p.pid, 'data-state': p.state, 'data-craft': g ? '1' : null }, PART_STATE_ICON[p.state], g ? h('i', { class: 'craft-hint', 'data-testid': `craft-hint-${p.pid}` }, '⚒') : null);
+      }));
       el.ui.classList.toggle('dead', !e.alive);
       el.hit.style.display = e.alive ? '' : 'none';
       for (const r of el.regions) { const p = e.parts.find((x) => x.pid === r.pid); r.el.dataset.state = p.state; }
@@ -526,6 +532,31 @@ export class CombatHud {
     this.dmgPreview.classList.remove('hidden');
   }
 
+  /** Tracked-recipe salvage guidance for a part (null for supports / nothing missing). */
+  #guide(e, p) {
+    if (!this.deps.guidance || p.state === 'removed' || e.primary === false || !e.alive) return null;
+    const g = this.deps.guidance(e.defId, p.partId);
+    if (!g) return null;
+    if (p.state === 'broken' && !g.removed && !g.pristine) return null; // breaking already happened
+    return g;
+  }
+  #guideLine(e, p) {
+    const g = this.#guide(e, p);
+    if (!g) return null;
+    const how = [g.broken && p.state !== 'broken' ? t('loot.outcome.broken') : null, g.removed ? t('loot.outcome.removed') : null, g.pristine ? t('loot.outcome.pristine') : null].filter(Boolean).join(' / ');
+    return h('small', { class: 'craft-line', 'data-testid': `craft-line-${p.pid}` }, `⚒ ${t('target.craft_line', { how })}`);
+  }
+
+  /** Consumable belt. items: [{uid, name, art, target, usable}] */
+  setBelt(items) {
+    this.beltItems = items;
+    this.belt.replaceChildren(...items.map((it, i) => {
+      const b = h('button', { class: `btn belt-btn ${it ? '' : 'empty'}`, type: 'button', 'data-testid': `belt-${i}`, disabled: it && it.usable ? null : true, title: it ? it.name : '' }, it?.icon ? h('img', { src: it.icon, alt: '' }) : h('span', {}, '·'), it ? h('small', {}, it.short) : null);
+      if (it) onTap(b, () => { if (this.deps.isBusy?.()) return; this.deselect(); this.cancelGesture('consumable'); this.deps.onConsumable?.(it.uid); });
+      return b;
+    }));
+  }
+
   #partOf(pid) { for (const e of this.d.enemies) { const p = (e.parts || []).find((x) => x.pid === pid); if (p) return p; } return null; }
 
   // accessible part list next to the hovered enemy (>= 48px chips)
@@ -541,7 +572,8 @@ export class CombatHud {
       const el = h('div', { class: `part-chip ${p.state}`, 'data-testid': `part-chip-${p.pid}`, 'data-pid': p.pid, role: 'button' },
         h('b', {}, t(`part.${p.partId}.name`)),
         h('small', {}, `${t(`partstate.${p.state}`)} · ${p.durability}/${p.maxDurability} · ${t('part.dismantle')} ${p.progress}/${p.resistance}`),
-        h('small', { class: 'weak' }, t('part.weak', { type: t(`dmgtype.${p.weak}`) }) + (p.exposed ? ` · ${t('partstate.exposed')}` : '') + (p.loose ? ` · ${t('partstate.loose', { n: p.loose })}` : '') + (p.secured ? ` · ${t('partstate.secured')}` : '')));
+        h('small', { class: 'weak' }, t('part.weak', { type: t(`dmgtype.${p.weak}`) }) + (p.exposed ? ` · ${t('partstate.exposed')}` : '') + (p.loose ? ` · ${t('partstate.loose', { n: p.loose })}` : '') + (p.secured ? ` · ${t('partstate.secured')}` : '')),
+        this.#guideLine(e, p));
       bindPress(el, { onTap: () => this.#tapPart(eu, p.pid) });
       return { pid: p.pid, el, rect: null };
     });

@@ -30,7 +30,7 @@ export class ModalManager {
       onTap(el, () => { this.audio?.play('ui_tap'); b.onClick?.(close); });
       return el;
     })) : null;
-    const panel = h('div', { class: `panel ${o.narrow ? 'narrow' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title, 'data-testid': o.testid || 'modal' },
+    const panel = h('div', { class: `panel ${o.narrow ? 'narrow' : ''} ${o.wide ? 'wide' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title, 'data-testid': o.testid || 'modal' },
       h('header', {}, h('h2', {}, o.title), closeBtn),
       h('div', { class: 'body' }, ...(Array.isArray(o.body) ? o.body : [o.body])),
       footer,
@@ -89,7 +89,7 @@ export function titleScreen({ hasRun, runInfo, buildInfo, onContinue, onNew, onS
   );
 }
 
-export function newExpeditionBody({ defaultSeed, onRandom }) {
+export function newExpeditionBody({ defaultSeed, onRandom, showSeed = false }) {
   const seedInput = h('input', { type: 'text', maxlength: 16, value: defaultSeed, 'data-testid': 'seed-input', 'aria-label': t('new.seed'), inputmode: 'text', autocomplete: 'off', spellcheck: 'false' });
   const dice = iconBtn('dice', 'icon-btn', t('new.random'), { 'data-testid': 'btn-random-seed' });
   onTap(dice, () => { seedInput.value = onRandom(); });
@@ -103,10 +103,11 @@ export function newExpeditionBody({ defaultSeed, onRandom }) {
     card('tailor', true, false),
     card('clockmaker', false, true),
     card('carver', false, true),
-    h('div', { class: 'setting' }, h('label', {}, t('new.seed')), seedInput, dice),
-    h('p', { style: { fontSize: '0.78rem', color: 'var(--parch-dim)' } }, t('new.seed_hint')),
-  ];
-  return { body, getSeed: () => seedInput.value.trim().toUpperCase() };
+    // Hidden seed (Phase 05): the seed field exists only for Debug/QA profiles.
+    showSeed ? h('div', { class: 'setting' }, h('label', {}, t('new.seed')), seedInput, dice) : null,
+    showSeed ? h('p', { style: { fontSize: '0.78rem', color: 'var(--parch-dim)' } }, t('new.seed_hint')) : h('p', { style: { fontSize: '0.78rem', color: 'var(--parch-dim)' }, 'data-testid': 'new-unique-note' }, t('new.unique_hint')),
+  ].filter(Boolean);
+  return { body, getSeed: () => (showSeed ? seedInput.value.trim().toUpperCase() : '') };
 }
 
 // ------------------------------------------------------------------ settings

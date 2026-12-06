@@ -24,7 +24,14 @@ export class ExplorationHud {
     );
     this.objTitle = h('div', { class: 'title' });
     this.objSub = h('div', { class: 'sub' });
-    this.objective = h('div', { class: 'plate objective', 'data-testid': 'objective' }, this.objTitle, this.objSub);
+    // Phase 05 progression strip (from the real objective state): biome order · elite · gate · boss
+    this.progBiome = h('span', { class: 'prog-biome', 'data-testid': 'prog-biome' });
+    this.pips = Object.fromEntries(['elite', 'gate', 'boss'].map((k) => [k, h('span', { class: 'pip', 'data-testid': `prog-${k}` })]));
+    this.progRow = h('div', { class: 'prog-row', 'data-testid': 'progression' }, this.progBiome, this.pips.elite, this.pips.gate, this.pips.boss);
+    this.objective = h('div', { class: 'plate objective', 'data-testid': 'objective' }, this.objTitle, this.progRow, this.objSub);
+    // tracked recipe (one at a time)
+    this.trackedEl = h('div', { class: 'plate hud-tracked hidden', role: 'button', 'data-testid': 'hud-tracked' });
+    this.trackedEl.addEventListener('click', () => onCommand('inventory_equipment'));
     this.minimapCanvas = h('canvas', { 'data-testid': 'minimap', 'aria-label': 'minimap' });
     this.facingLabel = h('span', { class: 'facing' });
     const mm = h('div', { class: 'plate minimap-wrap', role: 'button', 'data-testid': 'minimap-btn' }, this.minimapCanvas, this.facingLabel);
@@ -63,13 +70,13 @@ export class ExplorationHud {
     this.promptSub = h('div', { class: 's' });
     this.prompt = h('div', { class: 'plate room-prompt hidden', 'data-testid': 'room-prompt' }, this.promptIcon, h('div', {}, this.promptTitle, this.promptSub));
     this.toasts = h('div', { class: 'toasts', 'aria-live': 'polite' });
-    this.root = h('div', { class: 'hud', 'data-testid': 'hud' }, top, this.dpad, this.actions, this.prompt, this.toasts);
+    this.root = h('div', { class: 'hud', 'data-testid': 'hud' }, top, this.trackedEl, this.dpad, this.actions, this.prompt, this.toasts);
     layer.appendChild(this.root);
   }
 
   setVisible(v) { this.root.classList.toggle('hidden', !v); }
 
-  update({ run, character, biomeName, topology, objectiveDone, roomsFound, roomsTotal, interaction, progression = null }) {
+  update({ run, character, biomeName, topology, objectiveDone, roomsFound, roomsTotal, interaction, progression = null, biomeOrder = 1, tracked = null }) {
     const p = run.player;
     this.charName.textContent = character;
     this.biomeName.textContent = biomeName;
@@ -81,6 +88,20 @@ export class ExplorationHud {
     this.objective.dataset.stage = stage || (objectiveDone ? 'gate_found' : 'find_gate');
     this.objTitle.textContent = stage ? t(`hud.objective.${stage}`) : objectiveDone ? t('hud.objective.done') : t('hud.objective.find_gate');
     this.objSub.textContent = t('hud.objective.rooms', { found: roomsFound, total: roomsTotal, tiles: run.fog.visited.length, tilesTotal: topology.rooms.length });
+    if (progression) {
+      this.progBiome.textContent = t('hud.prog.biome', { n: biomeOrder });
+      const pip = (k, done, label) => { const el = this.pips[k]; el.classList.toggle('done', done); el.dataset.done = done ? '1' : '0'; el.textContent = `${done ? '✓' : '•'} ${label}`; };
+      pip('elite', progression.eliteDone, t(progression.eliteDone ? 'hud.prog.elite_done' : 'hud.prog.elite'));
+      pip('gate', progression.gateOpen, t(progression.gateOpen ? 'hud.prog.gate_open' : 'hud.prog.gate_sealed'));
+      pip('boss', progression.complete, t(progression.complete ? 'hud.prog.boss_done' : 'hud.prog.boss'));
+    }
+    this.progRow.classList.toggle('hidden', !progression);
+    this.trackedEl.classList.toggle('hidden', !tracked);
+    if (tracked) {
+      this.trackedEl.classList.toggle('ready', tracked.craftable);
+      this.trackedEl.dataset.ready = tracked.craftable ? '1' : '0';
+      this.trackedEl.replaceChildren(h('b', {}, `★ ${tracked.name}`), h('span', {}, tracked.craftable ? t('ws.tracked_ready') : tracked.lines.filter((l) => l.missing).map((l) => `${t(`mat.${l.type}.name`)} ${t(`quality.short.${l.quality}`)}+ ${l.have}/${l.qty}`).join(' · ')));
+    }
     this.compass.textContent = t(`dir.${FACING_LETTERS[run.pose.facing]}`);
     this.facingLabel.textContent = t(`dir.${FACING_LETTERS[run.pose.facing]}`);
     drawMap(this.minimapCanvas, { topology, fog: run.fog, pose: run.pose, revealAll: this.revealAll });

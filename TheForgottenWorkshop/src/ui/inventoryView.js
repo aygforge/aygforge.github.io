@@ -6,6 +6,7 @@ import { getMaterial, MATERIAL_TYPES, QUALITIES, STACK_LIMIT, inspect } from '..
 import { renderMaterialIcon } from '../../assets/generators/materials.js';
 import { cardEl } from './cardView.js';
 import { getEnemyDef } from '../enemies/enemyRegistry.js';
+import { equipmentBody } from './workshopView.js';
 
 const iconCache = new Map();
 export function materialIconUrl(matId, px = 64) {
@@ -34,20 +35,40 @@ export function bundleRow(bundle, testid, { labels = true } = {}) {
   return h('div', { class: 'bundle-row', 'data-testid': testid }, ...bundle.map((b) => h('div', { class: 'bundle-item' }, matTile(b.mat, b.qty, { testid: `${testid}-${b.mat}` }), labels ? h('small', {}, `${matName(b.mat)} · ${qualityName(getMaterial(b.mat).quality)}`) : null)));
 }
 
-/** Battle salvage: per-source lines + merged bundle. */
-export function lootBody(materials, { full = 0 } = {}) {
-  const lines = (materials.lines || []).map((l, i) => {
-    if (!l.enemyDef) return h('div', { class: 'loot-line context', 'data-testid': `loot-line-${i}` }, h('span', { class: 'src' }, t(`loot.source.${l.source}`)), h('span', { class: 'items' }, ...l.items.map((it) => matTile(it.mat, it.qty, { cls: 'small' }))));
-    const enemy = t(getEnemyDef(l.enemyDef).locName);
-    const src = l.source === 'body'
-      ? `${enemy} · ${t('loot.body_kill')}`
-      : t('loot.source.part', { enemy, part: t(`part.${l.partId}.name`), outcome: t(`loot.outcome.${l.pristine ? 'pristine' : l.outcome}`) });
-    return h('div', { class: `loot-line ${l.pristine ? 'pristine' : ''}`, 'data-testid': `loot-line-${i}` }, h('span', { class: 'src' }, src), h('span', { class: 'items' }, ...l.items.map((it) => matTile(it.mat, it.qty, { cls: 'small' }))));
+/** Battle salvage, grouped by source: standard loot · broken-part loot · dismantled-part loot ·
+ *  Precision Salvage (Pristine). Amounts are exactly the reward record's lines (never re-rolled).
+ *  Optional summary: tracked recipe progress, newly craftable blueprints, found blueprints. */
+export const LOOT_GROUPS = ['standard', 'broken', 'removed', 'pristine'];
+export function lootGroup(l) {
+  if (l.source !== 'part') return 'standard';
+  return l.pristine ? 'pristine' : l.outcome === 'removed' ? 'removed' : 'broken';
+}
+export function lootBody(materials, { full = 0, summary = null } = {}) {
+  const lineEl = (l, i) => {
+    let src;
+    if (!l.enemyDef) src = t(`loot.source.${l.source}`);
+    else {
+      const enemy = t(getEnemyDef(l.enemyDef).locName);
+      src = l.source === 'body' ? `${enemy} · ${t('loot.body_kill')}` : t('loot.source.part', { enemy, part: t(`part.${l.partId}.name`), outcome: t(`loot.outcome.${l.pristine ? 'pristine' : l.outcome}`) });
+    }
+    return h('div', { class: `loot-line ${l.pristine ? 'pristine' : ''}`, 'data-testid': `loot-line-${i}`, 'data-group': lootGroup(l) }, h('span', { class: 'src' }, src), h('span', { class: 'items' }, ...l.items.map((it) => matTile(it.mat, it.qty, { cls: 'small' }))));
+  };
+  const lines = materials.lines || [];
+  const groups = LOOT_GROUPS.map((g) => {
+    const idx = lines.map((l, i) => [l, i]).filter(([l]) => lootGroup(l) === g);
+    if (!idx.length) return null;
+    return h('div', { class: `loot-group g-${g}`, 'data-testid': `loot-group-${g}` }, h('div', { class: 'loot-group-h' }, t(`loot.group.${g}`)), ...idx.map(([l, i]) => lineEl(l, i)));
   });
+  const sum = summary ? h('div', { class: 'loot-summary', 'data-testid': 'loot-summary' },
+    summary.tracked ? h('div', { class: `loot-tracked ${summary.tracked.after ? 'ready' : ''}`, 'data-testid': 'loot-tracked' }, t(summary.tracked.after ? 'loot.tracked_ready' : 'loot.tracked_progress', { name: summary.tracked.name, have: summary.tracked.have, need: summary.tracked.need })) : null,
+    ...(summary.newCraftable || []).map((n) => h('div', { class: 'loot-new', 'data-testid': 'loot-new-craftable' }, t('loot.new_craftable', { name: n }))),
+    ...(summary.blueprints || []).map((n) => h('div', { class: 'loot-new', 'data-testid': 'loot-blueprint' }, t('loot.blueprint_found', { name: n }))),
+  ) : null;
   return [
-    h('div', { class: 'loot-lines' }, ...lines),
+    h('div', { class: 'loot-lines' }, ...groups.filter(Boolean)),
     h('div', { class: 'loot-total' }, bundleRow(materials.bundle, 'loot-bundle')),
-    full ? h('p', { class: 'status-line locked', 'data-testid': 'loot-full' }, t('inv.full', { n: full })) : null,
+    sum,
+    full ? h('p', { class: 'status-line locked', 'data-testid': 'loot-full' }, `${t('inv.full', { n: full })} ${t('loot.full_hint', { n: full })}`) : null,
   ];
 }
 
@@ -58,7 +79,8 @@ export function inventoryBody(run, state, cb, { readonly }) {
   const inv = run.inventory;
   const info = inspect(inv);
   const tabs = h('div', { class: 'tabs', role: 'tablist' },
-    ...['materials', 'deck'].map((k) => onTap(h('button', { class: `btn tab ${state.tab === k ? 'on' : ''}`, type: 'button', role: 'tab', 'data-testid': `inv-tab-${k}` }, t(`inv.tab.${k}`)), () => { state.tab = k; cb.rerender(); })));
+    ...['materials', 'equipment', 'deck'].map((k) => onTap(h('button', { class: `btn tab ${state.tab === k ? 'on' : ''}`, type: 'button', role: 'tab', 'data-testid': `inv-tab-${k}` }, t(`inv.tab.${k}`)), () => { state.tab = k; cb.rerender(); })));
+  if (state.tab === 'equipment') return [tabs, h('div', { class: 'eq-body', 'data-testid': 'equipment-panel' }, ...equipmentBody(run, state, cb, { readonly }).filter(Boolean))];
   if (state.tab === 'deck') {
     return [tabs, h('p', { 'data-testid': 'deck-count' }, t('inv.deck_count', { n: run.deck.length })), h('div', { class: 'pile-grid', 'data-testid': 'deck-grid' }, ...run.deck.map((c) => cardEl(c)))];
   }
@@ -106,6 +128,5 @@ export function inventoryBody(run, state, cb, { readonly }) {
     filters,
     h('div', { class: 'inv-main' }, h('div', { class: 'inv-grid', 'data-testid': 'inv-grid' }, ...slots), detail),
     pendBox,
-    h('p', { class: 'inv-locked' }, h('span', { class: 'status-line locked' }, `${t('inv.locked.equipment')} — ${t('ui.locked_phase', { phase: '05' })}`)),
   ];
 }
