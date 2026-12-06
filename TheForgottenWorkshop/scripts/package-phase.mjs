@@ -119,6 +119,8 @@ const seedAudit = JSON.parse(fs.readFileSync(path.join(root, 'tests/output/seed-
 
 const fcPath = path.join(root, 'tests/output/final_bundle_check.json');
 const finalCheck = fs.existsSync(fcPath) ? JSON.parse(fs.readFileSync(fcPath, 'utf8')) : null;
+const histPath = path.join(root, 'tests/output/browser_run_history.json');
+const runHistory = fs.existsSync(histPath) ? JSON.parse(fs.readFileSync(histPath, 'utf8')) : null;
 
 // 4) phase status
 const allGreen = unit.failed === 0 && vt.status === 0 && br.failed === 0 && cv.status === 0 && (!finalCheck || finalCheck.failed === 0);
@@ -239,7 +241,7 @@ ${br.results.map(fmtRes).join('\n')}
 ${br.results.filter((r) => r.status !== 'passed').map((r) => `### FAILED: ${r.name}\n${r.checks.filter((c) => !c.ok).map((c) => `- ${c.msg}: \`${JSON.stringify(c.detail ?? '').slice(0, 400)}\``).join('\n')}\n${r.errors.join('\n')}`).join('\n\n')}
 
 ${(br.reruns || []).length ? `### Scenarios re-run after a test-side fix (original failures kept on record)\n\n| Scenario | Original | Original failed checks / errors | Re-run | Reason |\n|---|---|---|---|---|\n${br.reruns.map((r) => `| ${r.name.replace(/\|/g, '/')} | ${r.originalStatus} | ${[...r.originalFailedChecks, ...r.originalErrors].join('; ').replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 300)} | ${r.rerunStatus} | ${r.reason} |`).join('\n')}\n\nThe product build was not changed between the full run and these re-runs; only the test scripts listed in the reason column.\n` : ''}
-### Motion evidence (camera probe during one forward move, sequential frames)
+${runHistory ? `### Browser run history this phase (earlier runs kept on record)\n\n| # | Build | Result | What happened |\n|---|---|---|---|\n${runHistory.runs.map((h, i) => `| ${i + 1} | ${h.build} | ${h.result} | ${h.note.replace(/\|/g, '/')} |`).join('\n')}\n\n${runHistory.summary}\n\n` : ''}### Motion evidence (camera probe during one forward move, sequential frames)
 
 | frame | animating | camera x | camera z | yaw |
 |---|---|---|---|---|
