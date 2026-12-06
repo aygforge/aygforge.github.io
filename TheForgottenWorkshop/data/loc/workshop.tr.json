@@ -469,5 +469,18 @@
  "md.veneer_layer.name": "Kaplama Katı",
  "md.veneer_layer.desc": "+1 Darbe saldırı hasarı.",
  "md.mark_stamp.name": "İşaret Damgası",
- "md.mark_stamp.desc": "Savaş, her düşmanın ilk parçasında bir Oyma İşaretiyle başlar."
+ "md.mark_stamp.desc": "Savaş, her düşmanın ilk parçasında bir Oyma İşaretiyle başlar.",
+ "ws.fx.startResource": "Her savaşa karakter kaynağından +{n} ile başla",
+ "ws.fx.resourceMax": "Karakter kaynağı üst sınırı +{n}",
+ "ws.fx.programDamageBonus": "Programlı saldırılar vuruş başına +{n} hasar verir",
+ "ws.fx.jamGuard": "Her savaşta ilk {n} Mekanizma sıkışmasını önler",
+ "ws.fx.keenBonus": "Sharpness varken Keen etkiler +{n} kazanır",
+ "ws.fx.startMark": "Savaş başında her ana düşmanın bir parçasına {n} Oyma İşareti",
+ "ws.fx.markDamageBonus": "İşaretli parçalara vuruşların +{n} parça hasarı verir",
+ "ws.use.applyStatus": "Tüm düşmanlara {n} {status} uygula",
+ "ws.use.repairMechanism": "Mekanizmayı onar",
+ "ws.use.markPart": "Bir parçaya {n} Oyma İşareti koy",
+ "ws.when.mechanism_running": "Mekanizma çalışırken",
+ "ws.when.mechanism_jammed": "Mekanizma sıkışıkken",
+ "ws.when.program_min": "Kuyrukta {n}+ program varken"
 }

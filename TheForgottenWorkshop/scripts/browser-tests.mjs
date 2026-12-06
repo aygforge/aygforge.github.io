@@ -2860,11 +2860,13 @@ async function p06HudAudit(page) {
   const cards = await rectsOf(page, '[data-testid=hand] .card');
   const intents = await rectsOf(page, '[data-testid^=intent-]');
   const end = await rectOf(page, '[data-testid=btn-end-turn]');
-  const others = [...cards, ...intents, ...(end ? [end] : [])];
+  const piles = await rectsOf(page, '[data-testid^=pile-], [data-testid=consumable-belt] .belt-btn');
+  const others = [...cards, ...intents, ...piles, ...(end ? [end] : [])];
   const hits = [];
   for (const a of hud) for (const b of others) if (overlaps(a, b)) hits.push([a.id, b.id]);
   const off = hud.filter((r) => r.x < -1 || r.y < -1 || r.x + r.w > vp.width + 1 || r.y + r.h > vp.height + 1).map((r) => r.id);
-  return { hud: hud.length, hits, off, cards: cards.length, intents: intents.length, end: !!end };
+  const raw = await page.evaluate(() => /⟦|\{\w+\}|undefined|NaN/.test(document.querySelector('[data-testid=combat-hud]')?.innerText || ''));
+  return { hud: hud.length, hits, off, cards: cards.length, intents: intents.length, piles: piles.length, end: !!end, raw };
 }
 
 for (const vp of P05_VIEWPORTS) {
@@ -3054,7 +3056,8 @@ for (const [vp, ch] of [[P05_VIEWPORTS[0], 'clockmaker'], [P05_VIEWPORTS[1], 'ca
     await p06Combat(page, ch);
     const a = await p06HudAudit(page);
     check(a.hud === (ch === 'clockmaker' ? 2 : 1) && a.cards === 5 && a.intents >= 1 && a.end, 'HUD (resource; + Mechanism/Queue row for the Clockmaker), 5 cards, intents and End Turn visible', a);
-    check(a.hits.length === 0, 'no overlap with hand / intents / End Turn', a.hits);
+    check(a.hits.length === 0 && a.piles >= 3, 'no overlap with hand / intents / piles / belt / End Turn', a.hits);
+    check(!a.raw, 'no raw loc keys / placeholders in the combat HUD');
     check(a.off.length === 0, 'artisan HUD fully on screen', a.off);
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     check(!scroll, 'no horizontal scroll');
@@ -3090,6 +3093,23 @@ await run('P06 Workshop as Clockmaker @640x360: only own + common discoveries; A
     const tag = await page.$('.ws-char-tag');
     check(!!tag, 'product detail carries the artisan tag');
   }
+  // every listed product detail renders real text (no raw ⟦key⟧ / {placeholder})
+  await page.tap('[data-testid=ws-filter-all]'); await page.waitForTimeout(100);
+  const rawSeen = [];
+  for (const rc of all) {
+    await wsTapItem(page, `ws-li-${rc}`);
+    const txt = await page.evaluate(() => document.querySelector('[data-testid=workshop-modal]').innerText);
+    if (/⟦|\{\w+\}|undefined|NaN/.test(txt)) rawSeen.push(rc);
+  }
+  check(rawSeen.length === 0, 'every product detail shows translated effect text', rawSeen);
+  await wsTab(page, 'modules');
+  const mods = await page.$$eval('[data-testid^=ws-li-md_]', (els) => els.map((e) => e.dataset.testid));
+  for (const m of mods) {
+    await wsTapItem(page, m);
+    const txt = await page.evaluate(() => document.querySelector('[data-testid=workshop-modal]').innerText);
+    if (/⟦|\{\w+\}|undefined|NaN/.test(txt)) rawSeen.push(m);
+  }
+  check(rawSeen.length === 0, 'every module detail shows translated text', { mods: mods.length, rawSeen });
   check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
   await s.context.close();
 });
@@ -3122,6 +3142,8 @@ await run('P06 standalone file:// offline @880x360: start as Clockmaker, Clockma
   await startRun(page, SEEDS.DUAL.seed, 'clockmaker');
   const hc = await page.evaluate(() => document.querySelector('.hand.left')?.parentElement?.dataset.character || null);
   check(hc === 'clockmaker', 'Clockmaker hands in exploration', hc);
+  const hudName = await page.evaluate(() => document.body.innerText);
+  check(/Clockmaker|Saatçi/.test(hudName) && !/The Tailor|Terzi/.test(hudName), 'exploration HUD names the Clockmaker (not the Tailor)');
   evidence.p06.clockmakerExplore = await shot(page, 'p6_clockmaker_exploration_880x360');
   await walkToFront(page, SEEDS.DUAL.room);
   await enterCombatFromFront(page);

@@ -894,7 +894,7 @@ export class App {
     const seen = new Set(run.fog.seen);
     this.hud.update({
       run,
-      character: t('char.tailor.name'),
+      character: t(`char.${run.character || 'tailor'}.name`),
       biomeName: t(this.content.biome.locName),
       topology: topo,
       objectiveDone: !!run.ledgers.objectives[OBJECTIVE_REACH_GATE],

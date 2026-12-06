@@ -469,5 +469,18 @@
  "md.veneer_layer.name": "Veneer Layer",
  "md.veneer_layer.desc": "+1 Impact attack damage.",
  "md.mark_stamp.name": "Mark Stamp",
- "md.mark_stamp.desc": "Combat starts with a Carve Mark on each enemy's first part."
+ "md.mark_stamp.desc": "Combat starts with a Carve Mark on each enemy's first part.",
+ "ws.fx.startResource": "Start each combat with +{n} of your character resource",
+ "ws.fx.resourceMax": "+{n} maximum character resource",
+ "ws.fx.programDamageBonus": "Programmed attacks deal +{n} damage per hit",
+ "ws.fx.jamGuard": "Prevents the first {n} Mechanism jam(s) each combat",
+ "ws.fx.keenBonus": "Keen effects gain +{n} while you have Sharpness",
+ "ws.fx.startMark": "Combat start: {n} Carve Mark(s) on a part of each main enemy",
+ "ws.fx.markDamageBonus": "Your hits on marked parts deal +{n} part damage",
+ "ws.use.applyStatus": "Apply {n} {status} to all enemies",
+ "ws.use.repairMechanism": "Repair the Mechanism",
+ "ws.use.markPart": "Place {n} Carve Marks on a part",
+ "ws.when.mechanism_running": "While the Mechanism runs",
+ "ws.when.mechanism_jammed": "While the Mechanism is jammed",
+ "ws.when.program_min": "With {n}+ programs queued"
 }

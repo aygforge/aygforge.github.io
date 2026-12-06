@@ -318,7 +318,12 @@ export function validateWorkshopContent() {
   const icons = new Set(WORKSHOP_ICON_IDS);
   const loc = (k, w) => { for (const lang of Object.keys(CATALOGS)) if (!(k in CATALOGS[lang])) errors.push(`missing loc ${k} [${lang}] (${w})`); };
   const lines = (ls, w) => { if (!Array.isArray(ls) || !ls.length) errors.push(`${w}: no material lines`); for (const l of ls || []) { if (!types.has(l.type)) errors.push(`${w}: bad type ${l.type}`); if (!QUALITY_ORDER.includes(l.quality)) errors.push(`${w}: bad quality`); if (!(Number.isInteger(l.qty) && l.qty > 0)) errors.push(`${w}: bad qty`); } };
-  const effects = (list, w) => { for (const e of list) { if (!EFFECT_KINDS.includes(e.kind)) errors.push(`${w}: unknown effect ${e.kind}`); if (e.kind === 'conditional') { if (!EFFECT_KINDS.includes(e.effect?.kind)) errors.push(`${w}: bad conditional`); if (!e.when || (e.when.helper === undefined && e.when.hpBelowPct === undefined && e.when.mechanism === undefined && e.when.programMin === undefined)) errors.push(`${w}: bad condition`); } if (e.kind === 'startStatus' && !STATUS_DEFS.has(e.status)) errors.push(`${w}: unknown status`); } };
+  // Phase 06: every effect / condition / use line has player-facing text in each language (no raw ⟦key⟧ in the Workshop)
+  const fxLoc = (e, w) => {
+    if (e.kind === 'conditional') { const c = e.when || {}; loc(c.helper !== undefined ? 'ws.when.helper' : c.mechanism !== undefined ? `ws.when.mechanism_${c.mechanism}` : c.programMin !== undefined ? 'ws.when.program_min' : 'ws.when.hp_below', w); if (e.effect) fxLoc(e.effect, w); }
+    else loc(`ws.fx.${e.kind}`, w);
+  };
+  const effects = (list, w) => { for (const e of list) { fxLoc(e, w); if (!EFFECT_KINDS.includes(e.kind)) errors.push(`${w}: unknown effect ${e.kind}`); if (e.kind === 'conditional') { if (!EFFECT_KINDS.includes(e.effect?.kind)) errors.push(`${w}: bad conditional`); if (!e.when || (e.when.helper === undefined && e.when.hpBelowPct === undefined && e.when.mechanism === undefined && e.when.programMin === undefined)) errors.push(`${w}: bad condition`); } if (e.kind === 'startStatus' && !STATUS_DEFS.has(e.status)) errors.push(`${w}: unknown status`); } };
   for (const b of BLUEPRINTS.values()) {
     loc(b.locName, b.id);
     for (const r of b.recipes) { const rc = RECIPES.get(r); if (!rc) errors.push(`${b.id}: recipe ${r} missing`); else if (rc.blueprint !== b.id) errors.push(`${b.id}: recipe back-reference`); }
@@ -345,6 +350,7 @@ export function validateWorkshopContent() {
     else if (p.kind === 'consumable') {
       if (!p.use || !['combat', 'any'].includes(p.use.context) || !['none', 'part', 'enemy'].includes(p.use.target)) errors.push(`${p.id}: use`);
       if (p.use?.context === 'any' && p.use.effects.some((e) => e.op !== 'heal')) errors.push(`${p.id}: out-of-combat use may only heal`);
+      for (const e of p.use?.effects || []) loc(`ws.use.${e.op}`, p.id);
     } else errors.push(`${p.id}: kind`);
     if (p.boundCard) { const c = CARD_DEFS.get(p.boundCard); if (!c || c.pool !== 'crafted' || !c.bound) errors.push(`${p.id}: bound card ${p.boundCard}`); else if (c.owner !== 'any' && c.owner !== p.character) errors.push(`${p.id}: bound card ${p.boundCard} owner ${c.owner} != product character ${p.character}`); }
     if (p.durability && !p.repair?.perPoint?.length) errors.push(`${p.id}: durable product without repair cost`);

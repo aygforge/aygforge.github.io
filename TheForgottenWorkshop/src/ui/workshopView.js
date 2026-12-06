@@ -33,7 +33,11 @@ export function fxText(e) {
   const type = e.dmgType ? t(`dmgtype.${e.dmgType}`) : t('ws.fx.any');
   switch (e.kind) {
     case 'conditional': {
-      const when = e.when.helper !== undefined ? t('ws.when.helper') : t('ws.when.hp_below', { pct: Math.round(e.when.hpBelowPct * 100) });
+      const w = e.when;
+      const when = w.helper !== undefined ? t('ws.when.helper')
+        : w.mechanism !== undefined ? t(`ws.when.mechanism_${w.mechanism}`)
+          : w.programMin !== undefined ? t('ws.when.program_min', { n: w.programMin })
+            : t('ws.when.hp_below', { pct: Math.round(w.hpBelowPct * 100) });
       return `${when}: ${fxText(e.effect)}`;
     }
     case 'startStatus': return t('ws.fx.startStatus', { n, status: t(`status.${e.status}.name`) });
@@ -42,7 +46,7 @@ export function fxText(e) {
   }
 }
 export function useText(use) {
-  return use.effects.map((e) => t(`ws.use.${e.op}`, { n: e.amount ?? e.stacks ?? '' })).join(' · ') + (use.context === 'combat' ? ` (${t('ws.use.combat_only')})` : '');
+  return use.effects.map((e) => t(`ws.use.${e.op}`, { n: e.amount ?? e.stacks ?? '', status: e.status ? t(`status.${e.status}.name`) : '' })).join(' · ') + (use.context === 'combat' ? ` (${t('ws.use.combat_only')})` : '');
 }
 const fxList = (effects, cls = '') => h('ul', { class: `ws-fx ${cls}` }, ...(effects.length ? effects.map((e) => h('li', {}, fxText(e))) : [h('li', { class: 'dim' }, t('ws.fx.none'))]));
 

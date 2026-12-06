@@ -51,7 +51,7 @@ export class CombatHud {
     this.pChips = h('div', { class: 'chips', 'data-testid': 'player-statuses' });
     this.modEl = h('span', { class: 'next-mod hidden', 'data-testid': 'next-turn-mod' });
     this.root.appendChild(h('div', { class: 'plate c-player', 'data-testid': 'combat-player' },
-      h('div', { class: 'c-row' }, h('span', { class: 'name', style: { fontFamily: 'var(--font)', color: 'var(--brass)' } }, t('char.tailor.name')), this.modEl),
+      h('div', { class: 'c-row' }, h('span', { class: 'name', style: { fontFamily: 'var(--font)', color: 'var(--brass)' } }, t(`char.${this.d?.player?.character || 'tailor'}.name`)), this.modEl),
       h('div', { class: 'c-row' }, h('div', { class: 'hpbar', 'data-testid': 'player-hp' }, this.hp.fill, this.hp.text), this.blockEl),
       h('div', { class: 'c-row' }, this.threadEl, this.pChips),
       this.charEl,
@@ -66,6 +66,7 @@ export class CombatHud {
       piles.appendChild(b);
     }
     this.root.appendChild(piles);
+    this.pilesEl = piles;
     // consumable belt (Phase 05): up to 3 crafted consumables, used through the combat pipeline
     this.belt = h('div', { class: 'c-belt', 'data-testid': 'consumable-belt' });
     this.root.appendChild(this.belt);
@@ -315,8 +316,20 @@ export class CombatHud {
   }
 
   /** Per-frame: anchor overlays and part hit regions to the projected billboards. */
+  /** Left column stacks under the player plate (Phase 06: the artisan row can make the plate taller). */
+  #stackLeft() {
+    const pl = this.root.querySelector('.c-player');
+    if (!pl || !this.pilesEl) return;
+    const top = pl.offsetTop + pl.offsetHeight + 6;
+    if (this._stackTop === top) return;
+    this._stackTop = top;
+    this.pilesEl.style.top = `${top}px`;
+    if (this.belt) this.belt.style.top = `${top + (this.pilesEl.offsetHeight || 48) + 8}px`;
+  }
+
   tick() {
     if (!this.visible || !this.d) return;
+    this.#stackLeft();
     const stage = this.deps.stage();
     const vh = this.root.clientHeight;
     const handTop = vh - this.hand.offsetHeight;
