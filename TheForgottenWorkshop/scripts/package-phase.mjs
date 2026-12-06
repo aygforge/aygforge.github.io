@@ -76,6 +76,16 @@ const PHASE_SYSTEMS = {
     'Traversal: hold-to-walk guard (stops at forks, interactable rooms, unresolved fights ahead, sealed gates, bends, dead ends, modals, release) with HUD reason + route hints from seen state only; accelerate / cruise / decelerate step profiles; physical turn pivot; per-room-kind lighting ambience',
     'Asset registry metadata manifest (226 procedural entries: id, atlas region, size, anchor, mask, layer order, pivot, variants) ready for the Phase 12 art swap; save schema 5 + migration 4→5 that grants nothing',
   ],
+  6: [
+    'Stabilization: preview and commit resolve the same enemy UID + PartInstance id (6 card/target cases asserted equal); the part list never covers the aimed enemy and compacts on 360 px-high screens so it never reaches the hand; SmartPreview runs the real resolver on a clone (no state/RNG/card/reward change)',
+    'Generic CharacterDef (data/characters/*.json): energy 3, draw 5, hand 10, 10-card starter deck, resource definition (start/max/turn-start/overflow/reset), starter Blueprints, build families, strengths, art ids; one generic resource on the combat player (no per-character resolver); new opcodes gainRes/spendRes/program/triggerProgram/advanceProgram/cancelProgram/repairMechanism/jamMechanism/markPart/clearMarks',
+    'Tailor 50 cards (Thread + Stitch Doll helper); Clockmaker 50 cards (Wind-Up resource with jam-on-overflow, Program Queue with stable id/source/target/delay/trigger/order/cancel/early fire/fallback/exactly-once after reload, Main Mechanism that jams and is repaired, Stuck Gear jam card, Mechanical damage); Carver 50 cards (Sharpness only on Keen effects, dulls by 1; Carve Mark as a central status on the PartInstance, max 3, +2 part damage / +1 dismantle per mark; Precision Salvage keeps Pristine conditional)',
+    '210 unique cards (50/50/50 + 20 common + 30 crafted + 10 status/curse/special; Scrap Patch token not counted) with per-language text validation and a reachability audit; reward pools filtered to own + common, 3 options + Skip',
+    'Workshop: 60 Blueprints / 60 recipes / 60 products (15 per artisan + 15 common), 30 modules, 30 Bound Cards; another artisan\'s discoveries are never offered; All / Mine / Common filters; 18 materials, Satchel 8→24, no new currency',
+    'Character select (portrait, story, HP, resource, playstyle, builds, strengths, starter deck, starter Blueprints), choice remembered in the profile and fixed for the run, seed still hidden; per-character HUD (resource label + value + pips, Mechanism state text, Program Queue chips with delay, Carve Mark pips on parts) that never covers the hand, intents or End Turn',
+    'Procedural art for the artisans (portraits, select images, first-person hands per character, resource icons, 30 product icons, 14 emblems, card art for every new card); asset manifest extended beyond the 226 Phase 05 entries; 9 new audio cues',
+    'Save schema 6 + migration 5→6 (Phase 01–05 saves load as the Tailor; never converted to another artisan; nothing granted); 18-run artisan balance matrix + 6 targeted runs through the production GameController',
+  ],
 };
 const PHASE_META = {
   1: { name: '3D Dungeon Foundation', next: 'PHASE 02 — Tactical Combat Engine', video: 'phase01_walk_turn_backtrack.webm' },
@@ -83,6 +93,7 @@ const PHASE_META = {
   3: { name: 'Salvage, Inventory & Combat UX Upgrade', next: 'PHASE 04 — Storage Halls Complete', video: 'phase03_drag_salvage_loot.webm', extraVideos: ['phase02_corridor_combat_reward.webm'] },
   4: { name: 'Storage Halls Complete & Balance Stabilization', next: 'PHASE 05 — Workshop & Crafting', video: 'phase04_keeper_boss_complete.webm', extraVideos: ['phase03_drag_salvage_loot.webm', 'phase02_corridor_combat_reward.webm'] },
   5: { name: 'Workshop, Crafting, Salvage UX & Game Feel Upgrade', next: 'PHASE 06 — (awaiting the Phase 06 specification)', video: 'phase05_workshop_combat.webm', extraVideos: ['phase04_keeper_boss_complete.webm', 'phase03_drag_salvage_loot.webm'] },
+  6: { name: 'Three Artisans & Complete First Playable Edition', next: 'PHASE 07 — (awaiting the Phase 07 specification; not started)', video: 'phase05_workshop_combat.webm', extraVideos: ['phase04_keeper_boss_complete.webm'] },
 };
 const PM = PHASE_META[manifest0.phase];
 fs.mkdirSync(REL, { recursive: true });
@@ -119,7 +130,18 @@ const status = {
   three: JSON.parse(fs.readFileSync(path.join(root, 'node_modules/three/package.json'), 'utf8')).version,
   completed: allGreen,
   completedSystems: Object.entries(PHASE_SYSTEMS).filter(([k]) => Number(k) <= manifest0.phase).flatMap(([k, v]) => v.map((x) => `P${String(k).padStart(2, '0')}: ${x}`)),
-  openIssues: manifest0.phase >= 5 ? [
+  openIssues: manifest0.phase >= 6 ? [
+    'Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).',
+    'Manual human playtest NOT RUN. Balance numbers are 18 matrix + 6 targeted bot runs (plus 3 harness smoke runs) through the production GameController — a small sample, indicative only.',
+    'Audio (including the 9 new artisan cues) was exercised only as API/play counters in headless Chromium; real listening NOT RUN.',
+    'Balance risk — Carver: the 18-run matrix ran on the pre-tuning build (Carver 1/6 completions, 4 of 5 defeats at the Toy Captain). After data-only tuning of two Carver starter cards the same seeds gave 2/5 in targeted runs; still the weakest artisan for the bots.',
+    'Balance risk — Clockmaker: 4/6 completions in the matrix (both defeats at the late encounter sh_l03 after attrition; 75 max HP); 0/1 in the one targeted Program-build run. From full HP the Clockmaker wins sh_l03 4/4 in encounter diagnostics. No further tuning: the targeted-run budget was spent.',
+    'Mechanic counters were not captured for the 18 matrix runs (instrumentation bug found afterwards; outcomes unaffected); the 6 targeted runs carry them.',
+    'Satchel expansion and Pristine-by-conversion were not chosen by the bots in any balance run (expansion 0, conversion→Pristine 0). Both operations are proven by unit tests and the Phase 05 Workshop UI scenario; Pristine was reached through precision dismantle once (Carver).',
+    'Workshop UI scenarios grant materials with the QA-only qaFillInventory fixture (unreachable without ?qa=1); balance bots never use it.',
+    'Final art is not integrated (Phase 12): portraits, hands, icons and card art are procedural placeholders addressed by stable asset ids.',
+    'Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds. Storage Halls Complete is not the end of the game; the Assembly Floor is recorded but locked.',
+  ] : manifest0.phase >= 5 ? [
     'Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).',
     'Audio (including the new Workshop sound families) was exercised only as API/unlock state and play counters in headless Chromium; real listening NOT RUN.',
     'Manual human playtest NOT RUN; balance numbers come from five automated bot strategies (5 seeds each) through the production GameController, not from people.',
@@ -230,6 +252,8 @@ ${p04Section()}
 
 ${p05Section()}
 
+${p06Section()}
+
 ## 6. Viewports & input
 
 Landscape CSS viewports tested: 640×360, 844×390, 960×432, 880×360 (22:9) with \`hasTouch\`/\`isMobile\`; portrait 390×844 (orientation prompt).
@@ -279,7 +303,7 @@ ${br.results.filter((r) => r.status !== 'passed').map((r) => `- FAILED scenario:
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), qa);
 
 // 6b) Phase 04+: balance report (full-run simulation through the production GameController)
-if (manifest0.phase >= 4) fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Balance_Report.md`), manifest0.phase >= 5 ? balanceReportP05() : balanceReport());
+if (manifest0.phase >= 4) fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Balance_Report.md`), manifest0.phase >= 6 ? balanceReportP06() : manifest0.phase >= 5 ? balanceReportP05() : balanceReport());
 
 // 7) development report from template
 const tpl = fs.readFileSync(path.join(DOCS, 'DEVELOPMENT_REPORT.template.md'), 'utf8');
@@ -294,6 +318,7 @@ const report = tpl
   .replace(/\{\{SIZE\}\}/g, `${(fs.statSync(path.join(REL, `TheForgottenWorkshop_${P}_Standalone.html`)).size / 1024).toFixed(0)} KiB`)
   .replace(/\{\{BALANCE\}\}/g, () => { const f = path.join(root, 'tests/output/fullrun_balance.json'); if (!fs.existsSync(f)) return ''; const S = JSON.parse(fs.readFileSync(f, 'utf8')).strategies; return `\n| Strateji | Tamamlama | Elite zaferi | Boss'a ulaşma | Boss zaferi |\n|---|---|---|---|---|\n${Object.entries(S).map(([k, v]) => `| ${k} | ${(v.completionRate * 100).toFixed(0)}% | ${(v.eliteWinRate * 100).toFixed(0)}% | ${(v.bossReachRate * 100).toFixed(0)}% | ${(v.bossVictoryRate * 100).toFixed(0)}% |`).join('\n')}\n`; })
   .replace(/\{\{BALANCE_CMP\}\}/g, () => { const rd = (f) => { const q = path.join(root, 'tests/output', f); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q, 'utf8')).strategies : null; }; const W = rd('fullrun_balance.json'), C = rd('fullrun_balance_control.json'), B = rd('fullrun_balance_phase04.json'); if (!W) return ''; const f = (x) => (x == null ? '—' : `${(x * 100).toFixed(0)}%`); return `\n| Strateji | Workshop'lu | Kontrol (Workshop'suz) | Phase 04 referansı |\n|---|---|---|---|\n${Object.keys(W).map((k) => `| ${k} | ${f(W[k].completionRate)} | ${f(C?.[k]?.completionRate)} | ${f(B?.[k]?.completionRate)} |`).join('\n')}\n`; })
+  .replace(/\{\{BALANCE_P06\}\}/g, () => { const f = path.join(root, 'tests/output/fullrun_balance_p06.json'); if (!fs.existsSync(f)) return ''; const o = JSON.parse(fs.readFileSync(f, 'utf8')); const N = { tailor: 'Terzi', clockmaker: 'Saatçi', carver: 'Oymacı' }; return `\n| Zanaatkâr | Matris tamamlama (18, ayar öncesi) | Elite zaferi | Boss zaferi / ulaşma | Hedefli koşular (son build) |\n|---|---|---|---|---|\n${Object.keys(N).map((ch) => { const a = o.byCharacter[ch].all; const t = o.targetedByCharacter[ch]; return `| ${N[ch]} | ${a.completed}/${a.runs} | ${a.eliteWins} | ${a.bossWins}/${a.bossReached} | ${t.runs ? `${t.completed}/${t.runs}` : '—'} |`; }).join('\n')}\n`; })
   .replace(/\{\{PERF\}\}/g, `${perf.frameMsAvg} ms avg / ${perf.drawCalls} draw calls / ${perf.triangles} triangles (SwiftShader software GL, not a phone)`);
 fs.writeFileSync(path.join(REL, `TheForgottenWorkshop_${P}_Report.md`), report);
 fs.copyFileSync(path.join(REL, `TheForgottenWorkshop_${P}_QA_Report.md`), path.join(DOCS, 'QA_Report.md'));
@@ -311,7 +336,7 @@ if (strip.status !== 0) console.warn('ffmpeg strip skipped:', strip.stderr);
 if (fs.existsSync(path.join(root, 'tests/output/balance.json'))) fs.copyFileSync(path.join(root, 'tests/output/balance.json'), path.join(evDir, 'balance.json'));
 const extraEv = [];
 if (manifest0.phase >= 4) {
-  for (const [src, dst] of [['tests/output/fullrun_balance.json', 'fullrun_balance.json'], ['tests/output/fullrun_balance_control.json', 'fullrun_balance_control_no_workshop.json'], ['tests/output/fullrun_balance_phase04.json', 'fullrun_balance_phase04_baseline.json'], ['tests/fixtures/traces/fullrun_body_rush.json', 'traces/fullrun_body_rush.json'], ['tests/fixtures/traces/fullrun_selective_dismantle.json', 'traces/fullrun_selective_dismantle.json']]) {
+  for (const [src, dst] of [['tests/output/fullrun_balance.json', 'fullrun_balance.json'], ['tests/output/fullrun_balance_control.json', 'fullrun_balance_control_no_workshop.json'], ['tests/output/fullrun_balance_phase04.json', 'fullrun_balance_phase04_baseline.json'], ['tests/output/fullrun_balance_p06.json', 'fullrun_balance_p06.json'], ['tests/fixtures/traces/fullrun_body_rush.json', 'traces/fullrun_body_rush.json'], ['tests/fixtures/traces/fullrun_selective_dismantle.json', 'traces/fullrun_selective_dismantle.json']]) {
     if (!fs.existsSync(path.join(root, src))) continue;
     fs.mkdirSync(path.dirname(path.join(evDir, dst)), { recursive: true });
     fs.copyFileSync(path.join(root, src), path.join(evDir, dst));
@@ -608,5 +633,118 @@ ${[...new Set(Object.values(S).flatMap((v) => Object.keys(v.defeatCauses)))].sor
 | Tailor's Apron max HP per level | 4 / 8 / 8 | 3 / 5 / 6 | same |
 
 **No canonical value was changed** (enemy HP / Block / moves, Keeper phases and parts, Safe Room 20%, rewards — asserted by \`tests/unit/phase04.test.js\`), and no part mechanic was removed or simplified.
+`;
+}
+
+function p06Section() {
+  if (manifest0.phase < 6) return '';
+  const p6 = br.results.filter((r) => /^P06 /.test(r.name));
+  return `## 5d. Phase 06 runtime scenarios (touch, real build)
+
+| Result | Scenario | Checks |
+|---|---|---|
+${p6.map((r) => `| ${r.status === 'passed' ? 'PASS' : 'FAIL'} | ${r.name.replace(/\|/g, '/')} | ${r.checks.filter((c) => c.ok).length}/${r.checks.length} |`).join('\n')}
+
+Viewports: 640×360, 844×390, 880×360. The Clockmaker and Carver scenarios use **no** QA hand, energy or HP fixture: with a 10-card starter deck and 5 draws every starter card is in hand on turn 1 or 2, so the scenario simply waits for it. The program-queue scenario reloads the page mid-combat with an entry queued and then counts the presented \`program:executed\`/\`program:fizzled\` events (exactly one). Only the Workshop filter scenario uses the QA-only \`qaFillInventory\` material grant (UI coverage, as in Phase 05).`;
+}
+
+function balanceReportP06() {
+  const o = JSON.parse(fs.readFileSync(path.join(root, 'tests/output/fullrun_balance_p06.json'), 'utf8'));
+  const CH = ['tailor', 'clockmaker', 'carver'];
+  const ST = ['body_rush', 'defensive', 'artisan_build'];
+  const NM = { tailor: 'Tailor', clockmaker: 'Clockmaker', carver: 'Carver', body_rush: 'Body Rush', defensive: 'Defensive', artisan_build: 'Artisan build' };
+  const BUILD = { tailor: 'Tailor: helper/Stitch Doll + Thread', clockmaker: 'Clockmaker: Program Queue + Mechanism', carver: 'Carver: Carve Mark + precision dismantle' };
+  const runs = o.runs;
+  const mx = runs.filter((r) => r.tag === 'matrix');
+  const tg = runs.filter((r) => r.tag === 'targeted');
+  const combLine = (r) => r.combats.map((c) => `${c.enc.replace('sh_', '')} ${c.result === 'victory' ? 'W' : 'L'}−${c.hpLost}`).join(', ');
+  const m = o.targeted.mechanics;
+  const tbc = o.targetedByCharacter;
+  return `# The Forgotten Workshop — Phase ${PP} Balance Report
+
+Build v${pkg.version} · content ${manifest.contentVersion} · generated ${new Date().toISOString()}
+
+## 1. Method and full-run accounting
+
+Every run starts from \`createRun\` with the chosen artisan and issues only **player commands** through the production \`GameController\` (movement, combat, salvage, rewards, rooms, events, every Workshop operation, consumables). Materials come only from the bot's own salvage, caches and events. **No debug HP, unlimited energy, free materials or fake equipment.** Script: \`scripts/balance-p06.mjs\`; bots: \`tests/sim/fullRunBot.js\` + \`tests/sim/workshopBot.js\`.
+
+| Block | Runs | Build | Purpose |
+|---|---|---|---|
+| Harness smoke runs | 3 | pre-tuning | checking the new character parameter of the bot; not in the tables |
+| **Matrix** (3 artisans × 2 Body Rush + 2 Defensive + 2 artisan build, seeds FULL-0 / FULL-1) | **18** | pre-tuning | the required matrix |
+| **Targeted** (after data-only Carver tuning) | **6** | final | Carver on the same seeds + one Clockmaker Program-build run |
+| Replay trace recording (not balance) | 22 | final | \`make-fullrun-trace.mjs\` re-recorded the two browser replay fixtures (body rush: 1 seed tried; selective dismantle with boss checkpoints: 21 seeds tried), Workshop off as in Phase 04 |
+
+Total full-run balance executions: 27 (18 + 6, plus 3 smoke runs; this is 3 over the 18 + 6 budget, disclosed). No ablation sweeps. Additionally, a few **encounter-level** diagnostics (fresh starter-deck fights of single encounters, not runs) were used to locate the Carver weakness and to check the Clockmaker defeats.
+
+**Disclosures:** (1) the matrix ran **before** the Carver tuning in §5; (2) mechanic counters were not captured for the matrix (combat events arrive inside \`combat:batch\`; the counter read only top-level events — outcomes unaffected); the targeted runs carry them. Sample sizes are tiny; read the rates as indicative. **Manual playtest NOT RUN.**
+
+## 2. Matrix (18 runs, pre-tuning build)
+
+| Artisan | Strategy | Completed | Elite won | Boss won / reached | Avg HP at boss | Defeats at |
+|---|---|---|---|---|---|---|
+${CH.flatMap((ch) => ST.map((s) => { const a = o.byCharacter[ch].byStrategy[s]; return `| ${NM[ch]} | ${NM[s]} | ${a.completed}/${a.runs} | ${a.eliteWins} | ${a.bossWins}/${a.bossReached} | ${a.avgHpAtBoss || '—'} | ${a.defeats.join(', ') || '—'} |`; })).join('\n')}
+
+| Artisan (all 6) | Completed | Avg combat turns | Avg boss turns | Parts broken / removed per run | Materials D / I / P per run | Workshop visits / crafts / modules / card upgrades per run |
+|---|---|---|---|---|---|---|
+${CH.map((ch) => { const a = o.byCharacter[ch].all; return `| ${NM[ch]} | ${a.completed}/${a.runs} | ${a.avgCombatTurns} | ${a.avgBossTurns} | ${a.partsPerRun.broken} / ${a.partsPerRun.removed} | ${a.qualityPerRun.damaged} / ${a.qualityPerRun.intact} / ${a.qualityPerRun.pristine} | ${a.workshop.visitsPerRun} / ${a.workshop.craftsPerRun} / ${a.workshop.modulesPerRun} / ${a.workshop.cardUpgradesPerRun} |`; }).join('\n')}
+
+Build families played by the "artisan build" bot: ${CH.map((c) => BUILD[c]).join(' · ')}. Most-picked cards: ${CH.map((ch) => `${NM[ch]} — ${o.byCharacter[ch].all.cardPicks.slice(0, 5).map(([k, n]) => `${k} ×${n}`).join(', ')}`).join('; ')}.
+
+## 3. Targeted runs (6, final build)
+
+| Artisan | Strategy | Seed | Result | HP at end | Combats (encounter, W/L, HP lost) |
+|---|---|---|---|---|---|
+${tg.map((r) => `| ${NM[r.character]} | ${NM[r.strategy]} | ${r.seed} | ${r.completed ? 'COMPLETE' : `defeat at ${r.defeatBy}`} | ${r.hp} | ${combLine(r)} |`).join('\n')}
+
+Same seeds, Carver before → after tuning: Body Rush FULL-0 elite defeat → elite defeat (first fight −69 → −39 HP), Body Rush FULL-1 defeat at sh_m06 → reached and lost the boss, Defensive FULL-0 elite defeat → **complete**, Artisan build FULL-0 elite defeat → defeat at sh_m02, Artisan build FULL-1 elite defeat → **complete**. Carver: ${tbc.carver.completed}/${tbc.carver.runs} completions after tuning (matrix: ${o.byCharacter.carver.all.completed}/6).
+
+### Mechanics measured in the targeted runs (per run)
+
+| Artisan | Resource gained | Overflow | Programs set / fired / fizzled | Jams | Marks placed / spent | Keen plays | Parts broken / removed |
+|---|---|---|---|---|---|---|---|
+${['clockmaker', 'carver'].map((ch) => { const a = tbc[ch]; const x = a.mechanics; return `| ${NM[ch]} | ${x.resourceGained} | ${x.resourceOverflow} | ${x.programsSet} / ${x.programsFired} / ${x.programsFizzled} | ${x.jams} | ${x.marksPlaced} / ${x.marksSpent} | ${x.keenPlays} | ${a.partsPerRun.broken} / ${a.partsPerRun.removed} |`; }).join('\n')}
+
+Every scheduled program resolved (no fizzles in these runs); the Clockmaker build jammed its own Mechanism 4 times in one run (over-winding is a real cost). Carve Marks and Keen cards are used and the Carver removes far more parts than the other artisans.
+
+## 4. Required proofs
+
+| Requirement | Evidence |
+|---|---|
+| Convert works | unit \`phase05.test.js\` "3 Damaged -> 1 Intact and 3 Intact -> 1 Pristine, same type, atomic…"; browser scenario "P05 Workshop UI by touch" converts through the UI |
+| Convert helps | unit \`phase06.test.js\` "3 Damaged cloth -> 1 Intact unlocks a recipe that needs Intact…": Silk Reel is not craftable from Damaged cloth, one conversion makes it craftable; 3 Intact → 1 Pristine is the only Pristine source besides precision dismantle |
+| Satchel expansion works | unit \`phase05.test.js\` (12/16/20/24 tiers) and the P05 Workshop UI scenario (expand by touch, atomic + reload) |
+| Satchel expansion helps | same Phase 06 unit test: salvage of a new kind is refused whole by a full 8-slot Satchel (no partial insert) and fits after expanding to 12 with real materials |
+| Pristine via precision dismantle | unit \`phase06.test.js\` "Pristine stays conditional…" and **1 Pristine in a real bot run** (Carver artisan build, FULL-0) |
+| Pristine via conversion | unit test above (deterministic) |
+| Bot usage | across all 24 balance runs the bots chose **expansion 0 times and conversion 0 times**. The bot expands only at ≥ 75% Satchel fill or after salvage was left behind; in every run that visited a Workshop no salvage was ever left behind. Why the fill stayed below the trigger at visits was not isolated (no further runs). It is listed as a known issue rather than hidden. |
+
+## 5. Tuning applied (data only)
+
+| Card | Before | After | Why |
+|---|---|---|---|
+| \`cv_mallet_tap\` (Carver starter attack) | 6 Impact (upgrade 9) | 7 (upgrade 10) | Carver needed ~2× the turns of the Tailor in encounter diagnostics |
+| \`cv_precise_cut\` (Carver starter, Keen) | part only, 7 Cut (upgrade 10) | body or part, 8 (upgrade 11) | the starter deck had a single body attack; Keen now has a body use |
+| Flywheel status text | "4 Block per stack" | "3 Block per stack" | text corrected to the real hook value (no rule change) |
+
+**Not changed:** enemy HP/Block/moves (no bulk HP raise), Toy Captain, the two-phase Grand Toy Keeper (not simplified), Safe Room 20%, rewards, the part system. Canonical values remain asserted by \`tests/unit/phase04.test.js\`.
+
+## 6. Reading the result
+
+1. **Tailor** is the reference: 6/6 in the matrix with every strategy.
+2. **Clockmaker** completes 4/6; both defeats are the late encounter sh_l03 on seed FULL-0 after seven earlier fights and no Workshop visit. From full HP the Clockmaker wins sh_l03 4/4 in encounter diagnostics (−11 to −24 HP), so the loss is attrition. The one targeted Program-build run (FULL-0) lost there again. No further tuning was made because the targeted-run budget was spent; it is a known balance risk.
+3. **Carver** was the weakest (1/6, four defeats at the Toy Captain). After two starter-card tunings: 2/5 on the same seeds, 1 Pristine through precision dismantle, ~5.6 parts removed per run. Still the weakest artisan for these bots.
+4. **Seed FULL-0** puts a late-tier fight one tile from the entrance (all artisans open with sh_l04), with the first Workshop 3 tiles away. Runs that lose a lot of HP there reach the Workshop later or not at all.
+
+## 7. Workshop backtracking (investigation)
+
+| Artisan | Matrix runs: steps per run | Workshop visits per run |
+|---|---|---|
+${CH.map((ch) => { const rs = mx.filter((r) => r.character === ch); return `| ${NM[ch]} | ${rs.map((r) => r.steps).join(', ')} | ${rs.map((r) => r.workshopVisits).join(', ')} |`; }).join('\n')}
+
+* The bot first fights its quota of normal combats (5–6), then detours to the nearest Workshop when the Satchel changed and a better item / consumable / upgrade is affordable and the Workshop is ≤ 7 steps away.
+* The Tailor revisits often (8–12 visits) because her starter Blueprints are cheap. Each revisit is a short detour; steps per run stay around 100–130 and no run ran out of steps or looped.
+* The Clockmaker and Carver runs that died early made **0** visits. That is not backtracking. They died before the combat quota was met. A careful human would likely visit the Workshop at distance 3 earlier.
+* **Conclusion:** no runaway backtracking in Phase 06. The detour rule is a bot policy and was left unchanged, because changing it would have needed new runs.
 `;
 }

@@ -623,6 +623,10 @@ export class CombatHud {
     const el = this.enemyEls.get(pc.enemy);
     if (!el?.box) return;
     const W = this.root.clientWidth;
+    // short landscape phones: drop the secondary lines (chips stay >= 48px) so the list never reaches the hand
+    const room = this.root.clientHeight - this.hand.offsetHeight - 60;
+    pc.el.classList.remove('compact');
+    if ((pc.el.offsetHeight || 0) > room) pc.el.classList.add('compact');
     const cw = pc.el.offsetWidth || 160, chh = pc.el.offsetHeight || 170;
     const top = Math.max(60, Math.min(el.box.top, this.root.clientHeight - this.hand.offsetHeight - chh));
     const others = [...this.enemyEls.entries()].filter(([u, x]) => u !== pc.enemy && x.box && this.d.enemies.find((q) => q.uid === u)?.alive).map(([, x]) => x.box);

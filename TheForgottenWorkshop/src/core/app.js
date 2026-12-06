@@ -1156,7 +1156,7 @@ export class App {
         const run = app.controller?.run;
         return {
           state: app.state,
-          run: run ? { seed: run.seed, pose: { ...run.pose }, steps: run.stats.steps, turns: run.stats.turns, seen: run.fog.seen.length, visited: run.fog.visited.length, hp: run.player.hp, objective: !!run.ledgers.objectives[OBJECTIVE_REACH_GATE], status: run.status } : null,
+          run: run ? { seed: run.seed, character: run.character, deckIds: run.deck.map((c) => c.defId), pose: { ...run.pose }, steps: run.stats.steps, turns: run.stats.turns, seen: run.fog.seen.length, visited: run.fog.visited.length, hp: run.player.hp, objective: !!run.ledgers.objectives[OBJECTIVE_REACH_GATE], status: run.status } : null,
           topology: app.controller?.topology ? { hash: app.controller.topology.hash, ...topologyStats(app.controller.topology), entrance: app.controller.topology.entrance, boss: app.controller.topology.boss, bossApproach: app.controller.topology.bossApproach } : null,
           render: app.renderer ? app.renderer.probe() : null,
           router: { top: app.router.top()?.name || null, layers: app.router.layers.map((l) => l.name) },

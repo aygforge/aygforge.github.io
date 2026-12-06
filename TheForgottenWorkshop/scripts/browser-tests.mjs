@@ -1,4 +1,4 @@
-// npm run test:browser — real Chromium runtime tests for Phases 01–05 (Playwright).
+// npm run test:browser — real Chromium runtime tests for Phases 01–06 (Playwright).
 // Phase 03 card play uses REAL touch drags through CDP Input.dispatchTouchEvent (pointerType=touch).
 // Drives the actual game through touch input on the built web bundle (HTTP) and the offline
 // standalone HTML (file:// with network disabled, plus HTTP). Produces screenshots, frame
@@ -86,11 +86,12 @@ async function boot(page, url) {
   await page.goto(url);
   await page.waitForFunction(() => window.__TFW__ && ['title', 'exploration', 'fatal'].includes(window.__TFW__.probe().state), null, { timeout: 45000 });
 }
-async function startRun(page, seed) {
+async function startRun(page, seed, character = null) {
   await page.tap('[data-testid=btn-new]');
   const abandon = await page.$('[data-testid=confirm-abandon] [data-testid=confirm-yes]');
   if (abandon) await abandon.tap();
   await page.waitForSelector('[data-testid=seed-input]');
+  if (character) { await page.$eval(`[data-testid=char-${character}]`, (e) => e.scrollIntoView({ block: 'nearest' })); await page.tap(`[data-testid=char-${character}]`); }
   await page.fill('[data-testid=seed-input]', seed);
   await page.tap('[data-testid=btn-start]');
   await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration', null, { timeout: 20000 });
@@ -2288,8 +2289,8 @@ const wsOf = (page) => page.evaluate(() => { const r = window.__TFW__.runFull();
 async function wsTab(page, k) { await page.tap(`[data-testid=ws-tab-${k}]`); await page.waitForSelector(`[data-testid=ws-panel-${k}]`); await page.waitForTimeout(80); }
 async function wsTapItem(page, testid) { await page.waitForSelector(`[data-testid="${testid}"]`, { state: 'attached', timeout: 4000 }).catch(async () => { console.log('   ws items present:', await page.$$eval('[data-testid^=ws-li-]', (els) => els.map((e) => e.dataset.testid).join(','))); }); await page.$eval(`[data-testid="${testid}"]`, (e) => e.scrollIntoView({ block: 'nearest' })); await page.tap(`[data-testid="${testid}"]`); await page.waitForTimeout(80); }
 async function wsAct(page, testid) { await page.$eval(`[data-testid="${testid}"]`, (e) => e.scrollIntoView({ block: 'nearest' })); await page.tap(`[data-testid="${testid}"]`); await page.waitForTimeout(120); }
-async function toWorkshop(page, { fill = true } = {}) {
-  await startRun(page, SEEDS.WORKSHOP.seed);
+async function toWorkshop(page, { fill = true, character = null } = {}) {
+  await startRun(page, SEEDS.WORKSHOP.seed, character);
   await walkToFront(page, SEEDS.WORKSHOP.room);
   await tapCmd(page, 'move_forward');
   // QA-only material grant for UI coverage (never used by the balance bots)
@@ -2708,7 +2709,7 @@ await run('P05 save migration in the browser: real Phase 04 (schema 4) mid-boss 
   const rl = await reloadContinue(page);
   check(rl.same, 'reload after migration restores identical state');
   const saved = await page.evaluate(() => window.__TFW__.exportText ? JSON.parse(window.__TFW__.exportText()).schema : null);
-  if (saved !== null) check(saved === 5, 'next save is schema 5', saved);
+  if (saved !== null) check(saved === 6, 'next save is schema 6 (Phase 06 current)', saved);
   check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
   await s.context.close();
 });
@@ -2809,6 +2810,321 @@ await run('P05 video: Workshop craft/upgrade -> combat drag with smart preview -
   check(fs.statSync(dest).size > 50000, 'video recorded', fs.statSync(dest).size);
   evidence.p05.video = path.relative(root, dest);
   fs.rmSync(vdir, { recursive: true, force: true });
+});
+
+// ---------------------------------------------------------------- Phase 06: three artisans
+// No QA hand/energy/HP fixtures in these scenarios: the 10-card starter deck with 5 draws guarantees
+// every starter card is in hand on turn 1 or turn 2, so the bots simply wait for it.
+evidence.p06 = {};
+const P06_BP = JSON.parse(fs.readFileSync(path.join(root, 'data/workshop/blueprints.json'), 'utf8')).blueprints;
+const P06_BP_CHAR = Object.fromEntries(P06_BP.map((b) => [b.id, b.character || 'common']));
+const P06_RC_CHAR = Object.fromEntries(P06_BP.flatMap((b) => b.recipes.map((r) => [r, b.character || 'common'])));
+const P06_CHARS = ['tailor', 'clockmaker', 'carver'];
+const rectOf = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); if (!e || e.offsetParent === null) return null; const r = e.getBoundingClientRect(); return { id: q, x: r.left, y: r.top, w: r.width, h: r.height }; }, sel);
+/** Waits (by ending turns, playing only the character's block card) until `defId` is in hand. */
+async function p06WaitForCard(page, defId, blockId) {
+  for (let turn = 0; turn < 3; turn++) {
+    let c = await combatOf(page);
+    if (!c || c.status !== 'active') return null;
+    const want = c.hand.find((h) => h.defId === defId && h.playable);
+    if (want) return want;
+    for (let k = 0; k < 2; k++) {
+      c = await combatOf(page);
+      const b = c.hand.find((h) => h.defId === blockId && h.playable);
+      if (!b) break;
+      await playCardByTouch(page, b, null);
+    }
+    await page.tap('[data-testid=btn-end-turn]');
+    await page.waitForTimeout(60);
+    await presenterIdle(page, 60000);
+  }
+  return null;
+}
+async function p06Combat(page, character, vp) {
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.DUAL.seed, character);
+  await walkToFront(page, SEEDS.DUAL.room);
+  await enterCombatFromFront(page);
+  return combatOf(page);
+}
+/** HUD layout: the artisan row / resource never covers the hand, intents or End Turn, all on screen. */
+async function p06HudAudit(page) {
+  const vp = page.viewportSize();
+  const hud = (await Promise.all(['[data-testid=player-thread]', '[data-testid=player-artisan]'].map((q) => rectOf(page, q)))).filter(Boolean);
+  const cards = await rectsOf(page, '[data-testid=hand] .card');
+  const intents = await rectsOf(page, '[data-testid^=intent-]');
+  const end = await rectOf(page, '[data-testid=btn-end-turn]');
+  const others = [...cards, ...intents, ...(end ? [end] : [])];
+  const hits = [];
+  for (const a of hud) for (const b of others) if (overlaps(a, b)) hits.push([a.id, b.id]);
+  const off = hud.filter((r) => r.x < -1 || r.y < -1 || r.x + r.w > vp.width + 1 || r.y + r.h > vp.height + 1).map((r) => r.id);
+  return { hud: hud.length, hits, off, cards: cards.length, intents: intents.length, end: !!end };
+}
+
+for (const vp of P05_VIEWPORTS) {
+  await run(`P06 character select @${vp.name}: 3 artisans with portrait, story, HP, resource, playstyle, builds, strengths, starter deck + Blueprints; seed hidden; fits the screen`, async () => {
+    const s = await newPage(browser, { viewport: { width: vp.width, height: vp.height }, allowOrigins: [ORIGIN] });
+    const { page } = s;
+    await boot(page, `${ORIGIN}/`);
+    await page.tap('[data-testid=btn-new]');
+    const abandon = await page.$('[data-testid=confirm-abandon] [data-testid=confirm-yes]');
+    if (abandon) await abandon.tap();
+    await page.waitForSelector('[data-testid=char-detail]');
+    check(!(await page.$('[data-testid=seed-input]')), 'normal profile: no seed field next to the character select');
+    const seen = {};
+    for (const ch of P06_CHARS) {
+      await page.$eval(`[data-testid=char-${ch}]`, (e) => e.scrollIntoView({ block: 'nearest' }));
+      await page.tap(`[data-testid=char-${ch}]`);
+      await page.waitForTimeout(80);
+      const d = await page.evaluate(() => {
+        const q = (id) => document.querySelector(`[data-testid=${id}]`)?.textContent?.trim() || '';
+        const det = document.querySelector('[data-testid=char-detail]');
+        const cv = [...det.querySelectorAll('canvas')].map((c) => ({ w: c.width, h: c.height, vis: c.getBoundingClientRect().width > 0 }));
+        return { hp: q('char-hp'), res: q('char-resource'), play: q('char-playstyle'), resDesc: q('char-resource-desc'), builds: q('char-builds'), strengths: q('char-strengths'), deck: q('char-deck'), bps: q('char-blueprints'), story: det.querySelector('.cd-story')?.textContent?.trim() || '', note: det.querySelector('.cd-note')?.textContent?.trim() || '', canvases: cv,
+          pressed: Object.fromEntries([...document.querySelectorAll('[data-testid^=char-][aria-pressed]')].map((e) => [e.dataset.testid, e.getAttribute('aria-pressed')])) };
+      });
+      seen[ch] = d;
+      const empty = Object.entries(d).filter(([k, v]) => typeof v === 'string' && (!v || /undefined|NaN|⟦|\{\w+\}|char\.|res\./.test(v))).map(([k]) => k);
+      check(empty.length === 0, `${ch}: every detail field filled with real text`, { empty, d: Object.fromEntries(Object.entries(d).filter(([k]) => empty.includes(k))) });
+      check(d.canvases.length >= 2 && d.canvases.every((c) => c.w > 0 && c.vis), `${ch}: portrait + resource icon drawn`, d.canvases);
+      check(d.pressed[`char-${ch}`] === 'true' && Object.values(d.pressed).filter((v) => v === 'true').length === 1, `${ch}: only the chosen card is aria-pressed`, d.pressed);
+      check(/\d/.test(d.hp) && d.deck.split(/·|,/).length >= 3, `${ch}: HP and starter deck listed`, { hp: d.hp, deck: d.deck });
+      if (ch === 'clockmaker') evidence.p06[`select_${vp.name}`] = await shot(page, `p6_character_select_${vp.name}`);
+    }
+    check(new Set(P06_CHARS.map((c) => seen[c].story)).size === 3 && new Set(P06_CHARS.map((c) => seen[c].res)).size === 3, 'the three artisans show distinct stories and resources');
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    check(!scroll, 'no horizontal page scroll');
+    await page.$eval('[data-testid=btn-start]', (e) => e.scrollIntoView({ block: 'nearest' }));
+    const st = await rectOf(page, '[data-testid=btn-start]');
+    check(!!st && st.y >= 0 && st.y + st.h <= vp.height + 1 && st.x + st.w <= vp.width + 1 && st.h >= 32, 'Start button reachable and touch-sized', st);
+    if (vp.name === '844x390') {
+      await page.tap('[data-testid=btn-start]');
+      await page.waitForFunction(() => window.__TFW__.probe().state === 'exploration', null, { timeout: 20000 });
+      await waitIdle(page);
+      const r = (await probe(page)).run; // normal profile: the always-on automation probe (no QA commands)
+      check(r.character === 'carver', 'run started as the last chosen artisan (Carver)', r.character);
+      check(r.deckIds.length === 10 && r.deckIds.every((c) => c.startsWith('cv_')), 'Carver starter deck (10 cards, all Carver)', r.deckIds);
+      const hc = await page.evaluate(() => document.querySelector('.hand.left')?.parentElement?.dataset.character || null);
+      check(hc === 'carver', 'first-person hands switched to the Carver set', hc);
+      evidence.p06.carverExplore = await shot(page, 'p6_carver_exploration_844x390');
+      // the choice is remembered in the profile (pre-selected next time); the running run stays Carver
+      await page.waitForTimeout(600);
+      await page.reload();
+      await page.waitForFunction(() => window.__TFW__ && window.__TFW__.probe().state === 'title', null, { timeout: 45000 });
+      await page.tap('[data-testid=btn-new]');
+      const ab = await page.waitForSelector('[data-testid=confirm-abandon] [data-testid=confirm-yes]', { timeout: 4000 }).catch(() => null);
+      check(!!ab, 'starting anew asks before abandoning the running Carver run (character is fixed for that run)');
+      if (ab) await ab.tap();
+      await page.waitForSelector('[data-testid=char-detail]');
+      check((await page.$eval('[data-testid=char-carver]', (e) => e.getAttribute('aria-pressed'))) === 'true', 'Carver pre-selected from the persisted profile after reload');
+    }
+    check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+    await s.context.close();
+  });
+}
+
+await run('P06 Clockmaker by touch @844x390: Wind-Up pips, Mechanism, Program Queue chip; preview == commit; reload keeps the queue; it fires exactly once', async () => {
+  const s = await newPage(browser, { viewport: { width: 844, height: 390 }, dsf: 1, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  let c = await p06Combat(page, 'clockmaker');
+  let r = await runFull(page);
+  check(r.character === 'clockmaker', 'Clockmaker run');
+  const res = await page.evaluate(() => { const e = document.querySelector('[data-testid=player-thread]'); return { res: e.dataset.res, value: +e.dataset.value, pips: e.querySelectorAll('i').length, on: e.querySelectorAll('i.on').length, label: e.querySelector('.lbl')?.textContent }; });
+  check(res.res === 'windup' && res.value === r.combat.player.windup && res.on === res.value && res.pips === 6, 'Wind-Up shown as label + value + 6 pips (not colour alone), equal to state', { res, state: r.combat.player.windup });
+  const mech = await page.$eval('[data-testid=player-mechanism]', (e) => ({ st: e.dataset.state, txt: e.textContent }));
+  check(mech.st === r.combat.player.mechanism.state && mech.st === 'running' && mech.txt.length > 2, 'Mechanism indicator shows the state with text', mech);
+  {
+    const a = await p06HudAudit(page);
+    check(a.hits.length === 0 && a.off.length === 0 && a.end && a.cards > 0, 'artisan HUD does not cover hand / intents / End Turn', a);
+  }
+  const card = await p06WaitForCard(page, 'ck_set_timer', 'ck_brace_spring');
+  check(!!card, 'Set Timer in hand within 2 turns (10-card deck, draw 5)');
+  if (card) {
+    c = await combatOf(page);
+    const tgt = c.enemies.filter((e) => e.alive).sort((a, b) => a.hp - b.hp)[0];
+    const from = await cardGrip(page, card.uid);
+    const pt = await dropPoint(page, card, tgt.uid, null);
+    await touchDrag(page, from, pt, { steps: 8, release: false });
+    await settleAt(page, pt);
+    const g = (await probe(page)).gesture;
+    check(!!g.preview && /⏱/.test(g.preview.text), 'held preview announces the programmed action (same resolver)', g.preview);
+    evidence.p06.programPreview = await shot(page, 'p6_clockmaker_program_preview_844x390');
+    const hp0 = tgt.hp;
+    await touch(page, 'touchEnd', []);
+    await presenterIdle(page);
+    r = await runFull(page);
+    const q = r.combat.player.program;
+    check(q.length === 1 && q[0].defId === 'ck_set_timer' && q[0].delay === 1 && typeof q[0].id === 'string', 'one queued entry with a stable id, source, delay', q);
+    const enemyNow = r.combat.enemies.find((e) => e.uid === tgt.uid);
+    check(enemyNow.hp === hp0, 'nothing resolves at play time (only queued)', { hp0, now: enemyNow.hp });
+    const chip = await page.$eval('[data-testid=program-queue]', (e) => ({ n: +e.dataset.count, chips: [...e.querySelectorAll('[data-testid^=program-]')].map((x) => ({ id: x.dataset.testid, d: x.dataset.delay })) }));
+    check(chip.n === 1 && chip.chips.some((x) => x.id === `program-${q[0].id}` && x.d === '1'), 'HUD chip mirrors the queue (id + delay)', chip);
+    evidence.p06.programQueued = await shot(page, 'p6_clockmaker_program_queued_844x390');
+    const rl = await reloadContinue(page);
+    check(rl.same, 'reload mid-combat restores byte-identical state (queue included)');
+    const q2 = rl.after.combat.player.program;
+    check(q2.length === 1 && q2[0].id === q[0].id, 'same queue entry id after reload', q2);
+    await page.tap('[data-testid=btn-end-turn]');
+    await page.waitForTimeout(60);
+    await presenterIdle(page, 60000);
+    r = await runFull(page);
+    const log = await page.evaluate(() => window.__TFW__.presenterLog());
+    const fired = log.filter((x) => x === 'program:executed' || x === 'program:fizzled').length;
+    check(fired === 1, 'the queued program resolved exactly once after the reload', { fired, tail: log.filter((x) => x.startsWith('program')) });
+    check(!r.combat || r.combat.status !== 'active' || r.combat.player.program.every((e) => e.id !== q[0].id), 'entry left the queue');
+  }
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P06 Carver by touch @640x360: Sharpness pips, Carve Mark on a PartInstance (pip + preview line), preview == commit, Keen dulls; reload keeps marks', async () => {
+  const s = await newPage(browser, { viewport: { width: 640, height: 360 }, dsf: 1, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  let c = await p06Combat(page, 'carver');
+  let r = await runFull(page);
+  const res = await page.evaluate(() => { const e = document.querySelector('[data-testid=player-thread]'); return { res: e.dataset.res, value: +e.dataset.value, pips: e.querySelectorAll('i').length, on: e.querySelectorAll('i.on').length }; });
+  check(res.res === 'sharpness' && res.value === r.combat.player.sharpness && res.pips === 5 && res.on === res.value, 'Sharpness shown as value + 5 pips, equal to state', { res, state: r.combat.player.sharpness });
+  const card = await p06WaitForCard(page, 'cv_mark_grain', 'cv_wood_guard');
+  check(!!card, 'Mark the Grain in hand within 2 turns');
+  if (card) {
+    c = await combatOf(page);
+    const part = c.parts.filter((p) => p.state !== 'removed' && c.enemies.find((e) => e.uid === p.enemy)?.alive)[0];
+    const from = await cardGrip(page, card.uid);
+    const pt = await page.evaluate((id) => window.__TFW__.targetCenter(id), part.pid);
+    await touchDrag(page, from, pt, { steps: 8, release: false });
+    await settleAt(page, pt);
+    const g = (await probe(page)).gesture;
+    const aimed = (g.targeting?.parts || []).find((p) => p.state === 'selected');
+    check(!!aimed && g.preview?.kind === 'part' && /✕/.test(g.preview.text), 'part mask selected; preview shows the Carve Mark line', { aimed, pv: g.preview });
+    const m = g.preview?.text.match(/✕[^\d]*(\d+)/);
+    evidence.p06.markPreview = await shot(page, 'p6_carver_mark_preview_640x360');
+    const col = await rectsOf(page, '[data-testid^=part-list-]');
+    const rest = await rectsOf(page, `[data-testid=hand] .card:not([data-uid="${card.uid}"])`); // the held card itself is excluded
+    const handTop = await page.evaluate(() => document.querySelector('[data-testid=hand]').getBoundingClientRect().top);
+    check(col.every((a) => a.y + a.h <= handTop + 1 && !rest.some((b) => overlaps(a, b))), 'part list stays above the hand on a 360px-high screen', { col, handTop, hit: rest.filter((b) => col.some((a) => overlaps(a, b))) });
+    const enemyHp = c.enemies.find((e) => e.uid === part.enemy).hp;
+    await touch(page, 'touchEnd', []);
+    await presenterIdle(page);
+    r = await runFull(page);
+    const pi = r.combat.enemies.flatMap((e) => e.parts || []).find((p) => p.pid === (aimed?.pid || part.pid));
+    const marks = pi?.statuses?.carve_mark?.stacks ?? pi?.statuses?.carve_mark ?? pi?.marks ?? 0;
+    check(marks >= 1 && (!m || Number(m[1]) === marks), 'committed marks equal the previewed count, on that PartInstance', { marks, preview: m?.[1], pid: pi?.pid, st: pi?.statuses });
+    check(r.combat.enemies.find((e) => e.uid === part.enemy).hp <= enemyHp, 'body HP never raised');
+    const pip = await page.$(`[data-testid="marks-${pi.pid}"]`);
+    check(!!pip, 'part pip shows the mark count (icon + number)');
+    evidence.p06.marked = await shot(page, 'p6_carver_marked_part_640x360');
+    const a = await p06HudAudit(page);
+    check(a.hits.length === 0 && a.off.length === 0 && a.end, 'artisan HUD does not cover hand / intents / End Turn @640x360', a);
+    // a Keen card on a part dulls Sharpness by 1 (when Sharpness > 0)
+    let keen = null;
+    for (let turn = 0; turn < 3 && !keen; turn++) {
+      c = await combatOf(page);
+      if (!c || c.status !== 'active') break;
+      keen = c.hand.find((h) => h.playable && (h.defId === 'cv_precise_cut' || h.defId === 'cv_chisel_pry'));
+      if (!keen) { await page.tap('[data-testid=btn-end-turn]'); await page.waitForTimeout(60); await presenterIdle(page, 60000); }
+    }
+    c = await combatOf(page);
+    r = await runFull(page);
+    const sh0 = r.combat?.player.sharpness ?? 0;
+    if (keen && sh0 > 0) {
+      const p2 = c.parts.find((p) => p.state === 'active' && c.enemies.find((e) => e.uid === p.enemy)?.alive);
+      await playCardByTouch(page, keen, p2.enemy, { part: p2.pid });
+      const r2 = await runFull(page);
+      check(r2.combat.status !== 'active' || r2.combat.player.sharpness === sh0 - 1, 'Keen play dulled Sharpness by 1', { sh0, now: r2.combat.player.sharpness });
+    } else check(true, `Keen check skipped (Keen card in hand: ${!!keen}, sharpness ${sh0})`);
+    if ((await runFull(page)).combat?.status === 'active') {
+      const rl = await reloadContinue(page);
+      check(rl.same, 'reload restores byte-identical state (marks + Sharpness)');
+    }
+  }
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+for (const [vp, ch] of [[P05_VIEWPORTS[0], 'clockmaker'], [P05_VIEWPORTS[1], 'carver'], [P05_VIEWPORTS[2], 'clockmaker'], [P05_VIEWPORTS[2], 'carver']]) {
+  await run(`P06 HUD layout ${ch} @${vp.name}: resource + artisan row never cover hand, intents, arrow start or End Turn; nothing off-screen`, async () => {
+    const s = await newPage(browser, { viewport: { width: vp.width, height: vp.height }, allowOrigins: [ORIGIN] });
+    const { page } = s;
+    await p06Combat(page, ch);
+    const a = await p06HudAudit(page);
+    check(a.hud === (ch === 'clockmaker' ? 2 : 1) && a.cards === 5 && a.intents >= 1 && a.end, 'HUD (resource; + Mechanism/Queue row for the Clockmaker), 5 cards, intents and End Turn visible', a);
+    check(a.hits.length === 0, 'no overlap with hand / intents / End Turn', a.hits);
+    check(a.off.length === 0, 'artisan HUD fully on screen', a.off);
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    check(!scroll, 'no horizontal scroll');
+    if (vp.name === '880x360') evidence.p06[`hud_${ch}`] = await shot(page, `p6_hud_${ch}_880x360`);
+    check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+    await s.context.close();
+  });
+}
+
+await run('P06 Workshop as Clockmaker @640x360: only own + common discoveries; All / Mine / Common filters; character tag on details', async () => {
+  const s = await newPage(browser, { viewport: { width: 640, height: 360 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  await toWorkshop(page, { character: 'clockmaker' });
+  const r = await runFull(page);
+  check(r.character === 'clockmaker', 'Clockmaker run');
+  const owners = r.workshop.blueprints.map((b) => P06_BP_CHAR[b] ?? null);
+  check(owners.length > 0 && owners.every((o) => o === 'clockmaker' || o === 'common'), 'known Blueprints are Clockmaker or common only', r.workshop.blueprints);
+  await wsTab(page, 'craft');
+  const listed = async () => page.$$eval('[data-testid^=ws-li-rc_]', (els) => els.map((e) => e.dataset.testid.slice(6)));
+  const all = await listed();
+  check(all.length > 0 && all.every((rc) => ['clockmaker', 'common'].includes(P06_RC_CHAR[rc])), 'All: no other artisan\'s recipe offered', all);
+  await page.tap('[data-testid=ws-filter-mine]'); await page.waitForTimeout(100);
+  const mine = await listed();
+  check(mine.length > 0 && mine.every((rc) => P06_RC_CHAR[rc] === 'clockmaker'), 'Mine: Clockmaker recipes only', mine);
+  evidence.p06.workshopFilter = await shot(page, 'p6_workshop_filter_mine_640x360');
+  await page.tap('[data-testid=ws-filter-common]'); await page.waitForTimeout(100);
+  const com = await listed();
+  check(com.every((rc) => P06_RC_CHAR[rc] === 'common') && mine.length + com.length === all.length, 'Common: shared recipes only; Mine + Common = All', { mine: mine.length, com: com.length, all: all.length });
+  await page.tap('[data-testid=ws-filter-mine]'); await page.waitForTimeout(100);
+  if (mine[0]) {
+    await wsTapItem(page, `ws-li-${mine[0]}`);
+    const tag = await page.$('.ws-char-tag');
+    check(!!tag, 'product detail carries the artisan tag');
+  }
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P06 save migration in the browser: real Phase 04 export -> schema 6, stays Tailor (never converted), no free cards/materials/equipment', async () => {
+  const s = await newPage(browser, { viewport: { width: 844, height: 390 }, allowOrigins: [ORIGIN] });
+  const { page } = s;
+  await boot(page, `${ORIGIN}/?qa=1`);
+  const src = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/save_phase04_boss_export.json'), 'utf8'));
+  const srcRun = src.run || src.payload?.run || null;
+  await importSave(page, 'tests/fixtures/save_phase04_boss_export.json');
+  const r = await runFull(page);
+  check(r.character === 'tailor', 'migrated run is the Tailor', r.character);
+  if (srcRun?.deck) check(r.deck.length === srcRun.deck.length, 'deck size unchanged by the migration (no free cards)', { before: srcRun.deck.length, after: r.deck.length });
+  check(Object.keys(r.workshop.items).length === 0, 'no free equipment');
+  const qty = (inv) => (inv?.slots || []).filter(Boolean).reduce((n, x) => n + (x.qty || 0), 0);
+  if (srcRun?.inventory) check(qty(r.inventory) === qty(srcRun.inventory), 'materials unchanged', { before: qty(srcRun.inventory), after: qty(r.inventory) });
+  check((await probe(page)).state === 'combat', 'resumes in the boss fight');
+  const saved = await page.evaluate(() => window.__TFW__.exportText ? JSON.parse(window.__TFW__.exportText()).schema : null);
+  if (saved !== null) check(saved === 6, 'next save is schema 6', saved);
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
+});
+
+await run('P06 standalone file:// offline @880x360: start as Clockmaker, Clockmaker hands, combat HUD, zero external requests', async () => {
+  const s = await newPage(browser, { viewport: { width: 880, height: 360 }, offline: true });
+  const { page } = s;
+  await boot(page, `file://${standalone}?qa=1`);
+  await setSpeed(page, 2);
+  await startRun(page, SEEDS.DUAL.seed, 'clockmaker');
+  const hc = await page.evaluate(() => document.querySelector('.hand.left')?.parentElement?.dataset.character || null);
+  check(hc === 'clockmaker', 'Clockmaker hands in exploration', hc);
+  evidence.p06.clockmakerExplore = await shot(page, 'p6_clockmaker_exploration_880x360');
+  await walkToFront(page, SEEDS.DUAL.room);
+  await enterCombatFromFront(page);
+  const d = await page.evaluate(() => ({ res: document.querySelector('[data-testid=player-thread]')?.dataset.res, mech: !!document.querySelector('[data-testid=player-mechanism]'), q: !!document.querySelector('[data-testid=program-queue]') }));
+  check(d.res === 'windup' && d.mech && d.q, 'Clockmaker combat HUD from the single offline file', d);
+  check(s.log.external.length === 0, 'zero external requests', s.log.external.slice(0, 5));
+  check(s.log.errors.length === 0, 'no console errors', s.log.errors.slice(0, 5));
+  await s.context.close();
 });
 
 // ---------------------------------------------------------------- summary

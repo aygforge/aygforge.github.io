@@ -121,3 +121,24 @@ Satchel is full, exact once) · visitWorkshop (revisitable shell)
   primary, boss arena geometry and a separate portcullis mesh animated by `RenderBridge.openGate`.
 * QA: `__TFW__.qaCommand` replays recorded player commands through the same input router / combat command / controller paths;
   `scripts/make-fullrun-trace.mjs` records traces, `scripts/make-stage-save.mjs` exports real saves at chosen fight states.
+
+## Phase 06 — generic characters
+
+```
+data/characters/<id>.json ── CharacterDef { baseStats{maxHp, energyPerTurn 3, drawPerTurn 5, handCap 10}, resource{id, start, max,
+                              turnStart, overflow cap|jam, reset}, starterDeck(10), starterBlueprints, rewardPools(own + common),
+                              buildFamilies, strengths, art ids }
+createRun({seed, character}) ──► run.character (fixed for the run) · profile.selectedCharacter (pre-selects the next run)
+startCombat ──► c.rules.resource = <id> · c.player[<id>] (one generic value; Thread keeps its legacy event too)
+EffectResolver ops ── gainRes / spendRes (+ card resCost) ── overflow 'jam' ──► jamMechanism (Stuck Gear into the deck)
+                   ── program ──► c.player.program[] {id, defId, source, target, part, delay, trigger, order, fallback, payload}
+                        turn_start / turn_end tick ──► execute once (dead target → card fallback, else fizzle + refund)
+                        triggerProgram / advanceProgram / cancelProgram (refund) · entries are saved and run once after reload
+                   ── markPart / clearMarks ──► part.statuses.carve_mark (PartInstance scoped, max 3; +2 part dmg, +1 dismantle)
+                   ── damage {keen} ──► + Sharpness, then dull 1 (only Keen effects) · damage type 'mechanical'
+```
+
+* All rules live in `src/characters/characterRules.js` and the shared resolver; no code branches on a character id.
+* Rewards: `rollCardOffer` draws from the run character's pool + common (3 options + Skip). Workshop: Blueprints and modules carry
+  an owner; another artisan's designs are never discovered or offered, and a forced command returns `wrong_character`.
+* Save schema 6 (`MIGRATIONS[5]`): pre-06 runs stay Tailor runs, combat gains neutral generic fields, nothing is granted.

@@ -2,7 +2,7 @@
 // Sharpness / Carve Marks / Precision Salvage, 210-card accounting, reward filtering, compatibility,
 // preview == commit, schema 6. One test per rule, real CombatService / controller paths.
 import { describe, it, expect } from 'vitest';
-import { createRun, validateRun } from '../../src/core/runState.js';
+import { createRun, validateRun, runTopology } from '../../src/core/runState.js';
 import { GameController, CMD } from '../../src/core/commands.js';
 import { EventBus } from '../../src/core/events.js';
 import { getCharacter, CONTENT, CHARACTER_IDS } from '../../src/core/contentRegistry.js';
@@ -15,7 +15,7 @@ import { describeCard } from '../../src/cards/cardText.js';
 import { accountCards, validateContent } from '../../src/core/contentValidator.js';
 import { BLUEPRINTS, PRODUCTS, MODULES, startingBlueprints } from '../../src/workshop/workshopData.js';
 import * as WS from '../../src/workshop/workshopService.js';
-import { addBundleAtomic } from '../../src/inventory/inventoryService.js';
+import { addBundleAtomic, inspect } from '../../src/inventory/inventoryService.js';
 import { nextUid } from '../../src/combat/combatState.js';
 import { partMarks } from '../../src/characters/characterRules.js';
 import { createProfile } from '../../src/save/profile.js';
@@ -197,13 +197,13 @@ describe('Carver: Sharpness, Carve Marks, Precision Salvage', () => {
     const arm = e.parts.find((p) => p.partId === 'rabbit_arm'); // weak: cut
     const d0 = arm.durability;
     playCard(s.run, s.ch, hand(s, 'cv_precise_cut'), e.uid, arm.pid);
-    expect(d0 - arm.durability).toBe(Math.min(d0, Math.floor(7 * 1.25) + 3));
+    expect(d0 - arm.durability).toBe(Math.min(d0, Math.floor(getCardDef('cv_precise_cut').effects[0].amount * 1.25) + 3));
     expect(s.c.player.sharpness).toBe(2);
     // a non-Keen card neither benefits nor dulls
     const hp0 = e.hp;
     fresh(s);
     playCard(s.run, s.ch, hand(s, 'cv_mallet_tap'), e.uid);
-    expect(hp0 - e.hp).toBe(6);
+    expect(hp0 - e.hp).toBe(getCardDef('cv_mallet_tap').effects[0].amount);
     expect(s.c.player.sharpness).toBe(2);
   });
   it('Carve Mark is a part-scoped status bound to the PartInstance id; several parts can be marked; max 3', () => {
@@ -221,7 +221,7 @@ describe('Carver: Sharpness, Carve Marks, Precision Salvage', () => {
     const d0 = p2.durability;
     fresh(s); playCard(s.run, s.ch, hand(s, 'cv_mallet_tap'), e.uid, p2.pid);
     const weak = getCardDef('cv_mallet_tap').effects[0].type === p2.weak ? 1.25 : 1;
-    expect(d0 - p2.durability).toBe(Math.min(d0, Math.floor(6 * weak) + 4));
+    expect(d0 - p2.durability).toBe(Math.min(d0, Math.floor(getCardDef('cv_mallet_tap').effects[0].amount * weak) + 4));
     expect(partMarks(p3)).toBe(0);
   });
   it('Pristine stays conditional: marks alone give Intact; removal while Exposed and never Broken gives Pristine', () => {
@@ -396,3 +396,29 @@ describe('Art / audio asset references', () => {
 });
 
 import * as CHAR_RULES from '../../src/characters/characterRules.js';
+
+describe('Workshop economy: Convert and Satchel expansion help (not only work)', () => {
+  it('3 Damaged cloth -> 1 Intact unlocks a recipe that needs Intact; expanding 8 -> 12 lets in salvage a full Satchel refused', () => {
+    const run = createRun({ seed: 'P06-ECON', character: 'tailor', now: 1 });
+    const ctl = new GameController({ run, events: new EventBus() });
+    const ws = runTopology(run).rooms.find((r) => r.kind === 'workshop');
+    run.pose = { x: ws.x, y: ws.y, facing: 0 };
+    const W = (op, extra = {}) => ctl.dispatch(CMD.WORKSHOP, { op, ...extra });
+    expect(run.workshop.blueprints).toContain('bp_tl_silk_reel');
+    // 7 stacks; enough Damaged cloth for one conversion + the 8->12 expansion cost
+    expect(addBundleAtomic(run.inventory, [{ mat: 'cloth_damaged', qty: 5 }, { mat: 'wood_damaged', qty: 2 }, { mat: 'metal_damaged', qty: 1 }, { mat: 'stuffing_damaged', qty: 1 }, { mat: 'mechanism_damaged', qty: 1 }, { mat: 'wood_intact', qty: 1 }, { mat: 'metal_intact', qty: 1 }]).ok).toBe(true);
+    expect(WS.craftPreview(run, 'rc_tl_silk_reel').ok).toBe(false); // Damaged never satisfies an Intact line
+    expect(W('convert', { type: 'cloth', from: 'damaged' }).ok).toBe(true);
+    expect(WS.craftPreview(run, 'rc_tl_silk_reel').ok).toBe(true); // conversion made the recipe craftable
+    expect(inspect(run.inventory).free).toBe(0); // the new Intact stack filled the 8th slot
+    // salvage of a new kind does not fit a full 8-slot Satchel (no partial insert) ...
+    const full = { ...run.inventory, slots: run.inventory.slots.map((x) => (x ? { ...x } : x)) };
+    while (inspect(full).free > 0) addBundleAtomic(full, [{ mat: ['cloth_pristine', 'wood_pristine', 'metal_pristine'][inspect(full).free % 3], qty: 1 }]);
+    expect(addBundleAtomic(full, [{ mat: 'stuffing_intact', qty: 2 }]).ok).toBe(false);
+    // ... and fits after the expansion (paid with real materials)
+    expect(W('expand').ok).toBe(true);
+    expect(run.inventory.capacity).toBe(12);
+    expect(addBundleAtomic(run.inventory, [{ mat: 'stuffing_intact', qty: 2 }, { mat: 'cloth_pristine', qty: 1 }, { mat: 'wood_pristine', qty: 1 }]).ok).toBe(true);
+    expect(validateRun(run)).toEqual([]);
+  });
+});

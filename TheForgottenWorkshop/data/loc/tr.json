@@ -923,7 +923,7 @@
   "status.guardian_thread.name": "Koruyucu İplik",
   "status.guardian_thread.desc": "Turunun başında Dikiş Bebeğin her yığın için 3 Blok kazanır.",
   "status.flywheel.name": "Volan",
-  "status.flywheel.desc": "Turunun sonunda Mekanizma çalışıyorsa her yığın için 4 Blok kazan.",
+  "status.flywheel.desc": "Turunun sonunda Mekanizma çalışıyorsa her yığın için 3 Blok kazan.",
   "status.whetstone.name": "Bileği Taşı",
   "status.whetstone.desc": "Turunun başında her yığın için 1 Keskinlik kazan.",
   "mech.name": "Ana Mekanizma",

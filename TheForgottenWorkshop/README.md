@@ -3,21 +3,22 @@
 Ayg Forge · first-person dungeon crawler × roguelite deckbuilder × salvage/crafting RPG.
 Three.js/WebGL, JavaScript ES modules, Vite. Android-first, landscape, touch-first, offline.
 
-**Current build: Phase 04 — Storage Halls Complete & Balance Stabilization** (see `docs/PHASE_STATUS.json`).
-Phase 01 (3D dungeon foundation) + Phase 02 (turn-based card combat with the Tailor) + Phase 03 (drag-to-target
-cards, enemy parts, quality materials, Satchel, Material Cache) + Phase 04: the whole first biome is playable from
-the entrance to the boss — 8 normal enemies in 16 encounter templates, the **Toy Captain** elite (his defeat opens
-the Keeper's Gate), the two-phase **Grand Toy Keeper** boss with summoned support toys and four breakable parts,
-Safe Rooms, six events, a Workshop shell, 25 decor types and the **Storage Halls Complete** summary. Crafting,
-research, meta and the other biomes are later phases and are shown as explicitly locked in-game; nothing in this
-build fakes those systems.
+**Current build: Phase 06 — Three Artisans & Complete First Playable Edition (v0.6.0)** (see `docs/PHASE_STATUS.json`).
+Phases 01–05 (3D dungeon, card combat, drag-to-target with enemy parts and quality salvage, the complete Storage Halls
+with the Toy Captain and the two-phase Grand Toy Keeper, the Workshop crafting economy) + Phase 06: three playable
+artisans on one generic character architecture — the **Tailor** (Thread, Stitch Doll), the **Clockmaker** (Wind-Up,
+Program Queue, a Main Mechanism that can jam) and the **Carver** (Sharpness on Keen cards, Carve Marks on enemy parts,
+Precision Salvage) — 210 unique cards, 60 Blueprints and 30 modules, a character select screen and a per-character HUD.
+Storage Halls Complete is not the end of the game: the next biome is recorded but locked, and meta progression is a
+later phase. Nothing in this build fakes those systems.
 
 ## Play on a phone
 
-* **Offline single file:** copy `TheForgottenWorkshop_Phase04_Standalone.html` (latest phase) to the phone and
+* **Offline single file:** copy `TheForgottenWorkshop_Phase06_Standalone.html` (latest phase) to the phone and
   open it in Chrome (Files app → open with Chrome). No internet, no install.
 * **Any static host:** the same file works over HTTP (e.g. GitHub Pages). An HTTP origin gives
   browsers the most reliable save storage.
+* **New Expedition** opens the character select: pick the Tailor, the Clockmaker or the Carver (fixed for that run).
 * Turn the phone sideways. Left D-pad: ↑ forward one tile, ↓ step back, ↶/↷ turn 90°.
   Hold ↑ to keep walking. Right: **Interact** (glows when something is here) and **Satchel**.
   Tap the minimap for the full map, ‖ for pause/settings/export. Tap a visible doorway to walk/turn toward it.
@@ -29,7 +30,7 @@ build fakes those systems.
   (right button) shows 8 slots, filters, inspection, confirmed discard and pending loot. Chests in Material Cache
   rooms open with **Open**.
 * Safe Rooms (bed badge) heal 20 % of max HP once (disabled, and not used up, while you are at full HP). Event rooms
-  show an illustrated choice with exact costs/rewards; Workshops can be visited any time (crafting comes in Phase 05).
+  show an illustrated choice with exact costs/rewards; Workshops craft, upgrade and convert with your own salvage.
 * The Keeper's Gate stays sealed until you defeat the **Toy Captain** in the elite room. Beyond it the Grand Toy
   Keeper rings its bell for support toys, collects (Collection 0/6) and, below half HP, prepares *Perfect Order* —
   break the Making Core or the Collection Drawer to blunt it.

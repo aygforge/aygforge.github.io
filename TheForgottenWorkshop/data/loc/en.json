@@ -923,7 +923,7 @@
   "status.guardian_thread.name": "Guardian Thread",
   "status.guardian_thread.desc": "At the start of your turn, your Stitch Doll gains 3 Block per stack.",
   "status.flywheel.name": "Flywheel",
-  "status.flywheel.desc": "At the end of your turn, if the Mechanism is running, gain 4 Block per stack.",
+  "status.flywheel.desc": "At the end of your turn, if the Mechanism is running, gain 3 Block per stack.",
   "status.whetstone.name": "Whetstone",
   "status.whetstone.desc": "At the start of your turn, gain 1 Sharpness per stack.",
   "mech.name": "Main Mechanism",

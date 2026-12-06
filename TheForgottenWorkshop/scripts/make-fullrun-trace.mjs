@@ -13,6 +13,8 @@ const strategy = process.env.TFW_STRATEGY || 'body_rush';
 const outFile = process.env.TFW_TRACE_OUT || 'tests/output/fullrun_trace.json';
 const required = (process.env.TFW_REQUIRE || '').split(',').filter(Boolean);
 const prefix = process.env.TFW_SEED_PREFIX || 'RPL';
+const start = +(process.env.TFW_SEED_START || 0); // resume the deterministic search at a known seed (fewer bot runs)
+let tried = 0;
 await withViteNode(root, async (load) => {
   const { playFullRun } = await load('/tests/sim/fullRunBot.js');
   const { createRun } = await load('/src/core/runState.js');
@@ -36,9 +38,10 @@ await withViteNode(root, async (load) => {
     });
     return { run, seen };
   };
-  for (let i = 0; i < 400; i++) {
+  for (let i = start; i < start + 400; i++) {
     const seed = `${prefix}-${i}`;
     const r = playFullRun(seed, strategy);
+    tried++;
     if (!r.completed) continue;
     const { run, seen } = replay(seed, r.trace.commands);
     if (!run.ledgers.biomes.storage_halls) throw new Error(`trace for ${seed} does not reproduce the completion`);
@@ -47,7 +50,7 @@ await withViteNode(root, async (load) => {
     const out = { seed, strategy, commands: r.trace.commands, checkpoints: seen, summary: { hp: r.hp, deck: r.deck, combats: r.combats.map((c) => `${c.enc}:${c.result}`), steps: r.steps } };
     fs.mkdirSync(path.dirname(path.join(root, outFile)), { recursive: true });
     fs.writeFileSync(path.join(root, outFile), JSON.stringify(out));
-    console.log(JSON.stringify({ seed, strategy, commands: out.commands.length, checkpoints: seen, hp: r.hp }));
+    console.log(JSON.stringify({ seed, strategy, botRunsTried: tried, commands: out.commands.length, checkpoints: seen, hp: r.hp }));
     return;
   }
   throw new Error('no completing seed found');
