@@ -225,3 +225,26 @@ Diğer metin alanlarında (takım adı, kayıt içe/dışa aktarma) da aynı dav
 
 **Testler:** yeni `tests/kb-modal.js` (en + tr, 20/20; klavye, pencerenin kısaltılmasıyla taklit edildi), `tests/run-all.sh` tamamı geçti.
 Gerçek cihazda klavye davranışı telefonda doğrulanmalı.
+
+## v0.4.6 (versionCode 8) — "Devam et" sonrası takılma (kritik)
+
+**Bildirim:** "tried to continue but an error came up and it's not going back to my last state" — ekranda
+*A drawing error occurred: Cannot set properties of null (setting 'moving')*; oyun ana menüde donuk kalıyor, devam edilemiyor.
+
+**Sebep:** `go()` sahneyi değiştirince önce arayüzü kurar (`UI.onScene` → HUD + rehber), sonra sahnenin `enter()`'ını çağırır.
+v0.4.0'daki yeni rehberin "İskeleye git" / "Satış yerine git" adımları (1–6), hedef ok yönü için Kasaba'daki karakterin konumunu
+(`Game.scene.p.x`) okuyordu. Uygulama yeniden açılıp "Devam et"e basıldığında Kasaba'ya o oturumda henüz girilmediği için `p = null`
+→ arayüz kurulumu hata veriyor, `enter()` hiç çalışmıyor, karakter kurulmuyor ve sonraki her karede `update()` aynı hatayı veriyordu
+(ekran son başarılı kareyi, yani menüyü gösterip donuyor). Oyun içi geçişlerde `p` önceki girişten kaldığı için görünmüyordu;
+yalnızca **rehberi bitirmeden uygulamayı kapatıp Kasaba'dan devam eden** oyuncular etkileniyordu. Kayıtlar bozulmadı.
+
+**Düzeltme (`13_v5_polish.js` › 10b):**
+1. Rehber, karakter yokken hedef aramaz.
+2. Arayüz kurulumu herhangi bir nedenle hata verse de sahnenin `enter()`'ı mutlaka çalışır, arayüz ardından yeniden kurulur.
+3. Kasaba/Ev karakteri yoksa sahne kendini yeniden kurar (kayıt değişmez).
+
+Güncelleme sonrası etkilenen oyuncular kayıtlarından kaldıkları yerden devam eder.
+
+**Testler:** yeni `tests/continue-save.js` — kaydet → sayfayı yeniden aç → "Devam et", rehberin her adımı (0–8 + atlanmış) × Kasaba/Ev/İskele
+= 30 durum hatasız; ayrıca arayüz hatası ve kayıp karakter onarımı. Düzeltme öncesi kodda 6 durum hatayı birebir üretiyordu.
+`tests/run-all.sh` tamamı geçti.

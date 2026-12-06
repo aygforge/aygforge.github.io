@@ -14,5 +14,6 @@ step "Faz 4 akışı (rehber, hareket, adlar)" node tests/v5-flow.js
 step "titreşim + konum etiketi"     node tests/haptics.js
 step "arka plan dönüşü + yürüme bırakma" node tests/resume-hold.js
 step "pencere ✕ + ekran klavyesi" node tests/kb-modal.js
+step "Devam et (kayıttan açılış)" node tests/continue-save.js
 step "performans"                node tests/perf.js --runs 3
 exit $rc

@@ -43,12 +43,14 @@
   "pages": 9,
   "qa": "139/139",
   "bad": [],
-  "hits": 156,
+  "hits": 155,
   "errors": []
  },
  "offlineAfterLoad": {
   "scene": "BoatFishing",
   "assets": true,
-  "errors": []
+  "errors": [
+   "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  ]
  }
 }

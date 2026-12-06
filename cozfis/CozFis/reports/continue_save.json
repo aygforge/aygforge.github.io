@@ -1,0 +1,28 @@
+{
+ "checks": {
+  "kaydet → yeniden aç → \"Devam et\": rehberin her adımı × Kasaba/Ev/İskele (30 durum) hatasız; karakter, HUD ve alt çubuk kurulur": {
+   "ok": true,
+   "info": []
+  },
+  "arayüz kurulumu (HUD) hata verse de sahne kurulur, HUD sonra yeniden çizilir, çizim hatası yok": {
+   "ok": true,
+   "info": {
+    "thrown": null,
+    "hasP": true,
+    "drawErr": false,
+    "hud": true,
+    "errs": []
+   }
+  },
+  "Kasaba/Ev karakteri yoksa sahne kendini yeniden kurar (çizim hatası yok)": {
+   "ok": true,
+   "info": {
+    "Town": true,
+    "Home": true,
+    "drawErr": false
+   }
+  }
+ },
+ "arrow": true,
+ "pass": true
+}

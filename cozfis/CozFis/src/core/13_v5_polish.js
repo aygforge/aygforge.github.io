@@ -322,7 +322,7 @@ const V5 = (() => {
   const caught = () => totalCatches() - ((S.tutorial.v5 && S.tutorial.v5.base && S.tutorial.v5.base.c) || 0);
   const sold = () => S.stats.totalSales - ((S.tutorial.v5 && S.tutorial.v5.base && S.tutorial.v5.base.s) || 0);
   const door = id => TOWN_DOORS.find(d => d.id === id);
-  const towards = id => { const d = door(id), sc = Game.scene; if (!d || Game.sceneName !== 'Town') return null; if (sc.near && sc.near.id === id) return '#bottom [data-a=interact]'; return d.x < sc.p.x ? '#bottom [data-hold="-1"]' : '#bottom [data-hold="1"]'; };
+  const towards = id => { const d = door(id), sc = Game.scene; if (!d || Game.sceneName !== 'Town' || !sc || !sc.p) return null; /* v0.4.6: p yokken (sahneye girilmeden) de çağrılabilir */ if (sc.near && sc.near.id === id) return '#bottom [data-a=interact]'; return d.x < sc.p.x ? '#bottom [data-hold="-1"]' : '#bottom [data-hold="1"]'; };
   const fishingText = () => FIGHT.includes(Fishing.phase) ? _t('v5.tut.reel') : FISH_ACTIVE.includes(Fishing.phase) ? _t('v5.tut.bite') : (S.tutorial.v5.tries ? _t('v5.tut.recast', [_t('ui.olta_at')]) : _t('v5.tut.cast', [_t('ui.olta_at')]));
   const STEPS = [
     { id: 'walk', text: () => _t('v5.tut.walk'), target: () => Game.sceneName === 'Town' ? '#bottom .bl [data-hold]' : null, done: t => t.walked >= 60 || caught() > 0 },
@@ -362,7 +362,7 @@ const V5 = (() => {
     _lastPh: null,
     tick() { try { if (!S || !Game.scene) { Tut.render(); return; } const t = Tut.st(); const ph = Fishing.phase; if (t && FISH_ACTIVE.includes(ph) && !FISH_ACTIVE.includes(Tut._lastPh)) t.tries = (t.tries || 0) + 1; Tut._lastPh = ph; Tut.advance(); Tut.render(); } catch (e) { console.warn('[rehber]', e); } }
   };
-  UI.objective = function () { Tut.render(); };
+  UI.objective = function () { try { Tut.render(); } catch (e) { console.warn('[rehber]', e); } };
   UI.A.v5VibTest = async function () {
     const el = () => document.getElementById('v5vibinfo'); const ok = Haptic.fire('catch', true); await new Promise(r => setTimeout(r, 250));
     const i = await Haptic.info(); const msg = [];
@@ -382,6 +382,31 @@ const V5 = (() => {
       r.html = r.html.replace(/(<label[^>]*>(?:(?!<\/label>)[\s\S])*data-set="?vibrate"?[\s\S]*?<\/label>)/, `$1<div class="btns left v5vib"><button class="btn sm" data-a="v5VibTest">${esc(_t('v5.vib.test'))}</button></div><div id="v5vibinfo" class="v5vibinfo"></div>`);
       return r; }; }
   setInterval(() => { Tut.tick(); Loc.show(); }, 200);
+
+  /* ---------------- 10b. sahne geçişi sağlamlığı (v0.4.6) ----------------
+     Hata: "A drawing error occurred: Cannot set properties of null (setting 'moving')" — oyun "Devam et" ile açılınca sürekli.
+     Sebep: go() sahneyi değiştirip ÖNCE arayüzü kurar (UI.onScene → HUD + rehber), SONRA sahnenin enter()'ını çağırır. Rehber
+     "iskeleye / satış yerine git" adımındayken hedef ok yönü için Kasaba'daki karakterin konumunu (sc.p.x) okuyordu; uygulama
+     yeni açıldığında Kasaba'ya henüz girilmediği için p = null → onScene hata verip enter() hiç çalışmıyor, karakter yok kalıyor ve
+     her karede update() aynı hatayı veriyordu (ekran menüde donuk kalır). Rehberin ortasında oyunu kapatan herkes etkileniyordu.
+     Düzeltme: (1) rehber p yokken hedef aramaz, (2) arayüz kurulumu hata verse de enter() mutlaka çalışır ve arayüz sonra
+     yeniden kurulur, (3) Kasaba/Ev karakteri herhangi bir nedenle yoksa sahne kendini yeniden kurar (kayıt değişmez). */
+  {
+    const _os = UI.onScene;
+    UI.onScene = function (name) { try { return _os.call(this, name); } catch (e) { console.error('[onScene]', name, e); this._onSceneErr = name; } };
+    const _g = go;
+    go = function (name, params) {
+      UI._onSceneErr = null; const r = _g(name, params);
+      if (UI._onSceneErr === name) { UI._onSceneErr = null; try { UI.refresh(); } catch (e) { console.error('[onScene/refresh]', e); } }
+      return r;
+    };
+    for (const n of ['Town', 'Home']) {
+      const sc = Game.scenes[n]; const heal = () => { if (!sc.p && Game.scene === sc) { console.warn('[sahne] ' + n + ' karakteri yoktu, yeniden kuruluyor'); sc.enter({}); } };
+      const _u = sc.update, _r = sc.render;
+      sc.update = function (...a) { heal(); return _u.apply(this, a); };
+      sc.render = function (...a) { heal(); return _r.apply(this, a); };
+    }
+  }
 
   /* ---------------- 11. arka plandan dönünce karanlık ekran ----------------
      Android WebView, uygulama arka plandayken GPU'daki canvas içeriklerini atabilir. Ana döngü her karede çizmeye devam eder
