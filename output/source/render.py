@@ -7,8 +7,18 @@ from scenes import *
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OFF = 1.80  # leading silence trimmed from the narration
-DUR = 127.0
+OFF = 0.0  # narration used untrimmed: video time == narration time
+OLD_DUR = 127.0
+DUR = 128.8
+_old = json.load(open(os.path.join(HERE, 'old_starts.json')))
+_new = [a for a, b, s in json.load(open(os.path.join(HERE, 'timing.json')))]
+WARP_NEW = [0.0] + _new[1:] + [123.6, DUR]
+WARP_OLD = [0.0] + _old[1:] + [121.8, OLD_DUR]
+
+
+def to_old(t):
+    return float(np.interp(t, WARP_NEW, WARP_OLD))
+
 
 # ------------------------------------------------------------------ captions
 timing = json.load(open(os.path.join(HERE, 'timing.json')))
@@ -17,7 +27,7 @@ CAPS = [(a - OFF, b - OFF, s) for a, b, s in timing]
 
 def cap_window(i):
     a, b, s = CAPS[i]
-    nxt = CAPS[i + 1][0] if i + 1 < len(CAPS) else 122.3
+    nxt = CAPS[i + 1][0] if i + 1 < len(CAPS) else 124.1
     end = min(nxt - 0.08, b + 0.9)
     return a - 0.06, end
 
@@ -82,7 +92,7 @@ def draw_caption(c, t):
 
 
 def draw_final_title(c, t, a, b):
-    out = 1 - seg(t, 122.0, 122.4)
+    out = 1 - seg(t, 123.75, 124.1)
     f1 = skia.Font(TF_REG, 84)
     f2 = skia.Font(TF_BOLD, 100)
     l1, l2 = 'İnanması güç ama', 'bu gerçekten yaşandı.'
@@ -211,7 +221,7 @@ TL = [
     (117.6, 122.55, lambda p, t: sc_end(p, t, 117.6)),
     (122.3, 123.75, lambda p, t: sc_portrait_push(p, t, 122.3)),
     (123.45, 125.55, lambda p, t: photo_card(p, t, 123.45, *PHOTOS[0])),
-    (125.25, DUR + 0.1, lambda p, t: photo_card(p, t, 125.25, *PHOTOS[1])),
+    (125.25, OLD_DUR + 0.1, lambda p, t: photo_card(p, t, 125.25, *PHOTOS[1])),
 ]
 
 
@@ -229,6 +239,8 @@ def render_frame(t):
     surf = skia.Surface(W, H)
     c = surf.getCanvas()
     c.clear(C('cream'))
+    tn = t
+    t = to_old(tn)
     p = Pen(c, t)
     active = [(a, b, f) for a, b, f in TL if a <= t < b]
     for i, (a, b, f) in enumerate(active):
@@ -243,10 +255,10 @@ def render_frame(t):
     # top cream band for captions
     band = 1.0
     p.gradient_rect(0, 0, W, 600, [C('cream', 235), C('cream', 200), C('cream', 0)], [0, 0.55, 1], alpha=band)
-    draw_caption(c, t)
+    draw_caption(c, tn)
     draw_watermark(c)
     # final fade out
-    fo = seg(t, DUR - 0.6, DUR)
+    fo = seg(tn, DUR - 0.6, DUR)
     if fo > 0:
         p.wash('cream', fo)
     arr = surf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., :3].astype(np.float32)

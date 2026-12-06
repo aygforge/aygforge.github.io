@@ -2,8 +2,13 @@ import numpy as np, subprocess, os
 from scipy.signal import butter, sosfilt
 HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000
-OFF = 1.80
-DUR = 127.0
+OFF = 0.0
+import json
+DUR = 128.8
+_old = json.load(open(os.path.join(HERE, 'old_starts.json')))
+_new = [x[0] for x in json.load(open(os.path.join(HERE, 'timing.json')))]
+def g(t):  # old scene time -> new video time
+    return float(np.interp(t, [0.0] + _old[1:] + [121.8, 127.0], [0.0] + _new[1:] + [123.6, DUR]))
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
 
@@ -20,7 +25,7 @@ def rms(x):
 
 def env(points, n=N):
     ts = np.arange(n) / SR
-    pt = np.array([p[0] for p in points]); pv = np.array([p[1] for p in points])
+    pt = np.array([g(p[0]) for p in points]); pv = np.array([p[1] for p in points])
     return np.interp(ts, pt, pv).astype(np.float32)
 
 
@@ -33,7 +38,7 @@ def lp(x, f, order=2):
 
 
 def place(buf, sig, t):
-    i = int(t * SR)
+    i = int(g(t) * SR)
     j = min(len(buf), i + len(sig))
     if j > i:
         buf[i:j] += sig[:j - i]
@@ -51,9 +56,9 @@ mus = load(os.path.join(HERE, 'music.mp3'), 2)
 def mseg(m0, v0, v1):
     a = int(m0 * SR); return mus[a:a + int((v1 - v0) * SR)]
 music = np.zeros((N, 2), np.float32)
-xa, xb = 103.75, 105.25  # crossfade window (video time)
+xa, xb = g(103.75), g(103.75) + 1.5  # crossfade window (video time)
 A = mseg(1.5, 0, xb); music[:len(A)] += A * np.concatenate([np.ones(int(xa * SR)), np.linspace(1, 0, len(A) - int(xa * SR))])[:, None] ** 0.5
-B = mseg(xa - 20.5, xa, DUR)
+B = mseg(83.25, xa, DUR)
 fadein = np.ones(len(B)); k = int((xb - xa) * SR); fadein[:k] = np.linspace(0, 1, k)
 music[int(xa * SR):int(xa * SR) + len(B)] += B * (fadein[:, None] ** 0.5)
 music /= rms(music)
