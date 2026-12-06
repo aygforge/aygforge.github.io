@@ -1139,6 +1139,8 @@ async function handSettled(page, timeout = 6000) {
 const domHash = async (page) => stable(await combatOf(page));
 const previewText = (page) => page.evaluate(() => { const el = document.querySelector('[data-testid=damage-preview]'); return el && !el.classList.contains('hidden') ? el.innerText : null; });
 const minusNums = (txt) => [...(txt || '').matchAll(/[−-](\d+)/g)].map((m) => +m[1]);
+/** Loss shown by the (Phase 05 smart) preview: the first "before → after" pair (HP or durability); older "−N" form as fallback. */
+const previewLoss = (txt) => { const m = (txt || '').match(/(\d+)\s*→\s*(\d+)/); return m ? +m[1] - +m[2] : minusNums(txt)[0]; };
 async function tapInteract(page) { await page.tap('[data-testid=btn-interact]'); await page.waitForTimeout(120); }
 
 let p3;
@@ -1164,7 +1166,7 @@ await run('P03 drag targeting: curved arrow to a PART, damage preview == resolut
   check(g0.arrow !== null, 'targeting arrow drawn from the card', g0.arrow);
   evidence.p3_dragStart = await shot(page, 'p3_01_drag_start');
   for (let i = 1; i <= 10; i++) { await touch(page, 'touchMove', [{ x: from.x + 4 + ((to.x - from.x - 4) * i) / 10, y: from.y - 30 + ((to.y - from.y + 30) * i) / 10 }]); await page.waitForTimeout(16); }
-  await page.waitForTimeout(120);
+  await settleAt(page, to);
   const g1 = await gst(page);
   check(g1.gesture === 'ValidTarget' && g1.arrow?.state === 'valid', 'arrow snaps to the part: ValidTarget', g1);
   const pv = await previewText(page);
@@ -1179,7 +1181,7 @@ await run('P03 drag targeting: curved arrow to a PART, damage preview == resolut
   await presenterIdle(page);
   const after = await combatOf(page);
   const p0 = before.parts.find((p) => p.pid === part.pid), p1 = after.parts.find((p) => p.pid === part.pid);
-  const predicted = minusNums(pv)[0];
+  const predicted = previewLoss(pv);
   check(p0.durability - p1.durability === predicted, 'part durability loss == previewed value (same rules, no RNG)', { predicted, real: p0.durability - p1.durability });
   check(after.enemies[0].hp === before.enemies[0].hp && after.enemies[0].block === before.enemies[0].block, 'part hit does not touch body HP / Block');
   check(after.player.energy === before.player.energy - 1 && !after.hand.some((h) => h.uid === snip.uid), 'exactly one card paid and moved', { e0: before.player.energy, e1: after.player.energy });
@@ -1196,7 +1198,7 @@ await run('P03 drag to BODY, self card to play zone, invalid target cancel, empt
   if (body) {
     const from = await cardGrip(page, body.uid), to = await dropPoint(page, body, e.uid, null);
     await touchDrag(page, from, to, { steps: 10, release: false });
-    await page.waitForTimeout(120);
+    await settleAt(page, to);
     const g = await gst(page);
     check(g.gesture === 'ValidTarget', 'body target valid', g.gesture);
     const pv = await previewText(page);
@@ -1206,7 +1208,7 @@ await run('P03 drag to BODY, self card to play zone, invalid target cancel, empt
     await presenterIdle(page);
     const b1 = await combatOf(page);
     const e0 = b0.enemies.find((x) => x.uid === e.uid), e1 = b1.enemies.find((x) => x.uid === e.uid);
-    check(e0.hp - e1.hp === (minusNums(pv)[0] || 0), 'body HP loss == preview', { pv, loss: e0.hp - e1.hp });
+    check(e0.hp - e1.hp === (previewLoss(pv) || 0), 'body HP loss == preview', { pv, loss: e0.hp - e1.hp });
     check(JSON.stringify(b0.parts.map((p) => p.durability)) === JSON.stringify(b1.parts.map((p) => p.durability)), 'body hit leaves part durability untouched');
   }
   c = await combatOf(page);
@@ -1911,7 +1913,7 @@ await run('P04 Grand Toy Keeper: arena + supports, part drag (preview == result)
     const from = await cardGrip(page, card.uid);
     const to = await dropPoint(page, card, k.uid, part.pid);
     await touchDrag(page, from, to, { steps: 12, release: false });
-    await page.waitForTimeout(150);
+    await settleAt(page, to);
     const g = await gst(page);
     check(g.gesture === 'ValidTarget', 'arrow snaps to the Keeper part', g.gesture);
     const pv = await previewText(page);
@@ -1922,7 +1924,7 @@ await run('P04 Grand Toy Keeper: arena + supports, part drag (preview == result)
     await presenterIdle(page);
     const after = await combatOf(page);
     const d0 = before.parts.find((p) => p.pid === part.pid), d1 = after.parts.find((p) => p.pid === part.pid);
-    check(d0.durability - d1.durability === minusNums(pv)[0], 'Keeper part durability loss == previewed value', { pv, real: d0.durability - d1.durability });
+    check(d0.durability - d1.durability === previewLoss(pv), 'Keeper part durability loss == previewed value', { pv, real: d0.durability - d1.durability });
   }
   // invalid: release over empty space -> cancelled, nothing changes
   const c2 = await combatOf(page);
