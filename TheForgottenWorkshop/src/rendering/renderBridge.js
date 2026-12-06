@@ -12,6 +12,11 @@ const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 const easeIn = (t) => t * t;
 const linear = (t) => t;
+// Phase 05 traversal: accel/decel curves whose end/start speed equals the linear cruise speed, so a
+// held walk is accelerate -> cruise -> decelerate without a velocity seam between tiles.
+const accelIn = (t) => t * t * (2 - t);
+const decelOut = (t) => 1 - accelIn(1 - t);
+const EASES = { in: accelIn, out: decelOut, linear, inOut: easeInOut };
 
 export class RenderBridge {
   constructor({ container, profile, content, onFatal }) {
@@ -63,6 +68,8 @@ export class RenderBridge {
     this.playerLight = new THREE.PointLight(pal.playerLight, 4.2, 10, 1.4);
     this.playerLight.position.set(0.25, -0.15, -0.6);
     this.camera.add(this.playerLight);
+    // Phase 05 environmental identity: lighting mood blends toward the current room kind's ambience
+    this.amb = { base: { fog: new THREE.Color(pal.fog), lantern: new THREE.Color(pal.lantern), hemi: 2.1 }, cur: { lamp: new THREE.Color(pal.lantern), lampScale: 1, hemiScale: 1, fog: new THREE.Color(pal.fog) }, goal: null, kind: null };
     this.lampPool = [];
     for (let i = 0; i < this.profile.pointLights; i++) {
       const l = new THREE.PointLight(pal.lantern, 0, 7.5, 1.7);
@@ -146,17 +153,29 @@ export class RenderBridge {
   #dur(base) { return base / (this.settings.animSpeed || 1); }
 
   /** Animate a committed move. chained=true removes ease-in for smooth hold-to-walk. */
-  animateMove(from, to, { chained = false, backwards = false } = {}) {
-    const a = tileCenter(from.x, from.y);
+  animateMove(from, to, { chained = false, backwards = false, profile = null } = {}) {
     const b = tileCenter(to.x, to.y);
     this.pose = { ...to };
+    // profile: 'in' (accelerate) | 'linear' (cruise) | 'out' (decelerate) | 'inOut' (single step)
+    const prof = profile || (chained ? 'out' : 'inOut');
+    const base = backwards ? 0.5 : prof === 'linear' ? 0.36 : prof === 'inOut' ? 0.44 : 0.42;
     this.tween = {
-      kind: 'move', t: 0, dur: this.#dur(backwards ? 0.5 : 0.44),
+      kind: 'move', t: 0, dur: this.#dur(base),
       from: { x: this.view.x, z: this.view.z, yaw: this.view.yaw }, to: { x: b.x, z: b.z, yaw: this.view.yaw },
-      ease: chained ? easeOut : easeInOut, chained, backwards, startedAt: performance.now(),
+      ease: EASES[prof] || easeInOut, profile: prof, chained, backwards, startedAt: performance.now(),
     };
     this.#assignLamps(false);
     this.#trace('move', { from, to });
+  }
+
+  /** Finger released mid-cruise: re-time the rest of the step as a deceleration (no position jump). */
+  settleMove() {
+    const tw = this.tween;
+    if (!tw || tw.kind !== 'move' || tw.combat || (tw.profile !== 'linear' && tw.profile !== 'in')) return false;
+    const left = Math.max(0.05, tw.dur * (1 - tw.t));
+    tw.from = { x: this.view.x, z: this.view.z, yaw: this.view.yaw };
+    tw.t = 0; tw.dur = left * 1.6; tw.ease = decelOut; tw.profile = 'out'; tw.settled = true;
+    return true;
   }
 
   animateTurn(from, to, delta) {
@@ -258,11 +277,15 @@ export class RenderBridge {
         this.walkPhase += dt / tw.dur;
       } else if (tw.kind === 'turn') {
         this.view.yaw = tw.from.yaw + (tw.to.yaw - tw.from.yaw) * k;
+        // physical turn: the body pivots on its feet, so the eye swings a little back and dips
+        this.view.pivot = rm ? 0 : Math.sin(tw.t * Math.PI) * 0.11;
+        this.view.dip = rm ? 0 : Math.sin(tw.t * Math.PI) * 0.035;
       } else if (tw.kind === 'bump') {
         this.view.nudge = rm ? 0 : Math.sin(tw.t * Math.PI) * 0.14;
       }
       if (tw.t >= 1) this.#finishTween();
     }
+    if (!tw || tw.kind !== 'turn') { this.view.pivot = (this.view.pivot || 0) * Math.max(0, 1 - dt * 10); this.view.dip = (this.view.dip || 0) * Math.max(0, 1 - dt * 10); }
     // head bob / sway / fov kick are pure offsets
     const targetBob = moving && !rm ? Math.abs(Math.sin(this.walkPhase * Math.PI)) : 0;
     this.view.bob += (targetBob - this.view.bob) * Math.min(1, dt * 14);
@@ -288,7 +311,8 @@ export class RenderBridge {
     const v = this.view;
     const fwd = new THREE.Vector3(-Math.sin(v.yaw), 0, -Math.cos(v.yaw));
     const shake = this.shakeT > 0 && this.settings.screenShake && !this.settings.reducedMotion ? Math.sin(performance.now() / 18) * this.shakeT * 0.035 : 0;
-    this.camera.position.set(v.x + fwd.x * v.nudge + shake, v.eye + v.bob * 0.05 - 0.02, v.z + fwd.z * v.nudge);
+    const back = v.nudge - (v.pivot || 0);
+    this.camera.position.set(v.x + fwd.x * back + shake, v.eye + v.bob * 0.05 - 0.02 - (v.dip || 0), v.z + fwd.z * back);
     const drift = this.idleDrift && !this.settings.reducedMotion ? Math.sin(performance.now() / 6500) * 0.32 : 0;
     this.camera.rotation.set(v.pitch + v.bob * 0.006, v.yaw + drift, v.sway * 0.03 + shake * 0.3);
     const fov = this.baseFov + v.fovKick;
@@ -314,6 +338,7 @@ export class RenderBridge {
   // ------------------------------------------------------------------ lamps
   #assignLamps(instant) {
     if (!this.world || !this.pose) return;
+    this.#setAmbience(instant);
     const c = tileCenter(this.pose.x, this.pose.y);
     const ahead = c.clone().addScaledVector(dirVec(this.pose.facing), 2);
     const anchors = [...this.world.lightAnchors].sort((p, q) => p.distanceToSquared(ahead) - q.distanceToSquared(ahead)).slice(0, this.lampPool.length);
@@ -333,7 +358,35 @@ export class RenderBridge {
     }
   }
 
+  /** Target the lighting mood of the room kind at the current pose (data: room_kinds.json ambience). */
+  #setAmbience(instant = false) {
+    if (!this.pose || !this.topology || !this.amb) return;
+    const room = this.topology.rooms.find((r) => r.x === this.pose.x && r.y === this.pose.y);
+    const kind = room?.kind || 'corridor';
+    const def = this.content.roomKinds?.[kind]?.ambience || this.content.roomKinds?.corridor?.ambience;
+    if (!def) return;
+    this.amb.kind = kind;
+    this.amb.goal = { lamp: new THREE.Color(def.lamp), lampScale: def.lampScale, hemiScale: def.hemiScale, fog: this.amb.base.fog.clone().lerp(new THREE.Color(def.fogTint), def.fogMix) };
+    if (instant) { const c = this.amb.cur, g = this.amb.goal; c.lamp.copy(g.lamp); c.fog.copy(g.fog); c.lampScale = g.lampScale; c.hemiScale = g.hemiScale; this.#applyAmbience(); }
+  }
+
+  #applyAmbience() {
+    const c = this.amb.cur;
+    for (const l of this.lampPool) l.color.copy(c.lamp);
+    this.hemi.intensity = this.amb.base.hemi * c.hemiScale * (this.combatHemi || 1);
+    this.scene.fog.color.copy(c.fog);
+    this.scene.background.copy(c.fog);
+  }
+
+  ambienceProbe() { return this.amb ? { kind: this.amb.kind, lampScale: +this.amb.cur.lampScale.toFixed(3), hemiScale: +this.amb.cur.hemiScale.toFixed(3), lamp: `#${this.amb.cur.lamp.getHexString()}`, fog: `#${this.amb.cur.fog.getHexString()}` } : null; }
+
   #updateLamps(dt) {
+    if (this.amb?.goal) {
+      const c = this.amb.cur, g = this.amb.goal, k = Math.min(1, dt * 1.6);
+      c.lamp.lerp(g.lamp, k); c.fog.lerp(g.fog, k);
+      c.lampScale += (g.lampScale - c.lampScale) * k; c.hemiScale += (g.hemiScale - c.hemiScale) * k;
+      this.#applyAmbience();
+    }
     const flicker = this.settings.reducedFlashes ? 0 : 1;
     const t = performance.now() / 1000;
     for (const [i, l] of this.lampPool.entries()) {
@@ -343,7 +396,7 @@ export class RenderBridge {
         l.position.copy(l.userData.anchor);
         l.userData.target = 1;
       }
-      const goal = l.userData.target * (5 + flicker * (Math.sin(t * 7.3 + i * 2) * 0.35 + Math.sin(t * 13.1 + i) * 0.2));
+      const goal = l.userData.target * (this.amb?.cur.lampScale || 1) * (5 + flicker * (Math.sin(t * 7.3 + i * 2) * 0.35 + Math.sin(t * 13.1 + i) * 0.2));
       l.intensity += (goal - l.intensity) * Math.min(1, dt * 5);
     }
   }

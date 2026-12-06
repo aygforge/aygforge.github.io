@@ -623,3 +623,12 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .part-region.visible::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid rgba(190,230,255,0.85); background: rgba(120,190,255,0.25); }
 .part-region.hover::after { border-color: #fff; width: 18px; height: 18px; margin: -9px 0 0 -9px; }
 .part-region.valid::after { border-color: #ffd860; background: rgba(255,216,96,0.5); }
+
+/* Phase 05 · C: hold-to-walk stop cue + route reasons */
+.walk-cue { position: absolute; left: 50%; bottom: calc(max(8px, var(--safe-b, 0px)) + 112px); transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: center; max-width: min(92vw, 520px); padding: 6px 12px; font-size: 13px; pointer-events: none; z-index: 4; animation: walkcue-in .18s ease-out; }
+.walk-cue b { color: var(--gold, #f2c46d); font-weight: 700; }
+.walk-cue .route { font-size: 12px; opacity: .92; white-space: nowrap; }
+.walk-cue .r-enemy { color: #ff9a7a; } .walk-cue .r-gate { color: #c9b0ff; } .walk-cue .r-workshop, .walk-cue .r-safe, .walk-cue .r-cache { color: #ffe0a0; } .walk-cue .r-visited, .walk-cue .r-cleared { opacity: .6; }
+@keyframes walkcue-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-height: 420px) { .walk-cue { bottom: 96px; font-size: 12px; padding: 4px 10px; } }
+@media (prefers-reduced-motion: reduce) { .walk-cue { animation: none; } }

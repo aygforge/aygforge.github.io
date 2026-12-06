@@ -38,6 +38,7 @@ import { getProduct, getModule, getBlueprint, getRecipe } from '../workshop/work
 import { trackingStatus, craftPreview, partGuidance, consumableUse } from '../workshop/workshopService.js';
 import { showTechnicalSeed } from './visibility.js';
 import { SalvageCoach, shouldStartTutorial, salvageGuideBody, TUTORIAL_ID } from '../ui/salvageTutorial.js';
+import { walkStopReason, stepProfile, routeHints } from '../dungeon/walkGuard.js';
 const WS_trackedReady = (run) => !!trackingStatus(run)?.craftable;
 import { fmtTime } from '../ui/format.js';
 import { completionSummary } from './commands.js';
@@ -710,7 +711,19 @@ export class App {
     this.chain = false;
     this.router.send(cmd);
   }
-  holdEnd(cmd) { if (this.held === cmd) this.held = null; }
+  holdEnd(cmd) {
+    if (this.held !== cmd) return;
+    this.held = null;
+    // released mid-cruise: the current step decelerates into the tile instead of stopping dead
+    if (this.state === 'exploration') this.renderer.settleMove?.();
+  }
+
+  /** Phase 05 · C: evaluate the hold-to-walk guard for the pose the domain just committed. */
+  #walkGuard(backwards) {
+    const c = this.controller;
+    if (!c.run || !c.grid) return null;
+    return walkStopReason(c.grid, c.run, { held: !!this.held, modal: !this.router.isTop('exploration'), backwards });
+  }
 
   #onMotionEnd(tw) {
     if (tw.combat === 'enter' && this.pendingStart) {
@@ -721,7 +734,16 @@ export class App {
     }
     if (this.state !== 'exploration') return;
     this.#refreshHud();
-    if (this.held && REPEATABLE.has(this.held) && tw.kind === 'move' && this.router.isTop('exploration')) {
+    if (this.held && REPEATABLE.has(this.held) && tw.kind === 'move' && !tw.combat) {
+      // re-check at the end of the step too: a modal may have opened, or the guard fired on landing
+      const stop = this.walkStop || this.#walkGuard(this.held === CMD.BACK);
+      this.walkStop = null;
+      if (stop) {
+        this.held = null;
+        this.lastWalkStop = { reason: stop.reason, at: { ...this.controller.run.pose } };
+        if (stop.reason !== 'modal') { this.hud.walkCue(stop, routeHints(this.controller.grid, this.controller.run)); this.audio.play('ui_tap'); }
+        return;
+      }
       this.chain = true;
       this.router.send(this.held);
       this.chain = false;
@@ -785,7 +807,11 @@ export class App {
     ev.on('*', ({ type, payload }) => this.#logEvent(type, summarize(payload)));
     ev.on('pose:moved', (e) => {
       if (e.combat) { this.held = null; this.combatIntro = true; this.renderer.animateCombatEntry(e.from, e.to); this.audio.play('step_wood'); return; }
-      this.renderer.animateMove(e.from, e.to, { chained: this.chain, backwards: e.kind === 'back' });
+      const holding = !!this.held && REPEATABLE.has(this.held);
+      this.walkStop = holding ? this.#walkGuard(e.kind === 'back') : null;
+      if (holding && !this.chain) this.hud.hideWalkCue();
+      const profile = holding ? stepProfile({ chained: this.chain, willStop: !!this.walkStop }) : 'inOut';
+      this.renderer.animateMove(e.from, e.to, { chained: this.chain, backwards: e.kind === 'back', profile });
       this.audio.play(e.kind === 'back' ? 'step_back' : 'step_wood');
     });
     ev.on('pose:turned', (e) => { this.renderer.animateTurn(e.from, e.to, e.delta); this.audio.play('turn_swish'); });
@@ -1220,6 +1246,9 @@ export class App {
         partRects: () => app.combatHud.probe().regions,
         bodyPoint: (uid) => app.combatHud.bodyPoint(uid),
         stageTargeting: () => app.renderer.stage.targetingProbe(),
+        ambience: () => app.renderer.ambienceProbe(),
+        walk: () => ({ held: app.held, lastStop: app.lastWalkStop || null, cue: (() => { const el = document.querySelector('[data-testid=walk-stop]'); return el && !el.classList.contains('hidden') ? { reason: el.dataset.reason, routes: [...el.querySelectorAll('.route')].map((r) => ({ rel: r.dataset.testid.slice(6), what: r.dataset.what })) } : null; })() }),
+        assetManifest: () => { const m = app.renderer.assets.metadata(); return { version: m.version, count: m.count, kinds: m.entries.reduce((o, e) => ((o[e.kind] = (o[e.kind] || 0) + 1), o), {}) }; },
         teleport: (x, y, facing) => { const run = app.controller.run; run.pose = { x, y, facing }; app.renderer.snapTo?.(run.pose); app.#refreshHud(); return true; },
       });
     }

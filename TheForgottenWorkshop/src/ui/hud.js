@@ -70,7 +70,9 @@ export class ExplorationHud {
     this.promptSub = h('div', { class: 's' });
     this.prompt = h('div', { class: 'plate room-prompt hidden', 'data-testid': 'room-prompt' }, this.promptIcon, h('div', {}, this.promptTitle, this.promptSub));
     this.toasts = h('div', { class: 'toasts', 'aria-live': 'polite' });
-    this.root = h('div', { class: 'hud', 'data-testid': 'hud' }, top, this.trackedEl, this.dpad, this.actions, this.prompt, this.toasts);
+    // Phase 05 hold-to-walk stop cue + route reasons (why the walk stopped, what each exit leads to)
+    this.walkCueEl = h('div', { class: 'plate walk-cue hidden', 'data-testid': 'walk-stop', 'aria-live': 'polite' });
+    this.root = h('div', { class: 'hud', 'data-testid': 'hud' }, top, this.trackedEl, this.dpad, this.actions, this.prompt, this.walkCueEl, this.toasts);
     layer.appendChild(this.root);
   }
 
@@ -135,6 +137,22 @@ export class ExplorationHud {
     ctx.clearRect(0, 0, 80, 80);
     ctx.drawImage(this.badgeCache.get(id), 0, 0);
   }
+
+  /** @param stop {reason} from walkStopReason · @param hints routeHints() */
+  walkCue(stop, hints = []) {
+    clearTimeout(this.walkCueTimer);
+    const el = this.walkCueEl;
+    el.replaceChildren();
+    if (!stop || stop.reason === 'released') { el.classList.add('hidden'); return; }
+    el.dataset.reason = stop.reason;
+    el.appendChild(h('b', {}, t(`hud.walk.${stop.reason}`)));
+    const arrows = { ahead: '↑', left: '←', right: '→', back: '↓' };
+    const show = stop.reason === 'fork' ? hints.filter((x) => x.rel !== 'back') : [];
+    for (const x of show) el.appendChild(h('span', { class: `route r-${x.what}`, 'data-testid': `route-${x.rel}`, 'data-what': x.what }, `${arrows[x.rel]} ${t(`hud.route.${x.what}`)}`));
+    el.classList.remove('hidden');
+    this.walkCueTimer = setTimeout(() => el.classList.add('hidden'), stop.reason === 'fork' ? 3200 : 1800);
+  }
+  hideWalkCue() { clearTimeout(this.walkCueTimer); this.walkCueEl.classList.add('hidden'); }
 
   toast(text, ms = 2200) {
     const el = h('div', { class: 'toast' }, text);

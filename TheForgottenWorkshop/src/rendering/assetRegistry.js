@@ -5,6 +5,7 @@ import { SURFACE_GENERATORS } from '../../assets/generators/textures.js';
 import { buildPropAtlas } from '../../assets/generators/props.js';
 import { buildHands } from '../../assets/generators/hands.js';
 import { buildEnemyAtlas } from '../../assets/generators/enemies.js';
+import { buildAssetManifest } from '../../assets/assetManifest.js';
 
 export class AssetRegistry {
   constructor(profile, maxAnisotropy = 1) {
@@ -51,6 +52,8 @@ export class AssetRegistry {
     if (!r) throw new Error(`Unknown atlas sprite ${id}`);
     return r;
   }
+  /** Phase 05 · K: metadata for every registered asset (id, atlas region, size, anchor, mask, layer, variants). */
+  metadata() { return this.manifest || (this.manifest = buildAssetManifest(this.profile)); }
   has(id) { return this.textures.has(id) || (this.atlas && id in this.atlas.rects); }
   markAllDirty() { for (const t of this.textures.values()) t.needsUpdate = true; if (this.atlas) this.atlas.texture.needsUpdate = true; if (this.enemyAtlas) this.enemyAtlas.texture.needsUpdate = true; if (this.shadowTex) this.shadowTex.needsUpdate = true; }
   dispose() {

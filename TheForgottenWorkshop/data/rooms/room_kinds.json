@@ -6,7 +6,14 @@
       "door": "arch",
       "availablePhase": 1,
       "locName": "room.entrance.name",
-      "locDesc": "room.entrance.desc"
+      "locDesc": "room.entrance.desc",
+      "ambience": {
+        "lamp": "#ffc27a",
+        "lampScale": 1.0,
+        "hemiScale": 1.0,
+        "fogTint": "#16110f",
+        "fogMix": 0.0
+      }
     },
     {
       "id": "corridor",
@@ -14,7 +21,14 @@
       "door": null,
       "availablePhase": 1,
       "locName": "room.corridor.name",
-      "locDesc": "room.corridor.desc"
+      "locDesc": "room.corridor.desc",
+      "ambience": {
+        "lamp": "#ffb35c",
+        "lampScale": 0.9,
+        "hemiScale": 0.92,
+        "fogTint": "#120e0c",
+        "fogMix": 0.4
+      }
     },
     {
       "id": "combat",
@@ -22,7 +36,14 @@
       "door": "plank",
       "availablePhase": 2,
       "locName": "room.combat.name",
-      "locDesc": "room.combat.desc"
+      "locDesc": "room.combat.desc",
+      "ambience": {
+        "lamp": "#ff9a52",
+        "lampScale": 1.05,
+        "hemiScale": 0.95,
+        "fogTint": "#1c1210",
+        "fogMix": 0.5
+      }
     },
     {
       "id": "elite",
@@ -30,7 +51,14 @@
       "door": "painted",
       "availablePhase": 4,
       "locName": "room.elite.name",
-      "locDesc": "room.elite.desc"
+      "locDesc": "room.elite.desc",
+      "ambience": {
+        "lamp": "#ff7a4a",
+        "lampScale": 1.12,
+        "hemiScale": 0.9,
+        "fogTint": "#221010",
+        "fogMix": 0.6
+      }
     },
     {
       "id": "boss",
@@ -38,7 +66,14 @@
       "door": "gate",
       "availablePhase": 4,
       "locName": "room.boss.name",
-      "locDesc": "room.boss.desc"
+      "locDesc": "room.boss.desc",
+      "ambience": {
+        "lamp": "#ffcf7a",
+        "lampScale": 1.2,
+        "hemiScale": 0.85,
+        "fogTint": "#1a0f14",
+        "fogMix": 0.6
+      }
     },
     {
       "id": "workshop",
@@ -46,7 +81,14 @@
       "door": "painted",
       "availablePhase": 4,
       "locName": "room.workshop.name",
-      "locDesc": "room.workshop.desc"
+      "locDesc": "room.workshop.desc",
+      "ambience": {
+        "lamp": "#ffd29a",
+        "lampScale": 1.25,
+        "hemiScale": 1.12,
+        "fogTint": "#1d1610",
+        "fogMix": 0.5
+      }
     },
     {
       "id": "safe",
@@ -54,7 +96,14 @@
       "door": "curtain",
       "availablePhase": 4,
       "locName": "room.safe.name",
-      "locDesc": "room.safe.desc"
+      "locDesc": "room.safe.desc",
+      "ambience": {
+        "lamp": "#ffe0b0",
+        "lampScale": 1.15,
+        "hemiScale": 1.1,
+        "fogTint": "#161512",
+        "fogMix": 0.5
+      }
     },
     {
       "id": "cache",
@@ -62,7 +111,14 @@
       "door": "plank",
       "availablePhase": 3,
       "locName": "room.cache.name",
-      "locDesc": "room.cache.desc"
+      "locDesc": "room.cache.desc",
+      "ambience": {
+        "lamp": "#ffd070",
+        "lampScale": 1.1,
+        "hemiScale": 1.0,
+        "fogTint": "#18130c",
+        "fogMix": 0.4
+      }
     },
     {
       "id": "event",
@@ -70,7 +126,14 @@
       "door": "curtain",
       "availablePhase": 4,
       "locName": "room.event.name",
-      "locDesc": "room.event.desc"
+      "locDesc": "room.event.desc",
+      "ambience": {
+        "lamp": "#c9b0ff",
+        "lampScale": 1.0,
+        "hemiScale": 0.95,
+        "fogTint": "#14111a",
+        "fogMix": 0.55
+      }
     }
   ]
 }

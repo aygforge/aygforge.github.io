@@ -237,6 +237,21 @@ function drawBroken(ctx, fn, style, pivot, rng) {
   if (style === 'dent' || style === 'bend') { ctx.save(); ctx.globalCompositeOperation = 'source-atop'; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(pivot[0], pivot[1], 6, 0.2, 2.2); ctx.stroke(); ctx.restore(); }
 }
 
+/** Asset metadata (Phase 05 · K): atlas cell order + per-layer pivot/broken style, no drawing. */
+export function enemyAtlasLayout() {
+  const cells = [];
+  for (const [art, e] of Object.entries(ENEMIES)) {
+    cells.push({ id: `${art}:base`, art, layer: 'base', variant: 'active', order: 0 });
+    e.order.forEach((layer, i) => {
+      const overlay = (e.overlays || []).includes(layer);
+      cells.push({ id: `${art}:${layer}`, art, layer, variant: 'active', order: i + 1, pivot: e.pivot[layer] || null, overlay });
+      if (!overlay) cells.push({ id: `${art}:${layer}:broken`, art, layer, variant: 'broken', order: i + 1, pivot: e.pivot[layer] || null, brokenStyle: e.broken[layer] });
+    });
+  }
+  cells.push({ id: 'helper_stitch_doll', art: 'helper_stitch_doll', layer: 'base', variant: 'active', order: 0 });
+  return { cells, grid: Math.ceil(Math.sqrt(cells.length)), pad: 0.05 };
+}
+
 /** Atlas cells: `${art}:base`, `${art}:${layer}`, `${art}:${layer}:broken`, helper. 5x5 grid. */
 export function buildEnemyAtlas(size) {
   const rects = {};

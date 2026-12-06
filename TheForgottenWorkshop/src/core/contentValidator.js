@@ -36,6 +36,14 @@ export function validateContent() {
     if (rk.door && !['arch', 'plank', 'painted', 'curtain', 'gate'].includes(rk.door)) errors.push(`room ${rk.id} unknown door ${rk.door}`);
     locKey(rk.locName, `room ${rk.id}`); locKey(rk.locDesc, `room ${rk.id}`);
     if (!(rk.availablePhase >= 1 && rk.availablePhase <= 13)) errors.push(`room ${rk.id} availablePhase`);
+    // Phase 05 environmental identity (lighting mood per room kind)
+    const am = rk.ambience;
+    if (!am) errors.push(`room ${rk.id} missing ambience`);
+    else {
+      for (const c of ['lamp', 'fogTint']) if (!/^#[0-9a-f]{6}$/i.test(am[c] || '')) errors.push(`room ${rk.id} ambience.${c} colour`);
+      for (const n of ['lampScale', 'hemiScale']) if (!(am[n] >= 0.5 && am[n] <= 1.6)) errors.push(`room ${rk.id} ambience.${n} range`);
+      if (!(am.fogMix >= 0 && am.fogMix <= 1)) errors.push(`room ${rk.id} ambience.fogMix range`);
+    }
   }
   // biomes
   for (const b of Object.values(CONTENT.biomes)) {
