@@ -4,3 +4,4 @@ dist/
 tests/browser/output/
 *.log
 tests/output/
+tests/browser/output_p07/
