@@ -219,7 +219,8 @@ export class GameController {
     const anywhere = WORKSHOP_ANYWHERE_OPS.has(op);
     if (!anywhere && !WORKSHOP_ROOM_OPS.has(op)) return reject('unknown_op');
     if (op !== 'track' && this.inCombat()) return reject('in_combat');
-    if (!anywhere && this.currentRoom().kind !== 'workshop') return reject('not_in_workshop');
+    // Boss transition: once the biome is complete the Workshop is open for preparation anywhere.
+    if (!anywhere && this.currentRoom().kind !== 'workshop' && !this.progression().complete) return reject('not_in_workshop');
     const txId = payload.txId || null;
     const tracked = WS.trackingStatus(run);
     let r;

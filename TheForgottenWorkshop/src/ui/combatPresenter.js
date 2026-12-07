@@ -6,15 +6,15 @@ import { intentPreview } from '../combat/combatService.js';
 import { energyCost } from '../cards/cardRegistry.js';
 import { stacks } from '../combat/statusRules.js';
 import { getEnemyDef } from '../enemies/enemyRegistry.js';
-import { partDef } from '../salvage/partRules.js';
+import { mechDef, salvageCap } from '../salvage/mechanismRules.js';
 import { resourceMax } from '../combat/actorRules.js';
 
 export function enemyView(run, e) {
   const def = getEnemyDef(e.defId);
   const resources = Object.fromEntries(Object.entries(e.resources || {}).map(([id, r]) => [id, { value: r.value, max: resourceMax(e, id) }]));
-  return { uid: e.uid, defId: e.defId, role: e.role || def.role || 'normal', primary: e.primary !== false, hp: e.hp, maxHp: e.maxHp, block: e.block, alive: e.alive, statuses: { ...e.statuses }, intent: intentPreview(run, e.uid), parts: (e.parts || []).map((p) => partView(e, p)), resources, phase: e.phase || 1, phases: (def.phases || []).length + 1, flags: { ...(e.flags || {}) }, interceptor: e.interceptor ? e.interceptor.by : null };
+  return { uid: e.uid, defId: e.defId, role: e.role || def.role || 'normal', primary: e.primary !== false, hp: e.hp, maxHp: e.maxHp, block: e.block, alive: e.alive, statuses: { ...e.statuses }, intent: intentPreview(run, e.uid), mechs: (e.mechs || []).map((m) => mechView(e, m)), salvage: e.salvage || 0, salvageCap: e.primary === false ? 0 : salvageCap(e.defId), resources, phase: e.phase || 1, phases: (def.phases || []).length + 1, flags: { ...(e.flags || {}) }, interceptor: e.interceptor ? e.interceptor.by : null };
 }
-const partView = (e, p) => { const pd = partDef(e.defId, p.partId); return { pid: p.pid, partId: p.partId, layer: pd.layer, hitRegion: pd.hitRegion, weak: pd.weak, state: p.state, durability: p.durability, maxDurability: p.maxDurability, progress: p.progress, resistance: p.resistance, exposed: !!p.exposed, loose: p.loose || 0, secured: !!p.secured, marks: stacks(p.statuses, 'carve_mark') }; };
+const mechView = (e, m) => ({ mid: m.mid, mechId: m.mechId, family: mechDef(e.defId, m.mechId).family, state: m.state, turns: m.turns || 0 });
 
 /** Phase 06: the character's own HUD state (resource, Program Queue, Main Mechanism). */
 export function characterView(run) {
@@ -43,11 +43,6 @@ export function displayFromRun(run) {
     helpers: c.helpers.map((x) => ({ uid: x.uid, defId: x.defId, hp: x.hp, maxHp: x.maxHp, alive: x.alive })),
     mods: { attackBonus: stacks(c.player.statuses, 'taut'), attackMult: stacks(c.player.statuses, 'slack') ? 0.75 : 1 },
   };
-}
-
-function partOf(d, pid) {
-  for (const e of d.enemies) { const p = (e.parts || []).find((x) => x.pid === pid); if (p) return { e, p }; }
-  return { e: null, p: null };
 }
 
 export class CombatPresenter {
@@ -208,7 +203,7 @@ export class CombatPresenter {
         }
         case 'program:added': {
           d.player.program = [...(d.player.program || []), { id: ev.entry.id, defId: ev.entry.defId, delay: ev.entry.delay, trigger: ev.entry.trigger, seq: ev.entry.seq, target: ev.entry.target }].sort((a, b) => a.delay - b.delay || a.seq - b.seq);
-          this.hud.renderPlayer(); { const pp = this.hud.screenOf(ev.entry.target?.part || ev.entry.target?.enemy || 'player'); this.hud.float(pp.x, pp.y - 40, t('toast.program_set', { n: ev.entry.delay }), 'status'); }
+          this.hud.renderPlayer(); { const pp = this.hud.screenOf(ev.entry.target?.enemy || 'player'); this.hud.float(pp.x, pp.y - 40, t('toast.program_set', { n: ev.entry.delay }), 'status'); }
           this.audio.play('program_set'); await this.#wait(160); break;
         }
         case 'program:ticked': {
@@ -219,13 +214,14 @@ export class CombatPresenter {
         case 'program:executed': case 'program:fizzled': case 'program:cancelled': {
           d.player.program = (d.player.program || []).filter((x) => x.id !== ev.id);
           this.hud.renderPlayer();
-          const p = this.hud.screenOf(ev.target || ev.part || 'player');
+          const p = this.hud.screenOf(ev.target?.enemy || ev.target || 'player');
           const key = ev.type === 'program:executed' ? 'toast.program_fired' : ev.type === 'program:fizzled' ? 'toast.program_fizzled' : 'toast.program_cancelled';
           this.hud.float(p.x, p.y - 50, t(key), 'status');
           this.audio.play(ev.type === 'program:executed' ? 'program_fire' : 'program_fizzle');
           await this.#wait(ev.type === 'program:executed' ? 260 : 200); break;
         }
         case 'mechanism:changed': case 'mechanism:guarded': {
+          if (ev.enemy) { this.#enemyMech(d, ev); this.hud.float(this.hud.screenOf(ev.enemy).x, this.hud.screenOf(ev.enemy).y - 40, `🔒 ${t(`mech.${ev.mechId}.name`)}`, 'status'); this.hud.renderEnemies(); await this.#wait(240); break; }
           if (ev.type === 'mechanism:changed' && d.player.mechanism) { d.player.mechanism.state = ev.state; d.player.mechanism.jams = ev.jams; }
           this.hud.renderPlayer();
           const p = this.hud.screenOf('player');
@@ -234,13 +230,43 @@ export class CombatPresenter {
           if (ev.state === 'jammed') this.onShake?.(0.25);
           await this.#wait(280); break;
         }
-        case 'part:marked': case 'part:marks_cleared': {
-          const { p } = partOf(d, ev.pid);
-          if (p) p.marks = ev.type === 'part:marked' ? ev.marks : 0;
-          const pos = this.hud.screenOf(ev.pid);
-          if (ev.type === 'part:marked' && ev.added) { this.hud.float(pos.x, pos.y - 20, t('toast.marked', { n: ev.marks }), 'status'); this.audio.play('mark_carve'); }
-          else if (ev.type === 'part:marks_cleared') this.hud.float(pos.x, pos.y - 20, t('toast.marks_cleared'), 'status');
-          this.hud.renderEnemies(); await this.#wait(200); break;
+        case 'mechanism:disrupted': case 'mechanism:disabled': case 'mechanism:restored': case 'mechanism:recovered': {
+          this.#enemyMech(d, ev);
+          const pos = this.hud.screenOf(ev.enemy);
+          const kind = ev.type.split(':')[1];
+          this.hud.mechBurst(ev.enemy, kind);
+          const layer = (getEnemyDef(run.combat?.enemies.find((x) => x.uid === ev.enemy)?.defId || 'patched_rabbit').mechanisms || []).find((x) => x.id === ev.mechId)?.layer;
+          if (layer && (kind === 'disabled' || kind === 'restored')) { this.stage.setPartState?.(ev.enemy, layer, kind === 'disabled' ? 'broken' : 'active', { animate: true }); if (kind === 'disabled') this.stage.breakChips?.(ev.enemy, layer); }
+          else if (layer && kind === 'disrupted') this.stage.hitPart?.(ev.enemy, layer, {});
+          const name = t(`mech.${ev.mechId}.name`);
+          if (kind === 'disabled') { this.hud.banner(`${name}: ${t('mechstate.disabled')}`, 'part'); this.audio.play('part_broken'); this.onShake?.(0.4); }
+          else if (kind === 'disrupted') { this.hud.float(pos.x, pos.y - 34, `⚙ ${name}: ${t('mechstate.disrupted')}`, 'status'); this.audio.play('part_damaged'); }
+          else { this.hud.float(pos.x, pos.y - 34, `⚙ ${name}: ${t('mechstate.active')}`, 'status'); this.audio.play(kind === 'restored' ? 'reassemble' : 'repair'); }
+          this.hud.renderEnemies();
+          await this.#wait(kind === 'disabled' ? 520 : 300);
+          break;
+        }
+        case 'mechanism:none': case 'mechanism:blocked': {
+          const pos = this.hud.screenOf(ev.enemy);
+          this.hud.float(pos.x, pos.y - 34, t(ev.type === 'mechanism:none' ? 'preview.no_mechanism' : 'preview.blocked_no_hit'), 'status');
+          await this.#wait(200);
+          break;
+        }
+        case 'salvage:gained': {
+          const e = d.enemies.find((x) => x.uid === ev.enemy);
+          if (e) e.salvage = ev.total;
+          const pos = this.hud.screenOf(ev.enemy);
+          if (ev.added) { this.hud.float(pos.x + 30, pos.y - 10, `⚒+${ev.added}`, 'salvage'); this.audio.play('collection_gain'); }
+          this.hud.renderEnemies();
+          await this.#wait(200);
+          break;
+        }
+        case 'consumable:used': {
+          d.player.energy = ev.energy;
+          this.hud.renderPlayer();
+          this.audio.play('craft_complete');
+          await this.#wait(220);
+          break;
         }
         case 'energy:changed': d.player.energy = ev.energy; this.hud.renderPlayer(); break;
         case 'helper:summoned': {
@@ -303,7 +329,7 @@ export class CombatPresenter {
         case 'intent:revalidated': case 'intent:updated': {
           const e = d.enemies.find((x) => x.uid === ev.enemy);
           if (e && run.combat) { e.intent = intentPreview(run, ev.enemy); this.hud.renderEnemies(); }
-          if (ev.type === 'intent:revalidated') { const p = this.hud.screenOf(ev.enemy); this.hud.float(p.x, p.y - 50, t('part.toast.intent_changed'), 'status'); await this.#wait(260); }
+          if (ev.type === 'intent:revalidated') { const p = this.hud.screenOf(ev.enemy); this.hud.float(p.x, p.y - 50, t('toast.intent_changed'), 'status'); await this.#wait(260); }
           break;
         }
         // ---------------------------------------------------------- Phase 04 generic contracts
@@ -351,7 +377,7 @@ export class CombatPresenter {
         case 'flag:set': case 'flag:cleared': {
           const e = d.enemies.find((x) => x.uid === ev.actor);
           if (e) { if (ev.type === 'flag:set') e.flags[ev.flag] = true; else delete e.flags[ev.flag]; }
-          if (ev.flag === 'perfect_order') { this.hud.banner(t(ev.type === 'flag:set' ? 'boss.perfect_order' : ev.reason === 'part' ? 'boss.perfect_cancelled' : 'move.perfect_order_execute'), 'enemy'); this.audio.play(ev.type === 'flag:set' ? 'perfect_prepare' : 'perfect_execute'); await this.#wait(500); }
+          if (ev.flag === 'perfect_order') { this.hud.banner(t(ev.type === 'flag:set' ? 'boss.perfect_order' : ev.reason === 'mechanism' || ev.reason === 'part' ? 'boss.perfect_cancelled' : 'move.perfect_order_execute'), 'enemy'); this.audio.play(ev.type === 'flag:set' ? 'perfect_prepare' : 'perfect_execute'); await this.#wait(500); }
           this.hud.renderEnemies();
           break;
         }
@@ -368,72 +394,6 @@ export class CombatPresenter {
         case 'interceptor:expired': { const e = d.enemies.find((x) => x.uid === ev.actor); if (e) e.interceptor = null; this.hud.renderEnemies(); break; }
         case 'block:reduced': { const a = actorOf(ev.target); if (a) a.block = ev.blockAfter; const p = this.hud.screenOf(ev.target); this.hud.float(p.x - 40, p.y, `🛡−${ev.amount}`, 'block'); this.audio.play('guard_break'); this.hud.renderPlayer(); await this.#wait(220); break; }
         case 'defeat:trigger': { const p = this.hud.screenOf(ev.actor); this.hud.float(p.x, p.y - 20, '♥', 'heal'); await this.#wait(200); break; }
-        case 'part:repair_none': break;
-        case 'part:damaged': {
-          const { e, p } = partOf(d, ev.pid);
-          if (p) { p.durability = ev.durability; }
-          const pos = this.hud.screenOf(ev.pid);
-          // part-only hit: localized mask flash + nudge, never the body HP flash
-          if (p) this.stage.hitPart?.(ev.enemy, p.layer, { weak: ev.weak, type: ev.dmgType });
-          this.hud.typeFx(ev.pid, ev.dmgType, { weak: ev.weak, part: true });
-          this.hud.float(pos.x + 10, pos.y, ev.amount ? `⚙${ev.amount}` : '0', `part${ev.weak ? ' weak' : ''}`);
-          if (ev.weak) this.hud.float(pos.x - 40, pos.y - 26, t('preview.weak'), 'status');
-          this.audio.play(ev.dmgType === 'mechanical' ? 'hit_mechanical' : ev.dmgType === 'cut' ? 'slash_cut' : 'hit_impact');
-          if (ev.amount) this.audio.play('part_damaged');
-          void e;
-          this.hud.renderEnemies();
-          await this.#wait(240);
-          break;
-        }
-        case 'part:broken': {
-          const { e, p } = partOf(d, ev.pid);
-          if (p) { p.state = 'broken'; p.durability = 0; p.secured = false; this.stage.setPartState(ev.enemy, p.layer, 'broken', { animate: true }); this.stage.breakChips?.(ev.enemy, p.layer); }
-          this.hud.partBurst(ev.pid, 'broken');
-          this.hud.banner(t('part.toast.broken', { part: t(`part.${ev.partId}.name`) }), 'part');
-          this.audio.play('part_broken');
-          this.onShake?.(0.4);
-          void e;
-          this.hud.renderEnemies();
-          await this.#wait(520);
-          break;
-        }
-        case 'part:dismantled': {
-          const { p } = partOf(d, ev.pid);
-          if (p) { p.progress = ev.progress; p.exposed = false; }
-          const pos = this.hud.screenOf(ev.pid);
-          this.hud.float(pos.x, pos.y, `🔧${ev.progress}/${ev.resistance}`, 'dismantle');
-          this.audio.play('hit_mechanical');
-          this.hud.renderEnemies();
-          await this.#wait(240);
-          break;
-        }
-        case 'part:removed': {
-          const { p } = partOf(d, ev.pid);
-          if (p) { p.state = 'removed'; p.exposed = false; p.secured = false; this.stage.setPartState(ev.enemy, p.layer, 'removed', { animate: true }); }
-          this.hud.partBurst(ev.pid, 'removed');
-          this.hud.banner(t(ev.pristine ? 'part.toast.removed_pristine' : 'part.toast.removed', { part: t(`part.${ev.partId}.name`) }), 'part');
-          this.audio.play('part_removed');
-          this.hud.renderEnemies();
-          await this.#wait(600);
-          break;
-        }
-        case 'part:exposed': case 'part:loosened': case 'part:secured': case 'part:secure_blocked': case 'part:repaired': {
-          const { p } = partOf(d, ev.pid);
-          if (p) {
-            if (ev.type === 'part:exposed') p.exposed = true;
-            if (ev.type === 'part:loosened') p.loose = ev.loose;
-            if (ev.type === 'part:secured') p.secured = true;
-            if (ev.type === 'part:secure_blocked') p.secured = false;
-            if (ev.type === 'part:repaired') p.durability = ev.durability;
-          }
-          const pos = this.hud.screenOf(ev.pid);
-          const key = { 'part:exposed': 'exposed', 'part:loosened': 'loosened', 'part:secured': 'secured', 'part:secure_blocked': 'secure_blocked', 'part:repaired': 'repaired' }[ev.type];
-          this.hud.float(pos.x, pos.y - 20, t(`part.toast.${key}`), 'status');
-          this.audio.play(ev.type === 'part:secure_blocked' || ev.type === 'part:secured' ? 'block_gain' : 'status_debuff');
-          this.hud.renderEnemies();
-          await this.#wait(240);
-          break;
-        }
         case 'card:created':
           if (ev.pile === 'hand') { const i = run.combat?.cards[ev.uid]; if (i) { d.hand.push({ uid: ev.uid, defId: i.defId, upgrade: i.upgrade || 0, cost: energyCost(i) }); dealt.push(ev.uid); flushDeal(); } }
           else d.piles[ev.pile] = (d.piles[ev.pile] || 0) + 1;
@@ -460,5 +420,12 @@ export class CombatPresenter {
     flushDeal();
     this.sync();
     this.busy = false;
+  }
+
+  #enemyMech(d, ev) {
+    const e = d.enemies.find((x) => x.uid === ev.enemy);
+    const m = e?.mechs.find((x) => x.mid === ev.mid);
+    const live = this.getRun().combat?.enemies.find((x) => x.uid === ev.enemy)?.mechs.find((x) => x.mid === ev.mid);
+    if (m && live) { m.state = live.state; m.turns = live.turns || 0; }
   }
 }

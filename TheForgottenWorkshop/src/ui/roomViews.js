@@ -5,8 +5,7 @@ import { h, onTap } from './dom.js';
 import { t } from '../localization/i18n.js';
 import { renderEventArt } from '../../assets/generators/events.js';
 import { getEventDef, eventOptionPreview, safeState, restAmount } from '../rooms/roomService.js';
-import { bundleRow, matName } from './inventoryView.js';
-import { planAdd } from '../inventory/inventoryService.js';
+import { bundleRow, matName } from './materialsView.js';
 import { fmtTime } from './format.js';
 
 export function safeBody(run, roomId, onRest) {
@@ -37,11 +36,9 @@ export function eventBody(run, roomId, character, onChoose) {
     if (pv.card) parts.push(h('span', { class: 'gain' }, t('event.gain.card', { card: t(`card.${pv.card}.name`) })));
     if (pv.materials.length) parts.push(bundleRow(pv.materials, `event-mats-${o.id}`));
     if (!parts.length) parts.push(h('span', { class: 'muted' }, t('event.nothing')));
-    const fits = !pv.materials.length || planAdd(run.inventory, pv.materials).ok;
     const done = rec.state === 'resolved';
     const b = h('button', { class: `btn event-opt ${rec.choice === o.id ? 'chosen' : ''}`, type: 'button', 'data-testid': `event-opt-${o.id}`, disabled: done ? true : null },
-      h('b', {}, t(`event.${def.id}.${o.id}`)), h('div', { class: 'preview' }, ...parts),
-      !fits && !done ? h('small', { class: 'bad', 'data-testid': `event-opt-full-${o.id}` }, t('event.full', { n: planAdd(run.inventory, pv.materials).missingSlots })) : null);
+      h('b', {}, t(`event.${def.id}.${o.id}`)), h('div', { class: 'preview' }, ...parts));
     if (!done) onTap(b, () => onChoose(o.id));
     return b;
   });
@@ -53,18 +50,6 @@ export function eventBody(run, roomId, character, onChoose) {
       rec.state === 'resolved' ? h('span', { class: 'status-line ok', 'data-testid': 'event-resolved' }, t('event.resolved', { choice: t(`event.${def.id}.${rec.choice}`) })) : null,
       rec.pending ? h('span', { class: 'status-line locked', 'data-testid': 'event-pending' }, t('event.pending')) : null,
       h('div', { class: 'event-opts' }, ...opts)))];
-}
-
-export function workshopBody(run, roomId) {
-  const st = run.roomState[roomId] || { visits: 0 };
-  const used = run.inventory.slots.filter(Boolean);
-  return [
-    h('p', {}, t('workshop.text')),
-    h('span', { class: 'status-line locked', 'data-testid': 'workshop-locked' }, t('workshop.locked')),
-    h('h3', {}, `${t('workshop.inventory')} · ${t('inv.slots', { used: used.length, cap: run.inventory.capacity })}`),
-    used.length ? bundleRow(used.map((s) => ({ mat: s.mat, qty: s.qty })), 'workshop-inv') : h('p', { class: 'muted' }, t('workshop.empty')),
-    h('small', { class: 'muted', 'data-testid': 'workshop-visits' }, t('workshop.visits', { n: st.visits })),
-  ];
 }
 
 /** Storage Halls Complete: the biome summary (not the end of the game). */
@@ -84,14 +69,15 @@ export function completionBody(sum) {
       ...row('complete.boss', String(sum.combats.boss || 0), 'complete-boss'),
       ...row('complete.noncombat', String(sum.nonCombatResolved)),
       ...row('complete.tiles', String(sum.tilesVisited)),
-      ...row('complete.broken', String(sum.parts.broken || 0)),
-      ...row('complete.removed', String(sum.parts.removed || 0)),
+      ...row('complete.disrupted', String(sum.mechanisms.disrupted || 0), 'complete-disrupted'),
+      ...row('complete.disabled', String(sum.mechanisms.disabled || 0), 'complete-disabled'),
+      ...row('complete.salvage', String(sum.salvage || 0)),
       ...row('complete.materials', mats),
-      ...row('complete.quality', `${sum.quality.damaged || 0} / ${sum.quality.intact || 0} / ${sum.quality.pristine || 0}`),
+      ...row('complete.blueprints', String(sum.blueprints || 0)),
       ...row('complete.cards', cards),
       ...row('complete.deck', String(sum.deckSize)),
       ...row('complete.hp', `${sum.hp} / ${sum.maxHp}`),
     ),
-    h('p', { class: 'muted', 'data-testid': 'complete-next' }, t('complete.next')),
+    h('p', { class: 'muted', 'data-testid': 'complete-next' }, t('boss.transition.next')),
   ];
 }

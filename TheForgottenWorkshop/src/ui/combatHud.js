@@ -1,6 +1,8 @@
-// Combat HUD (mobile-first landscape). Renders a DISPLAY model advanced by the CombatPresenter.
-// Primary card control: drag a card -> curved targeting arrow -> release on a body / part / play zone.
-// Alternative: tap a card, then tap a target. Both paths call the same validator and onPlay().
+// Combat HUD (mobile-first landscape, Phase 06.1). Renders a DISPLAY model advanced by the
+// CombatPresenter. Every enemy is ONE target: drag a card -> curved arrow -> release on the enemy
+// silhouette (whole-body hit area, enlarged for small enemies, snapped with hysteresis so it never
+// jitters between neighbours). Alternative: tap a card, then tap an enemy. Both paths call the same
+// validator and onPlay(). Essentials are always visible; mechanism details open on demand.
 import { smartPreviewLines, playerFxLines } from './smartPreviewView.js';
 import { h, ICONS, iconBtn, bindPress, onTap } from './dom.js';
 import { t } from '../localization/i18n.js';
@@ -25,33 +27,45 @@ export const INTENT_ICONS = {
   shield_ally: SVG('<path d="M12 3l6 2.6v4.4c0 4.4-2.6 7-6 8.8-3.4-1.8-6-4.4-6-8.8V5.6z"/><path d="M3 20l4-3M21 20l-4-3"/>'),
   repair: SVG('<path d="M14 6a4 4 0 0 0 5 5l-8 8-3-3 8-8a4 4 0 0 0-2-2zM5 19l-1 1"/>'),
 };
+/** Simple mechanism family icons (UI only, no final art). State is shown by shape + text, never colour alone. */
+export const MECH_ICONS = {
+  guard: SVG('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>'),
+  weapon: SVG('<path d="M5 19L18 6M15 5h4v4M7 15l2 2"/>'),
+  spring: SVG('<path d="M6 4h12M6 20h12M8 4c8 2-8 4 0 6s-8 4 0 6 0 4 0 4"/>'),
+  stitch: SVG('<path d="M4 20L18 6M16 4l4 4M7 13l4 4M5 9h3M15 19v-3"/>'),
+  command: SVG('<ellipse cx="12" cy="8" rx="7" ry="3"/><path d="M5 8v8c0 1.7 3.1 3 7 3s7-1.3 7-3V8"/>'),
+  core: SVG('<circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'),
+};
+const MECH_STATE_MARK = { active: '', disrupted: '~', disabled: '✕', guarded: '🔒' };
 const STATUS_ICON = { frayed: INTENT_ICONS.debuff, slack: SVG('<path d="M4 8c4 8 12 8 16 0"/>'), taut: SVG('<path d="M3 12h18M6 8v8M18 8v8"/>'), splinters: SVG('<path d="M4 20l6-6M10 20l4-8M16 20l2-10"/>') };
-const PART_STATE_ICON = { active: '●', broken: '◐', removed: '✕' };
-const PART_TARGETS = new Set(['part', 'enemy_or_part']);
-const BODY_TARGETS = new Set(['enemy', 'enemy_or_part']);
+const ENEMY_TARGETS = new Set(['enemy']);
 const ZONE_TARGETS = new Set(['self', 'none', 'all_enemies', 'random_enemy']);
+const DRAGGING = [GS.DRAGGING, GS.TARGETING, GS.VALID, GS.INVALID];
+/** Minimum enemy hit box (px): small enemies get an enlarged silhouette target. */
+export const MIN_HIT = { w: 96, h: 112 };
+/** Snap hysteresis (px): a held target is kept while the pointer stays this close to its box. */
+export const SNAP_KEEP = 18;
 
 export class CombatHud {
   constructor(layer, deps) {
     this.layer = layer;
     this.deps = deps;
     this.d = null;
-    this.selected = null;
+    this.selected = null; // card uid (tap path)
+    this.beltPick = null; // Belt item uid waiting for an enemy tap
     this.enemyEls = new Map();
     this.cardEls = new Map();
     this.helperEl = null;
-    this.partColumn = null;
     this.root = h('div', { class: 'combat-hud hidden', 'data-testid': 'combat-hud' });
     // player plate
     this.hp = { fill: h('i'), text: h('b') };
     this.blockEl = h('span', { class: 'c-block zero', 'data-testid': 'player-block' }, '0');
     this.threadEl = h('span', { class: 'c-thread', 'data-testid': 'player-thread' });
-    // Phase 06 artisan panel: Program Queue countdown + Main Mechanism (Clockmaker), Keen hint (Carver)
     this.charEl = h('div', { class: 'c-row c-artisan', 'data-testid': 'player-artisan' });
     this.pChips = h('div', { class: 'chips', 'data-testid': 'player-statuses' });
     this.modEl = h('span', { class: 'next-mod hidden', 'data-testid': 'next-turn-mod' });
     this.root.appendChild(h('div', { class: 'plate c-player', 'data-testid': 'combat-player' },
-      h('div', { class: 'c-row' }, h('span', { class: 'name', style: { fontFamily: 'var(--font)', color: 'var(--brass)' } }, t(`char.${this.d?.player?.character || 'tailor'}.name`)), this.modEl),
+      h('div', { class: 'c-row' }, h('span', { class: 'name', style: { fontFamily: 'var(--font)', color: 'var(--brass)' } }, t('char.tailor.name')), this.modEl),
       h('div', { class: 'c-row' }, h('div', { class: 'hpbar', 'data-testid': 'player-hp' }, this.hp.fill, this.hp.text), this.blockEl),
       h('div', { class: 'c-row' }, this.threadEl, this.pChips),
       this.charEl,
@@ -67,8 +81,8 @@ export class CombatHud {
     }
     this.root.appendChild(piles);
     this.pilesEl = piles;
-    // consumable belt (Phase 05): up to 3 crafted consumables, used through the combat pipeline
-    this.belt = h('div', { class: 'c-belt', 'data-testid': 'consumable-belt' });
+    // Mechanism Belt: 3 single-use crafted items, each costs Energy (not part of the draw pile)
+    this.belt = h('div', { class: 'c-belt', 'data-testid': 'mechanism-belt', 'aria-label': t('belt.title') });
     this.root.appendChild(this.belt);
     this.turnEl = h('span', { class: 'turn-counter', 'data-testid': 'turn-counter' });
     const pause = iconBtn('pause', 'icon-btn', 'pause', { 'data-testid': 'combat-pause' });
@@ -78,7 +92,6 @@ export class CombatHud {
     this.endBtn = h('button', { class: 'btn end-turn', type: 'button', 'data-testid': 'btn-end-turn' }, t('combat.end_turn'));
     bindPress(this.endBtn, { onTap: () => { this.deselect(); this.cancelGesture('end_turn'); deps.onEndTurn(); } });
     this.root.appendChild(h('div', { class: 'c-right' }, this.energyEl, this.endBtn));
-    // play zone (self / no-target cards are released here)
     this.playZone = h('div', { class: 'play-zone hidden', 'data-testid': 'play-zone' }, h('span', {}, t('target.play_zone')));
     this.root.appendChild(this.playZone);
     this.hand = h('div', { class: 'hand-zone', 'data-testid': 'hand' });
@@ -104,12 +117,11 @@ export class CombatHud {
     this.root.append(this.vignette, this.fx, this.arrowSvg, this.dmgPreview);
     layer.appendChild(this.root);
     this.root.addEventListener('pointerdown', (e) => { if (e.target === this.root || e.target === this.enemyLayer) this.deselect(); });
-    // gesture machine
     this.gesture = new CardGesture({
       threshold: 14,
       hitTest: (x, y) => this.hitTest(x, y, this.gesture.uid),
       validate: (uid, tg) => this.#validateTarget(uid, tg),
-      onCommit: (uid, tg) => this.#commit(uid, tg),
+      onCommit: (uid, tg) => this.#tryPlay(uid, tg),
       onChange: () => this.#renderGesture(),
       onTap: (uid) => this.#onCardTap(uid),
     });
@@ -126,26 +138,14 @@ export class CombatHud {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.cancelGesture('hidden'); });
   }
 
-  /** QA/a11y helper: a point (viewport px) inside the enemy body box but outside every part region. */
+  /** QA/a11y helper: the centre (viewport px) of an enemy's hit box. */
   bodyPoint(uid) {
     const el = this.enemyEls.get(uid);
     if (!el?.box) return null;
     const rr = this.root.getBoundingClientRect();
-    const regs = [...this.enemyEls.values()].flatMap((x) => x.regions.map((r) => r.rect).filter(Boolean));
-    const b = el.box;
-    // prefer points well clear of the (idle-animated) part regions; fall back to a tighter margin
-    let cands = [];
-    for (const pad of [14, 4]) {
-      for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) {
-        const x = b.left + ((b.right - b.left) * i) / 12, y = b.top + ((b.bottom - b.top) * j) / 12;
-        if (regs.some((r) => x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad)) continue;
-        cands.push({ x, y, d: Math.hypot(x - (b.left + b.right) / 2, y - (b.top + b.bottom) / 2) });
-      }
-      if (cands.length) break;
-    }
-    cands.sort((a, c) => a.d - c.d);
-    return cands[0] ? { x: cands[0].x + rr.left, y: cands[0].y + rr.top } : null;
+    return { x: rr.left + (el.box.left + el.box.right) / 2, y: rr.top + (el.box.top + el.box.bottom) / 2 };
   }
+  hitBox(uid) { const b = this.enemyEls.get(uid)?.box; return b ? { ...b } : null; }
 
   #ox() { return this.root.getBoundingClientRect().left; }
   #oy() { return this.root.getBoundingClientRect().top; }
@@ -167,15 +167,14 @@ export class CombatHud {
     this.root.classList.add('hidden');
     this.deselect(false);
     this.hand.replaceChildren(); this.cardEls.clear();
-    for (const el of this.enemyEls.values()) { el.ui.remove(); el.hit.remove(); el.regions.forEach((r) => r.el.remove()); }
+    for (const el of this.enemyEls.values()) { el.ui.remove(); el.hit.remove(); }
     this.enemyEls.clear();
     this.helperEl?.remove(); this.helperEl = null;
-    this.#closePartColumn();
   }
   get visible() { return !this.root.classList.contains('hidden'); }
 
   // ------------------------------------------------------------------ display model
-  setDisplay(d) { this.d = d; this.renderPlayer(); this.renderPiles(); this.renderEnemies(); this.renderHand(); }
+  setDisplay(d) { this.d = d; this.renderPlayer(); this.renderPiles(); this.renderEnemies(); this.renderHand(); this.renderBelt(); }
 
   renderPlayer() {
     const p = this.d.player;
@@ -183,7 +182,6 @@ export class CombatHud {
     this.hp.text.textContent = `${p.hp} / ${p.maxHp}`;
     this.blockEl.textContent = String(p.block);
     this.blockEl.classList.toggle('zero', !p.block);
-    // Character resource (Thread / Wind-Up / Sharpness): label + value text + pips (never colour alone)
     const res = p.res || 'thread';
     const val = res === 'thread' ? p.thread : p.resValue;
     const max = res === 'thread' ? p.threadMax : p.resMax;
@@ -207,6 +205,7 @@ export class CombatHud {
     const playerTurn = this.d.phase === 'player';
     this.endBtn.disabled = !playerTurn;
     this.endBtn.classList.toggle('ready', playerTurn && !this.d.hand.some((c) => this.#playable(c.uid)));
+    this.renderBelt();
   }
 
   #renderArtisan(p) {
@@ -217,9 +216,10 @@ export class CombatHud {
     }
     if (p.character === 'clockmaker' || (p.program || []).length) {
       const q = p.program || [];
+      const tgtName = (e) => { const en = e.target?.enemy && this.d.enemies.find((x) => x.uid === e.target.enemy); return en ? ` → ${t(getEnemyDef(en.defId).locName)}` : ''; };
       kids.push(h('span', { class: 'prog-q', 'data-testid': 'program-queue', 'data-count': String(q.length) },
         h('span', { class: 'lbl' }, `⏱ ${t('hud.program')}`),
-        ...(q.length ? q.slice(0, 4).map((e) => h('span', { class: `prog ${e.delay <= 1 ? 'due' : ''}`, 'data-testid': `program-${e.id}`, 'data-delay': String(e.delay), title: t('hud.program.aria', { card: e.defId ? t(`card.${e.defId}.name`) : '?', n: e.delay, when: t(`hud.program.when.${e.trigger}`) }) }, h('b', {}, String(e.delay)), (e.defId ? t(`card.${e.defId}.name`) : '?').slice(0, 10)))
+        ...(q.length ? q.slice(0, 4).map((e) => h('span', { class: `prog ${e.delay <= 1 ? 'due' : ''}`, 'data-testid': `program-${e.id}`, 'data-delay': String(e.delay), title: t('hud.program.aria', { card: e.defId ? t(`card.${e.defId}.name`) : '?', n: e.delay, when: t(`hud.program.when.${e.trigger}`) }) + tgtName(e) }, h('b', {}, String(e.delay)), (e.defId ? t(`card.${e.defId}.name`) : '?').slice(0, 10)))
           : [h('span', { class: 'prog empty' }, '—')]),
         q.length > 4 ? h('span', { class: 'prog more' }, `+${q.length - 4}`) : null));
     }
@@ -238,22 +238,16 @@ export class CombatHud {
         const intent = h('span', { class: 'intent', 'data-testid': `intent-${e.uid}` });
         const blk = h('span', { class: 'c-block zero' }, '0');
         const ch = h('div', { class: 'chips' });
-        const partRow = h('div', { class: 'part-pips', 'data-testid': `parts-${e.uid}` });
+        const mechRow = h('div', { class: 'mech-row', 'data-testid': `mechs-${e.uid}` });
         const role = e.role || def.role || 'normal';
         const tag = role === 'normal' ? null : h('span', { class: `role-tag ${role}`, 'data-testid': `role-${e.uid}` }, t(role === 'support' ? 'combat.support' : `combat.${role}`));
         const res = h('div', { class: 'res-row', 'data-testid': `resources-${e.uid}` });
         const phase = h('span', { class: 'phase-tag hidden', 'data-testid': `phase-${e.uid}` });
-        const ui = h('div', { class: `enemy-ui role-${role}`, 'data-testid': `enemy-${e.uid}` }, intent, h('div', { class: 'ename' }, tag, t(def.locName), phase), h('div', { class: 'bar-row' }, h('div', { class: 'hpbar' }, hp.fill, hp.text), blk), res, partRow, ch);
+        const ui = h('div', { class: `enemy-ui role-${role}`, 'data-testid': `enemy-${e.uid}` }, intent, h('div', { class: 'ename' }, tag, t(def.locName), phase), h('div', { class: 'bar-row' }, h('div', { class: 'hpbar' }, hp.fill, hp.text), blk), res, mechRow, ch);
         const hit = h('div', { class: 'enemy-hit', 'data-testid': `target-${e.uid}`, 'data-uid': e.uid, role: 'button', 'aria-label': t(def.locName) });
         bindPress(hit, { onTap: () => this.#tapEnemy(e.uid) });
-        const regions = (e.parts || []).map((p) => {
-          const r = h('div', { class: 'part-region', 'data-testid': `part-${p.pid}`, 'data-pid': p.pid, role: 'button', 'aria-label': t(`part.${p.partId}.name`) });
-          bindPress(r, { onTap: () => this.#tapPart(e.uid, p.pid) });
-          this.enemyLayer.appendChild(r);
-          return { pid: p.pid, el: r };
-        });
         this.enemyLayer.append(hit, ui);
-        el = { ui, hit, hp, intent, blk, ch, partRow, regions, res, phase };
+        el = { ui, hit, hp, intent, blk, ch, mechRow, res, phase };
         this.enemyEls.set(e.uid, el);
       }
       el.hp.fill.style.width = `${Math.max(0, Math.round((e.hp / e.maxHp) * 100))}%`;
@@ -261,7 +255,6 @@ export class CombatHud {
       el.blk.textContent = String(e.block);
       el.blk.classList.toggle('zero', !e.block);
       el.ch.replaceChildren(...chips(e.statuses));
-      // generic resources (e.g. Collection n/max, the max can shrink when a part is removed)
       el.res.replaceChildren(...Object.entries(e.resources || {}).map(([id, r]) => h('div', { class: 'res', 'data-res': id, 'data-value': String(r.value), 'data-max': String(r.max) },
         h('span', { class: 'lbl' }, `${t(`combat.${id}`)} ${r.value}/${r.max}`),
         h('span', { class: 'segs' }, ...Array.from({ length: r.max }, (_, i) => h('i', { class: i < r.value ? 'on' : '' }))))));
@@ -270,17 +263,22 @@ export class CombatHud {
       el.phase.dataset.phase = String(e.phase || 1);
       el.ui.classList.toggle('phase2', (e.phase || 1) >= 2);
       el.ui.classList.toggle('absorbing', !!e.interceptor);
-      el.partRow.replaceChildren(...(e.parts || []).map((p) => {
-        const g = this.#guide(e, p);
-        return h('span', { class: `pip ${p.state}${p.exposed ? ' exposed' : ''}${p.secured ? ' secured' : ''}${g ? ' craft' : ''}${p.marks ? ' marked' : ''}`, title: `${t(`part.${p.partId}.name`)} · ${t(`partstate.${p.state}`)}${p.marks ? ` · ${t('hud.marks', { n: p.marks })}` : ''}${g ? ` · ${t('target.craft_hint')}` : ''}`, 'data-pid': p.pid, 'data-state': p.state, 'data-marks': p.marks ? String(p.marks) : null, 'data-craft': g ? '1' : null }, PART_STATE_ICON[p.state], p.marks ? h('i', { class: 'mark-n', 'data-testid': `marks-${p.pid}` }, `✕${p.marks}`) : null, g ? h('i', { class: 'craft-hint', 'data-testid': `craft-hint-${p.pid}` }, '⚒') : null);
-      }));
+      this.#renderMechs(el.mechRow, e);
       el.ui.classList.toggle('dead', !e.alive);
       el.hit.style.display = e.alive ? '' : 'none';
-      for (const r of el.regions) { const p = e.parts.find((x) => x.pid === r.pid); r.el.dataset.state = p.state; }
       this.#renderIntent(el.intent, e);
     }
     this.#renderHelper();
     this.#refreshTargets();
+  }
+
+  /** Mechanism icons (family shape + state mark + text title) and the Smart Salvage counter. */
+  #renderMechs(row, e) {
+    const kids = (e.mechs || []).map((m) => h('span', { class: `mech-ic st-${m.state}`, 'data-testid': `mech-${m.mid}`, 'data-state': m.state, 'data-family': m.family, title: `${t(`mech.${m.mechId}.name`)} · ${t(`mechstate.${m.state}`)}${m.turns ? ` (${m.turns})` : ''}`, html: MECH_ICONS[m.family] || MECH_ICONS.core },
+      MECH_STATE_MARK[m.state] ? h('i', { class: 'st' }, m.state === 'disrupted' && m.turns ? String(m.turns) : MECH_STATE_MARK[m.state]) : null));
+    if (e.salvageCap) kids.push(h('span', { class: `salv ${e.salvage >= e.salvageCap ? 'full' : ''}`, 'data-testid': `salvage-${e.uid}`, 'data-value': String(e.salvage), title: t('salvage.points', { n: e.salvage, cap: e.salvageCap }) }, `⚒${e.salvage}/${e.salvageCap}`));
+    row.replaceChildren(...kids);
+    row.classList.toggle('hidden', !kids.length);
   }
 
   #renderIntent(node, e) {
@@ -315,8 +313,7 @@ export class CombatHud {
     this.helperEl.dataset.uid = hl.uid;
   }
 
-  /** Per-frame: anchor overlays and part hit regions to the projected billboards. */
-  /** Left column stacks under the player plate (Phase 06: the artisan row can make the plate taller). */
+  /** Left column stacks under the player plate (the artisan row can make the plate taller). */
   #stackLeft() {
     const pl = this.root.querySelector('.c-player');
     if (!pl || !this.pilesEl) return;
@@ -327,6 +324,7 @@ export class CombatHud {
     if (this.belt) this.belt.style.top = `${top + (this.pilesEl.offsetHeight || 48) + 8}px`;
   }
 
+  /** Per-frame: anchor plates and whole-silhouette hit boxes to the projected billboards. */
   tick() {
     if (!this.visible || !this.d) return;
     this.#stackLeft();
@@ -335,8 +333,6 @@ export class CombatHud {
     const handTop = vh - this.hand.offsetHeight;
     const blockers = [this.root.querySelector('.c-player'), this.root.querySelector('.c-piles'), this.root.querySelector('.c-top-right')].map((el) => el.getBoundingClientRect());
     const rr = this.root.getBoundingClientRect();
-    // a boss docks its plate at the top right so it never covers the boss's own part targets; the docked
-    // plate is then a blocker for the support plates (they slide below it instead of overlapping)
     const bossX = (pw) => Math.min(this.root.clientWidth * 0.72, this.root.clientWidth - pw / 2 - (this.root.querySelector('.c-top-right')?.offsetWidth || 90) - 14);
     const bossE = this.d.enemies.find((x) => x.role === 'boss' && this.enemyEls.get(x.uid));
     if (bossE) {
@@ -344,12 +340,13 @@ export class CombatHud {
       const bph = bu.offsetHeight || 60, bpw = bu.offsetWidth || 110, bx = bossX(bpw);
       blockers.push({ left: rr.left + bx - bpw / 2, right: rr.left + bx + bpw / 2, top: rr.top + 2, bottom: rr.top + bph + 2 });
     }
+    const boxes = [];
     for (const e of this.d.enemies) {
       const el = this.enemyEls.get(e.uid);
       const box = stage.screenBox(e.uid);
       if (!el || !box) continue;
       const ph = el.ui.offsetHeight || 60, pw = el.ui.offsetWidth || 110;
-      let top = Math.max(ph + 4, box.top - 2); // eslint-disable-line prefer-const
+      let top = Math.max(ph + 4, box.top - 2);
       for (const b of (e.role === 'boss' ? blockers.slice(0, 3) : blockers)) {
         const l = b.left - rr.left, r = b.right - rr.left, bt = b.bottom - rr.top, tp = b.top - rr.top;
         if (box.x + pw / 2 > l - 4 && box.x - pw / 2 < r + 4 && top > tp && top - ph < bt + 4) top = bt + ph + 6;
@@ -357,44 +354,33 @@ export class CombatHud {
       if (e.role === 'boss') { top = ph + 2; el.ui.style.left = `${bossX(pw)}px`; }
       else el.ui.style.left = `${box.x}px`;
       el.ui.style.top = `${top}px`;
-      const w = Math.max(72, box.right - box.left);
-      const bottom = Math.min(box.bottom, handTop - 4);
-      const hgt = Math.max(72, bottom - box.top);
-      el.hit.style.left = `${box.x - w / 2}px`;
-      el.hit.style.top = `${Math.min(box.top, bottom - hgt)}px`;
-      el.hit.style.width = `${w}px`;
-      el.hit.style.height = `${hgt}px`;
-      el.box = { left: box.x - w / 2, top: Math.min(box.top, bottom - hgt), right: box.x + w / 2, bottom };
-      for (const r of el.regions) {
-        const p = e.parts.find((x) => x.pid === r.pid);
-        const rect = e.alive && p.state !== 'removed' ? stage.regionRect(e.uid, p.hitRegion) : null;
-        if (!rect) { r.rect = null; r.el.style.display = 'none'; continue; }
-        // inflate to the 48px minimum around the region centre (mobile target size)
-        const cx = (rect.left + rect.right) / 2, cy = (rect.top + rect.bottom) / 2;
-        const rw = Math.max(48, rect.right - rect.left), rh = Math.max(48, rect.bottom - rect.top);
-        r.rect = { left: cx - rw / 2, top: cy - rh / 2, right: cx + rw / 2, bottom: cy + rh / 2, area: (rect.right - rect.left) * (rect.bottom - rect.top), order: e.parts.indexOf(p) };
-        Object.assign(r.el.style, { display: '', left: `${r.rect.left}px`, top: `${r.rect.top}px`, width: `${rw}px`, height: `${rh}px` });
-      }
+      // whole silhouette, enlarged to MIN_HIT for small enemies (centred on the billboard)
+      const w = Math.max(MIN_HIT.w, box.right - box.left);
+      const bottom = Math.min(Math.max(box.bottom, box.top + MIN_HIT.h), handTop - 4);
+      const hgt = Math.max(MIN_HIT.h, bottom - box.top);
+      boxes.push({ uid: e.uid, el, alive: e.alive, cx: box.x, left: box.x - w / 2, right: box.x + w / 2, top: bottom - hgt, bottom });
+    }
+    // neighbouring boxes never overlap: split the overlap at the midpoint between the centres
+    boxes.sort((a, b) => a.cx - b.cx);
+    for (let i = 1; i < boxes.length; i++) {
+      const a = boxes[i - 1], b = boxes[i];
+      if (a.alive && b.alive && a.right > b.left) { const mid = (a.cx + b.cx) / 2; a.right = Math.min(a.right, mid - 1); b.left = Math.max(b.left, mid + 1); }
+    }
+    for (const b of boxes) {
+      b.el.box = { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+      Object.assign(b.el.hit.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.right - b.left}px`, height: `${b.bottom - b.top}px` });
     }
     if (this.helperEl) {
       const box = stage.screenBox(this.helperEl.dataset.uid);
       if (box) { this.helperEl.style.left = `${box.x}px`; this.helperEl.style.top = `${Math.max(60, box.top)}px`; }
     }
-    if (this.gesture.state !== GS.IDLE && this.hoverEnemy && !this.partColumn && performance.now() - this.hoverSince > 320) {
-      const inst = this.d.hand.find((c) => c.uid === this.gesture.uid);
-      if (inst && PART_TARGETS.has(effectiveDef(inst.defId, inst.upgrade).target)) this.#openPartColumn(this.hoverEnemy);
-    }
-    if (this.partColumn) this.#placePartColumn();
     if (this.gesture.state !== GS.IDLE) this.#renderGesture();
   }
 
   screenOf(id) {
     if (id === 'player') return { x: this.root.clientWidth / 2, y: this.root.clientHeight * 0.55 };
-    for (const [uid, el] of this.enemyEls) {
-      const r = el.regions.find((x) => x.pid === id);
-      if (r?.rect) return { x: (r.rect.left + r.rect.right) / 2, y: (r.rect.top + r.rect.bottom) / 2 };
-      void uid;
-    }
+    const el = this.enemyEls.get(id);
+    if (el?.box) return { x: (el.box.left + el.box.right) / 2, y: el.box.top + (el.box.bottom - el.box.top) * 0.42 };
     const box = this.deps.stage().screenBox(id);
     if (!box) return { x: this.root.clientWidth / 2, y: this.root.clientHeight * 0.35 };
     return { x: box.x, y: (box.top + box.bottom) / 2 };
@@ -407,37 +393,26 @@ export class CombatHud {
   }
 
   // ------------------------------------------------------------------ targeting: hit testing
-  /** Deterministic priority: part column chips > part regions (smallest area, then part order) > body > play zone. */
+  /**
+   * Deterministic: enemy hit boxes (held target kept within SNAP_KEEP px: no jitter at borders) >
+   * play zone. Self / no-target / all-enemy cards play anywhere in the play zone.
+   */
   hitTest(x, y, uid) {
-    const inR = (r) => r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    const inR = (r, pad = 0) => r && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
     const inst = this.d?.hand.find((c) => c.uid === uid);
     const tgt = inst ? effectiveDef(inst.defId, inst.upgrade).target : null;
-    // self / no-target / all-enemies / random cards: anywhere in the play zone (enemies included) plays them
     if (ZONE_TARGETS.has(tgt)) return inR(this.#zoneRect()) ? { kind: 'zone' } : { kind: 'none' };
-    if (this.partColumn && PART_TARGETS.has(tgt)) for (const c of this.partColumn.chips) if (inR(c.rect)) return { kind: 'part', enemy: this.partColumn.enemy, part: c.pid };
-    if (PART_TARGETS.has(tgt)) {
-      const hits = [];
-      for (const [eu, el] of this.enemyEls) for (const r of el.regions) if (inR(r.rect)) hits.push({ eu, r });
-      hits.sort((a, b) => a.r.rect.area - b.r.rect.area || a.r.rect.order - b.r.rect.order);
-      if (hits[0]) { this.#hover(hits[0].eu, tgt); return { kind: 'part', enemy: hits[0].eu, part: hits[0].r.pid }; }
+    const held = this.gesture.target?.kind === 'enemy' ? this.gesture.target.enemy : null;
+    if (held) {
+      const el = this.enemyEls.get(held);
+      if (this.d.enemies.find((q) => q.uid === held)?.alive && inR(el?.box, SNAP_KEEP)) return { kind: 'enemy', enemy: held };
     }
     for (const [eu, el] of this.enemyEls) {
       const e = this.d.enemies.find((q) => q.uid === eu);
-      if (e?.alive && inR(el.box)) {
-        if (PART_TARGETS.has(tgt)) this.#hover(eu, tgt);
-        return { kind: 'body', enemy: eu };
-      }
+      if (e?.alive && inR(el.box)) return { kind: 'enemy', enemy: eu };
     }
-    this.hoverEnemy = null;
     if (inR(this.#zoneRect())) return { kind: 'zone' };
-    if (this.partColumn && !inR(this.partColumn.area)) this.#closePartColumn();
     return { kind: 'none' };
-  }
-
-  // Part list opens at once for part-only cards, after a short dwell for body-or-part cards.
-  #hover(eu, tgt) {
-    if (this.hoverEnemy !== eu) { this.hoverEnemy = eu; this.hoverSince = performance.now(); }
-    if (tgt === 'part') this.#openPartColumn(eu);
   }
 
   #zoneRect() {
@@ -451,24 +426,14 @@ export class CombatHud {
     if (!inst) return { ok: false, reason: 'not_in_hand' };
     const def = effectiveDef(inst.defId, inst.upgrade);
     if (tg.kind === 'zone') {
-      if (!ZONE_TARGETS.has(def.target)) return { ok: false, reason: PART_TARGETS.has(def.target) && def.target === 'part' ? 'needs_part' : 'needs_target' };
-      return this.deps.validate(uid, null, null);
+      if (!ZONE_TARGETS.has(def.target)) return { ok: false, reason: 'needs_target' };
+      return this.deps.validate(uid, null);
     }
-    if (tg.kind === 'body') {
-      if (def.target === 'all_enemies' || def.target === 'random_enemy') return this.deps.validate(uid, null, null);
-      if (!BODY_TARGETS.has(def.target)) return { ok: false, reason: def.target === 'part' ? 'needs_part' : 'no_target_needed' };
-      return this.deps.validate(uid, tg.enemy, null);
-    }
-    if (tg.kind === 'part') {
-      if (!PART_TARGETS.has(def.target)) return { ok: false, reason: def.target === 'enemy' ? 'body_only' : 'no_target_needed' };
-      return this.deps.validate(uid, tg.enemy, tg.part);
+    if (tg.kind === 'enemy') {
+      if (ZONE_TARGETS.has(def.target)) return this.deps.validate(uid, null);
+      return this.deps.validate(uid, tg.enemy);
     }
     return { ok: false, reason: 'needs_target' };
-  }
-
-  #commit(uid, tg) {
-    this.#closePartColumn();
-    this.#tryPlay(uid, tg);
   }
 
   cancelGesture(reason) {
@@ -477,13 +442,12 @@ export class CombatHud {
       this.deps.audio?.('target_cancel');
       this.renderHand();
     }
-    this.#closePartColumn();
   }
 
   // ------------------------------------------------------------------ targeting: rendering
   #renderGesture() {
     const g = this.gesture;
-    const dragging = [GS.DRAGGING, GS.TARGETING, GS.VALID, GS.INVALID].includes(g.state);
+    const dragging = DRAGGING.includes(g.state);
     this.root.dataset.gesture = g.state;
     this.#syncStageTargeting();
     this.arrowSvg.classList.toggle('hidden', !dragging);
@@ -493,24 +457,19 @@ export class CombatHud {
     this.playZone.classList.toggle('hot', dragging && g.target?.kind === 'zone' && g.state === GS.VALID);
     for (const [eu, el] of this.enemyEls) {
       const e = this.d.enemies.find((q) => q.uid === eu);
-      const can = dragging && def && e?.alive && (BODY_TARGETS.has(def.target) || def.target === 'all_enemies');
+      const can = dragging && def && e?.alive && (ENEMY_TARGETS.has(def.target) || def.target === 'all_enemies');
       el.hit.classList.toggle('targetable', !!can);
-      el.hit.classList.toggle('hover', dragging && g.target?.enemy === eu && g.target?.kind === 'body');
-      el.hit.classList.toggle('valid', dragging && g.state === GS.VALID && ((g.target?.kind === 'body' && g.target.enemy === eu) || (def?.target === 'all_enemies' && g.target?.kind !== 'part')));
-      for (const r of el.regions) {
-        r.el.classList.toggle('visible', !!(dragging && def && PART_TARGETS.has(def.target) && e?.alive));
-        r.el.classList.toggle('hover', dragging && g.target?.part === r.pid);
-        r.el.classList.toggle('valid', dragging && g.state === GS.VALID && g.target?.part === r.pid);
-      }
+      el.hit.classList.toggle('hover', dragging && g.target?.enemy === eu);
+      el.hit.classList.toggle('valid', dragging && g.state === GS.VALID && ((g.target?.kind === 'enemy' && g.target.enemy === eu) || (def?.target === 'all_enemies' && g.target?.kind === 'zone')));
     }
-    if (!dragging || !def) { this.dmgPreview.classList.add('hidden'); if (!dragging) this.#closePartColumn(); return; }
-    // arrow: cubic bezier from the card top to the pointer (snaps to a valid target centre)
+    if (!dragging || !def) { this.dmgPreview.classList.add('hidden'); return; }
     const cardEl0 = this.cardEls.get(g.uid);
     const rr = this.root.getBoundingClientRect();
     let sx = g.start.x, sy = g.start.y;
     if (cardEl0) { const b = cardEl0.getBoundingClientRect(); sx = b.left - rr.left + b.width / 2; sy = b.top - rr.top + 6; }
     let ex = g.pos.x, ey = g.pos.y;
-    if (g.state === GS.VALID && g.target && g.target.kind !== 'zone') { const c = this.screenOf(g.target.part || g.target.enemy); ex = c.x; ey = c.y; }
+    // snap: a valid enemy target pins the arrow to the enemy's fixed anchor (not the pointer)
+    if (g.state === GS.VALID && g.target?.kind === 'enemy') { const c = this.screenOf(g.target.enemy); ex = c.x; ey = c.y; }
     const dx = ex - sx;
     const c1x = sx + dx * 0.05, c1y = sy - Math.max(60, (sy - ey) * 0.75);
     const c2x = ex - dx * 0.35, c2y = ey - 40;
@@ -521,8 +480,7 @@ export class CombatHud {
     const L = 22, W = 12;
     const pts = [[ex + Math.cos(ang) * 6, ey + Math.sin(ang) * 6], [ex - Math.cos(ang) * L + Math.sin(ang) * W, ey - Math.sin(ang) * L - Math.cos(ang) * W], [ex - Math.cos(ang) * L - Math.sin(ang) * W, ey - Math.sin(ang) * L + Math.cos(ang) * W]];
     this.arrowSvg.querySelector('.arrow-head').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '));
-    const x = this.arrowSvg.querySelector('.arrow-x');
-    x.setAttribute('transform', `translate(${(ex + 20).toFixed(1)},${(ey - 22).toFixed(1)})`);
+    this.arrowSvg.querySelector('.arrow-x').setAttribute('transform', `translate(${(ex + 20).toFixed(1)},${(ey - 22).toFixed(1)})`);
     this.arrowSvg.dataset.state = g.state === GS.VALID ? 'valid' : g.state === GS.INVALID ? 'invalid' : 'neutral';
     this.arrowSvg.dataset.end = `${Math.round(ex)},${Math.round(ey)}`;
     if (g.state !== this.lastArrowState) {
@@ -536,36 +494,28 @@ export class CombatHud {
   #renderPreview(g, ex, ey) {
     if (g.state === GS.INVALID) {
       this.dmgPreview.className = 'dmg-preview bad';
+      this.dmgPreview.dataset.kind = 'invalid';
       this.dmgPreview.textContent = t(`combat.reason.${g.result?.reason || 'invalid_target'}`) || t('target.invalid');
       this.#placeTip(ex, ey);
       return;
     }
-    if (g.state === GS.VALID && g.target.kind === 'zone' && this.deps.preview) {
-      // Self/untargeted cards: the same real-resolver clone preview, player-side lines only (Phase 06)
-      const zk = `${g.uid}|zone`;
-      if (this.previewKey !== zk) { this.previewKey = zk; const pv = this.deps.preview(g.uid, null); this.previewData = pv?.ok ? { zone: true, player: pv.player } : null; }
-      const zl = this.previewData?.zone ? playerFxLines(this.previewData.player) : [];
-      if (!zl.length) { this.dmgPreview.classList.add('hidden'); return; }
-      this.dmgPreview.className = 'dmg-preview';
-      this.dmgPreview.dataset.kind = 'self';
-      this.dmgPreview.innerHTML = zl.join('<br>');
-      this.#placeTip(ex, ey);
-      return;
-    }
-    if (g.state !== GS.VALID || g.target.kind === 'zone') { this.dmgPreview.classList.add('hidden'); return; }
-    const key = `${g.uid}|${g.target.enemy}|${g.target.part || ''}`;
+    if (g.state !== GS.VALID) { this.dmgPreview.classList.add('hidden'); return; }
+    // Fixed anchor per target: the tooltip only moves when the target changes (no jitter).
+    if (g.target.kind === 'enemy') { const c = this.screenOf(g.target.enemy); ex = c.x; ey = c.y; }
+    const key = `${g.uid}|${g.target.kind}|${g.target.enemy || ''}`;
     if (this.previewKey !== key) {
       this.previewKey = key;
-      this.previewData = this.deps.smartPreview ? this.deps.smartPreview(g.uid, { kind: g.target.part ? 'part' : 'body', enemy: g.target.enemy, part: g.target.part || null }) : null;
+      if (g.target.kind === 'zone' || ZONE_TARGETS.has(effectiveDef(this.d.hand.find((c) => c.uid === g.uid).defId).target)) {
+        const pv = this.deps.preview?.(g.uid, null);
+        this.previewData = pv?.ok ? { zone: true, pv } : null;
+      } else this.previewData = this.deps.smartPreview?.(g.uid, g.target.enemy) || null;
     }
     const sp = this.previewData;
-    if (!sp) { this.dmgPreview.classList.add('hidden'); return; }
-    const e = this.d.enemies.find((x) => x.uid === g.target.enemy);
-    const lines = smartPreviewLines(sp, e ? t(getEnemyDef(e.defId).locName) : '');
-    this.dmgPreview.dataset.kind = sp.kind;
-    this.dmgPreview.dataset.outcome = sp.part?.outcome || (sp.body.lethal ? 'lethal' : 'hit');
+    const lines = !sp ? [] : sp.zone ? zoneLines(sp.pv, this.d) : smartPreviewLines(sp);
     if (!lines.length) { this.dmgPreview.classList.add('hidden'); return; }
     this.dmgPreview.className = 'dmg-preview';
+    this.dmgPreview.dataset.kind = sp.zone ? 'self' : 'enemy';
+    this.dmgPreview.dataset.outcome = sp.zone ? 'self' : sp.lethal ? 'lethal' : sp.mechanism ? sp.mechanism.to : 'hit';
     this.dmgPreview.innerHTML = lines.join('<br>');
     this.#placeTip(ex, ey);
   }
@@ -573,90 +523,44 @@ export class CombatHud {
   #placeTip(x, y) {
     const w = this.dmgPreview.offsetWidth || 150, hgt = this.dmgPreview.offsetHeight || 60;
     const W = this.root.clientWidth;
-    let left = x + 26;
-    if (left + w > W - 8) left = x - w - 26;
-    this.dmgPreview.style.left = `${Math.max(8, left)}px`;
-    this.dmgPreview.style.top = `${Math.max(8, y - hgt - 10)}px`;
+    let left = x + 30;
+    if (left + w > W - 8) left = x - w - 30;
+    this.dmgPreview.style.left = `${Math.max(8, Math.round(left))}px`;
+    this.dmgPreview.style.top = `${Math.max(8, Math.round(y - hgt - 12))}px`;
     this.dmgPreview.classList.remove('hidden');
   }
 
-  /** Tracked-recipe salvage guidance for a part (null for supports / nothing missing). */
-  #guide(e, p) {
-    if (!this.deps.guidance || p.state === 'removed' || e.primary === false || !e.alive) return null;
-    const g = this.deps.guidance(e.defId, p.partId);
-    if (!g) return null;
-    if (p.state === 'broken' && !g.removed && !g.pristine) return null; // breaking already happened
-    return g;
-  }
-  #guideLine(e, p) {
-    const g = this.#guide(e, p);
-    if (!g) return null;
-    const how = [g.broken && p.state !== 'broken' ? t('loot.outcome.broken') : null, g.removed ? t('loot.outcome.removed') : null, g.pristine ? t('loot.outcome.pristine') : null].filter(Boolean).join(' / ');
-    return h('small', { class: 'craft-line', 'data-testid': `craft-line-${p.pid}` }, `⚒ ${t('target.craft_line', { how })}`);
-  }
-
-  /** Consumable belt. items: [{uid, name, art, target, usable}] */
-  setBelt(items) {
-    this.beltItems = items;
+  // ------------------------------------------------------------------ Mechanism Belt
+  /** items: [{uid, name, short, icon, cost, target, usable, reason}] (null = empty slot) */
+  setBelt(items) { this.beltItems = items; this.renderBelt(); }
+  renderBelt() {
+    const items = this.beltItems || [];
+    const energy = this.d?.player?.energy ?? 0;
+    const turn = this.d?.phase === 'player';
     this.belt.replaceChildren(...items.map((it, i) => {
-      const b = h('button', { class: `btn belt-btn ${it ? '' : 'empty'}`, type: 'button', 'data-testid': `belt-${i}`, disabled: it && it.usable ? null : true, title: it ? it.name : '' }, it?.icon ? h('img', { src: it.icon, alt: '' }) : h('span', {}, '·'), it ? h('small', {}, it.short) : null);
-      if (it) onTap(b, () => { if (this.deps.isBusy?.()) return; this.deselect(); this.cancelGesture('consumable'); this.deps.onConsumable?.(it.uid); });
+      const can = !!(it && it.usable && turn && energy >= it.cost);
+      const b = h('button', { class: `btn belt-btn ${it ? '' : 'empty'} ${this.beltPick && it?.uid === this.beltPick ? 'picking' : ''}`, type: 'button', 'data-testid': `belt-${i}`, 'data-uid': it?.uid || null, disabled: can ? null : true, title: it ? `${it.name} · ${t('belt.cost', { n: it.cost })}` : t('belt.empty'), 'aria-label': it ? `${it.name}, ${t('belt.cost', { n: it.cost })}` : t('belt.empty') },
+        it?.icon ? h('img', { src: it.icon, alt: '' }) : h('span', {}, '·'), it ? h('i', { class: 'belt-cost' }, String(it.cost)) : null, it ? h('small', {}, it.short) : null);
+      if (it) onTap(b, () => this.#tapBelt(it));
       return b;
     }));
   }
-
-  #partOf(pid) { for (const e of this.d.enemies) { const p = (e.parts || []).find((x) => x.pid === pid); if (p) return p; } return null; }
-
-  // accessible part list next to the hovered enemy (>= 48px chips)
-  #openPartColumn(eu) {
-    if (this.partColumn?.enemy === eu) return;
-    this.#closePartColumn();
-    const e = this.d.enemies.find((q) => q.uid === eu);
-    if (!e?.alive) return;
-    const parts = e.parts.filter((p) => p.state !== 'removed');
-    if (!parts.length) return;
-    const col = h('div', { class: 'part-column', 'data-testid': `part-list-${eu}` }, h('div', { class: 'pc-title' }, t('target.parts')));
-    const chipsArr = parts.map((p) => {
-      const el = h('div', { class: `part-chip ${p.state}`, 'data-testid': `part-chip-${p.pid}`, 'data-pid': p.pid, role: 'button' },
-        h('b', {}, t(`part.${p.partId}.name`)),
-        h('small', {}, `${t(`partstate.${p.state}`)} · ${p.durability}/${p.maxDurability} · ${t('part.dismantle')} ${p.progress}/${p.resistance}`),
-        h('small', { class: 'weak' }, t('part.weak', { type: t(`dmgtype.${p.weak}`) }) + (p.exposed ? ` · ${t('partstate.exposed')}` : '') + (p.loose ? ` · ${t('partstate.loose', { n: p.loose })}` : '') + (p.secured ? ` · ${t('partstate.secured')}` : '') + (p.marks ? ` · ${t('hud.marks', { n: p.marks })}` : '')),
-        this.#guideLine(e, p));
-      bindPress(el, { onTap: () => this.#tapPart(eu, p.pid) });
-      return { pid: p.pid, el, rect: null };
-    });
-    chipsArr.forEach((c) => col.appendChild(c.el));
-    this.root.appendChild(col);
-    this.partColumn = { enemy: eu, el: col, chips: chipsArr, area: null };
-    this.#placePartColumn();
+  #tapBelt(it) {
+    if (this.deps.isBusy?.()) return;
+    this.deselect(false);
+    this.cancelGesture('belt');
+    if (it.target !== 'enemy') { this.deps.onBelt?.(it.uid, null); return; }
+    const alive = (this.d?.enemies || []).filter((e) => e.alive && this.deps.validateBelt?.(it.uid, e.uid)?.ok);
+    if (alive.length === 1) { this.deps.onBelt?.(it.uid, alive[0].uid); return; }
+    if (this.beltPick === it.uid) { this.deselect(); return; }
+    this.beltPick = it.uid;
+    this.hint.className = 'hint';
+    this.hint.textContent = t('belt.pick_enemy');
+    this.playBtn.classList.add('hidden');
+    this.preview.classList.remove('hidden');
+    this.renderBelt();
+    this.#refreshTargets();
   }
-
-  #placePartColumn() {
-    const pc = this.partColumn;
-    const el = this.enemyEls.get(pc.enemy);
-    if (!el?.box) return;
-    const W = this.root.clientWidth;
-    // short landscape phones: drop the secondary lines (chips stay >= 48px) so the list never reaches the hand
-    const room = this.root.clientHeight - this.hand.offsetHeight - 60;
-    pc.el.classList.remove('compact');
-    if ((pc.el.offsetHeight || 0) > room) pc.el.classList.add('compact');
-    const cw = pc.el.offsetWidth || 160, chh = pc.el.offsetHeight || 170;
-    const top = Math.max(60, Math.min(el.box.top, this.root.clientHeight - this.hand.offsetHeight - chh));
-    const others = [...this.enemyEls.entries()].filter(([u, x]) => u !== pc.enemy && x.box && this.d.enemies.find((q) => q.uid === u)?.alive).map(([, x]) => x.box);
-    const area = (l, b) => Math.max(0, Math.min(l + cw, b.right) - Math.max(l, b.left)) * Math.max(0, Math.min(top + chh, b.bottom) - Math.max(top, b.top));
-    // never cover the hovered enemy's own silhouette (its body must stay aimable), then avoid the others
-    const overlap = (l) => area(l, el.box) * 100 + others.reduce((n, b) => n + area(l, b), 0);
-    const cands = [el.box.right + 6, el.box.left - cw - 6].map((l) => Math.min(W - cw - 8, Math.max(8, l)));
-    const left = overlap(cands[0]) <= overlap(cands[1]) ? cands[0] : cands[1];
-    pc.el.style.left = `${left}px`;
-    pc.el.style.top = `${top}px`;
-    const rr = this.root.getBoundingClientRect();
-    for (const c of pc.chips) { const b = c.el.getBoundingClientRect(); c.rect = { left: b.left - rr.left, top: b.top - rr.top, right: b.right - rr.left, bottom: b.bottom - rr.top }; }
-    const b = pc.el.getBoundingClientRect();
-    pc.area = { left: Math.min(b.left - rr.left, el.box.left) - 10, right: Math.max(b.right - rr.left, el.box.right) + 10, top: Math.min(b.top - rr.top, el.box.top) - 10, bottom: Math.max(b.bottom - rr.top, el.box.bottom) + 10 };
-  }
-
-  #closePartColumn() { if (this.partColumn) { this.partColumn.el.remove(); this.partColumn = null; } this.hoverEnemy = null; }
 
   // ------------------------------------------------------------------ hand
   renderHand({ deal = [] } = {}) {
@@ -752,8 +656,11 @@ export class CombatHud {
 
   #playable(uid) {
     if (!this.d || this.d.phase !== 'player') return false;
-    const r = this.deps.validate(uid, null, null);
-    return r.ok || ['needs_target', 'needs_part'].includes(r.reason);
+    const r = this.deps.validate(uid, null);
+    if (r.ok) return true;
+    if (r.reason !== 'needs_target') return false;
+    // an enemy card is playable only if at least one living enemy gives it a valid effect
+    return this.d.enemies.some((e) => e.alive && this.deps.validate(uid, e.uid).ok);
   }
 
   #bindCard(el, uid) {
@@ -764,11 +671,13 @@ export class CombatHud {
       try { el.setPointerCapture(e.pointerId); } catch { /* */ }
       e.preventDefault();
       this.lastArrowState = null;
+      this.previewKey = null;
       if (this.selected && this.selected !== uid) this.deselect(false);
+      if (this.beltPick) this.deselect(false);
       el.classList.add('pressed-card');
     });
     el.addEventListener('pointermove', () => {
-      if (this.gesture.uid === uid && [GS.DRAGGING, GS.TARGETING, GS.VALID, GS.INVALID].includes(this.gesture.state) && !el.classList.contains('lifted')) {
+      if (this.gesture.uid === uid && DRAGGING.includes(this.gesture.state) && !el.classList.contains('lifted')) {
         el.classList.add('lifted');
         this.selected = uid;
         this.preview.classList.add('hidden');
@@ -784,7 +693,8 @@ export class CombatHud {
 
   #onCardTap(uid) {
     if (this.selected === uid) {
-      const def = effectiveDef(this.d.hand.find((c) => c.uid === uid).defId);
+      const inst = this.d.hand.find((c) => c.uid === uid);
+      const def = effectiveDef(inst.defId, inst.upgrade);
       if (ZONE_TARGETS.has(def.target)) this.#tryPlay(uid, { kind: 'zone' });
       else this.deselect();
     } else this.select(uid);
@@ -801,10 +711,12 @@ export class CombatHud {
     if (el) el.style.transform = '';
     const def = effectiveDef(inst.defId, inst.upgrade);
     const name = el ? el.querySelector('.name').textContent : '';
-    const v = this.deps.validate(uid, null, null);
-    const bad = !v.ok && !['needs_target', 'needs_part'].includes(v.reason);
+    const v = this.deps.validate(uid, null);
+    const anyEnemy = v.reason === 'needs_target' && this.#playable(uid);
+    const bad = !v.ok && !anyEnemy;
+    const reason = v.reason === 'needs_target' ? 'no_effect' : v.reason;
     this.hint.className = `hint ${bad ? 'bad' : ''}`;
-    this.hint.textContent = bad ? t(`combat.reason.${v.reason}`) : ZONE_TARGETS.has(def.target) ? t('combat.tap_play') : def.target === 'part' ? t('combat.reason.needs_part') : t('combat.tap_target', { card: name });
+    this.hint.textContent = bad ? t(`combat.reason.${reason}`) : ZONE_TARGETS.has(def.target) ? t('combat.tap_play') : t('combat.tap_target', { card: name });
     this.playBtn.classList.toggle('hidden', bad || !ZONE_TARGETS.has(def.target));
     this.preview.classList.remove('hidden');
     this.deps.audio?.('ui_tap');
@@ -814,52 +726,41 @@ export class CombatHud {
   deselect(refresh = true) {
     if (this.selected) this.cardEls.get(this.selected)?.classList.remove('selected');
     this.selected = null;
+    const hadBelt = !!this.beltPick;
+    this.beltPick = null;
     this.preview.classList.add('hidden');
-    this.#closePartColumn();
-    for (const el of this.enemyEls.values()) el.regions.forEach((r) => r.el.classList.remove('visible'));
+    if (hadBelt) this.renderBelt();
     if (refresh && this.d) { this.#refreshTargets(); this.renderHand(); }
   }
 
   /**
-   * 3D targeting states from the current gesture / tap selection. Only VALID targets are highlighted
-   * (validated through the same validator as play): body cards -> silhouette rims, part cards -> part
-   * masks only. hover / selected (snapped & valid) / invalid are distinct states.
+   * 3D targeting rims from the current gesture / tap selection. Only VALID targets are highlighted
+   * (validated through the same validator as play). hover / selected (snapped & valid) / invalid
+   * are distinct states.
    */
   #syncStageTargeting() {
     const stage = this.deps.stage?.();
     if (!stage?.setTargeting || !this.d) return;
     const g = this.gesture;
-    const dragging = [GS.DRAGGING, GS.TARGETING, GS.VALID, GS.INVALID].includes(g.state);
-    const uid = dragging ? g.uid : this.selected;
-    const inst = uid ? this.d.hand.find((c) => c.uid === uid) : null;
-    const spec = { bodies: {}, parts: [] };
-    if (inst) {
-      const def = effectiveDef(inst.defId, inst.upgrade);
-      const tg = dragging ? g.target : null;
-      if (this.eligibleFor !== uid) { this.eligibleFor = uid; this.eligibleCache = new Map(); }
-      const ok = (enemy, part) => { const k = `${enemy}|${part || ''}`; if (!this.eligibleCache.has(k)) this.eligibleCache.set(k, !!this.deps.validate?.(uid, enemy, part)?.ok); return this.eligibleCache.get(k); };
-      for (const e of this.d.enemies) {
-        if (!e.alive) continue;
-        if (BODY_TARGETS.has(def.target) || def.target === 'all_enemies') {
-          if (def.target === 'all_enemies' ? true : ok(e.uid, null)) {
-            let st = 'eligible';
-            if (tg && tg.kind === 'body' && tg.enemy === e.uid) st = g.state === GS.VALID ? 'selected' : g.state === GS.INVALID ? 'invalid' : 'hover';
-            if (def.target === 'all_enemies' && g.state === GS.VALID && tg?.kind === 'zone') st = 'selected';
-            if (tg?.kind === 'part' && tg.enemy === e.uid) st = null; // aiming a part: body rim off
-            if (st) spec.bodies[e.uid] = st;
+    const dragging = DRAGGING.includes(g.state);
+    const spec = { bodies: {} };
+    if (this.beltPick) {
+      for (const e of this.d.enemies) if (e.alive && this.deps.validateBelt?.(this.beltPick, e.uid)?.ok) spec.bodies[e.uid] = 'eligible';
+    } else {
+      const uid = dragging ? g.uid : this.selected;
+      const inst = uid ? this.d.hand.find((c) => c.uid === uid) : null;
+      if (inst) {
+        const def = effectiveDef(inst.defId, inst.upgrade);
+        const tg = dragging ? g.target : null;
+        if (this.eligibleFor !== uid) { this.eligibleFor = uid; this.eligibleCache = new Map(); }
+        const ok = (enemy) => { if (!this.eligibleCache.has(enemy)) this.eligibleCache.set(enemy, !!this.deps.validate?.(uid, enemy)?.ok); return this.eligibleCache.get(enemy); };
+        for (const e of this.d.enemies) {
+          if (!e.alive) continue;
+          if (def.target === 'all_enemies') spec.bodies[e.uid] = g.state === GS.VALID && tg?.kind === 'zone' ? 'selected' : 'eligible';
+          else if (ENEMY_TARGETS.has(def.target)) {
+            if (tg?.kind === 'enemy' && tg.enemy === e.uid) spec.bodies[e.uid] = g.state === GS.VALID ? 'selected' : g.state === GS.INVALID ? 'invalid' : 'hover';
+            else if (ok(e.uid)) spec.bodies[e.uid] = 'eligible';
           }
-        }
-        const bodyAimed = tg && tg.kind === 'body' && tg.enemy === e.uid;
-        if (PART_TARGETS.has(def.target) && !bodyAimed) {
-          for (const p of e.parts || []) {
-            if (p.state === 'removed' || !ok(e.uid, p.pid)) continue;
-            let st = 'eligible';
-            if (tg && tg.part === p.pid) st = g.state === GS.VALID ? 'selected' : g.state === GS.INVALID ? 'invalid' : 'hover';
-            spec.parts.push({ uid: e.uid, layer: p.layer, state: st });
-          }
-        } else if (tg && tg.kind === 'part' && g.state === GS.INVALID) {
-          const p = (e.parts || []).find((x) => x.pid === tg.part);
-          if (p) spec.parts.push({ uid: e.uid, layer: p.layer, state: 'invalid' });
         }
       }
     }
@@ -879,19 +780,25 @@ export class CombatHud {
     }
     for (const [uid, el] of this.enemyEls) {
       const e = this.d?.enemies.find((x) => x.uid === uid);
-      el.hit.classList.toggle('targetable', !!(def && e?.alive && (BODY_TARGETS.has(def.target) || def.target === 'all_enemies')));
-      el.regions.forEach((r) => r.el.classList.toggle('visible', !!(def && e?.alive && PART_TARGETS.has(def.target))));
+      const can = e?.alive && ((def && (ENEMY_TARGETS.has(def.target) || def.target === 'all_enemies')) || (this.beltPick && this.deps.validateBelt?.(this.beltPick, uid)?.ok));
+      el.hit.classList.toggle('targetable', !!can);
     }
   }
 
   #tapEnemy(uid) {
-    if (!this.selected) return;
-    const def = effectiveDef(this.d.hand.find((c) => c.uid === this.selected).defId);
-    if (def.target === 'part') { this.#openPartColumn(uid); return; }
-    if (def.target === 'all_enemies' || def.target === 'random_enemy') { this.#tryPlay(this.selected, { kind: 'zone' }); return; }
-    this.#tryPlay(this.selected, { kind: 'body', enemy: uid });
+    if (this.beltPick) {
+      const it = this.beltPick;
+      if (!this.deps.validateBelt?.(it, uid)?.ok) { this.deps.audio?.('error_buzz'); return; }
+      this.deselect();
+      this.deps.onBelt?.(it, uid);
+      return;
+    }
+    if (!this.selected) { this.deps.onEnemyInfo?.(uid); return; } // details on demand
+    const inst = this.d.hand.find((c) => c.uid === this.selected);
+    const def = effectiveDef(inst.defId, inst.upgrade);
+    if (ZONE_TARGETS.has(def.target)) { this.#tryPlay(this.selected, { kind: 'zone' }); return; }
+    this.#tryPlay(this.selected, { kind: 'enemy', enemy: uid });
   }
-  #tapPart(eu, pid) { if (this.selected) this.#tryPlay(this.selected, { kind: 'part', enemy: eu, part: pid }); }
 
   #tryPlay(uid, tg) {
     if (this.deps.isBusy()) return;
@@ -904,19 +811,20 @@ export class CombatHud {
       this.renderHand();
       return;
     }
+    const inst = this.d.hand.find((c) => c.uid === uid);
+    const def = effectiveDef(inst.defId, inst.upgrade);
+    const enemy = tg.kind === 'enemy' && ENEMY_TARGETS.has(def.target) ? tg.enemy : null;
     const el = this.cardEls.get(uid);
     this.selected = null;
     this.preview.classList.add('hidden');
-    this.#closePartColumn();
     if (el) {
-      const to = tg.kind === 'body' || tg.kind === 'part' ? this.screenOf(tg.part || tg.enemy) : { x: this.root.clientWidth / 2, y: this.root.clientHeight * 0.4 };
+      const to = enemy ? this.screenOf(enemy) : { x: this.root.clientWidth / 2, y: this.root.clientHeight * 0.4 };
       const r = el.getBoundingClientRect(), rr = this.root.getBoundingClientRect();
       el.classList.add('flying');
       el.style.transform = `translate(${to.x - (r.left - rr.left + r.width / 2)}px, ${to.y - (r.top - rr.top + r.height / 2)}px) scale(0.4) rotate(8deg)`;
     }
-    const pl = tg.kind === 'part' ? this.d.enemies.find((e) => e.uid === tg.enemy)?.parts?.find((p) => p.pid === tg.part)?.layer : null;
-    if (tg.kind === 'body' || tg.kind === 'part') this.deps.stage?.()?.commitFlash?.(tg.enemy, pl || null);
-    this.deps.onPlay(uid, tg.kind === 'body' ? tg.enemy : null, tg.kind === 'part' ? tg.part : null);
+    if (enemy) this.deps.stage?.()?.commitFlash?.(enemy);
+    this.deps.onPlay(uid, enemy);
     this.#syncStageTargeting();
   }
 
@@ -936,9 +844,9 @@ export class CombatHud {
   /**
    * Damage-type hit FX (distinct shapes, not recolours): cut = crossing slash streaks; impact =
    * shock ring + dust puffs; mechanical = gear-tooth sparks + bolt ticks; neutral = star burst;
-   * absorb = shield arc. Part hits are smaller and anchored on the part.
+   * absorb = shield arc.
    */
-  typeFx(id, type = 'neutral', { weak = false, part = false, multi = false } = {}) {
+  typeFx(id, type = 'neutral', { multi = false } = {}) {
     const p = this.screenOf(id);
     const kind = ['cut', 'impact', 'mechanical', 'absorb'].includes(type) ? type : 'neutral';
     const SVG = {
@@ -948,14 +856,14 @@ export class CombatHud {
       neutral: '<path class="star" d="M80 40 L90 70 L120 80 L90 90 L80 120 L70 90 L40 80 L70 70 Z"/>',
       absorb: '<path class="shield" d="M40 64 Q80 30 120 64"/><path class="shield s2" d="M48 76 Q80 48 112 76"/>',
     };
-    const el = h('div', { class: `type-fx fx-${kind}${part ? ' part' : ''}${weak ? ' weak' : ''}${multi ? ' multi' : ''}`, 'data-fx': kind, style: { left: `${p.x}px`, top: `${p.y}px` }, html: `<svg viewBox="0 0 160 160">${SVG[kind]}</svg>` });
+    const el = h('div', { class: `type-fx fx-${kind}${multi ? ' multi' : ''}`, 'data-fx': kind, style: { left: `${p.x}px`, top: `${p.y}px` }, html: `<svg viewBox="0 0 160 160">${SVG[kind]}</svg>` });
     this.fx.appendChild(el);
-    if (weak) { const w = h('div', { class: 'type-fx weak-ring', style: { left: `${p.x}px`, top: `${p.y}px` } }); this.fx.appendChild(w); setTimeout(() => w.remove(), 700); }
     setTimeout(() => el.remove(), 700);
   }
-  partBurst(pid, kind) {
-    const p = this.screenOf(pid);
-    const el = h('div', { class: `part-burst ${kind}`, style: { left: `${p.x}px`, top: `${p.y}px` } });
+  /** Mechanism disrupted / disabled burst on the enemy (kind: disrupted | disabled | restored). */
+  mechBurst(uid, kind) {
+    const p = this.screenOf(uid);
+    const el = h('div', { class: `mech-burst ${kind}`, 'data-fx': `mech-${kind}`, style: { left: `${p.x}px`, top: `${p.y - 20}px` } });
     this.fx.appendChild(el);
     setTimeout(() => el.remove(), 800);
   }
@@ -975,13 +883,32 @@ export class CombatHud {
     return {
       gesture: this.gesture.state, gestureUid: this.gesture.uid, lastCancel: this.gesture.lastCancel || null, target: this.gesture.target ? { ...this.gesture.target } : null, pos: this.gesture.pos ? { ...this.gesture.pos } : null,
       arrow: this.arrowSvg.classList.contains('hidden') ? null : { state: this.arrowSvg.dataset.state, end: this.arrowSvg.dataset.end },
-      partColumn: this.partColumn ? this.partColumn.enemy : null,
-      regions: [...this.enemyEls.values()].flatMap((el) => el.regions.filter((r) => r.rect).map((r) => ({ pid: r.pid, ...r.rect }))),
+      boxes: Object.fromEntries([...this.enemyEls].filter(([, el]) => el.box).map(([u, el]) => [u, { ...el.box }])),
       hand: this.d ? this.d.hand.map((c) => c.uid) : [],
+      beltPick: this.beltPick,
       targeting: this.targetSpec || null,
-      preview: this.dmgPreview.classList.contains('hidden') ? null : { kind: this.dmgPreview.dataset.kind || null, outcome: this.dmgPreview.dataset.outcome || null, text: this.dmgPreview.textContent },
+      preview: this.dmgPreview.classList.contains('hidden') ? null : { kind: this.dmgPreview.dataset.kind || null, outcome: this.dmgPreview.dataset.outcome || null, text: this.dmgPreview.textContent, left: this.dmgPreview.style.left, top: this.dmgPreview.style.top },
     };
   }
+}
+
+/** Self / untargeted / all-enemy cards: player-side lines + every enemy it changes (same clone preview). */
+function zoneLines(pv, d) {
+  const L = [];
+  for (const ev of pv.enemies || []) {
+    const e = d.enemies.find((x) => x.uid === ev.uid);
+    if (!e) continue;
+    const bits = [];
+    if (ev.hpLoss) bits.push(t('preview.hp_loss', { n: ev.hpLoss }));
+    if (ev.blockLoss) bits.push(t('preview.block_absorb', { n: ev.blockLoss }));
+    if (ev.lethal) bits.push(`<span class="hot">${t('preview.lethal')}</span>`);
+    for (const m of ev.mechs || []) bits.push(t('preview.mech_to', { mech: t(`mech.${m.mechId}.name`), state: t(`mechstate.${m.to}`) }));
+    if (ev.salvage) bits.push(t('preview.salvage', { n: ev.salvage, total: ev.salvageAfter, cap: e.salvageCap || ev.salvageAfter }));
+    if (bits.length) L.push(`<small><b>${t(getEnemyDef(e.defId).locName)}</b> ${bits.join(' · ')}</small>`);
+  }
+  L.push(...playerFxLines(pv.player));
+  if (pv.victory) L.push(`<span class="hot">${t('sp.victory')}</span>`);
+  return L;
 }
 
 function chips(statuses) {

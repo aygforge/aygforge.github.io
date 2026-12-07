@@ -1,4 +1,4 @@
-// Exploration HUD: vitals, objective, minimap, pause, D-pad (left), interact/satchel (right).
+// Exploration HUD: vitals, objective, minimap, pause, D-pad (left), interact/materials (right).
 // Buttons emit commands; the App routes them through the InputRouter (never mutates domain).
 import { h, ICONS, iconBtn, bindPress } from './dom.js';
 import { t } from '../localization/i18n.js';
@@ -31,7 +31,7 @@ export class ExplorationHud {
     this.objective = h('div', { class: 'plate objective', 'data-testid': 'objective' }, this.objTitle, this.progRow, this.objSub);
     // tracked recipe (one at a time)
     this.trackedEl = h('div', { class: 'plate hud-tracked hidden', role: 'button', 'data-testid': 'hud-tracked' });
-    this.trackedEl.addEventListener('click', () => onCommand('inventory_equipment'));
+    this.trackedEl.addEventListener('click', () => onCommand('materials'));
     this.minimapCanvas = h('canvas', { 'data-testid': 'minimap', 'aria-label': 'minimap' });
     this.facingLabel = h('span', { class: 'facing' });
     const mm = h('div', { class: 'plate minimap-wrap', role: 'button', 'data-testid': 'minimap-btn' }, this.minimapCanvas, this.facingLabel);
@@ -59,11 +59,9 @@ export class ExplorationHud {
     this.interactBtn.innerHTML = ICONS.interact;
     this.interactBtn.appendChild(this.interactLabel);
     bindPress(this.interactBtn, { onTap: () => onCommand('interact') });
-    this.satchelBtn = iconBtn('satchel', 'icon-btn', 'inventory', { 'data-testid': 'btn-inventory' });
-    bindPress(this.satchelBtn, { onTap: () => onCommand('inventory') });
-    this.pendingBadge = h('span', { class: 'pending-badge hidden', 'data-testid': 'pending-badge' });
-    this.satchelBtn.appendChild(this.pendingBadge);
-    this.actions = h('div', { class: 'actions', 'data-testid': 'actions' }, h('div', { class: 'row' }, this.satchelBtn), this.interactBtn);
+    this.matsBtn = iconBtn('satchel', 'icon-btn', 'materials', { 'data-testid': 'btn-materials' });
+    bindPress(this.matsBtn, { onTap: () => onCommand('materials') });
+    this.actions = h('div', { class: 'actions', 'data-testid': 'actions' }, h('div', { class: 'row' }, this.matsBtn), this.interactBtn);
 
     this.promptIcon = h('canvas', { width: 80, height: 80 });
     this.promptTitle = h('div', { class: 't' });
@@ -102,7 +100,7 @@ export class ExplorationHud {
     if (tracked) {
       this.trackedEl.classList.toggle('ready', tracked.craftable);
       this.trackedEl.dataset.ready = tracked.craftable ? '1' : '0';
-      this.trackedEl.replaceChildren(h('b', {}, `★ ${tracked.name}`), h('span', {}, tracked.craftable ? t('ws.tracked_ready') : tracked.lines.filter((l) => l.missing).map((l) => `${t(`mat.${l.type}.name`)} ${t(`quality.short.${l.quality}`)}+ ${l.have}/${l.qty}`).join(' · ')));
+      this.trackedEl.replaceChildren(h('b', {}, `★ ${tracked.name}`), h('span', {}, tracked.craftable ? t('ws.tracked_ready') : tracked.lines.filter((l) => l.have < l.qty).map((l) => `${t(`mat.${l.material}.name`)} ${l.have}/${l.qty}`).join(' · ')));
     }
     this.compass.textContent = t(`dir.${FACING_LETTERS[run.pose.facing]}`);
     this.facingLabel.textContent = t(`dir.${FACING_LETTERS[run.pose.facing]}`);
@@ -114,11 +112,8 @@ export class ExplorationHud {
     const cacheRec = isCache ? run.caches?.[interaction.room.id] : null;
     const kindLabel = interaction.type === 'room' && !interaction.resolved ? { cache: 'hud.interact.cache', safe: 'hud.interact.rest', event: 'hud.interact.event' }[interaction.room.kind] : null;
     this.interactLabel.textContent = interaction.type === 'gate' ? t('hud.interact.gate') : kindLabel ? t(kindLabel) : interaction.type === 'room' && interaction.room.kind === 'workshop' ? t('hud.interact.workshop') : interaction.type === 'room' ? t('hud.interact.inspect') : t('hud.interact.none');
-    const pend = (run.pendingLoot || []).length;
     void cacheRec;
-    this.pendingBadge.classList.toggle('hidden', !pend);
-    this.pendingBadge.textContent = pend ? String(pend) : '';
-    this.satchelBtn.title = pend ? t('hud.pending_loot', { n: pend }) : t('hud.satchel');
+    this.matsBtn.title = t('mats.title');
     if (interaction.type === 'room' || interaction.type === 'gate') {
       const kind = interaction.type === 'gate' ? 'boss' : interaction.room.kind;
       const badge = interaction.type === 'gate' ? 'badge_boss' : interaction.kindDef.badgeArt;

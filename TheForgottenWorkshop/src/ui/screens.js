@@ -52,14 +52,14 @@ export class ModalManager {
   closeTop() { this.stack[this.stack.length - 1]?.close('back'); }
 }
 
-export function confirmModal(modals, { title, text, confirmLabel, danger = false, testid = 'confirm' }) {
+export function confirmModal(modals, { title, text, confirmLabel, cancelLabel = null, danger = false, testid = 'confirm' }) {
   return new Promise((resolve) => {
     let done = false;
     modals.show({
       title, narrow: true, testid,
       body: h('p', {}, text),
       buttons: [
-        { label: t('ui.cancel'), testid: 'confirm-no', onClick: (c) => { done = true; c(); resolve(false); } },
+        { label: cancelLabel || t('ui.cancel'), testid: 'confirm-no', onClick: (c) => { done = true; c(); resolve(false); } },
         { label: confirmLabel, kind: danger ? 'danger' : 'primary', testid: 'confirm-yes', onClick: (c) => { done = true; c(); resolve(true); } },
       ],
       onClose: () => { if (!done) resolve(false); },

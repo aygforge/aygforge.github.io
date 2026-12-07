@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tileCenter, dirVec, rightVec, WORLD } from './worldBuilder.js';
-import { ENEMY_OVERLAYS } from '../../assets/generators/enemies.js';
+import { ENEMY_OVERLAYS, ENEMY_LAYERS } from '../../assets/generators/enemies.js';
 
 export const COMBAT_STAGE = Object.freeze({ back: 1.6, eye: 0.95, pitch: -0.12, enemyAhead: 1.6 });
 const LINE_SPACING = { 1: [0], 2: [-0.72, 0.72], 3: [-1.18, 0, 1.18] };
@@ -54,8 +54,8 @@ export class ActorStage {
   }
 
   /**
-   * Targeting states. spec: { bodies: {uid: 'eligible'|'hover'|'selected'|'invalid'}, parts: [{uid, layer, state}] }.
-   * Body = silhouette rim; part = mask over that layer only (the body rim is off while a part is aimed).
+   * Targeting states. spec: { bodies: {uid: 'eligible'|'hover'|'selected'|'invalid'} }. Phase 06.1: every
+   * enemy is one target, so only the whole-silhouette rim is used (layer masks remain for hit flashes).
    */
   setTargeting(spec = {}) {
     for (const v of this.byUid.values()) {
@@ -177,7 +177,7 @@ export class ActorStage {
   }
 
   #visualFor(d, pos) {
-    const v = this.#makeVisual({ defId: d.id, art: d.art, size: d.size, pos, layers: [...(d.parts || []).map((p) => p.layer), ...(ENEMY_OVERLAYS[d.art] || [])], overlays: ENEMY_OVERLAYS[d.art] || [] });
+    const v = this.#makeVisual({ defId: d.id, art: d.art, size: d.size, pos, layers: [...(ENEMY_LAYERS[d.art] || [])], overlays: ENEMY_OVERLAYS[d.art] || [] });
     // the boss stands right under the arena lamps: keep its dark palette readable instead of washed out
     // Dark-palette sprites (the boss) would be washed out by the shared warm emissive lift.
     if (d.role === 'boss') { v.emBase = [0.03, 0.015, 0.02]; v.mat.color.setRGB(1.25, 1.18, 1.22); }
@@ -194,7 +194,7 @@ export class ActorStage {
     if (show.size) v.wobbleT = 1;
   }
 
-  /** Part visual state: active -> broken swaps the layer; removed hides it and throws debris. */
+  /** Sprite layer state (mechanism visual): active -> broken swaps the layer; removed hides it and throws debris. */
   setPartState(uid, layer, state, { animate = true } = {}) {
     const v = this.byUid.get(uid);
     const L = v?.layers[layer];
@@ -285,9 +285,10 @@ export class ActorStage {
       const d = defOf(e.defId);
       if (!v || v.defId !== e.defId) { v = this.#visualFor(d, c.clone()); list.push(v); }
       v.uid = e.uid;
-      for (const p of e.parts || []) {
-        const layer = (d.parts || []).find((x) => x.id === p.partId)?.layer;
-        if (layer) this.setPartStateOn(v, layer, p.state);
+      // Phase 06.1: a disabled mechanism shows its sprite layer in the broken state (visual only)
+      for (const m of e.mechs || []) {
+        const layer = (d.mechanisms || []).find((x) => x.id === m.mechId)?.layer;
+        if (layer) this.setPartStateOn(v, layer, m.state === 'disabled' ? 'broken' : 'active');
       }
       let target;
       if (e.primary === false && !e.alive) target = c.clone(); // fallen supports keep no slot

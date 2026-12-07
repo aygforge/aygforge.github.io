@@ -64,7 +64,6 @@ const CORE = {
   'belt.title': ['Mechanism Belt', 'Mekanizma Kemeri'],
   'belt.empty': ['Empty', 'Boş'],
   'belt.cost': ['{n} Energy', '{n} Enerji'],
-  'belt.pick_enemy': ['Drag onto an enemy', 'Bir düşmana sürükle'],
   'belt.no_energy': ['Not enough Energy', 'Enerji yetersiz'],
   'cat.main_tool': ['Main Tool', 'Ana Alet'],
   'cat.protection': ['Protection', 'Koruma'],
@@ -89,6 +88,25 @@ const CORE = {
   'tut2.next': ['Next', 'İleri'],
   'tut2.done': ['Got it', 'Anladım'],
   'settings.replay_tutorial': ['Replay tutorial', 'Eğitimi tekrar oynat'],
+  'combat.intent': ['Next move', 'Sıradaki hamle'],
+  'enemy.no_mechanisms': ['No mechanisms to disrupt.', 'Bozulacak mekanizması yok.'],
+  'reward.victory': ['Victory', 'Zafer'],
+  'reward.no_materials': ['No materials from this fight.', 'Bu dövüşten malzeme çıkmadı.'],
+  'toast.intent_changed': ['Its plan changed', 'Planı değişti'],
+  'tut2.belt': ['Mechanism Belt: up to three crafted single-use items. Each costs Energy and is used up for the run.', 'Mekanizma Kemeri: en fazla üç tek kullanımlık üretilmiş eşya. Her biri Enerji harcar ve o koşu için tükenir.'],
+  'tut2.drag.title': ['Play a card on an enemy', 'Bir düşmana kart oyna'],
+  'tut2.disrupt.title': ['Disrupt a mechanism', 'Bir mekanizmayı boz'],
+  'tut2.salvage.title': ['Gain Salvage', 'Kurtarma kazan'],
+  'tut2.workshop.title': ['Win the fight', 'Dövüşü kazan'],
+  'mats.hint': ['Materials are kept without a limit. Spend them at a Workshop.', 'Malzemeler sınırsız saklanır. Onları bir Atölyede harca.'],
+  'boss.transition.next': ['Assembly Floor is not available in this build. Your expedition is saved.', 'Montaj Katı bu sürümde mevcut değil. Seferin kaydedildi.'],
+  'complete.disrupted': ['Mechanisms disrupted', 'Bozulan mekanizmalar'],
+  'complete.disabled': ['Mechanisms disabled', 'Devre dışı mekanizmalar'],
+  'complete.salvage': ['Salvage points', 'Kurtarma puanı'],
+  'complete.blueprints': ['Blueprints known', 'Bilinen planlar'],
+  'combat.reason.no_effect': ['No valid effect on that enemy', 'Bu düşmanda geçerli bir etkisi yok'],
+  'combat.reason.not_usable': ['Cannot be used now', 'Şu an kullanılamaz'],
+  'belt.pick_enemy': ['Tap an enemy to use it on', 'Kullanmak için bir düşmana dokun'],
 };
 
 const MECH = {
@@ -165,6 +183,13 @@ const WS = {
   'ws.reason.no_effect': ['No valid effect on that target', 'Bu hedefte geçerli etki yok'],
   'ws.done.recycle': ['Recycled {name}', '{name} geri dönüştürüldü'],
   'ws.done.replace': ['{name} replaced {old}', '{name}, {old} yerine geçti'],
+  'ws.no_recipes': ['No known recipes yet.', 'Henüz bilinen tarif yok.'],
+  'ws.pick_recipe': ['Pick a recipe on the left.', 'Soldan bir tarif seç.'],
+  'ws.no_card_upgrades': ['No card can be upgraded.', 'Yükseltilebilecek kart yok.'],
+  'ws.pick_upgrade': ['Pick an item or a card to upgrade.', 'Yükseltmek için bir eşya ya da kart seç.'],
+  'ws.pick_recycle': ['Pick an item to recycle.', 'Geri dönüştürmek için bir eşya seç.'],
+  'ws.recycle_returns': ['You get back', 'Geri alacakların'],
+  'ws.use.gainResource': ['+{n} resource', '+{n} kaynak'],
 };
 
 const legacyCore = /^(part\.|partstate\.|quality\.|inv\.|fx\.(damage_part|damage_any|dismantle|expose|loosen|secure|repair_part|mark_part|cond\.exposed)|target\.part|loot\.(claim|leave|left|pending|full|discard))/;
