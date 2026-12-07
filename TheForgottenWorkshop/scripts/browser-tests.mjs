@@ -1,4 +1,4 @@
-// npm run test:browser — Phase 06.1 real-Chromium runtime suite (Playwright, headless SwiftShader GL).
+// npm run test:browser — Phase 06.1 real-Chromium runtime suite (S09 updated for the Phase 07 Assembly Floor offer) (Playwright, headless SwiftShader GL).
 // 13 scenarios / 12 screenshots over the three target landscapes (640x360, 844x390, 880x360). Card play
 // in the targeting scenarios uses REAL touch through CDP Input.dispatchTouchEvent (pointerType=touch);
 // fights whose touch flow is not under test use the QA replay command (same UI paths, ?qa=1 only).
@@ -514,7 +514,7 @@ await run('S08 boss save import (real export, Phase 06.1 data) @844x390 + Mechan
 });
 
 // 9 (same page) ---------------------------------------------------------------------------------
-await run('S09 boss victory → reward (boss materials, unique Blueprint, 30% missing-HP heal, card 1 of 3) → transition: no Assembly Floor, Workshop prep, saved', async () => {
+await run('S09 boss victory → reward (boss materials, unique Blueprint, 30% missing-HP heal, card 1 of 3) → transition: Assembly Floor offered (Phase 07), Workshop prep, saved', async () => {
   const { page } = bossPage;
   const st = await qaFight(page, { maxTurns: 45 });
   check(st === 'victory', 'the Grand Toy Keeper is defeated (no debug HP)', st);
@@ -533,7 +533,8 @@ await run('S09 boss victory → reward (boss materials, unique Blueprint, 30% mi
   await page.waitForSelector('[data-testid=complete-modal]', { timeout: 30000 });
   check(!!(await page.$('[data-testid=boss-transition-text]')), 'boss transition text (not a full-game victory)');
   const txt = await page.$eval('[data-testid=complete-modal]', (e) => e.innerText);
-  check(!/assembly/i.test(txt) || /not (yet )?open|closed|kapal|açılmad/i.test(txt), 'no Assembly Floor entry offered', txt.slice(0, 300));
+  // Phase 07 rule change: Storage Halls completion now OFFERS the Assembly Floor (06.1 asserted the opposite)
+  check(/assembly/i.test(txt) && !!(await page.$('[data-testid=btn-complete-next]')), 'Assembly Floor entry offered (Phase 07); transition is a separate, explicit step', txt.slice(0, 300));
   check(!!(await page.$('[data-testid=btn-complete-workshop]')) && !(await page.$('[data-testid=btn-complete-restart]')), 'Workshop prep offered; legacy restart/victory buttons gone');
   const r2 = await runFull(page);
   check(r2.biome === 'storage_halls' && r2.ledgers?.flags?.storage_halls_complete !== undefined || JSON.stringify(r2.ledgers).includes('storage_halls_complete'), 'completion flag recorded once; biome stays storage_halls', { biome: r2.biome });

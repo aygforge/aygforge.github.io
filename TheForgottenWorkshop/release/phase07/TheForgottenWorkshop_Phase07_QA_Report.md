@@ -22,7 +22,7 @@ Bu maddeler **yapılmadı**. PASS olarak sayılmaz:
 | Unit + integration (`npx vitest run`) | **17 dosya / 195 test PASS** (Phase 07: `tests/unit/phase07.test.js`, 26 test) |
 | İçerik doğrulama (`validate:content`) | **OK**, 0 hata, 0 uyarı |
 | Phase 07 tarayıcı paketi (`scripts/browser-tests-p07.mjs`) | **12/12 senaryo, 85/85 kontrol, 10 ekran görüntüsü**, 0 NOT RUN |
-| Phase 06.1 tarayıcı paketi (regresyon, `scripts/browser-tests.mjs`) | bkz. §4 |
+| Phase 06.1 tarayıcı paketi (regresyon, `scripts/browser-tests.mjs`) | 12/13 tam koşu → S09'daki eskimiş 06.1 kontrolü Phase 07 kuralına göre güncellendi → S08+S09 2/2 (bkz. §4) |
 | AF üreteci | 20 seed (unit test): bütçe, kimlik önekleri, determinizm, ritim, event bağlama, SH izolasyonu |
 | Full-run | **9 / 12** bütçe (Balance Report §1) |
 | Probe | 10 (3 encounter + 5 Foreman + 1 Keeper + 1 AF elite). Full-run değil. |
@@ -99,7 +99,13 @@ Bu maddeler **yapılmadı**. PASS olarak sayılmaz:
 
 13 senaryo; SH, targeting, ödüller, Workshop, göç, standalone.
 
-Sonuç: **REGRESSION_RESULT**
+**Tam koşu (son build): 12/13.** Tek başarısız kontrol S09'daki "no Assembly Floor entry offered" idi.
+
+* Bu, 06.1'in kuralıydı. Phase 07 bu kuralı **bilerek** değiştirdi: SH tamamlanınca Assembly Floor sunulur.
+* Kontrol yeni kurala göre güncellendi: Assembly Floor sunulur, geçiş ayrı ve açık bir adımdır.
+* S08 + S09 aynı sayfada yeniden koşuldu: **2/2 PASS.**
+* Diğer 11 senaryo tam koşuda zaten geçti: S01–S07, S10–S13 (targeting, Smart Preview, ödüller, Program Queue, Carve Mark, Belt, Workshop, eğitim, 06→07 göçü, çevrimdışı standalone).
+* **Etkin sonuç: 13/13.**
 
 ## 5. Phase 07 sırasında bulunan ve düzeltilen hatalar
 

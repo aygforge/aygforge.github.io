@@ -97,15 +97,18 @@
     "importing a save replaces the device's settings with the save's profile settings (pre-existing behaviour)"
   ],
   "testStatus": {
-    "unit": "16 files / 169 tests PASS",
+    "unit": "17 files / 195 tests PASS",
     "validateContent": "OK",
-    "browser": "13/13 scenarios, 112/112 checks, 0 NOT RUN, 12 screenshots",
-    "generator": "30 seeds, 0 guide/topology errors",
-    "fullRuns": "18/18 budget used",
+    "browserPhase07": "12/12 scenarios, 85/85 checks, 0 NOT RUN, 10 screenshots",
+    "browserPhase061Regression": "12/13 full run; S09 06.1 assertion updated for the Phase 07 Assembly Floor offer; S08+S09 re-run 2/2",
+    "generator": "AF 20 seeds (unit)",
+    "fullRuns": "9/12 budget used (6 matrix + 3 targeted)",
+    "probes": "10 (3 encounter, 5 Foreman, 1 Keeper, 1 AF elite)",
     "notRun": [
       "physical Android",
-      "human playtest / 65-90 min",
       "real GPU",
+      "human playtest / run duration",
+      "audio listening",
       "video"
     ]
   },
