@@ -16,19 +16,6 @@
    "locName": "pr.tl_shears.name",
    "locDesc": "pr.tl_shears.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -56,9 +43,41 @@
        "dmgType": "cut"
       },
       {
-       "kind": "partDamageBonus",
-       "amount": 1,
-       "dmgType": "cut"
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_spare_bobbin",
+     "fromModule": "md_spare_bobbin",
+     "effects": [
+      {
+       "kind": "startThread",
+       "amount": 1
       }
      ]
     }
@@ -78,23 +97,6 @@
    "locName": "pr.tl_apron.name",
    "locDesc": "pr.tl_apron.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "cloth_damaged",
-     "qty": 1
-    },
-    {
-     "mat": "stuffing_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -132,6 +134,39 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_iron_plate",
+     "fromModule": "md_iron_plate",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_stuffed_padding",
+     "fromModule": "md_stuffed_padding",
+     "effects": [
+      {
+       "kind": "helperMaxHp",
+       "amount": 3
+      }
+     ]
+    }
    ]
   },
   {
@@ -149,19 +184,6 @@
    "locName": "pr.tl_thread_spool.name",
    "locDesc": "pr.tl_thread_spool.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "cloth_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -191,6 +213,40 @@
       },
       {
        "kind": "threadMax",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_cog_tooth",
+     "fromModule": "md_cog_tooth",
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
        "amount": 1
       }
      ]
@@ -212,24 +268,11 @@
    "locName": "pr.tl_precision_needle.name",
    "locDesc": "pr.tl_precision_needle.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
        "amount": 1
       }
      ]
@@ -237,19 +280,53 @@
     {
      "effects": [
       {
-       "kind": "dismantleBonus",
-       "amount": 2
+       "kind": "salvageBonus",
+       "amount": 1
       }
      ]
     },
     {
      "effects": [
       {
-       "kind": "dismantleBonus",
-       "amount": 2
+       "kind": "salvageBonus",
+       "amount": 1
       },
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_cog_tooth",
+     "fromModule": "md_cog_tooth",
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
        "amount": 1
       }
      ]
@@ -270,19 +347,6 @@
    "locName": "pr.tl_guardian_harness.name",
    "locDesc": "pr.tl_guardian_harness.desc",
    "boundCard": "cr_guardian_stitch",
-   "dismantle": [
-    {
-     "mat": "stuffing_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -320,6 +384,47 @@
       }
      ]
     }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_pattern_notes",
+     "fromModule": "md_pattern_notes",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "helper": true
+       },
+       "effect": {
+        "kind": "damageBonus",
+        "amount": 1,
+        "dmgType": "cut"
+       }
+      }
+     ]
+    }
    ]
   },
   {
@@ -338,48 +443,62 @@
    "locName": "pr.tl_pinking_shears.name",
    "locDesc": "pr.tl_pinking_shears.desc",
    "boundCard": "cr_pinking_cut",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
-       "amount": 2,
-       "dmgType": "cut"
+       "kind": "disruptedDamageBonus",
+       "amount": 2
       }
      ]
     },
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
-       "amount": 3,
-       "dmgType": "cut"
+       "kind": "disruptedDamageBonus",
+       "amount": 3
       }
      ]
     },
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
-       "amount": 3,
-       "dmgType": "cut"
-      },
+       "kind": "disruptedDamageBonus",
+       "amount": 4
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_cog_tooth",
+     "fromModule": "md_cog_tooth",
+     "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "id": "br_fine_tooth",
+     "fromModule": "md_fine_tooth",
+     "effects": [
+      {
+       "kind": "salvageBonus",
        "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
       }
      ]
     }
@@ -399,23 +518,6 @@
    "locName": "pr.tl_patchwork_cloak.name",
    "locDesc": "pr.tl_patchwork_cloak.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "cloth_damaged",
-     "qty": 1
-    },
-    {
-     "mat": "stuffing_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -446,19 +548,39 @@
      ]
     }
    ],
-   "durability": {
-    "max": 4,
-    "wear": "combat_start"
-   },
-   "repair": {
-    "perPoint": [
-     {
-      "type": "cloth",
-      "quality": "damaged",
-      "qty": 1
-     }
-    ]
-   }
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_brass_rivets",
+     "fromModule": "md_brass_rivets",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_stuffed_padding",
+     "fromModule": "md_stuffed_padding",
+     "effects": [
+      {
+       "kind": "helperMaxHp",
+       "amount": 3
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "pr_tl_measuring_tape",
@@ -474,19 +596,6 @@
    "locName": "pr.tl_measuring_tape.name",
    "locDesc": "pr.tl_measuring_tape.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "cloth_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -503,7 +612,7 @@
        "amount": 1
       },
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 1
       }
      ]
@@ -515,7 +624,40 @@
        "amount": 2
       },
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_mainspring",
+     "fromModule": "md_mainspring",
+     "effects": [
+      {
+       "kind": "firstTurnEnergy",
        "amount": 1
       }
      ]
@@ -537,19 +679,6 @@
    "locName": "pr.tl_thimble.name",
    "locDesc": "pr.tl_thimble.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -600,6 +729,39 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_iron_plate",
+     "fromModule": "md_iron_plate",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
@@ -618,19 +780,6 @@
    "locName": "pr.tl_master_kit.name",
    "locDesc": "pr.tl_master_kit.desc",
    "boundCard": "cr_masters_seam",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -640,28 +789,11 @@
        "dmgType": "cut"
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 1
       },
       {
-       "kind": "dismantleBonus",
-       "amount": 1
-      }
-     ]
-    },
-    {
-     "effects": [
-      {
-       "kind": "damageBonus",
-       "amount": 2,
-       "dmgType": "cut"
-      },
-      {
-       "kind": "partDamageBonus",
-       "amount": 1
-      },
-      {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
        "amount": 1
       }
      ]
@@ -674,12 +806,62 @@
        "dmgType": "cut"
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      },
+      {
+       "kind": "salvageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 2,
+       "dmgType": "cut"
+      },
+      {
+       "kind": "disruptedDamageBonus",
        "amount": 2
       },
       {
-       "kind": "dismantleBonus",
-       "amount": 2
+       "kind": "salvageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_spare_bobbin",
+     "fromModule": "md_spare_bobbin",
+     "effects": [
+      {
+       "kind": "startThread",
+       "amount": 1
       }
      ]
     }
@@ -700,23 +882,6 @@
    "locName": "pr.tl_doll_pattern.name",
    "locDesc": "pr.tl_doll_pattern.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "stuffing_damaged",
-     "qty": 1
-    },
-    {
-     "mat": "cloth_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -753,6 +918,39 @@
       }
      ]
     }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_button_eyes",
+     "fromModule": "md_button_eyes",
+     "effects": [
+      {
+       "kind": "helperDamage",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    }
    ]
   },
   {
@@ -769,19 +967,6 @@
    "locName": "pr.tl_needle_bracer.name",
    "locDesc": "pr.tl_needle_bracer.desc",
    "boundCard": "cr_prickle_guard",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -814,12 +999,45 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_brass_rivets",
+     "fromModule": "md_brass_rivets",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_quilted_lining",
+     "fromModule": "md_quilted_lining",
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
    "id": "pr_tl_silk_reel",
    "blueprint": "bp_tl_silk_reel",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "reel",
    "character": "tailor",
    "tags": [
@@ -830,11 +1048,10 @@
    "locName": "pr.tl_silk_reel.name",
    "locDesc": "pr.tl_silk_reel.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
+    "cost": 0,
     "target": "none",
     "effects": [
      {
@@ -847,7 +1064,7 @@
   {
    "id": "pr_tl_mending_kit",
    "blueprint": "bp_tl_mending_kit",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "mending",
    "character": "tailor",
    "tags": [
@@ -858,11 +1075,10 @@
    "locName": "pr.tl_mending_kit.name",
    "locDesc": "pr.tl_mending_kit.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
-    "context": "any",
+    "context": "combat",
+    "cost": 1,
     "target": "none",
     "effects": [
      {
@@ -875,7 +1091,7 @@
   {
    "id": "pr_tl_seam_ripper_tool",
    "blueprint": "bp_tl_seam_ripper_tool",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "ripper",
    "character": "tailor",
    "tags": [
@@ -886,19 +1102,20 @@
    "locName": "pr.tl_seam_ripper_tool.name",
    "locDesc": "pr.tl_seam_ripper_tool.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
-    "target": "part",
+    "cost": 1,
+    "target": "enemy",
     "effects": [
      {
-      "op": "exposePart"
+      "op": "damage",
+      "amount": 4,
+      "type": "cut"
      },
      {
-      "op": "loosenPart",
-      "stacks": 2
+      "op": "salvage",
+      "amount": 2
      }
     ]
    }
@@ -918,24 +1135,11 @@
    "locName": "pr.cm_mallet.name",
    "locDesc": "pr.cm_mallet.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 2
       }
      ]
@@ -943,7 +1147,7 @@
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 3
       }
      ]
@@ -951,11 +1155,44 @@
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 3
       },
       {
        "kind": "damageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_spare_bobbin",
+     "fromModule": "md_spare_bobbin",
+     "effects": [
+      {
+       "kind": "startThread",
        "amount": 1
       }
      ]
@@ -977,40 +1214,15 @@
    "locName": "pr.cm_salvager_toolkit.name",
    "locDesc": "pr.cm_salvager_toolkit.desc",
    "boundCard": "cr_pry_open",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "startLoosen",
+       "kind": "startDisrupt",
        "amount": 1
       },
       {
-       "kind": "dismantleBonus",
-       "amount": 1
-      }
-     ]
-    },
-    {
-     "effects": [
-      {
-       "kind": "startLoosen",
-       "amount": 2
-      },
-      {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
        "amount": 1
       }
      ]
@@ -1018,12 +1230,58 @@
     {
      "effects": [
       {
-       "kind": "startLoosen",
-       "amount": 2
+       "kind": "startDisrupt",
+       "amount": 1
       },
       {
-       "kind": "dismantleBonus",
-       "amount": 2
+       "kind": "salvageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "effects": [
+      {
+       "kind": "startDisrupt",
+       "amount": 1
+      },
+      {
+       "kind": "salvageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_cog_tooth",
+     "fromModule": "md_cog_tooth",
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
       }
      ]
     }
@@ -1043,23 +1301,6 @@
    "locName": "pr.cm_padded_vest.name",
    "locDesc": "pr.cm_padded_vest.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "stuffing_damaged",
-     "qty": 1
-    },
-    {
-     "mat": "cloth_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1085,6 +1326,39 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_iron_plate",
+     "fromModule": "md_iron_plate",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_quilted_lining",
+     "fromModule": "md_quilted_lining",
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
@@ -1102,19 +1376,6 @@
    "locName": "pr.cm_pocket_watch.name",
    "locDesc": "pr.cm_pocket_watch.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "mechanism_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1148,6 +1409,40 @@
       }
      ]
     }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_cog_tooth",
+     "fromModule": "md_cog_tooth",
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
@@ -1164,19 +1459,6 @@
    "locName": "pr.cm_lucky_button.name",
    "locDesc": "pr.cm_lucky_button.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "ornament_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1202,6 +1484,39 @@
       }
      ]
     }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_magnifier",
+     "fromModule": "md_magnifier",
+     "effects": [
+      {
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
@@ -1218,19 +1533,6 @@
    "locName": "pr.cm_tin_buckler.name",
    "locDesc": "pr.cm_tin_buckler.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1257,19 +1559,39 @@
      ]
     }
    ],
-   "durability": {
-    "max": 4,
-    "wear": "combat_start"
-   },
-   "repair": {
-    "perPoint": [
-     {
-      "type": "metal",
-      "quality": "damaged",
-      "qty": 1
-     }
-    ]
-   }
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_brass_rivets",
+     "fromModule": "md_brass_rivets",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_quilted_lining",
+     "fromModule": "md_quilted_lining",
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "pr_cm_clock_gauntlet",
@@ -1286,19 +1608,6 @@
    "locName": "pr.cm_clock_gauntlet.name",
    "locDesc": "pr.cm_clock_gauntlet.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1315,7 +1624,7 @@
        "amount": 1
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 1
       }
      ]
@@ -1327,7 +1636,40 @@
        "amount": 2
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
        "amount": 1
       }
      ]
@@ -1349,24 +1691,11 @@
    "locName": "pr.cm_lantern.name",
    "locDesc": "pr.cm_lantern.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "ornament_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 2
       }
      ]
@@ -1374,7 +1703,7 @@
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 3
       }
      ]
@@ -1382,8 +1711,41 @@
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 4
+      }
+     ]
+    }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_fine_tooth",
+     "fromModule": "md_fine_tooth",
+     "effects": [
+      {
+       "kind": "salvageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
       }
      ]
     }
@@ -1403,23 +1765,6 @@
    "locName": "pr.cm_sturdy_boots.name",
    "locDesc": "pr.cm_sturdy_boots.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "cloth_damaged",
-     "qty": 1
-    },
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1449,6 +1794,39 @@
       },
       {
        "kind": "startBlock",
+       "amount": 3
+      }
+     ]
+    }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_brass_rivets",
+     "fromModule": "md_brass_rivets",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_stuffed_padding",
+     "fromModule": "md_stuffed_padding",
+     "effects": [
+      {
+       "kind": "helperMaxHp",
        "amount": 3
       }
      ]
@@ -1470,28 +1848,15 @@
    "locName": "pr.cm_clamp.name",
    "locDesc": "pr.cm_clamp.desc",
    "boundCard": null,
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 2
       },
       {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
        "amount": 1
       }
      ]
@@ -1499,11 +1864,11 @@
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 3
       },
       {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
        "amount": 1
       }
      ]
@@ -1511,12 +1876,46 @@
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 3
       },
       {
-       "kind": "dismantleBonus",
-       "amount": 2
+       "kind": "salvageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_cog_tooth",
+     "fromModule": "md_cog_tooth",
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
       }
      ]
     }
@@ -1537,19 +1936,6 @@
    "locName": "pr.cm_heirloom_box.name",
    "locDesc": "pr.cm_heirloom_box.desc",
    "boundCard": "cr_lullaby",
-   "dismantle": [
-    {
-     "mat": "ornament_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1599,12 +1985,45 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_magnifier",
+     "fromModule": "md_magnifier",
+     "effects": [
+      {
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_mainspring",
+     "fromModule": "md_mainspring",
+     "effects": [
+      {
+       "kind": "firstTurnEnergy",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
    "id": "pr_cm_bandage",
    "blueprint": "bp_cm_bandage",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "bandage",
    "character": null,
    "tags": [
@@ -1615,16 +2034,15 @@
    "locName": "pr.cm_bandage.name",
    "locDesc": "pr.cm_bandage.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
-    "context": "any",
+    "context": "combat",
+    "cost": 1,
     "target": "none",
     "effects": [
      {
       "op": "heal",
-      "amount": 6
+      "amount": 7
      }
     ]
    }
@@ -1632,7 +2050,7 @@
   {
    "id": "pr_cm_plank_shield",
    "blueprint": "bp_cm_plank_shield",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "plank",
    "character": null,
    "tags": [
@@ -1643,16 +2061,15 @@
    "locName": "pr.cm_plank_shield.name",
    "locDesc": "pr.cm_plank_shield.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
+    "cost": 1,
     "target": "none",
     "effects": [
      {
       "op": "block",
-      "amount": 10
+      "amount": 12
      }
     ]
    }
@@ -1660,7 +2077,7 @@
   {
    "id": "pr_cm_spring_coil",
    "blueprint": "bp_cm_spring_coil",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "spring",
    "character": null,
    "tags": [
@@ -1671,11 +2088,10 @@
    "locName": "pr.cm_spring_coil.name",
    "locDesc": "pr.cm_spring_coil.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
+    "cost": 0,
     "target": "none",
     "effects": [
      {
@@ -1692,7 +2108,7 @@
   {
    "id": "pr_cm_oil_can",
    "blueprint": "bp_cm_oil_can",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "oilcan",
    "character": null,
    "tags": [
@@ -1703,16 +2119,15 @@
    "locName": "pr.cm_oil_can.name",
    "locDesc": "pr.cm_oil_can.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
-    "target": "part",
+    "cost": 1,
+    "target": "enemy",
     "effects": [
      {
-      "op": "loosenPart",
-      "stacks": 3
+      "op": "disrupt",
+      "turns": 2
      }
     ]
    }
@@ -1733,19 +2148,6 @@
    "locName": "pr.ck_clockwork_scissors.name",
    "locDesc": "pr.ck_clockwork_scissors.desc",
    "boundCard": "cr_clockwork_snip",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1773,9 +2175,48 @@
        "dmgType": "mechanical"
       },
       {
-       "kind": "partDamageBonus",
-       "amount": 1,
-       "dmgType": "mechanical"
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
       }
      ]
     }
@@ -1796,19 +2237,6 @@
    "locName": "pr.ck_automatic_winder.name",
    "locDesc": "pr.ck_automatic_winder.desc",
    "boundCard": "cr_auto_wind",
-   "dismantle": [
-    {
-     "mat": "mechanism_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1842,6 +2270,46 @@
       }
      ]
     }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
+      }
+     ]
+    }
    ]
   },
   {
@@ -1859,19 +2327,6 @@
    "locName": "pr.ck_temporal_spring.name",
    "locDesc": "pr.ck_temporal_spring.desc",
    "boundCard": "cr_temporal_shift",
-   "dismantle": [
-    {
-     "mat": "mechanism_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1897,6 +2352,46 @@
       }
      ]
     }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "br_wind_key",
+     "fromModule": "md_wind_key",
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
@@ -1914,19 +2409,6 @@
    "locName": "pr.ck_escapement_guard.name",
    "locDesc": "pr.ck_escapement_guard.desc",
    "boundCard": "cr_escapement_ward",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -1964,6 +2446,46 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "br_wind_key",
+     "fromModule": "md_wind_key",
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
@@ -1981,19 +2503,6 @@
    "locName": "pr.ck_cog_shield.name",
    "locDesc": "pr.ck_cog_shield.desc",
    "boundCard": "cr_cog_bash",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2023,6 +2532,46 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
+      }
+     ]
+    }
    ]
   },
   {
@@ -2039,19 +2588,6 @@
    "locName": "pr.ck_program_card_case.name",
    "locDesc": "pr.ck_program_card_case.desc",
    "boundCard": "cr_punch_card",
-   "dismantle": [
-    {
-     "mat": "cloth_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2081,6 +2617,39 @@
       },
       {
        "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
        "amount": 1
       }
      ]
@@ -2102,19 +2671,6 @@
    "locName": "pr.ck_mainspring_core.name",
    "locDesc": "pr.ck_mainspring_core.desc",
    "boundCard": "cr_mainspring_surge",
-   "dismantle": [
-    {
-     "mat": "mechanism_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2148,12 +2704,52 @@
       }
      ]
     }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
+      }
+     ]
+    }
    ]
   },
   {
    "id": "pr_ck_chime_bell",
    "blueprint": "bp_ck_chime_bell",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "chime",
    "character": "clockmaker",
    "tags": [
@@ -2164,11 +2760,10 @@
    "locName": "pr.ck_chime_bell.name",
    "locDesc": "pr.ck_chime_bell.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
+    "cost": 1,
     "target": "none",
     "effects": [
      {
@@ -2195,19 +2790,6 @@
    "locName": "pr.ck_balance_wheel.name",
    "locDesc": "pr.ck_balance_wheel.desc",
    "boundCard": "cr_balance_strike",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2241,12 +2823,52 @@
       }
      ]
     }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
+      }
+     ]
+    }
    ]
   },
   {
    "id": "pr_ck_jam_wrench",
    "blueprint": "bp_ck_jam_wrench",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "wrench",
    "character": "clockmaker",
    "tags": [
@@ -2257,11 +2879,10 @@
    "locName": "pr.ck_jam_wrench.name",
    "locDesc": "pr.ck_jam_wrench.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
+    "cost": 1,
     "target": "none",
     "effects": [
      {
@@ -2289,19 +2910,6 @@
    "locName": "pr.ck_tick_counter.name",
    "locDesc": "pr.ck_tick_counter.desc",
    "boundCard": "cr_tick_count",
-   "dismantle": [
-    {
-     "mat": "mechanism_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2352,6 +2960,39 @@
       }
      ]
     }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_wind_key",
+     "fromModule": "md_wind_key",
+     "effects": [
+      {
+       "kind": "startResource",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
@@ -2369,19 +3010,6 @@
    "locName": "pr.ck_gear_greaves.name",
    "locDesc": "pr.ck_gear_greaves.desc",
    "boundCard": "cr_gear_kick",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2415,12 +3043,52 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
+      }
+     ]
+    }
    ]
   },
   {
    "id": "pr_ck_oil_reservoir",
    "blueprint": "bp_ck_oil_reservoir",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "reservoir",
    "character": "clockmaker",
    "tags": [
@@ -2431,19 +3099,19 @@
    "locName": "pr.ck_oil_reservoir.name",
    "locDesc": "pr.ck_oil_reservoir.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
-    "target": "part",
+    "cost": 1,
+    "target": "enemy",
     "effects": [
      {
-      "op": "exposePart"
+      "op": "disrupt",
+      "turns": 2
      },
      {
-      "op": "loosenPart",
-      "stacks": 2
+      "op": "salvage",
+      "amount": 1
      }
     ]
    }
@@ -2462,19 +3130,6 @@
    "locName": "pr.ck_pendulum_charm.name",
    "locDesc": "pr.ck_pendulum_charm.desc",
    "boundCard": "cr_chime_toll",
-   "dismantle": [
-    {
-     "mat": "ornament_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2505,6 +3160,39 @@
       {
        "kind": "maxHp",
        "amount": 4
+      }
+     ]
+    }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
+      {
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_magnifier",
+     "fromModule": "md_magnifier",
+     "effects": [
+      {
+       "kind": "disruptedDamageBonus",
+       "amount": 1
       }
      ]
     }
@@ -2526,24 +3214,11 @@
    "locName": "pr.ck_regulator.name",
    "locDesc": "pr.ck_regulator.desc",
    "boundCard": "cr_wrench_turn",
-   "dismantle": [
-    {
-     "mat": "mechanism_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 2
       }
      ]
@@ -2551,7 +3226,7 @@
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 3
       }
      ]
@@ -2559,13 +3234,48 @@
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
-       "amount": 3
-      },
+       "kind": "disruptedDamageBonus",
+       "amount": 4
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_chime_spring",
+     "fromModule": "md_chime_spring",
+     "effects": [
       {
-       "kind": "partDamageBonus",
-       "amount": 1,
-       "dmgType": "mechanical"
+       "kind": "programDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_escapement_pin",
+     "fromModule": "md_escapement_pin",
+     "effects": [
+      {
+       "kind": "jamGuard",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_jam_guard",
+     "fromModule": "md_jam_guard",
+     "effects": [
+      {
+       "kind": "conditional",
+       "amount": 0,
+       "when": {
+        "mechanism": "jammed"
+       },
+       "effect": {
+        "kind": "blockBonus",
+        "amount": 2
+       }
       }
      ]
     }
@@ -2587,24 +3297,11 @@
    "locName": "pr.cv_precision_chisel.name",
    "locDesc": "pr.cv_precision_chisel.desc",
    "boundCard": "cr_chisel_through",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
        "amount": 1
       }
      ]
@@ -2612,7 +3309,7 @@
     {
      "effects": [
       {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
        "amount": 1
       },
       {
@@ -2624,11 +3321,48 @@
     {
      "effects": [
       {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
+       "amount": 1
+      },
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
        "amount": 2
       },
       {
-       "kind": "keenBonus",
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_grain_lens",
+     "fromModule": "md_grain_lens",
+     "effects": [
+      {
+       "kind": "markDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_mark_stamp",
+     "fromModule": "md_mark_stamp",
+     "effects": [
+      {
+       "kind": "startMark",
        "amount": 1
       }
      ]
@@ -2651,19 +3385,6 @@
    "locName": "pr.cv_master_carving_kit.name",
    "locDesc": "pr.cv_master_carving_kit.desc",
    "boundCard": "cr_master_carve",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2672,7 +3393,7 @@
        "amount": 1
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 1
       }
      ]
@@ -2684,7 +3405,7 @@
        "amount": 1
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 2
       }
      ]
@@ -2696,11 +3417,48 @@
        "amount": 2
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 2
       },
       {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_grain_lens",
+     "fromModule": "md_grain_lens",
+     "effects": [
+      {
+       "kind": "markDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_mark_stamp",
+     "fromModule": "md_mark_stamp",
+     "effects": [
+      {
+       "kind": "startMark",
        "amount": 1
       }
      ]
@@ -2722,49 +3480,70 @@
    "locName": "pr.cv_gouge_set.name",
    "locDesc": "pr.cv_gouge_set.desc",
    "boundCard": "cr_gouge_set",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
-       "amount": 1,
-       "dmgType": "cut"
+       "kind": "disruptedDamageBonus",
+       "amount": 1
       }
      ]
     },
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
-       "amount": 2,
-       "dmgType": "cut"
+       "kind": "disruptedDamageBonus",
+       "amount": 2
       }
      ]
     },
     {
      "effects": [
       {
-       "kind": "partDamageBonus",
-       "amount": 2,
-       "dmgType": "cut"
+       "kind": "disruptedDamageBonus",
+       "amount": 2
       },
       {
        "kind": "damageBonus",
        "amount": 1,
        "dmgType": "cut"
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_carve_edge",
+     "fromModule": "md_carve_edge",
+     "effects": [
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
       }
      ]
     }
@@ -2785,19 +3564,6 @@
    "locName": "pr.cv_mallet_of_marks.name",
    "locDesc": "pr.cv_mallet_of_marks.desc",
    "boundCard": "cr_mallet_mark",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2833,6 +3599,43 @@
       }
      ]
     }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_mark_stamp",
+     "fromModule": "md_mark_stamp",
+     "effects": [
+      {
+       "kind": "startMark",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    }
    ]
   },
   {
@@ -2850,19 +3653,6 @@
    "locName": "pr.cv_grain_reader.name",
    "locDesc": "pr.cv_grain_reader.desc",
    "boundCard": "cr_grain_read",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2892,6 +3682,39 @@
       }
      ]
     }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_carve_edge",
+     "fromModule": "md_carve_edge",
+     "effects": [
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_mark_stamp",
+     "fromModule": "md_mark_stamp",
+     "effects": [
+      {
+       "kind": "startMark",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_grain_lens",
+     "fromModule": "md_grain_lens",
+     "effects": [
+      {
+       "kind": "markDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
@@ -2909,19 +3732,6 @@
    "locName": "pr.cv_whittle_knife.name",
    "locDesc": "pr.cv_whittle_knife.desc",
    "boundCard": "cr_whittle",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -2954,6 +3764,43 @@
       }
      ]
     }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_carve_edge",
+     "fromModule": "md_carve_edge",
+     "effects": [
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    }
    ]
   },
   {
@@ -2970,19 +3817,6 @@
    "locName": "pr.cv_burnisher.name",
    "locDesc": "pr.cv_burnisher.desc",
    "boundCard": "cr_burnish",
-   "dismantle": [
-    {
-     "mat": "metal_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -3016,12 +3850,50 @@
       }
      ]
     }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_cog_tooth",
+     "fromModule": "md_cog_tooth",
+     "effects": [
+      {
+       "kind": "damageBonus",
+       "amount": 1,
+       "dmgType": "mechanical"
+      }
+     ]
+    },
+    {
+     "id": "br_heartwood_inlay",
+     "fromModule": "md_heartwood_inlay",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 3
+      }
+     ]
+    }
    ]
   },
   {
    "id": "pr_cv_sanding_block",
    "blueprint": "bp_cv_sanding_block",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "sanding",
    "character": "carver",
    "tags": [
@@ -3032,16 +3904,15 @@
    "locName": "pr.cv_sanding_block.name",
    "locDesc": "pr.cv_sanding_block.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
-    "target": "part",
+    "cost": 0,
+    "target": "enemy",
     "effects": [
      {
-      "op": "loosenPart",
-      "stacks": 3
+      "op": "salvage",
+      "amount": 2
      }
     ]
    }
@@ -3060,19 +3931,6 @@
    "locName": "pr.cv_veneer_guard.name",
    "locDesc": "pr.cv_veneer_guard.desc",
    "boundCard": "cr_veneer",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -3102,12 +3960,49 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_brass_rivets",
+     "fromModule": "md_brass_rivets",
+     "effects": [
+      {
+       "kind": "maxHp",
+       "amount": 4
+      }
+     ]
+    },
+    {
+     "id": "br_lucky_charm",
+     "fromModule": "md_lucky_charm",
+     "effects": [
+      {
+       "kind": "healAfterCombat",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
    "id": "pr_cv_carve_mark_stamp",
    "blueprint": "bp_cv_carve_mark_stamp",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "stamp",
    "character": "carver",
    "tags": [
@@ -3118,15 +4013,14 @@
    "locName": "pr.cv_carve_mark_stamp.name",
    "locDesc": "pr.cv_carve_mark_stamp.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
     "context": "combat",
-    "target": "part",
+    "cost": 0,
+    "target": "enemy",
     "effects": [
      {
-      "op": "markPart",
+      "op": "markEnemy",
       "stacks": 3
      }
     ]
@@ -3147,19 +4041,6 @@
    "locName": "pr.cv_dovetail_jig.name",
    "locDesc": "pr.cv_dovetail_jig.desc",
    "boundCard": "cr_dovetail_lock",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -3193,12 +4074,49 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_grain_lens",
+     "fromModule": "md_grain_lens",
+     "effects": [
+      {
+       "kind": "markDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
+       "amount": 1
+      }
+     ]
+    }
    ]
   },
   {
    "id": "pr_cv_wood_wax",
    "blueprint": "bp_cv_wood_wax",
-   "kind": "consumable",
+   "kind": "belt",
    "family": "wax",
    "character": "carver",
    "tags": [
@@ -3209,11 +4127,10 @@
    "locName": "pr.cv_wood_wax.name",
    "locDesc": "pr.cv_wood_wax.desc",
    "boundCard": null,
-   "dismantle": [],
-   "modules": null,
    "use": {
     "kind": "use",
-    "context": "any",
+    "context": "combat",
+    "cost": 1,
     "target": "none",
     "effects": [
      {
@@ -3237,19 +4154,6 @@
    "locName": "pr.cv_heartwood_charm.name",
    "locDesc": "pr.cv_heartwood_charm.desc",
    "boundCard": "cr_sand_down",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -3279,6 +4183,43 @@
       }
      ]
     }
+   ],
+   "category": "protection",
+   "branches": [
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_quilted_lining",
+     "fromModule": "md_quilted_lining",
+     "effects": [
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_stuffed_padding",
+     "fromModule": "md_stuffed_padding",
+     "effects": [
+      {
+       "kind": "helperMaxHp",
+       "amount": 3
+      }
+     ]
+    }
    ]
   },
   {
@@ -3297,19 +4238,6 @@
    "locName": "pr.cv_lathe_crank.name",
    "locDesc": "pr.cv_lathe_crank.desc",
    "boundCard": "cr_lathe_spin",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
@@ -3326,7 +4254,7 @@
        "amount": 1
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 1
       }
      ]
@@ -3338,7 +4266,44 @@
        "amount": 2
       },
       {
-       "kind": "partDamageBonus",
+       "kind": "disruptedDamageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "main_tool",
+   "branches": [
+    {
+     "id": "br_carve_edge",
+     "fromModule": "md_carve_edge",
+     "effects": [
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_dovetail_lock",
+     "fromModule": "md_dovetail_lock",
+     "effects": [
+      {
+       "kind": "startBlock",
+       "amount": 2
+      },
+      {
+       "kind": "blockBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_gear_train",
+     "fromModule": "md_gear_train",
+     "effects": [
+      {
+       "kind": "firstTurnDraw",
        "amount": 1
       }
      ]
@@ -3360,24 +4325,11 @@
    "locName": "pr.cv_marking_gauge.name",
    "locDesc": "pr.cv_marking_gauge.desc",
    "boundCard": "cr_stamp_mark",
-   "dismantle": [
-    {
-     "mat": "wood_damaged",
-     "qty": 1
-    }
-   ],
-   "modules": {
-    "sockets": [
-     1,
-     1,
-     2
-    ]
-   },
    "levels": [
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 2
       }
      ]
@@ -3385,7 +4337,7 @@
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 3
       }
      ]
@@ -3393,11 +4345,44 @@
     {
      "effects": [
       {
-       "kind": "weakHitBonus",
+       "kind": "disruptedDamageBonus",
        "amount": 3
       },
       {
-       "kind": "dismantleBonus",
+       "kind": "salvageBonus",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "category": "mechanism",
+   "branches": [
+    {
+     "id": "br_carve_edge",
+     "fromModule": "md_carve_edge",
+     "effects": [
+      {
+       "kind": "keenBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_grain_lens",
+     "fromModule": "md_grain_lens",
+     "effects": [
+      {
+       "kind": "markDamageBonus",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "br_mark_stamp",
+     "fromModule": "md_mark_stamp",
+     "effects": [
+      {
+       "kind": "startMark",
        "amount": 1
       }
      ]

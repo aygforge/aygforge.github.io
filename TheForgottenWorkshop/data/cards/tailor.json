@@ -7,7 +7,7 @@
    "type": "attack",
    "rarity": "starter",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -159,7 +159,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -257,7 +257,7 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 2,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -387,19 +387,19 @@
    "type": "skill",
    "rarity": "starter",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "dismantle",
-     "amount": 4
+     "op": "salvage",
+     "amount": 1
     },
     {
-     "op": "loosenPart",
-     "stacks": 1
+     "op": "disrupt",
+     "turns": 1
     }
    ],
    "upgrade": {
-    "effects.0.amount": 6
+    "effects.0.amount": 2
    },
    "art": "card_tl_pick_seam",
    "phase": 3
@@ -409,10 +409,10 @@
    "type": "skill",
    "rarity": "common",
    "cost": 0,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "exposePart"
+     "op": "disrupt"
     },
     {
      "op": "draw",
@@ -430,19 +430,19 @@
    "type": "skill",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "loosenPart",
-     "stacks": 3
+     "op": "disrupt",
+     "turns": 2
     },
     {
-     "op": "dismantle",
-     "amount": 2
+     "op": "salvage",
+     "amount": 1
     }
    ],
    "upgrade": {
-    "effects.0.stacks": 4
+    "effects.0.turns": 3
    },
    "art": "card_tl_unpick",
    "phase": 3
@@ -452,12 +452,16 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
      "amount": 8,
      "type": "cut"
+    },
+    {
+     "op": "disrupt",
+     "requiresHit": true
     }
    ],
    "upgrade": {
@@ -669,7 +673,7 @@
    "type": "attack",
    "rarity": "rare",
    "cost": 2,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -695,7 +699,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -744,7 +748,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -940,7 +944,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -1015,7 +1019,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -1023,8 +1027,8 @@
      "type": "cut"
     },
     {
-     "op": "loosenPart",
-     "stacks": 1
+     "op": "disrupt",
+     "requiresHit": true
     }
    ],
    "upgrade": {
@@ -1038,18 +1042,18 @@
    "type": "skill",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "exposePart"
+     "op": "disrupt"
     },
     {
-     "op": "dismantle",
-     "amount": 3
+     "op": "salvage",
+     "amount": 1
     }
    ],
    "upgrade": {
-    "effects.1.amount": 5
+    "effects.1.amount": 2
    },
    "art": "card_tl_unpick_gently",
    "phase": 6

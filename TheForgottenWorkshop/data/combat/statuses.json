@@ -51,13 +51,14 @@
     {
       "id": "carve_mark",
       "kind": "mark",
-      "scope": "part",
+      "scope": "enemy",
       "stacking": "intensity",
       "decay": "none",
       "icon": "carve_mark",
       "params": {
-        "partDamagePerStack": 2,
-        "dismantlePerStack": 1,
+        "keenDamagePerStack": 2,
+        "salvageBonusIfMarked": 1,
+        "keenSalvageAt": 3,
         "maxStacks": 3
       },
       "locName": "status.carve_mark.name",
@@ -70,7 +71,7 @@
       "decay": "owner_turn_end",
       "icon": "brittle",
       "params": {
-        "partDamageTakenBonus": 2
+        "hitDamageTakenBonus": 2
       },
       "locName": "status.brittle.name",
       "locDesc": "status.brittle.desc"
@@ -94,7 +95,7 @@
       "decay": "none",
       "icon": "steady_hand",
       "params": {
-        "dismantlePerStack": 1
+        "salvagePerStack": 1
       },
       "locName": "status.steady_hand.name",
       "locDesc": "status.steady_hand.desc"

@@ -127,11 +127,11 @@
    "type": "skill",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "dismantle",
-     "amount": 3
+     "op": "salvage",
+     "amount": 1
     },
     {
      "op": "draw",
@@ -139,7 +139,7 @@
     }
    ],
    "upgrade": {
-    "effects.0.amount": 5
+    "effects.0.amount": 2
    },
    "art": "card_cm_scavenge",
    "phase": 6
@@ -336,7 +336,7 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -344,7 +344,7 @@
      "type": "impact"
     },
     {
-     "op": "exposePart"
+     "op": "disrupt"
     }
    ],
    "upgrade": {
@@ -358,7 +358,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",

@@ -11,7 +11,6 @@
 //                  'jam'  -> excess is lost AND a running Main Mechanism jams (Clockmaker)
 //   dullOnKeen     Sharpness lost after a card with a Keen effect resolves (Carver)
 import { emit, nextUid, enemyByUid, livingEnemies } from '../combat/combatState.js';
-import { findPart } from '../salvage/partRules.js';
 import { getCardDef } from '../cards/cardRegistry.js';
 import { addStatus, getStatusDef, stacks } from '../combat/statusRules.js';
 
@@ -110,7 +109,7 @@ export function mechanismTurnStart(ctx) {
 
 // ------------------------------------------------------------------ Program Queue (Clockmaker)
 /**
- * Schedule a payload. Entry = { id, source (card uid), defId, target {enemy, part}, delay, trigger,
+ * Schedule a payload. Entry = { id, source (card uid), defId, target {enemy} (EnemyInstance uid), delay, trigger,
  * seq, fallback, refund, payload }. `delay` counts ticks of `trigger` ('turn_start' | 'turn_end').
  */
 export function scheduleProgram(ctx, eff, src) {
@@ -120,7 +119,7 @@ export function scheduleProgram(ctx, eff, src) {
     id: nextUid(ctx.run, 'pg'),
     source: src.cardUid || null,
     defId: src.cardUid ? c.cards[src.cardUid]?.defId || null : null,
-    target: { enemy: src.targetId || null, part: src.targetPart || null },
+    target: { enemy: src.targetId || null },
     delay: Math.max(1, eff.delay ?? 1),
     trigger: eff.trigger || 'turn_start',
     seq: c.programSeq,
@@ -136,19 +135,15 @@ export function scheduleProgram(ctx, eff, src) {
 /** Validate an entry's target at execution time; returns the src to run with or null (cancelled). */
 function programTarget(ctx, entry) {
   const c = ctx.combat;
-  const { enemy, part } = entry.target;
-  if (!enemy && !part) return { ok: true, targetId: null, targetPart: null };
-  const e = enemy && enemyByUid(c, enemy);
-  if (part) {
-    const f = findPart(c, part);
-    if (f && f.enemy.alive && f.part.state !== 'removed') return { ok: true, targetId: f.enemy.uid, targetPart: part };
-    if (entry.fallback === 'body' && e && e.alive) return { ok: true, targetId: e.uid, targetPart: null, fallback: 'body' };
-  } else if (e && e.alive) return { ok: true, targetId: e.uid, targetPart: null };
-  if (entry.fallback === 'front') {
+  const { enemy } = entry.target;
+  if (!enemy) return { ok: true, targetId: null };
+  const e = enemyByUid(c, enemy);
+  if (e && e.alive) return { ok: true, targetId: e.uid };
+  if (entry.fallback === 'front' || entry.fallback === 'body') {
     const f = livingEnemies(c)[0];
-    if (f) return { ok: true, targetId: f.uid, targetPart: null, fallback: 'front' };
+    if (f) return { ok: true, targetId: f.uid, fallback: 'front' };
   }
-  return { ok: false, reason: part ? 'part_gone' : 'target_gone' };
+  return { ok: false, reason: 'target_gone' };
 }
 
 /** Remove the entry FIRST (exactly-once even if its payload ends the combat), then resolve it. */
@@ -163,8 +158,8 @@ export function executeProgram(ctx, entry, resolveEffects, how = 'scheduled') {
     if (entry.refund) changeRes(ctx, resId(c), entry.refund, 'program_refund');
     return;
   }
-  emit(ctx, 'program:executed', { id: entry.id, defId: entry.defId, how, target: t.targetId, part: t.targetPart, fallback: t.fallback || null });
-  resolveEffects(ctx, entry.payload, { id: 'player', side: 'player', targetId: t.targetId, targetPart: t.targetPart, cardUid: entry.source, programmed: true });
+  emit(ctx, 'program:executed', { id: entry.id, defId: entry.defId, how, target: t.targetId, fallback: t.fallback || null });
+  resolveEffects(ctx, entry.payload, { id: 'player', side: 'player', targetId: t.targetId, cardUid: entry.source, programmed: true });
 }
 
 /** Tick every entry with this trigger by `n`; due entries execute in scheduled order. */
@@ -197,28 +192,25 @@ export function cancelProgram(ctx, which = 'newest', refund = 0) {
 }
 
 // ------------------------------------------------------------------ Carve Marks (Carver)
-// Carve Mark is a central status (statuses.json, scope 'part') stored on the PartInstance itself,
-// so it follows the part's stable pid — never the enemy, never a slot index.
-export const partMarks = (part) => stacks(part?.statuses, 'carve_mark');
+// Phase 06.1: Carve Mark is a central status stored on the EnemyInstance (statuses.carve_mark),
+// capped by its data (maxStacks). Keen hits on a marked enemy gain +keenDamagePerStack per Mark and
+// consume the Marks after the card resolves; Salvage on a marked enemy gains +salvageBonusIfMarked.
+export const enemyMarks = (enemy) => stacks(enemy?.statuses, 'carve_mark');
 
-export function markPart(ctx, pid, n) {
-  const f = findPart(ctx.combat, pid);
-  if (!f || !f.enemy.alive || f.part.state === 'removed') return 0;
-  f.part.statuses = f.part.statuses || {};
+export function markEnemy(ctx, enemy, n) {
+  if (!enemy?.alive || enemy.kind !== 'enemy') return 0;
   const cap = getStatusDef('carve_mark').params.maxStacks;
-  const room = Math.max(0, cap - partMarks(f.part));
-  const add = Math.min(room, n);
-  if (add > 0) addStatus(f.part.statuses, 'carve_mark', add);
-  emit(ctx, 'part:marked', { pid, enemy: f.enemy.uid, marks: partMarks(f.part), added: add });
+  const add = Math.min(Math.max(0, cap - enemyMarks(enemy)), n);
+  if (add > 0) addStatus(enemy.statuses, 'carve_mark', add);
+  emit(ctx, 'enemy:marked', { enemy: enemy.uid, marks: enemyMarks(enemy), added: add });
   return add;
 }
 
-export function clearMarks(ctx, pid, reason) {
-  const f = findPart(ctx.combat, pid);
-  const n = partMarks(f?.part);
+export function clearMarks(ctx, enemy, reason) {
+  const n = enemyMarks(enemy);
   if (!n) return 0;
-  delete f.part.statuses.carve_mark;
-  emit(ctx, 'part:marks_cleared', { pid, enemy: f.enemy.uid, removed: n, reason });
+  delete enemy.statuses.carve_mark;
+  emit(ctx, 'enemy:marks_cleared', { enemy: enemy.uid, removed: n, reason });
   return n;
 }
 

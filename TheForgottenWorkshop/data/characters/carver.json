@@ -17,7 +17,7 @@
  },
  "carveMark": {
   "status": "carve_mark",
-  "note": "Part-scoped central status bound to the PartInstance pid."
+  "note": "Enemy-level central status (Phase 06.1): stacks on the whole enemy, max 3."
  },
  "baseStats": {
   "maxHp": 85,
@@ -63,8 +63,8 @@
   "whetstone"
  ],
  "rules": {
-  "sharpness": "Sharpness persists between turns (cap 5). Only effects marked Keen add it (to part damage per hit or to dismantle); after a card with a Keen effect resolves, Sharpness dulls by 1. Body damage never uses Sharpness.",
-  "carveMark": "Carve Marks (max 3 per part) add +2 part damage per hit and +1 dismantle per Mark on that PartInstance only; removed with the part.",
+  "sharpness": "Sharpness persists between turns (cap 5). Only effects marked Keen use it: a Keen hit adds current Sharpness to its damage, and Keen Smart Salvage gains +1 point while Sharpness is 3 or more. After a card with a Keen effect resolves, Sharpness dulls by 1.",
+  "carveMark": "Carve Marks (max 3 per enemy) add +2 damage per Mark to each Keen hit on that enemy (Marks used by a Keen card are consumed), and every Smart Salvage effect on a Marked enemy gains +1 point.",
   "pristine": "Pristine still requires the existing rule: removed while Exposed and never Broken."
  },
  "cardPools": [
@@ -116,7 +116,7 @@
  ],
  "strengths": [
   "impact",
-  "parts",
+  "mechanisms",
   "salvage"
  ],
  "storyLoc": "char.carver.story",

@@ -87,7 +87,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "toybox_mimic"
     ]
    },
    "runAvailable": true,
@@ -114,7 +118,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "button_doll"
     ]
    },
    "runAvailable": true,
@@ -141,7 +149,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "plush_bear"
     ]
    },
    "runAvailable": true,
@@ -168,7 +180,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "patched_rabbit"
     ]
    },
    "runAvailable": true,
@@ -194,7 +210,11 @@
     "start": false,
     "sources": [
      "workshop",
-     "cache"
+     "cache",
+     "enemy"
+    ],
+    "enemies": [
+     "windup_duck"
     ]
    },
    "runAvailable": true,
@@ -221,7 +241,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "block_caterpillar"
     ]
    },
    "runAvailable": true,
@@ -246,7 +270,11 @@
    "discovery": {
     "start": false,
     "sources": [
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "grand_toy_keeper"
     ]
    },
    "runAvailable": true,
@@ -271,7 +299,11 @@
    "discovery": {
     "start": false,
     "sources": [
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "toy_captain"
     ]
    },
    "runAvailable": true,
@@ -298,7 +330,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "wooden_sentry"
     ]
    },
    "runAvailable": true,
@@ -370,7 +406,11 @@
     "start": false,
     "sources": [
      "workshop",
-     "cache"
+     "cache",
+     "enemy"
+    ],
+    "enemies": [
+     "tin_mouse"
     ]
    },
    "runAvailable": true,
@@ -396,7 +436,11 @@
     "start": false,
     "sources": [
      "workshop",
-     "cache"
+     "cache",
+     "enemy"
+    ],
+    "enemies": [
+     "block_caterpillar"
     ]
    },
    "runAvailable": true,
@@ -423,7 +467,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "toybox_mimic"
     ]
    },
    "runAvailable": true,
@@ -473,7 +521,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "windup_duck"
     ]
    },
    "runAvailable": true,
@@ -522,7 +574,11 @@
     "start": false,
     "sources": [
      "workshop",
-     "cache"
+     "cache",
+     "enemy"
+    ],
+    "enemies": [
+     "wooden_sentry"
     ]
    },
    "runAvailable": true,
@@ -547,7 +603,11 @@
    "discovery": {
     "start": false,
     "sources": [
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "toy_captain"
     ]
    },
    "runAvailable": true,
@@ -574,7 +634,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "button_doll"
     ]
    },
    "runAvailable": true,
@@ -624,7 +688,11 @@
     "sources": [
      "workshop",
      "cache",
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "plush_bear"
     ]
    },
    "runAvailable": true,
@@ -649,7 +717,11 @@
    "discovery": {
     "start": false,
     "sources": [
-     "elite"
+     "elite",
+     "enemy"
+    ],
+    "enemies": [
+     "grand_toy_keeper"
     ]
    },
    "runAvailable": true,
@@ -721,7 +793,11 @@
     "start": false,
     "sources": [
      "workshop",
-     "cache"
+     "cache",
+     "enemy"
+    ],
+    "enemies": [
+     "patched_rabbit"
     ]
    },
    "runAvailable": true,
@@ -747,7 +823,11 @@
     "start": false,
     "sources": [
      "workshop",
-     "cache"
+     "cache",
+     "enemy"
+    ],
+    "enemies": [
+     "tin_mouse"
     ]
    },
    "runAvailable": true,
@@ -817,7 +897,12 @@
    "boundCard": "cr_temporal_shift",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "windup_duck"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -863,7 +948,12 @@
    "boundCard": "cr_cog_bash",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "wooden_sentry"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -886,7 +976,12 @@
    "boundCard": "cr_punch_card",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "toybox_mimic"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -909,7 +1004,12 @@
    "boundCard": "cr_mainspring_surge",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "toy_captain"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -955,7 +1055,12 @@
    "boundCard": "cr_balance_strike",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "block_caterpillar"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1001,7 +1106,12 @@
    "boundCard": "cr_tick_count",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "plush_bear"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1024,7 +1134,12 @@
    "boundCard": "cr_gear_kick",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "patched_rabbit"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1047,7 +1162,12 @@
    "boundCard": null,
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "tin_mouse"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1070,7 +1190,12 @@
    "boundCard": "cr_chime_toll",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "button_doll"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1093,7 +1218,12 @@
    "boundCard": "cr_wrench_turn",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "grand_toy_keeper"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1139,7 +1269,12 @@
    "boundCard": "cr_master_carve",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "toy_captain"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1162,7 +1297,12 @@
    "boundCard": "cr_gouge_set",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "toybox_mimic"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1208,7 +1348,12 @@
    "boundCard": "cr_grain_read",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "windup_duck"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1254,7 +1399,12 @@
    "boundCard": "cr_burnish",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "block_caterpillar"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1323,7 +1473,12 @@
    "boundCard": null,
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "tin_mouse"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1346,7 +1501,12 @@
    "boundCard": "cr_dovetail_lock",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "wooden_sentry"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1369,7 +1529,12 @@
    "boundCard": null,
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "patched_rabbit"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1392,7 +1557,12 @@
    "boundCard": "cr_sand_down",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "plush_bear"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1415,7 +1585,12 @@
    "boundCard": "cr_lathe_spin",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "grand_toy_keeper"
+    ]
    },
    "runAvailable": true,
    "research": {
@@ -1438,7 +1613,12 @@
    "boundCard": "cr_stamp_mark",
    "discovery": {
     "start": false,
-    "sources": []
+    "sources": [
+     "enemy"
+    ],
+    "enemies": [
+     "button_doll"
+    ]
    },
    "runAvailable": true,
    "research": {

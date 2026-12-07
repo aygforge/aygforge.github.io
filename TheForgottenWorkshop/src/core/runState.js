@@ -5,7 +5,7 @@ import { Rng, deriveSeed } from './rng.js';
 import { getBiome, getCharacter } from './contentRegistry.js';
 import { makeInstance } from '../cards/cardRegistry.js';
 import { validateCombat } from '../combat/combatService.js';
-import { createInventory, validateInventory } from '../inventory/inventoryService.js';
+import { createPool, validatePool } from '../inventory/materialPool.js';
 import { createWorkshopState, validateWorkshop } from '../workshop/workshopService.js';
 
 /** Starter deck instances with stable uids c1..cN (deterministic, order = data order). */
@@ -16,11 +16,11 @@ export function starterDeck(charDef) {
   return deck;
 }
 
-export const RUN_VERSION = 6;
+export const RUN_VERSION = 7;
 
 /** Run statistics used by the biome completion summary (all derived from committed domain events). */
 export function emptyRunStats(now = 0) {
-  return { steps: 0, turns: 0, interactions: 0, startedAt: now, playtimeMs: 0, combatTurns: 0, combats: { normal: 0, elite: 0, boss: 0 }, parts: { broken: 0, removed: 0 }, materials: {}, quality: { damaged: 0, intact: 0, pristine: 0 }, cardsTaken: [], nonCombatResolved: 0 };
+  return { steps: 0, turns: 0, interactions: 0, startedAt: now, playtimeMs: 0, combatTurns: 0, combats: { normal: 0, elite: 0, boss: 0 }, mechanisms: { disrupted: 0, disabled: 0 }, salvage: 0, materials: {}, blueprints: 0, cardsTaken: [], nonCombatResolved: 0 };
 }
 
 export function createRun({ seed, character = 'tailor', biome = 'storage_halls', mode = 'expedition', now = 0 }) {
@@ -43,8 +43,7 @@ export function createRun({ seed, character = 'tailor', biome = 'storage_halls',
     player: { hp: charDef.baseStats.maxHp, maxHp: charDef.baseStats.maxHp, baseMaxHp: charDef.baseStats.maxHp },
     deck: starterDeck(charDef),
     nextUid: 0,
-    inventory: createInventory(),
-    pendingLoot: [],
+    materials: createPool(),
     caches: {},
     workshop: createWorkshopState(character),
     combat: null,
@@ -86,8 +85,8 @@ export function validateRun(run) {
   if (!Array.isArray(run.deck) || !run.deck.length) errors.push('deck missing');
   if (!run.ledgers.rewards || !Array.isArray(run.resolvedRooms)) errors.push('ledgers missing');
   if (run.combat) errors.push(...validateCombat(run).map((e) => 'combat: ' + e));
-  errors.push(...validateInventory(run.inventory).map((e) => 'inventory: ' + e));
-  if (!Array.isArray(run.pendingLoot) || typeof run.caches !== 'object') errors.push('loot records missing');
+  errors.push(...validatePool(run.materials).map((e) => 'materials: ' + e));
+  if (typeof run.caches !== 'object') errors.push('loot records missing');
   if (run.pending && !run.pending.id) errors.push('invalid pending reward');
   errors.push(...validateWorkshop(run).map((e) => 'workshop: ' + e));
   return errors;

@@ -6,8 +6,7 @@ import { turnLeft, turnRight, opposite, DIRS } from '../dungeon/grid.js';
 import { getRoomKind, getCharacter } from './contentRegistry.js';
 import { startCombat, playCard, endTurn, useConsumable } from '../combat/combatService.js';
 import { rest, chooseEvent, openEvent, visitWorkshop, safeState } from '../rooms/roomService.js';
-import { offerCombatReward, resolveReward, claimCombatMaterials, leaveCombatMaterials, claimPendingLoot, openCache, claimCache } from '../combat/rewardAuthority.js';
-import { discardFromSlot } from '../inventory/inventoryService.js';
+import { offerCombatReward, resolveReward, openCache, claimCache } from '../combat/rewardAuthority.js';
 import { bindEncounter } from '../enemies/enemyRegistry.js';
 import * as WS from '../workshop/workshopService.js';
 
@@ -21,20 +20,17 @@ export const CMD = Object.freeze({
   END_TURN: 'end_turn',
   CHOOSE_REWARD: 'choose_reward',
   SKIP_REWARD: 'skip_reward',
-  CLAIM_MATERIALS: 'claim_materials',
-  LEAVE_MATERIALS: 'leave_materials',
-  CLAIM_PENDING: 'claim_pending',
-  DISCARD_MATERIAL: 'discard_material',
   CLAIM_CACHE: 'claim_cache',
   REST: 'rest',
   EVENT_CHOOSE: 'event_choose',
   WORKSHOP: 'workshop',
-  USE_CONSUMABLE: 'use_consumable',
+  USE_BELT: 'use_belt',
 });
 
 /** Workshop operations: which need the player standing in a Workshop room. */
-const WORKSHOP_ROOM_OPS = new Set(['craft', 'craft_module', 'upgrade', 'install', 'uninstall', 'dismantle', 'repair', 'convert', 'expand', 'card_upgrade']);
-const WORKSHOP_ANYWHERE_OPS = new Set(['equip', 'unequip', 'track', 'use']);
+// Phase 06.1: three operations (craft / upgrade / recycle) + card upgrade, only in a Workshop room.
+const WORKSHOP_ROOM_OPS = new Set(['craft', 'upgrade', 'recycle', 'card_upgrade']);
+const WORKSHOP_ANYWHERE_OPS = new Set(['track']);
 const TRAVERSAL = new Set(['move_forward', 'move_back', 'turn_left', 'turn_right', 'interact']);
 
 export const OBJECTIVE_REACH_GATE = 'p01_reach_keeper_gate';
@@ -78,11 +74,7 @@ export class GameController {
       return { ok: false, reason: 'in_combat' };
     }
     switch (type) {
-      case CMD.PLAY_CARD: return this.#combatCommand(type, () => playCard(run, this.character, payload.uid, payload.target || null, payload.part || null));
-      case CMD.CLAIM_MATERIALS: return this.#loot(type, () => claimCombatMaterials(run));
-      case CMD.LEAVE_MATERIALS: return this.#loot(type, () => leaveCombatMaterials(run));
-      case CMD.CLAIM_PENDING: return this.#loot(type, () => (run.combat ? { ok: false, reason: 'in_combat' } : claimPendingLoot(run, payload.id)));
-      case CMD.DISCARD_MATERIAL: return this.#loot(type, () => (run.combat ? { ok: false, reason: 'in_combat' } : discardFromSlot(run.inventory, payload.slot, payload.qty, payload.confirmed === true)));
+      case CMD.PLAY_CARD: return this.#combatCommand(type, () => playCard(run, this.character, payload.uid, payload.target || null));
       case CMD.CLAIM_CACHE: return this.#loot(type, () => {
         const room = this.currentRoom();
         if (run.combat || room.kind !== 'cache') return { ok: false, reason: 'no_cache_here' };
@@ -91,7 +83,7 @@ export class GameController {
       case CMD.REST: return this.#room(type, (room) => (room.kind === 'safe' ? rest(run, room.id) : { ok: false, reason: 'not_a_safe_room' }));
       case CMD.EVENT_CHOOSE: return this.#room(type, (room) => (room.kind === 'event' ? chooseEvent(run, this.character, room.id, payload.option) : { ok: false, reason: 'not_an_event_room' }));
       case CMD.END_TURN: return this.#combatCommand(type, () => endTurn(run, this.character));
-      case CMD.USE_CONSUMABLE: return this.#combatCommand(type, () => useConsumable(run, this.character, payload.uid, payload.target || null, payload.part || null));
+      case CMD.USE_BELT: return this.#combatCommand(type, () => useConsumable(run, this.character, payload.uid, payload.target || null));
       case CMD.WORKSHOP: return this.#workshop(payload);
       case CMD.CHOOSE_REWARD: return this.#reward(payload.index);
       case CMD.SKIP_REWARD: return this.#reward('skip');
@@ -182,7 +174,7 @@ export class GameController {
   #loot(type, fn) {
     const r = fn();
     if (!r.ok) {
-      this.events.emit('command:rejected', { type, reason: r.reason, missingSlots: r.missingSlots });
+      this.events.emit('command:rejected', { type, reason: r.reason });
       return r;
     }
     this.events.emit('loot:changed', { type, result: r, trackedReady: !!WS.trackingStatus(this.run)?.craftable });
@@ -228,27 +220,18 @@ export class GameController {
     if (!anywhere && !WORKSHOP_ROOM_OPS.has(op)) return reject('unknown_op');
     if (op !== 'track' && this.inCombat()) return reject('in_combat');
     if (!anywhere && this.currentRoom().kind !== 'workshop') return reject('not_in_workshop');
-    const o = { override: payload.override || {}, txId: payload.txId || null };
+    const txId = payload.txId || null;
     const tracked = WS.trackingStatus(run);
     let r;
     switch (op) {
-      case 'craft': r = WS.craft(run, payload.recipe, o); break;
-      case 'craft_module': r = WS.craftModule(run, payload.module, o); break;
-      case 'upgrade': r = WS.upgradeProduct(run, payload.uid, o); break;
-      case 'install': r = WS.installModule(run, payload.module, payload.product, o); break;
-      case 'uninstall': r = WS.uninstallModule(run, payload.module, o); break;
-      case 'dismantle': r = WS.dismantleItem(run, payload.uid, { confirmed: payload.confirmed === true, txId: o.txId }); break;
-      case 'repair': r = WS.repair(run, payload.uid, o); break;
-      case 'convert': r = WS.convert(run, payload.type, payload.from, payload.times || 1, o); break;
-      case 'expand': r = WS.expandInventory(run, o); break;
-      case 'card_upgrade': r = WS.upgradeCard(run, payload.card, o); break;
-      case 'equip': r = WS.equip(run, payload.uid, payload.slot ?? null); break;
-      case 'unequip': r = WS.unequip(run, payload.uid); break;
+      case 'craft': r = WS.craft(run, payload.recipe, { replace: payload.replace === true, beltSlot: payload.beltSlot ?? null, txId }); break;
+      case 'upgrade': r = WS.upgradeProduct(run, payload.uid, { branch: payload.branch ?? null, txId }); break;
+      case 'recycle': r = WS.recycle(run, payload.uid, { confirmed: payload.confirmed === true, txId }); break;
+      case 'card_upgrade': r = WS.upgradeCard(run, payload.card, { txId }); break;
       case 'track': r = WS.track(run, payload.id ?? null); break;
-      case 'use': r = WS.useConsumableOutside(run, payload.uid); break;
       default: r = { ok: false, reason: 'unknown_op' };
     }
-    if (!r.ok) return reject(r.reason, { missing: r.missing, missingSlots: r.missingSlots });
+    if (!r.ok) return reject(r.reason, { missing: r.missing });
     const after = WS.trackingStatus(run);
     this.events.emit('workshop:changed', { op, result: r, trackedReady: !!(after?.craftable && !(tracked?.craftable && tracked.id === after.id)) });
     this.events.emit('domain:commit', { reason: `workshop_${op}` });
@@ -261,8 +244,7 @@ export class GameController {
     const room = this.currentRoom();
     const r = fn(room);
     if (!r.ok) {
-      this.events.emit('command:rejected', { type, reason: r.reason, missingSlots: r.missingSlots });
-      if (r.reason === 'inventory_full') this.events.emit('domain:commit', { reason: 'event_pending' }); // pending marker
+      this.events.emit('command:rejected', { type, reason: r.reason });
       return r;
     }
     this.events.emit('room:resolved', { type, room, result: r });
@@ -329,14 +311,18 @@ export class GameController {
 }
 
 
-/** Combat statistics committed with the victory (parts from the battle salvage ledger). */
+/** Combat statistics committed with the victory (mechanism outcomes + Smart Salvage points). */
 function recordCombatStats(run, c) {
   const st = run.stats;
   st.combatTurns = (st.combatTurns || 0) + c.turn;
   st.combats = st.combats || { normal: 0, elite: 0, boss: 0 };
   st.combats[c.context || 'normal'] = (st.combats[c.context || 'normal'] || 0) + 1;
-  st.parts = st.parts || { broken: 0, removed: 0 };
-  for (const s of c.salvage || []) st.parts[s.outcome] = (st.parts[s.outcome] || 0) + 1;
+  st.mechanisms = st.mechanisms || { disrupted: 0, disabled: 0 };
+  for (const e of c.enemies) {
+    st.mechanisms.disrupted += e.disruptions || 0;
+    st.mechanisms.disabled += (e.mechs || []).filter((m) => m.state === 'disabled').length;
+    st.salvage = (st.salvage || 0) + (e.primary === false ? 0 : e.salvage || 0);
+  }
 }
 
 /** Storage Halls Complete summary (pure; derived from run ledgers/stats). */
@@ -345,8 +331,8 @@ export function completionSummary(run) {
   return {
     character: run.character, seed: run.seed, playtimeMs: st.playtimeMs, turns: st.turns, combatTurns: st.combatTurns || 0,
     combats: { ...(st.combats || {}) }, nonCombatResolved: st.nonCombatResolved || 0,
-    tilesVisited: run.fog.visited.length, parts: { ...(st.parts || {}) },
-    materials: { ...(st.materials || {}) }, quality: { ...(st.quality || {}) },
+    tilesVisited: run.fog.visited.length, mechanisms: { ...(st.mechanisms || {}) }, salvage: st.salvage || 0,
+    materials: { ...(st.materials || {}) }, blueprints: run.workshop?.blueprints.length || 0,
     cardsTaken: [...(st.cardsTaken || [])], deckSize: run.deck.length, hp: run.player.hp, maxHp: run.player.maxHp,
     next: run.ledgers.biomes?.[run.biome]?.next || null,
   };

@@ -4,7 +4,7 @@
 // no boss id or enemy name is ever checked here.
 import { emit, livingEnemies, nextUid } from './combatState.js';
 import { getEnemyDef } from '../enemies/enemyRegistry.js';
-import { activeModifiers, createParts } from '../salvage/partRules.js';
+import { createMechanisms, impaired, activeModifiers } from '../salvage/mechanismRules.js';
 
 /** Fresh per-actor state for an EnemyDef (stored on the actor, fully serializable). */
 export function initActorState(def) {
@@ -53,7 +53,7 @@ export function clampResources(ctx, e) {
 }
 
 // ------------------------------------------------------------------ cooldowns
-/** Effective cooldown of a move after part modifiers (e.g. a broken bell slows summons). */
+/** Effective cooldown of a move after mechanism modifiers (e.g. a disrupted bell slows summons). */
 export function moveCooldown(e, move) {
   let cd = move.cooldown || 0;
   for (const m of activeModifiers(e)) {
@@ -125,9 +125,9 @@ export function evalActorCond(ctx, e, cond) {
     case 'canSummon': return (livingSupports(c, e).length < supportCap(e) && !!nextSummon(c, e, v)) ;
     case 'alliesAlive': return livingSupports(c, e).length >= v;
     case 'allyOfDef': return livingSupports(c, e).some((s) => v.includes(s.defId));
-    case 'selfDamagedActivePart': return (e.parts || []).some((p) => p.state === 'active' && p.durability < p.maxDurability) === v;
-    case 'alliesDamagedActivePart': return livingEnemies(c).some((a) => a.uid !== e.uid && (a.parts || []).some((p) => p.state === 'active' && p.durability < p.maxDurability)) === v;
-    case 'partState': { const p = (e.parts || []).find((x) => x.partId === v.part); return !!p && v.in.includes(p.state); }
+    case 'selfMechanismImpaired': return impaired(e) === v;
+    case 'alliesMechanismImpaired': return livingEnemies(c).some((a) => a.uid !== e.uid && impaired(a)) === v;
+    case 'mechanismState': { const m = (e.mechs || []).find((x) => x.mechId === v.mechanism); return !!m && v.in.includes(m.state); }
     case 'playerBlockGte': return c.player.block >= v;
     case 'playerHpPctLte': return ctx.run.player.hp * 100 <= ctx.run.player.maxHp * v;
     case 'turnGte': return (e.turnCount || 0) >= v;
@@ -144,7 +144,7 @@ export function createEnemyActor(run, defId, slot, { primary = true, summonedBy 
     uid, id: uid, kind: 'enemy', defId, slot, role: d.role || 'normal',
     hp: d.baseHP, maxHp: d.baseHP, block: d.baseBlock || 0, statuses: { ...(d.startStatuses || {}) },
     alive: true, primary: primary && d.role !== 'support', summonedBy,
-    intent: null, history: [], cycle: null, parts: createParts(defId, uid),
+    intent: null, history: [], cycle: null, mechs: createMechanisms(defId, uid), salvage: 0,
     ...initActorState(d),
   };
 }

@@ -1,42 +1,29 @@
-// Equipment & module effects -> one modifier snapshot used by the central combat pipeline.
-// Effects are always DERIVED from the current equipped state (never accumulated by transactions),
-// so equip/unequip/install loops cannot stack a bonus twice. Unique modules count once.
-import { getProduct, getModule, productEffects } from './workshopData.js';
+// Equipment effects (base level + Level-2 specialization branch) -> one modifier snapshot used by the
+// central combat pipeline. Effects are always DERIVED from the current equipped state (never
+// accumulated by transactions), so equip/replace/recycle loops cannot stack a bonus twice.
+// Phase 06.1: no durability, no wear, no modules.
+import { getProduct, productEffects, CATEGORIES } from './workshopData.js';
 
 export function emptyMods() {
   return {
-    damage: {}, partDamage: {}, dismantle: 0, block: 0, weakHit: 0, helperDamage: 0, helperMaxHp: 0, healAfterCombat: 0, maxHp: 0,
+    damage: {}, disruptedDamage: 0, salvage: 0, block: 0, helperDamage: 0, helperMaxHp: 0, healAfterCombat: 0, maxHp: 0,
     keen: 0, programDamage: 0, markDamage: 0, windPerTurn: 0, jamGuard: 0,
-    start: { block: 0, thread: 0, threadMax: 0, draw: 0, energy: 0, statuses: {}, loosen: 0, helpers: [], resource: 0, resourceMax: 0, marks: 0 },
+    start: { block: 0, thread: 0, threadMax: 0, draw: 0, energy: 0, statuses: {}, disrupt: 0, helpers: [], resource: 0, resourceMax: 0, marks: 0 },
     conditional: [], sources: [],
   };
 }
 
-/** Equipped product instances (in slot order) whose effects are live (durability > 0 when tracked). */
+/** Equipped equipment instances in category order (Main Tool, Protection, Mechanism). */
 export function equippedItems(run) {
   const ws = run.workshop;
   if (!ws) return [];
-  return ws.equipment.filter(Boolean).map((uid) => ws.items[uid]).filter(Boolean);
+  return CATEGORIES.map((c) => ws.equipment[c]).filter(Boolean).map((uid) => ws.items[uid]).filter(Boolean);
 }
 
-/** Every live effect entry with its source (product or module instance). */
+/** Every live effect entry with its source equipment instance. */
 export function activeEffectEntries(run) {
-  const ws = run.workshop;
   const out = [];
-  if (!ws) return out;
-  const seenUnique = new Set();
-  for (const it of equippedItems(run)) {
-    const def = getProduct(it.defId);
-    const worn = def.durability && it.durability <= 0;
-    if (!worn) for (const e of productEffects(def, it.level)) out.push({ effect: e, source: it.uid, defId: it.defId, wear: !!def.durability });
-    for (const mu of it.modules || []) {
-      const m = ws.items[mu];
-      if (!m) continue;
-      const md = getModule(m.defId);
-      if (md.unique) { if (seenUnique.has(md.id)) continue; seenUnique.add(md.id); }
-      for (const e of md.effects) out.push({ effect: e, source: m.uid, defId: m.defId, module: true });
-    }
-  }
+  for (const it of equippedItems(run)) for (const e of productEffects(getProduct(it.defId), it.level, it.branch)) out.push({ effect: e, source: it.uid, defId: it.defId });
   return out;
 }
 
@@ -44,10 +31,10 @@ function addEffect(mods, e) {
   const a = e.amount || 0;
   switch (e.kind) {
     case 'damageBonus': { const k = e.dmgType || 'any'; mods.damage[k] = (mods.damage[k] || 0) + a; break; }
-    case 'partDamageBonus': { const k = e.dmgType || 'any'; mods.partDamage[k] = (mods.partDamage[k] || 0) + a; break; }
-    case 'dismantleBonus': mods.dismantle += a; break;
+    case 'disruptedDamageBonus': mods.disruptedDamage += a; break;
+    case 'salvageBonus': mods.salvage += a; break;
+    case 'startDisrupt': mods.start.disrupt += a; break;
     case 'blockBonus': mods.block += a; break;
-    case 'weakHitBonus': mods.weakHit += a; break;
     case 'helperDamage': mods.helperDamage += a; break;
     case 'helperMaxHp': mods.helperMaxHp += a; break;
     case 'healAfterCombat': mods.healAfterCombat += a; break;
@@ -57,7 +44,6 @@ function addEffect(mods, e) {
     case 'threadMax': mods.start.threadMax += a; break;
     case 'firstTurnDraw': mods.start.draw += a; break;
     case 'firstTurnEnergy': mods.start.energy += a; break;
-    case 'startLoosen': mods.start.loosen += a; break;
     case 'startStatus': mods.start.statuses[e.status] = (mods.start.statuses[e.status] || 0) + a; break;
     case 'startHelper': if (!mods.start.helpers.includes(e.helper)) mods.start.helpers.push(e.helper); break;
     case 'conditional': mods.conditional.push({ when: e.when, effect: e.effect }); break;
@@ -109,10 +95,10 @@ const typed = (tbl, t) => (tbl?.[t] || 0) + (tbl?.any || 0);
 
 /** Flat bonus added to each body hit of a player CARD attack. */
 export const bodyDamageBonus = (ctx, dmgType) => sumWith(ctx, 'damageBonus', (m) => typed(m.damage, dmgType), (e) => (!e.dmgType || e.dmgType === dmgType ? e.amount : 0));
-/** Flat bonus added to each part hit of a player CARD attack. */
-export const partDamageBonus = (ctx, dmgType) => sumWith(ctx, 'partDamageBonus', (m) => typed(m.partDamage, dmgType), (e) => (!e.dmgType || e.dmgType === dmgType ? e.amount : 0));
-export const weakHitBonus = (ctx) => sumWith(ctx, 'weakHitBonus', (m) => m.weakHit || 0, (e) => e.amount);
-export const dismantleBonus = (ctx) => sumWith(ctx, 'dismantleBonus', (m) => m.dismantle || 0, (e) => e.amount);
+/** Flat bonus to each player card hit on an enemy whose mechanism is disrupted or disabled. */
+export const disruptedDamageBonus = (ctx) => sumWith(ctx, 'disruptedDamageBonus', (m) => m.disruptedDamage || 0, (e) => e.amount);
+/** Extra Smart Salvage points per player salvage effect (still bounded by the enemy's cap). */
+export const salvageBonus = (ctx) => sumWith(ctx, 'salvageBonus', (m) => m.salvage || 0, (e) => e.amount);
 export const blockBonus = (ctx) => sumWith(ctx, 'blockBonus', (m) => m.block || 0, (e) => e.amount);
 export const helperDamageBonus = (ctx) => ctx.combat.player.mods?.helperDamage || 0;
 export const keenBonus = (ctx) => sumWith(ctx, 'keenBonus', (m) => m.keen || 0, (e) => e.amount);
@@ -120,16 +106,7 @@ export const programDamageBonus = (ctx) => sumWith(ctx, 'programDamageBonus', (m
 export const markDamageBonus = (ctx) => sumWith(ctx, 'markDamageBonus', (m) => m.markDamage || 0, (e) => e.amount);
 export const helperMaxHpBonus = (ctx) => ctx.combat.player.mods?.helperMaxHp || 0;
 
-/**
- * Combat start: snapshot the modifiers on the combat (equipment cannot change during combat),
- * wear durability items (their defined event), and return the start effects to resolve.
- */
+/** Combat start: snapshot the modifiers on the combat (equipment cannot change during combat). */
 export function equipmentAtCombatStart(run) {
-  const mods = equipmentMods(run);
-  const worn = [];
-  for (const it of equippedItems(run)) {
-    const def = getProduct(it.defId);
-    if (def.durability?.wear === 'combat_start' && it.durability > 0) { it.durability -= 1; worn.push({ uid: it.uid, defId: it.defId, durability: it.durability }); }
-  }
-  return { mods, worn };
+  return { mods: equipmentMods(run), worn: [] };
 }

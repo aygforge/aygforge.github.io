@@ -1,14 +1,14 @@
-// Enemy AI: intent planning (weighted / cycle, with part-disabled moves filtered and a data
+// Enemy AI: intent planning (weighted / cycle, with mechanism-disabled moves filtered and a data
 // fallback move) and the pure intent preview shown to the player.
 import { emit, withRng, livingEnemies, enemyByUid } from './combatState.js';
 import { attackDamage } from './statusRules.js';
 import { getEnemyDef, getMove } from '../enemies/enemyRegistry.js';
-import { isMoveDisabled, effectiveMoveEffects } from '../salvage/partRules.js';
+import { isMoveDisabled, effectiveMoveEffects } from '../salvage/mechanismRules.js';
 import { cooldownReady, tickCooldowns, condHolds, resourceValue, resourceMax } from './actorRules.js';
 
 /**
  * Plan the next intent. Scheduled planning (revalidate=false) ticks cooldowns once per normal turn;
- * revalidation (a part disabled the planned move) never does. A move is eligible when no part
+ * revalidation (a mechanism disabled the planned move) never does. A move is eligible when no mechanism
  * disables it, its cooldown is ready and its own `when` conditions hold (conditional abilities).
  */
 export function planIntent(ctx, e, { revalidate = false, tick = !revalidate } = {}) {
@@ -52,7 +52,7 @@ export function planIntent(ctx, e, { revalidate = false, tick = !revalidate } = 
   emit(ctx, 'intent:planned', { enemy: e.uid, moveId, revalidate });
 }
 
-/** Intent as shown to the player: real numbers after part modifiers, Taut/Slack/Frayed. Pure. */
+/** Intent as shown to the player: real numbers after mechanism modifiers, Taut/Slack/Frayed. Pure. */
 export function intentPreview(run, enemyUid) {
   const c = run.combat;
   const e = enemyByUid(c, enemyUid);
@@ -68,7 +68,7 @@ export function intentPreview(run, enemyUid) {
       if (eff.op === 'applyStatus' && eff.target === 'player') projected[eff.status] = (projected[eff.status] || 0) + eff.stacks;
     }
   }
-  const out = { moveId: move.id, kinds: [], damage: 0, hits: 0, block: 0, statuses: [], cards: [], secures: [] };
+  const out = { moveId: move.id, kinds: [], damage: 0, hits: 0, block: 0, statuses: [], cards: [] };
   for (const eff of effects) {
     if (eff.op === 'damage') {
       out.kinds.push((eff.hits || 1) > 1 ? 'attack_multi' : 'attack');
@@ -77,13 +77,12 @@ export function intentPreview(run, enemyUid) {
     } else if (eff.op === 'block') { out.kinds.push('block'); out.block += eff.amount; }
     else if (eff.op === 'applyStatus') { out.kinds.push(eff.target === 'self' ? 'buff' : 'debuff'); out.statuses.push({ id: eff.status, stacks: eff.stacks, target: eff.target }); }
     else if (eff.op === 'addCard') { out.kinds.push('status_card'); out.cards.push({ card: eff.card, count: eff.count || 1 }); }
-    else if (eff.op === 'securePart') { out.secures.push(eff.part); }
     else if (eff.op === 'summonSupport') { out.kinds.push('summon'); }
     else if (eff.op === 'commandAllies') { out.kinds.push('command'); out.command = true; }
     else if (eff.op === 'gainResource') { out.kinds.push('charge'); out.resource = { id: eff.resource, amount: eff.amount, value: resourceValue(e, eff.resource), max: resourceMax(e, eff.resource) }; }
     else if (eff.op === 'setFlag') { out.kinds.push('prepare'); out.prepare = eff.flag; }
     else if (eff.op === 'interceptor') { out.kinds.push('shield_ally'); }
-    else if (eff.op === 'repairPart') { out.kinds.push('repair'); }
+    else if (eff.op === 'restoreMechanism') { out.kinds.push('repair'); }
   }
   if (move.telegraph) out.telegraph = move.telegraph;
   return out;

@@ -2,7 +2,7 @@
 // Every resolution is an atomic transaction on RunState: validate -> compute -> commit, exactly once
 // per room (run.roomState ledger), deterministic from (seed, room). Reload/revisit never re-rolls.
 import { Rng, deriveSeed } from '../core/rng.js';
-import { normalizeBundle, planAdd } from '../inventory/inventoryService.js';
+import { normalizeBundle } from '../inventory/materialPool.js';
 import { makeInstance, poolCards } from '../cards/cardRegistry.js';
 import { grantBundle, discoverBlueprints } from '../combat/rewardAuthority.js';
 import { nextUid } from '../combat/combatState.js';
@@ -91,9 +91,8 @@ export function openEvent(run, roomId, topology) {
 }
 
 /**
- * Atomic event choice. If the material reward does not fit, NOTHING is applied (no HP loss/heal/card)
- * and the transaction stays pending on the room; it can be completed after freeing space, or the
- * player can pick another option. Exactly-once: a resolved event rejects every further choice.
+ * Atomic event choice (Phase 06.1: materials go to the unlimited pool, so a choice never blocks).
+ * Exactly-once: a resolved event rejects every further choice.
  */
 export function chooseEvent(run, character, roomId, optionId) {
   const rec = run.roomState[roomId];
@@ -103,11 +102,7 @@ export function chooseEvent(run, character, roomId, optionId) {
   const opt = def.options.find((o) => o.id === optionId);
   if (!opt) return { ok: false, reason: 'invalid_option' };
   const pv = eventOptionPreview(run, roomId, opt, character);
-  if (pv.materials.length) {
-    const plan = planAdd(run.inventory, pv.materials);
-    if (!plan.ok) { rec.pending = { option: optionId, reason: 'inventory_full', missingSlots: plan.missingSlots }; return { ok: false, reason: 'inventory_full', missingSlots: plan.missingSlots }; }
-    grantBundle(run, pv.materials);
-  }
+  if (pv.materials.length) grantBundle(run, pv.materials);
   if (pv.hpLoss) run.player.hp -= pv.hpLoss;
   if (pv.heal) run.player.hp = Math.min(run.player.maxHp, run.player.hp + pv.heal);
   let card = null;

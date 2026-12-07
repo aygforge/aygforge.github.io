@@ -1,0 +1,972 @@
+{
+ "schema": 1,
+ "note": "Phase 06.1: the 30 Phase 05/06 modules are no longer items. Each became a Level-2 specialization branch on compatible equipment (branch effects apply at Level 2 and double at Level 3). Legacy module instances in old saves are refunded with `refund` materials (half their crafting value).",
+ "modules": [
+  {
+   "module": "md_honed_edge",
+   "branch": "br_honed_edge",
+   "effects": [
+    {
+     "kind": "damageBonus",
+     "amount": 1,
+     "dmgType": "cut"
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "cut"
+   ],
+   "products": [],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "mergedInto": "base effect: cut damage is already the Level 1-3 path of every cut Main Tool (pr_tl_shears, pr_cv_gouge_set, pr_cv_whittle_knife)",
+   "status": "merged_into_base_effect"
+  },
+  {
+   "module": "md_weighted_head",
+   "branch": "br_weighted_head",
+   "effects": [
+    {
+     "kind": "disruptedDamageBonus",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "impact",
+    "tool"
+   ],
+   "products": [],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    },
+    {
+     "material": "wood",
+     "qty": 1
+    }
+   ],
+   "mergedInto": "br_magnifier",
+   "status": "merged_into_branch"
+  },
+  {
+   "module": "md_fine_tooth",
+   "branch": "br_fine_tooth",
+   "effects": [
+    {
+     "kind": "salvageBonus",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "salvage"
+   ],
+   "products": [
+    "pr_tl_pinking_shears",
+    "pr_cm_lantern"
+   ],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    },
+    {
+     "material": "ornament",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_quilted_lining",
+   "branch": "br_quilted_lining",
+   "effects": [
+    {
+     "kind": "blockBonus",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "armor"
+   ],
+   "products": [
+    "pr_tl_needle_bracer",
+    "pr_cm_padded_vest",
+    "pr_cm_tin_buckler",
+    "pr_cv_heartwood_charm"
+   ],
+   "refund": [
+    {
+     "material": "cloth",
+     "qty": 1
+    },
+    {
+     "material": "stuffing",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_brass_rivets",
+   "branch": "br_brass_rivets",
+   "effects": [
+    {
+     "kind": "maxHp",
+     "amount": 4
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "armor"
+   ],
+   "products": [
+    "pr_tl_patchwork_cloak",
+    "pr_tl_needle_bracer",
+    "pr_cm_tin_buckler",
+    "pr_cm_sturdy_boots",
+    "pr_cv_veneer_guard"
+   ],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_spare_bobbin",
+   "branch": "br_spare_bobbin",
+   "effects": [
+    {
+     "kind": "startThread",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "tool",
+    "thread"
+   ],
+   "products": [
+    "pr_tl_shears",
+    "pr_tl_master_kit",
+    "pr_cm_mallet"
+   ],
+   "refund": [
+    {
+     "material": "cloth",
+     "qty": 1
+    },
+    {
+     "material": "wood",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_button_eyes",
+   "branch": "br_button_eyes",
+   "effects": [
+    {
+     "kind": "helperDamage",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "helper"
+   ],
+   "products": [
+    "pr_tl_doll_pattern"
+   ],
+   "refund": [
+    {
+     "material": "ornament",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_stuffed_padding",
+   "branch": "br_stuffed_padding",
+   "effects": [
+    {
+     "kind": "helperMaxHp",
+     "amount": 3
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "helper",
+    "armor"
+   ],
+   "products": [
+    "pr_tl_apron",
+    "pr_tl_patchwork_cloak",
+    "pr_cm_sturdy_boots",
+    "pr_cv_heartwood_charm"
+   ],
+   "refund": [
+    {
+     "material": "stuffing",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_gear_train",
+   "branch": "br_gear_train",
+   "effects": [
+    {
+     "kind": "firstTurnDraw",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "mechanical",
+    "utility"
+   ],
+   "products": [
+    "pr_tl_thimble",
+    "pr_tl_doll_pattern",
+    "pr_cm_lucky_button",
+    "pr_cm_clock_gauntlet",
+    "pr_cm_lantern",
+    "pr_cm_heirloom_box",
+    "pr_ck_pendulum_charm",
+    "pr_cv_dovetail_jig",
+    "pr_cv_lathe_crank"
+   ],
+   "refund": [
+    {
+     "material": "mechanism",
+     "qty": 1
+    },
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_mainspring",
+   "branch": "br_mainspring",
+   "effects": [
+    {
+     "kind": "firstTurnEnergy",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "utility",
+    "mechanical"
+   ],
+   "products": [
+    "pr_tl_measuring_tape",
+    "pr_cm_heirloom_box"
+   ],
+   "refund": [
+    {
+     "material": "mechanism",
+     "qty": 3
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_magnifier",
+   "branch": "br_magnifier",
+   "effects": [
+    {
+     "kind": "disruptedDamageBonus",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "utility",
+    "salvage"
+   ],
+   "products": [
+    "pr_cm_lucky_button",
+    "pr_cm_heirloom_box",
+    "pr_ck_pendulum_charm"
+   ],
+   "refund": [
+    {
+     "material": "ornament",
+     "qty": 1
+    },
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_lucky_charm",
+   "branch": "br_lucky_charm",
+   "effects": [
+    {
+     "kind": "healAfterCombat",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "any"
+   ],
+   "products": [
+    "pr_tl_shears",
+    "pr_tl_apron",
+    "pr_tl_thread_spool",
+    "pr_tl_precision_needle",
+    "pr_tl_guardian_harness",
+    "pr_tl_patchwork_cloak",
+    "pr_tl_measuring_tape",
+    "pr_tl_thimble",
+    "pr_tl_master_kit",
+    "pr_tl_needle_bracer",
+    "pr_cm_mallet",
+    "pr_cm_salvager_toolkit",
+    "pr_cm_padded_vest",
+    "pr_cm_pocket_watch",
+    "pr_cm_tin_buckler",
+    "pr_cm_clock_gauntlet",
+    "pr_cm_sturdy_boots",
+    "pr_cm_clamp",
+    "pr_ck_program_card_case",
+    "pr_cv_veneer_guard"
+   ],
+   "refund": [
+    {
+     "material": "ornament",
+     "qty": 1
+    },
+    {
+     "material": "cloth",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_iron_plate",
+   "branch": "br_iron_plate",
+   "effects": [
+    {
+     "kind": "startBlock",
+     "amount": 3
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "armor"
+   ],
+   "products": [
+    "pr_tl_apron",
+    "pr_tl_thimble",
+    "pr_cm_padded_vest"
+   ],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    },
+    {
+     "material": "wood",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_thorn_tacks",
+   "branch": "br_thorn_tacks",
+   "effects": [
+    {
+     "kind": "startStatus",
+     "amount": 1,
+     "status": "splinters"
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "armor"
+   ],
+   "products": [],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    },
+    {
+     "material": "wood",
+     "qty": 1
+    }
+   ],
+   "mergedInto": "base effect: Splinters at combat start is the Level path of pr_tl_needle_bracer",
+   "status": "merged_into_base_effect"
+  },
+  {
+   "module": "md_steady_grip",
+   "branch": "br_steady_grip",
+   "effects": [
+    {
+     "kind": "damageBonus",
+     "amount": 1
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "tool"
+   ],
+   "products": [],
+   "refund": [
+    {
+     "material": "wood",
+     "qty": 5
+    },
+    {
+     "material": "cloth",
+     "qty": 1
+    }
+   ],
+   "mergedInto": "base effect: flat damage is the Level 1-3 path of Main Tools (pr_cm_clock_gauntlet, pr_ck_balance_wheel, pr_cv_lathe_crank)",
+   "status": "merged_into_base_effect"
+  },
+  {
+   "module": "md_pattern_notes",
+   "branch": "br_pattern_notes",
+   "effects": [
+    {
+     "kind": "conditional",
+     "amount": 0,
+     "when": {
+      "helper": true
+     },
+     "effect": {
+      "kind": "damageBonus",
+      "amount": 1,
+      "dmgType": "cut"
+     }
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "helper",
+    "utility"
+   ],
+   "products": [
+    "pr_tl_guardian_harness"
+   ],
+   "refund": [
+    {
+     "material": "cloth",
+     "qty": 1
+    },
+    {
+     "material": "ornament",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_wind_key",
+   "branch": "br_wind_key",
+   "effects": [
+    {
+     "kind": "startResource",
+     "amount": 1
+    }
+   ],
+   "character": "clockmaker",
+   "compatible": [
+    "mechanical"
+   ],
+   "products": [
+    "pr_ck_temporal_spring",
+    "pr_ck_escapement_guard",
+    "pr_ck_tick_counter"
+   ],
+   "refund": [
+    {
+     "material": "mechanism",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_escapement_pin",
+   "branch": "br_escapement_pin",
+   "effects": [
+    {
+     "kind": "jamGuard",
+     "amount": 1
+    }
+   ],
+   "character": "clockmaker",
+   "compatible": [
+    "mechanical"
+   ],
+   "products": [
+    "pr_ck_clockwork_scissors",
+    "pr_ck_automatic_winder",
+    "pr_ck_temporal_spring",
+    "pr_ck_cog_shield",
+    "pr_ck_mainspring_core",
+    "pr_ck_balance_wheel",
+    "pr_ck_tick_counter",
+    "pr_ck_gear_greaves",
+    "pr_ck_regulator"
+   ],
+   "refund": [
+    {
+     "material": "mechanism",
+     "qty": 1
+    },
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_cog_tooth",
+   "branch": "br_cog_tooth",
+   "effects": [
+    {
+     "kind": "damageBonus",
+     "amount": 1,
+     "dmgType": "mechanical"
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "mechanical",
+    "tool"
+   ],
+   "products": [
+    "pr_tl_thread_spool",
+    "pr_tl_precision_needle",
+    "pr_tl_pinking_shears",
+    "pr_cm_salvager_toolkit",
+    "pr_cm_pocket_watch",
+    "pr_cm_clamp",
+    "pr_cv_burnisher"
+   ],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    },
+    {
+     "material": "mechanism",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_chime_spring",
+   "branch": "br_chime_spring",
+   "effects": [
+    {
+     "kind": "programDamageBonus",
+     "amount": 1
+    }
+   ],
+   "character": "clockmaker",
+   "compatible": [
+    "mechanical",
+    "utility"
+   ],
+   "products": [
+    "pr_ck_clockwork_scissors",
+    "pr_ck_automatic_winder",
+    "pr_ck_escapement_guard",
+    "pr_ck_cog_shield",
+    "pr_ck_program_card_case",
+    "pr_ck_mainspring_core",
+    "pr_ck_balance_wheel",
+    "pr_ck_tick_counter",
+    "pr_ck_gear_greaves",
+    "pr_ck_pendulum_charm",
+    "pr_ck_regulator"
+   ],
+   "refund": [
+    {
+     "material": "mechanism",
+     "qty": 1
+    },
+    {
+     "material": "ornament",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_tick_regulator",
+   "branch": "br_tick_regulator",
+   "effects": [
+    {
+     "kind": "conditional",
+     "amount": 0,
+     "when": {
+      "mechanism": "running"
+     },
+     "effect": {
+      "kind": "blockBonus",
+      "amount": 1
+     }
+    }
+   ],
+   "character": "clockmaker",
+   "compatible": [
+    "mechanical",
+    "armor"
+   ],
+   "products": [],
+   "refund": [
+    {
+     "material": "mechanism",
+     "qty": 1
+    },
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "mergedInto": "br_pattern_notes",
+   "status": "merged_into_branch"
+  },
+  {
+   "module": "md_oil_seal",
+   "branch": "br_oil_seal",
+   "effects": [
+    {
+     "kind": "maxHp",
+     "amount": 3
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "armor",
+    "mechanical"
+   ],
+   "products": [],
+   "refund": [
+    {
+     "material": "stuffing",
+     "qty": 1
+    },
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "mergedInto": "br_brass_rivets",
+   "status": "merged_into_branch"
+  },
+  {
+   "module": "md_jam_guard",
+   "branch": "br_jam_guard",
+   "effects": [
+    {
+     "kind": "conditional",
+     "amount": 0,
+     "when": {
+      "mechanism": "jammed"
+     },
+     "effect": {
+      "kind": "blockBonus",
+      "amount": 2
+     }
+    }
+   ],
+   "character": "clockmaker",
+   "compatible": [
+    "armor",
+    "mechanical"
+   ],
+   "products": [
+    "pr_ck_clockwork_scissors",
+    "pr_ck_automatic_winder",
+    "pr_ck_temporal_spring",
+    "pr_ck_escapement_guard",
+    "pr_ck_cog_shield",
+    "pr_ck_mainspring_core",
+    "pr_ck_balance_wheel",
+    "pr_ck_gear_greaves",
+    "pr_ck_regulator"
+   ],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_carve_edge",
+   "branch": "br_carve_edge",
+   "effects": [
+    {
+     "kind": "keenBonus",
+     "amount": 1
+    }
+   ],
+   "character": "carver",
+   "compatible": [
+    "cut",
+    "salvage"
+   ],
+   "products": [
+    "pr_cv_gouge_set",
+    "pr_cv_grain_reader",
+    "pr_cv_whittle_knife",
+    "pr_cv_lathe_crank",
+    "pr_cv_marking_gauge"
+   ],
+   "refund": [
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_grain_lens",
+   "branch": "br_grain_lens",
+   "effects": [
+    {
+     "kind": "markDamageBonus",
+     "amount": 1
+    }
+   ],
+   "character": "carver",
+   "compatible": [
+    "salvage",
+    "utility"
+   ],
+   "products": [
+    "pr_cv_precision_chisel",
+    "pr_cv_master_carving_kit",
+    "pr_cv_grain_reader",
+    "pr_cv_dovetail_jig",
+    "pr_cv_marking_gauge"
+   ],
+   "refund": [
+    {
+     "material": "ornament",
+     "qty": 1
+    },
+    {
+     "material": "wood",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_wax_coat",
+   "branch": "br_wax_coat",
+   "effects": [
+    {
+     "kind": "healAfterCombat",
+     "amount": 1
+    },
+    {
+     "kind": "maxHp",
+     "amount": 2
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "armor"
+   ],
+   "products": [],
+   "refund": [
+    {
+     "material": "wood",
+     "qty": 1
+    },
+    {
+     "material": "stuffing",
+     "qty": 1
+    }
+   ],
+   "mergedInto": "br_lucky_charm",
+   "status": "merged_into_branch"
+  },
+  {
+   "module": "md_dovetail_lock",
+   "branch": "br_dovetail_lock",
+   "effects": [
+    {
+     "kind": "startBlock",
+     "amount": 2
+    },
+    {
+     "kind": "blockBonus",
+     "amount": 1
+    }
+   ],
+   "character": "carver",
+   "compatible": [
+    "armor",
+    "tool"
+   ],
+   "products": [
+    "pr_cv_precision_chisel",
+    "pr_cv_master_carving_kit",
+    "pr_cv_gouge_set",
+    "pr_cv_mallet_of_marks",
+    "pr_cv_whittle_knife",
+    "pr_cv_burnisher",
+    "pr_cv_veneer_guard",
+    "pr_cv_dovetail_jig",
+    "pr_cv_heartwood_charm",
+    "pr_cv_lathe_crank"
+   ],
+   "refund": [
+    {
+     "material": "wood",
+     "qty": 1
+    },
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_heartwood_inlay",
+   "branch": "br_heartwood_inlay",
+   "effects": [
+    {
+     "kind": "maxHp",
+     "amount": 3
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "any"
+   ],
+   "products": [
+    "pr_tl_shears",
+    "pr_tl_thread_spool",
+    "pr_tl_precision_needle",
+    "pr_tl_guardian_harness",
+    "pr_tl_pinking_shears",
+    "pr_tl_measuring_tape",
+    "pr_tl_master_kit",
+    "pr_tl_doll_pattern",
+    "pr_cm_mallet",
+    "pr_cm_salvager_toolkit",
+    "pr_cm_pocket_watch",
+    "pr_cm_lucky_button",
+    "pr_cm_clock_gauntlet",
+    "pr_cm_lantern",
+    "pr_cm_clamp",
+    "pr_ck_program_card_case",
+    "pr_cv_gouge_set",
+    "pr_cv_mallet_of_marks",
+    "pr_cv_whittle_knife",
+    "pr_cv_burnisher"
+   ],
+   "refund": [
+    {
+     "material": "wood",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  },
+  {
+   "module": "md_veneer_layer",
+   "branch": "br_veneer_layer",
+   "effects": [
+    {
+     "kind": "damageBonus",
+     "amount": 1,
+     "dmgType": "impact"
+    }
+   ],
+   "character": null,
+   "compatible": [
+    "impact",
+    "tool"
+   ],
+   "products": [],
+   "refund": [
+    {
+     "material": "wood",
+     "qty": 1
+    },
+    {
+     "material": "metal",
+     "qty": 1
+    }
+   ],
+   "mergedInto": "base effect: impact damage is the Level path of pr_cm_mallet / pr_cv_mallet_of_marks",
+   "status": "merged_into_base_effect"
+  },
+  {
+   "module": "md_mark_stamp",
+   "branch": "br_mark_stamp",
+   "effects": [
+    {
+     "kind": "startMark",
+     "amount": 1
+    }
+   ],
+   "character": "carver",
+   "compatible": [
+    "impact",
+    "salvage"
+   ],
+   "products": [
+    "pr_cv_precision_chisel",
+    "pr_cv_master_carving_kit",
+    "pr_cv_mallet_of_marks",
+    "pr_cv_grain_reader",
+    "pr_cv_marking_gauge"
+   ],
+   "refund": [
+    {
+     "material": "wood",
+     "qty": 1
+    },
+    {
+     "material": "ornament",
+     "qty": 1
+    }
+   ],
+   "status": "branch"
+  }
+ ]
+}

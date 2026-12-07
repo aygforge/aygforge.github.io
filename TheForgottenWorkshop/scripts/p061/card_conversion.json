@@ -1,0 +1,2555 @@
+{
+ "total": 211,
+ "changed": 66,
+ "converted": 37,
+ "retargeted": 29,
+ "cards": [
+  {
+   "id": "tl_snip",
+   "pool": "tailor",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   }
+  },
+  {
+   "id": "tl_whipstitch",
+   "pool": "tailor",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "hits": 2,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "hits": 2,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   }
+  },
+  {
+   "id": "tl_seam_ripper",
+   "pool": "tailor",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 13,
+      "type": "cut"
+     },
+     {
+      "op": "applyStatus",
+      "status": "frayed",
+      "stacks": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 17
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 13,
+      "type": "cut"
+     },
+     {
+      "op": "applyStatus",
+      "status": "frayed",
+      "stacks": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 17
+    }
+   }
+  },
+  {
+   "id": "tl_pick_seam",
+   "pool": "tailor",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "dismantle",
+      "amount": 4
+     },
+     {
+      "op": "loosenPart",
+      "stacks": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 6
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "salvage",
+      "amount": 1
+     },
+     {
+      "op": "disrupt",
+      "turns": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 2
+    }
+   }
+  },
+  {
+   "id": "tl_tailors_chalk",
+   "pool": "tailor",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   }
+  },
+  {
+   "id": "tl_unpick",
+   "pool": "tailor",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "loosenPart",
+      "stacks": 3
+     },
+     {
+      "op": "dismantle",
+      "amount": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.stacks": 4
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt",
+      "turns": 2
+     },
+     {
+      "op": "salvage",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.turns": 3
+    }
+   }
+  },
+  {
+   "id": "tl_careful_cut",
+   "pool": "tailor",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "cut"
+     },
+     {
+      "op": "disrupt",
+      "requiresHit": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   }
+  },
+  {
+   "id": "tl_shearing_flurry",
+   "pool": "tailor",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 7,
+      "hits": 2,
+      "type": "cut"
+     },
+     {
+      "op": "applyStatus",
+      "status": "taut",
+      "stacks": 1,
+      "target": "self"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 7,
+      "hits": 2,
+      "type": "cut"
+     },
+     {
+      "op": "applyStatus",
+      "status": "taut",
+      "stacks": 1,
+      "target": "self"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   }
+  },
+  {
+   "id": "tl_pull_taut",
+   "pool": "tailor",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "cut"
+     },
+     {
+      "op": "applyStatus",
+      "status": "taut",
+      "stacks": 1,
+      "target": "self"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 7
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "cut"
+     },
+     {
+      "op": "applyStatus",
+      "status": "taut",
+      "stacks": 1,
+      "target": "self"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 7
+    }
+   }
+  },
+  {
+   "id": "tl_backstitch",
+   "pool": "tailor",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "cut"
+     },
+     {
+      "op": "if",
+      "cond": {
+       "playedMin": 3
+      },
+      "then": [
+       {
+        "op": "damage",
+        "amount": 5,
+        "type": "cut"
+       }
+      ]
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 7,
+     "effects.1.then.0.amount": 7
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "cut"
+     },
+     {
+      "op": "if",
+      "cond": {
+       "playedMin": 3
+      },
+      "then": [
+       {
+        "op": "damage",
+        "amount": 5,
+        "type": "cut"
+       }
+      ]
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 7,
+     "effects.1.then.0.amount": 7
+    }
+   }
+  },
+  {
+   "id": "tl_double_stitch",
+   "pool": "tailor",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 3,
+      "type": "cut",
+      "hits": 2
+     },
+     {
+      "op": "gainThread",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 4
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 3,
+      "type": "cut",
+      "hits": 2
+     },
+     {
+      "op": "gainThread",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 4
+    }
+   }
+  },
+  {
+   "id": "tl_selvage_cut",
+   "pool": "tailor",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "cut"
+     },
+     {
+      "op": "loosenPart",
+      "stacks": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 8
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "cut"
+     },
+     {
+      "op": "disrupt",
+      "requiresHit": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 8
+    }
+   }
+  },
+  {
+   "id": "tl_unpick_gently",
+   "pool": "tailor",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "dismantle",
+      "amount": 3
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "salvage",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   }
+  },
+  {
+   "id": "ck_gear_strike",
+   "pool": "clockmaker",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "mechanical"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "mechanical"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   }
+  },
+  {
+   "id": "ck_spring_release",
+   "pool": "clockmaker",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 13,
+      "type": "mechanical"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 17
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 13,
+      "type": "mechanical"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 17
+    }
+   }
+  },
+  {
+   "id": "ck_loosen_cog",
+   "pool": "clockmaker",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "dismantle",
+      "amount": 4
+     },
+     {
+      "op": "loosenPart",
+      "stacks": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 6
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "salvage",
+      "amount": 1
+     },
+     {
+      "op": "disrupt",
+      "turns": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 2
+    }
+   }
+  },
+  {
+   "id": "ck_cog_toss",
+   "pool": "clockmaker",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "type": "mechanical",
+      "hits": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "type": "mechanical",
+      "hits": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   }
+  },
+  {
+   "id": "ck_calibrate",
+   "pool": "clockmaker",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "gainRes",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects": [
+      {
+       "op": "exposePart"
+      },
+      {
+       "op": "gainRes",
+       "amount": 1
+      },
+      {
+       "op": "draw",
+       "amount": 1
+      }
+     ]
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "gainRes",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects": [
+      {
+       "op": "disrupt"
+      },
+      {
+       "op": "gainRes",
+       "amount": 1
+      },
+      {
+       "op": "draw",
+       "amount": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ck_escapement",
+   "pool": "clockmaker",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "mechanical"
+     },
+     {
+      "op": "if",
+      "cond": {
+       "mechanism": "running"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "amount": 1
+       }
+      ]
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "mechanical"
+     },
+     {
+      "op": "if",
+      "cond": {
+       "mechanism": "running"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "amount": 1
+       }
+      ]
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   }
+  },
+  {
+   "id": "ck_quick_release",
+   "pool": "clockmaker",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "mechanical"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "mechanical"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   }
+  },
+  {
+   "id": "ck_pocket_cog",
+   "pool": "clockmaker",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 9,
+      "type": "mechanical"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 12
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 9,
+      "type": "mechanical"
+     },
+     {
+      "op": "disrupt",
+      "requiresHit": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 12
+    }
+   }
+  },
+  {
+   "id": "ck_clockwork_barrage",
+   "pool": "clockmaker",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "mechanical",
+      "hits": 3
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 6
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "mechanical",
+      "hits": 3
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 6
+    }
+   }
+  },
+  {
+   "id": "ck_sprocket_saw",
+   "pool": "clockmaker",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 11,
+      "type": "mechanical"
+     },
+     {
+      "op": "loosenPart",
+      "stacks": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 14
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 11,
+      "type": "mechanical"
+     },
+     {
+      "op": "disrupt",
+      "turns": 2,
+      "requiresHit": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 14
+    }
+   }
+  },
+  {
+   "id": "ck_mechanical_eye",
+   "pool": "clockmaker",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "program",
+      "delay": 1,
+      "trigger": "turn_start",
+      "fallback": "fizzle",
+      "effects": [
+       {
+        "op": "dismantle",
+        "amount": 5
+       }
+      ]
+     }
+    ],
+    "upgrade": {
+     "effects.1.effects.0.amount": 7
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "program",
+      "delay": 1,
+      "trigger": "turn_start",
+      "fallback": "fizzle",
+      "effects": [
+       {
+        "op": "damage",
+        "amount": 5,
+        "type": "mechanical"
+       },
+       {
+        "op": "salvage",
+        "amount": 1
+       }
+      ]
+     }
+    ],
+    "upgrade": {
+     "effects.1.effects.0.amount": 7
+    }
+   }
+  },
+  {
+   "id": "cv_mallet_tap",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 7,
+      "type": "impact"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 10
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 7,
+      "type": "impact"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 10
+    }
+   }
+  },
+  {
+   "id": "cv_mark_grain",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 2
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "cost": 0
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 2
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "cost": 0
+    }
+   }
+  },
+  {
+   "id": "cv_precise_cut",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "cut",
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "cut",
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   }
+  },
+  {
+   "id": "cv_chisel_pry",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "dismantle",
+      "amount": 4,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 6
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "salvage",
+      "amount": 1,
+      "keen": true
+     },
+     {
+      "op": "disrupt"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cv_split_grain",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "cut"
+     },
+     {
+      "op": "applyStatus",
+      "status": "brittle",
+      "stacks": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "cut"
+     },
+     {
+      "op": "applyStatus",
+      "status": "brittle",
+      "stacks": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   }
+  },
+  {
+   "id": "cv_survey",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 1,
+      "scope": "enemy"
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 1
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cv_gouge",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 1
+     },
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 7
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 1
+     },
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 7
+    }
+   }
+  },
+  {
+   "id": "cv_crack_open",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "dismantle",
+      "amount": 2,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 4
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "salvage",
+      "amount": 1,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cv_knock_loose",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "impact"
+     },
+     {
+      "op": "loosenPart",
+      "stacks": 2
+     }
+    ],
+    "upgrade": {
+     "effects.1.stacks": 3
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "impact"
+     },
+     {
+      "op": "disrupt",
+      "turns": 2,
+      "requiresHit": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.turns": 3
+    }
+   }
+  },
+  {
+   "id": "cv_chip_away",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 6
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 6
+    }
+   }
+  },
+  {
+   "id": "cv_follow_the_grain",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 0,
+      "type": "cut",
+      "amountFrom": {
+       "source": "marks",
+       "mult": 3,
+       "add": 4
+      }
+     },
+     {
+      "op": "clearMarks"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amountFrom.mult": 4
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 0,
+      "type": "cut",
+      "amountFrom": {
+       "source": "marks",
+       "mult": 3,
+       "add": 4
+      }
+     },
+     {
+      "op": "clearMarks"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amountFrom.mult": 4
+    }
+   }
+  },
+  {
+   "id": "cv_wedge",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "impact"
+     },
+     {
+      "op": "dismantle",
+      "amount": 3,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 5,
+      "type": "impact"
+     },
+     {
+      "op": "salvage",
+      "amount": 1,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cv_rough_cut",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 11,
+      "type": "cut"
+     },
+     {
+      "op": "addCard",
+      "card": "st_wood_shavings",
+      "pile": "discard",
+      "count": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 15
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 11,
+      "type": "cut"
+     },
+     {
+      "op": "addCard",
+      "card": "st_wood_shavings",
+      "pile": "discard",
+      "count": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 15
+    }
+   }
+  },
+  {
+   "id": "cv_mark_and_strike",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 1
+     },
+     {
+      "op": "damage",
+      "amount": 7,
+      "type": "cut",
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 10
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 1
+     },
+     {
+      "op": "damage",
+      "amount": 7,
+      "type": "cut",
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 10
+    }
+   }
+  },
+  {
+   "id": "cv_master_cut",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 10,
+      "type": "cut",
+      "keen": true
+     },
+     {
+      "op": "if",
+      "cond": {
+       "marked": true
+      },
+      "then": [
+       {
+        "op": "dismantle",
+        "amount": 6
+       }
+      ]
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 13
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 10,
+      "type": "cut",
+      "keen": true
+     },
+     {
+      "op": "if",
+      "cond": {
+       "marked": true
+      },
+      "then": [
+       {
+        "op": "disrupt"
+       },
+       {
+        "op": "salvage",
+        "amount": 1
+       }
+      ]
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 13
+    }
+   }
+  },
+  {
+   "id": "cv_hollow_out",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "dismantle",
+      "amount": 0,
+      "keen": true,
+      "amountFrom": {
+       "source": "marks",
+       "mult": 2,
+       "add": 3
+      }
+     },
+     {
+      "op": "clearMarks"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amountFrom.add": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "salvage",
+      "amount": 0,
+      "keen": true,
+      "amountFrom": {
+       "source": "marks",
+       "mult": 1,
+       "add": 1
+      }
+     },
+     {
+      "op": "clearMarks"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amountFrom.add": 2
+    }
+   }
+  },
+  {
+   "id": "cv_engrave",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 3
+     }
+    ],
+    "upgrade": {
+     "cost": 0
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 3
+     }
+    ],
+    "upgrade": {
+     "cost": 0
+    }
+   }
+  },
+  {
+   "id": "cv_pristine_eye",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "draw",
+      "amount": 2
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 3
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "draw",
+      "amount": 2
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 3
+    }
+   }
+  },
+  {
+   "id": "cv_splitting_wedge",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 7,
+      "type": "impact",
+      "hits": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 7,
+      "type": "impact",
+      "hits": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   }
+  },
+  {
+   "id": "cv_reading_the_wood",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 2,
+      "scope": "enemy"
+     }
+    ],
+    "upgrade": {
+     "cost": 0
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 2
+     }
+    ],
+    "upgrade": {
+     "cost": 0
+    }
+   }
+  },
+  {
+   "id": "cv_planed_strike",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 9,
+      "type": "cut",
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 12
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 9,
+      "type": "cut",
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 12
+    }
+   }
+  },
+  {
+   "id": "cv_mallet_and_chisel",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "impact"
+     },
+     {
+      "op": "dismantle",
+      "amount": 5,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 7
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "impact"
+     },
+     {
+      "op": "disrupt",
+      "requiresHit": true
+     },
+     {
+      "op": "salvage",
+      "amount": 1,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.2.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cv_masterwork",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "dismantle",
+      "amount": 6,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 8
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "salvage",
+      "amount": 2,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 3
+    }
+   }
+  },
+  {
+   "id": "cv_final_cut",
+   "pool": "carver",
+   "kind": "retargeted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 0,
+      "type": "cut",
+      "keen": true,
+      "amountFrom": {
+       "source": "sharpness",
+       "mult": 4
+      }
+     },
+     {
+      "op": "spendRes",
+      "amount": "all"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amountFrom.mult": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 0,
+      "type": "cut",
+      "keen": true,
+      "amountFrom": {
+       "source": "sharpness",
+       "mult": 4
+      }
+     },
+     {
+      "op": "spendRes",
+      "amount": "all"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amountFrom.mult": 5
+    }
+   }
+  },
+  {
+   "id": "cv_strip_down",
+   "pool": "carver",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "dismantle",
+      "amount": 4,
+      "keen": true
+     },
+     {
+      "op": "dismantle",
+      "amount": 4,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5,
+     "effects.1.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "salvage",
+      "amount": 1,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.2.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cm_scavenge",
+   "pool": "common",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "dismantle",
+      "amount": 3
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "salvage",
+      "amount": 1
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cm_crowbar",
+   "pool": "common",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "impact"
+     },
+     {
+      "op": "exposePart"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "impact"
+     },
+     {
+      "op": "disrupt"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   }
+  },
+  {
+   "id": "cm_kick",
+   "pool": "common",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "impact"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "impact"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   }
+  },
+  {
+   "id": "cr_pinking_cut",
+   "pool": "crafted",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "hits": 2,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "hits": 2,
+      "type": "cut"
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   }
+  },
+  {
+   "id": "cr_masters_seam",
+   "pool": "crafted",
+   "kind": "converted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 12,
+      "type": "cut"
+     },
+     {
+      "op": "dismantle",
+      "amount": 4
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 15
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 12,
+      "type": "cut"
+     },
+     {
+      "op": "salvage",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 15
+    }
+   }
+  },
+  {
+   "id": "cr_pry_open",
+   "pool": "crafted",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "exposePart"
+     },
+     {
+      "op": "loosenPart",
+      "stacks": 1
+     }
+    ],
+    "upgrade": {
+     "effects.1.stacks": 2
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt",
+      "turns": 2
+     }
+    ],
+    "upgrade": {
+     "effects.0.turns": 3
+    }
+   }
+  },
+  {
+   "id": "cr_clockwork_snip",
+   "pool": "crafted",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "type": "mechanical",
+      "hits": 2
+     },
+     {
+      "op": "gainRes",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "type": "mechanical",
+      "hits": 2
+     },
+     {
+      "op": "gainRes",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   }
+  },
+  {
+   "id": "cr_balance_strike",
+   "pool": "crafted",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "mechanical"
+     },
+     {
+      "op": "block",
+      "amount": 4
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 8,
+      "type": "mechanical"
+     },
+     {
+      "op": "block",
+      "amount": 4
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 11
+    }
+   }
+  },
+  {
+   "id": "cr_gear_kick",
+   "pool": "crafted",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 9,
+      "type": "impact"
+     },
+     {
+      "op": "block",
+      "amount": 3
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 12
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 9,
+      "type": "impact"
+     },
+     {
+      "op": "block",
+      "amount": 3
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 12
+    }
+   }
+  },
+  {
+   "id": "cr_chisel_through",
+   "pool": "crafted",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "dismantle",
+      "amount": 5,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 7
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt"
+     },
+     {
+      "op": "salvage",
+      "amount": 1,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cr_master_carve",
+   "pool": "crafted",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 1
+     },
+     {
+      "op": "damage",
+      "amount": 10,
+      "type": "cut",
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 13
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 1
+     },
+     {
+      "op": "damage",
+      "amount": 10,
+      "type": "cut",
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 13
+    }
+   }
+  },
+  {
+   "id": "cr_gouge_set",
+   "pool": "crafted",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "type": "cut",
+      "hits": 2,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 4,
+      "type": "cut",
+      "hits": 2,
+      "keen": true
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 5
+    }
+   }
+  },
+  {
+   "id": "cr_mallet_mark",
+   "pool": "crafted",
+   "kind": "converted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 7,
+      "type": "impact"
+     },
+     {
+      "op": "markPart",
+      "stacks": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 10
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 7,
+      "type": "impact"
+     },
+     {
+      "op": "markEnemy",
+      "stacks": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 10
+    }
+   }
+  },
+  {
+   "id": "cr_grain_read",
+   "pool": "crafted",
+   "kind": "converted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 1,
+      "scope": "enemy"
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 1
+     },
+     {
+      "op": "draw",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.1.amount": 2
+    }
+   }
+  },
+  {
+   "id": "cr_whittle",
+   "pool": "crafted",
+   "kind": "retargeted",
+   "before": {
+    "target": "enemy_or_part",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "cut",
+      "keen": true
+     },
+     {
+      "op": "gainRes",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "damage",
+      "amount": 6,
+      "type": "cut",
+      "keen": true
+     },
+     {
+      "op": "gainRes",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.amount": 9
+    }
+   }
+  },
+  {
+   "id": "cr_sand_down",
+   "pool": "crafted",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "loosenPart",
+      "stacks": 2
+     },
+     {
+      "op": "exposePart"
+     }
+    ],
+    "upgrade": {
+     "effects.0.stacks": 3
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "disrupt",
+      "turns": 2
+     },
+     {
+      "op": "salvage",
+      "amount": 1
+     }
+    ],
+    "upgrade": {
+     "effects.0.turns": 3
+    }
+   }
+  },
+  {
+   "id": "cr_stamp_mark",
+   "pool": "crafted",
+   "kind": "converted",
+   "before": {
+    "target": "part",
+    "effects": [
+     {
+      "op": "markPart",
+      "stacks": 3
+     }
+    ],
+    "upgrade": {
+     "exhaust": false
+    }
+   },
+   "after": {
+    "target": "enemy",
+    "effects": [
+     {
+      "op": "markEnemy",
+      "stacks": 3
+     }
+    ],
+    "upgrade": {
+     "exhaust": false
+    }
+   }
+  }
+ ]
+}

@@ -1,7 +1,10 @@
 import { Rng, deriveSeed } from '../core/rng.js';
-import { createParts } from '../salvage/partRules.js';
-import { createWorkshopState } from '../workshop/workshopService.js';
-import { emptyMods } from '../workshop/equipmentRules.js';
+import { nextUid } from '../combat/combatState.js';
+import { createWorkshopState, recycleRefund } from '../workshop/workshopService.js';
+import { emptyMods, equipmentMods, syncDerivedStats } from '../workshop/equipmentRules.js';
+import { createMechanisms, mechDefs, salvageCap } from '../salvage/mechanismRules.js';
+import { legacyToPool, addBundle, normalizeBundle } from '../inventory/materialPool.js';
+import { getProduct, getRecipe, getBlueprint, RECIPES, BLUEPRINTS, MODULE_CONVERSION, WORKSHOP_RULES } from '../workshop/workshopData.js';
 // Sequential, tested save migrations. Never silently wipes data.
 // Schema 0 = pre-release prototype profile layout (used by fixtures and any early dev saves).
 export const MIGRATIONS = {
@@ -62,7 +65,7 @@ MIGRATIONS[2] = (p) => {
     c.player.nextTurn = c.player.nextTurn || { draw: 0, energy: 0 };
     c.salvage = c.salvage || [];
     if (!c.rng.card) c.rng.card = new Rng(deriveSeed(deriveSeed(r.seed, 'combat', c.roomId), 'card')).getState();
-    for (const e of c.enemies) if (!e.parts) e.parts = createParts(e.defId, e.uid);
+    for (const e of c.enemies) if (!e.parts) e.parts = []; // Phase 03 part state; superseded by schema 7 (mechanisms)
   }
   if (r.pending && r.pending.kind === 'card_offer') {
     // Phase 02 pending card offer: keep the canonical options; no battle salvage existed then.
@@ -152,6 +155,125 @@ MIGRATIONS[5] = (p) => {
   r.legacy = { ...(r.legacy || {}), toSchema6: { policy: 'keep_character_no_grants', character: r.character } };
   r.v = 6;
   out.run = r;
+  return out;
+};
+
+// Schema 6 -> 7 (Phase 06.1: Core Gameplay Simplification). Policy: nothing lost, nothing duplicated,
+// nothing granted for free. Every conversion is recorded in run.legacy.toSchema7.
+// * materials: Satchel slots + pending loot + an undecided victory bundle -> six plain counters,
+//   value-preserving (Damaged x1, Intact x2, Pristine x3; data: materials.json legacyQualityValue);
+// * equipment: equipped items first, then the rack, fill the three categories (one each); a level >= 2
+//   item takes the branch of an installed module that became one of its branches, else its first
+//   branch; anything that does not fit is recycled with the normal 50% refund (shown in the notice);
+// * consumables -> Mechanism Belt (3 slots); overflow refunded the same way;
+// * modules: one consumed as the chosen branch, every other module refunded (module_conversion.json);
+// * Bound Cards stay only for equipped items (never duplicated); card ids/upgrades are kept;
+// * an active combat is MAPPED (HP, block, piles, energy, intents kept): parts become the enemy's
+//   mechanisms (removed -> disabled, broken -> disrupted for 1 action), salvage = broken/removed parts
+//   (capped), part Carve Marks -> enemy Marks (capped 3). The UI shows a one-time compatibility notice.
+const QV = { damaged: 1, intact: 2, pristine: 3 };
+function investedFor(def, level) {
+  const rc = getRecipe(getBlueprint(def.blueprint).recipes[0]);
+  return normalizeBundle([...rc.materials, ...rc.upgrades.slice(0, level).flatMap((u) => u.materials)]);
+}
+MIGRATIONS[6] = (p) => {
+  const out = { ...p };
+  if (!out.run) return out;
+  const r = JSON.parse(JSON.stringify(out.run));
+  const note = { policy: 'value_preserving_no_grants', materialsFrom: {}, placed: [], refunded: [], modules: [], combat: null };
+  // ---- materials
+  const pend = [...(r.pendingLoot || [])];
+  if (r.pending?.materials && r.pending.materials.state === 'offered') pend.push({ bundle: r.pending.materials.bundle || [] });
+  r.materials = legacyToPool(r.inventory?.slots || [], pend);
+  note.materialsFrom = { slots: (r.inventory?.slots || []).filter(Boolean).length, pendingLoot: (r.pendingLoot || []).length, undecidedVictory: r.pending?.materials?.state === 'offered' };
+  if (r.pending?.materials?.state === 'offered') { r.ledgers.rewards[r.pending.materials.id] = { state: 'claimed', via: 'migration7' }; }
+  delete r.inventory; delete r.pendingLoot;
+  // ---- workshop
+  const old = r.workshop || {};
+  const items = old.items || {};
+  const w = createWorkshopState(r.character);
+  w.blueprints = (old.blueprints || w.blueprints).filter((b) => BLUEPRINTS.has(b));
+  for (const b of w.blueprints) w.discovered[b] = old.discovered?.[b] || { source: 'legacy' };
+  w.tracked = old.tracked && RECIPES.has(old.tracked) ? old.tracked : null;
+  const refund = (lines, why) => { if (lines.length) { addBundle(r.materials, lines); note.refunded.push({ why, lines }); } };
+  const usedModules = new Set();
+  const order = [...(old.equipment || []), ...(old.rack || [])].filter(Boolean).filter((u) => items[u] && items[u].kind !== 'module');
+  const keptEquip = new Set();
+  for (const uid of order) {
+    const it = items[uid];
+    let def; try { def = getProduct(it.defId); } catch { continue; }
+    if (def.character && def.character !== r.character) continue;
+    const level = Math.min(it.level || 0, (def.levels?.length || 1) - 1);
+    const fresh = { uid, kind: def.kind, defId: def.id, level: def.kind === 'belt' ? 0 : level, branch: null, invested: investedFor(def, def.kind === 'belt' ? 0 : level) };
+    if (it.boundCard) fresh.boundCard = { ...it.boundCard };
+    if (def.kind === 'equipment' && level >= WORKSHOP_RULES.branchLevel - 1) {
+      const mods = (it.modules || []).map((m) => items[m]?.defId).filter(Boolean);
+      const br = def.branches.find((b) => mods.includes(b.fromModule)) || def.branches[0];
+      fresh.branch = br.id;
+      const used = (it.modules || []).find((m) => items[m]?.defId === br.fromModule);
+      if (used) usedModules.add(used);
+    }
+    if (def.kind === 'equipment' && !w.equipment[def.category]) { w.equipment[def.category] = uid; w.items[uid] = fresh; keptEquip.add(uid); note.placed.push({ defId: def.id, category: def.category, level, branch: fresh.branch }); }
+    else if (def.kind === 'belt' && w.belt.includes(null)) { w.belt[w.belt.indexOf(null)] = uid; w.items[uid] = fresh; note.placed.push({ defId: def.id, belt: true }); }
+    else refund(recycleRefund(fresh), `no_free_${def.kind === 'belt' ? 'belt_slot' : def.category}:${def.id}`);
+  }
+  for (const uid of (old.consumables || []).filter(Boolean)) {
+    const it = items[uid]; if (!it) continue;
+    let def; try { def = getProduct(it.defId); } catch { continue; }
+    const fresh = { uid, kind: 'belt', defId: def.id, level: 0, branch: null, invested: investedFor(def, 0) };
+    if (w.belt.includes(null)) { w.belt[w.belt.indexOf(null)] = uid; w.items[uid] = fresh; note.placed.push({ defId: def.id, belt: true }); }
+    else refund(recycleRefund(fresh), `no_free_belt_slot:${def.id}`);
+  }
+  for (const [uid, it] of Object.entries(items)) {
+    if (it.kind !== 'module') continue;
+    const conv = MODULE_CONVERSION.find((m) => m.module === it.defId);
+    if (usedModules.has(uid)) { note.modules.push({ module: it.defId, became: 'branch' }); continue; }
+    note.modules.push({ module: it.defId, became: 'refund' });
+    refund(normalizeBundle(conv?.refund || []), `module:${it.defId}`);
+  }
+  // Bound Cards: keep only those of equipped items; remember the upgrade on the kept ones.
+  r.deck = r.deck.filter((c) => !c.bound || keptEquip.has(c.bound));
+  for (const uid of keptEquip) {
+    const it = w.items[uid]; const def = getProduct(it.defId);
+    if (def.boundCard && !it.boundCard) it.boundCard = { uid: nextUid(r, 'c'), upgrade: 0 };
+    if (def.boundCard && !r.deck.some((c) => c.uid === it.boundCard.uid)) r.deck.push({ uid: it.boundCard.uid, defId: def.boundCard, upgrade: it.boundCard.upgrade || 0, costMod: 0, bound: uid });
+  }
+  w.tx = old.tx ? { seq: old.tx.seq || 0, recent: [] } : w.tx;
+  r.workshop = w;
+  syncDerivedStats(r);
+  // ---- stats
+  const st = r.stats || {};
+  st.mechanisms = st.mechanisms || { disrupted: st.parts?.broken || 0, disabled: st.parts?.removed || 0 };
+  delete st.parts; delete st.quality;
+  st.salvage = st.salvage || 0;
+  r.stats = st;
+  // ---- active combat
+  if (r.combat) {
+    const c = r.combat;
+    for (const e of c.enemies) {
+      const parts = e.parts || [];
+      e.mechs = createMechanisms(e.defId, e.uid);
+      for (const m of e.mechs) {
+        const md = mechDefs(e.defId).find((d) => d.id === m.mechId);
+        const pt = parts.find((x) => x.partId === md.legacyPart);
+        if (pt?.state === 'removed') m.state = 'disabled';
+        else if (pt?.state === 'broken') { m.state = 'disrupted'; m.turns = 1; }
+      }
+      const marks = parts.reduce((k, x) => k + (x.statuses?.carve_mark || 0), 0);
+      if (marks) e.statuses = { ...(e.statuses || {}), carve_mark: Math.min(3, (e.statuses?.carve_mark || 0) + marks) };
+      e.salvage = e.primary === false ? 0 : Math.min(salvageCap(e.defId), parts.filter((x) => x.state !== 'intact').length);
+      delete e.parts;
+    }
+    delete c.salvage;
+    for (const q of c.player.program || []) if (q.target) q.target = { enemy: q.target.enemy || null };
+    c.player.mods = equipmentMods(r);
+    note.combat = { mapped: true, roomId: c.roomId };
+  }
+  if (r.pending && r.pending.kind === 'combat') r.pending = { ...r.pending, materials: { ...(r.pending.materials || {}), state: 'claimed' }, blueprints: r.pending.blueprints || [], heal: r.pending.heal || null };
+  r.legacy = { ...(r.legacy || {}), toSchema7: note };
+  r.v = 7;
+  out.run = r;
+  out.notices = [...(p.notices || []), { id: 'schema7', at: 'migration', combat: !!note.combat, refunded: note.refunded.length }];
   return out;
 };
 

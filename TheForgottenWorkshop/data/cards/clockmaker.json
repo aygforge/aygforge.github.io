@@ -7,7 +7,7 @@
    "type": "attack",
    "rarity": "starter",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -89,7 +89,7 @@
    "type": "attack",
    "rarity": "starter",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -109,19 +109,19 @@
    "type": "skill",
    "rarity": "starter",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "dismantle",
-     "amount": 4
+     "op": "salvage",
+     "amount": 1
     },
     {
-     "op": "loosenPart",
-     "stacks": 1
+     "op": "disrupt",
+     "turns": 1
     }
    ],
    "upgrade": {
-    "effects.0.amount": 6
+    "effects.0.amount": 2
    },
    "art": "card_ck_loosen_cog",
    "phase": 6
@@ -131,7 +131,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -271,10 +271,10 @@
    "type": "skill",
    "rarity": "common",
    "cost": 0,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "exposePart"
+     "op": "disrupt"
     },
     {
      "op": "gainRes",
@@ -284,7 +284,7 @@
    "upgrade": {
     "effects": [
      {
-      "op": "exposePart"
+      "op": "disrupt"
      },
      {
       "op": "gainRes",
@@ -304,7 +304,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -365,7 +365,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 0,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -493,12 +493,16 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
      "amount": 9,
      "type": "mechanical"
+    },
+    {
+     "op": "disrupt",
+     "requiresHit": true
     }
    ],
    "upgrade": {
@@ -615,7 +619,7 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -913,7 +917,7 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 2,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -921,8 +925,9 @@
      "type": "mechanical"
     },
     {
-     "op": "loosenPart",
-     "stacks": 2
+     "op": "disrupt",
+     "turns": 2,
+     "requiresHit": true
     }
    ],
    "upgrade": {
@@ -968,10 +973,10 @@
    "type": "skill",
    "rarity": "uncommon",
    "cost": 0,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "exposePart"
+     "op": "disrupt"
     },
     {
      "op": "program",
@@ -980,8 +985,13 @@
      "fallback": "fizzle",
      "effects": [
       {
-       "op": "dismantle",
-       "amount": 5
+       "op": "damage",
+       "amount": 5,
+       "type": "mechanical"
+      },
+      {
+       "op": "salvage",
+       "amount": 1
       }
      ]
     }

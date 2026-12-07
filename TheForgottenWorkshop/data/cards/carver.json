@@ -7,7 +7,7 @@
    "type": "attack",
    "rarity": "starter",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -62,10 +62,10 @@
    "type": "skill",
    "rarity": "starter",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "markPart",
+     "op": "markEnemy",
      "stacks": 2
     },
     {
@@ -84,7 +84,7 @@
    "type": "attack",
    "rarity": "starter",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -104,16 +104,19 @@
    "type": "skill",
    "rarity": "starter",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "dismantle",
-     "amount": 4,
+     "op": "salvage",
+     "amount": 1,
      "keen": true
+    },
+    {
+     "op": "disrupt"
     }
    ],
    "upgrade": {
-    "effects.0.amount": 6
+    "effects.0.amount": 2
    },
    "art": "card_cv_chisel_pry",
    "phase": 6
@@ -142,7 +145,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -188,12 +191,11 @@
    "type": "skill",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "markPart",
-     "stacks": 1,
-     "scope": "enemy"
+     "op": "markEnemy",
+     "stacks": 1
     },
     {
      "op": "draw",
@@ -211,10 +213,10 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "markPart",
+     "op": "markEnemy",
      "stacks": 1
     },
     {
@@ -302,19 +304,19 @@
    "type": "skill",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "exposePart"
+     "op": "disrupt"
     },
     {
-     "op": "dismantle",
-     "amount": 2,
+     "op": "salvage",
+     "amount": 1,
      "keen": true
     }
    ],
    "upgrade": {
-    "effects.1.amount": 4
+    "effects.1.amount": 2
    },
    "art": "card_cv_crack_open",
    "phase": 6
@@ -324,7 +326,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -332,12 +334,13 @@
      "type": "impact"
     },
     {
-     "op": "loosenPart",
-     "stacks": 2
+     "op": "disrupt",
+     "turns": 2,
+     "requiresHit": true
     }
    ],
    "upgrade": {
-    "effects.1.stacks": 3
+    "effects.1.turns": 3
    },
    "art": "card_cv_knock_loose",
    "phase": 6
@@ -347,7 +350,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 0,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -366,7 +369,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -457,7 +460,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -465,13 +468,13 @@
      "type": "impact"
     },
     {
-     "op": "dismantle",
-     "amount": 3,
+     "op": "salvage",
+     "amount": 1,
      "keen": true
     }
    ],
    "upgrade": {
-    "effects.1.amount": 5
+    "effects.1.amount": 2
    },
    "art": "card_cv_wedge",
    "phase": 6
@@ -481,7 +484,7 @@
    "type": "attack",
    "rarity": "common",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -570,10 +573,10 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "markPart",
+     "op": "markEnemy",
      "stacks": 1
     },
     {
@@ -594,7 +597,7 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 2,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -609,8 +612,11 @@
      },
      "then": [
       {
-       "op": "dismantle",
-       "amount": 6
+       "op": "disrupt"
+      },
+      {
+       "op": "salvage",
+       "amount": 1
       }
      ]
     }
@@ -626,16 +632,16 @@
    "type": "skill",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "dismantle",
+     "op": "salvage",
      "amount": 0,
      "keen": true,
      "amountFrom": {
       "source": "marks",
-      "mult": 2,
-      "add": 3
+      "mult": 1,
+      "add": 1
      }
     },
     {
@@ -643,7 +649,7 @@
     }
    ],
    "upgrade": {
-    "effects.0.amountFrom.add": 5
+    "effects.0.amountFrom.add": 2
    },
    "art": "card_cv_hollow_out",
    "phase": 6
@@ -730,10 +736,10 @@
    "type": "skill",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "markPart",
+     "op": "markEnemy",
      "stacks": 3
     }
    ],
@@ -748,10 +754,10 @@
    "type": "skill",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "exposePart"
+     "op": "disrupt"
     },
     {
      "op": "draw",
@@ -770,7 +776,7 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 2,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -851,12 +857,11 @@
    "type": "skill",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "markPart",
-     "stacks": 2,
-     "scope": "enemy"
+     "op": "markEnemy",
+     "stacks": 2
     }
    ],
    "upgrade": {
@@ -871,7 +876,7 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 1,
-   "target": "enemy_or_part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -891,7 +896,7 @@
    "type": "attack",
    "rarity": "uncommon",
    "cost": 2,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -899,13 +904,17 @@
      "type": "impact"
     },
     {
-     "op": "dismantle",
-     "amount": 5,
+     "op": "disrupt",
+     "requiresHit": true
+    },
+    {
+     "op": "salvage",
+     "amount": 1,
      "keen": true
     }
    ],
    "upgrade": {
-    "effects.1.amount": 7
+    "effects.2.amount": 2
    },
    "art": "card_cv_mallet_and_chisel",
    "phase": 6
@@ -939,19 +948,19 @@
    "type": "skill",
    "rarity": "rare",
    "cost": 2,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "exposePart"
+     "op": "disrupt"
     },
     {
-     "op": "dismantle",
-     "amount": 6,
+     "op": "salvage",
+     "amount": 2,
      "keen": true
     }
    ],
    "upgrade": {
-    "effects.1.amount": 8
+    "effects.1.amount": 3
    },
    "art": "card_cv_masterwork",
    "phase": 6,
@@ -1036,7 +1045,7 @@
    "type": "attack",
    "rarity": "rare",
    "cost": 1,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
      "op": "damage",
@@ -1109,22 +1118,22 @@
    "type": "skill",
    "rarity": "rare",
    "cost": 2,
-   "target": "part",
+   "target": "enemy",
    "effects": [
     {
-     "op": "dismantle",
-     "amount": 4,
-     "keen": true
+     "op": "disrupt"
     },
     {
-     "op": "dismantle",
-     "amount": 4,
+     "op": "disrupt"
+    },
+    {
+     "op": "salvage",
+     "amount": 1,
      "keen": true
     }
    ],
    "upgrade": {
-    "effects.0.amount": 5,
-    "effects.1.amount": 5
+    "effects.2.amount": 2
    },
    "art": "card_cv_strip_down",
    "phase": 6,

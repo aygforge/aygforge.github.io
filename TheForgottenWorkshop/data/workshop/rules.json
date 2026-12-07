@@ -1,120 +1,20 @@
 {
- "schema": 1,
- "slots": {
-  "equipment": 3,
-  "modules": 3,
-  "consumables": 3,
-  "rack": 6
+ "schema": 2,
+ "note": "Phase 06.1: three operations (Craft / Upgrade / Recycle), three equipment categories, three-slot Mechanism Belt. No quality, no modules, no repair, no Satchel expansion.",
+ "categories": [
+  "main_tool",
+  "protection",
+  "mechanism"
+ ],
+ "belt": {
+  "slots": 3
  },
- "qualityOrder": [
-  "damaged",
-  "intact",
-  "pristine"
- ],
- "qualityValue": {
-  "damaged": 1,
-  "intact": 3,
-  "pristine": 9
+ "recycle": {
+  "refundPct": 50,
+  "note": "Recycle returns floor(50%) of every material invested (craft + upgrades), per type; always strictly less than the cost, so no loop can create materials."
  },
- "convert": [
-  {
-   "from": "damaged",
-   "to": "intact",
-   "ratio": 3
-  },
-  {
-   "from": "intact",
-   "to": "pristine",
-   "ratio": 3
-  }
- ],
- "inventoryUpgrades": [
-  {
-   "to": 12,
-   "materials": [
-    {
-     "type": "cloth",
-     "quality": "damaged",
-     "qty": 2
-    },
-    {
-     "type": "wood",
-     "quality": "damaged",
-     "qty": 2
-    },
-    {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 1
-    }
-   ]
-  },
-  {
-   "to": 16,
-   "materials": [
-    {
-     "type": "cloth",
-     "quality": "intact",
-     "qty": 1
-    },
-    {
-     "type": "wood",
-     "quality": "damaged",
-     "qty": 3
-    },
-    {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 2
-    }
-   ]
-  },
-  {
-   "to": 20,
-   "materials": [
-    {
-     "type": "cloth",
-     "quality": "intact",
-     "qty": 2
-    },
-    {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 1
-    },
-    {
-     "type": "mechanism",
-     "quality": "damaged",
-     "qty": 2
-    }
-   ]
-  },
-  {
-   "to": 24,
-   "materials": [
-    {
-     "type": "cloth",
-     "quality": "intact",
-     "qty": 2
-    },
-    {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 2
-    },
-    {
-     "type": "mechanism",
-     "quality": "intact",
-     "qty": 1
-    },
-    {
-     "type": "ornament",
-     "quality": "intact",
-     "qty": 1
-    }
-   ]
-  }
- ],
+ "branchLevel": 2,
+ "branchLevel3Mult": 2,
  "cardUpgrade": {
   "affinity": {
    "attack": "metal",
@@ -122,56 +22,11 @@
    "power": "ornament"
   },
   "cost": {
-   "starter": [
-    [
-     "affinity",
-     "damaged",
-     2
-    ]
-   ],
-   "common": [
-    [
-     "affinity",
-     "damaged",
-     3
-    ]
-   ],
-   "uncommon": [
-    [
-     "affinity",
-     "intact",
-     1
-    ],
-    [
-     "affinity",
-     "damaged",
-     2
-    ]
-   ],
-   "rare": [
-    [
-     "affinity",
-     "intact",
-     2
-    ],
-    [
-     "affinity",
-     "damaged",
-     1
-    ]
-   ],
-   "crafted": [
-    [
-     "affinity",
-     "intact",
-     1
-    ],
-    [
-     "affinity",
-     "damaged",
-     1
-    ]
-   ]
+   "starter": 2,
+   "common": 2,
+   "uncommon": 3,
+   "rare": 4,
+   "crafted": 3
   }
  },
  "discovery": {

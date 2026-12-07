@@ -3,16 +3,17 @@
 // ordered domain events. Called exclusively through GameController (validate→compute→commit→events).
 import { Rng, deriveSeed } from '../core/rng.js';
 import { emit, actor, PLAYER, livingEnemies, livingHelpers, drawCards, removeFrom, shuffleInto, withRng, nextUid, pileCounts, enemyByUid } from './combatState.js';
-import { resolveEffects, helperAct, evalCond, dealAttack, runStatusHooks } from './effectResolver.js';
-import { resourceRules, characterCombatState, resId, resValue, changeRes, mechanismTurnStart, tickProgram, hasKeen, markPart, mechanismState } from '../characters/characterRules.js';
+import { resolveEffects, helperAct, evalCond, dealAttack, runStatusHooks, tickMechanisms, consumeUsedMarks } from './effectResolver.js';
+import { resourceRules, characterCombatState, resId, resValue, changeRes, mechanismTurnStart, tickProgram, hasKeen, markEnemy, mechanismState, enemyMarks } from '../characters/characterRules.js';
 import { decayStatuses, attackDamage, stacks } from './statusRules.js';
 import { effectiveDef, energyCost, threadCost, getCardDef } from '../cards/cardRegistry.js';
 import { getEnemyDef, getEncounter, getMove } from '../enemies/enemyRegistry.js';
 import { planIntent, intentPreview } from './enemyAI.js';
 import { createEnemyActor, moveCooldown, ensureActorState } from './actorRules.js';
-import { effectiveMoveEffects, findPart, partTargetable } from '../salvage/partRules.js';
+import { effectiveMoveEffects, selectMechanism, salvageCap } from '../salvage/mechanismRules.js';
+import { getStatusDef } from './statusRules.js';
 import { equipmentAtCombatStart, emptyMods } from '../workshop/equipmentRules.js';
-import { consumableUse, consumeConsumable, itemLocation } from '../workshop/workshopService.js';
+import { beltUse, consumeBeltItem } from '../workshop/workshopService.js';
 
 export const COMBAT_VERSION = 1;
 
@@ -54,7 +55,6 @@ export function startCombat(run, character, { roomId, encounterId, entryPose }) 
       target: new Rng(deriveSeed(seedBase, 'target')).getState(),
       card: new Rng(deriveSeed(seedBase, 'card')).getState(),
     },
-    salvage: [],
     stats: { cardsPlayed: 0, damageDealt: 0, damageTaken: 0 },
     seq: 0,
   };
@@ -92,16 +92,11 @@ function applyEquipmentStart(ctx) {
   if (mods.start.resourceMax) c.rules[`${res}Max`] += mods.start.resourceMax;
   if (mods.start.thread && res === 'thread') resolveEffects(ctx, [{ op: 'gainThread', amount: mods.start.thread }], { id: PLAYER, side: 'player', equipment: true });
   if (mods.start.resource) changeRes(ctx, res, mods.start.resource, 'equipment');
-  if (mods.start.marks) for (const e of livingEnemies(c).filter((x) => x.primary !== false)) {
-    const part = (e.parts || []).find((p) => p.state === 'active');
-    if (part) markPart(ctx, part.pid, mods.start.marks);
-  }
+  if (mods.start.marks) for (const e of livingEnemies(c).filter((x) => x.primary !== false)) markEnemy(ctx, e, mods.start.marks);
+  // Phase 06.1 (converted startLoosen): the front enemy starts the fight with a disrupted mechanism.
+  if (mods.start.disrupt) resolveEffects(ctx, [{ op: 'disrupt', count: mods.start.disrupt, target: 'front_enemy' }], { id: PLAYER, side: 'player', equipment: true });
   for (const [status, n] of Object.entries(mods.start.statuses)) resolveEffects(ctx, [{ op: 'applyStatus', status, stacks: n, target: 'self' }], { id: PLAYER, side: 'player', equipment: true });
   for (const helper of mods.start.helpers) if (ctx.character.helpers[helper]) resolveEffects(ctx, [{ op: 'summon', helper }], { id: PLAYER, side: 'player', equipment: true });
-  if (mods.start.loosen) for (const e of livingEnemies(c).filter((x) => x.primary !== false)) {
-    const part = (e.parts || []).find((p) => p.state === 'active');
-    if (part) resolveEffects(ctx, [{ op: 'loosenPart', stacks: mods.start.loosen }], { id: PLAYER, side: 'player', targetPart: part.pid, equipment: true });
-  }
 }
 
 function startPlayerTurn(ctx) {
@@ -127,8 +122,27 @@ function startPlayerTurn(ctx) {
 }
 
 // ------------------------------------------------------------------ play card
-/** Pure validation (no mutation). Returns { ok, reason?, def, cost, tcost }. */
-export function validatePlay(run, character, uid, targetId, partId = null) {
+const ENEMY_ONLY_OPS = new Set(['disrupt', 'salvage', 'markEnemy', 'clearMarks']);
+/**
+ * Would these effects do anything to this enemy? Damage/status/self effects always count; an effect
+ * list made ONLY of mechanism/salvage/mark effects that cannot apply makes the card unplayable on it.
+ */
+export function effectsApplyTo(effects, enemy) {
+  const flat = [];
+  const walk = (list) => { for (const e of list || []) { flat.push(e); if (e.op === 'if') { walk(e.then); walk(e.else); } } };
+  walk(effects);
+  if (flat.some((e) => !ENEMY_ONLY_OPS.has(e.op) && e.op !== 'if')) return true;
+  return flat.some((e) => {
+    if (e.op === 'disrupt') return !!selectMechanism(enemy, e.families || null);
+    if (e.op === 'salvage') return (enemy.salvage || 0) < salvageCap(enemy.defId);
+    if (e.op === 'markEnemy') return enemyMarks(enemy) < getStatusDef('carve_mark').params.maxStacks;
+    if (e.op === 'clearMarks') return enemyMarks(enemy) > 0;
+    return false;
+  });
+}
+
+/** Pure validation (no mutation). Returns { ok, reason?, def, cost, tcost }. Every enemy is ONE target. */
+export function validatePlay(run, character, uid, targetId) {
   const c = run.combat;
   if (!c || c.status !== 'active') return { ok: false, reason: 'no_combat' };
   if (c.phase !== 'player') return { ok: false, reason: 'not_your_turn' };
@@ -147,30 +161,19 @@ export function validatePlay(run, character, uid, targetId, partId = null) {
   if (def.requires?.programMin && (c.player.program?.length || 0) < def.requires.programMin) return { ok: false, reason: 'no_program', def };
   if (cost > c.player.energy) return { ok: false, reason: 'no_energy', def, cost };
   if (tcost > resValue(c)) return { ok: false, reason: noRes, def, tcost };
-  const t = def.target;
-  if (t === 'enemy' || t === 'part' || t === 'enemy_or_part') {
-    if (t === 'part' && !partId) return { ok: false, reason: 'needs_part', def };
-    if (!targetId && !partId) return { ok: false, reason: 'needs_target', def };
-    let enemyUid = targetId;
-    if (partId) {
-      if (t === 'enemy') return { ok: false, reason: 'body_only', def };
-      const f = findPart(c, partId);
-      if (!f) return { ok: false, reason: 'invalid_part', def };
-      if (targetId && targetId !== f.enemy.uid) return { ok: false, reason: 'part_actor_mismatch', def };
-      if (f.part.state === 'removed') return { ok: false, reason: 'part_removed', def };
-      if (!partTargetable(c, partId)) return { ok: false, reason: 'invalid_target', def };
-      enemyUid = f.enemy.uid;
-    }
-    const e = enemyByUid(c, enemyUid);
+  if (def.target === 'enemy') {
+    if (!targetId) return { ok: false, reason: 'needs_target', def };
+    const e = enemyByUid(c, targetId);
     if (!e || !e.alive) return { ok: false, reason: 'invalid_target', def };
-  } else if (targetId || partId) {
+    if (!effectsApplyTo(def.effects, e)) return { ok: false, reason: 'no_effect', def };
+  } else if (targetId) {
     return { ok: false, reason: 'no_target_needed', def };
   }
   return { ok: true, def, cost, tcost };
 }
 
-export function playCard(run, character, uid, targetId, partId = null) {
-  const v = validatePlay(run, character, uid, targetId, partId);
+export function playCard(run, character, uid, targetId) {
+  const v = validatePlay(run, character, uid, targetId);
   if (!v.ok) return { ok: false, reason: v.reason, events: [] };
   const ctx = mkCtx(run, character);
   const c = ctx.combat;
@@ -182,10 +185,11 @@ export function playCard(run, character, uid, targetId, partId = null) {
   c.piles.resolving.push(uid);
   c.stats.cardsPlayed++;
   c.player.turnPlays = (c.player.turnPlays || 0) + 1;
-  const enemyUid = partId ? findPart(c, partId).enemy.uid : targetId || null;
-  emit(ctx, 'card:played', { uid, defId: def.id, target: enemyUid, part: partId || null, cost, tcost, res, energy: c.player.energy, thread: c.player.thread, resValue: c.player[res], cardType: def.type, plays: c.player.turnPlays });
-  resolveEffects(ctx, def.effects, { id: PLAYER, side: 'player', targetId: enemyUid, targetPart: partId || null, cardUid: uid });
-  // Carver: a Keen card dulls the edge after it resolves (resource lifecycle, data: dullOnKeen).
+  emit(ctx, 'card:played', { uid, defId: def.id, target: targetId || null, cost, tcost, res, energy: c.player.energy, thread: c.player.thread, resValue: c.player[res], cardType: def.type, plays: c.player.turnPlays });
+  const src = { id: PLAYER, side: 'player', targetId: targetId || null, cardUid: uid };
+  resolveEffects(ctx, def.effects, src);
+  // Carver: a Keen card consumes the Carve Marks it used, then dulls the edge (data: dullOnKeen).
+  if (c.status === 'active') consumeUsedMarks(ctx, src);
   if (c.rules.dullOnKeen && hasKeen(def.effects) && c.status === 'active') changeRes(ctx, res, -Math.min(c.rules.dullOnKeen, resValue(c)), 'dull');
   removeFrom(c.piles.resolving, uid);
   const dest = def.type === 'power' ? 'powers' : def.exhaust ? 'exhaust' : 'discard';
@@ -194,36 +198,37 @@ export function playCard(run, character, uid, targetId, partId = null) {
   return { ok: true, events: ctx.ev };
 }
 
-// ------------------------------------------------------------------ consumables (Phase 05)
-/** Pure validation of a consumable use in combat (same rules for tap and drag). */
-export function validateConsumable(run, uid, targetId = null, partId = null) {
+// ------------------------------------------------------------------ Mechanism Belt (Phase 06.1)
+/** Pure validation of a single-use Belt mechanism (same rules for drag and tap). Costs Energy. */
+export function validateConsumable(run, uid, targetId = null) {
   const c = run.combat;
   if (!c || c.status !== 'active') return { ok: false, reason: 'no_combat' };
   if (c.phase !== 'player') return { ok: false, reason: 'not_your_turn' };
-  const use = consumableUse(run, uid);
-  if (!use || itemLocation(run, uid)?.where !== 'consumables') return { ok: false, reason: 'not_usable' };
-  if (use.target === 'part') {
-    if (!partId) return { ok: false, reason: 'needs_part' };
-    const f = findPart(c, partId);
-    if (!f || !partTargetable(c, partId)) return { ok: false, reason: 'invalid_target' };
-    return { ok: true, use, enemyUid: f.enemy.uid };
-  }
+  const use = beltUse(run, uid);
+  if (!use) return { ok: false, reason: 'not_usable' };
+  if ((use.cost || 0) > c.player.energy) return { ok: false, reason: 'no_energy', cost: use.cost };
   if (use.target === 'enemy') {
     const e = enemyByUid(c, targetId);
     if (!e || !e.alive) return { ok: false, reason: 'needs_target' };
+    if (!effectsApplyTo(use.effects, e)) return { ok: false, reason: 'no_effect' };
     return { ok: true, use, enemyUid: e.uid };
   }
-  if (targetId || partId) return { ok: false, reason: 'no_target_needed' };
+  if (targetId) return { ok: false, reason: 'no_target_needed' };
   return { ok: true, use, enemyUid: null };
 }
-export function useConsumable(run, character, uid, targetId = null, partId = null) {
-  const v = validateConsumable(run, uid, targetId, partId);
+export function useConsumable(run, character, uid, targetId = null) {
+  const v = validateConsumable(run, uid, targetId);
   if (!v.ok) return { ok: false, reason: v.reason, events: [] };
   const ctx = mkCtx(run, character);
+  const c = ctx.combat;
   const defId = run.workshop.items[uid].defId;
-  emit(ctx, 'consumable:used', { uid, defId, target: v.enemyUid, part: partId || null });
-  resolveEffects(ctx, v.use.effects, { id: PLAYER, side: 'player', targetId: v.enemyUid, targetPart: partId || null, consumable: uid });
-  consumeConsumable(run, uid);
+  if (v.use.cost) c.player.energy -= v.use.cost;
+  // The crafted instance is consumed for the run FIRST (exactly once, even if the effect ends combat).
+  consumeBeltItem(run, uid);
+  emit(ctx, 'consumable:used', { uid, defId, target: v.enemyUid, cost: v.use.cost || 0, energy: c.player.energy });
+  const src = { id: PLAYER, side: 'player', targetId: v.enemyUid, belt: uid };
+  resolveEffects(ctx, v.use.effects, src);
+  if (c.status === 'active') consumeUsedMarks(ctx, src);
   return { ok: true, events: ctx.ev };
 }
 
@@ -285,6 +290,8 @@ function runEnemyTurn(ctx) {
     resolveEffects(ctx, effectiveMoveEffects(e, move), { id: uid, side: 'enemy' });
     e.history.push(move.id);
     if (e.history.length > 6) e.history.shift();
+    // Disruptions affect exactly the enemy's next N actions, then wear off (boss: Guarded window).
+    if (e.alive && c.status === 'active') tickMechanisms(ctx, e);
   }
   if (c.status !== 'active') return;
   for (const e of livingEnemies(c)) {
@@ -325,12 +332,12 @@ export function validateCombat(run) {
     try { getEnemyDef(e.defId); } catch { errors.push('unknown enemy ' + e.defId); }
     if (e.hp < 0 || e.hp > e.maxHp) errors.push('enemy hp out of range');
     if (!e.alive && e.intent) errors.push('dead enemy has intent');
-    for (const p of e.parts || []) {
-      if (!['active', 'broken', 'removed'].includes(p.state)) errors.push('bad part state');
-      if (p.durability < 0 || p.durability > p.maxDurability) errors.push('part durability out of range');
-      if (p.progress < 0 || p.progress > p.resistance) errors.push('part progress out of range');
-      if (p.parent !== e.uid) errors.push('part parent mismatch');
+    for (const m of e.mechs || []) {
+      if (!['active', 'disrupted', 'disabled', 'guarded'].includes(m.state)) errors.push('bad mechanism state');
+      if (!m.mid.startsWith(e.uid + '.')) errors.push('mechanism parent mismatch');
+      if ((m.turns || 0) < 0) errors.push('mechanism turns negative');
     }
+    if ((e.salvage || 0) < 0 || (e.salvage || 0) > salvageCap(e.defId)) errors.push('salvage out of range');
   }
   for (const id of Object.keys(c.cards)) { try { getCardDef(c.cards[id].defId); } catch { errors.push('unknown card def'); } }
   if (!['active', 'victory', 'defeat'].includes(c.status)) errors.push('bad combat status');

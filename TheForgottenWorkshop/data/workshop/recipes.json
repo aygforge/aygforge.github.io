@@ -8,30 +8,25 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 2
+     "material": "metal",
+     "qty": 3
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 1
       }
      ]
@@ -40,13 +35,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 2
       }
      ]
@@ -60,31 +53,26 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 3
     },
     {
-     "type": "stuffing",
-     "quality": "damaged",
+     "material": "stuffing",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 2
       },
       {
-       "type": "stuffing",
-       "quality": "damaged",
-       "qty": 2
+       "material": "stuffing",
+       "qty": 1
       }
      ]
     },
@@ -92,14 +80,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 3
       },
       {
-       "type": "stuffing",
-       "quality": "intact",
-       "qty": 1
+       "material": "stuffing",
+       "qty": 2
       }
      ]
     }
@@ -112,30 +98,25 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "cloth",
-     "quality": "damaged",
-     "qty": 2
+     "material": "cloth",
+     "qty": 3
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 2
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 1
       }
      ]
@@ -144,14 +125,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 2
       }
      ]
     }
@@ -164,30 +143,25 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 1
+     "material": "metal",
+     "qty": 5
     },
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
-       "qty": 2
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 1
       }
      ]
@@ -196,14 +170,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       }
      ]
     }
@@ -216,30 +188,25 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "stuffing",
-     "quality": "intact",
-     "qty": 2
+     "material": "stuffing",
+     "qty": 4
     },
     {
-     "type": "cloth",
-     "quality": "intact",
-     "qty": 1
+     "material": "cloth",
+     "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "stuffing",
-       "quality": "damaged",
+       "material": "stuffing",
        "qty": 2
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 2
       }
      ]
@@ -248,14 +215,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "stuffing",
-       "quality": "intact",
-       "qty": 1
+       "material": "stuffing",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       }
      ]
     }
@@ -268,26 +233,22 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 2
+     "material": "metal",
+     "qty": 5
     },
     {
-     "type": "ornament",
-     "quality": "damaged",
+     "material": "ornament",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
-       "qty": 3
+       "material": "metal",
+       "qty": 4
       }
      ]
     },
@@ -295,14 +256,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       }
      ]
     }
@@ -315,30 +274,25 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "cloth",
-     "quality": "intact",
-     "qty": 2
+     "material": "cloth",
+     "qty": 5
     },
     {
-     "type": "stuffing",
-     "quality": "damaged",
-     "qty": 2
+     "material": "stuffing",
+     "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "cloth",
-       "quality": "damaged",
-       "qty": 2
+       "material": "cloth",
+       "qty": 3
       },
       {
-       "type": "stuffing",
-       "quality": "damaged",
+       "material": "stuffing",
        "qty": 1
       }
      ]
@@ -347,14 +301,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 3
       },
       {
-       "type": "stuffing",
-       "quality": "intact",
-       "qty": 1
+       "material": "stuffing",
+       "qty": 3
       }
      ]
     }
@@ -367,35 +319,29 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
+     "qty": 2
+    },
+    {
+     "material": "metal",
      "qty": 1
     },
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 1
-    },
-    {
-     "type": "ornament",
-     "quality": "damaged",
+     "material": "ornament",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 1
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 2
       }
      ]
@@ -404,14 +350,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 2
       }
      ]
     }
@@ -424,30 +368,25 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 1
+     "material": "metal",
+     "qty": 3
     },
     {
-     "type": "ornament",
-     "quality": "intact",
-     "qty": 1
+     "material": "ornament",
+     "qty": 3
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
-       "qty": 2
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 1
       }
      ]
@@ -456,13 +395,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 4
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 2
       }
      ]
@@ -476,36 +413,30 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "metal",
-     "quality": "pristine",
-     "qty": 1
+     "material": "metal",
+     "qty": 4
     },
     {
-     "type": "cloth",
-     "quality": "pristine",
-     "qty": 1
+     "material": "cloth",
+     "qty": 3
     },
     {
-     "type": "mechanism",
-     "quality": "intact",
+     "material": "mechanism",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 2
       }
      ]
     },
@@ -513,14 +444,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "pristine",
-       "qty": 1
+       "material": "ornament",
+       "qty": 5
       },
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 2
       }
      ]
     }
@@ -533,36 +462,30 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "stuffing",
-     "quality": "intact",
+     "material": "stuffing",
+     "qty": 4
+    },
+    {
+     "material": "cloth",
      "qty": 2
     },
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "ornament",
      "qty": 2
-    },
-    {
-     "type": "ornament",
-     "quality": "intact",
-     "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "stuffing",
-       "quality": "damaged",
-       "qty": 2
+       "material": "stuffing",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
-       "qty": 1
+       "material": "ornament",
+       "qty": 2
       }
      ]
     },
@@ -570,14 +493,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "stuffing",
-       "quality": "intact",
-       "qty": 1
+       "material": "stuffing",
+       "qty": 4
       },
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 3
       }
      ]
     }
@@ -590,30 +511,25 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 2
     },
     {
-     "type": "cloth",
-     "quality": "intact",
-     "qty": 1
+     "material": "cloth",
+     "qty": 4
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
-       "qty": 2
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 1
       }
      ]
@@ -622,14 +538,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 3
       }
      ]
     }
@@ -642,12 +556,10 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "cloth",
-     "quality": "intact",
-     "qty": 1
+     "material": "cloth",
+     "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 2,
    "upgrades": []
   },
@@ -658,17 +570,14 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "cloth",
-     "quality": "damaged",
-     "qty": 2
+     "material": "cloth",
+     "qty": 1
     },
     {
-     "type": "stuffing",
-     "quality": "damaged",
+     "material": "stuffing",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -679,17 +588,14 @@
    "character": "tailor",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -700,30 +606,25 @@
    "character": null,
    "materials": [
     {
-     "type": "wood",
-     "quality": "damaged",
-     "qty": 2
+     "material": "wood",
+     "qty": 3
     },
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 2
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 1
       }
      ]
@@ -732,14 +633,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 2
       }
      ]
     }
@@ -752,35 +651,29 @@
    "character": null,
    "materials": [
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 1
+     "material": "metal",
+     "qty": 2
     },
     {
-     "type": "wood",
-     "quality": "intact",
-     "qty": 1
+     "material": "wood",
+     "qty": 2
     },
     {
-     "type": "mechanism",
-     "quality": "damaged",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
-       "qty": 2
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "mechanism",
-       "quality": "damaged",
+       "material": "mechanism",
        "qty": 1
       }
      ]
@@ -789,14 +682,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       }
      ]
     }
@@ -809,31 +700,26 @@
    "character": null,
    "materials": [
     {
-     "type": "stuffing",
-     "quality": "damaged",
+     "material": "stuffing",
      "qty": 3
     },
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "stuffing",
-       "quality": "damaged",
+       "material": "stuffing",
        "qty": 2
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
-       "qty": 2
+       "material": "cloth",
+       "qty": 1
       }
      ]
     },
@@ -841,14 +727,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "stuffing",
-       "quality": "intact",
-       "qty": 1
+       "material": "stuffing",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 2
       }
      ]
     }
@@ -861,35 +745,29 @@
    "character": null,
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "intact",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 2
     },
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 1
+     "material": "metal",
+     "qty": 2
     },
     {
-     "type": "ornament",
-     "quality": "damaged",
-     "qty": 1
+     "material": "ornament",
+     "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "damaged",
-       "qty": 2
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 1
       }
      ]
@@ -898,14 +776,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       }
      ]
     }
@@ -918,25 +794,21 @@
    "character": null,
    "materials": [
     {
-     "type": "ornament",
-     "quality": "damaged",
-     "qty": 2
+     "material": "ornament",
+     "qty": 4
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 2
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 1
       }
      ]
@@ -945,13 +817,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 2
       }
      ]
@@ -965,30 +835,25 @@
    "character": null,
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 2
+     "material": "metal",
+     "qty": 3
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       },
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 1
       }
      ]
@@ -997,14 +862,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 2
       }
      ]
     }
@@ -1017,30 +880,25 @@
    "character": null,
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "intact",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 3
     },
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 2
+     "material": "metal",
+     "qty": 5
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "mechanism",
-       "quality": "damaged",
+       "material": "mechanism",
        "qty": 2
       }
      ]
@@ -1049,14 +907,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "pristine",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 5
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 2
       }
      ]
     }
@@ -1069,35 +925,29 @@
    "character": null,
    "materials": [
     {
-     "type": "ornament",
-     "quality": "intact",
+     "material": "ornament",
+     "qty": 4
+    },
+    {
+     "material": "metal",
      "qty": 1
     },
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 1
-    },
-    {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "damaged",
-       "qty": 2
+       "material": "ornament",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 1
       }
      ]
@@ -1106,14 +956,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       }
      ]
     }
@@ -1126,30 +974,25 @@
    "character": null,
    "materials": [
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 2
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 2
       },
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 1
       }
      ]
@@ -1158,14 +1001,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 2
       }
      ]
     }
@@ -1178,26 +1019,22 @@
    "character": null,
    "materials": [
     {
-     "type": "wood",
-     "quality": "intact",
-     "qty": 2
+     "material": "wood",
+     "qty": 5
     },
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "wood",
-       "quality": "damaged",
-       "qty": 3
+       "material": "wood",
+       "qty": 4
       }
      ]
     },
@@ -1205,14 +1042,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       }
      ]
     }
@@ -1225,36 +1060,30 @@
    "character": null,
    "materials": [
     {
-     "type": "ornament",
-     "quality": "pristine",
-     "qty": 1
+     "material": "ornament",
+     "qty": 5
     },
     {
-     "type": "mechanism",
-     "quality": "intact",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 2
     },
     {
-     "type": "wood",
-     "quality": "intact",
+     "material": "wood",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 2
       }
      ]
     },
@@ -1262,14 +1091,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "pristine",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 5
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 2
       }
      ]
     }
@@ -1282,17 +1109,14 @@
    "character": null,
    "materials": [
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 1
     },
     {
-     "type": "stuffing",
-     "quality": "damaged",
+     "material": "stuffing",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -1303,12 +1127,10 @@
    "character": null,
    "materials": [
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -1319,17 +1141,14 @@
    "character": null,
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "damaged",
+     "material": "mechanism",
      "qty": 1
     },
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -1340,17 +1159,14 @@
    "character": null,
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     },
     {
-     "type": "stuffing",
-     "quality": "damaged",
+     "material": "stuffing",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -1361,30 +1177,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 2
+     "material": "metal",
+     "qty": 3
     },
     {
-     "type": "mechanism",
-     "quality": "damaged",
+     "material": "mechanism",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       },
       {
-       "type": "mechanism",
-       "quality": "damaged",
+       "material": "mechanism",
        "qty": 1
       }
      ]
@@ -1393,13 +1204,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       }
      ]
@@ -1413,30 +1222,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "damaged",
-     "qty": 2
+     "material": "mechanism",
+     "qty": 3
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "damaged",
+       "material": "mechanism",
        "qty": 2
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 1
       }
      ]
@@ -1445,13 +1249,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 4
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 1
       }
      ]
@@ -1465,30 +1267,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "intact",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 4
     },
     {
-     "type": "ornament",
-     "quality": "damaged",
+     "material": "ornament",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "damaged",
-       "qty": 2
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 1
       }
      ]
@@ -1497,14 +1294,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       }
      ]
     }
@@ -1517,30 +1312,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 2
+     "material": "metal",
+     "qty": 3
     },
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       },
       {
-       "type": "mechanism",
-       "quality": "damaged",
+       "material": "mechanism",
        "qty": 1
       }
      ]
@@ -1549,14 +1339,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 2
       }
      ]
     }
@@ -1569,25 +1357,21 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 2
+     "material": "metal",
+     "qty": 3
     },
     {
-     "type": "mechanism",
-     "quality": "damaged",
+     "material": "mechanism",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 3
       }
      ]
@@ -1596,13 +1380,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 4
       },
       {
-       "type": "mechanism",
-       "quality": "damaged",
+       "material": "mechanism",
        "qty": 1
       }
      ]
@@ -1616,30 +1398,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "ornament",
-     "quality": "intact",
-     "qty": 1
+     "material": "ornament",
+     "qty": 4
     },
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "damaged",
-       "qty": 2
+       "material": "ornament",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 1
       }
      ]
@@ -1648,13 +1425,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 5
       },
       {
-       "type": "mechanism",
-       "quality": "damaged",
+       "material": "mechanism",
        "qty": 1
       }
      ]
@@ -1668,30 +1443,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "pristine",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 6
     },
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 1
+     "material": "metal",
+     "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       }
      ]
@@ -1700,9 +1470,8 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 2
+       "material": "mechanism",
+       "qty": 7
       }
      ]
     }
@@ -1715,17 +1484,14 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     },
     {
-     "type": "ornament",
-     "quality": "damaged",
+     "material": "ornament",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -1736,30 +1502,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "intact",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 4
     },
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
-       "qty": 2
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "mechanism",
-       "quality": "damaged",
+       "material": "mechanism",
        "qty": 1
       }
      ]
@@ -1768,14 +1529,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       }
      ]
     }
@@ -1788,12 +1547,10 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -1804,30 +1561,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "damaged",
+     "material": "mechanism",
      "qty": 2
     },
     {
-     "type": "ornament",
-     "quality": "intact",
-     "qty": 1
+     "material": "ornament",
+     "qty": 4
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "damaged",
-       "qty": 2
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 1
       }
      ]
@@ -1836,14 +1588,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       }
      ]
     }
@@ -1856,30 +1606,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 2
+     "material": "metal",
+     "qty": 3
     },
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       },
       {
-       "type": "stuffing",
-       "quality": "damaged",
+       "material": "stuffing",
        "qty": 1
       }
      ]
@@ -1888,14 +1633,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "cloth",
-       "quality": "intact",
-       "qty": 1
+       "material": "cloth",
+       "qty": 2
       }
      ]
     }
@@ -1908,17 +1651,14 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     },
     {
-     "type": "mechanism",
-     "quality": "damaged",
+     "material": "mechanism",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -1929,26 +1669,22 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "ornament",
-     "quality": "intact",
-     "qty": 1
+     "material": "ornament",
+     "qty": 5
     },
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "damaged",
-       "qty": 2
+       "material": "ornament",
+       "qty": 4
       }
      ]
     },
@@ -1956,13 +1692,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 5
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 1
       }
      ]
@@ -1976,30 +1710,25 @@
    "character": "clockmaker",
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "pristine",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 6
     },
     {
-     "type": "ornament",
-     "quality": "intact",
-     "qty": 1
+     "material": "ornament",
+     "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 4
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 1
       }
      ]
@@ -2008,14 +1737,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 4
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       }
      ]
     }
@@ -2028,30 +1755,25 @@
    "character": "carver",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 2
+     "material": "metal",
+     "qty": 3
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       },
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 1
       }
      ]
@@ -2060,14 +1782,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 2
       }
      ]
     }
@@ -2080,36 +1800,30 @@
    "character": "carver",
    "materials": [
     {
-     "type": "metal",
-     "quality": "pristine",
-     "qty": 1
+     "material": "metal",
+     "qty": 4
     },
     {
-     "type": "wood",
-     "quality": "pristine",
-     "qty": 1
+     "material": "wood",
+     "qty": 3
     },
     {
-     "type": "ornament",
-     "quality": "intact",
+     "material": "ornament",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 2
       }
      ]
     },
@@ -2117,14 +1831,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "pristine",
-       "qty": 1
+       "material": "wood",
+       "qty": 5
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 2
       }
      ]
     }
@@ -2137,30 +1849,25 @@
    "character": "carver",
    "materials": [
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 1
+     "material": "metal",
+     "qty": 4
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
-       "qty": 2
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 1
       }
      ]
@@ -2169,14 +1876,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       }
      ]
     }
@@ -2189,30 +1894,25 @@
    "character": "carver",
    "materials": [
     {
-     "type": "wood",
-     "quality": "damaged",
-     "qty": 2
+     "material": "wood",
+     "qty": 3
     },
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 2
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 1
       }
      ]
@@ -2221,14 +1921,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 2
       }
      ]
     }
@@ -2241,30 +1939,25 @@
    "character": "carver",
    "materials": [
     {
-     "type": "ornament",
-     "quality": "intact",
-     "qty": 1
+     "material": "ornament",
+     "qty": 4
     },
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "damaged",
-       "qty": 2
+       "material": "ornament",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 1
       }
      ]
@@ -2273,14 +1966,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       }
      ]
     }
@@ -2293,30 +1984,25 @@
    "character": "carver",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 1
     },
     {
-     "type": "wood",
-     "quality": "damaged",
-     "qty": 2
+     "material": "wood",
+     "qty": 3
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       },
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 1
       }
      ]
@@ -2325,13 +2011,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 2
       }
      ]
@@ -2345,30 +2029,25 @@
    "character": "carver",
    "materials": [
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 1
+     "material": "metal",
+     "qty": 2
     },
     {
-     "type": "ornament",
-     "quality": "damaged",
-     "qty": 1
+     "material": "ornament",
+     "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 2
       },
       {
-       "type": "ornament",
-       "quality": "damaged",
+       "material": "ornament",
        "qty": 1
       }
      ]
@@ -2377,14 +2056,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 2
       }
      ]
     }
@@ -2397,17 +2074,14 @@
    "character": "carver",
    "materials": [
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     },
     {
-     "type": "cloth",
-     "quality": "damaged",
+     "material": "cloth",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -2418,25 +2092,21 @@
    "character": "carver",
    "materials": [
     {
-     "type": "wood",
-     "quality": "damaged",
-     "qty": 3
+     "material": "wood",
+     "qty": 4
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "wood",
-       "quality": "damaged",
+       "material": "wood",
        "qty": 2
       },
       {
-       "type": "cloth",
-       "quality": "damaged",
+       "material": "cloth",
        "qty": 1
       }
      ]
@@ -2445,13 +2115,11 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 4
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 1
       }
      ]
@@ -2465,17 +2133,14 @@
    "character": "carver",
    "materials": [
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     },
     {
-     "type": "ornament",
-     "quality": "damaged",
+     "material": "ornament",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -2486,30 +2151,25 @@
    "character": "carver",
    "materials": [
     {
-     "type": "wood",
-     "quality": "intact",
-     "qty": 1
+     "material": "wood",
+     "qty": 4
     },
     {
-     "type": "metal",
-     "quality": "damaged",
+     "material": "metal",
      "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "wood",
-       "quality": "damaged",
-       "qty": 2
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 1
       }
      ]
@@ -2518,14 +2178,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "intact",
-       "qty": 1
+       "material": "metal",
+       "qty": 3
       }
      ]
     }
@@ -2538,17 +2196,14 @@
    "character": "carver",
    "materials": [
     {
-     "type": "wood",
-     "quality": "damaged",
+     "material": "wood",
      "qty": 1
     },
     {
-     "type": "stuffing",
-     "quality": "damaged",
+     "material": "stuffing",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": []
   },
@@ -2559,26 +2214,22 @@
    "character": "carver",
    "materials": [
     {
-     "type": "wood",
-     "quality": "intact",
-     "qty": 2
+     "material": "wood",
+     "qty": 5
     },
     {
-     "type": "ornament",
-     "quality": "damaged",
+     "material": "ornament",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "wood",
-       "quality": "damaged",
-       "qty": 3
+       "material": "wood",
+       "qty": 4
       }
      ]
     },
@@ -2586,14 +2237,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       }
      ]
     }
@@ -2606,36 +2255,30 @@
    "character": "carver",
    "materials": [
     {
-     "type": "mechanism",
-     "quality": "intact",
-     "qty": 1
+     "material": "mechanism",
+     "qty": 3
     },
     {
-     "type": "wood",
-     "quality": "intact",
-     "qty": 1
+     "material": "wood",
+     "qty": 3
     },
     {
-     "type": "metal",
-     "quality": "intact",
-     "qty": 1
+     "material": "metal",
+     "qty": 2
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "damaged",
-       "qty": 2
+       "material": "mechanism",
+       "qty": 3
       },
       {
-       "type": "wood",
-       "quality": "damaged",
-       "qty": 1
+       "material": "wood",
+       "qty": 2
       }
      ]
     },
@@ -2643,14 +2286,12 @@
      "level": 2,
      "materials": [
       {
-       "type": "mechanism",
-       "quality": "intact",
-       "qty": 1
+       "material": "mechanism",
+       "qty": 4
       },
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       }
      ]
     }
@@ -2663,35 +2304,29 @@
    "character": "carver",
    "materials": [
     {
-     "type": "wood",
-     "quality": "intact",
+     "material": "wood",
+     "qty": 4
+    },
+    {
+     "material": "metal",
      "qty": 1
     },
     {
-     "type": "metal",
-     "quality": "damaged",
-     "qty": 1
-    },
-    {
-     "type": "ornament",
-     "quality": "damaged",
+     "material": "ornament",
      "qty": 1
     }
    ],
-   "allowHigherQuality": true,
    "output": 1,
    "upgrades": [
     {
      "level": 1,
      "materials": [
       {
-       "type": "wood",
-       "quality": "damaged",
-       "qty": 2
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "metal",
-       "quality": "damaged",
+       "material": "metal",
        "qty": 1
       }
      ]
@@ -2700,18 +2335,17 @@
      "level": 2,
      "materials": [
       {
-       "type": "wood",
-       "quality": "intact",
-       "qty": 1
+       "material": "wood",
+       "qty": 3
       },
       {
-       "type": "ornament",
-       "quality": "intact",
-       "qty": 1
+       "material": "ornament",
+       "qty": 3
       }
      ]
     }
    ]
   }
- ]
+ ],
+ "note": "Phase 06.1: plain six-material costs by tier (equipment 4/6/8, belt 2/3/4; upgrades L2 3/4/5, L3 5/6/7)."
 }

@@ -10,16 +10,17 @@ import { CHARACTER_ART_IDS } from '../../assets/generators/charactersArt.js';
 import { describeCard } from '../cards/cardText.js';
 import { setLanguage, getLanguage } from '../localization/i18n.js';
 import eventsData from '../../data/events/storage_halls.json';
-import { CARD_DEFS, CARD_TYPES, RARITIES } from '../cards/cardRegistry.js';
+import { CARD_DEFS, CARD_TYPES, RARITIES, effectiveDef } from '../cards/cardRegistry.js';
+const effectiveDefLocal = (c) => effectiveDef(c.id, 1);
 import { ENEMY_DEFS, ENCOUNTERS } from '../enemies/enemyRegistry.js';
 import { STATUS_DEFS } from '../combat/statusRules.js';
-import { MATERIALS } from '../inventory/inventoryService.js';
-import { DAMAGE_TYPES, MODIFIER_TYPES } from '../salvage/partRules.js';
+import { MATERIALS, MATERIAL_TYPES } from '../inventory/materialPool.js';
+import { MODIFIER_TYPES, MECH_FAMILIES } from '../salvage/mechanismRules.js';
 import { ENEMY_LAYERS } from '../../assets/generators/enemies.js';
 import { MATERIAL_ICONS } from '../../assets/generators/materials.js';
 import cacheTable from '../../data/loot/storage_halls_cache.json';
 import { WORKSHOP_ICON_IDS } from '../../assets/generators/workshopIcons.js';
-import { BLUEPRINTS, RECIPES, PRODUCTS, MODULES, PLANNED, WORKSHOP_RULES, EFFECT_KINDS, linesValue, QUALITY_ORDER, contentCounts } from '../workshop/workshopData.js';
+import { BLUEPRINTS, RECIPES, PRODUCTS, MODULE_CONVERSION, WORKSHOP_RULES, EFFECT_KINDS, CATEGORIES, contentCounts } from '../workshop/workshopData.js';
 const MOD_TYPES = MODIFIER_TYPES;
 
 const BUILDERS = new Set(['sconce', 'shelf', 'crates', 'fabricRolls', 'cutout', 'painting', 'barrel', 'blocks', 'cobweb', 'bunting', 'hanging', 'chest', 'workbench']);
@@ -102,14 +103,19 @@ export function validateContent() {
     for (const b of c.buildFamilies || []) locKey(b.locName, `char ${c.id} build`);
   }
   // cards
-  const OPS = new Set(['damage', 'block', 'gainThread', 'spendThread', 'draw', 'gainEnergy', 'heal', 'loseHp', 'applyStatus', 'summon', 'repairHelper', 'helperAct', 'addCard', 'if', 'dismantle', 'exposePart', 'loosenPart', 'securePart', 'repairPart', 'discard', 'drawNextTurn', 'energyNextTurn', 'costModify',
+  const OPS = new Set(['damage', 'block', 'gainThread', 'spendThread', 'draw', 'gainEnergy', 'heal', 'loseHp', 'applyStatus', 'summon', 'repairHelper', 'helperAct', 'addCard', 'if', 'disrupt', 'salvage', 'restoreMechanism', 'discard', 'drawNextTurn', 'energyNextTurn', 'costModify',
     'reduceBlock', 'summonSupport', 'commandAllies', 'gainResource', 'spendResource', 'setFlag', 'clearFlag', 'interceptor', 'ifActor',
-    'gainRes', 'spendRes', 'program', 'triggerProgram', 'advanceProgram', 'cancelProgram', 'repairMechanism', 'jamMechanism', 'markPart', 'clearMarks', 'blockHelper']);
+    'gainRes', 'spendRes', 'program', 'triggerProgram', 'advanceProgram', 'cancelProgram', 'repairMechanism', 'jamMechanism', 'markEnemy', 'clearMarks', 'blockHelper']);
+  // Phase 06.1: legacy part ops / targets must be gone from every data layer.
+  const LEGACY_OPS = new Set(['dismantle', 'exposePart', 'loosenPart', 'securePart', 'repairPart', 'markPart']);
   const ALL_HELPERS = Object.assign({}, ...Object.values(CONTENT.characters).map((ch) => ch.helpers || {}));
   const SOURCES = new Set(['thread', 'windup', 'sharpness', 'played', 'marks', 'program', 'block']);
   const checkEffects = (effs, where) => {
     for (const e of effs || []) {
-      if (!OPS.has(e.op)) errors.push(`${where}: unknown op ${e.op}`);
+      if (LEGACY_OPS.has(e.op)) errors.push(`${where}: legacy part op ${e.op}`);
+      else if (!OPS.has(e.op)) errors.push(`${where}: unknown op ${e.op}`);
+      if (e.op === 'disrupt' && e.families && !e.families.every((f) => MECH_FAMILIES.includes(f))) errors.push(`${where}: disrupt family`);
+      if (e.op === 'salvage' && !(e.amount >= 0)) errors.push(`${where}: salvage amount`);
       if (e.op === 'applyStatus' && !STATUS_DEFS.has(e.status)) errors.push(`${where}: unknown status ${e.status}`);
       if (e.op === 'addCard' && !CARD_DEFS.has(e.card)) errors.push(`${where}: unknown card ${e.card}`);
       if (e.op === 'summon' && !ALL_HELPERS[e.helper]) errors.push(`${where}: unknown helper ${e.helper}`);
@@ -126,9 +132,9 @@ export function validateContent() {
     uniq(`card:${c.id}`, 'cards');
     if (!CARD_TYPES.includes(c.type)) errors.push(`card ${c.id} type`);
     if (!RARITIES.includes(c.rarity)) errors.push(`card ${c.id} rarity`);
-    if (!['enemy', 'part', 'enemy_or_part', 'self', 'none', 'all_enemies', 'random_enemy'].includes(c.target)) errors.push(`card ${c.id} target`);
-    const partOps = (c.effects || []).filter((e) => ['dismantle', 'exposePart', 'loosenPart', 'clearMarks'].includes(e.op) || (e.op === 'markPart' && e.scope !== 'enemy'));
-    if (partOps.length && !['part', 'enemy_or_part'].includes(c.target)) errors.push(`card ${c.id} has part ops but target ${c.target}`);
+    if (!['enemy', 'self', 'none', 'all_enemies', 'random_enemy'].includes(c.target)) errors.push(`card ${c.id} target ${c.target}`);
+    const enemyOps = (c.effects || []).filter((e) => ['disrupt', 'salvage', 'markEnemy', 'clearMarks'].includes(e.op) && !e.target);
+    if (enemyOps.length && c.target !== 'enemy') errors.push(`card ${c.id} has single-enemy ops but target ${c.target}`);
     if (!['any', ...Object.keys(CONTENT.characters)].includes(c.owner)) errors.push(`card ${c.id} owner ${c.owner}`);
     if (c.resCost && c.owner === 'any') errors.push(`card ${c.id}: shared card with a character-resource cost`);
     for (const k of Object.keys(c.requires || {})) if (!['helper', 'threadMin', 'resMin', 'mechanism', 'programMin'].includes(k)) errors.push(`card ${c.id} requires ${k}`);
@@ -146,7 +152,14 @@ export function validateContent() {
     locKey(`card.${c.id}.name`, `card ${c.id}`);
     checkEffects(c.effects, `card ${c.id}`);
     checkEffects(c.endOfTurnInHand, `card ${c.id}`);
-    if (c.upgrade) for (const k of Object.keys(c.upgrade)) { const root = k.split('.')[0]; if (!(root in c)) errors.push(`card ${c.id} upgrade path ${k}`); }
+    // Every upgrade patch path must exist on the base def (Phase 06.1: all 200 upgrade variants re-validated).
+    if (c.upgrade) for (const k of Object.keys(c.upgrade)) {
+      const keys = k.split('.'); let o = c; let ok = true;
+      for (let i = 0; i < keys.length - 1; i++) { o = o?.[keys[i]]; if (o === undefined) { ok = false; break; } }
+      // the parent must exist; the leaf may be new (e.g. adding amountFrom.add or exhaust:false)
+      if (!ok || typeof o !== 'object' || o === null) errors.push(`card ${c.id} upgrade path ${k}`);
+    }
+    if (c.upgrade) checkEffects(effectiveDefLocal(c).effects, `card ${c.id}+`);
   }
   // enemies & encounters
   for (const e of ENEMY_DEFS.values()) {
@@ -156,37 +169,41 @@ export function validateContent() {
     for (const m of e.moves) { checkEffects(m.effects, `enemy ${e.id}.${m.id}`); locKey(`move.${m.id}`, `enemy ${e.id}`); }
     const ids = e.moves.map((m) => m.id);
     if (!e.ai.fallback || !ids.includes(e.ai.fallback)) errors.push(`enemy ${e.id} ai fallback missing`);
-    if (e.role !== 'support' && (!e.parts || e.parts.length < 3)) errors.push(`enemy ${e.id} needs >= 3 parts`);
-    if (e.role === 'support' && (e.loot || (e.parts || []).length)) errors.push(`support ${e.id} must have no independent loot/parts`);
-    if (e.role === 'boss' && (e.parts || []).length < 4) errors.push(`boss ${e.id} needs its 4 parts`);
-    for (const id of Object.keys(e.resources || {})) if (!(e.resources[id].max > 0)) errors.push(`enemy ${e.id} resource ${id}`);
-    if (e.ai.type === 'priority') {
-      const rules = e.ai.rules || Object.values(e.ai.phases || {}).flat();
-      for (const r of rules) if (!ids.includes(r.move)) errors.push(`enemy ${e.id} priority rule move ${r.move}`);
-      for (const f of Object.values(e.ai.phaseFallback || {})) if (!ids.includes(f)) errors.push(`enemy ${e.id} phase fallback ${f}`);
-    }
-    for (const ph of e.phases || []) if (!e.ai.phases?.[ph.id]) errors.push(`enemy ${e.id} phase ${ph.id} has no AI rules`);
-    if (e.immediateMove && !ids.includes(e.immediateMove)) errors.push(`enemy ${e.id} immediateMove`);
-    for (const m of e.moves) if (m.when) for (const c of m.when) if (Object.keys(c).length !== 1) errors.push(`enemy ${e.id}.${m.id} condition`);
-    for (const pt of e.parts || []) {
-      uniq(`part:${pt.id}`, `enemy ${e.id}`);
-      locKey(pt.locName, `part ${pt.id}`);
-      if (!DAMAGE_TYPES.includes(pt.weak)) errors.push(`part ${pt.id} weak type`);
-      if (!(pt.durability > 0 && pt.dismantle > 0)) errors.push(`part ${pt.id} stats`);
-      if (!ENEMY_LAYERS[e.art]?.includes(pt.layer)) errors.push(`part ${pt.id} layer ${pt.layer} not drawn by ${e.art}`);
-      const hr = pt.hitRegion;
-      if (!hr || hr.x < 0 || hr.y < 0 || hr.x + hr.w > 100 || hr.y + hr.h > 100) errors.push(`part ${pt.id} hitRegion`);
-      for (const m of [...pt.broken, ...pt.removed]) {
-        if (!MOD_TYPES.includes(m.type)) errors.push(`part ${pt.id} modifier ${m.type}`);
-        if (m.move && !ids.includes(m.move)) errors.push(`part ${pt.id} modifier move ${m.move}`);
-        if (m.type === 'disableMove' && m.move === e.ai.fallback) errors.push(`part ${pt.id} disables the fallback move`);
+    // Phase 06.1 mechanisms: normal 1, elite 2, boss 3-4, supports none. Stable ids, layers, behaviour change.
+    const want = { normal: [1, 1], elite: [2, 2], boss: [3, 4], support: [0, 0] }[e.role] || [0, 4];
+    const ms = e.mechanisms || [];
+    if ((e.parts || []).length) errors.push(`enemy ${e.id} still has legacy parts`);
+    if (ms.length < want[0] || ms.length > want[1]) errors.push(`enemy ${e.id} (${e.role}) has ${ms.length} mechanisms, expected ${want.join('-')}`);
+    if (e.role === 'support' && e.loot) errors.push(`support ${e.id} must have no independent loot`);
+    for (const m of ms) {
+      uniq(`mech:${m.id}`, `enemy ${e.id}`);
+      locKey(m.locName, `mech ${m.id}`); locKey(m.locDesc, `mech ${m.id}`);
+      if (!MECH_FAMILIES.includes(m.family)) errors.push(`mech ${m.id} family ${m.family}`);
+      if (!ENEMY_LAYERS[e.art]?.includes(m.layer)) errors.push(`mech ${m.id} layer ${m.layer} not drawn by ${e.art}`);
+      if (!(m.disruptTurns >= 1)) errors.push(`mech ${m.id} disruptTurns`);
+      for (const l of m.links || []) if (!ids.includes(l)) errors.push(`mech ${m.id} link ${l}`);
+      for (const st of ['disrupted', 'disabled']) {
+        if (!(m[st] || []).length) errors.push(`mech ${m.id} must change behaviour when ${st}`);
+        for (const md of m[st] || []) {
+          if (!MOD_TYPES.includes(md.type)) errors.push(`mech ${m.id} modifier ${md.type}`);
+          if (md.move && !ids.includes(md.move)) errors.push(`mech ${m.id} modifier move ${md.move}`);
+          if (md.type === 'disableMove' && md.move === e.ai.fallback) errors.push(`mech ${m.id} disables the fallback move`);
+        }
       }
-      if (!pt.broken.length || !pt.removed.length) errors.push(`part ${pt.id} must change behaviour when broken and removed`);
-      for (const k of ['broken', 'removed']) for (const l of pt.loot[k] || []) if (!MATERIALS.has(`${l.material}_${l.quality}`)) errors.push(`part ${pt.id} loot ${l.material}_${l.quality}`);
-      if (!(pt.loot.broken.every((l) => l.quality === 'damaged'))) errors.push(`part ${pt.id}: broken loot should be Damaged`);
-      if (!(pt.loot.removed.every((l) => l.quality === 'intact'))) errors.push(`part ${pt.id}: removed loot should be Intact`);
+      if (e.role === 'boss' && !(m.protection?.disableFromPhase >= 1)) errors.push(`boss mech ${m.id} needs protection`);
     }
-    for (const en of e.loot?.body?.entries || []) for (const l of en.items) if (!MATERIALS.has(`${l.material}_${l.quality}`)) errors.push(`enemy ${e.id} body loot ${l.material}`);
+    if (e.role === 'boss' && !(e.mechanismRules?.maxDisabled >= 1 && e.mechanismRules.maxDisabled < ms.length)) errors.push(`boss ${e.id}: maxDisabled must keep fallback behaviour`);
+    if (e.loot) {
+      const matOk = (l) => MATERIAL_TYPES.includes(l.material) && Number.isInteger(l.qty) && l.qty > 0 && l.quality === undefined;
+      for (const en of e.loot.body?.entries || []) for (const l of en.items) if (!matOk(l)) errors.push(`enemy ${e.id} base loot ${JSON.stringify(l)}`);
+      if (!Array.isArray(e.loot.bonus) || e.loot.bonus.length !== { normal: 2, elite: 3, boss: 4 }[e.role]) errors.push(`enemy ${e.id} Smart Salvage bonus table size`);
+      for (const b of e.loot.bonus || []) for (const l of b) if (!matOk(l)) errors.push(`enemy ${e.id} bonus loot`);
+      const bp = e.loot.blueprint;
+      if (!bp || !['salvage', 'disabled', 'victory'].includes(bp.when) || !bp.known?.every(matOk)) errors.push(`enemy ${e.id} blueprint discovery`);
+      for (const id of bp?.ids || []) if (!BLUEPRINTS.has(id)) errors.push(`enemy ${e.id} blueprint ${id}`);
+      const owners = new Set((bp?.ids || []).map((id) => BLUEPRINTS.get(id)?.character ?? 'common'));
+      for (const o of ['tailor', 'clockmaker', 'carver', 'common']) if (!owners.has(o)) errors.push(`enemy ${e.id}: blueprint list needs a ${o} entry (never another artisan's only)`);
+    }
     if (e.ai.type === 'cycle' && !e.ai.order.every((x) => ids.includes(x))) errors.push(`enemy ${e.id} ai cycle refs`);
     if (e.ai.type === 'weighted' && !Object.keys(e.ai.weights).every((x) => ids.includes(x))) errors.push(`enemy ${e.id} ai weight refs`);
   }
@@ -208,10 +225,11 @@ export function validateContent() {
   for (const tier of ['early', 'mid', 'late']) if (![...ENCOUNTERS.values()].some((e) => e.tier === tier)) errors.push(`no ${tier} encounter`);
   for (const s of STATUS_DEFS.values()) { locKey(s.locName, `status ${s.id}`); locKey(s.locDesc, `status ${s.id}`); }
   // materials & cache
-  if (MATERIALS.size !== 18) errors.push(`expected 18 material variants, got ${MATERIALS.size}`);
-  for (const m of MATERIALS.values()) { locKey(m.locName, `mat ${m.id}`); locKey(m.locQuality, `mat ${m.id}`); locKey(m.locDesc, `mat ${m.id}`); if (!MATERIAL_ICONS.includes(m.icon)) errors.push(`mat ${m.id} icon`); if (m.stack !== 20) errors.push(`mat ${m.id} stack`); }
+  if (MATERIALS.length !== 6) errors.push(`expected 6 materials, got ${MATERIALS.length}`);
+  for (const m of MATERIALS) { locKey(m.locName, `mat ${m.id}`); locKey(m.locDesc, `mat ${m.id}`); if (!MATERIAL_ICONS.includes(m.icon)) errors.push(`mat ${m.id} icon`); }
   if (cacheTable.entries.reduce((n, e) => n + e.weight, 0) !== 14) errors.push('cache table weight must total 14 (GDD)');
-  for (const en of cacheTable.entries) if (!MATERIALS.has(`${en.material}_${cacheTable.quality}`)) errors.push('cache material ' + en.material);
+  for (const en of cacheTable.entries) if (!MATERIAL_TYPES.includes(en.material) || en.quality !== undefined) errors.push('cache material ' + en.material);
+  for (const ev of eventsData.events) for (const o of ev.options || []) for (const l of o.effects?.materials || []) if (!MATERIAL_TYPES.includes(l.material) || l.quality !== undefined) errors.push(`event ${ev.id} material`);
   // catalogs parity
   const langs = Object.keys(CATALOGS);
   for (const l of langs) for (const k of Object.keys(CATALOGS[l])) for (const o of langs) if (!(k in CATALOGS[o])) errors.push(`loc key ${k} in ${l} missing in ${o}`);
@@ -240,8 +258,8 @@ export function validateContent() {
     encounters: ENCOUNTERS.size,
     statuses: STATUS_DEFS.size,
     cardArt: CARD_ART_IDS.length,
-    parts: [...ENEMY_DEFS.values()].reduce((n, e) => n + (e.parts || []).length, 0),
-    materials: MATERIALS.size,
+    mechanisms: [...ENEMY_DEFS.values()].reduce((n, e) => n + (e.mechanisms || []).length, 0),
+    materials: MATERIALS.length,
   };
   const cardAccounting = accountCards();
   const ws = validateWorkshopContent();
@@ -308,22 +326,22 @@ export function accountCards() {
 }
 
 /**
- * Workshop content audit (Phase 05): Blueprint <-> Recipe <-> Product references, effect kinds, material
- * lines, module compatibility tags, loc keys, icons, bound cards (owner = product character), anti-loop
- * dismantle values, and that no reserved planned ID collides with production content.
+ * Workshop content audit (Phase 06.1): Blueprint <-> Recipe <-> Product references, three equipment
+ * categories with finite 3-level paths and 2-3 Level-2 branches, Belt items (Energy cost, combat use),
+ * plain six-material lines, loc keys, icons, Bound Cards, recycle never >= cost, module conversion coverage.
  */
 export function validateWorkshopContent() {
   const errors = [];
-  const types = new Set(['cloth', 'stuffing', 'wood', 'metal', 'mechanism', 'ornament']);
+  const types = new Set(MATERIAL_TYPES);
   const icons = new Set(WORKSHOP_ICON_IDS);
   const loc = (k, w) => { for (const lang of Object.keys(CATALOGS)) if (!(k in CATALOGS[lang])) errors.push(`missing loc ${k} [${lang}] (${w})`); };
-  const lines = (ls, w) => { if (!Array.isArray(ls) || !ls.length) errors.push(`${w}: no material lines`); for (const l of ls || []) { if (!types.has(l.type)) errors.push(`${w}: bad type ${l.type}`); if (!QUALITY_ORDER.includes(l.quality)) errors.push(`${w}: bad quality`); if (!(Number.isInteger(l.qty) && l.qty > 0)) errors.push(`${w}: bad qty`); } };
-  // Phase 06: every effect / condition / use line has player-facing text in each language (no raw ⟦key⟧ in the Workshop)
+  const lines = (ls, w) => { if (!Array.isArray(ls) || !ls.length) errors.push(`${w}: no material lines`); for (const l of ls || []) { if (!types.has(l.material)) errors.push(`${w}: bad material ${l.material}`); if (l.quality !== undefined) errors.push(`${w}: legacy quality`); if (!(Number.isInteger(l.qty) && l.qty > 0)) errors.push(`${w}: bad qty`); } };
   const fxLoc = (e, w) => {
     if (e.kind === 'conditional') { const c = e.when || {}; loc(c.helper !== undefined ? 'ws.when.helper' : c.mechanism !== undefined ? `ws.when.mechanism_${c.mechanism}` : c.programMin !== undefined ? 'ws.when.program_min' : 'ws.when.hp_below', w); if (e.effect) fxLoc(e.effect, w); }
     else loc(`ws.fx.${e.kind}`, w);
   };
   const effects = (list, w) => { for (const e of list) { fxLoc(e, w); if (!EFFECT_KINDS.includes(e.kind)) errors.push(`${w}: unknown effect ${e.kind}`); if (e.kind === 'conditional') { if (!EFFECT_KINDS.includes(e.effect?.kind)) errors.push(`${w}: bad conditional`); if (!e.when || (e.when.helper === undefined && e.when.hpBelowPct === undefined && e.when.mechanism === undefined && e.when.programMin === undefined)) errors.push(`${w}: bad condition`); } if (e.kind === 'startStatus' && !STATUS_DEFS.has(e.status)) errors.push(`${w}: unknown status`); } };
+  const sum = (ls) => ls.reduce((n, l) => n + l.qty, 0);
   for (const b of BLUEPRINTS.values()) {
     loc(b.locName, b.id);
     for (const r of b.recipes) { const rc = RECIPES.get(r); if (!rc) errors.push(`${b.id}: recipe ${r} missing`); else if (rc.blueprint !== b.id) errors.push(`${b.id}: recipe back-reference`); }
@@ -338,32 +356,37 @@ export function validateWorkshopContent() {
     lines(rc.materials, rc.id);
     for (const u of rc.upgrades) lines(u.materials, `${rc.id} upgrade ${u.level}`);
     if (pd.kind === 'equipment' && rc.upgrades.length !== pd.levels.length - 1) errors.push(`${rc.id}: upgrade count != product levels`);
-    // No craft -> dismantle resource loop: the return is worth strictly less and never above Damaged.
-    const back = (pd.dismantle || []).map((x) => ({ qty: x.qty, quality: x.mat.split('_').pop() }));
-    if (linesValue(back) >= linesValue(rc.materials)) errors.push(`${rc.id}: dismantle return >= cost`);
-    if (back.some((x) => x.quality !== 'damaged')) errors.push(`${rc.id}: dismantle returns above Damaged`);
+    if (pd.kind === 'belt' && rc.upgrades.length) errors.push(`${rc.id}: belt items have no upgrades`);
+    // No craft -> recycle loop: the refund is strictly below the total invested.
+    const invested = sum(rc.materials) + rc.upgrades.reduce((n, u) => n + sum(u.materials), 0);
+    if (Math.floor(invested * WORKSHOP_RULES.recycle.refundPct / 100) >= invested) errors.push(`${rc.id}: recycle >= cost`);
   }
   for (const p of PRODUCTS.values()) {
     loc(p.locName, p.id); loc(p.locDesc, p.id);
     if (!icons.has(p.art)) errors.push(`${p.id}: icon ${p.art} missing`);
-    if (p.kind === 'equipment') { if (!p.levels?.length) errors.push(`${p.id}: levels`); for (const l of p.levels || []) effects(l.effects, p.id); }
-    else if (p.kind === 'consumable') {
-      if (!p.use || !['combat', 'any'].includes(p.use.context) || !['none', 'part', 'enemy'].includes(p.use.target)) errors.push(`${p.id}: use`);
-      if (p.use?.context === 'any' && p.use.effects.some((e) => e.op !== 'heal')) errors.push(`${p.id}: out-of-combat use may only heal`);
-      for (const e of p.use?.effects || []) loc(`ws.use.${e.op}`, p.id);
-    } else errors.push(`${p.id}: kind`);
-    if (p.boundCard) { const c = CARD_DEFS.get(p.boundCard); if (!c || c.pool !== 'crafted' || !c.bound) errors.push(`${p.id}: bound card ${p.boundCard}`); else if (c.owner !== 'any' && c.owner !== p.character) errors.push(`${p.id}: bound card ${p.boundCard} owner ${c.owner} != product character ${p.character}`); }
-    if (p.durability && !p.repair?.perPoint?.length) errors.push(`${p.id}: durable product without repair cost`);
+    for (const k of ['durability', 'repair', 'modules', 'dismantle']) if (p[k] !== undefined) errors.push(`${p.id}: legacy field ${k}`);
+    if (p.kind === 'equipment') {
+      if (!CATEGORIES.includes(p.category)) errors.push(`${p.id}: category ${p.category}`);
+      if (p.levels?.length !== 3) errors.push(`${p.id}: equipment needs exactly 3 levels`);
+      for (const l of p.levels || []) effects(l.effects, p.id);
+      if (!(p.branches?.length >= 2 && p.branches.length <= 3)) errors.push(`${p.id}: needs 2-3 Level-2 branches`);
+      if (new Set((p.branches || []).map((b) => b.id)).size !== (p.branches || []).length) errors.push(`${p.id}: duplicate branch`);
+      for (const b of p.branches || []) { effects(b.effects, `${p.id}/${b.id}`); loc(`ws.branch.${b.id}`, `${p.id}/${b.id}`); }
+    } else if (p.kind === 'belt') {
+      const u = p.use;
+      if (!u || u.context !== 'combat' || !['none', 'enemy'].includes(u.target) || !(u.cost >= 0 && u.cost <= 2)) errors.push(`${p.id}: belt use`);
+      for (const e of u?.effects || []) { loc(`ws.use.${e.op}`, p.id); if (['disrupt', 'salvage', 'markEnemy'].includes(e.op) && u.target !== 'enemy') errors.push(`${p.id}: enemy op without enemy target`); }
+    } else errors.push(`${p.id}: kind ${p.kind}`);
+    if (p.boundCard) { const c = CARD_DEFS.get(p.boundCard); if (!c || c.pool !== 'crafted' || !c.bound) errors.push(`${p.id}: bound card ${p.boundCard}`); else if (c.owner !== 'any' && c.owner !== p.character) errors.push(`${p.id}: bound card ${p.boundCard} owner ${c.owner} != product character ${p.character}`); if (p.kind !== 'equipment') errors.push(`${p.id}: only equipment carries a Bound Card`); }
   }
-  for (const m of MODULES.values()) {
-    loc(m.locName, m.id); if (m.locDesc) loc(m.locDesc, m.id);
-    if (m.character && !CONTENT.characters[m.character]) errors.push(`${m.id}: character ${m.character}`);
-    if (!icons.has(m.art)) errors.push(`${m.id}: icon ${m.art} missing`);
-    effects(m.effects, m.id); lines(m.recipe.materials, m.id);
-    const tags = new Set([...PRODUCTS.values()].flatMap((p) => p.tags).concat('any'));
-    if (!m.compatible.some((t) => tags.has(t))) errors.push(`${m.id}: compatible with nothing`);
+  // 30 legacy modules: each is a branch on >= 1 product, or explicitly merged (documented), and has a refund.
+  if (MODULE_CONVERSION.length !== 30) errors.push(`module conversion covers ${MODULE_CONVERSION.length}/30`);
+  for (const m of MODULE_CONVERSION) {
+    const used = [...PRODUCTS.values()].some((p) => (p.branches || []).some((b) => b.fromModule === m.module));
+    if (m.status === 'branch' && !used) errors.push(`${m.module}: marked branch but on no product`);
+    if (m.status !== 'branch' && !m.mergedInto) errors.push(`${m.module}: not a branch and no merge note`);
+    lines(m.refund, `${m.module} refund`);
   }
-  for (const id of [...PLANNED.blueprints.map((x) => x.id), ...PLANNED.modules.map((x) => x.id)]) if (BLUEPRINTS.has(id) || MODULES.has(id)) errors.push(`planned id ${id} collides with production`);
-  for (const u of WORKSHOP_RULES.inventoryUpgrades) lines(u.materials, `inventory ${u.to}`);
+  for (const k of ['cost']) for (const r of Object.keys(WORKSHOP_RULES.cardUpgrade[k])) if (!(WORKSHOP_RULES.cardUpgrade[k][r] > 0)) errors.push(`cardUpgrade ${r}`);
   return errors;
 }
