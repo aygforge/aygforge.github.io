@@ -1,0 +1,150 @@
+{
+ "id": "assembly_floor",
+ "index": 2,
+ "locName": "biome.assembly_floor.name",
+ "theme": "Abandoned toy-factory assembly hall: conveyors, brass gears, presses, steam pipes, warm industrial lamps.",
+ "playable": true,
+ "idPrefix": "af_",
+ "generator": {
+  "version": 1,
+  "grid": {
+   "width": 10,
+   "height": 10
+  },
+  "mainPath": {
+   "min": 15,
+   "max": 19
+  },
+  "tiles": {
+   "min": 48,
+   "max": 58
+  },
+  "branchLength": {
+   "min": 1,
+   "max": 4
+  },
+  "loops": {
+   "min": 2,
+   "max": 3,
+   "minGraphDistance": 4
+  },
+  "minDeadEnds": 3,
+  "minEntranceBossManhattan": 7,
+  "maxAttempts": 60
+ },
+ "guide": {
+  "optionalEliteSide": true,
+  "lastWorkshopMin": 0.55,
+  "note": "Objective elite on/next to the main path; a second elite (if generated) is an optional side challenge. First Workshop early (<=0.45 depth), last Workshop late (>=0.55) as preparation before elite/boss."
+ },
+ "quota": {
+  "combat": {
+   "min": 7,
+   "max": 9
+  },
+  "elite": {
+   "min": 1,
+   "max": 2
+  },
+  "workshop": {
+   "min": 2,
+   "max": 2
+  },
+  "safe": {
+   "min": 2,
+   "max": 2
+  },
+  "cache": {
+   "min": 3,
+   "max": 3
+  },
+  "event": {
+   "min": 3,
+   "max": 3
+  },
+  "boss": {
+   "min": 1,
+   "max": 1
+  }
+ },
+ "combatTiers": {
+  "early": 2,
+  "mid": 2,
+  "late": 2
+ },
+ "bossGate": {
+  "opensOn": "anyElite",
+  "note": "Defeating ANY Assembly Floor elite opens the Foreman gate (the objective elite is always on the main route; a second elite is optional)."
+ },
+ "palette": {
+  "fog": "#120e0b",
+  "ambientSky": "#8a7a62",
+  "ambientGround": "#2e2216",
+  "lantern": "#ffa64a",
+  "playerLight": "#ffd8a8"
+ },
+ "surfaces": {
+  "floor": "tex_af_floor",
+  "wall": "tex_af_wall",
+  "ceiling": "tex_af_ceiling",
+  "trim": "tex_af_beam",
+  "door": "tex_af_door",
+  "metal": "tex_af_brass",
+  "crate": "tex_af_floor_wood",
+  "pipe": "tex_af_pipe_wall"
+ },
+ "audio": {
+  "music": "mus_assembly_explore",
+  "combat": "mus_assembly_combat",
+  "ambience": "amb_assembly_floor",
+  "elite": "mus_assembly_combat",
+  "boss": "mus_assembly_boss",
+  "footsteps": "step_metal",
+  "bossEmitter": {
+   "sound": "press_thump",
+   "interval": [
+    3.2,
+    5.5
+   ],
+   "gain": 1.0
+  }
+ },
+ "decorSet": "assembly_floor_decor",
+ "enemySet": "assembly_floor",
+ "eventSet": "assembly_floor",
+ "cacheTable": "assembly_floor_cache",
+ "lootModifiers": {
+  "note": "Mechanical biome: Metal / Mechanism / Wood / Ornament themed loot, but Cloth and Stuffing stay available (Stitching Automaton, Repair Toolkit, caches, Emergency Supply Cabinet, Rejected Toy Crate)."
+ },
+ "blueprintAvailability": {
+  "minBiomeIndex": 2,
+  "note": "Tier-3 blueprints not taught by a Storage Halls enemy unlock in generic discovery here (Workshop / cache / elite / events)."
+ },
+ "completion": {
+  "flag": "assembly_floor_complete",
+  "next": "prototype_wing"
+ },
+ "next": "prototype_wing",
+ "worldStyle": {
+  "wallTints": [
+   "#ffffff",
+   "#efe4d6",
+   "#e2dcd4",
+   "#f4e0cc"
+  ],
+  "floorTints": [
+   "#ffffff",
+   "#ece0d0",
+   "#e0d8cc",
+   "#f6e6d2"
+  ],
+  "floorPlate": true,
+  "bossArena": "assembly",
+  "doorStyleMap": {
+   "plank": "shutter",
+   "painted": "shutter",
+   "curtain": "shutter"
+  },
+  "note": "Phase 07 presentation: riveted floor plates instead of rugs, shutter doorways, the Foreman assembly-floor arena."
+ }
+}

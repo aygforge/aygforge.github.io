@@ -4,6 +4,7 @@
 // space so they stack exactly on the billboard; removed parts simply hide their layer.
 import { makeCanvas, smoothPath, polyPath, ellipsePath, rectPath, paint, strokeLine, stitches, dot, grain, artRng, INK, woodGrain } from './paint.js';
 import { doll, caterpillar, duck, bear, mimic, captain, keeper, tinRecruit, lostTinling, lostBlockling, lostPlush } from './enemiesP4.js';
+import { AF_ENEMIES } from './enemiesAF.js';
 
 const P = (pts) => smoothPath(pts);
 
@@ -186,7 +187,7 @@ function stitchDoll(ctx) {
 }
 
 // layer order = draw order on the billboard (back to front)
-const ENEMIES = {
+const SH_ENEMIES = {
   enemy_patched_rabbit: { layers: rabbit, order: ['patch', 'arm', 'eye'], broken: { arm: 'tear', patch: 'tear', eye: 'crack' }, pivot: { arm: [68, 58], patch: [39, 70], eye: [42, 36] } },
   enemy_wooden_sentry: { layers: sentry, order: ['hinge', 'spear', 'shield'], broken: { spear: 'snap', hinge: 'bend', shield: 'crack' }, pivot: { spear: [73, 52], hinge: [50, 69], shield: [26, 60] } },
   enemy_tin_mouse: { layers: mouse, order: ['shell', 'tail', 'key'], broken: { tail: 'bend', key: 'bend', shell: 'dent' }, pivot: { tail: [82, 70], key: [57, 46], shell: [50, 64] } },
@@ -203,6 +204,10 @@ const ENEMIES = {
   enemy_lost_blockling: { layers: { base: lostBlockling }, order: [], broken: {}, pivot: {} },
   enemy_lost_plush: { layers: { base: lostPlush }, order: [], broken: {}, pivot: {} },
 };
+for (const v of Object.values(SH_ENEMIES)) v.biome = 'storage_halls';
+// Phase 07: every biome's roster in one registry; atlases are built PER BIOME (see buildEnemyAtlas).
+const ENEMIES = { ...SH_ENEMIES, ...AF_ENEMIES };
+export const ENEMY_BIOMES = Object.fromEntries(Object.entries(ENEMIES).map(([k, v]) => [k, v.biome]));
 export const ENEMY_LAYERS = Object.fromEntries(Object.entries(ENEMIES).map(([k, v]) => [k, v.order.slice()]));
 /** Presentation-only layers (not parts) that start hidden, e.g. the boss Phase 2 overlay. */
 export const ENEMY_OVERLAYS = Object.fromEntries(Object.entries(ENEMIES).map(([k, v]) => [k, (v.overlays || []).slice()]));
@@ -238,9 +243,10 @@ function drawBroken(ctx, fn, style, pivot, rng) {
 }
 
 /** Asset metadata (Phase 05 · K): atlas cell order + per-layer pivot/broken style, no drawing. */
-export function enemyAtlasLayout() {
+export function enemyAtlasLayout(biome = null) {
   const cells = [];
   for (const [art, e] of Object.entries(ENEMIES)) {
+    if (biome && e.biome !== biome) continue;
     cells.push({ id: `${art}:base`, art, layer: 'base', variant: 'active', order: 0 });
     e.order.forEach((layer, i) => {
       const overlay = (e.overlays || []).includes(layer);
@@ -253,10 +259,11 @@ export function enemyAtlasLayout() {
 }
 
 /** Atlas cells: `${art}:base`, `${art}:${layer}`, `${art}:${layer}:broken`, helper. 5x5 grid. */
-export function buildEnemyAtlas(size) {
+export function buildEnemyAtlas(size, biome = 'storage_halls') {
   const rects = {};
   const jobs = [];
   for (const [art, e] of Object.entries(ENEMIES)) {
+    if (biome && e.biome !== biome) continue; // Phase 07: one atlas per biome (old biome disposed on transition)
     jobs.push([`${art}:base`, (c) => e.layers.base(c)]);
     for (const layer of e.order) {
       jobs.push([`${art}:${layer}`, (c) => e.layers[layer](c)]);

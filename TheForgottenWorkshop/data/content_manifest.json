@@ -1,13 +1,20 @@
 {
  "schemaVersion": 7,
- "contentVersion": "p06.1",
- "phase": 6,
+ "contentVersion": "p07",
+ "phase": 7,
  "biomes": [
-  "storage_halls"
+  "storage_halls",
+  "assembly_floor",
+  "prototype_wing",
+  "making_room"
  ],
  "characters": [
   "tailor",
   "clockmaker",
   "carver"
+ ],
+ "playableBiomes": [
+  "storage_halls",
+  "assembly_floor"
  ]
 }

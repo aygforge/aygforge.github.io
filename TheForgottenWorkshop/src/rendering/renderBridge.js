@@ -80,8 +80,8 @@ export class RenderBridge {
     this.raycaster = new THREE.Raycaster();
     this.pickGroup = new THREE.Group();
     this.scene.add(this.pickGroup);
-    this.assets = new AssetRegistry(this.profile, renderer.capabilities.getMaxAnisotropy()).build();
-    this.builder = new WorldBuilder({ assets: this.assets, decorSet: this.content.decorSet, roomKinds: this.content.roomKinds, profile: this.profile });
+    this.assets = new AssetRegistry(this.profile, renderer.capabilities.getMaxAnisotropy()).build(this.content.biome);
+    this.builder = new WorldBuilder({ assets: this.assets, decorSet: this.content.decorSet, roomKinds: this.content.roomKinds, profile: this.profile, biome: this.content.biome });
     this.stage = new ActorStage({ scene: this.scene, assets: this.assets, bridge: this });
     this.stage.cullDistance = (this.profile.fogFar || 14) + 1.5; // beyond the fog an actor is invisible anyway
     this.resize();
@@ -115,6 +115,27 @@ export class RenderBridge {
     this.camera.fov = this.baseFov;
     this.camera.updateProjectionMatrix();
     this.pixelRatio = dpr;
+  }
+
+  /**
+   * Phase 07 biome switch (SH -> AF): palette, fog, lights, surfaces and atlases follow the new biome;
+   * the previous world, builder materials and the old biome's textures are disposed (no leak).
+   */
+  setBiome(content) {
+    if (content.biome.id === this.content.biome.id && this.assets.biomeId === content.biome.id) return { changed: false };
+    this.content = content;
+    if (this.world) { this.scene.remove(this.world.group); this.world.dispose(); this.world = null; }
+    this.builder.disposeMaterials();
+    const res = this.assets.setBiome(content.biome);
+    this.builder = new WorldBuilder({ assets: this.assets, decorSet: content.decorSet, roomKinds: content.roomKinds, profile: this.profile, biome: content.biome });
+    const pal = content.biome.palette;
+    this.scene.fog.color.set(pal.fog); this.scene.background.set(pal.fog);
+    this.hemi.color.set(pal.ambientSky); this.hemi.groundColor.set(pal.ambientGround);
+    this.playerLight.color.set(pal.playerLight);
+    for (const l of this.lampPool) l.color.set(pal.lantern);
+    this.amb = { base: { fog: new THREE.Color(pal.fog), lantern: new THREE.Color(pal.lantern), hemi: 2.1 }, cur: { lamp: new THREE.Color(pal.lantern), lampScale: 1, hemiScale: 1, fog: new THREE.Color(pal.fog) }, goal: null, kind: null };
+    this.#trace('biome', { biome: content.biome.id, ...res });
+    return { changed: true, ...res };
   }
 
   /** Build (or rebuild) the world for a topology; snap the camera to pose. */
@@ -298,6 +319,15 @@ export class RenderBridge {
     this.#updateLamps(dt);
     this.#applyCamera();
     this.stage?.update(dt, this.camera, this.settings);
+    // Phase 07 ambient machinery: looping gears / bobbing steam (static under Reduced Motion).
+    if (this.world?.animated?.length && !rm) {
+      const t = performance.now() / 1000;
+      for (const a of this.world.animated) {
+        if (a.kind === 'spin') a.obj.rotation.z += dt * a.speed;
+        else if (a.kind === 'steam') { const k = (t * a.speed + a.phase) % 1; a.obj.position.y = a.y0 + k * 0.7; a.obj.material.opacity = Math.sin(k * Math.PI) * 0.55; a.obj.scale.setScalar(0.6 + k * 0.8); }
+        else if (a.kind === 'slide') { a.obj.position.copy(a.from).lerp(a.to, (t * a.speed + a.phase) % 1); }
+      }
+    }
     if (this.gateAnim) {
       const a = this.gateAnim;
       a.t = Math.min(1, a.t + dt / 1.6);

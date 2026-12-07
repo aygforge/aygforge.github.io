@@ -1,6 +1,7 @@
 // Seamless surface texture generators for Storage Halls (floor, wall, ceiling, trims, crates...).
 // Each returns a canvas. Seamlessness: every feature is drawn wrapped (x and x±S).
 import { makeCanvas, artRng, woodGrain, jitterHex, shadeHex, INK } from './paint.js';
+import { AF_SURFACE_GENERATORS } from './texturesAssembly.js';
 
 function wrapDraw(S, fn) {
   for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) fn(ox, oy);
@@ -405,4 +406,6 @@ export const SURFACE_GENERATORS = {
   tex_blocks: blockFaces,
   tex_door: doorPlanks,
   tex_metal: metalBrass,
+  // Phase 07 Assembly Floor surfaces (built lazily: only the current biome's set is resident)
+  ...AF_SURFACE_GENERATORS,
 };

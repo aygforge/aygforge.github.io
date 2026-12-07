@@ -5,12 +5,13 @@
 import { emit, livingEnemies, nextUid } from './combatState.js';
 import { getEnemyDef } from '../enemies/enemyRegistry.js';
 import { createMechanisms, impaired, activeModifiers } from '../salvage/mechanismRules.js';
+import { queueHas, queueOf, queueCap } from './productionQueue.js';
 
 /** Fresh per-actor state for an EnemyDef (stored on the actor, fully serializable). */
 export function initActorState(def) {
   const resources = {};
   for (const [id, r] of Object.entries(def.resources || {})) resources[id] = { value: r.start || 0 };
-  return { resources, cooldowns: {}, flags: {}, turnCount: 0, phase: 1, summonSeq: 0, interceptor: null };
+  return { resources, cooldowns: {}, flags: {}, turnCount: 0, phase: 1, summonSeq: 0, interceptor: null, ...(def.queue ? { queue: [], queueSeq: 0 } : {}) };
 }
 
 /** Make sure an actor created by an older schema has every generic field. */
@@ -131,6 +132,11 @@ export function evalActorCond(ctx, e, cond) {
     case 'playerBlockGte': return c.player.block >= v;
     case 'playerHpPctLte': return ctx.run.player.hp * 100 <= ctx.run.player.maxHp * v;
     case 'turnGte': return (e.turnCount || 0) >= v;
+    // Phase 07: ally sustain + Production Queue conditions
+    case 'allyHpPctLte': return livingEnemies(c).some((a) => a.uid !== e.uid && a.hp * 100 <= a.maxHp * v);
+    case 'otherEnemiesAlive': return livingEnemies(c).some((a) => a.uid !== e.uid) === v;
+    case 'queueLacks': return !queueHas(e, v);
+    case 'queueBelowCap': return (queueOf(e).length < queueCap(e)) === v;
     default: throw new Error('Unknown actor condition ' + key);
   }
 }

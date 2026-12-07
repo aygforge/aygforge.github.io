@@ -9,6 +9,7 @@ import { bodyDamageTakenMult, isMoveDisabled, activeModifiers, selectMechanism, 
 import { planIntent } from './enemyAI.js';
 import { changeResource, clampResources, createEnemyActor, livingSupports, supportCap, nextSummon, checkPhase, isPrimary, condHolds, ensureActorState } from './actorRules.js';
 import { getEnemyDef, getMove } from '../enemies/enemyRegistry.js';
+import { enqueue, clearQueue, cancelDisabledEntries } from './productionQueue.js';
 import { bodyDamageBonus, disruptedDamageBonus, salvageBonus, blockBonus, helperDamageBonus, helperMaxHpBonus, keenBonus, programDamageBonus, markDamageBonus } from '../workshop/equipmentRules.js';
 
 /**
@@ -290,6 +291,7 @@ function resolveOne(ctx, eff, src) {
       c.ledger.commandDepth = 0;
       return;
     }
+    case 'enqueue': { const me = actor(ctx, src.id); if (me?.alive) enqueue(ctx, me, eff); return; }
     case 'gainResource': { const me = actor(ctx, src.id); ensureActorState(me); changeResource(ctx, me, eff.resource, eff.amount); return; }
     case 'spendResource': {
       const me = actor(ctx, src.id);
@@ -480,6 +482,7 @@ export function checkDeath(ctx, a) {
   a.intent = null; // dead actors keep no intent / queue entry
   if (a.kind === 'helper') { emit(ctx, 'helper:destroyed', { helper: a.uid }); return; }
   a.interceptor = null;
+  clearQueue(ctx, a, 'defeated');
   emit(ctx, 'enemy:defeated', { target: a.uid, defId: a.defId, primary: isPrimary(a) });
   // Support defeat trigger: data-driven, exactly once per actor (ledger survives save/reload).
   const od = getEnemyDef(a.defId).onDefeat;
@@ -504,10 +507,17 @@ export function checkDeath(ctx, a) {
 /** Phase transitions after any HP loss: exactly once, only for living actors; intent is re-planned. */
 function afterDamaged(ctx, a) {
   if (!a || a.kind !== 'enemy' || !a.alive || ctx.combat.status !== 'active') return;
-  const next = checkPhase(ctx, a);
-  if (!next) return;
-  if (next.onEnter) resolveEffects(ctx, next.onEnter, { id: a.uid, side: 'enemy' });
-  if (!a.alive || ctx.combat.status !== 'active') return;
+  // A single big hit can cross several thresholds: every crossed phase is entered once, in order
+  // (deterministic, each onEnter exactly once), then the intent is re-planned for the final phase.
+  let any = false;
+  for (let guard = 0; guard < 8; guard++) {
+    const next = checkPhase(ctx, a);
+    if (!next) break;
+    any = true;
+    if (next.onEnter) resolveEffects(ctx, next.onEnter, { id: a.uid, side: 'enemy' });
+    if (!a.alive || ctx.combat.status !== 'active') return;
+  }
+  if (!any) return;
   const old = a.intent?.moveId;
   planIntent(ctx, a, { tick: false });
   emit(ctx, 'intent:revalidated', { enemy: a.uid, from: old, to: a.intent.moveId, reason: 'phase' });
@@ -554,6 +564,7 @@ export function afterMechTransition(ctx, enemy) {
     if (m.type === 'clearFlag' && enemy.flags?.[m.flag]) { delete enemy.flags[m.flag]; emit(ctx, 'flag:cleared', { actor: enemy.uid, flag: m.flag, reason: 'mechanism' }); enemy.intentStale = true; }
   }
   if (enemy.resources && Object.keys(enemy.resources).length) clampResources(ctx, enemy);
+  cancelDisabledEntries(ctx, enemy);
   // Intent revalidation: a disabled move (or an interrupted prepared move) is replaced now.
   const stale = enemy.intentStale; delete enemy.intentStale;
   if (enemy.alive && enemy.intent && (isMoveDisabled(enemy, enemy.intent.moveId) || (stale && !condHolds(ctx, enemy, ruleWhen(enemy))))) {

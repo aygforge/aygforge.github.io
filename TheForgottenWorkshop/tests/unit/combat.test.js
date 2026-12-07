@@ -223,8 +223,11 @@ describe('combat engine — Tailor vs Storage Halls', () => {
     }
     // Phase 04 contract change: the library grew from 7 to the full 16 normal templates (+ elite + boss).
     // Still asserted: 1–3 primary actors per normal encounter, and every size class is present.
+    // Phase 07: a second biome (Assembly Floor, 20 normal templates) joins the 16 Storage Halls ones.
     const normal = [...ENCOUNTERS.values()].filter((e) => e.context === 'normal');
-    expect(normal.length).toBe(16);
+    expect(normal.filter((e) => e.biome === 'storage_halls').length).toBe(16);
+    expect(normal.filter((e) => e.biome === 'assembly_floor').length).toBe(20);
+    expect(normal.length).toBe(36);
     expect(normal.every((e) => e.enemies.length >= 1 && e.enemies.length <= 3)).toBe(true);
     expect(new Set(normal.map((e) => e.enemies.length))).toEqual(new Set([1, 2, 3]));
   });

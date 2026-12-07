@@ -76,7 +76,39 @@
     "combat": "mus_storage_combat",
     "ambience": "amb_storage_halls",
     "elite": "mus_storage_elite",
-    "boss": "mus_storage_boss"
+    "boss": "mus_storage_boss",
+    "footsteps": "step_wood",
+    "bossEmitter": {
+      "sound": "keeper_bell",
+      "interval": [
+        3.5,
+        6
+      ],
+      "gain": 1.1
+    }
   },
-  "decorSet": "storage_halls_decor"
+  "decorSet": "storage_halls_decor",
+  "theme": "Dusty toy storage halls: shelves, crates, fabric rolls, forgotten plush toys, lantern light.",
+  "playable": true,
+  "bossGate": {
+    "opensOn": "anyElite",
+    "note": "Defeating the Toy Captain opens the Keeper gate."
+  },
+  "surfaces": {
+    "floor": "tex_floor",
+    "wall": "tex_wall",
+    "ceiling": "tex_ceiling",
+    "trim": "tex_trim",
+    "door": "tex_door",
+    "metal": "tex_metal",
+    "crate": "tex_crate"
+  },
+  "enemySet": "storage_halls",
+  "eventSet": "storage_halls",
+  "cacheTable": "storage_halls_cache",
+  "completion": {
+    "flag": "storage_halls_complete",
+    "next": "assembly_floor"
+  },
+  "next": "assembly_floor"
 }

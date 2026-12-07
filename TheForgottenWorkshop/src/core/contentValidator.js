@@ -2,7 +2,8 @@
 // Checks: ID uniqueness, schema fields, cross references (art, loc keys, room kinds), counts.
 import { CONTENT } from './contentRegistry.js';
 import { CATALOGS } from '../localization/i18n.js';
-import { ATLAS_SPRITES } from '../../assets/generators/props.js';
+import { ATLAS_SPRITES, PROP_ATLAS_SPRITES } from '../../assets/generators/props.js';
+import { AF_PROP_SPRITES } from '../../assets/generators/propsAssembly.js';
 import { SURFACE_GENERATORS } from '../../assets/generators/textures.js';
 import { ENEMY_SPRITES } from '../../assets/generators/enemies.js';
 import { CARD_ART_IDS } from '../../assets/generators/cardArt.js';
@@ -23,13 +24,18 @@ import { WORKSHOP_ICON_IDS } from '../../assets/generators/workshopIcons.js';
 import { BLUEPRINTS, RECIPES, PRODUCTS, MODULE_CONVERSION, WORKSHOP_RULES, EFFECT_KINDS, CATEGORIES, contentCounts } from '../workshop/workshopData.js';
 const MOD_TYPES = MODIFIER_TYPES;
 
-const BUILDERS = new Set(['sconce', 'shelf', 'crates', 'fabricRolls', 'cutout', 'painting', 'barrel', 'blocks', 'cobweb', 'bunting', 'hanging', 'chest', 'workbench']);
+const BUILDERS = new Set(['sconce', 'shelf', 'crates', 'fabricRolls', 'cutout', 'painting', 'barrel', 'blocks', 'cobweb', 'bunting', 'hanging', 'chest', 'workbench',
+  // Phase 07 Assembly Floor 3D builders
+  'conveyor', 'assemblyTable', 'pipes', 'valve', 'boiler', 'gearbox', 'gearSpin']);
+// Phase 07: condition keys understood by actorRules.evalActorCond (AI rules + conditional moves)
+const ACTOR_CONDS = new Set(['hpPctLte', 'phase', 'flag', 'notFlag', 'turnModulo', 'resourceAtMax', 'resourceGte', 'supportsBelowCap', 'canSummon', 'alliesAlive', 'allyOfDef', 'selfMechanismImpaired',
+  'alliesMechanismImpaired', 'mechanismState', 'playerBlockGte', 'playerHpPctLte', 'turnGte', 'allyHpPctLte', 'otherEnemiesAlive', 'queueLacks', 'queueBelowCap']);
 const ANCHORS = new Set(['wall', 'wallHigh', 'corner', 'ceiling', 'ceilingCorner']);
 
 export function validateContent() {
   const errors = [];
   const warnings = [];
-  const art = new Set([...ATLAS_SPRITES.map(([id]) => id), ...Object.keys(SURFACE_GENERATORS), ...ENEMY_SPRITES.map(([id]) => id), ...CARD_ART_IDS, ...CHARACTER_ART_IDS]);
+  const art = new Set([...ATLAS_SPRITES.map(([id]) => id), ...AF_PROP_SPRITES.map(([id]) => id), ...Object.keys(SURFACE_GENERATORS), ...ENEMY_SPRITES.map(([id]) => id), ...CARD_ART_IDS, ...CHARACTER_ART_IDS]);
   const locKey = (k, where) => { for (const lang of Object.keys(CATALOGS)) if (!(k in CATALOGS[lang])) errors.push(`missing loc key ${k} [${lang}] (${where})`); };
   const ids = new Set();
   const uniq = (id, where) => { if (ids.has(id)) errors.push(`duplicate id ${id} (${where})`); ids.add(id); };
@@ -66,6 +72,9 @@ export function validateContent() {
       if (!ANCHORS.has(d.anchor)) errors.push(`decor ${d.id} unknown anchor ${d.anchor}`);
       if (!(d.weight > 0)) errors.push(`decor ${d.id} weight`);
       for (const a of d.art) if (!art.has(a)) errors.push(`decor ${d.id} art ${a} missing`);
+      // Phase 07: a biome's decor sprites must live in THAT biome's prop atlas (one atlas resident per biome)
+      const resident = new Set((PROP_ATLAS_SPRITES[b.id] || []).map(([id]) => id));
+      for (const a of d.art) if (!a.startsWith('tex_') && !resident.has(a)) errors.push(`decor ${d.id} art ${a} not in the ${b.id} prop atlas`);
       locKey(d.locName, `decor ${d.id}`);
     }
     if (ds.decor.length !== ds.declaredCount) errors.push(`decor count ${ds.decor.length} != declaredCount ${ds.declaredCount}`);
@@ -105,7 +114,7 @@ export function validateContent() {
   // cards
   const OPS = new Set(['damage', 'block', 'gainThread', 'spendThread', 'draw', 'gainEnergy', 'heal', 'loseHp', 'applyStatus', 'summon', 'repairHelper', 'helperAct', 'addCard', 'if', 'disrupt', 'salvage', 'restoreMechanism', 'discard', 'drawNextTurn', 'energyNextTurn', 'costModify',
     'reduceBlock', 'summonSupport', 'commandAllies', 'gainResource', 'spendResource', 'setFlag', 'clearFlag', 'interceptor', 'ifActor',
-    'gainRes', 'spendRes', 'program', 'triggerProgram', 'advanceProgram', 'cancelProgram', 'repairMechanism', 'jamMechanism', 'markEnemy', 'clearMarks', 'blockHelper']);
+    'gainRes', 'spendRes', 'program', 'triggerProgram', 'advanceProgram', 'cancelProgram', 'repairMechanism', 'jamMechanism', 'markEnemy', 'clearMarks', 'blockHelper', 'enqueue']);
   // Phase 06.1: legacy part ops / targets must be gone from every data layer.
   const LEGACY_OPS = new Set(['dismantle', 'exposePart', 'loosenPart', 'securePart', 'repairPart', 'markPart']);
   const ALL_HELPERS = Object.assign({}, ...Object.values(CONTENT.characters).map((ch) => ch.helpers || {}));
@@ -169,6 +178,21 @@ export function validateContent() {
     for (const m of e.moves) { checkEffects(m.effects, `enemy ${e.id}.${m.id}`); locKey(`move.${m.id}`, `enemy ${e.id}`); }
     const ids = e.moves.map((m) => m.id);
     if (!e.ai.fallback || !ids.includes(e.ai.fallback)) errors.push(`enemy ${e.id} ai fallback missing`);
+    for (const f of Object.values(e.ai.phaseFallback || {})) if (!ids.includes(f)) errors.push(`enemy ${e.id} phase fallback ${f}`);
+    // Phase 07: condition vocabulary + Production Queue integrity
+    const conds = [...e.moves.flatMap((m) => m.when || []), ...(e.ai.rules || []).flatMap((r) => r.when || []), ...Object.values(e.ai.phases || {}).flat().flatMap((r) => r.when || []), ...(e.phases || []).map((p) => p.when)];
+    for (const c of conds) for (const k of Object.keys(c || {})) if (!ACTOR_CONDS.has(k)) errors.push(`enemy ${e.id}: unknown condition ${k}`);
+    for (const r of [...(e.ai.rules || []), ...Object.values(e.ai.phases || {}).flat()]) if (!ids.includes(r.move)) errors.push(`enemy ${e.id}: ai rule move ${r.move}`);
+    const queued = e.moves.filter((m) => m.queued).map((m) => m.id);
+    for (const m of e.moves) for (const f of m.effects) if (f.op === 'enqueue') {
+      if (!queued.includes(f.move)) errors.push(`enemy ${e.id}.${m.id}: enqueue target ${f.move} is not a queued move`);
+      if (!(e.queue?.cap >= 1 && e.queue.cap <= 2)) errors.push(`enemy ${e.id}: queue cap must be 1-2`);
+      if (!(f.countdown >= 1 && f.countdown <= 3)) errors.push(`enemy ${e.id}.${m.id}: queue countdown must be 1-3 (short, visible)`);
+    }
+    for (const q of queued) {
+      if ([...(e.ai.rules || []), ...Object.values(e.ai.phases || {}).flat()].some((r) => r.move === q) || e.ai.fallback === q) errors.push(`enemy ${e.id}: queued move ${q} must never be AI-picked`);
+      if (!e.moves.some((m) => m.effects.some((f) => f.op === 'enqueue' && f.move === q))) errors.push(`enemy ${e.id}: queued move ${q} is never scheduled`);
+    }
     // Phase 06.1 mechanisms: normal 1, elite 2, boss 3-4, supports none. Stable ids, layers, behaviour change.
     const want = { normal: [1, 1], elite: [2, 2], boss: [3, 4], support: [0, 0] }[e.role] || [0, 4];
     const ms = e.mechanisms || [];
@@ -187,7 +211,8 @@ export function validateContent() {
         for (const md of m[st] || []) {
           if (!MOD_TYPES.includes(md.type)) errors.push(`mech ${m.id} modifier ${md.type}`);
           if (md.move && !ids.includes(md.move)) errors.push(`mech ${m.id} modifier move ${md.move}`);
-          if (md.type === 'disableMove' && md.move === e.ai.fallback) errors.push(`mech ${m.id} disables the fallback move`);
+          if (md.type === 'disableMove' && (md.move === e.ai.fallback || Object.values(e.ai.phaseFallback || {}).includes(md.move))) errors.push(`mech ${m.id} disables a fallback move`);
+          if (md.type === 'queueHold' && !queued.includes(md.move)) errors.push(`mech ${m.id} queueHold on non-queued move ${md.move}`);
           // Phase 06.1 regression guard: a cooldown set by a mechanism state must be longer than the move's own cooldown (else it changes nothing)
           if (md.type === 'cooldownSet') { const mv = e.moves.find((x) => x.id === md.move); if (!(md.value > (mv?.cooldown || 0))) errors.push(`mech ${m.id} cooldownSet ${md.value} does not exceed ${md.move} cooldown ${mv?.cooldown || 0}`); }
         }
@@ -216,13 +241,22 @@ export function validateContent() {
     for (const k of ['weight', 'difficulty', 'staging', 'context']) if (enc[k] === undefined) errors.push(`encounter ${enc.id} missing ${k}`);
     locKey(`encounter.${enc.id}.name`, `encounter ${enc.id}`);
   }
-  const normals = [...ENCOUNTERS.values()].filter((e) => e.context === 'normal');
-  const byTier = (t) => normals.filter((e) => e.tier === t).length;
-  if (normals.length !== 16) errors.push(`expected 16 normal encounters, got ${normals.length}`);
-  if (byTier('early') !== 5 || byTier('mid') !== 6 || byTier('late') !== 5) errors.push('normal encounter tiers must be 5/6/5');
-  const sig = normals.map((e) => [...e.enemies].sort().join('+'));
-  if (new Set(sig).size !== sig.length) errors.push('two normal encounters differ only by enemy order');
-  if ([...ENEMY_DEFS.values()].filter((e) => e.role === 'normal').length !== 8) errors.push('Storage Halls needs 8 normal enemies');
+  // Phase 07: per-biome content targets (Storage Halls unchanged; Assembly Floor 20 encounters 6/8/6, 10 normals)
+  const BIOME_TARGETS = { storage_halls: { normals: 8, enc: 16, tiers: [5, 6, 5], elites: 1, bosses: 1, supports: 4 }, assembly_floor: { normals: 10, enc: 20, tiers: [6, 8, 6], elites: 2, bosses: 1, supports: 4 } };
+  for (const [biome, tg] of Object.entries(BIOME_TARGETS)) {
+    const normals = [...ENCOUNTERS.values()].filter((e) => e.context === 'normal' && e.biome === biome);
+    const byTier = (t) => normals.filter((e) => e.tier === t).length;
+    if (normals.length !== tg.enc) errors.push(`${biome}: expected ${tg.enc} normal encounters, got ${normals.length}`);
+    if (byTier('early') !== tg.tiers[0] || byTier('mid') !== tg.tiers[1] || byTier('late') !== tg.tiers[2]) errors.push(`${biome}: normal encounter tiers must be ${tg.tiers.join('/')}`);
+    const sig = normals.map((e) => [...e.enemies].sort().join('+'));
+    if (new Set(sig).size !== sig.length) errors.push(`${biome}: two normal encounters differ only by enemy order`);
+    const defs = [...ENEMY_DEFS.values()].filter((e) => e.biome === biome);
+    for (const [role, n] of [['normal', tg.normals], ['elite', tg.elites], ['boss', tg.bosses], ['support', tg.supports]]) if (defs.filter((e) => e.role === role).length !== n) errors.push(`${biome} needs ${n} ${role} enemies`);
+    for (const enc of ENCOUNTERS.values()) if (enc.biome === biome) for (const id of enc.enemies) if (ENEMY_DEFS.get(id)?.biome !== biome) errors.push(`encounter ${enc.id} uses ${id} from another biome`);
+    // every normal enemy of the biome appears in at least one of its encounters
+    for (const d of defs.filter((x) => x.role === 'normal')) if (!normals.some((e) => e.enemies.includes(d.id))) errors.push(`${biome}: enemy ${d.id} is in no encounter`);
+    for (const ctx of ['elite', 'boss']) if (![...ENCOUNTERS.values()].some((e) => e.biome === biome && e.context === ctx)) errors.push(`${biome}: missing ${ctx} encounter`);
+  }
   if (![...ENCOUNTERS.values()].some((e) => e.context === 'elite') || ![...ENCOUNTERS.values()].some((e) => e.context === 'boss')) errors.push('missing elite/boss encounter');
   for (const tier of ['early', 'mid', 'late']) if (![...ENCOUNTERS.values()].some((e) => e.tier === tier)) errors.push(`no ${tier} encounter`);
   for (const s of STATUS_DEFS.values()) { locKey(s.locName, `status ${s.id}`); locKey(s.locDesc, `status ${s.id}`); }
@@ -245,7 +279,9 @@ export function validateContent() {
     roomKinds: Object.keys(CONTENT.roomKinds).length,
     biomes: Object.keys(CONTENT.biomes).length,
     decorStorageHalls: CONTENT.decorSets.storage_halls_decor.decor.length,
+    decorAssemblyFloor: CONTENT.decorSets.assembly_floor_decor.decor.length,
     atlasSprites: ATLAS_SPRITES.length,
+    atlasSpritesAssemblyFloor: PROP_ATLAS_SPRITES.assembly_floor.length,
     surfaceTextures: Object.keys(SURFACE_GENERATORS).length,
     locKeys: Object.keys(CATALOGS.en).length,
     characters: Object.keys(CONTENT.characters).length,

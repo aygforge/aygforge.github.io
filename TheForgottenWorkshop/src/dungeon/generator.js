@@ -228,12 +228,20 @@ function buildTopology(rng, def, seed, attempt) {
   const q = def.quota;
   const isDead = (r) => degreeOf(r) === 1;
   const combatCount = rng.int(q.combat.min, q.combat.max);
-  choose('elite', rng.int(q.elite.min, q.elite.max), (r) => (r.depthRatio > 0.55 && r.depthRatio < 0.95 ? 3 : 0.2) * (r.main ? 1.5 : 1));
+  const eliteCount = rng.int(q.elite.min, q.elite.max);
+  const eliteScore = (r) => (r.depthRatio > 0.55 && r.depthRatio < 0.95 ? 3 : 0.2) * (r.main ? 1.5 : 1);
+  if (def.guide?.optionalEliteSide) {
+    // Phase 07: the first (objective) elite sits on/next to the main path; extra elites are optional
+    // side challenges (any defeated elite opens the boss gate, so no route choice can soft-lock).
+    choose('elite', 1, (r) => eliteScore(r) * (r.side <= 1 ? 2 : 0.3), 'objective');
+    choose('elite', eliteCount - 1, (r) => (r.depthRatio > 0.35 && r.depthRatio < 0.9 ? 3 : 0.2) * (r.main ? 0.3 : 1.5), 'optional');
+  } else choose('elite', eliteCount, eliteScore);
   choose('safe', 1, (r) => (r.depthRatio > 0.6 ? 2.5 : 0.3) * (isDead(r) ? 2 : 1));
   choose('safe', q.safe.min - 1, (r) => (r.depthRatio > 0.25 && r.depthRatio < 0.7 ? 2 : 0.4) * (isDead(r) ? 2 : 1));
   // early Workshop: shallow, on or right next to the main path
   choose('workshop', 1, (r) => (r.depthRatio >= 0.12 && r.depthRatio <= GUIDE.workshopMax ? 3 : 0.05) * (r.side <= 1 ? 2 : 0.5));
-  choose('workshop', q.workshop.min - 1, (r) => (r.depthRatio >= 0.5 ? 2 : 0.4));
+  const lastWs = def.guide?.lastWorkshopMin ?? 0.5; // Phase 07: a late Workshop before the elite/boss
+  choose('workshop', q.workshop.min - 1, (r) => (r.depthRatio >= lastWs ? 2 : 0.4) * (def.guide?.lastWorkshopMin && r.side <= 1 ? 1.5 : 1));
   // side rooms reward short branches (dead ends near the main path first: a branch leads somewhere)
   choose('cache', rng.int(q.cache.min, q.cache.max), (r) => (isDead(r) ? 3 : 1) * (r.main ? 0.6 : 1) * near(r));
   choose('event', rng.int(q.event.min, q.event.max), (r) => (isDead(r) ? 2.5 : 1) * (r.main ? 0.7 : 1) * near(r));
@@ -260,6 +268,8 @@ function buildTopology(rng, def, seed, attempt) {
     .sort((a, b) => a.y - b.y || a.x - b.x);
 
   const gateDir = DIRS.findIndex((v) => approach.x + v.dx === boss.x && approach.y + v.dy === boss.y);
+  const pre = def.idPrefix || '';
+  for (const r of roomList) r.id = roomIdOf(r.x, r.y, pre);
   return {
     version: GENERATOR_VERSION,
     seed,
@@ -268,11 +278,12 @@ function buildTopology(rng, def, seed, attempt) {
     width: W,
     height: H,
     rooms: roomList,
-    entrance: roomIdOf(entrance.x, entrance.y),
+    ...(pre ? { idPrefix: pre } : {}),
+    entrance: roomIdOf(entrance.x, entrance.y, pre),
     entranceFacing: 0,
-    boss: roomIdOf(boss.x, boss.y),
-    bossApproach: roomIdOf(approach.x, approach.y),
-    gates: [{ id: 'gate_boss', from: roomIdOf(approach.x, approach.y), to: roomIdOf(boss.x, boss.y), dir: gateDir, state: 'sealed', opensInPhase: 4 }],
+    boss: roomIdOf(boss.x, boss.y, pre),
+    bossApproach: roomIdOf(approach.x, approach.y, pre),
+    gates: [{ id: 'gate_boss', from: roomIdOf(approach.x, approach.y, pre), to: roomIdOf(boss.x, boss.y, pre), dir: gateDir, state: 'sealed', opensInPhase: 4 }],
     loopsAdded,
   };
 }
@@ -399,7 +410,7 @@ export function validateTopology(topo, def) {
       if (n < q.min || n > q.max) errors.push(`quota ${kind}=${n} not in ${q.min}..${q.max}`);
     }
     if ((stats.kinds.entrance || 0) !== 1) errors.push('entrance count');
-    errors.push(...guideErrors(topo));
+    errors.push(...guideErrors(topo, def));
   }
   return { ok: errors.length === 0, errors };
 }
@@ -423,13 +434,18 @@ export function guideStats(topo) {
     firstCombatTier: combats[0]?.tier || null,
     lateInOpening: combats.filter((r) => r.tier === 'late' && ratio(r) < 0.5).length,
     firstWorkshopRatio: workshops.length ? +ratio(workshops[0]).toFixed(2) : null,
+    lastWorkshopRatio: workshops.length ? +ratio(workshops[workshops.length - 1]).toFixed(2) : null,
+    elites: topo.rooms.filter((r) => r.kind === 'elite').length,
+    eliteOnRoute: topo.rooms.filter((r) => r.kind === 'elite' && r.main).length,
     fightsBeforeWorkshop, emptyDeadEnds, tierOk,
     tiers: { early: combats.filter((r) => r.tier === 'early').length, mid: combats.filter((r) => r.tier === 'mid').length, late: combats.filter((r) => r.tier === 'late').length },
   };
 }
-function guideErrors(topo) {
+function guideErrors(topo, def = null) {
   const g = guideStats(topo);
   const e = [];
+  // Phase 07 (biome data guide): a late Workshop as the last preparation before the elite/boss.
+  if (def?.guide?.lastWorkshopMin && !(g.lastWorkshopRatio >= def.guide.lastWorkshopMin)) e.push(`no late Workshop (${g.lastWorkshopRatio})`);
   if (!g.tierOk) e.push('combat tier not derived from distance');
   if (g.firstCombatTier && g.firstCombatTier !== 'early') e.push('first fight is not early tier');
   if (g.lateInOpening) e.push('late fight in the opening');
@@ -459,6 +475,7 @@ export function packTopology(topo) {
     attempt: topo.attempt,
     width: topo.width,
     height: topo.height,
+    ...(topo.idPrefix ? { idPrefix: topo.idPrefix } : {}),
     entrance: topo.entrance,
     entranceFacing: topo.entranceFacing,
     boss: topo.boss,
@@ -478,13 +495,14 @@ export function unpackTopology(p) {
     attempt: p.attempt,
     width: p.width,
     height: p.height,
+    ...(p.idPrefix ? { idPrefix: p.idPrefix } : {}),
     entrance: p.entrance,
     entranceFacing: p.entranceFacing,
     boss: p.boss,
     bossApproach: p.bossApproach,
     gates: p.gates.map((g) => ({ ...g })),
     rooms: p.rooms.map(([x, y, mask, kind, tier, depth, main]) => ({
-      id: roomIdOf(x, y), x, y, edges: maskToEdges(mask), kind, ...(tier ? { tier } : {}), depth, main: !!main,
+      id: roomIdOf(x, y, p.idPrefix || ''), x, y, edges: maskToEdges(mask), kind, ...(tier ? { tier } : {}), depth, main: !!main,
     })),
     loopsAdded: p.loopsAdded,
   };

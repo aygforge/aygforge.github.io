@@ -12,6 +12,7 @@ import { planIntent, intentPreview } from './enemyAI.js';
 import { createEnemyActor, moveCooldown, ensureActorState } from './actorRules.js';
 import { effectiveMoveEffects, selectMechanism, salvageCap } from '../salvage/mechanismRules.js';
 import { getStatusDef } from './statusRules.js';
+import { tickQueue } from './productionQueue.js';
 import { equipmentAtCombatStart, emptyMods } from '../workshop/equipmentRules.js';
 import { beltUse, consumeBeltItem } from '../workshop/workshopService.js';
 
@@ -290,6 +291,8 @@ function runEnemyTurn(ctx) {
     resolveEffects(ctx, effectiveMoveEffects(e, move), { id: uid, side: 'enemy' });
     e.history.push(move.id);
     if (e.history.length > 6) e.history.shift();
+    // Production Queue (Phase 07): pending jobs count down after the owner's own action.
+    if (e.queue?.length && e.alive && c.status === 'active') tickQueue(ctx, e, resolveEffects);
     // Disruptions affect exactly the enemy's next N actions, then wear off (boss: Guarded window).
     if (e.alive && c.status === 'active') tickMechanisms(ctx, e);
   }

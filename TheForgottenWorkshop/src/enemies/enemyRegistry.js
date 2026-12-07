@@ -1,8 +1,9 @@
 // Enemy + encounter registry and deterministic encounter binding per combat room.
 import storageHalls from '../../data/enemies/storage_halls.json';
+import assemblyFloor from '../../data/enemies/assembly_floor.json';
 import { Rng, deriveSeed } from '../core/rng.js';
 
-const SETS = [storageHalls];
+const SETS = [storageHalls, assemblyFloor];
 export const BIOME_REWARDS = Object.fromEntries(SETS.map((s) => [s.biome, s.rewards || {}]));
 export const ENEMY_DEFS = new Map();
 export const ENCOUNTERS = new Map();
@@ -32,6 +33,12 @@ export function bindEncounter(seed, biome, room) {
   const context = room.kind === 'elite' ? 'elite' : room.kind === 'boss' ? 'boss' : 'normal';
   const pool = [...ENCOUNTERS.values()].filter((e) => e.biome === biome && (context === 'normal' ? e.context === 'normal' && e.tier === (room.tier || 'early') : e.context === context));
   if (!pool.length) throw new Error(`No encounter for ${biome}/${context}/${room.tier}`);
+  // Phase 07: biomes with several elites give the objective elite and the optional side elite
+  // DIFFERENT encounters (one deterministic permutation per run+biome; hidden seed).
+  if (context === 'elite' && pool.length > 1 && (room.tier === 'objective' || room.tier === 'optional')) {
+    const perm = new Rng(deriveSeed(seed, 'elite', biome)).shuffle([...pool].sort((a, b) => (a.id < b.id ? -1 : 1)));
+    return perm[room.tier === 'objective' ? 0 : 1];
+  }
   const rng = new Rng(deriveSeed(seed, 'encounter', biome, room.x, room.y));
   return rng.weighted(pool, (e) => e.weight || 1);
 }

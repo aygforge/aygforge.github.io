@@ -1,0 +1,7 @@
+{
+  "note": "Phase 07: metadata only. These biomes are NOT playable in this build (no generator data, no content). Progression HUD shows 1/4 .. 2/4.",
+  "biomes": [
+    { "id": "prototype_wing", "index": 3, "locName": "biome.prototype_wing.name", "playable": false, "plannedPhase": 8, "next": "making_room" },
+    { "id": "making_room", "index": 4, "locName": "biome.making_room.name", "playable": false, "plannedPhase": 9, "next": null }
+  ]
+}

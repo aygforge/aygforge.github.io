@@ -33,8 +33,10 @@ function remapUV(geom, u0, u1, v0, v1) {
 }
 
 export class WorldBuilder {
-  constructor({ assets, decorSet, roomKinds, profile }) {
+  constructor({ assets, decorSet, roomKinds, profile, biome = null }) {
     this.assets = assets;
+    this.biome = biome;
+    this.style = biome?.worldStyle || {};
     this.decorSet = decorSet;
     this.roomKinds = roomKinds;
     this.profile = profile;
@@ -43,21 +45,25 @@ export class WorldBuilder {
 
   #makeMaterials() {
     const a = this.assets;
+    const sf = { floor: 'tex_floor', wall: 'tex_wall', ceiling: 'tex_ceiling', trim: 'tex_trim', door: 'tex_door', metal: 'tex_metal', crate: 'tex_crate', ...(this.biome?.surfaces || {}) };
     const lam = (map, extra = {}) => new THREE.MeshLambertMaterial({ map, vertexColors: true, ...extra });
-    return {
-      floor: lam(a.tex('tex_floor')),
-      wall: lam(a.tex('tex_wall')),
-      ceiling: lam(a.tex('tex_ceiling')),
-      trim: lam(a.tex('tex_trim')),
-      crate: lam(a.tex('tex_crate')),
+    const mats = {
+      floor: lam(a.tex(sf.floor)),
+      wall: lam(a.tex(sf.wall)),
+      ceiling: lam(a.tex(sf.ceiling)),
+      trim: lam(a.tex(sf.trim)),
+      crate: lam(a.tex(sf.crate)),
       fabric: lam(a.tex('tex_fabric'), { side: THREE.DoubleSide }),
       blocks: lam(a.tex('tex_blocks')),
-      door: lam(a.tex('tex_door')),
-      metal: lam(a.tex('tex_metal')),
+      door: lam(a.tex(sf.door)),
+      metal: lam(a.tex(sf.metal)),
       cutout: lam(a.atlas.texture, { alphaTest: 0.5, side: THREE.DoubleSide }),
       unlit: new THREE.MeshBasicMaterial({ map: a.atlas.texture, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true, fog: true }),
       glow: new THREE.MeshBasicMaterial({ map: a.atlas.texture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexColors: true, fog: true }),
     };
+    // Phase 07: optional second wall surface (Assembly Floor pipe walls) for variety
+    if (sf.pipe) mats.wallAlt = lam(a.tex(sf.pipe));
+    return mats;
   }
 
   /**
@@ -73,6 +79,8 @@ export class WorldBuilder {
     this.cornerPosts = new Set();
     this.bindings = {};
     this.gateMeshes = [];
+    this.animated = [];
+    this.animGroup = new THREE.Group();
     for (const room of topo.rooms) {
       const binding = bindRoom(topo.seed, topo.biome, room, this.decorSet);
       this.bindings[room.id] = binding;
@@ -103,8 +111,9 @@ export class WorldBuilder {
       tris += (merged.index ? merged.index.count : merged.attributes.position.count) / 3;
     }
     for (const gm of this.gateMeshes) group.add(gm);
+    if (this.animGroup.children.length) group.add(this.animGroup);
     const gates = new Map(this.gateMeshes.map((g) => [g.userData.gateId, g]));
-    const stats = { meshes: meshes + this.gateMeshes.length * 2, triangles: Math.round(tris), tiles: topo.rooms.length, lights: this.lightAnchors.length, buildMs: Math.round(performance.now() - t0) };
+    const stats = { meshes: meshes + this.gateMeshes.length * 2 + this.animGroup.children.length, animated: this.animated.length, triangles: Math.round(tris), tiles: topo.rooms.length, lights: this.lightAnchors.length, buildMs: Math.round(performance.now() - t0) };
     this.buckets = null;
     return {
       group,
@@ -112,7 +121,8 @@ export class WorldBuilder {
       stats,
       bindings: this.bindings,
       gates,
-      dispose: () => group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }),
+      animated: this.animated,
+      dispose: () => group.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.userData.ownMaterial) o.material.dispose(); } }),
     };
   }
 
@@ -169,9 +179,10 @@ export class WorldBuilder {
     const ao = this.#aoFor(room);
     const v = binding.variant;
     const special = room.kind !== 'corridor';
+    const WT = this.style.wallTints || WALL_TINTS, FT = this.style.floorTints || FLOOR_TINTS;
     // Floor (subdivided for vertex AO)
     const floor = new THREE.PlaneGeometry(T, T, 6, 6);
-    this.#add(room, 'floor', floor, this.#m(c.clone(), (room.x + room.y) % 2 ? Math.PI / 2 : 0, 1, -Math.PI / 2), FLOOR_TINTS[v.floorTint], ao);
+    this.#add(room, 'floor', floor, this.#m(c.clone(), (room.x + room.y) % 2 ? Math.PI / 2 : 0, 1, -Math.PI / 2), FT[v.floorTint], ao);
     // Ceiling
     const ceil = new THREE.PlaneGeometry(T, T, 2, 2);
     this.#add(room, 'ceiling', ceil, this.#m(new THREE.Vector3(c.x, H, c.z), 0, 1, Math.PI / 2), '#d8ccc0', ao);
@@ -183,7 +194,8 @@ export class WorldBuilder {
       if (room.edges[d]) continue;
       const dv = dirVec(d);
       const wp = c.clone().addScaledVector(dv, T / 2);
-      this.#add(room, 'wall', wallGeo, this.#m(new THREE.Vector3(wp.x, H / 2, wp.z), yawOf(d)), WALL_TINTS[v.wallTint], ao);
+      const wmat = this.materials.wallAlt && (room.x * 3 + room.y * 5 + d) % 4 === 0 ? 'wallAlt' : 'wall';
+      this.#add(room, wmat, wallGeo, this.#m(new THREE.Vector3(wp.x, H / 2, wp.z), yawOf(d)), WT[v.wallTint], ao);
       this.#add(room, 'trim', base, this.#m(new THREE.Vector3(wp.x - dv.x * 0.03, 0.09, wp.z - dv.z * 0.03), yawOf(d)), '#c8b8a8');
       this.#add(room, 'trim', crown, this.#m(new THREE.Vector3(wp.x - dv.x * 0.05, H - 0.07, wp.z - dv.z * 0.05), yawOf(d)), '#a89888');
       // corner posts at both wall ends (deduplicated in global corner space)
@@ -199,12 +211,14 @@ export class WorldBuilder {
     // Ceiling beam across the tile
     const axis = v.beam ? 0 : Math.PI / 2;
     this.#add(room, 'trim', new THREE.BoxGeometry(T, 0.24, 0.28), this.#m(new THREE.Vector3(c.x, H - 0.12, c.z), axis), '#d8c8b8');
-    // Rug for special rooms
-    if (special && room.kind !== 'boss') {
+    // Rug for special rooms (Assembly Floor: a riveted brass floor plate instead of a rug)
+    if (special && room.kind !== 'boss' && this.style.floorPlate) {
+      this.#add(room, 'metal', new THREE.BoxGeometry(2.2, 0.03, 1.5), this.#m(new THREE.Vector3(c.x, 0.015, c.z), (room.x * 7 + room.y) % 2 ? 0 : Math.PI / 2), room.kind === 'workshop' ? '#ffe0a0' : room.kind === 'safe' ? '#c8e0c0' : '#c8b8a0');
+    } else if (special && room.kind !== 'boss') {
       const rug = remapUV(new THREE.PlaneGeometry(2.2, 1.5), ...(room.kind === 'safe' ? [0, 0.5, 0.5, 1] : room.kind === 'workshop' ? [0.5, 1, 0, 0.5] : [0, 0.5, 0, 0.5]));
       this.#add(room, 'fabric', rug, this.#m(new THREE.Vector3(c.x, 0.012, c.z), (room.x * 7 + room.y) % 2 ? 0 : Math.PI / 2, 1, -Math.PI / 2), '#b8a8a0');
     }
-    if (room.kind === 'boss') this.#buildBossChamber(room, c);
+    if (room.kind === 'boss') (this.style.bossArena === 'assembly' ? this.#buildForemanFloor(room, c) : this.#buildBossChamber(room, c));
     for (const p of binding.decor) this.#placeDecor(room, c, p);
   }
 
@@ -267,7 +281,7 @@ export class WorldBuilder {
     switch (p.builder) {
       case 'sconce': {
         const s = p.high ? 0 : along;
-        this.#sprite(room, 'sconce_lantern', 0.62, 0.62, at(0.04, 2.0, s), yaw, 'unlit');
+        this.#sprite(room, p.art[1] || 'sconce_lantern', 0.62, 0.62, at(0.04, 2.0, s), yaw, 'unlit');
         const glowPos = at(0.22, 2.08, s);
         if (this.profile.glow) {
           const gr = this.assets.rect('lantern_glow');
@@ -346,9 +360,106 @@ export class WorldBuilder {
         this.#sprite(room, 'shelf_jars', 1.1, 1.1, at(0.6, 0.91 + 0.55 - 0.09, -0.35), yaw);
         break;
       }
+      // ---------------------------------------------------------- Phase 07 Assembly Floor builders
+      case 'conveyor': {
+        const def = this.#decorDef(p.decorId);
+        const broken = def?.variant === 'broken';
+        const len = 2.4, y = 0.72;
+        const base = at(0.5, y);
+        const tilt = broken ? 0.12 : 0;
+        this.#add(room, 'trim', new THREE.BoxGeometry(len, 0.12, 0.62), this.#m(base, yaw, 1, 0, tilt), '#ffffff');
+        for (const sx of [-1.05, 1.05]) for (const sz of [-0.24, 0.24]) this.#add(room, 'metal', new THREE.BoxGeometry(0.08, y, 0.08), this.#m(base.clone().addScaledVector(r, sx).addScaledVector(inward, sz).setY(y / 2), yaw), '#9a948a');
+        const rollers = broken ? [-0.9, -0.3, 0.9] : [-0.95, -0.47, 0, 0.47, 0.95];
+        for (const sx of rollers) this.#add(room, 'metal', new THREE.CylinderGeometry(0.07, 0.07, 0.66, 8), this.#m(base.clone().addScaledVector(r, sx).setY(y + 0.07 + (broken ? sx * 0.12 : 0)), yaw, 1, Math.PI / 2, 0), '#c8b890');
+        if (broken) { this.#sprite(room, p.art[0], 0.8, 0.8, at(0.35, 0.4, along + 1.1), yaw + 0.4); break; }
+        // cargo: unfinished toy shells riding the belt (looping slide, separate meshes)
+        for (let k = 0; k < 2; k++) {
+          const g = this.#spriteGeo(p.art[0], 0.5, 0.5);
+          const mesh = new THREE.Mesh(g, this.materials.cutout);
+          const from = base.clone().addScaledVector(r, -len / 2 + 0.25).setY(y + 0.32), to = base.clone().addScaledVector(r, len / 2 - 0.25).setY(y + 0.32);
+          mesh.rotation.y = yaw; mesh.position.copy(from);
+          this.#anim(mesh, { kind: 'slide', from, to, speed: 0.12, phase: k * 0.5 });
+        }
+        break;
+      }
+      case 'assemblyTable': {
+        const top = at(0.55, 0.88);
+        this.#add(room, 'crate', new THREE.BoxGeometry(1.8, 0.1, 0.85), this.#m(top, yaw), '#ffffff');
+        for (const sx of [-0.8, 0.8]) for (const sz of [-0.33, 0.33]) this.#add(room, 'metal', new THREE.BoxGeometry(0.09, 0.84, 0.09), this.#m(top.clone().addScaledVector(r, sx).addScaledVector(inward, sz).setY(0.42), yaw), '#8a847a');
+        this.#sprite(room, p.art[0], 1.0, 1.0, at(0.62, 0.93 + 0.5 - 0.62 + 0.18), yaw);
+        this.#sprite(room, p.art[1], 0.8, 0.8, at(0.5, 0.93 + 0.4 - 0.02, along + 0.55), yaw);
+        break;
+      }
+      case 'pipes': {
+        const xs = [-0.45, -0.15, 0.3];
+        xs.forEach((sx, i) => this.#add(room, 'metal', new THREE.CylinderGeometry(0.07 + i * 0.015, 0.07 + i * 0.015, H, 10), this.#m(at(0.12 + i * 0.03, H / 2, along + sx), yaw), i === 1 ? '#a8a49c' : '#e0a070'));
+        this.#add(room, 'metal', new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), this.#m(at(0.12, 1.7, along - 0.1), yaw, 1, 0, Math.PI / 2), '#e0a070');
+        for (const sx of xs) this.#add(room, 'metal', new THREE.CylinderGeometry(0.1, 0.1, 0.06, 10), this.#m(at(0.12, 1.1, along + sx), yaw), '#6a5a40');
+        this.#steam(room, at(0.3, 1.8, along + 0.3), p.art[0], 0);
+        break;
+      }
+      case 'valve': {
+        this.#add(room, 'metal', new THREE.CylinderGeometry(0.08, 0.08, 1.8, 10), this.#m(at(0.12, 1.15, along), yaw, 1, 0, Math.PI / 2), '#e0a070');
+        this.#add(room, 'metal', new THREE.CylinderGeometry(0.06, 0.06, 0.3, 8), this.#m(at(0.25, 1.15, along), yaw, 1, Math.PI / 2, 0), '#a8a49c');
+        this.#add(room, 'metal', new THREE.TorusGeometry(0.2, 0.035, 6, 16), this.#m(at(0.4, 1.15, along), yaw), '#c84a3a');
+        this.#sprite(room, p.art[0], 0.45, 0.45, at(0.14, 1.65, along + 0.5), yaw, 'cutout');
+        break;
+      }
+      case 'gearSpin': {
+        [[0, 2.05, 0.42, 1], [0.62, 1.82, 0.28, -1.55], [-0.5, 1.75, 0.22, -1.9]].forEach(([dx, y, rad, sp], i) => {
+          const g = new THREE.CylinderGeometry(rad, rad, 0.06, 12);
+          g.rotateX(Math.PI / 2);
+          const mesh = new THREE.Mesh(g, this.materials.metal);
+          mesh.position.copy(at(0.06 + i * 0.02, y, along + dx)); mesh.rotation.y = yaw;
+          const pivot = new THREE.Group(); pivot.position.copy(mesh.position); pivot.rotation.y = yaw; mesh.position.set(0, 0, 0); mesh.rotation.set(0, 0, 0); pivot.add(mesh);
+          this.#anim(pivot, { kind: 'spin', speed: sp * 0.6 }, mesh);
+          this.#add(room, 'metal', new THREE.CylinderGeometry(0.05, 0.05, 0.12, 6), this.#m(at(0.08 + i * 0.02, y, along + dx), yaw, 1, Math.PI / 2, 0), '#5a4a30');
+        });
+        break;
+      }
       default:
         throw new Error(`Unknown decor builder ${p.builder}`);
     }
+  }
+
+  #decorDef(id) { return this.decorSet.decor.find((d) => d.id === id) || null; }
+  #spriteGeo(id, w, h) { const r = this.assets.rect(id); return remapUV(new THREE.PlaneGeometry(w, h), r[0], r[2], r[1], r[3]); }
+  /** Animated (non-merged) decor piece: registered for the RenderBridge loop; static under Reduced Motion. */
+  #anim(obj, spec, mesh = obj) {
+    this.animGroup.add(obj);
+    mesh.matrixAutoUpdate = true;
+    this.animated.push({ obj: spec.kind === 'spin' ? mesh : obj, ...spec });
+  }
+  #steam(room, pos, id = 'cut_af_steam', phase = 0) {
+    if (!this.profile.glow) return;
+    const mat = new THREE.MeshBasicMaterial({ map: this.assets.atlas.texture, transparent: true, depthWrite: false, opacity: 0.4, side: THREE.DoubleSide, fog: true });
+    const mesh = new THREE.Mesh(this.#spriteGeo(id, 0.7, 0.7), mat);
+    mesh.userData.ownMaterial = true;
+    mesh.position.copy(pos);
+    this.#anim(mesh, { kind: 'steam', y0: pos.y, speed: 0.35, phase: phase + (room.x * 0.37 + room.y * 0.61) % 1 });
+  }
+
+  /** Phase 07 boss arena: the Foreman's assembly floor (brass turntable, conveyor ring, gear pillars, steam). */
+  #buildForemanFloor(room, c) {
+    this.#add(room, 'metal', new THREE.CylinderGeometry(1.8, 1.9, 0.1, 28), this.#m(c.clone().setY(0.05)), '#c8a060');
+    this.#add(room, 'trim', new THREE.CylinderGeometry(1.35, 1.35, 0.04, 28, 1, true), this.#m(c.clone().setY(0.11)), '#ffffff');
+    for (let k = 0; k < 4; k++) {
+      const diag = dirVec(k).add(dirVec((k + 1) % 4));
+      const base = c.clone().addScaledVector(diag, T / 2 - 0.42);
+      this.#add(room, 'trim', new THREE.BoxGeometry(0.34, H, 0.34), this.#m(base.clone().setY(H / 2)), '#d8d0c0');
+      const g = new THREE.CylinderGeometry(0.36, 0.36, 0.06, 12); g.rotateX(Math.PI / 2);
+      const mesh = new THREE.Mesh(g, this.materials.metal);
+      const pivot = new THREE.Group(); pivot.position.copy(base.clone().addScaledVector(diag, -0.25).setY(2.2)); pivot.rotation.y = Math.atan2(-diag.x, -diag.z); pivot.add(mesh);
+      this.#anim(pivot, { kind: 'spin', speed: k % 2 ? 0.7 : -0.7 }, mesh);
+      this.#steam(room, base.clone().addScaledVector(diag, -0.3).setY(1.2), 'cut_af_steam', k * 0.25);
+    }
+    // conveyor segments and presses along the closed walls (never on a doorway)
+    [0, 1, 2, 3].filter((d) => !room.edges[d]).forEach((d, i) => {
+      const wall = c.clone().addScaledVector(dirVec(d), T / 2 - 0.45);
+      this.#add(room, 'trim', new THREE.BoxGeometry(2.4, 0.12, 0.55), this.#m(wall.clone().setY(0.7), yawOf(d)), '#ffffff');
+      for (const sx of [-1.0, 0, 1.0]) this.#add(room, 'metal', new THREE.CylinderGeometry(0.06, 0.06, 0.58, 8), this.#m(wall.clone().addScaledVector(rightVec(d), sx).setY(0.78), yawOf(d), 1, Math.PI / 2, 0), '#c8b890');
+      this.#sprite(room, i % 2 ? 'cut_af_press' : 'cut_af_body_rack', 1.2, 1.2, wall.clone().addScaledVector(dirVec(d), 0.25).setY(0.6 + 0.6 + 0.2), yawOf(d), 'cutout', '#c8b8a8');
+    });
   }
 
   #placeCorner(room, c, p, rng) {
@@ -375,6 +486,25 @@ export class WorldBuilder {
         }
         break;
       }
+      case 'boiler': {
+        this.#add(room, 'metal', new THREE.CylinderGeometry(0.42, 0.46, 1.3, 14), this.#m(pos.clone().setY(0.65)), '#f0a070');
+        this.#add(room, 'metal', new THREE.SphereGeometry(0.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), this.#m(pos.clone().setY(1.3)), '#f0a070');
+        for (const y of [0.2, 0.7, 1.15]) this.#add(room, 'metal', new THREE.CylinderGeometry(0.47, 0.47, 0.05, 14), this.#m(pos.clone().setY(y)), '#6a5030');
+        this.#add(room, 'metal', new THREE.CylinderGeometry(0.06, 0.06, H - 1.6, 8), this.#m(pos.clone().setY(1.6 + (H - 1.6) / 2)), '#a8a49c');
+        this.#sprite(room, p.art[0], 0.4, 0.4, pos.clone().addScaledVector(new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), -0.47).setY(0.95), yaw + Math.PI, 'cutout');
+        this.#steam(room, pos.clone().setY(1.75), p.art[1], 0.5);
+        break;
+      }
+      case 'gearbox': {
+        this.#add(room, 'crate', new THREE.BoxGeometry(0.8, 0.7, 0.8), this.#m(pos.clone().setY(0.35), yaw), '#d8c8b0');
+        this.#add(room, 'metal', new THREE.BoxGeometry(0.84, 0.08, 0.84), this.#m(pos.clone().setY(0.72), yaw), '#c8a060');
+        const g = new THREE.CylinderGeometry(0.3, 0.3, 0.06, 12);
+        const mesh = new THREE.Mesh(g, this.materials.metal);
+        const pivot = new THREE.Group(); pivot.position.copy(pos.clone().setY(0.8)); pivot.rotation.x = -Math.PI / 2; pivot.add(mesh);
+        mesh.rotation.x = Math.PI / 2;
+        this.#anim(pivot, { kind: 'spin', speed: 0.9 }, pivot);
+        break;
+      }
       default: {
         const [w, h] = p.size || [1, 1];
         this.#sprite(room, p.art[0], w * 1.15, w * 1.15, pos.clone().setY((w * 1.15) / 2 - 0.02), yaw);
@@ -387,7 +517,7 @@ export class WorldBuilder {
     const diag = dirVec(a).add(dirVec(b));
     const pos = c.clone().addScaledVector(diag, T / 2 - 0.45).setY(H - 0.5);
     const yaw = Math.atan2(-diag.x, -diag.z);
-    this.#sprite(room, 'cut_cobweb', 1.3, 1.3, pos, yaw, 'cutout', '#d8d0c8');
+    this.#sprite(room, p.art?.[0] || 'cut_cobweb', 1.3, 1.3, pos, yaw, 'cutout', '#d8d0c8');
   }
 
   #placeCeiling(room, c, p, rng) {
@@ -421,7 +551,7 @@ export class WorldBuilder {
     // Door is styled by the special room it leads into (B preferred, entrance/boss override).
     const roomSide = b.kind === 'boss' || (specialB && !(a.kind === 'boss')) ? b : a;
     const kindDef = this.roomKinds[roomSide.kind];
-    const style = kindDef.door || 'plank';
+    const style = this.style.doorStyleMap?.[kindDef.door] || kindDef.door || 'plank';
     const intoSign = roomSide === b ? 1 : -1; // +dv points into B
     const ao = this.#aoFor(a);
     const wt = WORLD.WALL_T, dw = WORLD.DOOR_W, dh = WORLD.DOOR_H;
@@ -454,6 +584,12 @@ export class WorldBuilder {
           .addScaledVector(dv, intoSign * (wt / 2 + 0.05 + Math.sin(swing) * lw / 2));
         this.#add(a, 'door', new THREE.BoxGeometry(lw, dh - 0.06, 0.07), this.#m(center, yaw + s * intoSign * swing), DOOR_TINT[style]);
       }
+    } else if (style === 'shutter') {
+      // Phase 07 mechanical doorway: a rolled-up shutter drum under the lintel and two guide rails.
+      const inA = dv.clone().multiplyScalar(intoSign * (wt / 2 + 0.08));
+      this.#add(a, 'door', new THREE.CylinderGeometry(0.16, 0.16, dw, 12), this.#m(new THREE.Vector3(bp.x, dh - 0.16, bp.z).add(inA), yaw, 1, 0, Math.PI / 2), '#ffffff');
+      for (const s of [-1, 1]) this.#add(a, 'metal', new THREE.BoxGeometry(0.08, dh, 0.1), this.#m(new THREE.Vector3(bp.x, dh / 2, bp.z).add(inA).addScaledVector(r, s * (dw / 2 - 0.04)), yaw), '#a8a49c');
+      this.#add(a, 'door', new THREE.BoxGeometry(dw, 0.08, 0.06), this.#m(new THREE.Vector3(bp.x, dh - 0.36, bp.z).add(inA), yaw), '#e8e0d0');
     } else if (style === 'curtain') {
       for (const s of [-1, 1]) {
         const g = remapUV(new THREE.PlaneGeometry(0.55, dh - 0.1, 3, 1), 0.5, 1, 0.5, 1);

@@ -17,7 +17,7 @@ export function planIntent(ctx, e, { revalidate = false, tick = !revalidate } = 
   if (tick) tickCooldowns(e);
   const allowed = (id) => {
     const m = getMove(e.defId, id);
-    return !isMoveDisabled(e, id) && !m.fallbackOnly && cooldownReady(e, id) && condHolds(ctx, e, m.when);
+    return !isMoveDisabled(e, id) && !m.fallbackOnly && !m.queued && cooldownReady(e, id) && condHolds(ctx, e, m.when);
   };
   let moveId = null;
   if (ai.type === 'priority') {
@@ -83,6 +83,8 @@ export function intentPreview(run, enemyUid) {
     else if (eff.op === 'setFlag') { out.kinds.push('prepare'); out.prepare = eff.flag; }
     else if (eff.op === 'interceptor') { out.kinds.push('shield_ally'); }
     else if (eff.op === 'restoreMechanism') { out.kinds.push('repair'); }
+    else if (eff.op === 'enqueue') { out.kinds.push('queue'); out.queue = { move: eff.move, countdown: eff.countdown || 1 }; }
+    else if (eff.op === 'heal') { out.kinds.push('repair'); out.heal = (out.heal || 0) + eff.amount; }
   }
   if (move.telegraph) out.telegraph = move.telegraph;
   return out;

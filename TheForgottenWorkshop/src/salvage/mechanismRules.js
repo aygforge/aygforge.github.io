@@ -8,7 +8,7 @@ import { getEnemyDef } from '../enemies/enemyRegistry.js';
 export const MECH_STATES = ['active', 'disrupted', 'disabled', 'guarded'];
 export const MECH_FAMILIES = ['guard', 'weapon', 'spring', 'stitch', 'command', 'core'];
 export const MODIFIER_TYPES = ['damageDelta', 'hitsDelta', 'blockDelta', 'disableMove', 'statusDelta', 'removeStatus', 'bodyDamageTakenMult',
-  'damageSet', 'cooldownSet', 'cooldownDelta', 'resourceMaxDelta', 'resourceGainSet', 'resourceGainDelta', 'clearFlag'];
+  'damageSet', 'cooldownSet', 'cooldownDelta', 'resourceMaxDelta', 'resourceGainSet', 'resourceGainDelta', 'clearFlag', 'healDelta', 'queueHold'];
 
 export function mechDefs(enemyDefId) { return getEnemyDef(enemyDefId).mechanisms || []; }
 export function mechDef(enemyDefId, mechId) {
@@ -54,13 +54,14 @@ export function effectiveMoveEffects(enemy, move) {
       if (m.type === 'damageDelta' && e.op === 'damage') out.amount = Math.max(0, out.amount + m.value);
       if (m.type === 'hitsDelta' && e.op === 'damage') out.hits = Math.max(1, (out.hits || 1) + m.value);
       if (m.type === 'blockDelta' && e.op === 'block') out.amount = Math.max(0, out.amount + m.value);
+      if (m.type === 'healDelta' && e.op === 'heal') out.amount = Math.max(0, out.amount + m.value);
       if (m.type === 'statusDelta' && e.op === 'applyStatus' && e.status === m.status) out.stacks = Math.max(0, out.stacks + m.value);
       if (m.type === 'damageSet' && e.op === 'damage') out.amount = m.value;
       if (m.type === 'resourceGainSet' && e.op === 'gainResource' && e.resource === m.resource) out.amount = m.value;
       if (m.type === 'resourceGainDelta' && e.op === 'gainResource' && e.resource === m.resource) out.amount = Math.max(0, out.amount + m.value);
     }
     return out;
-  }).filter((e) => !(e.op === 'applyStatus' && e.stacks === 0) && !(e.op === 'gainResource' && e.amount === 0));
+  }).filter((e) => !(e.op === 'applyStatus' && e.stacks === 0) && !(e.op === 'gainResource' && e.amount === 0) && !(e.op === 'heal' && e.amount === 0));
 }
 
 /** Can a disruption on this (already disrupted) mechanism disable it now? Boss protection lives here. */

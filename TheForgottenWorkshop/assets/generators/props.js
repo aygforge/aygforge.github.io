@@ -4,6 +4,7 @@ import {
   makeCanvas, artRng, smoothPath, polyPath, ellipsePath, rectPath, paint, strokeLine,
   stitches, dot, groundShadow, grain, shadeHex, INK, woodGrain,
 } from './paint.js';
+import { AF_PROP_SPRITES } from './propsAssembly.js';
 
 const P = (pts) => smoothPath(pts);
 
@@ -625,21 +626,32 @@ export const ATLAS_SPRITES = [
   ['cut_broken_car', brokenToyCar], ['cut_toy_chest', toyChest], ['cut_tool_board', toolBoard],
 ];
 
-export const ATLAS_GRID = 7; // Phase 04: 37 sprites
+export const ATLAS_GRID = 7; // Phase 04: 37 sprites (Storage Halls atlas)
+
+// Phase 07: one prop atlas PER BIOME. Shared sprites (route badges, boss gate, lantern glow, Workshop
+// bench dressing, cobweb) are present in every biome atlas; the old biome atlas is disposed on transition.
+export const COMMON_SPRITE_IDS = ['badge_entrance', 'badge_combat', 'badge_elite', 'badge_boss', 'badge_workshop', 'badge_safe', 'badge_cache', 'badge_event',
+  'cut_gate', 'lantern_glow', 'sconce_lantern', 'cut_cobweb', 'cut_pegboard', 'shelf_jars'];
+export const PROP_ATLAS_SPRITES = {
+  storage_halls: ATLAS_SPRITES,
+  assembly_floor: [...ATLAS_SPRITES.filter(([id]) => COMMON_SPRITE_IDS.includes(id)), ...AF_PROP_SPRITES],
+};
+export const atlasGrid = (sprites) => (sprites === ATLAS_SPRITES ? ATLAS_GRID : Math.ceil(Math.sqrt(sprites.length)));
 
 /**
  * Build the prop/badge atlas. Returns { canvas, rects } where rects[id] = [u0, v0, u1, v1]
  * in texture UV space (v up, as three.js expects with flipY).
  */
-export function buildPropAtlas(size) {
+export function buildPropAtlas(size, sprites = ATLAS_SPRITES) {
   const canvas = makeCanvas(size, size);
   const ctx = canvas.getContext('2d');
-  const cell = size / ATLAS_GRID;
+  const grid = atlasGrid(sprites);
+  const cell = size / grid;
   const pad = cell * 0.04;
   const rects = {};
-  ATLAS_SPRITES.forEach(([id, draw], i) => {
-    const cx = (i % ATLAS_GRID) * cell;
-    const cy = Math.floor(i / ATLAS_GRID) * cell;
+  sprites.forEach(([id, draw], i) => {
+    const cx = (i % grid) * cell;
+    const cy = Math.floor(i / grid) * cell;
     ctx.save();
     ctx.beginPath(); ctx.rect(cx, cy, cell, cell); ctx.clip();
     ctx.translate(cx + pad, cy + pad);
@@ -649,7 +661,7 @@ export function buildPropAtlas(size) {
     ctx.restore();
     // grain only within the sprite's pixels
     ctx.save(); ctx.beginPath(); ctx.rect(cx, cy, cell, cell); ctx.clip();
-    if (id !== 'lantern_glow') grain(ctx, cx, cy, cell, cell, artRng('g' + id), 0.09, Math.floor((cell * cell) / 60));
+    if (id !== 'lantern_glow' && id !== 'cut_af_steam') grain(ctx, cx, cy, cell, cell, artRng('g' + id), 0.09, Math.floor((cell * cell) / 60));
     ctx.restore();
     rects[id] = [cx / size, 1 - (cy + cell) / size, (cx + cell) / size, 1 - cy / size];
   });
@@ -658,7 +670,7 @@ export function buildPropAtlas(size) {
 
 /** Draw a single sprite into its own canvas (UI icons, minimap, codex later). */
 export function renderSprite(id, px) {
-  const entry = ATLAS_SPRITES.find(([k]) => k === id);
+  const entry = ATLAS_SPRITES.find(([k]) => k === id) || AF_PROP_SPRITES.find(([k]) => k === id);
   if (!entry) throw new Error('Unknown sprite ' + id);
   const c = makeCanvas(px, px);
   const ctx = c.getContext('2d');
