@@ -16,7 +16,8 @@
     "package:phase": "node scripts/package-p061.mjs",
     "release": "npm run validate:content && npm run test && npm run build && npm run standalone && npm run test:browser && npm run package:phase",
     "balance:p061": "node scripts/balance-p061.mjs",
-    "test:browser:p07": "node scripts/browser-tests-p07.mjs"
+    "test:browser:p07": "node scripts/browser-tests-p07.mjs",
+    "package:p07": "node scripts/package-p07.mjs"
   },
   "dependencies": {
     "three": "0.186.1"
