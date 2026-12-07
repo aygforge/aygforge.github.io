@@ -2860,7 +2860,7 @@
   {
    "id": "assembly_foreman",
    "role": "boss",
-   "baseHP": 300,
+   "baseHP": 240,
    "baseBlock": 12,
    "size": [
     1.85,
@@ -2884,7 +2884,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 11,
+       "amount": 9,
        "type": "mechanical",
        "target": "player"
       }
@@ -2895,7 +2895,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 6,
+       "amount": 5,
        "type": "impact",
        "target": "player",
        "hits": 2
@@ -2904,7 +2904,7 @@
     },
     {
      "id": "schedule_support",
-     "cooldown": 4,
+     "cooldown": 5,
      "effects": [
       {
        "op": "enqueue",
@@ -2955,7 +2955,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 22,
+       "amount": 18,
        "type": "impact",
        "target": "player"
       }
@@ -2971,7 +2971,7 @@
       },
       {
        "op": "block",
-       "amount": 8,
+       "amount": 6,
        "target": "self"
       }
      ]
@@ -2986,7 +2986,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 9,
+       "amount": 8,
        "type": "mechanical",
        "target": "player"
       },
@@ -3055,7 +3055,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 8,
+       "amount": 7,
        "type": "impact",
        "target": "player",
        "hits": 2
@@ -3067,7 +3067,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 13,
+       "amount": 10,
        "type": "mechanical",
        "target": "player"
       },
