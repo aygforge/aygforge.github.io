@@ -5,7 +5,7 @@ import { emit, actor, PLAYER, livingEnemies, livingHelpers, drawCards, withRng, 
 import { addStatus, attackDamage, stacks, getStatusDef, scaleEffects, statusHooks } from './statusRules.js';
 import { resId, resValue, changeRes, scheduleProgram, triggerProgramEarly, tickProgram, cancelProgram, repairMechanism, jamMechanism, mechanismState, markEnemy, clearMarks, enemyMarks, markParams } from '../characters/characterRules.js';
 import { getCardDef, energyCost } from '../cards/cardRegistry.js';
-import { bodyDamageTakenMult, isMoveDisabled, activeModifiers, selectMechanism, salvageCap, impaired, mechDef } from '../salvage/mechanismRules.js';
+import { bodyDamageTakenMult, isMoveDisabled, activeModifiers, selectMechanism, salvageCap, impaired, mechDef, effectiveMoveEffects } from '../salvage/mechanismRules.js';
 import { planIntent } from './enemyAI.js';
 import { changeResource, clampResources, createEnemyActor, livingSupports, supportCap, nextSummon, checkPhase, isPrimary, condHolds, ensureActorState } from './actorRules.js';
 import { getEnemyDef, getMove } from '../enemies/enemyRegistry.js';

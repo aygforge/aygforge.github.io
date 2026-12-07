@@ -27,7 +27,7 @@
     },
     "minDeadEnds": 3,
     "minEntranceBossManhattan": 6,
-    "maxAttempts": 24
+    "maxAttempts": 40
   },
   "quota": {
     "combat": {

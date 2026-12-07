@@ -7,10 +7,10 @@ import { Rng, deriveSeed } from '../core/rng.js';
 import { poolCards, makeInstance } from '../cards/cardRegistry.js';
 import { nextUid } from './combatState.js';
 import { getEnemyDef, BIOME_REWARDS } from '../enemies/enemyRegistry.js';
-import { salvageCap, impaired } from '../salvage/mechanismRules.js';
+import { salvageCap } from '../salvage/mechanismRules.js';
 import { addBundle, normalizeBundle } from '../inventory/materialPool.js';
 import cacheTable from '../../data/loot/storage_halls_cache.json';
-import { blueprintsFor, WORKSHOP_RULES, getBlueprint } from '../workshop/workshopData.js';
+import { blueprintsFor, WORKSHOP_RULES } from '../workshop/workshopData.js';
 
 const RARITY_WEIGHT = { common: 3, uncommon: 1.2, rare: 0.45 }; // Phase 04: rare cards exist now
 const CACHE_TABLES = { storage_halls: cacheTable };

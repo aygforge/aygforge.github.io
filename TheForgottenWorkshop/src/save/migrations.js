@@ -171,7 +171,6 @@ MIGRATIONS[5] = (p) => {
 // * an active combat is MAPPED (HP, block, piles, energy, intents kept): parts become the enemy's
 //   mechanisms (removed -> disabled, broken -> disrupted for 1 action), salvage = broken/removed parts
 //   (capped), part Carve Marks -> enemy Marks (capped 3). The UI shows a one-time compatibility notice.
-const QV = { damaged: 1, intact: 2, pristine: 3 };
 function investedFor(def, level) {
   const rc = getRecipe(getBlueprint(def.blueprint).recipes[0]);
   return normalizeBundle([...rc.materials, ...rc.upgrades.slice(0, level).flatMap((u) => u.materials)]);
