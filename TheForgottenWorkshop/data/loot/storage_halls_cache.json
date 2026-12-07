@@ -6,12 +6,12 @@
   {
    "material": "cloth",
    "qty": 2,
-   "weight": 3
+   "weight": 4
   },
   {
    "material": "stuffing",
    "qty": 2,
-   "weight": 3
+   "weight": 2
   },
   {
    "material": "wood",
@@ -34,5 +34,5 @@
    "weight": 1
   }
  ],
- "note": "Phase 06.1: plain materials (quality removed); 2 picks so a cache stays worth a short detour."
+ "note": "Phase 06.1: plain materials, 2 picks. Phase 07 economy fix: Cloth weight 3 -> 4, Stuffing 3 -> 2 (total still 14)."
 }

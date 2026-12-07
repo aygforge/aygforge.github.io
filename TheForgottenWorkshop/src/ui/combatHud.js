@@ -296,6 +296,14 @@ export class CombatHud {
     }, h('b', {}, j.held ? '⏸' : String(j.left)), ` ${t(`move.${j.move}`)}${j.damage ? ` ${j.damage}${j.hits > 1 ? `×${j.hits}` : ''}` : ''}`)));
   }
 
+  /** Phase 07 attack anticipation: the attacker's intent badge pops just before the hit lands. */
+  intentPulse(uid) {
+    const el = this.enemyEls.get(uid)?.intent;
+    if (!el) return;
+    el.classList.remove('incoming'); void el.offsetWidth; el.classList.add('incoming');
+    setTimeout(() => el.classList.remove('incoming'), 420);
+  }
+
   #renderIntent(node, e) {
     const it = e.intent;
     if (!e.alive || !it) { node.style.visibility = 'hidden'; return; }

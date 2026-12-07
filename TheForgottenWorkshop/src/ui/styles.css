@@ -726,3 +726,8 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .enemy-ui .queue-row .q-job.off { text-decoration: line-through; opacity: 0.55; }
 .event-opt.unavailable { opacity: 0.6; filter: saturate(0.5); }
 .event-opt .why { display: block; color: #e8a080; font-size: 0.72rem; margin-top: 2px; }
+/* Phase 07 enemy attack anticipation */
+.enemy-ui .intent.incoming { animation: intent-incoming 0.4s ease-out; }
+@keyframes intent-incoming { 0% { transform: scale(1); } 35% { transform: scale(1.35); filter: brightness(1.6); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .enemy-ui .intent.incoming { animation: none; outline: 2px solid #ffb04a; } }
+.reduced-motion .enemy-ui .intent.incoming { animation: none; outline: 2px solid #ffb04a; }

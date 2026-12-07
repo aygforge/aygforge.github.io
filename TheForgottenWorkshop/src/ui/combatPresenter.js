@@ -157,7 +157,7 @@ export class CombatPresenter {
             else if (ev.source === 'player' || ev.dmgType) this.hud.typeFx(ev.target, ev.dmgType || 'neutral', { multi: ev.hits > 1 });
             if (ev.blocked) this.hud.float(pos.x - 30, pos.y - 20, `🛡${ev.blocked}`, 'block');
             this.hud.float(pos.x + 10, pos.y, ev.hpLoss ? String(ev.hpLoss) : '0');
-            this.audio.play(ev.dmgType === 'cut' ? 'slash_cut' : ev.dmgType === 'thorns' ? 'thorns' : 'hit_impact');
+            this.audio.play(ev.dmgType === 'cut' ? 'slash_cut' : ev.dmgType === 'thorns' ? 'thorns' : ev.dmgType === 'mechanical' ? 'hit_mechanical' : 'hit_impact');
           }
           this.hud.renderPlayer();
           this.hud.renderEnemies();
@@ -222,7 +222,7 @@ export class CombatPresenter {
           await this.#wait(ev.type === 'program:executed' ? 260 : 200); break;
         }
         case 'mechanism:changed': case 'mechanism:guarded': {
-          if (ev.enemy) { this.#enemyMech(d, ev); this.hud.float(this.hud.screenOf(ev.enemy).x, this.hud.screenOf(ev.enemy).y - 40, `🔒 ${t(`mech.${ev.mechId}.name`)}`, 'status'); this.hud.renderEnemies(); await this.#wait(240); break; }
+          if (ev.enemy) { const ly = (getEnemyDef(run.combat?.enemies.find((x) => x.uid === ev.enemy)?.defId || 'patched_rabbit').mechanisms || []).find((x) => x.id === ev.mechId)?.layer; if (ly) this.stage.setPartDisrupted?.(ev.enemy, ly, false); this.#enemyMech(d, ev); this.hud.float(this.hud.screenOf(ev.enemy).x, this.hud.screenOf(ev.enemy).y - 40, `🔒 ${t(`mech.${ev.mechId}.name`)}`, 'status'); this.hud.renderEnemies(); await this.#wait(240); break; }
           if (ev.type === 'mechanism:changed' && d.player.mechanism) { d.player.mechanism.state = ev.state; d.player.mechanism.jams = ev.jams; }
           this.hud.renderPlayer();
           const p = this.hud.screenOf('player');
@@ -237,8 +237,9 @@ export class CombatPresenter {
           const kind = ev.type.split(':')[1];
           this.hud.mechBurst(ev.enemy, kind);
           const layer = (getEnemyDef(run.combat?.enemies.find((x) => x.uid === ev.enemy)?.defId || 'patched_rabbit').mechanisms || []).find((x) => x.id === ev.mechId)?.layer;
-          if (layer && (kind === 'disabled' || kind === 'restored')) { this.stage.setPartState?.(ev.enemy, layer, kind === 'disabled' ? 'broken' : 'active', { animate: true }); if (kind === 'disabled') this.stage.breakChips?.(ev.enemy, layer); }
-          else if (layer && kind === 'disrupted') this.stage.hitPart?.(ev.enemy, layer, {});
+          if (layer && (kind === 'disabled' || kind === 'restored')) { this.stage.setPartDisrupted?.(ev.enemy, layer, false); this.stage.setPartState?.(ev.enemy, layer, kind === 'disabled' ? 'broken' : 'active', { animate: true }); if (kind === 'disabled') this.stage.breakChips?.(ev.enemy, layer); }
+          else if (layer && kind === 'disrupted') { this.stage.hitPart?.(ev.enemy, layer, {}); this.stage.setPartDisrupted?.(ev.enemy, layer, true); }
+          else if (layer && kind === 'recovered') this.stage.setPartDisrupted?.(ev.enemy, layer, false);
           const name = t(`mech.${ev.mechId}.name`);
           if (kind === 'disabled') { this.hud.banner(`${name}: ${t('mechstate.disabled')}`, 'part'); this.audio.play('part_broken'); this.onShake?.(0.4); }
           else if (kind === 'disrupted') { this.hud.float(pos.x, pos.y - 34, `⚙ ${name}: ${t('mechstate.disrupted')}`, 'status'); this.audio.play('part_damaged'); }
@@ -287,7 +288,7 @@ export class CombatPresenter {
           const attacks = e?.intent?.damage > 0;
           if (e) e.intent = null;
           this.hud.renderEnemies();
-          if (attacks) { this.stage.lunge(ev.enemy, true); this.audio.play(this.audio.has?.(`atk_${getEnemyDef(e.defId).sfx}`) ? `atk_${getEnemyDef(e.defId).sfx}` : 'enemy_whoosh'); }
+          if (attacks) { this.stage.windup?.(ev.enemy); this.hud.intentPulse?.(ev.enemy); await this.#wait(170); this.stage.lunge(ev.enemy, true); this.audio.play(this.audio.has?.(`atk_${getEnemyDef(e.defId).sfx}`) ? `atk_${getEnemyDef(e.defId).sfx}` : 'enemy_whoosh'); }
           if (ev.moveId === 'reassemble') { this.audio.play('reassemble'); this.hud.banner(t('boss.reassemble'), 'part'); }
           await this.#wait(attacks ? 300 : 380);
           break;

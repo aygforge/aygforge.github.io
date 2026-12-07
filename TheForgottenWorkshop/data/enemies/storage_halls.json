@@ -2723,21 +2723,29 @@
    "materials": [
     {
      "material": "mechanism",
-     "qty": 2
+     "qty": 1
     },
     {
      "material": "metal",
      "qty": 2
+    },
+    {
+     "material": "cloth",
+     "qty": 1
     }
    ],
-   "materialsNote": "Elite base reward (authored): plain materials (Phase 06.1: quality removed, Intact x2)."
+   "materialsNote": "Elite base reward. Phase 07 economy fix: 1 Mechanism -> 1 Cloth (06.1 runs ended with Cloth ~0 and Mechanism ~10)."
   },
   "boss": {
    "cards": 3,
    "materials": [
     {
      "material": "mechanism",
-     "qty": 4
+     "qty": 2
+    },
+    {
+     "material": "cloth",
+     "qty": 2
     },
     {
      "material": "wood",
@@ -2748,7 +2756,7 @@
      "qty": 2
     }
    ],
-   "materialsNote": "Boss reward: 4 Mechanism + 2 Wood + 2 Ornament (Phase 06.1: Intact x2, quality removed).",
+   "materialsNote": "Boss reward: 2 Mechanism + 2 Cloth + 2 Wood + 2 Ornament (Phase 07 economy fix: 2 Mechanism -> 2 Cloth; the surplus now carries into the Assembly Floor).",
    "completionFlag": "storage_halls_complete",
    "next": {
     "biome": "assembly_floor",

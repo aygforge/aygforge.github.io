@@ -29,6 +29,9 @@ export const PART_STYLE = Object.freeze({
   invalid: { color: 0xff5a4a, opacity: 0.5, pulse: false },
   hit: { color: 0xffffff, opacity: 0.8, pulse: false },
   committed: { color: 0xffffff, opacity: 0.85, pulse: false },
+  // Phase 07: a DISRUPTED (temporary) mechanism keeps a flickering amber glow + rattle until it recovers;
+  // a DISABLED one swaps to its broken art and throws chips (permanent). Two different looks, not a recolour.
+  disrupted: { color: 0xffa040, opacity: 0.4, pulse: true, flicker: true },
 });
 const SIL_VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const SIL_FRAG = 'uniform sampler2D map; uniform vec3 color; uniform float opacity; varying vec2 vUv; void main() { vec4 c = texture2D(map, vUv); if (c.a < 0.45) discard; gl_FragColor = vec4(color, opacity); }';
@@ -93,7 +96,7 @@ export class ActorStage {
     v.masks = v.masks || {};
     const flashLayer = v.flash?.layer || null;
     for (const [layer, L] of Object.entries(v.layers)) {
-      const st = v.partTarget?.[layer] || (flashLayer === layer ? 'committed' : null) || (v.partHit?.layer === layer ? 'hit' : null);
+      const st = v.partTarget?.[layer] || (flashLayer === layer ? 'committed' : null) || (v.partHit?.layer === layer ? 'hit' : null) || (v.disrupted?.has(layer) && L.state === 'active' ? 'disrupted' : null);
       const show = st && L.state !== 'removed' && L.state !== 'hidden' && !v.dead;
       if (show) {
         const geo = (L.state === 'broken' && L.broken.geometry ? L.broken : L.active).geometry;
@@ -289,6 +292,7 @@ export class ActorStage {
       for (const m of e.mechs || []) {
         const layer = (d.mechanisms || []).find((x) => x.id === m.mechId)?.layer;
         if (layer) this.setPartStateOn(v, layer, m.state === 'disabled' ? 'broken' : 'active');
+        if (layer && m.state === 'disrupted') (v.disrupted = v.disrupted || new Set()).add(layer); // resume keeps the look
       }
       let target;
       if (e.primary === false && !e.alive) target = c.clone(); // fallen supports keep no slot
@@ -413,6 +417,22 @@ export class ActorStage {
     v.react = { type: 'part', t: 1, k: opts.weak ? 0.7 : 0.45, dir: (v.reactFlip = !v.reactFlip) ? 1 : -1 };
     this.#syncHighlight(v);
   }
+  /** Phase 07: persistent "disrupted" look on a mechanism layer (cleared when it recovers or breaks). */
+  setPartDisrupted(uid, layer, on) {
+    const v = this.byUid.get(uid);
+    if (!v || !v.layers?.[layer]) return;
+    v.disrupted = v.disrupted || new Set();
+    if (on) v.disrupted.add(layer); else v.disrupted.delete(layer);
+    this.#syncHighlight(v);
+  }
+  /** Phase 07: enemy attack anticipation — a short pull-back before the lunge (readable "it's coming"). */
+  windup(uid) {
+    const v = this.byUid.get(uid);
+    if (!v || v.dead) return;
+    const cam = this.bridge.camera.position;
+    v.windDir = new THREE.Vector3(v.home.x - cam.x, 0, v.home.z - cam.z).normalize();
+    v.windT = 1;
+  }
   /** A part breaks: small chips fly from that layer (removal keeps its detach-fall debris). */
   breakChips(uid, layer) {
     const v = this.byUid.get(uid);
@@ -473,7 +493,9 @@ export class ActorStage {
         v.lungeT = Math.max(0, v.lungeT - dt * speed * 3.2);
         lunge = Math.sin((1 - v.lungeT) * Math.PI) * (rm ? 0.12 : 0.55);
       }
-      v.body.position.set(v.lungeDir.x * lunge, Math.max(0, bob) - v.size * 0.02, v.lungeDir.z * lunge);
+      let wind = 0;
+      if (v.windT > 0) { v.windT = Math.max(0, v.windT - dt * speed * 5.5); wind = Math.sin((1 - v.windT) * Math.PI * 0.5) * (rm ? 0.04 : 0.16) * (v.windT > 0 ? 1 : 0); }
+      v.body.position.set(v.lungeDir.x * lunge + (v.windDir?.x || 0) * wind, Math.max(0, bob) - v.size * 0.02 + wind * 0.15, v.lungeDir.z * lunge + (v.windDir?.z || 0) * wind);
       // squash the shadow on hops / lunges
       const sq = 1 - Math.max(0, bob) * 4 - lunge * 0.2;
       v.shadow.scale.set(v.size * 0.75 * sq, v.size * 0.36 * sq, 1);
@@ -513,7 +535,9 @@ export class ActorStage {
       for (const [layer, m] of Object.entries(v.masks || {})) {
         if (!m.visible || v.partHit?.layer === layer) continue;
         const u = m.userData;
-        m.material.uniforms.opacity.value = (u.pulse && !rm ? u.opacity * (0.6 + 0.4 * Math.sin(this.t * 5)) : u.opacity) * (v.flash?.layer === layer ? v.flash.t : 1);
+        const fl = u.flicker && !rm && !settings.reducedFlashes ? 0.75 + 0.25 * Math.sin(this.t * 23) * Math.sin(this.t * 7) : 1;
+        m.material.uniforms.opacity.value = (u.pulse && !rm ? u.opacity * (0.6 + 0.4 * Math.sin(this.t * 5)) : u.opacity) * fl * (v.flash?.layer === layer ? v.flash.t : 1);
+        if (u.flicker && !rm) { m.position.x = Math.sin(this.t * 41 + v.phase) * 0.008; m.rotation.z = Math.sin(this.t * 33) * 0.02; } else if (u.flicker) { m.position.x = 0; m.rotation.z = 0; }
       }
       if (v.wobbleT > 0) {
         v.wobbleT = Math.max(0, v.wobbleT - dt * speed * 3);

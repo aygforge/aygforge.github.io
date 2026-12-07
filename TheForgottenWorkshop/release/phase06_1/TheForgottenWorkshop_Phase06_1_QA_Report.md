@@ -53,7 +53,7 @@ Bu fazda yeni yazılan veya baştan yazılan testler:
   * Carver düşman seviyesi Mark / Keen
   * Boss geçişi: %30 iyileşme, completion bir kez
   * Yönlendirme kontrolleri
-* `deckLifecycle.test.js`: Bound / Belt kartları çekme destesine girmez.
+* `deckLifecycle.test.js`: el / çekme / ıskarta / tükenme yaşam döngüsü. **Düzeltme (Phase 07 denetimi):** bu satır önceden "Bound / Belt kartları çekme destesine girmez" diyordu. Bu yanlıştı: Bound kartlar normal deste kartıdır ve çekme destesine girer; bu dosyada da böyle bir test yoktu. Bound kart regresyon testi Phase 07'de eklendi (`phase07.test.js` › Bound Cards). Belt eşyaları deste kartı değildir; Belt üzerinden kullanılır.
 * `save.test.js`
   * Schema 6 → 7 göçü (gerçek v0.6.0 dışa aktarımı)
   * Kalite değeri korunur
