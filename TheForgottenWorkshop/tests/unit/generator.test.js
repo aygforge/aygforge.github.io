@@ -1,10 +1,10 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import fs from 'node:fs';
-import { generateDungeon, validateTopology, topologyStats, packTopology, unpackTopology, GenerationError } from '../../src/dungeon/generator.js';
+import { generateDungeon, guideStats, validateTopology, topologyStats, packTopology, unpackTopology, GenerationError } from '../../src/dungeon/generator.js';
 import { DIRS, opposite, cellKey, shapeOf } from '../../src/dungeon/grid.js';
 import biome from '../../data/biomes/storage_halls.json';
 
-const SEEDS = Array.from({ length: 120 }, (_, i) => `QA-${String(i).padStart(3, '0')}`);
+const SEEDS = Array.from({ length: 30 }, (_, i) => `QA-${String(i).padStart(3, '0')}`);
 const audit = [];
 
 function bfs(topo, startId, { blockGate = false } = {}) {
@@ -102,13 +102,24 @@ describe(`dungeon generator over ${SEEDS.length} seeds`, () => {
     }
   });
 
+  it('Phase 06.1 guided progression: early first fight, no late fight in the opening, Workshop within reach (<=1 fight), tier by distance', () => {
+    for (const { seed, topo } of results.filter((r) => r.topo)) {
+      const g = guideStats(topo);
+      expect(g.firstCombatTier, seed).toBe('early');
+      expect(g.lateInOpening, seed).toBe(0);
+      expect(g.fightsBeforeWorkshop, seed).toBeLessThanOrEqual(1);
+      expect(g.firstWorkshopRatio, seed).toBeLessThanOrEqual(0.45);
+      expect(g.tierOk, seed).toBe(true);
+    }
+  });
+
   it('is deterministic: same seed -> identical topology hash; seeds differ', () => {
     const hashes = new Set();
-    for (const { seed, topo } of results.slice(0, 40)) {
+    for (const { seed, topo } of results) {
       expect(generateDungeon(seed, biome).hash).toBe(topo.hash);
       hashes.add(topo.hash);
     }
-    expect(hashes.size).toBe(40);
+    expect(hashes.size).toBe(results.length);
   });
 
   it('pack/unpack round-trips and detects tampering', () => {

@@ -1,0 +1,1820 @@
+{
+ "magic": "TFW-SAVE",
+ "schema": 6,
+ "content": "p06.1",
+ "revision": 0,
+ "savedAt": 1796634488362,
+ "checksum": "d5a89db3",
+ "payload": {
+  "profileId": "p_1",
+  "createdAt": 1,
+  "settings": {
+   "lang": "auto",
+   "masterVolume": 0.8,
+   "musicVolume": 0.55,
+   "sfxVolume": 0.8,
+   "ambienceVolume": 0.6,
+   "muted": false,
+   "textScale": 1,
+   "reducedMotion": false,
+   "reducedFlashes": false,
+   "screenShake": true,
+   "animSpeed": 1,
+   "leftHanded": false,
+   "quality": "auto",
+   "showFps": false
+  },
+  "meta": {
+   "objectives": {},
+   "stats": {
+    "expeditionsStarted": 0,
+    "stepsTotal": 0,
+    "defeats": 0,
+    "combatsWon": 0
+   }
+  },
+  "ledger": {
+   "claims": {}
+  },
+  "run": {
+   "v": 6,
+   "id": "run_P06FIX-1_1",
+   "seed": "P06FIX-1",
+   "mode": "expedition",
+   "character": "clockmaker",
+   "biome": "storage_halls",
+   "topology": {
+    "version": 1,
+    "seed": "P06FIX-1",
+    "biome": "storage_halls",
+    "attempt": 0,
+    "width": 9,
+    "height": 9,
+    "entrance": "r_6_8",
+    "entranceFacing": 0,
+    "boss": "r_8_2",
+    "bossApproach": "r_8_1",
+    "gates": [
+     {
+      "id": "gate_boss",
+      "from": "r_8_1",
+      "to": "r_8_2",
+      "dir": 2,
+      "state": "sealed",
+      "opensInPhase": 4
+     }
+    ],
+    "rooms": [
+     [
+      2,
+      0,
+      2,
+      "safe",
+      "",
+      12,
+      0
+     ],
+     [
+      3,
+      0,
+      14,
+      "corridor",
+      "",
+      11,
+      0
+     ],
+     [
+      4,
+      0,
+      10,
+      "combat",
+      "late",
+      12,
+      0
+     ],
+     [
+      5,
+      0,
+      10,
+      "corridor",
+      "",
+      11,
+      0
+     ],
+     [
+      6,
+      0,
+      14,
+      "corridor",
+      "",
+      10,
+      1
+     ],
+     [
+      7,
+      0,
+      10,
+      "elite",
+      "",
+      11,
+      1
+     ],
+     [
+      8,
+      0,
+      12,
+      "combat",
+      "early",
+      12,
+      1
+     ],
+     [
+      0,
+      1,
+      2,
+      "corridor",
+      "",
+      13,
+      0
+     ],
+     [
+      1,
+      1,
+      12,
+      "event",
+      "",
+      12,
+      0
+     ],
+     [
+      3,
+      1,
+      7,
+      "workshop",
+      "",
+      10,
+      0
+     ],
+     [
+      4,
+      1,
+      10,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      5,
+      1,
+      14,
+      "combat",
+      "mid",
+      8,
+      1
+     ],
+     [
+      6,
+      1,
+      9,
+      "corridor",
+      "",
+      9,
+      1
+     ],
+     [
+      8,
+      1,
+      5,
+      "corridor",
+      "",
+      13,
+      1
+     ],
+     [
+      0,
+      2,
+      2,
+      "cache",
+      "",
+      12,
+      0
+     ],
+     [
+      1,
+      2,
+      11,
+      "corridor",
+      "",
+      11,
+      0
+     ],
+     [
+      2,
+      2,
+      14,
+      "combat",
+      "early",
+      10,
+      0
+     ],
+     [
+      3,
+      2,
+      11,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      4,
+      2,
+      14,
+      "corridor",
+      "",
+      8,
+      0
+     ],
+     [
+      5,
+      2,
+      15,
+      "combat",
+      "mid",
+      7,
+      1
+     ],
+     [
+      6,
+      2,
+      8,
+      "cache",
+      "",
+      8,
+      0
+     ],
+     [
+      8,
+      2,
+      1,
+      "boss",
+      "",
+      14,
+      1
+     ],
+     [
+      2,
+      3,
+      5,
+      "corridor",
+      "",
+      11,
+      0
+     ],
+     [
+      4,
+      3,
+      5,
+      "event",
+      "",
+      7,
+      0
+     ],
+     [
+      5,
+      3,
+      5,
+      "corridor",
+      "",
+      6,
+      1
+     ],
+     [
+      2,
+      4,
+      5,
+      "corridor",
+      "",
+      12,
+      0
+     ],
+     [
+      4,
+      4,
+      3,
+      "corridor",
+      "",
+      6,
+      0
+     ],
+     [
+      5,
+      4,
+      11,
+      "corridor",
+      "",
+      5,
+      1
+     ],
+     [
+      6,
+      4,
+      12,
+      "combat",
+      "early",
+      4,
+      1
+     ],
+     [
+      8,
+      4,
+      4,
+      "safe",
+      "",
+      6,
+      0
+     ],
+     [
+      2,
+      5,
+      5,
+      "combat",
+      "mid",
+      13,
+      0
+     ],
+     [
+      6,
+      5,
+      5,
+      "corridor",
+      "",
+      3,
+      1
+     ],
+     [
+      8,
+      5,
+      5,
+      "corridor",
+      "",
+      5,
+      0
+     ],
+     [
+      1,
+      6,
+      2,
+      "cache",
+      "",
+      15,
+      0
+     ],
+     [
+      2,
+      6,
+      9,
+      "corridor",
+      "",
+      14,
+      0
+     ],
+     [
+      6,
+      6,
+      7,
+      "corridor",
+      "",
+      2,
+      1
+     ],
+     [
+      7,
+      6,
+      10,
+      "corridor",
+      "",
+      3,
+      0
+     ],
+     [
+      8,
+      6,
+      9,
+      "workshop",
+      "",
+      4,
+      0
+     ],
+     [
+      6,
+      7,
+      5,
+      "combat",
+      "early",
+      1,
+      1
+     ],
+     [
+      6,
+      8,
+      1,
+      "entrance",
+      "",
+      0,
+      1
+     ]
+    ],
+    "hash": "587546b0",
+    "loopsAdded": 3
+   },
+   "pose": {
+    "x": 2,
+    "y": 5,
+    "facing": 2
+   },
+   "fog": {
+    "seen": [
+     "6,8",
+     "6,7",
+     "6,6",
+     "6,5",
+     "6,4",
+     "7,6",
+     "5,4",
+     "4,4",
+     "5,3",
+     "4,3",
+     "4,2",
+     "5,2",
+     "3,2",
+     "2,2",
+     "1,2",
+     "0,2",
+     "3,1",
+     "2,3",
+     "6,2",
+     "3,0",
+     "4,1",
+     "4,0",
+     "2,0",
+     "5,0",
+     "6,0",
+     "7,0",
+     "8,0",
+     "6,1",
+     "8,1",
+     "8,2",
+     "5,1",
+     "8,6",
+     "8,5",
+     "8,4",
+     "1,1",
+     "0,1",
+     "2,4",
+     "2,5",
+     "2,6"
+    ],
+    "visited": [
+     "6,8",
+     "6,7",
+     "6,6",
+     "6,5",
+     "6,4",
+     "5,4",
+     "4,4",
+     "4,3",
+     "4,2",
+     "3,2",
+     "2,2",
+     "3,1",
+     "3,0",
+     "4,0",
+     "2,0",
+     "5,0",
+     "6,0",
+     "7,0",
+     "8,0",
+     "6,1",
+     "5,1",
+     "4,1",
+     "7,6",
+     "8,6",
+     "8,5",
+     "8,4",
+     "5,3",
+     "5,2",
+     "1,2",
+     "0,2",
+     "6,2",
+     "1,1",
+     "2,3",
+     "2,4",
+     "2,5"
+    ]
+   },
+   "player": {
+    "hp": 41,
+    "maxHp": 88,
+    "baseMaxHp": 75
+   },
+   "deck": [
+    {
+     "uid": "c1",
+     "defId": "ck_gear_strike",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c2",
+     "defId": "ck_gear_strike",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c3",
+     "defId": "ck_gear_strike",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c4",
+     "defId": "ck_brace_spring",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c5",
+     "defId": "ck_brace_spring",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c6",
+     "defId": "ck_brace_spring",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c7",
+     "defId": "ck_wind_key",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c8",
+     "defId": "ck_set_timer",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c9",
+     "defId": "ck_spring_release",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c10",
+     "defId": "ck_loosen_cog",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c13",
+     "defId": "cm_bandage_wrap",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c15",
+     "defId": "ck_escapement",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c17",
+     "defId": "ck_overwind",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c19",
+     "defId": "cr_clockwork_snip",
+     "upgrade": 0,
+     "costMod": 0,
+     "bound": "w18"
+    },
+    {
+     "uid": "c26",
+     "defId": "cm_second_wind",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c30",
+     "defId": "cm_last_stand",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c35",
+     "defId": "ck_sprocket_saw",
+     "upgrade": 1,
+     "costMod": 0
+    },
+    {
+     "uid": "c43",
+     "defId": "ck_oil_the_gears",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c54",
+     "defId": "ck_perpetual_motion",
+     "upgrade": 0,
+     "costMod": 0
+    }
+   ],
+   "nextUid": 60,
+   "inventory": {
+    "capacity": 8,
+    "slots": [
+     null,
+     {
+      "mat": "mechanism_damaged",
+      "qty": 1
+     },
+     {
+      "mat": "stuffing_intact",
+      "qty": 1
+     },
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "pendingLoot": [],
+   "caches": {
+    "r_0_2": {
+     "id": "cache_r_0_2",
+     "roomId": "r_0_2",
+     "state": "claimed",
+     "bundle": [
+      {
+       "mat": "wood_intact",
+       "qty": 2
+      }
+     ],
+     "blueprints": [
+      "bp_ck_oil_reservoir"
+     ]
+    },
+    "r_6_2": {
+     "id": "cache_r_6_2",
+     "roomId": "r_6_2",
+     "state": "claimed",
+     "bundle": [
+      {
+       "mat": "stuffing_intact",
+       "qty": 2
+      }
+     ],
+     "blueprints": [
+      "bp_ck_cog_shield"
+     ]
+    }
+   },
+   "workshop": {
+    "v": 1,
+    "blueprints": [
+     "bp_cm_padded_vest",
+     "bp_cm_lucky_button",
+     "bp_cm_sturdy_boots",
+     "bp_cm_bandage",
+     "bp_cm_plank_shield",
+     "bp_ck_clockwork_scissors",
+     "bp_ck_automatic_winder",
+     "bp_ck_escapement_guard",
+     "bp_ck_chime_bell",
+     "bp_ck_jam_wrench",
+     "bp_ck_program_card_case",
+     "bp_ck_temporal_spring",
+     "bp_cm_pocket_watch",
+     "bp_ck_gear_greaves",
+     "bp_ck_oil_reservoir",
+     "bp_ck_cog_shield"
+    ],
+    "discovered": {
+     "bp_cm_padded_vest": {
+      "source": "start"
+     },
+     "bp_cm_lucky_button": {
+      "source": "start"
+     },
+     "bp_cm_sturdy_boots": {
+      "source": "start"
+     },
+     "bp_cm_bandage": {
+      "source": "start"
+     },
+     "bp_cm_plank_shield": {
+      "source": "start"
+     },
+     "bp_ck_clockwork_scissors": {
+      "source": "start"
+     },
+     "bp_ck_automatic_winder": {
+      "source": "start"
+     },
+     "bp_ck_escapement_guard": {
+      "source": "start"
+     },
+     "bp_ck_chime_bell": {
+      "source": "start"
+     },
+     "bp_ck_jam_wrench": {
+      "source": "start"
+     },
+     "bp_ck_program_card_case": {
+      "source": "workshopFirstVisit",
+      "sourceId": "r_3_1"
+     },
+     "bp_ck_temporal_spring": {
+      "source": "eliteVictory",
+      "sourceId": "r_7_0"
+     },
+     "bp_cm_pocket_watch": {
+      "source": "eliteVictory",
+      "sourceId": "r_7_0"
+     },
+     "bp_ck_gear_greaves": {
+      "source": "workshopFirstVisit",
+      "sourceId": "r_8_6"
+     },
+     "bp_ck_oil_reservoir": {
+      "source": "cacheOpen",
+      "sourceId": "r_0_2"
+     },
+     "bp_ck_cog_shield": {
+      "source": "cacheOpen",
+      "sourceId": "r_6_2"
+     }
+    },
+    "tracked": null,
+    "items": {
+     "w18": {
+      "uid": "w18",
+      "kind": "product",
+      "defId": "pr_ck_clockwork_scissors",
+      "level": 1,
+      "modules": [
+       "w20"
+      ],
+      "boundCard": {
+       "uid": "c19",
+       "upgrade": 0
+      }
+     },
+     "w20": {
+      "uid": "w20",
+      "kind": "module",
+      "defId": "md_oil_seal",
+      "attachedTo": "w18"
+     },
+     "w44": {
+      "uid": "w44",
+      "kind": "product",
+      "defId": "pr_cm_pocket_watch",
+      "level": 0,
+      "modules": [
+       "w46"
+      ]
+     },
+     "w45": {
+      "uid": "w45",
+      "kind": "product",
+      "defId": "pr_cm_padded_vest",
+      "level": 0,
+      "modules": [
+       "w55"
+      ]
+     },
+     "w46": {
+      "uid": "w46",
+      "kind": "module",
+      "defId": "md_oil_seal",
+      "attachedTo": "w44"
+     },
+     "w55": {
+      "uid": "w55",
+      "kind": "module",
+      "defId": "md_oil_seal",
+      "attachedTo": "w45"
+     },
+     "w56": {
+      "uid": "w56",
+      "kind": "consumable",
+      "defId": "pr_cm_plank_shield",
+      "level": 0,
+      "modules": []
+     }
+    },
+    "equipment": [
+     "w18",
+     "w44",
+     "w45"
+    ],
+    "consumables": [
+     "w56",
+     null,
+     null
+    ],
+    "rack": [],
+    "tx": {
+     "seq": 16,
+     "recent": [
+      {
+       "id": "bot_1_craft",
+       "seq": 1,
+       "op": "craft",
+       "recipe": "rc_ck_clockwork_scissors",
+       "consumed": [
+        {
+         "mat": "mechanism_intact",
+         "qty": 1
+        },
+        {
+         "mat": "metal_damaged",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_2_upgrade",
+       "seq": 2,
+       "op": "upgrade",
+       "uid": "w18",
+       "level": 1,
+       "consumed": [
+        {
+         "mat": "mechanism_intact",
+         "qty": 1
+        },
+        {
+         "mat": "metal_damaged",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_3_craft_module",
+       "seq": 3,
+       "op": "craft_module",
+       "module": "md_oil_seal",
+       "consumed": [
+        {
+         "mat": "metal_intact",
+         "qty": 1
+        },
+        {
+         "mat": "stuffing_damaged",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "bot_4_install",
+       "seq": 4,
+       "op": "install",
+       "module": "w20",
+       "product": "w18"
+      },
+      {
+       "id": "bot_5_craft",
+       "seq": 5,
+       "op": "craft",
+       "recipe": "rc_cm_pocket_watch",
+       "consumed": [
+        {
+         "mat": "mechanism_intact",
+         "qty": 1
+        },
+        {
+         "mat": "metal_intact",
+         "qty": 1
+        },
+        {
+         "mat": "ornament_intact",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "bot_6_craft",
+       "seq": 6,
+       "op": "craft",
+       "recipe": "rc_cm_padded_vest",
+       "consumed": [
+        {
+         "mat": "cloth_damaged",
+         "qty": 1
+        },
+        {
+         "mat": "stuffing_damaged",
+         "qty": 3
+        }
+       ]
+      },
+      {
+       "id": "bot_8_card_upgrade",
+       "seq": 7,
+       "op": "card_upgrade",
+       "card": "c35",
+       "defId": "ck_sprocket_saw",
+       "consumed": [
+        {
+         "mat": "metal_damaged",
+         "qty": 2
+        },
+        {
+         "mat": "metal_intact",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "bot_9_craft_module",
+       "seq": 8,
+       "op": "craft_module",
+       "module": "md_oil_seal",
+       "consumed": [
+        {
+         "mat": "metal_damaged",
+         "qty": 1
+        },
+        {
+         "mat": "stuffing_intact",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "bot_10_install",
+       "seq": 9,
+       "op": "install",
+       "module": "w46",
+       "product": "w44"
+      },
+      {
+       "id": "bot_11_craft",
+       "seq": 10,
+       "op": "craft",
+       "recipe": "rc_cm_bandage",
+       "consumed": [
+        {
+         "mat": "cloth_intact",
+         "qty": 1
+        },
+        {
+         "mat": "stuffing_intact",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "auto_11",
+       "seq": 11,
+       "op": "use",
+       "uid": "w47"
+      },
+      {
+       "id": "bot_13_craft_module",
+       "seq": 12,
+       "op": "craft_module",
+       "module": "md_oil_seal",
+       "consumed": [
+        {
+         "mat": "metal_damaged",
+         "qty": 1
+        },
+        {
+         "mat": "stuffing_damaged",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "bot_14_install",
+       "seq": 13,
+       "op": "install",
+       "module": "w55",
+       "product": "w45"
+      },
+      {
+       "id": "bot_15_craft",
+       "seq": 14,
+       "op": "craft",
+       "recipe": "rc_cm_plank_shield",
+       "consumed": [
+        {
+         "mat": "wood_intact",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_16_craft",
+       "seq": 15,
+       "op": "craft",
+       "recipe": "rc_cm_bandage",
+       "consumed": [
+        {
+         "mat": "cloth_damaged",
+         "qty": 1
+        },
+        {
+         "mat": "stuffing_intact",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "auto_16",
+       "seq": 16,
+       "op": "use",
+       "uid": "w57"
+      }
+     ]
+    },
+    "stats": {
+     "crafted": 6,
+     "modulesCrafted": 3,
+     "upgraded": 1,
+     "converted": 0,
+     "dismantled": 0,
+     "repaired": 0,
+     "installed": 3,
+     "cardsUpgraded": 1,
+     "expanded": 0,
+     "consumablesUsed": 2
+    }
+   },
+   "combat": {
+    "v": 1,
+    "id": "cb_r_2_5",
+    "roomId": "r_2_5",
+    "encounterId": "sh_m05",
+    "status": "active",
+    "phase": "player",
+    "turn": 1,
+    "entryPose": {
+     "x": 2,
+     "y": 4,
+     "facing": 2
+    },
+    "rules": {
+     "energyPerTurn": 3,
+     "drawPerTurn": 5,
+     "handCap": 10,
+     "resource": "windup",
+     "resourceOverflow": "jam",
+     "windupMax": 6,
+     "windupStart": 0
+    },
+    "player": {
+     "block": 0,
+     "energy": 4,
+     "maxEnergy": 3,
+     "statuses": {},
+     "nextTurn": {
+      "draw": 0,
+      "energy": 0
+     },
+     "windup": 1,
+     "turnPlays": 0,
+     "program": [],
+     "mechanism": {
+      "state": "running",
+      "jams": 0
+     },
+     "mods": {
+      "damage": {
+       "mechanical": 2
+      },
+      "partDamage": {},
+      "dismantle": 0,
+      "block": 0,
+      "weakHit": 0,
+      "helperDamage": 0,
+      "helperMaxHp": 0,
+      "healAfterCombat": 0,
+      "maxHp": 13,
+      "keen": 0,
+      "programDamage": 0,
+      "markDamage": 0,
+      "windPerTurn": 0,
+      "jamGuard": 0,
+      "start": {
+       "block": 0,
+       "thread": 0,
+       "threadMax": 0,
+       "draw": 0,
+       "energy": 1,
+       "statuses": {},
+       "loosen": 0,
+       "helpers": [],
+       "resource": 0,
+       "resourceMax": 0,
+       "marks": 0
+      },
+      "conditional": [],
+      "sources": [
+       {
+        "source": "w18",
+        "defId": "pr_ck_clockwork_scissors",
+        "kind": "damageBonus"
+       },
+       {
+        "source": "w20",
+        "defId": "md_oil_seal",
+        "kind": "maxHp"
+       },
+       {
+        "source": "w44",
+        "defId": "pr_cm_pocket_watch",
+        "kind": "firstTurnEnergy"
+       },
+       {
+        "source": "w46",
+        "defId": "md_oil_seal",
+        "kind": "maxHp"
+       },
+       {
+        "source": "w45",
+        "defId": "pr_cm_padded_vest",
+        "kind": "maxHp"
+       },
+       {
+        "source": "w55",
+        "defId": "md_oil_seal",
+        "kind": "maxHp"
+       }
+      ]
+     }
+    },
+    "cards": {
+     "c1": {
+      "uid": "c1",
+      "defId": "ck_gear_strike",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c2": {
+      "uid": "c2",
+      "defId": "ck_gear_strike",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c3": {
+      "uid": "c3",
+      "defId": "ck_gear_strike",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c4": {
+      "uid": "c4",
+      "defId": "ck_brace_spring",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c5": {
+      "uid": "c5",
+      "defId": "ck_brace_spring",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c6": {
+      "uid": "c6",
+      "defId": "ck_brace_spring",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c7": {
+      "uid": "c7",
+      "defId": "ck_wind_key",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c8": {
+      "uid": "c8",
+      "defId": "ck_set_timer",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c9": {
+      "uid": "c9",
+      "defId": "ck_spring_release",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c10": {
+      "uid": "c10",
+      "defId": "ck_loosen_cog",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c13": {
+      "uid": "c13",
+      "defId": "cm_bandage_wrap",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c15": {
+      "uid": "c15",
+      "defId": "ck_escapement",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c17": {
+      "uid": "c17",
+      "defId": "ck_overwind",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c19": {
+      "uid": "c19",
+      "defId": "cr_clockwork_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c26": {
+      "uid": "c26",
+      "defId": "cm_second_wind",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c30": {
+      "uid": "c30",
+      "defId": "cm_last_stand",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c35": {
+      "uid": "c35",
+      "defId": "ck_sprocket_saw",
+      "upgrade": 1,
+      "costMod": 0
+     },
+     "c43": {
+      "uid": "c43",
+      "defId": "ck_oil_the_gears",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c54": {
+      "uid": "c54",
+      "defId": "ck_perpetual_motion",
+      "upgrade": 0,
+      "costMod": 0
+     }
+    },
+    "piles": {
+     "draw": [
+      "c3",
+      "c19",
+      "c7",
+      "c6",
+      "c1",
+      "c13",
+      "c9",
+      "c10",
+      "c15",
+      "c17",
+      "c4",
+      "c30",
+      "c8",
+      "c5"
+     ],
+     "hand": [
+      "c43",
+      "c35",
+      "c2",
+      "c54",
+      "c26"
+     ],
+     "discard": [],
+     "exhaust": [],
+     "powers": [],
+     "resolving": []
+    },
+    "enemies": [
+     {
+      "uid": "e58",
+      "id": "e58",
+      "kind": "enemy",
+      "defId": "button_doll",
+      "slot": 0,
+      "role": "normal",
+      "hp": 34,
+      "maxHp": 34,
+      "block": 0,
+      "statuses": {},
+      "alive": true,
+      "primary": true,
+      "summonedBy": null,
+      "intent": {
+       "moveId": "stitch_shut"
+      },
+      "history": [],
+      "cycle": null,
+      "parts": [
+       {
+        "pid": "e58.doll_spool",
+        "partId": "doll_spool",
+        "parent": "e58",
+        "maxDurability": 8,
+        "durability": 8,
+        "resistance": 8,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       },
+       {
+        "pid": "e58.doll_arm",
+        "partId": "doll_arm",
+        "parent": "e58",
+        "maxDurability": 10,
+        "durability": 10,
+        "resistance": 9,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       },
+       {
+        "pid": "e58.doll_eyes",
+        "partId": "doll_eyes",
+        "parent": "e58",
+        "maxDurability": 6,
+        "durability": 6,
+        "resistance": 7,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       }
+      ],
+      "resources": {},
+      "cooldowns": {},
+      "flags": {},
+      "turnCount": 0,
+      "phase": 1,
+      "summonSeq": 0,
+      "interceptor": null
+     },
+     {
+      "uid": "e59",
+      "id": "e59",
+      "kind": "enemy",
+      "defId": "tin_mouse",
+      "slot": 1,
+      "role": "normal",
+      "hp": 24,
+      "maxHp": 24,
+      "block": 0,
+      "statuses": {},
+      "alive": true,
+      "primary": true,
+      "summonedBy": null,
+      "intent": {
+       "moveId": "scurry"
+      },
+      "history": [],
+      "cycle": null,
+      "parts": [
+       {
+        "pid": "e59.mouse_tail",
+        "partId": "mouse_tail",
+        "parent": "e59",
+        "maxDurability": 6,
+        "durability": 6,
+        "resistance": 6,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       },
+       {
+        "pid": "e59.mouse_key",
+        "partId": "mouse_key",
+        "parent": "e59",
+        "maxDurability": 7,
+        "durability": 7,
+        "resistance": 7,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       },
+       {
+        "pid": "e59.mouse_shell",
+        "partId": "mouse_shell",
+        "parent": "e59",
+        "maxDurability": 10,
+        "durability": 10,
+        "resistance": 10,
+        "progress": 0,
+        "state": "active",
+        "exposed": false,
+        "loose": 0,
+        "secured": false,
+        "everBroken": false,
+        "removedExposed": false
+       }
+      ],
+      "resources": {},
+      "cooldowns": {},
+      "flags": {},
+      "turnCount": 0,
+      "phase": 1,
+      "summonSeq": 0,
+      "interceptor": null
+     }
+    ],
+    "helpers": [],
+    "rng": {
+     "shuffle": [
+      4199361120,
+      3059154499,
+      4166099185,
+      3559988032
+     ],
+     "ai": [
+      2641180717,
+      2288936212,
+      2933843089,
+      3072653425
+     ],
+     "target": [
+      605520045,
+      495304895,
+      2772315196,
+      644877944
+     ],
+     "card": [
+      3681768230,
+      2861913238,
+      2121164290,
+      3344547266
+     ]
+    },
+    "salvage": [],
+    "stats": {
+     "cardsPlayed": 0,
+     "damageDealt": 0,
+     "damageTaken": 0
+    },
+    "seq": 7,
+    "openingDraw": 5,
+    "context": "normal",
+    "ledger": {
+     "defeatTriggers": {},
+     "immediate": 0
+    }
+   },
+   "pending": null,
+   "rngStates": {
+    "gameplay": [
+     2414995182,
+     2295812156,
+     1185625238,
+     4066620221
+    ]
+   },
+   "ledgers": {
+    "objectives": {},
+    "rewards": {
+     "rw_r_6_7:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_6_7:card": {
+      "state": "claimed",
+      "card": "cm_bandage_wrap",
+      "uid": "c13"
+     },
+     "rw_r_6_4:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_6_4:card": {
+      "state": "claimed",
+      "card": "ck_escapement",
+      "uid": "c15"
+     },
+     "ev_r_4_3": {
+      "state": "claimed",
+      "option": "search"
+     },
+     "rw_r_2_2:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_2_2:card": {
+      "state": "claimed",
+      "card": "ck_overwind",
+      "uid": "c17"
+     },
+     "bp_workshopFirstVisit_r_3_1": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_ck_program_card_case"
+      ]
+     },
+     "rw_r_4_0:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_4_0:card": {
+      "state": "claimed",
+      "card": "cm_second_wind",
+      "uid": "c26"
+     },
+     "bp_eliteVictory_r_7_0": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_ck_temporal_spring",
+       "bp_cm_pocket_watch"
+      ]
+     },
+     "rw_r_7_0:card": {
+      "state": "claimed",
+      "card": "cm_last_stand",
+      "uid": "c30"
+     },
+     "rw_r_7_0:materials": {
+      "state": "claimed",
+      "via": "pending"
+     },
+     "rw_r_8_0:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_8_0:card": {
+      "state": "claimed",
+      "card": "ck_sprocket_saw",
+      "uid": "c35"
+     },
+     "rw_r_5_1:card": {
+      "state": "claimed",
+      "card": "ck_oil_the_gears",
+      "uid": "c43"
+     },
+     "rw_r_5_1:materials": {
+      "state": "claimed",
+      "via": "pending"
+     },
+     "bp_workshopFirstVisit_r_8_6": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_ck_gear_greaves"
+      ]
+     },
+     "rw_r_5_2:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_5_2:card": {
+      "state": "claimed",
+      "card": "ck_perpetual_motion",
+      "uid": "c54"
+     },
+     "bp_cacheOpen_r_0_2": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_ck_oil_reservoir"
+      ]
+     },
+     "cache_r_0_2": {
+      "state": "claimed",
+      "via": "cache"
+     },
+     "bp_cacheOpen_r_6_2": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_ck_cog_shield"
+      ]
+     },
+     "cache_r_6_2": {
+      "state": "claimed",
+      "via": "cache"
+     },
+     "ev_r_1_1": {
+      "state": "claimed",
+      "option": "rest"
+     }
+    },
+    "combats": {
+     "r_6_7": {
+      "outcome": "victory",
+      "turn": 3,
+      "context": "normal"
+     },
+     "r_6_4": {
+      "outcome": "victory",
+      "turn": 5,
+      "context": "normal"
+     },
+     "r_2_2": {
+      "outcome": "victory",
+      "turn": 4,
+      "context": "normal"
+     },
+     "r_4_0": {
+      "outcome": "victory",
+      "turn": 6,
+      "context": "normal"
+     },
+     "r_7_0": {
+      "outcome": "victory",
+      "turn": 6,
+      "context": "elite"
+     },
+     "r_8_0": {
+      "outcome": "victory",
+      "turn": 3,
+      "context": "normal"
+     },
+     "r_5_1": {
+      "outcome": "victory",
+      "turn": 8,
+      "context": "normal"
+     },
+     "r_5_2": {
+      "outcome": "victory",
+      "turn": 7,
+      "context": "normal"
+     }
+    },
+    "biomes": {}
+   },
+   "roomState": {
+    "r_4_3": {
+     "kind": "event",
+     "eventId": "ev_whispering_chest",
+     "state": "resolved",
+     "choice": "search",
+     "pending": null,
+     "result": {
+      "hpLoss": 8,
+      "heal": 0,
+      "materials": [
+       {
+        "mat": "mechanism_intact",
+        "qty": 1
+       },
+       {
+        "mat": "ornament_intact",
+        "qty": 1
+       },
+       {
+        "mat": "stuffing_intact",
+        "qty": 2
+       }
+      ],
+      "card": null,
+      "curse": null
+     }
+    },
+    "r_3_1": {
+     "kind": "workshop",
+     "visits": 8,
+     "blueprints": [
+      "bp_ck_program_card_case"
+     ]
+    },
+    "r_2_0": {
+     "kind": "safe",
+     "used": true,
+     "healed": 15
+    },
+    "r_8_6": {
+     "kind": "workshop",
+     "visits": 2,
+     "blueprints": [
+      "bp_ck_gear_greaves"
+     ]
+    },
+    "r_8_4": {
+     "kind": "safe",
+     "used": true,
+     "healed": 17
+    },
+    "r_1_1": {
+     "kind": "event",
+     "eventId": "ev_soft_nest",
+     "state": "resolved",
+     "choice": "rest",
+     "pending": null,
+     "result": {
+      "hpLoss": 0,
+      "heal": 10,
+      "materials": [],
+      "card": null,
+      "curse": null
+     }
+    }
+   },
+   "resolvedRooms": [
+    "r_6_7",
+    "r_6_4",
+    "r_4_3",
+    "r_2_2",
+    "r_4_0",
+    "r_2_0",
+    "r_7_0",
+    "r_8_0",
+    "r_5_1",
+    "r_8_4",
+    "r_5_2",
+    "r_0_2",
+    "r_6_2",
+    "r_1_1"
+   ],
+   "stats": {
+    "steps": 77,
+    "turns": 48,
+    "interactions": 14,
+    "startedAt": 1,
+    "playtimeMs": 0,
+    "combatTurns": 42,
+    "combats": {
+     "normal": 7,
+     "elite": 1,
+     "boss": 0
+    },
+    "parts": {
+     "broken": 0,
+     "removed": 1
+    },
+    "materials": {
+     "metal_damaged": 8,
+     "mechanism_intact": 3,
+     "metal_intact": 3,
+     "ornament_intact": 1,
+     "stuffing_intact": 4,
+     "stuffing_damaged": 5,
+     "cloth_damaged": 3,
+     "mechanism_damaged": 3,
+     "cloth_intact": 1,
+     "wood_intact": 2
+    },
+    "quality": {
+     "damaged": 19,
+     "intact": 14,
+     "pristine": 0
+    },
+    "cardsTaken": [
+     "cm_bandage_wrap",
+     "ck_escapement",
+     "ck_overwind",
+     "cm_second_wind",
+     "cm_last_stand",
+     "ck_sprocket_saw",
+     "ck_oil_the_gears",
+     "ck_perpetual_motion"
+    ],
+    "nonCombatResolved": 4
+   },
+   "status": "active",
+   "gates": {
+    "gate_boss": "open"
+   }
+  },
+  "selectedCharacter": "clockmaker",
+  "tutorials": {},
+  "codex": {
+   "blueprints": {}
+  },
+  "debugProfile": false
+ }
+}

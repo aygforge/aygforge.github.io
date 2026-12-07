@@ -106,8 +106,8 @@
    "locName": "build.heavy_impact"
   },
   {
-   "id": "part_break",
-   "locName": "build.part_break"
+   "id": "mechanism_breaker",
+   "locName": "build.mechanism_breaker"
   },
   {
    "id": "precision_salvage",
@@ -125,7 +125,7 @@
   "phase": 10,
   "tracks": [
    "heavy_impact",
-   "part_break",
+   "mechanism_breaker",
    "precision_salvage"
   ],
   "note": "Future mastery metadata only; no runtime effect in Phase 06."
@@ -139,7 +139,7 @@
   },
   {
    "id": "carver_lo_2",
-   "build": "part_break",
+   "build": "mechanism_breaker",
    "available": false,
    "phase": 10
   },

@@ -13,11 +13,9 @@ import { rollCardOffer } from '../../src/combat/rewardAuthority.js';
 import { getCardDef, cardAllowedFor, CARD_DEFS } from '../../src/cards/cardRegistry.js';
 import { describeCard } from '../../src/cards/cardText.js';
 import { accountCards, validateContent } from '../../src/core/contentValidator.js';
-import { BLUEPRINTS, PRODUCTS, MODULES, startingBlueprints } from '../../src/workshop/workshopData.js';
+import { BLUEPRINTS, PRODUCTS, MODULE_CONVERSION, startingBlueprints } from '../../src/workshop/workshopData.js';
 import * as WS from '../../src/workshop/workshopService.js';
-import { addBundleAtomic, inspect } from '../../src/inventory/inventoryService.js';
 import { nextUid } from '../../src/combat/combatState.js';
-import { partMarks } from '../../src/characters/characterRules.js';
 import { createProfile } from '../../src/save/profile.js';
 import { MIGRATIONS, migratePayload } from '../../src/save/migrations.js';
 import { buildAssetManifest } from '../../assets/assetManifest.js';
@@ -120,7 +118,7 @@ describe('Clockmaker: Wind-Up, Main Mechanism, Program Queue', () => {
     expect(r.ok).toBe(true);
     const q = s.c.player.program;
     expect(q.length).toBe(1);
-    expect(q[0]).toMatchObject({ source: uid, defId: 'ck_set_timer', target: { enemy: e.uid, part: null }, delay: 1, trigger: 'turn_start', seq: 1, fallback: 'front' });
+    expect(q[0]).toMatchObject({ source: uid, defId: 'ck_set_timer', target: { enemy: e.uid }, delay: 1, trigger: 'turn_start', seq: 1, fallback: 'front' });
     expect(q[0].id).toMatch(/^pg/);
     expect(e.hp).toBe(hp0); // nothing happens now
     const blockBefore = e.block;
@@ -164,84 +162,58 @@ describe('Clockmaker: Wind-Up, Main Mechanism, Program Queue', () => {
     const t = endTurn(s.run, s.ch);
     const ex = evs(t, 'program:executed')[0];
     expect(ex).toMatchObject({ target: b.uid, fallback: 'front' });
-    // a part-targeted program with fallback fizzle refunds when its part is gone
-    const s2 = fight('clockmaker');
-    const e = front(s2.c);
-    const part = e.parts[0];
+    // Phase 06.1: a program aimed at an EnemyInstance with fallback fizzle refunds when that enemy is gone
+    const s2 = fight('clockmaker', 'sh_e03');
+    const [e, other] = s2.c.enemies;
     const def = { op: 'program', delay: 1, fallback: 'fizzle', refund: 1, effects: [{ op: 'damage', amount: 5, type: 'mechanical' }] };
     const ctx = { run: s2.run, combat: s2.c, ev: [], character: s2.ch };
     const { scheduleProgram } = CHAR_RULES;
-    scheduleProgram(ctx, def, { targetId: e.uid, targetPart: part.pid, cardUid: null });
-    part.state = 'removed';
+    scheduleProgram(ctx, def, { targetId: e.uid, cardUid: null });
+    e.hp = 0; e.alive = false;
     s2.c.player.windup = 0;
+    const hpOther = other.hp + other.block;
     const t2 = endTurn(s2.run, s2.ch);
-    expect(evs(t2, 'program:fizzled')[0]).toMatchObject({ reason: 'part_gone', refund: 1 });
+    expect(evs(t2, 'program:fizzled')[0]).toMatchObject({ reason: 'target_gone', refund: 1 });
+    expect(other.hp + other.block).toBeGreaterThanOrEqual(hpOther - 0); // never silently retargeted
     expect(evs(t2, 'program:executed')).toHaveLength(0);
-  });
-  it('Mechanical damage exploits Mechanical-weak parts (×1.25)', () => {
-    const s = fight('clockmaker', 'sh_e02');
-    const e = front(s.c);
-    const hinge = e.parts.find((p) => p.partId === 'sentry_hinge');
-    const d0 = hinge.durability;
-    playCard(s.run, s.ch, hand(s, 'ck_gear_strike'), e.uid, hinge.pid);
-    expect(d0 - hinge.durability).toBe(Math.min(d0, Math.floor(6 * 1.25)));
   });
 });
 
 describe('Carver: Sharpness, Carve Marks, Precision Salvage', () => {
-  it('Sharpness adds only to Keen effects on parts, then dulls by 1', () => {
+  it('Sharpness adds only to Keen effects (enemy target), then dulls by 1', () => {
     const s = fight('carver');
     const e = front(s.c);
     expect(s.c.player.sharpness).toBe(1);
     s.c.player.sharpness = 3;
-    const arm = e.parts.find((p) => p.partId === 'rabbit_arm'); // weak: cut
-    const d0 = arm.durability;
-    playCard(s.run, s.ch, hand(s, 'cv_precise_cut'), e.uid, arm.pid);
-    expect(d0 - arm.durability).toBe(Math.min(d0, Math.floor(getCardDef('cv_precise_cut').effects[0].amount * 1.25) + 3));
+    e.block = 0;
+    const hp0 = e.hp;
+    playCard(s.run, s.ch, hand(s, 'cv_precise_cut'), e.uid);
+    expect(hp0 - e.hp).toBe(Math.min(hp0, getCardDef('cv_precise_cut').effects[0].amount + 3));
     expect(s.c.player.sharpness).toBe(2);
     // a non-Keen card neither benefits nor dulls
-    const hp0 = e.hp;
-    fresh(s);
+    const hp1 = e.hp;
+    fresh(s); e.block = 0;
     playCard(s.run, s.ch, hand(s, 'cv_mallet_tap'), e.uid);
-    expect(hp0 - e.hp).toBe(getCardDef('cv_mallet_tap').effects[0].amount);
+    expect(hp1 - e.hp).toBe(Math.min(hp1, getCardDef('cv_mallet_tap').effects[0].amount));
     expect(s.c.player.sharpness).toBe(2);
   });
-  it('Carve Mark is a part-scoped status bound to the PartInstance id; several parts can be marked; max 3', () => {
-    const s = fight('carver');
-    const e = front(s.c);
-    const [p1, p2] = e.parts;
-    fresh(s); playCard(s.run, s.ch, hand(s, 'cv_mark_grain'), e.uid, p1.pid);
-    fresh(s); playCard(s.run, s.ch, hand(s, 'cv_mark_grain'), e.uid, p2.pid);
-    fresh(s); playCard(s.run, s.ch, hand(s, 'cv_mark_grain'), e.uid, p1.pid);
-    expect(partMarks(p1)).toBe(3); // capped
-    expect(partMarks(p2)).toBe(2);
-    expect(e.statuses.carve_mark).toBeUndefined(); // never on the enemy
-    // marks add +2 part damage per stack
-    const p3 = e.parts[2];
-    const d0 = p2.durability;
-    fresh(s); playCard(s.run, s.ch, hand(s, 'cv_mallet_tap'), e.uid, p2.pid);
-    const weak = getCardDef('cv_mallet_tap').effects[0].type === p2.weak ? 1.25 : 1;
-    expect(d0 - p2.durability).toBe(Math.min(d0, Math.floor(getCardDef('cv_mallet_tap').effects[0].amount * weak) + 4));
-    expect(partMarks(p3)).toBe(0);
-  });
-  it('Pristine stays conditional: marks alone give Intact; removal while Exposed and never Broken gives Pristine', () => {
-    const s = fight('carver');
-    const e = front(s.c);
-    const [pa, pb] = e.parts;
-    s.c.player.energy = 99;
-    playCard(s.run, s.ch, hand(s, 'cv_engrave'), e.uid, pa.pid);
-    let guard = 0;
-    while (pa.state !== 'removed' && guard++ < 10) playCard(s.run, s.ch, hand(s, 'cv_chisel_pry'), e.uid, pa.pid);
-    expect(pa.state).toBe('removed');
-    expect(s.c.salvage.find((x) => x.pid === pa.pid).pristine).toBe(false);
-    expect(partMarks(pa)).toBe(0); // marks clear on removal
-    // Exposed is consumed by the next dismantle: the final removing hit must land while Exposed
-    guard = 0;
-    while (pb.state !== 'removed' && guard++ < 10) {
-      playCard(s.run, s.ch, hand(s, 'cv_pristine_eye'), e.uid, pb.pid);
-      playCard(s.run, s.ch, hand(s, 'cv_chisel_pry'), e.uid, pb.pid);
-    }
-    expect(s.c.salvage.find((x) => x.pid === pb.pid).pristine).toBe(true);
+  it('Carve Mark is an enemy-level status (max 3); Keen hits gain +2 per Mark and consume them; non-Keen hits do not', () => {
+    const s = fight('carver', 'sh_e03');
+    const [e, f] = s.c.enemies;
+    fresh(s); playCard(s.run, s.ch, hand(s, 'cv_mark_grain'), e.uid);
+    fresh(s); playCard(s.run, s.ch, hand(s, 'cv_mark_grain'), e.uid);
+    expect(CHAR_RULES.enemyMarks(e)).toBe(3); // capped
+    expect(CHAR_RULES.enemyMarks(f)).toBe(0); // other enemies untouched
+    // non-Keen: no bonus, marks stay
+    e.block = 0; const h0 = e.hp;
+    fresh(s); playCard(s.run, s.ch, hand(s, 'cv_mallet_tap'), e.uid);
+    expect(h0 - e.hp).toBe(Math.min(h0, getCardDef('cv_mallet_tap').effects[0].amount));
+    expect(CHAR_RULES.enemyMarks(e)).toBe(3);
+    // Keen: + Sharpness + 2 per Mark, then the Marks are consumed
+    e.block = 0; e.hp = e.maxHp; const h1 = e.hp; const sh = s.c.player.sharpness;
+    fresh(s); playCard(s.run, s.ch, hand(s, 'cv_precise_cut'), e.uid);
+    expect(h1 - e.hp).toBe(getCardDef('cv_precise_cut').effects[0].amount + sh + 3 * 2);
+    expect(CHAR_RULES.enemyMarks(e)).toBe(0);
   });
 });
 
@@ -279,21 +251,19 @@ describe('F. 210 unique cards, reachability, reward filtering', () => {
 });
 
 describe('G. Workshop compatibility and Bound Cards', () => {
-  const give = (run) => {
-    for (const t of ['cloth', 'stuffing', 'wood', 'metal', 'mechanism', 'ornament']) addBundleAtomic(run.inventory, [{ mat: `${t}_pristine`, qty: 10 }]);
-  };
-  it('60 blueprints (15 per artisan + 15 common), 30 modules; another artisan\'s product/module is refused', () => {
+  // Test fixture only: fills the pool directly to exercise the Workshop service (not a gameplay path).
+  const give = (run) => { for (const t of ['cloth', 'stuffing', 'wood', 'metal', 'mechanism', 'ornament']) run.materials[t] = 30; };
+  it('60 blueprints (15 per artisan + 15 common) and 60 products; another artisan\'s recipe is refused', () => {
     expect(BLUEPRINTS.size).toBe(60);
-    expect(MODULES.size).toBe(30);
+    expect(PRODUCTS.size).toBe(60);
+    for (const ch of ['tailor', 'clockmaker', 'carver']) expect([...BLUEPRINTS.values()].filter((b) => b.character === ch).length).toBe(15);
     const run = createRun({ seed: 'CMP', character: 'clockmaker', now: 1 });
     give(run);
-    const md = [...MODULES.values()].find((m) => m.character === 'carver');
-    expect(WS.moduleCraftPreview(run, md.id).reason).toBe('wrong_character');
-    // a foreign product item can never be equipped (e.g. injected by a tampered save)
-    const foreign = [...PRODUCTS.values()].find((p) => p.character === 'tailor' && p.kind === 'equipment');
-    run.workshop.items.x1 = { uid: 'x1', kind: 'product', defId: foreign.id, level: 0, modules: [] };
-    run.workshop.rack.push('x1');
-    expect(WS.equipPreview(run, 'x1', 0).reason).toBe('wrong_character');
+    const foreign = [...BLUEPRINTS.values()].find((b) => b.character === 'carver');
+    run.workshop.blueprints.push(foreign.id); // e.g. injected by a tampered save
+    const pv = WS.craftPreview(run, foreign.recipes[0]);
+    expect(pv.ok).toBe(false);
+    expect(pv.reason).toBe('wrong_character');
   });
   it('crafting an artisan product with a Bound Card adds it once, owned by that artisan', () => {
     const run = createRun({ seed: 'BND', character: 'carver', now: 1 });
@@ -314,48 +284,40 @@ describe('G. Workshop compatibility and Bound Cards', () => {
 
 describe('A. preview == commit (real resolver on a clone; identity regression)', () => {
   const cases = [
-    ['tailor', 'tl_snip', 'body'], ['clockmaker', 'ck_gear_strike', 'part'], ['clockmaker', 'ck_set_timer', 'body'],
-    ['carver', 'cv_precise_cut', 'part'], ['carver', 'cv_mark_grain', 'part'], ['carver', 'cv_hone', 'self'],
+    ['tailor', 'tl_snip', 'enemy'], ['tailor', 'tl_pick_seam', 'enemy'], ['clockmaker', 'ck_gear_strike', 'enemy'], ['clockmaker', 'ck_set_timer', 'enemy'],
+    ['carver', 'cv_precise_cut', 'enemy'], ['carver', 'cv_mark_grain', 'enemy'], ['carver', 'cv_hone', 'self'],
   ];
   for (const [ch, card, kind] of cases) {
-    it(`${ch} ${card} → ${kind}: same enemy UID / PartInstance pid / numbers; no state, RNG or card spent by preview`, () => {
+    it(`${ch} ${card} → ${kind}: same enemy UID / mechanism / salvage / numbers; no state, RNG or card spent by preview`, () => {
       const s = fight(ch, 'sh_e02');
       const e = front(s.c);
-      const p = e.parts[1];
       const uid = hand(s, card);
       const target = kind === 'self' ? null : e.uid;
-      const part = kind === 'part' ? p.pid : null;
       const before = JSON.stringify(s.run);
-      const pv = previewPlay(s.run, s.ch, uid, target, part);
+      const pv = previewPlay(s.run, s.ch, uid, target);
       expect(JSON.stringify(s.run)).toBe(before); // preview changed nothing (state, RNG, piles, energy)
       if (kind !== 'self') {
-        const sp = buildSmartPreview(s.run, pv, { kind, enemy: e.uid, part });
-        expect(sp).toBeTruthy();
-        if (kind === 'part') expect(sp.part.partId).toBe(p.partId);
+        const sp = buildSmartPreview(s.run, pv, { enemy: e.uid });
+        expect(sp.enemy.uid).toBe(e.uid);
       }
       const res = s.c.rules.resource;
       const r0 = s.c.player[res];
-      const hp0 = e.hp, d0 = p.durability, m0 = partMarks(p), q0 = s.c.player.program.length;
-      const r = playCard(s.run, s.ch, uid, target, part);
+      const hp0 = e.hp, b0 = e.block, sv0 = e.salvage || 0, m0 = CHAR_RULES.enemyMarks(e), q0 = s.c.player.program.length;
+      const mech0 = JSON.stringify(e.mechs);
+      const r = playCard(s.run, s.ch, uid, target);
       expect(r.ok).toBe(true);
       const pvE = pv.enemies.find((x) => x.uid === e.uid);
       expect(hp0 - e.hp).toBe(pvE ? pvE.hpLoss : 0);
-      const pvP = pv.parts.find((x) => x.pid === p.pid);
-      expect(d0 - p.durability).toBe(pvP ? pvP.durabilityLoss : 0);
-      if (pvP) { expect(pvP.enemy).toBe(e.uid); expect(partMarks(p) - m0).toBe(pvP.marksAfter - pvP.marks); }
+      expect(b0 - e.block).toBe(pvE ? pvE.blockLoss : 0);
+      expect((e.salvage || 0) - sv0).toBe(pvE ? pvE.salvage || 0 : 0);
+      if (pvE?.mechs?.length) for (const m of pvE.mechs) expect(e.mechs.find((x) => x.mid === m.mid).state).toBe(m.to);
+      else expect(JSON.stringify(e.mechs)).toBe(mech0);
+      expect(CHAR_RULES.enemyMarks(e) - m0).toBe(pvE ? pvE.marks : 0);
+      if (pvE) expect(CHAR_RULES.enemyMarks(e)).toBe(pvE.marksAfter);
       expect(s.c.player[res] - r0).toBe(pv.player.resDelta);
       expect(s.c.player.program.length - q0).toBe(pv.player.programAdded.length);
     });
   }
-  it('the part target list never covers the body: body and part targets resolve to different outcomes', () => {
-    const s = fight('carver', 'sh_e02');
-    const e = front(s.c);
-    const uid = hand(s, 'cv_mallet_tap');
-    const body = previewPlay(s.run, s.ch, uid, e.uid, null);
-    const part = previewPlay(s.run, s.ch, uid, e.uid, e.parts[0].pid);
-    expect(body.parts.length).toBe(0);
-    expect(part.parts[0].pid).toBe(e.parts[0].pid);
-  });
 });
 
 describe('Save schema 6', () => {
@@ -372,7 +334,7 @@ describe('Save schema 6', () => {
     expect(JSON.stringify({ deck: out.run.deck, inv: out.run.inventory, ws: out.run.workshop, hp: out.run.player })).toBe(snapBefore);
     expect(out.run.combat.player.program).toEqual([]);
     expect(out.run.combat.player.mechanism).toBe(null);
-    expect(validateRun(out.run)).toEqual([]);
+    expect(validateRun(migratePayload(out, 6, 7).run)).toEqual([]); // and the chain continues to schema 7
     expect(typeof MIGRATIONS[5]).toBe('function');
   });
 });
@@ -388,7 +350,6 @@ describe('Art / audio asset references', () => {
     for (const id of CHARACTER_ART_IDS) expect(ids.has(id)).toBe(true);
     for (const d of CARD_DEFS.values()) expect(CARD_ART_IDS.includes(d.art), d.id).toBe(true);
     for (const p of PRODUCTS.values()) expect(WORKSHOP_ICON_IDS.includes(p.art), p.id).toBe(true);
-    for (const md of MODULES.values()) expect(WORKSHOP_ICON_IDS.includes(md.art), md.id).toBe(true);
     expect(m.count).toBeGreaterThan(226);
     expect(new Set(m.entries.map((e) => e.id)).size).toBe(m.count); // stable unique IDs
     void CONTENT;
@@ -397,28 +358,3 @@ describe('Art / audio asset references', () => {
 
 import * as CHAR_RULES from '../../src/characters/characterRules.js';
 
-describe('Workshop economy: Convert and Satchel expansion help (not only work)', () => {
-  it('3 Damaged cloth -> 1 Intact unlocks a recipe that needs Intact; expanding 8 -> 12 lets in salvage a full Satchel refused', () => {
-    const run = createRun({ seed: 'P06-ECON', character: 'tailor', now: 1 });
-    const ctl = new GameController({ run, events: new EventBus() });
-    const ws = runTopology(run).rooms.find((r) => r.kind === 'workshop');
-    run.pose = { x: ws.x, y: ws.y, facing: 0 };
-    const W = (op, extra = {}) => ctl.dispatch(CMD.WORKSHOP, { op, ...extra });
-    expect(run.workshop.blueprints).toContain('bp_tl_silk_reel');
-    // 7 stacks; enough Damaged cloth for one conversion + the 8->12 expansion cost
-    expect(addBundleAtomic(run.inventory, [{ mat: 'cloth_damaged', qty: 5 }, { mat: 'wood_damaged', qty: 2 }, { mat: 'metal_damaged', qty: 1 }, { mat: 'stuffing_damaged', qty: 1 }, { mat: 'mechanism_damaged', qty: 1 }, { mat: 'wood_intact', qty: 1 }, { mat: 'metal_intact', qty: 1 }]).ok).toBe(true);
-    expect(WS.craftPreview(run, 'rc_tl_silk_reel').ok).toBe(false); // Damaged never satisfies an Intact line
-    expect(W('convert', { type: 'cloth', from: 'damaged' }).ok).toBe(true);
-    expect(WS.craftPreview(run, 'rc_tl_silk_reel').ok).toBe(true); // conversion made the recipe craftable
-    expect(inspect(run.inventory).free).toBe(0); // the new Intact stack filled the 8th slot
-    // salvage of a new kind does not fit a full 8-slot Satchel (no partial insert) ...
-    const full = { ...run.inventory, slots: run.inventory.slots.map((x) => (x ? { ...x } : x)) };
-    while (inspect(full).free > 0) addBundleAtomic(full, [{ mat: ['cloth_pristine', 'wood_pristine', 'metal_pristine'][inspect(full).free % 3], qty: 1 }]);
-    expect(addBundleAtomic(full, [{ mat: 'stuffing_intact', qty: 2 }]).ok).toBe(false);
-    // ... and fits after the expansion (paid with real materials)
-    expect(W('expand').ok).toBe(true);
-    expect(run.inventory.capacity).toBe(12);
-    expect(addBundleAtomic(run.inventory, [{ mat: 'stuffing_intact', qty: 2 }, { mat: 'cloth_pristine', qty: 1 }, { mat: 'wood_pristine', qty: 1 }]).ok).toBe(true);
-    expect(validateRun(run)).toEqual([]);
-  });
-});

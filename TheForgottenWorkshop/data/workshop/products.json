@@ -1051,12 +1051,12 @@
    "use": {
     "kind": "use",
     "context": "combat",
-    "cost": 0,
+    "cost": 1,
     "target": "none",
     "effects": [
      {
       "op": "gainThread",
-      "amount": 3
+      "amount": 4
      }
     ]
    }
@@ -2091,16 +2091,12 @@
    "use": {
     "kind": "use",
     "context": "combat",
-    "cost": 0,
+    "cost": 1,
     "target": "none",
     "effects": [
      {
       "op": "draw",
-      "amount": 2
-     },
-     {
-      "op": "gainEnergy",
-      "amount": 1
+      "amount": 3
      }
     ]
    }
@@ -3907,7 +3903,7 @@
    "use": {
     "kind": "use",
     "context": "combat",
-    "cost": 0,
+    "cost": 1,
     "target": "enemy",
     "effects": [
      {
@@ -4016,7 +4012,7 @@
    "use": {
     "kind": "use",
     "context": "combat",
-    "cost": 0,
+    "cost": 1,
     "target": "enemy",
     "effects": [
      {

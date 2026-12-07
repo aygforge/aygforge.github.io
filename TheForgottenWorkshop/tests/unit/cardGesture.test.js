@@ -129,24 +129,24 @@ describe('damage preview (no RNG, no state mutation, == resolution)', () => {
       for (const uid of [...run.combat.piles.hand]) {
         const def = run.combat.cards[uid].defId;
         const targets = [];
-        for (const e of run.combat.enemies) { targets.push([e.uid, null]); for (const p of e.parts) targets.push([e.uid, p.pid]); }
+        for (const e of run.combat.enemies) targets.push([e.uid, null]); // Phase 06.1: single target, no parts
         targets.push([null, null]);
         const snap = JSON.stringify(run);
-        const results = targets.map(([t, p]) => ({ t, p, pv: previewPlay(run, tailor, uid, t, p) }));
+        const results = targets.map(([t, p]) => ({ t, p, pv: previewPlay(run, tailor, uid, t) }));
         expect(JSON.stringify(run)).toBe(snap); // previews never mutate state or advance RNG streams
         const ok = results.find((r) => r.pv.ok);
         if (!ok) continue;
         const before = JSON.parse(snap);
-        const r = ctl.dispatch(CMD.PLAY_CARD, { uid, target: ok.t, part: ok.p });
+        const r = ctl.dispatch(CMD.PLAY_CARD, { uid, target: ok.t });
         expect(r.ok, def).toBe(true);
         for (const e of ok.pv.enemies) {
           const b = before.combat.enemies.find((x) => x.uid === e.uid), a = run.combat.enemies.find((x) => x.uid === e.uid);
           expect(b.hp - a.hp, `${def} body`).toBe(e.hpLoss);
         }
-        for (const pp of ok.pv.parts) {
-          const a = run.combat.enemies.flatMap((x) => x.parts).find((x) => x.pid === pp.pid);
-          expect(a.durability, `${def} part`).toBe(pp.durability);
-          expect(a.progress).toBe(pp.progress);
+        for (const e of ok.pv.enemies) {
+          const a = run.combat.enemies.find((x) => x.uid === e.uid), b = before.combat.enemies.find((x) => x.uid === e.uid);
+          expect(a.salvage || 0, `${def} salvage`).toBe(e.salvageAfter ?? (b.salvage || 0));
+          for (const m of e.mechs || []) expect(a.mechs.find((x) => x.mid === m.mid).state, `${def} mechanism`).toBe(m.to);
         }
         if (run.combat.status !== 'active') break;
       }

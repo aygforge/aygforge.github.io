@@ -107,6 +107,21 @@ const CORE = {
   'combat.reason.no_effect': ['No valid effect on that enemy', 'Bu düşmanda geçerli bir etkisi yok'],
   'combat.reason.not_usable': ['Cannot be used now', 'Şu an kullanılamaz'],
   'belt.pick_enemy': ['Tap an enemy to use it on', 'Kullanmak için bir düşmana dokun'],
+  // Phase 06.1 text cleanup: player-visible strings that still described parts / quality / Satchel.
+  'res.sharpness.desc': ['Starts at 1 (max 5). Keen attacks add your Sharpness to their damage; each Keen card then dulls the edge by 1.', '1 ile başlar (en fazla 5). Keskin saldırılar hasarlarına Keskinliğini ekler; her Keskin kart sonra ağzı 1 köreltir.'],
+  'kw.keen': ['Keen: +Sharpness damage (+2 per Carve Mark on the target, Marks are then used up), then dull 1.', 'Keskin: +Keskinlik hasar (hedefteki her Oyma İşareti için +2, işaretler sonra tükenir), sonra 1 körelir.'],
+  'status.carve_mark.desc': ['On the enemy: the next Keen hit deals +2 damage per Mark and uses them up; Salvage on a Marked enemy gains +1 (max 3).', 'Düşmanda: sonraki Keskin vuruş İşaret başına +2 hasar verir ve işaretleri tüketir; İşaretli düşmana Kurtar +1 kazandırır (en fazla 3).'],
+  'status.brittle.desc': ['Takes +2 damage from each of your hits. Counts down at the end of its owner\'s turn.', 'Vuruşlarından her biri +2 hasar verir. Sahibinin turu sonunda azalır.'],
+  'event.ev_jammed_drawer.force': ['Force it open (4 Mechanism, gain the Bent Key curse)', 'Zorla aç (4 Mekanizma, Eğri Anahtar laneti al)'],
+  'event.ev_soft_nest.dig_deep': ['Dig deep (3 Stuffing, gain the Moth-Eaten curse)', 'Derine kaz (3 Dolgu, Güve Yeniği laneti al)'],
+  'char.carver.story': ['A woodcarver who reads grain like a map. The Carver splits toys at the seams, marks their weak joints and carries home the best of what is left.', 'Damarı harita gibi okuyan bir oymacı. Oymacı oyuncakları eklem yerlerinden ayırır, zayıf bağlantılarını işaretler ve geriye kalanın en iyisini eve götürür.'],
+  'char.carver.playstyle': ['Hone Sharpness and spend it on Keen strikes, Carve Marks on an enemy to empower the next Keen hit and earn extra Salvage, or break its mechanisms with heavy Impact. Each Keen card dulls the edge.', 'Keskinliği bile ve Keskin vuruşlarda harca, sonraki Keskin vuruşu güçlendirmek ve ek Kurtarma kazanmak için düşmana Oyma İşareti koy ya da ağır Darbe ile mekanizmalarını kır. Her Keskin kart ağzı köreltir.'],
+  'char.strength.salvage': ['Precision salvage', 'Hassas kurtarma'],
+  'build.mechanism_breaker': ['Mechanism Breaker', 'Mekanizma Kırıcı'],
+  'char.strength.mechanisms': ['Breaking mechanisms', 'Mekanizma kırma'],
+  'intent.repair': ['Repairs a mechanism', 'Bir mekanizmayı onarır'],
+  'cache.taken': ['Cache emptied into your materials', 'Depo malzemelerine eklendi'],
+  'fx.program.fb_body': ['If the target is gone, it hits the front enemy.', 'Hedef yoksa öndeki düşmana uygulanır.'],
 };
 
 const MECH = {
@@ -190,10 +205,30 @@ const WS = {
   'ws.pick_recycle': ['Pick an item to recycle.', 'Geri dönüştürmek için bir eşya seç.'],
   'ws.recycle_returns': ['You get back', 'Geri alacakların'],
   'ws.use.gainResource': ['+{n} resource', '+{n} kaynak'],
+  'pr.tl_master_kit.desc': ['A full kit for a steady hand: Cut damage, harder hits on impaired enemies and extra Salvage.', 'Sağlam bir el için tam takım: Kesme hasarı, zayıflamış düşmanlara daha sert vuruş ve ek Kurtarma.'],
+  'pr.tl_seam_ripper_tool.desc': ['Deal 4 Cut damage and Salvage 2.', '4 Kesme hasarı ver ve Kurtar 2.'],
+  'pr.cm_mallet.desc': ['Knocks loose what scissors cannot reach: hits on impaired enemies deal more.', 'Makasın ulaşamadığını gevşetir: zayıflamış düşmanlara vuruşlar daha fazla hasar verir.'],
+  'pr.cm_clamp.desc': ['Holds the enemy still while you work: harder hits on impaired enemies and extra Salvage.', 'Sen çalışırken düşmanı sabit tutar: zayıflamış düşmanlara daha sert vuruş ve ek Kurtarma.'],
+  'pr.cm_heirloom_box.desc': ['Its tune steadies the hand: more max HP, starting Block and healing after victories.', 'Ezgisi eli sakinleştirir: daha fazla maks. Can, başlangıç Bloğu ve zaferlerden sonra iyileşme.'],
+  'pr.cm_oil_can.desc': ['Disrupt one of the enemy\'s mechanisms for 2 enemy actions.', 'Düşmanın bir mekanizmasını 2 düşman hamlesi boyunca boz.'],
+  'pr.ck_oil_reservoir.desc': ['Disrupt a mechanism for 2 enemy actions and Salvage 1.', 'Bir mekanizmayı 2 düşman hamlesi boyunca boz ve Kurtar 1.'],
+  'pr.ck_regulator.desc': ['Fine timing: hits on impaired enemies deal more.', 'İnce ayar: zayıflamış düşmanlara vuruşlar daha fazla hasar verir.'],
+  'pr.cv_precision_chisel.desc': ['A fine edge: extra Salvage from every salvage effect.', 'İnce bir ağız: her kurtarma etkisinden ek Kurtarma.'],
+  'pr.cv_master_carving_kit.desc': ['Every blade you need: stronger Keen hits and harder hits on impaired enemies.', 'Gereken her bıçak: daha güçlü Keskin vuruşlar ve zayıflamış düşmanlara daha sert vuruş.'],
+  'pr.cv_gouge_set.desc': ['Curved blades: hits on impaired enemies deal more.', 'Kavisli bıçaklar: zayıflamış düşmanlara vuruşlar daha fazla hasar verir.'],
+  'pr.cv_mallet_of_marks.desc': ['Each combat starts with a Carve Mark on every main enemy.', 'Her savaş, her ana düşmanda bir Oyma İşaretiyle başlar.'],
+  'pr.cv_grain_reader.desc': ['A lens for the grain: Keen hits on Marked enemies deal more.', 'Damar için bir mercek: İşaretli düşmanlara Keskin vuruşlar daha fazla hasar verir.'],
+  'pr.cv_sanding_block.desc': ['Salvage 2 from an enemy.', 'Bir düşmandan Kurtar 2.'],
+  'pr.cv_carve_mark_stamp.desc': ['Carve 3 Marks on an enemy.', 'Bir düşmana 3 Oyma İşareti kazı.'],
+  'pr.cv_marking_gauge.desc': ['Measure twice: hits on impaired enemies deal more.', 'İki kez ölç: zayıflamış düşmanlara vuruşlar daha fazla hasar verir.'],
+  'pr.cm_spring_coil.desc': ['Draw 3 cards.', '3 kart çek.'],
+  'pr.tl_silk_reel.desc': ['Gain 4 Thread in combat.', 'Savaşta 4 İplik kazan.'],
+  'ws.fx.startMark': ['Combat start: {n} Carve Mark(s) on each main enemy', 'Savaş başı: her ana düşmana {n} Oyma İşareti'],
+  'ws.fx.markDamageBonus': ['Keen hits on Marked enemies deal +{n} damage', 'İşaretli düşmanlara Keskin vuruşlar +{n} hasar verir'],
 };
 
-const legacyCore = /^(part\.|partstate\.|quality\.|inv\.|fx\.(damage_part|damage_any|dismantle|expose|loosen|secure|repair_part|mark_part|cond\.exposed)|target\.part|loot\.(claim|leave|left|pending|full|discard))/;
-const legacyWs = /^(md\.|ws\.(sockets|fits|unique|durability|wears|planned_note|socket_plus|modules_owned|no_modules|module_recipes|uninstall|install_into|install|no_compatible|dismantle|returns|returns_none|modules_back|loses|bound_lost|slot\.|loadout|rack|swap|equip|unequip|satchel_cap|expand|repair|repairable|no_repairable|convert|equipment_slots|consumable_slots|rack_empty|fx\.(partDamageBonus|weakHitBonus|dismantleBonus|startLoosen)|use\.(exposePart|loosenPart|markPart)|tab\.(modules|loadout|repair|convert|dismantle|satchel|products)|done\.(craft_module|install|uninstall|dismantle|repair|convert|expand|equip|unequip)|reason\.(no_free_socket|module_slots_full|already_installed|not_installed|inventory_full|not_repairable)))|^inv\.|^loot\.(claim|leave|left|pending|full)/;
+const legacyCore = /^(part\.|partstate\.|quality\.|inv\.|fx\.(damage_part|damage_any|dismantle|expose|loosen|secure|repair_part|mark_part|cond\.exposed)|target\.part|loot\.(claim|leave|left|pending|full|discard|group\.(broken|removed)|source\.part|outcome\.pristine|taken)|tut\.salvage|belt\.pick_part|sp\.(durability|dismantle|to_break|pristine_rule)|preview\.(exposed|dismantle|secured)|combat\.reason\.(needs_part|body_only|part_removed|part_actor_mismatch|invalid_part)|complete\.(broken|removed)|workshop\.(locked|inventory|empty)|event\.(full|pending)|hud\.satchel|build\.part_break|char\.strength\.parts)/;
+const legacyWs = /^(md\.|ws\.(sockets|fits|unique|durability|wears|planned_note|socket_plus|modules_owned|no_modules|module_recipes|uninstall|install_into|install|no_compatible|dismantle|returns|returns_none|modules_back|loses|bound_lost|slot\.|loadout|rack|swap|equip|unequip|satchel_cap|expand|repair|repairable|no_repairable|convert|equipment_slots|consumable_slots|rack_empty|fx\.(partDamageBonus|weakHitBonus|dismantleBonus|startLoosen)|use\.(exposePart|loosenPart|markPart)|tab\.(modules|loadout|repair|convert|dismantle|satchel|products)|done\.(craft_module|install|uninstall|dismantle|repair|convert|expand|equip|unequip)|reason\.(no_free_socket|module_slots_full|already_installed|not_installed|inventory_full|not_repairable|rack_full|incompatible|unique_module_active|uninstall_first|max_capacity|unknown_module|not_a_module|needs_part)|kind\.module|upgrade_keeps))|^inv\.|^loot\.(claim|leave|left|pending|full)/;
 
 function patch(enFile, trFile, table, legacy, keepLegacy) {
   const en = read(enFile), tr = read(trFile);
@@ -208,5 +243,6 @@ const keep = process.argv.includes('--keep-legacy');
 const wen = read('workshop.en.json'), wtr = read('workshop.tr.json');
 const conv = JSON.parse(fs.readFileSync(path.join(root, 'data/workshop/module_conversion.json'), 'utf8')).modules;
 for (const m of conv) { const k = `md.${m.module.slice(3)}.name`; if (wen[k]) WS[`ws.branch.${m.branch}`] = [wen[k], wtr[k]]; }
-console.log('core', patch('en.json', 'tr.json', CORE, legacyCore, keep));
-console.log('workshop', patch('workshop.en.json', 'workshop.tr.json', WS, legacyWs, keep));
+const legacyAny = new RegExp(`${legacyCore.source}|${legacyWs.source}`); // legacy keys live in both file pairs
+console.log('core', patch('en.json', 'tr.json', CORE, legacyAny, keep));
+console.log('workshop', patch('workshop.en.json', 'workshop.tr.json', WS, legacyAny, keep));

@@ -196,7 +196,10 @@ MIGRATIONS[6] = (p) => {
   w.tracked = old.tracked && RECIPES.has(old.tracked) ? old.tracked : null;
   const refund = (lines, why) => { if (lines.length) { addBundle(r.materials, lines); note.refunded.push({ why, lines }); } };
   const usedModules = new Set();
-  const order = [...(old.equipment || []), ...(old.rack || [])].filter(Boolean).filter((u) => items[u] && items[u].kind !== 'module');
+  // Schema 4->5 now builds its empty workshop with the CURRENT shape (equipment = category map), so
+  // accept both the Phase 05/06 slot arrays and the Phase 06.1 category object here.
+  const listOf = (v) => (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : []);
+  const order = [...listOf(old.equipment), ...listOf(old.rack)].filter(Boolean).filter((u) => items[u] && items[u].kind !== 'module');
   const keptEquip = new Set();
   for (const uid of order) {
     const it = items[uid];
@@ -216,7 +219,7 @@ MIGRATIONS[6] = (p) => {
     else if (def.kind === 'belt' && w.belt.includes(null)) { w.belt[w.belt.indexOf(null)] = uid; w.items[uid] = fresh; note.placed.push({ defId: def.id, belt: true }); }
     else refund(recycleRefund(fresh), `no_free_${def.kind === 'belt' ? 'belt_slot' : def.category}:${def.id}`);
   }
-  for (const uid of (old.consumables || []).filter(Boolean)) {
+  for (const uid of [...listOf(old.consumables), ...listOf(old.belt)].filter(Boolean)) {
     const it = items[uid]; if (!it) continue;
     let def; try { def = getProduct(it.defId); } catch { continue; }
     const fresh = { uid, kind: 'belt', defId: def.id, level: 0, branch: null, invested: investedFor(def, 0) };
@@ -260,7 +263,7 @@ MIGRATIONS[6] = (p) => {
       }
       const marks = parts.reduce((k, x) => k + (x.statuses?.carve_mark || 0), 0);
       if (marks) e.statuses = { ...(e.statuses || {}), carve_mark: Math.min(3, (e.statuses?.carve_mark || 0) + marks) };
-      e.salvage = e.primary === false ? 0 : Math.min(salvageCap(e.defId), parts.filter((x) => x.state !== 'intact').length);
+      e.salvage = e.primary === false ? 0 : Math.min(salvageCap(e.defId), parts.filter((x) => x.state === 'broken' || x.state === 'removed').length);
       delete e.parts;
     }
     delete c.salvage;
@@ -268,7 +271,7 @@ MIGRATIONS[6] = (p) => {
     c.player.mods = equipmentMods(r);
     note.combat = { mapped: true, roomId: c.roomId };
   }
-  if (r.pending && r.pending.kind === 'combat') r.pending = { ...r.pending, materials: { ...(r.pending.materials || {}), state: 'claimed' }, blueprints: r.pending.blueprints || [], heal: r.pending.heal || null };
+  if (r.pending && r.pending.kind === 'combat') r.pending = { ...r.pending, materials: { ...(r.pending.materials || {}), state: r.pending.materials?.state === 'offered' ? 'claimed' : (r.pending.materials?.state || 'none') }, blueprints: r.pending.blueprints || [], heal: r.pending.heal || null };
   r.legacy = { ...(r.legacy || {}), toSchema7: note };
   r.v = 7;
   out.run = r;

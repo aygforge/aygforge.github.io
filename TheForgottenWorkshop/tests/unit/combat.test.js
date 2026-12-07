@@ -291,9 +291,11 @@ describe('combat engine — Tailor vs Storage Halls', () => {
       expect(run.resolvedRooms).toContain('r_test');
       expect(ctl.dispatch(CMD.CHOOSE_REWARD, { index: 0 }).ok).toBe(false);
       expect(run.deck.length).toBe(deck0 + (choice === 'skip' ? 0 : 1));
-      // card and materials are separate ledger entries of one combat reward; unclaimed materials move to pending loot
-      expect(Object.keys(run.ledgers.rewards)).toEqual(['rw_r_test:card']);
-      expect(run.pendingLoot.map((x) => x.id)).toEqual(['rw_r_test:materials']);
+      // Phase 06.1: materials are granted at victory (RewardAuthority, one ledger entry); the card pick is separate.
+      // There is no pending loot: the pool is unlimited.
+      expect(Object.keys(run.ledgers.rewards).sort()).toEqual(['rw_r_test:card', 'rw_r_test:materials']);
+      expect(run.ledgers.rewards['rw_r_test:materials'].state).toBe('claimed');
+      expect(run.pendingLoot).toBeUndefined();
     }
   });
 
@@ -359,12 +361,12 @@ describe('combat engine — Tailor vs Storage Halls', () => {
 
   it('card text is derived from effect values (TR/EN)', () => {
     setLanguage('en');
-    expect(describeCard('tl_snip').text).toBe('Deal 6 Cut damage to an enemy or one of its parts.');
-    expect(describeCard('tl_snip', 1).text).toBe('Deal 9 Cut damage to an enemy or one of its parts.');
+    expect(describeCard('tl_snip').text).toBe('Deal 6 Cut damage.');
+    expect(describeCard('tl_snip', 1).text).toBe('Deal 9 Cut damage.');
     expect(describeCard('tl_hemline_slash').text).toBe('Deal 9 Cut damage.');
-    expect(describeCard('tl_whipstitch').text).toBe('Deal 4 Cut damage 2 times to an enemy or one of its parts.');
-    expect(describeCard('tl_snip', 0, { attackBonus: 2, attackMult: 1 }).text).toBe('Deal 8 Cut damage to an enemy or one of its parts.');
-    expect(describeCard('tl_pick_seam').text).toBe('Dismantle 4. Apply 1 Loose (each dismantle +1).');
+    expect(describeCard('tl_whipstitch').text).toBe('Deal 4 Cut damage 2 times.');
+    expect(describeCard('tl_snip', 0, { attackBonus: 2, attackMult: 1 }).text).toBe('Deal 8 Cut damage.');
+    expect(describeCard('tl_pick_seam').text).toBe('Salvage 1. Disrupt a mechanism (1 enemy action).');
     expect(describeCard('tl_measure_twice').text).toBe('Draw 1 card. Next turn, draw 1 more.');
     expect(describeCard('tl_measure_twice').keywords).toContain('Retain.');
     setLanguage('tr');

@@ -48,7 +48,6 @@ export function eventBody(run, roomId, character, onChoose) {
     h('div', { class: 'event-right' },
       h('p', { class: 'event-text' }, t(`event.${def.id}.text`)),
       rec.state === 'resolved' ? h('span', { class: 'status-line ok', 'data-testid': 'event-resolved' }, t('event.resolved', { choice: t(`event.${def.id}.${rec.choice}`) })) : null,
-      rec.pending ? h('span', { class: 'status-line locked', 'data-testid': 'event-pending' }, t('event.pending')) : null,
       h('div', { class: 'event-opts' }, ...opts)))];
 }
 
