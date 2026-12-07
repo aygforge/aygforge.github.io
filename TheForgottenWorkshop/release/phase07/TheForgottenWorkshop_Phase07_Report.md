@@ -193,3 +193,10 @@ Geçişin kendisi HP değiştirmez.
    * Anahtar eklendi.
    * Doğrulayıcı artık her düşman kaynağı için `combat.<id>` anahtarını zorunlu tutuyor.
    * Tarayıcı P05'e ham-anahtar kontrolü eklendi.
+7. Bulunan ve düzeltilen hata (tarayıcı P06): `App` içindeki sahne adaptörü `setPartDisrupted` ve `windup` metotlarını geçirmiyordu.
+   * Presenter bu metotları `?.()` ile çağırdığı için gerçek oyunda **sessizce hiçbir şey olmuyordu**: bozulmuş mekanizma görünümü ve saldırı hazırlığı çalışmıyordu. Unit testler bunu göremedi, çünkü sahneyi doğrudan çağırıyorlar.
+   * Düzeltme: iki metot adaptöre eklendi.
+   * Kanıt: tarayıcıda bozulan mekanizma, canlı Foreman'da her örnekte "disrupted" maskesiyle görüldü (20/20).
+   * Yeni unit test: presenter'ın çağırdığı her sahne metodunun adaptörde olması zorunlu. Eski kodda bu test tam bu iki metodu yakalar.
+8. Kayıt içe aktarmak, cihazın ayarlarını kayıttaki profil ayarlarıyla değiştirir (örneğin Reduced Motion). Bu Phase 07'den önce de böyleydi; değiştirilmedi.
+9. 640×360'ta event penceresi seçenekleri kaydırmalı gösteriyor: ilk seçenek görünür, diğerleri aşağıda. İşlev doğru, ancak keşfedilebilirlik zayıf.
