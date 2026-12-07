@@ -215,9 +215,11 @@ describe('Production Queue (Assembly Foreman)', () => {
 
 // ------------------------------------------------------------------ Foreman phases + protection
 describe('Assembly Foreman', () => {
-  it('~340 HP class boss with 4 mechanisms, queue cap 2, two elites + boss Blueprint lists', () => {
+  it('boss with 4 mechanisms, queue cap 2, phases 70/35, Blueprint alternative; HP tuned (240) above the Keeper', () => {
     const d = getEnemyDef('assembly_foreman');
     expect(d.role).toBe('boss');
+    // brief: ~340, tuned to 240 from boss probes (Balance Report §3); must stay a step above the Storage Halls boss
+    expect(d.baseHP).toBeGreaterThan(getEnemyDef('grand_toy_keeper').baseHP);
     expect(d.mechanisms).toHaveLength(4);
     expect(d.queue.cap).toBe(2);
     expect(d.phases.map((p) => p.when.hpPctLte)).toEqual([70, 35]);
