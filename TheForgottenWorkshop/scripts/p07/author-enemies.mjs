@@ -201,11 +201,11 @@ const supports = [
 // ------------------------------------------------------------------ 2 elites
 const elites = [
   {
-    id: 'line_supervisor', role: 'elite', baseHP: 132, baseBlock: 6, size: [1.3, 1.95], silhouette: 'supervisor', supportCap: 2,
+    id: 'line_supervisor', role: 'elite', baseHP: 112, baseBlock: 6, size: [1.3, 1.95], silhouette: 'supervisor', supportCap: 2,
     moves: [
-      { id: 'call_the_line', cooldown: 4, effects: [{ op: 'summonSupport', sequence: ['rivet_drone', 'gear_guard'] }] },
-      { id: 'line_command', cooldown: 3, when: [{ alliesAlive: 1 }], effects: [dmg(9, 'mechanical'), { op: 'commandAllies' }] },
-      { id: 'heavy_baton', effects: [dmg(14, 'impact')] },
+      { id: 'call_the_line', cooldown: 5, effects: [{ op: 'summonSupport', sequence: ['rivet_drone', 'gear_guard'] }] },
+      { id: 'line_command', cooldown: 3, when: [{ alliesAlive: 1 }], effects: [dmg(7, 'mechanical'), { op: 'commandAllies' }] },
+      { id: 'heavy_baton', effects: [dmg(12, 'impact')] },
       { id: 'supervisor_stance', effects: [blk(12), st('taut', 1, 'self')] },
       { id: 'baton_tap', fallbackOnly: true, effects: [dmg(8, 'impact')] },
     ],
@@ -222,7 +222,7 @@ const elites = [
     ],
   },
   {
-    id: 'press_warden', role: 'elite', baseHP: 142, baseBlock: 8, size: [1.6, 1.9], silhouette: 'warden_press',
+    id: 'press_warden', role: 'elite', baseHP: 134, baseBlock: 8, size: [1.6, 1.9], silhouette: 'warden_press',
     resources: { pressure: { start: 0, max: 2 } },
     moves: [
       { id: 'hydraulic_pump', effects: [{ op: 'gainResource', resource: 'pressure', amount: 1 }, blk(6)] },
@@ -345,13 +345,13 @@ const encounters = [
   enc('af_m04', 'mid', ['spring_hopper', 'pressure_doll'], 'two prepared bursts', 2),
   enc('af_m05', 'mid', ['assembly_claw'], 'hydraulic controller', 2),
   enc('af_m06', 'mid', ['clockwork_twins'], 'alternating twins', 2),
-  enc('af_m07', 'mid', ['cogwheel_scout', 'gear_technician', 'cogwheel_scout'], 'scout pair with a mechanic', 3, 'arc'),
+  enc('af_m07', 'mid', ['spring_hopper', 'gear_technician'], 'pouncer with a mechanic (P07 probe: the 3-actor version was a late-tier spike)', 3),
   enc('af_m08', 'mid', ['rivet_soldier', 'stitching_automaton'], 'defender kept stitched', 2),
   enc('af_l01', 'late', ['heavy_press_guardian'], 'lone press guardian', 3),
   enc('af_l02', 'late', ['assembly_claw', 'gear_technician'], 'claw on a maintenance line', 3),
   enc('af_l03', 'late', ['clockwork_twins', 'rivet_soldier'], 'coordinated wall', 3),
   enc('af_l04', 'late', ['heavy_press_guardian', 'cogwheel_scout'], 'press with a fast escort', 3),
-  enc('af_l05', 'late', ['pressure_doll', 'conveyor_crawler', 'stitching_automaton'], 'pressure line with repairs', 3, 'arc'),
+  enc('af_l05', 'late', ['pressure_doll', 'stitching_automaton'], 'pressure line with repairs (P07 probe: 3 actors -> 2)', 3),
   enc('af_l06', 'late', ['assembly_claw', 'spring_hopper'], 'two telegraphed heavies', 3),
   { id: 'af_elite_supervisor', tier: 'elite', enemies: ['line_supervisor'], weight: 1, difficulty: 4, staging: 'line', context: 'elite', theme: 'Line Supervisor: command + reinforcements' },
   { id: 'af_elite_warden', tier: 'elite', enemies: ['press_warden'], weight: 1, difficulty: 4, staging: 'line', context: 'elite', theme: 'Press Warden: telegraphed hydraulic slam' },

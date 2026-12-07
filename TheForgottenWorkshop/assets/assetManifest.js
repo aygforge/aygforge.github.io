@@ -3,7 +3,7 @@
 // anchor, mask, layer order and variants. Final hand-made assets (Phase 12) replace an entry's
 // `source` (procedural -> file) and keep the ID, region contract, anchor and layer order, so no
 // gameplay code changes when art is swapped.
-import { ATLAS_SPRITES, ATLAS_GRID } from './generators/props.js';
+import { PROP_ATLAS_SPRITES, atlasGrid } from './generators/props.js';
 import { enemyAtlasLayout } from './generators/enemies.js';
 import { SURFACE_GENERATORS } from './generators/textures.js';
 import { CARD_ART_IDS } from './generators/cardArt.js';
@@ -12,7 +12,7 @@ import { MATERIAL_ICONS } from './generators/materials.js';
 import { WORKSHOP_ICON_IDS } from './generators/workshopIcons.js';
 import { CHARACTERS, RESOURCE_ICONS } from './generators/charactersArt.js';
 
-export const MANIFEST_VERSION = 1;
+export const MANIFEST_VERSION = 2; // Phase 07: per-biome prop / enemy atlases (one entry per id, a region per biome atlas)
 
 const region = (i, grid, pad) => {
   const c = 1 / grid;
@@ -29,24 +29,38 @@ export function buildAssetManifest(sizes = { surfaceTex: 512, atlasTex: 2048 }) 
     const px = big.has(id) ? Math.min(512, sizes.surfaceTex) : sizes.surfaceTex;
     entries.push({ id, kind: 'surface', source: 'procedural', atlas: null, region: null, size: { w: px, h: px }, anchor: null, mask: 'opaque', layer: 0, variants: ['default'], tiling: 'repeat' });
   }
-  const propPx = Math.floor(sizes.atlasTex / ATLAS_GRID);
-  ATLAS_SPRITES.forEach(([id], i) => {
-    const badge = id.startsWith('badge_');
-    entries.push({ id, kind: badge ? 'badge' : 'prop', source: 'procedural', atlas: 'props', region: region(i, ATLAS_GRID, 0.04), size: { w: propPx, h: propPx }, anchor: badge || id === 'lantern_glow' ? CENTER : BOTTOM, mask: id === 'lantern_glow' ? 'additive' : 'alpha-cutout', layer: 0, variants: ['default'] });
-  });
-  const el = enemyAtlasLayout();
-  const enemyAtlasPx = Math.min(2048, sizes.atlasTex);
-  const cellPx = Math.floor(enemyAtlasPx / el.grid);
-  el.cells.forEach((c, i) => {
-    entries.push({
-      id: c.id, kind: c.layer === 'base' ? 'enemy-base' : c.overlay ? 'enemy-overlay' : 'enemy-part', art: c.art, partLayer: c.layer === 'base' ? null : c.layer,
-      source: 'procedural', atlas: 'enemies', region: region(i, el.grid, el.pad), size: { w: cellPx, h: cellPx }, anchor: BOTTOM,
-      // part layers double as their own hit/highlight mask (alpha of the layer), base is the silhouette mask
-      mask: c.layer === 'base' ? 'silhouette-alpha' : 'part-alpha', layer: c.order, pivot: c.pivot ? { x: c.pivot[0] / 100, y: 1 - c.pivot[1] / 100 } : null,
-      variants: c.variant === 'broken' ? ['broken'] : c.overlay ? ['hidden', 'shown'] : c.layer === 'base' ? ['default'] : ['active', 'broken', 'removed(hidden)'],
-      brokenStyle: c.brokenStyle || null,
+  // Phase 07: every biome has its own prop atlas and enemy atlas. An id shared by several biome atlases
+  // (route badges, gate, lantern glow, Stitch Doll helper) is ONE entry with a region per biome atlas.
+  const byId = new Map();
+  for (const [biome, sprites] of Object.entries(PROP_ATLAS_SPRITES)) {
+    const grid = atlasGrid(sprites);
+    const propPx = Math.floor(sizes.atlasTex / grid);
+    sprites.forEach(([id], i) => {
+      const reg = { biome, atlas: `props:${biome}`, region: region(i, grid, 0.04) };
+      if (byId.has(id)) { byId.get(id).atlases.push(reg); return; }
+      const badge = id.startsWith('badge_');
+      const e = { id, kind: badge ? 'badge' : 'prop', source: 'procedural', atlas: 'props', biome, region: reg.region, atlases: [reg], size: { w: propPx, h: propPx }, anchor: badge || id === 'lantern_glow' ? CENTER : BOTTOM, mask: id === 'lantern_glow' ? 'additive' : 'alpha-cutout', layer: 0, variants: ['default'] };
+      byId.set(id, e); entries.push(e);
     });
-  });
+  }
+  const enemyAtlasPx = Math.min(2048, sizes.atlasTex);
+  for (const biome of Object.keys(PROP_ATLAS_SPRITES)) {
+    const el = enemyAtlasLayout(biome);
+    const cellPx = Math.floor(enemyAtlasPx / el.grid);
+    el.cells.forEach((c, i) => {
+      const reg = { biome, atlas: `enemies:${biome}`, region: region(i, el.grid, el.pad) };
+      if (byId.has(c.id)) { byId.get(c.id).atlases.push(reg); return; }
+      const e = {
+        id: c.id, kind: c.layer === 'base' ? 'enemy-base' : c.overlay ? 'enemy-overlay' : 'enemy-part', art: c.art, partLayer: c.layer === 'base' ? null : c.layer,
+        source: 'procedural', atlas: 'enemies', biome, region: reg.region, atlases: [reg], size: { w: cellPx, h: cellPx }, anchor: BOTTOM,
+        // part layers double as their own hit/highlight mask (alpha of the layer), base is the silhouette mask
+        mask: c.layer === 'base' ? 'silhouette-alpha' : 'part-alpha', layer: c.order, pivot: c.pivot ? { x: c.pivot[0] / 100, y: 1 - c.pivot[1] / 100 } : null,
+        variants: c.variant === 'broken' ? ['broken'] : c.overlay ? ['hidden', 'shown'] : c.layer === 'base' ? ['default'] : ['active', 'broken', 'removed(hidden)'],
+        brokenStyle: c.brokenStyle || null,
+      };
+      byId.set(c.id, e); entries.push(e);
+    });
+  }
   const ui = (ids, kind, px, variants = ['default']) => { for (const id of ids) entries.push({ id, kind, source: 'procedural', atlas: null, region: null, size: { w: px, h: px }, anchor: CENTER, mask: 'alpha', layer: 0, variants }); };
   ui(CARD_ART_IDS, 'card-art', 300);
   ui(EVENT_ART_IDS, 'event-art', 480);

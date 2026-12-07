@@ -1,6 +1,8 @@
-// Full-biome run bot: plays a whole Storage Halls expedition through the PRODUCTION GameController
-// (traversal, combat, rewards, salvage, caches, Safe Rooms, events, elite, boss). No debug HP, no free
-// cards, no extra energy: only commands a player could issue. Strategies differ only in decisions.
+// Full-run bot: plays a whole expedition through the PRODUCTION GameController (traversal, combat,
+// rewards, salvage, caches, Safe Rooms, events, elite, boss). No debug HP, no free cards, no extra
+// energy: only commands a player could issue. Strategies differ only in decisions.
+// Phase 07: `biomes: 2` plays Storage Halls, prepares at the Workshop (allowed anywhere after the boss),
+// takes the ONE transition command and plays the Assembly Floor in the same run (full carryover).
 import { createRun } from '../../src/core/runState.js';
 import { GameController, CMD } from '../../src/core/commands.js';
 import { EventBus } from '../../src/core/events.js';
@@ -231,7 +233,8 @@ function handleRoom(ctl, strategy, log, stats) {
       const hpPct = run.player.hp / run.player.maxHp;
       const scored = def.options.map((o) => {
         const pv = eventOptionPreview(run, room.id, o, charOf(run));
-        const v = pv.heal * (hpPct < 0.7 ? 0.5 : 0.1) + pv.materials.reduce((n, m) => n + m.qty * 0.6, 0) - pv.hpLoss * (hpPct < 0.5 ? 0.8 : 0.25) + (pv.card ? 2 : 0) - (pv.curse ? 2.5 : 0);
+        if (pv.disabled) return { o, v: -99 }; // the UI shows it disabled with a reason: not choosable
+        const v = pv.heal * (hpPct < 0.7 ? 0.5 : 0.1) + pv.materials.reduce((n, m) => n + m.qty * 0.6, 0) - (pv.cost || []).reduce((n, m) => n + m.qty * 0.55, 0) - pv.hpLoss * (hpPct < 0.5 ? 0.8 : 0.25) + (pv.card ? 2 : 0) + (pv.blueprint ? 2.2 : 0) + (pv.upgrade ? 2 : 0) - (pv.curse ? 2.5 : 0);
         return { o, v };
       }).sort((a, b) => b.v - a.v);
       const r = ctl.dispatch(CMD.EVENT_CHOOSE, { option: scored[0].o.id });
@@ -324,7 +327,7 @@ function nextTarget(ctl, strategy, stats) {
 }
 
 // ------------------------------------------------------------------ one full run
-export function playFullRun(seed, strategy, character = 'tailor') {
+export function playFullRun(seed, strategy, character = 'tailor', { biomes = 1, onBiome = null } = {}) {
   const run = createRun({ seed, character, now: 1 });
   const events = new EventBus();
   const ctl = new GameController({ run, events });
@@ -343,6 +346,22 @@ export function playFullRun(seed, strategy, character = 'tailor') {
   };
   events.on('*', count);
   const stats = { workshopOps: {}, workshopVisits: 0, wsSig: null, combats: [], cardPicks: {}, skips: 0, safeUsed: 0, events: {}, cachePending: 0, blueprintsFound: [], bossHeal: null, skipRooms: new Set(), bossReachedHp: null, defeatBy: null, reachedBoss: false, reachedElite: false };
+  const perBiome = [];
+  const startBiome = () => ({ biome: run.biome, hpIn: run.player.hp, maxHpIn: run.player.maxHp, steps0: run.stats.steps, combats0: stats.combats.length, mats0: { ...run.materials }, earned0: Object.values(run.stats.materials || {}).reduce((a, b) => a + b, 0), deckIn: run.deck.length, bpIn: run.workshop?.blueprints.length || 0, ws0: stats.workshopVisits });
+  let cur = startBiome();
+  for (let b = 0; b < biomes; b++) {
+  if (b > 0) {
+    // optional Workshop preparation (open anywhere after the boss), then ONE transition command
+    if (USE_WORKSHOP) { workshopVisit(ctl, strategy, log, stats); stats.prepVisits = (stats.prepVisits || 0) + 1; }
+    const t = ctl.dispatch(CMD.ADVANCE_BIOME);
+    log.commands.push(['advance_biome']);
+    if (!t.ok) { stats.transitionError = t.reason; break; }
+    const again = ctl.dispatch(CMD.ADVANCE_BIOME); // a double Continue must be rejected
+    stats.doubleContinueRejected = !again.ok;
+    stats.skipRooms = new Set(); stats.wsSig = null; stats.reachedBoss = false; stats.reachedElite = false; stats.bossReachedHp = null;
+    cur = startBiome();
+    onBiome?.(run, 'entered');
+  }
   let guard = 0;
   while (run.status === 'active' && !run.ledgers.biomes?.[run.biome] && guard++ < 400) {
     const target = nextTarget(ctl, strategy, stats);
@@ -362,7 +381,7 @@ export function playFullRun(seed, strategy, character = 'tailor') {
         const st = fightCombat(ctl, strategy, log);
         const c = run.combat;
         const prims = (c?.enemies || []).filter((e) => e.primary !== false);
-        stats.combats.push({ enc, context: ctx, result: st, turns: c?.turn || 0, hpLost: hp0 - run.player.hp, disruptions: prims.reduce((n, e) => n + (e.disruptions || 0), 0), disabled: prims.reduce((n, e) => n + (e.mechs || []).filter((m) => m.state === 'disabled').length, 0), salvage: prims.reduce((n, e) => n + (e.salvage || 0), 0), salvageCap: prims.length });
+        stats.combats.push({ biome: run.biome, enc, context: ctx, result: st, turns: c?.turn || 0, hpLost: hp0 - run.player.hp, disruptions: prims.reduce((n, e) => n + (e.disruptions || 0), 0), disabled: prims.reduce((n, e) => n + (e.mechs || []).filter((m) => m.state === 'disabled').length, 0), salvage: prims.reduce((n, e) => n + (e.salvage || 0), 0), salvageCap: prims.length });
         if (st === 'defeat') { stats.defeatBy = enc; break; }
         resolveReward(ctl, strategy, log, stats);
         break; // re-plan after every fight
@@ -372,9 +391,19 @@ export function playFullRun(seed, strategy, character = 'tailor') {
     if (run.status !== 'active') break;
     handleRoom(ctl, strategy, log, stats);
   }
+  const bc = stats.combats.slice(cur.combats0);
+  perBiome.push({
+    biome: cur.biome, completed: !!run.ledgers.biomes?.[cur.biome], hpIn: cur.hpIn, hpOut: run.player.hp, maxHp: run.player.maxHp, deckIn: cur.deckIn, deckOut: run.deck.length,
+    steps: run.stats.steps - cur.steps0, combats: bc.length, bossTurns: bc.find((x) => x.context === 'boss')?.turns ?? null, bossResult: bc.find((x) => x.context === 'boss')?.result ?? null,
+    eliteTurns: bc.find((x) => x.context === 'elite')?.turns ?? null, bossReachedHp: stats.bossReachedHp, defeatBy: stats.defeatBy,
+    materialsEarned: Object.values(run.stats.materials || {}).reduce((a, c) => a + c, 0) - cur.earned0, materialsLeft: { ...run.materials }, blueprintsGained: (run.workshop?.blueprints.length || 0) - cur.bpIn, workshopVisits: stats.workshopVisits - cur.ws0,
+  });
+  onBiome?.(run, 'done');
+  if (run.status !== 'active' || !run.ledgers.biomes?.[run.biome]) break;
+  }
   log.finalDeck = run.deck.map((c) => ({ ...c }));
   return {
-    mech, seed, strategy, character: run.character, completed: !!run.ledgers.biomes?.[run.biome], status: run.status, hp: run.player.hp, deck: run.deck.length,
+    mech, seed, strategy, character: run.character, completed: !!run.ledgers.biomes?.[run.biome], biome: run.biome, perBiome, biomesCompleted: Object.keys(run.ledgers.biomes || {}), status: run.status, hp: run.player.hp, deck: run.deck.length,
     materials: Object.values(run.stats.materials || {}).reduce((a, b) => a + b, 0), materialsLeft: { ...run.materials },
     mechanisms: { ...run.stats.mechanisms }, salvage: run.stats.salvage || 0, steps: run.stats.steps, ...stats, skipRooms: [...stats.skipRooms], commands: log.commands.length, trace: log,
     workshop: run.workshop ? {

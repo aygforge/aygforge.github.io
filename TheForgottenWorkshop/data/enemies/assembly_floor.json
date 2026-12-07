@@ -2315,7 +2315,7 @@
   {
    "id": "line_supervisor",
    "role": "elite",
-   "baseHP": 132,
+   "baseHP": 112,
    "baseBlock": 6,
    "size": [
     1.3,
@@ -2326,7 +2326,7 @@
    "moves": [
     {
      "id": "call_the_line",
-     "cooldown": 4,
+     "cooldown": 5,
      "effects": [
       {
        "op": "summonSupport",
@@ -2348,7 +2348,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 9,
+       "amount": 7,
        "type": "mechanical",
        "target": "player"
       },
@@ -2362,7 +2362,7 @@
      "effects": [
       {
        "op": "damage",
-       "amount": 14,
+       "amount": 12,
        "type": "impact",
        "target": "player"
       }
@@ -2574,7 +2574,7 @@
   {
    "id": "press_warden",
    "role": "elite",
-   "baseHP": 142,
+   "baseHP": 134,
    "baseBlock": 8,
    "size": [
     1.6,
@@ -3723,15 +3723,14 @@
    "id": "af_m07",
    "tier": "mid",
    "enemies": [
-    "cogwheel_scout",
-    "gear_technician",
-    "cogwheel_scout"
+    "spring_hopper",
+    "gear_technician"
    ],
    "weight": 1,
    "difficulty": 3,
-   "staging": "arc",
+   "staging": "line",
    "context": "normal",
-   "theme": "scout pair with a mechanic"
+   "theme": "pouncer with a mechanic (P07 probe: the 3-actor version was a late-tier spike)"
   },
   {
    "id": "af_m08",
@@ -3802,14 +3801,13 @@
    "tier": "late",
    "enemies": [
     "pressure_doll",
-    "conveyor_crawler",
     "stitching_automaton"
    ],
    "weight": 1,
    "difficulty": 3,
-   "staging": "arc",
+   "staging": "line",
    "context": "normal",
-   "theme": "pressure line with repairs"
+   "theme": "pressure line with repairs (P07 probe: 3 actors -> 2)"
   },
   {
    "id": "af_l06",

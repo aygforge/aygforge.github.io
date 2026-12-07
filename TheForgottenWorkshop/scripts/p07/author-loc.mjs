@@ -96,7 +96,7 @@ const K = {
   'encounter.af_e04.name': ['Pit Crew', 'Bakım Ekibi'], 'encounter.af_e05.name': ['Loose Belt', 'Gevşek Bant'], 'encounter.af_e06.name': ['Rising Pressure', 'Yükselen Basınç'],
   'encounter.af_m01.name': ['Shield and Scout', 'Kalkan ve Gözcü'], 'encounter.af_m02.name': ['Stitch and Spring', 'Dikiş ve Yay'], 'encounter.af_m03.name': ['Maintenance Line', 'Bakım Hattı'],
   'encounter.af_m04.name': ['Double Charge', 'Çifte Yükleme'], 'encounter.af_m05.name': ['The Claw', 'Pençe'], 'encounter.af_m06.name': ['Twin Shift', 'İkiz Vardiya'],
-  'encounter.af_m07.name': ['Scout Patrol', 'Gözcü Devriyesi'], 'encounter.af_m08.name': ['Stitched Wall', 'Dikişli Duvar'],
+  'encounter.af_m07.name': ['Pounce Maintenance', 'Sıçrayan Bakım'], 'encounter.af_m08.name': ['Stitched Wall', 'Dikişli Duvar'],
   'encounter.af_l01.name': ['Press Room', 'Pres Odası'], 'encounter.af_l02.name': ['Claw Maintenance', 'Pençe Bakımı'], 'encounter.af_l03.name': ['Coordinated Wall', 'Eşgüdümlü Duvar'],
   'encounter.af_l04.name': ['Escorted Press', 'Refakatli Pres'], 'encounter.af_l05.name': ['Pressure Line', 'Basınç Hattı'], 'encounter.af_l06.name': ['Two Heavies', 'İki Ağırsiklet'],
   'encounter.af_elite_supervisor.name': ['The Line Supervisor', 'Hat Şefi'], 'encounter.af_elite_warden.name': ['The Press Warden', 'Pres Gardiyanı'], 'encounter.af_boss_foreman.name': ['The Assembly Foreman', 'Montaj Ustabaşı'],
