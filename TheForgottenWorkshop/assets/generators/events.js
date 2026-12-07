@@ -1,5 +1,6 @@
 // Storage Halls event illustrations (Dark Whimsical Illustrated), 160x100 units, drawn to canvas for
 // the event modal. One original scene per event; no text baked into the art.
+import { AF_EVENT_SCENES } from './eventsAF.js';
 import { makeCanvas, smoothPath, polyPath, ellipsePath, rectPath, paint, strokeLine, stitches, dot, grain, artRng, INK, woodGrain } from './paint.js';
 
 const P = (pts) => smoothPath(pts);
@@ -88,6 +89,7 @@ function gearAt(ctx, x, y, r, col) {
   dot(ctx, x, y, r * 0.3, '#3a2a14', true, 0.6);
 }
 
+Object.assign(SCENES, AF_EVENT_SCENES);
 export const EVENT_ART_IDS = Object.keys(SCENES);
 export function renderEventArt(id, w = 480) {
   const h = Math.round(w * 100 / 160);

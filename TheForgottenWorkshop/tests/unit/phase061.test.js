@@ -213,7 +213,7 @@ describe('six-material pool', () => {
       expect(claimCache(run, cache.id).ok).toBe(false);
       for (const b of run.caches[cache.id].bundle) expect(run.materials[b.material] - before[b.material]).toBeGreaterThanOrEqual(b.qty);
     }
-    for (const ev of EVENT_DEFS.values()) {
+    for (const ev of [...EVENT_DEFS.values()].filter((e) => e.biome === 'storage_halls')) { // AF events: phase07.test.js
       for (const opt of ev.options) {
         const r = createRun({ seed: `EV-${ev.id}`, now: 1 });
         const room = runTopology(r).rooms.find((x) => x.kind === 'event');

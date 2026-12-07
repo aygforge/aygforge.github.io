@@ -2,15 +2,17 @@
 // Every resolution is an atomic transaction on RunState: validate -> compute -> commit, exactly once
 // per room (run.roomState ledger), deterministic from (seed, room). Reload/revisit never re-rolls.
 import { Rng, deriveSeed } from '../core/rng.js';
-import { normalizeBundle } from '../inventory/materialPool.js';
-import { makeInstance, poolCards } from '../cards/cardRegistry.js';
-import { grantBundle, discoverBlueprints } from '../combat/rewardAuthority.js';
+import { normalizeBundle, missing, spendBundle } from '../inventory/materialPool.js';
+import { makeInstance, poolCards, canUpgradeCard } from '../cards/cardRegistry.js';
+import { grantBundle, discoverBlueprints, blueprintCandidates } from '../combat/rewardAuthority.js';
 import { nextUid } from '../combat/combatState.js';
-import eventsData from '../../data/events/storage_halls.json';
+import shEvents from '../../data/events/storage_halls.json';
+import afEvents from '../../data/events/assembly_floor.json';
 
-const EVENT_SETS = { storage_halls: eventsData };
-export const EVENT_DEFS = new Map(eventsData.events.map((e) => [e.id, Object.freeze(e)]));
-export const SAFE_RULES = { storage_halls: eventsData.safeRoom };
+// Phase 07: event sets are per biome (biome.eventSet); ids are globally unique.
+export const EVENT_SETS = { storage_halls: shEvents, assembly_floor: afEvents };
+export const EVENT_DEFS = new Map(Object.values(EVENT_SETS).flatMap((set) => set.events.map((e) => [e.id, Object.freeze({ ...e, biome: set.biome })])));
+export const SAFE_RULES = Object.fromEntries(Object.entries(EVENT_SETS).map(([b, set]) => [b, set.safeRoom]));
 export function getEventDef(id) { const d = EVENT_DEFS.get(id); if (!d) throw new Error('Unknown event ' + id); return d; }
 
 const bump = (run) => { run.stats.nonCombatResolved = (run.stats.nonCombatResolved || 0) + 1; };
@@ -48,6 +50,7 @@ export function rest(run, roomId) {
  */
 export function eventBindings(seed, biome, topology) {
   const set = EVENT_SETS[biome];
+  if (!set) throw new Error('No event set for ' + biome);
   const rooms = topology.rooms.filter((r) => r.kind === 'event').map((r) => r.id).sort();
   const rng = new Rng(deriveSeed(seed, 'events', biome));
   let pool = [...set.events];
@@ -67,16 +70,42 @@ export function eventCard(run, roomId, pool) {
   return new Rng(deriveSeed(run.seed, 'event_card', roomId)).pick(cands).id;
 }
 
-/** Exact, preview-able numbers for every option (what the UI shows is what resolution applies). */
+/** Deterministic card an "upgradeCard" option improves: (seed, room) over the upgradable deck by uid. */
+export function eventUpgradeTarget(run, roomId) {
+  const cands = run.deck.filter((c) => canUpgradeCard(c)).sort((a, b) => a.uid.localeCompare(b.uid));
+  if (!cands.length) return null;
+  return new Rng(deriveSeed(run.seed, 'event_upgrade', roomId)).pick(cands);
+}
+
+/**
+ * Exact, preview-able numbers for every option (what the UI shows is what resolution applies).
+ * Phase 07: `cost` (materials paid atomically), `blueprint` (discovery rule key) and `upgradeCard`;
+ * an option that cannot be paid / has nothing to give is `disabled` with a readable reason.
+ */
 export function eventOptionPreview(run, roomId, opt, character) {
   const e = opt.effects || {};
-  const out = { id: opt.id, hpLoss: 0, heal: 0, materials: [], card: null, noop: !Object.keys(e).length };
+  const out = { id: opt.id, hpLoss: 0, heal: 0, materials: [], cost: [], card: null, blueprint: false, upgrade: null, disabled: null, noop: !Object.keys(e).length };
   if (e.hpLoss) out.hpLoss = Math.min(e.hpLoss, Math.max(0, run.player.hp - 1)); // nonlethal: never below 1 HP
   if (e.hpLoss) out.hpLossNominal = e.hpLoss;
   if (e.healPct) out.heal = Math.min(run.player.maxHp - run.player.hp, Math.max(e.healMin || 1, Math.floor(run.player.maxHp * e.healPct)));
   if (e.materials) out.materials = normalizeBundle(e.materials);
   if (e.card) out.card = eventCard(run, roomId, character.rewardPools || character.rewardPool);
   if (e.curse) out.curse = e.curse;
+  if (e.cost) {
+    out.cost = normalizeBundle(e.cost);
+    const miss = missing(run.materials, out.cost);
+    if (miss.length) out.disabled = { reason: 'need_materials', missing: miss };
+  }
+  if (e.blueprint) {
+    out.blueprint = true;
+    out.blueprintRule = e.blueprint;
+    if (!out.disabled && !blueprintCandidates(run, e.blueprint).length) out.disabled = { reason: 'no_blueprint' };
+  }
+  if (e.upgradeCard) {
+    const tgt = eventUpgradeTarget(run, roomId);
+    out.upgrade = tgt ? { uid: tgt.uid, defId: tgt.defId } : null;
+    if (!out.disabled && !tgt) out.disabled = { reason: 'no_upgradable_card' };
+  }
   return out;
 }
 
@@ -102,6 +131,9 @@ export function chooseEvent(run, character, roomId, optionId) {
   const opt = def.options.find((o) => o.id === optionId);
   if (!opt) return { ok: false, reason: 'invalid_option' };
   const pv = eventOptionPreview(run, roomId, opt, character);
+  if (pv.disabled) return { ok: false, reason: pv.disabled.reason, missing: pv.disabled.missing };
+  // atomic: every check above passed, so the cost is paid and the rewards granted in one step
+  if (pv.cost.length) { const r = spendBundle(run.materials, pv.cost); if (!r.ok) return { ok: false, reason: 'need_materials' }; }
   if (pv.materials.length) grantBundle(run, pv.materials);
   if (pv.hpLoss) run.player.hp -= pv.hpLoss;
   if (pv.heal) run.player.hp = Math.min(run.player.maxHp, run.player.hp + pv.heal);
@@ -114,10 +146,19 @@ export function chooseEvent(run, character, roomId, optionId) {
   // Phase 06: risky event options may add a Curse (shown in the option preview before choosing).
   let curse = null;
   if (pv.curse) { curse = makeInstance(nextUid(run, 'c'), pv.curse, 0); run.deck.push(curse); }
+  let blueprints = [];
+  if (pv.blueprint) blueprints = discoverBlueprints(run, pv.blueprintRule, roomId).found;
+  let upgraded = null;
+  if (pv.upgrade) {
+    const inst = run.deck.find((c) => c.uid === pv.upgrade.uid);
+    inst.upgrade = 1;
+    if (inst.bound && run.workshop?.items[inst.bound]?.boundCard) run.workshop.items[inst.bound].boundCard.upgrade = 1;
+    upgraded = inst.defId;
+  }
   rec.state = 'resolved';
   rec.choice = optionId;
   rec.pending = null;
-  rec.result = { hpLoss: pv.hpLoss, heal: pv.heal, materials: pv.materials, card: card ? card.defId : null, curse: curse ? curse.defId : null };
+  rec.result = { hpLoss: pv.hpLoss, heal: pv.heal, materials: pv.materials, cost: pv.cost, card: card ? card.defId : null, curse: curse ? curse.defId : null, blueprints, upgraded };
   run.ledgers.rewards[`ev_${roomId}`] = { state: 'claimed', option: optionId };
   resolveRoom(run, roomId);
   bump(run);

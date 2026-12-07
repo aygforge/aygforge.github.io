@@ -22,7 +22,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_shears.name"
+   "locName": "pr.tl_shears.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_apron",
@@ -45,7 +64,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_apron.name"
+   "locName": "pr.tl_apron.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_thread_spool",
@@ -68,7 +106,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_thread_spool.name"
+   "locName": "pr.tl_thread_spool.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_precision_needle",
@@ -99,7 +156,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_precision_needle.name"
+   "locName": "pr.tl_precision_needle.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:toybox_mimic"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:assembly_claw"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_guardian_harness",
@@ -130,7 +209,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_guardian_harness.name"
+   "locName": "pr.tl_guardian_harness.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:button_doll"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:stitching_automaton"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_pinking_shears",
@@ -161,7 +262,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_pinking_shears.name"
+   "locName": "pr.tl_pinking_shears.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:plush_bear"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:conveyor_crawler"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_patchwork_cloak",
@@ -192,7 +315,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_patchwork_cloak.name"
+   "locName": "pr.tl_patchwork_cloak.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:patched_rabbit"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:pressure_doll"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_measuring_tape",
@@ -222,7 +367,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_measuring_tape.name"
+   "locName": "pr.tl_measuring_tape.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:windup_duck"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:cogwheel_scout"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_thimble",
@@ -253,7 +417,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_thimble.name"
+   "locName": "pr.tl_thimble.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:block_caterpillar"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:spring_hopper"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_master_kit",
@@ -282,7 +468,27 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_master_kit.name"
+   "locName": "pr.tl_master_kit.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "eliteVictory",
+      "enemy:grand_toy_keeper"
+     ],
+     "assembly_floor": [
+      "eliteVictory",
+      "eventFind",
+      "enemy:heavy_press_guardian",
+      "enemy:press_warden",
+      "enemy:assembly_foreman"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_doll_pattern",
@@ -311,7 +517,27 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_doll_pattern.name"
+   "locName": "pr.tl_doll_pattern.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "eliteVictory",
+      "enemy:toy_captain"
+     ],
+     "assembly_floor": [
+      "eliteVictory",
+      "eventFind",
+      "enemy:clockwork_twins",
+      "enemy:line_supervisor",
+      "enemy:assembly_foreman"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_needle_bracer",
@@ -342,7 +568,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_needle_bracer.name"
+   "locName": "pr.tl_needle_bracer.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:wooden_sentry"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:rivet_soldier"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_silk_reel",
@@ -365,7 +613,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_silk_reel.name"
+   "locName": "pr.tl_silk_reel.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_mending_kit",
@@ -388,7 +655,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_mending_kit.name"
+   "locName": "pr.tl_mending_kit.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_tl_seam_ripper_tool",
@@ -418,7 +704,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.tl_seam_ripper_tool.name"
+   "locName": "pr.tl_seam_ripper_tool.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:tin_mouse"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:gear_technician"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_mallet",
@@ -448,7 +753,25 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_mallet.name"
+   "locName": "pr.cm_mallet.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:block_caterpillar"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_salvager_toolkit",
@@ -479,7 +802,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_salvager_toolkit.name"
+   "locName": "pr.cm_salvager_toolkit.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:toybox_mimic"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:conveyor_crawler"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_padded_vest",
@@ -502,7 +847,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_padded_vest.name"
+   "locName": "pr.cm_padded_vest.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_pocket_watch",
@@ -533,7 +897,30 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_pocket_watch.name"
+   "locName": "pr.cm_pocket_watch.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:windup_duck"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:pressure_doll",
+      "enemy:clockwork_twins"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_lucky_button",
@@ -556,7 +943,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_lucky_button.name"
+   "locName": "pr.cm_lucky_button.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_tin_buckler",
@@ -586,7 +992,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_tin_buckler.name"
+   "locName": "pr.cm_tin_buckler.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:wooden_sentry"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:rivet_soldier"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_clock_gauntlet",
@@ -615,7 +1040,27 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_clock_gauntlet.name"
+   "locName": "pr.cm_clock_gauntlet.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "eliteVictory",
+      "enemy:toy_captain"
+     ],
+     "assembly_floor": [
+      "eliteVictory",
+      "eventFind",
+      "enemy:assembly_claw",
+      "enemy:line_supervisor",
+      "enemy:assembly_foreman"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_lantern",
@@ -646,7 +1091,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_lantern.name"
+   "locName": "pr.cm_lantern.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:button_doll"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:stitching_automaton"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_sturdy_boots",
@@ -669,7 +1136,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_sturdy_boots.name"
+   "locName": "pr.cm_sturdy_boots.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_clamp",
@@ -700,7 +1186,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_clamp.name"
+   "locName": "pr.cm_clamp.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:plush_bear"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:gear_technician"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_heirloom_box",
@@ -729,7 +1237,27 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_heirloom_box.name"
+   "locName": "pr.cm_heirloom_box.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "eliteVictory",
+      "enemy:grand_toy_keeper"
+     ],
+     "assembly_floor": [
+      "eliteVictory",
+      "eventFind",
+      "enemy:heavy_press_guardian",
+      "enemy:press_warden",
+      "enemy:assembly_foreman"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_bandage",
@@ -752,7 +1280,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_bandage.name"
+   "locName": "pr.cm_bandage.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_plank_shield",
@@ -775,7 +1322,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_plank_shield.name"
+   "locName": "pr.cm_plank_shield.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_spring_coil",
@@ -805,7 +1371,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_spring_coil.name"
+   "locName": "pr.cm_spring_coil.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:patched_rabbit"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:spring_hopper"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cm_oil_can",
@@ -835,7 +1420,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cm_oil_can.name"
+   "locName": "pr.cm_oil_can.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:tin_mouse"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:cogwheel_scout"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_clockwork_scissors",
@@ -858,7 +1462,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_clockwork_scissors.name"
+   "locName": "pr.ck_clockwork_scissors.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_automatic_winder",
@@ -881,7 +1504,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_automatic_winder.name"
+   "locName": "pr.ck_automatic_winder.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_temporal_spring",
@@ -909,7 +1551,30 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_temporal_spring.name"
+   "locName": "pr.ck_temporal_spring.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:windup_duck"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:spring_hopper",
+      "enemy:clockwork_twins"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_escapement_guard",
@@ -932,7 +1597,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_escapement_guard.name"
+   "locName": "pr.ck_escapement_guard.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_cog_shield",
@@ -960,7 +1644,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_cog_shield.name"
+   "locName": "pr.ck_cog_shield.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:wooden_sentry"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:rivet_soldier"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_program_card_case",
@@ -988,7 +1691,30 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_program_card_case.name"
+   "locName": "pr.ck_program_card_case.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:toybox_mimic"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:pressure_doll",
+      "enemy:line_supervisor"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_mainspring_core",
@@ -1016,7 +1742,27 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_mainspring_core.name"
+   "locName": "pr.ck_mainspring_core.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "eliteVictory",
+      "enemy:toy_captain"
+     ],
+     "assembly_floor": [
+      "eliteVictory",
+      "eventFind",
+      "enemy:assembly_claw",
+      "enemy:press_warden",
+      "enemy:assembly_foreman"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_chime_bell",
@@ -1039,7 +1785,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_chime_bell.name"
+   "locName": "pr.ck_chime_bell.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_balance_wheel",
@@ -1067,7 +1832,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_balance_wheel.name"
+   "locName": "pr.ck_balance_wheel.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:block_caterpillar"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:cogwheel_scout"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_jam_wrench",
@@ -1090,7 +1877,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_jam_wrench.name"
+   "locName": "pr.ck_jam_wrench.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_tick_counter",
@@ -1118,7 +1924,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_tick_counter.name"
+   "locName": "pr.ck_tick_counter.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:plush_bear"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:conveyor_crawler"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_gear_greaves",
@@ -1146,7 +1974,25 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_gear_greaves.name"
+   "locName": "pr.ck_gear_greaves.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:patched_rabbit"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_oil_reservoir",
@@ -1174,7 +2020,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_oil_reservoir.name"
+   "locName": "pr.ck_oil_reservoir.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:tin_mouse"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:gear_technician"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_pendulum_charm",
@@ -1202,7 +2067,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_pendulum_charm.name"
+   "locName": "pr.ck_pendulum_charm.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:button_doll"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:stitching_automaton"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_ck_regulator",
@@ -1230,7 +2117,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.ck_regulator.name"
+   "locName": "pr.ck_regulator.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "eliteVictory",
+      "enemy:grand_toy_keeper"
+     ],
+     "assembly_floor": [
+      "eliteVictory",
+      "eventFind",
+      "enemy:heavy_press_guardian",
+      "enemy:assembly_foreman"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_precision_chisel",
@@ -1253,7 +2159,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_precision_chisel.name"
+   "locName": "pr.cv_precision_chisel.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_master_carving_kit",
@@ -1281,7 +2206,27 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_master_carving_kit.name"
+   "locName": "pr.cv_master_carving_kit.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "eliteVictory",
+      "enemy:toy_captain"
+     ],
+     "assembly_floor": [
+      "eliteVictory",
+      "eventFind",
+      "enemy:assembly_claw",
+      "enemy:line_supervisor",
+      "enemy:assembly_foreman"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_gouge_set",
@@ -1309,7 +2254,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_gouge_set.name"
+   "locName": "pr.cv_gouge_set.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:toybox_mimic"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:conveyor_crawler"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_mallet_of_marks",
@@ -1332,7 +2299,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_mallet_of_marks.name"
+   "locName": "pr.cv_mallet_of_marks.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_grain_reader",
@@ -1360,7 +2346,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_grain_reader.name"
+   "locName": "pr.cv_grain_reader.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:windup_duck"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:spring_hopper"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_whittle_knife",
@@ -1383,7 +2391,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_whittle_knife.name"
+   "locName": "pr.cv_whittle_knife.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_burnisher",
@@ -1411,7 +2438,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_burnisher.name"
+   "locName": "pr.cv_burnisher.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:block_caterpillar"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:cogwheel_scout"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_sanding_block",
@@ -1434,7 +2480,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_sanding_block.name"
+   "locName": "pr.cv_sanding_block.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_veneer_guard",
@@ -1457,7 +2522,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_veneer_guard.name"
+   "locName": "pr.cv_veneer_guard.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ],
+     "assembly_floor": [
+      "start",
+      "workshopFirstVisit",
+      "cacheOpen"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_carve_mark_stamp",
@@ -1485,7 +2569,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_carve_mark_stamp.name"
+   "locName": "pr.cv_carve_mark_stamp.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:tin_mouse"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:clockwork_twins"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_dovetail_jig",
@@ -1513,7 +2616,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_dovetail_jig.name"
+   "locName": "pr.cv_dovetail_jig.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:wooden_sentry"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:rivet_soldier"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_wood_wax",
@@ -1541,7 +2666,26 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_wood_wax.name"
+   "locName": "pr.cv_wood_wax.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:patched_rabbit"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "enemy:gear_technician"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_heartwood_charm",
@@ -1569,7 +2713,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_heartwood_charm.name"
+   "locName": "pr.cv_heartwood_charm.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:plush_bear"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:stitching_automaton"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_lathe_crank",
@@ -1597,7 +2763,27 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_lathe_crank.name"
+   "locName": "pr.cv_lathe_crank.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "eliteVictory",
+      "enemy:grand_toy_keeper"
+     ],
+     "assembly_floor": [
+      "eliteVictory",
+      "eventFind",
+      "enemy:heavy_press_guardian",
+      "enemy:press_warden",
+      "enemy:assembly_foreman"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   },
   {
    "id": "bp_cv_marking_gauge",
@@ -1625,7 +2811,29 @@
     "phase": 10,
     "cost": null
    },
-   "locName": "pr.cv_marking_gauge.name"
+   "locName": "pr.cv_marking_gauge.name",
+   "availability": {
+    "biomes": [
+     "storage_halls",
+     "assembly_floor"
+    ],
+    "sources": {
+     "storage_halls": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "enemy:button_doll"
+     ],
+     "assembly_floor": [
+      "workshopFirstVisit",
+      "cacheOpen",
+      "eliteVictory",
+      "eventFind",
+      "enemy:pressure_doll"
+     ]
+    },
+    "firstBiome": "storage_halls"
+   }
   }
  ]
 }

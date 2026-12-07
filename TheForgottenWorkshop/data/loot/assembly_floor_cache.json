@@ -1,0 +1,38 @@
+{
+ "id": "assembly_floor_cache",
+ "biome": "assembly_floor",
+ "picks": 2,
+ "entries": [
+  {
+   "material": "cloth",
+   "qty": 2,
+   "weight": 4
+  },
+  {
+   "material": "stuffing",
+   "qty": 2,
+   "weight": 2
+  },
+  {
+   "material": "wood",
+   "qty": 2,
+   "weight": 2
+  },
+  {
+   "material": "metal",
+   "qty": 2,
+   "weight": 3
+  },
+  {
+   "material": "mechanism",
+   "qty": 1,
+   "weight": 1
+  },
+  {
+   "material": "ornament",
+   "qty": 1,
+   "weight": 2
+  }
+ ],
+ "note": "Phase 07: weights total 14 like Storage Halls; Cloth weighted up and Mechanism kept at 1 (the 06.1 economy had Cloth scarce and Mechanism in surplus)."
+}

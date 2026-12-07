@@ -655,7 +655,12 @@ export class App {
       this.eventBusy = true;
       const r = this.controller.dispatch(CMD.EVENT_CHOOSE, { option });
       this.eventBusy = false;
-      if (r.ok) { this.audio.play(r.result.materials?.length ? 'material_pickup' : r.result.heal ? 'safe_rest' : 'ui_tap'); if (r.result.hpLoss) this.audio.play('player_hurt'); }
+      if (r.ok) {
+        this.audio.play(r.result.materials?.length ? 'material_pickup' : r.result.heal ? 'safe_rest' : 'ui_tap');
+        if (r.result.hpLoss) this.audio.play('player_hurt');
+        if (r.result.blueprints?.length) { this.audio.play('blueprint_found'); this.toast(t('ws.blueprints_found', { list: r.result.blueprints.map((id) => t(getProduct(getBlueprint(id).products[0]).locName)).join(', ') }), 3600); }
+        if (r.result.upgraded) { this.audio.play('upgrade_complete'); this.toast(t('event.gain.upgrade', { card: t(`card.${r.result.upgraded}.name`) }), 2600); }
+      } else if (r.reason) { this.audio.play('error_buzz'); this.toast(t(`event.disabled.${r.reason}`, { list: '' }), 2400); }
       rerender();
       this.#refreshHud();
     };

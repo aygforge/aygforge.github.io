@@ -50,6 +50,14 @@
     2,
     3
    ]
+  },
+  "eventFind": {
+   "count": 1,
+   "tiers": [
+    2,
+    3
+   ],
+   "note": "Phase 07 event options (Assembly Floor); disabled with a reason when nothing is left to find."
   }
  },
  "txLedgerKeep": 40

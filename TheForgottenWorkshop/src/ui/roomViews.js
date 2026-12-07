@@ -5,7 +5,7 @@ import { h, onTap } from './dom.js';
 import { t, tb } from '../localization/i18n.js';
 import { renderEventArt } from '../../assets/generators/events.js';
 import { getEventDef, eventOptionPreview, safeState, restAmount } from '../rooms/roomService.js';
-import { bundleRow, matName } from './materialsView.js';
+import { bundleRow, matName, bundleText } from './materialsView.js';
 import { fmtTime } from './format.js';
 
 export function safeBody(run, roomId, onRest) {
@@ -31,15 +31,20 @@ export function eventBody(run, roomId, character, onChoose) {
   const opts = def.options.map((o) => {
     const pv = eventOptionPreview(run, roomId, o, character);
     const parts = [];
+    if (pv.cost?.length) parts.push(h('span', { class: 'cost', 'data-testid': `event-cost-${o.id}` }, t('event.cost.materials', { list: bundleText(pv.cost) })));
     if (pv.hpLoss) parts.push(h('span', { class: 'cost' }, t('event.cost.hp', { n: pv.hpLoss })));
+    if (pv.blueprint) parts.push(h('span', { class: 'gain' }, t('event.gain.blueprint')));
+    if (pv.upgrade) parts.push(h('span', { class: 'gain' }, t('event.gain.upgrade', { card: t(`card.${pv.upgrade.defId}.name`) })));
     if (pv.heal) parts.push(h('span', { class: 'gain' }, t('event.gain.heal', { n: pv.heal })));
     if (pv.card) parts.push(h('span', { class: 'gain' }, t('event.gain.card', { card: t(`card.${pv.card}.name`) })));
     if (pv.materials.length) parts.push(bundleRow(pv.materials, `event-mats-${o.id}`));
     if (!parts.length) parts.push(h('span', { class: 'muted' }, t('event.nothing')));
     const done = rec.state === 'resolved';
-    const b = h('button', { class: `btn event-opt ${rec.choice === o.id ? 'chosen' : ''}`, type: 'button', 'data-testid': `event-opt-${o.id}`, disabled: done ? true : null },
+    const off = !done && pv.disabled;
+    if (off) parts.push(h('span', { class: 'why', 'data-testid': `event-why-${o.id}` }, t(`event.disabled.${pv.disabled.reason}`, { list: bundleText(pv.disabled.missing || []) })));
+    const b = h('button', { class: `btn event-opt ${rec.choice === o.id ? 'chosen' : ''} ${off ? 'unavailable' : ''}`, type: 'button', 'data-testid': `event-opt-${o.id}`, 'data-disabled': off ? pv.disabled.reason : null, disabled: done || off ? true : null },
       h('b', {}, t(`event.${def.id}.${o.id}`)), h('div', { class: 'preview' }, ...parts));
-    if (!done) onTap(b, () => onChoose(o.id));
+    if (!done && !off) onTap(b, () => onChoose(o.id));
     return b;
   });
   // landscape layout: illustration on the left, text + options on the right (scrolls on its own)

@@ -2,7 +2,7 @@
 import { generateDungeon, packTopology, unpackTopology } from '../dungeon/generator.js';
 import { DungeonGridService } from '../dungeon/traversal.js';
 import { Rng, deriveSeed } from './rng.js';
-import { getBiome, getCharacter } from './contentRegistry.js';
+import { getBiome, getCharacter, isPlayableBiome, BIOME_ORDER } from './contentRegistry.js';
 import { makeInstance } from '../cards/cardRegistry.js';
 import { validateCombat } from '../combat/combatService.js';
 import { createPool, validatePool } from '../inventory/materialPool.js';
@@ -73,6 +73,8 @@ export function validateRun(run) {
     if (run[k] === undefined) errors.push(`run.${k} missing`);
   }
   if (errors.length) return errors;
+  errors.push(...validateBiomeChain(run));
+  if (errors.length) return errors;
   let topo;
   try { topo = unpackTopology(run.topology); } catch (e) { return [`topology: ${e.message}`]; }
   const svc = new DungeonGridService(topo);
@@ -89,5 +91,31 @@ export function validateRun(run) {
   if (typeof run.caches !== 'object') errors.push('loot records missing');
   if (run.pending && !run.pending.id) errors.push('invalid pending reward');
   errors.push(...validateWorkshop(run).map((e) => 'workshop: ' + e));
+  return errors;
+}
+
+/**
+ * Phase 07 multi-biome integrity: the current biome must be playable; every earlier biome in the run
+ * order must be completed, transitioned exactly once (ledger) and archived. A save can never skip a
+ * biome or claim a transition it did not earn.
+ */
+export function validateBiomeChain(run) {
+  const errors = [];
+  if (!isPlayableBiome(run.biome)) return [`biome ${run.biome} not playable`];
+  const idx = BIOME_ORDER.indexOf(run.biome);
+  const tr = run.ledgers.transitions || {};
+  for (const [from, rec] of Object.entries(tr)) {
+    if (!rec || typeof rec.to !== 'string') errors.push(`transition ${from} malformed`);
+    else if (BIOME_ORDER.indexOf(rec.to) !== BIOME_ORDER.indexOf(from) + 1) errors.push(`transition ${from}->${rec.to} skips order`);
+    if (!run.ledgers.biomes?.[from]) errors.push(`transition from incomplete biome ${from}`);
+  }
+  for (const prev of BIOME_ORDER.slice(0, Math.max(0, idx))) {
+    if (!run.ledgers.biomes?.[prev]) errors.push(`earlier biome ${prev} not completed`);
+    if (!tr[prev]) errors.push(`earlier biome ${prev} not transitioned`);
+    if (!run.biomeArchive?.[prev]) errors.push(`earlier biome ${prev} not archived`);
+  }
+  for (const b of Object.keys(run.biomeArchive || {})) {
+    if (BIOME_ORDER.indexOf(b) >= idx) errors.push(`archive for current/future biome ${b}`);
+  }
   return errors;
 }

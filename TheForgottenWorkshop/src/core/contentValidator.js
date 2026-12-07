@@ -10,7 +10,8 @@ import { CARD_ART_IDS } from '../../assets/generators/cardArt.js';
 import { CHARACTER_ART_IDS } from '../../assets/generators/charactersArt.js';
 import { describeCard } from '../cards/cardText.js';
 import { setLanguage, getLanguage } from '../localization/i18n.js';
-import eventsData from '../../data/events/storage_halls.json';
+import { EVENT_SETS } from '../rooms/roomService.js';
+import { EVENT_ART_IDS } from '../../assets/generators/events.js';
 import { CARD_DEFS, CARD_TYPES, RARITIES, effectiveDef } from '../cards/cardRegistry.js';
 const effectiveDefLocal = (c) => effectiveDef(c.id, 1);
 import { ENEMY_DEFS, ENCOUNTERS } from '../enemies/enemyRegistry.js';
@@ -19,7 +20,7 @@ import { MATERIALS, MATERIAL_TYPES } from '../inventory/materialPool.js';
 import { MODIFIER_TYPES, MECH_FAMILIES } from '../salvage/mechanismRules.js';
 import { ENEMY_LAYERS } from '../../assets/generators/enemies.js';
 import { MATERIAL_ICONS } from '../../assets/generators/materials.js';
-import cacheTable from '../../data/loot/storage_halls_cache.json';
+import { CACHE_TABLES } from '../combat/rewardAuthority.js';
 import { WORKSHOP_ICON_IDS } from '../../assets/generators/workshopIcons.js';
 import { BLUEPRINTS, RECIPES, PRODUCTS, MODULE_CONVERSION, WORKSHOP_RULES, EFFECT_KINDS, CATEGORIES, contentCounts } from '../workshop/workshopData.js';
 const MOD_TYPES = MODIFIER_TYPES;
@@ -263,9 +264,35 @@ export function validateContent() {
   // materials & cache
   if (MATERIALS.length !== 6) errors.push(`expected 6 materials, got ${MATERIALS.length}`);
   for (const m of MATERIALS) { locKey(m.locName, `mat ${m.id}`); locKey(m.locDesc, `mat ${m.id}`); if (!MATERIAL_ICONS.includes(m.icon)) errors.push(`mat ${m.id} icon`); }
-  if (cacheTable.entries.reduce((n, e) => n + e.weight, 0) !== 14) errors.push('cache table weight must total 14 (GDD)');
-  for (const en of cacheTable.entries) if (!MATERIAL_TYPES.includes(en.material) || en.quality !== undefined) errors.push('cache material ' + en.material);
-  for (const ev of eventsData.events) for (const o of ev.options || []) for (const l of o.effects?.materials || []) if (!MATERIAL_TYPES.includes(l.material) || l.quality !== undefined) errors.push(`event ${ev.id} material`);
+  for (const [biome, cacheTable] of Object.entries(CACHE_TABLES)) {
+    if (cacheTable.biome !== biome) errors.push(`cache table ${cacheTable.id} biome`);
+    if (cacheTable.entries.reduce((n, e) => n + e.weight, 0) !== 14) errors.push(`${biome} cache table weight must total 14 (GDD)`);
+    for (const en of cacheTable.entries) if (!MATERIAL_TYPES.includes(en.material) || en.quality !== undefined) errors.push('cache material ' + en.material);
+  }
+  // events (Phase 07: every playable biome has its own set; ids unique; exact effect vocabulary)
+  const EVENT_EFFECTS = new Set(['hpLoss', 'materials', 'healPct', 'healMin', 'card', 'curse', 'cost', 'blueprint', 'upgradeCard']);
+  const seenEv = new Set();
+  for (const [biome, set] of Object.entries(EVENT_SETS)) {
+    if (set.biome !== biome) errors.push(`event set ${biome} biome`);
+    if (!set.safeRoom?.healPct) errors.push(`event set ${biome} safe room rule`);
+    for (const ev of set.events) {
+      if (seenEv.has(ev.id)) errors.push(`duplicate event ${ev.id}`);
+      seenEv.add(ev.id);
+      if (!EVENT_ART_IDS.includes(ev.art)) errors.push(`event ${ev.id} art ${ev.art}`);
+      locKey(`event.${ev.id}.title`, `event ${ev.id}`); locKey(`event.${ev.id}.text`, `event ${ev.id}`);
+      if (!ev.options?.length) errors.push(`event ${ev.id} has no options`);
+      if (!ev.options.some((o) => !o.effects?.cost && !o.effects?.hpLoss)) errors.push(`event ${ev.id} has no free option (could soft-lock a poor or wounded player)`);
+      for (const o of ev.options || []) {
+        locKey(`event.${ev.id}.${o.id}`, `event ${ev.id}`);
+        const e = o.effects || {};
+        for (const k of Object.keys(e)) if (!EVENT_EFFECTS.has(k)) errors.push(`event ${ev.id}.${o.id}: unknown effect ${k}`);
+        for (const l of [...(e.materials || []), ...(e.cost || [])]) if (!MATERIAL_TYPES.includes(l.material) || l.quality !== undefined || !(l.qty > 0)) errors.push(`event ${ev.id} material`);
+        if (e.blueprint && !WORKSHOP_RULES.discovery[e.blueprint]) errors.push(`event ${ev.id}.${o.id}: discovery rule ${e.blueprint}`);
+        if (e.curse && !CARD_DEFS.has(e.curse)) errors.push(`event ${ev.id}.${o.id}: curse ${e.curse}`);
+      }
+    }
+  }
+  for (const b of BLUEPRINTS.values()) if (!b.availability?.biomes?.length) errors.push(`blueprint ${b.id} has no availability`);
   // catalogs parity
   const langs = Object.keys(CATALOGS);
   for (const l of langs) for (const k of Object.keys(CATALOGS[l])) for (const o of langs) if (!(k in CATALOGS[o])) errors.push(`loc key ${k} in ${l} missing in ${o}`);
@@ -342,7 +369,7 @@ export function accountCards() {
   const walk = (effs, how) => { for (const e of effs || []) { if (e.op === 'addCard') add(e.card, how); walk(e.then, how); walk(e.else, how); walk(e.effects, how); } };
   for (const c of defs) { walk(c.effects, `card:${c.id}`); walk(c.endOfTurnInHand, `card:${c.id}`); }
   for (const e of ENEMY_DEFS.values()) for (const m of e.moves) walk(m.effects, `enemy:${e.id}`);
-  for (const ev of eventsData.events) for (const o of ev.options || []) if (o.effects?.curse) add(o.effects.curse, `event:${ev.id}`);
+  for (const set of Object.values(EVENT_SETS)) for (const ev of set.events) for (const o of ev.options || []) if (o.effects?.curse) add(o.effects.curse, `event:${ev.id}`);
   const rewardEligible = counted.filter((c) => [...(src.get(c.id) || [])].some((h) => h.startsWith('reward:')));
   return {
     baseDefs: defs.length,

@@ -724,3 +724,5 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .enemy-ui .queue-row .q-job.held { border-style: dashed; border-color: #9cc4e0; opacity: 0.85; }
 .enemy-ui .queue-row .q-job.held b { background: #9cc4e0; }
 .enemy-ui .queue-row .q-job.off { text-decoration: line-through; opacity: 0.55; }
+.event-opt.unavailable { opacity: 0.6; filter: saturate(0.5); }
+.event-opt .why { display: block; color: #e8a080; font-size: 0.72rem; margin-top: 2px; }

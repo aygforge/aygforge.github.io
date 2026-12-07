@@ -10,10 +10,11 @@ import { getEnemyDef, BIOME_REWARDS } from '../enemies/enemyRegistry.js';
 import { salvageCap } from '../salvage/mechanismRules.js';
 import { addBundle, normalizeBundle } from '../inventory/materialPool.js';
 import cacheTable from '../../data/loot/storage_halls_cache.json';
+import afCacheTable from '../../data/loot/assembly_floor_cache.json';
 import { blueprintsFor, WORKSHOP_RULES } from '../workshop/workshopData.js';
 
 const RARITY_WEIGHT = { common: 3, uncommon: 1.2, rare: 0.45 }; // Phase 04: rare cards exist now
-const CACHE_TABLES = { storage_halls: cacheTable };
+export const CACHE_TABLES = { storage_halls: cacheTable, assembly_floor: afCacheTable };
 
 export function rollCardOffer(seed, sourceId, pool, count = 3, weights = RARITY_WEIGHT) {
   const rng = new Rng(deriveSeed(seed, 'reward', 'cards', sourceId));
@@ -179,12 +180,24 @@ export function claimCache(run, roomId) {
  * of the source's tiers. Exactly once per source (ledger); no gameplay RNG stream is consumed.
  * Rule keys: workshopFirstVisit | cacheOpen | eliteVictory (data/workshop/rules.json).
  */
+/** Undiscovered, run-available Blueprints a discovery rule could give in the current biome (sorted). */
+export function blueprintCandidates(run, ruleKey) {
+  const w = run.workshop;
+  const rule = WORKSHOP_RULES.discovery[ruleKey];
+  if (!w || !rule) return [];
+  return blueprintsFor(run.character)
+    .filter((b) => !w.blueprints.includes(b.id) && rule.tiers.includes(b.tier) && availableIn(b, run.biome))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+/** Blueprint availability metadata (Phase 07): which biomes may hand it out; absent = everywhere. */
+export const availableIn = (bp, biome) => !bp.availability?.biomes || bp.availability.biomes.includes(biome);
+
 export function discoverBlueprints(run, ruleKey, sourceId) {
   const w = run.workshop;
   const key = `bp_${ruleKey}_${sourceId}`;
   if (!w || run.ledgers.rewards[key]) return { ok: true, found: [], already: true };
   const rule = WORKSHOP_RULES.discovery[ruleKey];
-  const pool = blueprintsFor(run.character).filter((b) => !w.blueprints.includes(b.id) && rule.tiers.includes(b.tier)).sort((a, b) => a.id.localeCompare(b.id));
+  const pool = blueprintCandidates(run, ruleKey);
   const rng = new Rng(deriveSeed(run.seed, 'blueprint', ruleKey, sourceId));
   const found = [];
   for (let k = 0; k < rule.count && pool.length; k++) {

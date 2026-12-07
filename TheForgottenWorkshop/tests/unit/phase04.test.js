@@ -307,8 +307,9 @@ describe('F. Safe Room (GDD Ek A §19.2)', () => {
 
 describe('F. Storage Halls events', () => {
   it('6 unique events (3 canonical), >=2 options each, art + loc ids, deterministic binding without repeats', () => {
-    expect(EVENT_DEFS.size).toBe(6);
-    expect([...EVENT_DEFS.values()].filter((e) => e.canonical).map((e) => e.id)).toEqual(['ev_jammed_drawer', 'ev_soft_nest', 'ev_faded_music_box']);
+    const sh = [...EVENT_DEFS.values()].filter((e) => e.biome === 'storage_halls'); // Phase 07: Assembly Floor has its own set
+    expect(sh.length).toBe(6);
+    expect(sh.filter((e) => e.canonical).map((e) => e.id)).toEqual(['ev_jammed_drawer', 'ev_soft_nest', 'ev_faded_music_box']);
     for (const e of EVENT_DEFS.values()) expect(e.options.length).toBeGreaterThanOrEqual(2);
     for (let i = 0; i < 40; i++) {
       const { run, topo } = explore(`EVB-${i}`);

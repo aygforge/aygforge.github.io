@@ -1,0 +1,343 @@
+{
+ "biome": "assembly_floor",
+ "safeRoom": {
+  "healPct": 0.2,
+  "min": 1,
+  "uses": 1,
+  "note": "Same Safe Room rule as Storage Halls (floor(MaxHP x 0.20), min 1, one use, not consumed at full HP)."
+ },
+ "events": [
+  {
+   "id": "ev_af_stalled_conveyor",
+   "code": "EV-AF01",
+   "art": "event_af_conveyor",
+   "sfx": "press_thump",
+   "weight": 1,
+   "options": [
+    {
+     "id": "clear",
+     "effects": {
+      "hpLoss": 5,
+      "materials": [
+       {
+        "material": "cloth",
+        "qty": 2
+       },
+       {
+        "material": "metal",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "strip",
+     "effects": {
+      "materials": [
+       {
+        "material": "mechanism",
+        "qty": 2
+       },
+       {
+        "material": "cloth",
+        "qty": 1
+       }
+      ],
+      "curse": "cu_bent_key"
+     }
+    },
+    {
+     "id": "leave",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "ev_af_parts_exchange",
+   "code": "EV-AF02",
+   "art": "event_af_exchange",
+   "sfx": "mech_repair",
+   "weight": 1,
+   "options": [
+    {
+     "id": "springs_for_cloth",
+     "effects": {
+      "cost": [
+       {
+        "material": "mechanism",
+        "qty": 2
+       }
+      ],
+      "materials": [
+       {
+        "material": "cloth",
+        "qty": 3
+       }
+      ]
+     }
+    },
+    {
+     "id": "springs_for_plate",
+     "effects": {
+      "cost": [
+       {
+        "material": "mechanism",
+        "qty": 2
+       }
+      ],
+      "materials": [
+       {
+        "material": "metal",
+        "qty": 2
+       },
+       {
+        "material": "stuffing",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "leave",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "ev_af_inspection_bench",
+   "code": "EV-AF03",
+   "art": "event_af_inspection",
+   "sfx": "workshop_tools",
+   "weight": 1,
+   "options": [
+    {
+     "id": "inspect",
+     "effects": {
+      "cost": [
+       {
+        "material": "mechanism",
+        "qty": 2
+       }
+      ],
+      "upgradeCard": true
+     }
+    },
+    {
+     "id": "tools",
+     "effects": {
+      "materials": [
+       {
+        "material": "wood",
+        "qty": 1
+       },
+       {
+        "material": "metal",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "leave",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "ev_af_blueprint_cabinet",
+   "code": "EV-AF04",
+   "art": "event_af_cabinet",
+   "sfx": "blueprint_found",
+   "weight": 1,
+   "options": [
+    {
+     "id": "pick_lock",
+     "effects": {
+      "hpLoss": 6,
+      "blueprint": "eventFind"
+     }
+    },
+    {
+     "id": "brass",
+     "effects": {
+      "materials": [
+       {
+        "material": "ornament",
+        "qty": 1
+       },
+       {
+        "material": "cloth",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "leave",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "ev_af_steam_vent",
+   "code": "EV-AF05",
+   "art": "event_af_steam",
+   "sfx": "steam_hiss",
+   "weight": 1,
+   "options": [
+    {
+     "id": "warm",
+     "effects": {
+      "healPct": 0.15,
+      "healMin": 4
+     }
+    },
+    {
+     "id": "bleed",
+     "effects": {
+      "hpLoss": 4,
+      "materials": [
+       {
+        "material": "mechanism",
+        "qty": 1
+       },
+       {
+        "material": "ornament",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "leave",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "ev_af_mannequin_line",
+   "code": "EV-AF06",
+   "art": "event_af_mannequins",
+   "sfx": "event_sewing_kit",
+   "weight": 1,
+   "options": [
+    {
+     "id": "salvage",
+     "effects": {
+      "materials": [
+       {
+        "material": "cloth",
+        "qty": 3
+       },
+       {
+        "material": "stuffing",
+        "qty": 2
+       }
+      ],
+      "curse": "cu_moth_eaten"
+     }
+    },
+    {
+     "id": "study",
+     "effects": {
+      "card": true
+     }
+    },
+    {
+     "id": "leave",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "ev_af_foreman_ledger",
+   "code": "EV-AF07",
+   "art": "event_af_ledger",
+   "sfx": "event_pattern",
+   "weight": 1,
+   "options": [
+    {
+     "id": "copy_schedule",
+     "effects": {
+      "cost": [
+       {
+        "material": "ornament",
+        "qty": 1
+       }
+      ],
+      "blueprint": "eventFind"
+     }
+    },
+    {
+     "id": "skim",
+     "effects": {
+      "materials": [
+       {
+        "material": "cloth",
+        "qty": 1
+       },
+       {
+        "material": "wood",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "leave",
+     "effects": {}
+    }
+   ]
+  },
+  {
+   "id": "ev_af_broken_arm",
+   "code": "EV-AF08",
+   "art": "event_af_arm",
+   "sfx": "mech_jam",
+   "weight": 1,
+   "options": [
+    {
+     "id": "repair",
+     "effects": {
+      "cost": [
+       {
+        "material": "wood",
+        "qty": 2
+       }
+      ],
+      "materials": [
+       {
+        "material": "metal",
+        "qty": 2
+       },
+       {
+        "material": "ornament",
+        "qty": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "wrench",
+     "effects": {
+      "hpLoss": 7,
+      "materials": [
+       {
+        "material": "metal",
+        "qty": 2
+       },
+       {
+        "material": "cloth",
+        "qty": 2
+       }
+      ]
+     }
+    },
+    {
+     "id": "leave",
+     "effects": {}
+    }
+   ]
+  }
+ ]
+}
