@@ -692,3 +692,6 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 .rw-sections { display: flex; flex-direction: column; gap: 4px; }
 .rw-sec { padding: 3px 6px; border-radius: 6px; background: rgba(255,255,255,0.04); font-size: 0.8rem; }
 .rw-sec.ok { color: #d8f0c0; }
+/* Phase 06.1: first-visit Workshop intro (inline in the Workshop modal, not floating over the scene) */
+.coach.ws-intro { position: static; width: auto; margin: 0 0 6px; font-size: 0.74rem; }
+.coach.ws-intro li { opacity: 1; display: block; }

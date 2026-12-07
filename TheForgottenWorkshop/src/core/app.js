@@ -37,6 +37,7 @@ import { getProduct, getBlueprint } from '../workshop/workshopData.js';
 import { trackingStatus, beltUse } from '../workshop/workshopService.js';
 import { showTechnicalSeed } from './visibility.js';
 import { CombatCoach, shouldStartTutorial, combatGuideBody, TUTORIAL_ID, TUTORIAL_VERSION } from '../ui/combatTutorial.js';
+const WS_INTRO_ID = 'workshop', WS_INTRO_VERSION = 1;
 import { walkStopReason, stepProfile, routeHints } from '../dungeon/walkGuard.js';
 const WS_trackedReady = (run) => !!trackingStatus(run)?.craftable;
 import { fmtTime } from '../ui/format.js';
@@ -425,7 +426,7 @@ export class App {
   }
 
   replayTutorial() {
-    if (this.profile.tutorials) delete this.profile.tutorials[TUTORIAL_ID];
+    if (this.profile.tutorials) { delete this.profile.tutorials[TUTORIAL_ID]; delete this.profile.tutorials[WS_INTRO_ID]; }
     this.persist('tutorial');
     this.toast(t('help.replay_set'));
   }
@@ -433,7 +434,7 @@ export class App {
   openHelp() {
     this.modals.show({
       title: t('help.title'), testid: 'help-modal',
-      body: [h('h3', {}, t('tut2.title')), ...combatGuideBody()],
+      body: [h('h3', {}, t('tut2.title')), ...combatGuideBody(), h('h3', {}, t('wsintro.title')), h('ol', { class: 'help-steps' }, ...['craft', 'upgrade', 'recycle'].map((k) => h('li', {}, h('b', {}, t(`ws.tab.${k}`)), ' — ', t(`wsintro.${k}`)))), h('p', { class: 'dim' }, t('tut2.belt'))],
       buttons: [
         { label: t('settings.replay_tutorial'), testid: 'btn-help-replay', onClick: (c) => { this.replayTutorial(); c(); } },
         { label: t('ui.close'), kind: 'primary', testid: 'btn-help-close', onClick: (c) => c() },
@@ -633,6 +634,25 @@ export class App {
     this.modals.show({ title: t('workshop.title'), testid: 'workshop-modal', wide: true, body: workshopBody(run, state, cb), onClose: () => { this.#refreshHud(); } });
     panelBody = this.overlay.querySelector('[data-testid=workshop-modal] .body');
     panelBody.classList.add('ws-body');
+    this.#workshopIntro(panelBody);
+  }
+
+  /** First Workshop visit: a short, skippable, versioned intro (replayable from Help). Never blocks input. */
+  #workshopIntro(panelBody) {
+    const rec = this.profile.tutorials?.[WS_INTRO_ID];
+    const optIn = this.query.get('tutorial') === '1';
+    if ((rec && (rec.version || 0) >= WS_INTRO_VERSION) || (this.qa && !optIn)) return;
+    const finish = (state) => {
+      this.profile.tutorials = { ...(this.profile.tutorials || {}), [WS_INTRO_ID]: { state, version: WS_INTRO_VERSION, at: Date.now() } };
+      this.persist('tutorial');
+      el.remove();
+    };
+    const el = h('div', { class: 'plate coach ws-intro', 'data-testid': 'workshop-intro' },
+      h('div', { class: 'coach-h' }, t('wsintro.title')),
+      h('ol', {}, ...['craft', 'upgrade', 'recycle'].map((k) => h('li', {}, h('b', {}, t(`ws.tab.${k}`)), ' — ', t(`wsintro.${k}`)))),
+      h('small', { class: 'dim' }, t('mats.hint')),
+      h('div', { class: 'coach-btns' }, onTap(h('button', { class: 'btn primary', type: 'button', 'data-testid': 'btn-wsintro-ok' }, t('tut2.done')), () => finish('completed'))));
+    panelBody.parentElement.insertBefore(el, panelBody);
   }
 
   /** One Workshop transaction: input lock + txId (double-tap safe), dispatch, feedback, re-render. */

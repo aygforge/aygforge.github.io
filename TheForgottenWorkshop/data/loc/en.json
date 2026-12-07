@@ -988,5 +988,9 @@
   "combat.reason.no_effect": "No valid effect on that enemy",
   "combat.reason.not_usable": "Cannot be used now",
   "char.strength.mechanisms": "Breaking mechanisms",
-  "build.mechanism_breaker": "Mechanism Breaker"
+  "build.mechanism_breaker": "Mechanism Breaker",
+  "wsintro.title": "The Workshop",
+  "wsintro.craft": "Spend materials on equipment (one per category) or single-use Belt items.",
+  "wsintro.upgrade": "Improve equipment (level 2 asks you to pick a specialization) or a card.",
+  "wsintro.recycle": "Turn equipment you no longer need back into half its materials."
 }

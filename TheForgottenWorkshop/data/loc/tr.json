@@ -988,5 +988,9 @@
   "combat.reason.no_effect": "Bu düşmanda geçerli bir etkisi yok",
   "combat.reason.not_usable": "Şu an kullanılamaz",
   "char.strength.mechanisms": "Mekanizma kırma",
-  "build.mechanism_breaker": "Mekanizma Kırıcı"
+  "build.mechanism_breaker": "Mekanizma Kırıcı",
+  "wsintro.title": "Atölye",
+  "wsintro.craft": "Malzemeleri ekipmana (kategori başına bir tane) ya da tek kullanımlık Kemer eşyalarına harca.",
+  "wsintro.upgrade": "Ekipmanı (2. seviyede bir uzmanlık seçersin) ya da bir kartı geliştir.",
+  "wsintro.recycle": "Artık gerekmeyen ekipmanı malzemelerinin yarısına geri dönüştür."
 }
