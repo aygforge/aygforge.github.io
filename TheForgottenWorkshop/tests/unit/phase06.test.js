@@ -100,6 +100,14 @@ describe('Clockmaker: Wind-Up, Main Mechanism, Program Queue', () => {
     endTurn(s.run, s.ch);
     expect(s.c.player.windup).toBe(2);
   });
+  it('Phase 06.1: the passive turn-start wind stops at the cap and does NOT jam (only active overwinding jams)', () => {
+    const s = fight('clockmaker');
+    s.c.player.windup = 6;
+    endTurn(s.run, s.ch);
+    expect(s.c.player.windup).toBe(6);
+    expect(s.c.player.mechanism.state).toBe('running');
+    expect(s.c.piles.hand.some((u) => s.c.cards[u].defId === 'st_stuck_gear')).toBe(false);
+  });
   it('a resource cost is paid from Wind-Up and rejected without it', () => {
     const s = fight('clockmaker');
     s.c.player.windup = 1;

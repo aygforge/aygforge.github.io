@@ -98,13 +98,21 @@ export function repairMechanism(ctx, reason = 'card') {
   return true;
 }
 
-/** Player turn start: a running mechanism winds itself (may overflow -> jam). */
+/**
+ * Player turn start: a running mechanism winds itself up to the cap. Phase 06.1: the passive wind no
+ * longer overflows (it stops at full tension, emitting mechanism:idle); only ACTIVE overwinding (cards,
+ * effects) jams. Phase 06 jammed every turn at the cap, a hidden 1-Energy tax per turn (Stuck Gear).
+ */
 export function mechanismTurnStart(ctx) {
   const c = ctx.combat;
   const m = c.player.mechanism;
   if (!m || m.state !== 'running') return;
   const n = (ctx.character.mechanism?.windPerTurn || 0) + (c.player.mods?.windPerTurn || 0);
-  if (n > 0) changeRes(ctx, resId(c), n, 'mechanism');
+  if (n <= 0) return;
+  const id = resId(c);
+  const room = Math.max(0, resMax(c, id) - resValue(c, id));
+  if (room > 0) changeRes(ctx, id, Math.min(n, room), 'mechanism');
+  else emit(ctx, 'mechanism:idle', { res: id, value: resValue(c, id) });
 }
 
 // ------------------------------------------------------------------ Program Queue (Clockmaker)

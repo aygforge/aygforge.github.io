@@ -76,7 +76,7 @@
   "rhythm"
  ],
  "rules": {
-  "windUp": "Wind-Up persists between turns (cap 6, equipment may raise it). A running Main Mechanism adds +1 at the start of each player turn. Any gain past the cap is lost AND jams the Mechanism; a jam adds a Stuck Gear (cost 1: repair) to hand. Wind-Up resets after combat.",
+  "windUp": "Wind-Up persists between turns (cap 6, equipment may raise it). A running Main Mechanism adds +1 at the start of each player turn, stopping at the cap (Phase 06.1: the passive wind never jams). Any ACTIVE gain past the cap is lost AND jams the Mechanism; a jam adds a Stuck Gear (cost 1: repair) to hand. Wind-Up resets after combat.",
   "program": "Program cards schedule their payload with a delay counted in player-turn starts (or ends). Due entries execute in scheduled order through the normal EffectResolver; a dead/removed target applies the card's printed fallback (fizzle / front enemy / body) — never a silent random retarget."
  },
  "cardPools": [

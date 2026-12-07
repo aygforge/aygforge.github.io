@@ -224,7 +224,7 @@ describe('E. Grand Toy Keeper boss', () => {
   it('Phase 2 at HP <= 50% exactly once; never re-triggered by later damage or a save/reload', () => {
     const { s, k } = boss();
     k.block = 0;
-    hitBody(s, k, 109);
+    hitBody(s, k, k.maxHp - Math.floor(k.maxHp / 2) - 1); // Phase 06.1: Keeper HP 220 -> 200; derived, not hard-coded
     expect(k.phase).toBe(1);
     const ctx = ctxOf(s);
     resolveEffects(ctx, [{ op: 'damage', amount: 1, type: 'neutral' }], { id: 'player', side: 'player', targetId: k.uid });

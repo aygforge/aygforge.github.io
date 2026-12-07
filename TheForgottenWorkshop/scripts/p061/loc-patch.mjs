@@ -11,6 +11,9 @@ const write = (n, d) => fs.writeFileSync(F(n), JSON.stringify(d, null, n.startsW
 
 // ------------------------------------------------------------------ core (en.json / tr.json)
 const CORE = {
+  'helper.stitch_doll.desc': ['Takes half of the attack damage that gets through your Block (up to its HP). Snips the front enemy for 4 at the end of your turn.', 'Bloğunu geçen saldırı hasarının yarısını (Canı kadar) üstlenir. Turunun sonunda öndeki düşmanı 4 hasarla kırpar.'],
+  'res.windup.desc': ['Starts at 0 (max 6) and persists between turns. A running Mechanism winds +1 each turn up to the cap. Over-winding with a card past the cap JAMS the Mechanism.', '0 ile başlar (en fazla 6) ve turlar arasında kalır. Çalışan Mekanizma her tur sınıra kadar +1 kurar. Bir kartla sınırı aşmak Mekanizmayı SIKIŞTIRIR.'],
+  'mech.desc': ['Running: +1 Wind-Up each turn (stops at the cap). Jammed (from over-winding with a card): no passive Wind-Up and running-only cards are locked until repaired. A jam adds a Stuck Gear (repair) to your hand.', 'Çalışırken: her tur +1 Kurma (sınırda durur). Sıkışınca (kartla aşırı kurma): pasif Kurma yok ve yalnız-çalışırken kartları onarılana dek kilitli. Sıkışma eline bir Sıkışmış Dişli (onarım) ekler.'],
   'fx.disrupt': ['Disrupt a mechanism (1 enemy action).', 'Bir mekanizmayı boz (1 düşman hamlesi).'],
   'fx.disrupt_n': ['Disrupt a mechanism ({n} enemy actions).', 'Bir mekanizmayı boz ({n} düşman hamlesi).'],
   'fx.disrupt_on_hit': ['If it lost HP: {text}', 'Can kaybettiyse: {text}'],

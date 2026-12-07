@@ -2039,7 +2039,7 @@
   {
    "id": "grand_toy_keeper",
    "role": "boss",
-   "baseHP": 220,
+   "baseHP": 200,
    "baseBlock": 15,
    "art": "enemy_grand_toy_keeper",
    "size": [
@@ -2050,7 +2050,7 @@
    "moves": [
     {
      "id": "bell_summon",
-     "cooldown": 3,
+     "cooldown": 4,
      "effects": [
       {
        "op": "summonSupport",
@@ -2560,8 +2560,7 @@
    "tier": "late",
    "enemies": [
     "patched_rabbit",
-    "wooden_sentry",
-    "tin_mouse"
+    "wooden_sentry"
    ],
    "weight": 1,
    "difficulty": 3,

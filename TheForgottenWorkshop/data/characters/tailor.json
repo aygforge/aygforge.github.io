@@ -51,7 +51,7 @@
    "endOfTurn": [
     {
      "op": "damage",
-     "amount": 3,
+     "amount": 4,
      "type": "cut",
      "target": "front_enemy"
     }

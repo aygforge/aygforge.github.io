@@ -164,7 +164,7 @@ describe('combat engine — Tailor vs Storage Halls', () => {
     c.player.thread = 1;
     ctl.dispatch(CMD.PLAY_CARD, { uid: cmd });
     const thorns = e.statuses.splinters || 0;
-    expect(hpBefore - e.hp).toBe(6 - 0); // two doll actions of 3 Cut (splinters hits doll? no: thorns hit the attacker doll)
+    expect(hpBefore - e.hp).toBe(8); // two doll actions of 4 Cut (Phase 06.1: Stitch Doll 3 -> 4)
     expect(doll.hp).toBe(8 - 2 * thorns);
     // damage sharing: force an enemy attack
     e.intent = { moveId: 'spear_thrust' };
@@ -215,7 +215,7 @@ describe('combat engine — Tailor vs Storage Halls', () => {
   });
 
   it('single, dual and triple encounters build independent actors with unique uids and slots', () => {
-    for (const [id, n] of [['sh_e01', 1], ['sh_m01', 2], ['sh_l02', 3]]) {
+    for (const [id, n] of [['sh_e01', 1], ['sh_m01', 2], ['sh_l01', 3]]) {
       const { c } = setup(id);
       expect(c.enemies.length).toBe(n);
       expect(new Set(c.enemies.map((e) => e.uid)).size).toBe(n);

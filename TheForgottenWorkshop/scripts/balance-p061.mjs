@@ -57,7 +57,7 @@ await withViteNode(root, async (load) => {
       runs.push(row);
       for (const [ctx, run] of Object.entries(snaps)) {
         const prof = createProfile(1); prof.run = run; prof.selectedCharacter = ch;
-        const f = path.join(root, `tests/output/p061_${ctx}_${ch}_${strategy}.json`);
+        const f = path.join(root, label === "matrix" ? `tests/output/p061_${ctx}_${ch}_${strategy}.json` : `tests/output/p061_${label}_${ctx}_${ch}_${strategy}.json`);
         fs.writeFileSync(f, sm.exportText(prof));
       }
       console.log(`${ch.padEnd(10)} ${strategy.padEnd(16)} ${seed} ${r.completed ? 'COMPLETE' : 'defeat@' + r.defeatBy} hp ${r.hp} combats ${combats.length} elite ${row.eliteTurns} boss ${row.bossTurns} (${row.bossResult}) disrupt ${row.disruptions} salvage ${row.salvage} ws ${r.workshopVisits} ${ms}ms`);
