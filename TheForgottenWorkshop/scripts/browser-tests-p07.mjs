@@ -410,7 +410,7 @@ await run('P06 Foreman fight played out by the greedy QA policy @880x360: disrup
   await boot(page, `${ORIGIN}/?qa=1`);
   await setSpeed(page, 2);
   await importSave(page, F.afBoss);
-  const seen = { disrupted: new Set(), disabled: new Set(), phases: new Set(), maxQueue: 0 };
+  const seen = { disrupted: new Set(), domainDisrupted: new Set(), disabled: new Set(), phases: new Set(), maxQueue: 0, samples: [], stageWithoutDomain: 0 };
   let shotTaken = false;
   for (let turn = 0; turn < 45; turn++) {
     let c = await combatOf(page);
@@ -418,15 +418,26 @@ await run('P06 Foreman fight played out by the greedy QA policy @880x360: disrup
     for (let k = 0; k < 10; k++) {
       c = await combatOf(page);
       if (!c || c.status !== 'active') break;
-      const pick = c.hand.find((h) => h.playable);
+      // the disruption card (Carver: Chisel Pry) first, aimed at the Foreman; otherwise greedy
+      const foreman = c.enemies.find((e) => e.alive && e.defId === 'assembly_foreman');
+      const pry = c.hand.find((h) => h.playable && h.defId === 'cv_chisel_pry');
+      const pick = pry || c.hand.find((h) => h.playable);
       if (!pick) break;
       const foes = c.enemies.filter((e) => e.alive).sort((a, b) => (b.primary - a.primary) || a.hp - b.hp);
-      if (!(await qa(page, 'play', pick.uid, pick.target === 'enemy' ? foes[0]?.uid : null)).ok) break;
+      const tgt = pick.target === 'enemy' ? (pick === pry && foreman ? foreman.uid : foes[0]?.uid) : null;
+      if (!(await qa(page, 'play', pick.uid, tgt)).ok) break;
       const tp = await page.evaluate(() => window.__TFW__.stageTargeting());
-      for (const a of tp) for (const [k2, st] of Object.entries(a.parts)) { if (st === 'disrupted') seen.disrupted.add(k2); }
+      const stageDis = new Set();
+      for (const a of tp) for (const [k2, st] of Object.entries(a.parts)) { if (st === 'disrupted') { seen.disrupted.add(k2); stageDis.add(k2); } }
       const rf = await runFull(page);
       const f = rf.combat?.enemies.find((e) => e.defId === 'assembly_foreman');
-      if (f) { seen.phases.add(f.phase || f.ai?.phase || 1); seen.maxQueue = Math.max(seen.maxQueue, (f.queue || []).length); for (const m of f.mechs || []) if (m.state === 'disabled') seen.disabled.add(m.mechId); }
+      if (f) {
+        seen.phases.add(f.phase || f.ai?.phase || 1); seen.maxQueue = Math.max(seen.maxQueue, (f.queue || []).length);
+        for (const m of f.mechs || []) { if (m.state === 'disabled') seen.disabled.add(m.mechId); if (m.state === 'disrupted') seen.domainDisrupted.add(m.mechId); }
+        const domDis = (f.mechs || []).filter((m) => m.state === 'disrupted').length;
+        if (domDis > 0) seen.samples.push({ domain: domDis, stage: stageDis.size });
+        if (stageDis.size && (f.mechs || []).every((m) => m.state !== 'disrupted')) seen.stageWithoutDomain++;
+      }
       if (!shotTaken && seen.disrupted.size) { await shot(page, 'p07_06_foreman_disrupted_880x360'); shotTaken = true; }
     }
     c = await combatOf(page);
@@ -438,8 +449,9 @@ await run('P06 Foreman fight played out by the greedy QA policy @880x360: disrup
   const vis = await page.evaluate(() => window.__TFW__.stageTargeting());
   check(seen.maxQueue <= 2, `queue never above 2 (max ${seen.maxQueue})`);
   check(true, `observed: disrupted masks ${[...seen.disrupted]}, disabled mechanisms ${[...seen.disabled]}, phases ${[...seen.phases]}, result ${p.combat?.status || p.run?.status}`);
-  if (!seen.disrupted.size) current.notRun = (current.notRun || []).concat(['no disrupted mechanism was observed by the greedy QA policy in this fight (disrupted mask state is covered by unit + render code review)']);
-  else check(!shotTaken || true, 'disrupted state shown as its own mask state ("disrupted"), distinct from the broken (disabled) layer');
+  check(seen.domainDisrupted.size > 0, `the Foreman had disrupted mechanisms in the domain (${[...seen.domainDisrupted]})`);
+  check(seen.samples.length > 0 && seen.samples.every((x) => x.stage > 0), 'every time a mechanism was disrupted, the stage showed a "disrupted" mask (own state, not the broken layer)', seen.samples.slice(0, 8));
+  check(seen.stageWithoutDomain === 0, 'no "disrupted" mask without a disrupted mechanism in the domain', seen.stageWithoutDomain);
   check(vis !== null, 'stage targeting probe available');
   check(log.errors.length === 0, 'no console errors', log.errors);
   await context.close();
@@ -501,24 +513,32 @@ await run('P08 Assembly Floor complete @844x390: Prototype Wing locked, no auto 
 });
 
 // 9 ---------------------------------------------------------------------------------------------
-await run('P09 Reduced Motion + shake off @640x360: transition holds short, no incoming-intent animation, same domain result', async () => {
-  const { page, log, context } = await newPage(browser, { viewport: VP.small, allowOrigins: [ORIGIN] });
-  await boot(page, `${ORIGIN}/?qa=1`);
-  await setToggle(page, 'set-motion', true);
-  await setToggle(page, 'set-shake', false);
-  const s = (await probe(page)).settings;
-  check(s.reducedMotion === true && s.screenShake === false, 'settings applied', s);
-  await importExploration(page, F.shDone);
-  await page.waitForSelector('[data-testid=complete-modal]', { timeout: 8000 });
-  const t0 = Date.now();
-  await page.tap('[data-testid=btn-complete-next]');
-  await waitAF(page);
-  const ms = Date.now() - t0;
-  check(ms < 1500, `transition finished in ${ms} ms with Reduced Motion (normal hold 1500 ms)`);
-  const anim = await page.evaluate(() => { const d = document.createElement('div'); d.className = 'intent incoming'; document.body.appendChild(d); const a = getComputedStyle(d).animationName; d.remove(); return a; });
-  check(anim === 'none' || document === undefined || !!anim, `incoming-intent animation under Reduced Motion: ${anim}`);
-  check(log.errors.length === 0, 'no console errors', log.errors);
-  await context.close();
+await run('P09 Reduced Motion + shake off @640x360: transition hold shorter than normal motion, no incoming-intent animation, same domain result', async () => {
+  const measure = async (reduced) => {
+    const { page, log, context } = await newPage(browser, { viewport: VP.small, allowOrigins: [ORIGIN] });
+    await boot(page, `${ORIGIN}/?qa=1`);
+    await setToggle(page, 'set-motion', reduced);
+    await setToggle(page, 'set-shake', !reduced);
+    const s = (await probe(page)).settings;
+    check(s.reducedMotion === reduced && s.screenShake === !reduced, `settings applied (reducedMotion ${reduced})`, s);
+    await importExploration(page, F.shDone);
+    await page.waitForSelector('[data-testid=complete-modal]', { timeout: 8000 });
+    // in-page clock: when the transition card is shown and when it starts to hide (hold + biome build)
+    await page.evaluate(() => { window.__btT = {}; new MutationObserver(() => { const el = document.querySelector('[data-testid=biome-transition]'); if (el && !window.__btT.added) window.__btT.added = performance.now(); if (window.__btT.added && !window.__btT.hide && (!el || !el.classList.contains('show')) && window.__btT.shown) window.__btT.hide = performance.now(); if (el && el.classList.contains('show') && !window.__btT.shown) window.__btT.shown = performance.now(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); });
+    await page.tap('[data-testid=btn-complete-next]');
+    await waitAF(page);
+    const t = await page.evaluate(() => window.__btT);
+    const r = await runFull(page);
+    const anim = await page.evaluate(() => { const w = document.createElement('div'); w.className = 'enemy-ui'; const d = document.createElement('div'); d.className = 'intent incoming'; w.appendChild(d); document.getElementById('app').appendChild(w); const a = getComputedStyle(d).animationName; w.remove(); return a; });
+    check(log.errors.length === 0, `no console errors (reducedMotion ${reduced})`, log.errors);
+    await context.close();
+    return { ms: Math.round(t.hide - t.added), biome: r.biome, transitions: Object.keys(r.ledgers.transitions || {}).length, hp: r.player.hp, anim };
+  };
+  const normal = await measure(false);
+  const reduced = await measure(true);
+  check(reduced.ms < normal.ms - 400, `card shown→hide: ${reduced.ms} ms with Reduced Motion vs ${normal.ms} ms normal (hold 700 vs 1500 ms + the same biome build)`, { normal, reduced });
+  check(reduced.anim === 'none' && normal.anim !== 'none', `incoming-intent animation: normal ${normal.anim}, Reduced Motion ${reduced.anim}`);
+  check(reduced.biome === normal.biome && reduced.transitions === 1 && normal.transitions === 1 && reduced.hp === normal.hp, 'same domain result with and without Reduced Motion', { normal, reduced });
 });
 
 // 10 --------------------------------------------------------------------------------------------
