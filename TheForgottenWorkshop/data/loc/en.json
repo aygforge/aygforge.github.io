@@ -1266,5 +1266,6 @@
   "event.ev_af_broken_arm.text": "An assembly arm hangs from its rail, twitching. Its joint is cracked but the plating is good.",
   "event.ev_af_broken_arm.repair": "Splint the joint with wood",
   "event.ev_af_broken_arm.wrench": "Wrench the plating off",
-  "event.ev_af_broken_arm.leave": "Leave it twitching"
+  "event.ev_af_broken_arm.leave": "Leave it twitching",
+  "combat.pressure": "Pressure"
 }

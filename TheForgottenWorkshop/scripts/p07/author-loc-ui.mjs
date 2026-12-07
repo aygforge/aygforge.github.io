@@ -34,6 +34,7 @@ mergeLoc({
   'queue.held_tag': ['held by a disrupted mechanism', 'bozulan mekanizma bekletiyor'],
   'queue.in_turns': ['resolves in {n}', '{n} tur sonra'],
   'intent.queue': ['Schedules a production job', 'Bir üretim işi planlar'],
+  'combat.pressure': ['Pressure', 'Basınç'],
   'preview.consequence.queueCancel': ['Queued {move} is cancelled', 'Kuyruktaki {move} iptal olur'],
   'preview.consequence.queueDelay': ['Queued {move} is held (delayed)', 'Kuyruktaki {move} bekletilir (gecikir)'],
   'preview.consequence.queueDowngrade': ['Queued {move}: {from} → {to}', 'Kuyruktaki {move}: {from} → {to}'],

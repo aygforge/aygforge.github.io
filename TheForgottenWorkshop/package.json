@@ -1,7 +1,7 @@
 {
   "name": "the-forgotten-workshop",
   "private": true,
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "The Forgotten Workshop \u2014 Complete Mobile HTML5 Edition (Ayg Forge)",
   "type": "module",
   "license": "UNLICENSED",
@@ -15,7 +15,8 @@
     "validate:content": "node scripts/validate-content.mjs",
     "package:phase": "node scripts/package-p061.mjs",
     "release": "npm run validate:content && npm run test && npm run build && npm run standalone && npm run test:browser && npm run package:phase",
-    "balance:p061": "node scripts/balance-p061.mjs"
+    "balance:p061": "node scripts/balance-p061.mjs",
+    "test:browser:p07": "node scripts/browser-tests-p07.mjs"
   },
   "dependencies": {
     "three": "0.186.1"

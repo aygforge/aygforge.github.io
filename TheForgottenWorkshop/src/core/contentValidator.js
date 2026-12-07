@@ -176,6 +176,7 @@ export function validateContent() {
     uniq(`enemy:${e.id}`, 'enemies');
     if (!art.has(e.art)) errors.push(`enemy ${e.id} art missing`);
     locKey(e.locName, `enemy ${e.id}`);
+    for (const rid of Object.keys(e.resources || {})) locKey(`combat.${rid}`, `enemy ${e.id} resource label`);
     for (const m of e.moves) { checkEffects(m.effects, `enemy ${e.id}.${m.id}`); locKey(`move.${m.id}`, `enemy ${e.id}`); }
     const ids = e.moves.map((m) => m.id);
     if (!e.ai.fallback || !ids.includes(e.ai.fallback)) errors.push(`enemy ${e.id} ai fallback missing`);

@@ -1266,5 +1266,6 @@
   "event.ev_af_broken_arm.text": "Bir montaj kolu rayından sarkıyor, seğiriyor. Eklemi çatlak ama kaplaması sağlam.",
   "event.ev_af_broken_arm.repair": "Eklemi tahtayla sabitle",
   "event.ev_af_broken_arm.wrench": "Kaplamayı zorla sök",
-  "event.ev_af_broken_arm.leave": "Seğirirken bırak"
+  "event.ev_af_broken_arm.leave": "Seğirirken bırak",
+  "combat.pressure": "Basınç"
 }
