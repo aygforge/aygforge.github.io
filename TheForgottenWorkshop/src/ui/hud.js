@@ -1,7 +1,7 @@
 // Exploration HUD: vitals, objective, minimap, pause, D-pad (left), interact/materials (right).
 // Buttons emit commands; the App routes them through the InputRouter (never mutates domain).
 import { h, ICONS, iconBtn, bindPress } from './dom.js';
-import { t } from '../localization/i18n.js';
+import { t, tb } from '../localization/i18n.js';
 import { drawMap } from './minimap.js';
 import { renderSprite } from '../../assets/generators/props.js';
 
@@ -76,7 +76,7 @@ export class ExplorationHud {
 
   setVisible(v) { this.root.classList.toggle('hidden', !v); }
 
-  update({ run, character, biomeName, topology, objectiveDone, roomsFound, roomsTotal, interaction, progression = null, biomeOrder = 1, tracked = null }) {
+  update({ run, character, biomeName, topology, objectiveDone, roomsFound, roomsTotal, interaction, progression = null, biomeOrder = 1, biomeTotal = 4, biome = 'storage_halls', tracked = null }) {
     const p = run.player;
     this.charName.textContent = character;
     this.biomeName.textContent = biomeName;
@@ -86,10 +86,12 @@ export class ExplorationHud {
     const stage = progression?.stage;
     this.objective.classList.toggle('done', stage ? stage === 'complete' : objectiveDone);
     this.objective.dataset.stage = stage || (objectiveDone ? 'gate_found' : 'find_gate');
-    this.objTitle.textContent = stage ? t(`hud.objective.${stage}`) : objectiveDone ? t('hud.objective.done') : t('hud.objective.find_gate');
+    this.objTitle.textContent = stage === 'complete' && progression?.transition?.available ? t('hud.objective.next_biome', { biome: t(progression.transition.nextInfo.locName) })
+      : stage ? tb(`hud.objective.${stage}`, biome) : objectiveDone ? tb('hud.objective.done', biome) : tb('hud.objective.find_gate', biome);
     this.objSub.textContent = t('hud.objective.rooms', { found: roomsFound, total: roomsTotal, tiles: run.fog.visited.length, tilesTotal: topology.rooms.length });
     if (progression) {
-      this.progBiome.textContent = t('hud.prog.biome', { n: biomeOrder });
+      this.progBiome.textContent = t('hud.prog.biome', { n: biomeOrder, total: biomeTotal });
+      this.progBiome.dataset.biome = biome;
       const pip = (k, done, label) => { const el = this.pips[k]; el.classList.toggle('done', done); el.dataset.done = done ? '1' : '0'; el.textContent = `${done ? '✓' : '•'} ${label}`; };
       pip('elite', progression.eliteDone, t(progression.eliteDone ? 'hud.prog.elite_done' : 'hud.prog.elite'));
       pip('gate', progression.gateOpen, t(progression.gateOpen ? 'hud.prog.gate_open' : 'hud.prog.gate_sealed'));
@@ -111,15 +113,16 @@ export class ExplorationHud {
     const isCache = interaction.type === 'room' && interaction.room.kind === 'cache';
     const cacheRec = isCache ? run.caches?.[interaction.room.id] : null;
     const kindLabel = interaction.type === 'room' && !interaction.resolved ? { cache: 'hud.interact.cache', safe: 'hud.interact.rest', event: 'hud.interact.event' }[interaction.room.kind] : null;
-    this.interactLabel.textContent = interaction.type === 'gate' ? t('hud.interact.gate') : kindLabel ? t(kindLabel) : interaction.type === 'room' && interaction.room.kind === 'workshop' ? t('hud.interact.workshop') : interaction.type === 'room' ? t('hud.interact.inspect') : t('hud.interact.none');
+    this.interactLabel.textContent = interaction.type === 'gate' ? t('hud.interact.gate') : interaction.type === 'transition' ? t('hud.interact.transition') : kindLabel ? t(kindLabel) : interaction.type === 'room' && interaction.room.kind === 'workshop' ? t('hud.interact.workshop') : interaction.type === 'room' ? t('hud.interact.inspect') : t('hud.interact.none');
     void cacheRec;
     this.matsBtn.title = t('mats.title');
-    if (interaction.type === 'room' || interaction.type === 'gate') {
+    if (interaction.type === 'room' || interaction.type === 'gate' || interaction.type === 'transition') {
       const kind = interaction.type === 'gate' ? 'boss' : interaction.room.kind;
+      const trans = interaction.type === 'transition';
       const badge = interaction.type === 'gate' ? 'badge_boss' : interaction.kindDef.badgeArt;
       this.#setBadge(badge);
-      this.promptTitle.textContent = interaction.type === 'gate' ? t('gate.keeper.name') : t(`room.${kind}.name`);
-      this.promptSub.textContent = interaction.type === 'gate' ? t('gate.sealed.short') : interaction.resolved && ['combat', 'elite', 'boss'].includes(kind) ? t(`room.${kind}.cleared`) : kind === 'cache' ? (interaction.resolved ? t('room.cache.cleared') : t('room.cache.open')) : kind === 'safe' ? t(interaction.resolved ? 'room.safe.used' : 'room.safe.ready') : kind === 'event' ? t(interaction.resolved ? 'room.event.resolved' : 'room.event.open') : kind === 'workshop' ? t('room.workshop.open') : (interaction.kindDef.availablePhase > 1 ? t('room.locked.short', { phase: String(interaction.kindDef.availablePhase).padStart(2, '0') }) : t('room.explore.short'));
+      this.promptTitle.textContent = interaction.type === 'gate' ? tb('gate.keeper.name', biome) : trans ? t('transition.prompt.title') : t(`room.${kind}.name`);
+      this.promptSub.textContent = interaction.type === 'gate' ? tb('gate.sealed.short', biome) : trans ? (interaction.state.available ? t('transition.prompt.ready', { biome: t(interaction.state.nextInfo.locName) }) : t('transition.prompt.locked', { biome: interaction.state.nextInfo ? t(interaction.state.nextInfo.locName) : '—' })) : interaction.resolved && ['combat', 'elite', 'boss'].includes(kind) ? t(`room.${kind}.cleared`) : kind === 'cache' ? (interaction.resolved ? t('room.cache.cleared') : t('room.cache.open')) : kind === 'safe' ? t(interaction.resolved ? 'room.safe.used' : 'room.safe.ready') : kind === 'event' ? t(interaction.resolved ? 'room.event.resolved' : 'room.event.open') : kind === 'workshop' ? t('room.workshop.open') : (interaction.kindDef.availablePhase > 1 ? t('room.locked.short', { phase: String(interaction.kindDef.availablePhase).padStart(2, '0') }) : t('room.explore.short'));
       this.prompt.classList.remove('hidden');
     } else this.prompt.classList.add('hidden');
   }

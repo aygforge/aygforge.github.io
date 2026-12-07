@@ -107,7 +107,8 @@
     5.5
    ],
    "gain": 1.0
-  }
+  },
+  "bossEntrance": "foreman_entrance"
  },
  "decorSet": "assembly_floor_decor",
  "enemySet": "assembly_floor",

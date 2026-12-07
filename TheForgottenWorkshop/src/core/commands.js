@@ -9,6 +9,7 @@ import { rest, chooseEvent, openEvent, visitWorkshop, safeState } from '../rooms
 import { offerCombatReward, resolveReward, openCache, claimCache } from '../combat/rewardAuthority.js';
 import { bindEncounter } from '../enemies/enemyRegistry.js';
 import * as WS from '../workshop/workshopService.js';
+import { gateObjectiveKey, transitionState, advanceToBiome } from '../progression/biomeProgression.js';
 
 export const CMD = Object.freeze({
   FORWARD: 'move_forward',
@@ -25,6 +26,7 @@ export const CMD = Object.freeze({
   EVENT_CHOOSE: 'event_choose',
   WORKSHOP: 'workshop',
   USE_BELT: 'use_belt',
+  ADVANCE_BIOME: 'advance_biome',
 });
 
 /** Workshop operations: which need the player standing in a Workshop room. */
@@ -48,15 +50,24 @@ export class GameController {
     this.grid = run ? new DungeonGridService(this.topology) : null;
   }
 
-  /** Storage Halls progression stage (HUD objective + gate rule). Pure. */
+  /**
+   * Biome progression stage (HUD objective + gate rule). Pure. Phase 07: a biome may hold an objective
+   * elite and an optional side elite; ANY defeated elite opens the boss gate (data: biome.bossGate).
+   */
   progression() {
     const run = this.run;
     const topo = this.topology;
-    const elite = topo.rooms.find((r) => r.kind === 'elite');
-    const eliteDone = !!(elite && run.ledgers.combats[elite.id]?.outcome === 'victory');
+    const elites = topo.rooms.filter((r) => r.kind === 'elite');
+    const elite = elites.find((r) => r.tier === 'objective') || elites[0];
+    const won = (r) => run.ledgers.combats[r.id]?.outcome === 'victory';
+    const eliteDone = elites.some(won);
     const complete = !!run.ledgers.biomes?.[run.biome];
     const gate = topo.gates.find((g) => g.to === topo.boss);
-    return { stage: complete ? 'complete' : eliteDone ? 'face_keeper' : 'defeat_elite', eliteRoom: elite?.id || null, eliteDone, gateOpen: gate?.state === 'open', complete, bossRoom: topo.boss };
+    return {
+      stage: complete ? 'complete' : eliteDone ? 'face_keeper' : 'defeat_elite', biome: run.biome, eliteRoom: elite?.id || null, eliteDone,
+      elites: elites.map((r) => ({ id: r.id, tier: r.tier || 'objective', done: won(r) })), gateOpen: gate?.state === 'open', complete, bossRoom: topo.boss,
+      transition: complete ? transitionState(run) : null,
+    };
   }
   currentRoom() { return this.grid.room(this.run.pose.x, this.run.pose.y); }
   facingProbe() { const p = this.run.pose; return this.grid.probe(p.x, p.y, p.facing); }
@@ -92,6 +103,7 @@ export class GameController {
       case CMD.TURN_LEFT: return this.#turn(-1);
       case CMD.TURN_RIGHT: return this.#turn(1);
       case CMD.INTERACT: return this.#interact();
+      case CMD.ADVANCE_BIOME: return this.#advanceBiome();
       default: return { ok: false, reason: 'unknown_command' };
     }
   }
@@ -119,6 +131,18 @@ export class GameController {
     if (combatEvents) this.events.emit('combat:batch', { cause: 'start', events: combatEvents });
     this.events.emit('domain:commit', { reason: combatEvents ? 'combat_start' : 'traversal' });
     return { ok: true, committed: true, pose: { ...run.pose }, combat: !!combatEvents };
+  }
+
+  /** Phase 07: leave the completed biome for the next one (exactly once; reload/double tap safe). */
+  #advanceBiome() {
+    const run = this.run;
+    if (this.inCombat()) { this.events.emit('command:rejected', { type: CMD.ADVANCE_BIOME, reason: 'in_combat' }); return { ok: false, reason: 'in_combat' }; }
+    const r = advanceToBiome(run, { summary: completionSummary(run) });
+    if (!r.ok) { this.events.emit('command:rejected', { type: CMD.ADVANCE_BIOME, reason: r.reason }); return r; }
+    this.setRun(run);
+    this.events.emit('biome:entered', { from: r.from, to: r.to, pose: { ...run.pose }, hp: run.player.hp });
+    this.events.emit('domain:commit', { reason: 'biome_transition' });
+    return r;
   }
 
   #turn(delta) {
@@ -258,6 +282,8 @@ export class GameController {
     const room = this.currentRoom();
     const probe = this.facingProbe();
     if (probe.reason === 'sealed' && probe.gate) return { type: 'gate', gate: probe.gate, room };
+    // Phase 07: the defeated boss's chamber holds the way on to the next biome.
+    if (room.kind === 'boss' && this.run.ledgers.biomes?.[this.run.biome]) return { type: 'transition', room, state: transitionState(this.run), kindDef: getRoomKind(room.kind), resolved: true };
     if (room.kind !== 'corridor') return { type: 'room', room, kindDef: getRoomKind(room.kind), resolved: this.run.resolvedRooms.includes(room.id) };
     return { type: 'none', room };
   }
@@ -266,13 +292,18 @@ export class GameController {
     const run = this.run;
     const info = this.describeInteraction();
     if (info.type !== 'none') run.stats.interactions++;
+    if (info.type === 'transition') {
+      this.events.emit('interact:transition', { room: info.room, state: info.state });
+      return { ok: true, type: 'transition', state: info.state };
+    }
     if (info.type === 'gate') {
-      const first = !run.ledgers.objectives[OBJECTIVE_REACH_GATE];
+      const key = gateObjectiveKey(run.biome);
+      const first = !run.ledgers.objectives[key];
       if (first) {
-        run.ledgers.objectives[OBJECTIVE_REACH_GATE] = { at: run.stats.steps, tilesVisited: run.fog.visited.length };
+        run.ledgers.objectives[key] = { at: run.stats.steps, tilesVisited: run.fog.visited.length };
       }
       this.events.emit('interact:gate', { gate: info.gate, firstTime: first });
-      if (first) this.events.emit('objective:completed', { id: OBJECTIVE_REACH_GATE });
+      if (first) this.events.emit('objective:completed', { id: key });
       this.events.emit('domain:commit', { reason: 'objective' });
       return { ok: true, type: 'gate', firstTime: first };
     }
@@ -330,7 +361,7 @@ function recordCombatStats(run, c) {
 export function completionSummary(run) {
   const st = run.stats;
   return {
-    character: run.character, seed: run.seed, playtimeMs: st.playtimeMs, turns: st.turns, combatTurns: st.combatTurns || 0,
+    biome: run.biome, character: run.character, seed: run.seed, playtimeMs: st.playtimeMs, turns: st.turns, combatTurns: st.combatTurns || 0,
     combats: { ...(st.combats || {}) }, nonCombatResolved: st.nonCombatResolved || 0,
     tilesVisited: run.fog.visited.length, mechanisms: { ...(st.mechanisms || {}) }, salvage: st.salvage || 0,
     materials: { ...(st.materials || {}) }, blueprints: run.workshop?.blueprints.length || 0,

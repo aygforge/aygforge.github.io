@@ -8,11 +8,12 @@ import { stacks } from '../combat/statusRules.js';
 import { getEnemyDef } from '../enemies/enemyRegistry.js';
 import { mechDef, salvageCap } from '../salvage/mechanismRules.js';
 import { resourceMax } from '../combat/actorRules.js';
+import { queueView } from '../combat/productionQueue.js';
 
 export function enemyView(run, e) {
   const def = getEnemyDef(e.defId);
   const resources = Object.fromEntries(Object.entries(e.resources || {}).map(([id, r]) => [id, { value: r.value, max: resourceMax(e, id) }]));
-  return { uid: e.uid, defId: e.defId, role: e.role || def.role || 'normal', primary: e.primary !== false, hp: e.hp, maxHp: e.maxHp, block: e.block, alive: e.alive, statuses: { ...e.statuses }, intent: intentPreview(run, e.uid), mechs: (e.mechs || []).map((m) => mechView(e, m)), salvage: e.salvage || 0, salvageCap: e.primary === false ? 0 : salvageCap(e.defId), resources, phase: e.phase || 1, phases: (def.phases || []).length + 1, flags: { ...(e.flags || {}) }, interceptor: e.interceptor ? e.interceptor.by : null };
+  return { uid: e.uid, defId: e.defId, role: e.role || def.role || 'normal', primary: e.primary !== false, hp: e.hp, maxHp: e.maxHp, block: e.block, alive: e.alive, statuses: { ...e.statuses }, intent: intentPreview(run, e.uid), mechs: (e.mechs || []).map((m) => mechView(e, m)), salvage: e.salvage || 0, salvageCap: e.primary === false ? 0 : salvageCap(e.defId), resources, phase: e.phase || 1, phases: (def.phases || []).length + 1, flags: { ...(e.flags || {}) }, interceptor: e.interceptor ? e.interceptor.by : null, queue: e.queue ? queueView(e) : null };
 }
 const mechView = (e, m) => ({ mid: m.mid, mechId: m.mechId, family: mechDef(e.defId, m.mechId).family, state: m.state, turns: m.turns || 0 });
 
@@ -367,7 +368,8 @@ export class CombatPresenter {
           const e = d.enemies.find((x) => x.uid === ev.actor);
           if (e) e.phase = ev.phase;
           this.stage.setPhase?.(ev.actor, ev.phase, getEnemyDef(run.combat.enemies.find((x) => x.uid === ev.actor).defId).overlayByPhase || {});
-          this.hud.banner(t('boss.phase2'), 'victory');
+          const pdef = (getEnemyDef(run.combat.enemies.find((x) => x.uid === ev.actor).defId).phases || []).find((p) => p.id === ev.phase);
+          this.hud.banner(t(pdef?.locName || 'boss.phase2'), 'victory');
           this.audio.play('boss_phase');
           this.onShake?.(1);
           this.hud.renderEnemies();
@@ -414,6 +416,20 @@ export class CombatPresenter {
           this.hud.banner(t('combat.defeat'), 'enemy');
           await this.#wait(1200);
           break;
+        case 'queue:added': case 'queue:resolved': case 'queue:cancelled': case 'queue:held': case 'queue:ticked': case 'queue:cleared': {
+          const e = d.enemies.find((x) => x.uid === ev.actor);
+          const live = run.combat.enemies.find((x) => x.uid === ev.actor);
+          if (e && live) e.queue = queueView(live);
+          const p = this.hud.screenOf(ev.actor);
+          const mv = ev.move || ev.entry?.move;
+          if (ev.type === 'queue:added') { this.hud.float(p.x, p.y - 52, `⚙ ${t('queue.added', { move: t(`move.${mv}`) })}`, 'status'); this.audio.play('queue_enqueue'); }
+          else if (ev.type === 'queue:resolved') { this.hud.banner(t('queue.resolved', { move: t(`move.${mv}`) }), 'enemy'); this.audio.play('queue_resolve'); }
+          else if (ev.type === 'queue:cancelled') { this.hud.float(p.x, p.y - 52, `✕ ${t('queue.cancelled', { move: t(`move.${mv}`) })}`, 'part'); this.audio.play('queue_cancel'); }
+          else if (ev.type === 'queue:held') this.hud.float(p.x, p.y - 52, `⏸ ${t('queue.held', { move: t(`move.${mv}`) })}`, 'status');
+          this.hud.renderEnemies();
+          if (ev.type !== 'queue:ticked' && ev.type !== 'queue:cleared') await this.#wait(ev.type === 'queue:resolved' ? 380 : 260);
+          break;
+        }
         default: break; // intent:planned, turn:end, draw:capped, reward:offered, run:defeated handled by sync/app
       }
     }

@@ -26,6 +26,7 @@ export const INTENT_ICONS = {
   prepare: SVG('<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/>'),
   shield_ally: SVG('<path d="M12 3l6 2.6v4.4c0 4.4-2.6 7-6 8.8-3.4-1.8-6-4.4-6-8.8V5.6z"/><path d="M3 20l4-3M21 20l-4-3"/>'),
   repair: SVG('<path d="M14 6a4 4 0 0 0 5 5l-8 8-3-3 8-8a4 4 0 0 0-2-2zM5 19l-1 1"/>'),
+  queue: SVG('<rect x="3" y="6" width="5" height="12" rx="1"/><rect x="10" y="6" width="5" height="12" rx="1"/><path d="M17 12h4M19 10l2 2-2 2"/>'),
 };
 /** Simple mechanism family icons (UI only, no final art). State is shown by shape + text, never colour alone. */
 export const MECH_ICONS = {
@@ -243,11 +244,12 @@ export class CombatHud {
         const tag = role === 'normal' ? null : h('span', { class: `role-tag ${role}`, 'data-testid': `role-${e.uid}` }, t(role === 'support' ? 'combat.support' : `combat.${role}`));
         const res = h('div', { class: 'res-row', 'data-testid': `resources-${e.uid}` });
         const phase = h('span', { class: 'phase-tag hidden', 'data-testid': `phase-${e.uid}` });
-        const ui = h('div', { class: `enemy-ui role-${role}`, 'data-testid': `enemy-${e.uid}` }, intent, h('div', { class: 'ename' }, tag, t(def.locName), phase), h('div', { class: 'bar-row' }, h('div', { class: 'hpbar' }, hp.fill, hp.text), blk), res, mechRow, ch);
+        const queue = h('div', { class: 'queue-row hidden', 'data-testid': `queue-${e.uid}` });
+        const ui = h('div', { class: `enemy-ui role-${role}`, 'data-testid': `enemy-${e.uid}` }, intent, h('div', { class: 'ename' }, tag, t(def.locName), phase), h('div', { class: 'bar-row' }, h('div', { class: 'hpbar' }, hp.fill, hp.text), blk), res, queue, mechRow, ch);
         const hit = h('div', { class: 'enemy-hit', 'data-testid': `target-${e.uid}`, 'data-uid': e.uid, role: 'button', 'aria-label': t(def.locName) });
         bindPress(hit, { onTap: () => this.#tapEnemy(e.uid) });
         this.enemyLayer.append(hit, ui);
-        el = { ui, hit, hp, intent, blk, ch, mechRow, res, phase };
+        el = { ui, hit, hp, intent, blk, ch, mechRow, res, phase, queue };
         this.enemyEls.set(e.uid, el);
       }
       el.hp.fill.style.width = `${Math.max(0, Math.round((e.hp / e.maxHp) * 100))}%`;
@@ -264,6 +266,7 @@ export class CombatHud {
       el.ui.classList.toggle('phase2', (e.phase || 1) >= 2);
       el.ui.classList.toggle('absorbing', !!e.interceptor);
       this.#renderMechs(el.mechRow, e);
+      this.#renderQueue(el.queue, e);
       el.ui.classList.toggle('dead', !e.alive);
       el.hit.style.display = e.alive ? '' : 'none';
       this.#renderIntent(el.intent, e);
@@ -279,6 +282,18 @@ export class CombatHud {
     if (e.salvageCap) kids.push(h('span', { class: `salv ${e.salvage >= e.salvageCap ? 'full' : ''}`, 'data-testid': `salvage-${e.uid}`, 'data-value': String(e.salvage), title: t('salvage.points', { n: e.salvage, cap: e.salvageCap }) }, `⚒${e.salvage}/${e.salvageCap}`));
     row.replaceChildren(...kids);
     row.classList.toggle('hidden', !kids.length);
+  }
+
+  /** Phase 07 Production Queue: compact, readable job slots (move, countdown, held / cancelled marks). */
+  #renderQueue(row, e) {
+    const q = e.alive ? (e.queue || []) : [];
+    row.classList.toggle('hidden', !q.length);
+    row.dataset.size = String(q.length);
+    if (!q.length) { row.replaceChildren(); return; }
+    row.replaceChildren(h('span', { class: 'q-lbl' }, t('queue.title')), ...q.map((j) => h('span', {
+      class: `q-job ${j.held ? 'held' : ''} ${j.disabled ? 'off' : ''} ${j.left <= 1 ? 'soon' : ''}`, 'data-testid': `qjob-${j.move}`, 'data-left': String(j.left),
+      title: `${t(`move.${j.move}`)} · ${t('queue.in_turns', { n: j.left })}${j.held ? ` · ${t('queue.held_tag')}` : ''}`,
+    }, h('b', {}, j.held ? '⏸' : String(j.left)), ` ${t(`move.${j.move}`)}${j.damage ? ` ${j.damage}${j.hits > 1 ? `×${j.hits}` : ''}` : ''}`)));
   }
 
   #renderIntent(node, e) {

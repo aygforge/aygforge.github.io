@@ -30,4 +30,6 @@ export function t(key, params = null) {
   if (params) s = s.replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : `{${k}}`));
   return s;
 }
+/** Phase 07 biome-scoped text: `key@biome` when that biome overrides it, else the shared key. */
+export function tb(key, biome, params = null) { return t(biome && hasKey(`${key}@${biome}`, current) ? `${key}@${biome}` : key, params); }
 export function hasKey(key, lang) { return CATALOGS[lang] && Object.prototype.hasOwnProperty.call(CATALOGS[lang], key); }

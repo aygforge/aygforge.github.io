@@ -14,6 +14,9 @@ export function consequenceText(c) {
     case 'loseStatus': return t('preview.consequence.loseStatus', { status: t(`status.${c.status}.name`) });
     case 'vulnerable': return t('preview.consequence.vulnerable', { value: c.value });
     case 'interrupt': return t('preview.consequence.interrupt');
+    case 'queueCancel': return t('preview.consequence.queueCancel', { move: mv(c.move) });
+    case 'queueDelay': return t('preview.consequence.queueDelay', { move: mv(c.move) });
+    case 'queueDowngrade': return t('preview.consequence.queueDowngrade', { move: mv(c.move), from: c.from, to: c.to });
     default: return '';
   }
 }

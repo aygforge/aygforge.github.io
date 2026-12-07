@@ -695,3 +695,32 @@ input[type=text] { font-size: 1rem; min-height: 48px; padding: 0 12px; border-ra
 /* Phase 06.1: first-visit Workshop intro (inline in the Workshop modal, not floating over the scene) */
 .coach.ws-intro { position: static; width: auto; margin: 0 0 6px; font-size: 0.74rem; }
 .coach.ws-intro li { opacity: 1; display: block; }
+
+/* ---------------------------------------------------------------- Phase 07 biome transition */
+.biome-transition { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: clamp(12px, 4vw, 36px);
+  background: radial-gradient(ellipse at center, rgba(20, 12, 6, 0.92), rgba(4, 2, 1, 0.98)); opacity: 0; transition: opacity 0.45s ease; pointer-events: auto; }
+.biome-transition.show { opacity: 1; }
+.biome-transition .bt-col { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(232, 200, 140, 0.35); background: rgba(40, 26, 14, 0.7); min-width: 34vw; max-width: 42vw; text-align: center; }
+.biome-transition .bt-col b { font-family: Georgia, serif; font-size: clamp(1rem, 3.2vh, 1.5rem); color: #f0dcb0; }
+.biome-transition .bt-col small { color: #c8a870; letter-spacing: 0.08em; }
+.biome-transition .bt-col span { font-size: 0.8rem; color: #bfae90; }
+.biome-transition .bt-col.done { opacity: 0.75; }
+.biome-transition .bt-col.next { border-color: rgba(255, 176, 74, 0.7); box-shadow: 0 0 24px rgba(255, 150, 60, 0.25); }
+.biome-transition .bt-arrow { font-size: 2rem; color: #ffb04a; }
+.biome-steps { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 6px 0 8px; font-size: 0.82rem; }
+.biome-steps .done { color: #9ccf8a; }
+.biome-steps .next { color: #ffb04a; font-weight: 600; }
+.biome-steps .locked { color: #a89a88; }
+@media (prefers-reduced-motion: reduce) { .biome-transition { transition: none; } }
+
+/* ---------------------------------------------------------------- Phase 07 Production Queue */
+.enemy-ui .queue-row { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin-top: 2px; font-size: 0.64rem; }
+.enemy-ui .queue-row.hidden { display: none; }
+.enemy-ui .queue-row .q-lbl { color: #d9b878; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.58rem; }
+.enemy-ui .queue-row .q-job { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; border-radius: 6px; background: rgba(60, 38, 18, 0.85); border: 1px solid rgba(232, 180, 100, 0.55); color: #f3e2c0; white-space: nowrap; }
+.enemy-ui .queue-row .q-job b { display: inline-grid; place-items: center; min-width: 14px; height: 14px; border-radius: 50%; background: #e8a040; color: #1c1008; font-size: 0.6rem; }
+.enemy-ui .queue-row .q-job.soon { border-color: #ff7a4a; box-shadow: 0 0 6px rgba(255, 110, 60, 0.45); }
+.enemy-ui .queue-row .q-job.soon b { background: #ff6a3a; }
+.enemy-ui .queue-row .q-job.held { border-style: dashed; border-color: #9cc4e0; opacity: 0.85; }
+.enemy-ui .queue-row .q-job.held b { background: #9cc4e0; }
+.enemy-ui .queue-row .q-job.off { text-decoration: line-through; opacity: 0.55; }

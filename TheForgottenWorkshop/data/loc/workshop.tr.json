@@ -182,7 +182,7 @@
  "loot.blueprint_found": "Plan bulundu: {name}",
  "title.run_info_plain": "{tiles} kare keşfedildi · {time}",
  "new.unique_hint": "Her keşif yeni bir Depo Salonları düzeni kurar.",
- "hud.prog.biome": "Bölge {n}",
+ "hud.prog.biome": "Bölge {n} / {total}",
  "hud.prog.elite": "Elit",
  "hud.prog.elite_done": "Elit",
  "hud.prog.gate_sealed": "Kapı mühürlü",

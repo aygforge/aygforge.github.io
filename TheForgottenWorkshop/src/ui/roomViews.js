@@ -2,7 +2,7 @@
 // Pure view builders: every action is a callback that dispatches a GameController command; the
 // numbers shown come from the same RoomService functions that resolve the choice.
 import { h, onTap } from './dom.js';
-import { t } from '../localization/i18n.js';
+import { t, tb } from '../localization/i18n.js';
 import { renderEventArt } from '../../assets/generators/events.js';
 import { getEventDef, eventOptionPreview, safeState, restAmount } from '../rooms/roomService.js';
 import { bundleRow, matName } from './materialsView.js';
@@ -57,7 +57,7 @@ export function completionBody(sum) {
   const mats = Object.entries(sum.materials).sort((a, b) => b[1] - a[1]).map(([m, q]) => `${matName(m)} ×${q}`).join(', ') || t('complete.none');
   const cards = sum.cardsTaken.length ? sum.cardsTaken.map((c) => t(`card.${c}.name`)).join(', ') : t('complete.none');
   return [
-    h('p', { class: 'complete-sub' }, t('complete.sub')),
+    h('p', { class: 'complete-sub' }, tb('complete.sub', sum.biome)),
     h('dl', { class: 'kv complete-kv' },
       ...row('complete.character', t(`char.${sum.character}.name`)),
       ...(sum.showSeed ? row('summary.seed', sum.seed, 'complete-seed') : []),
@@ -77,6 +77,6 @@ export function completionBody(sum) {
       ...row('complete.deck', String(sum.deckSize)),
       ...row('complete.hp', `${sum.hp} / ${sum.maxHp}`),
     ),
-    h('p', { class: 'muted', 'data-testid': 'complete-next' }, t('boss.transition.next')),
+    h('p', { class: 'muted', 'data-testid': 'complete-next' }, tb('boss.transition.next', sum.biome)),
   ];
 }

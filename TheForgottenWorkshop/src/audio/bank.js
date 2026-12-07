@@ -198,6 +198,23 @@ export const SFX_BANK = {
   workshop_tools: { variants: 2, play(am, out, v, t) { for (let i = 0; i < 3; i++) { tone(am, out, t + i * 0.16, { freq: (v ? 880 : 740) + i * 60, type: 'triangle', gain: 0.04, decay: 0.12 }); noiseBurst(am, out, t + i * 0.16, { freq: 2200, q: 4, gain: 0.06, decay: 0.04 }); } } },
   biome_complete: { variants: 1, play(am, out, v, t) { [523, 659, 784, 1047, 1319].forEach((f, i) => bell(am, out, t + i * 0.16, f, 0.16, 2.0)); tone(am, out, t + 0.8, { freq: 262, type: 'triangle', gain: 0.12, attack: 0.1, decay: 2.2 }); } },
   cache_open: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 140, type: 'sawtooth', gain: 0.06, attack: 0.05, decay: 0.4, slideTo: 210 }); noiseBurst(am, out, t, { freq: 800, q: 0.6, gain: 0.1, attack: 0.08, decay: 0.3 }); bell(am, out, t + 0.35, 784, 0.1, 0.8); } },
+  // ---- Phase 07 Assembly Floor families (original procedural synthesis; replaceable per id)
+  step_metal: { variants: 4, play(am, out, v, t) {
+    const f = [1250, 1420, 1100, 1560][v];
+    noiseBurst(am, out, t, { freq: 420 + v * 40, q: 1.2, gain: 0.42, decay: 0.08 });
+    tone(am, out, t, { freq: 78 + v * 4, gain: 0.38, decay: 0.07, slideTo: 52 });
+    tone(am, out, t + 0.01, { freq: f, type: 'triangle', gain: 0.018, decay: 0.12 }); // faint plate ring
+  } },
+  press_thump: { variants: 2, play(am, out, v, t) { tone(am, out, t, { freq: v ? 44 : 40, gain: 0.5, attack: 0.01, decay: 0.5, slideTo: 28 }); noiseBurst(am, out, t, { freq: 260, type: 'lowpass', q: 0.6, gain: 0.45, decay: 0.32 }); noiseBurst(am, out, t + 0.42, { freq: 3200, sweepTo: 1200, q: 1, gain: 0.05, attack: 0.08, decay: 0.5 }); } },
+  atk_af_mech_enemy: { variants: 3, play(am, out, v, t) { tone(am, out, t, { freq: [190, 230, 170][v], type: 'square', gain: 0.06, decay: 0.07, slideTo: 110 }); noiseBurst(am, out, t + 0.02, { freq: [1300, 1700, 1100][v], q: 2, gain: 0.26, attack: 0.002, decay: 0.08 }); for (let i = 0; i < 2; i++) noiseBurst(am, out, t + 0.09 + i * 0.04, { freq: 4200, q: 7, gain: 0.06, decay: 0.02 }); } },
+  atk_af_drone: { variants: 2, play(am, out, v, t) { tone(am, out, t, { freq: v ? 740 : 660, type: 'sawtooth', gain: 0.03, attack: 0.01, decay: 0.16, slideTo: v ? 980 : 880 }); noiseBurst(am, out, t + 0.06, { freq: 2600, q: 4, gain: 0.1, decay: 0.05 }); } },
+  atk_assembly_foreman: { variants: 2, play(am, out, v, t) { tone(am, out, t, { freq: v ? 50 : 46, type: 'sawtooth', gain: 0.16, attack: 0.01, decay: 0.4, slideTo: 30 }); noiseBurst(am, out, t, { freq: 380, q: 0.7, gain: 0.5, decay: 0.28 }); noiseBurst(am, out, t + 0.3, { freq: 2400, sweepTo: 900, q: 1, gain: 0.08, attack: 0.04, decay: 0.4 }); } },
+  foreman_entrance: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 3; i++) SFX_BANK.press_thump.play(am, out, i % 2, t + i * 0.55); tone(am, out, t + 1.6, { freq: 233, type: 'sawtooth', gain: 0.05, attack: 0.3, decay: 1.4 }); tone(am, out, t + 1.6, { freq: 311, type: 'sawtooth', gain: 0.04, attack: 0.3, decay: 1.4 }); } },
+  queue_enqueue: { variants: 1, play(am, out, v, t) { for (let i = 0; i < 3; i++) { tone(am, out, t + i * 0.07, { freq: 880 - i * 60, type: 'square', gain: 0.035, decay: 0.04 }); noiseBurst(am, out, t + i * 0.07, { freq: 3000, q: 6, gain: 0.07, decay: 0.03 }); } tone(am, out, t + 0.25, { freq: 120, gain: 0.2, decay: 0.12, slideTo: 80 }); } },
+  queue_resolve: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 1047, type: 'square', gain: 0.04, decay: 0.06 }); tone(am, out, t + 0.08, { freq: 1047, type: 'square', gain: 0.04, decay: 0.06 }); noiseBurst(am, out, t + 0.16, { freq: 600, q: 0.8, gain: 0.3, decay: 0.16 }); } },
+  queue_cancel: { variants: 1, play(am, out, v, t) { noiseBurst(am, out, t, { freq: 1400, sweepTo: 220, q: 1.4, gain: 0.24, attack: 0.01, decay: 0.3 }); tone(am, out, t, { freq: 330, type: 'triangle', gain: 0.06, decay: 0.3, slideTo: 140 }); } },
+  steam_hiss: { variants: 2, play(am, out, v, t) { noiseBurst(am, out, t, { freq: v ? 5200 : 4600, type: 'highpass', q: 0.5, gain: 0.12, attack: 0.05, decay: 0.6 }); } },
+  biome_transition: { variants: 1, play(am, out, v, t) { tone(am, out, t, { freq: 62, type: 'sawtooth', gain: 0.08, attack: 0.3, decay: 1.6, slideTo: 98 }); noiseBurst(am, out, t, { freq: 400, q: 0.6, gain: 0.14, attack: 0.4, decay: 1.2 }); [392, 494, 587, 784].forEach((f, i) => bell(am, out, t + 0.9 + i * 0.14, f, 0.08, 1.4)); } },
 };
 
 // ---------------------------------------------------------------- music (scheduled sequencers)
@@ -327,7 +344,33 @@ function composeElite() {
   }
   return notes;
 }
+function composeAssembly(kind) {
+  // Assembly Floor: same toy-music language, rebuilt on a mechanical pulse (clock ticks, plate stabs, G dorian).
+  const bars = kind === 'explore' ? 16 : 8;
+  const notes = new Array(bars * 8).fill(null);
+  const bassBy = { explore: [43, 0, 0, 43, 0, 50, 0, 0], combat: [43, 43, 50, 43, 46, 43, 50, 48], boss: [31, 31, 38, 31, 34, 31, 38, 37] };
+  const prog = [[67, 70, 74], [65, 69, 72], [63, 67, 70], [62, 65, 69]];
+  const bass = bassBy[kind];
+  for (let b = 0; b < bars; b++) {
+    for (let i = 0; i < 8; i++) if (bass[i]) notes[b * 8 + i] = [[bass[i] - (kind === 'boss' && b >= 4 ? 1 : 0), i % 2 ? 0.45 : 0.8, kind === 'explore' ? 1.5 : 0.45]];
+    const ch = prog[(b >> (kind === 'explore' ? 1 : 0)) % 4];
+    const at = (s, n) => { notes[b * 8 + s] = [...(notes[b * 8 + s] || []), ...n]; };
+    if (kind === 'explore') { at(2, [[ch[0] + 12, 0.6, 1]]); if (b % 2) at(5, [[ch[2] + 12, 0.5, 1]]); if (b % 4 === 1) at(7, [[ch[1] + 24, 0.35, 2]]); }
+    else if (kind === 'combat') { at(2, ch.map((n) => [n + 12, 0.5, 0.5])); at(6, [[ch[2] + 12, 0.55, 0.4]]); if (b % 2) at(7, [[ch[0] + 24, 0.4, 0.3]]); }
+    else { at(0, [[ch[0] + 12, 0.7, 2]]); at(3, ch.map((n) => [n, 0.45, 0.8])); at(6, [[ch[2] + 12, 0.5, 0.5]]); if (b % 2) at(7, [[ch[1] + 24, 0.45, 0.4]]); }
+  }
+  return notes;
+}
+function tickVoice(base) {
+  return (am, out, t, f, vel, len) => {
+    base(am, out, t, f, vel, len);
+    if (f < 120) noiseBurst(am, out, t, { freq: 3800, q: 6, gain: 0.025 * vel, decay: 0.02 }); // escapement tick on the pulse
+  };
+}
 export const MUSIC_BANK = {
+  mus_assembly_explore: { start: (am, out) => sequencer(am, out, { bpm: 76, bars: 16, notes: composeAssembly('explore'), voice: tickVoice(musicBoxVoice), pad: dronePad(43) }) },
+  mus_assembly_combat: { start: (am, out) => sequencer(am, out, { bpm: 126, bars: 8, notes: composeAssembly('combat'), voice: tickVoice(combatVoice), pad: dronePad(31) }) },
+  mus_assembly_boss: { start: (am, out) => sequencer(am, out, { bpm: 98, bars: 8, notes: composeAssembly('boss'), voice: tickVoice(combatVoice), pad: dronePad(19) }) },
   mus_storage_boss: { start: (am, out) => sequencer(am, out, { bpm: 104, bars: 8, notes: composeBoss(), voice: combatVoice, pad: dronePad(26) }) },
   mus_storage_elite: { start: (am, out) => sequencer(am, out, { bpm: 120, bars: 8, notes: composeElite(), voice: combatVoice, pad: dronePad(31) }) },
   mus_storage_combat: { start: (am, out) => sequencer(am, out, { bpm: 132, bars: 8, notes: composeCombat(), voice: combatVoice, pad: dronePad(28) }) },
@@ -336,6 +379,29 @@ export const MUSIC_BANK = {
 };
 
 export const AMBIENCE_BANK = {
+  amb_assembly_floor: {
+    start(am, out) {
+      const c = am.ctx;
+      const src = c.createBufferSource(); src.buffer = am.brown; src.loop = true;
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300;
+      const g = c.createGain(); g.gain.value = 0.3;
+      src.connect(f).connect(g).connect(out); src.start();
+      const rng = new Rng('amb_assembly');
+      let stopped = false;
+      // Distant line machinery: a slow two-beat clank, occasional steam and conveyor rattle.
+      let next = c.currentTime + 1, beat = 0;
+      const id = setInterval(() => {
+        if (stopped) return;
+        while (next < c.currentTime + 0.5) {
+          noiseBurst(am, out, next, { freq: beat % 2 ? 520 : 380, q: 1.5, gain: 0.03, decay: 0.06 });
+          if (rng.chance(0.06)) SFX_BANK.steam_hiss.play(am, out, rng.int(0, 1), next + 0.2);
+          if (rng.chance(0.05)) for (let i = 0; i < 4; i++) noiseBurst(am, out, next + 0.3 + i * 0.06, { freq: 1800, q: 4, gain: 0.02, decay: 0.03 });
+          next += 0.9; beat++;
+        }
+      }, 200);
+      return { stop() { stopped = true; clearInterval(id); try { src.stop(); } catch { /* */ } } };
+    },
+  },
   amb_storage_halls: {
     start(am, out) {
       const c = am.ctx;

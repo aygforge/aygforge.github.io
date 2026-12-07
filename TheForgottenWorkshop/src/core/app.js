@@ -4,7 +4,8 @@ import { EventBus } from './events.js';
 import { InputRouter } from './inputRouter.js';
 import { GameController, CMD, OBJECTIVE_REACH_GATE } from './commands.js';
 import { createRun, runTopology } from './runState.js';
-import { CONTENT, SCHEMA_VERSION, CONTENT_VERSION, getBiome, getDecorSet } from './contentRegistry.js';
+import { CONTENT, SCHEMA_VERSION, CONTENT_VERSION, getBiome, getDecorSet, isPlayableBiome, biomeInfo } from './contentRegistry.js';
+import { transitionState, gateObjectiveKey } from '../progression/biomeProgression.js';
 import { makeSeedString } from './rng.js';
 import { generateDungeon, topologyStats } from '../dungeon/generator.js';
 import { SaveManager } from '../save/saveManager.js';
@@ -15,7 +16,7 @@ import { WORLD } from '../rendering/worldBuilder.js';
 import { resolveQuality } from '../engine/quality.js';
 import { AudioManager } from '../audio/audioManager.js';
 import { BrowserPlatform } from '../platform/browserPlatform.js';
-import { setLanguage, t, getLanguage } from '../localization/i18n.js';
+import { setLanguage, t, tb, getLanguage } from '../localization/i18n.js';
 import { h, onTap } from '../ui/dom.js';
 import { ExplorationHud } from '../ui/hud.js';
 import { HandsView, handsLayer } from '../ui/hands.js';
@@ -92,7 +93,9 @@ export class App {
     if (this.debug) this.profile.debugProfile = true;
     this.applySettings(this.profile.settings, { initial: true });
 
-    const biome = getBiome('storage_halls');
+    // Phase 07: the renderer starts in the saved run's current biome (Storage Halls otherwise).
+    const savedBiome = this.profile.run?.status === 'active' && isPlayableBiome(this.profile.run.biome) ? this.profile.run.biome : 'storage_halls';
+    const biome = getBiome(savedBiome);
     this.content = { biome, decorSet: getDecorSet(biome), roomKinds: CONTENT.roomKinds };
     try {
       this.#createRenderer();
@@ -301,6 +304,7 @@ export class App {
     this.controller.setRun(this.profile.run);
     this.renderer.idleDrift = false;
     const run = this.controller.run;
+    this.#applyBiome(run.biome);
     this.hands.setCanvases(this.renderer.handsCanvasesFor(run.character || 'tailor'), run.character || 'tailor');
     this.renderer.loadWorld(this.controller.topology, run.pose);
     this.renderer.stage.syncWorld(this.controller.topology, run.resolvedRooms, (room) => this.#idleFor(room), run.combat?.roomId || null);
@@ -311,13 +315,57 @@ export class App {
     this.unrouteExploration = this.router.push('exploration', (cmd, payload, { locked }) => this.#explorationCommand(cmd, locked));
     const boss = this.controller.grid.roomById(this.controller.topology.boss);
     this.audio.clearEmitters();
-    this.audio.setEmitter('keeper_gate', { x: boss.x * WORLD.TILE, z: boss.y * WORLD.TILE, sound: 'keeper_bell', interval: [3.5, 6], gain: 1.1 });
+    const em = this.content.biome.audio.bossEmitter || { sound: 'keeper_bell', interval: [3.5, 6], gain: 1.1 };
+    this.audio.setEmitter('boss_gate', { x: boss.x * WORLD.TILE, z: boss.y * WORLD.TILE, sound: em.sound, interval: em.interval, gain: em.gain });
     this.audio.playMusic(this.content.biome.audio.music);
     this.audio.playAmbience(this.content.biome.audio.ambience);
     this.#refreshHud();
-    this.#logEvent('scene', { to: 'exploration', seed: this.controller.run.seed });
+    this.#logEvent('scene', { to: 'exploration', seed: this.controller.run.seed, biome: run.biome });
     if (run.combat) this.#resumeCombat();
     this.#showSaveNotices();
+    // Phase 07: a save that finished a biome before the next one existed (06.1 "Storage Halls Complete")
+    // is offered the way on once per session — never re-fought, never re-rewarded.
+    const ts = !run.combat && !run.pending ? transitionState(run) : null;
+    if (ts?.available && this.transitionOffered !== run.id) { this.transitionOffered = run.id; setTimeout(() => { if (this.state === 'exploration' && !this.modals.open) this.openCompletion(null); }, 700); }
+  }
+
+  /** Phase 07: switch presentation (palette, surfaces, atlases, decor, audio ids) to a run's biome. */
+  #applyBiome(biomeId) {
+    if (!biomeId || this.content.biome.id === biomeId) return false;
+    const biome = getBiome(biomeId);
+    this.content = { biome, decorSet: getDecorSet(biome), roomKinds: CONTENT.roomKinds };
+    const r = this.renderer.setBiome(this.content);
+    this.#logEvent('biome', { to: biomeId, ...r });
+    return true;
+  }
+
+  /**
+   * Phase 07 SH -> AF: one domain command (exactly once), then a short physical transition (fade through
+   * the chamber's lift door with the biome cards), the new biome is built and the run checkpoint saved.
+   */
+  advanceBiome() {
+    if (this.transitioning) return;
+    const run = this.controller.run;
+    const st = transitionState(run);
+    if (!st.available) { this.toast(t(`transition.locked.${st.lockedReason || 'next_locked'}`)); return; }
+    this.transitioning = true;
+    this.modals.closeAll();
+    this.audio.play('biome_transition');
+    const fromInfo = st.fromInfo, toInfo = st.nextInfo;
+    const card = h('div', { class: 'biome-transition', 'data-testid': 'biome-transition' },
+      h('div', { class: 'bt-col done' }, h('small', {}, `${fromInfo.index} / ${fromInfo.total}`), h('b', {}, t(fromInfo.locName)), h('span', {}, t('transition.completed'))),
+      h('div', { class: 'bt-arrow' }, '→'),
+      h('div', { class: 'bt-col next' }, h('small', {}, `${toInfo.index} / ${toInfo.total}`), h('b', {}, t(toInfo.locName)), h('span', {}, t('transition.entering'))));
+    this.overlay.appendChild(card);
+    requestAnimationFrame(() => card.classList.add('show'));
+    const hold = this.profile.settings.reducedMotion ? 700 : 1500;
+    setTimeout(() => {
+      const r = this.controller.dispatch(CMD.ADVANCE_BIOME);
+      if (r.ok) { this.persist('biome_transition'); this.enterExploration(); this.toast(t('transition.arrived', { biome: t(toInfo.locName) }), 3600); }
+      else this.toast(t(`transition.locked.${r.reason}`) || r.reason);
+      card.classList.remove('show');
+      setTimeout(() => { card.remove(); this.transitioning = false; }, 450);
+    }, hold);
   }
 
   /**
@@ -371,7 +419,7 @@ export class App {
     });
     const ctxMusic = { elite: this.content.biome.audio.elite, boss: this.content.biome.audio.boss }[run.combat?.context];
     this.audio.playMusic(ctxMusic || this.content.biome.audio.combat);
-    if (run.combat?.context === 'boss' && !resume) this.audio.play('keeper_entrance');
+    if (run.combat?.context === 'boss' && !resume) this.audio.play(this.content.biome.audio.bossEntrance || 'keeper_entrance');
     const d = displayFromRun(run);
     if (startEvents) {
       // Cards are dealt by the presenter from the start events.
@@ -579,7 +627,7 @@ export class App {
     this.#refreshHud();
     // progression presentation after the fight: the portcullis rises / the biome summary opens
     for (const g of this.controller.topology.gates) if (g.state === 'open' && this.renderer.world?.gates?.get(g.id)?.position.y === 0) {
-      setTimeout(() => { this.renderer.openGate(g.id); this.audio.play('gate_open'); this.toast(t('gate.opened'), 3200); }, 900);
+      setTimeout(() => { this.renderer.openGate(g.id); this.audio.play('gate_open'); this.toast(tb('gate.opened', this.controller.run?.biome), 3200); }, 900);
     }
     if (this.pendingCompletion) { const e = this.pendingCompletion; this.pendingCompletion = null; setTimeout(() => this.openCompletion(e.summary), 1100); }
   }
@@ -710,22 +758,32 @@ export class App {
   }
 
   /**
-   * Boss transition (Phase 06.1): NOT a full-game victory and Assembly Floor does NOT open. The boss
-   * reward (materials, unique Blueprint, card 1 of 3, 30% missing-HP heal) was already resolved; this
-   * screen offers a short Workshop preparation (the run's Workshop) and saves the progress.
+   * Boss transition. Phase 07: the boss reward (materials, unique Blueprint, card 1 of 3, 30% missing-HP
+   * heal) is already resolved; this screen offers Workshop preparation, then the way on to the next
+   * biome (Storage Halls -> Assembly Floor). Assembly Floor's next biome (Prototype Wing) is locked:
+   * completing it is NOT a final victory — the run stays resumable from the menu.
    */
   openCompletion(summary) {
+    const run = this.controller.run;
+    if (!run) return;
+    this.transitionOffered = run.id;
     this.audio.play('biome_complete');
     this.persist('biome_complete');
-    const run = this.controller.run;
     const ws = this.controller.topology.rooms.find((r) => r.kind === 'workshop');
+    const st = transitionState(run);
+    const b = run.biome;
+    const nextName = st.nextInfo ? t(st.nextInfo.locName) : '';
+    const text = st.nextPlayable ? tb('boss.transition.text', b, { next: nextName }) : tb('boss.transition.locked', b, { next: nextName, phase: '08' });
     this.modals.show({
-      title: t('boss.transition.title'), testid: 'complete-modal', dismissable: false,
-      body: [h('p', { 'data-testid': 'boss-transition-text' }, t('boss.transition.text')), ...completionBody({ ...(summary || completionSummary(run)), showSeed: this.showSeed() }), materialsStrip(run.materials, { testid: 'complete-materials', compact: true })],
+      title: tb('boss.transition.title', b), testid: 'complete-modal', dismissable: false,
+      body: [h('p', { 'data-testid': 'boss-transition-text' }, text),
+        h('div', { class: 'biome-steps', 'data-testid': 'biome-steps' }, h('span', { class: 'done' }, `✓ ${st.fromInfo.index}/${st.fromInfo.total} ${t(st.fromInfo.locName)}`), st.nextInfo ? h('span', { class: st.nextPlayable ? 'next' : 'locked' }, `${st.nextPlayable ? '→' : '🔒'} ${st.nextInfo.index}/${st.nextInfo.total} ${nextName}`) : null),
+        ...completionBody({ ...(summary || completionSummary(run)), showSeed: this.showSeed() }), materialsStrip(run.materials, { testid: 'complete-materials', compact: true })],
       buttons: [
-        { label: t('complete.menu'), testid: 'btn-complete-menu', onClick: (c) => { c(); this.persist('menu'); this.showTitle(); } },
+        st.available ? { label: t('transition.continue', { biome: nextName }), kind: 'primary', testid: 'btn-complete-next', onClick: (c) => { c(); this.advanceBiome(); } } : null,
         ws ? { label: t('boss.transition.workshop'), testid: 'btn-complete-workshop', onClick: (c) => { c(); this.openWorkshop({ prep: true }); } } : null,
-        { label: t('boss.transition.continue'), kind: 'primary', testid: 'btn-complete-continue', onClick: (c) => { c(); this.#refreshHud(); } },
+        { label: tb('boss.transition.continue', b), kind: st.available ? undefined : 'primary', testid: 'btn-complete-continue', onClick: (c) => { c(); this.#refreshHud(); } },
+        { label: t('complete.menu'), testid: 'btn-complete-menu', onClick: (c) => { c(); this.persist('menu'); this.showTitle(); } },
       ].filter(Boolean),
     });
   }
@@ -847,18 +905,18 @@ export class App {
     const ev = this.events;
     ev.on('*', ({ type, payload }) => this.#logEvent(type, summarize(payload)));
     ev.on('pose:moved', (e) => {
-      if (e.combat) { this.held = null; this.combatIntro = true; this.renderer.animateCombatEntry(e.from, e.to); this.audio.play('step_wood'); return; }
+      if (e.combat) { this.held = null; this.combatIntro = true; this.renderer.animateCombatEntry(e.from, e.to); this.audio.play(this.content.biome.audio.footsteps || 'step_wood'); return; }
       const holding = !!this.held && REPEATABLE.has(this.held);
       this.walkStop = holding ? this.#walkGuard(e.kind === 'back') : null;
       if (holding && !this.chain) this.hud.hideWalkCue();
       const profile = holding ? stepProfile({ chained: this.chain, willStop: !!this.walkStop }) : 'inOut';
       this.renderer.animateMove(e.from, e.to, { chained: this.chain, backwards: e.kind === 'back', profile });
-      this.audio.play(e.kind === 'back' ? 'step_back' : 'step_wood');
+      this.audio.play(e.kind === 'back' ? 'step_back' : this.content.biome.audio.footsteps || 'step_wood');
     });
     ev.on('pose:turned', (e) => { this.renderer.animateTurn(e.from, e.to, e.delta); this.audio.play('turn_swish'); });
     ev.on('move:blocked', (e) => {
       this.renderer.animateBump(e.dir);
-      if (e.reason === 'sealed') { this.audio.play('locked_rattle'); this.toast(t('gate.sealed.toast')); }
+      if (e.reason === 'sealed') { this.audio.play('locked_rattle'); this.toast(tb('gate.sealed.toast', this.controller.run?.biome)); }
       else this.audio.play('bump');
       if (this.profile.settings.screenShake) this.platform.vibrate(18);
     });
@@ -869,6 +927,7 @@ export class App {
     ev.on('domain:commit', (e) => this.persist(e.reason));
     ev.on('objective:completed', () => { this.audio.play('objective_chime'); });
     ev.on('interact:gate', (e) => this.openGate(e.firstTime));
+    ev.on('interact:transition', () => this.openCompletion(null));
     ev.on('interact:room', (info) => this.openRoom(info));
     ev.on('interact:cache', (e) => this.openCache(e));
     ev.on('interact:safe', (e) => this.openSafe(e));
@@ -933,12 +992,14 @@ export class App {
       character: t(`char.${run.character || 'tailor'}.name`),
       biomeName: t(this.content.biome.locName),
       topology: topo,
-      objectiveDone: !!run.ledgers.objectives[OBJECTIVE_REACH_GATE],
+      objectiveDone: !!run.ledgers.objectives[gateObjectiveKey(run.biome)],
       progression: this.controller.progression(),
       roomsFound: special.filter((r) => seen.has(`${r.x},${r.y}`)).length,
       roomsTotal: special.length,
       interaction: this.controller.describeInteraction(),
-      biomeOrder: Math.max(1, CONTENT.manifest?.biomes?.indexOf(run.biome) + 1 || 1),
+      biomeOrder: biomeInfo(run.biome)?.index || 1,
+      biomeTotal: biomeInfo(run.biome)?.total || 4,
+      biome: run.biome,
       tracked: trackedSummary(run),
     });
   }
@@ -972,14 +1033,14 @@ export class App {
       ...this.#seedRow(run),
     );
     this.modals.show({
-      title: t('gate.keeper.name'), testid: 'gate-modal',
+      title: tb('gate.keeper.name', run.biome), testid: 'gate-modal',
       body: [
         badgeCanvas('badge_boss', 96),
-        h('p', {}, t('gate.keeper.desc')),
+        h('p', {}, tb('gate.keeper.desc', run.biome)),
         h('div', { style: { clear: 'both' } }),
         h('span', { class: 'status-line ok', 'data-testid': 'gate-status' }, firstTime ? t('gate.objective.first') : t('gate.objective.again')),
-        h('span', { class: `status-line ${this.controller.progression().gateOpen ? 'ok' : 'locked'}`, 'data-testid': 'gate-progress' }, t(this.controller.progression().gateOpen ? 'gate.status.open' : 'gate.status.sealed')),
-        h('p', { style: { marginTop: '10px' } }, t('gate.not_victory')),
+        h('span', { class: `status-line ${this.controller.progression().gateOpen ? 'ok' : 'locked'}`, 'data-testid': 'gate-progress' }, tb(this.controller.progression().gateOpen ? 'gate.status.open' : 'gate.status.sealed', run.biome)),
+        h('p', { style: { marginTop: '10px' } }, tb('gate.not_victory', run.biome)),
         dl,
       ],
       buttons: [

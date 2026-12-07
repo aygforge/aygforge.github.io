@@ -85,7 +85,8 @@
         6
       ],
       "gain": 1.1
-    }
+    },
+    "bossEntrance": "keeper_entrance"
   },
   "decorSet": "storage_halls_decor",
   "theme": "Dusty toy storage halls: shelves, crates, fabric rolls, forgotten plush toys, lantern light.",

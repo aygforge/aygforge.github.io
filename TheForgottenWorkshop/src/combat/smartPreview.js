@@ -4,7 +4,7 @@
 // Block absorbed, lethal, mechanism result (what changes in its behaviour), Smart Salvage gained,
 // resource change. No mutation, no RNG, no rewards, no saves.
 import { getEnemyDef } from '../enemies/enemyRegistry.js';
-import { mechDef, effectiveMoveEffects, isMoveDisabled, salvageCap } from '../salvage/mechanismRules.js';
+import { mechDef, effectiveMoveEffects, isMoveDisabled, salvageCap, activeModifiers } from '../salvage/mechanismRules.js';
 
 const sumDamage = (effects) => {
   const d = effects.filter((e) => e.op === 'damage' && (e.target || 'player') === 'player');
@@ -19,7 +19,19 @@ export function mechConsequences(enemy, mechId, to) {
   const md = mechDef(enemy.defId, mechId);
   const after = { ...enemy, mechs: (enemy.mechs || []).map((m) => (m.mechId === mechId ? { ...m, state: to } : m)) };
   const out = [];
+  // Phase 07 Production Queue: what this mechanism result does to the pending jobs (shown first).
+  const held = (en, moveId) => activeModifiers(en).some((m) => m.type === 'queueHold' && m.move === moveId);
+  for (const job of enemy.queue || []) {
+    const mv = def.moves.find((x) => x.id === job.move);
+    if (!mv || isMoveDisabled(enemy, mv.id)) continue;
+    if (isMoveDisabled(after, mv.id)) { out.push({ move: mv.id, kind: 'queueCancel', current: true }); continue; }
+    if (held(after, mv.id) && !held(enemy, mv.id)) out.push({ move: mv.id, kind: 'queueDelay', current: true });
+    const da = sumDamage(effectiveMoveEffects(enemy, mv)), db = sumDamage(effectiveMoveEffects(after, mv));
+    if (da && db && da.each !== db.each) out.push({ move: mv.id, kind: 'queueDowngrade', from: da.each, to: db.each, current: true });
+  }
+  const queued = new Set((enemy.queue || []).map((j) => j.move));
   for (const mv of def.moves) {
+    if (queued.has(mv.id)) continue;
     if (isMoveDisabled(enemy, mv.id)) continue;
     if (isMoveDisabled(after, mv.id)) { out.push({ move: mv.id, kind: 'disabled', current: mv.id === enemy.intent?.moveId }); continue; }
     const a = effectiveMoveEffects(enemy, mv), b = effectiveMoveEffects(after, mv);

@@ -182,7 +182,7 @@
  "loot.blueprint_found": "Blueprint found: {name}",
  "title.run_info_plain": "{tiles} tiles explored · {time}",
  "new.unique_hint": "Every expedition builds a new Storage Halls layout.",
- "hud.prog.biome": "Biome {n}",
+ "hud.prog.biome": "Biome {n} / {total}",
  "hud.prog.elite": "Elite",
  "hud.prog.elite_done": "Elite",
  "hud.prog.gate_sealed": "Gate sealed",
