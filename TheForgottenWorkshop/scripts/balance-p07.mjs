@@ -67,7 +67,7 @@ await withViteNode(root, async (load) => {
     }
     const ms = Date.now() - t;
     const done = r.biomesCompleted;
-    entry.result = done.length === 2 ? 'both biomes complete' : r.status === 'defeat' ? `defeat in ${r.biome} (${r.defeatBy})` : `stopped in ${r.biome}`;
+    entry.result = done.length === 2 ? 'both biomes complete' : r.status === 'defeated' || r.status === 'defeat' ? `defeat in ${r.biome} (${r.defeatBy})` : `stopped in ${r.biome}`;
     fs.writeFileSync(ledgerPath, JSON.stringify(ledger, null, 1));
     const row = {
       character: ch, seed, strategy, biomesCompleted: done, status: r.status, defeatBy: r.defeatBy, finalBiome: r.biome, hp: r.hp, maxHp: r.workshop?.maxHp,

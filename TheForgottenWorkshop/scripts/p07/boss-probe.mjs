@@ -1,5 +1,5 @@
 // Phase 07 elite/boss probe (NOT a full run): loads the real save envelopes exported at turn 1 of the
-// elite/boss fight by the balance matrix (tests/output/p07_matrix_{biome}_{ctx}_{char}_{strategy}.json) and re-fights
+// elite/boss fight by the balance matrix (tests/output/p07_{matrix|targeted}_{biome}_{ctx}_{char}_{strategy}.json) and re-fights
 // ONLY that encounter with the same bot policy, K times with different combat shuffles (the combat RNG
 // streams are re-derived per variant; variant 0 is the original). Used to test a tuning change before spending targeted full runs.
 // Run: node scripts/p07/boss-probe.mjs [boss|elite] [variants=5] [biome=assembly_floor]
@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const ctx = process.argv[2] || 'boss';
 const K = Number(process.argv[3] || 5);
 const biome = process.argv[4] || 'assembly_floor';
-const prefix = `p07_matrix_${biome}_${ctx}_`;
+const LABELS = ['matrix', 'targeted'];
 await withViteNode(root, async (load) => {
   const { GameController } = await load('/src/core/commands.js');
   const { EventBus } = await load('/src/core/events.js');
@@ -25,9 +25,9 @@ await withViteNode(root, async (load) => {
   const sm = new SaveManager({ backends: [new MemoryBackend()], schemaVersion: SCHEMA_VERSION, contentVersion: CONTENT_VERSION, validatePayload: validateProfile });
   await sm.init();
   const rows = [];
-  for (const f of fs.readdirSync(path.join(root, 'tests/output')).filter((x) => x.startsWith(prefix))) {
-    const [ch, ...rest] = f.replace('.json', '').slice(prefix.length).split('_');
-    const strategy = rest.join('_');
+  for (const label of LABELS) for (const f of fs.readdirSync(path.join(root, 'tests/output')).filter((x) => x.startsWith(`p07_${label}_${biome}_${ctx}_`))) {
+    const [ch, ...rest] = f.replace('.json', '').slice(`p07_${label}_${biome}_${ctx}_`.length).split('_');
+    const strategy = rest.join('_') + (label === 'matrix' ? '' : `@${label}`);
     const text = fs.readFileSync(path.join(root, 'tests/output', f), 'utf8');
     for (let v = 0; v < K; v++) {
       const imp = sm.parseImport(text);
