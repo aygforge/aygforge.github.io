@@ -467,3 +467,18 @@ describe('Bound Cards (regression)', () => {
 // lazy import helper (keeps the import list above readable)
 import * as RA from '../../src/combat/rewardAuthority.js';
 function awaitImport() { return RA; }
+
+// ------------------------------------------------------------------ presenter -> stage wiring (found by the Phase 07 browser suite)
+import fs from 'node:fs';
+describe('Phase 07 · presenter stage adapter', () => {
+  it('every stage method the combat presenter calls is wired in the App adapter (no silent ?. no-ops)', () => {
+    const pres = fs.readFileSync(new URL('../../src/ui/combatPresenter.js', import.meta.url), 'utf8');
+    const app = fs.readFileSync(new URL('../../src/core/app.js', import.meta.url), 'utf8');
+    const called = new Set([...pres.matchAll(/this\.stage\.([a-zA-Z]+)\??\.?\(/g)].map((m) => m[1]));
+    const adapter = app.match(/stage: \{([^\n]*)\},\n\s*audio: this\.audio/);
+    expect(adapter).not.toBeNull();
+    const wired = new Set([...adapter[1].matchAll(/([a-zA-Z]+): \(/g)].map((m) => m[1]));
+    expect([...called].filter((k) => !wired.has(k))).toEqual([]);
+    expect(called.has('setPartDisrupted') && called.has('windup')).toBe(true);
+  });
+});

@@ -135,7 +135,7 @@ export class App {
     });
     this.presenter = new CombatPresenter({
       hud: this.combatHud,
-      stage: { hit: (u, k, o) => this.renderer.stage.hit(u, k, o), hitPart: (u, l, o) => this.renderer.stage.hitPart(u, l, o), breakChips: (u, l) => this.renderer.stage.breakChips(u, l), setPartState: (u, l, st, o) => this.renderer.stage.setPartState(u, l, st, o), commitFlash: (u) => this.renderer.stage.commitFlash(u), setTargeting: (sp) => this.renderer.stage.setTargeting(sp), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a), addCombatActor: (e, d, by) => this.renderer.stage.addCombatActor(e, d, by), setPhase: (u, p, o) => this.renderer.stage.setPhase(u, p, o) },
+      stage: { hit: (u, k, o) => this.renderer.stage.hit(u, k, o), hitPart: (u, l, o) => this.renderer.stage.hitPart(u, l, o), breakChips: (u, l) => this.renderer.stage.breakChips(u, l), setPartState: (u, l, st, o) => this.renderer.stage.setPartState(u, l, st, o), commitFlash: (u) => this.renderer.stage.commitFlash(u), setTargeting: (sp) => this.renderer.stage.setTargeting(sp), lunge: (u, c) => this.renderer.stage.lunge(u, c), defeat: (u) => this.renderer.stage.defeat(u), showHelper: (...a) => this.renderer.stage.showHelper(...a), addCombatActor: (e, d, by) => this.renderer.stage.addCombatActor(e, d, by), setPhase: (u, p, o) => this.renderer.stage.setPhase(u, p, o), setPartDisrupted: (u, l, on) => this.renderer.stage.setPartDisrupted(u, l, on), windup: (u) => this.renderer.stage.windup(u) },
       audio: this.audio,
       hands: { recoil: (k) => this.hands.recoil(k) },
       getRun: () => this.controller.run,

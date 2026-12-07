@@ -240,7 +240,8 @@ async function importExploration(page, file) {
 }
 const waitAF = (page, timeout = 15000) => page.waitForFunction(() => { const r = window.__TFW__.runFull(); return r.biome === 'assembly_floor' && window.__TFW__.probe().state === 'exploration' && !document.querySelector('[data-testid=biome-transition]'); }, null, { timeout, polling: 50 });
 async function setToggle(page, testid, on) {
-  await page.tap('[data-testid=btn-settings]');
+  if (await page.$('[data-testid=btn-settings]')) await page.tap('[data-testid=btn-settings]');
+  else { if (!(await page.$('[data-testid=btn-pause-settings]'))) await page.tap('[data-testid=btn-pause]'); await page.waitForSelector('[data-testid=btn-pause-settings]'); await page.tap('[data-testid=btn-pause-settings]'); }
   await page.waitForSelector('[data-testid=settings]');
   const el = await page.$(`[data-testid=${testid}]`);
   const isOn = await el.evaluate((e) => e.getAttribute('aria-pressed') === 'true' || e.classList.contains('on') || e.checked === true || e.querySelector('[data-v="1"].active, .on') !== null);
@@ -410,7 +411,7 @@ await run('P06 Foreman fight played out by the greedy QA policy @880x360: disrup
   await boot(page, `${ORIGIN}/?qa=1`);
   await setSpeed(page, 2);
   await importSave(page, F.afBoss);
-  const seen = { disrupted: new Set(), domainDisrupted: new Set(), disabled: new Set(), phases: new Set(), maxQueue: 0, samples: [], stageWithoutDomain: 0 };
+  const seen = { disrupted: new Set(), domainDisrupted: new Set(), disabled: new Set(), phases: new Set(), maxQueue: 0, samples: [], stageWithoutDomain: 0, deadSamples: 0 };
   let shotTaken = false;
   for (let turn = 0; turn < 45; turn++) {
     let c = await combatOf(page);
@@ -435,7 +436,8 @@ await run('P06 Foreman fight played out by the greedy QA policy @880x360: disrup
         seen.phases.add(f.phase || f.ai?.phase || 1); seen.maxQueue = Math.max(seen.maxQueue, (f.queue || []).length);
         for (const m of f.mechs || []) { if (m.state === 'disabled') seen.disabled.add(m.mechId); if (m.state === 'disrupted') seen.domainDisrupted.add(m.mechId); }
         const domDis = (f.mechs || []).filter((m) => m.state === 'disrupted').length;
-        if (domDis > 0) seen.samples.push({ domain: domDis, stage: stageDis.size });
+        if (domDis > 0 && (f.alive === false || f.hp <= 0)) seen.deadSamples++; // a defeated actor hides all masks
+        if (domDis > 0 && f.alive !== false && f.hp > 0) seen.samples.push({ alive: f.alive, hp: f.hp, domain: domDis, stage: stageDis.size, turn: rf.combat.turn, mechs: (f.mechs || []).map((m) => `${m.mechId}:${m.state}`).join(' '), stageParts: JSON.stringify(tp.find((a) => a.uid === f.uid)?.parts || {}) });
         if (stageDis.size && (f.mechs || []).every((m) => m.state !== 'disrupted')) seen.stageWithoutDomain++;
       }
       if (!shotTaken && seen.disrupted.size) { await shot(page, 'p07_06_foreman_disrupted_880x360'); shotTaken = true; }
@@ -450,7 +452,8 @@ await run('P06 Foreman fight played out by the greedy QA policy @880x360: disrup
   check(seen.maxQueue <= 2, `queue never above 2 (max ${seen.maxQueue})`);
   check(true, `observed: disrupted masks ${[...seen.disrupted]}, disabled mechanisms ${[...seen.disabled]}, phases ${[...seen.phases]}, result ${p.combat?.status || p.run?.status}`);
   check(seen.domainDisrupted.size > 0, `the Foreman had disrupted mechanisms in the domain (${[...seen.domainDisrupted]})`);
-  check(seen.samples.length > 0 && seen.samples.every((x) => x.stage > 0), 'every time a mechanism was disrupted, the stage showed a "disrupted" mask (own state, not the broken layer)', seen.samples.slice(0, 8));
+  const miss = seen.samples.filter((x) => x.stage === 0);
+  check(seen.samples.length > 0 && miss.length === 0, `every time a mechanism was disrupted, the stage showed a "disrupted" mask (own state, not the broken layer): ${seen.samples.length - miss.length}/${seen.samples.length}`, miss.slice(0, 6));
   check(seen.stageWithoutDomain === 0, 'no "disrupted" mask without a disrupted mechanism in the domain', seen.stageWithoutDomain);
   check(vis !== null, 'stage targeting probe available');
   check(log.errors.length === 0, 'no console errors', log.errors);
@@ -517,11 +520,16 @@ await run('P09 Reduced Motion + shake off @640x360: transition hold shorter than
   const measure = async (reduced) => {
     const { page, log, context } = await newPage(browser, { viewport: VP.small, allowOrigins: [ORIGIN] });
     await boot(page, `${ORIGIN}/?qa=1`);
+    // an imported save carries its own profile settings, so the toggles are set AFTER the import
+    await importExploration(page, F.shDone);
+    await page.waitForSelector('[data-testid=complete-modal]', { timeout: 8000 });
+    await page.tap('[data-testid=btn-complete-continue]');
+    await page.waitForTimeout(300);
     await setToggle(page, 'set-motion', reduced);
     await setToggle(page, 'set-shake', !reduced);
     const s = (await probe(page)).settings;
     check(s.reducedMotion === reduced && s.screenShake === !reduced, `settings applied (reducedMotion ${reduced})`, s);
-    await importExploration(page, F.shDone);
+    await qa(page, 'interact'); // the finished boss room's lift door reopens the completion screen
     await page.waitForSelector('[data-testid=complete-modal]', { timeout: 8000 });
     // in-page clock: when the transition card is shown and when it starts to hide (hold + biome build)
     await page.evaluate(() => { window.__btT = {}; new MutationObserver(() => { const el = document.querySelector('[data-testid=biome-transition]'); if (el && !window.__btT.added) window.__btT.added = performance.now(); if (window.__btT.added && !window.__btT.hide && (!el || !el.classList.contains('show')) && window.__btT.shown) window.__btT.hide = performance.now(); if (el && el.classList.contains('show') && !window.__btT.shown) window.__btT.shown = performance.now(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); });
