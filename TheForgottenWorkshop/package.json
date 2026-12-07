@@ -13,9 +13,9 @@
     "test": "vitest run",
     "test:browser": "node scripts/browser-tests.mjs",
     "validate:content": "node scripts/validate-content.mjs",
-    "package:phase": "node scripts/package-phase.mjs",
+    "package:phase": "node scripts/package-p061.mjs",
     "release": "npm run validate:content && npm run test && npm run build && npm run standalone && npm run test:browser && npm run package:phase",
-    "balance:fullrun": "node scripts/balance-fullrun.mjs"
+    "balance:p061": "node scripts/balance-p061.mjs"
   },
   "dependencies": {
     "three": "0.186.1"

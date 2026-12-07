@@ -1,10 +1,10 @@
 {
-  "phase": 6,
-  "name": "Three Artisans & Complete First Playable Edition",
-  "buildVersion": "0.6.0",
-  "contentSchemaVersion": 6,
+  "phase": "6.1",
+  "name": "Core Gameplay Simplification & Mobile Experience Reforge",
+  "buildVersion": "0.6.1",
+  "contentSchemaVersion": 7,
   "contentVersion": "p06.1",
-  "saveSchemaVersion": 6,
+  "saveSchemaVersion": 7,
   "generatorVersion": 1,
   "three": "0.186.1",
   "completed": true,
@@ -69,48 +69,34 @@
     "P06: Workshop: 60 Blueprints / 60 recipes / 60 products (15 per artisan + 15 common), 30 modules, 30 Bound Cards; another artisan's discoveries are never offered; All / Mine / Common filters; 18 materials, Satchel 8→24, no new currency",
     "P06: Character select (portrait, story, HP, resource, playstyle, builds, strengths, starter deck, starter Blueprints), choice remembered in the profile and fixed for the run, seed still hidden; per-character HUD (resource label + value + pips, Mechanism state text, Program Queue chips with delay, Carve Mark pips on parts) that never covers the hand, intents or End Turn",
     "P06: Procedural art for the artisans (portraits, select images, first-person hands per character, resource icons, 30 product icons, 14 emblems, card art for every new card); asset manifest extended beyond the 226 Phase 05 entries; 9 new audio cues",
-    "P06: Save schema 6 + migration 5→6 (Phase 01–05 saves load as the Tailor; never converted to another artisan; nothing granted); 18-run artisan balance matrix + 6 targeted runs through the production GameController"
+    "P06: Save schema 6 + migration 5→6 (Phase 01–05 saves load as the Tailor; never converted to another artisan; nothing granted); 18-run artisan balance matrix + 6 targeted runs through the production GameController",
+    "P06.1: single enemy target; mechanism runtime + Smart Salvage (disrupt / bonus loot, boss guard)",
+    "P06.1: six-material unlimited pool; RewardAuthority grant-once lines; Blueprint loot (own artisan, no repeats)",
+    "P06.1: Workshop Craft / Upgrade / Recycle; 3 equipment categories, 141 upgrade branches; 30 modules converted; 3-slot Mechanism Belt",
+    "P06.1: 66 part cards converted; Program Queue by EnemyInstance UID; enemy-level Carve Mark; passive wind stops at cap",
+    "P06.1: guided generator checks (early first fight, Workshop reach); pacing tuning (18 full runs + probes)",
+    "P06.1: mobile HUD 48 px targets, combat tutorial v2, Workshop intro, boss transition, save schema 7 migration + notice"
   ],
   "openIssues": [
-    "Physical Android device testing and GPU performance measurement NOT RUN (no device in this environment).",
-    "Manual human playtest NOT RUN. Balance numbers are 18 matrix + 6 targeted bot runs (plus 3 harness smoke runs) through the production GameController — a small sample, indicative only.",
-    "Audio (including the 9 new artisan cues) was exercised only as API/play counters in headless Chromium; real listening NOT RUN.",
-    "Balance risk — Carver: the 18-run matrix ran on the pre-tuning build (Carver 1/6 completions, 4 of 5 defeats at the Toy Captain). After data-only tuning of two Carver starter cards the same seeds gave 2/5 in targeted runs; still the weakest artisan for the bots.",
-    "Balance risk — Clockmaker: 4/6 completions in the matrix (both defeats at the late encounter sh_l03 after attrition; 75 max HP); 0/1 in the one targeted Program-build run. From full HP the Clockmaker wins sh_l03 4/4 in encounter diagnostics. No further tuning: the targeted-run budget was spent.",
-    "Mechanic counters were not captured for the 18 matrix runs (instrumentation bug found afterwards; outcomes unaffected); the 6 targeted runs carry them.",
-    "Satchel expansion and Pristine-by-conversion were not chosen by the bots in any balance run (expansion 0, conversion→Pristine 0). Both operations are proven by unit tests and the Phase 05 Workshop UI scenario; Pristine was reached through precision dismantle once (Carver).",
-    "Workshop UI scenarios grant materials with the QA-only qaFillInventory fixture (unreachable without ?qa=1); balance bots never use it.",
-    "Final art is not integrated (Phase 12): portraits, hands, icons and card art are procedural placeholders addressed by stable asset ids.",
-    "Saves made from a file:// copy are tied to that file origin; use Export/Import to move between builds. Storage Halls Complete is not the end of the game; the Assembly Floor is recorded but locked."
+    "sh_l03 long (probe 11.6 turns)",
+    "disrupt-first boss 20-23 turns",
+    "Cloth bottleneck / Mechanism surplus",
+    "7/12 matrix pairs not re-run after tuning",
+    "dead CSS classes"
   ],
   "testStatus": {
-    "unit": {
-      "command": "npm run test",
-      "exit": 0,
-      "total": 209,
-      "passed": 209,
-      "failed": 0,
-      "skipped": 0
-    },
-    "browser": {
-      "command": "npm run test:browser",
-      "total": 91,
-      "passed": 91,
-      "failed": 0,
-      "checks": 857,
-      "failedChecks": 0,
-      "browser": "chromium 158.0.8127.36 headless (SwiftShader software WebGL)"
-    },
-    "content": {
-      "command": "npm run validate:content",
-      "exit": 0
-    },
-    "generatorSeeds": {
-      "seeds": 120,
-      "failed": 0
-    },
-    "physicalDevice": "NOT RUN"
+    "unit": "16 files / 169 tests PASS",
+    "validateContent": "OK",
+    "browser": "13/13 scenarios, 112/112 checks, 0 NOT RUN, 12 screenshots",
+    "generator": "30 seeds, 0 guide/topology errors",
+    "fullRuns": "18/18 budget used",
+    "notRun": [
+      "physical Android",
+      "human playtest / 65-90 min",
+      "real GPU",
+      "video"
+    ]
   },
-  "nextPhase": "PHASE 07 — (awaiting the Phase 07 specification; not started)",
-  "generatedAt": "2026-12-06T22:14:58.664Z"
+  "nextPhase": "Phase 07 (not started — awaiting approval)",
+  "generatedAt": "2026-12-07T14:34:12.469Z"
 }

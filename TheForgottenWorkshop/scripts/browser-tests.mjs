@@ -543,12 +543,36 @@ await run('S09 boss victory → reward (boss materials, unique Blueprint, 30% mi
 });
 
 // 10 (same page) --------------------------------------------------------------------------------
-await run('S10 Workshop prep (real boss materials): craft with replace confirm (cancel + confirm), branch upgrade, recycle confirm', async () => {
+await run('S10 Workshop prep (real boss materials): branch upgrade, craft with replace confirm (cancel + confirm), recycle confirm', async () => {
   const { page, log } = bossPage;
   await page.tap('[data-testid=btn-complete-workshop]');
   await page.waitForSelector('[data-testid=workshop-modal]');
   check((await page.$$('[data-testid^=ws-tab-]')).length === 3, 'Workshop has exactly Craft / Upgrade / Recycle');
   check(!(await page.$('[data-testid=workshop-intro]')), 'QA profile: no intro overlay on this visit');
+  // upgrade with a branch choice (0 -> 1) — done first, while the boss materials are untouched
+  await page.tap('[data-testid=ws-tab-upgrade]');
+  await page.waitForSelector('[data-testid=ws-panel-upgrade]');
+  let upgraded = false;
+  for (const id of await page.$$eval('[data-testid^=ws-up-]', (els) => els.map((e) => e.dataset.testid))) {
+    await page.tap(`[data-testid="${id}"]`);
+    await page.waitForTimeout(60);
+    const br = await page.$$eval('[data-testid^=ws-branch-]', (els) => els.map((e) => e.dataset.testid));
+    if (!br.length) continue;
+    await page.tap(`[data-testid="${br[0]}"]`);
+    await page.waitForTimeout(60);
+    if (!(await page.$eval('[data-testid=ws-btn-upgrade]', (b) => !b.disabled))) continue;
+    const before = await runFull(page);
+    await page.tap('[data-testid=ws-btn-upgrade]');
+    await page.waitForTimeout(200);
+    const after = await runFull(page);
+    const changed = Object.keys(after.workshop.items).find((u) => after.workshop.items[u].level > (before.workshop.items[u]?.level ?? 9));
+    check(!!changed && after.workshop.items[changed].branch, 'upgrade 0→1 applied the chosen branch', changed && after.workshop.items[changed]);
+    upgraded = true;
+    break;
+  }
+  if (!upgraded) (current.notRun ||= []).push('branch upgrade: no affordable level-0 item with a branch choice (materials)');
+  await page.tap('[data-testid=ws-tab-craft]');
+  await page.waitForSelector('[data-testid=ws-panel-craft]');
   // craft: prefer an affordable recipe that REPLACES an equipped item (exercise the confirm)
   const recipes = await page.$$eval('[data-testid^=ws-recipe-]', (els) => els.map((e) => e.dataset.testid));
   let crafted = null;
@@ -578,33 +602,11 @@ await run('S10 Workshop prep (real boss materials): craft with replace confirm (
     const after = await runFull(page);
     check(JSON.stringify(after.workshop.equipment) !== JSON.stringify(before.workshop.equipment) || JSON.stringify(after.workshop.belt) !== JSON.stringify(before.workshop.belt), 'Confirm: the new item replaced the old one');
   } else if (crafted) {
-    current.checks.push({ ok: true, msg: 'NOTE: no affordable replacing recipe; plain craft exercised instead' });
+    (current.notRun ||= []).push('replace confirm: no affordable replacing recipe; plain craft exercised instead');
     await page.tap(`[data-testid="${crafted.slice(6)}"]`);
     await page.tap('[data-testid=ws-btn-craft]');
     await page.waitForTimeout(200);
   }
-  // upgrade with a branch choice (0 -> 1)
-  await page.tap('[data-testid=ws-tab-upgrade]');
-  await page.waitForSelector('[data-testid=ws-panel-upgrade]');
-  let upgraded = false;
-  for (const id of await page.$$eval('[data-testid^=ws-up-]', (els) => els.map((e) => e.dataset.testid))) {
-    await page.tap(`[data-testid="${id}"]`);
-    await page.waitForTimeout(60);
-    const br = await page.$$eval('[data-testid^=ws-branch-]', (els) => els.map((e) => e.dataset.testid));
-    if (!br.length) continue;
-    await page.tap(`[data-testid="${br[0]}"]`);
-    await page.waitForTimeout(60);
-    if (!(await page.$eval('[data-testid=ws-btn-upgrade]', (b) => !b.disabled))) continue;
-    const before = await runFull(page);
-    await page.tap('[data-testid=ws-btn-upgrade]');
-    await page.waitForTimeout(200);
-    const after = await runFull(page);
-    const changed = Object.keys(after.workshop.items).find((u) => after.workshop.items[u].level > (before.workshop.items[u]?.level ?? 9));
-    check(!!changed && after.workshop.items[changed].branch, 'upgrade 0→1 applied the chosen branch', changed && after.workshop.items[changed]);
-    upgraded = true;
-    break;
-  }
-  if (!upgraded) current.checks.push({ ok: true, msg: 'NOT RUN: no affordable level-0 item with a branch choice after the craft (materials)' });
   // recycle with confirm
   await page.tap('[data-testid=ws-tab-recycle]');
   await page.waitForSelector('[data-testid=ws-panel-recycle]');
@@ -701,6 +703,7 @@ await browser.close();
 server.close();
 const passed = results.filter((r) => r.status === 'passed').length;
 meta.finishedAt = new Date().toISOString();
-fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ meta, summary: { scenarios: results.length, passed, failed: results.length - passed, screenshots: meta.screenshots.length }, results }, null, 1));
+fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ meta, summary: { scenarios: results.length, passed, failed: results.length - passed, screenshots: meta.screenshots.length, checks: results.reduce((n, r) => n + r.checks.length, 0), checksOk: results.reduce((n, r) => n + r.checks.filter((c) => c.ok).length, 0), notRun: results.flatMap((r) => (r.notRun || []).map((x) => `${r.name.slice(0, 3)}: ${x}`)) }, results }, null, 1));
+for (const r of results) for (const x of r.notRun || []) console.log(`   NOT RUN (${r.name.slice(0, 3)}): ${x}`);
 console.log(`\n${passed}/${results.length} scenarios passed · ${meta.screenshots.length} screenshots → ${path.relative(root, OUT)}`);
 process.exit(passed === results.length ? 0 : 1);

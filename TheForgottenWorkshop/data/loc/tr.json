@@ -786,7 +786,7 @@
   "status.momentum.name": "İvme",
   "status.momentum.desc": "Programlı saldırılar her yığın için vuruş başına +1 hasar verir.",
   "status.steady_hand.name": "Sağlam El",
-  "status.steady_hand.desc": "Sökmelerin her yığın için +1 kazanır.",
+  "status.steady_hand.desc": "Kurtarman her yığın için +1 kazanır.",
   "status.rhythm.name": "Ritim",
   "status.rhythm.desc": "Turunun başında her yığın için karakter kaynağından 1 kazan.",
   "status.guardian_thread.name": "Koruyucu İplik",

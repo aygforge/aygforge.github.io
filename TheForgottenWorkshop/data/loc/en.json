@@ -786,7 +786,7 @@
   "status.momentum.name": "Momentum",
   "status.momentum.desc": "Programmed attacks deal +1 damage per stack, per hit.",
   "status.steady_hand.name": "Steady Hand",
-  "status.steady_hand.desc": "Your dismantles gain +1 per stack.",
+  "status.steady_hand.desc": "Your Salvage gains +1 per stack.",
   "status.rhythm.name": "Rhythm",
   "status.rhythm.desc": "At the start of your turn, gain 1 of your character resource per stack.",
   "status.guardian_thread.name": "Guardian Thread",
