@@ -188,6 +188,8 @@ export function validateContent() {
           if (!MOD_TYPES.includes(md.type)) errors.push(`mech ${m.id} modifier ${md.type}`);
           if (md.move && !ids.includes(md.move)) errors.push(`mech ${m.id} modifier move ${md.move}`);
           if (md.type === 'disableMove' && md.move === e.ai.fallback) errors.push(`mech ${m.id} disables the fallback move`);
+          // Phase 06.1 regression guard: a cooldown set by a mechanism state must be longer than the move's own cooldown (else it changes nothing)
+          if (md.type === 'cooldownSet') { const mv = e.moves.find((x) => x.id === md.move); if (!(md.value > (mv?.cooldown || 0))) errors.push(`mech ${m.id} cooldownSet ${md.value} does not exceed ${md.move} cooldown ${mv?.cooldown || 0}`); }
         }
       }
       if (e.role === 'boss' && !(m.protection?.disableFromPhase >= 1)) errors.push(`boss mech ${m.id} needs protection`);

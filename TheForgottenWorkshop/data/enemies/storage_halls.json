@@ -2414,7 +2414,7 @@
       {
        "type": "cooldownSet",
        "move": "bell_summon",
-       "value": 4
+       "value": 5
       }
      ],
      "disabled": [

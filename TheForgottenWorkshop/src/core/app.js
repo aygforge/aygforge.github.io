@@ -317,6 +317,24 @@ export class App {
     this.#refreshHud();
     this.#logEvent('scene', { to: 'exploration', seed: this.controller.run.seed });
     if (run.combat) this.#resumeCombat();
+    this.#showSaveNotices();
+  }
+
+  /**
+   * Phase 06.1: a migrated save is never changed silently. Unseen migration notices (profile.notices,
+   * written by MIGRATIONS[6]) are shown once after Continue / Import, then marked seen and persisted.
+   */
+  #showSaveNotices() {
+    const list = (this.profile.notices || []).filter((n) => n && !n.seen && n.id === 'schema7');
+    if (!list.length) return;
+    const n = list[list.length - 1];
+    this.modals.show({
+      title: t('compat.schema7.title'), narrow: true, testid: 'migration-notice',
+      body: [h('p', {}, t('compat.schema7.text')), n.combat ? h('p', { 'data-testid': 'migration-notice-combat' }, t('compat.schema7.combat')) : null, n.refunded ? h('p', { 'data-testid': 'migration-notice-refunds' }, t('compat.schema7.refunds', { n: n.refunded })) : null],
+      buttons: [{ label: t('ui.close'), kind: 'primary', testid: 'btn-migration-ok', onClick: (c) => c() }],
+    });
+    for (const x of list) x.seen = true;
+    this.persist('notice');
   }
 
   // ------------------------------------------------------------------ combat flow
@@ -709,21 +727,6 @@ export class App {
         ws ? { label: t('boss.transition.workshop'), testid: 'btn-complete-workshop', onClick: (c) => { c(); this.openWorkshop({ prep: true }); } } : null,
         { label: t('boss.transition.continue'), kind: 'primary', testid: 'btn-complete-continue', onClick: (c) => { c(); this.#refreshHud(); } },
       ].filter(Boolean),
-    });
-  }
-
-  openCompletion(summary) {
-    this.audio.play('biome_complete');
-    this.persist('biome_complete');
-    const cont = { label: t('complete.continue'), testid: 'btn-complete-continue', disabled: true, onClick: () => {} };
-    this.modals.show({
-      title: t('complete.title'), testid: 'complete-modal', dismissable: false,
-      body: completionBody({ ...(summary || completionSummary(this.controller.run)), showSeed: this.showSeed() }),
-      buttons: [
-        cont,
-        { label: t('complete.menu'), testid: 'btn-complete-menu', onClick: (c) => { c(); this.showTitle(); } },
-        { label: t('complete.restart'), kind: 'primary', testid: 'btn-complete-restart', onClick: (c) => { c(); this.showTitle(); this.openNewExpedition(); } },
-      ],
     });
   }
 

@@ -1,0 +1,1920 @@
+{
+ "magic": "TFW-SAVE",
+ "schema": 7,
+ "content": "p06.1",
+ "revision": 0,
+ "savedAt": 1796635532978,
+ "checksum": "60068ee8",
+ "payload": {
+  "profileId": "p_1",
+  "createdAt": 1,
+  "settings": {
+   "lang": "auto",
+   "masterVolume": 0.8,
+   "musicVolume": 0.55,
+   "sfxVolume": 0.8,
+   "ambienceVolume": 0.6,
+   "muted": false,
+   "textScale": 1,
+   "reducedMotion": false,
+   "reducedFlashes": false,
+   "screenShake": true,
+   "animSpeed": 1,
+   "leftHanded": false,
+   "quality": "auto",
+   "showFps": false
+  },
+  "meta": {
+   "objectives": {},
+   "stats": {
+    "expeditionsStarted": 0,
+    "stepsTotal": 0,
+    "defeats": 0,
+    "combatsWon": 0
+   }
+  },
+  "ledger": {
+   "claims": {}
+  },
+  "run": {
+   "v": 7,
+   "id": "run_P061-A_1",
+   "seed": "P061-A",
+   "mode": "expedition",
+   "character": "tailor",
+   "biome": "storage_halls",
+   "topology": {
+    "version": 2,
+    "seed": "P061-A",
+    "biome": "storage_halls",
+    "attempt": 5,
+    "width": 9,
+    "height": 9,
+    "entrance": "r_2_8",
+    "entranceFacing": 0,
+    "boss": "r_7_0",
+    "bossApproach": "r_6_0",
+    "gates": [
+     {
+      "id": "gate_boss",
+      "from": "r_6_0",
+      "to": "r_7_0",
+      "dir": 1,
+      "state": "sealed",
+      "opensInPhase": 4
+     }
+    ],
+    "rooms": [
+     [
+      1,
+      0,
+      2,
+      "combat",
+      "late",
+      11,
+      0
+     ],
+     [
+      2,
+      0,
+      12,
+      "corridor",
+      "",
+      10,
+      0
+     ],
+     [
+      4,
+      0,
+      6,
+      "corridor",
+      "",
+      12,
+      1
+     ],
+     [
+      5,
+      0,
+      10,
+      "elite",
+      "",
+      13,
+      1
+     ],
+     [
+      6,
+      0,
+      10,
+      "corridor",
+      "",
+      14,
+      1
+     ],
+     [
+      7,
+      0,
+      8,
+      "boss",
+      "",
+      15,
+      1
+     ],
+     [
+      2,
+      1,
+      5,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      4,
+      1,
+      5,
+      "corridor",
+      "",
+      11,
+      1
+     ],
+     [
+      2,
+      2,
+      7,
+      "cache",
+      "",
+      8,
+      0
+     ],
+     [
+      3,
+      2,
+      10,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      4,
+      2,
+      13,
+      "workshop",
+      "",
+      10,
+      1
+     ],
+     [
+      5,
+      2,
+      6,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      6,
+      2,
+      10,
+      "combat",
+      "late",
+      10,
+      0
+     ],
+     [
+      7,
+      2,
+      10,
+      "corridor",
+      "",
+      11,
+      0
+     ],
+     [
+      8,
+      2,
+      8,
+      "safe",
+      "",
+      12,
+      0
+     ],
+     [
+      1,
+      3,
+      6,
+      "corridor",
+      "",
+      6,
+      0
+     ],
+     [
+      2,
+      3,
+      9,
+      "corridor",
+      "",
+      7,
+      0
+     ],
+     [
+      4,
+      3,
+      3,
+      "corridor",
+      "",
+      9,
+      1
+     ],
+     [
+      5,
+      3,
+      13,
+      "combat",
+      "mid",
+      8,
+      1
+     ],
+     [
+      0,
+      4,
+      2,
+      "corridor",
+      "",
+      6,
+      0
+     ],
+     [
+      1,
+      4,
+      13,
+      "combat",
+      "early",
+      5,
+      0
+     ],
+     [
+      5,
+      4,
+      7,
+      "corridor",
+      "",
+      7,
+      1
+     ],
+     [
+      6,
+      4,
+      10,
+      "event",
+      "",
+      8,
+      0
+     ],
+     [
+      7,
+      4,
+      10,
+      "corridor",
+      "",
+      9,
+      0
+     ],
+     [
+      8,
+      4,
+      12,
+      "corridor",
+      "",
+      10,
+      0
+     ],
+     [
+      0,
+      5,
+      2,
+      "safe",
+      "",
+      5,
+      0
+     ],
+     [
+      1,
+      5,
+      13,
+      "corridor",
+      "",
+      4,
+      0
+     ],
+     [
+      4,
+      5,
+      6,
+      "combat",
+      "early",
+      5,
+      1
+     ],
+     [
+      5,
+      5,
+      9,
+      "corridor",
+      "",
+      6,
+      1
+     ],
+     [
+      8,
+      5,
+      1,
+      "combat",
+      "late",
+      11,
+      0
+     ],
+     [
+      1,
+      6,
+      5,
+      "corridor",
+      "",
+      3,
+      0
+     ],
+     [
+      4,
+      6,
+      5,
+      "corridor",
+      "",
+      4,
+      1
+     ],
+     [
+      0,
+      7,
+      6,
+      "cache",
+      "",
+      3,
+      0
+     ],
+     [
+      1,
+      7,
+      11,
+      "corridor",
+      "",
+      2,
+      0
+     ],
+     [
+      2,
+      7,
+      14,
+      "combat",
+      "early",
+      1,
+      1
+     ],
+     [
+      3,
+      7,
+      14,
+      "corridor",
+      "",
+      2,
+      1
+     ],
+     [
+      4,
+      7,
+      9,
+      "workshop",
+      "",
+      3,
+      1
+     ],
+     [
+      0,
+      8,
+      3,
+      "corridor",
+      "",
+      2,
+      0
+     ],
+     [
+      1,
+      8,
+      10,
+      "event",
+      "",
+      1,
+      0
+     ],
+     [
+      2,
+      8,
+      9,
+      "entrance",
+      "",
+      0,
+      1
+     ],
+     [
+      3,
+      8,
+      1,
+      "cache",
+      "",
+      3,
+      0
+     ]
+    ],
+    "hash": "2af7d295",
+    "loopsAdded": 2
+   },
+   "pose": {
+    "x": 7,
+    "y": 0,
+    "facing": 1
+   },
+   "fog": {
+    "seen": [
+     "2,8",
+     "2,7",
+     "1,8",
+     "3,7",
+     "1,7",
+     "0,7",
+     "1,6",
+     "1,5",
+     "1,4",
+     "1,3",
+     "0,5",
+     "0,4",
+     "4,7",
+     "3,8",
+     "4,6",
+     "4,5",
+     "5,5",
+     "5,4",
+     "5,3",
+     "5,2",
+     "6,4",
+     "4,3",
+     "6,2",
+     "7,2",
+     "8,2",
+     "7,4",
+     "8,4",
+     "8,5",
+     "4,2",
+     "4,1",
+     "4,0",
+     "3,2",
+     "2,2",
+     "2,1",
+     "2,3",
+     "2,0",
+     "0,8",
+     "5,0",
+     "6,0",
+     "7,0"
+    ],
+    "visited": [
+     "2,8",
+     "2,7",
+     "1,7",
+     "1,6",
+     "1,5",
+     "1,4",
+     "3,7",
+     "4,7",
+     "4,6",
+     "4,5",
+     "5,5",
+     "5,4",
+     "5,3",
+     "5,2",
+     "6,2",
+     "7,2",
+     "8,2",
+     "6,4",
+     "7,4",
+     "8,4",
+     "8,5",
+     "4,3",
+     "4,2",
+     "3,2",
+     "2,2",
+     "2,3",
+     "1,3",
+     "0,7",
+     "0,8",
+     "1,8",
+     "3,8",
+     "4,1",
+     "4,0",
+     "5,0",
+     "0,5",
+     "6,0",
+     "7,0"
+    ]
+   },
+   "player": {
+    "hp": 62,
+    "maxHp": 86,
+    "baseMaxHp": 80
+   },
+   "deck": [
+    {
+     "uid": "c1",
+     "defId": "tl_snip",
+     "upgrade": 1,
+     "costMod": 0
+    },
+    {
+     "uid": "c2",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c3",
+     "defId": "tl_snip",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c4",
+     "defId": "tl_pick_seam",
+     "upgrade": 1,
+     "costMod": 0
+    },
+    {
+     "uid": "c5",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c6",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c7",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c8",
+     "defId": "tl_patch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c9",
+     "defId": "tl_running_stitch",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c10",
+     "defId": "tl_stitch_doll",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c14",
+     "defId": "cm_dust_off",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c17",
+     "defId": "tl_seam_allowance",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c22",
+     "defId": "tl_snip_snip",
+     "upgrade": 1,
+     "costMod": 0
+    },
+    {
+     "uid": "c25",
+     "defId": "tl_tailors_chalk",
+     "upgrade": 1,
+     "costMod": 0
+    },
+    {
+     "uid": "c31",
+     "defId": "tl_bolt_wall",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c38",
+     "defId": "tl_bolt_wall",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c40",
+     "defId": "cr_pry_open",
+     "upgrade": 1,
+     "costMod": 0,
+     "bound": "w39"
+    },
+    {
+     "uid": "c45",
+     "defId": "tl_rhythm",
+     "upgrade": 0,
+     "costMod": 0
+    },
+    {
+     "uid": "c51",
+     "defId": "cm_strike",
+     "upgrade": 1,
+     "costMod": 0
+    }
+   ],
+   "nextUid": 56,
+   "materials": {
+    "cloth": 0,
+    "stuffing": 0,
+    "wood": 0,
+    "metal": 0,
+    "mechanism": 1,
+    "ornament": 2
+   },
+   "caches": {
+    "r_2_2": {
+     "id": "cache_r_2_2",
+     "roomId": "r_2_2",
+     "state": "claimed",
+     "bundle": [
+      {
+       "material": "wood",
+       "qty": 2
+      },
+      {
+       "material": "metal",
+       "qty": 2
+      }
+     ],
+     "blueprints": [
+      "bp_tl_seam_ripper_tool"
+     ]
+    },
+    "r_0_7": {
+     "id": "cache_r_0_7",
+     "roomId": "r_0_7",
+     "state": "claimed",
+     "bundle": [
+      {
+       "material": "cloth",
+       "qty": 2
+      },
+      {
+       "material": "metal",
+       "qty": 2
+      }
+     ],
+     "blueprints": [
+      "bp_tl_precision_needle"
+     ]
+    },
+    "r_3_8": {
+     "id": "cache_r_3_8",
+     "roomId": "r_3_8",
+     "state": "claimed",
+     "bundle": [
+      {
+       "material": "cloth",
+       "qty": 2
+      },
+      {
+       "material": "metal",
+       "qty": 2
+      }
+     ],
+     "blueprints": [
+      "bp_tl_needle_bracer"
+     ]
+    }
+   },
+   "workshop": {
+    "v": 2,
+    "blueprints": [
+     "bp_tl_shears",
+     "bp_tl_apron",
+     "bp_tl_thread_spool",
+     "bp_tl_silk_reel",
+     "bp_tl_mending_kit",
+     "bp_cm_padded_vest",
+     "bp_cm_lucky_button",
+     "bp_cm_sturdy_boots",
+     "bp_cm_bandage",
+     "bp_cm_plank_shield",
+     "bp_tl_patchwork_cloak",
+     "bp_cm_spring_coil",
+     "bp_cm_salvager_toolkit",
+     "bp_cm_oil_can",
+     "bp_cm_tin_buckler",
+     "bp_tl_seam_ripper_tool",
+     "bp_tl_precision_needle",
+     "bp_tl_needle_bracer",
+     "bp_tl_doll_pattern",
+     "bp_cm_pocket_watch",
+     "bp_cm_clamp"
+    ],
+    "discovered": {
+     "bp_tl_shears": {
+      "source": "start"
+     },
+     "bp_tl_apron": {
+      "source": "start"
+     },
+     "bp_tl_thread_spool": {
+      "source": "start"
+     },
+     "bp_tl_silk_reel": {
+      "source": "start"
+     },
+     "bp_tl_mending_kit": {
+      "source": "start"
+     },
+     "bp_cm_padded_vest": {
+      "source": "start"
+     },
+     "bp_cm_lucky_button": {
+      "source": "start"
+     },
+     "bp_cm_sturdy_boots": {
+      "source": "start"
+     },
+     "bp_cm_bandage": {
+      "source": "start"
+     },
+     "bp_cm_plank_shield": {
+      "source": "start"
+     },
+     "bp_tl_patchwork_cloak": {
+      "source": "enemy",
+      "sourceId": "r_1_4",
+      "enemy": "patched_rabbit",
+      "when": "salvage"
+     },
+     "bp_cm_spring_coil": {
+      "source": "workshopFirstVisit",
+      "sourceId": "r_4_7"
+     },
+     "bp_cm_salvager_toolkit": {
+      "source": "enemy",
+      "sourceId": "r_6_2",
+      "enemy": "toybox_mimic",
+      "when": "salvage"
+     },
+     "bp_cm_oil_can": {
+      "source": "enemy",
+      "sourceId": "r_8_5",
+      "enemy": "tin_mouse",
+      "when": "salvage"
+     },
+     "bp_cm_tin_buckler": {
+      "source": "workshopFirstVisit",
+      "sourceId": "r_4_2"
+     },
+     "bp_tl_seam_ripper_tool": {
+      "source": "cacheOpen",
+      "sourceId": "r_2_2"
+     },
+     "bp_tl_precision_needle": {
+      "source": "cacheOpen",
+      "sourceId": "r_0_7"
+     },
+     "bp_tl_needle_bracer": {
+      "source": "cacheOpen",
+      "sourceId": "r_3_8"
+     },
+     "bp_tl_doll_pattern": {
+      "source": "enemy",
+      "sourceId": "r_5_0",
+      "enemy": "toy_captain",
+      "when": "disabled"
+     },
+     "bp_cm_pocket_watch": {
+      "source": "eliteVictory",
+      "sourceId": "r_5_0"
+     },
+     "bp_cm_clamp": {
+      "source": "eliteVictory",
+      "sourceId": "r_5_0"
+     }
+    },
+    "tracked": null,
+    "items": {
+     "w18": {
+      "uid": "w18",
+      "kind": "equipment",
+      "defId": "pr_tl_apron",
+      "level": 2,
+      "branch": "br_iron_plate",
+      "invested": [
+       {
+        "material": "cloth",
+        "qty": 8
+       },
+       {
+        "material": "stuffing",
+        "qty": 4
+       }
+      ]
+     },
+     "w39": {
+      "uid": "w39",
+      "kind": "equipment",
+      "defId": "pr_cm_salvager_toolkit",
+      "level": 1,
+      "branch": "br_cog_tooth",
+      "invested": [
+       {
+        "material": "wood",
+        "qty": 2
+       },
+       {
+        "material": "metal",
+        "qty": 5
+       },
+       {
+        "material": "mechanism",
+        "qty": 3
+       }
+      ],
+      "boundCard": {
+       "uid": "c40",
+       "upgrade": 1
+      }
+     },
+     "w42": {
+      "uid": "w42",
+      "kind": "belt",
+      "defId": "pr_tl_mending_kit",
+      "level": 0,
+      "branch": null,
+      "invested": [
+       {
+        "material": "cloth",
+        "qty": 1
+       },
+       {
+        "material": "stuffing",
+        "qty": 1
+       }
+      ]
+     },
+     "w52": {
+      "uid": "w52",
+      "kind": "equipment",
+      "defId": "pr_cm_pocket_watch",
+      "level": 0,
+      "branch": null,
+      "invested": [
+       {
+        "material": "metal",
+        "qty": 2
+       },
+       {
+        "material": "mechanism",
+        "qty": 2
+       },
+       {
+        "material": "ornament",
+        "qty": 2
+       }
+      ]
+     },
+     "w53": {
+      "uid": "w53",
+      "kind": "belt",
+      "defId": "pr_tl_seam_ripper_tool",
+      "level": 0,
+      "branch": null,
+      "invested": [
+       {
+        "material": "wood",
+        "qty": 1
+       },
+       {
+        "material": "metal",
+        "qty": 1
+       }
+      ]
+     },
+     "w54": {
+      "uid": "w54",
+      "kind": "belt",
+      "defId": "pr_cm_plank_shield",
+      "level": 0,
+      "branch": null,
+      "invested": [
+       {
+        "material": "wood",
+        "qty": 2
+       }
+      ]
+     }
+    },
+    "equipment": {
+     "main_tool": "w39",
+     "protection": "w18",
+     "mechanism": "w52"
+    },
+    "belt": [
+     "w42",
+     "w53",
+     "w54"
+    ],
+    "tx": {
+     "seq": 18,
+     "recent": [
+      {
+       "id": "bot_1_craft",
+       "seq": 1,
+       "op": "craft",
+       "recipe": "rc_tl_apron",
+       "consumed": [
+        {
+         "material": "cloth",
+         "qty": 3
+        },
+        {
+         "material": "stuffing",
+         "qty": 1
+        }
+       ],
+       "replaced": null,
+       "refund": []
+      },
+      {
+       "id": "bot_2_upgrade",
+       "seq": 2,
+       "op": "upgrade",
+       "uid": "w18",
+       "level": 1,
+       "branch": "br_iron_plate",
+       "consumed": [
+        {
+         "material": "cloth",
+         "qty": 2
+        },
+        {
+         "material": "stuffing",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "bot_3_craft",
+       "seq": 3,
+       "op": "craft",
+       "recipe": "rc_cm_salvager_toolkit",
+       "consumed": [
+        {
+         "material": "wood",
+         "qty": 2
+        },
+        {
+         "material": "metal",
+         "qty": 2
+        },
+        {
+         "material": "mechanism",
+         "qty": 2
+        }
+       ],
+       "replaced": null,
+       "refund": []
+      },
+      {
+       "id": "bot_4_craft",
+       "seq": 4,
+       "op": "craft",
+       "recipe": "rc_cm_lucky_button",
+       "consumed": [
+        {
+         "material": "ornament",
+         "qty": 4
+        }
+       ],
+       "replaced": null,
+       "refund": []
+      },
+      {
+       "id": "bot_5_upgrade",
+       "seq": 5,
+       "op": "upgrade",
+       "uid": "w18",
+       "level": 2,
+       "branch": "br_iron_plate",
+       "consumed": [
+        {
+         "material": "cloth",
+         "qty": 3
+        },
+        {
+         "material": "stuffing",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_6_craft",
+       "seq": 6,
+       "op": "craft",
+       "recipe": "rc_tl_mending_kit",
+       "consumed": [
+        {
+         "material": "cloth",
+         "qty": 1
+        },
+        {
+         "material": "stuffing",
+         "qty": 1
+        }
+       ],
+       "replaced": null,
+       "refund": []
+      },
+      {
+       "id": "bot_7_craft",
+       "seq": 7,
+       "op": "craft",
+       "recipe": "rc_cm_plank_shield",
+       "consumed": [
+        {
+         "material": "wood",
+         "qty": 2
+        }
+       ],
+       "replaced": null,
+       "refund": []
+      },
+      {
+       "id": "bot_8_craft",
+       "seq": 8,
+       "op": "craft",
+       "recipe": "rc_cm_plank_shield",
+       "consumed": [
+        {
+         "material": "wood",
+         "qty": 2
+        }
+       ],
+       "replaced": null,
+       "refund": []
+      },
+      {
+       "id": "bot_9_upgrade",
+       "seq": 9,
+       "op": "upgrade",
+       "uid": "w39",
+       "level": 1,
+       "branch": "br_cog_tooth",
+       "consumed": [
+        {
+         "material": "metal",
+         "qty": 3
+        },
+        {
+         "material": "mechanism",
+         "qty": 1
+        }
+       ]
+      },
+      {
+       "id": "bot_10_card_upgrade",
+       "seq": 10,
+       "op": "card_upgrade",
+       "card": "c25",
+       "defId": "tl_tailors_chalk",
+       "consumed": [
+        {
+         "material": "cloth",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_11_card_upgrade",
+       "seq": 11,
+       "op": "card_upgrade",
+       "card": "c4",
+       "defId": "tl_pick_seam",
+       "consumed": [
+        {
+         "material": "cloth",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_12_card_upgrade",
+       "seq": 12,
+       "op": "card_upgrade",
+       "card": "c22",
+       "defId": "tl_snip_snip",
+       "consumed": [
+        {
+         "material": "metal",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_13_card_upgrade",
+       "seq": 13,
+       "op": "card_upgrade",
+       "card": "c1",
+       "defId": "tl_snip",
+       "consumed": [
+        {
+         "material": "metal",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_14_craft",
+       "seq": 14,
+       "op": "craft",
+       "recipe": "rc_cm_pocket_watch",
+       "consumed": [
+        {
+         "material": "metal",
+         "qty": 2
+        },
+        {
+         "material": "mechanism",
+         "qty": 2
+        },
+        {
+         "material": "ornament",
+         "qty": 2
+        }
+       ],
+       "replaced": "pr_cm_lucky_button",
+       "refund": [
+        {
+         "material": "ornament",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_15_card_upgrade",
+       "seq": 15,
+       "op": "card_upgrade",
+       "card": "c40",
+       "defId": "cr_pry_open",
+       "consumed": [
+        {
+         "material": "cloth",
+         "qty": 3
+        }
+       ]
+      },
+      {
+       "id": "bot_16_card_upgrade",
+       "seq": 16,
+       "op": "card_upgrade",
+       "card": "c51",
+       "defId": "cm_strike",
+       "consumed": [
+        {
+         "material": "metal",
+         "qty": 2
+        }
+       ]
+      },
+      {
+       "id": "bot_17_craft",
+       "seq": 17,
+       "op": "craft",
+       "recipe": "rc_tl_seam_ripper_tool",
+       "consumed": [
+        {
+         "material": "wood",
+         "qty": 1
+        },
+        {
+         "material": "metal",
+         "qty": 1
+        }
+       ],
+       "replaced": null,
+       "refund": []
+      },
+      {
+       "id": "bot_18_craft",
+       "seq": 18,
+       "op": "craft",
+       "recipe": "rc_cm_plank_shield",
+       "consumed": [
+        {
+         "material": "wood",
+         "qty": 2
+        }
+       ],
+       "replaced": null,
+       "refund": []
+      }
+     ]
+    },
+    "stats": {
+     "crafted": 9,
+     "upgraded": 3,
+     "recycled": 1,
+     "cardsUpgraded": 6,
+     "beltUsed": 2,
+     "replaced": 1
+    }
+   },
+   "combat": {
+    "v": 1,
+    "id": "cb_r_7_0",
+    "roomId": "r_7_0",
+    "encounterId": "sh_boss_keeper",
+    "status": "active",
+    "phase": "player",
+    "turn": 1,
+    "entryPose": {
+     "x": 6,
+     "y": 0,
+     "facing": 1
+    },
+    "rules": {
+     "energyPerTurn": 3,
+     "drawPerTurn": 5,
+     "handCap": 10,
+     "resource": "thread",
+     "resourceOverflow": "cap",
+     "threadMax": 5,
+     "threadStart": 1
+    },
+    "player": {
+     "block": 6,
+     "energy": 4,
+     "maxEnergy": 3,
+     "statuses": {},
+     "nextTurn": {
+      "draw": 0,
+      "energy": 0
+     },
+     "thread": 1,
+     "turnPlays": 0,
+     "program": [],
+     "mechanism": null,
+     "mods": {
+      "damage": {
+       "mechanical": 1
+      },
+      "disruptedDamage": 0,
+      "salvage": 1,
+      "block": 2,
+      "helperDamage": 0,
+      "helperMaxHp": 0,
+      "healAfterCombat": 0,
+      "maxHp": 6,
+      "keen": 0,
+      "programDamage": 0,
+      "markDamage": 0,
+      "windPerTurn": 0,
+      "jamGuard": 0,
+      "start": {
+       "block": 6,
+       "thread": 0,
+       "threadMax": 0,
+       "draw": 0,
+       "energy": 1,
+       "statuses": {},
+       "disrupt": 1,
+       "helpers": [],
+       "resource": 0,
+       "resourceMax": 0,
+       "marks": 0
+      },
+      "conditional": [],
+      "sources": [
+       {
+        "source": "w39",
+        "defId": "pr_cm_salvager_toolkit",
+        "kind": "startDisrupt"
+       },
+       {
+        "source": "w39",
+        "defId": "pr_cm_salvager_toolkit",
+        "kind": "salvageBonus"
+       },
+       {
+        "source": "w39",
+        "defId": "pr_cm_salvager_toolkit",
+        "kind": "damageBonus"
+       },
+       {
+        "source": "w18",
+        "defId": "pr_tl_apron",
+        "kind": "blockBonus"
+       },
+       {
+        "source": "w18",
+        "defId": "pr_tl_apron",
+        "kind": "maxHp"
+       },
+       {
+        "source": "w18",
+        "defId": "pr_tl_apron",
+        "kind": "startBlock"
+       },
+       {
+        "source": "w52",
+        "defId": "pr_cm_pocket_watch",
+        "kind": "firstTurnEnergy"
+       }
+      ]
+     }
+    },
+    "cards": {
+     "c1": {
+      "uid": "c1",
+      "defId": "tl_snip",
+      "upgrade": 1,
+      "costMod": 0
+     },
+     "c2": {
+      "uid": "c2",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c3": {
+      "uid": "c3",
+      "defId": "tl_snip",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c4": {
+      "uid": "c4",
+      "defId": "tl_pick_seam",
+      "upgrade": 1,
+      "costMod": 0
+     },
+     "c5": {
+      "uid": "c5",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c6": {
+      "uid": "c6",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c7": {
+      "uid": "c7",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c8": {
+      "uid": "c8",
+      "defId": "tl_patch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c9": {
+      "uid": "c9",
+      "defId": "tl_running_stitch",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c10": {
+      "uid": "c10",
+      "defId": "tl_stitch_doll",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c14": {
+      "uid": "c14",
+      "defId": "cm_dust_off",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c17": {
+      "uid": "c17",
+      "defId": "tl_seam_allowance",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c22": {
+      "uid": "c22",
+      "defId": "tl_snip_snip",
+      "upgrade": 1,
+      "costMod": 0
+     },
+     "c25": {
+      "uid": "c25",
+      "defId": "tl_tailors_chalk",
+      "upgrade": 1,
+      "costMod": 0
+     },
+     "c31": {
+      "uid": "c31",
+      "defId": "tl_bolt_wall",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c38": {
+      "uid": "c38",
+      "defId": "tl_bolt_wall",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c40": {
+      "uid": "c40",
+      "defId": "cr_pry_open",
+      "upgrade": 1,
+      "costMod": 0
+     },
+     "c45": {
+      "uid": "c45",
+      "defId": "tl_rhythm",
+      "upgrade": 0,
+      "costMod": 0
+     },
+     "c51": {
+      "uid": "c51",
+      "defId": "cm_strike",
+      "upgrade": 1,
+      "costMod": 0
+     }
+    },
+    "piles": {
+     "draw": [
+      "c5",
+      "c8",
+      "c2",
+      "c38",
+      "c31",
+      "c14",
+      "c6",
+      "c51",
+      "c10",
+      "c9",
+      "c40",
+      "c4",
+      "c45",
+      "c1"
+     ],
+     "hand": [
+      "c22",
+      "c7",
+      "c3",
+      "c17",
+      "c25"
+     ],
+     "discard": [],
+     "exhaust": [],
+     "powers": [],
+     "resolving": []
+    },
+    "enemies": [
+     {
+      "uid": "e55",
+      "id": "e55",
+      "kind": "enemy",
+      "defId": "grand_toy_keeper",
+      "slot": 0,
+      "role": "boss",
+      "hp": 200,
+      "maxHp": 200,
+      "block": 15,
+      "statuses": {},
+      "alive": true,
+      "primary": true,
+      "summonedBy": null,
+      "intent": {
+       "moveId": "bell_summon"
+      },
+      "history": [],
+      "cycle": null,
+      "mechs": [
+       {
+        "mid": "e55.keeper_claw",
+        "mechId": "keeper_claw",
+        "state": "active",
+        "turns": 0
+       },
+       {
+        "mid": "e55.keeper_drawer",
+        "mechId": "keeper_drawer",
+        "state": "active",
+        "turns": 0
+       },
+       {
+        "mid": "e55.keeper_bell",
+        "mechId": "keeper_bell",
+        "state": "disrupted",
+        "turns": 1
+       },
+       {
+        "mid": "e55.keeper_core",
+        "mechId": "keeper_core",
+        "state": "active",
+        "turns": 0
+       }
+      ],
+      "salvage": 0,
+      "resources": {
+       "collection": {
+        "value": 0
+       }
+      },
+      "cooldowns": {},
+      "flags": {},
+      "turnCount": 0,
+      "phase": 1,
+      "summonSeq": 0,
+      "interceptor": null,
+      "disruptions": 1
+     }
+    ],
+    "helpers": [],
+    "rng": {
+     "shuffle": [
+      784917547,
+      3591404042,
+      3509289811,
+      1573834386
+     ],
+     "ai": [
+      667620313,
+      20013130,
+      1995698617,
+      2655084050
+     ],
+     "target": [
+      921541655,
+      503795825,
+      1216458022,
+      1235645309
+     ],
+     "card": [
+      424870356,
+      624498989,
+      3237157064,
+      2458852319
+     ]
+    },
+    "stats": {
+     "cardsPlayed": 0,
+     "damageDealt": 0,
+     "damageTaken": 0
+    },
+    "seq": 9,
+    "openingDraw": 5,
+    "context": "boss",
+    "ledger": {
+     "defeatTriggers": {},
+     "immediate": 0
+    }
+   },
+   "pending": null,
+   "rngStates": {
+    "gameplay": [
+     2904114131,
+     2909232185,
+     859381141,
+     3518419162
+    ]
+   },
+   "ledgers": {
+    "objectives": {},
+    "rewards": {
+     "rw_r_2_7:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_2_7:card": {
+      "state": "claimed",
+      "card": "cm_dust_off",
+      "uid": "c14"
+     },
+     "bp_enemy_r_1_4_e15": {
+      "state": "claimed",
+      "blueprint": "bp_tl_patchwork_cloak"
+     },
+     "rw_r_1_4:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_1_4:card": {
+      "state": "claimed",
+      "card": "tl_seam_allowance",
+      "uid": "c17"
+     },
+     "bp_workshopFirstVisit_r_4_7": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_cm_spring_coil"
+      ]
+     },
+     "rw_r_4_5:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_4_5:card": {
+      "state": "claimed",
+      "card": "tl_snip_snip",
+      "uid": "c22"
+     },
+     "rw_r_5_3:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_5_3:card": {
+      "state": "claimed",
+      "card": "tl_tailors_chalk",
+      "uid": "c25"
+     },
+     "bp_enemy_r_6_2_e26": {
+      "state": "claimed",
+      "blueprint": "bp_cm_salvager_toolkit"
+     },
+     "rw_r_6_2:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_6_2:card": {
+      "state": "claimed",
+      "card": "tl_bolt_wall",
+      "uid": "c31"
+     },
+     "ev_r_6_4": {
+      "state": "claimed",
+      "option": "salvage"
+     },
+     "bp_enemy_r_8_5_e34": {
+      "state": "claimed",
+      "blueprint": "bp_cm_oil_can"
+     },
+     "rw_r_8_5:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_8_5:card": {
+      "state": "claimed",
+      "card": "tl_bolt_wall",
+      "uid": "c38"
+     },
+     "bp_workshopFirstVisit_r_4_2": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_cm_tin_buckler"
+      ]
+     },
+     "bp_cacheOpen_r_2_2": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_tl_seam_ripper_tool"
+      ]
+     },
+     "cache_r_2_2": {
+      "state": "claimed",
+      "via": "cache"
+     },
+     "bp_cacheOpen_r_0_7": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_tl_precision_needle"
+      ]
+     },
+     "cache_r_0_7": {
+      "state": "claimed",
+      "via": "cache"
+     },
+     "ev_r_1_8": {
+      "state": "claimed",
+      "option": "study"
+     },
+     "bp_cacheOpen_r_3_8": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_tl_needle_bracer"
+      ]
+     },
+     "cache_r_3_8": {
+      "state": "claimed",
+      "via": "cache"
+     },
+     "bp_enemy_r_5_0_e46": {
+      "state": "claimed",
+      "blueprint": "bp_tl_doll_pattern"
+     },
+     "bp_eliteVictory_r_5_0": {
+      "state": "claimed",
+      "blueprints": [
+       "bp_cm_pocket_watch",
+       "bp_cm_clamp"
+      ]
+     },
+     "rw_r_5_0:materials": {
+      "state": "claimed",
+      "via": "victory"
+     },
+     "rw_r_5_0:card": {
+      "state": "claimed",
+      "card": "cm_strike",
+      "uid": "c51"
+     }
+    },
+    "combats": {
+     "r_2_7": {
+      "outcome": "victory",
+      "turn": 4,
+      "context": "normal"
+     },
+     "r_1_4": {
+      "outcome": "victory",
+      "turn": 3,
+      "context": "normal"
+     },
+     "r_4_5": {
+      "outcome": "victory",
+      "turn": 4,
+      "context": "normal"
+     },
+     "r_5_3": {
+      "outcome": "victory",
+      "turn": 3,
+      "context": "normal"
+     },
+     "r_6_2": {
+      "outcome": "victory",
+      "turn": 11,
+      "context": "normal"
+     },
+     "r_8_5": {
+      "outcome": "victory",
+      "turn": 11,
+      "context": "normal"
+     },
+     "r_5_0": {
+      "outcome": "victory",
+      "turn": 13,
+      "context": "elite"
+     }
+    },
+    "biomes": {}
+   },
+   "roomState": {
+    "r_4_7": {
+     "kind": "workshop",
+     "visits": 2,
+     "blueprints": [
+      "bp_cm_spring_coil"
+     ]
+    },
+    "r_8_2": {
+     "kind": "safe",
+     "used": true,
+     "healed": 17
+    },
+    "r_6_4": {
+     "kind": "event",
+     "eventId": "ev_soft_nest",
+     "state": "resolved",
+     "choice": "salvage",
+     "pending": null,
+     "result": {
+      "hpLoss": 0,
+      "heal": 0,
+      "materials": [
+       {
+        "material": "cloth",
+        "qty": 2
+       },
+       {
+        "material": "stuffing",
+        "qty": 2
+       }
+      ],
+      "card": null,
+      "curse": null
+     }
+    },
+    "r_4_2": {
+     "kind": "workshop",
+     "visits": 8,
+     "blueprints": [
+      "bp_cm_tin_buckler"
+     ]
+    },
+    "r_1_8": {
+     "kind": "event",
+     "eventId": "ev_forgotten_pattern",
+     "state": "resolved",
+     "choice": "study",
+     "pending": null,
+     "result": {
+      "hpLoss": 0,
+      "heal": 0,
+      "materials": [],
+      "card": "tl_rhythm",
+      "curse": null
+     }
+    },
+    "r_0_5": {
+     "kind": "safe",
+     "used": true,
+     "healed": 17
+    }
+   },
+   "resolvedRooms": [
+    "r_2_7",
+    "r_1_4",
+    "r_4_5",
+    "r_5_3",
+    "r_6_2",
+    "r_8_2",
+    "r_6_4",
+    "r_8_5",
+    "r_2_2",
+    "r_0_7",
+    "r_1_8",
+    "r_3_8",
+    "r_5_0",
+    "r_0_5"
+   ],
+   "stats": {
+    "steps": 89,
+    "turns": 59,
+    "interactions": 15,
+    "startedAt": 1,
+    "playtimeMs": 0,
+    "combatTurns": 49,
+    "combats": {
+     "normal": 6,
+     "elite": 1,
+     "boss": 0
+    },
+    "mechanisms": {
+     "disrupted": 17,
+     "disabled": 1
+    },
+    "salvage": 14,
+    "materials": {
+     "cloth": 16,
+     "ornament": 6,
+     "stuffing": 5,
+     "wood": 9,
+     "mechanism": 6,
+     "metal": 14
+    },
+    "blueprints": 0,
+    "cardsTaken": [
+     "cm_dust_off",
+     "tl_seam_allowance",
+     "tl_snip_snip",
+     "tl_tailors_chalk",
+     "tl_bolt_wall",
+     "tl_bolt_wall",
+     "tl_rhythm",
+     "cm_strike"
+    ],
+    "nonCombatResolved": 4
+   },
+   "status": "active",
+   "gates": {
+    "gate_boss": "open"
+   }
+  },
+  "selectedCharacter": "tailor",
+  "tutorials": {},
+  "codex": {
+   "blueprints": {}
+  },
+  "debugProfile": false
+ }
+}
