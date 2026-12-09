@@ -12,6 +12,13 @@ import omelet from './alpha05/alpha05a_level_21_30.json' with { type: 'json' };
 import { CHAPTERS, ENEMIES } from './content.js';
 import { buildV1Stages } from './v1/v1Adapter.js';
 import { buildBossKitchen, buildTowerBlock } from '../systems/V1Modes.js';
+import { LM_EN } from '../lang.js';
+import { patchEN } from './langPatch.js';
+patchEN(campaign, 'alpha04/alpha04_campaign_20.json');
+patchEN(economy, 'alpha04/alpha04_progression_economy.json');
+patchEN(dungeons, 'alpha04/alpha04_dungeons.json');
+patchEN(identity, 'alpha04/alpha04c_level_identity_20.json');
+patchEN(omelet, 'alpha05/alpha05a_level_21_30.json');
 
 export const CAMPAIGN = campaign;
 export const ECONOMY04 = economy;
@@ -24,7 +31,7 @@ const RUN_COST = 5; // Alpha 0.5A.1: all run entries 5 energy (same value as Ene
 const BASE_CHAPTER = Object.fromEntries(CHAPTERS.map((c) => [c.id, c]));
 // Alpha 0.5A: engine base for chapter 3 (only used by stages L21–30; not a legacy playable chapter)
 const OMELET_BASE = {
-  id: 'omelet', index: 3, name: omelet.chapters[0].name, customer: 'Kahvaltı müdavimi', tags: ['mushroom', 'onion', 'egg'],
+  id: 'omelet', index: 3, name: omelet.chapters[0].name, customer: (LM_EN ? "Breakfast Regular" : 'Kahvaltı müdavimi'), tags: ['mushroom', 'onion', 'egg'],
   bigOilRate: 0.08, balance: { bossX: 0.7 },
 };
 const STAGE_BASE = { ...BASE_CHAPTER, omelet: OMELET_BASE };

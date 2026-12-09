@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { audio, SFX } from '../platform/AudioService.js';
 import { app } from '../game/AppState.js';
 import { text } from '../ui/widgets.js';
+import { LM_EN } from '../lang.js';
 
 const IMAGES = {
   chef: 'chefs/chef.png',
@@ -81,6 +82,20 @@ const IMAGES = {
   stove: 'kitchen/stove.png',
   pot: 'kitchen/pot.png',
   restaurant_bg: 'kitchen/restaurant_bg.png',
+  // V1.2 UI icons
+  ic_dungeon: 'ui/ic_dungeon.png',
+  ic_energy: 'ui/ic_energy.png',
+  ic_gear: 'ui/ic_gear.png',
+  ic_levels: 'ui/ic_levels.png',
+  ic_parts: 'ui/ic_parts.png',
+  ic_play: 'ui/ic_play.png',
+  ic_quests: 'ui/ic_quests.png',
+  ic_seal: 'ui/ic_seal.png',
+  ic_settings: 'ui/ic_settings.png',
+  ic_shop: 'ui/ic_shop.png',
+  ic_star: 'ui/ic_star.png',
+  ic_tower: 'ui/ic_tower.png',
+  ic_upgrade: 'ui/ic_upgrade.png',
   heart: 'ui/heart.png',
   heart_empty: 'ui/heart_empty.png',
   shield: 'ui/shield.png',
@@ -99,7 +114,7 @@ export class BootScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const bar = this.add.rectangle(width / 2 - 150, height / 2, 4, 16, 0xffd84a).setOrigin(0, 0.5);
     this.add.rectangle(width / 2, height / 2, 304, 22).setStrokeStyle(2, 0xfff4dc);
-    text(this, width / 2, height / 2 - 40, 'Kepçe Ustası', 30);
+    text(this, width / 2, height / 2 - 40, (LM_EN ? "Ladle Master" : 'Kepçe Ustası'), 30);
     this.load.on('progress', (v) => (bar.width = 300 * v));
     this.load.setPath('assets/');
     for (const [k, f] of Object.entries(IMAGES)) this.load.image(k, f);

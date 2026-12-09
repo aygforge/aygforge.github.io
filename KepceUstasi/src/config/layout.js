@@ -5,7 +5,7 @@ export const GAME_W = 540;
 
 export function gameHeightFor(viewW, viewH) {
   const aspect = viewH / Math.max(1, viewW);
-  return Math.round(Math.max(960, Math.min(1220, GAME_W * aspect)));
+  return Math.round(Math.max(960, Math.min(1320, GAME_W * aspect))); // V1.2: up to 22:9 phones without bars
 }
 
 export function computeLayout(H) {

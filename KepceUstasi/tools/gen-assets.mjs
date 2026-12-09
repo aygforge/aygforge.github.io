@@ -315,6 +315,106 @@ function v1Assets() {
   vDish('kitchen/dish_feast.png', ['#d8303a', '#ff7a7a', '#901a20'], '#ffd84a');
 }
 
+
+// ---------------------------------------------------------------- V1.2 UI icons (16×16, original)
+function uiIcons() {
+  const I = (name, draw) => {
+    const p = new Px(16, 16);
+    draw(p);
+    p.outline('#1d1530');
+    p.save(`ui/ic_${name}.png`);
+  };
+  I('shop', (p) => {
+    for (let x = 1; x < 15; x++) p.vline(x, 2, 5, x % 4 < 2 ? '#f2525a' : '#ffffff'); // awning
+    p.hline(1, 14, 6, '#b0262e');
+    p.rect(2, 7, 12, 7, '#c8803a');
+    p.rect(3, 8, 4, 6, '#6b3a1a');
+    p.rect(9, 8, 4, 3, '#8fe0ff');
+    p.hline(2, 13, 14, '#6b3a1a');
+  });
+  I('upgrade', (p) => {
+    for (let y = 0; y < 6; y++) p.hline(7 - y, 8 + y, 2 + y, y < 2 ? '#9cf27a' : '#5ccf3e');
+    p.rect(5, 8, 6, 6, '#5ccf3e');
+    p.vline(5, 8, 13, '#9cf27a');
+    p.hline(5, 10, 14, '#2f8f24');
+  });
+  I('gear', (p) => {
+    p.rect(3, 4, 10, 11, '#ffffff'); // apron
+    p.rect(5, 1, 6, 3, '#ffffff');
+    p.hline(3, 12, 6, '#f2525a');
+    p.rect(6, 9, 4, 3, '#d0c8e0');
+    p.vline(12, 4, 14, '#d0c8e0');
+  });
+  I('levels', (p) => {
+    p.rect(1, 3, 14, 11, '#f4e2b0'); // map
+    p.vline(5, 3, 13, '#d8c08a');
+    p.vline(10, 3, 13, '#d8c08a');
+    for (const [x, y] of [[3, 11], [5, 9], [8, 8], [10, 6], [12, 5]]) p.set(x, y, '#b0262e');
+    p.rect(11, 2, 3, 3, '#f2525a');
+    p.set(12, 5, '#f2525a');
+  });
+  I('dungeon', (p) => {
+    p.rect(2, 6, 12, 9, '#8a8aa8'); // castle
+    for (const x of [2, 6, 10]) p.rect(x, 3, 3, 3, '#8a8aa8');
+    p.rect(6, 10, 4, 5, '#3a2a4a');
+    p.hline(2, 13, 6, '#a9a9c8');
+    p.rect(3, 8, 2, 2, '#ffd84a');
+    p.rect(11, 8, 2, 2, '#ffd84a');
+  });
+  I('quests', (p) => {
+    p.rect(3, 2, 10, 12, '#f4e2b0'); // scroll
+    p.rect(2, 1, 12, 2, '#c8a060');
+    p.rect(2, 13, 12, 2, '#c8a060');
+    for (const y of [5, 8, 11]) {
+      p.set(5, y, '#5ccf3e');
+      p.hline(7, 11, y, '#8a6a3a');
+    }
+  });
+  I('tower', (p) => {
+    p.rect(4, 4, 8, 11, '#9a5cf0');
+    for (const x of [4, 7, 10]) p.rect(x, 1, 2, 3, '#9a5cf0');
+    p.vline(5, 4, 14, '#c9a2ff');
+    p.rect(7, 10, 2, 5, '#3a1a5a');
+    p.rect(7, 6, 2, 2, '#ffd84a');
+  });
+  I('settings', (p) => {
+    p.ball(8, 8, 6, 6, '#c9c4dc', '#ffffff', '#8a84a6');
+    for (const [x, y] of [[8, 1], [8, 14], [1, 8], [14, 8], [3, 3], [12, 3], [3, 12], [12, 12]]) p.rect(x - 1, y - 1, 2, 2, '#c9c4dc');
+    p.ball(8, 8, 2.2, 2.2, '#4e4a66', '#4e4a66', '#4e4a66');
+  });
+  I('energy', (p) => {
+    const bolt = [[9, 1], [8, 2], [7, 3], [6, 4], [5, 5], [4, 6], [5, 7], [6, 7], [7, 7], [8, 7], [7, 8], [6, 9], [5, 10], [4, 11], [5, 11], [6, 10], [7, 9], [8, 8], [9, 8], [10, 7], [11, 6], [10, 6], [9, 6], [8, 6], [9, 5], [10, 4], [11, 3], [10, 2]];
+    for (const [x, y] of bolt) p.rect(x, y, 2, 2, '#ffd84a');
+    p.set(9, 2, '#fff6b0');
+  });
+  I('parts', (p) => {
+    p.ball(8, 8, 6, 6, '#7fb0d8', '#c8e6ff', '#3f6f98');
+    p.ball(8, 8, 2.4, 2.4, '#1d1530', '#1d1530', '#1d1530');
+    for (const [x, y] of [[8, 1], [8, 14], [1, 8], [14, 8]]) p.rect(x - 1, y - 1, 3, 3, '#7fb0d8');
+  });
+  I('seal', (p) => {
+    p.ball(8, 8, 6.5, 6.5, '#d8303a', '#ff7a7a', '#901a20');
+    p.rect(6, 5, 4, 6, '#ffd84a');
+    p.hline(5, 10, 5, '#ffd84a');
+    p.set(7, 7, '#b08010');
+  });
+  I('play', (p) => {
+    for (let x = 0; x < 9; x++) p.vline(4 + x, 2 + Math.round(x * 0.66), 13 - Math.round(x * 0.66), '#ffffff');
+  });
+  I('star', (p) => {
+    const pts = [[8, 1], [7, 2], [9, 2], [7, 3], [9, 3], [6, 4], [10, 4]];
+    for (const [x, y] of pts) p.set(x, y, '#ffd84a');
+    p.rect(1, 5, 14, 2, '#ffd84a');
+    p.rect(3, 7, 10, 2, '#ffd84a');
+    p.rect(4, 9, 8, 2, '#ffd84a');
+    p.rect(3, 11, 3, 2, '#ffd84a');
+    p.rect(10, 11, 3, 2, '#ffd84a');
+    p.rect(2, 13, 2, 2, '#ffd84a');
+    p.rect(12, 13, 2, 2, '#ffd84a');
+    p.hline(5, 9, 5, '#fff6b0');
+  });
+}
+
 // ---------------------------------------------------------------- characters
 function chef() {
   const p = new Px(26, 33);
@@ -920,6 +1020,7 @@ onion();
 mushroomSprite('bosses/giant_mushroom.png', 34, 36, '#c8553d', '#e8826a', '#8e3424', { angry: true });
 omeletDish();
 v1Assets();
+uiIcons();
 oils();
 catIcons();
 pan();

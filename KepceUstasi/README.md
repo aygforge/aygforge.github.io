@@ -1,4 +1,4 @@
-# Kepçe Ustası — V1.0 (HTML5 + Android)
+# Kepçe Ustası / Ladle Master — V1.2 (HTML5 + Android)
 
 **Stüdyo:** Ayg Forge · **Çalışma adı:** Kepçe Ustası · **Sürüm:** Alpha 0.3 (Menemen + Patates Kızartması; yakalama hissi ve build dengesi)
 

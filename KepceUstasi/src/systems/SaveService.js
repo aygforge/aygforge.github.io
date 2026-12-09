@@ -4,6 +4,7 @@ export const SAVE_KEY = 'kepceUstasi.save.v1';
 export const BACKUP_KEY = 'kepceUstasi.save.v1.bak';
 
 import { defaultEnergy } from './EnergyService.js';
+import { LM_EN, LM_LANG } from '../lang.js';
 
 // Alpha 0.4A fields (data/alpha04_progression_economy.json -> saveMigration.newSaveFields)
 function alpha04Fields(now = Date.now()) {
@@ -64,7 +65,7 @@ export function defaultSave() {
     upgrades: { capacity: 1, width: 1, toughness: 1, mastery: 1, pan: 1, spice: 1 },
     highestUnlocked: 1,
     chapters: {},
-    settings: { sound: true, volume: 0.8, music: true, vibration: true, lowMotion: false, animSpeed: 1 },
+    settings: { sound: true, volume: 0.8, music: true, vibration: true, lowMotion: false, animSpeed: 1, language: LM_LANG },
     tutorialDone: false,
     claimedRuns: [],
     activeRun: null,
@@ -162,10 +163,10 @@ export class SaveService {
     if (main && main.save) return main.save;
     const bak = this._read(BACKUP_KEY);
     if (bak && bak.save) {
-      this.notice = 'Kayıt bozuktu; son geçerli yedek yüklendi.';
+      this.notice = (LM_EN ? "Save corrupted; last valid backup loaded." : 'Kayıt bozuktu; son geçerli yedek yüklendi.');
       return bak.save;
     }
-    if (main && main.corrupt) this.notice = 'Kayıt okunamadı; yeni kayıt başlatıldı.';
+    if (main && main.corrupt) this.notice = (LM_EN ? "Save unreadable; started a new save." : 'Kayıt okunamadı; yeni kayıt başlatıldı.');
     return defaultSave();
   }
 

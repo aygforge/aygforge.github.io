@@ -1,5 +1,6 @@
 // Lifecycle — arka plan/ön plan, Android geri tuşu (native: @capacitor/app backButton; tarayıcıda history), titreşim.
 import { App } from '@capacitor/app';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 export class Lifecycle {
   constructor() {
     this.handlers = { hidden: new Set(), back: new Set() };
@@ -33,8 +34,29 @@ export class Lifecycle {
   }
   vibrate(ms) {
     if (!this.vibration) return;
+    if (globalThis.Capacitor?.isNativePlatform?.()) {
+      Haptics.vibrate({ duration: ms }).catch(() => {}); // native vibrator (WebView navigator.vibrate is unreliable)
+      return;
+    }
     try {
       navigator.vibrate?.(ms);
+    } catch {
+      /* not supported */
+    }
+  }
+  // V1.2 short haptic ticks: 'light' every shot, 'medium' on a kill, 'heavy' for boss moments / big hits.
+  tap(kind = 'light') {
+    if (!this.vibration) return;
+    const now = performance.now();
+    if (kind === 'light' && now - (this.lastTap || 0) < 45) return; // never a continuous buzz
+    this.lastTap = now;
+    if (globalThis.Capacitor?.isNativePlatform?.()) {
+      const style = kind === 'heavy' ? ImpactStyle.Heavy : kind === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light;
+      Haptics.impact({ style }).catch(() => {});
+      return;
+    }
+    try {
+      navigator.vibrate?.(kind === 'heavy' ? 40 : kind === 'medium' ? 22 : 10);
     } catch {
       /* not supported */
     }

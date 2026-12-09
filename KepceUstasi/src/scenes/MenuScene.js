@@ -1,7 +1,7 @@
 // MenuScene — minimal restoran ana ekranı: OYNA (sıradaki level), LEVEL SEÇ, GELİŞTİR, MAĞAZA, AYARLAR, enerji.
 import Phaser from 'phaser';
 import { app } from '../game/AppState.js';
-import { CHAPTERS, UPGRADES, RECIPE_LABELS, MAX_UPGRADE_LEVEL } from '../data/content.js';
+import { CHAPTERS, UPGRADES, RECIPE_LABELS, MAX_UPGRADE_LEVEL, ENEMIES } from '../data/content.js';
 import { purchaseUpgrade, upgradeCost, upgradeValue, isUnlocked, currentLevel, stageState, isStageUnlocked, chefPower } from '../systems/Progression.js';
 import { findChapter, stageByLevel, LEVEL_COUNT } from '../data/stages.js';
 import { tickEnergy, msToNextPoint, msToUtcReset, adRefillsLeft, applyAdRefill, ENERGY } from '../systems/EnergyService.js';
@@ -17,7 +17,8 @@ import { setLanguage, getLanguage } from '../i18n.js';
 import { purchaseService } from '../platform/PurchaseService.js';
 import { audio } from '../platform/AudioService.js';
 import { lifecycle } from '../platform/Lifecycle.js';
-import { text, panel, button, blocker, COLORS } from '../ui/widgets.js';
+import { text, panel, button, blocker, COLORS, pill, ribbon, closeButton, backdrop } from '../ui/widgets.js';
+import { LM_EN, LM_LANG, APP_VERSION, GAME_NAME } from '../lang.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() {
@@ -25,65 +26,116 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create() {
+    this.game.events.emit('pendingResize'); // V1.2: a screen-size change during a run applies here
     const { width: W, height: H } = this.scale;
     this.W = W;
     this.H = H;
     this.overlay = null;
-    const off = H - 960;
-    this.add.rectangle(0, 0, W, Math.max(0, off) + 2, 0xc8693f).setOrigin(0);
-    this.add.image(0, off, 'restaurant_bg').setOrigin(0).setScale(3);
-    // sign
-    text(this, W / 2, off + 75, 'KEPÇE USTASI', 34, COLORS.gold, { strokeThickness: 6 });
-    // chef behind the counter
-    const chef = this.add.image(W / 2, off + 602, 'chef').setOrigin(0.5, 1).setScale(5);
-    if (!app.save.settings.lowMotion) this.tweens.add({ targets: chef, y: chef.y - 3, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    this.add.image(W / 2 + 120, off + 600, 'dish_menemen').setOrigin(0.5, 1).setScale(3);
-    this.add.image(W / 2 - 120, off + 600, 'dish_fries').setOrigin(0.5, 1).setScale(2.4);
+    backdrop(this, 0x3b2160, 0xb4492f, 'oil_big');
 
-    // tip counter
-    panel(this, 14, 14, 150, 44);
-    this.add.image(38, 36, 'coin').setScale(2.6);
-    this.tipText = text(this, 60, 36, String(app.save.tips), 24, COLORS.gold, { ox: 0 });
-    button(this, W - 70, 36, 112, 46, t('menu.settings'), () => this.openSettings(), { size: 18, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 });
-    // energy indicator (ticks every second; offline regeneration is applied on open)
-    panel(this, 176, 14, 230, 44);
-    this.energyText = text(this, 192, 36, '', 20, '#9ef0ff', { ox: 0 });
+    // ---- top bar: currency capsules + settings
+    this.tipPill = pill(this, 10, 34, 124, 'coin', app.save.tips, { iconScale: 2.4 });
+    pill(this, 140, 34, 92, 'ic_parts', app.save.currencyParts, { iconScale: 2 });
+    pill(this, 238, 34, 78, 'ic_seal', app.save.bossSeals || 0, { iconScale: 2 });
+    this.energyPill = pill(this, 322, 34, 150, 'ic_energy', '', { iconScale: 2, size: 18, color: '#9ef0ff' });
+    this.energyTimer = text(this, 397, 64, '', 13, '#ffffff', { strokeThickness: 3 });
+    button(this, W - 33, 34, 50, 46, '', () => this.openSettings(), { skin: 'grey', icon: 'ic_settings', iconScale: 2.4, radius: 14 });
     this.refreshEnergy();
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.refreshEnergy() });
 
-    // main actions
+    // ---- what is played next
     let run = app.save.activeRun;
     // V1.0: a half-run whose encounter no longer exists is closed safely and its entry energy is refunded (never silent loss)
     if (run && !findChapter(run.chapterId)) {
       app.save.energy.value = Math.min(ENERGY.max, app.save.energy.value + 5);
       app.save.activeRun = null;
       app.persist();
-      app.notice = 'Eski yarım koşu açılamadı: güvenle kapatıldı, 5 enerji iade edildi.';
+      app.notice = (LM_EN ? "Old run could not be loaded; safely closed, 5 energy refunded." : 'Eski yarım koşu açılamadı: güvenle kapatıldı, 5 enerji iade edildi.');
       run = null;
     }
-    const y0 = off + 700;
-    if (run) {
-      const ch = findChapter(run.chapterId) || CHAPTERS[0];
-      const wave = run.run.wave > (ch.waves?.length ?? 6) ? 'Final' : `Dalga ${run.run.wave}`;
-      button(this, W / 2, y0, 330, 86, t('menu.continue'), () => this.startRun({ snapshot: run }), { size: 34, fill: COLORS.btnGreen, dark: COLORS.btnGreenDark, light: 0x8be07a });
-      text(this, W / 2, y0 + 60, `${ch.isStage ? `L${ch.level} · ` : ''}${ch.name} · ${wave} başı (enerji düşmez)`, 18, COLORS.cream);
-    } else {
-      const lvl = currentLevel(app.save);
-      const st = stageByLevel(lvl);
-      button(this, W / 2, y0, 330, 86, `${t('menu.play')} · L${lvl}`, () => this.playLevel(lvl), { size: 34 });
-      text(this, W / 2, y0 + 60, `${st.name}${stageState(app.save, lvl).cleared ? ' (tekrar)' : ''} · ${st.energyCost} enerji`, 18, COLORS.cream);
+    const lvl = currentLevel(app.save);
+    const runCh = run ? findChapter(run.chapterId) || CHAPTERS[0] : null;
+    const st = runCh?.isStage ? runCh : stageByLevel(lvl);
+    const shown = runCh || st;
+
+    // ---- chapter title + level pill (like a stage header)
+    text(this, W / 2, 108, (runCh && !runCh.isStage ? runCh.name : chapterName(st)) || GAME_NAME, 38, '#ffffff', { strokeThickness: 8 });
+    const lp = this.add.graphics();
+    lp.fillStyle(COLORS.panelEdge, 0.75);
+    lp.fillRoundedRect(W / 2 - 150, 136, 300, 40, 20);
+    this.add.image(W / 2 - 124, 156, 'ic_star').setScale(1.8);
+    text(this, W / 2 + 12, 156, shown.isStage ? `${LM_EN ? 'Level' : 'Level'} ${shown.level} · ${shown.name}` : shown.name, 19, COLORS.gold, { strokeThickness: 4 }).setFontSize(19);
+
+    // ---- stage card: the kitchen with the chef and this level's final enemy
+    const cw = 330;
+    const cx = W / 2 - cw / 2;
+    const cy = 194;
+    const chH = Math.max(300, H - 540); // fills the space between the header and the start button
+    panel(this, cx - 6, cy - 6, cw + 12, chH + 12, { fill: 0x2a223f, light: 0x3a3358, radius: 26 });
+    const wall = this.add.rectangle(cx, cy, cw, chH, 0xc8693f).setOrigin(0); // the kitchen wall continues upwards
+    const bg = this.add.image(W / 2, cy + chH - 70, 'restaurant_bg').setOrigin(0.5, 200 / 320).setScale(2.1);
+    if (st.theme) {
+      bg.setTint(st.theme);
+      const mul = (a, b, sh) => Math.round((((a >> sh) & 255) * ((b >> sh) & 255)) / 255) << sh; // same multiply as a tint
+      wall.setFillStyle(mul(0xc8693f, st.theme, 16) | mul(0xc8693f, st.theme, 8) | mul(0xc8693f, st.theme, 0));
     }
-    const y1 = off + 818;
-    button(this, W / 2 - 172, y1, 160, 62, t('menu.levels'), () => this.openLevels(), { size: 19 });
-    button(this, W / 2, y1, 160, 62, t('menu.upgrade'), () => this.openUpgrades(), { size: 20 });
-    button(this, W / 2 + 172, y1, 160, 62, t('menu.shop'), () => this.openShop(), { size: 20 });
-    // Alpha 0.4B: two small buttons only (minimal menu)
-    const small = { size: 15, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 };
-    button(this, W / 2 - 172, y1 + 64, 160, 40, t('menu.equipment'), () => this.openEquipment(), small);
-    button(this, W / 2, y1 + 64, 160, 40, t('menu.dungeon'), () => this.openDungeons(), small);
+    const mask = this.make.graphics({ add: false });
+    mask.fillStyle(0xffffff);
+    mask.fillRoundedRect(cx, cy, cw, chH, 22);
+    const gm = mask.createGeometryMask();
+    bg.setMask(gm);
+    wall.setMask(gm);
+    const floorY = cy + chH - 54;
+    const chef = this.add.image(cx + 92, floorY, 'chef').setOrigin(0.5, 1).setScale(5);
+    const foe = ENEMIES[shown.boss];
+    const foeImg = foe ? this.add.image(cx + cw - 86, floorY, foe.sprite || shown.boss).setOrigin(0.5, 1).setScale(foe.boss && !foe.elite ? 3.6 : 4.4) : null;
+    if (foe?.tint) foeImg.setTint(foe.tint);
+    this.add.image(W / 2, floorY + 4, shown.dish || 'dish_menemen').setOrigin(0.5, 1).setScale(2.4);
+    if (!app.save.settings.lowMotion) {
+      this.tweens.add({ targets: chef, y: chef.y - 4, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      if (foeImg) this.tweens.add({ targets: foeImg, y: foeImg.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    }
+    const stageLabel = shown.stageType === 'chapter_boss' ? 'BOSS' : shown.stageType === 'mini_boss' ? 'MINI BOSS' : /dual|triple/.test(shown.stageType || '') ? (LM_EN ? 'ELITE FINAL' : 'ELİT FİNAL') : null;
+    if (stageLabel) {
+      const tag = this.add.graphics();
+      tag.fillStyle(0xf2525a, 1);
+      tag.fillRoundedRect(cx + cw - 128, cy + 12, 116, 30, 15);
+      text(this, cx + cw - 70, cy + 27, stageLabel, 15, '#ffffff', { strokeThickness: 3 });
+    }
+    text(this, W / 2, cy + chH - 22, foe ? `${LM_EN ? 'Final' : 'Final'}: ${shown.finalName || foe.name}` : '', 16, '#ffffff', { strokeThickness: 4 });
+
+    // ---- big start button (+ side shortcuts like a mobile home screen)
+    const y0 = cy + chH + 70;
+    if (run) {
+      const wave = run.run.wave > (runCh.waves?.length ?? 6) ? 'Final' : (LM_EN ? `Wave ${run.run.wave}` : `Dalga ${run.run.wave}`);
+      button(this, W / 2, y0, 280, 92, t('menu.continue'), () => this.startRun({ snapshot: run }), { size: 34, skin: 'green' });
+      text(this, W / 2, y0 + 70, LM_EN ? `${wave} · no energy cost` : `${wave} başı · enerji düşmez`, 15, '#ffffff');
+    } else {
+      button(this, W / 2, y0, 280, 92, `${t('menu.play')}!`, () => this.playLevel(lvl), { size: 40, skin: 'red' });
+      const cost = this.add.graphics();
+      cost.fillStyle(COLORS.panelEdge, 0.8);
+      cost.fillRoundedRect(W / 2 - 62, y0 + 56, 124, 30, 15);
+      this.add.image(W / 2 - 38, y0 + 71, 'ic_energy').setScale(1.6);
+      text(this, W / 2 + 10, y0 + 71, `${st.energyCost}${stageState(app.save, lvl).cleared ? (LM_EN ? ' · replay' : ' · tekrar') : ''}`, 16, '#9ef0ff', { strokeThickness: 3 });
+    }
     const qReady = questList(app.save, Date.now()).some((q) => q.done && !q.claimed);
-    button(this, W / 2 + 172, y1 + 64, 160, 40, `${t('menu.quests')}${qReady ? ' !' : ''}`, () => this.openQuests(), small);
-    text(this, W / 2, H - 22, 'V1.0 · Ayg Forge · çevrimdışı oynanır', 16, '#d8c9b0');
+    const side = { skin: 'green', icon: 'ic_quests', iconScale: 3, size: 13, radius: 16 };
+    button(this, 52, y0, 84, 84, t('menu.quests'), () => this.openQuests(), { ...side, badge: qReady });
+    const twOpen = !!stageState(app.save, 35).cleared;
+    button(this, W - 52, y0, 84, 84, LM_EN ? 'TOWER' : 'KULE', () => this.openDungeons(), { ...side, skin: 'purple', icon: 'ic_tower', badge: twOpen && !(app.save.tower?.best > 0) });
+
+    // ---- bottom navigation: five icon tiles
+    const nav = [
+      [t('menu.shop'), 'ic_shop', () => this.openShop(), 'blue'],
+      [t('menu.upgrade'), 'ic_upgrade', () => this.openUpgrades(), 'blue'],
+      [t('menu.levels'), 'ic_levels', () => this.openLevels(), 'yellow'],
+      [t('menu.equipment'), 'ic_gear', () => this.openEquipment(), 'blue'],
+      [t('menu.dungeon'), 'ic_dungeon', () => this.openDungeons(), 'blue'],
+    ];
+    const tw = 96;
+    const gap = (W - 16 - 5 * tw) / 4;
+    nav.forEach(([label, icon, go, skin], i) => button(this, 8 + tw / 2 + i * (tw + gap), H - 74, tw, 92, label, go, { skin, icon, iconScale: 3.2, size: 15, radius: 18 }));
+    text(this, W / 2, H - 10, `${APP_VERSION} · Ayg Forge · ${LM_EN ? 'Offline play' : 'çevrimdışı oynanır'}`, 11, '#ffffff', { strokeThickness: 2 }).setAlpha(0.7);
 
     if (app.notice) {
       this.toast(app.notice);
@@ -105,7 +157,8 @@ export class MenuScene extends Phaser.Scene {
     const ms = msToNextPoint(e, now);
     const mm = String(Math.floor(ms / 60000)).padStart(2, '0');
     const ss = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
-    this.energyText.setText(`ENERJİ ${e.value}/${ENERGY.max}${ms ? `  +1 ${mm}:${ss}` : ''}`);
+    this.energyPill.setValue(`${e.value}/${ENERGY.max}`);
+    this.energyTimer.setText(ms ? `+1 ${mm}:${ss}` : LM_EN ? 'FULL' : 'DOLU');
   }
 
   playLevel(level) {
@@ -113,7 +166,7 @@ export class MenuScene extends Phaser.Scene {
     const r = launchLevel(this, level);
     if (!r.ok) {
       const ms = msToNextPoint(app.save.energy, Date.now());
-      this.toast(r.reason === 'energy' ? `Enerji yetersiz (${app.save.energy.value}/${ENERGY.max}). Sonraki +1: ${Math.ceil(ms / 60000)} dk.` : 'Bu level henüz kilitli.');
+      this.toast(r.reason === 'energy' ? (LM_EN ? `Not enough energy (${app.save.energy.value}/${ENERGY.max}). Next +1: ${Math.ceil(ms / 60000)} min.` : `Enerji yetersiz (${app.save.energy.value}/${ENERGY.max}). Sonraki +1: ${Math.ceil(ms / 60000)} dk.`) : (LM_EN ? "This level is still locked." : 'Bu level henüz kilitli.'));
     }
   }
 
@@ -157,26 +210,26 @@ export class MenuScene extends Phaser.Scene {
     const fy = top + 540;
     const ev = (id) => app.save.unlockEvents.some((u) => u.id === id);
     const lv = (l) => stageState(app.save, l).cleared;
-    const fut = [['Altın Mutfak', 7], ['Malzeme Deposu', 15], ['Boss Mutfağı', 25], ['Kazan Kulesi', 35], ['Epic', 35], ['Legendary', 70]]
+    const fut = [[(LM_EN ? "Golden Kitchen" : 'Altın Mutfak'), 7], [(LM_EN ? "Ingredient Depot" : 'Malzeme Deposu'), 15], [(LM_EN ? "Boss Kitchen" : 'Boss Mutfağı'), 25], [(LM_EN ? "Cauldron Tower" : 'Kazan Kulesi'), 35], ['Epic', 35], ['Legendary', 70]]
       .map(([name, l]) => `${name}: ${lv(l) ? t('ui.open') : `L${l}`}`)
       .join(' · ');
     c.add(text(this, this.W / 2, fy, fut, 13, '#d8c9b0', { wrap: this.W - 90 }));
     if (ev('game_complete')) c.add(text(this, this.W / 2, fy + 40, t('ui.gameComplete'), 18, COLORS.gold));
     const left = adRefillsLeft(app.save.energy, now);
     const reset = Math.ceil(msToUtcReset(now) / 3600000);
-    c.add(text(this, this.W / 2, fy + 70, `${t('ui.adRefill')}: ${left}/${ENERGY.dailyAdFullRefills} · UTC ~${reset} sa`, 15, '#9ef0ff'));
+    c.add(text(this, this.W / 2, fy + 70, (LM_EN ? `${t('ui.adRefill')}: ${left}/${ENERGY.dailyAdFullRefills} · UTC ~${reset} h` : `${t('ui.adRefill')}: ${left}/${ENERGY.dailyAdFullRefills} · UTC ~${reset} sa`), 15, '#9ef0ff'));
     // rewarded energy refill: only a verified native reward counts; in the browser the button stays disabled
-    const ad = button(this, this.W / 2, top + h - 104, 380, 44, adService.isAvailable() ? 'ENERJİYİ DOLDUR (reklam)' : 'Enerji dolumu (reklam) — Android sürümünde', async () => {
+    const ad = button(this, this.W / 2, top + h - 104, 380, 44, adService.isAvailable() ? (LM_EN ? "REFILL ENERGY (ad)" : 'ENERJİYİ DOLDUR (reklam)') : (LM_EN ? "Energy refill (ad) — Android version" : 'Enerji dolumu (reklam) — Android sürümünde'), async () => {
       const res = await adService.show('rewarded_energy_refill');
       const r = consumeAdReward(app.save, res) ? applyAdRefill(app.save.energy, res, Date.now()) : { ok: false };
       if (r.ok) {
         app.persist();
         this.refreshEnergy();
-      } else this.toast('Reklam ödülü doğrulanmadı; enerji verilmedi.');
+      } else this.toast((LM_EN ? "Ad reward not verified; no energy granted." : 'Reklam ödülü doğrulanmadı; enerji verilmedi.'));
     }, { size: 15, enabled: adService.isAvailable() && left > 0 });
     c.add(ad);
     const legacy = app.save.legacyCompletedChapters;
-    if (legacy.length) c.add(text(this, this.W / 2, fy + 100, `Eski sürüm rozetleri: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}`, 13, '#b7a9c4'));
+    if (legacy.length) c.add(text(this, this.W / 2, fy + 100, (LM_EN ? `Legacy badges: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}` : `Eski sürüm rozetleri: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}`), 13, '#b7a9c4'));
   }
 
   // ---------------- equipment & crafting (Alpha 0.4B) ----------------
@@ -184,7 +237,7 @@ export class MenuScene extends Phaser.Scene {
     const { c, top } = this.openOverlay(t('menu.equipment'), 860);
     const sg = chefPower(app.save);
     const cur = currentLevel(app.save);
-    c.add(text(this, this.W / 2, top + 66, `${t('ui.chefPower')} ${sg} · L${cur} ${t('ui.recommended')} ${_stage(cur).recommendedChefPower} · SG yalnız öneridir`, 15, '#9ef0ff'));
+    c.add(text(this, this.W / 2, top + 66, (LM_EN ? `${t('ui.chefPower')} ${sg} · L${cur} ${t('ui.recommended')} ${_stage(cur).recommendedChefPower} · Power is advisory` : `${t('ui.chefPower')} ${sg} · L${cur} ${t('ui.recommended')} ${_stage(cur).recommendedChefPower} · SG yalnız öneridir`), 15, '#9ef0ff'));
     c.add(text(this, this.W / 2, top + 92, `${t('ui.parts')} ${app.save.currencyParts} · ${t('ui.tips')} ${app.save.tips} · ${t('ui.seals')} ${app.save.bossSeals || 0}`, 15, '#d8c9b0'));
     const reopen = () => {
       app.persist(); // atomic: cost + upgrade in one write
@@ -206,8 +259,8 @@ export class MenuScene extends Phaser.Scene {
         c.add(button(this, this.W - 110, y + 36, 136, 46, `${t('ui.craft')} ${label}`, () => {
           if (craft(app.save, slot).ok) reopen();
         }, { size: 12, enabled: info.unlocked && info.affordable, fill: COLORS.btnGreen, dark: COLORS.btnGreenDark, light: 0x8be07a }));
-      } else c.add(text(this, this.W - 110, y + 36, 'MAKS', 16, COLORS.gold));
-      c.add(button(this, this.W - 110, y + 98, 136, 42, en.max ? 'MAKS +30' : `${t('ui.enhance')} ${en.cost.tips}+${en.cost.parts}P`, () => {
+      } else c.add(text(this, this.W - 110, y + 36, (LM_EN ? "MAX" : 'MAKS'), 16, COLORS.gold));
+      c.add(button(this, this.W - 110, y + 98, 136, 42, en.max ? (LM_EN ? "MAX +30" : 'MAKS +30') : `${t('ui.enhance')} ${en.cost.tips}+${en.cost.parts}P`, () => {
         if (enhance(app.save, slot).ok) reopen();
       }, { size: 12, enabled: !en.max && en.affordable }));
     });
@@ -218,39 +271,39 @@ export class MenuScene extends Phaser.Scene {
     const { c, top } = this.openOverlay(t('menu.dungeon'), 880);
     const now = Date.now();
     const reset = Math.ceil(msToUtcReset(now) / 3600000);
-    c.add(text(this, this.W / 2, top + 64, `Giriş ${DUNGEONS[0]?.energyCost ?? 5} enerji · günlük UTC ~${reset} sa · haftalık Pazartesi 00:00 UTC`, 13, '#d8c9b0', { wrap: 470 }));
+    c.add(text(this, this.W / 2, top + 64, (LM_EN ? `Entry: ${DUNGEONS[0]?.energyCost ?? 5} energy · Daily UTC ~${reset} h · Weekly Mon 00:00 UTC` : `Giriş ${DUNGEONS[0]?.energyCost ?? 5} enerji · günlük UTC ~${reset} sa · haftalık Pazartesi 00:00 UTC`), 13, '#d8c9b0', { wrap: 470 }));
     const go = (id, block) => {
       const r = launchDungeon(this, id, block);
-      if (!r.ok) this.toast(r.reason === 'energy' ? 'Enerji yetersiz.' : 'Dungeon kilitli.');
+      if (!r.ok) this.toast(r.reason === 'energy' ? (LM_EN ? "Not enough energy." : 'Enerji yetersiz.') : (LM_EN ? "Dungeon locked." : 'Dungeon kilitli.'));
     };
     const row = (i, name, open, lockLevel, l1, l2, btnLabel, onGo, extra) => {
       const y = top + 88 + i * 172;
       c.add(panel(this, 36, y, this.W - 72, 160, { fill: 0x3d3447, light: 0x51465d }));
       c.add(text(this, 52, y + 22, name, 20, open ? COLORS.cream : '#9a92a6', { ox: 0 }));
-      c.add(text(this, 52, y + 52, open ? l1 : `L${lockLevel} temizlenince açılır`, 13, open ? '#e9dcc4' : '#ffb35a', { ox: 0, wrap: this.W - 110, align: 'left' }));
+      c.add(text(this, 52, y + 52, open ? l1 : (LM_EN ? `Unlocks after clearing L${lockLevel}` : `L${lockLevel} temizlenince açılır`), 13, open ? '#e9dcc4' : '#ffb35a', { ox: 0, wrap: this.W - 110, align: 'left' }));
       if (open && l2) c.add(text(this, 52, y + 78, l2, 13, '#9ef0ff', { ox: 0, wrap: this.W - 110, align: 'left' }));
       c.add(button(this, extra ? this.W / 2 - 80 : this.W / 2, y + 126, extra ? 200 : 260, 42, open ? btnLabel : t('ui.locked'), onGo, { size: 15, enabled: open }));
       if (extra && open) c.add(button(this, this.W / 2 + 116, y + 126, 160, 42, extra.label, extra.go, { size: 13, enabled: extra.enabled, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 }));
     };
     DUNGEONS.forEach((dg, i) => {
       const d = scaledDungeonReward(app.save, dg.dungeonId, dg.reward);
-      const full = d.fullRewardTips ? `${d.fullRewardTips} bahşiş` : `${d.fullRewardParts} parça`;
-      const rep = d.repeatRewardTips ? `${d.repeatRewardTips} bahşiş` : `${d.repeatRewardParts} parça`;
-      row(i, dg.name, isDungeonUnlocked(app.save, dg), dg.unlockedAfterLevel, `Tam: ${full} · Tekrar: ${rep}${d.firstClearPartsBonus ? ` · İlk: +${d.firstClearPartsBonus} parça` : ''}`,
-        `Bugün kalan tam ödül: ${dungeonFullLeft(app.save, dg)}/2 · 4 dalga + ${dg.finalName}`, `GİR (${dg.energyCost} enerji)`, () => go(dg.dungeonId));
+      const full = d.fullRewardTips ? (LM_EN ? `${d.fullRewardTips} tips` : `${d.fullRewardTips} bahşiş`) : (LM_EN ? `${d.fullRewardParts} parts` : `${d.fullRewardParts} parça`);
+      const rep = d.repeatRewardTips ? (LM_EN ? `${d.repeatRewardTips} tips` : `${d.repeatRewardTips} bahşiş`) : (LM_EN ? `${d.repeatRewardParts} parts` : `${d.repeatRewardParts} parça`);
+      row(i, dg.name, isDungeonUnlocked(app.save, dg), dg.unlockedAfterLevel, (LM_EN ? `Full: ${full} · Repeat: ${rep}${d.firstClearPartsBonus ? (LM_EN ? ` · First: +${d.firstClearPartsBonus} parts` : ` · İlk: +${d.firstClearPartsBonus} parça`) : ''}` : `Tam: ${full} · Tekrar: ${rep}${d.firstClearPartsBonus ? (LM_EN ? ` · First: +${d.firstClearPartsBonus} parts` : ` · İlk: +${d.firstClearPartsBonus} parça`) : ''}`),
+        (LM_EN ? `Full rewards left today: ${dungeonFullLeft(app.save, dg)}/2 · 4 waves + ${dg.finalName}` : `Bugün kalan tam ödül: ${dungeonFullLeft(app.save, dg)}/2 · 4 dalga + ${dg.finalName}`), (LM_EN ? `ENTER (${dg.energyCost} energy)` : `GİR (${dg.energyCost} enerji)`), () => go(dg.dungeonId));
     });
     // Boss Mutfağı
     const bkOpen = !!stageState(app.save, BOSS_KITCHEN.unlockedAfterLevel).cleared;
     const bk = app.save.bossKitchen || {};
     const winsLeft = bk.week === utcWeek(now) ? Math.max(0, 3 - bk.wins) : 3;
     const pool = bossKitchenPool(app.save).map((l) => stageByLevel(l).finalName).join(' → ');
-    row(2, t('ui.bossKitchen'), bkOpen, BOSS_KITCHEN.unlockedAfterLevel, `3 boss art arda: ${pool}`, `Bu hafta tam ödül (2 mühür): ${winsLeft}/3 · ${t('ui.seals')}: ${app.save.bossSeals || 0}`, 'GİR (5 enerji)', () => go('boss_kitchen'));
+    row(2, t('ui.bossKitchen'), bkOpen, BOSS_KITCHEN.unlockedAfterLevel, (LM_EN ? `3 bosses in a row: ${pool}` : `3 boss art arda: ${pool}`), (LM_EN ? `Full rewards this week (2 seals): ${winsLeft}/3 · ${t('ui.seals')}: ${app.save.bossSeals || 0}` : `Bu hafta tam ödül (2 mühür): ${winsLeft}/3 · ${t('ui.seals')}: ${app.save.bossSeals || 0}`), (LM_EN ? "ENTER (5 energy)" : 'GİR (5 enerji)'), () => go('boss_kitchen'));
     // Kazan Kulesi
     const twOpen = !!stageState(app.save, TOWER.unlockedAfterLevel).cleared;
     const nb = towerNextBlock(app.save);
-    row(3, t('ui.tower'), twOpen, TOWER.unlockedAfterLevel, `Sıradaki: ${t('ui.floor')} ${5 * nb + 1}–${5 * nb + 5} · checkpoint ${app.save.tower?.best || 0}. kat`,
-      `Her 5 katta ilk kez bahşiş+parça, her 15. katta +1 mühür · ${100 - Math.min(100, app.save.tower?.best || 0)} kat kaldı (100+ sonsuz)`, `${t('ui.floor')} ${5 * nb + 1}`, () => go('tower', nb),
-      { label: 'Son bloğu tekrarla', go: () => go('tower', nb - 1), enabled: nb > 0 });
+    row(3, t('ui.tower'), twOpen, TOWER.unlockedAfterLevel, (LM_EN ? `Next: ${t('ui.floor')} ${5 * nb + 1}–${5 * nb + 5} · checkpoint floor ${app.save.tower?.best || 0}` : `Sıradaki: ${t('ui.floor')} ${5 * nb + 1}–${5 * nb + 5} · checkpoint ${app.save.tower?.best || 0}. kat`),
+      (LM_EN ? `First clear every 5 floors: tips + parts; every 15th: +1 seal · ${100 - Math.min(100, app.save.tower?.best || 0)} floors left (100+ endless)` : `Her 5 katta ilk kez bahşiş+parça, her 15. katta +1 mühür · ${100 - Math.min(100, app.save.tower?.best || 0)} kat kaldı (100+ sonsuz)`), `${t('ui.floor')} ${5 * nb + 1}`, () => go('tower', nb),
+      { label: (LM_EN ? "Replay last block" : 'Son bloğu tekrarla'), go: () => go('tower', nb - 1), enabled: nb > 0 });
   }
 
   // ---------------- daily / weekly quests (V1.0) ----------------
@@ -260,7 +313,7 @@ export class MenuScene extends Phaser.Scene {
     questList(app.save, now).forEach((q, i) => {
       const y = top + 80 + i * 78 + (q.kind === 'weekly' ? 20 : 0);
       if (i === 0 || (q.kind === 'weekly' && i === 3)) c.add(text(this, 52, y - 12, q.kind === 'daily' ? t('ui.daily') : t('ui.weekly'), 15, COLORS.gold, { ox: 0 }));
-      const rw = q.reward.tips ? `${q.reward.tips} bahşiş` : `${q.reward.parts} parça`;
+      const rw = q.reward.tips ? (LM_EN ? `${q.reward.tips} tips` : `${q.reward.tips} bahşiş`) : (LM_EN ? `${q.reward.parts} parts` : `${q.reward.parts} parça`);
       c.add(text(this, 52, y + 18, `${q.name} (${Math.min(q.progress, q.target)}/${q.target}) · ${rw}`, 15, q.done ? '#8be07a' : COLORS.cream, { ox: 0 }));
       c.add(button(this, this.W - 100, y + 18, 120, 40, q.claimed ? t('ui.claimed') : t('ui.claim'), () => {
         if (claimQuest(app.save, q.id, Date.now()).ok) {
@@ -280,12 +333,17 @@ export class MenuScene extends Phaser.Scene {
   }
 
   toast(msg) {
-    const t = text(this, this.W / 2, this.H - 70, msg, 16, COLORS.cream, { wrap: 460 });
-    this.tweens.add({ targets: t, alpha: 0, delay: 2600, duration: 500, onComplete: () => t.destroy() });
+    const c = this.add.container(this.W / 2, this.H - 170).setDepth(300);
+    const t = text(this, 0, 0, msg, 16, '#ffffff', { wrap: 440 });
+    const g = this.add.graphics();
+    g.fillStyle(COLORS.panelEdge, 0.88);
+    g.fillRoundedRect(-t.width / 2 - 18, -t.height / 2 - 10, t.width + 36, t.height + 20, 18);
+    c.add([g, t]);
+    this.tweens.add({ targets: c, alpha: 0, delay: 2600, duration: 500, onComplete: () => c.destroy() });
   }
 
   refreshTips() {
-    this.tipText.setText(String(app.save.tips));
+    this.tipPill.setValue(app.save.tips);
   }
 
   closeOverlay() {
@@ -300,17 +358,18 @@ export class MenuScene extends Phaser.Scene {
     audio.play('click');
     const c = this.add.container(0, 0).setDepth(100);
     c.add(blocker(this, 0.7));
-    const top = Math.max(20, (this.H - h) / 2);
-    c.add(panel(this, 20, top, this.W - 40, h));
-    c.add(text(this, this.W / 2, top + 34, title, 28, COLORS.gold));
-    c.add(button(this, this.W / 2, top + h - 44, 200, 54, 'KAPAT', () => this.closeOverlay(), { size: 22, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 }));
+    h = Math.min(h, this.H - 70); // room for the round close button under the panel
+    const top = Math.max(16, (this.H - h) / 2 - 22);
+    c.add(panel(this, 16, top + 6, this.W - 32, h - 6, { radius: 24 }));
+    c.add(ribbon(this, this.W / 2, top + 8, Math.min(380, this.W - 120), title));
+    c.add(closeButton(this, this.W / 2, top + h + 4, () => this.closeOverlay()));
     this.overlay = c;
     return { c, top, h };
   }
 
   // ---------------- chapters ----------------
   openChapters() {
-    const { c, top } = this.openOverlay('TARİFLER', 640);
+    const { c, top } = this.openOverlay((LM_EN ? "RECIPES" : 'TARİFLER'), 640);
     CHAPTERS.forEach((ch, i) => {
       const y = top + 80 + i * 210;
       const unlocked = isUnlocked(app.save, ch.index);
@@ -319,10 +378,10 @@ export class MenuScene extends Phaser.Scene {
       c.add(this.add.image(98, y + 64, ch.id === 'menemen' ? 'dish_menemen' : 'dish_fries').setScale(ch.id === 'menemen' ? 3 : 2.6));
       c.add(text(this, 160, y + 30, `${ch.index}. ${ch.name}`, 24, unlocked ? COLORS.cream : '#9a92a6', { ox: 0 }));
       const recipe = Object.entries(ch.recipe).map(([k, n]) => `${n} ${RECIPE_LABELS[k]}`).join(' + ');
-      c.add(text(this, 160, y + 64, `Tarif: ${recipe}`, 15, '#e9dcc4', { ox: 0, wrap: 320 }));
-      c.add(text(this, 160, y + 92, `Boss: ${ch.boss === 'giant_tomato' ? 'Dev Domates' : 'Patates Kral'} · Bahşiş ${ch.baseTip}`, 15, '#e9dcc4', { ox: 0 }));
+      c.add(text(this, 160, y + 64, (LM_EN ? `Recipe: ${recipe}` : `Tarif: ${recipe}`), 15, '#e9dcc4', { ox: 0, wrap: 320 }));
+      c.add(text(this, 160, y + 92, (LM_EN ? `Boss: ${ch.boss === 'giant_tomato' ? (LM_EN ? "Giant Tomato" : 'Dev Domates') : (LM_EN ? "Potato King" : 'Patates Kral')} · Tips ${ch.baseTip}` : `Boss: ${ch.boss === 'giant_tomato' ? (LM_EN ? "Giant Tomato" : 'Dev Domates') : (LM_EN ? "Potato King" : 'Patates Kral')} · Bahşiş ${ch.baseTip}`), 15, '#e9dcc4', { ox: 0 }));
       for (let s = 0; s < 3; s++) c.add(this.add.image(78 + s * 30, y + 120, s < st.stars ? 'star' : 'star_empty').setScale(2));
-      const label = !unlocked ? 'KİLİTLİ' : st.cleared ? 'TEKRAR OYNA' : 'OYNA';
+      const label = !unlocked ? (LM_EN ? "LOCKED" : 'KİLİTLİ') : st.cleared ? (LM_EN ? "PLAY AGAIN" : 'TEKRAR OYNA') : (LM_EN ? "PLAY" : 'OYNA');
       const b = button(this, this.W - 150, y + 150, 200, 50, label, () => {
         if (app.save.activeRun) {
           app.save.activeRun = null; // starting a new order abandons the saved checkpoint (no reward)
@@ -331,32 +390,32 @@ export class MenuScene extends Phaser.Scene {
         this.startRun({ chapterId: ch.id });
       }, { size: 20, enabled: unlocked });
       c.add(b);
-      if (!unlocked) c.add(text(this, 160, y + 150, 'Önceki tarifi bitir', 14, '#ffb35a', { ox: 0 }));
+      if (!unlocked) c.add(text(this, 160, y + 150, (LM_EN ? "Finish previous recipe" : 'Önceki tarifi bitir'), 14, '#ffb35a', { ox: 0 }));
     });
-    if (app.save.activeRun) c.add(text(this, this.W / 2, top + 512, 'Not: Yeni sipariş, kayıtlı dalga noktasını siler.', 14, '#ffb35a'));
+    if (app.save.activeRun) c.add(text(this, this.W / 2, top + 512, (LM_EN ? "Note: A new order deletes the saved wave checkpoint." : 'Not: Yeni sipariş, kayıtlı dalga noktasını siler.'), 14, '#ffb35a'));
   }
 
   // ---------------- upgrades ----------------
   openUpgrades() {
-    const { c, top } = this.openOverlay('GELİŞTİR', 820);
-    const tip = text(this, this.W / 2, top + 66, `Bahşiş: ${app.save.tips}`, 18, COLORS.gold);
+    const { c, top } = this.openOverlay((LM_EN ? "UPGRADE" : 'GELİŞTİR'), 820);
+    const tip = text(this, this.W / 2, top + 66, (LM_EN ? `Tips: ${app.save.tips}` : `Bahşiş: ${app.save.tips}`), 18, COLORS.gold);
     c.add(tip);
     const rows = [];
     const render = () => {
       for (const r of rows) r.destroy(true);
       rows.length = 0;
-      tip.setText(`Bahşiş: ${app.save.tips}`);
+      tip.setText((LM_EN ? `Tips: ${app.save.tips}` : `Bahşiş: ${app.save.tips}`));
       UPGRADES.forEach((u, i) => {
         const y = top + 96 + i * 104;
         const lvl = app.save.upgrades[u.id];
         const row = this.add.container(0, 0);
         row.add(panel(this, 40, y, this.W - 80, 92, { fill: 0x3d3447, light: 0x51465d }));
-        row.add(text(this, 58, y + 22, `${u.name}  Sv ${lvl}/${MAX_UPGRADE_LEVEL}`, 19, COLORS.cream, { ox: 0 }));
+        row.add(text(this, 58, y + 22, (LM_EN ? `${u.name}  Lv ${lvl}/${MAX_UPGRADE_LEVEL}` : `${u.name}  Sv ${lvl}/${MAX_UPGRADE_LEVEL}`), 19, COLORS.cream, { ox: 0 }));
         const cur = u.fmt(upgradeValue(app.save, u.id));
         const next = lvl < MAX_UPGRADE_LEVEL ? u.fmt(u.values[lvl]) : null;
-        row.add(text(this, 58, y + 52, next ? `${cur}  →  ${next}` : `${cur}  (MAKS)`, 15, '#e9dcc4', { ox: 0, wrap: 300 }));
+        row.add(text(this, 58, y + 52, next ? `${cur}  →  ${next}` : (LM_EN ? `${cur}  (MAX)` : `${cur}  (MAKS)`), 15, '#e9dcc4', { ox: 0, wrap: 300 }));
         const cost = upgradeCost(app.save, u.id);
-        const b = button(this, this.W - 110, y + 46, 120, 52, cost == null ? 'MAKS' : `${cost}`, () => {
+        const b = button(this, this.W - 110, y + 46, 120, 52, cost == null ? (LM_EN ? "MAX" : 'MAKS') : `${cost}`, () => {
           const r = purchaseUpgrade(app.save, u.id);
           if (r.ok) {
             app.persist(); // atomic: check -> subtract -> level -> save
@@ -372,14 +431,15 @@ export class MenuScene extends Phaser.Scene {
       });
     };
     render();
-    c.add(text(this, this.W / 2, top + 730, 'Kalıcı geliştirmeler her koşuda geçerlidir.', 14, '#d8c9b0'));
+    c.add(text(this, this.W / 2, top + 730, (LM_EN ? "Permanent upgrades apply to every run." : 'Kalıcı geliştirmeler her koşuda geçerlidir.'), 14, '#d8c9b0'));
   }
 
   // ---------------- shop (future integration only) ----------------
   openShop() {
     const { c, top } = this.openOverlay(t('menu.shop'), 700);
     const live = purchaseService.isAvailable();
-    c.add(text(this, this.W / 2, top + 76, live ? 'Satın almalar Google Play üzerinden.' : 'Mağaza yalnız Android (Google Play) sürümünde çalışır.\nBu sürümde fiyat ve satın alma gösterilmez.', 15, COLORS.cream, { wrap: 440 }));
+    c.add(text(this, this.W / 2, top + 76, live ? (LM_EN ? "Purchases through Google Play." : 'Satın almalar Google Play üzerinden.') : (LM_EN ? `Shop only works in the Android (Google Play) version.
+Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Google Play) sürümünde çalışır.\nBu sürümde fiyat ve satın alma gösterilmez.'), 15, COLORS.cream, { wrap: 440 }));
     purchaseService.listProducts().then((list) => {
       if (!this.overlay || this.overlay !== c) return;
       list.forEach((p, i) => {
@@ -388,21 +448,21 @@ export class MenuScene extends Phaser.Scene {
         c.add(panel(this, 40, y, this.W - 80, 84, { fill: 0x3d3447, light: 0x51465d }));
         c.add(text(this, 58, y + 24, p.name, 19, COLORS.cream, { ox: 0 }));
         c.add(text(this, 58, y + 54, p.desc, 13, '#e9dcc4', { ox: 0, wrap: 300 }));
-        c.add(button(this, this.W - 110, y + 42, 130, 48, owned ? 'SAHİPSİN' : live && p.available && p.price ? p.price : 'KAPALI', async () => {
+        c.add(button(this, this.W - 110, y + 42, 130, 48, owned ? (LM_EN ? "OWNED" : 'SAHİPSİN') : live && p.available && p.price ? p.price : (LM_EN ? "OFF" : 'KAPALI'), async () => {
           const r = applyPurchase(app.save, await purchaseService.purchase(p.id)); // one grant per purchase token
           if (r.ok) {
             app.persist();
             this.refreshTips();
             this.openShop();
-          } else this.toast('Satın alma tamamlanmadı; hiçbir şey verilmedi.');
+          } else this.toast((LM_EN ? "Purchase incomplete; nothing granted." : 'Satın alma tamamlanmadı; hiçbir şey verilmedi.'));
         }, { size: 15, enabled: live && p.available && !owned }));
       });
-      c.add(button(this, this.W / 2, top + 130 + list.length * 96 + 20, 300, 46, 'SATIN ALIMLARI GERİ YÜKLE', async () => {
+      c.add(button(this, this.W / 2, top + 130 + list.length * 96 + 20, 300, 46, (LM_EN ? "RESTORE PURCHASES" : 'SATIN ALIMLARI GERİ YÜKLE'), async () => {
         const res = await purchaseService.restore();
-        if (res.status !== 'ok') return this.toast('Geri yükleme yalnız Android sürümünde.');
+        if (res.status !== 'ok') return this.toast((LM_EN ? "Restore is only available on Android." : 'Geri yükleme yalnız Android sürümünde.'));
         const d = restorePurchases(app.save, res.owned); // refunded / revoked items drop out
         app.persist();
-        this.toast(`Geri yüklendi: ${d.added.length} · kaldırılan: ${d.removed.length}`);
+        this.toast((LM_EN ? `Restored: ${d.added.length} · Removed: ${d.removed.length}` : `Geri yüklendi: ${d.added.length} · kaldırılan: ${d.removed.length}`));
       }, { size: 15, enabled: live }));
     });
   }
@@ -413,11 +473,11 @@ export class MenuScene extends Phaser.Scene {
     const { c, top } = this.openOverlay(t('menu.settings'), 780);
     const s = app.save.settings;
     const items = [
-      ['sound', 'Ses', (v) => (v ? 'AÇIK' : 'KAPALI')],
-      ['music', 'Müzik', (v) => (v ? 'AÇIK' : 'KAPALI')],
-      ['vibration', 'Titreşim', (v) => (v ? 'AÇIK' : 'KAPALI')],
-      ['lowMotion', 'Düşük hareket', (v) => (v ? 'AÇIK' : 'KAPALI')],
-      ['animSpeed', 'Animasyon hızı', (v) => `${v}x`],
+      ['sound', (LM_EN ? "Sound" : 'Ses'), (v) => (v ? (LM_EN ? "ON" : 'AÇIK') : (LM_EN ? "OFF" : 'KAPALI'))],
+      ['music', (LM_EN ? "Music" : 'Müzik'), (v) => (v ? (LM_EN ? "ON" : 'AÇIK') : (LM_EN ? "OFF" : 'KAPALI'))],
+      ['vibration', (LM_EN ? "Vibration" : 'Titreşim'), (v) => (v ? (LM_EN ? "ON" : 'AÇIK') : (LM_EN ? "OFF" : 'KAPALI'))],
+      ['lowMotion', (LM_EN ? "Reduced motion" : 'Düşük hareket'), (v) => (v ? (LM_EN ? "ON" : 'AÇIK') : (LM_EN ? "OFF" : 'KAPALI'))],
+      ['animSpeed', (LM_EN ? "Animation speed" : 'Animasyon hızı'), (v) => `${v}x`],
       ['language', 'Dil / Language', (v) => (v === 'en' ? 'English' : 'Türkçe')],
     ];
     items.forEach(([k, label, fmt], i) => {
@@ -428,7 +488,7 @@ export class MenuScene extends Phaser.Scene {
         app.setSetting(k, v);
         if (k === 'language') {
           setLanguage(v);
-          this.scene.restart();
+          location.reload(); // V1.1: tables pick their language once at load
           return;
         }
         b.setLabel(fmt(v));
@@ -437,22 +497,24 @@ export class MenuScene extends Phaser.Scene {
       c.add(b);
     });
     const y = top + 100 + items.length * 76;
-    c.add(button(this, this.W / 2, y + 10, 300, 52, 'EĞİTİMİ TEKRARLA', () => {
+    c.add(button(this, this.W / 2, y + 10, 300, 52, (LM_EN ? "REPLAY TUTORIAL" : 'EĞİTİMİ TEKRARLA'), () => {
       app.save.tutorialDone = false;
       app.persist();
-      this.toast('Eğitim bir sonraki Menemen koşusunda gösterilecek.');
+      this.toast((LM_EN ? "Tutorial will appear in your next Menemen run." : 'Eğitim bir sonraki Menemen koşusunda gösterilecek.'));
     }, { size: 18, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 }));
     let confirm = false;
-    const reset = button(this, this.W / 2, y + 76, 300, 52, 'KAYDI SIFIRLA', () => {
+    const reset = button(this, this.W / 2, y + 76, 300, 52, (LM_EN ? "RESET SAVE" : 'KAYDI SIFIRLA'), () => {
       if (!confirm) {
         confirm = true;
-        reset.setLabel('EMİN MİSİN? DOKUN');
+        reset.setLabel((LM_EN ? "ARE YOU SURE? TAP" : 'EMİN MİSİN? DOKUN'));
         return;
       }
       app.resetAll();
-      this.scene.restart();
+      app.save.settings.language = LM_LANG; // a reset keeps the chosen language
+      app.persist();
+      location.reload();
     }, { size: 18, fill: 0xb5341f, dark: 0x7a1f12, light: 0xe8582f });
     c.add(reset);
-    c.add(text(this, this.W / 2, y + 128, 'Kayıt bu tarayıcıda (localStorage) tutulur.', 13, '#d8c9b0'));
+    c.add(text(this, this.W / 2, y + 128, (LM_EN ? "Your save is stored locally on this device." : 'Kayıt bu tarayıcıda (localStorage) tutulur.'), 13, '#d8c9b0'));
   }
 }

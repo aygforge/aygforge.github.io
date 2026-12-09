@@ -1,8 +1,8 @@
 {
   "name": "kepce-ustasi",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Kepçe Ustası V1.0 — Ayg Forge portrait HTML5 oyunu",
+  "description": "Kepçe Ustası / Ladle Master V1.2 — Ayg Forge portrait HTML5 oyunu",
   "type": "module",
   "scripts": {
     "assets": "node tools/gen-assets.mjs",
@@ -18,7 +18,8 @@
     "@capacitor/android": "8.6.3",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",
-    "@fontsource/pixelify-sans": "5.3.0",
+    "@capacitor/haptics": "8.0.2",
+    "@fontsource/fredoka": "5.3.1",
     "matter-js": "0.20.0",
     "phaser": "3.90.0"
   },

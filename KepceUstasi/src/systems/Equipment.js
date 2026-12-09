@@ -4,6 +4,7 @@
 //  weapon: her N. GERÇEK normal atış +1 (kendi sayacı)   ladle: fiziksel ağız +%3 / +%6 (gerçek çarpıştırıcı)
 //  apron : maks can +1 / +2                               pan  : her N. tekil öldürme -> sonraki salvoya 1 bonus yağ (proc etmez)
 import { ECONOMY04 } from '../data/stages.js';
+import { LM_EN } from '../lang.js';
 
 export const EQUIP = ECONOMY04.equipment;
 // V1.0: Epic (after L35) and Legendary (after L70) on top of the unchanged Common/Uncommon/Rare.
@@ -29,20 +30,20 @@ export const EFFECTS = {
   pan: { common: null, uncommon: 7, rare: 5, epic: 4, legendary: 3 },
 };
 export const EFFECT_TEXT = {
-  weapon: { common: 'Temel', uncommon: 'Her 6. gerçek normal atış +1 hasar', rare: 'Her 4. gerçek normal atış +1 hasar' },
-  ladle: { common: 'Temel', uncommon: 'Kepçe ağzı +%3 (fiziksel)', rare: 'Kepçe ağzı +%6 (fiziksel)' },
-  apron: { common: 'Temel', uncommon: 'Maks can +1', rare: 'Maks can +2' },
-  pan: { common: 'Temel', uncommon: 'Her 7. öldürme: sonraki salvoya +1 bonus yağ', rare: 'Her 5. öldürme: sonraki salvoya +1 bonus yağ' },
+  weapon: { common: (LM_EN ? "Base" : 'Temel'), uncommon: (LM_EN ? "Every 6th real normal shot +1 damage" : 'Her 6. gerçek normal atış +1 hasar'), rare: (LM_EN ? "Every 4th real normal shot +1 damage" : 'Her 4. gerçek normal atış +1 hasar') },
+  ladle: { common: (LM_EN ? "Base" : 'Temel'), uncommon: (LM_EN ? "Ladle mouth +3% (physical)" : 'Kepçe ağzı +%3 (fiziksel)'), rare: (LM_EN ? "Ladle mouth +6% (physical)" : 'Kepçe ağzı +%6 (fiziksel)') },
+  apron: { common: (LM_EN ? "Base" : 'Temel'), uncommon: (LM_EN ? "Max HP +1" : 'Maks can +1'), rare: (LM_EN ? "Max HP +2" : 'Maks can +2') },
+  pan: { common: (LM_EN ? "Base" : 'Temel'), uncommon: (LM_EN ? "Every 7th kill: +1 bonus oil next volley" : 'Her 7. öldürme: sonraki salvoya +1 bonus yağ'), rare: (LM_EN ? "Every 5th kill: +1 bonus oil next volley" : 'Her 5. öldürme: sonraki salvoya +1 bonus yağ') },
 };
-Object.assign(EFFECT_TEXT.weapon, { epic: 'Normal yağ taban hasarı +1 · her 4. atış +1', legendary: 'Normal yağ taban hasarı +2 · her 4. atış +1' });
-Object.assign(EFFECT_TEXT.ladle, { epic: 'Kepçe ağzı +%9 (fiziksel)', legendary: 'Kepçe ağzı +%12 (fiziksel)' });
-Object.assign(EFFECT_TEXT.apron, { epic: 'Maks can +3', legendary: 'Maks can +4' });
-Object.assign(EFFECT_TEXT.pan, { epic: 'Her 4. öldürme: +1 bonus yağ', legendary: 'Her 3. öldürme: +1 bonus yağ' });
+Object.assign(EFFECT_TEXT.weapon, { epic: (LM_EN ? "Normal oil base damage +1 · every 4th shot +1" : 'Normal yağ taban hasarı +1 · her 4. atış +1'), legendary: (LM_EN ? "Normal oil base damage +2 · every 4th shot +1" : 'Normal yağ taban hasarı +2 · her 4. atış +1') });
+Object.assign(EFFECT_TEXT.ladle, { epic: (LM_EN ? "Ladle mouth +9% (physical)" : 'Kepçe ağzı +%9 (fiziksel)'), legendary: (LM_EN ? "Ladle mouth +12% (physical)" : 'Kepçe ağzı +%12 (fiziksel)') });
+Object.assign(EFFECT_TEXT.apron, { epic: (LM_EN ? "Max HP +3" : 'Maks can +3'), legendary: (LM_EN ? "Max HP +4" : 'Maks can +4') });
+Object.assign(EFFECT_TEXT.pan, { epic: (LM_EN ? "Every 4th kill: +1 bonus oil" : 'Her 4. öldürme: +1 bonus yağ'), legendary: (LM_EN ? "Every 3rd kill: +1 bonus oil" : 'Her 3. öldürme: +1 bonus yağ') });
 export const ENHANCE_TEXT = {
-  weapon: (l) => `+${Math.floor(l / 5)} normal yağ hasarı (her 5 seviye)`,
-  ladle: (l) => `+${Math.floor(l / 10)} kepçe kapasitesi (her 10 seviye, en çok 15)`,
-  apron: (l) => `+${Math.floor(l / 10)} maks can (her 10 seviye)`,
-  pan: (l) => `bonus sıklığı -${Math.floor(l / 15)} öldürme (her 15 seviye, en az 2)`,
+  weapon: (l) => (LM_EN ? `+${Math.floor(l / 5)} normal oil damage (every 5 levels)` : `+${Math.floor(l / 5)} normal yağ hasarı (her 5 seviye)`),
+  ladle: (l) => (LM_EN ? `+${Math.floor(l / 10)} ladle capacity (every 10 levels, max 15)` : `+${Math.floor(l / 10)} kepçe kapasitesi (her 10 seviye, en çok 15)`),
+  apron: (l) => (LM_EN ? `+${Math.floor(l / 10)} max HP (every 10 levels)` : `+${Math.floor(l / 10)} maks can (her 10 seviye)`),
+  pan: (l) => (LM_EN ? `Bonus interval -${Math.floor(l / 15)} kills (every 15 levels, min 2)` : `bonus sıklığı -${Math.floor(l / 15)} öldürme (her 15 seviye, en az 2)`),
 };
 
 export const defaultEquipment = () => Object.fromEntries(EQUIP.slots.map((s) => [s, 'common']));

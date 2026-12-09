@@ -3,6 +3,7 @@
 // üretilir ve ödüller runId başına bir kez uygulanır. Haftalık sıfırlama: Pazartesi 00:00 UTC; günlük: 00:00 UTC.
 import { ENEMIES } from '../data/content.js';
 import { V1 } from '../data/v1/v1Adapter.js';
+import { LM_EN } from '../lang.js';
 
 export const RUN_COST = 5;
 const utcDay = (now) => new Date(now).toISOString().slice(0, 10);
@@ -36,7 +37,7 @@ export function scaledDungeonReward(save, dungeonId, def) {
 }
 
 // ---------------------------------------------------------------- Boss Mutfağı
-export const BOSS_KITCHEN = { id: 'boss_kitchen', name: 'Boss Mutfağı', unlockedAfterLevel: 25, weeklyFull: 3, sealsPerWin: 2 };
+export const BOSS_KITCHEN = { id: 'boss_kitchen', name: (LM_EN ? "Boss Kitchen" : 'Boss Mutfağı'), unlockedAfterLevel: 25, weeklyFull: 3, sealsPerWin: 2 };
 
 // The 3 hardest chapter bosses the player has already beaten (repeats when fewer than 3 are beaten).
 export function bossKitchenPool(save) {
@@ -67,7 +68,7 @@ export function buildBossKitchen(levels, stageByLevel) {
 }
 
 // ---------------------------------------------------------------- Sonsuz Kazan Kulesi
-export const TOWER = { id: 'tower', name: 'Kazan Kulesi', unlockedAfterLevel: 35, floorsPerBlock: 5, floors: 100 };
+export const TOWER = { id: 'tower', name: (LM_EN ? "Cauldron Tower" : 'Kazan Kulesi'), unlockedAfterLevel: 35, floorsPerBlock: 5, floors: 100 };
 const LEGACY_ENEMIES = { 1: ['tomato', 'pepper', 'egg'], 2: ['potato', 'armored_potato', 'salt'], 3: ['mushroom', 'mushroom_guard', 'onion'] };
 const LEGACY_BOOST = 1.7; // Alpha 0.1–0.3 base HP table is on a smaller scale than the V1 data
 export function towerChapterOf(block) {
@@ -100,11 +101,11 @@ export function buildTowerBlock(block) {
     finalType = `tower_elite_${block}`;
     const base = ENEMIES[ids[0]];
     const { name, boss, recipe, ...rest } = base;
-    ENEMIES[finalType] = { ...rest, id: finalType, name: `Kule Bekçisi ${5 * block + 5}`, hp: Math.round(22 * (1 + 0.25 * block)), shield: Math.min(8, Math.floor(block / 3)),
+    ENEMIES[finalType] = { ...rest, id: finalType, name: (LM_EN ? `Tower Guardian ${5 * block + 5}` : `Kule Bekçisi ${5 * block + 5}`), hp: Math.round(22 * (1 + 0.25 * block)), shield: Math.min(8, Math.floor(block / 3)),
       boss: true, elite: true, recipe: null, sprite: base.sprite || ids[0], retreatX: 0.62, tint: 0xc8b0ff };
   }
   return {
-    id: `T_tower:${block}`, isDungeon: true, dungeonId: 'tower', towerBlock: block, name: `${TOWER.name} · Kat ${5 * block + 1}–${5 * block + 5}`,
+    id: `T_tower:${block}`, isDungeon: true, dungeonId: 'tower', towerBlock: block, name: (LM_EN ? `${TOWER.name} · Floor ${5 * block + 1}–${5 * block + 5}` : `${TOWER.name} · Kat ${5 * block + 1}–${5 * block + 5}`),
     index: ci, chapterId: ch ? ch.id : ['menemen', 'fries', 'omelet'][ci - 1], tags: ids, recipe: {}, boss: finalType, finals: [finalType],
     finalName: ENEMIES[finalType].name, baseTip: 0, bigOilRate: 0.1, dish: ch ? `dish_${ch.id}` : 'dish_omelet', energyCost: RUN_COST,
     unlockedAfterLevel: TOWER.unlockedAfterLevel, skillWaves: [1, 2, 3, 4], reward: TOWER, theme: 0xd8c8ff,
@@ -161,14 +162,14 @@ export function applyTowerResult(save, block, victory) {
 // ---------------------------------------------------------------- daily / weekly quests
 export const QUESTS = {
   daily: [
-    { id: 'd_runs', name: '3 koşu tamamla', metric: 'runs', target: 3, reward: { tips: 60 } },
-    { id: 'd_cook', name: '10 düşman pişir', metric: 'kills', target: 10, reward: { parts: 4 } },
-    { id: 'd_dungeon', name: '1 dungeon kazan', metric: 'dungeonWins', target: 1, reward: { tips: 80 } },
+    { id: 'd_runs', name: (LM_EN ? "Complete 3 runs" : '3 koşu tamamla'), metric: 'runs', target: 3, reward: { tips: 60 } },
+    { id: 'd_cook', name: (LM_EN ? "Cook 10 enemies" : '10 düşman pişir'), metric: 'kills', target: 10, reward: { parts: 4 } },
+    { id: 'd_dungeon', name: (LM_EN ? "Win 1 dungeon" : '1 dungeon kazan'), metric: 'dungeonWins', target: 1, reward: { tips: 80 } },
   ],
   weekly: [
-    { id: 'w_boss', name: 'Boss Mutfağı kazan', metric: 'bossKitchenWins', target: 1, reward: { tips: 400 } },
-    { id: 'w_tower', name: 'Kulede 2 blok geç', metric: 'towerBlocks', target: 2, reward: { parts: 20 } },
-    { id: 'w_runs', name: '10 koşu tamamla', metric: 'runs', target: 10, reward: { tips: 500 } },
+    { id: 'w_boss', name: (LM_EN ? "Win Boss Kitchen" : 'Boss Mutfağı kazan'), metric: 'bossKitchenWins', target: 1, reward: { tips: 400 } },
+    { id: 'w_tower', name: (LM_EN ? "Clear 2 tower blocks" : 'Kulede 2 blok geç'), metric: 'towerBlocks', target: 2, reward: { parts: 20 } },
+    { id: 'w_runs', name: (LM_EN ? "Complete 10 runs" : '10 koşu tamamla'), metric: 'runs', target: 10, reward: { tips: 500 } },
   ],
 };
 export function questState(save, now) {

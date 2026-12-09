@@ -5,13 +5,54 @@ import { BootScene } from './scenes/BootScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { app } from './game/AppState.js';
+import { FONT_NAME } from './ui/widgets.js';
+
+// Size settles once (fullscreen / system bars). Two equal reads 120 ms apart, at most ~900 ms.
+async function stableSize(el) {
+  let last = '';
+  for (let i = 0; i < 8; i++) {
+    const cur = `${el.clientWidth}x${el.clientHeight}`;
+    if (cur === last) return;
+    last = cur;
+    await new Promise((r) => setTimeout(r, 120));
+  }
+}
+
+// V1.2: if the screen's aspect changes later (rotation back, bars shown/hidden, split screen), resize the game to
+// fill it again. The menu rebuilds at once; a running level keeps its layout and the new size applies on the
+// next scene start (never restarts a run).
+function watchResize(game, frame) {
+  let timer = null;
+  const apply = () => {
+    const H = gameHeightFor(frame.clientWidth, frame.clientHeight);
+    if (Math.abs(H - game.scale.height) < 4) return;
+    const active = game.scene.getScenes(true)[0];
+    if (active && active.scene.key === 'Game' && !active.ended) {
+      game.__pendingHeight = H;
+      return;
+    }
+    game.scale.setGameSize(GAME_W, H);
+    if (active) active.scene.restart();
+  };
+  const onResize = () => {
+    clearTimeout(timer);
+    timer = setTimeout(apply, 200);
+  };
+  window.addEventListener('resize', onResize);
+  game.events.on('pendingResize', () => {
+    if (game.__pendingHeight) {
+      game.scale.setGameSize(GAME_W, game.__pendingHeight);
+      game.__pendingHeight = null;
+    }
+  });
+}
 
 export async function bootGame({ registerServiceWorker = false } = {}) {
   try {
     await Promise.race([
       Promise.all([
-        document.fonts.load('20px "Pixelify Sans"', 'Kepçe Ustası ğüşıöçİĞÜŞÖÇ'),
-        document.fonts.load('bold 20px "Pixelify Sans"', 'Kepçe Ustası ğüşıöçİĞÜŞÖÇ'),
+        document.fonts.load(`20px ${FONT_NAME}`, 'Kepçe Ustası ğüşıöçİĞÜŞÖÇ'),
+        document.fonts.load(`bold 20px ${FONT_NAME}`, 'Kepçe Ustası ğüşıöçİĞÜŞÖÇ'),
       ]),
       new Promise((r) => setTimeout(r, 2500)),
     ]);
@@ -19,6 +60,7 @@ export async function bootGame({ registerServiceWorker = false } = {}) {
     /* fall back to monospace */
   }
   const frame = document.getElementById('frame');
+  await stableSize(frame); // Android: wait until the system bars are gone and the WebView has its final size
   const H = gameHeightFor(frame.clientWidth, frame.clientHeight);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -36,6 +78,7 @@ export async function bootGame({ registerServiceWorker = false } = {}) {
     scene: [BootScene, MenuScene, GameScene],
   });
   document.getElementById('boot')?.remove();
+  watchResize(game, frame);
   if (app.dev) window.__KEPCE__ = { game, app };
   if (registerServiceWorker && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const reg = () => navigator.serviceWorker.register('./sw.js').catch(() => {});

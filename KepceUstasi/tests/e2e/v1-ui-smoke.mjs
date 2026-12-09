@@ -16,7 +16,7 @@ const srv = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js')
 await new Promise((r) => setTimeout(r, 2500));
 const browser = await chromium.launch();
 let fails = 0;
-for (const [w, h] of [[360, 640], [390, 844]]) {
+for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -50,6 +50,9 @@ for (const [w, h] of [[360, 640], [390, 844]]) {
   await page.waitForFunction(() => window.__KEPCE__?.controller, null, { timeout: 20000 });
   await page.waitForTimeout(3500);
   await page.screenshot({ path: join(OUT, `${w}x${h}-battle-L31.png`) });
+  await page.evaluate(() => { const c = window.__KEPCE__.controller; c.run.chef.hp = 0; c.finish(false); });
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: join(OUT, `${w}x${h}-result.png`) });
   const st = await page.evaluate(() => ({ phase: window.__KEPCE__.controller.phase, enemies: window.__KEPCE__.controller.run.enemies.length, energy: window.__KEPCE__.app.save.energy.value }));
   const ok = errors.length === 0 && st.enemies > 0;
   if (!ok) fails++;

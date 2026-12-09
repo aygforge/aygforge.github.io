@@ -1,4 +1,4 @@
-# Kepçe Ustası V1.0 — Yayın rehberi
+# Kepçe Ustası / Ladle Master V1.2 — Yayın rehberi
 
 ## Web / itch.io
 ```bash
@@ -6,12 +6,12 @@ npm ci
 npm test            # 127 birim testi
 npm run build       # dist/ (çevrimdışı çalışır, service worker dahil)
 ```
-`KepceUstasi_V1.0_web_dist.zip` = `dist/` içeriği; itch.io'ya "HTML" proje olarak yüklenir (`index.html` kökte). Web'de reklam ve satın alma **kapalıdır**; sahte ödül verilmez.
+`KepceUstasi_V1.2_web_dist.zip` = `dist/` içeriği; itch.io'ya "HTML" proje olarak yüklenir (`index.html` kökte). Web'de reklam ve satın alma **kapalıdır**; sahte ödül verilmez.
 
 ## Android (Capacitor 8)
-- Paket ID (**geçici öneri**): `com.aygforge.kepceustasi` — `capacitor.config.json` ve `android/app/build.gradle` (`applicationId`). Play'e ilk yüklemeden ÖNCE kesinleştirin; sonradan değişmez.
+- Paket ID: **`com.aygforge.ladlemaster`** (V1.1 Play paketinizle aynı). versionCode **3**, versionName **1.2** (`android/app/build.gradle`). Debug derlemesi `.debug` ekiyle ayrı kurulur.
 - compileSdk / targetSdk **36**, minSdk 24, yalnız portrait, geri tuşu = duraklat / menü kapat.
-- Bu teslimde derlendi ve doğrulandı (aapt2): `app-debug.apk` (debug imzalı, cihaza kurulabilir) ve `app-release.aab` (**imzasız** — Play'e yüklenemez, yalnız derlemenin çalıştığını gösterir).
+- Bu teslimde derlendi ve doğrulandı (aapt2): `app-debug.apk` (debug imzalı, cihaza kurulabilir) ve `app-release.aab` (**imzasız**). V1.1'i imzaladığınız **aynı upload anahtarıyla** imzalayın (aşağıda) — farklı anahtarla Play güncellemeyi kabul etmez.
 
 ```bash
 npm run build && npx cap sync android
@@ -34,6 +34,10 @@ keyPassword=...
 `android/app/build.gradle` içine `signingConfigs { release { ... } }` ekleyip `buildTypes.release.signingConfig signingConfigs.release` bağlayın, sonra:
 ```bash
 ./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
+```
+Ya da hazır imzasız AAB'yi doğrudan imzalayın (V1.1 anahtarınızla; takma adı kendi keystore'unuzdaki ad):
+```bash
+jarsigner -keystore <v1.1-keystore>.jks -signedjar LadleMaster_V1.2_SIGNED.aab KepceUstasi_V1.2_release_UNSIGNED.aab <alias>
 ```
 Play App Signing'i açın; `versionCode`'u her yüklemede artırın.
 

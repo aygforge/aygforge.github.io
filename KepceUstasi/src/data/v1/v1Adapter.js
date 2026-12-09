@@ -4,7 +4,10 @@
 // - Normal HP = round(e.hp * h) BİR KEZ; final/boss HP, kalkan ve kabuk ölçeklenmez.
 // - trait -> gerçek mekanik bayrakları (EnemyDirector / CombatResolver uygular).
 import data from './v1_compact_content.json' with { type: 'json' };
-import { ENEMIES } from '../content.js';
+import { ENEMIES, RECIPE_LABELS } from '../content.js';
+import { LM_EN } from '../../lang.js';
+import { patchEN } from '../langPatch.js';
+patchEN(data, 'v1/v1_compact_content.json');
 
 export const V1 = data;
 export const RUN_COST = data.energy; // 5
@@ -16,12 +19,17 @@ export const INGREDIENT_LABELS = {
   rice: 'Pirinç', turmeric: 'Zerdeçal', spice: 'Baharat',
 };
 const ENEMY_NAMES = {
-  spiral: 'Spiral Makarna', garlic: 'Sarımsak', broccoli: 'Brokoli Kalkan', dough: 'Hamur Topu', olive: 'Kaçak Zeytin',
-  cheese: 'Peynir Dilimi', noodle: 'Koşucu Noodle', chili: 'Acı Biber', soy: 'Soya Şişesi', carrot: 'Havuç',
-  eggplant: 'Zırhlı Patlıcan', leek: 'Pırasa', glazed_tomato: 'Sırlı Domates', pastry: 'Kat Yufka', spinach: 'Ispanak',
-  sesame: 'Susam', wrap: 'Lavaş', pickle: 'Turşu', sauce: 'Sos Şişesi', rice: 'Pirinç', turmeric: 'Zerdeçal',
-  spice: 'Baharat Kavanozu', royal_tomato: 'Kraliyet Domatesi', royal_mushroom: 'Kraliyet Mantarı', royal_noodle: 'Kraliyet Noodle',
+  spiral: (LM_EN ? "Spiral Pasta" : 'Spiral Makarna'), garlic: (LM_EN ? "Garlic" : 'Sarımsak'), broccoli: (LM_EN ? "Broccoli Shield" : 'Brokoli Kalkan'), dough: (LM_EN ? "Dough Ball" : 'Hamur Topu'), olive: (LM_EN ? "Runaway Olive" : 'Kaçak Zeytin'),
+  cheese: (LM_EN ? "Cheese Slice" : 'Peynir Dilimi'), noodle: (LM_EN ? "Runner Noodle" : 'Koşucu Noodle'), chili: (LM_EN ? "Hot Pepper" : 'Acı Biber'), soy: (LM_EN ? "Soy Bottle" : 'Soya Şişesi'), carrot: (LM_EN ? "Carrot" : 'Havuç'),
+  eggplant: (LM_EN ? "Armored Eggplant" : 'Zırhlı Patlıcan'), leek: (LM_EN ? "Leek" : 'Pırasa'), glazed_tomato: (LM_EN ? "Glazed Tomato" : 'Sırlı Domates'), pastry: (LM_EN ? "Layered Pastry" : 'Kat Yufka'), spinach: (LM_EN ? "Spinach" : 'Ispanak'),
+  sesame: (LM_EN ? "Sesame" : 'Susam'), wrap: (LM_EN ? "Flatbread" : 'Lavaş'), pickle: (LM_EN ? "Pickle" : 'Turşu'), sauce: (LM_EN ? "Sauce Bottle" : 'Sos Şişesi'), rice: (LM_EN ? "Rice" : 'Pirinç'), turmeric: (LM_EN ? "Turmeric" : 'Zerdeçal'),
+  spice: (LM_EN ? "Spice Jar" : 'Baharat Kavanozu'), royal_tomato: (LM_EN ? "Royal Tomato" : 'Kraliyet Domatesi'), royal_mushroom: (LM_EN ? "Royal Mushroom" : 'Kraliyet Mantarı'), royal_noodle: (LM_EN ? "Royal Noodle" : 'Kraliyet Noodle'),
 };
+// V1.1: chapter 4–12 ingredient names for recipe labels (V1.0 left them out of RECIPE_LABELS)
+Object.assign(RECIPE_LABELS, LM_EN
+  ? { spiral: 'Spiral Pasta', garlic: 'Garlic', broccoli: 'Broccoli', dough: 'Dough', olive: 'Olive', cheese: 'Cheese', noodle: 'Noodles', chili: 'Chili', soy: 'Soy Sauce', carrot: 'Carrot', eggplant: 'Eggplant', leek: 'Leek', pastry: 'Pastry', spinach: 'Spinach', sesame: 'Sesame', wrap: 'Flatbread', pickle: 'Pickle', sauce: 'Sauce', rice: 'Rice', turmeric: 'Turmeric', spice: 'Spices' }
+  : { spiral: 'Spiral Makarna', garlic: 'Sarımsak', broccoli: 'Brokoli', dough: 'Hamur', olive: 'Zeytin', cheese: 'Peynir', noodle: 'Noodle', chili: 'Acı Biber', soy: 'Soya Sosu', carrot: 'Havuç', eggplant: 'Patlıcan', leek: 'Pırasa', pastry: 'Yufka', spinach: 'Ispanak', sesame: 'Susam', wrap: 'Lavaş', pickle: 'Turşu', sauce: 'Sos', rice: 'Pirinç', turmeric: 'Zerdeçal', spice: 'Baharat' });
+
 export const CHAPTER_THEME = {
   4: 0xffe0b0, 5: 0xffd0a8, 6: 0xffb0a0, 7: 0xd8e8b0, 8: 0xe0d0ff, 9: 0xfff0c0, 10: 0xf0d8b8, 11: 0xffe08a, 12: 0xffd8f0,
 };
@@ -77,7 +85,7 @@ for (const ch of data.ch) {
       ...traitFlags(e),
     };
     if (e.trait === 'split_once_on_death') {
-      ENEMIES[`${e.id}_mini`] = { id: `${e.id}_mini`, name: `Küçük ${ENEMY_NAMES[e.id]}`, hp: 2, shield: 0, move: 'one', recipe: null, speed: 1, contactDamage: 1, sprite: e.id, scale: 0.7, splitChild: true };
+      ENEMIES[`${e.id}_mini`] = { id: `${e.id}_mini`, name: (LM_EN ? `Little ${ENEMY_NAMES[e.id]}` : `Küçük ${ENEMY_NAMES[e.id]}`), hp: 2, shield: 0, move: 'one', recipe: null, speed: 1, contactDamage: 1, sprite: e.id, scale: 0.7, splitChild: true };
     }
   }
   const b = ch.b;
@@ -108,7 +116,7 @@ function finals(st, ch) {
     const type = `final_L${st.l}_${k + 1}`;
     const { name, boss, recipe, ...rest } = base; // keeps move / trait flags / shell (a mushroom_guard elite still shields)
     ENEMIES[type] = {
-      ...rest, id: type, name: `Elit ${base.name}`, hp, shield, boss: true, elite: true, recipe: base.recipe,
+      ...rest, id: type, name: (LM_EN ? `Elite ${base.name}` : `Elit ${base.name}`), hp, shield, boss: true, elite: true, recipe: base.recipe,
       sprite: base.sprite || base.id, retreatX: 0.62, tint: list.length > 1 ? [0xffd0a0, 0xa0d8ff, 0xc8ffb0][k] : 0xffe9a0,
     };
     return type;
@@ -146,7 +154,7 @@ export function buildV1Stages() {
 
 export const V1_CHAPTERS = [
   { i: 1, id: 'menemen', n: 'Menemen', boss: 'giant_tomato' },
-  { i: 2, id: 'fries', n: 'Patates Kızartması', boss: 'potato_king' },
-  { i: 3, id: 'omelet', n: 'Mantarlı Omlet', boss: 'giant_mushroom' },
+  { i: 2, id: 'fries', n: (LM_EN ? "French Fries" : 'Patates Kızartması'), boss: 'potato_king' },
+  { i: 3, id: 'omelet', n: (LM_EN ? "Mushroom Omelet" : 'Mantarlı Omlet'), boss: 'giant_mushroom' },
   ...data.ch.map((c) => ({ i: c.i, id: c.id, n: c.n, boss: c.b.id, enemies: c.e.map((e) => (e.trait?.startsWith('existing') ? e.id : e.id)) })),
 ];

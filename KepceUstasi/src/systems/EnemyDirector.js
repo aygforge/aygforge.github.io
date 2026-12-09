@@ -3,6 +3,7 @@
 import { ENEMIES, FIELD, CHAPTERS, ABILITY_VALUES } from '../data/content.js';
 import { findChapter } from '../data/stages.js';
 import { resolveReflect } from './CombatResolver.js';
+import { LM_EN } from '../lang.js';
 
 export const BOSS_FREEZE_EVERY = 3; // a boss can be frozen at most once per 3 of its own actions
 
@@ -182,23 +183,23 @@ function bossPhases(run, e, def, events) {
     const ev = { type: 'bossPhase', id: e.id, kind: p.kind, at: p.at };
     if (p.kind === 'summon') {
       const minions = summonNear(run, e, p.type, p.count);
-      events.push({ type: 'summon', id: e.id, minions, label: `${def.name}: ${minions.length} yardımcı çağırdı!` });
+      events.push({ type: 'summon', id: e.id, minions, label: (LM_EN ? `${def.name}: summoned ${minions.length} minions!` : `${def.name}: ${minions.length} yardımcı çağırdı!`) });
     } else if (p.kind === 'shield') {
       e.shield += p.amount;
       e.maxShield = Math.max(e.maxShield, e.shield);
       if (p.speed) e.altFrom = e.moveOpp;
-      ev.label = `${def.name}: +${p.amount} kalkan${p.speed ? ' ve hızlandı' : ''}`;
+      ev.label = (LM_EN ? `${def.name}: +${p.amount} shield${p.speed ? (LM_EN ? " and sped up" : ' ve hızlandı') : ''}` : `${def.name}: +${p.amount} kalkan${p.speed ? (LM_EN ? " and sped up" : ' ve hızlandı') : ''}`);
     } else if (p.kind === 'shell') {
       e.shell = (e.shell || 0) + p.amount;
       e.maxShell = Math.max(e.maxShell || 0, e.shell);
-      ev.label = `${def.name}: +${p.amount} kabuk`;
+      ev.label = (LM_EN ? `${def.name}: +${p.amount} shell` : `${def.name}: +${p.amount} kabuk`);
     } else if (p.kind === 'speed') {
       e.altFrom = e.moveOpp;
-      ev.label = `${def.name} HIZLANDI!`;
+      ev.label = (LM_EN ? `${def.name} SPED UP!` : `${def.name} HIZLANDI!`);
     } else if (p.kind === 'breakShieldSpeed') {
       e.shield = 0;
       e.altFrom = e.moveOpp;
-      ev.label = `${def.name}: kalkanını kırdı, hızlandı!`;
+      ev.label = (LM_EN ? `${def.name}: broke its shield and sped up!` : `${def.name}: kalkanını kırdı, hızlandı!`);
     } else if (p.kind === 'buffAllies') {
       const allies = living(run).filter((o) => o.id !== e.id && !o.boss).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x) || a.id - b.id).slice(0, 2);
       for (const t of allies.length ? allies : [e]) {
@@ -206,10 +207,10 @@ function bossPhases(run, e, def, events) {
         t.maxShield = Math.max(t.maxShield, t.shield);
         events.push({ type: 'shieldGranted', id: e.id, targetId: t.id, amount: p.amount, shield: t.shield, boss: true });
       }
-      ev.label = `${def.name}: baharat kalkanı`;
+      ev.label = (LM_EN ? `${def.name}: spice shield` : `${def.name}: baharat kalkanı`);
     } else if (p.kind === 'freezeCap') {
       e.freezeEvery = 3; // from now on Soğuk Sos can make it skip at most once per 3 of its actions
-      ev.label = `${def.name}: buz direnci`;
+      ev.label = (LM_EN ? `${def.name}: freeze resistance` : `${def.name}: buz direnci`);
     }
     events.push(ev);
   });
@@ -268,7 +269,7 @@ function giantMushroomPhase(run, e, def, events) {
     minions.push({ ...m });
   }
   events.push({ type: 'phase', id: e.id });
-  events.push({ type: 'summon', id: e.id, minions, label: 'Koca Mantar iki mantar çağırdı!' });
+  events.push({ type: 'summon', id: e.id, minions, label: (LM_EN ? "Giant Mushroom summoned two mushrooms!" : 'Koca Mantar iki mantar çağırdı!') });
 }
 
 // Support pulses happen after every move of the phase (before contact). At most ONE guard shield event per phase.
