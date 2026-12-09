@@ -495,6 +495,16 @@ Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Go
         audio.play('click');
       }, { size: 20 });
       c.add(b);
+      if (k === 'vibration') {
+        // V1.2.1: one strong test pulse + what the phone reports (helps when a device setting blocks it)
+        c.add(button(this, this.W - 262, y, 96, 44, LM_EN ? 'TEST' : 'DENE', async () => {
+          const r = await lifecycle.test();
+          if (!r.native) this.toast(LM_EN ? 'Vibration works in the Android app.' : 'Titreşim Android uygulamasında çalışır.');
+          else if (r.info && !r.info.hasVibrator) this.toast(LM_EN ? 'This device reports no vibration motor.' : 'Bu cihaz titreşim motoru bildirmiyor.');
+          else if (!r.result?.ok) this.toast(LM_EN ? `Vibration was refused (${r.result?.reason || 'system'}).` : `Titreşim reddedildi (${r.result?.reason || 'sistem'}).`);
+          else this.toast(LM_EN ? 'Vibration sent. If you felt nothing, check the phone\'s vibration / Do Not Disturb settings.' : 'Titreşim gönderildi. Hissetmediysen telefonun titreşim / Rahatsız Etmeyin ayarlarına bak.');
+        }, { size: 15, skin: 'blue' }));
+      }
     });
     const y = top + 100 + items.length * 76;
     c.add(button(this, this.W / 2, y + 10, 300, 52, (LM_EN ? "REPLAY TUTORIAL" : 'EĞİTİMİ TEKRARLA'), () => {

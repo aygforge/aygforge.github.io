@@ -1,6 +1,13 @@
 // Lifecycle — arka plan/ön plan, Android geri tuşu (native: @capacitor/app backButton; tarayıcıda history), titreşim.
 import { App } from '@capacitor/app';
-import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { Haptics } from '@capacitor/haptics';
+import { registerPlugin } from '@capacitor/core';
+
+// V1.2.1: own Android plugin (MainActivity) — vibration tagged as media/game so phones do not drop it.
+const GameHaptics = registerPlugin('GameHaptics');
+const native = () => !!globalThis.Capacitor?.isNativePlatform?.();
+const hasGameHaptics = () => native() && !!globalThis.Capacitor?.isPluginAvailable?.('GameHaptics');
+const PULSE = { light: [28, 110], medium: [42, 180], heavy: [70, 255] };
 export class Lifecycle {
   constructor() {
     this.handlers = { hidden: new Set(), back: new Set() };
@@ -32,34 +39,33 @@ export class Lifecycle {
     this.handlers[kind].add(fn);
     return () => this.handlers[kind].delete(fn);
   }
-  vibrate(ms) {
-    if (!this.vibration) return;
-    if (globalThis.Capacitor?.isNativePlatform?.()) {
-      Haptics.vibrate({ duration: ms }).catch(() => {}); // native vibrator (WebView navigator.vibrate is unreliable)
-      return;
-    }
+  vibrate(ms, amplitude = -1) {
+    if (!this.vibration) return Promise.resolve({ ok: false, reason: 'off' });
+    if (hasGameHaptics()) return GameHaptics.vibrate({ duration: Math.max(20, ms), amplitude }).catch(() => ({ ok: false }));
+    if (native()) return Haptics.vibrate({ duration: Math.max(20, ms) }).then(() => ({ ok: true }), () => ({ ok: false }));
     try {
-      navigator.vibrate?.(ms);
+      return Promise.resolve({ ok: !!navigator.vibrate?.(ms) });
     } catch {
-      /* not supported */
+      return Promise.resolve({ ok: false });
     }
   }
-  // V1.2 short haptic ticks: 'light' every shot, 'medium' on a kill, 'heavy' for boss moments / big hits.
+  // short game ticks: 'light' every shot, 'medium' on a kill / big hit, 'heavy' for boss moments
   tap(kind = 'light') {
     if (!this.vibration) return;
     const now = performance.now();
-    if (kind === 'light' && now - (this.lastTap || 0) < 45) return; // never a continuous buzz
+    if (now - (this.lastTap || 0) < (kind === 'light' ? 70 : 30)) return; // never a continuous buzz
     this.lastTap = now;
-    if (globalThis.Capacitor?.isNativePlatform?.()) {
-      const style = kind === 'heavy' ? ImpactStyle.Heavy : kind === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light;
-      Haptics.impact({ style }).catch(() => {});
-      return;
-    }
-    try {
-      navigator.vibrate?.(kind === 'heavy' ? 40 : kind === 'medium' ? 22 : 10);
-    } catch {
-      /* not supported */
-    }
+    const [ms, amp] = PULSE[kind] || PULSE.light;
+    this.vibrate(ms, amp);
+  }
+  // Settings test button: what the device says + one strong pulse
+  async test() {
+    const info = hasGameHaptics() ? await GameHaptics.info().catch(() => null) : null;
+    const was = this.vibration;
+    this.vibration = true;
+    const r = await this.vibrate(250, 255);
+    this.vibration = was;
+    return { native: native(), plugin: hasGameHaptics(), info, result: r };
   }
 }
 

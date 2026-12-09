@@ -59,6 +59,11 @@ export class GameScene extends Phaser.Scene {
     this.pauseOverlay = null;
     this.rewardApplied = false;
     this.ended = false;
+    // V1.2 fix: Phaser keeps this scene's Clock/Tween state across restarts. A run left from the pause menu
+    // (save & exit / abandon) used to come back with a paused clock -> no delayed acks -> frozen volley.
+    this.time.paused = false;
+    this.time.timeScale = 1;
+    this.tweens.resumeAll();
 
     const snapshot = this.startData.snapshot || null;
     const chapterId = snapshot ? snapshot.chapterId : this.startData.chapterId || 'menemen';
@@ -424,7 +429,7 @@ export class GameScene extends Phaser.Scene {
 
   tryTap() {
     if (this.overlay || this.pauseOverlay) return;
-    if (this.controller.tap()) lifecycle.vibrate(15);
+    if (this.controller.tap()) lifecycle.vibrate(20, 90);
   }
 
   // ======================================================== update loop
@@ -909,7 +914,7 @@ export class GameScene extends Phaser.Scene {
         }
         if (ev.hpLoss > 0) {
           audio.play('hurt');
-          lifecycle.vibrate(60);
+          lifecycle.vibrate(90, 255);
           this.chef.setTintFill(0xff4040);
           this.time.delayedCall(90, () => this.chef.clearTint());
           if (!this.lowMotion) this.shake(this.chef, 5);
@@ -1093,6 +1098,8 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
   saveAndQuit() {
     // the last consistent wave checkpoint is already persisted (checkpoint event)
     this.ended = true;
+    this.time.paused = false; // never leave the clock paused behind us
+    this.tweens.resumeAll();
     this.scene.start('Menu');
   }
 
