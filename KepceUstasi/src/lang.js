@@ -1,7 +1,7 @@
 // Dil seçimi (V1.1): içerik tabloları kurulmadan ÖNCE, doğrulanmış kayıt zarfından okunur. Değişince sayfa yeniden
 // yüklenir; böylece veri tablolarındaki TR/EN metinler (LM_EN ? en : tr) tek kez ve tutarlı seçilir.
 // Node (testler) / bozuk kayıt: Türkçe.
-export const APP_VERSION = 'V1.2.1';
+export const APP_VERSION = 'V1.3';
 export const LM_LANG = (() => {
   try {
     for (const k of ['kepceUstasi.save.v1', 'kepceUstasi.save.v1.bak']) {
@@ -19,7 +19,10 @@ export const LM_LANG = (() => {
   } catch {
     /* no storage */
   }
-  return 'tr';
+  // V1.3: first launch (no save yet) follows the device language; the language picker confirms it
+  const nav = (globalThis.navigator?.languages?.[0] || globalThis.navigator?.language || '').toLowerCase();
+  if (typeof document === 'undefined') return 'tr'; // tests / node
+  return nav.startsWith('tr') ? 'tr' : 'en';
 })();
 export const LM_EN = LM_LANG === 'en';
 export const GAME_NAME = LM_EN ? 'Ladle Master' : 'Kepçe Ustası';

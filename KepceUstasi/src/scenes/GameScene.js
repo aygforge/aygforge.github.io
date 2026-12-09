@@ -69,7 +69,8 @@ export class GameScene extends Phaser.Scene {
     const chapterId = snapshot ? snapshot.chapterId : this.startData.chapterId || 'menemen';
     this.chapter = findChapter(chapterId) || CHAPTERS[0];
     this.dishKey = this.chapter.dish || (this.chapter.id === 'fries' ? 'dish_fries' : 'dish_menemen');
-    this.tutorial = !app.save.tutorialDone && (this.chapter.id === 'menemen' || this.chapter.level === 1);
+    this.tutorial = !app.save.tutorialDone && !this.chapter.isDungeon;
+    this.coachSeen = new Set(); // V1.3 first-run coach marks shown in this run
 
     this.buildBattle();
     this.buildPot();
@@ -378,12 +379,14 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'catch':
         this.playCatch(e);
+        if (this.tutorial) this.coachStep('ammo');
         break;
       case 'volley':
         this.playVolley(e);
         break;
       case 'enemyAction':
         this.playEnemyAction(e);
+        if (this.tutorial) this.coachStep('enemies');
         break;
       case 'contact':
         this.playContact(e);
@@ -418,13 +421,104 @@ export class GameScene extends Phaser.Scene {
   onPhase(phase) {
     this.refreshShuffleButton();
     const swing = phase === PHASE.SWING_WAIT;
-    if (swing && this.tutorial && this.controller.run.turn <= 2) {
-      this.hint.setText((LM_EN ? "TAP when the ladle is above the balls!" : 'Kepçe topçukların üstündeyken DOKUN!'));
-      this.hint.setAlpha(1);
-    } else if (!swing) {
-      this.hint.setAlpha(0);
-    }
+    this.hint.setAlpha(0);
+    if (this.tutorial) this.coachPhase(phase);
     if (swing) audio.play('swing', { volume: 0.25 });
+  }
+
+  // ======================================================== V1.3 first-run tutorial (coach marks)
+  // Short, non-blocking tips that point at the real thing: the pot, the swinging ladle (a tapping hand follows it),
+  // the ammo row under the chef, the approaching enemies and the card choice. Each tip shows once per run.
+  coachPhase(phase) {
+    if (phase === PHASE.SWING_WAIT) {
+      const turn = this.controller.run.turn;
+      if (turn === 1) this.coachStep('pot');
+      else if (turn === 2) this.coachStep('aim');
+    } else if (phase === PHASE.CLAW_DROP) this.clearCoach('pot', 'aim');
+  }
+
+  coachStep(id) {
+    if (this.coachSeen.has(id) || this.ended) return;
+    this.coachSeen.add(id);
+    const L = this.L;
+    const potTop = L.railY - 34;
+    const potMidY = (L.railY + L.stove.top) / 2;
+    const chefAmmo = { x: this.chefPos.x, y: this.chefPos.y + 50 };
+    const T = {
+      pot: [LM_EN ? 'This pot is full of oil balls.\nThe ladle swings left and right.' : 'Tencerede yağ topçukları var.\nKepçe sağa sola sallanır.', L.W / 2, potTop - 70, 'down', null, true, true],
+      aim: [LM_EN ? 'Tap when the ladle is over a big pile —\nmore balls = more shots!' : 'Kepçe kalabalık topçukların üstündeyken\ndokun: daha çok topçuk = daha çok atış!', L.W / 2, potTop - 70, 'down', null, true, false],
+      ammo: [LM_EN ? 'Each caught ball = 1 shot.\nThe chef fires by himself! Gold = big hit.' : 'Yakalanan her topçuk = 1 atış.\nŞef kendisi ateş eder! Altın = güçlü atış.', Math.min(L.W - 170, chefAmmo.x + 170), chefAmmo.y + 92, 'up', chefAmmo, false, false],
+      enemies: [LM_EN ? 'Enemies step closer every turn.\nCook them before they reach you!' : 'Düşmanlar her tur bir adım yaklaşır.\nŞefe ulaşmadan pişir!', L.W / 2 + 40, L.battle.bottom - 92, 'up', null, false, false],
+    }[id];
+    if (!T) return;
+    const [msg, x, y, dir, target, hand, ring] = T;
+    this.clearCoach();
+    const c = this.add.container(0, 0).setDepth(95);
+    const tx = text(this, x, y, msg, 17, '#2a1a3e', { stroke: '#ffffff', strokeThickness: 0, lineSpacing: 4, shadow: false });
+    const w = tx.width + 34;
+    const h = tx.height + 24;
+    const g = this.add.graphics();
+    g.fillStyle(0x1d1530, 1);
+    g.fillRoundedRect(x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6, 18);
+    g.fillStyle(0xfff4dc, 1);
+    g.fillRoundedRect(x - w / 2, y - h / 2, w, h, 16);
+    const ax = target ? Math.max(x - w / 2 + 24, Math.min(x + w / 2 - 24, target.x)) : x;
+    g.fillStyle(0x1d1530, 1);
+    if (dir === 'down') g.fillTriangle(ax - 14, y + h / 2, ax + 14, y + h / 2, ax, y + h / 2 + 18);
+    else g.fillTriangle(ax - 14, y - h / 2, ax + 14, y - h / 2, ax, y - h / 2 - 18);
+    g.fillStyle(0xfff4dc, 1);
+    if (dir === 'down') g.fillTriangle(ax - 10, y + h / 2 - 1, ax + 10, y + h / 2 - 1, ax, y + h / 2 + 13);
+    else g.fillTriangle(ax - 10, y - h / 2 + 1, ax + 10, y - h / 2 + 1, ax, y - h / 2 - 13);
+    c.add([g, tx]);
+    if (ring) {
+      // pulsing frame around the whole pot area
+      const r = this.add.graphics();
+      r.lineStyle(5, 0xffd84a, 1);
+      r.strokeRoundedRect(L.pot.x - 26, L.railY - 22, L.W - 2 * (L.pot.x - 26), L.stove.top - L.railY + 34, 22);
+      c.add(r);
+      this.tweens.add({ targets: r, alpha: 0.25, duration: 520, yoyo: true, repeat: -1 });
+    }
+    if (target) {
+      const dot = this.add.circle(target.x, target.y, 26).setStrokeStyle(4, 0xffd84a);
+      c.add(dot);
+      this.tweens.add({ targets: dot, scale: 1.25, alpha: 0.4, duration: 600, yoyo: true, repeat: -1 });
+    }
+    if (hand) {
+      // a hand that follows the ladle and taps
+      this.coachHand = this.add.image(0, 0, 'ic_hand').setScale(4).setDepth(96).setOrigin(0.4, 0);
+      const tapTxt = text(this, 0, 0, LM_EN ? 'TAP!' : 'DOKUN!', 22, '#ffd84a');
+      tapTxt.setDepth(96);
+      this.coachTapTxt = tapTxt;
+      this.coachHandT = 0;
+    }
+    if (!this.lowMotion) this.tweens.add({ targets: c, y: dir === 'down' ? 6 : -6, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.coachUI = c;
+    this.coachId = id;
+    if (!hand) this.time.delayedCall(id === 'ammo' ? 4200 : 3600, () => this.clearCoach(id));
+  }
+
+  clearCoach(...ids) {
+    if (ids.length && !ids.includes(this.coachId)) return;
+    this.coachUI?.destroy(true);
+    this.coachUI = null;
+    this.coachHand?.destroy();
+    this.coachHand = null;
+    this.coachTapTxt?.destroy();
+    this.coachTapTxt = null;
+    this.coachId = null;
+  }
+
+  // keeps the tutorial hand on the swinging ladle (called from update)
+  updateCoachHand(delta) {
+    if (!this.coachHand) return;
+    const pose = this.controller.pot.ladlePose;
+    if (!pose) return;
+    this.coachHandT += delta;
+    const press = Math.abs(Math.sin(this.coachHandT / 260)) * 14;
+    const x = this.L.pot.x + pose.x;
+    const y = this.L.pot.y + pose.y + 40 + press;
+    this.coachHand.setPosition(x, y);
+    this.coachTapTxt.setPosition(x + 58, y + 24);
   }
 
   tryTap() {
@@ -439,6 +533,7 @@ export class GameScene extends Phaser.Scene {
     if (this.controller.run.abilities.pot_shuffle) this.refreshShuffleButton();
     this.syncBalls();
     this.drawLadle(time);
+    this.updateCoachHand(delta);
   }
 
   syncBalls() {
@@ -529,7 +624,9 @@ export class GameScene extends Phaser.Scene {
     } else if (e.wave === 1 && this.chapter.identity) {
       // short level intro: title, rule label, recipe target (1.6 s, then the run starts)
       const goal = Object.entries(this.chapter.recipe).map(([k, n]) => `${n} ${RECIPE_LABELS[k]}`).join(' · ');
-      this.flash((LM_EN ? `L${this.chapter.level} · ${this.chapter.identity.subtitle}\n${this.chapter.identity.label} · ${this.chapter.waves.length} waves\nTarget: ${goal}` : `L${this.chapter.level} · ${this.chapter.identity.subtitle}\n${this.chapter.identity.label} · ${this.chapter.waves.length} dalga\nHedef: ${goal}`), 1600 / sp);
+      const idn = this.chapter.identity;
+      const rule = [idn.label, `${this.chapter.waves.length} ${LM_EN ? 'waves' : 'dalga'}`].filter(Boolean).join(' · '); // L31+ have no rule label
+      this.flash(`L${this.chapter.level} · ${idn.subtitle}\n${rule}\n${LM_EN ? 'Target' : 'Hedef'}: ${goal}`, 1600 / sp);
     } else {
       this.flash(`${t('ui.wave')} ${e.wave}/${this.chapter.waves.length}`, 800 / sp);
     }
@@ -1011,7 +1108,7 @@ export class GameScene extends Phaser.Scene {
       }
     }, { size: 15, enabled: adService.isAvailable() && !e.rerollAvailable && !this.controller.run.adRerollUsed }));
     this.overlay = c;
-    if (this.tutorial && e.choice === 1) c.add(text(this, L.W / 2, by + 104, (LM_EN ? "Tip: Catching cards physically change the ladle." : 'İpucu: Yakalama kartları kepçeyi fiziksel olarak değiştirir.'), 13, COLORS.gold, { wrap: 460 }));
+    if (this.tutorial && e.choice === 1) c.add(text(this, L.W / 2, by + 108, LM_EN ? 'Pick ONE card — it powers you up until this run ends.\nCatching cards change the ladle itself.' : 'BİR kart seç — bu koşu bitene kadar seni güçlendirir.\nYakalama kartları kepçenin kendisini değiştirir.', 15, COLORS.gold, { wrap: 470, lineSpacing: 4 }));
   }
 
   // Tencereyi Karıştır button: only exists with the card, only usable while the ladle swings, once per wave.
@@ -1147,6 +1244,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
   }
 
   onResult(e) {
+    this.clearCoach();
     if (!e.victory && !this.rewardApplied && !e.run.revived && !this.continueOffered && adService.isAvailable()) {
       this.continueOffered = true;
       return this.offerContinue(e);

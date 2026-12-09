@@ -1,0 +1,43 @@
+// V1.3 ilk açılış testi: cihaz diline göre önerilen dil, dil seçimi (gerçek tıklama) ve L1 eğitim ipuçları (tencere, mühimmat, düşman, nişan).
+// Kullanım: npm run build && node tests/e2e/first-run-smoke.mjs reports/v1/screens en-US   (veya tr-TR)
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const ROOT = new URL('../..', import.meta.url).pathname;
+const OUT = process.argv[2];
+const LOC = process.argv[3] || 'en-US';
+const srv = spawn(process.execPath, [ROOT + '/node_modules/vite/bin/vite.js', 'preview', '--port', '4188', '--strictPort'], { cwd: ROOT, stdio: 'pipe' });
+await new Promise((r) => setTimeout(r, 2500));
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, locale: LOC });
+const p = await ctx.newPage();
+const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+await p.goto('http://localhost:4188/?dev=1');
+await p.waitForFunction(() => window.__KEPCE__?.menu); await p.waitForTimeout(800);
+await p.screenshot({ path: `${OUT}/t0_picker_${LOC}.png` });
+// pick the pre-selected language by clicking its button (real input)
+const cur = await p.evaluate(() => window.__KEPCE__.app.save.settings.language);
+await p.mouse.click(206, cur === 'en' ? 915 / 2 - 20 - 235 + 190 + 124 : 915 / 2 - 20 - 235 + 190);
+await p.waitForTimeout(1500);
+await p.waitForFunction(() => window.__KEPCE__?.menu);
+console.log('chosen', await p.evaluate(() => [window.__KEPCE__.app.save.settings.language, window.__KEPCE__.app.save.settings.languageChosen, document.title]));
+await p.evaluate(() => window.__KEPCE__.menu.playLevel(1));
+await p.waitForFunction(() => window.__KEPCE__?.controller?.phase === 'SWING_WAIT', null, { timeout: 15000 });
+await p.waitForTimeout(700);
+await p.screenshot({ path: `${OUT}/t1_pot.png` });
+await p.mouse.click(206, 760);
+await p.waitForFunction(() => window.__KEPCE__.controller.phase === 'VOLLEY', null, { timeout: 15000 });
+await p.waitForTimeout(500);
+await p.screenshot({ path: `${OUT}/t2_ammo.png` });
+await p.waitForFunction(() => window.__KEPCE__.controller.phase === 'ENEMY_ACTION', null, { timeout: 15000 }).catch(() => {});
+await p.waitForTimeout(400);
+await p.screenshot({ path: `${OUT}/t3_enemies.png` });
+await p.waitForFunction(() => window.__KEPCE__.controller.phase === 'SWING_WAIT', null, { timeout: 15000 });
+await p.waitForTimeout(600);
+await p.screenshot({ path: `${OUT}/t4_aim.png` });
+const seen = await p.evaluate(() => [...window.__KEPCE__.scene.coachSeen]);
+const ok = errs.length === 0 && ['pot', 'ammo', 'enemies', 'aim'].every((k) => seen.includes(k));
+console.log(`${ok ? 'PASS' : 'FAIL'} first run (${LOC}): coach ${seen.join(',')}${errs.length ? ' errors: ' + errs[0] : ''}`);
+process.exitCode = ok ? 0 : 1;
+await b.close(); srv.kill();

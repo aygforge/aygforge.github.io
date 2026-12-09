@@ -141,7 +141,9 @@ export class MenuScene extends Phaser.Scene {
       this.toast(app.notice);
       app.notice = null;
     }
-    this.offBack = lifecycle.on('back', () => this.closeOverlay());
+    // V1.3: the language is chosen once, right at the start (pre-selected from the phone's language)
+    if (!app.save.settings.languageChosen) this.openLanguagePicker(true);
+    this.offBack = lifecycle.on('back', () => (this.overlay?.locked ? null : this.closeOverlay()));
     this.events.once('shutdown', () => this.offBack?.());
     if (app.dev) window.__KEPCE__.menu = this;
   }
@@ -304,6 +306,36 @@ export class MenuScene extends Phaser.Scene {
     row(3, t('ui.tower'), twOpen, TOWER.unlockedAfterLevel, (LM_EN ? `Next: ${t('ui.floor')} ${5 * nb + 1}–${5 * nb + 5} · checkpoint floor ${app.save.tower?.best || 0}` : `Sıradaki: ${t('ui.floor')} ${5 * nb + 1}–${5 * nb + 5} · checkpoint ${app.save.tower?.best || 0}. kat`),
       (LM_EN ? `First clear every 5 floors: tips + parts; every 15th: +1 seal · ${100 - Math.min(100, app.save.tower?.best || 0)} floors left (100+ endless)` : `Her 5 katta ilk kez bahşiş+parça, her 15. katta +1 mühür · ${100 - Math.min(100, app.save.tower?.best || 0)} kat kaldı (100+ sonsuz)`), `${t('ui.floor')} ${5 * nb + 1}`, () => go('tower', nb),
       { label: (LM_EN ? "Replay last block" : 'Son bloğu tekrarla'), go: () => go('tower', nb - 1), enabled: nb > 0 });
+  }
+
+  // ---------------- language picker (V1.3) ----------------
+  openLanguagePicker(first = false) {
+    this.closeOverlay();
+    const c = this.add.container(0, 0).setDepth(150);
+    c.add(blocker(this, 0.82));
+    const h = 470;
+    const top = (this.H - h) / 2 - 20;
+    c.add(panel(this, 36, top, this.W - 72, h, { radius: 26 }));
+    c.add(ribbon(this, this.W / 2, top + 2, 340, 'Dil · Language'));
+    c.add(text(this, this.W / 2, top + 76, 'Oyun dilini seç\nChoose your language', 19, '#ffffff', { lineSpacing: 6 }));
+    const cur = app.save.settings.language || LM_LANG;
+    const pick = (lang) => {
+      audio.play('click');
+      app.save.settings.language = lang;
+      app.save.settings.languageChosen = true;
+      app.persist();
+      setLanguage(lang);
+      if (lang !== LM_LANG) location.reload(); // content tables pick their language once at load
+      else this.closeOverlay();
+    };
+    [['tr', 'flag_tr', 'TÜRKÇE'], ['en', 'flag_en', 'ENGLISH']].forEach(([lang, flag, label], i) => {
+      const y = top + 190 + i * 124;
+      c.add(button(this, this.W / 2, y, 340, 96, label, () => pick(lang), { size: 30, skin: lang === cur ? 'green' : 'blue' }));
+      c.add(this.add.image(this.W / 2 - 128, y - 2, flag).setScale(2.6));
+    });
+    if (!first) c.add(closeButton(this, this.W / 2, top + h + 4, () => this.closeOverlay()));
+    c.locked = first;
+    this.overlay = c;
   }
 
   // ---------------- daily / weekly quests (V1.0) ----------------
@@ -484,13 +516,9 @@ Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Go
       const y = top + 100 + i * 76;
       c.add(text(this, 60, y, label, 21, COLORS.cream, { ox: 0 }));
       const b = button(this, this.W - 130, y, 160, 54, fmt(s[k]), () => {
-        const v = k === 'animSpeed' ? (s[k] === 1 ? 2 : 1) : k === 'language' ? (s[k] === 'en' ? 'tr' : 'en') : !s[k];
+        if (k === 'language') return this.openLanguagePicker(false); // V1.3: same picker as first launch
+        const v = k === 'animSpeed' ? (s[k] === 1 ? 2 : 1) : !s[k];
         app.setSetting(k, v);
-        if (k === 'language') {
-          setLanguage(v);
-          location.reload(); // V1.1: tables pick their language once at load
-          return;
-        }
         b.setLabel(fmt(v));
         audio.play('click');
       }, { size: 20 });

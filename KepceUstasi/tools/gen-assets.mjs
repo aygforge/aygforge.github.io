@@ -317,6 +317,34 @@ function v1Assets() {
 
 
 // ---------------------------------------------------------------- V1.2 UI icons (16×16, original)
+function flags() {
+  // Türkiye: red field, white crescent + star
+  const tr = new Px(24, 16);
+  tr.rect(0, 0, 24, 16, '#e30a17');
+  tr.ball(9, 8, 4.6, 4.6, '#ffffff', '#ffffff', '#ffffff');
+  tr.ball(10.4, 8, 3.7, 3.7, '#e30a17', '#e30a17', '#e30a17');
+  for (const [x, y] of [[15, 8], [14, 7], [16, 7], [14, 9], [16, 9], [15, 6], [15, 10], [13, 8], [17, 8]]) tr.set(x, y, '#ffffff');
+  tr.outline('#1d1530');
+  tr.save('ui/flag_tr.png');
+  // United Kingdom (simplified pixel Union Flag)
+  const uk = new Px(24, 16);
+  uk.rect(0, 0, 24, 16, '#012169');
+  for (let i = 0; i < 24; i++) {
+    const y = Math.round((i * 15) / 23);
+    for (const d of [-1, 0, 1]) {
+      uk.set(i, y + d, '#ffffff');
+      uk.set(i, 15 - y + d, '#ffffff');
+    }
+    uk.set(i, y, '#c8102e');
+    uk.set(i, 15 - y, '#c8102e');
+  }
+  uk.rect(9, 0, 6, 16, '#ffffff');
+  uk.rect(0, 5, 24, 6, '#ffffff');
+  uk.rect(10, 0, 4, 16, '#c8102e');
+  uk.rect(0, 6, 24, 4, '#c8102e');
+  uk.outline('#1d1530');
+  uk.save('ui/flag_en.png');
+}
 function uiIcons() {
   const I = (name, draw) => {
     const p = new Px(16, 16);
@@ -397,6 +425,16 @@ function uiIcons() {
     p.rect(6, 5, 4, 6, '#ffd84a');
     p.hline(5, 10, 5, '#ffd84a');
     p.set(7, 7, '#b08010');
+  });
+  I('hand', (p) => {
+    // pointing hand (tutorial): finger up, white glove
+    p.rect(6, 0, 3, 7, '#ffffff');
+    p.rect(3, 6, 10, 7, '#ffffff');
+    p.rect(9, 5, 3, 3, '#ffffff');
+    p.rect(12, 7, 2, 4, '#ffffff');
+    p.rect(3, 13, 9, 2, '#d0c8e0');
+    p.vline(6, 0, 6, '#d0c8e0');
+    p.hline(4, 12, 9, '#d0c8e0');
   });
   I('play', (p) => {
     for (let x = 0; x < 9; x++) p.vline(4 + x, 2 + Math.round(x * 0.66), 13 - Math.round(x * 0.66), '#ffffff');
@@ -1021,6 +1059,7 @@ mushroomSprite('bosses/giant_mushroom.png', 34, 36, '#c8553d', '#e8826a', '#8e34
 omeletDish();
 v1Assets();
 uiIcons();
+flags();
 oils();
 catIcons();
 pan();

@@ -1,5 +1,5 @@
 // Kepçe Ustası offline cache (auto-generated)
-const CACHE = 'kepce-ustasi-mxft7p5t';
+const CACHE = 'kepce-ustasi-mxg0ntax';
 const FILES = [
  "./",
  "./assets/audio/boss_warn.wav",
@@ -77,8 +77,8 @@ const FILES = [
  "./assets/fredoka-latin-ext-600-normal-GoyidTAB.woff2",
  "./assets/fredoka-latin-ext-700-normal--a2O67AJ.woff2",
  "./assets/fredoka-latin-ext-700-normal-DBnuyHy7.woff",
+ "./assets/index-BgtmZCiV.js",
  "./assets/index-DkjXgiN0.css",
- "./assets/index-cVQoKa3p.js",
  "./assets/kitchen/battle_bg.png",
  "./assets/kitchen/bubble.png",
  "./assets/kitchen/counter.png",
@@ -113,11 +113,14 @@ const FILES = [
  "./assets/ui/cat_pan.png",
  "./assets/ui/coin.png",
  "./assets/ui/fast.png",
+ "./assets/ui/flag_en.png",
+ "./assets/ui/flag_tr.png",
  "./assets/ui/heart.png",
  "./assets/ui/heart_empty.png",
  "./assets/ui/ic_dungeon.png",
  "./assets/ui/ic_energy.png",
  "./assets/ui/ic_gear.png",
+ "./assets/ui/ic_hand.png",
  "./assets/ui/ic_levels.png",
  "./assets/ui/ic_parts.png",
  "./assets/ui/ic_play.png",
@@ -132,8 +135,8 @@ const FILES = [
  "./assets/ui/spark.png",
  "./assets/ui/star.png",
  "./assets/ui/star_empty.png",
- "./assets/web-Bmoyx19Y.js",
- "./assets/web-CZT6NSek.js",
+ "./assets/web-DPqElorm.js",
+ "./assets/web-DxUYvTzK.js",
  "./index.html",
  "./manifest.webmanifest"
 ];
