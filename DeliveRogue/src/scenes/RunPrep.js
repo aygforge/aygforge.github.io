@@ -10,7 +10,9 @@ import { Art } from '../core/Art.js';
 import { T } from '../core/i18n.js';
 import { View } from '../core/state.js';
 import { clamp, esc } from '../core/util.js';
-import { CHAPTERS, EPISODE_ORDER, MASTERY_REWARD, MASTERY_TEXT, epFirst, epOpen, xpBase } from '../data/chapters.js';
+import { CHAPTERS, EPISODE_ORDER, epFirst, epOpen, xpBase } from '../data/chapters.js';
+import { STAR_TIERS, chapterState, goalId, goalText } from '../data/goals.js';
+import { Progression } from '../systems/Progression.js';
 import { DISTRICTS, districtOf } from '../data/districts.js';
 import { ENEMY_DB, ENEMY_SHORT } from '../data/enemies.js';
 import { ENEMY_CATALOG } from '../data/enemyCatalog.js';
@@ -71,7 +73,7 @@ export const RunPrep = {
       return `<button class="rp-card p-card p-${tone} ${on ? 'on' : ''}" data-a="sel" data-n="${k}">
         <div class="rp-card-h"><span class="rp-num">${lk ? icon('lock') : c.local}</span><span class="rp-cn">${esc(c.name)}</span></div>
         <div class="rp-card-m">${stars(s.stars[k - 1], 3, 'sm')}<span class="rp-pk" style="--pc:${pkgOf(c.pkg).color}">${c.boss ? districtOf(c.ep).icon + ' ' : ''}${T('pkgShort_' + c.pkg)}</span></div>
-        <div class="rp-card-f">${lk ? T('lockedChapter') : on ? T('selectedRoute') : done ? T('completed') : T('tapToSelect')}</div></button>`;
+        <div class="rp-card-f">${lk ? T('lockedChapter') : on ? T('selectedRoute') : done ? T('chState_' + chapterState(s, c)) : T('tapToSelect')}</div></button>`;
     }).join('');
     const rd = routeData(ch), inf = rd.info, pk = pkgOf(ch.pkg);
     // Mystery: the rule is fixed per attempt in the save (re-opening RunPrep never rerolls it)
@@ -87,10 +89,17 @@ export const RunPrep = {
       inf.heals ? ['cross', T('ob_heal', inf.heals)] : null, inf.checkpoint ? ['flag', T('ob_check')] : null,
       inf.risky ? ['skull', T('ob_risky')] : null,
     ].filter(Boolean).map(([ic, t]) => `<div class="rp-li">${icon(ic)}<span>${t}</span></div>`).join('') || `<div class="rp-li muted">${T('ob_none')}</div>`;
-    const goals = [
-      [true, T('goal_1')], [s.stars[n - 1] >= 2, T('goal_2')], [s.stars[n - 1] >= 3, T('goal_3', ch.fast)],
-    ].map(([ok, t], i) => `<div class="rp-li ${ok && s.stars[n - 1] > i ? 'ok' : ''}">${icon('star', s.stars[n - 1] > i)}<span>${t}</span></div>`).join('');
-    const mast = ch.mastery.map((m, k) => { const ok = !!s.mastery[ch.id + '_' + k]; return `<div class="rp-li ${ok ? 'ok' : ''}">${ok ? icon('check') : icon('trophy')}<span>${MASTERY_TEXT[m.k](m)} <em>+${MASTERY_REWARD}</em></span></div>`; }).join('');
+    // Phase 09: star goals are bits (earned in any successful runs, never lost); a legacy count without bits shows as earned
+    const mask = s.starMask[n - 1], legacyExtra = s.stars[n - 1] - [0, 1, 1, 2, 1, 2, 2, 3][mask];
+    const goals = [[mask & 1, T('goal_1')], [mask & 2, goalText(ch, ch.starGoals[0])], [mask & 4, goalText(ch, ch.starGoals[1])]]
+      .map(([ok, t]) => `<div class="rp-li ${ok ? 'ok' : ''}" data-goal>${icon('star', !!ok)}<span>${t}</span></div>`).join('') + (legacyExtra > 0 ? `<div class="rp-li muted">${T('legacyStars', legacyExtra)}</div>` : '');
+    const mast = ch.masteryGoals.map(g => { const ok = !!s.mastery2[goalId(ch, g)]; return `<div class="rp-li ${ok ? 'ok' : ''}" data-mastery>${ok ? icon('check') : icon('trophy')}<span>${goalText(ch, g)} <em>+${CONFIG.masteryCoins}</em></span></div>`; }).join('')
+      + `<div class="rp-li muted"><span>${T('chState')}: <b>${T('chState_' + chapterState(s, ch))}</b></span></div>`;
+    // per-district star rewards 12 / 24 / 36, claim once
+    const epStars = CHAPTERS.filter(c => c.ep === ch.ep).reduce((a, c) => a + s.stars[c.n - 1], 0);
+    const tiers = STAR_TIERS.map(t => { const key = ch.ep + ':' + t, got = s.starClaims[key], ready = !got && epStars >= t;
+      return `<button class="rp-tier ${got ? 'got' : ready ? 'ready' : ''}" data-a="startier" data-ep="${ch.ep}" data-t="${t}" ${ready ? '' : 'disabled'}>${icon('star', true)}${t}<small>${got ? T('claimed') : icon('coin') + fmtNum(CONFIG.starRewardCoins[t])}</small></button>`; }).join('');
+    const starBox = `<div class="rp-box p-card p-navy wide"><div class="rp-bh">${T('starRewards', districtOf(ch.ep).name)} <small>${epStars}/36${s.grandmaster[ch.ep] ? ' · 👑 ' + T('grandmaster') : ''}</small></div><div class="rp-tiers">${tiers}</div></div>`;
     const skin = COSMETICS.find(c => c.id === s.cosmetics.selected) || COSMETICS[0];
     const loadout = `<div class="rp-load"><span class="rp-load-l">${T('loadout')}</span><img class="rp-skin" alt="" src="${Art.url(Art.courierPortrait(skin.id))}">${GARAGE_ORDER.map(id => `<span class="rp-gear"><img alt="" src="${Art.url(Art.garageIcon(id))}"><b>${s.garage[id]}</b></span>`).join('')}</div>`;
     ctx.root.innerHTML = `<div class="rp">
@@ -120,6 +129,7 @@ export const RunPrep = {
         <div class="rp-box p-card p-navy"><div class="rp-bh">${T('keyObstacles')}</div>${obst}</div>
         <div class="rp-box p-card p-navy"><div class="rp-bh">${T('packageRule')}</div><div class="rp-li">${`<img alt="" src="${Art.url(Art.pkgIcon(ch.pkg, 28))}">`}<span>${ruleId !== pk.id ? `<b>${T('mysteryRule')}: ${T('pkg_' + ruleId)}</b> — ${T('pkgd_' + ruleId)} (+%40)` : T('pkgd_' + ch.pkg)}</span></div>${ch.n === 12 && s.legacyFinalClear ? `<div class="rp-li muted">${T('legacyFinal')}</div>` : ''}${ch.source !== 'html5' ? `<div class="rp-li muted"><span>${T(ch.source === 'new_design' ? 'srcNew' : 'srcManifest')}</span></div>` : ''}<div class="rp-bh">${T('starGoals')}</div>${goals}</div>
         <div class="rp-box p-card p-navy wide"><div class="rp-bh">${T('mastery')} ${s.stars[n - 1] >= 3 ? '' : `<small>(${T('masteryHint')})</small>`}</div>${mast}${s.bestTime[n - 1] ? `<div class="rp-li">${icon('clock')}<span>${T('best')}: ${s.bestTime[n - 1].toFixed(1)} s</span></div>` : ''}</div>
+        ${starBox}
       </div>
       <div class="rp-start">
         ${locked ? `<div class="p-locknote big">${icon('lock')}<span>${T('lockedChapter')}</span></div>` : btn(`${T('startRun')}${icon('arrow')}`, 'data-a="start"', 'orange', 'rp-go')}
@@ -145,6 +155,7 @@ export const RunPrep = {
     else if (a === 'step') { Audio.play('click'); ctx.sel = clamp(ctx.sel + (+b.dataset.d), 1, CHAPTERS.length); this.render(ctx); }
     else if (a === 'ep' && !b.dataset.why && b.dataset.ep) { Audio.play('click'); const f = epFirst(b.dataset.ep); ctx.sel = clamp(Save.data.unlocked, f, f + 11); this.render(ctx); }
     else if (a === 'mode' || a === 'ep') { if (b.dataset.why) { Audio.play('error'); App.toast(b.dataset.why); } else Audio.play('click'); }
+    else if (a === 'startier') { if (Progression.claimStarReward(b.dataset.ep, +b.dataset.t)) { Audio.play('coin'); App.toast(T('starRewardGot', fmtNum(CONFIG.starRewardCoins[+b.dataset.t]))); App.refreshChrome(); } else Audio.play('error'); this.render(ctx); }
     else if (a === 'start') { if (ctx.sel <= Save.data.unlocked) { Audio.play('click'); App.go('FightScene', { chapter: ctx.sel }); } }
   },
   refresh(ctx) { this.render(ctx); },

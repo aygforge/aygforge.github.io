@@ -4,6 +4,8 @@ export const CONFIG = {
   routeVariants: true,          // A/B/C combat-segment variants (C4+). Debug harnesses may switch off for baselines.
   variantFromChapter: 4,        // C1–C3 tutorial chapters always use the canonical layout
   bossArenaTime: 90,            // seconds (separate boss timer; delivery timer pauses inside the arena)
+  starRewardCoins: { 12: 500, 24: 1250, 36: 2500 }, // Phase 09: per-episode star rewards, claim once (master prompt §12 suggestion)
+  masteryCoins: 40,  // Phase 09: per mastery goal (unchanged legacy MASTERY_REWARD)
   bossFirstClearCoins: { COF: 400, BRG: 500, SUS: 600, DON: 700, DES: 800, PIZ: 900, VEG: 1000, FSH: 1100, KUM: 1200, TAC: 1500 }, // Phase 06–08: master-prompt E2–E10 boss rewards
   // Phase 07 restaurant floor hazards (district `theme.spillMode` on SPILL tiles; 'slick' = Coffee behaviour). New design values.
   floorHaz: {

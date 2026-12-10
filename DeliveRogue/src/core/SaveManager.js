@@ -20,6 +20,7 @@ import { SKIN_IDS, DEFAULT_SKIN, LEGACY_SKINS } from '../data/cosmetics.js';
 import { ENEMY_ORDER } from '../data/enemies.js';
 import { GARAGE_MAX, GARAGE_ORDER } from '../data/garage.js';
 import { MILESTONES, QUESTS } from '../data/quests.js';
+import { STAR_TIERS, goalId, legacyMatch, popcount } from '../data/goals.js';
 
 export const SAVE_SCHEMA = 'deliverogue', SAVE_VERSION = 2;
 
@@ -33,7 +34,7 @@ export const Save = (() => {
     const garage = {}; GARAGE_ORDER.forEach(k => garage[k] = 0);
     return {
       v: SAVE_VERSION, level: 1, xp: 0, coins: 0, garage,
-      unlocked: 1, stars: Array(NCH).fill(0), bestTime: Array(NCH).fill(0), completed: Array(NCH).fill(false),
+      unlocked: 1, stars: Array(NCH).fill(0), starMask: Array(NCH).fill(0), mastery2: {}, starClaims: {}, grandmaster: {}, bestTime: Array(NCH).fill(0), completed: Array(NCH).fill(false),
       episodes: { coffee: false, burger: false, sushi: false, doner: false, dessert: false, pizza: false, veg: false, fish: false, kumpir: false, taco: false },
       stats: { deliveries: 0, failures: 0, kills: 0, eliteKills: 0, pkg70: 0, fragileDone: 0, heavyDone: 0, threeStarRuns: 0, runs: 0, mastery: 0, bossKills: 0, upgrades: 0 },
       book, quests: { claimed: {} }, milestones: { unlocked: {}, claimed: {} }, mastery: {},
@@ -76,6 +77,19 @@ export const Save = (() => {
     const ms = obj(r.milestones), mu = obj(ms.unlocked), mc = obj(ms.claimed);
     MILESTONES.forEach(x => { if (mu[x.id] === true) d.milestones.unlocked[x.id] = true; if (mc[x.id] === true) d.milestones.claimed[x.id] = true; });
     const ma = obj(r.mastery); for (const k in ma) if (ma[k] === true && /^([A-Z]{3}_)?C\d\d_\d$/.test(k)) d.mastery[k] = true;
+    // Phase 09: star bitmask (bit0 success, bit1 / bit2 star goals). Without a stored mask the legacy count maps to bits
+    // only where unambiguous (1 -> success, 3 -> all); a legacy 2 keeps its displayed count, bits are earned anew.
+    const sm = Array.isArray(r.starMask) ? r.starMask : null;
+    for (let i = 0; i < NCH; i++) {
+      d.starMask[i] = sm ? Math.floor(num(sm[i], 0, 0, 7)) : d.stars[i] >= 3 ? 7 : d.stars[i] >= 1 ? 1 : 0;
+      if (d.starMask[i] && !d.completed[i]) d.starMask[i] = 0;
+      d.stars[i] = Math.max(d.stars[i], popcount(d.starMask[i]));
+    }
+    const m2 = obj(r.mastery2); CHAPTERS.forEach(ch => ch.masteryGoals.forEach(g => { if (m2[goalId(ch, g)] === true && d.completed[ch.n - 1]) d.mastery2[goalId(ch, g)] = true; }));
+    // legacy 3-slot mastery -> new goals only on an exact semantic match (already paid: recorded in the ledger at 0)
+    for (const k in d.mastery) { const id = k.slice(0, k.lastIndexOf('_')), ch = CHAPTERS.find(c => c.id === id); const g = ch && legacyMatch(ch, k); if (g) d.mastery2[goalId(ch, g)] = true; }
+    const sc = obj(r.starClaims); EPISODE_ORDER.forEach(ep => STAR_TIERS.forEach(t => { if (sc[ep + ':' + t] === true) d.starClaims[ep + ':' + t] = true; }));
+    const gm = obj(r.grandmaster); EPISODE_ORDER.forEach(ep => { if (gm[ep] === true) d.grandmaster[ep] = true; });
     const co = obj(r.cosmetics);
     d.cosmetics.owned = Array.from(new Set([DEFAULT_SKIN].concat(Array.isArray(co.owned) ? co.owned.filter(x => SKIN_IDS.includes(x)) : []))).sort((a, b) => SKIN_IDS.indexOf(a) - SKIN_IDS.indexOf(b));
     d.cosmetics.selected = d.cosmetics.owned.includes(co.selected) ? co.selected : DEFAULT_SKIN;
@@ -93,6 +107,8 @@ export const Save = (() => {
     QUESTS.forEach(x => { if (d.quests.claimed[x.id] && d.ledger.grants['quest:' + x.id] == null) d.ledger.grants['quest:' + x.id] = x.reward; });
     MILESTONES.forEach(x => { if (d.milestones.claimed[x.id] && d.ledger.grants['ms:' + x.id] == null) d.ledger.grants['ms:' + x.id] = x.reward; });
     EPISODE_ORDER.forEach(ep => { if (d.bossClears[ep] && d.ledger.grants['boss:' + ep] == null) d.ledger.grants['boss:' + ep] = 0; });
+    for (const id in d.mastery2) if (d.ledger.grants['mast:' + id] == null) d.ledger.grants['mast:' + id] = 0; // migrated / earned goals never pay twice
+    for (const k in d.starClaims) if (d.ledger.grants['stars:' + k] == null) d.ledger.grants['stars:' + k] = 0;
     if (d.runCounter > d.ledger.runSeq && d.settled.length) d.ledger.runSeq = d.runCounter;
     const lg = obj(r.legacy);
     d.legacy.source = ['html5_v1', 'gdevelop_v1'].includes(lg.source) ? lg.source : null; d.legacy.gdevelopDetected = bool(lg.gdevelopDetected, false);

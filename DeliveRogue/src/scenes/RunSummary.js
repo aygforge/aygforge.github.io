@@ -8,7 +8,9 @@ import { Audio } from '../core/AudioManager.js';
 import { T } from '../core/i18n.js';
 import { View } from '../core/state.js';
 import { esc, fmtTime1 } from '../core/util.js';
-import { CHAPTERS, MASTERY_REWARD } from '../data/chapters.js';
+import { CHAPTERS } from '../data/chapters.js';
+import { goalId } from '../data/goals.js';
+import { CONFIG } from '../data/config.js';
 import { districtOf } from '../data/districts.js';
 import { xpToNext } from '../data/quests.js';
 import { icon } from '../ui/icons.js';
@@ -29,8 +31,11 @@ export const RunSummary = {
       r.perfBonus ? `<span class="rs-b">★ +${r.perfBonus}</span>` : '', r.pkgBonus ? `<span class="rs-b">${T('pkgBonus')} +${r.pkgBonus}</span>` : '', r.bossFirst ? `<span class="rs-b gold">${districtOf(ch.ep).icon} ${T('bossFirstClear')} +${r.bossFirst}</span>` : '', r.skillBonus ? `<span class="rs-b">✦ +${r.skillBonus}</span>` : '', r.killBonus ? `<span class="rs-b">${T('killBonus')} +${r.killBonus}</span>` : '',
       r.unlockedNext ? `<span class="rs-b gold">${T('nextUnlocked')}</span>` : '', r.newBest ? `<span class="rs-b blue">${T('newBest')}</span>` : '',
       r.levelUps ? `<span class="rs-b gold">${T('levelUp', s.level)}</span>` : '',
+      r.grandmaster ? `<span class="rs-b gold">👑 ${T('rs_grandmaster', districtOf(r.grandmaster).name)}</span>` : '',
+      ...(r.starRewardsReady || []).map(t => `<span class="rs-b gold">${T('rs_starReward', t)}</span>`),
+      ok && r.state != null && r.state !== r.prevState ? `<span class="rs-b blue">${T('chState_' + r.state)}</span>` : '',
     ].join('');
-    const mastDone = ch.mastery.filter((m, k) => s.mastery[ch.id + '_' + k]).length;
+    const mastDone = ch.masteryGoals.filter(g => s.mastery2[goalId(ch, g)]).length;
     const row = (ic, label, valHtml, sub = '') => `<div class="rs-row p-card p-navy"><div class="rs-ic">${ic}</div><div class="rs-val"><small>${label}</small><b>${valHtml}</b>${sub ? `<em>${sub}</em>` : ''}</div></div>`;
     const pkgPct = Math.round((st.pkgPct || 0) * 100);
     ctx.root.innerHTML = `<div class="rs ${ok ? 'win' : 'lose'}">
@@ -41,10 +46,10 @@ export const RunSummary = {
       ${row(icon('skull'), T('kills'), `<span data-c="kills">0</span>${st.eliteKills ? ` <em class="rs-el">${st.eliteKills} ${T('elite')}</em>` : ''}`)}
       ${row(icon('box'), T('package'), `${Math.ceil(st.pkgHp)}/${st.pkgMax} <em>${pkgPct}%</em>`, ok ? '' : `${T('progressReached')} %${Math.round((st.progress || 0) * 100)}`)}
       ${row(icon('coin'), ok ? T('coins') : T('consolation'), `+<span data-c="coins">0</span>`)}
-      ${row(icon('clock'), T('time'), `${fmtTime1(st.time)}${ok ? ` <em>/ 3★ ${ch.fast}s</em>` : ''}`)}
+      ${row(icon('clock'), T('time'), `${fmtTime1(st.time)}${ok && r.totalStars != null ? ` <em>★ ${r.totalStars}/3</em>` : ''}`)}
       <div class="rs-pair">
         <div class="rs-half p-card p-navy"><div class="rs-ic sm">${icon('trophy')}</div><div><small>${T('grade')}</small><b class="rs-grade ${ok ? '' : 'F'}">${ok ? r.grade : 'F'}</b></div></div>
-        <div class="rs-half p-card p-navy"><div class="rs-ic sm">${icon('shield')}</div><div><small>${T('mastery')}</small><b>${mastDone}/${ch.mastery.length}</b>${(r.mastery || []).length ? `<em>+${r.mastery.length * MASTERY_REWARD}</em>` : ''}</div></div>
+        <div class="rs-half p-card p-navy"><div class="rs-ic sm">${icon('shield')}</div><div><small>${T('mastery')}</small><b>${mastDone}/${ch.masteryGoals.length}</b>${(r.mastery || []).length ? `<em>+${r.mastery.length * CONFIG.masteryCoins}</em>` : ''}</div></div>
       </div>
       <div class="rs-badges">${badges}</div>
       <div class="rs-btns">

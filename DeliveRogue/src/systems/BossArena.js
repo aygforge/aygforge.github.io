@@ -37,7 +37,7 @@ export const BossArena = {
     }
     if (B.state === 'intro' || B.state === 'fight') {
       B.time -= dt; B.t += dt;
-      if (B.state === 'intro' && B.t >= 1.6) { B.state = 'fight'; B.e.state = 'fight'; B.e.active = true; }
+      if (B.state === 'intro' && B.t >= 1.6) { B.state = 'fight'; B.e.state = 'fight'; B.e.active = true; B.dmg0 = run.stats.playerDmg; }
       if (B.time <= 0) { B.time = 0; return 'bossTime'; }
     }
     return null;
@@ -191,7 +191,7 @@ export const BossArena = {
     const G = api.G, w = G.world;
     B.state = 'dead'; B.atk = null; w.gates.exit.forEach(i => { w.block[i] = 0; });
     G.enemies.forEach(x => { if (x.helper && !x.dead) { x.dead = true; x.deadT = 0.3; x.hp = 0; } });
-    run.stats.bossKill = true; run.stats.bossTime = (B.def.time || CONFIG.bossArenaTime) - B.time;
+    run.stats.bossKill = true; run.stats.bossTime = (B.def.time || CONFIG.bossArenaTime) - B.time; run.stats.bossDmg = run.stats.playerDmg - (B.dmg0 || 0);
     api.Fx.shake(9); api.Fx.text(B.e.x, B.e.y - 70, api.T('bossDefeated'), '#ffd166', 15, 2);
     api.Bus.emit('BOSS_DEFEATED', { id: B.e.id, time: run.stats.bossTime });
   },

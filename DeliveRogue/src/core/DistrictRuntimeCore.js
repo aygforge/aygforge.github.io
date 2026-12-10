@@ -297,7 +297,7 @@ export const Game = (() => {
     if (p.onSpillTile && !wasTile && run.picked) showHint(fmode === 'slick' ? 'tut_spill' : 'tut_floor_' + fmode);
     if (p.floorHaz && fh.speed) { spd *= 1 - (1 - fh.speed) * (1 - m.slowResist); p.speedNow = spd; }
     if (p.floorHaz && fh.boost) { spd *= fh.boost; p.speedNow = spd; } // KUM butter: faster but harder to steer
-    if (p.floorHaz && fh.dps && run.picked) { p.burnT = (p.burnT || 0) - dt; if (p.burnT <= 0) { p.burnT = 0.5; const bv = Math.min(p.hp, fh.dps * 0.5 * (1 - p.dr)); p.hp -= bv; run.stats.playerDmg += bv; p.flash = 0.06; Fx.burst(p.x, p.y - 4, fmode === 'salsa' ? '#e5533d' : '#ff8a3a', 3, 40, 1.2); } }
+    if (p.floorHaz && fh.dps && run.picked) { p.burnT = (p.burnT || 0) - dt; if (p.burnT <= 0) { p.burnT = 0.5; const bv = Math.min(p.hp, fh.dps * 0.5 * (1 - p.dr)); p.hp -= bv; run.stats.playerDmg += bv; run.stats.hazHits = (run.stats.hazHits || 0) + 1; p.flash = 0.06; Fx.burst(p.x, p.y - 4, fmode === 'salsa' ? '#e5533d' : '#ff8a3a', 3, 40, 1.2); } }
     let acc = 18; if (p.onSpill) acc = Math.min(18, 1.7 * (m.brake ? 4 : 1) * (m.balance ? 1.6 : 1) / (m.slickMul * p.slipMul)) * (p.floorHaz && fh.slide || 1);
     else if (p.floorHaz === 'mud') acc = Math.min(18, fh.acc * (m.brake ? 2 : 1) * (m.balance ? 1.3 : 1) / (m.slickMul * p.slipMul));
     const k = Math.min(1, acc * dt);
@@ -844,7 +844,7 @@ export const Game = (() => {
     const run = G.run; if (!run || run.ended) return;
     run.ended = true; run.success = success; run.reason = reason; run.state = 'ending'; run.endT = success ? 1.7 : 1.5;
     const p = G.player;
-    run.stats.time = run.time; run.stats.pkgPct = p.pkgHp / p.pkgMax; run.stats.hp = p.hp; run.stats.maxHp = p.maxHp; run.stats.pkgHp = p.pkgHp; run.stats.pkgMax = p.pkgMax;
+    run.stats.time = run.time; run.stats.pkgPct = p.pkgHp / p.pkgMax; if (run.pkgState) { run.stats.temp = run.pkgState.temp; run.stats.cold = run.pkgState.cold; } run.stats.hp = p.hp; run.stats.maxHp = p.maxHp; run.stats.pkgHp = p.pkgHp; run.stats.pkgMax = p.pkgMax;
     run.stats.progress = clamp(1 - run.stats.minDist / Math.max(1, G.world.pathLen), 0, 1);
     if (success) run.stats.progress = 1;
     Input.reset(); clearHints();

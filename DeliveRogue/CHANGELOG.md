@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.10.0-phase09 — Campaign & Mastery
+- **Star bitmask** (`save.starMask`, bit 0 success, bits 1 / 2 chapter star goals): stars 2 and 3 can be earned in
+  different successful runs and never drop; weak replays / fails change nothing. Displayed stars = max(legacy count,
+  bits). Coffee keeps the legacy 3-star condition (package ≥ 70 %, time ≤ 75 % of the timer); later districts get
+  chapter-type goals (NEW DESIGN): Rush = fast + courier HP ≥ 50 %, Fragile = package ≥ 70 % + ≤ 1 hard impact,
+  Hazard = ≤ 2 steam / grate hits + package ≥ 70 %, Final = package ≥ 70 % + boss within 85 % of its timer.
+  → **360 stars** (120 × 3), all goals shown in RunPrep with earned / open state.
+- **240 mastery goals** (2 per chapter, `data/goals.js`), evaluated once a chapter has 3 stars, paid once
+  (`CONFIG.masteryCoins` 40, ledger key `mast:<chapter>:<goal>`), never from a revived run. Templates from the master
+  prompt: Perfect Delivery, Untouchable, Speed Demon, Pacifist, Elite Hunter, Hazard Master, Combat Master, Shortcut
+  Specialist, Hot & Fresh, Ice Cold, Smooth Ride, Boss Slayer, Boss Untouchable, Full Health, Multi Delivery Master.
+  Compatible targets only: package goals only with that package, shortcut only with a split route, elite goal = the
+  chapter's guaranteed elites, boss goals only on finals, Pacifist only on chapters 1–3, no zero-damage goals in
+  districts whose floor burns (PIZ hot floor, TAC salsa).
+- Chapter states **Completed / Perfected (3★) / Mastered (3★ + 2 mastery)** on RunPrep cards and in RunSummary.
+- **Episode star rewards** 12 / 24 / 36 stars → 500 / 1250 / 2500 coins per district, claimed once from RunPrep
+  (ledger `stars:<EP>:<tier>`); RunSummary announces a ready reward. **Grandmaster** record per district only with all
+  36 stars AND all 24 mastery goals (stars alone never).
+- Migration: legacy star counts kept; mask only where unambiguous (1 → success, 3 → all; a legacy 2 keeps its count and
+  shows "eski kayıttan" until the bits are earned). Legacy 3-slot mastery stays as history; it carries over to a new
+  goal only on an exact semantic match (fullHp → Untouchable, noImpact → Smooth Ride, noSteam → Hazard Master,
+  risky → Shortcut, elite / kills / fast when at least as strict) and is recorded as already paid. Idempotent.
+- Run stats added for goals: floor-hazard hits, boss-fight damage, final package temperature / coldness.
+
 ## 0.9.0-phase08 — Episode Expansion III (Dümen Restoran, Kumpir Komutanlığı, Taco Tornado)
 - Campaign grows from 84 to **120 chapters / 10 districts**: FSH (global 85–96), KUM (97–108), TAC (109–120).
   Coffee and BRG … VEG chapter data are byte-identical (generator output checked against Phase 07).

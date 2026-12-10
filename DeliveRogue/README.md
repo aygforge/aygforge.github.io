@@ -2,8 +2,8 @@
 
 Portrait mobile action roguelite — HTML5 Canvas, ES modules, Vite. **AYG FORGE**
 
-Current state: **Phase 08 — Episode Expansion III** (Dümen Restoran, Kumpir Komutanlığı, Taco Tornado — 120 chapters,
-10 districts, 100 enemies, 10 unique bosses, full campaign unlock; on top of Phases 01–07).
+Current state: **Phase 09 — Campaign & Mastery** (star bitmask, 360 stars, 240 mastery goals, episode star rewards;
+on top of Phases 01–08: 120 chapters, 10 districts, 100 enemies, 10 bosses).
 Coffee District gameplay (12 chapters) is unchanged; the UI is now 8 independent scenes with a persistent
 TopBar / NavigationBar, transitions and a premium cartoon art direction. See `docs/MIGRATION.md` (Phase 01)
 and `docs/SCENES.md` (Phase 02).
@@ -21,6 +21,7 @@ npm run test:coffee  # Coffee C1–C12 playability sweep, boss arena, 12 package
 npm run test:campaign   # BRG / SUS / DON sweep, bosses, district unlock (Phase 06)
 npm run test:campaign2  # DES / PIZ / VEG sweep, bosses, floor hazards, district unlock (Phase 07)
 npm run test:campaign3  # FSH / KUM / TAC sweep, bosses, floor hazards, unlock + campaign complete (Phase 08)
+npm run test:mastery    # 360 stars + 240 mastery goals reachable in real runs, star rewards claim once (Phase 09)
 npm run test:save    # garage 8×20 + skins via UI, save A/B recovery, migration, storage failure, no duplicate reward
 node tests/smoke/baseline.mjs reference/DeliveRogue.html > a.json && node tests/smoke/baseline.mjs dist > b.json && cmp a.json b.json
 ```

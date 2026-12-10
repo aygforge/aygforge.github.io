@@ -4,7 +4,8 @@ import { RewardLedger } from './RewardLedger.js';
 import { CONFIG } from '../data/config.js';
 import { chapterKey } from '../data/ids.js';
 import { Save } from '../core/SaveManager.js';
-import { CHAPTERS, EPISODE_KEY, EPISODE_ORDER, MASTERY_CHECK, MASTERY_REWARD, MASTERY_TEXT, unlockCap, xpBase } from '../data/chapters.js';
+import { CHAPTERS, EPISODE_KEY, EPISODE_ORDER, unlockCap, xpBase } from '../data/chapters.js';
+import { STAR_TIERS, chapterState, goalId, goalOk, goalText, popcount, runStarMask } from '../data/goals.js';
 import { COSMETICS } from '../data/cosmetics.js';
 import { GARAGE_MAX, garageCost } from '../data/garage.js';
 import { MILESTONES, QUESTS, xpToNext } from '../data/quests.js';
@@ -29,7 +30,7 @@ export const Progression = (() => {
     const qBefore = QUESTS.filter(q => questDone(s, q)).map(q => q.id);
     const base = ch.coins; res.base = base;
     if (run.success) {
-      const stars = 1 + (st.pkgPct >= 0.7 ? 1 : 0) + (st.time <= ch.fast ? 1 : 0);
+      const runMask = runStarMask(ch, st), stars = popcount(runMask); // this run's stars (grade / performance bonus)
       res.stars = stars; res.grade = ['F', 'B', 'A', 'S'][stars];
       res.first = !s.completed[i];
       res.firstBonus = res.first ? Math.round(base * 0.5) : 0;
@@ -46,7 +47,9 @@ export const Progression = (() => {
       if (ch.boss && st.bossKill && !s.bossClears[ep] && !RewardLedger.has(bk)) { res.bossFirst = CONFIG.bossFirstClearCoins[ep] || 0; RewardLedger.mark(bk, res.bossFirst); s.bossClears[ep] = true; if (ep === 'COF') s.legacyFinalClear = false; }
       res.coins = base + res.firstBonus + res.perfBonus + res.killBonus + res.skillBonus + res.pkgBonus + (res.bossFirst || 0);
       res.xp = xpBase(ch); if (res.first) res.xp = Math.round(res.xp * 1.5); if (stars === 3) res.xp += 10;
-      s.completed[i] = true; res.prevStars = s.stars[i]; if (stars > s.stars[i]) s.stars[i] = stars;
+      s.completed[i] = true; res.prevStars = s.stars[i]; res.prevState = chapterState(s, ch);
+      // Phase 09 star bitmask: goals earned in different runs add up and never drop
+      s.starMask[i] |= runMask; s.stars[i] = Math.max(s.stars[i], popcount(s.starMask[i])); res.totalStars = s.stars[i]; res.starMask = s.starMask[i];
       if (!s.bestTime[i] || st.time < s.bestTime[i]) { res.newBest = !!s.bestTime[i]; s.bestTime[i] = Math.round(st.time * 10) / 10; }
       // linear unlock inside a district; a district final opens the next district only after its boss is beaten
       if (ch.n < CHAPTERS.length && s.unlocked < ch.n + 1 && ch.n + 1 <= unlockCap(s)) { s.unlocked = ch.n + 1; res.unlockedNext = true; if (ch.boss) res.districtUnlocked = CHAPTERS[ch.n].ep; }
@@ -54,10 +57,15 @@ export const Progression = (() => {
       if (st.bossKill) s.stats.bossKills = (s.stats.bossKills || 0) + 1;
       s.stats.deliveries++; if (st.pkgPct >= 0.7) s.stats.pkg70++;
       const rid = run.pkg ? run.pkg.ruleId : ch.pkg; if (rid === 'FRAGILE_ORDER') s.stats.fragileDone++; if (rid === 'HEAVY_PACKAGE') s.stats.heavyDone++; if (stars === 3) s.stats.threeStarRuns++;
-      ch.mastery.forEach((m, k) => {
-        const key = ch.id + '_' + k;
-        if (!s.mastery[key] && MASTERY_CHECK[m.k](m, st, ch)) { s.mastery[key] = true; s.stats.mastery++; res.coins += MASTERY_REWARD; res.mastery.push(MASTERY_TEXT[m.k](m)); }
+      // Phase 09 mastery: 2 chapter goals, evaluated once the chapter has 3 stars (this run's stars count); revived runs never earn mastery
+      if (s.stars[i] >= 3 && !run.revived) ch.masteryGoals.forEach(g => {
+        const id = goalId(ch, g);
+        if (!s.mastery2[id] && goalOk(ch, g, st) && RewardLedger.mark('mast:' + id, CONFIG.masteryCoins)) { s.mastery2[id] = true; s.stats.mastery++; res.coins += CONFIG.masteryCoins; res.mastery.push(goalText(ch, g)); }
       });
+      res.state = chapterState(s, ch);
+      const epCh = CHAPTERS.filter(c => c.ep === ep), epStars = epCh.reduce((a, c) => a + s.stars[c.n - 1], 0);
+      res.starRewardsReady = STAR_TIERS.filter(t => epStars >= t && !s.starClaims[ep + ':' + t]);
+      if (!s.grandmaster[ep] && epCh.every(c => chapterState(s, c) === 3)) { s.grandmaster[ep] = true; res.grandmaster = ep; } // all 36 stars + 24 mastery (stars alone never)
     } else {
       s.stats.failures++;
       const pr = st.progress || 0;
@@ -75,6 +83,12 @@ export const Progression = (() => {
   function claimQuest(id) {
     return Save.transact(s => { const q = QUESTS.find(x => x.id === id); if (!q || s.quests.claimed[id] || !questDone(s, q)) return false; if (!RewardLedger.grant('quest:' + id, q.reward)) return false; s.quests.claimed[id] = true; });
   }
+  /** Phase 09: per-episode star reward (12 / 24 / 36 stars), claimable once. */
+  function claimStarReward(ep, tier) {
+    return Save.transact(s => { const c = CONFIG.starRewardCoins[tier], key = ep + ':' + tier; if (!c || !EPISODE_ORDER.includes(ep) || s.starClaims[key]) return false;
+      const have = CHAPTERS.filter(x => x.ep === ep).reduce((a, x) => a + s.stars[x.n - 1], 0); if (have < tier) return false;
+      if (!RewardLedger.grant('stars:' + key, c)) return false; s.starClaims[key] = true; });
+  }
   function claimMilestone(id) {
     return Save.transact(s => { const m = MILESTONES.find(x => x.id === id); if (!m || !s.milestones.unlocked[id] || s.milestones.claimed[id]) return false; if (!RewardLedger.grant('ms:' + id, m.reward)) return false; s.milestones.claimed[id] = true; });
   }
@@ -88,6 +102,8 @@ export const Progression = (() => {
   }
   function equipSkin(id) { return Save.transact(s => { if (!s.cosmetics.owned.includes(id)) return false; s.cosmetics.selected = id; }); }
   function claimableCount() { const s = Save.data; return QUESTS.filter(q => !s.quests.claimed[q.id] && questDone(s, q)).length + MILESTONES.filter(m => s.milestones.unlocked[m.id] && !s.milestones.claimed[m.id]).length; }
+  /** Phase 09: star rewards reached but not claimed yet, as [ep, tier]. */
+  function starRewardsOpen() { const s = Save.data, out = []; for (const ep of EPISODE_ORDER) { const have = CHAPTERS.filter(x => x.ep === ep).reduce((a, x) => a + s.stars[x.n - 1], 0); for (const t of STAR_TIERS) if (have >= t && !s.starClaims[ep + ':' + t]) out.push([ep, t]); } return out; }
   function totalStars() { return Save.data.stars.reduce((a, b) => a + b, 0); }
-  return { settle, claimQuest, claimMilestone, buyUpgrade, buySkin, equipSkin, claimableCount, totalStars, questDone };
+  return { settle, claimQuest, claimMilestone, claimStarReward, buyUpgrade, buySkin, equipSkin, claimableCount, starRewardsOpen, totalStars, questDone };
 })();
