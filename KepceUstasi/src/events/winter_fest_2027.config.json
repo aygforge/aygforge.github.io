@@ -68,15 +68,15 @@
     }
   },
   "normalHats": {
-    "default": { "asset": "winter_acc_hat_red", "x": 0, "y": -2, "scale": 1 },
-    "pepper": { "asset": "winter_acc_hat_green", "x": 1, "y": -1, "scale": 0.9 },
-    "egg": { "asset": "winter_acc_hat_green", "x": 0, "y": -1, "scale": 0.9 },
+    "default": { "asset": "winter_acc_hat_red", "x": 0, "y": 0, "scale": 1 },
+    "pepper": { "asset": "winter_acc_hat_green", "x": 1, "y": 0, "scale": 0.9 },
+    "egg": { "asset": "winter_acc_hat_green", "x": 0, "y": 0, "scale": 0.9 },
     "salt": { "asset": "winter_acc_hat_green", "x": 0, "y": 0, "scale": 0.85 },
-    "potato": { "asset": "winter_acc_hat_red", "x": 1, "y": 1, "scale": 1 },
-    "armored_potato": { "asset": "winter_acc_hat_red", "x": 0, "y": 1, "scale": 1 },
-    "onion": { "asset": "winter_acc_hat_red", "x": 0, "y": 1, "scale": 0.95 },
-    "mushroom": { "asset": "winter_acc_hat_red", "x": 0, "y": 2, "scale": 0.95 },
-    "mushroom_guard": { "asset": "winter_acc_hat_green", "x": 0, "y": 2, "scale": 0.95 }
+    "potato": { "asset": "winter_acc_hat_red", "x": 1, "y": 0, "scale": 1 },
+    "armored_potato": { "asset": "winter_acc_hat_red", "x": 0, "y": 0, "scale": 1 },
+    "onion": { "asset": "winter_acc_hat_red", "x": 0, "y": 0, "scale": 0.95 },
+    "mushroom": { "asset": "winter_acc_hat_red", "x": 0, "y": 0, "scale": 0.95 },
+    "mushroom_guard": { "asset": "winter_acc_hat_green", "x": 0, "y": 0, "scale": 0.95 }
   },
   "bossAccessories": {
     "default": { "asset": "winter_acc_boss_scarf", "x": 0, "y": 6, "scale": 1.4, "anchor": "center" },

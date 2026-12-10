@@ -279,17 +279,22 @@ export class GameScene extends Phaser.Scene {
     if (assetDef(key)) applyRender(spr, key, e.boss && !ENEMIES[key]?.boss ? 3.4 / 3 : 1);
     if (ENEMIES[e.type].tint && ENEMIES[e.type].eventEnemy) spr.setTint(ENEMIES[e.type].tint);
     const bar = this.add.graphics();
-    const half = spr.displayHeight / 2;
+    let half = spr.displayHeight / 2;
     const status = this.add.container(0, -half - 26);
     c.add([spr, bar, status]);
     const acc = this.seasonal ? this.holidayAccessory(e, spr) : null; // visual only: HP/speed/hitbox unchanged
-    if (acc) c.add(acc);
+    if (acc) {
+      c.add(acc);
+      // HP bar + status icons move above the hat so they never overlap it
+      half = Math.max(half, Math.ceil(-(acc.y - acc.displayHeight * acc.originY)) + 2);
+      status.y = -half - 26;
+    }
     // Alpha 0.4C: elites/finals reuse the base sprite (bigger) + a short name tag; no new animation
     if (ENEMIES[e.type].elite) c.add(text(this, 0, spr.displayHeight / 2 + 12, ENEMIES[e.type].name, 13, ENEMIES[e.type].miniBoss ? '#ff9a8a' : '#ffd84a'));
-    const view = { id: e.id, c, spr, bar, status, half, boss: e.boss, maxHp: e.maxHp, maxShield: e.maxShield, dead: false };
+    const view = { id: e.id, c, spr, hat: acc, bar, status, half, boss: e.boss, maxHp: e.maxHp, maxShield: e.maxShield, dead: false };
     this.views.set(e.id, view);
     this.drawBar(view, e.hp, e.shield);
-    if (!this.lowMotion) view.bob = this.tweens.add({ targets: spr, y: -3, duration: 500 + (e.id % 5) * 60, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    if (!this.lowMotion) view.bob = this.tweens.add({ targets: acc ? [spr, acc] : spr, y: '-=3', duration: 500 + (e.id % 5) * 60, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     return view;
   }
 
@@ -470,9 +475,33 @@ export class GameScene extends Phaser.Scene {
     const a = e.boss ? cfg.bossAccessories?.[baseType] || cfg.bossAccessories?.default : cfg.normalHats?.[baseType] || cfg.normalHats?.default;
     if (!a || !this.textures.exists(a.asset)) return null;
     const px = spr.displayWidth / spr.width; // screen px per native sprite px
-    const img = this.add.image(a.x * px, a.anchor === 'center' ? a.y * px : -spr.displayHeight / 2 + a.y * px + 2, a.asset).setOrigin(0.5, a.anchor === 'center' ? 0.5 : 1);
+    const py = spr.displayHeight / spr.height;
+    // 'top' hats sit on the measured head line of the sprite (sunk 3 native px), so they never float above transparent rows
+    const y = a.anchor === 'center' ? a.y * px : -spr.displayHeight / 2 + (this.headLine(spr) + 3 + a.y) * py;
+    const img = this.add.image(a.x * px, y, a.asset).setOrigin(0.5, a.anchor === 'center' ? 0.5 : 1);
     applyRender(img, a.asset, a.scale || 1);
     return img;
+  }
+  // first sprite row whose opaque width is >= 45% of the widest row (skips stems/sprouts); cached per frame
+  headLine(spr) {
+    const fr = spr.frame;
+    const key = spr.texture.key + '|' + fr.name;
+    this._headLines ||= {};
+    if (this._headLines[key] != null) return this._headLines[key];
+    let top = 0;
+    try {
+      const w = fr.cutWidth, h = fr.cutHeight;
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const g = cv.getContext('2d');
+      g.drawImage(fr.source.image, fr.cutX, fr.cutY, w, h, 0, 0, w, h);
+      const px = g.getImageData(0, 0, w, h).data;
+      const rows = [];
+      for (let yy = 0; yy < h; yy++) { let k = 0; for (let x = 0; x < w; x++) if (px[(yy * w + x) * 4 + 3] > 40) k++; rows.push(k); }
+      const mx = Math.max(...rows);
+      top = Math.max(0, rows.findIndex((k) => k >= 0.45 * mx));
+    } catch { top = 0; }
+    return (this._headLines[key] = top);
   }
 
   // lights + decorations: during the event (seasonal look) and/or with the permanent kitchen decor cosmetic
