@@ -222,4 +222,17 @@ export default {
   evd_goldenDelivery: 'Tüm başarılı teslimatlar', evd_bossHunting: 'Boss teslimatları', evd_elementalMadness: 'Element yetenekli teslimatlar', evd_perfectCourier: '%90+ sağlam paket',
   evd_endlessMarathon: 'Sonsuz mod teslimatları', evd_eliteInvasion: 'Elit yenilen teslimatlar', evd_mysteryFestival: 'Gizemli Sipariş teslimatları', evd_nightmareWeek: 'Kâbus teslimatları',
   rs_event: '{0} bonusu', rs_lvlCoins: 'Seviye ödülleri', claimAll: 'Hepsini al',
+
+  // Phase 12 — Economy & Platform
+  ad_reroll: 'Reklam izle: ek yenileme', coinReroll: 'Ek yenileme · {0} jeton', ad_failed: 'Reklam tamamlanmadı — ödül yok, oyun devam ediyor.',
+  revived: 'Kurtarıldın! 3 sn dokunulmazlık', reviveT: 'Acil Kurtarma', reviveSub: 'Kısa bir reklam izle: %50 can, paket +%30, +15 sn. Ustalık ve hasarsız kaydı bu koşuda kapanır.',
+  ad_revive: 'Reklam izle ve devam et', giveUp: 'Vazgeç', ad_double: 'Reklam izle: +{0} jeton', ad_doubled: 'Reklam bonusu +{0}', ad_garage: 'Garaj bonusu +{0}',
+  ad_got: '+{0} jeton', ad_giftT: 'Günlük Hediye', ad_watch: 'İzle', refreshTask: 'Değiştir',
+  storeNote: 'Tüm içerik ücretsiz. Satın alımlar sadece jeton kazandırır; güç sınırı aynıdır.', iap_once: 'tek sefer', restore: 'Satın alımları geri yükle', restored: '{0} satın alım geri yüklendi',
+  iap_coins_small: 'Küçük Jeton Paketi', iap_starter_pack: 'Başlangıç Paketi', iap_coins_medium: 'Orta Jeton Paketi', iap_coins_large: 'Büyük Jeton Paketi', iap_supporter_pack: 'Destekçi Paketi',
+  badge_supporter: 'Destekçi rozeti',
+  iapSt_granted: 'Satın alma tamamlandı, jetonlar eklendi.', iapSt_pending: 'Ödeme bekliyor — onaylanınca jetonlar eklenecek.', iapSt_canceled: 'Satın alma iptal edildi.',
+  iapSt_failed: 'Satın alma başarısız oldu.', iapSt_unverified: 'Satın alma doğrulanamadı — ödül verilmedi.', iapSt_duplicate: 'Bu satın alma zaten işlendi.', iapSt_owned: 'Bu paket zaten sende.',
+  iapSt_busy: 'İşlem sürüyor…', iapSt_unavailable: 'Mağaza bu sürümde kullanılamıyor.', iapSt_invalid: 'Geçersiz satın alma yanıtı.', iapSt_unknown: 'Bilinmeyen ürün.', iapSt_refunded: 'İade edildi.',
+  riskBonus: 'Risk bonusu', failStreak: 'Aynı bölümde {0}. başarısızlık: teselli azalır',
 };

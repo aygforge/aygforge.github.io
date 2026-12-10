@@ -12,6 +12,7 @@
  */
 import { CHAPTERS_EXT } from './chapters_ext.js';
 
+import { chapterBase } from './economy.js';
 export const CHAPTERS = [
   { n: 1, name: 'First Cup', pkg: 'STANDARD_ORDER', type: 'STANDARD', legacyPkg: 'STANDARD_ORDER', timer: 60, enemies: 6, picks: 1, cp: false, coins: 60, diff: 1, intro: ['BB'],
     steam: { idle: 2.2, warn: 0.8, active: 1.0 }, tut: ['tut_time'],
@@ -68,6 +69,8 @@ export const CHAPTERS = [
 CHAPTERS.forEach(c => { c.ep = 'COF'; c.local = c.n; c.source = 'html5'; });
 CHAPTERS.push(...CHAPTERS_EXT);
 CHAPTERS.forEach(c => { if (c.ep === 'COF') c.id = 'C' + String(c.n).padStart(2, '0'); c.fast = Math.round(c.timer * 0.75); c.tier = Math.min(3, Math.floor((c.local - 1) / 3)); });
+// Phase 12 final economy (§15): the chapter base follows the episode curve; the migrated table stays as `legacyCoins`.
+CHAPTERS.forEach(c => { c.legacyCoins = c.coins; c.coins = chapterBase(c); });
 export const EPISODE_ORDER = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG', 'FSH', 'KUM', 'TAC'];
 /** Save `episodes` flag per district (Coffee keeps the Phase 01 key). */
 export const EPISODE_KEY = { COF: 'coffee', BRG: 'burger', SUS: 'sushi', DON: 'doner', DES: 'dessert', PIZ: 'pizza', VEG: 'veg', FSH: 'fish', KUM: 'kumpir', TAC: 'taco' };

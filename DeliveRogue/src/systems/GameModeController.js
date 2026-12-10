@@ -8,6 +8,7 @@
 import { Save } from '../core/SaveManager.js';
 import { Clock } from '../core/Clock.js';
 import { Meta } from './Meta.js';
+import { deliveryReward } from '../data/economy.js';
 import { RNG, hashStr } from '../core/util.js';
 import { CHAPTERS, EPISODE_ORDER, epFirst, unlockCap, xpBase } from '../data/chapters.js';
 import { CONFIG } from '../data/config.js';
@@ -58,8 +59,9 @@ export const Modes = (() => {
     if (run.success) {
       const mask = runStarMask(ch, st), stars = popcount(mask); res.stars = stars; res.grade = ['F', 'B', 'A', 'S'][stars];
       res.first = !nm.completed[i];
-      const base = ch.coins + (res.first ? Math.round(ch.coins * 0.5) : 0) + (stars === 3 ? Math.round(ch.coins * 0.2) : stars === 2 ? Math.round(ch.coins * 0.1) : 0);
-      const rc = runCoins(run, base); res.coins = rc.coins; res.killBonus = rc.kill; // run.mm.reward carries the ×2
+      // Phase 12: same delivery formula as the campaign (first / performance / package / risk); run.mm.reward carries the ×2
+      const base = deliveryReward(ch.coins, { first: res.first, stars, pkgReward: run.pkg && run.pkg.reward, risky: !!st.risky }).total;
+      const rc = runCoins(run, base); res.coins = rc.coins; res.killBonus = rc.kill; res.base = ch.coins * mul;
       const ep = ch.ep;
       if (ch.boss && st.bossKill && !nm.bossClears[ep] && RewardLedger.mark('nmboss:' + ep, 0)) { res.bossFirst = (CONFIG.bossFirstClearCoins[ep] || 0) * mul; nm.bossClears[ep] = true; res.coins += res.bossFirst; }
       nm.completed[i] = true; res.prevState = nmState(ch);

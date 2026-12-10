@@ -8,6 +8,8 @@
 // level-up picks, 60 skills + 20 evolutions, hard caps and a proc budget. Skill offers use `run.srng`.
 // Phase 04: 12-package rules (PackageRules), multi-drop routes (sequential drop zones), seeded route variants,
 // mandatory boss arena on finals (BossArena: gates, separate boss timer, 3 phases), Mystery rule per attempt.
+import { ReviveHook } from '../systems/ReviveHook.js';
+import { REVIVE } from '../data/economy.js';
 import { TT } from './Art.js';
 import { Audio } from './AudioManager.js';
 import { Input } from './InputManager.js';
@@ -888,6 +890,10 @@ export const Game = (() => {
   /* ---------- end of run (terminal state entered exactly once) ---------- */
   function endRun(success, reason) {
     const run = G.run; if (!run || run.ended) return;
+    // Phase 12: optional rewarded revival (Campaign / Nightmare, HP or timer fail, once per run) — offered BEFORE settlement
+    if (!success && run.state === 'play' && ReviveHook.offer && ReviveHook.offer(run, reason)) {
+      run.reviveOffered = true; run.state = 'revive'; run.reviveReason = reason; Input.reset(); Bus.emit('revive', { reason }); return;
+    }
     run.ended = true; run.success = success; run.reason = reason; run.state = 'ending'; run.endT = success ? 1.7 : 1.5;
     const p = G.player;
     run.stats.time = run.time; run.stats.pkgPct = p.pkgHp / p.pkgMax; if (run.pkgState) { run.stats.temp = run.pkgState.temp; run.stats.cold = run.pkgState.cold; } run.stats.hp = p.hp; run.stats.maxHp = p.maxHp; run.stats.pkgHp = p.pkgHp; run.stats.pkgMax = p.pkgMax;
@@ -978,10 +984,22 @@ export const Game = (() => {
     else { r.state = 'play'; r.offer = []; Bus.emit('resume'); if (r.n === 1 && !r.picked) { showHint('tut_move'); showHint('tut_pickup'); } }
     return true;
   }
+  /** Phase 12 revival (after an earned ad): courier 50 % HP, package +30 % (clamped), +15 s on the active timer, 3 s
+   *  invulnerability; position, boss HP, spawns and waves stay as they are. The run can still succeed / unlock but
+   *  never earns mastery or no-damage records (run.revived). */
+  function revive() {
+    const run = G.run, p = G.player; if (!run || run.state !== 'revive') return false;
+    p.hp = Math.max(1, Math.round(p.maxHp * REVIVE.hp)); p.pkgHp = Math.min(p.pkgMax, Math.max(0, p.pkgHp) + p.pkgMax * REVIVE.pkg);
+    if (run.boss && BossArena.inArena(run)) run.boss.time += REVIVE.time; else run.timer += REVIVE.time;
+    p.inv = REVIVE.inv; p.pkgInv = REVIVE.inv; G.eproj.length = 0;
+    run.revived = true; run.state = 'play'; Fx.ring(p.x, p.y - 8, '#5fd3b4', 60, 1); Bus.emit('resume'); return true;
+  }
+  /** Revival refused (or the ad did not pay): the normal failure path settles the run. */
+  function declineRevive() { const run = G.run; if (!run || run.state !== 'revive') return false; run.state = 'play'; endRun(false, run.reviveReason); return true; }
   /** Free reroll (1 per run, +1 with Second Choice). Replaces the whole offer deterministically. */
   function reroll() { const r = G.run; if (!r || r.state !== 'pick' || r.rerolls <= 0) return false; r.rerolls--; newOffer(r); Bus.emit('pick', { kind: r.pickKind, reroll: true }); return true; }
   function pause(v) { const r = G.run; if (!r || r.ended || r.state !== 'play') return false; r.paused = v; Input.reset(); return true; }
   function quit() { const r = G.run; if (!r) return; if (!r.ended) { r.ended = true; r.success = false; r.reason = 'quit'; r.state = 'done'; } clearHints(); G.run = null; }
   BossArena.bind({ G, hurtPlayer, spawnHelper, Fx, Audio, Bus, showHint, T, Save, activate });
-  return { start, update, recalc, beginPicks, choose, reroll, pause, quit, endRun, hurtPlayer, remainingFrac, showHint, pickTarget, addXp, CAPS, completeDrop };
+  return { start, update, recalc, beginPicks, choose, reroll, revive, declineRevive, pause, quit, endRun, hurtPlayer, remainingFrac, showHint, pickTarget, addXp, CAPS, completeDrop };
 })();

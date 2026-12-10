@@ -10,7 +10,7 @@ export const EV = Object.freeze({
   EVOLUTION_UNLOCKED: 'EVOLUTION_UNLOCKED', STAR_EARNED: 'STAR_EARNED', MASTERY_EARNED: 'MASTERY_EARNED',
   GARAGE_UPGRADED: 'GARAGE_UPGRADED', REWARD_CLAIMED: 'REWARD_CLAIMED',
 });
-const KNOWN = new Set([...Object.values(EV), 'pick', 'resume', 'end', 'discover']);
+const KNOWN = new Set([...Object.values(EV), 'pick', 'resume', 'end', 'discover', 'revive']);
 
 export function createEventBus() {
   const h = {};

@@ -10,6 +10,7 @@ import { COSMETICS } from '../data/cosmetics.js';
 import { GARAGE_MAX, garageCost } from '../data/garage.js';
 import { QUESTS } from '../data/quests.js';
 import { Meta } from './Meta.js';
+import { deliveryReward, failDecay, FAIL } from '../data/economy.js';
 
 /* ========================= Progression =========================
    Reward settlement runs EXACTLY once per run id (guarded by
@@ -33,9 +34,10 @@ export const Progression = (() => {
     if (run.success) {
       const runMask = runStarMask(ch, st), stars = popcount(runMask); // this run's stars (grade / performance bonus)
       res.stars = stars; res.grade = ['F', 'B', 'A', 'S'][stars];
-      res.first = !s.completed[i];
-      res.firstBonus = res.first ? Math.round(base * 0.5) : 0;
-      res.perfBonus = stars === 3 ? Math.round(base * 0.2) : stars === 2 ? Math.round(base * 0.1) : 0;
+      res.first = !s.completed[i]; delete s.econ.fails['campaign:' + ch.ep + ':' + ch.local];
+      // Phase 12 (§15): round(base × (1 + first + performance + package + risk)); kill / skill / boss coins are separate items
+      const dr = deliveryReward(base, { first: res.first, stars, pkgReward: run.pkg && run.pkg.reward, risky: !!st.risky });
+      res.firstBonus = dr.first; res.perfBonus = dr.perf; res.riskBonus = dr.risk;
       res.killBonus = Math.min(st.kills * 2, Math.round(base * 0.1));
       // Phase 03 economy skills: applied only on successful settlement, once (inside the settled guard).
       const m = run.mods || {}; let pct = m.coinGold || 0;
@@ -43,10 +45,10 @@ export const Progression = (() => {
       if (m.bonusContract && st.time <= ch.fast) pct += m.bonusContract;
       if (m.eliteBounty) pct += Math.min(0.2, 0.05 * (st.eliteKills || 0));
       res.skillBonus = Math.round(base * Math.min(0.85, pct));
-      res.pkgBonus = Math.round(base * ((run.pkg && run.pkg.reward) || 1) - base); // package reward (Mystery: +40 % once)
+      res.pkgBonus = dr.pkg; // package reward (Mystery: +40 % once)
       const ep = ch.ep, bk = 'boss:' + ep;
       if (ch.boss && st.bossKill && !s.bossClears[ep] && !RewardLedger.has(bk)) { res.bossFirst = CONFIG.bossFirstClearCoins[ep] || 0; RewardLedger.mark(bk, res.bossFirst); s.bossClears[ep] = true; if (ep === 'COF') s.legacyFinalClear = false; }
-      res.coins = base + res.firstBonus + res.perfBonus + res.killBonus + res.skillBonus + res.pkgBonus + (res.bossFirst || 0);
+      res.coins = dr.total + res.killBonus + res.skillBonus + (res.bossFirst || 0);
       res.xp = xpBase(ch); if (res.first) res.xp = Math.round(res.xp * 1.5); if (stars === 3) res.xp += 10;
       s.completed[i] = true; res.prevStars = s.stars[i]; res.prevState = chapterState(s, ch);
       // Phase 09 star bitmask: goals earned in different runs add up and never drop
@@ -69,8 +71,10 @@ export const Progression = (() => {
       if (!s.grandmaster[ep] && epCh.every(c => chapterState(s, c) === 3)) { s.grandmaster[ep] = true; res.grandmaster = ep; } // all 36 stars + 24 mastery (stars alone never)
     } else {
       s.stats.failures++;
-      const pr = st.progress || 0;
-      if (pr >= 0.3 && st.time >= 15) { res.consolation = Math.min(Math.round(base * 0.15 * pr), Math.round(base * 0.15)); res.coins = res.consolation; res.xp = Math.round((xpBase(ch) / 3 + 7) * pr * 0.5); }
+      // Phase 12: small consolation with real progress; repeated fails on the same chapter decay to 0 (anti fail-farming)
+      const pr = st.progress || 0, fk = 'campaign:' + ch.ep + ':' + ch.local, streak = s.econ.fails[fk] || 0, k = failDecay(streak);
+      s.econ.fails[fk] = Math.min(9, streak + 1); res.failStreak = streak + 1;
+      if (pr >= FAIL.minProgress && st.time >= FAIL.minTime && k > 0) { res.consolation = Math.round(Math.min(base * FAIL.pct * pr, base * FAIL.pct) * k); res.coins = res.consolation; res.xp = Math.round((xpBase(ch) / 3 + 7) * pr * 0.5 * FAIL.xpDecay[Math.min(streak, 3)]); }
     }
     s.stats.kills += st.kills; s.stats.eliteKills += st.eliteKills;
     if (res.coins > 0) RewardLedger.grant('run:' + (run.seq != null ? run.seq : run.id), res.coins);

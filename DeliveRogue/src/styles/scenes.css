@@ -387,6 +387,20 @@
 .tro-cup span{font-size:24px;width:32px;height:32px;display:flex;align-items:center;justify-content:center}.tro-cup small{font-size:9px;font-weight:900;line-height:1.1}
 .tro-badge{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:8px;font-weight:900;padding:1px 4px;border-radius:6px;background:#5fd3ff;border:1.5px solid var(--o);color:var(--o)}
 
+/* ---------- Phase 12: Economy & Platform ---------- */
+.rs-ad{display:flex;justify-content:center}
+.gr-ad{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:3}
+.bd-x{display:flex;justify-content:flex-end;margin-top:4px}
+.p-btn.xs{min-height:26px;padding:0 8px;font-size:10px}
+.p-sup{position:absolute;left:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;border:2px solid var(--o);background:#ff5fa2;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+.st-modal{position:fixed;inset:0;z-index:60;background:rgba(6,12,28,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.st-box{width:100%;max-width:360px;padding:12px;display:flex;flex-direction:column;gap:7px;color:#fff;max-height:90vh;overflow:auto}
+.st-h{display:flex;justify-content:space-between;align-items:center}.st-h b{font-size:18px;font-weight:900;-webkit-text-stroke:3px var(--o);paint-order:stroke fill}
+.st-note{font-size:10.5px;margin:0;opacity:.85;text-align:center}
+.st-p{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px}.st-p b{display:block;font-weight:900;font-size:12.5px}.st-p small{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800}.st-p .ico{width:14px;height:14px}
+.st-msg{font-size:11px;font-weight:800;text-align:center;color:var(--gold)}
+.st-f{display:flex;justify-content:center}
+
 /* ---------- Settings ---------- */
 .st{display:flex;flex-direction:column;padding:0 10px;gap:6px}
 .st-list{flex:1;display:flex;flex-direction:column;gap:9px;padding:2px 2px 12px}

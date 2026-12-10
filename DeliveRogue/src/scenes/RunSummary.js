@@ -21,6 +21,11 @@ import { Modes } from '../systems/GameModeController.js';
 import { GRADES, TRIAL_BY_ID } from '../data/modes.js';
 import { ENEMY_DB } from '../data/enemies.js';
 import { epFirst } from '../data/chapters.js';
+import { Ads } from '../systems/Monetization.js';
+
+/** Phase 12 rewarded double (native ads only; hidden in the browser build): + the chapter base once per run. */
+const adRow = run => Ads.canDouble(run) ? `<div class="rs-ad">${btn(`▶ ${T('ad_double', fmtNum(Ads.doubleAmount(run)))}`, 'data-a="addouble"', 'teal', 'sm')}</div>` : (run.adDoubled ? `<div class="rs-ad"><span class="rs-b gold">${T('ad_doubled', fmtNum(run.adDoubled))}</span></div>` : '');
+function adDouble(b, run) { b.disabled = true; Ads.delivery(run).then(r => { const box = b.closest('.rs-ad'); if (r.ok) { Audio.play('coin'); App.refreshChrome(); if (box) box.innerHTML = `<span class="rs-b gold">${T('ad_doubled', fmtNum(run.adDoubled))}</span>`; } else { App.toast(T('ad_failed')); b.disabled = !Ads.canDouble(run); } }); }
 
 export const RunSummary = {
   id: 'RunSummary', hub: false, canvas: null,
@@ -33,7 +38,7 @@ export const RunSummary = {
     const badges = [
       r.epComplete ? `<span class="rs-b gold">${T('epCompleteShort', districtOf(ch.ep).name)}</span>` : '', r.campaignComplete ? `<span class="rs-b gold">👑 ${T('rs_campaignDone')}</span>` : '', r.districtUnlocked ? `<span class="rs-b gold">${districtOf(r.districtUnlocked).icon} ${T('districtOpen', districtOf(r.districtUnlocked).name)}</span>` : '',
       r.first ? `<span class="rs-b">${T('firstBonus')} +${r.firstBonus}</span>` : '',
-      r.perfBonus ? `<span class="rs-b">★ +${r.perfBonus}</span>` : '', r.pkgBonus ? `<span class="rs-b">${T('pkgBonus')} +${r.pkgBonus}</span>` : '', r.bossFirst ? `<span class="rs-b gold">${districtOf(ch.ep).icon} ${T('bossFirstClear')} +${r.bossFirst}</span>` : '', r.skillBonus ? `<span class="rs-b">✦ +${r.skillBonus}</span>` : '', r.killBonus ? `<span class="rs-b">${T('killBonus')} +${r.killBonus}</span>` : '', r.eventBonus ? `<span class="rs-b gold">${T('rs_event', T('ev_' + r.eventId))} +${r.eventBonus}</span>` : '', r.levelCoins ? `<span class="rs-b">${T('rs_lvlCoins')} +${r.levelCoins}</span>` : '',
+      r.perfBonus ? `<span class="rs-b">★ +${r.perfBonus}</span>` : '', r.pkgBonus ? `<span class="rs-b">${T('pkgBonus')} +${r.pkgBonus}</span>` : '', r.riskBonus ? `<span class="rs-b">${T('riskBonus')} +${r.riskBonus}</span>` : '', r.failStreak > 1 ? `<span class="rs-b">${T('failStreak', r.failStreak)}</span>` : '', r.bossFirst ? `<span class="rs-b gold">${districtOf(ch.ep).icon} ${T('bossFirstClear')} +${r.bossFirst}</span>` : '', r.skillBonus ? `<span class="rs-b">✦ +${r.skillBonus}</span>` : '', r.killBonus ? `<span class="rs-b">${T('killBonus')} +${r.killBonus}</span>` : '', r.eventBonus ? `<span class="rs-b gold">${T('rs_event', T('ev_' + r.eventId))} +${r.eventBonus}</span>` : '', r.levelCoins ? `<span class="rs-b">${T('rs_lvlCoins')} +${r.levelCoins}</span>` : '',
       r.unlockedNext ? `<span class="rs-b gold">${T('nextUnlocked')}</span>` : '', r.newBest ? `<span class="rs-b blue">${T('newBest')}</span>` : '',
       r.levelUps ? `<span class="rs-b gold">${T('levelUp', s.level)}</span>` : '',
       r.grandmaster ? `<span class="rs-b gold">👑 ${T('rs_grandmaster', districtOf(r.grandmaster).name)}</span>` : '',
@@ -57,7 +62,7 @@ export const RunSummary = {
         <div class="rs-half p-card p-navy"><div class="rs-ic sm">${icon('shield')}</div><div><small>${T('mastery')}</small><b>${mastDone}/${ch.masteryGoals.length}</b>${(r.mastery || []).length ? `<em>+${r.mastery.length * CONFIG.masteryCoins}</em>` : ''}</div></div>
       </div>
       <div class="rs-badges">${badges}</div>
-      <div class="rs-btns">
+      ${adRow(run)}<div class="rs-btns">
         ${hasNext ? btn(`${T('nextChapter')}${icon('arrow')}`, 'data-a="next"', 'orange', 'rs-main') : btn(`${T('cont')}${icon('arrow')}`, 'data-a="continue"', 'orange', 'rs-main')}
         <div class="rs-sec">${btn(`${icon('retry')}${ok ? T('replay') : T('retry')}`, 'data-a="replay"', 'blue')}${hasNext ? btn(T('cont'), 'data-a="continue"', 'steel') : btn(T('toMenu'), 'data-a="menu"', 'steel')}</div>
       </div></div>`;
@@ -128,7 +133,7 @@ export const RunSummary = {
       ${row(icon('clock'), T('time'), fmtTime1(st.time))}
       ${panel}
       <div class="rs-badges">${badges.join('')}</div>
-      <div class="rs-btns">${main}<div class="rs-sec">${sec}${btn(T('toMenu'), 'data-a="menu"', 'steel')}</div></div></div>`;
+      ${adRow(run)}<div class="rs-btns">${main}<div class="rs-sec">${sec}${btn(T('toMenu'), 'data-a="menu"', 'steel')}</div></div></div>`;
     const red = App.reduced(), q = k => ctx.root.querySelector(`[data-c="${k}"]`);
     ctx.timeout(() => { countUp(ctx, q('kills'), 0, st.kills, 500, red); countUp(ctx, q('coins'), 0, r.coins || 0, 900, red); if (ok && (r.coins || 0) > 0) Audio.play('coin'); }, red ? 0 : 350);
     if (ok) Audio.play('win');
@@ -137,6 +142,7 @@ export const RunSummary = {
   onModeClick(e, ctx) {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
     Audio.init(); const a = b.dataset.a, run = ctx.run, P = ctx.P || { mode: run.mode };
+    if (a === 'addouble') { adDouble(b, run); return; }
     if (a === 'echoice' || a === 'rchoice') {
       const ok = a === 'echoice' ? Modes.endlessChoice(b.dataset.k) : Modes.rushChoice(b.dataset.k);
       if (!ok) { Audio.play('error'); return; }
@@ -158,6 +164,7 @@ export const RunSummary = {
     if (!b) { ctx.root.querySelectorAll('[data-c]').forEach(el => { el.dataset.skip = '1'; }); ctx.root.classList.add('skip'); return; } // tap = skip animation
     Audio.init(); Audio.play('click');
     const n = ctx.run.n, a = b.dataset.a;
+    if (a === 'addouble') { adDouble(b, ctx.run); return; }
     if (a === 'next') App.go('FightScene', { chapter: n + 1 });
     else if (a === 'replay') App.go('FightScene', { chapter: n });
     else if (a === 'continue') App.go('RunPrep', { chapter: Math.min(CHAPTERS.length, ctx.run.success ? Math.min(Save.data.unlocked, n + 1) : n) });

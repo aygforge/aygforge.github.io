@@ -8,6 +8,7 @@ import { GARAGE_ORDER, GARAGE_MAX, garageCost } from '../data/garage.js';
 import { xpToNext } from '../data/quests.js';
 import { Progression } from '../systems/Progression.js';
 import { PlatformAdapter } from '../platform/PlatformAdapter.js';
+import { StoreUI } from './StoreUI.js';
 import { icon } from './icons.js';
 import { fmtNum, rankOf } from './UITheme.js';
 
@@ -32,11 +33,12 @@ export const Chrome = (() => {
     top = topEl; nav = navEl; onNav = navHandler;
     nav.innerHTML = NAV_TABS.map((t, i) => `<button class="p-tab" data-nav="${t.id}" data-i="${i}" aria-label="${T(t.key)}"><span class="p-tab-ic">${icon(t.icon)}</span><span class="p-tab-l">${T(t.key)}</span><span class="p-badge" hidden></span></button>`).join('');
     nav.addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) onNav(b.dataset.nav); });
+    top.addEventListener('click', e => { if (e.target.closest('[data-store]')) StoreUI.open(() => refresh()); }); // Phase 12 coin store (billing only)
     renderTop();
   }
   function renderTop() {
     const s = Save.data, need = xpToNext(s.level), rk = rankOf(s.level), store = PlatformAdapter.billing.available;
-    top.innerHTML = `<div class="p-prof"><div class="p-avatar"><img alt="" src="${Art.url(Art.courierPortrait(s.cosmetics.selected))}"></div><div class="p-lvl">${s.level}</div></div>
+    top.innerHTML = `<div class="p-prof"><div class="p-avatar"><img alt="" src="${Art.url(Art.courierPortrait(s.cosmetics.selected))}"></div><div class="p-lvl">${s.level}</div>${s.econ && s.econ.badges.includes('supporter') ? `<span class="p-sup" title="${T('badge_supporter')}">♥</span>` : ''}</div>
       <div class="p-pinfo"><div class="p-rank">${T('rank_' + rk)}</div><div class="p-xpbar"><i style="width:${Math.min(100, s.xp / need * 100)}%"></i><span>${s.xp}/${need} XP</span></div></div>
       <div class="p-coins" data-coins>${icon('coin')}<b>${fmtNum(shownCoins ?? s.coins)}</b>${store ? `<button class="p-plus" data-store aria-label="${T('store')}">+</button>` : ''}</div>`;
     coinEl = top.querySelector('[data-coins] b');

@@ -4,6 +4,8 @@
 // Sub-views (Skin Shop, Trophy Room) are full in-scene content with back. No trophy fee / level gate.
 // Phase 05: 8 categories × 20 levels (linear stats, price = base × 1.20^level, all available from the start)
 // and the 6 original skins (visual only; buy once, re-equip free). Purchases are atomic save transactions.
+import { Ads } from '../systems/Monetization.js';
+import { AD_PLACEMENTS } from '../data/economy.js';
 import { Save } from '../core/SaveManager.js';
 import { Audio } from '../core/AudioManager.js';
 import { Art } from '../core/Art.js';
@@ -73,6 +75,7 @@ export const Garage = {
       <div class="gr-left p-scroll">${eq}</div>
       <button class="gr-door p-card p-steel" data-a="view" data-v="trophy"><span class="gr-door-ic">${icon('door')}</span><b>${T('trophyRoom')}</b><small>${T('trophyCount', trophies, 36)}</small></button>
       <div class="gr-center">${this.platform(skin.id, `${T('activeCourier')}<b>${skin.name}</b>`)}</div>
+      ${Ads.garageLeft() ? `<div class="gr-ad">${btn(`▶ ${T('ad_garage', fmtNum(AD_PLACEMENTS.garage_bonus.coins))} <small>(${Ads.garageLeft()})</small>`, 'data-a="adgarage"', 'teal', 'sm')}</div>` : ''}
       <div class="gr-stats p-card p-navy">${stats}</div>
       <button class="gr-shop p-card p-violet" data-a="view" data-v="skins"><span class="gr-shop-ic">${icon('gift')}</span><b>${T('skinShop')}</b><small>${T('skinsOwned', s.cosmetics.owned.length, COSMETICS.length)}</small></button>
     </div>`;
@@ -103,6 +106,7 @@ export const Garage = {
   },
   onClick(e, ctx) {
     const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+    if (b.dataset.a === 'adgarage') { b.disabled = true; Ads.garageBonus().then(r => { if (r.ok) { Audio.play('coin'); App.toast(T('ad_got', fmtNum(AD_PLACEMENTS.garage_bonus.coins))); } else App.toast(T('ad_failed')); this.render(ctx); App.refreshChrome(); }); return; }
     const a = b.dataset.a, s = Save.data;
     Audio.init();
     if (a === 'view') { Audio.play('click'); ctx.view = b.dataset.v; ctx.preview = null; this.render(ctx); }

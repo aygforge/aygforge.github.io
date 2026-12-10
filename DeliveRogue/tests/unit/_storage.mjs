@@ -1,4 +1,5 @@
 // tests/unit/_storage.mjs — in-memory localStorage for node unit tests (import first). `failWrites` simulates quota errors.
+globalThis.__DR_TEST__ = true; // allows the debug-only platform stub (Phase 12) in node unit tests
 const m = new Map();
 globalThis.localStorage = {
   failWrites: false,

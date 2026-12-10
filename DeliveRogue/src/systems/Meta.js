@@ -13,6 +13,7 @@ import { Bus } from '../core/state.js';
 import { EV } from '../core/EventBus.js';
 import { RewardLedger } from './RewardLedger.js';
 import { CONFIG } from '../data/config.js';
+import { SINKS } from '../data/economy.js';
 import { xpToNext } from '../data/quests.js';
 import { EPISODE_ORDER, epFirst } from '../data/chapters.js';
 import { ENEMY_ORDER } from '../data/enemies.js';
@@ -104,6 +105,19 @@ export const Meta = (() => {
     return Save.transact(s => { refresh(s); const p = s.meta[kind]; if (!p.ids.length || p.set || !p.ids.every(id => p.claimed[id])) return false;
       if (!RewardLedger.grant(SET[kind][1] + ':' + p.key, SET[kind][0])) return false; p.set = true; });
   }
+  /** Optional coin sink (Phase 12): replace one unfinished, unclaimed daily task (limited per day). */
+  function refreshLeft(s = Save.data) { return Math.max(0, SINKS.dailyRefresh.perDay - ((s.econ && s.econ.refresh[M(s).daily.key]) || 0)); }
+  function refreshTask(id) {
+    return Save.transact(s => {
+      refresh(s); const p = s.meta.daily, t = DAILY_TEMPLATES.find(x => x.id === id), c = SINKS.dailyRefresh.cost;
+      if (!t || !p.ids.includes(id) || p.claimed[id] || done(s, p, t) || refreshLeft(s) <= 0 || s.coins < c) return false;
+      const pool = DAILY_TEMPLATES.filter(x => x.avail(s) && !p.ids.includes(x.id)); if (!pool.length) return false;
+      const nt = pool[hashStr(p.key + ':' + id + ':r') % pool.length];
+      p.ids[p.ids.indexOf(id)] = nt.id; if (p.base[nt.m] == null) p.base[nt.m] = tv(s, nt.m);
+      s.coins -= c; s.econ.refresh = { [p.key]: ((s.econ.refresh[p.key]) || 0) + 1 }; s.ledger.log.push({ k: 'sink:refresh', a: -c, t: Date.now() });
+      return nt.id;
+    });
+  }
   function claimPending(k) {
     return Save.transact(s => { const m = s.meta, i = m.pending.findIndex(x => x.k === k); if (i < 0) return false; const x = m.pending[i];
       m.pending.splice(i, 1); if (!RewardLedger.grant(x.k, x.r)) return; addXp(s, x.xp); levelRewards(s); });
@@ -185,14 +199,14 @@ export const Meta = (() => {
         if (pp >= 0.7) inc(s, 'pkg70'); if (pp >= 0.9) inc(s, 'pkg90'); if (pp >= 0.999) inc(s, 'pkg100');
         if (ch.fast && st.time <= ch.fast) inc(s, 'fast');
         if (ch.type === 'HAZARD_CORRIDOR' || ch.steam) inc(s, 'hazardClear');
-        if (!(st.playerDmg > 0)) inc(s, 'nodmg');
+        if (!(st.playerDmg > 0) && !run.revived) inc(s, 'nodmg');
         if ((st.dropsTotal | 0) > 1) inc(s, 'multi');
         if (st.risky) inc(s, 'risky');
         if (st.bossKill) { inc(s, 'boss'); const b = run.boss && run.boss.e && run.boss.e.id; if (b && st.bossTime > 0) { const bt = Math.round(st.bossTime * 10) / 10; if (!m.codex.bossBest[b] || bt < m.codex.bossBest[b]) m.codex.bossBest[b] = bt; } }
         inc(s, 'evoGot', (run.evos || []).length);
         if (hasElement(run)) inc(s, 'elemRun');
-        if (run.timer && run.timer - st.time <= 3 && run.timer - st.time >= 0) inc(s, 'clutch');
-        if (st.maxHp && st.hp / st.maxHp < 0.1) inc(s, 'lastHp');
+        if (run.timer && run.timer - st.time <= 3 && run.timer - st.time >= 0 && !run.revived) inc(s, 'clutch');
+        if (st.maxHp && st.hp / st.maxHp < 0.1 && !run.revived) inc(s, 'lastHp');
         if (st.bossKill && garageTotal(s) === 0) inc(s, 'nakedBoss');
         if (!(st.kills > 0) && ch.local >= 4) inc(s, 'pacifist4');
         if (mode === 'daily' && res.special) inc(s, 'dailyClear');
@@ -226,6 +240,6 @@ export const Meta = (() => {
     return n;
   }
   const milestone = id => MILESTONES.find(x => x.id === id);
-  return { milestone, addXp, levelRewards, career, refresh, tick, tasks, setInfo, claimTask, claimSet, claimPending, event, claimEvent, contracts, claimContract,
+  return { milestone, refreshLeft, refreshTask, addXp, levelRewards, career, refresh, tick, tasks, setInfo, claimTask, claimSet, claimPending, event, claimEvent, contracts, claimContract,
     evalMilestones, book, trophies, commitRun, onUpgrade, claimable };
 })();

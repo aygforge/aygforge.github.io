@@ -19,6 +19,8 @@ import { COSMETICS } from '../data/cosmetics.js';
 import { PACKAGE_IDS } from '../data/packages.js';
 import { Progression } from '../systems/Progression.js';
 import { Meta } from '../systems/Meta.js';
+import { Ads } from '../systems/Monetization.js';
+import { AD_PLACEMENTS, SINKS } from '../data/economy.js';
 import { icon } from '../ui/icons.js';
 import { backdrop } from '../ui/SceneArt.js';
 import { bar, btn, fmtNum, stars } from '../ui/UITheme.js';
@@ -122,11 +124,12 @@ export const MetaHub = {
     const s = Save.data, kind = ctx.view, l = Meta.tasks(kind, s), si = Meta.setInfo(kind, s);
     const list = l.map(t => `<div class="bd-q p-card ${t.claimed ? 'p-steel' : t.done ? 'p-gold' : 'p-navy'}"><div class="bd-t">${icon(kind === 'daily' ? 'clipboard' : 'calendar')}<b>${metricText(t.m, t.n)}</b></div>
       <div class="bd-r">${bar(t.v / t.n, t.done ? 'gold' : 'cyan')}<span>${fmtNum(t.v)}/${fmtNum(t.n)}</span>
-      ${t.claimed ? `<span class="ms-done">${T('claimed')}</span>` : btn(`${t.done ? T('claim') : T('inProgress')} ${coinTag(t.r)} <small>+${t.xp}XP</small>`, `data-a="claimt" data-k="${kind}" data-id="${t.id}" ${t.done ? '' : 'disabled'}`, t.done ? 'gold' : 'steel', 'sm')}</div></div>`).join('') || `<div class="p-note">${T('noTasks')}</div>`;
+      ${t.claimed ? `<span class="ms-done">${T('claimed')}</span>` : btn(`${t.done ? T('claim') : T('inProgress')} ${coinTag(t.r)} <small>+${t.xp}XP</small>`, `data-a="claimt" data-k="${kind}" data-id="${t.id}" ${t.done ? '' : 'disabled'}`, t.done ? 'gold' : 'steel', 'sm')}</div>
+      ${kind === 'daily' && !t.done && !t.claimed && Meta.refreshLeft(s) ? `<div class="bd-x">${btn(`↻ ${T('refreshTask')} ${coinTag(SINKS.dailyRefresh.cost)}`, `data-a="refresh" data-id="${t.id}" ${s.coins >= SINKS.dailyRefresh.cost ? '' : 'disabled'}`, 'steel', 'xs')}</div>` : ''}</div>`).join('') || `<div class="p-note">${T('noTasks')}</div>`;
     const setRow = `<div class="bd-q p-card ${si.claimed ? 'p-steel' : si.ready ? 'p-gold' : 'p-navy'}"><div class="bd-t">${icon('gift')}<b>${T('setBonus')}</b></div><div class="bd-r">${bar(si.of ? si.n / si.of : 0, 'gold')}<span>${T('setBonusN', si.n, si.of)}</span>
       ${si.claimed ? `<span class="ms-done">${T('claimed')}</span>` : btn(`${T('claim')} ${coinTag(si.bonus)}`, `data-a="claimset" data-k="${kind}" ${si.ready ? '' : 'disabled'}`, si.ready ? 'gold' : 'steel', 'sm')}</div></div>`;
     return `<div class="mh sub">${this.head(T(kind === 'daily' ? 'dailyTasks' : 'weeklyTasks'))}<div class="p-note">${T('resetIn', T(kind === 'daily' ? 'resetDaily' : 'resetWeekly'))}</div>
-      <div class="bd-list p-scroll">${list}${setRow}${this.pendingList(s)}</div></div>`;
+      <div class="bd-list p-scroll">${kind === 'daily' && Ads.giftLeft() ? `<div class="bd-q p-card p-violet"><div class="bd-t">${icon('gift')}<b>${T('ad_giftT')}</b></div><div class="bd-r"><span></span><span></span>${btn(`▶ ${T('ad_watch')} ${coinTag(AD_PLACEMENTS.daily_gift.coins)}`, 'data-a="adgift"', 'teal', 'sm')}</div></div>` : ''}${list}${setRow}${this.pendingList(s)}</div></div>`;
   },
   pendingList(s) {
     if (!s.meta.pending.length) return '';
@@ -216,6 +219,8 @@ export const MetaHub = {
     else if (a === 'claimp') paid(Meta.claimPending(b.dataset.id));
     else if (a === 'claimc') paid(Meta.claimContract(b.dataset.id));
     else if (a === 'claimev') paid(Meta.claimEvent());
+    else if (a === 'refresh') { if (Meta.refreshTask(b.dataset.id)) { Audio.play('click'); ctx.keepScroll = true; this.render(ctx); App.refreshChrome(); } }
+    else if (a === 'adgift') { b.disabled = true; Ads.dailyGift().then(r => { if (r.ok) { Audio.play('coin'); App.toast(T('ad_got', fmtNum(AD_PLACEMENTS.daily_gift.coins))); } else App.toast(T('ad_failed')); ctx.keepScroll = true; this.render(ctx); App.refreshChrome(); }); }
   },
   back(ctx) { if (ctx.view !== 'main') { ctx.view = 'main'; this.render(ctx); return true; } return false; },
   refresh(ctx) { Meta.tick(); ctx.keepScroll = true; this.render(ctx); },

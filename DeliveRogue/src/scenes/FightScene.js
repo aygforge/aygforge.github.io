@@ -2,6 +2,7 @@
 // are the preserved Phase 01 runtime; this scene owns their lifecycle: start run on enter, overlays for
 // chapter intro / skill choice / pause / confirm, safe abandon only through a confirmed quit, and the
 // hand-off to RunSummary when the run ends. No hub navigation bar is shown here.
+import { Ads, Sinks } from '../systems/Monetization.js';
 import { Save } from '../core/SaveManager.js';
 import { Audio } from '../core/AudioManager.js';
 import { Art } from '../core/Art.js';
@@ -11,6 +12,7 @@ import { Input } from '../core/InputManager.js';
 import { T } from '../core/i18n.js';
 import { Bus, G } from '../core/state.js';
 import { esc } from '../core/util.js';
+import { fmtNum } from '../ui/UITheme.js';
 import { ENEMY_DB, ENEMY_SHORT } from '../data/enemies.js';
 import { SKILL_BY_ID, EVO_BY_ID, FALLBACK } from '../data/skills.js';
 import { SkillMgr } from '../systems/SkillMgr.js';
@@ -29,7 +31,7 @@ export const FightScene = {
     document.getElementById('pauseBtn').classList.add('show');
     Overlays.setHandler((a, b) => this.onAction(a, b, ctx));
     ctx.offBus = [Bus.on('pick', info => this.showSkillPick(info)), Bus.on('resume', () => Overlays.close()),
-      Bus.on('end', run => this.onEnd(run, ctx)), Bus.on('discover', id => App.toast(T('bookAdded', ENEMY_DB[id].name)))];
+      Bus.on('end', run => this.onEnd(run, ctx)), Bus.on('revive', info => this.showRevive(info)), Bus.on('discover', id => App.toast(T('bookAdded', ENEMY_DB[id].name)))];
     ctx.params = params; this.startRun(params.chapter || 1, ctx);
   },
   startRun(n, ctx) {
@@ -91,7 +93,15 @@ export const FightScene = {
     }).join('');
     const owned = run.skills.length || run.evos.length ? `<div class="small muted" style="text-align:center;margin-top:2px">${run.skills.map(id => SKILL_BY_ID[id].name).concat(run.evos.map(id => '★ ' + EVO_BY_ID[id].name)).join(' · ')}</div>` : '';
     const reroll = `<button class="btn alt wide sk-reroll" data-a="reroll" ${run.rerolls > 0 ? '' : 'disabled'}>↻ ${T('reroll')} <span class="small">(${run.rerolls})</span></button>`;
-    Overlays.open(`<h2>${title}</h2><div class="sub">${kind === 'level' ? T('levelUpSub') : T('pickSub')}</div>${cards}${reroll}${owned}`, 'pick');
+    // Phase 12 optional extras once the free rerolls are used: one rewarded-ad reroll (native only), up to 2 coin rerolls
+    const rc = Sinks.rerollCost(run), extra = run.rerolls > 0 ? '' : (Ads.canReroll(run) ? `<button class="btn mint wide sk-reroll" data-a="adreroll">▶ ${T('ad_reroll')}</button>` : '')
+      + (rc != null ? `<button class="btn alt wide sk-reroll" data-a="coinreroll" ${Sinks.canReroll(run) ? '' : 'disabled'}>↻ ${T('coinReroll', fmtNum(rc))}</button>` : '');
+    Overlays.open(`<h2>${title}</h2><div class="sub">${kind === 'level' ? T('levelUpSub') : T('pickSub')}</div>${cards}${reroll}${extra}${owned}`, 'pick');
+  },
+  /** Phase 12: emergency revival offer (failure not settled yet). Refusing = the normal failure. */
+  showRevive(info) {
+    Overlays.open(`<h2>${T('reviveT')}</h2><div class="sub">${T('fail_' + info.reason)}</div><p class="small" style="text-align:center">${T('reviveSub')}</p>
+      <button class="btn mint wide" data-a="adrevive">▶ ${T('ad_revive')}</button><button class="btn red wide" data-a="giveup">${T('giveUp')}</button>`, 'revive');
   },
   showPause() {
     const chain = G.run && (G.run.mode === 'endless' || G.run.mode === 'bossRush'); // chains: no restart (death ends the chain)
@@ -106,10 +116,15 @@ export const FightScene = {
   },
   onAction(a, b, ctx) {
     switch (a) {
-      case '__back': if (Overlays.kind === 'pause') { Overlays.close(); Game.pause(false); } return true; // intro / pick cannot be dismissed
+      case '__back': if (Overlays.kind === 'pause') { Overlays.close(); Game.pause(false); } else if (Overlays.kind === 'revive' && !ctx.reviving) { Overlays.close(); Game.declineRevive(); } return true; // intro / pick cannot be dismissed
       case 'begin': Overlays.close(); Game.beginPicks(); break;
       case 'pickskill': if (Overlays.kind === 'pick') { Overlays.close(); if (!Game.choose(b.dataset.id)) this.showSkillPick({}); } break;
       case 'reroll': if (Overlays.kind === 'pick') Game.reroll(); break;
+      case 'coinreroll': if (Overlays.kind === 'pick' && Sinks.reroll(G.run)) { App.refreshChrome(); Game.reroll(); } break;
+      case 'adreroll': if (Overlays.kind === 'pick') { const run = G.run; Ads.reroll(run).then(r => { if (G.run !== run || run.state !== 'pick') return; if (r.ok) Game.reroll(); else { App.toast(T('ad_failed')); this.showSkillPick({ kind: run.pickKind }); } }); } break;
+      case 'adrevive': { const run = G.run; if (Overlays.kind !== 'revive' || ctx.reviving) break; ctx.reviving = true;
+        Ads.revive(run, () => Game.revive()).then(r => { ctx.reviving = false; if (G.run !== run) return; if (r.ok) { Overlays.close(); App.toast(T('revived')); } else { App.toast(T('ad_failed')); Overlays.close(); Game.declineRevive(); } }); break; }
+      case 'giveup': if (Overlays.kind === 'revive' && !ctx.reviving) { Overlays.close(); Game.declineRevive(); } break;
       case 'resume': Overlays.close(); Game.pause(false); break;
       case 'restart': Overlays.confirm(T('restart') + '?', T('restart'), () => { const n = G.run.n; Game.quit(); this.startRun(n, ctx); }, { onCancel: () => this.showPause() }); break;
       case 'quitask': { const md = G.run && G.run.mode, chain = md === 'endless' || md === 'bossRush';

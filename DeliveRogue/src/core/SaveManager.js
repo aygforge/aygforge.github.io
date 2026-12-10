@@ -24,6 +24,7 @@ import { STAR_TIERS, goalId, legacyMatch, popcount } from '../data/goals.js';
 import { BOSS_RUSH_TIERS, TIME_TRIALS } from '../data/modes.js';
 import { SKILL_BY_ID, EVO_BY_ID } from '../data/skills.js';
 import { metaDefaults, validateTele, validateMetaState } from '../data/meta.js';
+import { IAP_BY_ID } from '../data/economy.js';
 
 export const SAVE_SCHEMA = 'deliverogue', SAVE_VERSION = 2;
 
@@ -45,7 +46,7 @@ export const Save = (() => {
       settings: { master: true, music: true, sfx: true, shake: true, vibe: true, reducedMotion: false, lowGfx: false, leftHanded: false, joySize: 1, fireSize: 1, ctrlOpacity: 1 },
       tutorial: {}, settled: [], runCounter: 0,
       bossClears: { COF: false, BRG: false, SUS: false, DON: false, DES: false, PIZ: false, VEG: false, FSH: false, KUM: false, TAC: false }, legacyFinalClear: false, mysteries: {}, mysteryAttempts: 0,
-      ledger: { grants: {}, runSeq: 0, log: [] }, tele: {}, meta: metaDefaults(),
+      ledger: { grants: {}, runSeq: 0, log: [] }, tele: {}, meta: metaDefaults(), econ: econDefaults(),
       // Phase 10: Nightmare namespace (own 120 chapters / 360 stars / 240 mastery) + per-mode records and chains
       nm: nmDefaults(),
       modes: { endless: { chain: null, runs: 0, best: { deliveries: 0, score: 0, bosses: 0, build: [] } }, ta: { best: {}, grades: {} },
@@ -124,6 +125,7 @@ export const Save = (() => {
     validateModes(d, r);
     // Phase 11 meta progression: telemetry (seeded from lifetime stats on first load) + meta namespace
     d.tele = validateTele(r, d.stats);
+    d.econ = validateEcon(r.econ);
     d.meta = validateMetaState(r.meta, d, { skill: new Set(Object.keys(SKILL_BY_ID)), evo: new Set(Object.keys(EVO_BY_ID)), pkg: new Set(PACKAGE_IDS) });
     const lg = obj(r.legacy);
     d.legacy.source = ['html5_v1', 'gdevelop_v1'].includes(lg.source) ? lg.source : null; d.legacy.gdevelopDetected = bool(lg.gdevelopDetected, false);
@@ -133,6 +135,16 @@ export const Save = (() => {
     return d;
   }
 
+  /** Phase 12 economy namespace: fail streaks, daily refreshes, IAP purchase records (token ledger), badges. */
+  function econDefaults() { return { fails: {}, refresh: {}, iap: {}, badges: [] }; }
+  function validateEcon(raw) {
+    const e = econDefaults(), r = obj(raw);
+    const f = obj(r.fails); for (const k in f) if (/^[a-z]+:[A-Z]{3}:\d{1,2}$/.test(k)) { const v = Math.floor(num(f[k], 0, 0, 9)); if (v) e.fails[k] = v; }
+    const rf = obj(r.refresh); for (const k in rf) if (/^\d{4}-\d{2}-\d{2}$/.test(k)) e.refresh[k] = Math.floor(num(rf[k], 0, 0, 9));
+    const iap = obj(r.iap); for (const t in iap) { const x = obj(iap[t]); if (/^[A-Za-z0-9_.:-]{1,120}$/.test(t) && IAP_BY_ID[x.p] && ['pending', 'granted', 'refunded', 'canceled'].includes(x.s)) e.iap[t] = { p: x.p, s: x.s }; }
+    e.badges = Array.isArray(r.badges) ? r.badges.filter(b => b === 'supporter').slice(0, 1) : [];
+    return e;
+  }
   /** Phase 10 namespaces: invalid entries fall back to defaults; a damaged chain is dropped (never half-resumed). */
   function validateModes(d, r) {
     const n = obj(r.nm), nm = d.nm, bc = obj(n.bossClears);

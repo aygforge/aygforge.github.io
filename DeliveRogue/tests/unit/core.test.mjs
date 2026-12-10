@@ -33,7 +33,7 @@ test('canonical enemy catalog is untouched (Ek A)', () => {
 test('Coffee baseline table (Ek C) preserved', () => {
   const exp = [[60, 6, 1, false, 60], [70, 8, 1, false, 80], [80, 10, 1, false, 100], [90, 12, 2, false, 120], [100, 14, 2, false, 140], [110, 16, 2, false, 160],
     [115, 18, 2, true, 180], [125, 20, 2, true, 200], [130, 22, 2, true, 220], [140, 24, 2, true, 240], [150, 26, 2, true, 260], [160, 30, 2, true, 280]];
-  CHAPTERS.filter(c => c.ep === 'COF').forEach((c, i) => assert.deepEqual([c.timer, c.enemies, c.picks, c.cp, c.coins], exp[i], c.id));
+  CHAPTERS.filter(c => c.ep === 'COF').forEach((c, i) => assert.deepEqual([c.timer, c.enemies, c.picks, c.cp, c.legacyCoins], exp[i], c.id));
   assert.deepEqual(PLAYER_BASE, { hp: 100, dmg: 12, interval: 0.60, speed: 85, invuln: 0.6, range: 172, critChance: 0.05, critMul: 1.5 });
   assert.equal(SKILLS.length, 60); assert.deepEqual(SKILLS.slice(0, 20).map(s => s.id).join(','), 'double_order,rapid_payment,piercing_card,ricochet,critical_receipt,diagonal_delivery,electric_card,frozen_payment,burning_receipt,toxic_payment,reinforced_helmet,emergency_shield,cashback,protective_packaging,heat_resistant_bag,express_courier,emergency_brake,last_minute,shortcut_expert,perfect_balance');
 });

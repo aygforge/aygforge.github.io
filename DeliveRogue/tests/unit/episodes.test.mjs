@@ -48,7 +48,7 @@ test('GDevelop manifest mapping (BRG / SUS) and DON / DES / PIZ / VEG labelled a
   const THEME = { BRG: { 4: 'XL_ORDER', 7: 'FIZZY_ORDER', 10: 'XL_ORDER' }, SUS: { 4: 'VIP_ORDER', 7: 'VIP_ORDER', 10: 'VIP_ORDER' } };
   for (const c of CHAPTERS.filter(x => x.ep === 'BRG' || x.ep === 'SUS')) {
     const m = manifest[c.id]; assert.ok(m, c.id);
-    assert.equal(c.source, 'gdevelop_manifest'); assert.equal(c.name, m.title); assert.equal(c.type, m.type); assert.equal(c.coins, m.coin);
+    assert.equal(c.source, 'gdevelop_manifest'); assert.equal(c.name, m.title); assert.equal(c.type, m.type); assert.equal(c.legacyCoins, m.coin);
     assert.equal(c.pkg, m.pkg === 'STANDARD_ORDER' && THEME[c.ep][c.local] ? THEME[c.ep][c.local] : m.pkg, c.id + ' package');
     assert.equal(c.sourceTimer, m.timer); assert.equal(c.cp, c.local >= 4 && m.checkpoints >= 2, c.id + ' checkpoint');
   }
@@ -116,14 +116,14 @@ test('Phase 07 + 08 districts: new-design plans follow the chapter type pattern,
   const PATTERN = ['STANDARD', 'STANDARD', 'RUSH_DELIVERY', 'FRAGILE_RUN', 'HAZARD_CORRIDOR', 'STANDARD', 'MULTI_DROP_ROUTE', 'RUSH_DELIVERY', 'HAZARD_CORRIDOR', 'FRAGILE_RUN', 'MULTI_DROP_ROUTE', 'FINAL_RUSH'];
   const THEMES = { DES: ['FROZEN_ORDER', 'FRAGILE_ORDER'], PIZ: ['XL_ORDER', 'HOT_ORDER'], VEG: ['LIGHTWEIGHT_ORDER', 'PREMIUM_ORDER'], FSH: ['FROZEN_ORDER', 'VIP_ORDER'], KUM: ['HEAVY_PACKAGE', 'REINFORCED_ORDER'], TAC: ['PREMIUM_ORDER', 'MYSTERY_ORDER'] };
   const SPILL = { DES: 'sticky', PIZ: 'hot', VEG: 'mud', FSH: 'ice', KUM: 'butter', TAC: 'salsa' }, OWN = { DES: 'CARAMEL_FLOW', PIZ: 'CHEESE_LANE', VEG: 'MUD_BEDS', FSH: 'FISH_MARKET', KUM: 'BUTTER_LANE', TAC: 'SALSA_RIVER' };
-  let prevCoins = Math.max(...CHAPTERS.filter(c => c.ep === 'DON').map(c => c.coins));
+  let prevCoins = Math.max(...CHAPTERS.filter(c => c.ep === 'DON').map(c => c.legacyCoins));
   for (const ep of ['DES', 'PIZ', 'VEG', 'FSH', 'KUM', 'TAC']) {
     const chs = CHAPTERS.filter(c => c.ep === ep);
     assert.deepEqual(chs.map(c => c.type), PATTERN, ep + ' type pattern');
     assert.ok(chs.every(c => c.source === 'new_design' && c.sourceTimer === null), ep + ' labelled new design');
     for (const t of THEMES[ep]) assert.ok(chs.filter(c => c.pkg === t).length >= 2, `${ep} theme ${t}`);
     assert.ok(chs.every(c => c.pkg === 'STANDARD_ORDER' || THEMES[ep].includes(c.pkg)), ep + ' only district themes');
-    assert.ok(chs[0].coins > prevCoins - 200 && chs.every((c, i) => !i || c.coins > chs[i - 1].coins), ep + ' coins rise'); prevCoins = chs[11].coins;
+    assert.ok(chs[0].legacyCoins > prevCoins - 200 && chs.every((c, i) => !i || c.legacyCoins > chs[i - 1].legacyCoins), ep + " coins rise"); prevCoins = chs[11].legacyCoins;
     const D = DISTRICTS[ep]; assert.equal(D.theme.spillMode, SPILL[ep]); assert.ok(CONFIG.floorHaz[SPILL[ep]], ep + ' floor hazard config');
     assert.ok(chs.filter(c => c.type === 'HAZARD_CORRIDOR').every(c => c.layout.some(([s]) => s === OWN[ep])), ep + ' hazard chapters use the own hazard segment');
     assert.ok(Object.values(D.hazards).every(k => typeof k === 'string' && k.startsWith('haz_' + ep)));
