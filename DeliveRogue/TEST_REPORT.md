@@ -18,7 +18,7 @@ FPS / memory **not measured**. Sweeps use a steering bot (flow field + held fire
 | `npm run test:save` | **17/17 pass** |
 | `baseline.mjs --geometry` legacy vs `dist` | C1–C6, C8–C10 identical (unchanged since Phase 05) |
 | `node tests/smoke/shots_phase08.mjs dist` | 15 screenshots + 3 from the campaign UI check, no console errors |
-| Clean room: unzip source ZIP → `npm ci` → build → `npm test` → `check:episodes` | see bottom |
+| Clean room: unzip source ZIP → `npm ci` → build → `npm test` → `check:episodes` | 52/52, deterministic |
 
 ## Acceptance (Master Prompt Faz 08 — "120 normal chapter, 100 enemy, 10 unique boss, final unlock tam")
 | Criterion | Evidence |
