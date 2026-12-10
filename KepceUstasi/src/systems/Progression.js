@@ -153,7 +153,9 @@ export function applyStageResult(save, stage, run, { victory, stars }, now = Dat
   save.activeRun = null;
   save.stats.runs++;
   if (victory) save.stats.wins++;
-  return { duplicate: false, reward, firstClear, energyRefund, unlocked };
+  // seasonal events: +snowflakes for normal wins, quest progress, the secret Santa Potato hat (never changes tips)
+  const event = EVENT_CONFIGS.map((cfg) => ({ eventId: cfg.eventId, ...onNormalStageResult(save, cfg, run, victory, now) }));
+  return { duplicate: false, reward, firstClear, energyRefund, unlocked, event };
 }
 
 // Şef Gücü (SG): a UI guide only — 100 + Σ weight*(upgradeLevel-1) + equipped item power. No hidden multiplier, no lock.
@@ -186,6 +188,8 @@ export function settleGrants(save) {
   return save;
 }
 
+import { EVENT_CONFIGS } from '../events/EventManager.js';
+import { onNormalStageResult } from '../events/EventProgress.js';
 import { scaledDungeonReward, applyBossKitchenResult, applyTowerResult, recordQuest } from './V1Modes.js';
 
 // UTC-day reset of dungeon full-reward rights.

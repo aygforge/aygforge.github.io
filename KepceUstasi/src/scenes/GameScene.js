@@ -6,7 +6,7 @@ import { computeLayout, fieldToScreen } from '../config/layout.js';
 import { RunController, PHASE } from '../systems/RunController.js';
 import { permStats, applyRunResult, applyStageResult, isStageUnlocked, applyDungeonResult, dungeonFullLeft } from '../systems/Progression.js';
 import { findChapter, stageByLevel, LEVEL_COUNT } from '../data/stages.js';
-import { launchLevel, launchDungeon } from '../game/StageLauncher.js';
+import { launchLevel, launchDungeon, launchEventLevel } from '../game/StageLauncher.js';
 import { living, nextSteps } from '../systems/EnemyDirector.js';
 import { CHAPTERS, ENEMIES, RECIPE_LABELS, ABILITY_BY_ID, ABILITY_CATS, NORMAL_WAVES, FIELD, LADLE } from '../data/content.js';
 import { recipeComplete, STAR2_MAX_HP_LOSS } from '../systems/RecipeTracker.js';
@@ -14,6 +14,10 @@ import { cardInfo } from '../systems/Abilities.js';
 import { audio } from '../platform/AudioService.js';
 import { adService } from '../platform/AdService.js';
 import { t } from '../i18n.js';
+import { eventById, activeEvent, L as evText, RECIPE_ICONS } from '../events/EventManager.js';
+import { eventPerm, applyEventStageResult, levelUnlocked } from '../events/EventProgress.js';
+import { chefLayers, cauldronKey, ladlePalette, projectileKey, kitchenDecor, COSMETICS, SETS } from '../events/Cosmetics.js';
+import { applyRender, assetDef, tex, audioKey } from '../events/EventAssets.js';
 import { consumeAdReward, applyTipBonus, interstitialDue, noteInterstitialShown, noteRunCompleted } from '../systems/Monetization.js';
 import { lifecycle } from '../platform/Lifecycle.js';
 import { text, panel, button, blocker, COLORS } from '../ui/widgets.js';
@@ -73,14 +77,20 @@ export class GameScene extends Phaser.Scene {
     this.tutorial = !app.save.tutorialDone && !this.chapter.isDungeon;
     this.coachSeen = new Set(); // V1.3 first-run coach marks shown in this run
 
+    // seasonal event context (visual only in normal levels; full rules in event levels)
+    this.eventCfg = this.chapter.isEventStage ? eventById(this.chapter.eventId) : activeEvent(Date.now());
+    this.seasonal = !!this.chapter.isEventStage || !!this.eventCfg;
     this.buildBattle();
     this.buildPot();
     this.buildHud();
+    this.buildEventHud();
 
     const seed = app.forcedSeed ?? ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
     this.controller = new RunController({
       chapterId,
-      perm: permStats(app.save),
+      perm: this.chapter.isEventStage ? eventPerm(this.eventCfg) : permStats(app.save), // event levels: standard power
+      seasonal: this.seasonal,
+      santa: this.startData.santa || null,
       seed,
       runId: this.startData.runId || `${Date.now().toString(36)}-${seed.toString(36)}`, // campaign runs get the runId that paid the energy
       snapshot,
@@ -118,6 +128,8 @@ export class GameScene extends Phaser.Scene {
     const chefPos = fieldToScreen(L, FIELD.chefX, 0.52);
     this.chefPos = chefPos;
     this.chef = this.add.image(chefPos.x, chefPos.y, 'chef').setScale(4).setDepth(20);
+    this.chefCos = chefLayers(app.save, this, this.chef); // cosmetic layers (purely visual)
+    this.buildSeasonalKitchen(bg);
     this.muzzle = { x: chefPos.x + 50, y: chefPos.y - 8 };
     this.panPos = { x: chefPos.x - 4, y: L.battle.bottom - 30 };
     this.pan = this.add.image(this.panPos.x, this.panPos.y, 'pan').setScale(3).setDepth(18);
@@ -143,7 +155,10 @@ export class GameScene extends Phaser.Scene {
       const f = this.add.image(L.pot.x + 110 + i * 56, L.stove.top + 4, 'flame1').setOrigin(0.5, 1).setScale(3).setDepth(4);
       if (!this.lowMotion) this.time.addEvent({ delay: 140 + i * 17, loop: true, callback: () => f.setTexture(f.texture.key === 'flame1' ? 'flame2' : 'flame1') });
     }
-    this.potImg = this.add.image(L.pot.x - 30, L.pot.y - 6, 'pot').setOrigin(0).setScale(3).setDepth(6);
+    // cauldron skin: same transform as pot.png (physics walls are POT_GEOM, never the sprite)
+    const potKey = cauldronKey(app.save, (k) => this.textures.exists(k));
+    this.potImg = this.add.image(L.pot.x - 30, L.pot.y - 6, potKey).setOrigin(0).setScale(3).setDepth(6);
+    if (potKey !== 'pot') this.potImg.setDisplaySize(168 * 3, 89 * 3);
     // rail + ladle graphics
     this.rail = this.add.graphics().setDepth(9);
     this.rail.fillStyle(0x1a1d22, 1);
@@ -231,7 +246,10 @@ export class GameScene extends Phaser.Scene {
     entries.forEach(([k, need], i) => {
       const x = L.W / 2 - w / 2 + 30 + i * 108;
       const have = recipe[k] || 0;
-      this.recipeC.add(this.add.image(x, L.battle.top + 26, k).setScale(k === 'pepper' ? 1.4 : 1.7));
+      const icon = this.textures.exists(k) ? k : RECIPE_ICONS[k];
+      const img = this.add.image(x, L.battle.top + 26, icon || 'tomato').setScale(k === 'pepper' ? 1.4 : 1.7);
+      if (icon && assetDef(icon)) applyRender(img, icon, 0.6); // event ingredient icon at counter size
+      this.recipeC.add(img);
       this.recipeC.add(text(this, x + 20, L.battle.top + 26, `${Math.min(have, need)}/${need}`, 18, have >= need ? COLORS.gold : COLORS.cream, { ox: 0 }));
     });
   }
@@ -256,11 +274,16 @@ export class GameScene extends Phaser.Scene {
     const pos = fieldToScreen(L, e.x, e.y);
     const c = this.add.container(fromRight ? L.W + 60 : pos.x, pos.y).setDepth(15 + e.y * 2);
     const key = ENEMIES[e.type].sprite || e.type;
-    const spr = this.add.image(0, 0, key).setScale(this.enemyScale(e));
+    const spr = this.add.image(0, 0, this.textures.exists(key) ? key : 'tomato').setScale(this.enemyScale(e));
+    // event sprites: on-screen size from the asset manifest (final art can have any resolution)
+    if (assetDef(key)) applyRender(spr, key, e.boss && !ENEMIES[key]?.boss ? 3.4 / 3 : 1);
+    if (ENEMIES[e.type].tint && ENEMIES[e.type].eventEnemy) spr.setTint(ENEMIES[e.type].tint);
     const bar = this.add.graphics();
     const half = spr.displayHeight / 2;
     const status = this.add.container(0, -half - 26);
     c.add([spr, bar, status]);
+    const acc = this.seasonal ? this.holidayAccessory(e, spr) : null; // visual only: HP/speed/hitbox unchanged
+    if (acc) c.add(acc);
     // Alpha 0.4C: elites/finals reuse the base sprite (bigger) + a short name tag; no new animation
     if (ENEMIES[e.type].elite) c.add(text(this, 0, spr.displayHeight / 2 + 12, ENEMIES[e.type].name, 13, ENEMIES[e.type].miniBoss ? '#ff9a8a' : '#ffd84a'));
     const view = { id: e.id, c, spr, bar, status, half, boss: e.boss, maxHp: e.maxHp, maxShield: e.maxShield, dead: false };
@@ -378,8 +401,16 @@ export class GameScene extends Phaser.Scene {
       case 'drop':
         audio.play('drop');
         break;
+      case 'snowstorm':
+        this.playSnowstorm(e);
+        break;
       case 'catch':
         this.playCatch(e);
+        if (e.caught.some((b) => b.type === 'bell')) {
+          audio.play(audioKey(this, 'winter_audio_bell') || 'coin');
+          this.floatText(this.L.W / 2, this.L.railY - 50, LM_EN ? 'Golden Bell!' : 'Altın Çan!', '#ffd84a', 20);
+        }
+        this.refreshEventHud();
         if (this.tutorial) this.coachStep('ammo');
         break;
       case 'volley':
@@ -421,10 +452,111 @@ export class GameScene extends Phaser.Scene {
 
   onPhase(phase) {
     this.refreshShuffleButton();
+    this.refreshEventHud();
     const swing = phase === PHASE.SWING_WAIT;
     this.hint.setAlpha(0);
     if (this.tutorial) this.coachPhase(phase);
     if (swing) audio.play('swing', { volume: 0.25 });
+  }
+
+  // ======================================================== Seasonal event (Winter Fest & later seasons)
+  // Holiday hat / boss accessory over an existing enemy: anchor = sprite top-centre, per-type x/y/scale in the
+  // event config (normalHats / bossAccessories), in native sprite pixels. Purely visual.
+  holidayAccessory(e, spr) {
+    const cfg = this.eventCfg;
+    const def = ENEMIES[e.type];
+    if (!cfg || def.eventEnemy) return null;
+    const baseType = def.sprite || e.type;
+    const a = e.boss ? cfg.bossAccessories?.[baseType] || cfg.bossAccessories?.default : cfg.normalHats?.[baseType] || cfg.normalHats?.default;
+    if (!a || !this.textures.exists(a.asset)) return null;
+    const px = spr.displayWidth / spr.width; // screen px per native sprite px
+    const img = this.add.image(a.x * px, a.anchor === 'center' ? a.y * px : -spr.displayHeight / 2 + a.y * px + 2, a.asset).setOrigin(0.5, a.anchor === 'center' ? 0.5 : 1);
+    applyRender(img, a.asset, a.scale || 1);
+    return img;
+  }
+
+  // lights + decorations: during the event (seasonal look) and/or with the permanent kitchen decor cosmetic
+  buildSeasonalKitchen(bg) {
+    const L = this.L;
+    const decor = kitchenDecor(app.save);
+    const theme = this.seasonal ? this.eventCfg?.visualTheme : null;
+    if (this.chapter.isEventStage && this.textures.exists('winter_bg_kitchen')) bg.setTexture('winter_bg_kitchen').setTint(0xffffff);
+    const overlay = theme?.kitchenOverlay || (decor ? decor.assetKey : null);
+    if (overlay && this.textures.exists(overlay)) applyRender(this.add.image(0, L.battle.top, overlay).setOrigin(0).setDepth(3), overlay);
+    if (decor && this.textures.exists(decor.assetKey) && overlay !== decor.assetKey) applyRender(this.add.image(0, L.battle.top, decor.assetKey).setOrigin(0).setDepth(3), decor.assetKey);
+    const decos = theme?.decorations || decor?.decorations || [];
+    if (decos[0] && this.textures.exists(decos[0])) applyRender(this.add.image(L.W - 34, L.battle.bottom - 6, decos[0]).setOrigin(0.5, 1).setDepth(4), decos[0]);
+    if (decos[1] && this.textures.exists(decos[1])) applyRender(this.add.image(L.W - 92, L.battle.bottom - 6, decos[1]).setOrigin(0.5, 1).setDepth(4), decos[1]);
+    const music = theme?.music && audioKey(this, theme.music);
+    if (music && music !== 'music') audio.setMusicKey?.(music);
+  }
+
+  // small snow / confetti burst (kill effect, celebration)
+  burst(x, y, n, key) {
+    if (!this.textures.exists(key) || this.lowMotion) return;
+    for (let i = 0; i < n; i++) {
+      const p = this.add.image(x, y, key, 0).setDepth(70);
+      applyRender(p, key, 0.8 + (i % 3) * 0.2);
+      const ang = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+      const d = 30 + Math.random() * 40;
+      this.tweens.add({ targets: p, x: x + Math.cos(ang) * d, y: y + Math.sin(ang) * d + 20, alpha: 0, angle: 180, duration: 650 + Math.random() * 300, onComplete: () => p.destroy() });
+    }
+  }
+
+  // Surprise Box opening hook (final art: winter_fx_gift_burst sprite sheet)
+  playGiftOpen(ev) {
+    const p = fieldToScreen(this.L, ev.x, ev.y);
+    this.playSheet('winter_fx_gift_burst', p.x, p.y);
+    if (ev.loot === 'enemy') this.spawnMinionViews(ev, LM_EN ? 'Surprise!' : 'Sürpriz!');
+    else this.floatText(p.x, p.y - 40, LM_EN ? '+1 Snowflake (on victory)' : '+1 Kar Tanesi (zaferde)', '#bfeaff', 15);
+  }
+  playIceBreak(v) {
+    audio.play(audioKey(this, 'winter_audio_ice_break') || 'hit');
+    this.playSheet('winter_fx_ice_break', v.c.x, v.c.y);
+    this.floatText(v.c.x, v.c.y - v.half - 46, LM_EN ? 'Ice shield broken!' : 'Buz kalkanı kırıldı!', '#bfeaff', 15);
+  }
+  playSheet(key, x, y) {
+    if (!this.textures.exists(key)) return;
+    const s = this.add.sprite(x, y, key, 0).setDepth(70);
+    applyRender(s, key);
+    if (this.anims.exists(key)) {
+      s.play(key);
+      s.once('animationcomplete', () => s.destroy());
+    } else this.time.delayedCall(400, () => s.destroy());
+  }
+
+  // Golden Bell counter + Snowstorm button (event levels only)
+  buildEventHud() {
+    if (!this.chapter.bellRate) return;
+    const L = this.L;
+    const y = L.divider.top + 17;
+    this.bellIcon = this.add.image(L.W / 2 - 58, y, tex(this, 'winter_ui_golden_bell', 'coin')).setDepth(31);
+    applyRender(this.bellIcon, 'winter_ui_golden_bell', 0.8);
+    this.bellText = text(this, L.W / 2 - 40, y, '0/3', 16, '#ffd84a', { ox: 0 }).setDepth(31);
+    this.stormBtn = button(this, L.W / 2 + 40, L.battle.bottom - 26, 150, 40, LM_EN ? 'SNOWSTORM' : 'KAR FIRTINASI', () => {
+      if (this.overlay || this.pauseOverlay) return;
+      this.controller.useSnowstorm();
+    }, { size: 14, skin: 'blue', enabled: false }).setDepth(46);
+    this.refreshEventHud();
+  }
+  refreshEventHud() {
+    if (!this.bellText) return;
+    const c = this.controller;
+    const need = c?.bellsNeeded || 3;
+    const b = c?.run?.bells || 0;
+    this.bellText.setText(b >= need ? (LM_EN ? 'READY!' : 'HAZIR!') : `${b}/${need}`);
+    this.stormBtn.setEnabled(!!c?.canSnowstorm());
+  }
+  playSnowstorm(e) {
+    audio.play(audioKey(this, 'winter_audio_snowstorm') || 'shield');
+    lifecycle.tap('heavy');
+    const L = this.L;
+    const flash = this.add.rectangle(0, L.battle.top, L.W, L.battle.h, 0xbfeaff, 0.45).setOrigin(0).setDepth(65);
+    this.tweens.add({ targets: flash, alpha: 0, duration: 700, onComplete: () => flash.destroy() });
+    for (let i = 0; i < 14; i++) this.burst(40 + Math.random() * (L.W - 80), L.battle.top + 40 + Math.random() * (L.battle.h - 80), 3, 'winter_fx_snowflake');
+    for (const id of e.frozen) this.views.get(id)?.spr.setTint(0x9fdcff);
+    this.flash(LM_EN ? 'SNOWSTORM! Enemies are frozen for a turn' : 'KAR FIRTINASI! Düşmanlar bir tur donuk', 1200);
+    this.refreshEventHud();
   }
 
   // ======================================================== V1.3 first-run tutorial (coach marks)
@@ -543,7 +675,7 @@ export class GameScene extends Phaser.Scene {
     for (const [id, b] of pot.balls) {
       let s = this.ballSprites.get(id);
       if (!s) {
-        s = this.add.image(0, 0, `oil_${b.oilType}`).setScale(3).setDepth(10);
+        s = b.oilType === 'bell' ? applyRender(this.add.image(0, 0, tex(this, 'winter_ui_golden_bell', 'oil_big')).setDepth(10), 'winter_ui_golden_bell') : this.add.image(0, 0, `oil_${b.oilType}`).setScale(3).setDepth(10);
         this.ballSprites.set(id, s);
       }
       s.x = L.pot.x + b.position.x;
@@ -562,17 +694,19 @@ export class GameScene extends Phaser.Scene {
     const L = this.L;
     const pot = this.controller.pot;
     const g = this.ladleG;
+    this.ladlePal ??= ladlePalette(app.save) || false;
     g.clear();
     const pose = pot.ladlePose;
     if (!pose) return;
     const px = L.pot.x + pose.x;
     const py = L.pot.y + pose.y;
     // wooden handle from the rail down to the hinge
-    g.fillStyle(0x3b2612, 1);
+    const pal = this.ladlePal; // ladle skin: colours only, colliders untouched
+    g.fillStyle(pal?.handleDark ?? 0x3b2612, 1);
     g.fillRect(px - 7, L.railY - 2, 14, py - L.railY - 4);
-    g.fillStyle(0x9c6438, 1);
+    g.fillStyle(pal?.handle ?? 0x9c6438, 1);
     g.fillRect(px - 5, L.railY - 2, 10, py - L.railY - 6);
-    g.fillStyle(0xc08a52, 1);
+    g.fillStyle(pal?.handleLight ?? 0xc08a52, 1);
     g.fillRect(px - 5, L.railY - 2, 3, py - L.railY - 6);
     g.fillStyle(0x6b747c, 1);
     g.fillRect(px - 12, L.railY - 9, 24, 12);
@@ -591,9 +725,9 @@ export class GameScene extends Phaser.Scene {
     // perforated ladle halves (each segment is a real collider)
     for (const part of pot.ladleParts) {
       const pts = part.vertices.map((v) => ({ x: L.pot.x + v.x, y: L.pot.y + v.y }));
-      g.fillStyle(0x1a1d22, 1);
+      g.fillStyle(pal?.shellEdge ?? 0x1a1d22, 1);
       g.fillPoints(pts.map((p) => ({ x: p.x + (p.x > px ? 1 : -1), y: p.y + 1 })), true);
-      g.fillStyle(0xb9c2cc, 1);
+      g.fillStyle(pal?.shell ?? 0xb9c2cc, 1);
       g.fillPoints(pts, true);
     }
     pot.ladleParts.forEach((part, i) => {
@@ -731,6 +865,8 @@ export class GameScene extends Phaser.Scene {
         this.time.delayedCall(lastLand + 60, () => this.floatText(this.chefPos.x + 40, this.chefPos.y - 90, { chain_cooking: (LM_EN ? "Chain Cooking: +1 oil" : 'Zincir Pişirme: +1 yağ'), pan_mastery: (LM_EN ? "Pan Mastery: +1 oil" : 'Tava Ustalığı: +1 yağ'), eq_pan: (LM_EN ? "Pan (gear): +1 oil" : 'Tava (ekipman): +1 yağ') }[ev.source] || (LM_EN ? "+1 oil" : '+1 yağ'), '#8be07a'));
       } else if (ev.type === 'split') {
         this.time.delayedCall(lastLand + 40, () => this.spawnMinionViews(ev, (LM_EN ? "Split!" : 'Bölündü!')));
+      } else if (ev.type === 'giftOpen') {
+        this.time.delayedCall(lastLand + 40, () => this.playGiftOpen(ev));
       } else if (ev.type === 'fizzle') {
         // queue closes safely: no living target
       }
@@ -747,10 +883,10 @@ export class GameScene extends Phaser.Scene {
     const v = this.views.get(ev.targetId);
     const start = { x: this.muzzle.x, y: this.muzzle.y };
     // recoil (transform only)
-    if (!this.lowMotion) this.tweens.add({ targets: this.chef, x: this.chefPos.x - 5, duration: 50, yoyo: true });
+    if (!this.lowMotion) this.tweens.add({ targets: [this.chef, ...this.chefCos], x: '-=5', duration: 50, yoyo: true });
     audio.play('shoot', { detune: ev.oil === 'big' ? -400 : 0 });
     lifecycle.tap(ev.crit || ev.oil === 'big' ? 'medium' : 'light'); // V1.2: a haptic tick on every shot
-    const proj = this.add.image(start.x, start.y, `oil_${ev.oil}`).setScale(ev.oil === 'big' ? 2.6 : 2.2).setDepth(50);
+    const proj = this.add.image(start.x, start.y, projectileKey(app.save, ev.oil, (k) => this.textures.exists(k))).setScale(ev.oil === 'big' ? 2.6 : 2.2).setDepth(50);
     if (ev.isBonus) proj.setTint(0xb8ffb0);
     if (ev.source === 'double_shot' && !this.dsShown) {
       // once per volley: name the extra oil so the player connects it to the card
@@ -778,6 +914,7 @@ export class GameScene extends Phaser.Scene {
           tv.spr.setTintFill(0xffffff);
           this.time.delayedCall(70, () => tv.spr.active && tv.spr.clearTint());
           if (ev.shieldBroken) this.floatText(tv.c.x, tv.c.y - tv.half - 30, (LM_EN ? "Shield broken!" : 'Kalkan kırıldı!'), '#8fc6f0');
+          if (ev.shieldBroken && ENEMIES[this.controller.run.enemies.find((x) => x.id === ev.targetId)?.type]?.iceShield) this.playIceBreak(tv);
           if (ev.guarded) this.floatText(tv.c.x, tv.c.y - tv.half - 44, (LM_EN ? "Guarded -1" : 'Savundu -1'), '#8fc6f0');
           if (ev.cracked) this.floatText(tv.c.x, tv.c.y - tv.half - 44, (LM_EN ? "Shell cracked! Will speed up" : 'Kabuk çatladı! Hızlanacak'), '#e8b8f0', 15);
           if (ev.halfShield) this.floatText(tv.c.x, tv.c.y - tv.half - 56, (LM_EN ? `Shield +${ev.halfShield}` : `Kalkan +${ev.halfShield}`), '#8fc6f0', 15);
@@ -863,6 +1000,7 @@ export class GameScene extends Phaser.Scene {
   killView(ev) {
     lifecycle.tap(ENEMIES[ev.enemyType]?.boss ? 'heavy' : 'medium');
     const v = this.views.get(ev.id);
+    if (this.seasonal && v && !v.dead) this.burst(v.c.x, v.c.y, ENEMIES[ev.enemyType]?.boss ? 18 : 6, ENEMIES[ev.enemyType]?.boss ? 'winter_fx_confetti' : 'winter_fx_snowflake');
     this.refreshRecipe(ev.recipe);
     if (!v || v.dead) return;
     v.dead = true;
@@ -990,6 +1128,10 @@ export class GameScene extends Phaser.Scene {
       }
       if (ev.type === 'split') {
         this.time.delayedCall(t, () => this.spawnMinionViews(ev, (LM_EN ? "Split!" : 'Bölündü!')));
+        continue;
+      }
+      if (ev.type === 'giftOpen') {
+        this.time.delayedCall(t, () => this.playGiftOpen(ev));
         continue;
       }
       if (ev.type !== 'contact') continue;
@@ -1262,7 +1404,9 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     let out = null;
     if (!this.rewardApplied) {
       this.rewardApplied = true;
-      out = this.chapter.isDungeon
+      out = this.chapter.isEventStage
+        ? applyEventStageResult(app.save, this.eventCfg, this.chapter, run, { victory: e.victory })
+        : this.chapter.isDungeon
         ? applyDungeonResult(app.save, this.chapter, run, { victory: e.victory })
         : this.chapter.isStage
         ? applyStageResult(app.save, this.chapter, run, { victory: e.victory, stars: e.stars })
@@ -1317,6 +1461,13 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
         ? [(LM_EN ? `${r.full ? (tw ? (LM_EN ? "Milestone reward" : 'Kilometre taşı ödülü') : (LM_EN ? "Weekly full reward" : 'Haftalık tam ödül')) : (LM_EN ? "Repeat reward" : 'Tekrar ödülü')}: +${r.tips} tips${r.parts ? (LM_EN ? ` +${r.parts} parts` : ` +${r.parts} parça`) : ''}${r.seals ? (LM_EN ? ` +${r.seals} boss seals` : ` +${r.seals} boss mührü`) : ''}` : `${r.full ? (tw ? (LM_EN ? "Milestone reward" : 'Kilometre taşı ödülü') : (LM_EN ? "Weekly full reward" : 'Haftalık tam ödül')) : (LM_EN ? "Repeat reward" : 'Tekrar ödülü')}: +${r.tips} bahşiş${r.parts ? (LM_EN ? ` +${r.parts} parts` : ` +${r.parts} parça`) : ''}${r.seals ? (LM_EN ? ` +${r.seals} boss seals` : ` +${r.seals} boss mührü`) : ''}`),
           tw ? (LM_EN ? `Checkpoint: floor ${app.save.tower?.best || 0}` : `Checkpoint: ${app.save.tower?.best || 0}. kat`) : (LM_EN ? `Wins this week: ${app.save.bossKitchen?.wins || 0} (first 3 full rewards)` : `Bu hafta zafer: ${app.save.bossKitchen?.wins || 0} (ilk 3 tam ödül)`), (LM_EN ? `Boss seals: ${app.save.bossSeals || 0}` : `Boss mührü: ${app.save.bossSeals || 0}`)]
         : [tw ? (LM_EN ? "Block failed: checkpoint kept, no reward" : 'Blok başarısız: checkpoint korunur, ödül yok') : (LM_EN ? "Boss Kitchen failed: no reward; weekly attempt not used" : 'Boss Mutfağı başarısız: ödül yok, haftalık hak kullanılmadı')];
+    } else if (out && !out.duplicate && this.chapter.isEventStage) {
+      const r = out.reward;
+      const sf = LM_EN ? 'Snowflakes' : 'Kar Tanesi';
+      lines = e.victory
+        ? [`${r.firstWin ? (LM_EN ? 'First win' : 'İlk galibiyet') : LM_EN ? 'Replay win' : 'Tekrar galibiyet'}: +${r.snowflakes} ${sf}`, r.bossBonus ? (LM_EN ? `Boss bonus included (+${r.bossBonus})` : `Boss bonusu dahil (+${r.bossBonus})`) : '', r.gifts ? (LM_EN ? `Gift boxes included (+${r.gifts})` : `Hediye kutuları dahil (+${r.gifts})`) : '', `${sf}: ${app.save.events?.[this.chapter.eventId]?.snowflakes ?? 0}`].filter(Boolean)
+        : [LM_EN ? 'Not this time — no snowflakes for a loss.' : 'Bu sefer olmadı — yenilgide kar tanesi yok.'];
+      if (r.finalSet?.length) this.time.delayedCall(600, () => this.showEventComplete());
     } else if (out && !out.duplicate && this.chapter.isDungeon) {
       const r = out.reward;
       const left = dungeonFullLeft(app.save, this.chapter);
@@ -1331,6 +1482,10 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
       lines.push((LM_EN ? `TOTAL: +${r.total}` : `TOPLAM: +${r.total}`));
       if (out.energyRefund) lines.push((LM_EN ? `First clear energy refund: +${out.energyRefund}` : `İlk temizleme enerji iadesi: +${out.energyRefund}`));
       if (out.unlocked?.length) lines.push((LM_EN ? `Unlocked: ${out.unlocked.map((id) => UNLOCK_LABELS[id] || id).join(', ')}` : `Açıldı: ${out.unlocked.map((id) => UNLOCK_LABELS[id] || id).join(', ')}`));
+      for (const ev of out.event || []) {
+        if (ev.snowflakes) lines.push(LM_EN ? `Holiday Kitchen: +${ev.snowflakes} Snowflakes` : `Yılbaşı Mutfağı: +${ev.snowflakes} Kar Tanesi`);
+        if (ev.santaHat) this.time.delayedCall(600, () => this.showSecretReward());
+      }
       if (out.unlocked?.includes('game_complete')) lines.push((LM_EN ? "CONGRATS! All 120 levels cleared — Grand Chef!" : 'TEBRİKLER! 120 level tamamlandı — Büyük Şef!'));
     } else {
       lines = [(LM_EN ? "This run's reward was already granted." : 'Bu koşunun ödülü zaten verildi.')];
@@ -1353,7 +1508,10 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     // campaign levels go through the launcher (energy debit, one per new runId); legacy chapters as before
     const replay = () => this.startOrder(this.chapter.isStage ? this.chapter.level : null, this.chapter.id);
     let next;
-    if (this.chapter.isDungeon) {
+    if (this.chapter.isEventStage) {
+      const n = this.chapter.level + 1;
+      next = this.eventCfg && n <= this.eventCfg.levels.length && levelUnlocked(app.save, this.eventCfg, n) ? { name: `${n} · ${evText(this.eventCfg.levels[n - 1].name)}`, go: () => this.handleLaunch(launchEventLevel(this, this.chapter.eventId, n)) } : null;
+    } else if (this.chapter.isDungeon) {
       next = null;
     } else if (this.chapter.isStage) {
       const n = this.chapter.level + 1;
@@ -1375,9 +1533,50 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     this.overlay = c;
   }
 
+  // Final boss defeated for the first time: celebration + the legendary set (granted once by EventProgress).
+  showEventComplete() {
+    const L = this.L;
+    const cfg = this.eventCfg;
+    const set = SETS[cfg.rewards.finalReward];
+    audio.play(audioKey(this, 'winter_audio_celebration') || 'victory');
+    lifecycle.tap('heavy');
+    const c = this.add.container(0, 0).setDepth(130);
+    c.add(blocker(this, 0.82));
+    for (let i = 0; i < 40; i++) this.time.delayedCall(i * 40, () => this.burst(40 + Math.random() * (L.W - 80), 120 + Math.random() * 300, 2, 'winter_fx_confetti'));
+    const top = L.H / 2 - 300;
+    c.add(panel(this, 30, top, L.W - 60, 560, { radius: 26 }));
+    if (this.textures.exists('winter_ui_final_reward_frame')) c.add(applyRender(this.add.image(L.W / 2, top + 250, 'winter_ui_final_reward_frame'), 'winter_ui_final_reward_frame', 2.2));
+    c.add(text(this, L.W / 2, top + 50, LM_EN ? 'EVENT COMPLETE!' : 'ETKİNLİK TAMAMLANDI!', 30, '#ffd84a'));
+    c.add(text(this, L.W / 2, top + 92, evText(cfg.name), 18, '#ffffff'));
+    c.add(text(this, L.W / 2, top + 130, LM_EN ? 'Legendary reward unlocked:' : 'Efsanevi ödül kazanıldı:', 16, '#ffffff'));
+    c.add(text(this, L.W / 2, top + 156, set.name, 22, '#ffb35a'));
+    set.pieces.forEach((id, i) => {
+      const d = COSMETICS[id];
+      const x = L.W / 2 + (i - 1.5) * 108;
+      if (this.textures.exists(d.assetKey)) c.add(applyRender(this.add.image(x, top + 262, d.assetKey), d.assetKey, d.category === 'outfit' ? 0.55 : 1));
+      c.add(text(this, x, top + 340, d.name, 11, '#ffffff', { wrap: 100 }));
+    });
+    c.add(text(this, L.W / 2, top + 410, LM_EN ? 'Permanent & cosmetic only. Equip it in the Wardrobe.' : 'Kalıcı ve yalnız görsel. Gardıroptan kuşanabilirsin.', 14, '#d8c9b0', { wrap: L.W - 120 }));
+    c.add(button(this, L.W / 2, top + 480, 240, 56, LM_EN ? 'GREAT!' : 'HARİKA!', () => c.destroy(true), { size: 22, skin: 'green' }));
+  }
+  // secret: Santa Potato defeated -> Golden Potato Hat (only revealed when earned)
+  showSecretReward() {
+    const L = this.L;
+    const id = this.eventCfg?.santa?.reward || 'winter_2027_golden_potato_hat';
+    const d = COSMETICS[id];
+    const c = this.add.container(0, 0).setDepth(130);
+    c.add(blocker(this, 0.75));
+    c.add(panel(this, 50, L.H / 2 - 170, L.W - 100, 330, { radius: 24 }));
+    c.add(text(this, L.W / 2, L.H / 2 - 130, LM_EN ? 'SECRET FOUND!' : 'GİZLİ ÖDÜL!', 28, '#ffd84a'));
+    if (this.textures.exists(d.assetKey)) c.add(applyRender(this.add.image(L.W / 2, L.H / 2 - 50, d.assetKey), d.assetKey, 1.6));
+    c.add(text(this, L.W / 2, L.H / 2 + 20, d.name, 20, '#ffb35a'));
+    c.add(button(this, L.W / 2, L.H / 2 + 100, 220, 54, LM_EN ? 'WEAR IT LATER' : 'SÜPER!', () => c.destroy(true), { size: 18, skin: 'green' }));
+  }
+
   // Start a campaign level (energy is charged by the launcher) or replay a legacy chapter.
   startOrder(level, legacyId) {
     if (adService.busy || this.leavingResult) return;
+    if (this.chapter.isEventStage) return this.handleLaunch(launchEventLevel(this, this.chapter.eventId, this.chapter.level));
     if (level == null && this.chapter.isDungeon) return this.handleLaunch(launchDungeon(this, this.chapter.dungeonId));
     if (level == null) return this.scene.start('Game', { chapterId: legacyId });
     return this.handleLaunch(launchLevel(this, level));

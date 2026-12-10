@@ -8,6 +8,8 @@ export const OILS = {
   big: { id: 'big', name: (LM_EN ? "Large Oil Ball" : 'Büyük yağ küresi'), load: 2, damage: 3, radius: 16.5 },
   // Alpha 0.2: Soğuk Sos yeteneğiyle tencereye giren gerçek fiziksel topçuk (1 yük, 1 hasar, dondurur)
   cold: { id: 'cold', name: (LM_EN ? "Cold Sauce Ball" : 'Soğuk sos küresi'), load: 1, damage: 1, radius: 12, special: true },
+  // Seasonal event item (winter_golden_bell): a real physical ball, caught like oil, counted instead of fired
+  bell: { id: 'bell', name: (LM_EN ? 'Golden Bell' : 'Altın Çan'), load: 1, damage: 0, radius: 12, item: true },
 };
 export const COLD_OIL_RATE = 0.07; // share of NEW pot balls once Soğuk Sos is owned
 

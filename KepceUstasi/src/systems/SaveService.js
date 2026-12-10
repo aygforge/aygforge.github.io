@@ -1,7 +1,9 @@
 // SaveService — şema versiyonlu yerel kayıt, sağlama toplamı, yedek ve kontrollü sıfırlama.
 export const SCHEMA_VERSION = 1;
-export const SAVE_KEY = 'kepceUstasi.save.v1';
-export const BACKUP_KEY = 'kepceUstasi.save.v1.bak';
+import { DEBUG_TOOLS } from '../debugFlag.js';
+// Debug/test builds keep their data under separate keys: debug test data never touches a real player's save.
+export const SAVE_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug' : 'kepceUstasi.save.v1';
+export const BACKUP_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.bak' : 'kepceUstasi.save.v1.bak';
 
 import { defaultEnergy } from './EnergyService.js';
 import { LM_EN, LM_LANG } from '../lang.js';
@@ -54,7 +56,12 @@ export function migrateToAlpha04(s, now = Date.now()) {
   }
   s.pendingGrants = [];
   s.settings.language ||= 'tr';
-  s.dataVersion = 6; // V1.0
+  // Winter Fest 2027 (dataVersion 7): seasonal event data + permanent cosmetics, added empty, never reset
+  s.events ||= {};
+  s.cosmetics ||= { owned: {}, equipped: {} };
+  s.cosmetics.owned ||= {};
+  s.cosmetics.equipped ||= {};
+  s.dataVersion = 7;
   return s;
 }
 
@@ -114,6 +121,7 @@ function merge(s) {
     paidGrants: s.paidGrants,
     dataVersion: s.dataVersion,
     // V1.0 objects: stored value or (missing) filled by migration
+    events: s.events, cosmetics: s.cosmetics,
     equipLevels: s.equipLevels, bossSeals: s.bossSeals, bossKitchen: s.bossKitchen, tower: s.tower, quests: s.quests, iap: s.iap, monet: s.monet,
   };
 }

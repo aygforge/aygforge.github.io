@@ -4,7 +4,9 @@
 export const APP_VERSION = 'V1.4';
 export const LM_LANG = (() => {
   try {
-    for (const k of ['kepceUstasi.save.v1', 'kepceUstasi.save.v1.bak']) {
+    const keys = ['kepceUstasi.save.v1', 'kepceUstasi.save.v1.bak'];
+    if (typeof import.meta.env !== 'undefined' && (import.meta.env.DEV || import.meta.env.VITE_EVENT_DEBUG === '1')) keys.unshift('kepceUstasi.save.v1.debug'); // debug builds
+    for (const k of keys) {
       const a = JSON.parse(globalThis.localStorage?.getItem(k) || 'null');
       if (!a || typeof a.data !== 'string') continue;
       let h = 0x811c9dc5;

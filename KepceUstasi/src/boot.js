@@ -5,6 +5,14 @@ import { BootScene } from './scenes/BootScene.js';
 import { MenuScene } from './scenes/MenuScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { app } from './game/AppState.js';
+import { DEBUG_TOOLS } from './debugFlag.js';
+
+// Asset Preview exists only in debug builds (dead-code-eliminated from production).
+async function debugScenes() {
+  if (!DEBUG_TOOLS) return [];
+  const { AssetPreviewScene } = await import('./scenes/AssetPreviewScene.js');
+  return [AssetPreviewScene];
+}
 import { FONT_NAME } from './ui/widgets.js';
 
 // Size settles once (fullscreen / system bars). Two equal reads 120 ms apart, at most ~900 ms.
@@ -75,7 +83,7 @@ export async function bootGame({ registerServiceWorker = false } = {}) {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     fps: { target: 60, forceSetTimeOut: false },
     audio: { disableWebAudio: false },
-    scene: [BootScene, MenuScene, GameScene],
+    scene: [BootScene, MenuScene, GameScene, ...(await debugScenes())],
   });
   document.getElementById('boot')?.remove();
   watchResize(game, frame);

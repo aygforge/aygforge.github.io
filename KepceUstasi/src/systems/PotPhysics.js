@@ -195,9 +195,13 @@ export class PotPhysics {
     return { remain: r, add, next: r + add };
   }
 
-  refill(bigRate, coldRate = 0) {
+  refill(bigRate, coldRate = 0, bellRate = 0) {
     const { remain, add } = PotPhysics.refillAmount(this.count);
     for (let i = 0; i < add; i++) this.pendingAdds.push(this.rollType(bigRate, coldRate));
+    // event levels: at most one Golden Bell in the pot at a time (it replaces one new oil ball)
+    if (bellRate > 0 && add > 0 && !this.pendingAdds.includes('bell') && ![...this.balls.values()].some((b) => b.oilType === 'bell') && this.rng.next() < bellRate) {
+      this.pendingAdds[this.pendingAdds.length - 1] = 'bell';
+    }
     this.pourX = POT_GEOM.pourClump ? this.rng.range(70, POT_GEOM.W - 70) : null;
     // gentle stir: small impulses to existing balls (no teleport)
     for (const b of this.balls.values()) {
@@ -371,7 +375,7 @@ export class PotPhysics {
   }
 
   countByType() {
-    const c = { normal: 0, big: 0, cold: 0 };
+    const c = { normal: 0, big: 0, cold: 0, bell: 0 };
     for (const b of this.balls.values()) c[b.oilType]++;
     return c;
   }

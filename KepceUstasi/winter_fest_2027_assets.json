@@ -1,0 +1,1778 @@
+{
+  "schemaVersion": 1,
+  "eventId": "winter_fest_2027",
+  "generatedBy": "tools/gen-winter-placeholders.mjs",
+  "conventions": {
+    "pixelArt": "nearest-neighbour scaling, transparent PNG, no anti-aliased edges",
+    "sizes": "renderSize is the on-screen size in game pixels (game is 540 px wide). nativeSize is the placeholder PNG size. A final PNG may use a different native size: the game always draws it at renderSize, so physics/hitboxes never change.",
+    "spriteSheets": "animated assets are horizontal strips of `frames` equal frames (frameWidth × frameHeight)",
+    "facing": "enemies face LEFT (they walk right-to-left toward the chef)",
+    "placeholderMark": "placeholders carry a 3-pixel magenta mark in the top-left corner"
+  },
+  "assets": [
+    {
+      "id": "winter_enemy_gingerbread",
+      "path": "assets/events/winter_fest_2027/enemies/gingerbread.png",
+      "placeholderPath": "assets/events/winter_fest_2027/enemies/gingerbread.png",
+      "purpose": "event enemy body",
+      "nativeSize": {
+        "w": 14,
+        "h": 18
+      },
+      "renderSize": {
+        "w": 42,
+        "h": 54
+      },
+      "frames": 1,
+      "frameWidth": 14,
+      "frameHeight": 18,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data HP/x/y, not the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_enemy_candy_cane",
+      "path": "assets/events/winter_fest_2027/enemies/candy_cane.png",
+      "placeholderPath": "assets/events/winter_fest_2027/enemies/candy_cane.png",
+      "purpose": "event enemy body",
+      "nativeSize": {
+        "w": 12,
+        "h": 20
+      },
+      "renderSize": {
+        "w": 36,
+        "h": 60
+      },
+      "frames": 1,
+      "frameWidth": 12,
+      "frameHeight": 20,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data HP/x/y, not the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_enemy_chocolate",
+      "path": "assets/events/winter_fest_2027/enemies/chocolate.png",
+      "placeholderPath": "assets/events/winter_fest_2027/enemies/chocolate.png",
+      "purpose": "event enemy body",
+      "nativeSize": {
+        "w": 18,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 54,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 18,
+      "frameHeight": 16,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data HP/x/y, not the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_enemy_chocolate_mini",
+      "path": "assets/events/winter_fest_2027/enemies/chocolate_mini.png",
+      "placeholderPath": "assets/events/winter_fest_2027/enemies/chocolate_mini.png",
+      "purpose": "event enemy body",
+      "nativeSize": {
+        "w": 12,
+        "h": 11
+      },
+      "renderSize": {
+        "w": 25,
+        "h": 23
+      },
+      "frames": 1,
+      "frameWidth": 12,
+      "frameHeight": 11,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data HP/x/y, not the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_enemy_gift_mimic",
+      "path": "assets/events/winter_fest_2027/enemies/gift_mimic.png",
+      "placeholderPath": "assets/events/winter_fest_2027/enemies/gift_mimic.png",
+      "purpose": "event enemy body",
+      "nativeSize": {
+        "w": 16,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 48,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data HP/x/y, not the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_enemy_ice_cube",
+      "path": "assets/events/winter_fest_2027/enemies/ice_cube.png",
+      "placeholderPath": "assets/events/winter_fest_2027/enemies/ice_cube.png",
+      "purpose": "event enemy body",
+      "nativeSize": {
+        "w": 16,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 48,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data HP/x/y, not the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_enemy_santa_potato",
+      "path": "assets/events/winter_fest_2027/enemies/santa_potato.png",
+      "placeholderPath": "assets/events/winter_fest_2027/enemies/santa_potato.png",
+      "purpose": "event enemy body",
+      "nativeSize": {
+        "w": 17,
+        "h": 18
+      },
+      "renderSize": {
+        "w": 51,
+        "h": 54
+      },
+      "frames": 1,
+      "frameWidth": 17,
+      "frameHeight": 18,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data HP/x/y, not the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_boss_gingerbread_king",
+      "path": "assets/events/winter_fest_2027/bosses/gingerbread_king.png",
+      "placeholderPath": "assets/events/winter_fest_2027/bosses/gingerbread_king.png",
+      "purpose": "event boss body",
+      "nativeSize": {
+        "w": 36,
+        "h": 36
+      },
+      "renderSize": {
+        "w": 122,
+        "h": 122
+      },
+      "frames": 1,
+      "frameWidth": 36,
+      "frameHeight": 36,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_boss_feast_monster",
+      "path": "assets/events/winter_fest_2027/bosses/feast_monster.png",
+      "placeholderPath": "assets/events/winter_fest_2027/bosses/feast_monster.png",
+      "purpose": "event boss body",
+      "nativeSize": {
+        "w": 36,
+        "h": 36
+      },
+      "renderSize": {
+        "w": 122,
+        "h": 122
+      },
+      "frames": 1,
+      "frameWidth": 36,
+      "frameHeight": 36,
+      "facing": "left",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemy",
+      "scaling": "nearest",
+      "hitbox": "none: combat uses data",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_acc_hat_red",
+      "path": "assets/events/winter_fest_2027/accessories/hat_red.png",
+      "placeholderPath": "assets/events/winter_fest_2027/accessories/hat_red.png",
+      "purpose": "holiday accessory over an existing enemy",
+      "nativeSize": {
+        "w": 13,
+        "h": 9
+      },
+      "renderSize": {
+        "w": 39,
+        "h": 27
+      },
+      "frames": 1,
+      "frameWidth": 13,
+      "frameHeight": 9,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "anchor": "sprite top-centre (per-enemy x/y/scale in config normalHats / bossAccessories)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemyAccessory",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": "default normal-enemy hat"
+    },
+    {
+      "id": "winter_acc_hat_green",
+      "path": "assets/events/winter_fest_2027/accessories/hat_green.png",
+      "placeholderPath": "assets/events/winter_fest_2027/accessories/hat_green.png",
+      "purpose": "holiday accessory over an existing enemy",
+      "nativeSize": {
+        "w": 13,
+        "h": 9
+      },
+      "renderSize": {
+        "w": 39,
+        "h": 27
+      },
+      "frames": 1,
+      "frameWidth": 13,
+      "frameHeight": 9,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "anchor": "sprite top-centre (per-enemy x/y/scale in config normalHats / bossAccessories)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemyAccessory",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_acc_hat_gold",
+      "path": "assets/events/winter_fest_2027/accessories/hat_gold.png",
+      "placeholderPath": "assets/events/winter_fest_2027/accessories/hat_gold.png",
+      "purpose": "holiday accessory over an existing enemy",
+      "nativeSize": {
+        "w": 13,
+        "h": 9
+      },
+      "renderSize": {
+        "w": 39,
+        "h": 27
+      },
+      "frames": 1,
+      "frameWidth": 13,
+      "frameHeight": 9,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "anchor": "sprite top-centre (per-enemy x/y/scale in config normalHats / bossAccessories)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemyAccessory",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": "Santa Potato / golden variant"
+    },
+    {
+      "id": "winter_acc_potato_king",
+      "path": "assets/events/winter_fest_2027/accessories/potato_king_hat.png",
+      "placeholderPath": "assets/events/winter_fest_2027/accessories/potato_king_hat.png",
+      "purpose": "holiday accessory over an existing enemy",
+      "nativeSize": {
+        "w": 13,
+        "h": 9
+      },
+      "renderSize": {
+        "w": 39,
+        "h": 27
+      },
+      "frames": 1,
+      "frameWidth": 13,
+      "frameHeight": 9,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "anchor": "sprite top-centre (per-enemy x/y/scale in config normalHats / bossAccessories)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemyAccessory",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": "sits ON the Potato King crown"
+    },
+    {
+      "id": "winter_acc_giant_tomato",
+      "path": "assets/events/winter_fest_2027/accessories/giant_tomato_hat.png",
+      "placeholderPath": "assets/events/winter_fest_2027/accessories/giant_tomato_hat.png",
+      "purpose": "holiday accessory over an existing enemy",
+      "nativeSize": {
+        "w": 15,
+        "h": 10
+      },
+      "renderSize": {
+        "w": 45,
+        "h": 30
+      },
+      "frames": 1,
+      "frameWidth": 15,
+      "frameHeight": 10,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "anchor": "sprite top-centre (per-enemy x/y/scale in config normalHats / bossAccessories)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemyAccessory",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": "Giant Tomato"
+    },
+    {
+      "id": "winter_acc_boss_scarf",
+      "path": "assets/events/winter_fest_2027/accessories/boss_scarf.png",
+      "placeholderPath": "assets/events/winter_fest_2027/accessories/boss_scarf.png",
+      "purpose": "holiday accessory over an existing enemy",
+      "nativeSize": {
+        "w": 20,
+        "h": 7
+      },
+      "renderSize": {
+        "w": 60,
+        "h": 21
+      },
+      "frames": 1,
+      "frameWidth": 20,
+      "frameHeight": 7,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "anchor": "sprite top-centre (per-enemy x/y/scale in config normalHats / bossAccessories)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "enemyAccessory",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": "generic accessory for all other bosses (anchor centre)"
+    },
+    {
+      "id": "winter_cos_hat_chef",
+      "path": "assets/events/winter_fest_2027/cosmetics/hats/winter_chef_hat.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/hats/winter_chef_hat.png",
+      "purpose": "chef cosmetic layer",
+      "nativeSize": {
+        "w": 18,
+        "h": 11
+      },
+      "renderSize": {
+        "w": 72,
+        "h": 44
+      },
+      "frames": 1,
+      "frameWidth": 18,
+      "frameHeight": 11,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0
+      },
+      "anchor": "chef head_top (1,-16.5 native)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "hat (3)",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_cos_hat_legendary",
+      "path": "assets/events/winter_fest_2027/cosmetics/hats/legendary_hat.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/hats/legendary_hat.png",
+      "purpose": "chef cosmetic layer",
+      "nativeSize": {
+        "w": 18,
+        "h": 12
+      },
+      "renderSize": {
+        "w": 72,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 18,
+      "frameHeight": 12,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0
+      },
+      "anchor": "chef head_top",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "hat (3)",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_cos_hat_golden_potato",
+      "path": "assets/events/winter_fest_2027/cosmetics/hats/golden_potato_hat.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/hats/golden_potato_hat.png",
+      "purpose": "chef cosmetic layer",
+      "nativeSize": {
+        "w": 16,
+        "h": 10
+      },
+      "renderSize": {
+        "w": 64,
+        "h": 40
+      },
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 10,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0
+      },
+      "anchor": "chef head_top",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "hat (3)",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_cos_hat_reindeer",
+      "path": "assets/events/winter_fest_2027/cosmetics/hats/reindeer_hat.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/hats/reindeer_hat.png",
+      "purpose": "chef cosmetic layer",
+      "nativeSize": {
+        "w": 22,
+        "h": 12
+      },
+      "renderSize": {
+        "w": 88,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 22,
+      "frameHeight": 12,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0
+      },
+      "anchor": "chef head_top",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "hat (3)",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": "prepared, not obtainable yet"
+    },
+    {
+      "id": "winter_cos_apron",
+      "path": "assets/events/winter_fest_2027/cosmetics/aprons/winter_apron.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/aprons/winter_apron.png",
+      "purpose": "chef cosmetic layer",
+      "nativeSize": {
+        "w": 12,
+        "h": 12
+      },
+      "renderSize": {
+        "w": 48,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 12,
+      "frameHeight": 12,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": "chef torso (-1,6 native)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "apron (2) — hidden while an outfit is worn",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_cos_outfit_legendary",
+      "path": "assets/events/winter_fest_2027/cosmetics/chef_sets/legendary_outfit.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/chef_sets/legendary_outfit.png",
+      "purpose": "chef cosmetic layer",
+      "nativeSize": {
+        "w": 26,
+        "h": 33
+      },
+      "renderSize": {
+        "w": 104,
+        "h": 132
+      },
+      "frames": 1,
+      "frameWidth": 26,
+      "frameHeight": 33,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": "chef body (same frame as chef.png)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "outfit (1)",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": "full-body layer, same 26×33 frame as the chef"
+    },
+    {
+      "id": "winter_cos_outfit_winter",
+      "path": "assets/events/winter_fest_2027/cosmetics/chef_sets/winter_outfit.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/chef_sets/winter_outfit.png",
+      "purpose": "chef cosmetic layer",
+      "nativeSize": {
+        "w": 26,
+        "h": 33
+      },
+      "renderSize": {
+        "w": 104,
+        "h": 132
+      },
+      "frames": 1,
+      "frameWidth": 26,
+      "frameHeight": 33,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": "chef body",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "outfit (1)",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": "prepared, not obtainable yet"
+    },
+    {
+      "id": "winter_cos_ladle_candy",
+      "path": "assets/events/winter_fest_2027/cosmetics/ladles/candy_ladle.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/ladles/candy_ladle.png",
+      "purpose": "ladle skin icon (the in-game ladle is redrawn with the palette in Cosmetics.js; collider unchanged)",
+      "nativeSize": {
+        "w": 16,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 48,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "chefCosmetic",
+      "scaling": "nearest",
+      "hitbox": "none: ladle colliders are physics shapes, never the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_cos_ladle_golden",
+      "path": "assets/events/winter_fest_2027/cosmetics/ladles/golden_ladle.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/ladles/golden_ladle.png",
+      "purpose": "ladle skin icon (the in-game ladle is redrawn with the palette in Cosmetics.js; collider unchanged)",
+      "nativeSize": {
+        "w": 16,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 48,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "chefCosmetic",
+      "scaling": "nearest",
+      "hitbox": "none: ladle colliders are physics shapes, never the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_cos_cauldron_ice",
+      "path": "assets/events/winter_fest_2027/cosmetics/cauldrons/ice_cauldron.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/cauldrons/ice_cauldron.png",
+      "purpose": "cauldron skin: replaces kitchen/pot.png texture",
+      "nativeSize": {
+        "w": 168,
+        "h": 89
+      },
+      "renderSize": {
+        "w": 504,
+        "h": 267
+      },
+      "frames": 1,
+      "frameWidth": 168,
+      "frameHeight": 89,
+      "facing": "none",
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "anchor": "same position/scale as pot.png (top-left, ×3)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "pot",
+      "scaling": "nearest",
+      "hitbox": "none: pot walls are physics shapes (POT_GEOM), never the sprite",
+      "animation": null,
+      "transparency": true,
+      "notes": "MUST keep the 168×89 frame (or the same aspect) so walls line up"
+    },
+    {
+      "id": "winter_cos_projectile_snow",
+      "path": "assets/events/winter_fest_2027/cosmetics/projectiles/snow_projectile.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/projectiles/snow_projectile.png",
+      "purpose": "shot effect (replaces oil_* projectile sprite only)",
+      "nativeSize": {
+        "w": 8,
+        "h": 8
+      },
+      "renderSize": {
+        "w": 18,
+        "h": 18
+      },
+      "frames": 1,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "chefCosmetic",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_cos_projectile_golden_snow",
+      "path": "assets/events/winter_fest_2027/cosmetics/projectiles/golden_snow_projectile.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/projectiles/golden_snow_projectile.png",
+      "purpose": "shot effect (replaces oil_* projectile sprite only)",
+      "nativeSize": {
+        "w": 8,
+        "h": 8
+      },
+      "renderSize": {
+        "w": 18,
+        "h": 18
+      },
+      "frames": 1,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "chefCosmetic",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_cos_kitchen_decor",
+      "path": "assets/events/winter_fest_2027/cosmetics/kitchen/kitchen_decor.png",
+      "placeholderPath": "assets/events/winter_fest_2027/cosmetics/kitchen/kitchen_decor.png",
+      "purpose": "permanent kitchen decoration cosmetic (garland + lights)",
+      "nativeSize": {
+        "w": 180,
+        "h": 26
+      },
+      "renderSize": {
+        "w": 540,
+        "h": 78
+      },
+      "frames": 1,
+      "frameWidth": 180,
+      "frameHeight": 26,
+      "facing": "none",
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "anchor": "top-left of the battle background",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "kitchenDecor",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_bg_kitchen_lights",
+      "path": "assets/events/winter_fest_2027/backgrounds/kitchen_lights.png",
+      "placeholderPath": "assets/events/winter_fest_2027/backgrounds/kitchen_lights.png",
+      "purpose": "coloured lights over the normal kitchen during the event",
+      "nativeSize": {
+        "w": 180,
+        "h": 14
+      },
+      "renderSize": {
+        "w": 540,
+        "h": 42
+      },
+      "frames": 1,
+      "frameWidth": 180,
+      "frameHeight": 14,
+      "facing": "none",
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "anchor": "top of the battle area",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "kitchenOverlay",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_bg_menu_overlay",
+      "path": "assets/events/winter_fest_2027/backgrounds/menu_overlay.png",
+      "placeholderPath": "assets/events/winter_fest_2027/backgrounds/menu_overlay.png",
+      "purpose": "snowy edge over the main menu",
+      "nativeSize": {
+        "w": 180,
+        "h": 20
+      },
+      "renderSize": {
+        "w": 540,
+        "h": 60
+      },
+      "frames": 1,
+      "frameWidth": 180,
+      "frameHeight": 20,
+      "facing": "none",
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "anchor": "top of the menu",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "menuOverlay",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_bg_kitchen",
+      "path": "assets/events/winter_fest_2027/backgrounds/holiday_kitchen.png",
+      "placeholderPath": "assets/events/winter_fest_2027/backgrounds/holiday_kitchen.png",
+      "purpose": "holiday kitchen background (event levels)",
+      "nativeSize": {
+        "w": 180,
+        "h": 170
+      },
+      "renderSize": {
+        "w": 540,
+        "h": 510
+      },
+      "frames": 1,
+      "frameWidth": 180,
+      "frameHeight": 170,
+      "facing": "none",
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "anchor": "battle background (same frame as kitchen/battle_bg.png 180×170)",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "background",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_deco_tree",
+      "path": "assets/events/winter_fest_2027/decorations/tree.png",
+      "placeholderPath": "assets/events/winter_fest_2027/decorations/tree.png",
+      "purpose": "holiday tree",
+      "nativeSize": {
+        "w": 20,
+        "h": 30
+      },
+      "renderSize": {
+        "w": 60,
+        "h": 90
+      },
+      "frames": 1,
+      "frameWidth": 20,
+      "frameHeight": 30,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "anchor": "floor, right corner of the battle area",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "decoration",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_deco_gifts",
+      "path": "assets/events/winter_fest_2027/decorations/gifts.png",
+      "placeholderPath": "assets/events/winter_fest_2027/decorations/gifts.png",
+      "purpose": "decorative gift boxes",
+      "nativeSize": {
+        "w": 22,
+        "h": 12
+      },
+      "renderSize": {
+        "w": 66,
+        "h": 36
+      },
+      "frames": 1,
+      "frameWidth": 22,
+      "frameHeight": 12,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "anchor": "floor",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "decoration",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_deco_garland",
+      "path": "assets/events/winter_fest_2027/decorations/garland.png",
+      "placeholderPath": "assets/events/winter_fest_2027/decorations/garland.png",
+      "purpose": "pine garland",
+      "nativeSize": {
+        "w": 60,
+        "h": 10
+      },
+      "renderSize": {
+        "w": 180,
+        "h": 30
+      },
+      "frames": 1,
+      "frameWidth": 60,
+      "frameHeight": 10,
+      "facing": "none",
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "decoration",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_fx_snowflake",
+      "path": "assets/events/winter_fest_2027/effects/snowflake.png",
+      "placeholderPath": "assets/events/winter_fest_2027/effects/snowflake.png",
+      "purpose": "effect",
+      "nativeSize": {
+        "w": 7,
+        "h": 7
+      },
+      "renderSize": {
+        "w": 18,
+        "h": 18
+      },
+      "frames": 1,
+      "frameWidth": 7,
+      "frameHeight": 7,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "effect",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": {
+        "name": "winter_fx_snowflake",
+        "fps": 0,
+        "loop": false
+      },
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_fx_confetti",
+      "path": "assets/events/winter_fest_2027/effects/confetti.png",
+      "placeholderPath": "assets/events/winter_fest_2027/effects/confetti.png",
+      "purpose": "effect",
+      "nativeSize": {
+        "w": 24,
+        "h": 6
+      },
+      "renderSize": {
+        "w": 18,
+        "h": 18
+      },
+      "frames": 4,
+      "frameWidth": 6,
+      "frameHeight": 6,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "effect",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": {
+        "name": "winter_fx_confetti",
+        "fps": 12,
+        "loop": true
+      },
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_fx_ice_break",
+      "path": "assets/events/winter_fest_2027/effects/ice_break.png",
+      "placeholderPath": "assets/events/winter_fest_2027/effects/ice_break.png",
+      "purpose": "effect",
+      "nativeSize": {
+        "w": 64,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 48,
+        "h": 48
+      },
+      "frames": 4,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "effect",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": {
+        "name": "winter_fx_ice_break",
+        "fps": 14,
+        "loop": false
+      },
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_fx_gift_burst",
+      "path": "assets/events/winter_fest_2027/effects/gift_burst.png",
+      "placeholderPath": "assets/events/winter_fest_2027/effects/gift_burst.png",
+      "purpose": "effect",
+      "nativeSize": {
+        "w": 64,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 48,
+        "h": 48
+      },
+      "frames": 4,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "effect",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": {
+        "name": "winter_fx_gift_burst",
+        "fps": 14,
+        "loop": false
+      },
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_fx_boss_defeat",
+      "path": "assets/events/winter_fest_2027/effects/boss_defeat.png",
+      "placeholderPath": "assets/events/winter_fest_2027/effects/boss_defeat.png",
+      "purpose": "effect",
+      "nativeSize": {
+        "w": 96,
+        "h": 24
+      },
+      "renderSize": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 4,
+      "frameWidth": 24,
+      "frameHeight": 24,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "effect",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": {
+        "name": "winter_fx_boss_defeat",
+        "fps": 12,
+        "loop": false
+      },
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_ui_golden_bell",
+      "path": "assets/events/winter_fest_2027/ui/golden_bell.png",
+      "placeholderPath": "assets/events/winter_fest_2027/ui/golden_bell.png",
+      "purpose": "Golden Bell pot ball (winter_golden_bell) + HUD counter",
+      "nativeSize": {
+        "w": 8,
+        "h": 8
+      },
+      "renderSize": {
+        "w": 24,
+        "h": 24
+      },
+      "frames": 1,
+      "frameWidth": 8,
+      "frameHeight": 8,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "ui",
+      "scaling": "nearest",
+      "hitbox": "physics radius = OILS.bell.radius (12 px), the sprite is drawn at 24×24 like an oil ball",
+      "animation": null,
+      "transparency": true,
+      "notes": "keep it round & bright: it must read as different from oil balls"
+    },
+    {
+      "id": "winter_ui_snowflake",
+      "path": "assets/events/winter_fest_2027/ui/snowflake_currency.png",
+      "placeholderPath": "assets/events/winter_fest_2027/ui/snowflake_currency.png",
+      "purpose": "Snowflake currency icon (winter_snowflake_2027)",
+      "nativeSize": {
+        "w": 12,
+        "h": 12
+      },
+      "renderSize": {
+        "w": 24,
+        "h": 24
+      },
+      "frames": 1,
+      "frameWidth": 12,
+      "frameHeight": 12,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "ui",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_ui_snowstorm",
+      "path": "assets/events/winter_fest_2027/ui/snowstorm.png",
+      "placeholderPath": "assets/events/winter_fest_2027/ui/snowstorm.png",
+      "purpose": "Snowstorm ability icon",
+      "nativeSize": {
+        "w": 16,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 40,
+        "h": 40
+      },
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "ui",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_ui_event_button",
+      "path": "assets/events/winter_fest_2027/ui/event_button.png",
+      "placeholderPath": "assets/events/winter_fest_2027/ui/event_button.png",
+      "purpose": "main-menu event entry icon",
+      "nativeSize": {
+        "w": 16,
+        "h": 16
+      },
+      "renderSize": {
+        "w": 48,
+        "h": 48
+      },
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "ui",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_ui_logo",
+      "path": "assets/events/winter_fest_2027/ui/logo.png",
+      "placeholderPath": "assets/events/winter_fest_2027/ui/logo.png",
+      "purpose": "event logo (title text is rendered by the game in TR/EN on top)",
+      "nativeSize": {
+        "w": 64,
+        "h": 22
+      },
+      "renderSize": {
+        "w": 256,
+        "h": 88
+      },
+      "frames": 1,
+      "frameWidth": 64,
+      "frameHeight": 22,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "ui",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_ui_map",
+      "path": "assets/events/winter_fest_2027/ui/event_map.png",
+      "placeholderPath": "assets/events/winter_fest_2027/ui/event_map.png",
+      "purpose": "event level map background",
+      "nativeSize": {
+        "w": 90,
+        "h": 120
+      },
+      "renderSize": {
+        "w": 360,
+        "h": 480
+      },
+      "frames": 1,
+      "frameWidth": 90,
+      "frameHeight": 120,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "ui",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    },
+    {
+      "id": "winter_ui_final_reward_frame",
+      "path": "assets/events/winter_fest_2027/ui/final_reward_frame.png",
+      "placeholderPath": "assets/events/winter_fest_2027/ui/final_reward_frame.png",
+      "purpose": "final reward screen decoration",
+      "nativeSize": {
+        "w": 40,
+        "h": 30
+      },
+      "renderSize": {
+        "w": 160,
+        "h": 120
+      },
+      "frames": 1,
+      "frameWidth": 40,
+      "frameHeight": 30,
+      "facing": "none",
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchor": null,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "renderLayer": "ui",
+      "scaling": "nearest",
+      "hitbox": "none (visual only)",
+      "animation": null,
+      "transparency": true,
+      "notes": ""
+    }
+  ],
+  "audio": [
+    {
+      "id": "winter_audio_music",
+      "path": null,
+      "plannedPath": "assets/events/winter_fest_2027/audio/holiday_music.ogg",
+      "purpose": "holiday music loop",
+      "fallback": "music",
+      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+    },
+    {
+      "id": "winter_audio_bell",
+      "path": null,
+      "plannedPath": "assets/events/winter_fest_2027/audio/golden_bell.wav",
+      "purpose": "Golden Bell catch",
+      "fallback": "coin",
+      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+    },
+    {
+      "id": "winter_audio_snowstorm",
+      "path": null,
+      "plannedPath": "assets/events/winter_fest_2027/audio/snowstorm.wav",
+      "purpose": "Snowstorm activation",
+      "fallback": "shield",
+      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+    },
+    {
+      "id": "winter_audio_ice_break",
+      "path": null,
+      "plannedPath": "assets/events/winter_fest_2027/audio/ice_break.wav",
+      "purpose": "ice shield break",
+      "fallback": "hit",
+      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+    },
+    {
+      "id": "winter_audio_celebration",
+      "path": null,
+      "plannedPath": "assets/events/winter_fest_2027/audio/celebration.wav",
+      "purpose": "final celebration",
+      "fallback": "victory",
+      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+    }
+  ]
+}

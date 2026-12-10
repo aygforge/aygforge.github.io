@@ -182,8 +182,9 @@ function bossPhases(run, e, def, events) {
     e.phasesDone.push(i);
     const ev = { type: 'bossPhase', id: e.id, kind: p.kind, at: p.at };
     if (p.kind === 'summon') {
-      const minions = summonNear(run, e, p.type, p.count);
-      events.push({ type: 'summon', id: e.id, minions, label: (LM_EN ? `${def.name}: summoned ${minions.length} minions!` : `${def.name}: ${minions.length} yardımcı çağırdı!`) });
+      const list = p.types || Array.from({ length: p.count || 1 }, () => p.type); // event bosses: mixed summons
+      const minions = list.flatMap((tp) => summonNear(run, e, tp, 1));
+      events.push({ type: 'summon', id: e.id, minions, label: p.label || (LM_EN ? `${def.name}: summoned ${minions.length} minions!` : `${def.name}: ${minions.length} yardımcı çağırdı!`) });
     } else if (p.kind === 'shield') {
       e.shield += p.amount;
       e.maxShield = Math.max(e.maxShield, e.shield);
@@ -208,10 +209,15 @@ function bossPhases(run, e, def, events) {
         events.push({ type: 'shieldGranted', id: e.id, targetId: t.id, amount: p.amount, shield: t.shield, boss: true });
       }
       ev.label = (LM_EN ? `${def.name}: spice shield` : `${def.name}: baharat kalkanı`);
+    } else if (p.kind === 'enrage') {
+      // final phase: faster steps and +contact damage (bosses keep their own contact / retreat rules)
+      e.altFrom = e.moveOpp;
+      e.contactBonus = (e.contactBonus || 0) + (p.contactBonus || 1);
     } else if (p.kind === 'freezeCap') {
       e.freezeEvery = 3; // from now on Soğuk Sos can make it skip at most once per 3 of its actions
       ev.label = (LM_EN ? `${def.name}: freeze resistance` : `${def.name}: buz direnci`);
     }
+    if (p.label && p.kind !== 'summon') ev.label = p.label; // data labels (event bosses) override the defaults
     events.push(ev);
   });
 }
@@ -434,8 +440,9 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
   for (const e of touching) {
     if (run.chef.hp <= 0) break;
     const def = ENEMIES[e.type];
-    const r = damageChef(run, def.contactDamage);
-    const ev = { type: 'contact', id: e.id, damage: def.contactDamage, ...r, boss: !!e.boss };
+    const dmg = def.contactDamage + (e.contactBonus || 0);
+    const r = damageChef(run, dmg);
+    const ev = { type: 'contact', id: e.id, damage: dmg, ...r, boss: !!e.boss };
     events.push(ev);
     if (run.chef.hp <= 0) break;
     if (spikes > 0) {

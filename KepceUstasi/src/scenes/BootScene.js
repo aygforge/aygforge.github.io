@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { audio, SFX } from '../platform/AudioService.js';
 import { app } from '../game/AppState.js';
 import { text } from '../ui/widgets.js';
+import { queueEventManifests, ensureAnims } from '../events/EventAssets.js';
 import { LM_EN } from '../lang.js';
 
 const IMAGES = {
@@ -119,6 +120,7 @@ export class BootScene extends Phaser.Scene {
     this.add.rectangle(width / 2, height / 2, 304, 22).setStrokeStyle(2, 0xfff4dc);
     text(this, width / 2, height / 2 - 40, (LM_EN ? "Ladle Master" : 'Kepçe Ustası'), 30);
     this.load.on('progress', (v) => (bar.width = 300 * v));
+    queueEventManifests(this); // seasonal events: manifest-driven assets (Event Asset Registry)
     this.load.setPath('assets/');
     for (const [k, f] of Object.entries(IMAGES)) this.load.image(k, f);
     for (const k of SFX) this.load.audio(k, `audio/${k}.wav`);
@@ -126,6 +128,7 @@ export class BootScene extends Phaser.Scene {
   }
   create() {
     audio.attach(this.game, app.save.settings);
+    ensureAnims(this); // event sprite-sheet animations (from the manifest)
     this.scene.start('Menu');
   }
 }

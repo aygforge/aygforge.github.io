@@ -7,7 +7,7 @@ import { findChapter } from '../data/stages.js';
 import { Rng } from '../core/rng.js';
 import { PotPhysics, STEP_MS } from './PotPhysics.js';
 import { LadleController } from './LadleController.js';
-import { spawnWave, enemyAction, resolveContacts, living } from './EnemyDirector.js';
+import { spawnWave, enemyAction, resolveContacts, living, makeEnemy } from './EnemyDirector.js';
 import { resolveVolley, buildShots } from './CombatResolver.js';
 import { emptyRecipe, starsFor } from './RecipeTracker.js';
 import { makeOffer, applyAbility, ladleParams } from './Abilities.js';
@@ -48,6 +48,13 @@ export function migrateRunState(run) {
   if (run.offerSeq == null) run.offerSeq = 0;
   if (run.lastOffer === undefined) run.lastOffer = null;
   if (!Array.isArray(run.pendingAmmo)) run.pendingAmmo = []; // Alpha 0.5A.1: old snapshots open with an empty queue
+  if (run.bells == null) run.bells = 0;
+  if (!run.eventLoot) run.eventLoot = { snowflakes: 0, gifts: 0 };
+  if (run.seasonal == null) run.seasonal = false;
+  if (run.santa === undefined) run.santa = null;
+  run.stats.killsByType ||= {};
+  for (const k of ['hattedKills', 'bellsCaught', 'snowstorms']) run.stats[k] ??= 0;
+  run.stats.santaKilled ??= false;
   for (const e of run.enemies || []) {
     if (e.contactState === undefined) e.contactState = null; // old snapshot: normal approach
     if (e.frozen == null) e.frozen = false;
@@ -72,10 +79,15 @@ export function newRunState({ chapter, perm, seed, runId }) {
     counters: { ...RUN_COUNTER_DEFAULTS },
     pending: { chain: 0, mastery: 0, eqPan: 0 },
     pendingAmmo: [], // Alpha 0.5A.1: caught oil balls not fired yet [{ oil, ballId }], kept across waves of THIS run
+    bells: 0, // seasonal event: Golden Bells towards Snowstorm (0..bellsForSnowstorm)
+    eventLoot: { snowflakes: 0, gifts: 0 }, // gift-box snowflakes found in THIS run (capped, paid on victory)
+    seasonal: false, // seasonal look active for this run (hatted enemies count for quests)
+    santa: null, // { wave } when the secret Santa Potato should appear in this run
     recipe: emptyRecipe(chapter),
     stats: {
       hpLost: 0, kills: 0, escaped: 0, shots: 0, normalShots: 0, damageDealt: 0,
       completedWaves: 0, taps: 0, catches: [], loads: [],
+      killsByType: {}, hattedKills: 0, bellsCaught: 0, snowstorms: 0, santaKilled: false,
       crits: 0, cappedEvents: 0, heals: 0, shuffles: 0, bossStartTurn: null, procs: {},
     },
     critRng: (seed ^ 0x9e3779b9) >>> 0 || 1, // dedicated deterministic crit stream (snapshot-safe)
@@ -154,6 +166,8 @@ export class RunController {
     }
     this.rng = new Rng(o.seed);
     this.run = newRunState({ chapter: this.chapter, perm: o.perm, seed: o.seed, runId: o.runId });
+    this.run.seasonal = !!o.seasonal;
+    if (o.santa) this.run.santa = { wave: Math.min(o.santa.wave || 2, this.normalWaves) };
     this.pot = new PotPhysics(this.rng);
     this.pot.fillInitial(POT.startCount, this.bigRate);
     this.ladle = new LadleController(this.pot);
@@ -196,6 +210,11 @@ export class RunController {
     this.run.waveTurn = 0;
     if (this.run.wave > this.normalWaves && this.run.stats.bossStartTurn == null) this.run.stats.bossStartTurn = this.run.turn;
     const spawned = spawnWave(this.run, this.chapter, this.rng);
+    if (this.run.santa && this.run.wave === this.run.santa.wave) {
+      // secret Santa Potato: one extra enemy in this wave (stored in the snapshot, appears once per run)
+      spawned.push(makeEnemy(this.run, this.run.santa.type || 'winter_secret_santa_potato', 0.8, 0.5));
+      this.run.santa = null;
+    }
     const firstOfRun = this.run.turn === 0;
     // leftover caught oil keeps firing at the new wave before the ladle opens again (Alpha 0.5A.1)
     this.onAck = () => (this.run.pendingAmmo.length ? this.enterAmmoVolley(true) : firstOfRun ? this.enterSwing(true) : this.enterPotRefill(true));
@@ -209,7 +228,7 @@ export class RunController {
 
   enterPotRefill(waveStart) {
     this.setPhase(PHASE.POT_REFILL);
-    const r = this.pot.refill(this.bigRate, this.coldRate);
+    const r = this.pot.refill(this.bigRate, this.coldRate, this.chapter.bellRate || 0);
     this.refillSteps = REFILL_SETTLE_STEPS;
     this.refillWaveStart = waveStart;
     this.emit({ kind: 'potRefill', ...r });
@@ -247,7 +266,15 @@ export class RunController {
     for (const id of ['wide_ladle', 'deep_ladle', 'slow_swing', 'stable_rim']) {
       if (this.run.abilities[id]) this.run.stats.procs[id] = (this.run.stats.procs[id] || 0) + 1;
     }
-    for (const b of res.caught) this.run.pendingAmmo.push({ oil: b.type, ballId: b.id });
+    let bells = 0;
+    for (const b of res.caught) {
+      if (b.type === 'bell') bells++; // a Golden Bell is collected, never fired
+      else this.run.pendingAmmo.push({ oil: b.type, ballId: b.id });
+    }
+    if (bells) {
+      this.run.stats.bellsCaught += bells;
+      this.run.bells = Math.min(this.bellsNeeded, this.run.bells + bells);
+    }
     this.setPhase(PHASE.CLAW_RETURN);
     this.emit({ kind: 'catch', ...res, ammo: this.run.pendingAmmo.map((a) => a.oil) });
   }
@@ -357,6 +384,27 @@ export class RunController {
     this.run.result = { victory, stars };
     this.setPhase(victory ? PHASE.BOSS_RESULT : PHASE.GAME_OVER);
     this.emit({ kind: 'result', victory, stars, run: this.run });
+  }
+
+  get bellsNeeded() {
+    return this.chapter.bellsForSnowstorm || 3;
+  }
+  canSnowstorm() {
+    return this.phase === PHASE.SWING_WAIT && !!this.chapter.bellRate && this.run.bells >= this.bellsNeeded && living(this.run).length > 0;
+  }
+  // Snowstorm (event levels): every living enemy skips its next move. No damage; boss phase events / summons
+  // still happen (they run before the frozen-move check in EnemyDirector). Uses all bells.
+  useSnowstorm() {
+    if (!this.canSnowstorm()) return false;
+    const frozen = [];
+    for (const e of living(this.run)) {
+      e.frozen = true;
+      frozen.push(e.id);
+    }
+    this.run.bells = 0;
+    this.run.stats.snowstorms++;
+    this.emit({ kind: 'snowstorm', frozen });
+    return true;
   }
 
   // V1.0 rewarded "continue": once per run, only after a defeat, BEFORE its result is applied (caller's duty).

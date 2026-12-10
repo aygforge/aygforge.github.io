@@ -18,6 +18,8 @@ import { purchaseService } from '../platform/PurchaseService.js';
 import { audio } from '../platform/AudioService.js';
 import { lifecycle } from '../platform/Lifecycle.js';
 import { text, panel, button, blocker, COLORS, pill, ribbon, closeButton, backdrop } from '../ui/widgets.js';
+import { installEventMenus } from './EventMenus.js';
+import { chefLayers } from '../events/Cosmetics.js';
 import { LM_EN, LM_LANG, APP_VERSION, GAME_NAME } from '../lang.js';
 
 export class MenuScene extends Phaser.Scene {
@@ -32,6 +34,7 @@ export class MenuScene extends Phaser.Scene {
     this.H = H;
     this.overlay = null;
     backdrop(this, 0x3b2160, 0xb4492f, 'oil_big');
+    this.addSeasonalMenu(); // seasonal event: light snowfall + snowy edge (only while an event is active)
 
     // ---- top bar: currency capsules + settings
     this.tipPill = pill(this, 10, 34, 124, 'coin', app.save.tips, { iconScale: 2.4 });
@@ -87,12 +90,13 @@ export class MenuScene extends Phaser.Scene {
     wall.setMask(gm);
     const floorY = cy + chH - 54;
     const chef = this.add.image(cx + 92, floorY, 'chef').setOrigin(0.5, 1).setScale(5);
+    const chefCos = chefLayers(app.save, this, chef); // wardrobe cosmetics (visual only)
     const foe = ENEMIES[shown.boss];
     const foeImg = foe ? this.add.image(cx + cw - 86, floorY, foe.sprite || shown.boss).setOrigin(0.5, 1).setScale(foe.boss && !foe.elite ? 3.6 : 4.4) : null;
     if (foe?.tint) foeImg.setTint(foe.tint);
     this.add.image(W / 2, floorY + 4, shown.dish || 'dish_menemen').setOrigin(0.5, 1).setScale(2.4);
     if (!app.save.settings.lowMotion) {
-      this.tweens.add({ targets: chef, y: chef.y - 4, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: [chef, ...chefCos], y: '-=4', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       if (foeImg) this.tweens.add({ targets: foeImg, y: foeImg.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
     const stageLabel = shown.stageType === 'chapter_boss' ? 'BOSS' : shown.stageType === 'mini_boss' ? 'MINI BOSS' : /dual|triple/.test(shown.stageType || '') ? (LM_EN ? 'ELITE FINAL' : 'ELİT FİNAL') : null;
@@ -123,6 +127,8 @@ export class MenuScene extends Phaser.Scene {
     button(this, 52, y0, 84, 84, t('menu.quests'), () => this.openQuests(), { ...side, badge: qReady });
     const twOpen = !!stageState(app.save, 35).cleared;
     button(this, W - 52, y0, 84, 84, LM_EN ? 'TOWER' : 'KULE', () => this.openDungeons(), { ...side, skin: 'purple', icon: 'ic_tower', badge: twOpen && !(app.save.tower?.best > 0) });
+
+    this.addEventEntry(y0); // seasonal event entry (hidden outside the event window)
 
     // ---- bottom navigation: five icon tiles
     const nav = [
@@ -270,6 +276,7 @@ export class MenuScene extends Phaser.Scene {
         if (enhance(app.save, slot).ok) reopen();
       }, { size: 12, enabled: !en.max && en.affordable }));
     });
+    c.add(button(this, this.W / 2, top + 790, 260, 46, LM_EN ? 'WARDROBE (cosmetics)' : 'GARDIROP (kozmetik)', () => this.openWardrobe(), { size: 15, skin: 'purple' }));
   }
 
   // ---------------- dungeons (Alpha 0.4B) ----------------
@@ -571,3 +578,6 @@ Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Go
     c.add(text(this, this.W / 2, y + 172, (LM_EN ? "Your save is stored locally on this device." : 'Kayıt bu tarayıcıda (localStorage) tutulur.'), 13, '#d8c9b0'));
   }
 }
+
+// seasonal event menus (entry, hub, shop, quests, wardrobe, debug)
+installEventMenus(MenuScene);

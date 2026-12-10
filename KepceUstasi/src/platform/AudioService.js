@@ -42,6 +42,15 @@ export class AudioService {
       /* audio is optional */
     }
   }
+  // Seasonal alternative music (falls back to the normal track until an event track is in the manifest).
+  setMusicKey(key) {
+    const k = key && this.game?.cache.audio.exists(key) ? key : 'music';
+    if (k === (this.musicKey || 'music')) return;
+    this.musicKey = k;
+    this.music?.stop();
+    this.music = null;
+    this.updateMusic();
+  }
   updateMusic() {
     if (!this.game) return;
     const want = this.settings.sound && this.settings.music;
@@ -58,7 +67,7 @@ export class AudioService {
     }
     if (want && !this.music) {
       try {
-        this.music = this.game.sound.add('music', { loop: true, volume: 0.35 });
+        this.music = this.game.sound.add(this.musicKey || 'music', { loop: true, volume: 0.35 });
         this.music.play();
       } catch {
         this.music = null;

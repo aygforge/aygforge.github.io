@@ -12,6 +12,7 @@ import omelet from './alpha05/alpha05a_level_21_30.json' with { type: 'json' };
 import { CHAPTERS, ENEMIES } from './content.js';
 import { buildV1Stages } from './v1/v1Adapter.js';
 import { buildBossKitchen, buildTowerBlock } from '../systems/V1Modes.js';
+import { EVENT_STAGES } from '../events/EventManager.js';
 import { LM_EN } from '../lang.js';
 import { patchEN } from './langPatch.js';
 patchEN(campaign, 'alpha04/alpha04_campaign_20.json');
@@ -186,6 +187,7 @@ export function stageByLevel(n) {
 const DYN = new Map();
 export function findChapter(id) {
   if (BY_ID[id] || BASE_CHAPTER[id]) return BY_ID[id] || BASE_CHAPTER[id];
+  if (EVENT_STAGES.has(id)) return EVENT_STAGES.get(id); // seasonal event levels ("E_<eventId>:<n>")
   if (typeof id !== 'string') return null;
   if (DYN.has(id)) return DYN.get(id);
   let ch = null;

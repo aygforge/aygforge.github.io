@@ -131,12 +131,31 @@ export function killEnemy(run, chapter, e, cause, ctx) {
   run.counters.panKills++;
   run.counters.eqPanKills = (run.counters.eqPanKills || 0) + 1; // Tava equipment (unique kills only: killEnemy runs once per enemy)
   const def = ENEMIES[e.type];
+  const ks = run.stats;
+  if (ks.killsByType) ks.killsByType[e.type] = (ks.killsByType[e.type] || 0) + 1;
+  if (run.seasonal && !def.eventEnemy && !e.boss && ks.hattedKills != null) ks.hattedKills++;
+  if (def.santa) ks.santaKilled = true;
   let counted = false;
   if (!e.counted) {
     e.counted = true;
     counted = def.recipe ? addRecipe(run, chapterFor(run, chapter), def.recipe) : false;
   }
   ctx.events.push({ type: 'kill', id: e.id, enemyType: e.type, recipeKey: def.recipe, counted, cause, recipe: { ...run.recipe } });
+  if (def.gift && !e.giftDone) {
+    // Surprise Box: opens once. Gives a gift snowflake (capped per run, paid only on victory) or, after the cap,
+    // releases one small enemy. Bounded either way: no endless spawn, no farm.
+    e.giftDone = true;
+    const ch = chapterFor(run, chapter);
+    run.eventLoot ||= { snowflakes: 0, gifts: 0 };
+    run.eventLoot.gifts++;
+    if (run.eventLoot.snowflakes < (ch.giftSnowflakeMax ?? 3)) {
+      run.eventLoot.snowflakes++;
+      ctx.events.push({ type: 'giftOpen', id: e.id, loot: 'snowflake', x: e.x, y: e.y });
+    } else {
+      const minions = summonNear(run, e, def.gift.spawn, 1);
+      ctx.events.push({ type: 'giftOpen', id: e.id, loot: 'enemy', minions, x: e.x, y: e.y });
+    }
+  }
   if (def.split && !e.splitDone) {
     // V1 Spiral: splits ONCE into up to 2 small 2-HP spirals (they never split, recipe value 0)
     e.splitDone = true;

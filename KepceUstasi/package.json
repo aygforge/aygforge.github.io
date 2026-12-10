@@ -8,6 +8,8 @@
     "assets": "node tools/gen-assets.mjs",
     "dev": "vite",
     "build": "vite build",
+    "build:eventdebug": "VITE_EVENT_DEBUG=1 vite build --outDir dist-eventdebug",
+    "assets:winter": "node tools/gen-winter-placeholders.mjs",
     "preview": "vite preview --port 4173",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:sim": "node tests/sim/run-sim.mjs",

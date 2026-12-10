@@ -16,8 +16,11 @@ export function launchLevel(scene, level) {
   const r = debitForRun(app.save.energy, runId, Date.now(), stage.energyCost);
   if (!r.ok) return r;
   app.save.activeRun = null; // a new order replaces an old wave checkpoint (its energy was already spent)
+  // seasonal: one Santa Potato encounter opportunity per normal run (pity counter persisted with the debit)
+  const cfg = EVENT_CONFIGS.find((c) => rollSanta(app.save, c, stage, Date.now()));
+  const santa = cfg ? { wave: cfg.santa.spawnWave, type: santaEnemyId(cfg) } : null;
   app.persist(); // energy debit is committed before the run starts
-  scene.scene.start('Game', { chapterId: stage.id, runId });
+  scene.scene.start('Game', { chapterId: stage.id, runId, santa });
   return { ok: true, charged: r.charged };
 }
 
@@ -38,5 +41,24 @@ export function launchDungeon(scene, id, block = null) {
   app.save.activeRun = null;
   app.persist();
   scene.scene.start('Game', { chapterId: dg.id, runId });
+  return { ok: true, charged: r.charged };
+}
+
+// Seasonal event level: same engine, same 5-energy entry (config energyCost), standard starting power.
+import { EVENT_CONFIGS, eventById, eventState, isEventUnlocked, eventStage, effectiveNow } from '../events/EventManager.js';
+import { rollSanta, santaEnemyId, levelUnlocked, touch } from '../events/EventProgress.js';
+
+export function launchEventLevel(scene, eventId, n) {
+  const cfg = eventById(eventId);
+  const stage = cfg && eventStage(eventId, n);
+  if (!stage || eventState(cfg, effectiveNow(app.save, cfg)) !== 'active') return { ok: false, reason: 'closed' };
+  if (!isEventUnlocked(app.save, cfg) || !levelUnlocked(app.save, cfg, n)) return { ok: false, reason: 'locked' };
+  const runId = newRunId(stage.id);
+  const r = debitForRun(app.save.energy, runId, Date.now(), stage.energyCost);
+  if (!r.ok) return r;
+  touch(app.save, cfg);
+  app.save.activeRun = null;
+  app.persist();
+  scene.scene.start('Game', { chapterId: stage.id, runId });
   return { ok: true, charged: r.charged };
 }
