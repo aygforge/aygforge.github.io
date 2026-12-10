@@ -1,5 +1,5 @@
 // Kepçe Ustası offline cache (auto-generated)
-const CACHE = 'kepce-ustasi-mxg0ntax';
+const CACHE = 'kepce-ustasi-mxhaqxog';
 const FILES = [
  "./",
  "./assets/audio/boss_warn.wav",
@@ -77,7 +77,7 @@ const FILES = [
  "./assets/fredoka-latin-ext-600-normal-GoyidTAB.woff2",
  "./assets/fredoka-latin-ext-700-normal--a2O67AJ.woff2",
  "./assets/fredoka-latin-ext-700-normal-DBnuyHy7.woff",
- "./assets/index-BgtmZCiV.js",
+ "./assets/index-D3DWGm7E.js",
  "./assets/index-DkjXgiN0.css",
  "./assets/kitchen/battle_bg.png",
  "./assets/kitchen/bubble.png",
@@ -135,8 +135,8 @@ const FILES = [
  "./assets/ui/spark.png",
  "./assets/ui/star.png",
  "./assets/ui/star_empty.png",
- "./assets/web-DPqElorm.js",
- "./assets/web-DxUYvTzK.js",
+ "./assets/web-BHaBISpQ.js",
+ "./assets/web-DDBVP0jT.js",
  "./index.html",
  "./manifest.webmanifest"
 ];

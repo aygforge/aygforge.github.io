@@ -143,6 +143,7 @@ export class MenuScene extends Phaser.Scene {
     }
     // V1.3: the language is chosen once, right at the start (pre-selected from the phone's language)
     if (!app.save.settings.languageChosen) this.openLanguagePicker(true);
+    else if (adService.isAvailable()) adService.init();
     this.offBack = lifecycle.on('back', () => (this.overlay?.locked ? null : this.closeOverlay()));
     this.events.once('shutdown', () => this.offBack?.());
     if (app.dev) window.__KEPCE__.menu = this;
@@ -222,13 +223,16 @@ export class MenuScene extends Phaser.Scene {
     c.add(text(this, this.W / 2, fy + 70, (LM_EN ? `${t('ui.adRefill')}: ${left}/${ENERGY.dailyAdFullRefills} · UTC ~${reset} h` : `${t('ui.adRefill')}: ${left}/${ENERGY.dailyAdFullRefills} · UTC ~${reset} sa`), 15, '#9ef0ff'));
     // rewarded energy refill: only a verified native reward counts; in the browser the button stays disabled
     const ad = button(this, this.W / 2, top + h - 104, 380, 44, adService.isAvailable() ? (LM_EN ? "REFILL ENERGY (ad)" : 'ENERJİYİ DOLDUR (reklam)') : (LM_EN ? "Energy refill (ad) — Android version" : 'Enerji dolumu (reklam) — Android sürümünde'), async () => {
+      if (adService.busy || app.save.energy.value >= ENERGY.max || adRefillsLeft(app.save.energy, Date.now()) <= 0) return;
+      ad.setEnabled(false);
       const res = await adService.show('rewarded_energy_refill');
       const r = consumeAdReward(app.save, res) ? applyAdRefill(app.save.energy, res, Date.now()) : { ok: false };
       if (r.ok) {
         app.persist();
         this.refreshEnergy();
       } else this.toast((LM_EN ? "Ad reward not verified; no energy granted." : 'Reklam ödülü doğrulanmadı; enerji verilmedi.'));
-    }, { size: 15, enabled: adService.isAvailable() && left > 0 });
+      if (ad.active) ad.setEnabled(adRefillsLeft(app.save.energy, Date.now()) > 0 && app.save.energy.value < ENERGY.max);
+    }, { size: 15, enabled: adService.isAvailable() && left > 0 && app.save.energy.value < ENERGY.max });
     c.add(ad);
     const legacy = app.save.legacyCompletedChapters;
     if (legacy.length) c.add(text(this, this.W / 2, fy + 100, (LM_EN ? `Legacy badges: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}` : `Eski sürüm rozetleri: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}`), 13, '#b7a9c4'));
@@ -326,7 +330,10 @@ export class MenuScene extends Phaser.Scene {
       app.persist();
       setLanguage(lang);
       if (lang !== LM_LANG) location.reload(); // content tables pick their language once at load
-      else this.closeOverlay();
+      else {
+        this.closeOverlay();
+        if (adService.isAvailable()) adService.init();
+      }
     };
     [['tr', 'flag_tr', 'TÜRKÇE'], ['en', 'flag_en', 'ENGLISH']].forEach(([lang, flag, label], i) => {
       const y = top + 190 + i * 124;
@@ -553,6 +560,14 @@ Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Go
       location.reload();
     }, { size: 18, fill: 0xb5341f, dark: 0x7a1f12, light: 0xe8582f });
     c.add(reset);
-    c.add(text(this, this.W / 2, y + 128, (LM_EN ? "Your save is stored locally on this device." : 'Kayıt bu tarayıcıda (localStorage) tutulur.'), 13, '#d8c9b0'));
+    if (adService.isAvailable()) {
+      const privacy = button(this, this.W / 2, y + 132, 300, 44, LM_EN ? 'AD PRIVACY OPTIONS' : 'REKLAM GİZLİLİK SEÇENEKLERİ', async () => {
+        if (!(await adService.privacyOptions())) this.toast(LM_EN ? 'No privacy form available.' : 'Gizlilik formu mevcut değil.');
+      }, { size: 15 });
+      privacy.setVisible(false);
+      c.add(privacy);
+      adService.init().then(() => { if (privacy.active) privacy.setVisible(adService.privacyRequired); });
+    }
+    c.add(text(this, this.W / 2, y + 172, (LM_EN ? "Your save is stored locally on this device." : 'Kayıt bu tarayıcıda (localStorage) tutulur.'), 13, '#d8c9b0'));
   }
 }

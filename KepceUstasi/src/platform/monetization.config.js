@@ -2,13 +2,18 @@
 // Google'ın herkese açık AdMob TEST kimlikleri yalnız debug/test derlemeleri içindir (gerçek gelir üretmez).
 export const MONETIZATION = {
   admob: {
-    // Play Console / AdMob hesabından: ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY ve birim ID'leri. null = yapılandırılmadı.
-    appId: null,
-    units: { rewarded: null, interstitial: null },
-    // Google's public test ad units (documented by Google for development)
+    // IDs are mirrored in GameAdsPlugin.java, where the native build selects test/production.
+    appId: 'ca-app-pub-4335865220444326~1287852195',
+    units: {
+      rewarded_continue: 'ca-app-pub-4335865220444326/3340521659',
+      rewarded_tip_bonus: 'ca-app-pub-4335865220444326/9714358311',
+      rewarded_reroll: 'ca-app-pub-4335865220444326/3666603525',
+      rewarded_energy_refill: 'ca-app-pub-4335865220444326/7414276849',
+      interstitial: 'ca-app-pub-4335865220444326/8769263101',
+    },
+    // Native test ads are always used in debug and in release unless -PproductionAds=true.
     testAppId: 'ca-app-pub-3940256099942544~3347511713',
     testUnits: { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712' },
-    useTestAds: true, // set false only with real IDs above
   },
   billing: {
     // Play Console'da oluşturulacak ürün kimlikleri (öneri; mağazada aynı adla açılmalı)
@@ -20,4 +25,4 @@ export const MONETIZATION = {
     },
   },
 };
-export const needsConfiguration = () => !MONETIZATION.admob.appId || !MONETIZATION.admob.units.rewarded;
+export const needsConfiguration = () => !MONETIZATION.admob.appId || !Object.values(MONETIZATION.admob.units).every(Boolean);

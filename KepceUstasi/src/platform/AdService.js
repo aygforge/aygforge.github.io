@@ -1,65 +1,69 @@
-// AdService — reklam soyutlaması.
-// Web / itch.io: gerçek reklam YOK -> her çağrı "unavailable"; ASLA sahte ödül verilmez, oyun akışı kilitlenmez.
-// Android (Capacitor): @capacitor-community/admob eklentisi KURULU ve monetization.config.js'te kimlikler (veya test
-// birimleri) varsa native adaptör çalışır. Ödül yalnız eklentinin "kazanıldı" callback'inden sonra, benzersiz
-// rewardId ile döner; Monetization.consumeAdReward aynı rewardId'yi ikinci kez kabul etmez.
+// GameAds is a local Capacitor plugin. The native build decides test vs production IDs.
 import { registerPlugin } from '@capacitor/core';
 import { MONETIZATION } from './monetization.config.js';
-
-// Only when the native AdMob plugin is really installed in the Android project (isPluginAvailable); never on web.
-let admob = null;
+let nativePlugin;
 const plugin = () => {
   const C = globalThis.Capacitor;
-  if (!C?.isNativePlatform?.() || !C.isPluginAvailable?.('AdMob')) return null;
-  return (admob ||= registerPlugin('AdMob'));
+  if (!C?.isNativePlatform?.() || !C.isPluginAvailable?.('GameAds')) return null;
+  return (nativePlugin ||= registerPlugin('GameAds'));
 };
-const unit = (kind) => (MONETIZATION.admob.useTestAds ? MONETIZATION.admob.testUnits : MONETIZATION.admob.units)[kind];
-
 export class AdService {
-  constructor() {
-    this.platform = plugin() ? 'android' : 'web';
+  constructor(getPlugin = plugin) {
+    this.getPlugin = getPlugin;
+    this.busy = false;
+    this.initializing = null;
     this.ready = false;
+    this.privacyRequired = false;
+    this.lastRewardedAt = 0;
   }
-  isAvailable() {
-    return !!plugin() && !!unit('rewarded');
-  }
+  isAvailable() { return !!this.getPlugin(); }
   async init() {
-    const p = plugin();
-    if (!p || this.ready) return this.ready;
-    try {
-      // consent (UMP) must be gathered before ads in regions that need it
-      if (p.requestConsentInfo) {
-        const info = await p.requestConsentInfo();
-        if (info?.isConsentFormAvailable && info.status === 'REQUIRED') await p.showConsentForm();
-      }
-      await p.initialize({ initializeForTesting: MONETIZATION.admob.useTestAds });
-      this.ready = true;
-    } catch {
-      this.ready = false;
-    }
-    return this.ready;
+    const p = this.getPlugin();
+    if (!p) return false;
+    if (this.ready) return true;
+    if (!this.initializing) this.initializing = Promise.resolve().then(async () => {
+      try {
+        const r = await p.initialize();
+        this.privacyRequired = !!r.privacyRequired;
+        return (this.ready = r.status === 'ready');
+      } catch { return false; }
+      finally { this.initializing = null; }
+    });
+    return this.initializing;
   }
-  // kind: 'rewarded_tip_bonus' | 'rewarded_continue' | 'rewarded_reroll' | 'rewarded_energy_refill' | 'interstitial'
+  async privacyOptions() {
+    if (this.busy) return false;
+    this.busy = true;
+    try {
+      await this.init();
+      if (!this.privacyRequired) return false;
+      const r = await this.getPlugin().privacyOptions();
+      this.privacyRequired = !!r.privacyRequired;
+      this.ready = false; // re-check before the next request
+      return r.status === 'closed';
+    } catch { return false; }
+    finally { this.busy = false; }
+  }
   async show(kind) {
-    const p = plugin();
-    if (!p || !(await this.init())) return { status: 'unavailable', kind, rewarded: false };
+    const fail = status => ({ status, kind, rewarded: false });
+    const p = this.getPlugin();
+    if (!p || this.busy || !Object.hasOwn(MONETIZATION.admob.units, kind)) return fail('unavailable');
+    this.busy = true;
     try {
-      if (kind === 'interstitial') {
-        await p.prepareInterstitial({ adId: unit('interstitial'), isTesting: MONETIZATION.admob.useTestAds });
-        await p.showInterstitial();
-        return { status: 'shown', kind, rewarded: false };
+      if (!(await this.init())) return fail('unavailable');
+      const r = await p.show({ kind });
+      this.privacyRequired = !!r.privacyRequired;
+      if (kind === 'interstitial') return fail(r.status === 'shown' ? 'shown' : (r.status || 'failed'));
+      if (r.status === 'rewarded' && r.rewarded === true && typeof r.rewardId === 'string' && r.rewardId) {
+        this.lastRewardedAt = Date.now();
+        return { status: 'rewarded', verified: true, rewardId: r.rewardId, kind, rewarded: true };
       }
-      await p.prepareRewardVideoAd({ adId: unit('rewarded'), isTesting: MONETIZATION.admob.useTestAds });
-      const item = await p.showRewardVideoAd(); // resolves only after onUserEarnedReward
-      if (!item) return { status: 'cancelled', kind, rewarded: false };
-      return { status: 'rewarded', verified: true, rewardId: `${kind}-${Date.now()}-${Math.floor(Math.random() * 1e9)}`, kind, rewarded: true };
-    } catch {
-      return { status: 'failed', kind, rewarded: false };
-    }
+      return fail(r.status === 'cancelled' ? 'cancelled' : 'failed');
+    } catch { return fail('failed'); }
+    finally { this.busy = false; }
   }
-  shouldShowInterstitial() {
-    return this.isAvailable();
+  shouldShowInterstitial(now = Date.now()) {
+    return this.isAvailable() && !this.busy && now - this.lastRewardedAt >= 180000;
   }
 }
-
 export const adService = new AdService();

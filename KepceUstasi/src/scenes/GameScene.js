@@ -58,6 +58,7 @@ export class GameScene extends Phaser.Scene {
     this.overlay = null;
     this.pauseOverlay = null;
     this.rewardApplied = false;
+    this.leavingResult = false;
     this.ended = false;
     // V1.2 fix: Phaser keeps this scene's Clock/Tween state across restarts. A run left from the pause menu
     // (save & exit / abandon) used to come back with a paused clock -> no delayed acks -> frozen volley.
@@ -1094,7 +1095,7 @@ export class GameScene extends Phaser.Scene {
       card.add(text(this, 56, y + 78, info.next, 21, '#fff4dc', { ox: 0, oy: 0, wrap: L.W - 104, align: 'left' }));
       if (info.now) card.add(text(this, 56, y + 150, (LM_EN ? `Current: ${info.now}` : `Şu an: ${info.now}`), 15, '#b7a9c4', { ox: 0, oy: 0, wrap: L.W - 120, align: 'left' }));
       const hit = this.add.zone(32, y, L.W - 64, 178).setOrigin(0).setInteractive({ useHandCursor: true });
-      hit.on('pointerup', () => this.controller.chooseSkill(id, e.offerSeq));
+      hit.on('pointerup', () => { if (!adService.busy) this.controller.chooseSkill(id, e.offerSeq); });
       card.add(hit);
       c.add(card);
     });
@@ -1146,7 +1147,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   pauseGame() {
-    if (this.pauseOverlay || this.ended || !this.controller) return;
+    if (adService.busy || this.pauseOverlay || this.ended || !this.controller) return;
     if (!this.controller.pause()) return;
     this.tweens.pauseAll();
     this.time.paused = true;
@@ -1212,10 +1213,14 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
   // ======================================================== result
   // Result -> menu is the ONLY place an interstitial may appear (never in battle / wave / card choice).
   async toMenu() {
-    if (adService.isAvailable() && interstitialDue(app.save, Date.now())) {
-      await adService.show('interstitial');
-      noteInterstitialShown(app.save, Date.now());
-      app.persist();
+    if (this.leavingResult || adService.busy) return;
+    this.leavingResult = true;
+    if (adService.shouldShowInterstitial() && interstitialDue(app.save, Date.now())) {
+      const res = await adService.show('interstitial');
+      if (res.status === 'shown') {
+        noteInterstitialShown(app.save, Date.now());
+        app.persist();
+      }
     }
     this.scene.start('Menu');
   }
@@ -1228,10 +1233,12 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     c.add(panel(this, 60, L.H / 2 - 120, L.W - 120, 240));
     c.add(text(this, L.W / 2, L.H / 2 - 70, (LM_EN ? "Want to continue?" : 'Devam etmek ister misin?'), 22, COLORS.gold));
     const finish = () => {
+      if (adService.busy) return;
       c.destroy(true);
       this.onResult(e);
     };
     c.add(button(this, L.W / 2, L.H / 2, 320, 52, (LM_EN ? "Continue with 2 HP (ad)" : 'Reklamla 2 canla devam'), async () => {
+      if (adService.busy) return;
       const res = await adService.show('rewarded_continue');
       if (consumeAdReward(app.save, res) && this.controller.revive(2)) {
         app.persist();
@@ -1333,12 +1340,14 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     c.add(text(this, L.W / 2 - 80, top + 506, (LM_EN ? `Total tips: ${app.save.tips}` : `Toplam bahşiş: ${app.save.tips}`), 18, COLORS.cream, { ox: 0 }));
     const runTips = out && !out.duplicate ? out.reward?.total || 0 : 0;
     const tipBtn = button(this, L.W / 2, top + 560, 380, 44, adService.isAvailable() ? (LM_EN ? "+40% tips with ad" : 'Reklamla +%40 bahşiş') : (LM_EN ? "+40% tips with ad — Android version" : 'Reklamla +%40 bahşiş — Android sürümünde'), async () => {
+      if (adService.busy || this.leavingResult) return;
+      tipBtn.setEnabled(false);
       const res = await adService.show('rewarded_tip_bonus');
       const bonus = applyTipBonus(app.save, run.runId, runTips, res); // verified reward only, once per run
       if (bonus) {
         app.persist();
         tipBtn.setLabel((LM_EN ? `+${bonus} tips added` : `+${bonus} bahşiş eklendi`));
-      }
+      } else if (tipBtn.active) tipBtn.setEnabled(true);
     }, { size: 14, enabled: adService.isAvailable() && runTips > 0 });
     c.add(tipBtn);
     // campaign levels go through the launcher (energy debit, one per new runId); legacy chapters as before
@@ -1368,6 +1377,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
 
   // Start a campaign level (energy is charged by the launcher) or replay a legacy chapter.
   startOrder(level, legacyId) {
+    if (adService.busy || this.leavingResult) return;
     if (level == null && this.chapter.isDungeon) return this.handleLaunch(launchDungeon(this, this.chapter.dungeonId));
     if (level == null) return this.scene.start('Game', { chapterId: legacyId });
     return this.handleLaunch(launchLevel(this, level));

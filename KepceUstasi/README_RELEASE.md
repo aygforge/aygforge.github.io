@@ -1,59 +1,57 @@
-# Kepçe Ustası / Ladle Master V1.2 — Yayın rehberi
+# Ladle Master / Kepçe Ustası V1.4 — AdMob integration (source delivery)
 
-## Web / itch.io
-```bash
+Status: source integration only. The Android SDK / Gradle / npm dependencies were not available in the editing environment; no APK or AAB was built or signed here. Nine targeted JS tests passed using an injected mock native adapter. Full unit, native compilation, consent and Android device tests are required before release.
+
+## Release identity
+
+- applicationId `com.aygforge.ladlemaster`; versionName `1.4`; versionCode `6`.
+- compileSdk / targetSdk 36, minSdk 24, JDK 21, Gradle wrapper 8.14.3.
+- Use the existing `LadleMaster_Upload_Key.jks` and its existing alias/password; never generate a new upload key for an update.
+- The default debug and release builds use Google's demo ad units. Real ad unit IDs are stored in the native `GameAdsPlugin.java` and mirrored in the JS config. The real app ID is in the Android manifest for UMP.
+- Keep V1.4 test-only until the closed test, privacy/data safety disclosures and AdMob review are ready. To publish a production-ad update AFTER uploading versionCode 6, increase versionCode (e.g. 7) first. Debug never uses real units.
+
+## Build on Windows (PowerShell)
+
+Install Node.js, JDK 21 and Android SDK (platforms;android-36, build-tools;36.0.0). Set JAVA_HOME and ANDROID_HOME or android/local.properties. Internet access is needed for npm and Maven/Gradle dependencies.
+
+```powershell
 npm ci
-npm test            # 127 birim testi
-npm run build       # dist/ (çevrimdışı çalışır, service worker dahil)
-```
-`KepceUstasi_V1.2_web_dist.zip` = `dist/` içeriği; itch.io'ya "HTML" proje olarak yüklenir (`index.html` kökte). Web'de reklam ve satın alma **kapalıdır**; sahte ödül verilmez.
-
-## Android (Capacitor 8)
-- Paket ID: **`com.aygforge.ladlemaster`** (V1.1 Play paketinizle aynı). versionCode **3**, versionName **1.2** (`android/app/build.gradle`). Debug derlemesi `.debug` ekiyle ayrı kurulur.
-- compileSdk / targetSdk **36**, minSdk 24, yalnız portrait, geri tuşu = duraklat / menü kapat.
-- Bu teslimde derlendi ve doğrulandı (aapt2): `app-debug.apk` (debug imzalı, cihaza kurulabilir) ve `app-release.aab` (**imzasız**). V1.1'i imzaladığınız **aynı upload anahtarıyla** imzalayın (aşağıda) — farklı anahtarla Play güncellemeyi kabul etmez.
-
-```bash
-npm run build && npx cap sync android
+npm test
+npm run build
+npx cap sync android
 cd android
-export ANDROID_HOME=/path/to/android-sdk     # platforms;android-36, build-tools;36.0.0
-./gradlew assembleDebug                      # app/build/outputs/apk/debug/app-debug.apk
+.\gradlew.bat assembleDebug bundleRelease
 ```
 
-### İmzalı AAB (sizin anahtarınızla)
-```bash
-keytool -genkeypair -v -keystore kepce-upload.jks -alias kepce -keyalg RSA -keysize 2048 -validity 10000
-```
-`android/keystore.properties` (git'e EKLEMEYİN):
-```
-storeFile=../kepce-upload.jks
-storePassword=...
-keyAlias=kepce
-keyPassword=...
-```
-`android/app/build.gradle` içine `signingConfigs { release { ... } }` ekleyip `buildTypes.release.signingConfig signingConfigs.release` bağlayın, sonra:
-```bash
-./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab
-```
-Ya da hazır imzasız AAB'yi doğrudan imzalayın (V1.1 anahtarınızla; takma adı kendi keystore'unuzdaki ad):
-```bash
-jarsigner -keystore <v1.1-keystore>.jks -signedjar LadleMaster_V1.2_SIGNED.aab KepceUstasi_V1.2_release_UNSIGNED.aab <alias>
-```
-Play App Signing'i açın; `versionCode`'u her yüklemede artırın.
+Output: `android/app/build/outputs/bundle/release/app-release.aab` (unsigned, **demo ads**) and `android/app/build/outputs/apk/debug/app-debug.apk` (debug signed; separate `.debug` package). On macOS/Linux use `./gradlew`.
 
-## Reklam (AdMob) — kurulu DEĞİL, hazır adaptör var
-1. `npm i @capacitor-community/admob && npx cap sync android`
-2. `android/app/src/main/AndroidManifest.xml` `<application>` içine:
-   `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-...~..."/>` (geliştirmede Google test App ID'si: `ca-app-pub-3940256099942544~3347511713`).
-3. `src/platform/monetization.config.js`: `appId`, `units.rewarded`, `units.interstitial` gerçek kimlikler; `useTestAds: false`.
-4. AdMob konsolunda GDPR (UMP) mesajı. SSV (sunucu tarafı ödül doğrulaması) için sunucu gerekir; şu an istemci callback'i + `rewardId` tekilliği kullanılır.
-Eklenti yokken (`Capacitor.isPluginAvailable('AdMob')` false) tüm reklam düğmeleri kapalı kalır.
+Sign the unsigned bundle using your **existing** upload key (passwords entered at prompt):
 
-## Satın alma (Google Play Billing) — kurulu DEĞİL, hazır adaptör var
-1. `npm i cordova-plugin-purchase && npx cap sync android`
-2. Play Console'da ürünler: `remove_ads`, `starter_pack` (kalıcı), `tip_pack` (tüketilebilir), `apron_cosmetic` (kalıcı).
-3. `PurchaseService` `CdvPurchase.store`'a bağlanır; tahsis `Monetization.applyPurchase` (token başına bir kez), geri yükleme `restorePurchases` (iade edilen kalıcı haklar düşer).
-4. Üretim güvenliği için satın alma doğrulaması (Google Play Developer API) **sunucu** gerektirir — bu sürümde yok.
+```powershell
+jarsigner -keystore "<path>\LadleMaster_Upload_Key.jks" -sigalg SHA256withRSA -digestalg SHA-256 -signedjar LadleMaster_V1.4_TEST_SIGNED.aab app/build/outputs/bundle/release/app-release.aab <existing-alias>
+jarsigner -verify -verbose -certs LadleMaster_V1.4_TEST_SIGNED.aab
+```
 
-## Kontrol listesi (sizde)
-Play geliştirici hesabı, gizlilik politikası URL'si (`PRIVACY_NOTES.md`), veri güvenliği formu, içerik derecelendirme, mağaza görselleri, gerçek cihazda test (bu teslimde gerçek cihaz/emülatörde çalıştırılmadı).
+Compare upload certificate fingerprints against the previous V1.3 signed AAB and verify the bundle with bundletool before uploading. Do not commit credentials or the keystore.
+
+Production (only once reviewed, with a new versionCode if needed): `.\gradlew.bat bundleRelease -PproductionAds=true` in PowerShell. Sign again with the same key. Never click live ads on your own phone; confirm the Test Ad label on your registered test device before testing. Demo IDs generate no revenue.
+
+## Existing reward design preserved
+
+- Revive: 2 HP, once per run.
+- DoubleReward ad unit: existing +40% tip bonus once per run (not 2x); rename in AdMob if desired.
+- Reroll: one extra reroll after free reroll, once per run.
+- Shop ad unit: existing full energy refill, at most twice per UTC day; rename in AdMob if desired. No reward while energy is full.
+- Interstitial: existing pacing (after first two completed runs, at least two runs between ads and at least five minutes since the last displayed interstitial), only on result-to-menu. A rewarded ad suppresses an interstitial for three minutes within the current web session. Failed loads do not count as impressions.
+- No banners, app-open ads, chest feature or purchases added.
+- Reward verification is client SDK callback only, not server-side verification. No fake rewards on web, error or early close. Native requests serialized; JS blocks duplicate requests.
+
+## AdMob and Play setup / manual verification
+
+1. Publish appropriate privacy messages under AdMob Privacy & messaging; confirm intended audience configuration and applicable consent requirements. UMP checks canRequestAds; when required the settings screen shows an ad privacy button. See https://developers.google.com/admob/android/privacy .
+2. Test all five placements with demo ads; verify rewards once, closing before completion, failure/no network, double tap, going to background, language and save persistence; test UMP accept/decline and privacy options. Verify result-to-menu after rewarded and interstitial pacing. Test no ads during battle and no revenue during demo tests.
+3. Update public privacy policy, Google Play Data safety / contains ads and advertising ID declarations based on actual SDK configuration. See https://developers.google.com/admob/android/privacy/play-data-disclosure . Verify app-ads.txt and app readiness in AdMob. Review target age/Families policies before enabling production.
+4. After production switch, test on AdMob-registered device only when ad has Test Ad label: https://developers.google.com/admob/android/test-ads .
+
+## Web
+`npm ci`, `npm run build`; no native plugin = ad unavailable, no fake reward. No billing integration in this update.
