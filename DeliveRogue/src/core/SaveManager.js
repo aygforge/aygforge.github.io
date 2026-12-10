@@ -13,7 +13,7 @@
 //   If both exist the HTML5 save is chosen explicitly (no automatic merge) and the GDevelop presence is recorded.
 //   Raw legacy saves are backed up first and never deleted.
 import { StorageAdapter } from '../platform/StorageAdapter.js';
-import { MYSTERY_POOL } from '../data/packages.js';
+import { MYSTERY_POOL, PACKAGE_IDS } from '../data/packages.js';
 import { clamp, hashStr } from './util.js';
 import { CHAPTERS, EPISODE_ORDER, EPISODE_KEY, unlockCap } from '../data/chapters.js';
 import { SKIN_IDS, DEFAULT_SKIN, LEGACY_SKINS } from '../data/cosmetics.js';
@@ -23,6 +23,7 @@ import { MILESTONES, QUESTS } from '../data/quests.js';
 import { STAR_TIERS, goalId, legacyMatch, popcount } from '../data/goals.js';
 import { BOSS_RUSH_TIERS, TIME_TRIALS } from '../data/modes.js';
 import { SKILL_BY_ID, EVO_BY_ID } from '../data/skills.js';
+import { metaDefaults, validateTele, validateMetaState } from '../data/meta.js';
 
 export const SAVE_SCHEMA = 'deliverogue', SAVE_VERSION = 2;
 
@@ -44,7 +45,7 @@ export const Save = (() => {
       settings: { master: true, music: true, sfx: true, shake: true, vibe: true, reducedMotion: false, lowGfx: false, leftHanded: false, joySize: 1, fireSize: 1, ctrlOpacity: 1 },
       tutorial: {}, settled: [], runCounter: 0,
       bossClears: { COF: false, BRG: false, SUS: false, DON: false, DES: false, PIZ: false, VEG: false, FSH: false, KUM: false, TAC: false }, legacyFinalClear: false, mysteries: {}, mysteryAttempts: 0,
-      ledger: { grants: {}, runSeq: 0, log: [] },
+      ledger: { grants: {}, runSeq: 0, log: [] }, tele: {}, meta: metaDefaults(),
       // Phase 10: Nightmare namespace (own 120 chapters / 360 stars / 240 mastery) + per-mode records and chains
       nm: nmDefaults(),
       modes: { endless: { chain: null, runs: 0, best: { deliveries: 0, score: 0, bosses: 0, build: [] } }, ta: { best: {}, grades: {} },
@@ -121,6 +122,9 @@ export const Save = (() => {
     for (const k in d.starClaims) if (d.ledger.grants['stars:' + k] == null) d.ledger.grants['stars:' + k] = 0;
     if (d.runCounter > d.ledger.runSeq && d.settled.length) d.ledger.runSeq = d.runCounter;
     validateModes(d, r);
+    // Phase 11 meta progression: telemetry (seeded from lifetime stats on first load) + meta namespace
+    d.tele = validateTele(r, d.stats);
+    d.meta = validateMetaState(r.meta, d, { skill: new Set(Object.keys(SKILL_BY_ID)), evo: new Set(Object.keys(EVO_BY_ID)), pkg: new Set(PACKAGE_IDS) });
     const lg = obj(r.legacy);
     d.legacy.source = ['html5_v1', 'gdevelop_v1'].includes(lg.source) ? lg.source : null; d.legacy.gdevelopDetected = bool(lg.gdevelopDetected, false);
     d.legacy.cosmetics = Array.isArray(lg.cosmetics) ? lg.cosmetics.filter(x => typeof x === 'string' && x.length < 32).slice(0, 10) : [];

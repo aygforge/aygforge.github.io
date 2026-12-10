@@ -7,6 +7,7 @@
 //   endc:<chain>:<k> (coin support choice) · rush:<tier> · rushs:<chain>:<i>
 import { Save } from '../core/SaveManager.js';
 import { Clock } from '../core/Clock.js';
+import { Meta } from './Meta.js';
 import { RNG, hashStr } from '../core/util.js';
 import { CHAPTERS, EPISODE_ORDER, epFirst, unlockCap, xpBase } from '../data/chapters.js';
 import { CONFIG } from '../data/config.js';
@@ -14,7 +15,6 @@ import { chapterState, goalId, goalOk, goalText, popcount, runStarMask } from '.
 import { MODES, MODIFIERS, TIME_TRIALS, TRIAL_BY_ID, compatible, endlessCurve, mergeMM, modifierMM, nightmareMM } from '../data/modes.js';
 import { ModeHook } from './ModeHook.js';
 import { RewardLedger } from './RewardLedger.js';
-import { xpToNext } from '../data/quests.js';
 
 const C = () => CONFIG.modes;
 
@@ -76,7 +76,7 @@ export const Modes = (() => {
     res.levelUps = addCourierXp(res.xp); Save.write(); return res;
   }
   function nmState(ch) { const nm = S().nm; return chapterState({ completed: nm.completed, stars: nm.stars, mastery2: nm.mastery2 }, ch); }
-  function addCourierXp(v) { const s = S(); let ups = 0; if (!v) return 0; s.xp += v; for (;;) { const need = xpToNext(s.level); if (s.xp < need) break; s.xp -= need; s.level++; ups++; } return ups; }
+  function addCourierXp(v) { return Meta.addXp(S(), v); } // Phase 11: level-100 cap
 
   /* ------------------------------ Time Attack ------------------------------ */
   // 30 trials, fixed seed / base stats (no garage) / one fixed skill, no level-up picks; Mystery resolves from the seed.
@@ -259,7 +259,8 @@ export const Modes = (() => {
     if (run.mode === 'endless') { const e = S().modes.endless; if (e.chain && e.chain.id === run.ctx.chain) { endlessEnd(); Save.write(); } }
     if (run.mode === 'bossRush') { const r = S().modes.rush; if (r.chain && r.chain.id === run.ctx.chain) { r.chain = null; Save.write(); } }
   }
-  function settle(run) {
+  function settle(run) { const r = settleMode(run); if (r && r !== run.settled) { Meta.commitRun(run, r); Save.write(); } return r; }
+  function settleMode(run) {
     switch (run.mode) {
       case 'nightmare': return nmSettle(run);
       case 'timeAttack': return taSettle(run);

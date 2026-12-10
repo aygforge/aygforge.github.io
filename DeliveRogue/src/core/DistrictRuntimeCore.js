@@ -971,7 +971,7 @@ export const Game = (() => {
   }
   function choose(id) {
     const r = G.run; if (!r || r.state !== 'pick' || !r.offer.includes(id)) return false;
-    SkillMgr.apply(r, id); r.picksLeft--; r.pickIdx++;
+    SkillMgr.apply(r, id); r.picksLeft--; r.pickIdx++; r.pickN = (r.pickN || 0) + 1;
     Bus.emit('SKILL_PICKED', { id, kind: SkillMgr.kindOf(id) });
     if (r.picksLeft > 0) { newOffer(r); Bus.emit('pick', { kind: r.pickKind }); }
     else if (r.pendingPicks > 0) openLevelPick();

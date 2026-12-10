@@ -87,7 +87,8 @@ test('Daily: deterministic per date, fixed on first entry, one reward per day, c
   const save = JSON.parse(JSON.stringify(s)); Save.reset(); Object.assign(Save.data, Save.validate(save)); assert.deepEqual(Modes.dailyInfo().mods, a.mods);
   const c0 = Save.data.coins, r = Modes.settle(mk(a.n, 'daily', { date: a.date, mods: a.mods }, {}, { mm: modifierMM(a.mods) }));
   assert.ok(r.special && Save.data.coins > c0); const c1 = Save.data.coins;
-  Modes.settle(mk(a.n, 'daily', { date: a.date, mods: a.mods })); assert.equal(Save.data.coins, c1, 'second clear same day: no reward');
+  const lv = () => Object.entries(Save.data.ledger.grants).filter(([k]) => k.startsWith('lvl:')).reduce((t, [, v]) => t + v, 0), l1 = lv();
+  Modes.settle(mk(a.n, 'daily', { date: a.date, mods: a.mods })); assert.equal(Save.data.coins - (lv() - l1), c1, 'second clear same day: no reward (Phase 11 career level rewards aside)');
   now = new Date(2026, 11, 11, 9); const b = Modes.dailyInfo(); assert.equal(b.date, '2026-12-11'); assert.ok(!b.claimed);
   now = new Date(2026, 11, 9, 9); const back = Modes.dailyInfo(); assert.equal(back.date, '2026-12-11', 'clock set back: the last seen day stays'); // monotonic
   now = new Date(2026, 11, 10, 9); assert.equal(Modes.dailyInfo().date, '2026-12-11');

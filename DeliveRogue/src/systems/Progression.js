@@ -8,14 +8,15 @@ import { CHAPTERS, EPISODE_KEY, EPISODE_ORDER, unlockCap, xpBase } from '../data
 import { STAR_TIERS, chapterState, goalId, goalOk, goalText, popcount, runStarMask } from '../data/goals.js';
 import { COSMETICS } from '../data/cosmetics.js';
 import { GARAGE_MAX, garageCost } from '../data/garage.js';
-import { MILESTONES, QUESTS, xpToNext } from '../data/quests.js';
+import { QUESTS } from '../data/quests.js';
+import { Meta } from './Meta.js';
 
 /* ========================= Progression =========================
    Reward settlement runs EXACTLY once per run id (guarded by
    Save.data.settled). Everything is committed to localStorage at once.
    =============================================================== */
 export const Progression = (() => {
-  function addXp(s, v) { let ups = 0; s.xp += v; while (s.xp >= xpToNext(s.level)) { s.xp -= xpToNext(s.level); s.level++; ups++; } return ups; }
+  const addXp = (s, v) => Meta.addXp(s, v); // Phase 11: level-100 cap
   function questDone(s, q) { return (s.stats[q.stat] || 0) >= q.target; }
   function settle(run) {
     const s = Save.data, ch = run.ch, i = ch.n - 1, st = run.stats;
@@ -25,7 +26,7 @@ export const Progression = (() => {
       unlockedNext: false, newBest: false, mastery: [], levelUps: 0, epComplete: false, milestones: [], quests: [], consolation: 0, level: s.level };
     s.settled.push(run.id); if (s.settled.length > 40) s.settled.splice(0, s.settled.length - 40);
     RewardLedger.claimRun(run.seq);
-    if (run.reason === 'quit') { Save.write(); return res; } // abort: Mystery rule stays fixed (no free reroll)
+    if (run.reason === 'quit') { Meta.commitRun(run, res); Save.write(); return res; } // abort: Mystery rule stays fixed (no free reroll)
     if (run.mysteryRule && s.mysteries) delete s.mysteries[chapterKey('campaign', ch.ep, ch.local)]; // real terminal result -> new Mystery next attempt
     const qBefore = QUESTS.filter(q => questDone(s, q)).map(q => q.id);
     const base = ch.coins; res.base = base;
@@ -74,7 +75,7 @@ export const Progression = (() => {
     s.stats.kills += st.kills; s.stats.eliteKills += st.eliteKills;
     if (res.coins > 0) RewardLedger.grant('run:' + (run.seq != null ? run.seq : run.id), res.coins);
     res.levelUps = addXp(s, res.xp); res.level = s.level;
-    MILESTONES.forEach(m => { if (!s.milestones.unlocked[m.id] && m.check(s)) { s.milestones.unlocked[m.id] = true; res.milestones.push(m.name); } });
+    Meta.commitRun(run, res); // Phase 11 telemetry, event bonus, level rewards, milestones (res.milestones)
     QUESTS.forEach(q => { if (!qBefore.includes(q.id) && !s.quests.claimed[q.id] && questDone(s, q)) res.quests.push(q.text); });
     Save.write();
     return res;
@@ -90,18 +91,18 @@ export const Progression = (() => {
       if (!RewardLedger.grant('stars:' + key, c)) return false; s.starClaims[key] = true; });
   }
   function claimMilestone(id) {
-    return Save.transact(s => { const m = MILESTONES.find(x => x.id === id); if (!m || !s.milestones.unlocked[id] || s.milestones.claimed[id]) return false; if (!RewardLedger.grant('ms:' + id, m.reward)) return false; s.milestones.claimed[id] = true; });
+    return Save.transact(s => { const m = Meta.milestone(id); if (!m || !s.milestones.unlocked[id] || s.milestones.claimed[id]) return false; if (!RewardLedger.grant('ms:' + id, m.reward)) return false; s.milestones.claimed[id] = true; });
   }
   /** Linear garage upgrade: affordability + max level checked, level and wallet change atomically. */
   function buyUpgrade(id) {
-    return Save.transact(s => { if (!(id in s.garage)) return false; const l = s.garage[id]; if (l >= GARAGE_MAX) return false; const c = garageCost(id, l); if (s.coins < c) return false; s.coins -= c; s.garage[id] = l + 1; s.stats.upgrades++; });
+    return Save.transact(s => { if (!(id in s.garage)) return false; const l = s.garage[id]; if (l >= GARAGE_MAX) return false; const c = garageCost(id, l); if (s.coins < c) return false; s.coins -= c; s.garage[id] = l + 1; s.stats.upgrades++; Meta.onUpgrade(s); });
   }
   /** Original skin purchase (no level gate); buying also equips. Re-equipping an owned skin is free (equipSkin). */
   function buySkin(id) {
-    return Save.transact(s => { const c = COSMETICS.find(x => x.id === id); if (!c || s.cosmetics.owned.includes(id) || s.coins < c.price) return false; s.coins -= c.price; s.cosmetics.owned.push(id); s.cosmetics.selected = id; });
+    return Save.transact(s => { const c = COSMETICS.find(x => x.id === id); if (!c || s.cosmetics.owned.includes(id) || s.coins < c.price) return false; s.coins -= c.price; s.cosmetics.owned.push(id); s.cosmetics.selected = id; Meta.evalMilestones(s); });
   }
   function equipSkin(id) { return Save.transact(s => { if (!s.cosmetics.owned.includes(id)) return false; s.cosmetics.selected = id; }); }
-  function claimableCount() { const s = Save.data; return QUESTS.filter(q => !s.quests.claimed[q.id] && questDone(s, q)).length + MILESTONES.filter(m => s.milestones.unlocked[m.id] && !s.milestones.claimed[m.id]).length; }
+  function claimableCount() { const s = Save.data; return QUESTS.filter(q => !s.quests.claimed[q.id] && questDone(s, q)).length + Object.keys(s.milestones.unlocked).filter(id => !s.milestones.claimed[id]).length + Meta.claimable(s); }
   /** Phase 09: star rewards reached but not claimed yet, as [ep, tier]. */
   function starRewardsOpen() { const s = Save.data, out = []; for (const ep of EPISODE_ORDER) { const have = CHAPTERS.filter(x => x.ep === ep).reduce((a, x) => a + s.stars[x.n - 1], 0); for (const t of STAR_TIERS) if (have >= t && !s.starClaims[ep + ':' + t]) out.push([ep, t]); } return out; }
   function totalStars() { return Save.data.stars.reduce((a, b) => a + b, 0); }

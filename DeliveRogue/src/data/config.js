@@ -7,6 +7,8 @@ export const CONFIG = {
   starRewardCoins: { 12: 500, 24: 1250, 36: 2500 }, // Phase 09: per-episode star rewards, claim once (master prompt §12 suggestion)
   masteryCoins: 40,
   // Phase 10 endgame tunables (NEW DESIGN where the master prompt gives no number; see CHANGELOG 0.11.0)
+  // Phase 11 (NEW DESIGN): courier XP for a successful endgame-mode delivery (campaign / Nightmare use their own XP rules)
+  meta: { modeXp: { timeAttack: 30, daily: 60, endless: 25, bossRush: 40 } },
   modes: {
     nightmare: { hp: 1.60, dmg: 1.40, speed: 1.15, hazard: 1.35, reward: 2 },             // master prompt §13
     endless: { bossEvery: 5, curve: [[1, 1, 1], [5, 1.3, 1.2], [10, 1.7, 1.45], [20, 2.5, 1.95], [30, 3.3, 2.45]], // [delivery, hp×, dmg×] §13

@@ -30,6 +30,7 @@ export const levelReward = lvl => 5 * lvl + (RANKS.some(r => r.from === lvl && l
 
 /* ------------------------------ Daily (30) / Weekly (25) templates ------------------------------ */
 // metric = telemetry key; avail(s) = content open, so no impossible task is ever assigned.
+const multiOpen = s => s.unlocked >= 7; // local chapter 7 is the first multi-drop route
 const always = () => true, boss1 = s => epDoneS(s, 1) || s.unlocked >= 12, mode = (k, ep) => s => epDoneS(s, ep);
 export const DAILY_TEMPLATES = [
   { id: 'd_del3', m: 'del', n: 3, r: 200, avail: always },
@@ -48,7 +49,7 @@ export const DAILY_TEMPLATES = [
   { id: 'd_frozen', m: 'del:pkg:FROZEN_ORDER', n: 1, r: 250, avail: s => pkgOpen(s, 'FROZEN_ORDER') },
   { id: 'd_fragile', m: 'del:pkg:FRAGILE_ORDER', n: 1, r: 200, avail: s => pkgOpen(s, 'FRAGILE_ORDER') },
   { id: 'd_heavy', m: 'del:pkg:HEAVY_PACKAGE', n: 1, r: 200, avail: s => pkgOpen(s, 'HEAVY_PACKAGE') },
-  { id: 'd_multi', m: 'multi', n: 1, r: 250, avail: s => CHAPTERS.some(c => c.n <= s.unlocked && c.drops > 1) },
+  { id: 'd_multi', m: 'multi', n: 1, r: 250, avail: multiOpen },
   { id: 'd_risky', m: 'risky', n: 2, r: 250, avail: always },
   { id: 'd_skills', m: 'skillPick', n: 6, r: 200, avail: always },
   { id: 'd_upgrade', m: 'upgrade', n: 1, r: 200, avail: s => garageTotal(s) < 160 },
@@ -82,7 +83,7 @@ export const WEEKLY_TEMPLATES = [
   { id: 'w_mastery', m: 'mastery', n: 3, r: 1200, avail: s => s.stars.some(x => x >= 3) && totalMastery(s) < 477 },
   { id: 'w_upgrade', m: 'upgrade', n: 3, r: 800, avail: s => garageTotal(s) <= 157 },
   { id: 'w_coins', m: 'coinsRun', n: 3000, r: 1000, avail: always },
-  { id: 'w_multi', m: 'multi', n: 5, r: 1000, avail: s => CHAPTERS.some(c => c.n <= s.unlocked && c.drops > 1) },
+  { id: 'w_multi', m: 'multi', n: 5, r: 1000, avail: multiOpen },
   { id: 'w_skills', m: 'skillPick', n: 40, r: 800, avail: always },
   { id: 'w_risky', m: 'risky', n: 8, r: 1000, avail: always },
   { id: 'w_drops', m: 'drops', n: 20, r: 800, avail: always },
@@ -216,3 +217,51 @@ export const TROPHIES = [
 
 /* ------------------------------ Courier Book: 216 entries ------------------------------ */
 export const BOOK_PARTS = { district: 10, monster: 100, upgrade: 8, skill: 60, evo: 20, package: 12, skin: 6 };
+
+/* ------------------------------ save state (defaults + validation, used by SaveManager) ------------------------------ */
+const period = () => ({ key: '', ids: [], base: {}, claimed: {}, set: false });
+export function metaDefaults() {
+  return { seq: 0, ids: [], hw: { stars: 0, mastery: 0 }, runMax: { kills: 0 }, codex: { skill: {}, evo: {}, pkg: {}, bossBest: {} }, contracts: {},
+    daily: period(), weekly: period(), event: { key: '', id: '', base: 0, claimed: 0 }, pending: [], bookFull: false };
+}
+const TELE_KEY = /^[a-z][A-Za-z0-9:_]{0,40}$/;
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const nonNeg = (v, max = 1e12) => (typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0);
+/** Telemetry counters; a save from before Phase 11 is seeded from its lifetime stats so contracts keep earlier progress. */
+export function validateTele(r, stats) {
+  const t = {};
+  if (isObj(r.tele)) { let n = 0; for (const k in r.tele) if (TELE_KEY.test(k) && n++ < 300) { const v = nonNeg(r.tele[k]); if (v) t[k] = v; } return t; }
+  const seed = { del: stats.deliveries, kill: stats.kills, elite: stats.eliteKills, fail: stats.failures, boss: stats.bossKills, upgrade: stats.upgrades, pkg70: stats.pkg70,
+    run: stats.runs, 'del:pkg:FRAGILE_ORDER': stats.fragileDone, 'del:pkg:HEAVY_PACKAGE': stats.heavyDone, 'del:mode:campaign': stats.deliveries };
+  for (const k in seed) if (nonNeg(seed[k])) t[k] = nonNeg(seed[k]);
+  return t;
+}
+const ID = /^[A-Za-z0-9_:.-]{1,64}$/;
+function vPeriod(r, list) {
+  const p = period(), ids = new Set(list.map(x => x.id)); if (!isObj(r)) return p;
+  p.key = typeof r.key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.key) ? r.key : '';
+  p.ids = Array.isArray(r.ids) ? [...new Set(r.ids.filter(x => ids.has(x)))].slice(0, 5) : [];
+  if (isObj(r.base)) for (const k in r.base) if (TELE_KEY.test(k)) p.base[k] = nonNeg(r.base[k]);
+  if (isObj(r.claimed)) p.ids.forEach(id => { if (r.claimed[id] === true) p.claimed[id] = true; });
+  p.set = r.set === true; if (!p.key) { p.ids = []; p.base = {}; p.claimed = {}; p.set = false; }
+  return p;
+}
+/** Phase 11 meta namespace. Damaged parts fall back to defaults (a damaged period is simply re-rolled; rewards stay ledger-guarded). */
+export function validateMetaState(raw, d, known) {
+  const m = metaDefaults(), r = isObj(raw) ? raw : {};
+  m.seq = nonNeg(r.seq); m.ids = Array.isArray(r.ids) ? r.ids.filter(x => typeof x === 'string' && x.length < 40).slice(-40) : [];
+  const hw = isObj(r.hw) ? r.hw : null;
+  m.hw = hw ? { stars: nonNeg(hw.stars, 720), mastery: nonNeg(hw.mastery, 480) } : { stars: totalStars(d), mastery: totalMastery(d) };
+  m.runMax.kills = nonNeg(isObj(r.runMax) ? r.runMax.kills : 0, 1e6);
+  const c = isObj(r.codex) ? r.codex : {};
+  for (const [k, set] of [['skill', known.skill], ['evo', known.evo], ['pkg', known.pkg]]) if (isObj(c[k])) for (const id in c[k]) if (set.has(id) && c[k][id]) m.codex[k][id] = 1;
+  if (isObj(c.bossBest)) for (const id in c.bossBest) if (ID.test(id)) { const v = c.bossBest[id]; if (typeof v === 'number' && v > 0 && v < 1e4) m.codex.bossBest[id] = Math.round(v * 10) / 10; }
+  if (isObj(r.contracts)) CONTRACTS.forEach(x => { const v = nonNeg(r.contracts[x.id], 5); if (v) m.contracts[x.id] = v; });
+  m.daily = vPeriod(r.daily, DAILY_TEMPLATES); m.weekly = vPeriod(r.weekly, WEEKLY_TEMPLATES);
+  const e = isObj(r.event) ? r.event : {};
+  if (typeof e.key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.key) && EVENTS.some(x => x.id === e.id)) m.event = { key: e.key, id: e.id, base: nonNeg(e.base), claimed: nonNeg(e.claimed, 3) };
+  if (Array.isArray(r.pending)) m.pending = r.pending.filter(x => isObj(x) && typeof x.k === 'string' && /^[a-z]+:[A-Za-z0-9_:#.-]+$/.test(x.k) && d.ledger.grants[x.k] == null)
+    .slice(0, 40).map(x => ({ k: x.k, r: nonNeg(x.r, 1e5), xp: nonNeg(x.xp, 1e3), t: typeof x.t === 'string' ? x.t.slice(0, 40) : '' }));
+  m.bookFull = r.bookFull === true;
+  return m;
+}
