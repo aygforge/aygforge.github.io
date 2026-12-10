@@ -12,7 +12,7 @@ import { CHAPTERS, EPISODE_ORDER, epOpen } from '../data/chapters.js';
 import { DISTRICTS } from '../data/districts.js';
 import { ENEMY_DB, ENEMY_ORDER } from '../data/enemies.js';
 import { QUESTS } from '../data/quests.js';
-import { MILESTONES, BOOK_PARTS } from '../data/meta.js';
+import { MILESTONES, BOOK_PARTS, DAILY_TEMPLATES, WEEKLY_TEMPLATES } from '../data/meta.js';
 import { SKILLS, EVOLUTIONS, SKILL_BY_ID } from '../data/skills.js';
 import { GARAGE_ORDER } from '../data/garage.js';
 import { COSMETICS } from '../data/cosmetics.js';
@@ -34,6 +34,14 @@ export function metricText(m, n) {
   if (a === 'del' && b === 'mode') return T('tm_mode', n, T('mode_' + c));
   if (a === 'del' && b === 'ep') return T('tm_ep', n, DISTRICTS[c] ? DISTRICTS[c].name : c);
   return T('tm_' + m, fmtNum(n));
+}
+/** Pending reward label: the task / set bonus / event tier it came from. */
+function pendingLabel(p) {
+  const [kind, id] = (p.t || '').split(':'), tpl = (kind === 'daily' ? DAILY_TEMPLATES : kind === 'weekly' ? WEEKLY_TEMPLATES : []).find(x => x.id === id);
+  if (tpl) return `${T(kind === 'daily' ? 'dailyTasks' : 'weeklyTasks')}: ${metricText(tpl.m, tpl.n)}`;
+  if (id === 'set') return `${T(kind === 'daily' ? 'dailyTasks' : 'weeklyTasks')}: ${T('setBonus')}`;
+  if (kind === 'event') return `${T('ev_' + id)}: ${T('eventTier', +p.k.split(':').pop() + 1)}`;
+  return esc(p.k);
 }
 const coinTag = v => `${icon('coin')}${fmtNum(v)}`;
 const chips = (list, cur, act) => `<div class="rp-chips mh-tabs">${list.map(([id, label]) => `<button class="rp-chip ${id === cur ? 'on' : ''}" data-a="${act}" data-v="${id}">${label}</button>`).join('')}</div>`;
@@ -122,7 +130,7 @@ export const MetaHub = {
   },
   pendingList(s) {
     if (!s.meta.pending.length) return '';
-    return `<div class="p-sec">${T('pendingT')}</div><div class="p-note">${T('pendingNote')}</div>` + s.meta.pending.map(p => `<div class="bd-q p-card p-gold"><div class="bd-t">${icon('gift')}<b>${esc(p.k.split(':').slice(0, 2).join(' · '))}</b></div>
+    return `<div class="p-sec">${T('pendingT')}</div><div class="p-note">${T('pendingNote')}</div>` + s.meta.pending.map(p => `<div class="bd-q p-card p-gold"><div class="bd-t">${icon('gift')}<b>${pendingLabel(p)}</b><small class="pd-k">${esc(p.k.split(':')[1] || '')}</small></div>
       <div class="bd-r"><span></span><span>${p.xp ? '+' + p.xp + 'XP' : ''}</span>${btn(`${T('claim')} ${coinTag(p.r)}`, `data-a="claimp" data-id="${esc(p.k)}"`, 'gold', 'sm')}</div></div>`).join('');
   },
   event() {

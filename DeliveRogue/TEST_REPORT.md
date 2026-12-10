@@ -1,4 +1,40 @@
-# TEST REPORT — Phase 10 Complete Endgame
+# TEST REPORT — Phase 11 Complete MetaHub
+
+Environment: Linux container, Node 22, Vite 5, Playwright Chromium (headless). **No physical Android device.**
+FPS / memory **not measured**. Runtime checks use a steering bot (flow field + held fire, debug invulnerability) and a
+fixed injected clock; some late-game states (full book, all trophies, level 100) are set directly in the save to show
+the screens, the rules that award them are covered by unit tests.
+
+## Commands actually run
+| Command | Result |
+|---|---|
+| `npm run build` | OK |
+| `npm test` | **76/76 pass** (+9 new `tests/unit/meta.test.mjs`) |
+| `npm run test:meta` (`tests/smoke/meta_runtime.mjs dist`, new) | **18/18 pass**, no console errors, 18 screenshots |
+| `npm run test:modes` / `mastery` / `campaign3` / `campaign2` / `campaign` | **24/24 · 10/10 · 60/60 · 58/58 · 57/57** |
+| `npm run test:coffee` / `test:skills` / `test:save` / `test:smoke` | **44/44 · 28/28 · 17/17 · 49/49** |
+
+## Acceptance (Master Prompt Faz 11 — "100/7/60/60/216/36/12/30/25, real event triggers, no impossible locked quest")
+| Criterion | Evidence |
+|---|---|
+| 100 levels / 7 ranks | Unit: `100+60·(L−1)`, cap at 100 (XP 0, no further level-ups), rank borders 1/10/20/35/50/75/100, level rewards once (ledger `lvl:n`). Runtime: career screen 7 ranks + 12 profile stats; full save shows level 100 / MAKS |
+| 60 contract tiers | Unit: 12 contracts × 5, tiers in order, each once, values from telemetry / real state. Runtime: Professional tier 1 → 2 claimed in the UI (+250 +500), tier 3 locked at 30/50 |
+| 60 milestones | Unit: split 10/10/10/8/8/8/6, 19 legacy ids kept, hidden ones unlock from real state, claim once. Runtime: 7 category tabs, hidden shown as ??? |
+| 216 book | Unit: 10+100+8+60+20+12+6, full state = 216 → `bookFull` → hidden milestone. Runtime: tabs sum to 216, silhouettes, evolution hint |
+| 36 trophies | Unit + runtime: 10/10/10/6, full state 36/36 in the UI (also via the Garage door) |
+| 12 events | Unit: 12 unique, locked events skipped by the rotation, all 12 rotate once everything is open, 3 tiers in order. Runtime: real C2 delivery in Golden Delivery week → bonus paid once (ledger `evb:<seq>`) and shown on RunSummary |
+| 30 daily / 25 weekly | Unit: 3 per day / 5 per week, deterministic, 60 dates on a fresh save never pick locked content. Runtime: 3 daily + set bonus claimed in the UI (each once), weekly claim |
+| Real event triggers | Runtime: a real bot-played C1 run writes del / kills / district / package / picks telemetry once and emits one `RUN_SETTLED`; repeated settle / commit changes nothing; a Time Attack run commits through the same path + courier XP |
+| Rewards never lost | Unit + runtime: day/week rollover moves finished-unclaimed tasks, set bonus and event tiers to pending; claimed once from the Board; clock set back keeps the current periods |
+| Save | Unit: legacy save seeds telemetry from lifetime stats, old milestone / quest claims kept and never paid twice, hostile pending entries dropped. Runtime: tele + meta survive a reload unchanged |
+
+## Known limits
+- Balance of the NEW DESIGN rewards (level / task / event / contract coins) is not playtested by humans.
+- Events and periods use the device's local clock (no server); a clock moved forward can skip ahead (never backwards).
+
+---
+
+# (previous) TEST REPORT — Phase 10 Complete Endgame
 
 Environment: Linux container, Node 22, Vite 5, Playwright Chromium (headless). **No physical Android device.**
 FPS / memory **not measured**. Runtime checks use a steering bot (flow field + held fire, debug invulnerability), not a

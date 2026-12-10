@@ -3,6 +3,9 @@
 import * as Goals from '../data/goals.js';
 import * as ModeData from '../data/modes.js';
 import { Modes } from '../systems/GameModeController.js';
+import * as MetaData from '../data/meta.js';
+import { Meta } from '../systems/Meta.js';
+import { Clock } from './Clock.js';
 import { Art } from './Art.js';
 import { Audio } from './AudioManager.js';
 import { Game } from './DistrictRuntimeCore.js';
@@ -78,7 +81,7 @@ export const Main = (() => {
     document.addEventListener('touchmove', e => { if (!e.target.closest('.scroll,.p-scroll')) e.preventDefault(); }, { passive: false });
     document.addEventListener('pointerdown', () => Audio.init(), { once: true });
     last = performance.now(); requestAnimationFrame(loop);
-    if (import.meta.env?.DEV || /[?&]debug=1\b/.test(location.search)) window.__DR = { STEP, Scenes: SceneManager, Bus, Data: { SKILLS, EVOLUTIONS, SKILL_BY_ID, PACKAGES, MYSTERY_POOL, FINAL_FORBIDDEN, CONFIG }, Art, G, Game, Save, UI, Main: M, CHAPTERS, MapBuilder, Nav, SkillMgr, Progression, View, Input, ENEMY_DB, Goals, Modes, ModeData };
+    if (import.meta.env?.DEV || /[?&]debug=1\b/.test(location.search)) window.__DR = { STEP, Scenes: SceneManager, Bus, Data: { SKILLS, EVOLUTIONS, SKILL_BY_ID, PACKAGES, MYSTERY_POOL, FINAL_FORBIDDEN, CONFIG }, Art, G, Game, Save, UI, Main: M, CHAPTERS, MapBuilder, Nav, SkillMgr, Progression, View, Input, ENEMY_DB, Goals, Modes, ModeData, Meta, MetaData, Clock };
   }
   M.init = init; M.resize = () => resize();
   return M;

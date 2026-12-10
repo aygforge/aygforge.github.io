@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.12.0-phase11 — Complete MetaHub
+- **Canonical telemetry** (`systems/Meta.js` → `save.tele`): one commit per settled run (campaign + all 5 endgame modes,
+  same path), guarded by the run sequence + run id list; counters for deliveries (by mode / district / package),
+  kills, elites, bosses, package quality 70/90/100, fast, hazard routes, no-damage, multi-drop, risky, picks, drops,
+  run coins, new stars / mastery, evolutions, Boss Rush steps. Every task, contract and milestone reads it (or real
+  save state) — never UI counters. Typed `RUN_SETTLED` / `REWARD_CLAIMED` events on the EventBus. Older saves seed the
+  telemetry from their lifetime stats (contracts keep earlier progress).
+- **Courier Career**: levels 1–100 (`100 + 60·(L−1)` XP, hard cap), 7 ranks (Rookie 1 · Street 10 · Express Rider 20 ·
+  Elite 35 · Master 50 · Legendary 75 · Delivery Grandmaster 100), no stat bonus, no campaign gate. Level rewards
+  5 × level coins, +300 on a new rank (NEW DESIGN), paid once per level (ledger `lvl:<n>`, also retroactively).
+  Successful endgame-mode deliveries give courier XP (TA 30 / Daily 60 / Endless 25 / Boss Rush 40, NEW DESIGN; failed
+  runs keep the existing limited rule). Profile screen with 12 real stats.
+- **Daily** 3 tasks/day from **30** templates, **Weekly** 5/week from **25** templates (local midnight / Monday),
+  deterministic per period, only templates whose content is open (no impossible locked task), progress = telemetry −
+  period snapshot, set bonus 250 / 1000, task XP 20 / 60 (NEW DESIGN). Periods only move forward (clock rollback keeps
+  the current one); finished-but-unclaimed tasks / set bonus / event tiers move to a **pending list** on rollover —
+  rewards are never lost, no streak penalty.
+- **Special Events**: 12 calendar events (Coffee Festival … Nightmare Week), one per week, rotation skips events whose
+  content is locked; each has a run-coin bonus for matching deliveries (paid once per run, ledger `evb:<seq>`) and a
+  3-tier task (400 / 800 / 1500, NEW DESIGN). No server, not a mode.
+- **Delivery Board**: 12 contracts × 5 tiers = **60**, claimed in order (ledger `contract:<id>:<tier>`); thresholds /
+  Professional rewards from the master prompt, other rewards scaled (NEW DESIGN). The 8 original board quests stay as
+  "Starter Tasks" with their claim state.
+- **60 milestones** (10 delivery · 10 combat · 10 boss · 8 garage/economy · 8 skill/evolution · 8 endgame · 6 hidden);
+  the 19 earlier ids keep id / name / reward / claim state. Hidden ones show ??? until earned.
+- **Courier Book 216** = 10 districts + 100 monsters (encounters / defeats / boss best time) + 8 upgrades + 60 skills +
+  20 evolutions (recipe hidden until discovered, hint shows the first ingredient) + 12 packages + 6 skins; unknown
+  entries are silhouettes / ???.
+- **Trophy Room 36** = 10 Restaurant Champions + 10 District Grandmasters (36★ badge) + 10 Nightmare Champions + 6
+  endgame (Endless 25 / 50, all 30 trials Gold+, 7 Daily clears, Grand Boss Rush, Nightmare complete); visual only.
+  The Garage trophy door shows the same room.
+- MetaHub UI: live Daily / Weekly / Event panels (no more "coming soon"), career strip, trophy button, board with
+  pending rewards + contracts + starter tasks, milestone category tabs, book tabs with counts; RunSummary shows the
+  event bonus, level rewards and new milestones (campaign + modes).
+- `core/Clock.js`: one injectable local clock for Daily mode, tasks and events.
+- Tests: `tests/unit/meta.test.mjs` (9), `tests/smoke/meta_runtime.mjs` (`npm run test:meta`, screenshots
+  `docs/screenshots/phase11/`).
+
 ## 0.11.0-phase10 — Complete Endgame
 - **GameModeController** (`src/systems/GameModeController.js`): unlock rules, start config (`spec` → `Game.start` opts),
   chains, records, reward rules for the 5 endgame modes. Campaign settlement unchanged; mode runs settle through
