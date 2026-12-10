@@ -213,9 +213,12 @@ try {
   check('Garage badge from real affordability', await ev(() => !document.querySelector('[data-nav="Garage"] .p-badge').hidden));
   await shot('10_garage');
   const c0 = await coins();
-  await tap('[data-a="up"][data-id="motor"]');
-  const g1 = await ev(() => ({ lvl: window.__DR.Save.data.garage.motor, coins: window.__DR.Save.data.coins }));
-  check('Garage upgrade buys exactly one level', g1.lvl === 1 && g1.coins === c0 - 110, JSON.stringify(g1));
+  // first affordable upgrade (Phase 09: mastery coins need 3 stars, so the first clear may not cover the motor)
+  const gid = await ev(() => { const b = document.querySelector('[data-a="up"]:not([disabled])'); return b && b.dataset.id; });
+  const cost = { motor: 110, helmet: 100, jacket: 120, pos: 150, bag: 130, tires: 110, brakes: 100, battery: 150 }[gid]; // level 0 -> 1 = base price
+  await tap(`[data-a="up"][data-id="${gid}"]`);
+  const g1 = await ev(id => ({ id, lvl: window.__DR.Save.data.garage[id], coins: window.__DR.Save.data.coins }), gid);
+  check('Garage upgrade buys exactly one level at the real price', !!gid && g1.lvl === 1 && g1.coins === c0 - cost, JSON.stringify(Object.assign({ cost }, g1)));
   await page.waitForTimeout(900);
   check('TopBar coins follow the real wallet', (await ev(() => document.querySelector('[data-coins] b').textContent)) === String(g1.coins));
   await tap('[data-a="view"][data-v="skins"]'); await shot('11_garage_skins');
