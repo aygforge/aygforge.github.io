@@ -6,6 +6,7 @@
 //   nm:<runSeq> run coins · nmboss:<EP> · nmmast:<goal> · ta:<trial>:<grade> · daily:<date> · end:<chain>:<k>
 //   endc:<chain>:<k> (coin support choice) · rush:<tier> · rushs:<chain>:<i>
 import { Save } from '../core/SaveManager.js';
+import { Clock } from '../core/Clock.js';
 import { RNG, hashStr } from '../core/util.js';
 import { CHAPTERS, EPISODE_ORDER, epFirst, unlockCap, xpBase } from '../data/chapters.js';
 import { CONFIG } from '../data/config.js';
@@ -16,9 +17,6 @@ import { RewardLedger } from './RewardLedger.js';
 import { xpToNext } from '../data/quests.js';
 
 const C = () => CONFIG.modes;
-let clock = () => new Date();
-const pad = v => String(v).padStart(2, '0');
-const dateStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export const Modes = (() => {
   const S = () => Save.data;
@@ -100,7 +98,7 @@ export const Modes = (() => {
 
   /* ------------------------------ Daily ------------------------------ */
   /** Monotonic day: a clock set back never reopens an earlier day or its reward (the last seen date wins). */
-  function dayKey() { const d = S().modes.daily, now = dateStr(clock()); return now > d.lastSeen ? now : d.lastSeen; }
+  function dayKey() { const d = S().modes.daily, now = Clock.dateStr(); return now > d.lastSeen ? now : d.lastSeen; }
   /** Today's challenge: deterministic from date + config version + cohort, fixed in the save on first entry. */
   function dailyInfo() {
     const s = S(), d = s.modes.daily, date = dayKey();
@@ -282,5 +280,5 @@ export const Modes = (() => {
   }
   return { unlocked, rushUnlocked, epDone, beatenBosses, spec, settle, started, quit, nmOpen, nmState, trialOpen, gradeOf, dailyInfo, dayKey,
     endlessNew, endlessChoice, endlessEnd, endlessChapter, rushNew, rushChoice, totals, taRewardsClaimed,
-    setClock(f) { clock = f || (() => new Date()); } };
+    setClock: Clock.setClock };
 })();
