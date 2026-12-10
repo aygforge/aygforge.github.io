@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.9.0-phase08 — Episode Expansion III (Dümen Restoran, Kumpir Komutanlığı, Taco Tornado)
+- Campaign grows from 84 to **120 chapters / 10 districts**: FSH (global 85–96), KUM (97–108), TAC (109–120).
+  Coffee and BRG … VEG chapter data are byte-identical (generator output checked against Phase 07).
+- No source manifest exists for FSH / KUM / TAC: every chapter is `new_design`. Plans follow the master-prompt chapter
+  type pattern and package themes (FSH Frozen / VIP, KUM Heavy / Reinforced, TAC Premium / Mystery); finals avoid
+  Hot / Frozen / Fizzy / Mystery / VIP (FSH Standard, KUM Reinforced, TAC Premium). Coins continue the ladder (+50 / district).
+- Canonical rosters: 27 normal / elite enemies + 3 bosses → **100 enemies** in the runtime DB / courier book; original
+  procedural sprites in `core/ArtEnemiesExt3.js`. New lob / zone kinds: kelp, ink, butter, guac, boiling water (dot), mash.
+- Restaurant floor hazards (`CONFIG.floorHaz`): FSH **ice** (slides; cools Hot, re-chills Frozen packages),
+  KUM **melted butter** (speed ×1.18 but slides hard), TAC **salsa** (speed ×0.8, burns 2 HP/s). Own hints / tile art.
+- District art: ship-deck, camo and talavera floors, props, box labels (BUZ / PATATES / FASULYE); 12 new segments.
+- Bosses (new design on the master-prompt attack lists):
+  Leviathan Fish Fryer (Tidal Wave bands, Tentacle Smash columns, Boiling Water pools; phase 3 combined waves),
+  Kumpir General Iron Spud (Potato Artillery rain, Armored Charge, Reinforcements = Corn Cadets; **armor** per phase:
+  damage taken ×0.9 / ×0.9, then the armor breaks → ×1.25 and faster cadence), Tornado Overlord (Salsa Tornado chase,
+  Jalapeño Rain with burning pools, Inferno Wave, flare ring; phase 3 combined finale). Timers 126 / 130 / 135 s;
+  first clear 1100 / 1200 / 1500 once.
+- **Final unlock:** Taco Tornado final is the last campaign chapter; settling it with all 10 districts done flags
+  `campaignComplete` (RunSummary badge "KAMPANYA TAMAMLANDI!"); Main Menu shows "Kampanya tamamlandı" + "Efsane Kurye"
+  instead of "N restoran daha yolda"; all 10 district chips open, no "yakında" chips left. Milestones m_fish / m_kumpir
+  / m_taco (1100 / 1200 / 1500) + m_campaign (2500, all 10 districts).
+- Validator: 120 chapters, 100-enemy roster, 10 unique district bosses.
+- Fix (found by the new floor-hazard test): the floor-hazard assignment had slipped behind a comment during the
+  hazard refactor; restored before commit (no released build affected).
+
 ## 0.8.0-phase07 — Episode Expansion II (Çok Şeker Patisserie, Ekşimaya, Fazla Yeşil)
 - Campaign grows from 48 to 84 chapters / 7 districts: DES (global 49–60), PIZ (61–72), VEG (73–84). Coffee and
   BRG / SUS / DON chapter data are byte-identical (generator output checked against Phase 06).

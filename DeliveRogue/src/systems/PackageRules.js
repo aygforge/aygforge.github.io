@@ -35,10 +35,12 @@ export const PackageRules = {
     if (rule === 'hot') {
       st.temp -= dt / (run.timer * CONFIG.hot.decayOverTimer) * 0.75 * m.thermalDecayMul;
       if (ctx.nearSteam) st.temp = Math.min(1, st.temp + dt * CONFIG.hot.steamWarm / 100 * m.heatExMul);
+      if (p.floorHaz === 'ice') st.temp -= dt * CONFIG.floorHaz.ice.chill / 100; // FSH ice floor cools Hot packages (Phase 08)
       if (st.temp < CONFIG.hot.failAt) return 'cold';
     } else if (rule === 'frozen') {
       st.cold -= dt / (run.timer * CONFIG.frozen.decayOverTimer) * 0.8 * m.thermalDecayMul;
       if (ctx.nearSteam) st.cold -= dt * CONFIG.frozen.heatMelt / 100 * m.heatExMul;
+      if (p.floorHaz === 'ice') st.cold = Math.min(1, st.cold + dt * CONFIG.floorHaz.ice.chill / 100); // FSH ice floor re-chills Frozen packages
       if (st.cold < CONFIG.frozen.failAt) return 'melt';
     } else if (rule === 'fizzy') {
       const F = CONFIG.fizzy; st.calmT += dt; st.turnCd -= dt;

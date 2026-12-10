@@ -115,4 +115,46 @@ export const BOSSES = {
     counts: { vine: [2, 3, 4], seed: [5, 7, 9], root: [2, 3, 3] },
     cadence: [1.0, 0.85, 0.7],
   },
+  // ---- Phase 08 (NEW DESIGN numbers; attack names from master prompt §E8–E10) ----
+  FSH_B_LeviathanFishFryer: { // Tidal Wave / Tentacle Smash / Boiling Water -> phase 3 "birleşik dalgalar"
+    id: 'FSH_B_LeviathanFishFryer', episode: 'FSH', hp: 1750, time: 126, half: 28, w: 92, h: 88, phases: [1, 0.7, 0.3], icon: '🐙',
+    helper: { short: 'ELS', cap: 4, perSummon: 2, hpMul: 0.5 },
+    attacks: {
+      tidal:    { type: 'wave', warn: 1.0, active: 0.3, recover: 0.6, h: 26, gap: 72, dmg: 12, pkg: 8 },
+      tentacle: { type: 'lines', warn: 0.95, active: 0.3, recover: 0.6, w: 28, dmg: 13, pkg: 7, col: '#c0507a' },
+      boil:     { type: 'circles', warn: 0.9, active: 0.3, recover: 0.7, r: 24, dmg: 9, pkg: 5, col: '#7fd0f0', pud: { r: 28, dur: 4, col: 'rgba(150,220,250,.85)', dot: 2 } },
+      summon:   { type: 'summon', warn: 0.8, active: 0.1, recover: 0.6 },
+    },
+    pools: [['tidal', 'tentacle', 'boil'], ['tidal2', 'tentacle+boil', 'summon', 'tentacle2'], ['tidal+tentacle', 'tidal3', 'boil+tidal', 'tentacle+boil+tidal']],
+    counts: { tidal: [2, 2, 3], tentacle: [2, 3, 4], boil: [2, 3, 4] },
+    cadence: [1.0, 0.85, 0.7],
+  },
+  KUM_B_KumpirGeneralIronSpud: { // Potato Artillery / Armored Charge / Reinforcements -> phase 3 "zırh kırılması ve hızlı hücum"
+    id: 'KUM_B_KumpirGeneralIronSpud', episode: 'KUM', hp: 1800, time: 130, half: 28, w: 90, h: 90, phases: [1, 0.7, 0.3], icon: '🥔',
+    armor: [0.9, 0.9, 1.25], // damage taken per phase: armored until the armor breaks in phase 3
+    helper: { short: 'CRN', cap: 5, perSummon: 2, hpMul: 0.5 },
+    attacks: {
+      artillery: { type: 'rain', warn: 1.1, active: 0.2, recover: 0.6, r: 22, dmg: 9, pkg: 5, col: '#c9a05a', pud: { r: 24, dur: 3.5, col: 'rgba(240,200,90,.85)' } },
+      charge:    { type: 'dash', warn: 0.85, active: 0.5, recover: 0.85, r: 42, dmg: 16, pkg: 10 },
+      reinforce: { type: 'summon', warn: 0.8, active: 0.1, recover: 0.6 },
+      stomp:     { type: 'slam', warn: 1.0, active: 0.3, recover: 0.9, r: 90, dmg: 13, pkg: 8 },
+    },
+    pools: [['artillery', 'charge', 'reinforce'], ['artillery+stomp', 'charge', 'reinforce', 'artillery2'], ['charge+artillery', 'charge2', 'stomp+charge', 'artillery+reinforce']],
+    counts: { artillery: [5, 7, 9] },
+    cadence: [1.0, 0.85, 0.62],
+  },
+  TAC_B_TornadoOverlord: { // Salsa Tornado / Jalapeno Rain / Inferno Wave -> phase 3 "kombine faz finali"
+    id: 'TAC_B_TornadoOverlord', episode: 'TAC', hp: 1900, time: 135, half: 29, w: 94, h: 94, phases: [1, 0.7, 0.3], icon: '🌪️',
+    helper: { short: 'JAL', cap: 4, perSummon: 2, hpMul: 0.5 },
+    attacks: {
+      tornado:  { type: 'chase', warn: 0.8, active: 3.0, recover: 0.8, r: 32, speed: 75, dmg: 8, pkg: 5, tick: 0.5 },
+      jalapeno: { type: 'rain', warn: 1.05, active: 0.2, recover: 0.6, r: 20, dmg: 8, pkg: 4, col: '#4aa83a', pud: { r: 22, dur: 3.5, col: 'rgba(220,80,40,.85)', dot: 2 } },
+      inferno:  { type: 'wave', warn: 1.0, active: 0.3, recover: 0.6, h: 28, gap: 72, dmg: 13, pkg: 8 },
+      flare:    { type: 'ring', warn: 0.85, active: 1.5, recover: 0.8, r0: 55, r1: 118, dmg: 10, pkg: 6, tick: 0.4 },
+      summon:   { type: 'summon', warn: 0.8, active: 0.1, recover: 0.6 },
+    },
+    pools: [['tornado', 'jalapeno', 'inferno'], ['inferno2', 'tornado+jalapeno', 'flare', 'summon'], ['tornado+inferno', 'jalapeno+flare', 'inferno3', 'tornado+jalapeno+inferno']],
+    counts: { jalapeno: [5, 7, 9], inferno: [2, 2, 3] },
+    cadence: [1.0, 0.85, 0.68],
+  },
 };

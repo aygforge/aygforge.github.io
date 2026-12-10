@@ -13,11 +13,11 @@ import { PACKAGES, FINAL_FORBIDDEN } from '../../src/data/packages.js';
 import { MapBuilder } from '../../src/systems/MapBuilder.js';
 import { Save } from '../../src/core/SaveManager.js';
 
-const NEW = ['BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG']; // Phase 06 + Phase 07 districts
+const NEW = ['BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG', 'FSH', 'KUM', 'TAC']; // Phase 06–08 districts
 const manifest = JSON.parse(fs.readFileSync(new URL('../../reference/manifests/gdevelop_chapter_manifest.json', import.meta.url)));
 const used = ch => ch.layout.flatMap(([, en]) => en.split(/\s+/).filter(Boolean));
 
-test('canonical rosters: every BRG / SUS / DON / DES / PIZ / VEG catalog enemy is in the runtime DB with catalog identity', () => {
+test('canonical rosters: every BRG … TAC catalog enemy is in the runtime DB with catalog identity', () => {
   for (const ep of NEW) {
     const cat = ENEMY_CATALOG.filter(e => e.districtCode === ep);
     assert.equal(cat.length, 10, ep);
@@ -27,7 +27,7 @@ test('canonical rosters: every BRG / SUS / DON / DES / PIZ / VEG catalog enemy i
       assert.ok(ENEMY_ORDER.includes(c.enemyId), 'courier book lists ' + c.enemyId);
     }
   }
-  assert.equal(ENEMY_ORDER.length, 70, '7 playable districts × 10');
+  assert.equal(ENEMY_ORDER.length, 100, '10 playable districts × 10');
   assert.equal(new Set(Object.values(ENEMY_DB).map(d => d.short)).size, Object.keys(ENEMY_DB).length, 'unique shorts');
 });
 
@@ -52,7 +52,7 @@ test('GDevelop manifest mapping (BRG / SUS) and DON / DES / PIZ / VEG labelled a
     assert.equal(c.pkg, m.pkg === 'STANDARD_ORDER' && THEME[c.ep][c.local] ? THEME[c.ep][c.local] : m.pkg, c.id + ' package');
     assert.equal(c.sourceTimer, m.timer); assert.equal(c.cp, c.local >= 4 && m.checkpoints >= 2, c.id + ' checkpoint');
   }
-  for (const c of CHAPTERS.filter(x => ['DON', 'DES', 'PIZ', 'VEG'].includes(x.ep))) { assert.equal(c.source, 'new_design'); assert.equal(c.sourceTimer, null); assert.ok(!manifest[c.id]); }
+  for (const c of CHAPTERS.filter(x => ['DON', 'DES', 'PIZ', 'VEG', 'FSH', 'KUM', 'TAC'].includes(x.ep))) { assert.equal(c.source, 'new_design'); assert.equal(c.sourceTimer, null); assert.ok(!manifest[c.id]); }
   for (const c of CHAPTERS.filter(x => x.ep !== 'COF')) { assert.ok(PACKAGES[c.pkg]); if (c.boss) assert.ok(!FINAL_FORBIDDEN.includes(c.pkg), c.id); }
   assert.ok(CHAPTERS.some(c => c.ep === 'BRG' && c.pkg === 'XL_ORDER') && CHAPTERS.some(c => c.ep === 'BRG' && c.pkg === 'FIZZY_ORDER'), 'BRG themes XL / Fizzy');
   assert.ok(CHAPTERS.some(c => c.ep === 'SUS' && c.pkg === 'VIP_ORDER'), 'SUS theme VIP');
@@ -97,27 +97,27 @@ test('district unlock: boss gates cap the linear unlock; forged / legacy saves c
   const coffeeDone = { completed: Array(12).fill(true), stars: Array(12).fill(2), unlocked: 12 };
   let d = Save.validate(coffeeDone); assert.equal(d.unlocked, 12, 'Coffee final replay needed without boss'); assert.ok(!epOpen(d, 'BRG'));
   d = Save.validate(Object.assign({}, coffeeDone, { bossClears: { COF: true } })); assert.equal(d.unlocked, 13); assert.ok(epOpen(d, 'BRG')); assert.equal(d.episodes.coffee, true);
-  assert.equal(d.stars.length, 84); assert.equal(d.completed.length, 84);
+  assert.equal(d.stars.length, 120); assert.equal(d.completed.length, 120);
   d = Save.validate({ unlocked: 84 }); assert.equal(d.unlocked, 12, 'forged unlock capped at the first boss gate');
   d = Save.validate({ unlocked: 40, bossClears: { COF: true, BRG: true } }); assert.equal(d.unlocked, 36); assert.ok(epOpen(d, 'SUS') && !epOpen(d, 'DON'));
   d = Save.validate({ unlocked: 48, bossClears: { COF: true, BRG: true, SUS: true } }); assert.equal(d.unlocked, 48); assert.equal(unlockCap(d), 48);
   d = Save.validate({ unlocked: 84, bossClears: { COF: true, BRG: true, SUS: true, DON: true, PIZ: true } }); assert.equal(d.unlocked, 60, 'PIZ clear without DES boss cannot open PIZ / VEG'); assert.ok(epOpen(d, 'DES') && !epOpen(d, 'PIZ') && !epOpen(d, 'VEG'));
   d = Save.validate({ unlocked: 84, bossClears: { COF: true, BRG: true, SUS: true, DON: true, DES: true, PIZ: true } }); assert.equal(d.unlocked, 84); assert.ok(epOpen(d, 'VEG'));
-  const c = Array(84).fill(false); for (let i = 0; i < 24; i++) c[i] = true;
+  const c = Array(120).fill(false); for (let i = 0; i < 24; i++) c[i] = true;
   d = Save.validate({ completed: c, bossClears: { COF: true } }); assert.equal(d.unlocked, 24, 'BRG final completed without the BRG boss does not open SUS');
   d = Save.validate({ mastery: { C01_0: true, BRG_C03_1: true, 'XX_C1_0': true } }); assert.deepEqual(Object.keys(d.mastery).sort(), ['BRG_C03_1', 'C01_0']);
   d = Save.validate({ bossClears: { COF: true, BRG: true } }); assert.equal(d.ledger.grants['boss:BRG'], 0, 'pre-ledger boss clears can never pay again');
   assert.equal(xpBase(CHAPTERS[0]), 55); assert.equal(xpBase(CHAPTERS[11]), 220, 'Coffee XP unchanged'); assert.equal(xpBase(CHAPTERS[12]), 85);
 });
 
-test('Phase 07 districts: new-design plans follow the chapter type pattern, package themes, restaurant hazards', async () => {
+test('Phase 07 + 08 districts: new-design plans follow the chapter type pattern, package themes, restaurant hazards', async () => {
   const { CONFIG } = await import('../../src/data/config.js');
   const { SEGS } = await import('../../src/data/segments.js');
   const PATTERN = ['STANDARD', 'STANDARD', 'RUSH_DELIVERY', 'FRAGILE_RUN', 'HAZARD_CORRIDOR', 'STANDARD', 'MULTI_DROP_ROUTE', 'RUSH_DELIVERY', 'HAZARD_CORRIDOR', 'FRAGILE_RUN', 'MULTI_DROP_ROUTE', 'FINAL_RUSH'];
-  const THEMES = { DES: ['FROZEN_ORDER', 'FRAGILE_ORDER'], PIZ: ['XL_ORDER', 'HOT_ORDER'], VEG: ['LIGHTWEIGHT_ORDER', 'PREMIUM_ORDER'] };
-  const SPILL = { DES: 'sticky', PIZ: 'hot', VEG: 'mud' }, OWN = { DES: 'CARAMEL_FLOW', PIZ: 'CHEESE_LANE', VEG: 'MUD_BEDS' };
+  const THEMES = { DES: ['FROZEN_ORDER', 'FRAGILE_ORDER'], PIZ: ['XL_ORDER', 'HOT_ORDER'], VEG: ['LIGHTWEIGHT_ORDER', 'PREMIUM_ORDER'], FSH: ['FROZEN_ORDER', 'VIP_ORDER'], KUM: ['HEAVY_PACKAGE', 'REINFORCED_ORDER'], TAC: ['PREMIUM_ORDER', 'MYSTERY_ORDER'] };
+  const SPILL = { DES: 'sticky', PIZ: 'hot', VEG: 'mud', FSH: 'ice', KUM: 'butter', TAC: 'salsa' }, OWN = { DES: 'CARAMEL_FLOW', PIZ: 'CHEESE_LANE', VEG: 'MUD_BEDS', FSH: 'FISH_MARKET', KUM: 'BUTTER_LANE', TAC: 'SALSA_RIVER' };
   let prevCoins = Math.max(...CHAPTERS.filter(c => c.ep === 'DON').map(c => c.coins));
-  for (const ep of ['DES', 'PIZ', 'VEG']) {
+  for (const ep of ['DES', 'PIZ', 'VEG', 'FSH', 'KUM', 'TAC']) {
     const chs = CHAPTERS.filter(c => c.ep === ep);
     assert.deepEqual(chs.map(c => c.type), PATTERN, ep + ' type pattern');
     assert.ok(chs.every(c => c.source === 'new_design' && c.sourceTimer === null), ep + ' labelled new design');
@@ -132,4 +132,22 @@ test('Phase 07 districts: new-design plans follow the chapter type pattern, pack
   for (const k of ['CAKE_COUNTER', 'CARAMEL_FLOW', 'DISPLAY_CASE', 'PROOF_ROOM', 'OVEN_ROW', 'CHEESE_LANE', 'DOUGH_TABLES', 'LOADING_BAY', 'GREENHOUSE', 'MUD_BEDS', 'SPRINKLERS', 'COMPOST'])
     assert.ok(SEGS[k] && SEGS[k].every(r => r.length === 15), k);
   assert.ok(CONFIG.floorHaz.sticky.speed < CONFIG.floorHaz.mud.speed && CONFIG.floorHaz.hot.dps > 0);
+});
+
+test('Phase 08: 120 chapters, 100 enemies, 10 unique bosses, final unlock + campaign complete', async () => {
+  const { SEGS } = await import('../../src/data/segments.js');
+  const { CONFIG } = await import('../../src/data/config.js');
+  assert.equal(CHAPTERS.length, 120); assert.equal(ENEMY_ORDER.length, 100);
+  const bosses = ['COF', ...NEW].map(ep => CHAPTERS.filter(c => c.ep === ep)[11].boss);
+  assert.equal(new Set(bosses).size, 10); assert.ok(bosses.every(b => BOSSES[b]));
+  assert.deepEqual(['FSH', 'KUM', 'TAC'].map(ep => CONFIG.bossFirstClearCoins[ep]), [1100, 1200, 1500]);
+  for (const k of ['FISH_MARKET', 'DOCK_PLANKS', 'TANK_ROW', 'FRYER_DECK', 'POTATO_BUNKER', 'BUTTER_LANE', 'TRENCH', 'MESS_HALL', 'SALSA_RIVER', 'CANTINA', 'CACTUS_GARDEN', 'FOOD_TRUCKS'])
+    assert.ok(SEGS[k] && SEGS[k].every(r => r.length === 15), k);
+  const FORBID = ['HOT_ORDER', 'FROZEN_ORDER', 'FIZZY_ORDER', 'MYSTERY_ORDER', 'VIP_ORDER'];
+  for (const ep of ['FSH', 'KUM', 'TAC']) assert.ok(!FORBID.includes(CHAPTERS.find(c => c.ep === ep && c.local === 12).pkg), ep + ' final package allowed');
+  assert.ok(BOSSES.KUM_B_KumpirGeneralIronSpud.armor[2] > 1 && BOSSES.KUM_B_KumpirGeneralIronSpud.armor[0] < 1, 'Iron Spud armor breaks in phase 3');
+  const all = { COF: true, BRG: true, SUS: true, DON: true, DES: true, PIZ: true, VEG: true, FSH: true, KUM: true };
+  let d = Save.validate({ unlocked: 120, bossClears: Object.assign({}, all, { KUM: false }) }); assert.equal(d.unlocked, 108, 'TAC locked until Iron Spud falls'); assert.ok(epOpen(d, 'KUM') && !epOpen(d, 'TAC'));
+  d = Save.validate({ unlocked: 120, bossClears: all }); assert.equal(d.unlocked, 120); assert.ok(epOpen(d, 'TAC')); assert.equal(unlockCap(d), 120);
+  d = Save.validate({ unlocked: 120, bossClears: Object.assign({}, all, { TAC: true }) }); assert.equal(unlockCap(d), 120, 'campaign fully open after the final boss');
 });

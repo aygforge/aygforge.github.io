@@ -25,7 +25,7 @@ export const MainMenu = {
         <div class="mm-ep-h"><span class="mm-ep-ic">${D.icon}</span><div><div class="mm-ep-k">${T('episodeN', D.ep)}</div><div class="mm-ep-n">${D.name}</div></div>${stars(Math.min(3, Math.floor(total / 12)), 3, 'sm')}</div>
         <div class="mm-ep-row"><span>${T('chapters')}</span><b>${done}/12</b></div>${bar(done / 12, 'gold')}
         <div class="mm-ep-row"><span>${T('stars')}</span><b>${total}/36</b></div>${bar(total / 36, 'blue')}
-        <div class="mm-ep-more">${icon('lock')}<span>${T('mm_moreEpisodes', locked)}</span></div>
+        ${allDone ? `<div class="mm-ep-more">👑<span>${T('mm_campaignDone')}</span></div>` : locked > 0 ? `<div class="mm-ep-more">${icon('lock')}<span>${T('mm_moreEpisodes', locked)}</span></div>` : ''}
       </div>
       <div class="mm-cta">
         ${btn(`${icon('play')}<span class="mm-cta-l">${started ? T('continue') : T('play')}</span>`, 'data-a="play"', 'orange', 'mm-play')}

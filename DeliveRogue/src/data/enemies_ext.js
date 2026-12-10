@@ -20,7 +20,8 @@ const T = {
   assassin: { hp: [150, 165, 185, 220], speed: 60, half: 9, act: 210, leash: 340, dmg: 16, range: 30, windup: 0.7, cd: 3.0, w: 30, h: 36, elite: true },
 };
 const EP_MUL = { BRG: { hp: 1.15, dmg: 1.08 }, SUS: { hp: 1.3, dmg: 1.16 }, DON: { hp: 1.45, dmg: 1.24 },
-  DES: { hp: 1.55, dmg: 1.28 }, PIZ: { hp: 1.65, dmg: 1.32 }, VEG: { hp: 1.75, dmg: 1.36 } }; // Phase 07 multipliers: new design
+  DES: { hp: 1.55, dmg: 1.28 }, PIZ: { hp: 1.65, dmg: 1.32 }, VEG: { hp: 1.75, dmg: 1.36 }, // Phase 07 multipliers: new design
+  FSH: { hp: 1.85, dmg: 1.4 }, KUM: { hp: 1.95, dmg: 1.44 }, TAC: { hp: 2.05, dmg: 1.48 } }; // Phase 08 multipliers: new design
 function mk(id, short, name, role, arch, ai, intro, prof, desc, tweak = {}) {
   const ep = id.slice(0, 3), t = T[tweak.tpl || ai], m = EP_MUL[ep];
   return Object.assign({ id, short, name, role, arch, ai, ep, intro, prof, desc }, t, {
@@ -89,6 +90,36 @@ export const ENEMY_EXT = [
   mk('VEG_N_TofuTotem', 'TOF', 'Tofu Totem', 'Normal', 'Tank', 'tank', 8, { shove: 1.2 }, 'Tofu totemi. Çok dayanıklı blok; dar yolları kapatır.', { hp: 1.2 }),
   mk('VEG_E_SaladKnight', 'SLK', 'Salad Knight', 'Elite', 'Tank', 'jugger', 7, { zone: 'spore', zones: 3 }, 'Salata şövalyesi. Zehirli sos bulutları işaretler; bulut sonra zehirli birikinti bırakır.'),
   mk('VEG_E_KombuchaWarlock', 'KOM', 'Kombucha Warlock', 'Elite', 'Caster', 'caster', 10, { col: '#d9a441', triple: 2, slowOrb: true }, 'Kombucha büyücüsü. Mesafeyi korur; her ikinci atışı yavaşlatan üçlü fermente küre.', { tpl: 'warlock' }),
+ // ---- E08 Dümen Restoran (FSH) — Phase 08, runtime data = new design ----
+  mk('FSH_N_EelSprinter', 'ELS', 'Eel Sprinter', 'Normal', 'Runner', 'runner', 1, { lunge: 290, quick: true }, 'Yılanbalığı koşucu. Kaygan gövdesiyle süzülüp uzun atılır.', { speed: 1.08 }),
+  mk('FSH_N_ShrimpShiv', 'SHV', 'Shrimp Shiv', 'Normal', 'Runner', 'runner', 2, { lunge: 215 }, 'Karides bıçakçı. Kısa ve sık bıçak darbeleri.', { dmg: 0.9, extra: { cd: 0.7 } }),
+  mk('FSH_N_KelpCreeper', 'KLP', 'Kelp Creeper', 'Normal', 'Disruptor', 'imp', 3, { lob: 'kelp' }, 'Yosun sürüngeni. Yolu kaygan yosun yumaklarıyla kaplar; içinde hareket yavaşlar.'),
+  mk('FSH_N_SquidTrickster', 'SQD', 'Squid Trickster', 'Normal', 'Disruptor', 'trapper', 4, { trap: 'ink', r: 32, dur: 4, trail: 'ink' }, 'Kalamar düzenbaz. Mürekkep bulutu atar, arkasında mürekkep izi bırakır.'),
+  mk('FSH_N_CrabCrusher', 'CRB', 'Crab Crusher', 'Normal', 'Bruiser', 'bruiser', 5, { r: 32 }, 'Yengeç ezici. Dev kıskacını kaldırıp geniş alana indirir.', { tpl: 'bruiser', hp: 1.1 }),
+  mk('FSH_N_PufferPunk', 'PUF', 'Puffer Punk', 'Normal', 'Tank', 'tank', 6, { shove: 1.6 }, 'Balon balığı. Şişip temasla kuryeyi sertçe savurur.', { hp: 0.9, speed: 1.2 }),
+  mk('FSH_N_ShellShieldSnail', 'SNL', 'ShellShield Snail', 'Normal', 'Tank', 'tank', 8, { shove: 1.1 }, 'Kabuk kalkanlı salyangoz. Çok yavaş, çok dayanıklı; dar geçitleri kapatır.', { hp: 1.35, speed: 0.75 }),
+  mk('FSH_E_HarpoonCaptain', 'HRP', 'Harpoon Captain', 'Elite', 'Bruiser', 'knight', 7, { lane: 280, harpoon: true }, 'Zıpkın kaptanı. Çok uzun bir hücum hattı işaretler; duvara saplanırsa sersemler.'),
+  mk('FSH_E_SharkApronEnforcer', 'SHK', 'Shark Apron Enforcer', 'Elite', 'Tank', 'jugger', 10, { zone: 'boil', zones: 3 }, 'Köpekbalığı önlüklü tahsildar. Kaynar su alanları işaretler; su kısa süre haşlar.'),
+  // ---- E09 Kumpir Komutanlığı (KUM) ----
+  mk('KUM_N_CornCadet', 'CRN', 'Corn Cadet', 'Normal', 'Runner', 'runner', 1, { lunge: 240 }, 'Mısır harbiyeli. Tören adımıyla yaklaşıp süngü atılımı yapar.'),
+  mk('KUM_N_PotatoPirate', 'POT', 'Potato Pirate', 'Normal', 'Swarm', 'swarm', 2, { wobble: 28 }, 'Patates korsanları. Kalabalık tayfa halinde sarar.', { hp: 1.1 }),
+  mk('KUM_N_SauceSniper', 'SNP', 'Sauce Sniper', 'Normal', 'Ranged', 'ranged', 3, { n: 1, spread: 0, sp: 300, col: '#e5533d', keep: [150, 200], r: 3 }, 'Sos keskin nişancısı. Çok uzaktan, çok hızlı tek atış.', { extra: { windup: 0.7, range: 230 } }),
+  mk('KUM_N_ButterBomber', 'BTR', 'Butter Bomber', 'Normal', 'Disruptor', 'imp', 4, { lob: 'butter' }, 'Tereyağı bombacısı. Kaygan tereyağı topakları fırlatır.'),
+  mk('KUM_N_PickleSergeant', 'PSG', 'Pickle Sergeant', 'Normal', 'Bruiser', 'bruiser', 5, { r: 26 }, 'Turşu çavuş. Kısa hazırlıkla sert dipçik darbesi.', { tpl: 'bruiser', extra: { windup: 0.55 } }),
+  mk('KUM_N_OliveOperative', 'OPR', 'Olive Operative', 'Normal', 'Runner', 'runner', 6, { lunge: 300, quick: true }, 'Zeytin ajan. Gölgeden çıkıp çok uzun atılım yapar.', { speed: 1.12 }),
+  mk('KUM_N_CheddarCorporal', 'CHC', 'Cheddar Corporal', 'Normal', 'Tank', 'tank', 8, { shove: 1.3 }, 'Çedar onbaşı. Peynir zırhıyla koridoru tutar.', { hp: 1.2 }),
+  mk('KUM_E_MashMajor', 'MSH', 'Mash Major', 'Elite', 'Tank', 'jugger', 7, { zone: 'mash', zones: 3 }, 'Püre binbaşı. İşaretli alanlara sıcak püre bombası; püre yapışkan kalır.'),
+  mk('KUM_E_ToppingTactician', 'TOP', 'Topping Tactician', 'Elite', 'Caster', 'caster', 10, { col: '#ffd166', triple: 3, slowOrb: true }, 'Malzeme taktisyeni. Mesafe korur; her üçüncü atışı yavaşlatan üçlü malzeme yaylımı.', { tpl: 'warlock' }),
+  // ---- E10 Taco Tornado (TAC) ----
+  mk('TAC_N_TortillaThief', 'TRT', 'Tortilla Thief', 'Normal', 'Runner', 'runner', 1, { lunge: 255 }, 'Tortilla hırsızı. Hızla yaklaşıp kapıp kaçar gibi atılır.'),
+  mk('TAC_N_CactusCritter', 'CAC', 'Cactus Critter', 'Normal', 'Swarm', 'swarm', 2, { wobble: 24 }, 'Kaktüs yaratıkları. Dikenli küçük sürü.', { dmg: 1.2 }),
+  mk('TAC_N_SalsaSkater', 'SKT', 'Salsa Skater', 'Normal', 'Runner', 'roller', 3, { roll: 200, bounces: 4 }, 'Salsa patenci. Nişan alıp hızla kayar, dört kez seker.'),
+  mk('TAC_N_GuacGoo', 'GUA', 'Guac Goo', 'Normal', 'Disruptor', 'trapper', 4, { trap: 'guac', r: 30, dur: 6, trail: 'guac' }, 'Guakamole balçığı. Yeşil, yavaşlatan iz ve birikintiler bırakır.'),
+  mk('TAC_N_BeanBrawler', 'BEN', 'Bean Brawler', 'Normal', 'Bruiser', 'bruiser', 5, { r: 28 }, 'Fasulye kavgacı. Ağır yumruk, uzun hazırlık.', { tpl: 'bruiser', hp: 1.15, dmg: 1.1 }),
+  mk('TAC_N_JalapenoJabber', 'JAL', 'Jalapeno Jabber', 'Normal', 'Runner', 'runner', 6, { lunge: 230, quick: true }, 'Jalapeno vurucu. Çok hızlı, acı ve sık darbeler.', { speed: 1.15, dmg: 1.15 }),
+  mk('TAC_N_QuesoDrifter', 'QSO', 'Queso Drifter', 'Normal', 'Tank', 'tank', 8, { shove: 1.25 }, 'Erimiş peynir sürüklenen. Yavaş, iri, temasla iter.', { hp: 1.25 }),
+  mk('TAC_E_ChiliLuchador', 'LUC', 'Chili Luchador', 'Elite', 'Bruiser', 'knight', 7, { lane: 250, suplex: true }, 'Acı biber güreşçisi. Ring ipinden fırlar gibi hücum eder; duvara çarparsa sersemler.'),
+  mk('TAC_E_FajitaPhantom', 'FAJ', 'Fajita Phantom', 'Elite', 'Disruptor', 'assassin', 10, { blink: 90, poison: 3.5 }, 'Fajita hayaleti. Işınlanıp kızgın tavayla vurur; yanık zamanla can yakar.'),
 ];
 
 /** Bosses of Episodes 2–4 (runtime stats; attack profiles in data/bosses.js). */
@@ -105,4 +136,10 @@ export const BOSS_EXT = [
     desc: 'Hamur yanardağı. Hamur püskürtür, fırın alevi savurur ve seken pizza diskleri fırlatır; son evrede zincirleme patlar.' },
   { id: 'VEG_B_GreenhouseHydra', short: 'GHH', name: 'Greenhouse Hydra', role: 'Boss', arch: 'Boss', ai: 'boss', boss: true, ep: 'VEG', intro: 12, hp: [1700, 1700, 1700, 1700], speed: 26, half: 27, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 92, h: 90,
     desc: 'Sera hidrası. Sarmaşık darbeleri, zehirli tohum yağmuru ve kök tuzaklarıyla saldırır; son evrede tüm başlar birlikte vurur.' },
+  { id: 'FSH_B_LeviathanFishFryer', short: 'LFF', name: 'Leviathan Fish Fryer', role: 'Boss', arch: 'Boss', ai: 'boss', boss: true, ep: 'FSH', intro: 12, hp: [1750, 1750, 1750, 1750], speed: 30, half: 27, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 92, h: 88,
+    desc: 'Dev deniz canavarı fritözcü. Gelgit dalgaları, dokunaç darbeleri ve kaynar su; son evrede dalgaları birleştirir.' },
+  { id: 'KUM_B_KumpirGeneralIronSpud', short: 'KGI', name: 'Kumpir General Iron Spud', role: 'Boss', arch: 'Boss', ai: 'boss', boss: true, ep: 'KUM', intro: 12, hp: [1800, 1800, 1800, 1800], speed: 30, half: 27, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 90, h: 90,
+    desc: 'Zırhlı kumpir generali. Patates topçusu, zırhlı hücum ve takviye birlikler; zırhı kırılınca hızlanır.' },
+  { id: 'TAC_B_TornadoOverlord', short: 'TOV', name: 'Tornado Overlord', role: 'Boss', arch: 'Boss', ai: 'boss', boss: true, ep: 'TAC', intro: 12, hp: [1900, 1900, 1900, 1900], speed: 30, half: 28, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 94, h: 94,
+    desc: 'Kampanyanın son bossu. Salsa hortumu, jalapeno yağmuru ve alev dalgası; final evrede hepsini birleştirir.' },
 ];

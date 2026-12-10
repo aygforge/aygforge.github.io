@@ -23,6 +23,16 @@ export const DISTRICTS = {
   VEG: { code: 'VEG', ep: 7, name: 'Fazla Yeşil', icon: '🥗', boss: 'VEG_B_GreenhouseHydra', bossCoins: 1000,
     theme: { hue: '#4f9a3a', hueAlpha: 0.55, floor: 'planks', spillMode: 'mud', jet: '200,240,255', grate: '170,230,150', zone: '190,240,140', spill: '110,80,40' },
     hazards: { jet: 'haz_VEG_jet', grate: 'haz_VEG_grate', spill: 'haz_VEG_spill', cart: 'haz_VEG_cart' } },
+  // Phase 08 — NEW DESIGN themes (Dümen Restoran / Kumpir Komutanlığı / Taco Tornado)
+  FSH: { code: 'FSH', ep: 8, name: 'Dümen Restoran', icon: '🐟', boss: 'FSH_B_LeviathanFishFryer', bossCoins: 1100,
+    theme: { hue: '#2a7fb8', hueAlpha: 0.55, floor: 'deck', spillMode: 'ice', jet: '200,240,255', grate: '160,220,255', zone: '190,235,255', spill: '200,235,250' },
+    hazards: { jet: 'haz_FSH_jet', grate: 'haz_FSH_grate', spill: 'haz_FSH_spill', cart: 'haz_FSH_cart' } },
+  KUM: { code: 'KUM', ep: 9, name: 'Kumpir Komutanlığı', icon: '🥔', boss: 'KUM_B_KumpirGeneralIronSpud', bossCoins: 1200,
+    theme: { hue: '#7a8a3a', hueAlpha: 0.5, floor: 'camo', spillMode: 'butter', jet: '240,230,200', grate: '255,200,90', zone: '245,225,170', spill: '255,214,110' },
+    hazards: { jet: 'haz_KUM_jet', grate: 'haz_KUM_grate', spill: 'haz_KUM_spill', cart: 'haz_KUM_cart' } },
+  TAC: { code: 'TAC', ep: 10, name: 'Taco Tornado', icon: '🌮', boss: 'TAC_B_TornadoOverlord', bossCoins: 1500,
+    theme: { hue: '#d8742a', hueAlpha: 0.5, floor: 'talavera', spillMode: 'salsa', jet: '255,190,120', grate: '255,120,60', zone: '255,160,90', spill: '200,50,30' },
+    hazards: { jet: 'haz_TAC_jet', grate: 'haz_TAC_grate', spill: 'haz_TAC_spill', cart: 'haz_TAC_cart' } },
 };
-export const PLAYABLE_EPISODES = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG'];
+export const PLAYABLE_EPISODES = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG', 'FSH', 'KUM', 'TAC'];
 export const districtOf = code => DISTRICTS[code] || DISTRICTS.COF;

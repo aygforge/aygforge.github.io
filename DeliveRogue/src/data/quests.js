@@ -26,6 +26,10 @@ export const MILESTONES = [
   { id: 'm_dessert', name: 'Şeker Kraliçesi', text: 'Çok Şeker Patisserie\'yi tamamla', icon: '🧁', reward: 800, check: s => !!s.episodes.dessert },
   { id: 'm_pizza', name: 'Fırın Ustası', text: 'Ekşimaya\'yı tamamla', icon: '🍕', reward: 900, check: s => !!s.episodes.pizza },
   { id: 'm_veg', name: 'Sera Bekçisi', text: 'Fazla Yeşil\'i tamamla', icon: '🥗', reward: 1000, check: s => !!s.episodes.veg },
+  { id: 'm_fish', name: 'Derin Deniz', text: 'Dümen Restoran\'ı tamamla', icon: '🐟', reward: 1100, check: s => !!s.episodes.fish },
+  { id: 'm_kumpir', name: 'Patates Generali', text: 'Kumpir Komutanlığı\'nı tamamla', icon: '🥔', reward: 1200, check: s => !!s.episodes.kumpir },
+  { id: 'm_taco', name: 'Kasırga Avcısı', text: 'Taco Tornado\'yu tamamla', icon: '🌮', reward: 1500, check: s => !!s.episodes.taco },
+  { id: 'm_campaign', name: 'Efsane Kurye', text: '10 bölgenin tamamını bitir', icon: '👑', reward: 2500, check: s => ['coffee', 'burger', 'sushi', 'doner', 'dessert', 'pizza', 'veg', 'fish', 'kumpir', 'taco'].every(k => !!s.episodes[k]) },
   { id: 'm_18', name: 'Yıldız Toplayıcı', text: 'Toplam 18 yıldıza ulaş', icon: '🌟', reward: 200, check: s => s.stars.reduce((a, b) => a + b, 0) >= 18 },
   { id: 'm_36', name: 'Kahve Efsanesi', text: 'Toplam 36 yıldıza ulaş', icon: '👑', reward: 500, check: s => s.stars.reduce((a, b) => a + b, 0) >= 36 },
 ];

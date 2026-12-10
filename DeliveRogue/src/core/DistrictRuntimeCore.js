@@ -201,7 +201,7 @@ export const Game = (() => {
     if (e.vuln > 0) dmg *= 1.5;
     if (!o.dot) {
       if (e.d.elite) dmg *= m.eliteMul;
-      if (e.d.role === 'Boss') dmg *= m.bossMul;
+      if (e.d.role === 'Boss') dmg *= m.bossMul * ((G.run.boss.def.armor || [])[G.run.boss.phase] ?? 1); // Phase 08: Iron Spud armor per phase
       if (m.execute && e.hp < e.maxHp * 0.25) dmg *= 1 + m.execute;
       if (o.range && o.travel != null) { const f = o.travel / o.range; if (m.pointBlank && f <= 0.35) dmg *= 1.25; if (m.longDist && f >= 0.65) dmg *= 1.25; }
     }
@@ -290,14 +290,15 @@ export const Game = (() => {
     spd = Math.min(spd, p.speedCap);
     p.speedNow = spd;
     const tile = Nav.tileAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE));
-    // Phase 07: SPILL tiles behave per district (theme.spillMode): slick (default) / sticky / hot / mud
+    // Phase 07/08: SPILL tiles behave per district (theme.spillMode): slick (default) / sticky / hot / mud / ice / butter / salsa
     const fmode = (DISTRICTS[G.world.ch.ep] && DISTRICTS[G.world.ch.ep].theme.spillMode) || 'slick', fh = CONFIG.floorHaz[fmode];
     const wasTile = p.onSpillTile; p.onSpillTile = tile === TT.SPILL;
-    p.onSpill = p.onSpillTile && fmode === 'slick'; p.floorHaz = p.onSpillTile && fh ? fmode : null;
+    p.onSpill = p.onSpillTile && (fmode === 'slick' || !!(fh && fh.slide)); p.floorHaz = p.onSpillTile && fh ? fmode : null; // ice / butter slide like Coffee spills
     if (p.onSpillTile && !wasTile && run.picked) showHint(fmode === 'slick' ? 'tut_spill' : 'tut_floor_' + fmode);
     if (p.floorHaz && fh.speed) { spd *= 1 - (1 - fh.speed) * (1 - m.slowResist); p.speedNow = spd; }
-    if (p.floorHaz === 'hot' && run.picked) { p.burnT = (p.burnT || 0) - dt; if (p.burnT <= 0) { p.burnT = 0.5; const bv = Math.min(p.hp, fh.dps * 0.5 * (1 - p.dr)); p.hp -= bv; run.stats.playerDmg += bv; p.flash = 0.06; Fx.burst(p.x, p.y - 4, '#ff8a3a', 3, 40, 1.2); } }
-    let acc = 18; if (p.onSpill) acc = Math.min(18, 1.7 * (m.brake ? 4 : 1) * (m.balance ? 1.6 : 1) / (m.slickMul * p.slipMul));
+    if (p.floorHaz && fh.boost) { spd *= fh.boost; p.speedNow = spd; } // KUM butter: faster but harder to steer
+    if (p.floorHaz && fh.dps && run.picked) { p.burnT = (p.burnT || 0) - dt; if (p.burnT <= 0) { p.burnT = 0.5; const bv = Math.min(p.hp, fh.dps * 0.5 * (1 - p.dr)); p.hp -= bv; run.stats.playerDmg += bv; p.flash = 0.06; Fx.burst(p.x, p.y - 4, fmode === 'salsa' ? '#e5533d' : '#ff8a3a', 3, 40, 1.2); } }
+    let acc = 18; if (p.onSpill) acc = Math.min(18, 1.7 * (m.brake ? 4 : 1) * (m.balance ? 1.6 : 1) / (m.slickMul * p.slipMul)) * (p.floorHaz && fh.slide || 1);
     else if (p.floorHaz === 'mud') acc = Math.min(18, fh.acc * (m.brake ? 2 : 1) * (m.balance ? 1.3 : 1) / (m.slickMul * p.slipMul));
     const k = Math.min(1, acc * dt);
     p.vx += (v.x * spd - p.vx) * k; p.vy += (v.y * spd - p.vy) * k;
@@ -491,6 +492,9 @@ export const Game = (() => {
     // Phase 07 (DES / PIZ / VEG): macaron pop (short, hard), chocolate / caramel (sticky), smoothie (wide), spore (poison)
     macaron: { col: '#ff9ec7', r: 18, dur: 2, hit: 8 }, choco: { col: '#5a3420', r: 24, dur: 5, hit: 3 }, caramel: { col: '#c88a3a', r: 26, dur: 5, hit: 0 },
     smoothie: { col: '#b26ad8', r: 30, dur: 5, hit: 4 }, spore: { col: 'rgba(150,200,60,.85)', r: 26, dur: 4, hit: 0, dot: 2 },
+    // Phase 08 (FSH / KUM / TAC): kelp (wide slow), ink cloud, butter, guacamole; boil / mash zones linger
+    kelp: { col: '#3f7a4a', r: 28, dur: 5, hit: 4 }, ink: { col: 'rgba(40,30,60,.85)', r: 32, dur: 4, hit: 2 }, butter: { col: '#ffe08a', r: 24, dur: 5.5, hit: 5 },
+    guac: { col: '#7fbf3a', r: 28, dur: 6, hit: 3 }, boil: { col: 'rgba(170,220,255,.85)', r: 26, dur: 2.5, hit: 0, dot: 2 }, mash: { col: '#f0dca0', r: 28, dur: 5, hit: 0 },
   };
   const AI = {
     /* Bean Bandit: fast chaser, telegraphed short lunge that can be side-stepped */

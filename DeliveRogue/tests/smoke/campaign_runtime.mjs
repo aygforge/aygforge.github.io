@@ -6,7 +6,7 @@
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const P07 = process.argv.includes('--p07'), EPS = P07 ? ['DES', 'PIZ', 'VEG'] : ['BRG', 'SUS', 'DON'];
+const P08 = process.argv.includes('--p08'), P07 = process.argv.includes('--p07') || P08, EPS = P08 ? ['FSH', 'KUM', 'TAC'] : P07 ? ['DES', 'PIZ', 'VEG'] : ['BRG', 'SUS', 'DON'];
 const root = path.resolve(process.argv[2] || 'dist'), jsonOut = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : null;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const srv = http.createServer((q, r) => { let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; const f = path.join(root, p);
@@ -17,9 +17,9 @@ pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.typ
 await pg.goto(`http://localhost:${srv.address().port}/?debug=1`); await pg.evaluate(() => localStorage.clear()); await pg.reload();
 await pg.waitForFunction(() => window.__DR && window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning, null, { timeout: 10000 });
 
-const res = await pg.evaluate(({ EPS, P07 }) => {
+const res = await pg.evaluate(({ EPS, P07, P08 }) => {
   const D = window.__DR, G = D.G, out = { checks: [], sweep: [], bosses: [], acted: {} };
-  const ORDER = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG'], before = ep => ORDER.slice(0, ORDER.indexOf(ep)), clears = ep => Object.fromEntries(ORDER.map(x => [x, before(ep).includes(x)]));
+  const ORDER = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG', 'FSH', 'KUM', 'TAC'], before = ep => ORDER.slice(0, ORDER.indexOf(ep)), clears = ep => Object.fromEntries(ORDER.map(x => [x, before(ep).includes(x)]));
   const check = (name, ok, detail = '') => out.checks.push({ name, ok: !!ok, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
   const lastFinal = D.CHAPTERS.filter(c => c.ep === EPS[2])[11].n;
   const openAll = () => { D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(EPS[2])); D.Save.data.unlocked = lastFinal; };
@@ -46,15 +46,16 @@ const res = await pg.evaluate(({ EPS, P07 }) => {
   const CH = D.CHAPTERS;
   // Phase 07 restaurant floor hazards: SPILL tiles = DES sticky caramel / PIZ hot cheese floor / VEG compost mud
   function floorHazards() {
-    for (const [ep, mode, seg] of [['DES', 'sticky', 'CARAMEL_FLOW'], ['PIZ', 'hot', 'CHEESE_LANE'], ['VEG', 'mud', 'MUD_BEDS']]) {
-      const ch = CH.filter(c => c.ep === ep && c.layout.some(([sg]) => sg === seg)).sort((x, y) => (y.pkg === 'HOT_ORDER') - (x.pkg === 'HOT_ORDER') || x.n - y.n)[0]; // PIZ: a Hot package chapter (oven floor warms it) D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(ep)); D.Save.data.unlocked = ch.n;
+    const SET = P08 ? [['FSH', 'ice', 'FISH_MARKET'], ['KUM', 'butter', 'BUTTER_LANE'], ['TAC', 'salsa', 'SALSA_RIVER']] : [['DES', 'sticky', 'CARAMEL_FLOW'], ['PIZ', 'hot', 'CHEESE_LANE'], ['VEG', 'mud', 'MUD_BEDS']];
+    for (const [ep, mode, seg] of SET) {
+      const ch = CH.filter(c => c.ep === ep && c.layout.some(([sg]) => sg === seg)).sort((x, y) => (y.pkg === 'HOT_ORDER') - (x.pkg === 'HOT_ORDER') || (y.pkg === 'FROZEN_ORDER') - (x.pkg === 'FROZEN_ORDER') || x.n - y.n)[0]; // PIZ: a Hot package chapter (oven floor warms it) D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(ep)); D.Save.data.unlocked = ch.n;
       const r = start(ch.n); pickup(r); G.enemies.forEach(e => { e.dead = true; e.hp = 0; }); G.puddles.length = 0;
       const w = G.world, at = (c, rr) => w.tile[rr * 15 + c];
       let spot = null; for (let rr = 1; rr < w.rows - 1 && !spot; rr++) for (let c = 1; c < 14; c++) if (at(c, rr) === 8 && at(c - 1, rr) === 8 && at(c + 1, rr) === 8) { spot = { x: c * 24 + 12, y: rr * 24 + 12 }; break; }
-      const p = G.player, measure = (x, y, sec) => { tp(x, y); const hp0 = p.hp, t0 = r.pkgState.temp; let sp = 0, haz = null, vlag = 0, n = 0; for (let i = 0; i < sec * 60; i++) { D.Input.enabled = true; D.Input.joy.dx = (i % 40 < 20 ? 1 : -1); D.Input.joy.dy = 0; G.player.x = Math.min(Math.max(G.player.x, x - 18), x + 18); G.player.y = y; D.Game.update(1 / 60); sp = Math.max(sp, p.speedNow); haz = haz || p.floorHaz; if (i % 40 === 2) { vlag += Math.abs(p.vx); n++; } } D.Input.joy.dx = 0; return { sp: Math.round(sp), haz, dhp: +(hp0 - p.hp).toFixed(1), dtemp: +(r.pkgState.temp - t0).toFixed(4), vlag: Math.round(vlag / n) }; };
+      const p = G.player, measure = (x, y, sec) => { tp(x, y); if (r.pkgState.cold != null) r.pkgState.cold = 0.5; const hp0 = p.hp, t0 = r.pkgState.temp, c0 = r.pkgState.cold; let sp = 0, haz = null, vlag = 0, n = 0; for (let i = 0; i < sec * 60; i++) { D.Input.enabled = true; D.Input.joy.dx = (i % 40 < 20 ? 1 : -1); D.Input.joy.dy = 0; G.player.x = Math.min(Math.max(G.player.x, x - 18), x + 18); G.player.y = y; D.Game.update(1 / 60); sp = Math.max(sp, p.speedNow); haz = haz || p.floorHaz; if (i % 40 === 2) { vlag += Math.abs(p.vx); n++; } } D.Input.joy.dx = 0; return { sp: Math.round(sp), haz, dhp: +(hp0 - p.hp).toFixed(1), dtemp: +(r.pkgState.temp - t0).toFixed(4), dcold: c0 == null ? null : +(r.pkgState.cold - c0).toFixed(4), vlag: Math.round(vlag / n) }; };
       const floor = (() => { for (let rr = w.rows - 3; rr > 0; rr--) for (let c = 3; c < 12; c++) if (at(c, rr) === 0 && at(c - 1, rr) === 0 && at(c + 1, rr) === 0 && at(c, rr - 1) === 0) return { x: c * 24 + 12, y: rr * 24 + 12 }; })();
       const off = measure(floor.x, floor.y, 1.5), on = spot ? measure(spot.x, spot.y, 1.5) : null;
-      const ok = !!on && on.haz === mode && (mode === 'sticky' ? on.sp < off.sp * 0.7 : mode === 'mud' ? on.sp < off.sp * 0.85 && on.vlag < off.vlag : on.dhp > 0 && on.sp >= off.sp * 0.95 && (r.pkg.rule !== 'hot' || on.dtemp > off.dtemp));
+      const ok = !!on && on.haz === mode && (mode === 'ice' ? on.sp >= off.sp * 0.95 && on.vlag !== off.vlag && (r.pkg.rule !== 'frozen' || on.dcold > off.dcold) : mode === 'butter' ? on.sp > off.sp * 1.1 && on.vlag !== off.vlag : mode === 'salsa' ? on.dhp > 0 && on.sp < off.sp * 0.9 : mode === 'sticky' ? on.sp < off.sp * 0.7 : mode === 'mud' ? on.sp < off.sp * 0.85 && on.vlag < off.vlag : on.dhp > 0 && on.sp >= off.sp * 0.95 && (r.pkg.rule !== 'hot' || on.dtemp > off.dtemp));
       check(`${ep} floor hazard "${mode}" (${seg} spill tiles, ${ch.id}) behaves as designed`, ok, { off, on, pkg: r.pkg.ruleId });
       D.Game.quit(); G.run = null;
     }
@@ -79,10 +80,10 @@ const res = await pg.evaluate(({ EPS, P07 }) => {
   check('all 27 new normal / elite enemies spawn, move and run their attack states, no NaN positions', roster.length === 27 && roster.every(okAI) && !out.nan, roster.filter(d => !okAI(d)).map(d => d.short + ':' + Math.round(moved[d.id] || 0)));
 
   // ---------- 2) the 3 new bosses: real fight logic (focused) + first-clear reward + district unlock ----------
-  const BOSS_REWARD = { BRG: 500, SUS: 600, DON: 700, DES: 800, PIZ: 900, VEG: 1000 }, NEXT = { BRG: 'SUS', SUS: 'DON', DON: 'DES', DES: 'PIZ', PIZ: 'VEG', VEG: null }, KEY = { BRG: 'burger', SUS: 'sushi', DON: 'doner', DES: 'dessert', PIZ: 'pizza', VEG: 'veg' };
+  const BOSS_REWARD = { BRG: 500, SUS: 600, DON: 700, DES: 800, PIZ: 900, VEG: 1000, FSH: 1100, KUM: 1200, TAC: 1500 }, NEXT = { BRG: 'SUS', SUS: 'DON', DON: 'DES', DES: 'PIZ', PIZ: 'VEG', VEG: 'FSH', FSH: 'KUM', KUM: 'TAC', TAC: null }, KEY = { COF: 'coffee', BRG: 'burger', SUS: 'sushi', DON: 'doner', DES: 'dessert', PIZ: 'pizza', VEG: 'veg', FSH: 'fish', KUM: 'kumpir', TAC: 'taco' };
   for (const ep of EPS) {
     const fin = CH.find(c => c.ep === ep && c.local === 12);
-    D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(ep)); D.Save.data.unlocked = fin.n;
+    D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(ep)); D.Save.data.unlocked = fin.n; before(ep).forEach(x => { D.Save.data.episodes[KEY[x]] = true; });
     const r = start(fin.n); pickup(r); const w = G.world, A = w.arena, B = r.boss, row = { ep, id: B && B.e.id };
     check(`${ep} boss exists idle / dormant before the arena (${B && B.e.d.name})`, B && B.state === 'idle' && B.e.state === 'dormant');
     tp(A.cx, A.bottom - 30); tick(0.1); check(`${ep} entering closes the gate, intro starts`, B.state === 'intro' && w.block[w.gates.entry[0]] === 1);
@@ -114,7 +115,8 @@ const res = await pg.evaluate(({ EPS, P07 }) => {
     const s = D.Save.data, st = r.settled || {};
     check(`${ep} boss + delivery = success; first boss reward ${BOSS_REWARD[ep]} once; district complete`, r.success && st.bossFirst === BOSS_REWARD[ep] && s.bossClears[ep] && s.episodes[KEY[ep]] && st.epComplete, st);
     if (NEXT[ep]) check(`${ep} clear opens ${NEXT[ep]} chapter 1 (global ${fin.n + 1})`, s.unlocked === fin.n + 1 && st.districtUnlocked === NEXT[ep], { unlocked: s.unlocked, du: st.districtUnlocked });
-    else check(`${ep} final is the last campaign chapter (no further unlock)`, s.unlocked === CH.length && !st.districtUnlocked);
+    else check(`${ep} final is the last campaign chapter (no further unlock); campaign complete (all 10 districts)`, s.unlocked === CH.length && !st.districtUnlocked && st.campaignComplete && Object.values(KEY).every(k => s.episodes[k]), st);
+    if (NEXT[ep]) check(`${ep} clear does not flag the campaign complete`, !st.campaignComplete);
     row.run = r; out.bosses.push({ ep, mechanics: row.mechanics, defined: row.defined, puddles: row.puddles });
     // replay: no second first-clear reward
     const r2 = start(fin.n); pickup(r2); r2.boss.e.hp = 1; r2.boss.state = 'fight'; r2.boss.e.state = 'fight'; G.world.gates.entry.forEach(i => { G.world.block[i] = 1; }); tp(G.world.arena.cx, G.world.arena.bottom - 40);
@@ -128,10 +130,11 @@ const res = await pg.evaluate(({ EPS, P07 }) => {
   if (P07) floorHazards();
   D.Game.quit(); G.run = null;
   return out;
-}, { EPS, P07 });
+}, { EPS, P07, P08 });
 
 // ---------- 3) district unlock through the real UI ----------
 async function ui() {
+  if (P08) return uiP08();
   if (P07) return uiP07();
   const out = [];
   const check = (name, ok, detail = '') => out.push({ name, ok: !!ok, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -199,7 +202,47 @@ async function uiP07() {
   await pg.waitForFunction(() => window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning);
   return out;
 }
-const shotDir = path.resolve(P07 ? 'docs/screenshots/phase07' : 'docs/screenshots/phase06'); fs.mkdirSync(shotDir, { recursive: true });
+// Phase 08 UI: VEG boss gate -> Dümen Restoran opens; KUM / TAC stay locked; FSH intro; final unlock / campaign complete
+async function uiP08() {
+  const out = [];
+  const check = (name, ok, detail = '') => out.push({ name, ok: !!ok, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+  const chip = async ep => pg.evaluate(e => { const b = document.querySelector(`[data-a="ep"][data-ep="${e}"]`); return b ? b.className : null; }, ep);
+  const tap = sel => pg.evaluate(q => document.querySelector(q).click(), sel);
+  const PRE = { COF: true, BRG: true, SUS: true, DON: true, DES: true, PIZ: true };
+  await pg.evaluate(P => { const D = window.__DR; D.Save.reset(); Object.assign(D.Save.data.bossClears, P); D.Save.data.completed.fill(true, 0, 84); D.Save.data.stars.fill(2, 0, 84); D.Save.data.unlocked = 84; D.Save.write(); D.UI.go('RunPrep', { chapter: 84 }); }, PRE);
+  await pg.waitForFunction(() => window.__DR.UI.current === 'RunPrep' && !window.__DR.Scenes.transitioning);
+  check('UI: without the Fazla Yeşil boss, Dümen Restoran chip is locked', (await chip('FSH')).includes('off'));
+  await tap('[data-a="ep"][data-ep="FSH"]'); await pg.waitForTimeout(150);
+  const toast = await pg.evaluate(() => document.getElementById('toasts').textContent);
+  check('UI: locked FSH explains the Fazla Yeşil boss gate', /kilitli/.test(toast) && /Fazla Yeşil/.test(toast), toast);
+  await pg.evaluate(() => { const D = window.__DR; D.Save.data.bossClears.VEG = true; D.Save.data.unlocked = 85; D.Save.write(); D.UI.go('MainMenu'); });
+  await pg.waitForFunction(() => window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning);
+  const mm = await pg.evaluate(() => document.querySelector('.mm-ep').textContent);
+  check('UI: main menu shows the current district (Dümen Restoran), 2 restaurants still ahead', /Dümen Restoran/.test(mm) && /2 restoran/.test(mm), mm);
+  await pg.evaluate(() => window.__DR.UI.go('RunPrep', { chapter: 85 })); await pg.waitForFunction(() => window.__DR.UI.current === 'RunPrep' && !window.__DR.Scenes.transitioning);
+  check('UI: FSH chip open, KUM / TAC locked', (await chip('FSH')).includes('on') && (await chip('KUM')).includes('off') && (await chip('TAC')).includes('off'), [await chip('FSH'), await chip('KUM'), await chip('TAC')]);
+  const prep = await pg.evaluate(() => document.querySelector('.rp').textContent);
+  check('UI: FSH chapter 1 "İlk Ağ", labelled new design', /İlk Ağ/.test(prep) && /yeni tasarım/i.test(prep), prep.slice(0, 220));
+  check('UI: no "yakında" district chips remain', await pg.evaluate(() => [...document.querySelectorAll('[data-a="ep"]')].every(b => !/yakında/.test(b.dataset.why || ''))));
+  await pg.screenshot({ path: shotDir + '/03_runprep_fsh_open.png' });
+  await tap('[data-a="start"]'); await pg.waitForFunction(() => window.__DR.UI.current === 'FightScene' && !window.__DR.Scenes.transitioning, null, { timeout: 8000 });
+  const intro = await pg.evaluate(() => document.getElementById('modal').textContent);
+  check('UI: chapter intro shows the district and introduces Eel Sprinter', /BÖLÜM 1/.test(intro) && /DÜMEN/.test(intro) && /Eel Sprinter/.test(intro), intro.slice(0, 160));
+  await pg.screenshot({ path: shotDir + '/04_fsh_intro.png' });
+  await pg.evaluate(() => { window.__DR.UI.closeModal(); window.__DR.UI.quitRun(); });
+  // final unlock: all 10 bosses -> every chip open, main menu says campaign complete, no lock line
+  await pg.evaluate(() => { const D = window.__DR, s = D.Save.data; for (const k in s.bossClears) s.bossClears[k] = true; for (const k in s.episodes) s.episodes[k] = true; s.completed.fill(true); s.stars.fill(3); s.unlocked = 120; D.Save.write(); D.UI.go('MainMenu'); });
+  await pg.waitForFunction(() => window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning);
+  const mm2 = await pg.evaluate(() => document.querySelector('.mm').textContent);
+  check('UI: main menu after all 10 districts: "Kampanya tamamlandı", no restaurants-ahead line', /Kampanya tamamlandı/.test(mm2) && /Efsane Kurye/.test(mm2) && !/restoran daha yolda/.test(mm2), mm2.slice(0, 240));
+  await pg.screenshot({ path: shotDir + '/06_mainmenu_campaign_complete.png' });
+  await pg.evaluate(() => window.__DR.UI.go('RunPrep', { chapter: 120 })); await pg.waitForFunction(() => window.__DR.UI.current === 'RunPrep' && !window.__DR.Scenes.transitioning);
+  const chips = await pg.evaluate(() => [...document.querySelectorAll('[data-a="ep"]')].map(b => b.dataset.ep + ':' + b.className));
+  check('UI: all 10 district chips open after the final boss', chips.length === 10 && chips.every(c => !/off/.test(c)), chips);
+  await pg.evaluate(() => window.__DR.UI.go('MainMenu')); await pg.waitForFunction(() => window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning);
+  return out;
+}
+const shotDir = path.resolve(P08 ? 'docs/screenshots/phase08' : P07 ? 'docs/screenshots/phase07' : 'docs/screenshots/phase06'); fs.mkdirSync(shotDir, { recursive: true });
 const uiChecks = await ui();
 const checks = [...res.checks, ...uiChecks];
 let fail = 0; for (const c of checks) { console.log((c.ok ? 'PASS ' : 'FAIL ') + c.name + (c.detail && (!c.ok || c.detail.length < 160) ? ' — ' + c.detail : '')); if (!c.ok) fail++; }

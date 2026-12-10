@@ -24,7 +24,7 @@ export const RunSummary = {
     const r = run.settled || {}, st = run.stats, ch = run.ch, s = Save.data, need = xpToNext(s.level), ok = run.success;
     const hasNext = ok && ch.n < CHAPTERS.length && s.unlocked >= ch.n + 1;
     const badges = [
-      r.epComplete ? `<span class="rs-b gold">${T('epCompleteShort', districtOf(ch.ep).name)}</span>` : '', r.districtUnlocked ? `<span class="rs-b gold">${districtOf(r.districtUnlocked).icon} ${T('districtOpen', districtOf(r.districtUnlocked).name)}</span>` : '',
+      r.epComplete ? `<span class="rs-b gold">${T('epCompleteShort', districtOf(ch.ep).name)}</span>` : '', r.campaignComplete ? `<span class="rs-b gold">👑 ${T('rs_campaignDone')}</span>` : '', r.districtUnlocked ? `<span class="rs-b gold">${districtOf(r.districtUnlocked).icon} ${T('districtOpen', districtOf(r.districtUnlocked).name)}</span>` : '',
       r.first ? `<span class="rs-b">${T('firstBonus')} +${r.firstBonus}</span>` : '',
       r.perfBonus ? `<span class="rs-b">★ +${r.perfBonus}</span>` : '', r.pkgBonus ? `<span class="rs-b">${T('pkgBonus')} +${r.pkgBonus}</span>` : '', r.bossFirst ? `<span class="rs-b gold">${districtOf(ch.ep).icon} ${T('bossFirstClear')} +${r.bossFirst}</span>` : '', r.skillBonus ? `<span class="rs-b">✦ +${r.skillBonus}</span>` : '', r.killBonus ? `<span class="rs-b">${T('killBonus')} +${r.killBonus}</span>` : '',
       r.unlockedNext ? `<span class="rs-b gold">${T('nextUnlocked')}</span>` : '', r.newBest ? `<span class="rs-b blue">${T('newBest')}</span>` : '',

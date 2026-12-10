@@ -4,7 +4,7 @@ import { RewardLedger } from './RewardLedger.js';
 import { CONFIG } from '../data/config.js';
 import { chapterKey } from '../data/ids.js';
 import { Save } from '../core/SaveManager.js';
-import { CHAPTERS, EPISODE_KEY, MASTERY_CHECK, MASTERY_REWARD, MASTERY_TEXT, unlockCap, xpBase } from '../data/chapters.js';
+import { CHAPTERS, EPISODE_KEY, EPISODE_ORDER, MASTERY_CHECK, MASTERY_REWARD, MASTERY_TEXT, unlockCap, xpBase } from '../data/chapters.js';
 import { COSMETICS } from '../data/cosmetics.js';
 import { GARAGE_MAX, garageCost } from '../data/garage.js';
 import { MILESTONES, QUESTS, xpToNext } from '../data/quests.js';
@@ -50,7 +50,7 @@ export const Progression = (() => {
       if (!s.bestTime[i] || st.time < s.bestTime[i]) { res.newBest = !!s.bestTime[i]; s.bestTime[i] = Math.round(st.time * 10) / 10; }
       // linear unlock inside a district; a district final opens the next district only after its boss is beaten
       if (ch.n < CHAPTERS.length && s.unlocked < ch.n + 1 && ch.n + 1 <= unlockCap(s)) { s.unlocked = ch.n + 1; res.unlockedNext = true; if (ch.boss) res.districtUnlocked = CHAPTERS[ch.n].ep; }
-      if (ch.boss && s.bossClears[ep] && !s.episodes[EPISODE_KEY[ep]]) { s.episodes[EPISODE_KEY[ep]] = true; res.epComplete = true; }
+      if (ch.boss && s.bossClears[ep] && !s.episodes[EPISODE_KEY[ep]]) { s.episodes[EPISODE_KEY[ep]] = true; res.epComplete = true; if (EPISODE_ORDER.every(x => s.episodes[EPISODE_KEY[x]])) res.campaignComplete = true; }
       if (st.bossKill) s.stats.bossKills = (s.stats.bossKills || 0) + 1;
       s.stats.deliveries++; if (st.pkgPct >= 0.7) s.stats.pkg70++;
       const rid = run.pkg ? run.pkg.ruleId : ch.pkg; if (rid === 'FRAGILE_ORDER') s.stats.fragileDone++; if (rid === 'HEAVY_PACKAGE') s.stats.heavyDone++; if (stars === 3) s.stats.threeStarRuns++;

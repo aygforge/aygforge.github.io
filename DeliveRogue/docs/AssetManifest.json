@@ -1,6 +1,6 @@
 {
  "version": 1,
- "phase": "07",
+ "phase": "08",
  "note": "Phase 01: all runtime visuals are procedural (core/Art.js, cached offscreen canvases). Real bitmaps referenced by the GDevelop project (DR2(21).json resources) were NOT included in the delivered package; they are listed as missing and keep the procedural fallback. Replace via AssetManager.loadImage(id, url, meta) — gameplay code only calls Art.get(id).",
  "statusLegend": {
   "procedural": "drawn in code, active",
@@ -413,6 +413,102 @@
    ],
    "status": "procedural",
    "source": "render/Render.js"
+  },
+  {
+   "group": "enemies.FSH",
+   "logicalIds": [
+    "FSH_N_EelSprinter",
+    "FSH_N_ShrimpShiv",
+    "FSH_N_KelpCreeper",
+    "FSH_N_SquidTrickster",
+    "FSH_N_CrabCrusher",
+    "FSH_N_PufferPunk",
+    "FSH_N_ShellShieldSnail",
+    "FSH_E_HarpoonCaptain",
+    "FSH_E_SharkApronEnforcer"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt3.js (Phase 08, original silhouettes)"
+  },
+  {
+   "group": "boss.FSH",
+   "logicalIds": [
+    "FSH_B_LeviathanFishFryer"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt3.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.FSH",
+   "logicalIds": [
+    "tileset:FSH"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (ship-deck planks + ice spill); no source art exists for this district"
+  },
+  {
+   "group": "enemies.KUM",
+   "logicalIds": [
+    "KUM_N_CornCadet",
+    "KUM_N_PotatoPirate",
+    "KUM_N_SauceSniper",
+    "KUM_N_ButterBomber",
+    "KUM_N_PickleSergeant",
+    "KUM_N_OliveOperative",
+    "KUM_N_CheddarCorporal",
+    "KUM_E_MashMajor",
+    "KUM_E_ToppingTactician"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt3.js (Phase 08, original silhouettes)"
+  },
+  {
+   "group": "boss.KUM",
+   "logicalIds": [
+    "KUM_B_KumpirGeneralIronSpud"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt3.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.KUM",
+   "logicalIds": [
+    "tileset:KUM"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (camo + melted butter spill); no source art exists for this district"
+  },
+  {
+   "group": "enemies.TAC",
+   "logicalIds": [
+    "TAC_N_TortillaThief",
+    "TAC_N_CactusCritter",
+    "TAC_N_SalsaSkater",
+    "TAC_N_GuacGoo",
+    "TAC_N_BeanBrawler",
+    "TAC_N_JalapenoJabber",
+    "TAC_N_QuesoDrifter",
+    "TAC_E_ChiliLuchador",
+    "TAC_E_FajitaPhantom"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt3.js (Phase 08, original silhouettes)"
+  },
+  {
+   "group": "boss.TAC",
+   "logicalIds": [
+    "TAC_B_TornadoOverlord"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt3.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.TAC",
+   "logicalIds": [
+    "tileset:TAC"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (talavera tiles + salsa spill); no source art exists for this district"
   }
  ],
  "originalSkins": [

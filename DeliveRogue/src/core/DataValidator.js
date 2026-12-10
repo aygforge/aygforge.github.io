@@ -49,7 +49,9 @@ export function validateData({ maps = false } = {}) {
   // garage
   GARAGE_ORDER.forEach(k => { if (!GARAGE[k]) err('garage missing ' + k); });
   // chapters
-  if (CHAPTERS.length !== 84) err('campaign chapter count ' + CHAPTERS.length);
+  if (CHAPTERS.length !== 120) err('campaign chapter count ' + CHAPTERS.length);
+  if (ENEMY_ORDER.length !== 100) err('enemy roster ' + ENEMY_ORDER.length);
+  { const bs = EPISODE_ORDER.map(ep => CHAPTERS.filter(x => x.ep === ep)[11]?.boss); if (new Set(bs).size !== 10 || bs.some(x => !x)) err('10 unique district bosses'); }
   const EPS = EPISODE_ORDER;
   EPS.forEach(ep => { const c = CHAPTERS.filter(x => x.ep === ep); if (c.length !== 12) err(ep + ' chapter count ' + c.length); if (!c[11] || !c[11].boss || ENEMY_DB[c[11].boss].ep !== ep || !BOSSES[c[11].boss]) err(ep + ' final without own boss'); });
   CHAPTERS.forEach((ch, i) => {

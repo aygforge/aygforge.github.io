@@ -57,7 +57,7 @@ export const RunPrep = {
       const why = m.implemented ? '' : unlocked ? T('mode_soon') : T('mode_lock', m.unlockEp);
       return `<button class="rp-chip ${m.id === 'campaign' ? 'on' : 'off'}" data-a="mode" data-id="${m.id}" data-why="${esc(why)}">${m.implemented ? '' : icon('lock')}${T('mode_' + m.id)}</button>`;
     }).join('');
-    // district chips: the 4 playable restaurants open in order (previous boss beaten); the rest arrive in Phases 07–08
+    // district chips: the 4 playable restaurants open in order (previous boss beaten); all 10 playable since Phase 08
     const eps = EPISODE_IDS.map((id, i) => {
       const D = DISTRICTS[id], open = !!D && epOpen(s, id), cur = id === ch.ep;
       const why = !D ? (i > 0 && !epDone(i) ? T('ep_lockPrev', DISTRICT_NAME[EPISODE_IDS[i - 1]]) : T('ep_soon')) : open ? '' : T('districtLocked', D.name, DISTRICTS[EPISODE_IDS[i - 1]].name);

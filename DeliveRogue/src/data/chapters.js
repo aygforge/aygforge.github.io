@@ -63,14 +63,14 @@ export const CHAPTERS = [
     mastery: [{ k: 'elite', n: 2 }, { k: 'risky' }, { k: 'pkg90' }] },
 ];
 // Phase 06: Episodes 2–4 (generated, explicit data — see tools/gen_episodes.mjs). Campaign numbering:
-// `n` = global 1..84 (save arrays + linear unlock), `local` = 1..12 inside the episode (UI, difficulty tier,
+// `n` = global 1..120 (save arrays + linear unlock), `local` = 1..12 inside the episode (UI, difficulty tier,
 // Run XP table, route variants, Mystery key). Coffee ids stay C01..C12 so old saves, seeds and mastery keys hold.
 CHAPTERS.forEach(c => { c.ep = 'COF'; c.local = c.n; c.source = 'html5'; });
 CHAPTERS.push(...CHAPTERS_EXT);
 CHAPTERS.forEach(c => { if (c.ep === 'COF') c.id = 'C' + String(c.n).padStart(2, '0'); c.fast = Math.round(c.timer * 0.75); c.tier = Math.min(3, Math.floor((c.local - 1) / 3)); });
-export const EPISODE_ORDER = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG'];
+export const EPISODE_ORDER = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG', 'FSH', 'KUM', 'TAC'];
 /** Save `episodes` flag per district (Coffee keeps the Phase 01 key). */
-export const EPISODE_KEY = { COF: 'coffee', BRG: 'burger', SUS: 'sushi', DON: 'doner', DES: 'dessert', PIZ: 'pizza', VEG: 'veg' };
+export const EPISODE_KEY = { COF: 'coffee', BRG: 'burger', SUS: 'sushi', DON: 'doner', DES: 'dessert', PIZ: 'pizza', VEG: 'veg', FSH: 'fish', KUM: 'kumpir', TAC: 'taco' };
 export const epIndex = ep => EPISODE_ORDER.indexOf(ep);
 export const epChapters = ep => CHAPTERS.filter(c => c.ep === ep);
 export const epFirst = ep => epIndex(ep) * 12 + 1;

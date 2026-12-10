@@ -93,7 +93,7 @@ export const Render = (() => {
     }
     for (const z of G.zones) {
       if (z.t < z.warn) continue; const k = (z.t - z.warn) / z.act, fade = 1 - k * 0.7;
-      list.push({ y: z.y + 6, draw: () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 3; ctx.fillStyle = `rgba(${({ oil: '255,190,80', oven: '255,120,40', caramel: '214,150,70', spore: '160,210,70' })[z.kind] || TH.zone},${0.45 * fade})`; ctx.beginPath(); ctx.arc(z.x + Math.cos(a) * 12, z.y - 8 + Math.sin(a) * 8 - k * 10, 14, 0, TAU); ctx.fill(); } } });
+      list.push({ y: z.y + 6, draw: () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 3; ctx.fillStyle = `rgba(${({ oil: '255,190,80', oven: '255,120,40', caramel: '214,150,70', spore: '160,210,70', boil: '200,235,255', mash: '245,225,170' })[z.kind] || TH.zone},${0.45 * fade})`; ctx.beginPath(); ctx.arc(z.x + Math.cos(a) * 12, z.y - 8 + Math.sin(a) * 8 - k * 10, 14, 0, TAU); ctx.fill(); } } });
     }
   }
   function drawStations(t) {
