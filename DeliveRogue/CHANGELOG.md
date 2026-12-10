@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.0-phase13a — Asset integration, batch 1: enemies of COF / BRG / SUS / DON / DES
+- **Importer** `tools/pack_enemy_art.py` (`npm run art:enemies -- <folders>`, Pillow): validates file names
+  (`<EP>_<N|E>_<Name>_<W|A|D> (1-4).png`), catalog ids, 12 frames per enemy and the pixel size per role, then packs one
+  WebP atlas per enemy (4 × 3 cells: Walk / Attack / Dead, frames bottom-centred) into `public/art/enemies/` and
+  generates `src/data/enemyArt.js`. 540 PNG (19 MB) → 45 atlases (4.6 MB).
+- **Runtime** `core/EnemySprites.js`: lazy, non-blocking atlas loading; each frame sliced once at on-screen resolution
+  (lower in low-quality mode). Enemies without art (bosses, PIZ…TAC) or a failed load keep the procedural sprites.
+- **Renderer**: Walk while moving (idle cycles slowly), Attack during wind-up / strike / charge states, Dead frames
+  inside the existing 0.35 s death window with a fade at the end; soft ground shadow; health bar / markers follow the
+  real art height. Hitboxes, AI and timings unchanged (visual state kept outside the simulated entities).
+- On-screen size = procedural height × 1.6, Normal ≥ 30, Elite ≥ 64 logical px (`src/data/artConfig.js`, NEW DESIGN).
+- Portraits (RunPrep threats, fight intro, Courier Book) switch to the real art as soon as it is loaded.
+- Tests: `tests/smoke/art_runtime.mjs` (`npm run test:art`), screenshots `docs/screenshots/phase13`.
+
 ## 0.13.0-phase12 — Economy & Platform
 - **Economy config** `src/data/economy.js` (single source): episode start / boss values E1 100/400 … E10 370/1500,
   rising chapter base (+7 %/chapter, district final ×1.9, NEW DESIGN; old table kept as `legacyCoins`), §15 formula

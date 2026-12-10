@@ -11,6 +11,8 @@ import { RUN_XP_PER_LEVEL } from '../data/runxp.js';
 import { Nav } from '../systems/Nav.js';
 import { PackageRules } from '../systems/PackageRules.js';
 import { districtOf } from '../data/districts.js';
+import { EnemySprites } from '../core/EnemySprites.js';
+import { ART_CFG } from '../data/artConfig.js';
 
 /* =========================== Render ===========================
    Canvas renderer. World uses camera transform (world coords),
@@ -231,28 +233,47 @@ export const Render = (() => {
     if (e.ai === 'caster' || e.ai === 'imp' || e.ai === 'runner') return (s === 'windup' || s === 'charge3') ? 'w' : 'n';
     return 'n';
   }
+  /* Phase 13 real enemy art: Walk / Attack / Dead frame selection (visual-only state lives in a WeakMap, never on the
+     simulated entity, so determinism and saves are untouched). Returns the sprite or null → procedural fallback. */
+  const vis = new WeakMap(), AC = ART_CFG.enemy;
+  function artFrame(e, v, moving) {
+    const id = e.d.id; if (!EnemySprites.ready(id)) { if (EnemySprites.has(id)) EnemySprites.load(id); return null; }
+    let st = vis.get(e); if (!st) { st = { mode: '', t0: G.t }; vis.set(e, st); }
+    const mode = e.dead ? 'D' : (v !== 'n' && !(e.ai === 'mimic' && v === 'x') && !(e.ai === 'bruiser' && v === 'x')) ? 'A' : 'W';
+    if (mode !== st.mode) { st.mode = mode; st.t0 = G.t; }
+    const dt = G.t - st.t0;
+    if (mode === 'D') return EnemySprites.frame(id, 'D', Math.min(3, Math.floor((1 - Math.max(0, e.deadT) / AC.deadT) * 4.6)));
+    if (mode === 'A') return EnemySprites.frame(id, 'A', Math.min(3, Math.floor(dt * AC.attackFps)));
+    if (e.ai === 'mimic' && e.state === 'dormant') return EnemySprites.frame(id, 'W', 0);
+    return EnemySprites.frame(id, 'W', moving ? Math.floor(e.anim * AC.walkFps / 4) % 4 : Math.floor(G.t * AC.idleFps + e.idx * 0.37) % 4);
+  }
   function drawEnemy(e, t) {
     const moving = e.active && ['chase', 'return', 'strike'].includes(e.state) || e.state === 'return';
     let f = (moving || e.ai === 'swarm' || e.ai === 'tank') ? Math.floor(e.anim) % 4 : 0;
     if (e.ai === 'mimic' && e.state === 'dormant') f = (Math.floor(G.t * 0.7 + e.idx) % 5 === 0) ? 1 : 0;
-    const v = enemyVariant(e), spr = Art.enemy(e.sh, f, v);
+    const v = enemyVariant(e), real = e.boss ? null : artFrame(e, v, moving || e.ai === 'swarm' || e.ai === 'tank'), spr = real || Art.enemy(e.sh, f, v);
+    const H = real ? EnemySprites.info(e.d.id).top : e.d.h, flip = real && EnemySprites.info(e.d.id).faceLeft ? e.face > 0 : e.face < 0;
     let x = e.x, y = e.y;
     if (e.state === 'alert' || (e.state === 'windup' && e.ai !== 'caster')) x += Math.sin(t * 60) * 1.2;
     if (e.state === 'stunned') x += Math.sin(t * 40) * 0.8;
     if (e.jz > 0) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 8, 3, 0, 0, TAU); ctx.fill(); }
-    if (e.dead) { const k = Math.max(0, e.deadT / 0.35); ctx.globalAlpha = k; Art.draw(ctx, spr, x, y + (1 - k) * 4, e.face < 0, true, 0.6 + k * 0.4); ctx.globalAlpha = 1; return; }
+    if (e.dead) {
+      const k = Math.max(0, e.deadT / 0.35);
+      if (real) { ctx.globalAlpha = Math.min(1, k * 3.5); Art.draw(ctx, spr, x, y, flip, false); ctx.globalAlpha = 1; return; } // Dead frames, fade at the end
+      ctx.globalAlpha = k; Art.draw(ctx, spr, x, y + (1 - k) * 4, e.face < 0, true, 0.6 + k * 0.4); ctx.globalAlpha = 1; return; }
     if (e.slowT > 0) { ctx.fillStyle = 'rgba(160,220,255,.45)'; ctx.beginPath(); ctx.ellipse(x, y, e.half + 5, 4, 0, 0, TAU); ctx.fill(); }
-    Art.draw(ctx, spr, x, y - e.jz, e.face < 0, e.flash > 0);
-    if (e.slowT > 0) { ctx.fillStyle = 'rgba(170,225,255,.35)'; ctx.fillRect(x - e.half - 2, y - e.d.h * 0.8, (e.half + 2) * 2, e.d.h * 0.75); }
-    if (e.burn && Math.sin(t * 20 + e.idx) > 0) { ctx.fillStyle = 'rgba(255,123,58,.5)'; ctx.beginPath(); ctx.arc(x, y - e.d.h * 0.5, 3, 0, TAU); ctx.fill(); }
-    if (e.state === 'alert') txt('!', x, y - e.d.h - 6, 16, '#ff5a3c');
-    if (e.state === 'stunned') for (let i = 0; i < 3; i++) { const a = t * 5 + i * TAU / 3; txt('✦', x + Math.cos(a) * 12, y - e.d.h - 2 + Math.sin(a) * 4, 9, '#ffd166', 'center', null); }
-    if (e.state === 'charge3') { ctx.strokeStyle = `rgba(255,150,60,${0.5 + 0.4 * Math.sin(t * 30)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 7 * (e.face < 0 ? -1 : 1), y - e.d.h + 2, 8, 0, TAU); ctx.stroke(); }
+    if (real) { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, y - 1, Math.max(e.half + 3, spr.w * 0.26), 3.5, 0, 0, TAU); ctx.fill(); }
+    Art.draw(ctx, spr, x, y - e.jz, flip, e.flash > 0);
+    if (e.slowT > 0) { ctx.fillStyle = 'rgba(170,225,255,.35)'; ctx.fillRect(x - e.half - 2, y - H * 0.8, (e.half + 2) * 2, H * 0.75); }
+    if (e.burn && Math.sin(t * 20 + e.idx) > 0) { ctx.fillStyle = 'rgba(255,123,58,.5)'; ctx.beginPath(); ctx.arc(x, y - H * 0.5, 3, 0, TAU); ctx.fill(); }
+    if (e.state === 'alert') txt('!', x, y - H - 6, 16, '#ff5a3c');
+    if (e.state === 'stunned') for (let i = 0; i < 3; i++) { const a = t * 5 + i * TAU / 3; txt('✦', x + Math.cos(a) * 12, y - H - 2 + Math.sin(a) * 4, 9, '#ffd166', 'center', null); }
+    if (e.state === 'charge3') { ctx.strokeStyle = `rgba(255,150,60,${0.5 + 0.4 * Math.sin(t * 30)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 7 * (e.face < 0 ? -1 : 1), y - H + 2, 8, 0, TAU); ctx.stroke(); }
     if (e.boss) { if (e.invuln > 0 && G.run.boss.state === 'fight') { ctx.strokeStyle = `rgba(191,233,255,${0.5 + 0.3 * Math.sin(t * 20)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 40, 50, 0, TAU); ctx.stroke(); } return; }
-    if (e.helper) { ctx.strokeStyle = 'rgba(255,154,60,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y - e.d.h * 0.4, e.half + 4, 0, TAU); ctx.stroke(); }
+    if (e.helper) { ctx.strokeStyle = 'rgba(255,154,60,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y - H * 0.4, e.half + 4, 0, TAU); ctx.stroke(); }
     // health bar
     if (e.d.elite || (e.hp < e.maxHp && e.state !== 'dormant')) {
-      const bw = e.d.elite ? 40 : 20, bx = x - bw / 2, by = y - e.d.h - (e.d.elite ? 12 : 6);
+      const bw = e.d.elite ? 40 : 20, bx = x - bw / 2, by = y - H - (e.d.elite ? 12 : 6);
       ctx.fillStyle = 'rgba(20,10,5,.8)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 5);
       ctx.fillStyle = e.d.elite ? '#ffb347' : '#e5533d'; ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 3);
       if (e.d.elite) txt(T('elite'), x, by - 6, 8, '#ffd166');

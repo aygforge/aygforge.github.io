@@ -62,7 +62,7 @@ export const FightScene = {
     return `<div class="tip mode-tip" data-mode="${run.mode}"><b>${T('mode_' + run.mode)}</b><br>${bits.join('<br>')}</div>`;
   },
   showIntro(run) {
-    const ch = run.ch, intro = ch.intro.map(sh => { const d = ENEMY_DB[ENEMY_SHORT[sh]]; return `<div class="newe"><img src="${Art.url(Art.portrait(sh))}"><div class="tx"><b style="color:var(--gold)">${T('newEnemy')}${d.elite ? ' · ' + T('elite') : ''}: ${d.name}</b><br>${d.desc}</div></div>`; }).join('');
+    const ch = run.ch, intro = ch.intro.map(sh => { const d = ENEMY_DB[ENEMY_SHORT[sh]]; return `<div class="newe">${Art.portraitImg(sh)}<div class="tx"><b style="color:var(--gold)">${T('newEnemy')}${d.elite ? ' · ' + T('elite') : ''}: ${d.name}</b><br>${d.desc}</div></div>`; }).join('');
     const tips = [];
     if (ch.n === 1) tips.push(T('tut_move'), T('tut_pickup'), T('tut_time'));
     if (ch.cp) tips.push(T('tut_check'));

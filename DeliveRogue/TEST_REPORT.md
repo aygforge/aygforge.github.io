@@ -1,4 +1,32 @@
-# TEST REPORT — Phase 12 Economy & Platform
+# TEST REPORT — Phase 13 batch 1: enemy art (COF / BRG / SUS / DON / DES)
+
+Environment: Linux container, Node 22, Vite 5, Playwright Chromium (headless), Pillow 13. **No physical Android device**;
+FPS / memory not measured.
+
+## Commands actually run
+| Command | Result |
+|---|---|
+| `python3 tools/pack_enemy_art.py <5 delivered folders>` | 540 frames → 45 atlases, 4.6 MB; 2 size warnings (below) |
+| `npm run build` / `npm test` | OK / **85/85** |
+| `npm run test:art` (new) | **12/12**, no console errors, 14 screenshots |
+| `test:econ` / `meta` / `modes` / `mastery` / `campaign3` / `campaign2` / `campaign` | **26 · 18 · 24 · 10 · 60 · 58 · 57** all pass |
+| `test:coffee` / `skills` / `save` / `smoke` | **44 · 28 · 17 · 49** all pass |
+
+## Checks
+- All 45 atlases load and give Walk / Attack / Dead × 4 frames; real runs in all 5 districts draw the delivered art for
+  their enemies; Walk, Attack and Dead frames are used; RunPrep and Courier Book portraits use the real art.
+- Bosses and PIZ…TAC enemies stay procedural; gameplay (hitboxes, AI, timings, saves) unchanged — all earlier suites pass.
+
+## Delivery notes (input files)
+- `SUS_E_EelAssassin` arrived at 128 px (Elite should be 256) — upscaled; `SUS_N_SushiRollGolem` at 256 px (Normal
+  should be 128) — downscaled. Both work; a 256 px re-export of EelAssassin would look sharper.
+- Each frame is fitted to 128 / 256 on its own, so the body size can change between frames when an effect (splash,
+  swing, puddle) widens the frame. Packed bottom-centred as delivered; same canvas / same character scale for all 12
+  frames would remove the jumps.
+
+---
+
+# (previous) TEST REPORT — Phase 12 Economy & Platform
 
 Environment: Linux container, Node 22, Vite 5, Playwright Chromium (headless). **No physical Android device, no real
 ad / billing SDK.** Ads and IAP are tested through the debug-only stub provider (never active in a normal build).

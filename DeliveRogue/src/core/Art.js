@@ -9,6 +9,7 @@ import { COSMETICS } from '../data/cosmetics.js';
 import { ENEMY_DB, ENEMY_SHORT } from '../data/enemies.js';
 import { PACKAGES } from '../data/packages.js';
 import { SKILL_BY_ID } from '../data/skills.js';
+import { EnemySprites } from './EnemySprites.js';
 
 /* ============================= Art ============================
    Procedural asset generator + asset registry.
@@ -421,11 +422,21 @@ export const Art = (() => {
   const urlCache = new Map();
   function url(s) { let u = urlCache.get(s); if (!u) { u = s.img.toDataURL(); urlCache.set(s, u); } return u; }
   function portrait(short) {
+    const id = ENEMY_SHORT[short];
+    if (EnemySprites.ready(id)) return sprite('porR_' + short, 56, 56, 28, 28, g => { // Phase 13: real art (Walk 1)
+      const f = EnemySprites.frame(id, 'W', 0), b = EnemySprites.info(id); g.drawImage(f.img, 1, 1, 54, 54); void b; });
     return sprite('por_' + short, 56, 56, 28, 28, g => {
       const s = enemy(short, 0, 'n'), d = ENEMY_DB[ENEMY_SHORT[short]]; const sc = Math.min(46 / d.w, 46 / d.h, 2.2);
       g.drawImage(s.img, 28 - s.ax * sc, 52 - s.ay * sc, s.w * sc, s.h * sc);
     });
   }
+  /** Phase 13: <img> for an enemy portrait; starts the art load and swaps every such <img> in the page once ready. */
+  function portraitImg(short, extra = '') {
+    const id = ENEMY_SHORT[short]; if (EnemySprites.has(id) && !EnemySprites.ready(id)) EnemySprites.load(id);
+    return `<img alt="" data-por="${short}" src="${url(portrait(short))}"${extra}>`;
+  }
+  EnemySprites.onReady.push(id => { if (typeof document === 'undefined') return; const sh = ENEMY_DB[id].short, u = url(portrait(sh));
+    document.querySelectorAll(`img[data-por="${sh}"]`).forEach(im => { im.src = u; }); });
   function courierPortrait(skinId) { return sprite('cp2_' + skinId, 64, 72, 32, 36, g => { const s = courier(skinId, 2, 0, true, 0, false), k = 1.5; g.drawImage(s.img, 32 - s.ax * k, 68 - s.ay * k, s.w * k, s.h * k); }); }
 
   /* ---------------------- Map tiles ---------------------- */
@@ -617,6 +628,6 @@ export const Art = (() => {
     themePass(g, world, r0, r1, at);
     return cv;
   }
-  return { R, sprite, register, get: k => registry.get(k) || cache.get(k), draw, flashOf, courier, enemy, cart, pickup, healSt, checkSign, customer, skillIcon, garageIcon, pkgIcon, url, portrait, courierPortrait, renderChunk, TT, rr, ell, star };
+  return { R, sprite, register, get: k => registry.get(k) || cache.get(k), draw, flashOf, courier, enemy, portraitImg, cart, pickup, healSt, checkSign, customer, skillIcon, garageIcon, pkgIcon, url, portrait, courierPortrait, renderChunk, TT, rr, ell, star };
 })();
 export const TT = Art.TT;

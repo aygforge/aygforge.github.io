@@ -2,7 +2,7 @@
 
 Portrait mobile action roguelite — HTML5 Canvas, ES modules, Vite. **AYG FORGE**
 
-Current state: **Phase 12 — Economy & Platform** (single-coin economy with the §15 reward formula and anti
+Current state: **Phase 13 (batch 1) — real enemy art for COF / BRG / SUS / DON / DES** (45 animated enemies, procedural fallback for the rest), on top of **Phase 12 — Economy & Platform** (single-coin economy with the §15 reward formula and anti
 fail-farming, 5 optional rewarded ads incl. emergency revival, 5 IAP products with a token ledger, platform bridge
 contract with a debug-only stub, optional coin sinks — see `docs/ECONOMY.md`; on top of Phase 11 — Complete MetaHub (Courier Career 1–100 / 7 ranks, Daily 3 of 30, Weekly 5 of 25,
 12 weekly Special Events, Delivery Board 12×5 contracts, 60 milestones, Courier Book 216, Trophy Room 36 — all fed by
@@ -29,6 +29,8 @@ npm run test:modes   # 6 modes in the real engine: modifiers, Nightmare, Time At
 npm run test:meta    # MetaHub in the real engine: telemetry from real runs, daily/weekly/event/contract claims, rollover, book, trophies (Phase 11)
 npm run test:econ    # economy & platform in the real engine: revival, delivery double, rerolls, gift, garage bonus, store (Phase 12)
 npm run econ:report  # income vs. sinks table from the live config (docs/ECONOMY.md)
+npm run test:art     # enemy art: 45 atlases load, real sprites in runs per district, Walk/Attack/Dead, fallback (Phase 13)
+npm run art:enemies -- <folder>...  # import delivered enemy PNG frames -> public/art/enemies/*.webp + src/data/enemyArt.js (needs Pillow)
 npm run test:save    # garage 8×20 + skins via UI, save A/B recovery, migration, storage failure, no duplicate reward
 node tests/smoke/baseline.mjs reference/DeliveRogue.html > a.json && node tests/smoke/baseline.mjs dist > b.json && cmp a.json b.json
 ```
@@ -56,6 +58,7 @@ src/platform/              PlatformAdapter (native bridge contract; browser: ads
 src/locales/tr.js          TR source strings
 src/styles/main.css, scenes.css
 tests/unit, tests/smoke    unit + browser tests
+public/art/enemies/        Phase 13 enemy atlases (generated, WebP)
 docs/                      AssetManifest.json, MIGRATION.md, screenshots/
 reference/                 legacy HTML5 source backup, enemy catalog JSON, 5 UI reference images
 ```

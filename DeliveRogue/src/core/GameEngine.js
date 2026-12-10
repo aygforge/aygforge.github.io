@@ -9,6 +9,7 @@ import { Clock } from './Clock.js';
 import { PlatformAdapter } from '../platform/PlatformAdapter.js';
 import { Ads, Store, Sinks } from '../systems/Monetization.js';
 import * as Econ from '../data/economy.js';
+import { EnemySprites } from './EnemySprites.js';
 import { Art } from './Art.js';
 import { Audio } from './AudioManager.js';
 import { Game } from './DistrictRuntimeCore.js';
@@ -84,7 +85,7 @@ export const Main = (() => {
     document.addEventListener('touchmove', e => { if (!e.target.closest('.scroll,.p-scroll')) e.preventDefault(); }, { passive: false });
     document.addEventListener('pointerdown', () => Audio.init(), { once: true });
     last = performance.now(); requestAnimationFrame(loop);
-    if (import.meta.env?.DEV || /[?&]debug=1\b/.test(location.search)) window.__DR = { STEP, Scenes: SceneManager, Bus, Data: { SKILLS, EVOLUTIONS, SKILL_BY_ID, PACKAGES, MYSTERY_POOL, FINAL_FORBIDDEN, CONFIG }, Art, G, Game, Save, UI, Main: M, CHAPTERS, MapBuilder, Nav, SkillMgr, Progression, View, Input, ENEMY_DB, Goals, Modes, ModeData, Meta, MetaData, Clock, Platform: PlatformAdapter, Ads, Store, Sinks, Econ };
+    if (import.meta.env?.DEV || /[?&]debug=1\b/.test(location.search)) window.__DR = { STEP, Scenes: SceneManager, Bus, Data: { SKILLS, EVOLUTIONS, SKILL_BY_ID, PACKAGES, MYSTERY_POOL, FINAL_FORBIDDEN, CONFIG }, Art, G, Game, Save, UI, Main: M, CHAPTERS, MapBuilder, Nav, SkillMgr, Progression, View, Input, ENEMY_DB, Goals, Modes, ModeData, Meta, MetaData, Clock, Platform: PlatformAdapter, Ads, Store, Sinks, Econ, EnemySprites };
   }
   M.init = init; M.resize = () => resize();
   return M;

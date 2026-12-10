@@ -187,7 +187,7 @@ export const MetaHub = {
     }).join('');
     else if (tab === 'monster') body = ENEMY_ORDER.map(id => {
       const d = ENEMY_DB[id], e = s.book[id], bb = cx.bossBest[id];
-      return card(e.seen, `<img alt="" src="${Art.url(Art.portrait(d.short))}">`, `${d.name}${d.role === 'Elite' ? ` <span class="bk-elite">${T('elite')}</span>` : ''}`, `${T('role')}: ${d.role} · ${T('archetype')}: ${d.arch}`,
+      return card(e.seen, Art.portraitImg(d.short), `${d.name}${d.role === 'Elite' ? ` <span class="bk-elite">${T('elite')}</span>` : ''}`, `${T('role')}: ${d.role} · ${T('archetype')}: ${d.arch}`,
         `<p>${d.desc}</p><small>${T('encounters')}: ${e.enc} · ${T('defeats')}: ${e.def}${bb ? ` · ${T('bk_bossBest')}: ${fmtTime1(bb)}` : ''}</small>`);
     }).join('');
     else if (tab === 'upgrade') body = GARAGE_ORDER.map(id => card(has.has(id), `<span class="bk-ic">${icon('garage')}</span>`, T('eq_' + id), T('eqd_' + id), `<small>${T('bk_level', s.garage[id])}</small>`)).join('');

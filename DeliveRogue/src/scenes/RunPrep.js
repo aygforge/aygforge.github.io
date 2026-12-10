@@ -90,7 +90,7 @@ export const RunPrep = {
     let ruleId = pk.id;
     if (pk.rule === 'mystery' && !nmMode) { const key = chapterKey('campaign', ch.ep, ch.local); s.mysteries = s.mysteries || {}; if (!s.mysteries[key]) { s.mysteries[key] = { attempt: (s.mysteryAttempts = (s.mysteryAttempts || 0) + 1), rule: null }; s.mysteries[key].rule = resolveMystery(key, s.mysteries[key].attempt, ch); Save.write(); } ruleId = s.mysteries[key].rule; }
     const enemies = chapterEnemies(ch);
-    const threat = enemies.map(e => `<span class="rp-en ${e.d.elite ? 'elite' : ''}" title="${esc(e.d.name)}"><img alt="" src="${Art.url(Art.portrait(e.sh))}"><b>×${e.n}</b></span>`).join('');
+    const threat = enemies.map(e => `<span class="rp-en ${e.d.elite ? 'elite' : ''}" title="${esc(e.d.name)}">${Art.portraitImg(e.sh)}<b>×${e.n}</b></span>`).join('');
     const first = !s.completed[n - 1], rMul = nmMode ? CONFIG.modes.nightmare.reward : 1, firstBonus = (first ? Math.round(ch.coins * 0.5) : 0) + Math.round(ch.coins * (pk.reward - 1)) + (ch.boss && !s.bossClears[ch.ep] ? CONFIG.bossFirstClearCoins[ch.ep] : 0), xp = Math.round(xpBase(ch) * (first ? 1.5 : 1));
     const hz = districtOf(ch.ep).hazards;
     const obst = [
