@@ -27,7 +27,8 @@
     "test:econ": "node tests/smoke/econ_runtime.mjs dist",
     "econ:report": "node tools/economy_report.mjs",
     "test:art": "node tests/smoke/art_runtime.mjs dist",
-    "art:enemies": "python3 tools/pack_enemy_art.py"
+    "art:enemies": "python3 tools/pack_enemy_art.py",
+    "build:standalone": "vite build && node tools/build_standalone.mjs"
   },
   "devDependencies": {
     "vite": "^5.4.0"

@@ -41,7 +41,7 @@ export const EnemySprites = {
       const img = new Image();
       img.onload = () => { try { slice(id, img); status.set(id, 'ready'); EnemySprites.onReady.forEach(f => f(id)); res(true); } catch (e) { status.set(id, 'missing'); res(false); } };
       img.onerror = () => { status.set(id, 'missing'); console.warn('[EnemySprites] missing atlas', id); res(false); };
-      img.src = base + ENEMY_ART[id].file;
+      const inl = globalThis.__DR_ART__; img.src = (inl && inl[ENEMY_ART[id].file]) || base + ENEMY_ART[id].file; // standalone build: embedded data URLs
     });
     EnemySprites._p.set(id, p); return p;
   },
