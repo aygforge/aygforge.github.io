@@ -12,7 +12,8 @@ import { View } from '../core/state.js';
 import { GARAGE, GARAGE_ORDER, GARAGE_MAX, garageCost } from '../data/garage.js';
 import { COSMETICS } from '../data/cosmetics.js';
 import { PLAYER_BASE } from '../data/player.js';
-import { MILESTONES } from '../data/quests.js';
+import { Meta } from '../systems/Meta.js';
+import { trophyRoom } from './MetaHub.js';
 import { Progression } from '../systems/Progression.js';
 import { icon } from '../ui/icons.js';
 import { backdrop } from '../ui/SceneArt.js';
@@ -65,12 +66,12 @@ export const Garage = {
         ${max ? `<div class="gr-max">${T('maxed')}</div>` : btn(`${T('upgrade')}<small>${icon('coin')}${fmtNum(cost)}</small>`, `data-a="up" data-id="${id}" ${can ? '' : 'disabled'}`, can ? 'gold' : 'steel', 'sm gr-up')}
       </div>`;
     }).join('');
-    const trophies = MILESTONES.filter(m => s.milestones.unlocked[m.id]).length;
+    const trophies = Meta.trophies(s).filter(t => t.ok).length;
     const stats = statsRows(s).map(([ic, l, v, p]) => `<div class="gr-stat"><span class="gr-stat-ic">${icon(ic)}</span><div><div class="gr-stat-l">${l} <b>${v}</b></div>${bar(p, 'blue thin')}</div></div>`).join('');
     return `<div class="gr">
       <h1 class="p-title">${T('garage')}</h1>
       <div class="gr-left p-scroll">${eq}</div>
-      <button class="gr-door p-card p-steel" data-a="view" data-v="trophy"><span class="gr-door-ic">${icon('door')}</span><b>${T('trophyRoom')}</b><small>${T('trophyCount', trophies, MILESTONES.length)}</small></button>
+      <button class="gr-door p-card p-steel" data-a="view" data-v="trophy"><span class="gr-door-ic">${icon('door')}</span><b>${T('trophyRoom')}</b><small>${T('trophyCount', trophies, 36)}</small></button>
       <div class="gr-center">${this.platform(skin.id, `${T('activeCourier')}<b>${skin.name}</b>`)}</div>
       <div class="gr-stats p-card p-navy">${stats}</div>
       <button class="gr-shop p-card p-violet" data-a="view" data-v="skins"><span class="gr-shop-ic">${icon('gift')}</span><b>${T('skinShop')}</b><small>${T('skinsOwned', s.cosmetics.owned.length, COSMETICS.length)}</small></button>
@@ -93,12 +94,11 @@ export const Garage = {
       <div class="sk-grid p-scroll">${grid}</div></div>`;
   },
   trophies() {
-    const s = Save.data, n = MILESTONES.filter(m => s.milestones.unlocked[m.id]).length;
-    const list = MILESTONES.map(m => { const got = !!s.milestones.unlocked[m.id]; return `<div class="tr-slot p-card ${got ? 'got' : ''}"><div class="tr-ic">${got ? m.icon : icon('lock')}</div><b>${got ? m.name : '???'}</b><small>${m.text}</small></div>`; }).join('');
+    const s = Save.data, n = Meta.trophies(s).filter(t => t.ok).length;
     return `<div class="gr sub">
       <div class="p-subhead">${btn(icon('back'), 'data-a="close" aria-label="' + T('back') + '"', 'steel', 'icon')}<h1 class="p-title sm">${T('trophyRoom')}</h1></div>
-      <div class="tr-sum">${icon('trophy')}<span>${T('trophyCount', n, MILESTONES.length)}</span></div>
-      <div class="tr-grid p-scroll">${list}</div>
+      <div class="tr-sum">${icon('trophy')}<span>${T('trophyCount', n, 36)}</span></div>
+      <div class="p-scroll tro-room">${trophyRoom(s)}</div>
       <div class="p-note">${T('trophyNote')}</div></div>`;
   },
   onClick(e, ctx) {

@@ -33,7 +33,7 @@ export const RunSummary = {
     const badges = [
       r.epComplete ? `<span class="rs-b gold">${T('epCompleteShort', districtOf(ch.ep).name)}</span>` : '', r.campaignComplete ? `<span class="rs-b gold">👑 ${T('rs_campaignDone')}</span>` : '', r.districtUnlocked ? `<span class="rs-b gold">${districtOf(r.districtUnlocked).icon} ${T('districtOpen', districtOf(r.districtUnlocked).name)}</span>` : '',
       r.first ? `<span class="rs-b">${T('firstBonus')} +${r.firstBonus}</span>` : '',
-      r.perfBonus ? `<span class="rs-b">★ +${r.perfBonus}</span>` : '', r.pkgBonus ? `<span class="rs-b">${T('pkgBonus')} +${r.pkgBonus}</span>` : '', r.bossFirst ? `<span class="rs-b gold">${districtOf(ch.ep).icon} ${T('bossFirstClear')} +${r.bossFirst}</span>` : '', r.skillBonus ? `<span class="rs-b">✦ +${r.skillBonus}</span>` : '', r.killBonus ? `<span class="rs-b">${T('killBonus')} +${r.killBonus}</span>` : '',
+      r.perfBonus ? `<span class="rs-b">★ +${r.perfBonus}</span>` : '', r.pkgBonus ? `<span class="rs-b">${T('pkgBonus')} +${r.pkgBonus}</span>` : '', r.bossFirst ? `<span class="rs-b gold">${districtOf(ch.ep).icon} ${T('bossFirstClear')} +${r.bossFirst}</span>` : '', r.skillBonus ? `<span class="rs-b">✦ +${r.skillBonus}</span>` : '', r.killBonus ? `<span class="rs-b">${T('killBonus')} +${r.killBonus}</span>` : '', r.eventBonus ? `<span class="rs-b gold">${T('rs_event', T('ev_' + r.eventId))} +${r.eventBonus}</span>` : '', r.levelCoins ? `<span class="rs-b">${T('rs_lvlCoins')} +${r.levelCoins}</span>` : '',
       r.unlockedNext ? `<span class="rs-b gold">${T('nextUnlocked')}</span>` : '', r.newBest ? `<span class="rs-b blue">${T('newBest')}</span>` : '',
       r.levelUps ? `<span class="rs-b gold">${T('levelUp', s.level)}</span>` : '',
       r.grandmaster ? `<span class="rs-b gold">👑 ${T('rs_grandmaster', districtOf(r.grandmaster).name)}</span>` : '',
@@ -115,6 +115,8 @@ export const RunSummary = {
       main = alive ? btn(`${T('nextArena')}${icon('arrow')}`, 'data-a="rnext" disabled', 'orange', 'rs-main') : btn(`${T('cont')}${icon('arrow')}`, 'data-a="mcontinue"', 'orange', 'rs-main');
       sec = alive ? '' : btn(`${icon('retry')}${T('newChain')}`, 'data-a="mnew"', 'blue');
     }
+    // Phase 11: weekly event bonus / career level rewards / milestones from the canonical meta commit
+    badges.push(r.eventBonus ? b(`${T('rs_event', T('ev_' + r.eventId))} +${r.eventBonus}`, 'gold') : '', r.levelCoins ? b(`${T('rs_lvlCoins')} +${r.levelCoins}`) : '', ...(r.milestones || []).map(m => b('🏆 ' + m, 'blue')));
     const pkgPct = Math.round((st.pkgPct || 0) * 100);
     ctx.root.innerHTML = `<div class="rs ${ok ? 'win' : 'lose'}" data-mode="${md}">
       <div class="rs-banner"><div class="rs-gem l"></div><div class="rs-title">${ok ? T('deliveryComplete') : T('deliveryFailed')}</div><div class="rs-gem r"></div></div>

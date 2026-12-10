@@ -83,7 +83,7 @@ export const Meta = (() => {
     return a || b || c;
   }
   /** Refresh + persist (scene entry). */
-  function tick() { const s = Save.data; if (refresh(s) | evalMilestones(s).length | syncBook(s)) Save.write(); }
+  function tick() { const s = Save.data; const a = refresh(s), b = syncBook(s), c = evalMilestones(s).length; if (a || b || c) Save.write(); }
 
   function tasks(kind, s = Save.data) {
     const p = M(s)[kind];
@@ -209,13 +209,13 @@ export const Meta = (() => {
       const mx = ok && CONFIG.meta.modeXp[mode]; if (mx) { res.xp = (res.xp || 0) + mx; res.levelUps = (res.levelUps || 0) + addXp(s, mx); res.level = s.level; }
     }
     const lc = levelRewards(s); if (lc) res.levelCoins = (res.levelCoins || 0) + lc;
-    const ms = evalMilestones(s); res.milestones = (res.milestones || []).concat(ms);
     syncBook(s);
+    const ms = evalMilestones(s); res.milestones = (res.milestones || []).concat(ms);
     Bus.emitTyped(EV.RUN_SETTLED, { runId: run.id, mode, episode: ch && ch.ep, chapter: ch && ch.n }, { success: ok, reason: run.reason || null, coins: res.coins | 0 });
     return res;
   }
   /** Garage purchase hook (inside the purchase transaction). */
-  function onUpgrade(s) { inc(s, 'upgrade'); evalMilestones(s); syncBook(s); }
+  function onUpgrade(s) { inc(s, 'upgrade'); syncBook(s); evalMilestones(s); }
 
   /** Everything ready to claim (hub badge). */
   function claimable(s = Save.data) {
