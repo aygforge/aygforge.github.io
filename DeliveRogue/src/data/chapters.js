@@ -63,19 +63,19 @@ export const CHAPTERS = [
     mastery: [{ k: 'elite', n: 2 }, { k: 'risky' }, { k: 'pkg90' }] },
 ];
 // Phase 06: Episodes 2–4 (generated, explicit data — see tools/gen_episodes.mjs). Campaign numbering:
-// `n` = global 1..48 (save arrays + linear unlock), `local` = 1..12 inside the episode (UI, difficulty tier,
+// `n` = global 1..84 (save arrays + linear unlock), `local` = 1..12 inside the episode (UI, difficulty tier,
 // Run XP table, route variants, Mystery key). Coffee ids stay C01..C12 so old saves, seeds and mastery keys hold.
 CHAPTERS.forEach(c => { c.ep = 'COF'; c.local = c.n; c.source = 'html5'; });
 CHAPTERS.push(...CHAPTERS_EXT);
 CHAPTERS.forEach(c => { if (c.ep === 'COF') c.id = 'C' + String(c.n).padStart(2, '0'); c.fast = Math.round(c.timer * 0.75); c.tier = Math.min(3, Math.floor((c.local - 1) / 3)); });
-export const EPISODE_ORDER = ['COF', 'BRG', 'SUS', 'DON'];
+export const EPISODE_ORDER = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG'];
 /** Save `episodes` flag per district (Coffee keeps the Phase 01 key). */
-export const EPISODE_KEY = { COF: 'coffee', BRG: 'burger', SUS: 'sushi', DON: 'doner' };
+export const EPISODE_KEY = { COF: 'coffee', BRG: 'burger', SUS: 'sushi', DON: 'doner', DES: 'dessert', PIZ: 'pizza', VEG: 'veg' };
 export const epIndex = ep => EPISODE_ORDER.indexOf(ep);
 export const epChapters = ep => CHAPTERS.filter(c => c.ep === ep);
 export const epFirst = ep => epIndex(ep) * 12 + 1;
 /** A district is open when it is Coffee or the previous district's boss was beaten (mandatory boss gate). */
-export const epOpen = (s, ep) => epIndex(ep) <= 0 || !!(s.bossClears && s.bossClears[EPISODE_ORDER[epIndex(ep) - 1]]);
+export const epOpen = (s, ep) => EPISODE_ORDER.slice(0, Math.max(0, epIndex(ep))).every(x => !!(s.bossClears && s.bossClears[x])); // every earlier boss (forged gaps stay closed)
 /** Highest global chapter the boss gates allow (the final of the first district whose boss is not yet cleared). */
 export const unlockCap = s => { for (const ep of EPISODE_ORDER) if (!(s.bossClears && s.bossClears[ep])) return epFirst(ep) + 11; return CHAPTERS.length; };
 /** Courier XP base for a clear: Coffee formula unchanged, later districts add +30 per district. */

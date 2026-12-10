@@ -15,11 +15,14 @@ const T = {
   trapper:  { hp: [30, 36, 42, 50], speed: 48, half: 7, act: 185, leash: 300, dmg: 5, range: 160, windup: 0.5, cd: 2.8, w: 24, h: 26 },
   knight:   { hp: [160, 170, 190, 230], speed: 44, half: 11, act: 210, leash: 340, dmg: 18, range: 32, windup: 0.6, cd: 1.4, w: 36, h: 42, elite: true },
   jugger:   { hp: [240, 250, 260, 280], speed: 26, half: 14, act: 220, leash: 320, dmg: 12, range: 34, windup: 0.8, cd: 3.4, w: 46, h: 46, elite: true },
+  bruiser:  { hp: [36, 42, 50, 60], speed: 46, half: 8, act: 170, leash: 280, dmg: 14, range: 30, windup: 0.7, cd: 1.6, w: 26, h: 28 },
+  warlock:  { hp: [150, 160, 180, 215], speed: 40, half: 10, act: 220, leash: 340, dmg: 11, range: 200, windup: 0.45, cd: 1.5, w: 30, h: 38, elite: true },
   assassin: { hp: [150, 165, 185, 220], speed: 60, half: 9, act: 210, leash: 340, dmg: 16, range: 30, windup: 0.7, cd: 3.0, w: 30, h: 36, elite: true },
 };
-const EP_MUL = { BRG: { hp: 1.15, dmg: 1.08 }, SUS: { hp: 1.3, dmg: 1.16 }, DON: { hp: 1.45, dmg: 1.24 } };
+const EP_MUL = { BRG: { hp: 1.15, dmg: 1.08 }, SUS: { hp: 1.3, dmg: 1.16 }, DON: { hp: 1.45, dmg: 1.24 },
+  DES: { hp: 1.55, dmg: 1.28 }, PIZ: { hp: 1.65, dmg: 1.32 }, VEG: { hp: 1.75, dmg: 1.36 } }; // Phase 07 multipliers: new design
 function mk(id, short, name, role, arch, ai, intro, prof, desc, tweak = {}) {
-  const ep = id.slice(0, 3), t = T[ai], m = EP_MUL[ep];
+  const ep = id.slice(0, 3), t = T[tweak.tpl || ai], m = EP_MUL[ep];
   return Object.assign({ id, short, name, role, arch, ai, ep, intro, prof, desc }, t, {
     hp: t.hp.map(v => Math.round(v * m.hp * (tweak.hp || 1))), dmg: Math.round(t.dmg * m.dmg * (tweak.dmg || 1)), speed: Math.round(t.speed * (tweak.speed || 1)),
   }, tweak.extra || {});
@@ -56,6 +59,36 @@ export const ENEMY_EXT = [
   mk('DON_N_GarlicVampire', 'GRL', 'Garlic Vampire', 'Normal', 'Disruptor', 'mimic', 8, { leap: 0.45 }, 'Sarımsak vampiri. Sarımsak yığını gibi saklanır; yaklaşınca ünlemle sıçrar.'),
   mk('DON_E_UstaOcakbasi', 'UST', 'Usta Ocakbasi', 'Elite', 'Bruiser', 'knight', 7, { lane: 220, fire: true }, 'Ocakbaşı ustası. Şişlerle hücum hattı açar; duvara çarparsa sersemler.'),
   mk('DON_E_SpiceEnforcer', 'SPC', 'Spice Enforcer', 'Elite', 'Disruptor', 'assassin', 10, { blink: 80, slow: 1.4 }, 'Baharat tahsildarı. Işınlanıp baharat darbesiyle yavaşlatır.'),
+  // ---- E05 Çok Şeker Patisserie (DES) — Phase 07, runtime data = new design ----
+  mk('DES_N_JellyJester', 'JLY', 'Jelly Jester', 'Normal', 'Runner', 'runner', 1, { lunge: 250, quick: true }, 'Jöle soytarı. Zıplaya zıplaya yaklaşır, kısa hazırlıkla atılır.'),
+  mk('DES_N_CandyGremlin', 'CGR', 'Candy Gremlin', 'Normal', 'Swarm', 'swarm', 2, { wobble: 22 }, 'Şeker gremlinleri. Küçük, hızlı sürüler; Gateau Queen bunları muhafız olarak çağırır.', { speed: 1.05 }),
+  mk('DES_N_MacaronBomber', 'MAC', 'Macaron Bomber', 'Normal', 'Disruptor', 'imp', 3, { lob: 'macaron' }, 'Makaron bombacısı. Rotanın önüne patlayan makaronlar atar; isabet sert ama iz kısa sürer.'),
+  mk('DES_N_DonutRoller', 'DNT', 'Donut Roller', 'Normal', 'Runner', 'roller', 4, { roll: 175, bounces: 2 }, 'Donut tekerleği. Nişan alıp hızla yuvarlanır, iki kez seker.'),
+  mk('DES_N_ChocolateDripper', 'CHD', 'Chocolate Dripper', 'Normal', 'Disruptor', 'trapper', 5, { trap: 'choco', r: 26, dur: 5.5, trail: 'choco' }, 'Çikolata damlatan. Yapışkan çikolata izi bırakır, önüne çikolata dökümü atar.'),
+  mk('DES_N_CupcakeCrab', 'CUP', 'Cupcake Crab', 'Normal', 'Bruiser', 'bruiser', 6, { r: 30 }, 'Cupcake yengeci. Kıskaçlarını kaldırıp geniş bir alana vurur; vuruştan sonra savunmasız.', { tpl: 'bruiser' }),
+  mk('DES_N_SugarcubeGolem', 'SGC', 'Sugarcube Golem', 'Normal', 'Tank', 'tank', 8, { shove: 1.4 }, 'Kesme şeker golemi. Koridoru tıkar, temasla sertçe iter.', { hp: 1.05 }),
+  mk('DES_E_PastryDuelist', 'PDU', 'Pastry Duelist', 'Elite', 'Bruiser', 'knight', 7, { lane: 230, riposte: true }, 'Hamur işi düellocusu. Şeridini işaretleyip kılıç gibi hücum eder; duvara çarparsa sersemler.'),
+  mk('DES_E_CaramelCrusher', 'CCR', 'Caramel Crusher', 'Elite', 'Tank', 'jugger', 10, { zone: 'caramel', zones: 3 }, 'Karamel ezici. İşaretli alanlara kaynar karamel döker; karamel bir süre yapışkan kalır.'),
+  // ---- E06 Ekşimaya (PIZ) ----
+  mk('PIZ_N_PepperoniPiranha', 'PEP', 'Pepperoni Piranha', 'Normal', 'Runner', 'runner', 1, { lunge: 270 }, 'Sucuk pirana. Dişlerini gösterip uzun bir ısırık atılımı yapar.'),
+  mk('PIZ_N_BasiliskLeaf', 'BAS', 'Basilisk Leaf', 'Normal', 'Swarm', 'swarm', 2, { wobble: 40 }, 'Fesleğen yaprakları. Geniş kavislerle süzülüp kuşatır.'),
+  mk('PIZ_N_SliceShruken', 'SLC', 'Slice Shruken', 'Normal', 'Ranged', 'ranged', 3, { n: 3, spread: 0.45, sp: 200, col: '#f2c14e', keep: [120, 180] }, 'Pizza dilimi shurikeni. Geniş yelpazede üç dilim fırlatır.'),
+  mk('PIZ_N_DoughDodger', 'DGH', 'Dough Dodger', 'Normal', 'Disruptor', 'mimic', 4, { leap: 0.5 }, 'Hamur kaçağı. Hamur topu gibi saklanır, yaklaşınca üstüne sıçrar.'),
+  mk('PIZ_N_OliveGremlin', 'OLV', 'Olive Gremlin', 'Normal', 'Runner', 'runner', 5, { lunge: 200, quick: true }, 'Zeytin gremlini. Çok hızlı koşar, kısa ama sık atılır.', { speed: 1.15 }),
+  mk('PIZ_N_CheeseStretch', 'CHS', 'Cheese Stretch', 'Normal', 'Bruiser', 'bruiser', 6, { r: 36 }, 'Uzayan peynir. Kollarını uzatıp çok geniş bir alana vurur.', { tpl: 'bruiser', hp: 1.08 }),
+  mk('PIZ_N_AnchovyAssassin', 'ANC', 'Anchovy Assassin', 'Normal', 'Runner', 'runner', 8, { lunge: 320, quick: true }, 'Hamsi suikastçısı. Neredeyse hazırlıksız, çok uzun atılım.', { speed: 1.08, dmg: 1.1 }),
+  mk('PIZ_E_PizzacutterKnight', 'PZK', 'Pizzacutter Knight', 'Elite', 'Bruiser', 'knight', 7, { lane: 260, wheel: true }, 'Pizza kesici şövalye. Uzun bir kesim hattı açar ve tekerlek gibi geçer.'),
+  mk('PIZ_E_OvenBrute', 'OVB', 'Oven Brute', 'Elite', 'Tank', 'jugger', 10, { zone: 'oven', zones: 4 }, 'Fırın kabadayısı. Dört noktaya fırın alevi işaretler; alev kuryeyi ve paketi yakar.'),
+  // ---- E07 Fazla Yeşil (VEG) ----
+  mk('VEG_N_AvocadoBandit', 'AVO', 'Avocado Bandit', 'Normal', 'Runner', 'runner', 1, { lunge: 235 }, 'Avokado haydudu. Çekirdeğini kalkan gibi tutup atılır.'),
+  mk('VEG_N_SeedSwarmPixie', 'SSP', 'Seed Swarm Pixie', 'Normal', 'Swarm', 'swarm', 2, { wobble: 34 }, 'Tohum perileri. Dağınık bulut halinde vızıldar.', { speed: 1.1 }),
+  mk('VEG_N_CeleryStabber', 'CEL', 'Celery Stabber', 'Normal', 'Runner', 'runner', 3, { lunge: 300 }, 'Kereviz bıçakçısı. Uzun sapıyla uzaktan saplar.', { dmg: 1.1 }),
+  mk('VEG_N_SmoothieSlime', 'SMO', 'Smoothie Slime', 'Normal', 'Disruptor', 'imp', 4, { lob: 'smoothie' }, 'Smoothie balçığı. Geniş, yavaşlatan smoothie birikintileri fırlatır.'),
+  mk('VEG_N_KaleCrusader', 'KAL', 'Kale Crusader', 'Normal', 'Bruiser', 'bruiser', 5, { r: 26 }, 'Karalahana haçlısı. Kalkanlı, dar ama sert darbe.', { tpl: 'bruiser', hp: 1.12 }),
+  mk('VEG_N_BeetBerserker', 'BET', 'Beet Berserker', 'Normal', 'Bruiser', 'bruiser', 6, { r: 28, rage: true }, 'Pancar çılgını. Hızlı yaklaşır, kısa hazırlıkla vurur.', { tpl: 'bruiser', speed: 1.3, extra: { windup: 0.5 } }),
+  mk('VEG_N_TofuTotem', 'TOF', 'Tofu Totem', 'Normal', 'Tank', 'tank', 8, { shove: 1.2 }, 'Tofu totemi. Çok dayanıklı blok; dar yolları kapatır.', { hp: 1.2 }),
+  mk('VEG_E_SaladKnight', 'SLK', 'Salad Knight', 'Elite', 'Tank', 'jugger', 7, { zone: 'spore', zones: 3 }, 'Salata şövalyesi. Zehirli sos bulutları işaretler; bulut sonra zehirli birikinti bırakır.'),
+  mk('VEG_E_KombuchaWarlock', 'KOM', 'Kombucha Warlock', 'Elite', 'Caster', 'caster', 10, { col: '#d9a441', triple: 2, slowOrb: true }, 'Kombucha büyücüsü. Mesafeyi korur; her ikinci atışı yavaşlatan üçlü fermente küre.', { tpl: 'warlock' }),
 ];
 
 /** Bosses of Episodes 2–4 (runtime stats; attack profiles in data/bosses.js). */
@@ -66,4 +99,10 @@ export const BOSS_EXT = [
     desc: 'Öfkeli oni suşi rulosu. Boşluklu wasabi dalgaları yayar, hattı işaretleyip atılır ve katanasıyla döner.' },
   { id: 'DON_B_DonerTornadoTitan', short: 'DTT', name: 'Doner Tornado Titan', role: 'Boss', arch: 'Boss', ai: 'boss', boss: true, ep: 'DON', intro: 12, hp: [1550, 1550, 1550, 1550], speed: 30, half: 26, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 86, h: 88,
     desc: 'Döner hortumu titanı. Gezen bıçak hortumları, kızgın yağ gölleri ve baharat bulutlarıyla arenayı daraltır.' },
+  { id: 'DES_B_GateauQueen', short: 'GQN', name: 'Gateau Queen', role: 'Boss', arch: 'Boss', ai: 'boss', boss: true, ep: 'DES', intro: 12, hp: [1600, 1600, 1600, 1600], speed: 34, half: 25, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 84, h: 90,
+    desc: 'Pasta kraliçesi. Şeker bombaları yağdırır, yapışkan karamel tuzakları kurar ve şeker gremlini muhafızları çağırır.' },
+  { id: 'PIZ_B_StardoughVolcano', short: 'SDV', name: 'Stardough Volcano', role: 'Boss', arch: 'Boss', ai: 'boss', boss: true, ep: 'PIZ', intro: 12, hp: [1650, 1650, 1650, 1650], speed: 28, half: 27, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 90, h: 86,
+    desc: 'Hamur yanardağı. Hamur püskürtür, fırın alevi savurur ve seken pizza diskleri fırlatır; son evrede zincirleme patlar.' },
+  { id: 'VEG_B_GreenhouseHydra', short: 'GHH', name: 'Greenhouse Hydra', role: 'Boss', arch: 'Boss', ai: 'boss', boss: true, ep: 'VEG', intro: 12, hp: [1700, 1700, 1700, 1700], speed: 26, half: 27, act: 9999, leash: 1e9, dmg: 0, range: 0, windup: 0, cd: 1, w: 92, h: 90,
+    desc: 'Sera hidrası. Sarmaşık darbeleri, zehirli tohum yağmuru ve kök tuzaklarıyla saldırır; son evrede tüm başlar birlikte vurur.' },
 ];

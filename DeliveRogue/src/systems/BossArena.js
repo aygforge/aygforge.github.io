@@ -89,6 +89,15 @@ export const BossArena = {
         const m = k.marks[0], d = dist(m.x, m.y, p.x, p.y) || 1, v = a.speed * dt; m.x = clamp(m.x + (p.x - m.x) / d * v, A.left + 16, A.right - 16); m.y = clamp(m.y + (p.y - m.y) / d * v, A.top + 20, A.bottom - 16);
         k.tick -= dt; if (k.tick <= 0) { k.tick = a.tick; api.Fx.steam(m.x, m.y, 2, m.r); if (dist(m.x, m.y, p.x, p.y) < m.r + p.half) api.hurtPlayer(a.dmg, { pkg: a.pkg, kx: Math.sign(p.x - m.x) || 1, ky: 0.3, kf: 50, boss: true }); }
       }
+      else if (a.type === 'disc') { // Phase 07: bouncing discs (Stardough Volcano pizza disc)
+        for (const d of k.discs) {
+          d.x += d.vx * dt; d.y += d.vy * dt;
+          if (d.x < A.left + 10 || d.x > A.right - 10) { d.vx = -d.vx; d.x = clamp(d.x, A.left + 10, A.right - 10); d.b--; }
+          if (d.y < A.top + 14 || d.y > A.bottom - 10) { d.vy = -d.vy; d.y = clamp(d.y, A.top + 14, A.bottom - 10); d.b--; }
+          if (!d.hit && d.b >= 0 && dist(d.x, d.y, p.x, p.y - 4) < a.r + p.half) { d.hit = true; api.hurtPlayer(a.dmg, { pkg: a.pkg, kx: Math.sign(d.vx) || 1, ky: Math.sign(d.vy) || 1, kf: 90, boss: true }); }
+        }
+        k.discs = k.discs.filter(d => d.b >= 0 && !d.hit);
+      }
       if (k.t >= a.active) { k.stage = 'recover'; k.t = 0; if (k.waves > 1) { k.waves--; k.stage = 'warn'; k.t = 0; k.warn = 0.45; this.aim(run, k, a); } }
     } else if (k.stage === 'recover' && k.t >= k.recover) { B.atk = null; B.cd = B.queue.length ? 0.15 : 0.55 * cad; B.attacks++; }
   },
@@ -108,6 +117,11 @@ export const BossArena = {
     else if (a.type === 'slam') k.marks = [{ x: e.x, y: e.y - 10, r: a.r }];
     else if (a.type === 'chase') k.marks = [{ x: e.x, y: e.y + 20, r: a.r }];
     else if (a.type === 'dash') { k.sx = e.x; k.sy = e.y; k.tx = clamp(p.x, A.left + 30, A.right - 30); k.ty = clamp(p.y, A.top + 40, A.bottom - 30); }
+    else if (a.type === 'disc') { const n = cnt[B.phase], a0 = Math.atan2(p.y - e.y, p.x - e.x); k.dirs = []; for (let i = 0; i < n; i++) k.dirs.push(a0 + (i - (n - 1) / 2) * (a.spread || 0.5)); }
+    else if (a.type === 'lines') { // Phase 07: vertical strike columns (Greenhouse Hydra vines); first column on the courier
+      const n = cnt[B.phase]; k.marks = [{ x: clamp(p.x, A.left + a.w / 2, A.right - a.w / 2), w: a.w }];
+      for (let i = 1; i < n; i++) k.marks.push({ x: A.left + a.w / 2 + run.crng.next() * (A.right - A.left - a.w), w: a.w });
+    }
     else if (a.type === 'wave') {
       const n = cnt[B.phase]; k.marks = [];
       for (let i = 0; i < n; i++) { const y = clamp(p.y + (i - (n - 1) / 2) * (a.h * 2.4), A.top + 30, A.bottom - 20), gx = A.left + 20 + run.crng.next() * (A.right - A.left - 40 - a.gap); k.marks.push({ y, h: a.h, gx, gw: a.gap }); }
@@ -141,6 +155,17 @@ export const BossArena = {
         if (Math.abs(p.y - m.y) < m.h / 2 + p.half && !(p.x > m.gx + p.half * 0.5 && p.x < m.gx + m.gw - p.half * 0.5)) { api.hurtPlayer(a.dmg, { pkg: a.pkg, kx: 0, ky: Math.sign(p.y - m.y) || 1, kf: 70, boss: true }); break; }
       }
       api.Audio.play('hit', 0.2);
+    } else if (a.type === 'disc') {
+      const e = run.boss.e; k.discs = k.dirs.map(an => ({ x: e.x, y: e.y - 10, vx: Math.cos(an) * a.speed, vy: Math.sin(an) * a.speed, b: a.bounces, hit: false }));
+      api.Audio.play('leap', 0.2);
+    } else if (a.type === 'lines') {
+      const A = api.G.world.arena; let hit = false;
+      for (const m of k.marks) {
+        for (let y = A.top + 30; y < A.bottom; y += 40) api.Fx.burst(m.x, y, a.col || '#5fbf4a', 2, 50, 1.6);
+        if (a.pud && !Nav.blocked(m.x, p.y, 2, false) && m === k.marks[0]) api.G.puddles.push({ x: m.x, y: p.y, r: a.pud.r, t: a.pud.dur, max: a.pud.dur, kind: 'boss', col: a.pud.col, dot: a.pud.dot || 0, tick: 0 });
+        if (!hit && Math.abs(p.x - m.x) < m.w / 2 + p.half * 0.6) { hit = true; api.hurtPlayer(a.dmg, { pkg: a.pkg, kx: Math.sign(p.x - m.x) || 1, ky: 0, kf: 90, boss: true }); }
+      }
+      api.Fx.shake(3); api.Audio.play('slam', 0.2);
     } else if (a.type === 'dash') api.Audio.play('slam', 0.2);
     else if (a.type === 'summon') this.summon(run);
   },

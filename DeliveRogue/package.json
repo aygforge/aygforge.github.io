@@ -1,6 +1,6 @@
 {
   "name": "deliverogue",
-  "version": "0.7.0-phase06",
+  "version": "0.8.0-phase07",
   "private": true,
   "description": "DeliveRogue \u2014 portrait mobile action roguelite (HTML5 Canvas, ES modules).",
   "type": "module",
@@ -10,11 +10,13 @@
     "preview": "vite preview",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:smoke": "node tests/smoke/smoke.mjs",
-    "test:all": "npm run test && npm run build && npm run test:smoke && npm run test:skills && npm run test:coffee && npm run test:save && npm run test:campaign",
+    "test:all": "npm run test && npm run build && npm run test:smoke && npm run test:skills && npm run test:coffee && npm run test:save && npm run test:campaign && npm run test:campaign2",
     "test:skills": "node tests/smoke/skills_runtime.mjs dist",
     "test:coffee": "node tests/smoke/coffee_runtime.mjs dist",
     "test:save": "node tests/smoke/garage_save.mjs dist",
     "test:campaign": "node tests/smoke/campaign_runtime.mjs dist",
+    "test:campaign2": "node tests/smoke/campaign_runtime.mjs dist --p07",
+    "shots:phase07": "node tests/smoke/shots_phase07.mjs dist",
     "gen:episodes": "node tools/gen_episodes.mjs",
     "check:episodes": "node tools/gen_episodes.mjs --check"
   },

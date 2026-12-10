@@ -1,388 +1,494 @@
 {
-  "version": 1,
-  "phase": "06",
-  "note": "Phase 01: all runtime visuals are procedural (core/Art.js, cached offscreen canvases). Real bitmaps referenced by the GDevelop project (DR2(21).json resources) were NOT included in the delivered package; they are listed as missing and keep the procedural fallback. Replace via AssetManager.loadImage(id, url, meta) — gameplay code only calls Art.get(id).",
-  "statusLegend": {
-    "procedural": "drawn in code, active",
-    "missing": "real file referenced but not supplied",
-    "real": "bitmap loaded"
+ "version": 1,
+ "phase": "07",
+ "note": "Phase 01: all runtime visuals are procedural (core/Art.js, cached offscreen canvases). Real bitmaps referenced by the GDevelop project (DR2(21).json resources) were NOT included in the delivered package; they are listed as missing and keep the procedural fallback. Replace via AssetManager.loadImage(id, url, meta) — gameplay code only calls Art.get(id).",
+ "statusLegend": {
+  "procedural": "drawn in code, active",
+  "missing": "real file referenced but not supplied",
+  "real": "bitmap loaded"
+ },
+ "groups": [
+  {
+   "group": "player",
+   "logicalIds": [
+    "courier:<skin>:<dir>:<frame>"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js courier()"
   },
-  "groups": [
-    {
-      "group": "player",
-      "logicalIds": [
-        "courier:<skin>:<dir>:<frame>"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js courier()"
-    },
-    {
-      "group": "enemies.COF",
-      "logicalIds": [
-        "COF_N_BeanBandit",
-        "COF_N_LatteImp",
-        "COF_N_SugarSprite",
-        "COF_N_BaristaGoblin",
-        "COF_N_DripCultist",
-        "COF_N_MugMimic",
-        "COF_N_CreamDrifter",
-        "COF_E_GrinderKnight",
-        "COF_E_SteamJugger"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js enemy()"
-    },
-    {
-      "group": "boss.COF",
-      "logicalIds": [
-        "COF_B_LatteArtDragon"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js E.LD (latte cup dragon, 3 phase tints)"
-    },
-    {
-      "group": "tiles.coffee",
-      "logicalIds": [
-        "tileset:COF"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js renderChunk()"
-    },
-    {
-      "group": "props",
-      "logicalIds": [
-        "cart",
-        "pickup",
-        "healStation",
-        "checkpointSign",
-        "customer"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js"
-    },
-    {
-      "group": "skillIcons",
-      "logicalIds": [
-        "skill:<id> (20)"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js skillIcon()"
-    },
-    {
-      "group": "packages",
-      "logicalIds": [
-        "STANDARD_ORDER",
-        "HEAVY_PACKAGE",
-        "FRAGILE_ORDER",
-        "XL_ORDER",
-        "LIGHTWEIGHT_ORDER",
-        "REINFORCED_ORDER",
-        "PREMIUM_ORDER",
-        "VIP_ORDER",
-        "HOT_ORDER",
-        "FROZEN_ORDER",
-        "FIZZY_ORDER",
-        "MYSTERY_ORDER"
-      ],
-      "status": "procedural",
-      "source": "data/packages.js color+icon"
-    },
-    {
-      "group": "sceneBackdrops",
-      "logicalIds": [
-        "scene:ops",
-        "scene:prep",
-        "scene:workshop",
-        "scene:control",
-        "scene:city"
-      ],
-      "status": "procedural",
-      "source": "ui/SceneArt.js (painted once per size, cached)"
-    },
-    {
-      "group": "uiIcons",
-      "logicalIds": [
-        "home",
-        "garage",
-        "runprep",
-        "metahub",
-        "settings",
-        "coin",
-        "star",
-        "skull",
-        "box",
-        "clock",
-        "trophy",
-        "lock",
-        "check",
-        "xp",
-        "arrow",
-        "back",
-        "retry",
-        "book",
-        "clipboard",
-        "calendar",
-        "event",
-        "shield",
-        "heart",
-        "bolt",
-        "speed",
-        "card",
-        "steam",
-        "spill",
-        "grate",
-        "cart",
-        "cross",
-        "flag",
-        "pin",
-        "gift",
-        "door",
-        "sound",
-        "gamepad",
-        "monitor",
-        "globe",
-        "save",
-        "store",
-        "up",
-        "down",
-        "play"
-      ],
-      "status": "procedural",
-      "source": "ui/icons.js (inline SVG)"
-    },
-    {
-      "group": "brand",
-      "logicalIds": [
-        "logo:aygforge",
-        "logo:deliverogue"
-      ],
-      "status": "procedural",
-      "source": "scenes/Boot.js SVG + CSS text logo (no external font)"
-    },
-    {
-      "group": "skillIcons.phase03",
-      "logicalIds": [
-        "skill:<id> (40 new)"
-      ],
-      "status": "procedural",
-      "source": "core/SkillGlyphs.js (drawn via Art.skillIcon cache)"
-    },
-    {
-      "group": "hud.combat",
-      "logicalIds": [
-        "hud:fireButton",
-        "hud:reticle",
-        "hud:runXpBar",
-        "hud:skillStrip"
-      ],
-      "status": "procedural",
-      "source": "render/Render.js"
-    },
-    {
-      "group": "evolutionIcons",
-      "logicalIds": [
-        "evo:<id> (20)"
-      ],
-      "status": "placeholder",
-      "source": "star badge in skill choice + HUD strip; dedicated icons pending (Phase 13)"
-    },
-    {
-      "group": "arena",
-      "logicalIds": [
-        "arena:gate",
-        "boss:telegraph:breath|sweep|steam|rain|summon",
-        "hud:bossBar",
-        "hud:packageMeter"
-      ],
-      "status": "procedural",
-      "source": "render/Render.js"
-    },
-    {
-      "group": "garageIcons",
-      "logicalIds": [
-        "motor",
-        "helmet",
-        "jacket",
-        "pos",
-        "bag",
-        "tires",
-        "brakes",
-        "battery"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js GICON"
-    },
-    {
-      "group": "enemies.BRG",
-      "logicalIds": [
-        "BRG_N_FryThief",
-        "BRG_N_CheeseRaider",
-        "BRG_N_SodaSprayer",
-        "BRG_N_PickleRoller",
-        "BRG_N_TrayTroll",
-        "BRG_N_MayoBlop",
-        "BRG_N_NuggetNinja",
-        "BRG_E_SesameBruiser",
-        "BRG_E_DeepFryJuggernaut"
-      ],
-      "status": "procedural",
-      "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
-    },
-    {
-      "group": "boss.BRG",
-      "logicalIds": [
-        "BRG_B_MegaboyburgerTitan"
-      ],
-      "status": "procedural",
-      "source": "core/ArtEnemiesExt.js (3 phase variants)"
-    },
-    {
-      "group": "tiles.BRG",
-      "logicalIds": [
-        "tileset:BRG"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
-    },
-    {
-      "group": "enemies.SUS",
-      "logicalIds": [
-        "SUS_N_GingerNinja",
-        "SUS_N_TempuraRoach",
-        "SUS_N_ChopstickBandit",
-        "SUS_N_WasabiWisp",
-        "SUS_N_SoySauceSlime",
-        "SUS_N_MisoMonk",
-        "SUS_N_SushiRollGolem",
-        "SUS_E_KatanaChef",
-        "SUS_E_EelAssassin"
-      ],
-      "status": "procedural",
-      "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
-    },
-    {
-      "group": "boss.SUS",
-      "logicalIds": [
-        "SUS_B_AsabiOniRoll"
-      ],
-      "status": "procedural",
-      "source": "core/ArtEnemiesExt.js (3 phase variants)"
-    },
-    {
-      "group": "tiles.SUS",
-      "logicalIds": [
-        "tileset:SUS"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
-    },
-    {
-      "group": "enemies.DON",
-      "logicalIds": [
-        "DON_N_SumacSneak",
-        "DON_N_PitaPirate",
-        "DON_N_AyranSlosher",
-        "DON_N_LavaLahmacunImp",
-        "DON_N_OnionDjinn",
-        "DON_N_YogurtSplash",
-        "DON_N_GarlicVampire",
-        "DON_E_UstaOcakbasi",
-        "DON_E_SpiceEnforcer"
-      ],
-      "status": "procedural",
-      "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
-    },
-    {
-      "group": "boss.DON",
-      "logicalIds": [
-        "DON_B_DonerTornadoTitan"
-      ],
-      "status": "procedural",
-      "source": "core/ArtEnemiesExt.js (3 phase variants)"
-    },
-    {
-      "group": "tiles.DON",
-      "logicalIds": [
-        "tileset:DON"
-      ],
-      "status": "procedural",
-      "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
-    }
-  ],
-  "originalSkins": [
-    {
-      "id": "SKIN_DEFAULT",
-      "gameplay": "PlayerYeni3.png",
-      "icon": "PlayerYeni4.png",
-      "status": "missing",
-      "fallback": "procedural palette (data/cosmetics.js)"
-    },
-    {
-      "id": "SKIN_COFFEE",
-      "gameplay": "batch/b2/Coffee.png",
-      "icon": "Coffee5.png",
-      "status": "missing",
-      "fallback": "procedural palette (data/cosmetics.js)"
-    },
-    {
-      "id": "SKIN_FARMER",
-      "gameplay": "batch/b2/farmer.png",
-      "icon": "farmer3.png",
-      "status": "missing",
-      "fallback": "procedural palette (data/cosmetics.js)"
-    },
-    {
-      "id": "SKIN_HAZARDOUS",
-      "gameplay": "batch/b2/Hazardous.png",
-      "icon": "Hazardous3.png",
-      "status": "missing",
-      "fallback": "procedural palette (data/cosmetics.js)"
-    },
-    {
-      "id": "SKIN_MONSTERTR",
-      "gameplay": "batch/b2/monstertrainer.png",
-      "icon": "monstertrainer3.png",
-      "status": "missing",
-      "fallback": "procedural palette (data/cosmetics.js)"
-    },
-    {
-      "id": "SKIN_NEON",
-      "gameplay": "batch/b2/Neon.png",
-      "icon": "Neon3.png",
-      "status": "missing",
-      "fallback": "procedural palette (data/cosmetics.js)"
-    }
-  ],
-  "uiReferences": [
-    {
-      "file": "reference/ui/88175.png",
-      "scene": "MetaHub",
-      "use": "visual layout authority (Phase 02)"
-    },
-    {
-      "file": "reference/ui/88174.png",
-      "scene": "RunPrep",
-      "use": "visual layout authority (Phase 02)"
-    },
-    {
-      "file": "reference/ui/88173.png",
-      "scene": "MetaHub milestone detail",
-      "use": "visual layout authority (Phase 02)"
-    },
-    {
-      "file": "reference/ui/88172.png",
-      "scene": "RunSummary",
-      "use": "visual layout authority (Phase 02)"
-    },
-    {
-      "file": "reference/ui/88176.png",
-      "scene": "Garage",
-      "use": "visual layout authority (Phase 02)"
-    }
-  ],
-  "audio": {
-    "status": "procedural",
-    "source": "core/AudioManager.js (Web Audio synth SFX + cafe loop)",
-    "files": []
+  {
+   "group": "enemies.COF",
+   "logicalIds": [
+    "COF_N_BeanBandit",
+    "COF_N_LatteImp",
+    "COF_N_SugarSprite",
+    "COF_N_BaristaGoblin",
+    "COF_N_DripCultist",
+    "COF_N_MugMimic",
+    "COF_N_CreamDrifter",
+    "COF_E_GrinderKnight",
+    "COF_E_SteamJugger"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js enemy()"
+  },
+  {
+   "group": "boss.COF",
+   "logicalIds": [
+    "COF_B_LatteArtDragon"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js E.LD (latte cup dragon, 3 phase tints)"
+  },
+  {
+   "group": "tiles.coffee",
+   "logicalIds": [
+    "tileset:COF"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js renderChunk()"
+  },
+  {
+   "group": "props",
+   "logicalIds": [
+    "cart",
+    "pickup",
+    "healStation",
+    "checkpointSign",
+    "customer"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js"
+  },
+  {
+   "group": "skillIcons",
+   "logicalIds": [
+    "skill:<id> (20)"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js skillIcon()"
+  },
+  {
+   "group": "packages",
+   "logicalIds": [
+    "STANDARD_ORDER",
+    "HEAVY_PACKAGE",
+    "FRAGILE_ORDER",
+    "XL_ORDER",
+    "LIGHTWEIGHT_ORDER",
+    "REINFORCED_ORDER",
+    "PREMIUM_ORDER",
+    "VIP_ORDER",
+    "HOT_ORDER",
+    "FROZEN_ORDER",
+    "FIZZY_ORDER",
+    "MYSTERY_ORDER"
+   ],
+   "status": "procedural",
+   "source": "data/packages.js color+icon"
+  },
+  {
+   "group": "sceneBackdrops",
+   "logicalIds": [
+    "scene:ops",
+    "scene:prep",
+    "scene:workshop",
+    "scene:control",
+    "scene:city"
+   ],
+   "status": "procedural",
+   "source": "ui/SceneArt.js (painted once per size, cached)"
+  },
+  {
+   "group": "uiIcons",
+   "logicalIds": [
+    "home",
+    "garage",
+    "runprep",
+    "metahub",
+    "settings",
+    "coin",
+    "star",
+    "skull",
+    "box",
+    "clock",
+    "trophy",
+    "lock",
+    "check",
+    "xp",
+    "arrow",
+    "back",
+    "retry",
+    "book",
+    "clipboard",
+    "calendar",
+    "event",
+    "shield",
+    "heart",
+    "bolt",
+    "speed",
+    "card",
+    "steam",
+    "spill",
+    "grate",
+    "cart",
+    "cross",
+    "flag",
+    "pin",
+    "gift",
+    "door",
+    "sound",
+    "gamepad",
+    "monitor",
+    "globe",
+    "save",
+    "store",
+    "up",
+    "down",
+    "play"
+   ],
+   "status": "procedural",
+   "source": "ui/icons.js (inline SVG)"
+  },
+  {
+   "group": "brand",
+   "logicalIds": [
+    "logo:aygforge",
+    "logo:deliverogue"
+   ],
+   "status": "procedural",
+   "source": "scenes/Boot.js SVG + CSS text logo (no external font)"
+  },
+  {
+   "group": "skillIcons.phase03",
+   "logicalIds": [
+    "skill:<id> (40 new)"
+   ],
+   "status": "procedural",
+   "source": "core/SkillGlyphs.js (drawn via Art.skillIcon cache)"
+  },
+  {
+   "group": "hud.combat",
+   "logicalIds": [
+    "hud:fireButton",
+    "hud:reticle",
+    "hud:runXpBar",
+    "hud:skillStrip"
+   ],
+   "status": "procedural",
+   "source": "render/Render.js"
+  },
+  {
+   "group": "evolutionIcons",
+   "logicalIds": [
+    "evo:<id> (20)"
+   ],
+   "status": "placeholder",
+   "source": "star badge in skill choice + HUD strip; dedicated icons pending (Phase 13)"
+  },
+  {
+   "group": "arena",
+   "logicalIds": [
+    "arena:gate",
+    "boss:telegraph:breath|sweep|steam|rain|summon",
+    "hud:bossBar",
+    "hud:packageMeter"
+   ],
+   "status": "procedural",
+   "source": "render/Render.js"
+  },
+  {
+   "group": "garageIcons",
+   "logicalIds": [
+    "motor",
+    "helmet",
+    "jacket",
+    "pos",
+    "bag",
+    "tires",
+    "brakes",
+    "battery"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js GICON"
+  },
+  {
+   "group": "enemies.BRG",
+   "logicalIds": [
+    "BRG_N_FryThief",
+    "BRG_N_CheeseRaider",
+    "BRG_N_SodaSprayer",
+    "BRG_N_PickleRoller",
+    "BRG_N_TrayTroll",
+    "BRG_N_MayoBlop",
+    "BRG_N_NuggetNinja",
+    "BRG_E_SesameBruiser",
+    "BRG_E_DeepFryJuggernaut"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
+  },
+  {
+   "group": "boss.BRG",
+   "logicalIds": [
+    "BRG_B_MegaboyburgerTitan"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.BRG",
+   "logicalIds": [
+    "tileset:BRG"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
+  },
+  {
+   "group": "enemies.SUS",
+   "logicalIds": [
+    "SUS_N_GingerNinja",
+    "SUS_N_TempuraRoach",
+    "SUS_N_ChopstickBandit",
+    "SUS_N_WasabiWisp",
+    "SUS_N_SoySauceSlime",
+    "SUS_N_MisoMonk",
+    "SUS_N_SushiRollGolem",
+    "SUS_E_KatanaChef",
+    "SUS_E_EelAssassin"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
+  },
+  {
+   "group": "boss.SUS",
+   "logicalIds": [
+    "SUS_B_AsabiOniRoll"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.SUS",
+   "logicalIds": [
+    "tileset:SUS"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
+  },
+  {
+   "group": "enemies.DON",
+   "logicalIds": [
+    "DON_N_SumacSneak",
+    "DON_N_PitaPirate",
+    "DON_N_AyranSlosher",
+    "DON_N_LavaLahmacunImp",
+    "DON_N_OnionDjinn",
+    "DON_N_YogurtSplash",
+    "DON_N_GarlicVampire",
+    "DON_E_UstaOcakbasi",
+    "DON_E_SpiceEnforcer"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt.js (Phase 06, original procedural sprites; canonical names from DeliveRogue_Enemy_Listesi.json)"
+  },
+  {
+   "group": "boss.DON",
+   "logicalIds": [
+    "DON_B_DonerTornadoTitan"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.DON",
+   "logicalIds": [
+    "tileset:DON"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (hue, floor pattern, district props); GDevelop obstacle resources for BRG/SUS listed in reference/manifests are not supplied"
+  },
+  {
+   "group": "enemies.DES",
+   "logicalIds": [
+    "DES_N_JellyJester",
+    "DES_N_CandyGremlin",
+    "DES_N_MacaronBomber",
+    "DES_N_DonutRoller",
+    "DES_N_ChocolateDripper",
+    "DES_N_CupcakeCrab",
+    "DES_N_SugarcubeGolem",
+    "DES_E_PastryDuelist",
+    "DES_E_CaramelCrusher"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt2.js (Phase 07, original silhouettes)"
+  },
+  {
+   "group": "boss.DES",
+   "logicalIds": [
+    "DES_B_GateauQueen"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt2.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.DES",
+   "logicalIds": [
+    "tileset:DES"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (candy stripes + sticky caramel spill); no source art exists for this district"
+  },
+  {
+   "group": "enemies.PIZ",
+   "logicalIds": [
+    "PIZ_N_PepperoniPiranha",
+    "PIZ_N_BasiliskLeaf",
+    "PIZ_N_SliceShruken",
+    "PIZ_N_DoughDodger",
+    "PIZ_N_OliveGremlin",
+    "PIZ_N_CheeseStretch",
+    "PIZ_N_AnchovyAssassin",
+    "PIZ_E_PizzacutterKnight",
+    "PIZ_E_OvenBrute"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt2.js (Phase 07, original silhouettes)"
+  },
+  {
+   "group": "boss.PIZ",
+   "logicalIds": [
+    "PIZ_B_StardoughVolcano"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt2.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.PIZ",
+   "logicalIds": [
+    "tileset:PIZ"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (oven brick + hot cheese floor); no source art exists for this district"
+  },
+  {
+   "group": "enemies.VEG",
+   "logicalIds": [
+    "VEG_N_AvocadoBandit",
+    "VEG_N_SeedSwarmPixie",
+    "VEG_N_CeleryStabber",
+    "VEG_N_SmoothieSlime",
+    "VEG_N_KaleCrusader",
+    "VEG_N_BeetBerserker",
+    "VEG_N_TofuTotem",
+    "VEG_E_SaladKnight",
+    "VEG_E_KombuchaWarlock"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt2.js (Phase 07, original silhouettes)"
+  },
+  {
+   "group": "boss.VEG",
+   "logicalIds": [
+    "VEG_B_GreenhouseHydra"
+   ],
+   "status": "procedural",
+   "source": "core/ArtEnemiesExt2.js (3 phase variants)"
+  },
+  {
+   "group": "tiles.VEG",
+   "logicalIds": [
+    "tileset:VEG"
+   ],
+   "status": "procedural",
+   "source": "core/Art.js themePass() + data/districts.js theme (greenhouse planks + compost mud); no source art exists for this district"
+  },
+  {
+   "group": "arena.phase07",
+   "logicalIds": [
+    "boss:telegraph:disc",
+    "boss:telegraph:lines",
+    "zone:caramel|oven|spore"
+   ],
+   "status": "procedural",
+   "source": "render/Render.js"
   }
+ ],
+ "originalSkins": [
+  {
+   "id": "SKIN_DEFAULT",
+   "gameplay": "PlayerYeni3.png",
+   "icon": "PlayerYeni4.png",
+   "status": "missing",
+   "fallback": "procedural palette (data/cosmetics.js)"
+  },
+  {
+   "id": "SKIN_COFFEE",
+   "gameplay": "batch/b2/Coffee.png",
+   "icon": "Coffee5.png",
+   "status": "missing",
+   "fallback": "procedural palette (data/cosmetics.js)"
+  },
+  {
+   "id": "SKIN_FARMER",
+   "gameplay": "batch/b2/farmer.png",
+   "icon": "farmer3.png",
+   "status": "missing",
+   "fallback": "procedural palette (data/cosmetics.js)"
+  },
+  {
+   "id": "SKIN_HAZARDOUS",
+   "gameplay": "batch/b2/Hazardous.png",
+   "icon": "Hazardous3.png",
+   "status": "missing",
+   "fallback": "procedural palette (data/cosmetics.js)"
+  },
+  {
+   "id": "SKIN_MONSTERTR",
+   "gameplay": "batch/b2/monstertrainer.png",
+   "icon": "monstertrainer3.png",
+   "status": "missing",
+   "fallback": "procedural palette (data/cosmetics.js)"
+  },
+  {
+   "id": "SKIN_NEON",
+   "gameplay": "batch/b2/Neon.png",
+   "icon": "Neon3.png",
+   "status": "missing",
+   "fallback": "procedural palette (data/cosmetics.js)"
+  }
+ ],
+ "uiReferences": [
+  {
+   "file": "reference/ui/88175.png",
+   "scene": "MetaHub",
+   "use": "visual layout authority (Phase 02)"
+  },
+  {
+   "file": "reference/ui/88174.png",
+   "scene": "RunPrep",
+   "use": "visual layout authority (Phase 02)"
+  },
+  {
+   "file": "reference/ui/88173.png",
+   "scene": "MetaHub milestone detail",
+   "use": "visual layout authority (Phase 02)"
+  },
+  {
+   "file": "reference/ui/88172.png",
+   "scene": "RunSummary",
+   "use": "visual layout authority (Phase 02)"
+  },
+  {
+   "file": "reference/ui/88176.png",
+   "scene": "Garage",
+   "use": "visual layout authority (Phase 02)"
+  }
+ ],
+ "audio": {
+  "status": "procedural",
+  "source": "core/AudioManager.js (Web Audio synth SFX + cafe loop)",
+  "files": []
+ }
 }

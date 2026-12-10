@@ -1,7 +1,7 @@
 // core/DataValidator.js — data authority checks (run at boot and by the unit tests).
 // Phase-appropriate: validates the migrated Coffee content + canonical ID catalog. Map reachability
 // (`maps: true`) builds every chapter world and is used by tests (it mutates the Nav world).
-import { CHAPTERS } from '../data/chapters.js';
+import { CHAPTERS, EPISODE_ORDER } from '../data/chapters.js';
 import { ENEMY_DB, ENEMY_SHORT, ENEMY_INTRO, ENEMY_ORDER } from '../data/enemies.js';
 import { ENEMY_CATALOG } from '../data/enemyCatalog.js';
 import { PACKAGES } from '../data/packages.js';
@@ -49,8 +49,8 @@ export function validateData({ maps = false } = {}) {
   // garage
   GARAGE_ORDER.forEach(k => { if (!GARAGE[k]) err('garage missing ' + k); });
   // chapters
-  if (CHAPTERS.length !== 48) err('campaign chapter count ' + CHAPTERS.length);
-  const EPS = ['COF', 'BRG', 'SUS', 'DON'];
+  if (CHAPTERS.length !== 84) err('campaign chapter count ' + CHAPTERS.length);
+  const EPS = EPISODE_ORDER;
   EPS.forEach(ep => { const c = CHAPTERS.filter(x => x.ep === ep); if (c.length !== 12) err(ep + ' chapter count ' + c.length); if (!c[11] || !c[11].boss || ENEMY_DB[c[11].boss].ep !== ep || !BOSSES[c[11].boss]) err(ep + ' final without own boss'); });
   CHAPTERS.forEach((ch, i) => {
     const ei = EPS.indexOf(ch.ep), local = i - ei * 12 + 1, wantId = ch.ep === 'COF' ? 'C' + String(local).padStart(2, '0') : `${ch.ep}_C${String(local).padStart(2, '0')}`;

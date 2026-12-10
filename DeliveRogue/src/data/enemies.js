@@ -36,7 +36,7 @@ export const ENEMY_DB = {
 };
 // Phase 06: Episodes 2–4 runtime profiles (canonical identities) are merged into the same database.
 for (const e of [...ENEMY_EXT, ...BOSS_EXT]) ENEMY_DB[e.id] = e;
-export const ENEMY_ORDER = ['COF_N_BeanBandit', 'COF_N_SugarSprite', 'COF_N_LatteImp', 'COF_N_BaristaGoblin', 'COF_N_DripCultist', 'COF_N_CreamDrifter', 'COF_N_MugMimic', 'COF_E_GrinderKnight', 'COF_E_SteamJugger', 'COF_B_LatteArtDragon', ...ENEMY_EXT.slice(0, 9).map(e => e.id), BOSS_EXT[0].id, ...ENEMY_EXT.slice(9, 18).map(e => e.id), BOSS_EXT[1].id, ...ENEMY_EXT.slice(18).map(e => e.id), BOSS_EXT[2].id];
+export const ENEMY_ORDER = ['COF_N_BeanBandit', 'COF_N_SugarSprite', 'COF_N_LatteImp', 'COF_N_BaristaGoblin', 'COF_N_DripCultist', 'COF_N_CreamDrifter', 'COF_N_MugMimic', 'COF_E_GrinderKnight', 'COF_E_SteamJugger', 'COF_B_LatteArtDragon', ...BOSS_EXT.flatMap((b, i) => [...ENEMY_EXT.slice(i * 9, i * 9 + 9).map(e => e.id), b.id])]; // district blocks of 9 + boss
 for (const k in ENEMY_DB) if (!ENEMY_DB[k].ep) ENEMY_DB[k].ep = 'COF';
 export const ENEMY_SHORT = {}; for (const k in ENEMY_DB) ENEMY_SHORT[ENEMY_DB[k].short] = k;
 /** Chapter in which each enemy is introduced (placement validation). */

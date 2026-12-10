@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.8.0-phase07 — Episode Expansion II (Çok Şeker Patisserie, Ekşimaya, Fazla Yeşil)
+- Campaign grows from 48 to 84 chapters / 7 districts: DES (global 49–60), PIZ (61–72), VEG (73–84). Coffee and
+  BRG / SUS / DON chapter data are byte-identical (generator output checked against Phase 06).
+- No source manifest exists for DES / PIZ / VEG: every chapter is labelled `new_design`. Plans follow the master
+  prompt chapter type pattern (C1–2 Standard, C3 Rush, C4 Fragile, C5 Hazard, C6 Standard, C7 Multi-drop, C8 Rush,
+  C9 Hazard, C10 Fragile, C11 Multi-drop, C12 Final Rush) and package themes (DES Frozen / Fragile, PIZ XL / Hot,
+  VEG Lightweight / Premium; finals avoid Hot / Frozen / Fizzy / Mystery / VIP). Coins continue the DON ladder.
+- Canonical rosters (catalog names / roles): 27 normal / elite enemies + 3 bosses, original procedural sprites in
+  `core/ArtEnemiesExt2.js`. New runtime pieces: normal Bruiser template with per-enemy swing radius, elite Caster
+  (Kombucha Warlock), lob / zone kinds macaron (hard pop), chocolate trail, caramel and spore zones that linger as
+  puddles, Oven Brute 4th fire zone, smoothie slow pools.
+- Restaurant floor hazards (district `theme.spillMode`, numbers in `CONFIG.floorHaz`): DES sticky caramel (no slide,
+  speed ×0.55), PIZ hot cheese / oven floor (burns 3 HP/s, warms Hot and melts Frozen like steam), VEG compost mud
+  (speed ×0.72, loose steering). Own hints, own tile art; slow resistance / brakes / balance still apply.
+- District art: candy-stripe, oven-brick and greenhouse-plank floors, district props, box labels; 12 new segments
+  (cake counter, caramel flow, display case, proof room, oven row, cheese lane, dough tables, loading bay, greenhouse,
+  mud beds, sprinklers, compost).
+- Bosses (new design on the master-prompt attack lists): Gateau Queen (sugar bomb rain, sticky caramel traps, Royal
+  Guard = Candy Gremlin helpers, twirl; phase 3 bombardment), Stardough Volcano (dough eruption with burning
+  pools, oven flame sweep, bouncing pizza discs, blast; phase 3 chain eruption), Greenhouse Hydra (vine strike
+  columns, toxic seed rain with poison pools, root traps, multi-head cone; 3 heads from phase 2). New shared
+  mechanics `disc` and `lines`. Timers 114 / 118 / 122 s; first clear 800 / 900 / 1000 coins once.
+- Unlock: `epOpen` now requires every earlier boss (a forged later clear cannot open a district); milestones for the
+  three districts; save defaults for `dessert / pizza / veg` and `DES / PIZ / VEG` boss clears.
+- Balance: Döner Tornado Titan timer 105 → 110 s (the Phase 07 regression run showed the bot finishing 92 HP short on
+  one seed; Phase 06 margin was already the tightest).
+- Fix: when the courier hugs a wall / closed arena gate, shots spawn from the body instead of inside the wall
+  (before, a courier pressed against the exit gate could not shoot at all).
+- Tests: unit +1 (Phase 07 plans / hazards / segments) and Phase 06 tests generalised to 6 districts;
+  `campaign_runtime.mjs --p07` (`npm run test:campaign2`): 36-chapter sweep, 3 bosses, floor hazards, unlock UI.
+
 ## 0.7.0-phase06 — Episode Expansion I (MegaBoyBurger, Asabi Sushi, Dönerse Senindir)
 - Campaign grows from 12 to 48 chapters: Coffee C01–C12 unchanged (ids, layouts, seeds, mastery keys), then
   BRG / SUS / DON with 12 chapters each. Global `n` (save arrays, linear unlock) + episode-local `local` (UI,

@@ -135,6 +135,12 @@ export default {
   haz_BRG_jet: 'fritöz sıçraması', haz_BRG_grate: 'ızgara alevi', haz_BRG_spill: 'Yağlı zemin', haz_BRG_cart: 'tepsi kızağı',
   haz_SUS_jet: 'buhar tenceresi', haz_SUS_grate: 'soğutma ızgarası', haz_SUS_spill: 'Islak tatami / soya gölü', haz_SUS_cart: 'tabak bandı',
   haz_DON_jet: 'şiş közü', haz_DON_grate: 'mangal ızgarası', haz_DON_spill: 'Döner yağı birikintisi', haz_DON_cart: 'pazar arabası',
+  haz_DES_jet: 'fırın buharı', haz_DES_grate: 'krema ızgarası', haz_DES_spill: 'yapışkan karamel', haz_DES_cart: 'pasta arabası',
+  haz_PIZ_jet: 'fırın alevi', haz_PIZ_grate: 'taş fırın ızgarası', haz_PIZ_spill: 'kızgın peynir zemini', haz_PIZ_cart: 'hamur arabası',
+  haz_VEG_jet: 'sera fıskiyesi', haz_VEG_grate: 'buhar ızgarası', haz_VEG_spill: 'kompost çamuru', haz_VEG_cart: 'el arabası',
+  tut_floor_sticky: 'Karamel yapışkandır! Üstünde çok yavaşlarsın — kenarından dolaş.',
+  tut_floor_hot: 'Kızgın peynir zemini yakar! Üstünde kalma; Sıcak paketi ise ısıtır.',
+  tut_floor_mud: 'Kompost çamuru seni yavaşlatır ve direksiyonu gevşetir.',
   districtOpen: '{0} açıldı!', districtLocked: '{0} kilitli — önce {1} boss\'unu yen.', epProgress: '{0}/12 bölüm · {1}/36 yıldız', srcManifest: 'Kaynak: GDevelop bölüm manifesti', srcNew: 'Yeni tasarım (kaynak manifest yok)',
   s_legacyRefund: 'eski görünümler için {0} jeton iade edildi', skinVisualOnly: 'Görünümler yalnız görseldir; hitbox ve istatistik aynı kalır.',
 };

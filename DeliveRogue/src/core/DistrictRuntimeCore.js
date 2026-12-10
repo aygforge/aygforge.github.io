@@ -20,6 +20,7 @@ import { ENEMY_DB, ENEMY_SHORT } from '../data/enemies.js';
 import { GARAGE } from '../data/garage.js';
 import { pkgOf } from '../data/packages.js';
 import { CONFIG } from '../data/config.js';
+import { DISTRICTS } from '../data/districts.js';
 import { PackageRules, resolveMystery } from '../systems/PackageRules.js';
 import { BossArena } from '../systems/BossArena.js';
 import { chapterKey } from '../data/ids.js';
@@ -289,9 +290,15 @@ export const Game = (() => {
     spd = Math.min(spd, p.speedCap);
     p.speedNow = spd;
     const tile = Nav.tileAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE));
-    const wasSpill = p.onSpill; p.onSpill = tile === TT.SPILL;
-    if (p.onSpill && !wasSpill && run.picked) showHint('tut_spill');
+    // Phase 07: SPILL tiles behave per district (theme.spillMode): slick (default) / sticky / hot / mud
+    const fmode = (DISTRICTS[G.world.ch.ep] && DISTRICTS[G.world.ch.ep].theme.spillMode) || 'slick', fh = CONFIG.floorHaz[fmode];
+    const wasTile = p.onSpillTile; p.onSpillTile = tile === TT.SPILL;
+    p.onSpill = p.onSpillTile && fmode === 'slick'; p.floorHaz = p.onSpillTile && fh ? fmode : null;
+    if (p.onSpillTile && !wasTile && run.picked) showHint(fmode === 'slick' ? 'tut_spill' : 'tut_floor_' + fmode);
+    if (p.floorHaz && fh.speed) { spd *= 1 - (1 - fh.speed) * (1 - m.slowResist); p.speedNow = spd; }
+    if (p.floorHaz === 'hot' && run.picked) { p.burnT = (p.burnT || 0) - dt; if (p.burnT <= 0) { p.burnT = 0.5; const bv = Math.min(p.hp, fh.dps * 0.5 * (1 - p.dr)); p.hp -= bv; run.stats.playerDmg += bv; p.flash = 0.06; Fx.burst(p.x, p.y - 4, '#ff8a3a', 3, 40, 1.2); } }
     let acc = 18; if (p.onSpill) acc = Math.min(18, 1.7 * (m.brake ? 4 : 1) * (m.balance ? 1.6 : 1) / (m.slickMul * p.slipMul));
+    else if (p.floorHaz === 'mud') acc = Math.min(18, fh.acc * (m.brake ? 2 : 1) * (m.balance ? 1.3 : 1) / (m.slickMul * p.slipMul));
     const k = Math.min(1, acc * dt);
     p.vx += (v.x * spd - p.vx) * k; p.vy += (v.y * spd - p.vy) * k;
     const kd = Math.exp(-9 * dt); p.kbx *= kd; p.kby *= kd;
@@ -352,7 +359,9 @@ export const Game = (() => {
     if ((tap || held) && p.fireCd <= 0) { fire(); p.fireCd = p.interval; }
   }
   function fire() {
-    const p = G.player, run = G.run, m = run.mods, sx = p.x, sy = p.y - 10, a = p.aimA;
+    const p = G.player, run = G.run, m = run.mods, sx = p.x, a = p.aimA;
+    // muzzle sits 10 px above the courier; when hugging a wall / closed gate above, fire from the body instead (Phase 07 fix)
+    const sy = Nav.isSolidT(Nav.tileAt(Math.floor(sx / TILE), Math.floor((p.y - 10) / TILE))) ? p.y - 2 : p.y - 10;
     const n = ++run.shots; let mul = 1, atomic = false;
     if (m.every5 && n % 5 === 0) { mul *= m.every5; atomic = m.atomic; }
     if (m.every3 && n % 3 === 0) mul *= m.every3;
@@ -479,6 +488,9 @@ export const Game = (() => {
   const LOBS = {
     latte: { col: '#f3e1c4', r: 22, dur: 4.5, hit: 4 }, wasabi: { col: '#8ccf4d', r: 22, dur: 4, hit: 6, dot: 2 }, lava: { col: '#ff7a3a', r: 22, dur: 3.5, hit: 7, dot: 4 },
     grease: { col: '#e0b060', r: 22, dur: 5, hit: 3 }, soy: { col: '#5a3a20', r: 26, dur: 6, hit: 3 }, tear: { col: 'rgba(185,139,214,.9)', r: 34, dur: 4.5, hit: 2 },
+    // Phase 07 (DES / PIZ / VEG): macaron pop (short, hard), chocolate / caramel (sticky), smoothie (wide), spore (poison)
+    macaron: { col: '#ff9ec7', r: 18, dur: 2, hit: 8 }, choco: { col: '#5a3420', r: 24, dur: 5, hit: 3 }, caramel: { col: '#c88a3a', r: 26, dur: 5, hit: 0 },
+    smoothie: { col: '#b26ad8', r: 30, dur: 5, hit: 4 }, spore: { col: 'rgba(150,200,60,.85)', r: 26, dur: 4, hit: 0, dot: 2 },
   };
   const AI = {
     /* Bean Bandit: fast chaser, telegraphed short lunge that can be side-stepped */
@@ -572,7 +584,7 @@ export const Game = (() => {
         return;
       }
       if (dP < 90) away(e, p.x, p.y, e.d.speed, dt); else if (dP > 140) steer(e, p.x, p.y, e.d.speed, dt);
-      if (pr.trail && (e.trT = (e.trT || 0) - dt) <= 0) { e.trT = 1.2; if (!Nav.blocked(e.x, e.y, 2, false)) G.puddles.push({ x: e.x, y: e.y, r: 14, t: 2.5, max: 2.5, kind: 'soy', col: LOBS.soy.col, dot: 0, tick: 0 }); }
+      if (pr.trail && (e.trT = (e.trT || 0) - dt) <= 0) { e.trT = 1.2; if (!Nav.blocked(e.x, e.y, 2, false)) { const tk = typeof pr.trail === 'string' ? pr.trail : 'soy'; G.puddles.push({ x: e.x, y: e.y, r: 14, t: 2.5, max: 2.5, kind: tk, col: LOBS[tk].col, dot: 0, tick: 0 }); } }
       if (e.cd <= 0 && dP < e.d.range && Nav.los(e.x, e.y - 8, p.x, p.y - 8)) { e.state = 'windup'; e.t = e.d.windup; }
     },
     /* Assassin (Eel Assassin / Spice Enforcer, elite): marks the courier's spot (visible ring), blinks next to it
@@ -608,8 +620,9 @@ export const Game = (() => {
       } else if (e.state === 'windup') {
         e.t -= dt;
         if (e.t <= 0) {
-          if (meleeHit(e, e.lx, e.ly, 24)) hurtPlayer(e.d.dmg, { kx: (p.x - e.x) / (dP || 1), ky: (p.y - e.y) / (dP || 1), kf: 150 });
-          Fx.ring(e.lx, e.ly, '#ffb347', 26, 0.3); Fx.burst(e.lx, e.ly, '#c9b48e', 8, 80, 2); Audio.play('slam'); Fx.shake(2);
+          const br = (e.d.prof && e.d.prof.r) || 24; // Phase 07 bruisers: per-enemy swing radius
+          if (meleeHit(e, e.lx, e.ly, br)) hurtPlayer(e.d.dmg, { kx: (p.x - e.x) / (dP || 1), ky: (p.y - e.y) / (dP || 1), kf: 150 });
+          Fx.ring(e.lx, e.ly, '#ffb347', br + 2, 0.3); Fx.burst(e.lx, e.ly, '#c9b48e', 8, 80, 2); Audio.play('slam'); Fx.shake(2);
           e.state = 'recover'; e.t = 0.9; e.vuln = 0.9; e.cd = e.d.cd;
         }
       } else if (e.state === 'recover') { e.t -= dt; if (e.t <= 0) e.state = 'chase'; }
@@ -698,6 +711,7 @@ export const Game = (() => {
         if (e.t <= 0) {
           const f = Nav.flowDir(G.world.dropField, p.x, p.y) || { x: 0, y: -1 };
           const pts = [[p.x, p.y], [p.x + p.vx * 0.7 + f.x * 30, p.y + p.vy * 0.7 + f.y * 30], [p.x + G.run.rng.range(-60, 60), p.y + G.run.rng.range(-50, 20)]];
+          if (e.d.prof && e.d.prof.zones > 3) pts.push([p.x + G.run.rng.range(-70, 70), p.y + G.run.rng.range(-70, 0)]); // Oven Brute: 4th zone
           for (const [x, y] of pts) { if (Nav.blocked(x, y, 4, false)) continue; G.zones.push({ x, y, r: 26, t: 0, warn: 1.0, act: 0.7, hit: false, src: e, kind: (e.d.prof && e.d.prof.zone) || 'steam' }); }
           e.state = 'chase'; e.cd = e.d.cd;
         }
@@ -733,7 +747,7 @@ export const Game = (() => {
         if (Math.random() < dt * 40) Fx.steam(z.x, z.y, 1, z.r * 1.4);
         if (!z.snd) { z.snd = true; Audio.play('steam', 0.15); }
       }
-      if (z.t > z.warn + z.act) G.zones.splice(i, 1);
+      if (z.t > z.warn + z.act) { const L = LOBS[z.kind]; if (L && !Nav.blocked(z.x, z.y, 2, false)) G.puddles.push({ x: z.x, y: z.y, r: L.r, t: L.dur, max: L.dur, kind: z.kind, col: L.col, dot: L.dot || 0, tick: 0 }); G.zones.splice(i, 1); } // caramel / spore zones linger as puddles
     }
     // latte lobs & puddles
     for (let i = G.lobs.length - 1; i >= 0; i--) {

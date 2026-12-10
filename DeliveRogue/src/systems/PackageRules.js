@@ -72,6 +72,7 @@ export const PackageRules = {
     for (const j of G.jets) if (j.ph === 'active' && Math.abs(j.y - p.y) < 40 && p.x > j.x0 - 30 && p.x < j.x1 + 30) return true;
     for (const g of G.grates) if (g.ph === 'active' && near(g.x, g.y, 48)) return true;
     for (const z of G.zones) if (z.t > z.warn && near(z.x, z.y, z.r + 30)) return true;
+    if (p.floorHaz === 'hot') return true; // PIZ oven floor acts as a heat source (Phase 07)
     return false;
   },
   /** HUD meter for the special rule (null when the package has none). */

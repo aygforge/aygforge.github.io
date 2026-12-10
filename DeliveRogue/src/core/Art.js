@@ -1,6 +1,7 @@
 // core/Art.js — migrated verbatim from DeliveRogue.html (Phase 01 Core Migration).
 import { drawGlyph } from './SkillGlyphs.js';
 import { registerExt } from './ArtEnemiesExt.js';
+import { registerExt2 } from './ArtEnemiesExt2.js';
 import { DISTRICTS } from '../data/districts.js';
 import { COLS, TAU, TILE, VIEW_W } from './util.js';
 import { COSMETICS } from '../data/cosmetics.js';
@@ -275,6 +276,7 @@ export const Art = (() => {
     g.fillStyle = 'rgba(255,255,255,.55)'; ell(g, 17.5, 1 + b - (f % 2), 2.5, 2); g.fill(); ell(g, 28.5, 0 + b - ((f + 1) % 2), 2.5, 2); g.fill();
   };
   registerExt(E, { rr, fs, ell, dot, line, shadow, OUT }); // Episodes 2–4 sprites (core/ArtEnemiesExt.js)
+  registerExt2(E, { rr, fs, ell, dot, line, shadow, OUT }); // Episodes 5–7 sprites (core/ArtEnemiesExt2.js, Phase 07)
   /* Latte Art Dragon (boss, 84×78): latte cup body with foam wings, caramel dragon head, latte-art heart. */
   E.LD = (g, f, v) => {
     const fl = [0, 2, 3, 2][f % 4], rage = v === 'p3' ? 2 : v === 'p2' ? 1 : 0;
@@ -454,11 +456,24 @@ export const Art = (() => {
         if (D.theme.floor === 'checker' && (c + r) % 2 === 0) { g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(x, y, TILE, TILE); }
         else if (D.theme.floor === 'tatami') { g.strokeStyle = 'rgba(30,60,40,.18)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1); if ((c + r) % 3 === 0) { g.fillStyle = 'rgba(255,250,220,.08)'; g.fillRect(x, y, TILE, TILE / 2); } }
         else if (D.theme.floor === 'mosaic' && (c * 7 + r * 3) % 5 === 0) { g.fillStyle = 'rgba(255,220,150,.16)'; g.beginPath(); g.moveTo(x + 12, y + 3); g.lineTo(x + 21, y + 12); g.lineTo(x + 12, y + 21); g.lineTo(x + 3, y + 12); g.fill(); }
+        // Phase 07 floors: candy stripes (DES), oven brick (PIZ), greenhouse planks (VEG)
+        else if (D.theme.floor === 'candy') { g.save(); g.beginPath(); g.rect(x, y, TILE, TILE); g.clip(); g.fillStyle = (c + r) % 2 ? 'rgba(255,255,255,.12)' : 'rgba(255,190,225,.12)'; for (let i = -TILE; i < TILE; i += 8) { g.beginPath(); g.moveTo(x + i, y + TILE); g.lineTo(x + i + 4, y + TILE); g.lineTo(x + i + 4 + TILE, y); g.lineTo(x + i + TILE, y); g.fill(); } g.restore(); if (tileHash(c, r, 21) < 0.08) { const hx = tileHash(c, r, 22); dot(g, x + 6 + hx * 12, y + 8, 1.4, ['#ff6fa8', '#7fd0ff', '#ffe16a'][Math.floor(hx * 3)]); } }
+        else if (D.theme.floor === 'brick') { g.strokeStyle = 'rgba(60,20,8,.22)'; g.lineWidth = 1; const off = r % 2 ? 6 : 0; g.beginPath(); g.moveTo(x, y + 12.5); g.lineTo(x + TILE, y + 12.5); g.moveTo(x + off + 0.5, y); g.lineTo(x + off + 0.5, y + 12); g.moveTo(x + ((off + 12) % TILE) + 0.5, y + 12); g.lineTo(x + ((off + 12) % TILE) + 0.5, y + TILE); g.stroke(); if (tileHash(c, r, 23) < 0.1) { g.fillStyle = 'rgba(255,240,200,.14)'; ell(g, x + 12, y + 12, 3, 2); g.fill(); } }
+        else if (D.theme.floor === 'planks') { g.fillStyle = 'rgba(40,30,10,.16)'; g.fillRect(x, y + 7, TILE, 1); g.fillRect(x, y + 15, TILE, 1); g.fillRect(x + ((c * 5 + r * 3) % 4) * 6, y, 1, 7); if (tileHash(c, r, 24) < 0.09) { g.fillStyle = 'rgba(120,200,90,.5)'; ell(g, x + 9, y + 11, 3.2, 1.6); g.fill(); ell(g, x + 13, y + 10, 2.4, 1.3); g.fill(); } }
+      } else if (t === TT.SPILL && D.theme.spillMode && D.theme.spillMode !== 'slick') {
+        const hh = tileHash(c, r, 25), md = D.theme.spillMode;
+        g.fillStyle = `rgba(${D.theme.spill},.55)`; g.fillRect(x + 1, y + 1, TILE - 2, TILE - 2); // keep the hazard's own colour above the district hue pass
+        if (md === 'sticky') { g.strokeStyle = 'rgba(255,214,150,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 3, y + 6 + hh * 6); g.quadraticCurveTo(x + 12, y + 2 + hh * 10, x + 21, y + 9 + hh * 4); g.stroke(); g.fillStyle = 'rgba(255,245,225,.45)'; ell(g, x + 6 + hh * 10, y + 15, 2.6, 1.2); g.fill(); }
+        else if (md === 'hot') { g.fillStyle = 'rgba(255,120,30,.28)'; g.fillRect(x + 1, y + 1, TILE - 2, TILE - 2); g.fillStyle = 'rgba(255,236,150,.75)'; dot(g, x + 5 + hh * 14, y + 6 + hh * 10, 1.8); dot(g, x + 16 - hh * 8, y + 16, 1.3); }
+        else if (md === 'mud') { g.fillStyle = 'rgba(40,24,8,.35)'; dot(g, x + 6 + hh * 12, y + 8, 2.2); dot(g, x + 15, y + 15 - hh * 6, 1.6); if (hh > 0.6) { g.fillStyle = 'rgba(110,190,80,.6)'; ell(g, x + 12, y + 18, 2.6, 1.2); g.fill(); } }
       } else if (t === TT.MACHINE && tileHash(c, r, 11) < 0.55) {
         const cx = x + 12, cy = y + 6;
         if (world.ch.ep === 'BRG') { rr(g, cx - 8, cy - 3, 16, 7, 2); fs(g, '#f2c14e', '#3a2414', 0.8); g.fillStyle = '#9aa3ad'; g.fillRect(cx - 9, cy - 5, 18, 2); }
         else if (world.ch.ep === 'SUS') { ell(g, cx, cy, 8, 3.5); fs(g, '#f4f1ea', '#3a2414', 0.8); ell(g, cx - 2, cy - 1, 2.5, 1.6); fs(g, '#ff8a6a', null); ell(g, cx + 3, cy - 1, 2.5, 1.6); fs(g, '#fffdf4', null); }
         else if (world.ch.ep === 'DON') { rr(g, cx - 2, cy - 9, 4, 14, 1); fs(g, '#9aa3ad'); ell(g, cx, cy - 2, 5, 6); fs(g, '#c0703a', '#3a2414', 0.8); }
+        else if (world.ch.ep === 'DES') { rr(g, cx - 7, cy - 3, 14, 7, 2); fs(g, '#f6d7e4', '#3a2414', 0.8); ell(g, cx, cy - 5, 6, 3.5); fs(g, '#ff8fbf', '#3a2414', 0.8); dot(g, cx, cy - 9, 1.8, '#e2324a'); }
+        else if (world.ch.ep === 'PIZ') { ell(g, cx, cy, 9, 4.5); fs(g, '#e8b04a', '#3a2414', 0.8); dot(g, cx - 3, cy - 1, 1.6, '#c0392b'); dot(g, cx + 3, cy, 1.6, '#c0392b'); dot(g, cx, cy + 2, 1.2, '#3a5a2a'); }
+        else if (world.ch.ep === 'VEG') { rr(g, cx - 5, cy - 1, 10, 7, 1.5); fs(g, '#a0613a', '#3a2414', 0.8); ell(g, cx - 3, cy - 4, 3.5, 4); fs(g, '#5fbf4a', '#2a4a1a', 0.7); ell(g, cx + 3, cy - 5, 3, 4.5); fs(g, '#7fd35a', '#2a4a1a', 0.7); }
       }
     }
   }
@@ -577,7 +592,7 @@ export const Art = (() => {
         if (h > 0.5) { rr(g, x + 13, y + 12, 5, 4, 1); fs(g, '#e9c46a', OUT, 0.5); }
       } else if (t === TT.BOX) {
         if (h < 0.5) { rr(g, x + 2, y + 1, 20, 20, 2); fs(g, '#b98552'); g.fillStyle = '#8a5a2e'; g.fillRect(x + 3, y + 7, 18, 1.2); g.fillRect(x + 3, y + 14, 18, 1.2); line(g, x + 3, y + 2, x + 21, y + 20, '#8a5a2e', 1.2); g.fillStyle = '#7a4a2c'; g.fillRect(x + 2, y + 18, 20, 4); }
-        else { ell(g, x + 12, y + 13, 10, 9.5); fs(g, '#c9a878'); g.fillStyle = '#8a6a44'; g.font = 'bold 6px sans-serif'; g.textAlign = 'center'; g.fillText(({ BRG: 'SOS', SUS: 'PİRİNÇ', DON: 'UN' }[world.ch.ep] || 'KAHVE'), x + 12, y + 14); ell(g, x + 12, y + 4.5, 4, 2.4); fs(g, '#b3925f'); }
+        else { ell(g, x + 12, y + 13, 10, 9.5); fs(g, '#c9a878'); g.fillStyle = '#8a6a44'; g.font = 'bold 6px sans-serif'; g.textAlign = 'center'; g.fillText(({ BRG: 'SOS', SUS: 'PİRİNÇ', DON: 'UN', DES: 'ŞEKER', PIZ: 'UN', VEG: 'TOHUM' }[world.ch.ep] || 'KAHVE'), x + 12, y + 14); ell(g, x + 12, y + 4.5, 4, 2.4); fs(g, '#b3925f'); }
       } else if (t === TT.PLANT) {
         ell(g, x + 12, y + 20, 8, 3); fs(g, 'rgba(0,0,0,.25)', null);
         rr(g, x + 6, y + 11, 12, 10, 2); fs(g, '#c0643a'); g.fillStyle = '#9a4a28'; g.fillRect(x + 6.5, y + 11.5, 11, 2.5);

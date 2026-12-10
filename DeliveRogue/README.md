@@ -2,7 +2,8 @@
 
 Portrait mobile action roguelite — HTML5 Canvas, ES modules, Vite. **AYG FORGE**
 
-Current state: **Phase 06 — Episode Expansion I** (MegaBoyBurger, Asabi Sushi, Dönerse Senindir; on top of Phases 01–05).
+Current state: **Phase 07 — Episode Expansion II** (Çok Şeker Patisserie, Ekşimaya, Fazla Yeşil — 84 chapters, 7 districts;
+on top of Phase 06 Episode Expansion I and Phases 01–05).
 Coffee District gameplay (12 chapters) is unchanged; the UI is now 8 independent scenes with a persistent
 TopBar / NavigationBar, transitions and a premium cartoon art direction. See `docs/MIGRATION.md` (Phase 01)
 and `docs/SCENES.md` (Phase 02).
@@ -17,6 +18,8 @@ npm test             # unit tests (node --test) against the real runtime modules
 npm run test:smoke   # real-browser smoke test (Playwright + Chromium) against dist/
 npm run test:skills  # engine-driven runtime check of all 60 skills + 20 evolutions (debug build)
 npm run test:coffee  # Coffee C1–C12 playability sweep, boss arena, 12 package rules, Mystery, multi-drop
+npm run test:campaign   # BRG / SUS / DON sweep, bosses, district unlock (Phase 06)
+npm run test:campaign2  # DES / PIZ / VEG sweep, bosses, floor hazards, district unlock (Phase 07)
 npm run test:save    # garage 8×20 + skins via UI, save A/B recovery, migration, storage failure, no duplicate reward
 node tests/smoke/baseline.mjs reference/DeliveRogue.html > a.json && node tests/smoke/baseline.mjs dist > b.json && cmp a.json b.json
 ```

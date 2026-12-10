@@ -93,7 +93,7 @@ export const Render = (() => {
     }
     for (const z of G.zones) {
       if (z.t < z.warn) continue; const k = (z.t - z.warn) / z.act, fade = 1 - k * 0.7;
-      list.push({ y: z.y + 6, draw: () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 3; ctx.fillStyle = `rgba(${z.kind === 'oil' ? '255,190,80' : TH.zone},${0.45 * fade})`; ctx.beginPath(); ctx.arc(z.x + Math.cos(a) * 12, z.y - 8 + Math.sin(a) * 8 - k * 10, 14, 0, TAU); ctx.fill(); } } });
+      list.push({ y: z.y + 6, draw: () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 3; ctx.fillStyle = `rgba(${({ oil: '255,190,80', oven: '255,120,40', caramel: '214,150,70', spore: '160,210,70' })[z.kind] || TH.zone},${0.45 * fade})`; ctx.beginPath(); ctx.arc(z.x + Math.cos(a) * 12, z.y - 8 + Math.sin(a) * 8 - k * 10, 14, 0, TAU); ctx.fill(); } } });
     }
   }
   function drawStations(t) {
@@ -171,6 +171,12 @@ export const Render = (() => {
     } else if (ty === 'chase') {
       const m = k.marks[0]; ctx.fillStyle = `rgba(214,120,50,${k.stage === 'active' ? 0.35 : 0.12 + warnK * 0.2})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, TAU); ctx.fill();
       for (let i = 0; i < 3; i++) { ctx.strokeStyle = 'rgba(255,200,120,.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * (0.4 + i * 0.3), t * 9 + i * 2, t * 9 + i * 2 + 3.5); ctx.stroke(); }
+    } else if (ty === 'disc') { // Phase 07 pizza discs: warn = launch lines, active = spinning discs
+      if (k.stage === 'warn') for (const an of k.dirs) { ctx.strokeStyle = `rgba(255,140,60,${0.3 + warnK * 0.6})`; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.moveTo(e.x, e.y - 10); ctx.lineTo(e.x + Math.cos(an) * 150 * warnK, e.y - 10 + Math.sin(an) * 150 * warnK); ctx.stroke(); ctx.setLineDash([]); }
+      else if (k.discs) for (const d of k.discs) { ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(t * 14); ctx.fillStyle = '#e8b04a'; ctx.beginPath(); ctx.arc(0, 0, a.r, 0, TAU); ctx.fill(); ctx.fillStyle = '#d24a2a'; ctx.beginPath(); ctx.arc(0, 0, a.r - 3, 0, TAU); ctx.fill(); ctx.fillStyle = '#f6d36b'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * 1.6) * a.r * 0.5, Math.sin(i * 1.6) * a.r * 0.5, 2.2, 0, TAU); ctx.fill(); } ctx.strokeStyle = '#7a3a14'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-a.r, 0); ctx.lineTo(a.r, 0); ctx.moveTo(0, -a.r); ctx.lineTo(0, a.r); ctx.stroke(); ctx.restore(); }
+    } else if (ty === 'lines' && k.stage === 'warn') { // Phase 07 vine columns
+      const A = G.world.arena;
+      for (const m of k.marks) { ctx.fillStyle = `rgba(90,190,70,${0.12 + warnK * 0.3})`; ctx.fillRect(m.x - m.w / 2, A.top, m.w, A.bottom - A.top); ctx.strokeStyle = 'rgba(160,255,120,.85)'; ctx.lineWidth = 2; ctx.strokeRect(m.x - m.w / 2, A.top, m.w, A.bottom - A.top); }
     } else if (ty === 'summon' && k.stage === 'warn') ring(e.x, e.y - 30, 56, `rgba(255,250,242,${0.4 + 0.4 * Math.sin(t * 20)})`);
   }
   function drawCheckGate(t) {

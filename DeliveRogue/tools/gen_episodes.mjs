@@ -1,4 +1,4 @@
-// tools/gen_episodes.mjs — deterministic data generator for Episodes 2–4 (Phase 06). Run: node tools/gen_episodes.mjs
+// tools/gen_episodes.mjs — deterministic data generator for Episodes 2–7 (Phase 06 + Phase 07). Run: node tools/gen_episodes.mjs
 // Inputs: reference/manifests/gdevelop_chapter_manifest.json (BRG / SUS source manifests from DR2(21).json),
 // canonical rosters (src/data/enemies_ext.js), segment library (src/data/segments.js).
 // Output: src/data/chapters_ext.js — explicit, reviewable chapter data (layouts written out, no runtime generation).
@@ -11,6 +11,8 @@
 //               Manifest enemy names (PattyPunk, RushRider, SushiScout, RiceRunner) are not canonical; the canonical
 //               roster from DeliveRogue_Enemy_Listesi.json is used instead.
 //   DON       — no source manifest exists: every DON chapter is NEW DESIGN (labelled `new_design`).
+//   DES / PIZ / VEG (Phase 07) — no source manifest exists either: NEW DESIGN plans below (master-prompt chapter type
+//               pattern §12 + package themes DES Frozen/Fragile, PIZ XL/Hot, VEG Lightweight/Premium).
 import fs from 'node:fs';
 import { MapBuilder } from '../src/systems/MapBuilder.js';
 import { ENEMY_EXT } from '../src/data/enemies_ext.js';
@@ -18,13 +20,15 @@ import { RNG, hashStr } from '../src/core/util.js';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../reference/manifests/gdevelop_chapter_manifest.json', import.meta.url)));
 const LADDER = [6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 30];
-const EP_OFF = { BRG: 1, SUS: 2, DON: 3 }, EP_IDX = { BRG: 1, SUS: 2, DON: 3 };
+const EP_OFF = { BRG: 1, SUS: 2, DON: 3, DES: 4, PIZ: 5, VEG: 6 }, EP_IDX = { BRG: 1, SUS: 2, DON: 3, DES: 4, PIZ: 5, VEG: 6 };
 const MIDS = [6, 7, 9, 9, 11, 11, 10, 10, 13, 12, 12, 13]; // mid segments per chapter (Coffee-like growth)
 const DIFF = [1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5];
 const COF_STEAM = [[2.2, 0.8, 1.0], [2.2, 0.8, 1.0], [2.6, 0.8, 1.0], [2.0, 0.75, 1.1], [1.9, 0.7, 1.1], [1.8, 0.7, 1.1], [1.7, 0.7, 1.1], [1.7, 0.7, 1.1], [1.4, 0.7, 1.1], [1.6, 0.7, 1.1], [1.5, 0.7, 1.1], [1.4, 0.7, 1.15]];
-const DISTRICT_SEGS = { BRG: ['FRYER_LINE', 'DRIVE_THRU', 'SAUCE_LANE', 'GRILL_HALL'], SUS: ['CONVEYOR', 'WET_FLOOR', 'KNIFE_RAIL', 'BAMBOO'], DON: ['SPIT_ROW', 'OIL_LANE', 'GRILL_PIT', 'BAZAAR'] };
+const DISTRICT_SEGS = { BRG: ['FRYER_LINE', 'DRIVE_THRU', 'SAUCE_LANE', 'GRILL_HALL'], SUS: ['CONVEYOR', 'WET_FLOOR', 'KNIFE_RAIL', 'BAMBOO'], DON: ['SPIT_ROW', 'OIL_LANE', 'GRILL_PIT', 'BAZAAR'],
+  DES: ['CAKE_COUNTER', 'CARAMEL_FLOW', 'DISPLAY_CASE', 'PROOF_ROOM'], PIZ: ['OVEN_ROW', 'CHEESE_LANE', 'DOUGH_TABLES', 'LOADING_BAY'], VEG: ['GREENHOUSE', 'MUD_BEDS', 'SPRINKLERS', 'COMPOST'] };
 const SHARED_COMBAT = ['HALL', 'ZIG', 'ZIG2', 'NARROW', 'STORAGE', 'REGISTER', 'BAR', 'GRATES', 'CARTS', 'SPILL', 'STEAM1', 'STEAM2', 'TUNNEL', 'TUNNEL2', 'MUGS', 'PIPES'];
-const HAZARD_SEGS = { BRG: ['FRYER_LINE', 'SAUCE_LANE', 'STEAM2', 'GRATES'], SUS: ['WET_FLOOR', 'KNIFE_RAIL', 'SPILL_WIDE', 'TUNNEL'], DON: ['SPIT_ROW', 'OIL_LANE', 'GRILL_PIT', 'STEAM1'] };
+const HAZARD_SEGS = { BRG: ['FRYER_LINE', 'SAUCE_LANE', 'STEAM2', 'GRATES'], SUS: ['WET_FLOOR', 'KNIFE_RAIL', 'SPILL_WIDE', 'TUNNEL'], DON: ['SPIT_ROW', 'OIL_LANE', 'GRILL_PIT', 'STEAM1'],
+  DES: ['CARAMEL_FLOW', 'PROOF_ROOM', 'SPILL', 'STEAM2'], PIZ: ['OVEN_ROW', 'CHEESE_LANE', 'GRATES', 'STEAM1'], VEG: ['MUD_BEDS', 'SPRINKLERS', 'COMPOST', 'SPILL_WIDE'] };
 const FILLERS = ['SAFE', 'SERP', 'SERP2', 'KITCHEN', 'QUEUE', 'HALL_EASY'];
 const THEME_PKG = { BRG: { 4: 'XL_ORDER', 7: 'FIZZY_ORDER', 10: 'XL_ORDER' }, SUS: { 4: 'VIP_ORDER', 7: 'VIP_ORDER', 10: 'VIP_ORDER' } };
 const DON_PLAN = [
@@ -33,6 +37,21 @@ const DON_PLAN = [
   ['Acı Pul Biber', 'HAZARD_CORRIDOR', 'HOT_ORDER'], ['Baharat Vergisi', 'FRAGILE_RUN', 'FRAGILE_ORDER'], ['Gece Siparişi', 'MULTI_DROP_ROUTE', 'HEAVY_PACKAGE'], ['Döner Hortumu', 'FINAL_RUSH', 'STANDARD_ORDER'],
 ];
 const DON_COINS = [190, 205, 220, 235, 250, 265, 280, 295, 310, 325, 340, 370];
+// Phase 07 plans (NEW DESIGN): [title, chapterType, packageType] — type pattern C1–2 STANDARD, C3 RUSH, C4 FRAGILE,
+// C5 HAZARD, C6 STANDARD, C7 MULTI, C8 RUSH, C9 HAZARD, C10 FRAGILE, C11 MULTI, C12 FINAL_RUSH (finals: no Hot/Frozen/Fizzy/Mystery/VIP).
+const NEW_PLANS = {
+  DES: [['İlk Kurabiye', 'STANDARD', 'STANDARD_ORDER'], ['Pudra Şekeri', 'STANDARD', 'FROZEN_ORDER'], ['Dondurma Koşusu', 'RUSH_DELIVERY', 'FROZEN_ORDER'], ['Kat Kat Pasta', 'FRAGILE_RUN', 'FRAGILE_ORDER'],
+    ['Karamel Bataklığı', 'HAZARD_CORRIDOR', 'STANDARD_ORDER'], ['Vitrin Gecesi', 'STANDARD', 'FRAGILE_ORDER'], ['Doğum Günü Turu', 'MULTI_DROP_ROUTE', 'FROZEN_ORDER'], ['Erime Noktası', 'RUSH_DELIVERY', 'FROZEN_ORDER'],
+    ['Şeker Fırtınası', 'HAZARD_CORRIDOR', 'FRAGILE_ORDER'], ['Düğün Pastası', 'FRAGILE_RUN', 'FRAGILE_ORDER'], ['Tatlı Kervanı', 'MULTI_DROP_ROUTE', 'FRAGILE_ORDER'], ['Kraliçenin Sofrası', 'FINAL_RUSH', 'FRAGILE_ORDER']],
+  PIZ: [['İlk Dilim', 'STANDARD', 'STANDARD_ORDER'], ['Taş Fırın', 'STANDARD', 'HOT_ORDER'], ['Sıcak Sıcak', 'RUSH_DELIVERY', 'HOT_ORDER'], ['Aile Boyu', 'FRAGILE_RUN', 'XL_ORDER'],
+    ['Erimiş Peynir', 'HAZARD_CORRIDOR', 'HOT_ORDER'], ['Hamur Atölyesi', 'STANDARD', 'XL_ORDER'], ['Maç Gecesi', 'MULTI_DROP_ROUTE', 'HOT_ORDER'], ['Otuz Dakika', 'RUSH_DELIVERY', 'HOT_ORDER'],
+    ['Fırın Ağzı', 'HAZARD_CORRIDOR', 'XL_ORDER'], ['Parti Kutusu', 'FRAGILE_RUN', 'XL_ORDER'], ['Gece Vardiyası', 'MULTI_DROP_ROUTE', 'HOT_ORDER'], ['Yanardağ Pizzası', 'FINAL_RUSH', 'XL_ORDER']],
+  VEG: [['İlk Filiz', 'STANDARD', 'STANDARD_ORDER'], ['Taze Yeşillik', 'STANDARD', 'LIGHTWEIGHT_ORDER'], ['Detoks Koşusu', 'RUSH_DELIVERY', 'LIGHTWEIGHT_ORDER'], ['Cam Kavanoz', 'FRAGILE_RUN', 'PREMIUM_ORDER'],
+    ['Çamurlu Tarla', 'HAZARD_CORRIDOR', 'LIGHTWEIGHT_ORDER'], ['Organik Pazar', 'STANDARD', 'PREMIUM_ORDER'], ['Bahçe Turu', 'MULTI_DROP_ROUTE', 'LIGHTWEIGHT_ORDER'], ['Yeşil Dalga', 'RUSH_DELIVERY', 'PREMIUM_ORDER'],
+    ['Sera Sisi', 'HAZARD_CORRIDOR', 'PREMIUM_ORDER'], ['Kombucha Şişesi', 'FRAGILE_RUN', 'PREMIUM_ORDER'], ['Hasat Günü', 'MULTI_DROP_ROUTE', 'LIGHTWEIGHT_ORDER'], ['Hidra Serası', 'FINAL_RUSH', 'PREMIUM_ORDER']],
+};
+const NEW_COINS = { DES: 400, PIZ: 450, VEG: 500 }; // base coin of C01; +15 per chapter, final +30 (continues the DON ladder)
+const BOSS_OF = { BRG: 'BRG_B_MegaboyburgerTitan', SUS: 'SUS_B_AsabiOniRoll', DON: 'DON_B_DonerTornadoTitan', DES: 'DES_B_GateauQueen', PIZ: 'PIZ_B_StardoughVolcano', VEG: 'VEG_B_GreenhouseHydra' };
 
 function chapter(ep, n) {
   const key = `${ep}_C${String(n).padStart(2, '0')}`, m = manifest[key], rng = RNG(hashStr('gen:' + key));
@@ -43,7 +62,9 @@ function chapter(ep, n) {
     if (pkg === 'STANDARD_ORDER' && THEME_PKG[ep] && THEME_PKG[ep][n]) pkg = THEME_PKG[ep][n];
     cp = n >= 4 && m.checkpoints >= 2; drops = type === 'MULTI_DROP_ROUTE' ? Math.min(3, Math.max(2, m.deliveries - 1)) : 1;
   } else {
-    [name, type, pkg] = DON_PLAN[n - 1]; coins = DON_COINS[n - 1]; source = 'new_design'; cp = n >= 4; drops = type === 'MULTI_DROP_ROUTE' ? (n >= 11 ? 3 : 2) : 1;
+    if (ep === 'DON') { [name, type, pkg] = DON_PLAN[n - 1]; coins = DON_COINS[n - 1]; }
+    else { [name, type, pkg] = NEW_PLANS[ep][n - 1]; coins = NEW_COINS[ep] + 15 * (n - 1) + (n === 12 ? 30 : 0); }
+    source = 'new_design'; cp = n >= 4; drops = type === 'MULTI_DROP_ROUTE' ? (n >= 11 ? 3 : 2) : 1;
   }
   const total = LADDER[n - 1] + EP_OFF[ep];
   const roster = ENEMY_EXT.filter(e => e.id.startsWith(ep + '_'));
@@ -63,6 +84,7 @@ function chapter(ep, n) {
   const combat = [];
   const eliteSegs = ['ARENA', 'JUGGER', 'GRILL_HALL'];
   for (let i = 0; i < combatCount; i++) combat.push(pick(combatPool));
+  if (hazardHeavy && NEW_PLANS[ep] && !combat.includes(HAZARD_SEGS[ep][0])) combat[0] = HAZARD_SEGS[ep][0]; // Phase 07: hazard chapters always show the district's own floor hazard
   if (nElite) { combat[Math.floor(combatCount * 0.45)] = pick(eliteSegs); if (nElite > 1) combat[combatCount - 1] = 'ARENA'; }
   if (n >= 8 && n % 3 !== 0) combat[Math.floor(combatCount / 2)] = pick(['SPLIT_A', 'SPLIT_B']);
   // distribute enemies: elites into E-slot segments, normals round robin weighted by slot count
@@ -81,7 +103,7 @@ function chapter(ep, n) {
   // steam cadence: Coffee curve, slightly faster in later restaurants
   const [idle, warn, active] = COF_STEAM[n - 1]; const steam = { idle: +(idle * (1 - 0.04 * EP_IDX[ep])).toFixed(2), warn, active };
   const ch = { n: EP_IDX[ep] * 12 + n, local: n, ep, id: key, name, pkg, type, timer: 0, enemies: total, picks: n <= 3 ? 1 : 2, cp, coins, diff: DIFF[n - 1], intro, steam, tut: [], layout, source, sourceTimer, sourceDeliveries };
-  if (n === 12) ch.boss = { BRG: 'BRG_B_MegaboyburgerTitan', SUS: 'SUS_B_AsabiOniRoll', DON: 'DON_B_DonerTornadoTitan' }[ep];
+  if (n === 12) ch.boss = BOSS_OF[ep];
   // timer from the real route (canonical layout): delivery path + combat allowance; rush chapters tighter
   const w = MapBuilder.build(Object.assign({}, ch, { mastery: [] }));
   const v = MapBuilder.validateWorld(w); if (!v.ok) throw new Error(key + ' invalid: ' + v.errors.join(','));
@@ -101,11 +123,12 @@ function chapter(ep, n) {
 }
 
 const out = [];
-for (const ep of ['BRG', 'SUS', 'DON']) for (let n = 1; n <= 12; n++) out.push(chapter(ep, n));
+for (const ep of ['BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG']) for (let n = 1; n <= 12; n++) out.push(chapter(ep, n));
 const header = `// data/chapters_ext.js — GENERATED by tools/gen_episodes.mjs (do not hand-edit; re-run the generator).
-// Episodes 2–4: MegaBoyBurger (BRG), Asabi Sushi (SUS), Dönerse Senindir (DON) — 36 chapters.
+// Episodes 2–7: MegaBoyBurger (BRG), Asabi Sushi (SUS), Dönerse Senindir (DON) — Phase 06; Çok Şeker Patisserie (DES),
+// Ekşimaya (PIZ), Fazla Yeşil (VEG) — Phase 07. 72 chapters.
 // source: 'gdevelop_manifest' = title / type / package / drops / checkpoint / coins from the GDevelop manifest (BRG, SUS);
-//         'new_design'        = no source manifest existed (all DON chapters). sourceTimer / sourceDeliveries keep the
+//         'new_design'        = no source manifest existed (all DON / DES / PIZ / VEG chapters). sourceTimer / sourceDeliveries keep the
 //                               original manifest values for traceability (timers are recomputed from the real route).
 `;
 const text = header + 'export const CHAPTERS_EXT = ' + JSON.stringify(out, null, 1).replace(/\n\s+(?=[\]"\d-])/g, ' ').replace(/\[ /g, '[') + ';\n';

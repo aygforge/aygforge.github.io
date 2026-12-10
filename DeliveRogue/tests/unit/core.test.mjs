@@ -16,10 +16,10 @@ import { ENEMY_CATALOG } from '../../src/data/enemyCatalog.js';
 import { MapBuilder } from '../../src/systems/MapBuilder.js';
 import { chapterKey } from '../../src/data/ids.js';
 
-test('data authority validates (catalog 100, 48 campaign chapters, maps reachable)', () => {
+test('data authority validates (catalog 100, 84 campaign chapters, maps reachable)', () => {
   const r = validateData({ maps: true });
   assert.deepEqual(r.errors, []);
-  assert.equal(r.info.maps.length, 48);
+  assert.equal(r.info.maps.length, 84);
   for (const m of r.info.maps) assert.equal(m.pickupDist, 48, m.id + ' pickup-start standard ~48 world px');
 });
 

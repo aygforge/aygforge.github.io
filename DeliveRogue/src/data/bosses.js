@@ -7,10 +7,12 @@
 //   summon – helper wave (cap / perSummon)             slam   – ground pound radius around the boss
 //   ring   – spinning ring (inner/outer radius), ticks wave   – full-width bands with one safe gap each
 //   dash   – telegraphed charge to the courier's spot  chase  – moving vortex that follows the courier
+//   disc   – bouncing projectiles (Phase 07)            lines  – vertical strike columns, one on the courier (Phase 07)
 // `pud` leaves a persistent floor zone (shared puddle system: slows; `dot` burns) after the hit.
 // `time` = boss arena timer for that boss (default CONFIG.bossArenaTime = 90 s, Coffee).
 // Pool entries ending in a digit repeat that attack N times (e.g. 'steam3').
-// Coffee boss = Phase 04 values, unchanged. BRG / SUS / DON bosses = NEW DESIGN (Phase 06).
+// Coffee boss = Phase 04 values, unchanged. BRG / SUS / DON bosses = NEW DESIGN (Phase 06); DES / PIZ / VEG = NEW DESIGN
+// (Phase 07) built on the master-prompt attack lists (Gateau Queen / Stardough Volcano / Greenhouse Hydra).
 export const BOSSES = {
   COF_B_LatteArtDragon: {
     id: 'COF_B_LatteArtDragon', episode: 'COF', hp: 1400, half: 24, w: 84, h: 78, phases: [1, 0.7, 0.3], icon: '🐉',
@@ -56,7 +58,7 @@ export const BOSSES = {
     cadence: [1.0, 0.85, 0.72],
   },
   DON_B_DonerTornadoTitan: {
-    id: 'DON_B_DonerTornadoTitan', episode: 'DON', hp: 1550, time: 105, half: 26, w: 86, h: 88, phases: [1, 0.7, 0.3], icon: '🥙',
+    id: 'DON_B_DonerTornadoTitan', episode: 'DON', hp: 1550, time: 110, half: 26, w: 86, h: 88, phases: [1, 0.7, 0.3], icon: '🥙',
     helper: { short: 'PIT', cap: 5, perSummon: 2 },
     attacks: {
       tornado: { type: 'chase', warn: 0.8, active: 3.0, recover: 0.8, r: 30, speed: 70, dmg: 8, pkg: 5, tick: 0.5 },
@@ -67,6 +69,50 @@ export const BOSSES = {
     },
     pools: [['tornado', 'oil', 'spice'], ['tornado+oil', 'spin', 'summon', 'spice'], ['tornado+spin', 'spice+oil', 'oil3', 'summon']],
     counts: { oil: [2, 3, 4], spice: [5, 7, 9] },
+    cadence: [1.0, 0.85, 0.7],
+  },
+  // Gateau Queen: Sugar Bomb, Caramel Trap, Royal Guard; advanced phase = bombardment + Candy Gremlin guards
+  DES_B_GateauQueen: {
+    id: 'DES_B_GateauQueen', episode: 'DES', hp: 1600, time: 114, half: 25, w: 84, h: 90, phases: [1, 0.7, 0.3], icon: '🎂',
+    helper: { short: 'CGR', cap: 5, perSummon: 2, hpMul: 0.6 },
+    attacks: {
+      bomb:    { type: 'rain', warn: 1.1, active: 0.2, recover: 0.6, r: 22, dmg: 11, pkg: 5, col: '#ff8fbf' },
+      caramel: { type: 'circles', warn: 0.9, active: 0.3, recover: 0.6, r: 26, dmg: 8, pkg: 4, pud: { r: 30, dur: 6, col: 'rgba(200,138,58,.9)' } },
+      guard:   { type: 'summon', warn: 0.8, active: 0.1, recover: 0.6 },
+      twirl:   { type: 'ring', warn: 0.85, active: 1.4, recover: 0.8, r0: 55, r1: 112, dmg: 10, pkg: 6, tick: 0.4 },
+    },
+    pools: [['bomb', 'caramel', 'bomb+caramel'], ['bomb2', 'caramel', 'guard', 'twirl'], ['bomb3', 'caramel+bomb2', 'guard+twirl', 'caramel3']],
+    counts: { bomb: [7, 9, 12], caramel: [2, 3, 4] },
+    cadence: [1.0, 0.85, 0.72],
+  },
+  // Stardough Volcano: Dough Eruption, Oven Flame, Pizza Disc; advanced phase = chain eruption
+  PIZ_B_StardoughVolcano: {
+    id: 'PIZ_B_StardoughVolcano', episode: 'PIZ', hp: 1650, time: 118, half: 27, w: 90, h: 86, phases: [1, 0.7, 0.3], icon: '🌋',
+    helper: { short: 'OLV', cap: 4, perSummon: 2, hpMul: 0.6 },
+    attacks: {
+      erupt:  { type: 'circles', warn: 0.95, active: 0.3, recover: 0.6, r: 28, dmg: 11, pkg: 6, col: '#f2c14e', pud: { r: 26, dur: 3.5, col: 'rgba(255,140,50,.85)', dot: 3 } },
+      flame:  { type: 'sweep', warn: 0.85, active: 1.5, recover: 0.9, range: 240, half: 0.3, dmg: 11, pkg: 7, arc: 1.1, tick: 0.4 },
+      disc:   { type: 'disc', warn: 0.85, active: 2.6, recover: 0.7, r: 13, speed: 190, bounces: 3, spread: 0.55, dmg: 12, pkg: 6 },
+      blast:  { type: 'slam', warn: 1.0, active: 0.3, recover: 0.9, r: 96, dmg: 14, pkg: 9 },
+      summon: { type: 'summon', warn: 0.8, active: 0.1, recover: 0.6 },
+    },
+    pools: [['erupt', 'flame', 'disc'], ['erupt2', 'disc+flame', 'summon', 'blast'], ['erupt3', 'blast+erupt2', 'disc+erupt', 'flame+disc']],
+    counts: { erupt: [3, 4, 5], disc: [2, 3, 4] },
+    cadence: [1.0, 0.85, 0.7],
+  },
+  // Greenhouse Hydra: Vine Strike, Toxic Seed, Root Trap; advanced phase = multi-head attacks (stacked combos)
+  VEG_B_GreenhouseHydra: {
+    id: 'VEG_B_GreenhouseHydra', episode: 'VEG', hp: 1700, time: 122, half: 27, w: 92, h: 90, phases: [1, 0.7, 0.3], icon: '🌿',
+    helper: { short: 'SSP', cap: 4, perSummon: 2, hpMul: 0.5 },
+    attacks: {
+      vine:   { type: 'lines', warn: 1.0, active: 0.3, recover: 0.6, w: 30, dmg: 12, pkg: 6, col: '#5fbf4a' },
+      seed:   { type: 'rain', warn: 1.1, active: 0.2, recover: 0.6, r: 20, dmg: 7, pkg: 3, col: '#9bd34a', pud: { r: 22, dur: 3.5, col: 'rgba(150,200,60,.85)', dot: 2 } },
+      root:   { type: 'circles', warn: 0.9, active: 0.3, recover: 0.7, r: 24, dmg: 9, pkg: 4, col: '#8a5a2a', pud: { r: 30, dur: 5, col: 'rgba(110,80,40,.9)' } },
+      heads:  { type: 'cone', warn: 0.9, active: 0.5, recover: 0.8, range: 230, half: 0.4, dmg: 12, pkg: 7 },
+      summon: { type: 'summon', warn: 0.8, active: 0.1, recover: 0.6 },
+    },
+    pools: [['vine', 'seed', 'root'], ['vine2', 'seed+root', 'summon', 'heads'], ['vine+heads', 'seed+vine2', 'root3', 'heads+vine+seed']],
+    counts: { vine: [2, 3, 4], seed: [5, 7, 9], root: [2, 3, 3] },
     cadence: [1.0, 0.85, 0.7],
   },
 };

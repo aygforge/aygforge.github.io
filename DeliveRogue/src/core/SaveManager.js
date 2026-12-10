@@ -34,13 +34,13 @@ export const Save = (() => {
     return {
       v: SAVE_VERSION, level: 1, xp: 0, coins: 0, garage,
       unlocked: 1, stars: Array(NCH).fill(0), bestTime: Array(NCH).fill(0), completed: Array(NCH).fill(false),
-      episodes: { coffee: false, burger: false, sushi: false, doner: false },
+      episodes: { coffee: false, burger: false, sushi: false, doner: false, dessert: false, pizza: false, veg: false },
       stats: { deliveries: 0, failures: 0, kills: 0, eliteKills: 0, pkg70: 0, fragileDone: 0, heavyDone: 0, threeStarRuns: 0, runs: 0, mastery: 0, bossKills: 0, upgrades: 0 },
       book, quests: { claimed: {} }, milestones: { unlocked: {}, claimed: {} }, mastery: {},
       cosmetics: { owned: [DEFAULT_SKIN], selected: DEFAULT_SKIN },
       settings: { master: true, music: true, sfx: true, shake: true, vibe: true, reducedMotion: false, lowGfx: false, leftHanded: false, joySize: 1, fireSize: 1, ctrlOpacity: 1 },
       tutorial: {}, settled: [], runCounter: 0,
-      bossClears: { COF: false, BRG: false, SUS: false, DON: false }, legacyFinalClear: false, mysteries: {}, mysteryAttempts: 0,
+      bossClears: { COF: false, BRG: false, SUS: false, DON: false, DES: false, PIZ: false, VEG: false }, legacyFinalClear: false, mysteries: {}, mysteryAttempts: 0,
       ledger: { grants: {}, runSeq: 0, log: [] },
       legacy: { source: null, gdevelopDetected: false, cosmetics: [], refunded: {}, migratedAt: null },
     };

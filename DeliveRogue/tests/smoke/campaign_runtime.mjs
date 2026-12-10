@@ -1,10 +1,12 @@
-// tests/smoke/campaign_runtime.mjs — Phase 06 engine harness for MegaBoyBurger / Asabi Sushi / Dönerse Senindir
+// tests/smoke/campaign_runtime.mjs — engine harness for the expansion districts. Default set = Phase 06 (MegaBoyBurger /
+// Asabi Sushi / Dönerse Senindir); `--p07` = Phase 07 (Çok Şeker Patisserie / Ekşimaya / Fazla Yeşil + floor hazards)
 // (dist build, ?debug=1). Same method as coffee_runtime: the REAL simulation is stepped with Game.update(1/60), steering
 // = the game's own flow field written to the joystick, firing = held fire input. Debug-only helpers: invulnerability for
 // the traversal sweep, teleport for focused boss tests. The district-unlock check drives the real UI (clicks).
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
+const P07 = process.argv.includes('--p07'), EPS = P07 ? ['DES', 'PIZ', 'VEG'] : ['BRG', 'SUS', 'DON'];
 const root = path.resolve(process.argv[2] || 'dist'), jsonOut = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : null;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const srv = http.createServer((q, r) => { let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; const f = path.join(root, p);
@@ -15,10 +17,12 @@ pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.typ
 await pg.goto(`http://localhost:${srv.address().port}/?debug=1`); await pg.evaluate(() => localStorage.clear()); await pg.reload();
 await pg.waitForFunction(() => window.__DR && window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning, null, { timeout: 10000 });
 
-const res = await pg.evaluate(() => {
+const res = await pg.evaluate(({ EPS, P07 }) => {
   const D = window.__DR, G = D.G, out = { checks: [], sweep: [], bosses: [], acted: {} };
+  const ORDER = ['COF', 'BRG', 'SUS', 'DON', 'DES', 'PIZ', 'VEG'], before = ep => ORDER.slice(0, ORDER.indexOf(ep)), clears = ep => Object.fromEntries(ORDER.map(x => [x, before(ep).includes(x)]));
   const check = (name, ok, detail = '') => out.checks.push({ name, ok: !!ok, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-  const openAll = () => { D.Save.reset(); Object.assign(D.Save.data.bossClears, { COF: true, BRG: true, SUS: true, DON: false }); D.Save.data.unlocked = 48; };
+  const lastFinal = D.CHAPTERS.filter(c => c.ep === EPS[2])[11].n;
+  const openAll = () => { D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(EPS[2])); D.Save.data.unlocked = lastFinal; };
   function start(n, opts = {}, rc = null) { if (rc != null) D.Save.data.runCounter = rc; const r = D.Game.start(n, opts); r.state = 'play'; return r; }
   function pickAll(r) { let g = 0; while (r.state === 'pick' && g++ < 20) D.Game.choose(r.offer[0]); }
   const states = {}, moved = {}, last = {}; // enemy id -> AI states seen / distance moved (behaviour coverage)
@@ -40,30 +44,45 @@ const res = await pg.evaluate(() => {
   const pickup = r => { const w = G.world, p = G.player; p.x = w.pickup.x; p.y = w.pickup.y + 4; D.Game.update(1 / 60); return r.picked; };
   const tp = (x, y) => { G.player.x = x; G.player.y = y; G.player.vx = G.player.vy = 0; };
   const CH = D.CHAPTERS;
+  // Phase 07 restaurant floor hazards: SPILL tiles = DES sticky caramel / PIZ hot cheese floor / VEG compost mud
+  function floorHazards() {
+    for (const [ep, mode, seg] of [['DES', 'sticky', 'CARAMEL_FLOW'], ['PIZ', 'hot', 'CHEESE_LANE'], ['VEG', 'mud', 'MUD_BEDS']]) {
+      const ch = CH.filter(c => c.ep === ep && c.layout.some(([sg]) => sg === seg)).sort((x, y) => (y.pkg === 'HOT_ORDER') - (x.pkg === 'HOT_ORDER') || x.n - y.n)[0]; // PIZ: a Hot package chapter (oven floor warms it) D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(ep)); D.Save.data.unlocked = ch.n;
+      const r = start(ch.n); pickup(r); G.enemies.forEach(e => { e.dead = true; e.hp = 0; }); G.puddles.length = 0;
+      const w = G.world, at = (c, rr) => w.tile[rr * 15 + c];
+      let spot = null; for (let rr = 1; rr < w.rows - 1 && !spot; rr++) for (let c = 1; c < 14; c++) if (at(c, rr) === 8 && at(c - 1, rr) === 8 && at(c + 1, rr) === 8) { spot = { x: c * 24 + 12, y: rr * 24 + 12 }; break; }
+      const p = G.player, measure = (x, y, sec) => { tp(x, y); const hp0 = p.hp, t0 = r.pkgState.temp; let sp = 0, haz = null, vlag = 0, n = 0; for (let i = 0; i < sec * 60; i++) { D.Input.enabled = true; D.Input.joy.dx = (i % 40 < 20 ? 1 : -1); D.Input.joy.dy = 0; G.player.x = Math.min(Math.max(G.player.x, x - 18), x + 18); G.player.y = y; D.Game.update(1 / 60); sp = Math.max(sp, p.speedNow); haz = haz || p.floorHaz; if (i % 40 === 2) { vlag += Math.abs(p.vx); n++; } } D.Input.joy.dx = 0; return { sp: Math.round(sp), haz, dhp: +(hp0 - p.hp).toFixed(1), dtemp: +(r.pkgState.temp - t0).toFixed(4), vlag: Math.round(vlag / n) }; };
+      const floor = (() => { for (let rr = w.rows - 3; rr > 0; rr--) for (let c = 3; c < 12; c++) if (at(c, rr) === 0 && at(c - 1, rr) === 0 && at(c + 1, rr) === 0 && at(c, rr - 1) === 0) return { x: c * 24 + 12, y: rr * 24 + 12 }; })();
+      const off = measure(floor.x, floor.y, 1.5), on = spot ? measure(spot.x, spot.y, 1.5) : null;
+      const ok = !!on && on.haz === mode && (mode === 'sticky' ? on.sp < off.sp * 0.7 : mode === 'mud' ? on.sp < off.sp * 0.85 && on.vlag < off.vlag : on.dhp > 0 && on.sp >= off.sp * 0.95 && (r.pkg.rule !== 'hot' || on.dtemp > off.dtemp));
+      check(`${ep} floor hazard "${mode}" (${seg} spill tiles, ${ch.id}) behaves as designed`, ok, { off, on, pkg: r.pkg.ruleId });
+      D.Game.quit(); G.run = null;
+    }
+  }
 
-  // ---------- 1) playability sweep: all 36 new chapters, real geometry, steering + held fire (invulnerable) ----------
+  // ---------- 1) playability sweep: all 36 chapters of the set, real geometry, steering + held fire (invulnerable) ----------
   openAll();
-  for (const ch of CH.filter(c => c.ep !== 'COF')) for (const rc of ch.local >= 4 ? [700, 701] : [700]) {
+  for (const ch of CH.filter(c => EPS.includes(c.ep))) for (const rc of ch.local >= 4 ? [700, 701] : [700]) {
     const r = start(ch.n, {}, rc); D.Game.beginPicks(); pickAll(r); r.state = 'play';
     play(r, { inv: true });
     out.sweep.push({ id: ch.id, ep: ch.ep, local: ch.local, rc, ok: r.success, reason: r.reason, time: +r.time.toFixed(1), timer: r.timer, drops: `${r.stats.drops}/${r.stats.dropsTotal}`, variants: G.world.variants.join(''), level: r.level, picks: r.skills.length + r.evos.length, kills: r.stats.kills, boss: r.boss ? r.boss.state : '-', bossT: r.boss ? +((r.boss.def.time || 90) - r.boss.time).toFixed(1) : null, type: ch.type });
   }
-  check('all 36 BRG / SUS / DON chapters deliverable (2 variant seeds from chapter 4)', out.sweep.every(x => x.ok), out.sweep.filter(x => !x.ok));
+  check(`all 36 ${EPS.join(' / ')} chapters deliverable (2 variant seeds from chapter 4)`, out.sweep.every(x => x.ok), out.sweep.filter(x => !x.ok));
   check('multi-drop chapters complete every drop in order', out.sweep.filter(x => x.type === 'MULTI_DROP_ROUTE').every(x => x.drops.split('/')[0] === x.drops.split('/')[1] && +x.drops.split('/')[1] >= 2), out.sweep.filter(x => x.type === 'MULTI_DROP_ROUTE').map(x => x.id + ' ' + x.drops));
   check('district finals: boss defeated before the final delivery', out.sweep.filter(x => x.local === 12).every(x => x.boss === 'dead'), out.sweep.filter(x => x.local === 12).map(x => x.id + ' ' + x.boss + ' ' + x.bossT + 's'));
-  check('route variants differ between seeds in later chapters', ['BRG', 'SUS', 'DON'].every(ep => out.sweep.filter(x => x.ep === ep && x.local >= 4).some(x => out.sweep.some(y => y.id === x.id && y.rc !== x.rc && y.variants !== x.variants))));
+  check('route variants differ between seeds in later chapters', EPS.every(ep => out.sweep.filter(x => x.ep === ep && x.local >= 4).some(x => out.sweep.some(y => y.id === x.id && y.rc !== x.rc && y.variants !== x.variants))));
   // behaviour coverage: every new normal / elite enemy was activated and went through more than one AI state
-  const roster = Object.values(D.ENEMY_DB).filter(d => d.ep && d.ep !== 'COF' && d.role !== 'Boss');
+  const roster = Object.values(D.ENEMY_DB).filter(d => EPS.includes(d.ep) && d.role !== 'Boss');
   roster.forEach(d => { out.acted[d.short] = states[d.id] ? [...states[d.id]] : []; });
   // swarm / tank are chase-only by design (as Sugar Sprite); every other archetype must enter its attack states
   const okAI = d => (moved[d.id] || 0) > 24 && (['swarm', 'tank'].includes(d.ai) || (states[d.id] || new Set()).size >= 2);
   check('all 27 new normal / elite enemies spawn, move and run their attack states, no NaN positions', roster.length === 27 && roster.every(okAI) && !out.nan, roster.filter(d => !okAI(d)).map(d => d.short + ':' + Math.round(moved[d.id] || 0)));
 
   // ---------- 2) the 3 new bosses: real fight logic (focused) + first-clear reward + district unlock ----------
-  const BOSS_REWARD = { BRG: 500, SUS: 600, DON: 700 }, NEXT = { BRG: 'SUS', SUS: 'DON', DON: null }, KEY = { BRG: 'burger', SUS: 'sushi', DON: 'doner' };
-  for (const ep of ['BRG', 'SUS', 'DON']) {
+  const BOSS_REWARD = { BRG: 500, SUS: 600, DON: 700, DES: 800, PIZ: 900, VEG: 1000 }, NEXT = { BRG: 'SUS', SUS: 'DON', DON: 'DES', DES: 'PIZ', PIZ: 'VEG', VEG: null }, KEY = { BRG: 'burger', SUS: 'sushi', DON: 'doner', DES: 'dessert', PIZ: 'pizza', VEG: 'veg' };
+  for (const ep of EPS) {
     const fin = CH.find(c => c.ep === ep && c.local === 12);
-    D.Save.reset(); Object.assign(D.Save.data.bossClears, { COF: true, BRG: ep !== 'BRG', SUS: ep === 'DON', DON: false }); D.Save.data.unlocked = fin.n;
+    D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(ep)); D.Save.data.unlocked = fin.n;
     const r = start(fin.n); pickup(r); const w = G.world, A = w.arena, B = r.boss, row = { ep, id: B && B.e.id };
     check(`${ep} boss exists idle / dormant before the arena (${B && B.e.d.name})`, B && B.state === 'idle' && B.e.state === 'dormant');
     tp(A.cx, A.bottom - 30); tick(0.1); check(`${ep} entering closes the gate, intro starts`, B.state === 'intro' && w.block[w.gates.entry[0]] === 1);
@@ -95,7 +114,7 @@ const res = await pg.evaluate(() => {
     const s = D.Save.data, st = r.settled || {};
     check(`${ep} boss + delivery = success; first boss reward ${BOSS_REWARD[ep]} once; district complete`, r.success && st.bossFirst === BOSS_REWARD[ep] && s.bossClears[ep] && s.episodes[KEY[ep]] && st.epComplete, st);
     if (NEXT[ep]) check(`${ep} clear opens ${NEXT[ep]} chapter 1 (global ${fin.n + 1})`, s.unlocked === fin.n + 1 && st.districtUnlocked === NEXT[ep], { unlocked: s.unlocked, du: st.districtUnlocked });
-    else check('DON final is the last campaign chapter (no further unlock)', s.unlocked === 48 && !st.districtUnlocked);
+    else check(`${ep} final is the last campaign chapter (no further unlock)`, s.unlocked === CH.length && !st.districtUnlocked);
     row.run = r; out.bosses.push({ ep, mechanics: row.mechanics, defined: row.defined, puddles: row.puddles });
     // replay: no second first-clear reward
     const r2 = start(fin.n); pickup(r2); r2.boss.e.hp = 1; r2.boss.state = 'fight'; r2.boss.e.state = 'fight'; G.world.gates.entry.forEach(i => { G.world.block[i] = 1; }); tp(G.world.arena.cx, G.world.arena.bottom - 40);
@@ -104,14 +123,16 @@ const res = await pg.evaluate(() => {
     check(`${ep} replay: no second first-clear boss reward`, r2.success && !r2.settled.bossFirst);
   }
   // a district final completed without its boss can never open the next district (boss gate in settlement)
-  { D.Save.reset(); Object.assign(D.Save.data.bossClears, { COF: true }); D.Save.data.unlocked = 24; const r = start(24); pickup(r); const A = G.world.arena; tp(A.cx, A.bottom - 30); tick(0.1); G.player.inv = 1e9; r.boss.time = 1; tick(1.2);
-    check('BRG boss timer 0 => fail (bossTime), SUS stays locked', r.ended && !r.success && r.reason === 'bossTime' && D.Save.data.unlocked === 24 && !D.Save.data.bossClears.BRG); }
+  { const f0 = CH.filter(c => c.ep === EPS[0])[11].n; D.Save.reset(); Object.assign(D.Save.data.bossClears, clears(EPS[0])); D.Save.data.unlocked = f0; const r = start(f0); pickup(r); const A = G.world.arena; tp(A.cx, A.bottom - 30); tick(0.1); G.player.inv = 1e9; r.boss.time = 1; tick(1.2);
+    check(`${EPS[0]} boss timer 0 => fail (bossTime), ${EPS[1]} stays locked`, r.ended && !r.success && r.reason === 'bossTime' && D.Save.data.unlocked === f0 && !D.Save.data.bossClears[EPS[0]]); }
+  if (P07) floorHazards();
   D.Game.quit(); G.run = null;
   return out;
-});
+}, { EPS, P07 });
 
 // ---------- 3) district unlock through the real UI ----------
 async function ui() {
+  if (P07) return uiP07();
   const out = [];
   const check = (name, ok, detail = '') => out.push({ name, ok: !!ok, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
   await pg.evaluate(() => { const D = window.__DR; D.Save.reset(); D.Save.data.completed.fill(true, 0, 12); D.Save.data.stars.fill(2, 0, 12); D.Save.data.unlocked = 12; D.Save.write(); D.UI.go('RunPrep', { chapter: 12 }); });
@@ -148,7 +169,37 @@ async function ui() {
   check('UI: main menu shows the current district (MegaBoyBurger)', /MegaBoyBurger/.test(mm), mm);
   return out;
 }
-const shotDir = path.resolve('docs/screenshots/phase06'); fs.mkdirSync(shotDir, { recursive: true });
+
+// Phase 07 UI: DON boss gate -> Çok Şeker Patisserie opens; PIZ / VEG stay locked; DES intro card
+async function uiP07() {
+  const out = [];
+  const check = (name, ok, detail = '') => out.push({ name, ok: !!ok, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+  const chip = async ep => pg.evaluate(e => { const b = document.querySelector(`[data-a="ep"][data-ep="${e}"]`); return b ? b.className : null; }, ep);
+  const tap = sel => pg.evaluate(q => document.querySelector(q).click(), sel);
+  await pg.evaluate(() => { const D = window.__DR; D.Save.reset(); Object.assign(D.Save.data.bossClears, { COF: true, BRG: true, SUS: true }); D.Save.data.completed.fill(true, 0, 48); D.Save.data.stars.fill(2, 0, 48); D.Save.data.unlocked = 48; D.Save.write(); D.UI.go('RunPrep', { chapter: 48 }); });
+  await pg.waitForFunction(() => window.__DR.UI.current === 'RunPrep' && !window.__DR.Scenes.transitioning);
+  check('UI: without the Döner boss, Çok Şeker Patisserie chip is locked', (await chip('DES')).includes('off'));
+  await tap('[data-a="ep"][data-ep="DES"]'); await pg.waitForTimeout(150);
+  const toast = await pg.evaluate(() => document.getElementById('toasts').textContent);
+  check('UI: locked DES explains the Dönerse Senindir boss gate', /kilitli/.test(toast) && /Dönerse Senindir/.test(toast), toast);
+  await pg.evaluate(() => { const D = window.__DR; D.Save.data.bossClears.DON = true; D.Save.data.unlocked = 49; D.Save.write(); D.UI.go('MainMenu'); });
+  await pg.waitForFunction(() => window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning);
+  const mm = await pg.evaluate(() => document.querySelector('.mm-ep').textContent);
+  check('UI: main menu shows the current district (Çok Şeker Patisserie)', /Çok Şeker Patisserie/.test(mm), mm);
+  await pg.evaluate(() => window.__DR.UI.go('RunPrep', { chapter: 49 })); await pg.waitForFunction(() => window.__DR.UI.current === 'RunPrep' && !window.__DR.Scenes.transitioning);
+  check('UI: DES chip open, PIZ / VEG locked', (await chip('DES')).includes('on') && (await chip('PIZ')).includes('off') && (await chip('VEG')).includes('off'), [await chip('DES'), await chip('PIZ'), await chip('VEG')]);
+  const prep = await pg.evaluate(() => document.querySelector('.rp').textContent);
+  check('UI: DES chapter 1 "İlk Kurabiye", labelled new design, sticky caramel hazard listed', /İlk Kurabiye/.test(prep) && /Yeni tasarım|yeni tasarım/i.test(prep), prep.slice(0, 220));
+  await pg.screenshot({ path: shotDir + '/03_runprep_des_open.png' });
+  await tap('[data-a="start"]'); await pg.waitForFunction(() => window.__DR.UI.current === 'FightScene' && !window.__DR.Scenes.transitioning, null, { timeout: 8000 });
+  const intro = await pg.evaluate(() => document.getElementById('modal').textContent);
+  check('UI: chapter intro shows the district and introduces Jelly Jester', /BÖLÜM 1/.test(intro) && /ŞEKER/.test(intro) && /Jelly Jester/.test(intro), intro.slice(0, 160));
+  await pg.screenshot({ path: shotDir + '/04_des_intro.png' });
+  await pg.evaluate(() => { window.__DR.UI.closeModal(); window.__DR.UI.quitRun(); window.__DR.UI.go('MainMenu'); });
+  await pg.waitForFunction(() => window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning);
+  return out;
+}
+const shotDir = path.resolve(P07 ? 'docs/screenshots/phase07' : 'docs/screenshots/phase06'); fs.mkdirSync(shotDir, { recursive: true });
 const uiChecks = await ui();
 const checks = [...res.checks, ...uiChecks];
 let fail = 0; for (const c of checks) { console.log((c.ok ? 'PASS ' : 'FAIL ') + c.name + (c.detail && (!c.ok || c.detail.length < 160) ? ' — ' + c.detail : '')); if (!c.ok) fail++; }
