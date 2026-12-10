@@ -32,6 +32,8 @@ import { Nav } from '../systems/Nav.js';
 import { Progression } from '../systems/Progression.js';
 import { SkillMgr } from '../systems/SkillMgr.js';
 import { RUN_XP_PER_LEVEL, xpPlan } from '../data/runxp.js';
+import { MM_BASE } from '../data/modes.js';
+import { ModeHook } from '../systems/ModeHook.js';
 
 /* ----------------------------- Game ----------------------------- */
 export const Game = (() => {
@@ -55,18 +57,25 @@ export const Game = (() => {
     if (!s.mysteries[key]) { s.mysteries[key] = { attempt: (s.mysteryAttempts = (s.mysteryAttempts || 0) + 1), rule: null }; s.mysteries[key].rule = resolveMystery(key, s.mysteries[key].attempt, ch); Save.write(); }
     return s.mysteries[key].rule;
   }
-  /** opts (debug/tests/modes): { pkg: package id override, mysteryRule, variants: false|array } */
+  /** opts (debug/tests/modes): { pkg: package id override, mysteryRule, variants: false|array }
+   *  Phase 10 mode opts (built by GameModeController): mode, mm (modifier block, data/modes.js MM_BASE), seed, nm (Nightmare
+   *  variants + boss combos), noGarage, picks (start picks), noLevelPicks, carry {skills, evos, level, xp, hpFrac},
+   *  skills (fixed skills), startAt: 'arena' (Boss Rush), ctx (mode context echoed into the run). */
   function start(n, opts = {}) {
-    const ch = CHAPTERS[n - 1], s = Save.data;
+    const ch = CHAPTERS[n - 1], s = Save.data, mode = opts.mode || 'campaign', mm = Object.assign({}, MM_BASE, opts.mm || {});
     s.runCounter++; s.stats.runs++; Save.write();
-    const seed = (hashStr(ch.id) ^ Math.imul(s.runCounter, 2654435761)) >>> 0;
+    const seed = opts.seed != null ? opts.seed >>> 0 : (hashStr(ch.id) ^ Math.imul(s.runCounter, 2654435761)) >>> 0;
     const pkgId = opts.pkg || ch.pkg, shown = pkgOf(pkgId);
-    const mRule = shown.rule === 'mystery' ? (opts.mysteryRule || mysteryFor(ch)) : null;
-    const world = opts.variants === false ? MapBuilder.build(ch) : MapBuilder.build(ch, Array.isArray(opts.variants) ? { variants: opts.variants } : { seed });
+    // modes never touch the campaign Mystery state: their rule is derived from the mode seed
+    const mRule = shown.rule === 'mystery' ? (opts.mysteryRule || (mode === 'campaign' ? mysteryFor(ch) : resolveMystery(chapterKey(mode, ch.ep, ch.local), 1 + seed % 997, ch))) : null;
+    const world = opts.variants === false ? MapBuilder.build(ch) : MapBuilder.build(ch, Array.isArray(opts.variants) ? { variants: opts.variants } : { seed, nm: !!opts.nm });
     G.world = world;
     const run = G.run = {
-      id: Date.now().toString(36) + '_' + s.runCounter, ch, n, pkg: PackageRules.effective(pkgId, mRule), mysteryRule: mRule, dropIdx: 0, configVersion: CONFIG.version, seq: s.runCounter, garage: Object.assign({}, s.garage), rng: RNG(seed), crng: RNG((seed ^ 0x9E3779B9) >>> 0), srng: RNG((seed ^ 0x85EBCA6B) >>> 0), seed, state: 'intro', paused: false,
-      time: 0, timer: ch.timer, picked: false, ended: false, success: false, reason: null, endT: 0, skills: [], evos: [], mods: SkillMgr.compute([], []),
+      id: Date.now().toString(36) + '_' + s.runCounter, ch, n, pkg: PackageRules.effective(pkgId, mRule), mysteryRule: mRule, dropIdx: 0, configVersion: CONFIG.version, seq: s.runCounter,
+      garage: opts.noGarage ? Object.fromEntries(Object.keys(s.garage).map(k => [k, 0])) : Object.assign({}, s.garage),
+      mode, mm, nm: !!opts.nm, ctx: opts.ctx || null, startPicks: opts.picks != null ? opts.picks : ch.picks, noLevelPicks: !!opts.noLevelPicks,
+      steam: Object.assign({}, ch.steam, { idle: ch.steam.idle * mm.steamIdle }), rng: RNG(seed), crng: RNG((seed ^ 0x9E3779B9) >>> 0), srng: RNG((seed ^ 0x85EBCA6B) >>> 0), seed, state: 'intro', paused: false,
+      time: 0, timer: Math.round(ch.timer * mm.timer), picked: false, ended: false, success: false, reason: null, endT: 0, skills: [], evos: [], mods: SkillMgr.compute([], []),
       picksLeft: ch.picks, pickIdx: 0, pickTotal: ch.picks, pickKind: 'start', offer: [], rerolls: 1, pendingPicks: 0, settled: null, seenTypes: {},
       xp: 0, level: 1, xpPlan: xpPlan(ch, world), segSeen: {}, riskyXp: false, xpLog: { route: 0, cp: 0, combat: 0, risky: 0, drop: 0 },
       shots: 0, procT: 0, procN: 0, thunderCd: 0, turboT: 0, turboCd: 0, cpBoostT: 0, guardCd: 0,
@@ -77,19 +86,45 @@ export const Game = (() => {
       dir: 1, walkT: 0, moving: false, inv: 0, pkgInv: 0, flash: 0, pkgFlash: 0, fireCd: 0, shootT: 0, target: null, retarget: 0, aimA: -Math.PI / 2, noDmgT: 0, range: PLAYER_BASE.range,
       shield: false, shieldCd: 0, slowed: false, onSpill: false, impactCd: 0, cartCd: 0, shortcut: false, speedNow: 0, stats: {} };
     recalc(); G.player.hp = G.player.maxHp; G.player.pkgHp = G.player.pkgMax;
+    // Phase 10: carried build (Endless / Boss Rush chains) and fixed skills (Time Attack) — applied before the first frame
+    const carry = opts.carry;
+    if (carry || opts.skills) {
+      run.skills = (carry ? carry.skills : []).concat(opts.skills || []).slice(); run.evos = carry ? carry.evos.slice() : [];
+      if (carry) { run.level = carry.level || 1; run.xp = carry.xp || 0; }
+      run.mods = SkillMgr.compute(run.skills, run.evos); recalc();
+      if (run.skills.includes('time_extension')) run.timer += 8; if (run.skills.includes('second_choice')) run.rerolls += 1;
+      if (run.mods.shieldCd && (run.skills.includes('emergency_shield') || run.evos.includes('guardian_protocol'))) G.player.shield = true;
+      G.player.hp = Math.max(1, Math.round(G.player.maxHp * (carry && carry.hpFrac != null ? carry.hpFrac : 1))); G.player.pkgHp = G.player.pkgMax;
+    }
+    if (mm.freeSkill === 'elem' && !run.skills.some(k => ['electric_card', 'frozen_payment', 'burning_receipt', 'toxic_payment'].includes(k))) {
+      const el = ['electric_card', 'frozen_payment', 'burning_receipt', 'toxic_payment'][Math.floor(run.crng.next() * 4)];
+      run.skills.push(el); run.mods = SkillMgr.compute(run.skills, run.evos); const hp = G.player.hp; recalc(); G.player.hp = Math.min(hp, G.player.maxHp); run.freeSkill = el;
+    }
     // enemies
     G.enemies = []; spawnEnemies(world, run);
     PackageRules.init(run); BossArena.setup(run, world);
+    if (opts.startAt === 'arena' && world.arena) startAtArena(run, world);
     // hazards
-    const per = ch.steam.idle + ch.steam.warn + ch.steam.active + 0.35;
+    const per = run.steam.idle + ch.steam.warn + ch.steam.active + 0.35;
     G.jets = world.jets.map(j => Object.assign({}, j, { t: run.rng.range(0, per), per, ph: 'idle', cyc: 0, hit: false }));
     G.grates = world.grates.map(j => Object.assign({}, j, { t: run.rng.range(0, per), per, ph: 'idle', cyc: 0, hit: false }));
-    G.carts = world.carts.map(k => ({ x: k.x, y: k.y, minX: k.minX, maxX: k.maxX, vx: (run.rng.next() < 0.5 ? -1 : 1) * 52, hw: 20, hh: 8 }));
+    G.carts = world.carts.map(k => ({ x: k.x, y: k.y, minX: k.minX, maxX: k.maxX, vx: (run.rng.next() < 0.5 ? -1 : 1) * 52 * mm.cart, hw: 20, hh: 8 }));
     G.proj = []; G.eproj = []; G.lobs = []; G.puddles = []; G.zones = []; G.parts = []; G.floats = []; G.bolts = [];
     G.enemyField = new Int16Array(world.rows * COLS); G.navT = 0;
     G.cam.y = clamp(G.player.y - View.h * 0.6, 0, Math.max(0, world.h - View.h)); G.cam.shake = 0;
     clearHints(); Input.reset();
     return run;
+  }
+  /** Mode enemy stats: HP (elite / boss extra), speed (per-enemy prototype copy so the shared ENEMY_DB stays untouched). */
+  function modeEnemy(d, mm) { if (mm.espd === 1) return d; const c = Object.create(d); c.speed = d.speed * mm.espd; return c; }
+  /** Boss Rush: start just below the arena gate with the package in hand; the route before the arena is skipped
+   *  (its enemies removed, its heal stations spent), the short delivery after the arena stays. */
+  function startAtArena(run, world) {
+    const p = G.player, A = world.arena, y = A.bottom + CONFIG.modes.bossRush.startTiles * TILE;
+    p.x = A.cx; p.y = Math.min(world.h - TILE, y); Nav.unstick(p, false);
+    G.enemies = G.enemies.filter(e => e.boss || e.y < A.bottom - TILE); G.enemies.forEach((e, i) => { e.idx = i; });
+    world.heals.forEach(h => { h.used = true; }); if (world.checkpoint) world.checkpoint.used = true; // limited healing: only the support choice heals
+    run.picked = true; run.arenaStart = true; run.stats.minDist = Nav.fieldAt(world.dropField, p.x, p.y);
   }
   /** Place exactly the configured enemies on authored slots (seeded shuffle), falling back to free floor in the same segment. */
   function spawnEnemies(world, run) {
@@ -98,9 +133,12 @@ export const Game = (() => {
       if (!seg.enemies.length) return;
       const slots = rng.shuffle(seg.slots.slice()), eslots = rng.shuffle(seg.eslots.slice());
       const floor = rng.shuffle(seg.floor.filter(f => Nav.tileAt(f.c, f.r) === TT.FLOOR && !Nav.blocked(f.x, f.y, 10, true)));
-      let swarmAnchor = null;
-      seg.enemies.forEach(sh => {
-        const id = ENEMY_SHORT[sh], d = ENEMY_DB[id]; let pos;
+      let swarmAnchor = null; const mm = run.mm;
+      // Double Trouble (mode modifier): every 1/extra-th non-elite enemy is spawned twice (deterministic)
+      let list = seg.enemies;
+      if (mm.extra > 0) { const every = Math.max(1, Math.round(1 / mm.extra)); let k = 0; list = []; seg.enemies.forEach(sh => { list.push(sh); if (!ENEMY_DB[ENEMY_SHORT[sh]].elite && (k++ % every) === every - 1) list.push(sh); }); }
+      list.forEach(sh => {
+        const id = ENEMY_SHORT[sh], d0 = ENEMY_DB[id], d = modeEnemy(d0, mm); let pos;
         if (d.elite && eslots.length) pos = eslots.shift();
         else if (sh === 'SS' && swarmAnchor) {
           pos = null;
@@ -110,7 +148,7 @@ export const Game = (() => {
         if (!pos) pos = { x: seg.floor[0].x, y: seg.floor[0].y };
         const x = pos.x + rng.range(-4, 4), y = pos.y + rng.range(-4, 4);
         if (sh === 'SS' && !swarmAnchor) swarmAnchor = { x, y };
-        const hp = d.hp[tier];
+        const hp = Math.round(d.hp[tier] * mm.ehp * (d.elite ? mm.eliteHp : 1));
         const e = { idx: G.enemies.length, id, d, sh, ai: d.ai, x, y, half: d.half, hp, maxHp: hp, home: { x, y }, active: false, state: d.ai === 'mimic' ? 'dormant' : 'idle',
           t: 0, cd: rng.range(0.3, 1.0), ccd: rng.range(1, 2.5), mcd: 1, dirx: 0, diry: 1, face: 1, flash: 0, slowT: 0, burn: null, poison: null, dotT: 0, vuln: 0,
           dead: false, deadT: 0, anim: rng.range(0, 4), shots: 0, stuck: 0, wob: rng.range(0, TAU), lx: 0, ly: 0, jz: 0, steamCyc: -1, seen: false };
@@ -129,11 +167,11 @@ export const Game = (() => {
   function addXp(v, src) {
     const run = G.run; if (!run || run.ended || v <= 0) return;
     v *= run.mods.xpMul; run.xp += v; run.xpLog[src] += v;
-    while (run.xp >= RUN_XP_PER_LEVEL - 1e-6) { run.xp = Math.max(0, run.xp - RUN_XP_PER_LEVEL); run.level++; run.pendingPicks++; const p = G.player; Fx.text(p.x, p.y - 44, T('runLevelUp', run.level), '#7fe1ff', 12, 1.3); Fx.ring(p.x, p.y - 10, '#7fe1ff', 44); Audio.play('checkpoint'); }
+    while (run.xp >= RUN_XP_PER_LEVEL - 1e-6) { run.xp = Math.max(0, run.xp - RUN_XP_PER_LEVEL); run.level++; if (!run.noLevelPicks) run.pendingPicks++; const p = G.player; Fx.text(p.x, p.y - 44, T('runLevelUp', run.level), '#7fe1ff', 12, 1.3); Fx.ring(p.x, p.y - 10, '#7fe1ff', 44); Audio.play('checkpoint'); }
   }
   /** Boss helper (unique id, active immediately, no rewards). */
   function spawnHelper(sh, x, y, uid, hpMul = 1) {
-    const d = ENEMY_DB[ENEMY_SHORT[sh]], hp = Math.round(d.hp[G.run.ch.tier] * hpMul);
+    const d = modeEnemy(ENEMY_DB[ENEMY_SHORT[sh]], G.run.mm), hp = Math.round(d.hp[G.run.ch.tier] * hpMul * G.run.mm.ehp);
     const e = { idx: G.enemies.length, uid, helper: true, id: d.id, d, sh, ai: d.ai, x, y, half: d.half, hp, maxHp: hp, home: { x, y }, active: true, state: 'chase',
       t: 0, cd: 0.6, ccd: 2, mcd: 1, dirx: 0, diry: 1, face: 1, flash: 0, slowT: 0, burn: null, poison: null, dotT: 0, vuln: 0, dead: false, deadT: 0, anim: 0, shots: 0, stuck: 0, wob: 0, lx: 0, ly: 0, jz: 0, steamCyc: -1, seen: true };
     if (Nav.blocked(e.x, e.y, e.half, true)) Nav.unstick(e, true);
@@ -155,6 +193,13 @@ export const Game = (() => {
     p.speed = Math.min(p.speedCap, spBase * (1 + 0.10 * m.express) * m.speedMul);
     p.dr = Math.min(CAPS.dr, GARAGE.jacket.per * g.jacket + m.drAdd);
     p.critC = Math.min(CAPS.crit, PLAYER_BASE.critChance + m.critC); p.critM = PLAYER_BASE.critMul + m.critM;
+    // Phase 10 mode modifiers (run.mm; all 1 / 0 in the campaign)
+    const mm = G.run.mm;
+    if (mm) {
+      p.maxHp = Math.max(1, Math.round(p.maxHp * mm.php)); p.dmg *= mm.pdmg; p.interval = Math.max(CAPS.intervalFloor, p.interval * mm.interval); p.range *= mm.range;
+      p.speed *= mm.pspd; p.speedCap *= mm.pspd; p.pkgMax = Math.max(1, Math.round(p.pkgMax * mm.pkgHp)); p.slipMul *= mm.slip;
+      p.critC = Math.min(CAPS.crit, p.critC + mm.crit);
+    }
   }
 
   /* ---------- damage routing ---------- */
@@ -165,6 +210,7 @@ export const Game = (() => {
    */
   function hurtPlayer(dmg, o = {}) {
     const p = G.player, run = G.run; if (run.ended || !run.picked) return false;
+    { const k = (o.steam || o.haz || o.impact) ? run.mm.haz : run.mm.edmg; if (k !== 1) { dmg *= k; if (o.pkg) o = Object.assign({}, o, { pkg: o.pkg * k }); } }
     if (p.shield && (dmg > 0 || o.pkg > 0)) {
       p.shield = false; p.shieldCd = run.mods.shieldCd; p.noDmgT = 0; Fx.ring(p.x, p.y - 8, '#9fd8ff', 30); Fx.text(p.x, p.y - 26, 'KALKAN', '#9fd8ff', 9); Audio.play('shield'); p.inv = 0.4; return false;
     }
@@ -178,7 +224,7 @@ export const Game = (() => {
       if (run.mods.guardian && !p.shield && run.guardCd <= 0 && p.hp > 0 && p.hp < p.maxHp * 0.35) { p.shield = true; run.guardCd = 12; Fx.ring(p.x, p.y - 8, '#9fd8ff', 40); }
     }
     if (o.pkg > 0 && p.pkgInv <= 0) {
-      let pv = o.pkg * run.pkg.hazardMul * run.mods.pkgMul * (run.pkg.pkgDmgMul || 1);
+      let pv = o.pkg * run.pkg.hazardMul * run.mods.pkgMul * (run.pkg.pkgDmgMul || 1) * run.mm.pkgDmg;
       if (o.steam) pv *= run.mods.steamPkgMul;
       if (o.impact && run.mods.balance) pv *= 0.5;
       if (o.impact) pv *= run.mods.impactPkgMul * p.impactGarage;
@@ -298,7 +344,7 @@ export const Game = (() => {
     if (p.floorHaz && fh.speed) { spd *= 1 - (1 - fh.speed) * (1 - m.slowResist); p.speedNow = spd; }
     if (p.floorHaz && fh.boost) { spd *= fh.boost; p.speedNow = spd; } // KUM butter: faster but harder to steer
     if (p.floorHaz && fh.dps && run.picked) { p.burnT = (p.burnT || 0) - dt; if (p.burnT <= 0) { p.burnT = 0.5; const bv = Math.min(p.hp, fh.dps * 0.5 * (1 - p.dr)); p.hp -= bv; run.stats.playerDmg += bv; run.stats.hazHits = (run.stats.hazHits || 0) + 1; p.flash = 0.06; Fx.burst(p.x, p.y - 4, fmode === 'salsa' ? '#e5533d' : '#ff8a3a', 3, 40, 1.2); } }
-    let acc = 18; if (p.onSpill) acc = Math.min(18, 1.7 * (m.brake ? 4 : 1) * (m.balance ? 1.6 : 1) / (m.slickMul * p.slipMul)) * (p.floorHaz && fh.slide || 1);
+    let acc = 18 / run.mm.slip; if (p.onSpill) acc = Math.min(18, 1.7 * (m.brake ? 4 : 1) * (m.balance ? 1.6 : 1) / (m.slickMul * p.slipMul)) * (p.floorHaz && fh.slide || 1);
     else if (p.floorHaz === 'mud') acc = Math.min(18, fh.acc * (m.brake ? 2 : 1) * (m.balance ? 1.3 : 1) / (m.slickMul * p.slipMul));
     const k = Math.min(1, acc * dt);
     p.vx += (v.x * spd - p.vx) * k; p.vy += (v.y * spd - p.vy) * k;
@@ -729,7 +775,7 @@ export const Game = (() => {
   /* ---------- hazards ---------- */
   function steamPhase(h, s) { const t = h.t; if (t < s.idle) return 'idle'; if (t < s.idle + s.warn) return 'warn'; if (t < s.idle + s.warn + s.active) return 'active'; return 'cool'; }
   function updateHazards(dt) {
-    const run = G.run, p = G.player, s = run.ch.steam;
+    const run = G.run, p = G.player, s = run.steam;
     const onScreen = y => y > G.cam.y - 40 && y < G.cam.y + View.h + 40;
     const cycle = (h, hitTest, sx, sy) => {
       h.t += dt; if (h.t >= h.per) { h.t -= h.per; h.cyc++; h.hit = false; }
@@ -766,7 +812,7 @@ export const Game = (() => {
     }
     for (let i = G.puddles.length - 1; i >= 0; i--) {
       const pd = G.puddles[i]; pd.t -= dt;
-      if (pd.dot && (pd.tick -= dt) <= 0 && dist2(p.x, p.y, pd.x, pd.y) < pd.r * pd.r) { pd.tick = 0.6; hurtPlayer(pd.dot, {}); } // burning puddles (lava / wasabi)
+      if (pd.dot && (pd.tick -= dt) <= 0 && dist2(p.x, p.y, pd.x, pd.y) < pd.r * pd.r) { pd.tick = 0.6; hurtPlayer(pd.dot, { haz: true }); } // burning puddles (lava / wasabi)
       if (pd.t <= 0) G.puddles.splice(i, 1);
     }
     // moving service carts — fair dynamic obstacles
@@ -848,7 +894,7 @@ export const Game = (() => {
     run.stats.progress = clamp(1 - run.stats.minDist / Math.max(1, G.world.pathLen), 0, 1);
     if (success) run.stats.progress = 1;
     Input.reset(); clearHints();
-    run.settled = Progression.settle(run);
+    run.settled = run.mode === 'campaign' ? Progression.settle(run) : ModeHook.settle(run);
     if (success) { Audio.play('win'); for (let i = 0; i < 40; i++) Fx.part({ x: p.x, y: p.y - 10, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 260, grav: 400, life: 1.4, max: 1.4, size: 3, color: ['#ffd166', '#e5533d', '#5fd3b4', '#5aa9e6', '#fff1dc'][i % 5], kind: 'sq', drag: 0.6 }); }
     else { Audio.play('fail'); Fx.burst(p.x, p.y - 10, '#3a2418', 16, 80, 3); Fx.shake(5); }
   }
@@ -914,7 +960,11 @@ export const Game = (() => {
   }
   /* ---------- flow control used by UI (all choices are validated against the engine-owned offer) ---------- */
   function newOffer(r) { r.offer = SkillMgr.offer(r); }
-  function beginPicks() { const r = G.run; r.state = 'pick'; r.pickKind = 'start'; r.pickIdx = 0; r.pickTotal = r.ch.picks; r.picksLeft = r.ch.picks; newOffer(r); Bus.emit('pick', { kind: 'start' }); }
+  function beginPicks() {
+    const r = G.run, k = r.startPicks;
+    if (!k) { r.state = 'play'; Bus.emit('resume'); return; } // Time Attack / chain deliveries without a start pick
+    r.state = 'pick'; r.pickKind = 'start'; r.pickIdx = 0; r.pickTotal = k; r.picksLeft = k; newOffer(r); Bus.emit('pick', { kind: 'start' });
+  }
   function openLevelPick() {
     const r = G.run; r.state = 'pick'; r.pickKind = 'level'; r.pickIdx = 0; r.pickTotal = r.pendingPicks; r.picksLeft = r.pendingPicks; r.pendingPicks = 0;
     Input.reset(); newOffer(r); Bus.emit('pick', { kind: 'level' });

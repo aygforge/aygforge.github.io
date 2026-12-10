@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.11.0-phase10 — Complete Endgame
+- **GameModeController** (`src/systems/GameModeController.js`): unlock rules, start config (`spec` → `Game.start` opts),
+  chains, records, reward rules for the 5 endgame modes. Campaign settlement unchanged; mode runs settle through
+  `ModeHook` and never write campaign completion / stars / unlocks / boss clears / Mystery state.
+- Runtime hooks in `DistrictRuntimeCore.start(n, opts)`: `mode`, `mm` (modifier block: enemy HP / dmg / speed, hazard,
+  elite / boss HP, timer, courier HP / dmg / speed / fire interval / range / crit, package HP / dmg, cart speed, steam
+  idle, control loss, extra enemies, reward goals), `seed`, `nm`, `noGarage`, `picks`, `noLevelPicks`, `carry`,
+  `skills`, `startAt: 'arena'`. All defaults = campaign behaviour (regressions unchanged).
+- **Nightmare** (E10): own save namespace `nm` (120 chapters, 360 stars, 240 mastery, own unlock + boss gate); enemy HP
+  ×1.60, dmg ×1.40, speed ×1.15, hazard ×1.35, reward ×2 (master prompt); every variant-safe segment uses a
+  non-canonical variant; bosses draw from the next phase's pool plus chained pairs (different combos); garage active.
+  Campaign + Nightmare = **720 stars / 480 mastery**.
+- **Time Attack** (E1): 30 trials (chapters 3 / 7 / 10 of each district), fixed seed, base stats (no garage), one fixed
+  skill, no level-up picks; Platinum / Gold / Silver / Bronze = fast target × 0.75 / 0.9 / 1.05 / 1.3 (NEW DESIGN);
+  4 grade rewards per trial = **120 one-time rewards** (250 / 150 / 100 / 50, NEW DESIGN); failed run is no record.
+- **Daily** (E1): seed from date + config version + cohort, fixed in the save on first entry, 0–2 compatible modifiers,
+  one special reward per day (300 + run coins with modifier goals, NEW DESIGN), monotonic last-seen date (clock rollback
+  reopens nothing), daily best score.
+- **Endless** (E3): chain of deliveries, HP / run XP / skills persist, every 5th delivery is a beaten boss, difficulty
+  curve HP ×1/1.3/1.7/2.5/3.3 and dmg ×1/1.2/1.45/1.95/2.45 at deliveries 1/5/10/20/30 (master prompt), support choice
+  +15 % HP / +1 skill / +150 coins, saved at every delivery boundary (resume after reload), death or quit ends and
+  records longest chain / score / bosses / build. Delivery coins 60 +8 %/delivery, boss ×3 (NEW DESIGN).
+- **Boss Rush**: Mini 3 (E3) / Advanced 5 (E5) / Grand 10 (E10) beaten bosses; each step starts just below the arena
+  (route before it skipped, its heals spent), short delivery after the arena, one choice between arenas (heal 25 % or
+  +1 skill), death ends the chain, tier reward once (1500 / 3000 / 7500, NEW DESIGN), best time per tier.
+- **20 modifiers** (`data/modes.js`, names from the master prompt, values NEW DESIGN) with a conflict matrix; each
+  changes a measured runtime value or a settlement goal (runtime test prints every effect).
+- UI: RunPrep mode chips (lock reasons), Nightmare chapter screen on its own namespace, panels for Time Attack
+  (district trials + grades), Daily (chapter, modifiers, reward), Endless (records, chain, choice), Boss Rush (tiers);
+  intro card mode line; RunSummary mode results with support choices. Chains have no restart (pause → end chain).
+- Save: `nm` + `modes` validated field by field; damaged chains are dropped, never half-resumed; mode ledger keys.
+- Tests: `tests/unit/modes.test.mjs` (9), `tests/smoke/modes_runtime.mjs` (`test:modes`, 24 checks), screenshots in
+  `docs/screenshots/phase10/`.
+
 ## 0.10.0-phase09 — Campaign & Mastery
 - **Star bitmask** (`save.starMask`, bit 0 success, bits 1 / 2 chapter star goals): stars 2 and 3 can be earned in
   different successful runs and never drop; weak replays / fails change nothing. Displayed stars = max(legacy count,

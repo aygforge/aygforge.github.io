@@ -14,6 +14,7 @@ import { esc } from '../core/util.js';
 import { ENEMY_DB, ENEMY_SHORT } from '../data/enemies.js';
 import { SKILL_BY_ID, EVO_BY_ID, FALLBACK } from '../data/skills.js';
 import { SkillMgr } from '../systems/SkillMgr.js';
+import { Modes } from '../systems/GameModeController.js';
 import { Overlays } from '../ui/Overlays.js';
 import { App } from '../ui/App.js';
 
@@ -29,13 +30,34 @@ export const FightScene = {
     Overlays.setHandler((a, b) => this.onAction(a, b, ctx));
     ctx.offBus = [Bus.on('pick', info => this.showSkillPick(info)), Bus.on('resume', () => Overlays.close()),
       Bus.on('end', run => this.onEnd(run, ctx)), Bus.on('discover', id => App.toast(T('bookAdded', ENEMY_DB[id].name)))];
-    this.startRun(params.chapter || 1, ctx);
+    ctx.params = params; this.startRun(params.chapter || 1, ctx);
   },
   startRun(n, ctx) {
+    const P = ctx.params || {};
+    // Phase 10: non-campaign modes resolve their start config (unlock, seed, modifiers, chain carry) in GameModeController
+    if (P.mode && P.mode !== 'campaign') {
+      const sp = Modes.spec(P); if (!sp) { App.go('RunPrep', { mode: P.mode }); return; }
+      G.parts.length = 0; G.floats.length = 0;
+      const run = Game.start(sp.n, sp.opts); ctx.chapter = sp.n; Modes.started(run);
+      if (P.fresh) ctx.params = Object.assign({}, P, { fresh: false }); // a restart never opens a second chain
+      this.showIntro(run); return;
+    }
     if (n < 1 || n > Save.data.unlocked) { App.go('RunPrep', { chapter: n }); return; }
     G.parts.length = 0; G.floats.length = 0;
     const run = Game.start(n); ctx.chapter = n; App.state.prepChapter = n;
     this.showIntro(run);
+  },
+  /** Mode line on the intro card (mode name, modifiers, chain position, Time Attack grades). */
+  modeIntro(run) {
+    if (run.mode === 'campaign') return '';
+    const c = run.ctx || {}, bits = [];
+    if (run.mode === 'endless') bits.push(T('endlessDelivery', c.k), T('endlessCurve', Math.round(c.curve.hp * 100), Math.round(c.curve.dmg * 100)));
+    if (run.mode === 'bossRush') bits.push(T('rushStep', c.i + 1, Save.data.modes.rush.chain ? Save.data.modes.rush.chain.list.length : '?'));
+    if (run.mode === 'nightmare') bits.push(T('nmIntro'));
+    if (run.mode === 'timeAttack') bits.push(T('taIntro'));
+    if (run.mode === 'daily') bits.push(c.mods.length ? c.mods.map(id => '⚑ ' + T('mod_' + id)).join(' · ') : T('dailyNoMods'));
+    if (run.freeSkill) bits.push('✦ ' + T('freeSkill'));
+    return `<div class="tip mode-tip" data-mode="${run.mode}"><b>${T('mode_' + run.mode)}</b><br>${bits.join('<br>')}</div>`;
   },
   showIntro(run) {
     const ch = run.ch, intro = ch.intro.map(sh => { const d = ENEMY_DB[ENEMY_SHORT[sh]]; return `<div class="newe"><img src="${Art.url(Art.portrait(sh))}"><div class="tx"><b style="color:var(--gold)">${T('newEnemy')}${d.elite ? ' · ' + T('elite') : ''}: ${d.name}</b><br>${d.desc}</div></div>`; }).join('');
@@ -48,7 +70,7 @@ export const FightScene = {
       <div class="small" style="margin-top:6px;color:var(--gold);font-weight:800">${T('chapterType')}: ${T('ctype_' + ch.type)}${ch.boss ? ` · ${T('bossFight')}: ${ENEMY_DB[ch.boss].name}` : ''}${G.world.drops.length > 1 ? ` · ${T('deliveries')}: ${G.world.drops.length}` : ''}</div>
       <div class="kv" style="margin-top:8px"><div><span>${T('timer')}</span><b>${ch.timer} sn</b></div><div><span>${T('fastTarget')}</span><b>${ch.fast} sn</b></div>
       <div><span>${T('enemies')}</span><b>${ch.enemies}</b></div><div><span>${T('skillPicks')}</span><b>${ch.picks} + ${T('runXpShort')}</b></div></div>
-      ${intro}${tips.length ? `<div class="tip">💡 ${tips.join('<br>💡 ')}</div>` : ''}
+      ${this.modeIntro(run)}${intro}${tips.length ? `<div class="tip">💡 ${tips.join('<br>💡 ')}</div>` : ''}
       <button class="btn mint wide" style="margin-top:12px" data-a="begin">${T('begin')} ▶</button></div>`, 'intro');
   },
   showSkillPick(info) {
@@ -72,9 +94,10 @@ export const FightScene = {
     Overlays.open(`<h2>${title}</h2><div class="sub">${kind === 'level' ? T('levelUpSub') : T('pickSub')}</div>${cards}${reroll}${owned}`, 'pick');
   },
   showPause() {
+    const chain = G.run && (G.run.mode === 'endless' || G.run.mode === 'bossRush'); // chains: no restart (death ends the chain)
     Overlays.open(`<h2>❚❚ ${T('paused')}</h2><button class="btn mint wide" data-a="resume">▶ ${T('resume')}</button>
       <div style="margin:8px 0">${toggles()}</div>
-      <div class="row"><button class="btn alt" style="flex:1" data-a="restart">↻ ${T('restart')}</button><button class="btn red" style="flex:1" data-a="quitask">✕ ${T('quitRun')}</button></div>`, 'pause');
+      <div class="row">${chain ? '' : `<button class="btn alt" style="flex:1" data-a="restart">↻ ${T('restart')}</button>`}<button class="btn red" style="flex:1" data-a="quitask">✕ ${chain ? T('quitChain') : T('quitRun')}</button></div>`, 'pause');
   },
   togglePause() {
     const run = G.run; if (!run) return;
@@ -89,11 +112,12 @@ export const FightScene = {
       case 'reroll': if (Overlays.kind === 'pick') Game.reroll(); break;
       case 'resume': Overlays.close(); Game.pause(false); break;
       case 'restart': Overlays.confirm(T('restart') + '?', T('restart'), () => { const n = G.run.n; Game.quit(); this.startRun(n, ctx); }, { onCancel: () => this.showPause() }); break;
-      case 'quitask': Overlays.confirm(T('quitQ'), T('quitRun'), () => { const run = G.run, n = run ? run.n : ctx.chapter; if (run) Game.quit(); G.run = null; App.go('RunPrep', { chapter: n }); }, { onCancel: () => this.showPause() }); break;
+      case 'quitask': { const md = G.run && G.run.mode, chain = md === 'endless' || md === 'bossRush';
+        Overlays.confirm(chain ? T('quitChainQ') : T('quitQ'), chain ? T('quitChain') : T('quitRun'), () => { const run = G.run, n = run ? run.n : ctx.chapter; if (run) { Modes.quit(run); Game.quit(); } G.run = null; App.go('RunPrep', md && md !== 'campaign' ? { mode: md, chapter: md === 'nightmare' ? n : undefined } : { chapter: n }); }, { onCancel: () => this.showPause() }); break; }
     }
     return true;
   },
-  onEnd(run, ctx) { if (ctx.alive) App.go('RunSummary', { run }); },
+  onEnd(run, ctx) { if (ctx.alive) App.go('RunSummary', { run, params: ctx.params }); },
   back() { this.togglePause(); return true; },
   exit(ctx) {
     (ctx.offBus || []).forEach(off => off());
@@ -101,7 +125,7 @@ export const FightScene = {
     document.getElementById('pauseBtn').classList.remove('show');
     const h = document.getElementById('hint'); if (h) h.classList.remove('show');
     Input.reset();
-    if (G.run && !G.run.ended) Game.quit();
+    if (G.run && !G.run.ended) { Modes.quit(G.run); Game.quit(); }
     Audio.init();
   },
 };

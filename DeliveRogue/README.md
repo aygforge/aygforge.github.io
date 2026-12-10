@@ -2,8 +2,8 @@
 
 Portrait mobile action roguelite — HTML5 Canvas, ES modules, Vite. **AYG FORGE**
 
-Current state: **Phase 09 — Campaign & Mastery** (star bitmask, 360 stars, 240 mastery goals, episode star rewards;
-on top of Phases 01–08: 120 chapters, 10 districts, 100 enemies, 10 bosses).
+Current state: **Phase 10 — Complete Endgame** (6 modes: Campaign, Endless, Time Attack, Daily, Boss Rush, Nightmare;
+20 modifiers, 30 trials, 120 Nightmare chapters → 720 stars / 480 mastery in total; on top of Phases 01–09).
 Coffee District gameplay (12 chapters) is unchanged; the UI is now 8 independent scenes with a persistent
 TopBar / NavigationBar, transitions and a premium cartoon art direction. See `docs/MIGRATION.md` (Phase 01)
 and `docs/SCENES.md` (Phase 02).
@@ -22,6 +22,7 @@ npm run test:campaign   # BRG / SUS / DON sweep, bosses, district unlock (Phase 
 npm run test:campaign2  # DES / PIZ / VEG sweep, bosses, floor hazards, district unlock (Phase 07)
 npm run test:campaign3  # FSH / KUM / TAC sweep, bosses, floor hazards, unlock + campaign complete (Phase 08)
 npm run test:mastery    # 360 stars + 240 mastery goals reachable in real runs, star rewards claim once (Phase 09)
+npm run test:modes   # 6 modes in the real engine: modifiers, Nightmare, Time Attack, Daily, Endless chain, Boss Rush (Phase 10)
 npm run test:save    # garage 8×20 + skins via UI, save A/B recovery, migration, storage failure, no duplicate reward
 node tests/smoke/baseline.mjs reference/DeliveRogue.html > a.json && node tests/smoke/baseline.mjs dist > b.json && cmp a.json b.json
 ```
@@ -34,14 +35,14 @@ index.html                 page shell (canvas + DOM UI layer)
 src/main.js                entry: data validation -> GameEngine.init()
 src/core/                  GameEngine (fixed 60 Hz loop), DistrictRuntimeCore (simulation authority),
                            InputManager, SaveManager, EventBus, AudioManager, Art + AssetManager, rng, i18n, DataValidator
-src/systems/               Nav, MapBuilder, SkillMgr, Fx, Progression
+src/systems/               Nav, MapBuilder, SkillMgr, Fx, Progression, GameModeController (Phase 10 modes), ModeHook
 src/render/Render.js       canvas world + HUD renderer
 src/core/SceneManager.js   scene lifecycle, transitions, input lock, back routing
 src/scenes/                Boot, MainMenu, Garage, MetaHub, RunPrep, FightScene, RunSummary, Settings
 src/ui/                    App (composition root), Chrome (TopBar + NavigationBar), Overlays, SceneArt,
                            RoutePreview, UITheme widgets, icons (inline SVG)
 src/data/                  packages, player, enemies (+ canonical 100-enemy catalog), skills, garage, cosmetics,
-                           chapters, episodes, quests, segments, ids
+                           chapters, episodes, quests, segments, ids, goals, modes (modes / modifiers / trials)
 src/platform/              PlatformAdapter (browser: ads/billing unavailable), StorageAdapter, Haptics
 src/locales/tr.js          TR source strings
 src/styles/main.css, scenes.css

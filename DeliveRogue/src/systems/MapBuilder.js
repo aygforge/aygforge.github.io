@@ -17,7 +17,9 @@ export const MapBuilder = (() => {
     return rows;
   }
   /** Seeded variant choice per segment (0 for tutorial chapters / non-combat segments / when disabled). */
-  function chooseVariants(ch, seed) {
+  function chooseVariants(ch, seed, nm) {
+    // Nightmare (Phase 10): every variant-safe enemy segment uses a non-canonical variant (1 or 2), from chapter 1 on
+    if (nm && seed != null) { const rng = RNG((seed ^ 0x4E4D4E4D) >>> 0); return ch.layout.map(([name, en]) => (en && VARIANT_SAFE(name)) ? 1 + Math.floor(rng.next() * 2) : 0); }
     if (seed == null || !CONFIG.routeVariants || (ch.local || ch.n) < CONFIG.variantFromChapter) return ch.layout.map(() => 0);
     const rng = RNG((seed ^ 0xA5A5F00D) >>> 0);
     return ch.layout.map(([name, en]) => (en && VARIANT_SAFE(name)) ? Math.floor(rng.next() * 3) : 0);
@@ -25,7 +27,7 @@ export const MapBuilder = (() => {
   /** Build a world for chapter ch. Throws on malformed layout data (caught by validation tests).
    *  opts.variants: explicit per-segment variant array; opts.seed: pick variants from the run seed. */
   function build(ch, opts = {}) {
-    const variants = opts.variants || chooseVariants(ch, opts.seed);
+    const variants = opts.variants || chooseVariants(ch, opts.seed, opts.nm);
     if (opts.seed != null && !opts.variants && variants.some(Boolean)) {
       try { const w = build(ch, { variants }); const v = validateWorld(w); if (v.ok) return w; console.warn('[MapBuilder] variant layout failed validation, using canonical', ch.id, v.errors); }
       catch (e) { console.warn('[MapBuilder] variant build failed, using canonical', ch.id, e.message); }

@@ -461,3 +461,44 @@
 .rp-tier .ico{width:14px;height:14px}.rp-tier small{display:flex;align-items:center;gap:2px;font-size:9px;margin-left:3px}
 .rp-tier.ready{background:linear-gradient(#ffd45a,#f0a020);color:#3a2400;border-color:#ffe9a0;box-shadow:0 0 8px rgba(255,200,60,.6)}
 .rp-tier.got{color:#8dff8a;border-color:#2f6a3a}
+
+/* ---------- Phase 10: endgame mode panels (RunPrep) + mode results (RunSummary) ---------- */
+.rp-mode{height:100%}
+.rp-mbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 1px 6px;scrollbar-width:none;touch-action:pan-y}
+.rp-mbody .rp-box .ico{width:16px;height:16px;flex:none}
+.rp-mbody .rp-info{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}
+.rp-mbody .rp-info .rp-k{margin-top:2px}
+.rp-mbody .rp-start{margin-top:2px}
+.rp-mbody .rp-start .p-btn.red{min-height:34px;font-size:13px}
+.rp-go.sm{min-height:34px;width:auto;flex:none;margin-left:auto;font-size:14px;padding:0 12px;-webkit-text-stroke:3px var(--o);border-radius:12px}
+.rp-go.sm .ico{width:16px;height:16px}
+.rp-trial.locked,.rp-rush.locked{opacity:.65}
+.rp-trial .rp-li,.rp-rush .rp-li{flex-wrap:wrap}
+.rp-grades{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:3px 0}
+.rp-grade{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 2px;border-radius:8px;border:2px solid #2b3a55;background:#1a2540;font-size:9.5px;font-weight:800;color:var(--txt2)}
+.rp-grade b{font-size:10px;color:var(--cream,#fff1dc)}
+.rp-grade em{display:flex;align-items:center;gap:2px;font-style:normal;color:var(--gold)}
+.rp-grade .ico{width:12px!important;height:12px!important}
+.rp-grade.got{border-color:#2f6a3a;color:#8dff8a}
+.g-platinum b{color:#bfe9ff}.g-gold b{color:#ffd166}.g-silver b{color:#d6dde8}.g-bronze b{color:#e0a070}
+.rp-sk{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--o);background:#3a4a66}
+.rp-evo{font-size:9px;font-weight:900;color:#c9a6ff}
+.rp-tier small .ico{width:12px;height:12px}
+.rp-choice .rp-tier{flex-direction:column;min-height:44px}
+.rp-choice .rp-tier .ico{width:18px;height:18px}
+.p-locknote .ico{width:14px;height:14px}
+.rp-nmtot .rp-li{flex-wrap:wrap}
+.rs .rs-mode{color:var(--gold)}
+.rs-ta{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
+.rs-tag{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:9px;border:2px solid #2b3a55;background:#1a2540;font-size:10px;font-weight:800;color:var(--txt2)}
+.rs-tag b{font-size:11px}.rs-tag em{display:flex;align-items:center;gap:2px;font-style:normal;color:var(--gold)}
+.rs-tag .ico{width:13px!important;height:13px!important}
+.rs-tag.on{border-color:#ffe9a0;box-shadow:0 0 8px rgba(255,200,60,.5)}
+.rs-mods{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.rs-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;padding:6px;border-radius:14px;background:rgba(10,18,36,.72);border:2px solid #2b3a55}
+.rs-ch-h{grid-column:1/-1;text-align:center;font-size:11px;font-weight:900;color:var(--gold);text-transform:uppercase}
+.rs-choice .btn{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;min-height:40px;padding:4px 6px}
+.rs-choice .btn .ico{width:16px;height:16px;flex:none}
+.rs-choice .btn.picked{outline:3px solid var(--gold)}
+.rs-choice .btn:disabled:not(.picked){opacity:.45}
+.mode-tip b{color:var(--gold)}

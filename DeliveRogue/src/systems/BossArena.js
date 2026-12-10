@@ -14,13 +14,25 @@ let api = null; // { G, hurtPlayer, spawnHelper, Fx, Audio, Bus, showHint, T, Sa
 
 function angleDiff(a, b) { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; }
 
+/** Nightmare boss combos (Phase 10): every phase draws from the next phase's pool, and the last phase adds chained
+ *  pairs of its own attacks — same attacks, different combinations and pressure. Derived, cached per boss. */
+const NM_CACHE = {};
+export function nightmareDef(def) {
+  if (NM_CACHE[def.id]) return NM_CACHE[def.id];
+  const P = def.pools, last = P[2].filter(x => !x.includes('+'));
+  const pairs = last.map((a, i) => a.replace(/\d+$/, '') + '+' + last[(i + 1) % last.length].replace(/\d+$/, '')).filter(x => x.split('+')[0] !== x.split('+')[1]);
+  return (NM_CACHE[def.id] = Object.assign({}, def, { pools: [P[1].slice(), P[2].slice(), P[2].concat(pairs)], nmCombo: true }));
+}
+
 export const BossArena = {
   bind(a) { api = a; },
   /** Create the boss (idle, untargetable) when the chapter has a boss and the world has an arena. */
   setup(run, world) {
     if (!run.ch.boss || !world.arena) { run.boss = null; return; }
-    const def = BOSSES[run.ch.boss], d = ENEMY_DB[run.ch.boss], A = world.arena;
-    const e = { idx: api.G.enemies.length, id: d.id, d, sh: d.short, ai: 'boss', x: A.cx, y: A.top + 80, half: def.half, hp: def.hp, maxHp: def.hp, home: { x: A.cx, y: A.top + 80 },
+    const def = run.nm ? nightmareDef(BOSSES[run.ch.boss]) : BOSSES[run.ch.boss], A = world.arena, mm = run.mm || {};
+    let d = ENEMY_DB[run.ch.boss]; if (mm.espd && mm.espd !== 1) { d = Object.create(d); d.speed *= mm.espd; }
+    const hp = Math.round(def.hp * (mm.ehp || 1) * (mm.bossHp || 1));
+    const e = { idx: api.G.enemies.length, id: d.id, d, sh: d.short, ai: 'boss', x: A.cx, y: A.top + 80, half: def.half, hp, maxHp: hp, home: { x: A.cx, y: A.top + 80 },
       active: false, state: 'dormant', t: 0, cd: 0, ccd: 0, mcd: 0, dirx: 0, diry: 1, face: 1, flash: 0, slowT: 0, burn: null, poison: null, dotT: 0, vuln: 0, invuln: 0,
       dead: false, deadT: 0, anim: 0, shots: 0, stuck: 0, wob: 0, lx: 0, ly: 0, jz: 0, steamCyc: -1, seen: false, boss: true };
     api.G.enemies.push(e);

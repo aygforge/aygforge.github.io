@@ -21,6 +21,8 @@ import { ENEMY_ORDER } from '../data/enemies.js';
 import { GARAGE_MAX, GARAGE_ORDER } from '../data/garage.js';
 import { MILESTONES, QUESTS } from '../data/quests.js';
 import { STAR_TIERS, goalId, legacyMatch, popcount } from '../data/goals.js';
+import { BOSS_RUSH_TIERS, TIME_TRIALS } from '../data/modes.js';
+import { SKILL_BY_ID, EVO_BY_ID } from '../data/skills.js';
 
 export const SAVE_SCHEMA = 'deliverogue', SAVE_VERSION = 2;
 
@@ -43,8 +45,16 @@ export const Save = (() => {
       tutorial: {}, settled: [], runCounter: 0,
       bossClears: { COF: false, BRG: false, SUS: false, DON: false, DES: false, PIZ: false, VEG: false, FSH: false, KUM: false, TAC: false }, legacyFinalClear: false, mysteries: {}, mysteryAttempts: 0,
       ledger: { grants: {}, runSeq: 0, log: [] },
+      // Phase 10: Nightmare namespace (own 120 chapters / 360 stars / 240 mastery) + per-mode records and chains
+      nm: nmDefaults(),
+      modes: { endless: { chain: null, runs: 0, best: { deliveries: 0, score: 0, bosses: 0, build: [] } }, ta: { best: {}, grades: {} },
+        daily: { lastSeen: '', day: null, best: {}, played: 0, tokens: 0 }, rush: { chain: null, best: {}, clears: {} } },
       legacy: { source: null, gdevelopDetected: false, cosmetics: [], refunded: {}, migratedAt: null },
     };
+  }
+  function nmDefaults() {
+    return { unlocked: 1, completed: Array(NCH).fill(false), stars: Array(NCH).fill(0), starMask: Array(NCH).fill(0), mastery2: {}, bestTime: Array(NCH).fill(0),
+      bossClears: Object.fromEntries(EPISODE_ORDER.map(ep => [ep, false])) };
   }
   const num = (v, d, lo = -Infinity, hi = Infinity) => (typeof v === 'number' && isFinite(v)) ? clamp(v, lo, hi) : d;
   const bool = (v, d) => typeof v === 'boolean' ? v : d;
@@ -110,6 +120,7 @@ export const Save = (() => {
     for (const id in d.mastery2) if (d.ledger.grants['mast:' + id] == null) d.ledger.grants['mast:' + id] = 0; // migrated / earned goals never pay twice
     for (const k in d.starClaims) if (d.ledger.grants['stars:' + k] == null) d.ledger.grants['stars:' + k] = 0;
     if (d.runCounter > d.ledger.runSeq && d.settled.length) d.ledger.runSeq = d.runCounter;
+    validateModes(d, r);
     const lg = obj(r.legacy);
     d.legacy.source = ['html5_v1', 'gdevelop_v1'].includes(lg.source) ? lg.source : null; d.legacy.gdevelopDetected = bool(lg.gdevelopDetected, false);
     d.legacy.cosmetics = Array.isArray(lg.cosmetics) ? lg.cosmetics.filter(x => typeof x === 'string' && x.length < 32).slice(0, 10) : [];
@@ -118,6 +129,48 @@ export const Save = (() => {
     return d;
   }
 
+  /** Phase 10 namespaces: invalid entries fall back to defaults; a damaged chain is dropped (never half-resumed). */
+  function validateModes(d, r) {
+    const n = obj(r.nm), nm = d.nm, bc = obj(n.bossClears);
+    EPISODE_ORDER.forEach(ep => { nm.bossClears[ep] = bool(bc[ep], false); });
+    for (let i = 0; i < NCH; i++) {
+      const at = (k, dv) => Array.isArray(n[k]) ? n[k][i] : dv;
+      nm.completed[i] = bool(at('completed'), false);
+      nm.starMask[i] = nm.completed[i] ? Math.floor(num(at('starMask'), 0, 0, 7)) : 0;
+      nm.stars[i] = nm.completed[i] ? Math.max(Math.floor(num(at('stars'), 0, 0, 3)), popcount(nm.starMask[i])) : 0;
+      nm.bestTime[i] = nm.completed[i] ? num(at('bestTime'), 0, 0, 9999) : 0;
+    }
+    nm.unlocked = Math.min(Math.floor(num(n.unlocked, 1, 1, NCH)), unlockCap(nm));
+    const m2 = obj(n.mastery2); CHAPTERS.forEach(ch => ch.masteryGoals.forEach(g => { const id = goalId(ch, g); if (m2[id] === true && nm.completed[ch.n - 1]) nm.mastery2[id] = true; }));
+    const M = obj(r.modes), md = d.modes;
+    const skills = a => Array.isArray(a) ? a.filter(x => SKILL_BY_ID[x]).slice(0, 80) : [], evos = a => Array.isArray(a) ? a.filter(x => EVO_BY_ID[x]).slice(0, 20) : [];
+    const carry = c => { c = obj(c); return { skills: skills(c.skills), evos: evos(c.evos), level: Math.floor(num(c.level, 1, 1, 999)), xp: num(c.xp, 0, 0, 1e6), pending: Math.floor(num(c.pending, 0, 0, 20)), hpFrac: num(c.hpFrac, 1, 0.05, 1) }; };
+    const E = obj(M.endless), eb = obj(E.best);
+    md.endless.runs = Math.floor(num(E.runs, 0, 0, 1e9));
+    md.endless.best = { deliveries: Math.floor(num(eb.deliveries, 0, 0, 1e6)), score: Math.floor(num(eb.score, 0, 0, 1e12)), bosses: Math.floor(num(eb.bosses, 0, 0, 1e6)), build: skills(eb.build).concat(evos(eb.build)) };
+    const ec = E.chain && obj(E.chain);
+    if (ec && typeof ec.id === 'string' && typeof ec.seed === 'number') md.endless.chain = { id: ec.id.slice(0, 40), seed: Math.floor(num(ec.seed, 0, 0, 4294967295)), idx: Math.floor(num(ec.idx, 0, 0, 1e6)),
+      score: Math.floor(num(ec.score, 0, 0, 1e12)), bosses: Math.floor(num(ec.bosses, 0, 0, 1e6)), kills: Math.floor(num(ec.kills, 0, 0, 1e9)), coins: Math.floor(num(ec.coins, 0, 0, 1e9)),
+      pending: bool(ec.pending, false), extraPick: Math.floor(num(ec.extraPick, 0, 0, 1)), carry: ec.carry ? carry(ec.carry) : null, lastChoice: str(ec.lastChoice, null) };
+    if (md.endless.chain && md.endless.chain.pending && !md.endless.chain.carry) md.endless.chain = null;
+    const ta = obj(M.ta), tb = obj(ta.best), tg = obj(ta.grades);
+    TIME_TRIALS.forEach(t => { if (num(tb[t.id], 0, 0, 9999) > 0) md.ta.best[t.id] = num(tb[t.id], 0, 0, 9999); if (tg[t.id] != null) md.ta.grades[t.id] = Math.floor(num(tg[t.id], 3, 0, 3)); });
+    const dy = obj(M.daily), dd = /^\d{4}-\d{2}-\d{2}$/;
+    md.daily.lastSeen = dd.test(dy.lastSeen) ? dy.lastSeen : ''; md.daily.played = Math.floor(num(dy.played, 0, 0, 1e9)); md.daily.tokens = Math.floor(num(dy.tokens, 0, 0, 1e9));
+    const db = obj(dy.best); for (const k in db) if (dd.test(k)) md.daily.best[k] = Math.floor(num(db[k], 0, 0, 1e9));
+    const day = obj(dy.day); if (dd.test(day.date) && day.n >= 1 && day.n <= NCH && Array.isArray(day.mods)) md.daily.day = { date: day.date, n: Math.floor(day.n), mods: day.mods.filter(x => typeof x === 'string').slice(0, 2), seed: Math.floor(num(day.seed, 0, 0, 4294967295)) };
+    const R = obj(M.rush), rb = obj(R.best), rc = obj(R.clears);
+    BOSS_RUSH_TIERS.forEach(t => { if (num(rb[t], 0, 0, 1e5) > 0) md.rush.best[t] = num(rb[t], 0, 0, 1e5); if (rc[t] === true) md.rush.clears[t] = true; });
+    const ch = R.chain && obj(R.chain);
+    if (ch && BOSS_RUSH_TIERS.includes(ch.tier) && Array.isArray(ch.list) && ch.list.every(ep => EPISODE_ORDER.includes(ep)) && typeof ch.id === 'string')
+      md.rush.chain = { id: ch.id.slice(0, 40), tier: ch.tier, list: ch.list.slice(0, 10), idx: Math.floor(num(ch.idx, 0, 0, 9)), time: num(ch.time, 0, 0, 1e5), pending: bool(ch.pending, false),
+        extraPick: Math.floor(num(ch.extraPick, 0, 0, 1)), carry: ch.carry ? carry(ch.carry) : null, lastChoice: str(ch.lastChoice, null) };
+    if (md.rush.chain && (md.rush.chain.idx >= md.rush.chain.list.length || (md.rush.chain.pending && !md.rush.chain.carry))) md.rush.chain = null;
+    // mode one-time rewards already recorded stay recorded (ledger keys are never pruned)
+    for (const t of BOSS_RUSH_TIERS) if (md.rush.clears[t] && d.ledger.grants['rush:' + t] == null) d.ledger.grants['rush:' + t] = 0;
+    EPISODE_ORDER.forEach(ep => { if (nm.bossClears[ep] && d.ledger.grants['nmboss:' + ep] == null) d.ledger.grants['nmboss:' + ep] = 0; });
+    for (const id in nm.mastery2) if (d.ledger.grants['nmmast:' + id] == null) d.ledger.grants['nmmast:' + id] = 0;
+  }
   /** HTML5 v1 -> v2. Temporary legacy skins: classic -> default; purchased others refunded once at original price. */
   function migrateHtml5(raw) {
     const r = obj(raw), co = obj(r.cosmetics), legacyOwned = Array.isArray(co.owned) ? co.owned.filter(x => typeof x === 'string') : [];
