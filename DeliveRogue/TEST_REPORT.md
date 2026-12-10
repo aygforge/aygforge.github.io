@@ -1,4 +1,40 @@
-# TEST REPORT — Phase 11 Complete MetaHub
+# TEST REPORT — Phase 12 Economy & Platform
+
+Environment: Linux container, Node 22, Vite 5, Playwright Chromium (headless). **No physical Android device, no real
+ad / billing SDK.** Ads and IAP are tested through the debug-only stub provider (never active in a normal build).
+FPS / memory **not measured**. Runtime checks use the steering bot (flow field + held fire) and a fixed injected clock.
+
+## Commands actually run
+| Command | Result |
+|---|---|
+| `npm run build` | OK |
+| `npm test` | **85/85 pass** (+9 new `tests/unit/economy.test.mjs`) |
+| `npm run test:econ` (`tests/smoke/econ_runtime.mjs dist`, new) | **26/26 pass**, no console errors, 12 screenshots |
+| `npm run test:meta` / `modes` / `mastery` / `campaign3` / `campaign2` / `campaign` | **18/18 · 24/24 · 10/10 · 60/60 · 58/58 · 57/57** |
+| `npm run test:coffee` / `test:skills` / `test:save` / `test:smoke` | **44/44 · 28/28 · 17/17 · 49/49** |
+
+`test:coffee` had one check with the old C1 coin value (60) hard-coded; it now derives the package bonus from the
+chapter base (new curve: C1 = 100), the rule itself (+25 / +50 / +20 %) is unchanged.
+
+## Acceptance (Master Prompt Faz 12 — "balance, reward ledger, 5 ads + 5 IAP config, platform adapter")
+| Criterion | Evidence |
+|---|---|
+| Balance | Unit: E1 100/400 … E10 370/1500, base rises every chapter, boss values = config, garage ×1.20, skins 5000, Nightmare ×2. `npm run econ:report` → `docs/ECONOMY.md` (campaign ≈ 131k vs garage + skins 186k; with Nightmare 140 %) |
+| Reward formula | Unit: `round(base×(1+first+perf+pkg+risk)×mode)`, 2★/3★ not additive; a real C1 settle matches the formula + separate items |
+| Fail / anti-abuse | Unit: consolation only with progress, ×1 / ×0.5 / ×0.25 / 0 on the same chapter, reset by success |
+| 5 ads | Unit: earned pays once; canceled / failed / no_fill nothing; replayed token refused; gift 1/day, garage 2/day, double once per run, concurrent taps → busy. Runtime: revive overlay → 50 % HP, +15 s, invulnerability, package +30 %; revived run succeeds + unlocks, no mastery; once per run; give up / cancelled ad = normal fail; double, ad reroll, gift, garage bonus via the UI |
+| 5 IAP | Unit + runtime: verified grant, duplicate callback, canceled / unverified nothing, pending → later purchased once, non-consumables once (acknowledged, not consumed), supporter badge, restore adds nothing on the same save, refund removes the badge, hostile `econ` save data sanitized |
+| Platform adapter | Unit: production refuses the stub. Runtime: browser build shows no store / ad UI and a fail settles directly; stub only in `?debug=1`, gone after reload |
+| Offline free progression | Every reward path works without a provider; ads / IAP only add optional coins |
+| Coin sinks | Unit + runtime: coin reroll 100 → 250 (max 2, Campaign / Nightmare), daily task refresh 150 once per day, never for a finished task |
+
+## Known limits
+- No real AdMob / Play Billing integration: the bridge contract is ready; receipt verification is a native / backend duty.
+- Balance is calculated, not playtested. No in-run coin pickups. Optional Endless recovery sink not implemented.
+
+---
+
+# (previous) TEST REPORT — Phase 11 Complete MetaHub
 
 Environment: Linux container, Node 22, Vite 5, Playwright Chromium (headless). **No physical Android device.**
 FPS / memory **not measured**. Runtime checks use a steering bot (flow field + held fire, debug invulnerability) and a

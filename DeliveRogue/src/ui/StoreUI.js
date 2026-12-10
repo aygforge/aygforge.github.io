@@ -10,7 +10,7 @@ import { btn, fmtNum } from './UITheme.js';
 let el = null, onChange = () => {}, prices = {}, msg = '';
 function render() {
   if (!el) return;
-  el.innerHTML = `<div class="st-box p-card p-navy" role="dialog" aria-label="${T('store')}"><div class="st-h"><b>${T('store')}</b>${btn(icon('cross'), `data-st="close" aria-label="${T('back')}"`, 'steel', 'icon')}</div>
+  el.innerHTML = `<div class="st-box p-card p-navy" role="dialog" aria-label="${T('store')}"><div class="st-h"><b>${T('store')}</b>${btn('<b style="font-size:22px;line-height:1">✕</b>', `data-st="close" aria-label="${T('back')}"`, 'steel', 'icon')}</div>
     <p class="st-note">${T('storeNote')}</p>
     ${Store.products.map(p => { const own = p.type === 'once' && Store.owned(p.id);
       return `<div class="st-p p-card ${own ? 'p-steel' : 'p-gold'}"><div><b>${T('iap_' + p.id)}</b><small>${icon('coin')}${fmtNum(p.coins)}${p.badge ? ' + ' + T('badge_' + p.badge) : ''}${p.type === 'once' ? ' · ' + T('iap_once') : ''}</small></div>

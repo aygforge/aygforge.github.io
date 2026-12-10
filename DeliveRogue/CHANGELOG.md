@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.13.0-phase12 — Economy & Platform
+- **Economy config** `src/data/economy.js` (single source): episode start / boss values E1 100/400 … E10 370/1500,
+  rising chapter base (+7 %/chapter, district final ×1.9, NEW DESIGN; old table kept as `legacyCoins`), §15 formula
+  `round(base × (1 + first .5 + perf 2★ .15 / 3★ .30 + package + risk .10) × mode)`, Nightmare ×2.
+- **Anti fail-farming**: consolation only with ≥ 30 % progress and ≥ 15 s, decays ×1 / ×0.5 / ×0.25 / 0 on repeated
+  fails of the same chapter (XP too), reset by a success (`save.econ.fails`).
+- **Platform adapter** rewritten as the native bridge contract (`ads.showRewarded`, `billing.products / purchase /
+  restore / finish`, `window.DeliveRogueOnPurchase`). Browser build: no provider → no ad / store UI, nothing granted.
+  Test stub only in `?debug=1` / unit tests, never persisted.
+- **5 rewarded ads** (`systems/Monetization.js`): delivery double (once per run), emergency revival (Campaign /
+  Nightmare, HP or timer fail, once per run: 50 % HP, package +30 %, +15 s, 3 s invulnerability, boss / spawns not
+  reset, offered before settlement, no mastery / no-damage record), extra skill reroll, daily gift 250 (1/day),
+  garage bonus 500 (2/day). Earned + unseen token only; cancel / fail / no fill pay nothing; one ad at a time.
+- **5 IAP products** with a purchase-token ledger: verified-only grant, duplicate / retry / late callbacks pay once,
+  pending → purchased, canceled / failed / unverified nothing, non-consumables once + restore, refund removes the
+  supporter badge, consumables consumed / non-consumables acknowledged. Store modal (`ui/StoreUI.js`) from the coin "+".
+- **Optional coin sinks**: extra skill reroll 100 / 250 (Campaign / Nightmare), daily task refresh 150 (1/day,
+  unfinished tasks only).
+- UI: revive overlay, extra reroll buttons, RunSummary double row + risk / fail-streak badges, Garage and MetaHub ad
+  rows, supporter ♥ on the profile chip.
+- Tests: `tests/unit/economy.test.mjs` (9), `tests/smoke/econ_runtime.mjs` (`npm run test:econ`, 26 checks,
+  screenshots `docs/screenshots/phase12`). `tools/economy_report.mjs` → `docs/ECONOMY.md`.
+
 ## 0.12.0-phase11 — Complete MetaHub
 - **Canonical telemetry** (`systems/Meta.js` → `save.tele`): one commit per settled run (campaign + all 5 endgame modes,
   same path), guarded by the run sequence + run id list; counters for deliveries (by mode / district / package),

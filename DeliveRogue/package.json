@@ -1,6 +1,6 @@
 {
   "name": "deliverogue",
-  "version": "0.12.0-phase11",
+  "version": "0.13.0-phase12",
   "private": true,
   "description": "DeliveRogue — portrait mobile action roguelite (HTML5 Canvas, ES modules).",
   "type": "module",
@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:smoke": "node tests/smoke/smoke.mjs",
-    "test:all": "npm run test && npm run build && npm run test:smoke && npm run test:skills && npm run test:coffee && npm run test:save && npm run test:campaign && npm run test:campaign2 && npm run test:campaign3 && npm run test:mastery && npm run test:modes && npm run test:meta",
+    "test:all": "npm run test && npm run build && npm run test:smoke && npm run test:skills && npm run test:coffee && npm run test:save && npm run test:campaign && npm run test:campaign2 && npm run test:campaign3 && npm run test:mastery && npm run test:modes && npm run test:meta && npm run test:econ",
     "test:skills": "node tests/smoke/skills_runtime.mjs dist",
     "test:coffee": "node tests/smoke/coffee_runtime.mjs dist",
     "test:save": "node tests/smoke/garage_save.mjs dist",
@@ -23,7 +23,9 @@
     "shots:phase08": "node tests/smoke/shots_phase08.mjs dist",
     "test:mastery": "node tests/smoke/mastery_runtime.mjs dist",
     "test:modes": "node tests/smoke/modes_runtime.mjs dist",
-    "test:meta": "node tests/smoke/meta_runtime.mjs dist"
+    "test:meta": "node tests/smoke/meta_runtime.mjs dist",
+    "test:econ": "node tests/smoke/econ_runtime.mjs dist",
+    "econ:report": "node tools/economy_report.mjs"
   },
   "devDependencies": {
     "vite": "^5.4.0"
