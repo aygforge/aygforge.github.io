@@ -9,10 +9,11 @@ import {
 import { permStats, applyStageResult, computeStageReward, killTips, stagePlan, purchaseUpgrade, chefPower } from '../../src/systems/Progression.js';
 import { SaveService, defaultSave, SAVE_KEY, PRE15_KEY, DATA_VERSION } from '../../src/systems/SaveService.js';
 import { debitForRun, tickEnergy, applyAdRefill, confirmStart, energyCap } from '../../src/systems/EnergyService.js';
-import { STAGES, stageByLevel, difficultyMult, LEVEL_COUNT } from '../../src/data/stages.js';
+import { STAGES, stageByLevel, difficultyMult, menemenTuning, findChapter, LEVEL_COUNT } from '../../src/data/stages.js';
 import { ENEMIES } from '../../src/data/content.js';
 import { applyTipBonus } from '../../src/systems/Monetization.js';
-import { damageChef } from '../../src/systems/EnemyDirector.js';
+import { damageChef, spawnWave, enemyAction } from '../../src/systems/EnemyDirector.js';
+import { Rng } from '../../src/core/rng.js';
 import { makeRun, memStorage } from './helpers.mjs';
 
 const T0 = Date.UTC(2026, 11, 11, 10);
@@ -164,17 +165,46 @@ test('AC06 difficulty: 120 levels valid; fixed Menemen walls 3/5/8/10; episodes 
     assert.ok(s.baseTip > 0 && s.firstClearBonus > 0 && s.energyCost === 5);
   }
   const m = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(difficultyMult);
-  assert.deepEqual(m, [1, 1.05, 1.4, 1.1, 1.55, 1.2, 1.25, 1.6, 1.3, 1.6]);
-  for (const w of [3, 5, 8]) assert.ok(m[w - 1] > m[w - 2] && m[w - 1] > m[w], `wall ${w} above both neighbours`);
-  assert.ok(m[9] > m[8], 'L10 boss above L9 preparation');
+  assert.deepEqual(m, [1, 1.05, 1.5, 1, 1.35, 1.15, 1.35, 1.5, 1.1, 1.4]); // Phase 01.1 Menemen table (normal enemies)
+  assert.ok(m[2] > m[1] && m[2] > m[3], 'L3 wall above L2 and L4 relief');
+  assert.ok(m[7] > m[8], 'L9 below the L8 wall');
   assert.deepEqual([3, 5, 8, 10].map((l) => stageByLevel(l).difficulty.wall), [true, true, true, true]);
-  assert.equal(difficultyMult(53), 1.2); // episode 6 wall: half amplitude
+  assert.equal(difficultyMult(53), 1.2); // episode 6 wall: half amplitude (unchanged by Phase 01.1)
   assert.equal(difficultyMult(120), 1.3); // episode 12 boss
-  assert.equal(stageByLevel(10).balance.bossHp, Math.round(42 * 1.6));
+  assert.equal(stageByLevel(10).balance.bossHp, Math.round(42 * menemenTuning(10).final.hpMult));
   assert.equal(stageByLevel(120).balance.bossHp, Math.round(897 * 1.3));
   const src = readFileSync(new URL('../../src/data/stages.js', import.meta.url), 'utf8');
   const block = src.slice(src.indexOf('export function difficultyMult'), src.indexOf('// ---------------------------------------------------------------- Alpha 0.4B dungeons'));
   assert.ok(!/save|mainUpgrades|chefPower|permStats/.test(block), 'profile is fixed data');
+});
+
+test('Phase 01.1 Menemen: L3 recipe reachable, L5 mini boss rules, L8 spawn, L10 boss phases story-only (Boss Kitchen unchanged)', () => {
+  for (let l = 1; l <= 10; l++) {
+    const s = stageByLevel(l);
+    const pool = {};
+    for (const w of s.waves) for (const [t, n] of Object.entries(w)) pool[t] = (pool[t] || 0) + n;
+    for (const [t, n] of Object.entries(s.recipe)) assert.ok((pool[t] || 0) >= n, `L${l} recipe ${t}`);
+  }
+  const mini = ENEMIES[stageByLevel(5).boss];
+  assert.deepEqual([mini.shield, mini.contactDamage, mini.halfHpShield], [6, 2, { gain: 4, cap: 6 }]);
+  assert.equal(stageByLevel(5).balance.bossX, 0.6);
+  assert.equal(ENEMIES[stageByLevel(3).boss].contactDamage, 2);
+  const s10 = stageByLevel(10);
+  assert.deepEqual([s10.balance.bossShield, s10.balance.bossPhases.map((p) => p.kind)], [6, ['shield', 'summon', 'enrage']]);
+  assert.equal(ENEMIES.giant_tomato.phases, undefined, 'shared boss definition untouched');
+  const bk = findChapter('D_boss_kitchen:10,20,30');
+  assert.deepEqual([bk.balance.bossHpByType.giant_tomato, bk.balance.bossShieldByType.giant_tomato, bk.balance.bossPhases], [42, 4, undefined]);
+  // the story boss gets the phases on its instance; they fire once at their HP thresholds
+  const run = makeRun(s10);
+  run.wave = s10.waves.length + 1;
+  const boss = spawnWave(run, s10, new Rng(1)).find((e) => e.type === 'giant_tomato');
+  assert.deepEqual([boss.maxHp, boss.shield, boss.phases.length], [s10.balance.bossHp, 6, 3]);
+  boss.hp = Math.floor(boss.maxHp * 0.45);
+  boss.shield = 0;
+  enemyAction(run, new Rng(2));
+  assert.equal(boss.shield, 8);
+  enemyAction(run, new Rng(3));
+  assert.equal(boss.shield, 8, 'phase fires once');
 });
 
 function envelope(data) {

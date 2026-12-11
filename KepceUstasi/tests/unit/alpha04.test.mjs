@@ -1,7 +1,7 @@
 // Alpha 0.4A — stage adaptörü, enerji, kayıt migrasyonu, level ödülleri (hedefli, hızlı testler).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { difficultyMult, STAGES, IDENTITY, stageByLevel, findChapter } from '../../src/data/stages.js';
+import { difficultyMult, menemenTuning, STAGES, IDENTITY, stageByLevel, findChapter } from '../../src/data/stages.js';
 import { ENEMIES } from '../../src/data/content.js';
 import { defaultEnergy, tickEnergy, debitForRun, applyAdRefill, refundFirstClear, confirmStart, settlePendingStart } from '../../src/systems/EnergyService.js';
 import { SaveService, defaultSave, migrateToAlpha04, SAVE_KEY } from '../../src/systems/SaveService.js';
@@ -15,7 +15,7 @@ test('adapter: L1–20 from the 0.4C identity JSON (waves, recipes, HP, rewards)
   assert.equal(STAGES.length, 120); // Alpha 0.5A adds L21–30, V1.0 L31–120
   for (const L of IDENTITY.levels) {
     const s = stageByLevel(L.level);
-    assert.deepEqual(s.waves, L.waves);
+    assert.deepEqual(s.waves, menemenTuning(L.level)?.waves ?? L.waves); // V1.5 Phase 01.1: L3 composition tuned
     assert.equal(s.waves.length, L.waveCount);
     for (const [t, v] of Object.entries(L.enemyBalance.alpha03BaseHpById)) assert.equal(s.baseHp[t], Math.round(v * L.enemyBalance.hpScale)); // V1.5: s.balance.hp = baseHp × fixed difficulty profile
     assert.deepEqual(s.recipe, L.recipe);
@@ -25,7 +25,7 @@ test('adapter: L1–20 from the 0.4C identity JSON (waves, recipes, HP, rewards)
   assert.equal(stageByLevel(10).boss, 'giant_tomato');
   assert.deepEqual([stageByLevel(10).baseBossHp, stageByLevel(20).baseBossHp, stageByLevel(20).boss], [42, 54, 'potato_king']);
   const mini = ENEMIES[stageByLevel(5).boss];
-  assert.deepEqual([mini.boss, mini.recipe, mini.sprite, mini.hp], [true, null, 'giant_tomato', Math.round(28 * difficultyMult(5))]); // V1.5 wall
+  assert.deepEqual([mini.boss, mini.recipe, mini.sprite, mini.hp], [true, null, 'giant_tomato', Math.round(28 * menemenTuning(5).final.hpMult)]); // V1.5 Phase 01.1 mini boss
   assert.equal(stageByLevel(15).stageType, 'mini_boss');
   assert.ok(findChapter('menemen') && findChapter('fries'), 'legacy chapters still resolvable');
 });

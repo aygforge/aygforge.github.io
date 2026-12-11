@@ -48,10 +48,22 @@
     "note": "Victory total = round(baseTip * starMultiplier) (unchanged from V1.4.9); killPoolShare of baseTip is paid per kill (by enemy HP weight) and kept on a normal defeat; the rest is the victory bonus. First clear bonus is separate and once. Voluntary abandon pays 0."
   },
   "difficulty": {
-    "note": "Fixed per-level profile on enemy HP (normal enemies and finals). Never depends on player power.",
+    "note": "Fixed per-level profile, never depends on player power. Episodes 2-12: withinChapterHpMult x otherAmplitude on enemy HP (Phase 07 re-balances them). Menemen L1-L10: own table (Phase 01.1).",
     "withinChapterHpMult": { "1": 1.0, "2": 1.05, "3": 1.4, "4": 1.1, "5": 1.55, "6": 1.2, "7": 1.25, "8": 1.6, "9": 1.3, "10": 1.6 },
-    "menemenAmplitude": 1.0,
     "otherAmplitude": 0.5,
+    "menemen": {
+      "note": "mult = HP multiplier of normal enemies (hp = per-type override); final = synthetic final or chapter boss: hpMult, shield, contactDamage; spawnX = normal-enemy spawn range; bossPhases = existing V1 boss phase kinds for the story L10 boss only (Boss Kitchen keeps V1.4.9 values).",
+      "1": { "mult": 1.0 },
+      "2": { "mult": 1.05 },
+      "3": { "mult": 1.5, "hp": { "egg": 2.5 }, "final": { "hpMult": 2.0, "contactDamage": 2 }, "spawnX": [0.6, 0.66], "waves": [{ "egg": 2, "tomato": 1 }, { "egg": 2, "pepper": 2 }, { "egg": 3, "tomato": 2 }, { "tomato": 2, "pepper": 2, "egg": 2 }] },
+      "4": { "mult": 1.0 },
+      "5": { "mult": 1.35, "final": { "hpMult": 1.6, "shield": 6, "contactDamage": 2, "halfHpShield": { "gain": 4, "cap": 6 } }, "bossX": 0.6 },
+      "6": { "mult": 1.15 },
+      "7": { "mult": 1.35 },
+      "8": { "mult": 1.5, "hp": { "pepper": 1.35 }, "final": { "hpMult": 1.5 }, "spawnX": [0.55, 0.61] },
+      "9": { "mult": 1.1 },
+      "10": { "mult": 1.4, "final": { "hpMult": 2.5, "shield": 6 }, "bossPhases": [{ "kind": "shield", "at": 0.5, "amount": 8 }, { "kind": "summon", "at": 0.4, "type": "tomato", "count": 2 }, { "kind": "enrage", "at": 0.3, "contactBonus": 1 }] }
+    },
     "wallLevels": [3, 5, 8, 10],
     "wallTipMult": 1.1
   },

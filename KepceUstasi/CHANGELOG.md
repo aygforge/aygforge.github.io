@@ -1,5 +1,19 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.5 Phase 01.1 — Menemen zorluk ve oyun hissi revizyonu (geliştirme derlemesi, yayınlanmadı)
+
+Manuel testte (ilk yenilgi L8, L1–7 geliştirmesiz rahat) dalgalı eğri oluşmadığı görüldü. Yalnız Menemen L1–L10 yeniden dengelendi;
+merkezi tablo `economy_v15.json → difficulty.menemen`. Bölüm 2–12, ekonomi, enerji, kayıt, reklam ve fizik değişmedi.
+
+- **L3 ilk duvar:** yumurta 3→5 can, daha kalabalık dalgalar (3/3/3/4 → 3/4/5/6 düşman, tarif aynı), daha yakın doğuş, final 25→36 can ve 2 temas hasarı.
+- **L4 rahatlama:** ×1,1 → ×1,0.
+- **L5 mini boss:** 45 can + 6 kalkan, 2 temas hasarı, yarı canda bir kez +4 kalkan (mevcut Elit Şapka kuralı), daha yakın başlar; normal düşmanlar ×1,55 → ×1,35.
+- **L6–L7:** ×1,2 / ×1,25 → ×1,15 / ×1,35.
+- **L8 duvar yumuşatıldı:** biber 8→7 can, doğuş 0,53–0,59 → 0,55–0,61, final 42→39, normal ×1,6 → ×1,5.
+- **L9:** ×1,3 → ×1,1.
+- **L10 boss:** 67→105 can, kalkan 4→6, mevcut boss fazları: %50'de +8 kalkan, %40'ta 2 domates, %30'da öfke (hız + temas +1); normal düşmanlar ×1,6 → ×1,4. Boss Mutfağı değerleri değişmedi.
+- Rapor: `PHASE_01.1_REPORT.md` (önce/sonra tablosu ve hedefli bot testleri).
+
 ## V1.5 Phase 01 — ana gelişim, enerji, bahşiş, zorluk, migration (geliştirme derlemesi, yayınlanmadı)
 
 Başlangıç: V1.4.9 VC18 kurtarılmış kaynak (commit affcb24, `LadleMaster_V1.4.9_VC18_Recovered_Source.zip`

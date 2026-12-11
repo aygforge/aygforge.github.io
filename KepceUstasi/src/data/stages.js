@@ -136,25 +136,49 @@ for (const s of STAGES) if (V1_UNLOCKS[s.level]) s.unlocksOnFirstClear = [...s.u
 for (const l of [10, 20, 30]) STAGES[l - 1].powerWall = l === 20 ? 'hardwall' : 'softwall';
 export const LEVEL_COUNT = STAGES.length; // 120
 
-// V1.5 Phase 01: fixed wave-shaped difficulty (economy_v15.json -> difficulty). Scales enemy HP of normal enemies and
-// finals per position inside the 10-level episode; Menemen gets the full amplitude (walls at 3/5/8/10), later
-// episodes half of it. Shields/shells/contact damage are unchanged. Never reads player power.
+// V1.5 Phase 01: fixed wave-shaped difficulty (economy_v15.json -> difficulty). Episodes 2–12 scale enemy HP of
+// normal enemies and finals per position inside the 10-level episode (half amplitude). Phase 01.1: Menemen (L1–L10)
+// has its own table: per-type HP, final/boss HP + shield + contact damage, spawn distance and L10 boss phases.
+// Never reads player power. base* fields keep the V1.4.9 values for the alternative modes (Boss Kitchen).
 import ECO15 from './v15/economy_v15.json' with { type: 'json' };
+const MENEMEN = ECO15.difficulty.menemen;
+export const menemenTuning = (level) => (level >= 1 && level <= 10 ? MENEMEN[level] : null);
 export function difficultyMult(level) {
+  const t = menemenTuning(level);
+  if (t) return t.mult;
   const d = ECO15.difficulty;
   const w = ((level - 1) % 10) + 1;
-  const amp = level <= 10 ? d.menemenAmplitude : d.otherAmplitude;
-  return +(1 + (d.withinChapterHpMult[w] - 1) * amp).toFixed(4);
+  return +(1 + (d.withinChapterHpMult[w] - 1) * d.otherAmplitude).toFixed(4);
 }
+const scale = (v, m) => Math.max(1, Math.round(v * m));
 for (const s of STAGES) {
   const m = difficultyMult(s.level);
+  const t = menemenTuning(s.level) || {};
+  const f = t.final || {};
+  const fm = f.hpMult ?? m;
   const w = ((s.level - 1) % 10) + 1;
   s.difficulty = { mult: m, wall: ECO15.difficulty.wallLevels.includes(w) };
   s.baseHp = { ...s.balance.hp };
-  s.baseBossHp = s.balance.bossHp; // V1.4.9 value: alternative modes (Boss Kitchen) keep their current balance
-  for (const k of Object.keys(s.balance.hp)) s.balance.hp[k] = Math.max(1, Math.round(s.balance.hp[k] * m));
-  if (s.balance.bossHp != null) s.balance.bossHp = Math.max(1, Math.round(s.balance.bossHp * m));
-  else for (const t of s.finals || []) if (/^final_L\d+_/.test(t)) ENEMIES[t].hp = Math.max(1, Math.round(ENEMIES[t].hp * m));
+  s.baseBossHp = s.balance.bossHp; // V1.4.9 values: alternative modes (Boss Kitchen) keep their current balance
+  s.baseBossShield = s.balance.bossShield;
+  for (const k of Object.keys(s.balance.hp)) s.balance.hp[k] = scale(s.balance.hp[k], t.hp?.[k] ?? m);
+  if (s.balance.bossHp != null) {
+    s.balance.bossHp = scale(s.balance.bossHp, fm);
+    if (f.shield != null) s.balance.bossShield = f.shield;
+    if (t.bossPhases) s.balance.bossPhases = t.bossPhases.map((p) => ({ ...p }));
+  } else {
+    for (const tp of s.finals || []) {
+      if (!/^final_L\d+_/.test(tp)) continue;
+      const e = ENEMIES[tp];
+      e.hp = scale(e.hp, fm);
+      if (f.shield != null) e.shield = f.shield;
+      if (f.contactDamage != null) e.contactDamage = f.contactDamage;
+      if (f.halfHpShield) e.halfHpShield = { ...f.halfHpShield }; // existing Elite Hat rule (L25): once at <= 50 % HP
+    }
+  }
+  if (t.spawnX) [s.balance.spawnXMin, s.balance.spawnXMax] = t.spawnX;
+  if (t.bossX != null) s.balance.bossX = t.bossX;
+  if (t.waves) s.waves = t.waves.map((wv) => ({ ...wv })); // Menemen composition change (recipe stays reachable)
   if (s.difficulty.wall) {
     s.baseTip = Math.round(s.baseTip * ECO15.difficulty.wallTipMult);
     s.firstClearBonus = Math.round(s.firstClearBonus * ECO15.difficulty.wallTipMult);

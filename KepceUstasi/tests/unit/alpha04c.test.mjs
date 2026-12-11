@@ -31,7 +31,8 @@ test('every level has its own identity; wave count 3–6 and one pick per normal
 
 test('L8 rush spawns nearer; staggered levels spread spawn depth; L7 pot bonus = big-oil rate x1.35 only', () => {
   const r8 = runFor(8);
-  for (const e of spawnWave(r8, stageByLevel(8), new Rng(1))) assert.ok(e.x >= 0.53 && e.x <= 0.59);
+  for (const e of spawnWave(r8, stageByLevel(8), new Rng(1))) assert.ok(e.x >= 0.55 && e.x <= 0.61); // V1.5 Phase 01.1: still the nearest Menemen rush, 0.02 further back
+  assert.ok(stageByLevel(8).balance.spawnXMax < stageByLevel(7).balance.spawnXMin);
   const r9 = runFor(9);
   r9.wave = 2;
   const xs = spawnWave(r9, stageByLevel(9), new Rng(2)).map((e) => e.x);

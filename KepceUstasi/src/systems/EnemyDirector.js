@@ -96,6 +96,7 @@ export function makeEnemy(run, type, x, y) {
     freezeEvery: def.freezeEvery, // V1 Köri Sultanı: freeze cap changes at 30 %
     frozen: false, // Soğuk Sos: skips its next move once
     lastFrozenAction: null, // bosses: freeze limited to once per BOSS_FREEZE_EVERY actions
+    ...(def.boss && bal?.bossPhases ? { phases: bal.bossPhases } : {}), // V1.5 Phase 01.1: story-stage boss phases (data)
   };
   run.enemies.push(e);
   return e;
@@ -176,9 +177,9 @@ export function summonNear(run, src, type, count, hp = null) {
 }
 
 // V1 boss phases: every threshold once, only while the boss is alive and acting (no event after its death).
-function bossPhases(run, e, def, events) {
+function bossPhases(run, e, def, events, phases = def.phases) {
   e.phasesDone ||= [];
-  def.phases.forEach((p, i) => {
+  phases.forEach((p, i) => {
     if (e.phasesDone.includes(i) || e.hp > e.maxHp * p.at) return;
     e.phasesDone.push(i);
     const ev = { type: 'bossPhase', id: e.id, kind: p.kind, at: p.at };
@@ -324,7 +325,7 @@ export function enemyAction(run, rng) {
     if (def.phases?.length) {
       e.actionCount++;
       bossPhases(run, e, def, events);
-    }
+    } else if (e.phases?.length) bossPhases(run, e, def, events, e.phases); // V1.5 Phase 01.1: stage-level phases (Menemen L10 boss)
     if (def.shieldRefresh && !e.refreshed && e.shield === 0 && (e.maxShield || 0) > 0) {
       e.refreshed = true; // Havuç: refreshes its OWN broken shield once
       e.shield = def.shieldRefresh;

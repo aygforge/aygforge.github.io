@@ -4,8 +4,8 @@
 
 ## Kanonik kaynak
 
-- `release/LadleMaster_V1.5_Phase01_Source.zip` (SHA-256 kullanıcıya teslim mesajında ve `release/` içindeki `.sha256` dosyasında)
-- Git: dal `ccr-7f1e58ef-ivufd8`, Phase 01 commit'i (Phase 00 temeli `affcb24`)
+- `release/LadleMaster_V1.5_Phase01.1_Source.zip` (SHA-256: `release/LadleMaster_V1.5_Phase01.1.sha256`) — Phase 01 + Phase 01.1 Menemen zorluk revizyonu
+- Git: dal `ccr-7f1e58ef-ivufd8`, Phase 01.1 commit'i (Phase 01 `b7be526`, Phase 00 temeli `affcb24`)
 - Çalıştırma: `npm ci && npm test && npm run build` · test derlemesi `npm run build:test` (`window.__KEPCE__` hook'ları) · standalone `node tools/make-standalone.mjs <çıktı.html>`
 - Browser smoke: `node tests/e2e/v15-phase01-smoke.mjs` (önce `npm run build:test`), `recovery-smoke.mjs` (ayrıca `npx vite build --outDir dist-release`)
 
@@ -29,7 +29,9 @@
 
 - `src/data/v15/economy_v15.json` — ana gelişim maliyet/etki, rütbeler (ID, eşik, kapasite, TR/EN ad), 45 milestone aralığı, enerji, bahşiş payı, zorluk eğrisi, geçiş hediyesi.
 - `src/systems/MainUpgrades.js` — tüm okuma/satın alma/rütbe/milestone API'si (`RANKS`, `MILESTONES`, `rankOf`, `nextRank`, `reachedMilestones`, `claimMilestone`).
-- `src/data/stages.js` — `difficultyMult(level)`, her stage'de `difficulty`, `baseHp`, `baseBossHp`.
+- `src/data/v15/economy_v15.json → difficulty.menemen` — Phase 01.1 Menemen tablosu: normal düşman çarpanı (`mult`), tip bazlı HP (`hp`), final/boss (`final.hpMult/shield/contactDamage/halfHpShield`), `spawnX`, `bossX`, `waves`, L10 `bossPhases`. Bölüm 2–12: `withinChapterHpMult × otherAmplitude` (Phase 07 yeniden dengeler).
+- `src/data/stages.js` — `difficultyMult(level)`, `menemenTuning(level)`, her stage'de `difficulty`, `baseHp`, `baseBossHp`, `baseBossShield` (alternatif modlar V1.4.9 değerlerini bunlardan okur).
+- `EnemyDirector.makeEnemy`: stage `balance.bossPhases` → yalnız o stage'in boss örneğine `phases` (ortak boss tanımı değişmez).
 
 ## Phase 02 sınırı
 
@@ -37,4 +39,4 @@ Phase 02'de yapılacaklar (plan dokümanına göre): ana menü yeniden tasarım�
 
 Phase 01'de **dokunulmadı** (sonraki fazlar): Kumbara, günlük hediye, görev/başarım, ekipman/60 yetenek, Tarif Mücadeleleri, zindan/boss/kule ekonomisi (Phase 05), yeni IAP/reklam birimleri, event revizyonu, final denge (Phase 04/07).
 
-Açık kalanlar: insan oynanış testi (duvar sertliği), gerçek oyuncu kaydıyla migration, Android cihaz + AdMob test reklamları, V1.5 sürüm adı/versionCode.
+Açık kalanlar: Phase 01.1 Menemen eğrisinin insan oynanış onayı, gerçek oyuncu kaydıyla migration, Android cihaz + AdMob test reklamları, V1.5 sürüm adı/versionCode.
