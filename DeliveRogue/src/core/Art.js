@@ -10,6 +10,7 @@ import { ENEMY_DB, ENEMY_SHORT } from '../data/enemies.js';
 import { PACKAGES } from '../data/packages.js';
 import { SKILL_BY_ID } from '../data/skills.js';
 import { EnemySprites } from './EnemySprites.js';
+import { CourierSprites } from './CourierSprites.js';
 
 /* ============================= Art ============================
    Procedural asset generator + asset registry.
@@ -52,6 +53,10 @@ export const Art = (() => {
   /* ---------------------- Courier (motor scooter rider) ---------------------- */
   /** dir: 0 down, 1 up, 2 side(left; right is mirrored). f: 0 idle, 1-3 riding. dmg: 0..2 delivery-box damage. */
   function courier(skinId, dir, f, carry, dmg, shoot) {
+    // Phase 13: real courier art (dir 0 down → front row, 1 up → rear, 2 side → left; f 0 idle, 1-3 riding).
+    // The sheet's front row has no front-facing ride frames, so riding down cycles the front idle frames.
+    const real = CourierSprites.frame(skinId, dir === 0 ? 0 : dir === 1 ? 3 : 2, !f ? 0 : dir === 0 ? (f - 1) % 3 : 3 + (f - 1) % 3);
+    if (real) return real;
     const key = `moto_${skinId}_${dir}_${f}_${carry ? 1 : 0}_${dmg}_${shoot ? 1 : 0}`;
     return sprite(key, 42, 46, 21, 41, g => {
       const sk = (COSMETICS.find(c => c.id === skinId) || COSMETICS[0]).c;
@@ -437,7 +442,7 @@ export const Art = (() => {
   }
   EnemySprites.onReady.push(id => { if (typeof document === 'undefined') return; const sh = ENEMY_DB[id].short, u = url(portrait(sh));
     document.querySelectorAll(`img[data-por="${sh}"]`).forEach(im => { im.src = u; }); });
-  function courierPortrait(skinId) { return sprite('cp2_' + skinId, 64, 72, 32, 36, g => { const s = courier(skinId, 2, 0, true, 0, false), k = 1.5; g.drawImage(s.img, 32 - s.ax * k, 68 - s.ay * k, s.w * k, s.h * k); }); }
+  function courierPortrait(skinId) { return sprite((CourierSprites.ready(skinId) ? 'cp2R_' : 'cp2_') + skinId, 64, 72, 32, 36, g => { const s = courier(skinId, 2, 0, true, 0, false), k = 1.5; g.drawImage(s.img, 32 - s.ax * k, 68 - s.ay * k, s.w * k, s.h * k); }); }
 
   /* ---------------------- Map tiles ---------------------- */
   // Tile codes (shared with MapBuilder)

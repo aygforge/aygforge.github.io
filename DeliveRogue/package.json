@@ -1,6 +1,6 @@
 {
   "name": "deliverogue",
-  "version": "0.14.0-phase13a",
+  "version": "0.14.1-phase13b",
   "private": true,
   "description": "DeliveRogue — portrait mobile action roguelite (HTML5 Canvas, ES modules).",
   "type": "module",
@@ -28,7 +28,8 @@
     "econ:report": "node tools/economy_report.mjs",
     "test:art": "node tests/smoke/art_runtime.mjs dist",
     "art:enemies": "python3 tools/pack_enemy_art.py",
-    "build:standalone": "vite build && node tools/build_standalone.mjs"
+    "build:standalone": "vite build && node tools/build_standalone.mjs",
+    "art:courier": "python3 tools/pack_courier_art.py"
   },
   "devDependencies": {
     "vite": "^5.4.0"

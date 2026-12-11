@@ -10,4 +10,10 @@ export const ART_CFG = {
     deadT: 0.35,       // core death window (s) — the 4 Dead frames play inside it, the last part fades out
     faceLeft: [],      // ids whose art faces left (the renderer mirrors on movement direction; default art faces right)
   },
+  courier: {
+    height: 48,        // on-screen height of the front idle frame (logical px; the procedural courier is 46)
+    foot: 2,           // source px between the wheel contact and the cell bottom
+    texel: 2.4, texelLow: 1.2,
+    idleFps: 4, rideFps: 1, // ride frames follow the existing walk cycle (p.walkT) × rideFps
+  },
 };

@@ -12,6 +12,7 @@ import { Nav } from '../systems/Nav.js';
 import { PackageRules } from '../systems/PackageRules.js';
 import { districtOf } from '../data/districts.js';
 import { EnemySprites } from '../core/EnemySprites.js';
+import { CourierSprites } from '../core/CourierSprites.js';
 import { ART_CFG } from '../data/artConfig.js';
 
 /* =========================== Render ===========================
@@ -281,11 +282,16 @@ export const Render = (() => {
   }
   function drawPlayer(t) {
     const p = G.player, run = G.run;
-    const dir = p.dir === 3 ? 2 : p.dir, flip = p.dir === 3;
+    const dir = p.dir === 3 ? 2 : p.dir;
     const f = p.moving ? [1, 0, 3, 0][Math.floor(p.walkT) % 4] : 0;
     const pct = p.pkgHp / p.pkgMax, dmg = !run.picked ? 0 : pct < 0.34 ? 2 : pct < 0.67 ? 1 : 0;
     const skin = Save.data.cosmetics.selected;
-    const spr = Art.courier(skin, dir, f, run.picked, dmg, p.shootT > 0);
+    let spr = Art.courier(skin, dir, f, run.picked, dmg, p.shootT > 0), flip = p.dir === 3;
+    if (spr.real) { // Phase 13 art: own right-facing row (no mirroring), idle cycle while standing, ride cycle while moving
+      const CC = ART_CFG.courier, row = [0, 3, 2, 1][p.dir] ?? 0;
+      const col = !p.moving ? Math.floor(G.t * CC.idleFps) % 3 : row === 0 ? Math.floor(p.walkT * CC.rideFps) % 3 : 3 + Math.floor(p.walkT * CC.rideFps) % 3;
+      spr = CourierSprites.frame(skin, row, col) || spr; flip = false;
+    }
     let y = p.y, rot = 0, alpha = 1;
     if (run.state === 'ending' || run.state === 'done') {
       if (run.success) y -= Math.abs(Math.sin(G.t * 9)) * 8; else { rot = Math.min(1.3, (1.5 - run.endT) * 2); alpha = Math.max(0.35, run.endT / 1.5); }

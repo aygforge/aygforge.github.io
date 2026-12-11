@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.1-phase13b — Real courier art (default skin)
+- `tools/pack_courier_art.py`: cuts the courier sheet (4 views × 3 idle + 3 ride frames), removes the black background
+  with a gap-safe flood fill + soft fringe, packs `public/art/courier/SKIN_DEFAULT.webp` + `src/data/courierArt.js`.
+- `core/CourierSprites.js` + `Art.courier` / renderer: front / rear / left / right rows (right row used directly, no
+  mirroring), idle cycle while standing, ride cycle while moving; Garage, avatar and menu previews use it too.
+  On-screen height 48 (`artConfig.courier`, NEW DESIGN). Other skins keep the procedural courier for now.
+- The sheet's FRONT ride frames are side views, so riding down cycles the front idle frames.
+- Standalone build embeds the courier atlas too. `test:modes`: pinned test day (the Daily rollback check assumed the
+  real date was 2026-12-10).
+
 ## 0.14.0-phase13a — Asset integration, batch 1: enemies of COF / BRG / SUS / DON / DES
 - **Importer** `tools/pack_enemy_art.py` (`npm run art:enemies -- <folders>`, Pillow): validates file names
   (`<EP>_<N|E>_<Name>_<W|A|D> (1-4).png`), catalog ids, 12 frames per enemy and the pixel size per role, then packs one

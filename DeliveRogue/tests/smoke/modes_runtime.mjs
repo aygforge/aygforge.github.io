@@ -16,6 +16,9 @@ const url = `http://localhost:${srv.address().port}/?debug=1`;
 await pg.goto(url); await pg.evaluate(() => localStorage.clear()); await pg.reload();
 const ready = () => pg.waitForFunction(() => window.__DR && window.__DR.UI.current === 'MainMenu' && !window.__DR.Scenes.transitioning, null, { timeout: 10000 });
 await ready();
+// pin 'today' to 2026-12-10 for the whole run (the Daily rollback checks are written for that date); the menu already
+// stored the real date as the Daily high-water mark at boot, so clear it as a fresh save on that day would have it
+await pg.evaluate(() => { const D = window.__DR; D.Clock.setClock(() => new Date(2026, 11, 10, 10)); D.Save.data.modes.daily.lastSeen = ''; D.Save.data.modes.daily.day = null; D.Save.write(); });
 const checks = [];
 const check = (name, ok, detail = '') => { checks.push({ name, ok: !!ok, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }); };
 const go = async (id, p = {}) => { if (await pg.evaluate(id => window.__DR.UI.current === id, id)) await go('MainMenu'); for (let i = 0; i < 8; i++) { await pg.waitForTimeout(300); await pg.evaluate(([id, p]) => window.__DR.UI.go(id, p), [id, p]); await pg.waitForTimeout(350); if (await pg.evaluate(id => window.__DR.UI.current === id && !window.__DR.Scenes.transitioning, id)) return; } throw new Error('nav ' + id); };
@@ -81,7 +84,7 @@ const settleMods = await pg.evaluate(() => {
     const c0 = D.Save.data.coins; G.player.x = G.world.drops[G.world.drops.length - 1].cx; G.player.y = G.world.drops[G.world.drops.length - 1].cy; r.dropIdx = G.world.drops.length - 1; G.world.drop = G.world.drops[r.dropIdx];
     for (let i = 0; i < 300 && !r.settled; i++) D.Game.update(1 / 60); const paid = D.Save.data.coins - c0; D.Game.quit(); G.run = null; return { ok: r.success, paid }; };
   res.base = pay([]); res.rapidPayment = pay(['rapidPayment']); res.cleanRoute = pay(['cleanRoute']); res.bonusBounty = pay(['bonusBounty']);
-  D.Modes.setClock(null); return res;
+  D.Modes.setClock(() => new Date(2026, 11, 10, 10)); return res; // back to the pinned test day
 });
 check('settlement modifiers (Rapid Payment / Clean Route / Bonus Bounty) pay more than the same run without them', settleMods.base.ok && ['rapidPayment', 'cleanRoute', 'bonusBounty'].every(k => settleMods[k].ok && settleMods[k].paid > settleMods.base.paid), settleMods);
 
@@ -144,7 +147,7 @@ const dc1 = await pg.evaluate(() => window.__DR.Save.data.coins);
 await go('RunPrep', { mode: 'daily' }); await click('[data-a="mstart"][data-mode="daily"]'); await waitScene('FightScene'); await pg.waitForTimeout(250);
 await pg.evaluate(() => window.__bot.play()); await waitScene('RunSummary');
 const dc2 = await pg.evaluate(() => window.__DR.Save.data.coins);
-const roll = await pg.evaluate(() => { const D = window.__DR; D.Modes.setClock(() => new Date(2026, 11, 9, 10)); const a = D.Modes.dailyInfo(); D.Modes.setClock(() => new Date(2026, 11, 11, 10)); const b2 = D.Modes.dailyInfo(); D.Modes.setClock(() => new Date(2026, 11, 10, 23)); const c = D.Modes.dailyInfo(); D.Modes.setClock(null); return { back: a.date, backClaimed: a.claimed, next: b2.date, nextClaimed: b2.claimed, after: c.date }; });
+const roll = await pg.evaluate(() => { const D = window.__DR; D.Modes.setClock(() => new Date(2026, 11, 9, 10)); const a = D.Modes.dailyInfo(); D.Modes.setClock(() => new Date(2026, 11, 11, 10)); const b2 = D.Modes.dailyInfo(); D.Modes.setClock(() => new Date(2026, 11, 10, 23)); const c = D.Modes.dailyInfo(); D.Modes.setClock(null); D.Clock.setClock(null); return { back: a.date, backClaimed: a.claimed, next: b2.date, nextClaimed: b2.claimed, after: c.date }; });
 check('Daily: run uses the fixed daily chapter / seed / modifiers', dRun.n === d0.n && dRun.seed === d0.seed && JSON.stringify(dRun.mods) === JSON.stringify(d0.mods), { d0: { n: d0.n, mods: d0.mods }, dRun });
 check('Daily: first clear pays the special reward once; second clear pays nothing; clock rollback keeps the claimed day', dRes.success && dc1 > dc0 && dc2 === dc1 && roll.back === '2026-12-10' && roll.backClaimed && roll.next === '2026-12-11' && !roll.nextClaimed && roll.after === '2026-12-11', { paid: dc1 - dc0, second: dc2 - dc1, roll });
 

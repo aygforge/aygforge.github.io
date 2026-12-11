@@ -11,6 +11,7 @@ import { GARAGE_ORDER } from '../data/garage.js';
 import { PACKAGES } from '../data/packages.js';
 import { backdrop } from '../ui/SceneArt.js';
 import { View } from '../core/state.js';
+import { CourierSprites } from '../core/CourierSprites.js';
 
 const MIN_LOGO_MS = 900; // logo visibility; progress itself is never faked
 
@@ -23,6 +24,7 @@ export const Boot = {
       <div class="boot-load"><div class="boot-step" data-step></div><div class="p-bar boot-bar"><i data-bar style="width:0%"></i></div></div></div>`;
     const stepEl = ctx.root.querySelector('[data-step]'), barEl = ctx.root.querySelector('[data-bar]');
     const t0 = performance.now();
+    const courierArt = CourierSprites.load('SKIN_DEFAULT'); // Phase 13 real courier (small atlas; menus wait for it, max 2 s)
     // asset jobs: real procedural sprite generation that gameplay/menus need first
     const jobs = [];
     COSMETICS.forEach(c => { jobs.push(() => Art.courierPortrait(c.id)); for (let d = 0; d < 4; d++) jobs.push(() => Art.courier(c.id, d, 0, true, 0, false)); });
@@ -52,7 +54,7 @@ export const Boot = {
         stepEl.textContent = report.save === 'recovered' ? T('boot_recovered') : report.save === 'unavailable' ? T('boot_noStorage') : report.save === 'migrated' ? T('boot_migrated', T('src_' + (Save.meta.source || 'html5_v1'))) : T('boot_ready');
         Boot.report = report;
         const wait = Math.max(0, MIN_LOGO_MS - (performance.now() - t0)) + (report.save === 'recovered' || report.save === 'unavailable' || report.save === 'migrated' ? 1600 : 0);
-        ctx.timeout(() => params.onDone && params.onDone(report), wait);
+        Promise.race([courierArt, new Promise(r => setTimeout(r, 2000))]).then(() => { if (ctx.alive) ctx.timeout(() => params.onDone && params.onDone(report), wait); });
         return;
       }
       requestAnimationFrame(tick);
