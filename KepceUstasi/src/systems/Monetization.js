@@ -1,5 +1,5 @@
 // Monetization — saf kurallar (platform bağımsız, test edilebilir). Gerçek SDK çağrıları platform/ adaptörlerinde.
-// - Interstitial: ilk 2 tamamlanan koşuda yok; en az 2 tamamlanan koşu arayla ve ≥ 5 dk; reklam kaldırma hakkında hiç yok.
+// - Interstitial: ilk 2 tamamlanan koşuda yok; en az 2 tamamlanan koşu arayla ve ≥ 120 sn (V1.4.9); reklam kaldırma hakkında hiç yok.
 //   Yalnız sonuç ekranından menüye geçerken çağrılır (savaş/dalga/kart seçiminde ASLA).
 // - Rewarded: ödül yalnız doğrulanmış sağlayıcı callback'i ({status:'rewarded', verified:true, rewardId}) sonrası, rewardId başına 1 kez.
 // - IAP: satın alma token'ı başına tek tahsis; restore yalnız sahip olunan (iade edilmemiş) kalıcı hakları bırakır.
@@ -14,10 +14,12 @@ export function noteRunCompleted(save) {
   m.completedRuns++;
   m.sinceInterstitial++;
 }
+// V1.4.9 (recovered from the VC18 bundle): minimum gap between interstitials 120 s (was 5 min in V1.4).
+export const INTERSTITIAL_MIN_GAP_MS = 120 * 1000;
 export function interstitialDue(save, now) {
   const m = monet(save);
   if (hasEntitlement(save, 'remove_ads')) return false;
-  return m.completedRuns > 2 && m.sinceInterstitial >= 2 && now - (m.lastInterstitialAt || 0) >= 5 * 60 * 1000;
+  return m.completedRuns > 2 && m.sinceInterstitial >= 2 && now - (m.lastInterstitialAt || 0) >= INTERSTITIAL_MIN_GAP_MS;
 }
 export function noteInterstitialShown(save, now) {
   const m = monet(save);

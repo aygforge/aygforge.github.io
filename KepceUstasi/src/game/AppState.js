@@ -4,6 +4,9 @@ import { audio } from '../platform/AudioService.js';
 import { lifecycle } from '../platform/Lifecycle.js';
 import { setLanguage } from '../i18n.js';
 
+const DEV_QUERY = typeof import.meta.env !== 'undefined' &&
+  !!(import.meta.env.DEV || import.meta.env.VITE_TEST_HOOKS === '1' || import.meta.env.VITE_EVENT_DEBUG === '1');
+
 class AppState {
   constructor() {
     this.saveService = new SaveService();
@@ -16,7 +19,9 @@ class AppState {
     }
     lifecycle.vibration = this.save.settings.vibration;
     setLanguage(this.save.settings.language || 'tr');
-    const p = new URLSearchParams(location.search);
+    // V1.4.9: release builds ignore ?dev / ?test / ?seed (the VC18 bundle hard-codes dev = false).
+    // Test hooks only exist in dev server, `npm run build:test` and the event-debug build.
+    const p = DEV_QUERY ? new URLSearchParams(location.search) : new URLSearchParams();
     this.dev = p.has('dev') || p.has('test');
     this.forcedSeed = p.has('seed') ? Number(p.get('seed')) >>> 0 : null;
   }

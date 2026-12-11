@@ -12,6 +12,16 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets');
 const EV = 'events/winter_fest_2027';
 const MANIFEST_ONLY = process.argv.includes('--manifest-only');
+// V1.4.9: public/assets/events/winter_fest_2027 now holds the FINAL art shipped in VC18 (manifest generatedBy
+// 'tools/gen-winter-final.py', a tool that is not part of this repository). Never overwrite it with placeholders.
+{
+  const mp = join(ROOT, EV, 'winter_fest_2027_assets.json');
+  const cur = existsSync(mp) ? JSON.parse(readFileSync(mp, 'utf8')) : null;
+  if (cur && cur.generatedBy !== 'tools/gen-winter-placeholders.mjs' && !process.argv.includes('--force-placeholders')) {
+    console.error(`Refusing to overwrite final event art (manifest generatedBy: ${cur.generatedBy}). Use --force-placeholders to override.`);
+    process.exit(1);
+  }
+}
 
 // ---------------------------------------------------------------- tiny PNG codec (RGBA, filter 0)
 const CRC = (() => {

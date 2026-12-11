@@ -6,11 +6,13 @@
 // Render önceliği (chef): body < outfit < apron < hat. Tam kıyafet (outfit) kuşanılınca önlük katmanı GİZLENİR
 // (kıyafet önlüğü içerir); şapka her zaman en üstte ayrı katmandır.
 import { LM_EN } from '../lang.js';
+import BASE from './base_cosmetics.json' with { type: 'json' };
 
 export const CATEGORIES = ['hat', 'apron', 'outfit', 'ladle', 'cauldron', 'projectile', 'kitchen'];
 export const RENDER_LAYER = { outfit: 1, apron: 2, hat: 3 };
 // anchors are in NATIVE chef-sprite pixels (chef.png 26×33, origin = sprite centre)
-export const CHEF_ANCHORS = { head_top: { x: 1, y: -16.5 }, torso: { x: -1, y: 6 }, body: { x: 0, y: 0 } };
+// V1.4.9 (VC18): anchors moved to x = -4 to match the final-art hats/aprons.
+export const CHEF_ANCHORS = { head_top: { x: -4, y: -16.5 }, torso: { x: -4, y: 6 }, body: { x: 0, y: 0 } };
 
 const n = (tr, en) => (LM_EN ? en : tr);
 const W27 = { sourceEvent: 'winter_fest_2027', exclusiveYear: 2027 };
@@ -32,6 +34,15 @@ export const COSMETICS = {
   winter_2027_reindeer_hat: { ...W27, category: 'hat', rarity: 'epic', unreleased: true, name: n('Ren Geyiği Boynuzlu Şapka', 'Reindeer Antler Hat'), assetKey: 'winter_cos_hat_reindeer', renderLayer: 3, anchor: 'head_top', offset: { x: 0, y: -2 }, scale: 1, origin: { x: 0.5, y: 0 } },
   winter_2027_winter_outfit: { ...W27, category: 'outfit', rarity: 'epic', unreleased: true, name: n('Kışlık Şef Kıyafeti', 'Winter Chef Outfit'), assetKey: 'winter_cos_outfit_winter', renderLayer: 1, anchor: 'body', offset: { x: 0, y: 0 }, scale: 1, origin: { x: 0.5, y: 0.5 } },
 };
+// V1.4.x base (non-event) cosmetics, bought with tips in the cosmetics shop. Data: base_cosmetics.json.
+// Regular outfits are full chef sprites (the chef texture is swapped; '<key>_bare' = same outfit without the
+// built-in toque, used when a hat is worn). Regular kitchens replace the whole battle background (fullBackground).
+export const BASE_ITEMS = BASE.items;
+export const BASE_IDS = Object.keys(BASE_ITEMS);
+export const RETIRED_APRONS = BASE.retiredAprons; // id -> tips refunded (aprons sold in an earlier V1.4.x build)
+export const COSTUME_SIGNATURES = BASE.costumeSignatures; // regular outfit -> automatic signature shot
+for (const [id, v] of Object.entries(BASE_ITEMS)) COSMETICS[id] = { ...v, name: n(v.nameTR, v.nameEN) };
+
 export const SETS = {
   winter_2027_legendary_chef_set: { name: n('Yılbaşı Ustası Seti 2027', 'Holiday Master Set 2027'), rarity: 'legendary', pieces: ['winter_2027_legendary_outfit', 'winter_2027_legendary_hat', 'winter_2027_golden_ladle', 'winter_2027_golden_snow_projectile'], sourceEvent: 'winter_fest_2027', exclusiveYear: 2027 },
 };
@@ -62,6 +73,8 @@ export function grantSet(save, setId, source, now = Date.now()) {
 export function equip(save, id) {
   const def = COSMETICS[id];
   if (!def || !owns(save, id)) return false;
+  // a regular outfit already contains a toque: equipping it takes the hat off
+  if (def.category === 'outfit' && String(id).startsWith('regular_outfit_')) delete cosmeticsSave(save).equipped.hat;
   cosmeticsSave(save).equipped[def.category] = id;
   return true;
 }
@@ -94,8 +107,16 @@ export function chefLayers(save, scene, chefImg, texOk = (k) => scene.textures.e
     img.setDepth((chefImg.depth || 0) + d.renderLayer * 0.01);
     out.push(img);
   };
-  if (eq.outfit) layer(eq.outfit);
-  if (eq.apron && !eq.outfit) layer(eq.apron); // the outfit replaces the apron layer
+  const regOutfit = eq.outfit && BASE_ITEMS[eq.outfit];
+  const regHat = eq.hat && BASE_ITEMS[eq.hat];
+  if (regOutfit && texOk(regOutfit.assetKey)) {
+    // regular outfit = whole chef sprite; with a hat use the toque-less '_bare' variant
+    chefImg.setTexture(eq.hat && texOk(regOutfit.assetKey + '_bare') ? regOutfit.assetKey + '_bare' : regOutfit.assetKey);
+  } else {
+    if (regHat && texOk('regular_chef_bare')) chefImg.setTexture('regular_chef_bare'); // regular hats sit on a bare head
+    if (eq.outfit) layer(eq.outfit);
+  }
+  if (eq.apron && !eq.outfit && !String(eq.apron).startsWith('regular_apron_')) layer(eq.apron); // the outfit replaces the apron layer
   if (eq.hat) layer(eq.hat);
   return out;
 }
@@ -106,6 +127,54 @@ export const cauldronKey = (save, texOk) => {
 };
 export const projectileKey = (save, oil, texOk) => {
   const k = COSMETICS[equippedId(save, 'projectile')]?.assetKey;
-  return k && texOk(k) ? k : `oil_${oil}`;
+  return k && texOk(k) ? k : activeSignature(save, texOk)?.key || `oil_${oil}`;
 };
+// V1.4.x: a regular costume gives an automatic signature shot sprite; an equipped projectile cosmetic overrides it.
+export const signatureFor = (save) => COSTUME_SIGNATURES[equippedId(save, 'outfit')] || null;
+export function activeSignature(save, texOk) {
+  if (equippedId(save, 'projectile')) return null;
+  const fx = signatureFor(save);
+  return fx && texOk(fx.key) ? fx : null;
+}
+// Aprons sold by an earlier V1.4.x build were withdrawn: refund their price in tips once and unequip them.
+export function retireBaseAprons(save) {
+  const cs = cosmeticsSave(save);
+  let changed = false;
+  for (const [id, price] of Object.entries(RETIRED_APRONS)) {
+    if (cs.owned[id]) {
+      save.tips = (Number(save.tips) || 0) + price;
+      delete cs.owned[id];
+      changed = true;
+    }
+    if (cs.equipped.apron === id) {
+      delete cs.equipped.apron;
+      changed = true;
+    }
+  }
+  return changed;
+}
 export const kitchenDecor = (save) => COSMETICS[equippedId(save, 'kitchen')] || null;
+
+// Base-shop purchase (moved here from CosmeticShop so it is testable without Phaser): atomic, rolls back tips
+// and ownership when the save cannot be written.
+export function buyBaseItem(save, id, persist) {
+  const v = BASE_ITEMS[id];
+  if (!v || owns(save, id) || Math.max(0, Number(save.tips) || 0) < v.price) return false;
+  const before = save.tips;
+  if (!grantCosmetic(save, id, 'base_shop')) return false;
+  save.tips = before - v.price;
+  try {
+    if (persist() === false) throw new Error('persist');
+  } catch {
+    save.tips = before;
+    delete cosmeticsSave(save).owned[id];
+    return false;
+  }
+  return true;
+}
+// Equipping an apron takes a full outfit off (outfit hides the apron layer).
+export function equipBase(save, id) {
+  if (!equip(save, id)) return false;
+  if (COSMETICS[id].category === 'apron') unequip(save, 'outfit');
+  return true;
+}

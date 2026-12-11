@@ -19,6 +19,7 @@ import { audio } from '../platform/AudioService.js';
 import { lifecycle } from '../platform/Lifecycle.js';
 import { text, panel, button, blocker, COLORS, pill, ribbon, closeButton, backdrop } from '../ui/widgets.js';
 import { installEventMenus } from './EventMenus.js';
+import { installCosmeticShop } from './CosmeticShop.js';
 import { chefLayers } from '../events/Cosmetics.js';
 import { LM_EN, LM_LANG, APP_VERSION, GAME_NAME } from '../lang.js';
 
@@ -91,6 +92,8 @@ export class MenuScene extends Phaser.Scene {
     const floorY = cy + chH - 54;
     const chef = this.add.image(cx + 92, floorY, 'chef').setOrigin(0.5, 1).setScale(5);
     const chefCos = chefLayers(app.save, this, chef); // wardrobe cosmetics (visual only)
+    this.baseChef = chef; // V1.4.x: re-dressed live by the wardrobe / shop (CosmeticShop.refreshMenuChef)
+    this.baseChefLayers = chefCos;
     const foe = ENEMIES[shown.boss];
     const foeImg = foe ? this.add.image(cx + cw - 86, floorY, foe.sprite || shown.boss).setOrigin(0.5, 1).setScale(foe.boss && !foe.elite ? 3.6 : 4.4) : null;
     if (foe?.tint) foeImg.setTint(foe.tint);
@@ -136,7 +139,8 @@ export class MenuScene extends Phaser.Scene {
       [t('menu.upgrade'), 'ic_upgrade', () => this.openUpgrades(), 'blue'],
       [t('menu.levels'), 'ic_levels', () => this.openLevels(), 'yellow'],
       [t('menu.equipment'), 'ic_gear', () => this.openEquipment(), 'blue'],
-      [t('menu.dungeon'), 'ic_dungeon', () => this.openDungeons(), 'blue'],
+      // V1.4.x: the wardrobe took this slot; dungeons stay reachable through the TOWER button (openDungeons)
+      [LM_EN ? 'WARDROBE' : 'GARDIROP', 'regular_wardrobe', () => this.openWardrobe(), 'blue'],
     ];
     const tw = 96;
     const gap = (W - 16 - 5 * tw) / 4;
@@ -481,6 +485,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   // ---------------- shop (future integration only) ----------------
+  // Superseded in V1.4.x by CosmeticShop.openShop (installed after this class; kept like in the VC18 bundle).
   openShop() {
     const { c, top } = this.openOverlay(t('menu.shop'), 700);
     const live = purchaseService.isAvailable();
@@ -581,3 +586,4 @@ Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Go
 
 // seasonal event menus (entry, hub, shop, quests, wardrobe, debug)
 installEventMenus(MenuScene);
+installCosmeticShop(MenuScene); // must come after installEventMenus: overrides openShop / openWardrobe

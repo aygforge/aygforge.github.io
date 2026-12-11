@@ -205,6 +205,7 @@ export const EventMenus = {
   },
 
   // ---------------------------------------------------------------- wardrobe (works after the event too)
+  // Superseded in V1.4.x by CosmeticShop.openWardrobe (installed after this mixin; kept like in the VC18 bundle).
   openWardrobe(cfg = null) {
     const { c, top } = this.openOverlay(T('GARDIROP', 'WARDROBE'), 860);
     const chef = this.add.image(this.W / 2, top + 150, 'chef').setScale(4);

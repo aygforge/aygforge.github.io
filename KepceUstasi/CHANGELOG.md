@@ -1,5 +1,32 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.4.9 (VC18) — kaynak kurtarma, 11 Aralık 2026
+
+Bu bölüm V1.4.1–V1.4.9 değişikliklerini, VC17/VC18 production derlemelerinden kaynak koda yeniden uygulanmış
+haliyle listeler. Ara sürümlerin tek tek tarihi bilinmiyor; ayrıntı ve kanıtlar: `SOURCE_RECOVERY_REPORT.md`.
+
+### V1.4.9 (VC18)
+- Sonuç ekranı ortak çıkış kapısı: SONRAKİ, TEKRAR ve RESTORAN aynı reklam kontrolünden geçer; çift dokunma ve açık
+  reklam sırasında geçiş engellenir; reklam yalnızca gerçekten gösterildiyse sayılır; reklam hatası geçişi durdurmaz.
+
+### V1.4.1–V1.4.8 (VC17'ye kadar)
+- Geçiş reklamı: ilk iki savaş reklamsız, 3. savaştan sonra her iki savaşta bir kontrol, en az 120 sn aralık
+  (önce 5 dk); ödüllü reklamdan sonra 180 sn koruma ve reklamsız paket muafiyeti korunuyor.
+- Release derlemede `?dev`, `?test`, `?seed` sorgu parametreleri yok sayılır.
+- Ses: uygulama arka plana geçince (sayfa gizli, pagehide, pencere odağı, Android pause/resume) ses kapanır ve müzik
+  durur, geri gelince devam eder; ses kilidi açılınca müzik senkronlanır.
+- Temel kozmetik koleksiyonu (24 ürün, bahşişle alınır, sadece görünüm): 5 şapka, 7 kostüm, 3 kepçe, 3 kazan,
+  3 mutfak (tam arka plan), 3 özel atış. Kostümler şapkayı çıkarır ve kendi imza atışını getirir (dönme, iz, çarpma efekti).
+- Yeni Mağaza (Kozmetik / Altın / Premium) ve sayfalı Gardırop (etkinlik ürünleri "Özel" sekmesinde); menüde GARDIROP.
+- Kaldırılan beş önlük sahiplerine bir kez bahşiş olarak iade edilir.
+- Yılbaşı Mutfağı (Winter Fest 2027) final görselleri ve sesleri.
+- Sürüm V1.4.9, Android versionCode 18.
+
+### Araçlar
+- `npm run build:test`: test kancalı tarayıcı derlemesi (E2E testleri bunu kullanır).
+- `node tools/make-standalone.mjs <çıktı.html>`: tek dosyalık tarayıcı sürümü.
+- Placeholder üreticisi final etkinlik görsellerinin üzerine yazmaz (`--force-placeholders` gerekir).
+
 ## Alpha 0.1 — 20 Kasım 2026 (ilk oynanabilir sürüm)
 
 ### Eklendi

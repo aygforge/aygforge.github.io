@@ -16,7 +16,8 @@ import { adService } from '../platform/AdService.js';
 import { t } from '../i18n.js';
 import { eventById, activeEvent, L as evText, RECIPE_ICONS } from '../events/EventManager.js';
 import { eventPerm, applyEventStageResult, levelUnlocked } from '../events/EventProgress.js';
-import { chefLayers, cauldronKey, ladlePalette, projectileKey, kitchenDecor, COSMETICS, SETS } from '../events/Cosmetics.js';
+import { chefLayers, cauldronKey, ladlePalette, projectileKey, kitchenDecor, activeSignature, COSMETICS, SETS } from '../events/Cosmetics.js';
+import { signatureImpact, signatureTrail } from '../events/SignatureFx.js';
 import { applyRender, assetDef, tex, audioKey } from '../events/EventAssets.js';
 import { consumeAdReward, applyTipBonus, interstitialDue, noteInterstitialShown, noteRunCompleted } from '../systems/Monetization.js';
 import { lifecycle } from '../platform/Lifecycle.js';
@@ -510,9 +511,11 @@ export class GameScene extends Phaser.Scene {
     const decor = kitchenDecor(app.save);
     const theme = this.seasonal ? this.eventCfg?.visualTheme : null;
     if (this.chapter.isEventStage && this.textures.exists('winter_bg_kitchen')) bg.setTexture('winter_bg_kitchen').setTint(0xffffff);
-    const overlay = theme?.kitchenOverlay || (decor ? decor.assetKey : null);
+    // V1.4.x regular kitchens are full battle backgrounds (not in event stages, which keep the holiday kitchen)
+    if (decor?.fullBackground && !this.chapter.isEventStage && this.textures.exists(decor.assetKey)) bg.setTexture(decor.assetKey).setTint(0xffffff);
+    const overlay = theme?.kitchenOverlay || (decor && !decor.fullBackground ? decor.assetKey : null);
     if (overlay && this.textures.exists(overlay)) applyRender(this.add.image(0, L.battle.top, overlay).setOrigin(0).setDepth(3), overlay);
-    if (decor && this.textures.exists(decor.assetKey) && overlay !== decor.assetKey) applyRender(this.add.image(0, L.battle.top, decor.assetKey).setOrigin(0).setDepth(3), decor.assetKey);
+    if (decor && !decor.fullBackground && this.textures.exists(decor.assetKey) && overlay !== decor.assetKey) applyRender(this.add.image(0, L.battle.top, decor.assetKey).setOrigin(0).setDepth(3), decor.assetKey);
     const decos = theme?.decorations || decor?.decorations || [];
     if (decos[0] && this.textures.exists(decos[0])) applyRender(this.add.image(L.W - 34, L.battle.bottom - 6, decos[0]).setOrigin(0.5, 1).setDepth(4), decos[0]);
     if (decos[1] && this.textures.exists(decos[1])) applyRender(this.add.image(L.W - 92, L.battle.bottom - 6, decos[1]).setOrigin(0.5, 1).setDepth(4), decos[1]);
@@ -915,7 +918,10 @@ export class GameScene extends Phaser.Scene {
     if (!this.lowMotion) this.tweens.add({ targets: [this.chef, ...this.chefCos], x: '-=5', duration: 50, yoyo: true });
     audio.play('shoot', { detune: ev.oil === 'big' ? -400 : 0 });
     lifecycle.tap(ev.crit || ev.oil === 'big' ? 'medium' : 'light'); // V1.2: a haptic tick on every shot
+    const sigFx = activeSignature(app.save, (k) => this.textures.exists(k)); // costume signature shot (visual only)
     const proj = this.add.image(start.x, start.y, projectileKey(app.save, ev.oil, (k) => this.textures.exists(k))).setScale(ev.oil === 'big' ? 2.6 : 2.2).setDepth(50);
+    if (sigFx) proj.setDisplaySize(ev.oil === 'big' ? 29 : 24, ev.oil === 'big' ? 29 : 24);
+    let trailStep = 0;
     if (ev.isBonus) proj.setTint(0xb8ffb0);
     if (ev.source === 'double_shot' && !this.dsShown) {
       // once per volley: name the extra oil so the player connects it to the card
@@ -933,9 +939,21 @@ export class GameScene extends Phaser.Scene {
         const k = o.t;
         proj.x = (1 - k) * (1 - k) * start.x + 2 * (1 - k) * k * ctrl.x + k * k * end.x;
         proj.y = (1 - k) * (1 - k) * start.y + 2 * (1 - k) * k * ctrl.y + k * k * end.y;
+        if (sigFx && !this.lowMotion) {
+          if (sigFx.spin) proj.rotation = k * Math.PI * 3;
+          else if (sigFx.key === 'regular_signature_astronaut' || sigFx.key === 'regular_signature_robot') {
+            // face along the curve (derivative of the quadratic Bézier)
+            proj.rotation = Math.atan2(2 * (1 - k) * (ctrl.y - start.y) + 2 * k * (end.y - ctrl.y), 2 * (1 - k) * (ctrl.x - start.x) + 2 * k * (end.x - ctrl.x));
+          }
+          if (k >= trailStep * 0.22 && trailStep < 5) {
+            signatureTrail(this, proj.x, proj.y, sigFx);
+            trailStep++;
+          }
+        }
       },
       onComplete: () => {
         proj.destroy();
+        signatureImpact(this, end.x, end.y, sigFx, ev.oil === 'big');
         audio.play('hit');
         const tv = this.views.get(ev.targetId);
         if (tv && !tv.dead) {
@@ -1382,18 +1400,28 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
   }
 
   // ======================================================== result
-  // Result -> menu is the ONLY place an interstitial may appear (never in battle / wave / card choice).
-  async toMenu() {
+  // V1.4.9 (recovered from VC18): the result screen has ONE exit gate shared by NEXT, REPLAY / PLAY AGAIN and
+  // RESTAURANT. An interstitial may only appear here (never in battle / wave / card choice); it counts only when
+  // actually shown; a failing ad never blocks the transition; double taps are ignored while leaving.
+  async leaveResult(go) {
     if (this.leavingResult || adService.busy) return;
     this.leavingResult = true;
-    if (adService.shouldShowInterstitial() && interstitialDue(app.save, Date.now())) {
-      const res = await adService.show('interstitial');
-      if (res.status === 'shown') {
-        noteInterstitialShown(app.save, Date.now());
-        app.persist();
+    try {
+      if (adService.shouldShowInterstitial() && interstitialDue(app.save, Date.now())) {
+        const res = await adService.show('interstitial');
+        if (res.status === 'shown') {
+          noteInterstitialShown(app.save, Date.now());
+          app.persist();
+        }
       }
+    } catch {
+      /* ad failure must not block leaving the result screen */
+    } finally {
+      go();
     }
-    this.scene.start('Menu');
+  }
+  toMenu() {
+    return this.leaveResult(() => this.scene.start('Menu'));
   }
 
   // V1.0: after a defeat, an optional rewarded "continue with 2 HP" (once per run), before any reward is applied.
@@ -1535,7 +1563,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     }, { size: 14, enabled: adService.isAvailable() && runTips > 0 });
     c.add(tipBtn);
     // campaign levels go through the launcher (energy debit, one per new runId); legacy chapters as before
-    const replay = () => this.startOrder(this.chapter.isStage ? this.chapter.level : null, this.chapter.id);
+    const replay = () => this.leaveResult(() => this.startOrder(this.chapter.isStage ? this.chapter.level : null, this.chapter.id));
     let next;
     if (this.chapter.isEventStage) {
       const n = this.chapter.level + 1;
@@ -1551,7 +1579,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     }
     let y = top + 624;
     if (e.victory && next) {
-      c.add(button(this, L.W / 2, y, 380, 58, (LM_EN ? `NEXT: ${next.name.toUpperCase()}` : `SONRAKİ: ${next.name.toUpperCase()}`), next.go, { size: 18, fill: COLORS.btnGreen, dark: COLORS.btnGreenDark, light: 0x8be07a }));
+      c.add(button(this, L.W / 2, y, 380, 58, (LM_EN ? `NEXT: ${next.name.toUpperCase()}` : `SONRAKİ: ${next.name.toUpperCase()}`), () => this.leaveResult(next.go), { size: 18, fill: COLORS.btnGreen, dark: COLORS.btnGreenDark, light: 0x8be07a }));
       y += 70;
       c.add(button(this, L.W / 2 - 98, y, 180, 54, (LM_EN ? "REPLAY" : 'TEKRAR'), replay, { size: 20 }));
       c.add(button(this, L.W / 2 + 98, y, 180, 54, (LM_EN ? "RESTAURANT" : 'RESTORAN'), () => this.toMenu(), { size: 20, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 }));
@@ -1603,8 +1631,9 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
   }
 
   // Start a campaign level (energy is charged by the launcher) or replay a legacy chapter.
+  // Called from inside leaveResult (leavingResult is already true there), so only an open ad blocks it.
   startOrder(level, legacyId) {
-    if (adService.busy || this.leavingResult) return;
+    if (adService.busy) return;
     if (this.chapter.isEventStage) return this.handleLaunch(launchEventLevel(this, this.chapter.eventId, this.chapter.level));
     if (level == null && this.chapter.isDungeon) return this.handleLaunch(launchDungeon(this, this.chapter.dungeonId));
     if (level == null) return this.scene.start('Game', { chapterId: legacyId });

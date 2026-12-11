@@ -13,6 +13,8 @@ export function queueEventManifests(scene) {
   const prev = scene.load.path;
   scene.load.setPath('');
   for (const cfg of EVENT_CONFIGS) scene.load.json(`manifest_${cfg.eventId}`, cfg.assetManifest);
+  // V1.4.x base cosmetics (shop / wardrobe / signature shots) use the same manifest loader
+  scene.load.json('manifest_base_cosmetics', 'assets/cosmetics/base/manifest.json');
   scene.load.setPath(prev);
   scene.load.on('filecomplete', (key, type, data) => {
     if (type !== 'json' || !key.startsWith('manifest_')) return;

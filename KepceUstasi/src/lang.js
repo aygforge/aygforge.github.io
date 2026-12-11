@@ -1,7 +1,7 @@
 // Dil seçimi (V1.1): içerik tabloları kurulmadan ÖNCE, doğrulanmış kayıt zarfından okunur. Değişince sayfa yeniden
 // yüklenir; böylece veri tablolarındaki TR/EN metinler (LM_EN ? en : tr) tek kez ve tutarlı seçilir.
 // Node (testler) / bozuk kayıt: Türkçe.
-export const APP_VERSION = 'V1.4';
+export const APP_VERSION = 'V1.4.9';
 export const LM_LANG = (() => {
   try {
     const keys = ['kepceUstasi.save.v1', 'kepceUstasi.save.v1.bak'];

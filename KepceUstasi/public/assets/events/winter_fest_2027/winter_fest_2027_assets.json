@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "eventId": "winter_fest_2027",
-  "generatedBy": "tools/gen-winter-placeholders.mjs",
+  "generatedBy": "tools/gen-winter-final.py",
   "conventions": {
     "pixelArt": "nearest-neighbour scaling, transparent PNG, no anti-aliased edges",
     "sizes": "renderSize is the on-screen size in game pixels (game is 540 px wide). nativeSize is the placeholder PNG size. A final PNG may use a different native size: the game always draws it at renderSize, so physics/hitboxes never change.",
     "spriteSheets": "animated assets are horizontal strips of `frames` equal frames (frameWidth × frameHeight)",
     "facing": "enemies face LEFT (they walk right-to-left toward the chef)",
-    "placeholderMark": "placeholders carry a 3-pixel magenta mark in the top-left corner"
+    "placeholderMark": "Final art: no magenta placeholder marks."
   },
   "assets": [
     {
@@ -590,7 +590,7 @@
         "x": 0.5,
         "y": 0
       },
-      "anchor": "chef head_top (1,-16.5 native)",
+      "anchor": "chef head_top (-4,-16.5 native); reindeer has -2 y offset",
       "offset": {
         "x": 0,
         "y": 0
@@ -627,7 +627,7 @@
         "x": 0.5,
         "y": 0
       },
-      "anchor": "chef head_top",
+      "anchor": "chef head_top (-4,-16.5 native); reindeer has -2 y offset",
       "offset": {
         "x": 0,
         "y": 0
@@ -664,7 +664,7 @@
         "x": 0.5,
         "y": 0
       },
-      "anchor": "chef head_top",
+      "anchor": "chef head_top (-4,-16.5 native); reindeer has -2 y offset",
       "offset": {
         "x": 0,
         "y": 0
@@ -701,7 +701,7 @@
         "x": 0.5,
         "y": 0
       },
-      "anchor": "chef head_top",
+      "anchor": "chef head_top (-4,-16.5 native); reindeer has -2 y offset",
       "offset": {
         "x": 0,
         "y": 0
@@ -738,7 +738,7 @@
         "x": 0.5,
         "y": 0.5
       },
-      "anchor": "chef torso (-1,6 native)",
+      "anchor": "chef torso (-4,6 native)",
       "offset": {
         "x": 0,
         "y": 0
@@ -1736,43 +1736,43 @@
   "audio": [
     {
       "id": "winter_audio_music",
-      "path": null,
+      "path": "assets/events/winter_fest_2027/audio/holiday_music.ogg",
       "plannedPath": "assets/events/winter_fest_2027/audio/holiday_music.ogg",
       "purpose": "holiday music loop",
       "fallback": "music",
-      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+      "notes": "Phase 02: original synthesized event audio."
     },
     {
       "id": "winter_audio_bell",
-      "path": null,
+      "path": "assets/events/winter_fest_2027/audio/golden_bell.wav",
       "plannedPath": "assets/events/winter_fest_2027/audio/golden_bell.wav",
       "purpose": "Golden Bell catch",
       "fallback": "coin",
-      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+      "notes": "Phase 02: original synthesized event audio."
     },
     {
       "id": "winter_audio_snowstorm",
-      "path": null,
+      "path": "assets/events/winter_fest_2027/audio/snowstorm.wav",
       "plannedPath": "assets/events/winter_fest_2027/audio/snowstorm.wav",
       "purpose": "Snowstorm activation",
       "fallback": "shield",
-      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+      "notes": "Phase 02: original synthesized event audio."
     },
     {
       "id": "winter_audio_ice_break",
-      "path": null,
+      "path": "assets/events/winter_fest_2027/audio/ice_break.wav",
       "plannedPath": "assets/events/winter_fest_2027/audio/ice_break.wav",
       "purpose": "ice shield break",
       "fallback": "hit",
-      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+      "notes": "Phase 02: original synthesized event audio."
     },
     {
       "id": "winter_audio_celebration",
-      "path": null,
+      "path": "assets/events/winter_fest_2027/audio/celebration.wav",
       "plannedPath": "assets/events/winter_fest_2027/audio/celebration.wav",
       "purpose": "final celebration",
       "fallback": "victory",
-      "notes": "set `path` to the planned path once the file exists; until then the fallback sound plays"
+      "notes": "Phase 02: original synthesized event audio."
     }
   ]
 }

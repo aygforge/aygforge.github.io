@@ -1,13 +1,14 @@
 {
   "name": "kepce-ustasi",
-  "version": "1.4.0",
+  "version": "1.4.9",
   "private": true,
-  "description": "Kepçe Ustası / Ladle Master V1.4 — Ayg Forge portrait HTML5 oyunu",
+  "description": "Kepçe Ustası / Ladle Master V1.4.9 (VC18, recovered source) — Ayg Forge portrait HTML5 oyunu",
   "type": "module",
   "scripts": {
     "assets": "node tools/gen-assets.mjs",
     "dev": "vite",
     "build": "vite build",
+    "build:test": "VITE_TEST_HOOKS=1 vite build",
     "build:eventdebug": "VITE_EVENT_DEBUG=1 vite build --outDir dist-eventdebug",
     "assets:winter": "node tools/gen-winter-placeholders.mjs",
     "preview": "vite preview --port 4173",
