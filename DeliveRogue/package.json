@@ -1,6 +1,6 @@
 {
   "name": "deliverogue",
-  "version": "0.14.1-phase13b",
+  "version": "0.14.2-phase13c",
   "private": true,
   "description": "DeliveRogue — portrait mobile action roguelite (HTML5 Canvas, ES modules).",
   "type": "module",

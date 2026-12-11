@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.2-phase13c — Courier: 4 static views
+- Courier art replaced by the new 4-view sheet (front / right / left / rear, one frame each, no frame animation);
+  the earlier 24-frame sheet is dropped. `pack_courier_art.py` defaults to this layout (`layout: views`), the runtime
+  supports any frame count per view; optional riding bob in `artConfig.courier.bob` (off).
+
 ## 0.14.1-phase13b — Real courier art (default skin)
 - `tools/pack_courier_art.py`: cuts the courier sheet (4 views × 3 idle + 3 ride frames), removes the black background
   with a gap-safe flood fill + soft fringe, packs `public/art/courier/SKIN_DEFAULT.webp` + `src/data/courierArt.js`.

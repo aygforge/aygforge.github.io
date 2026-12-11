@@ -14,6 +14,7 @@ export const ART_CFG = {
     height: 48,        // on-screen height of the front idle frame (logical px; the procedural courier is 46)
     foot: 2,           // source px between the wheel contact and the cell bottom
     texel: 2.4, texelLow: 1.2,
-    idleFps: 4, rideFps: 1, // ride frames follow the existing walk cycle (p.walkT) × rideFps
+    idleFps: 4, rideFps: 1, // only used by multi-frame atlases (ride frames follow p.walkT × rideFps)
+    bob: 0,            // optional vertical bob in px while riding (0 = off; the current art is 4 static views)
   },
 };
