@@ -7,6 +7,7 @@
 //    geri itme, çifte atış sayaçlarını tetikleyebilir.
 //  - Bonus mermi (çifte atış, zincir pişirme, tava ustalığı, güvence damlası): canProc=false → hiçbir şey
 //    tetiklemez, kritik olmaz, kendini kopyalamaz. Fiziksel topçuk sayısı asla artmaz.
+import { boostedDamage } from './MainUpgrades.js';
 import { ENEMIES, FIELD, OILS, SECONDARY_EVENT_CAP, AREA_RADIUS, ABILITY_VALUES, CHAPTERS } from '../data/content.js';
 import { findChapter } from '../data/stages.js';
 import { weaponEffect, panEvery } from './Equipment.js';
@@ -306,6 +307,7 @@ export function resolveVolley(run, chapter, shots) {
       run.stats.crits = (run.stats.crits || 0) + 1;
       proc(run, 'critical_fry');
     }
+    dmg = boostedDamage(run, dmg); // V1.5 main Damage (+5 %/level, deterministic meter)
     const tdef = ENEMIES[target.type];
     let reduced = 0;
     if (real && tdef.firstHitGuard && !target.firstGuardUsed) {

@@ -76,6 +76,7 @@ export function newRunState({ chapter, perm, seed, runId }) {
     nextEnemyId: 1,
     abilities: {},
     perm: { ...perm },
+    carry: { dmg: 0, armor: 0 }, // V1.5 main Damage / Armor meters (deterministic, saved with the snapshot)
     counters: { ...RUN_COUNTER_DEFAULTS },
     pending: { chain: 0, mastery: 0, eqPan: 0 },
     pendingAmmo: [], // Alpha 0.5A.1: caught oil balls not fired yet [{ oil, ballId }], kept across waves of THIS run

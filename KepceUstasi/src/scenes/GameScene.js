@@ -7,6 +7,7 @@ import { RunController, PHASE } from '../systems/RunController.js';
 import { permStats, applyRunResult, applyStageResult, isStageUnlocked, applyDungeonResult, dungeonFullLeft } from '../systems/Progression.js';
 import { findChapter, stageByLevel, LEVEL_COUNT } from '../data/stages.js';
 import { launchLevel, launchDungeon, launchEventLevel } from '../game/StageLauncher.js';
+import { confirmStart } from '../systems/EnergyService.js';
 import { living, nextSteps } from '../systems/EnemyDirector.js';
 import { CHAPTERS, ENEMIES, RECIPE_LABELS, ABILITY_BY_ID, ABILITY_CATS, NORMAL_WAVES, FIELD, LADLE } from '../data/content.js';
 import { recipeComplete, STAR2_MAX_HP_LOSS } from '../systems/RecipeTracker.js';
@@ -114,6 +115,8 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.controller.start();
+    // V1.5: the battle really started -> the energy debit / free first attempt is final (else refunded in the menu)
+    if (this.startData.runId && confirmStart(app.save.energy, this.startData.runId)) app.persist();
     if (app.dev) {
       window.__KEPCE__.scene = this;
       window.__KEPCE__.controller = this.controller;
@@ -226,8 +229,13 @@ export class GameScene extends Phaser.Scene {
     this.hudWave.setText(run.wave > nw ? (LM_EN ? "BOSS · Time to serve" : 'BOSS · Servis zamanı') : (LM_EN ? `Wave ${run.wave}/${nw}` : `Dalga ${run.wave}/${nw}`));
     this.heartsC.removeAll(true);
     const n = run.chef.maxHp;
-    const x0 = L.W - 74 - n * 24;
-    for (let i = 0; i < n; i++) this.heartsC.add(this.add.image(x0 + i * 24, 20, i < run.chef.hp ? 'heart' : 'heart_empty').setScale(2.2));
+    // V1.5: main Health can raise max HP well above 10 -> compact "♥ hp/max" instead of a heart row
+    const compact = n > 10;
+    const x0 = compact ? L.W - 74 - 3 * 24 : L.W - 74 - n * 24;
+    if (compact) {
+      this.heartsC.add(this.add.image(x0, 20, run.chef.hp > 0 ? 'heart' : 'heart_empty').setScale(2.2));
+      this.heartsC.add(text(this, x0 + 16, 20, `${run.chef.hp}/${n}`, 18, '#ffffff', { ox: 0, strokeThickness: 4 }));
+    } else for (let i = 0; i < n; i++) this.heartsC.add(this.add.image(x0 + i * 24, 20, i < run.chef.hp ? 'heart' : 'heart_empty').setScale(2.2));
     let sx = x0;
     for (let i = 0; i < run.chef.shield; i++, sx += 22) this.heartsC.add(this.add.image(sx, 44, 'shield').setScale(1.7));
     for (let i = 0; i < run.chef.saltCharges; i++, sx += 22) this.heartsC.add(this.add.image(sx, 44, 'salt').setScale(1.2));
@@ -1391,6 +1399,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
   }
 
   abandon() {
+    this.abandoned = true; // V1.5: voluntary abandon loses this battle's tips (no continue offer)
     this.pauseOverlay?.destroy(true);
     this.pauseOverlay = null;
     this.time.paused = false;
@@ -1451,7 +1460,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
 
   onResult(e) {
     this.clearCoach();
-    if (!e.victory && !this.rewardApplied && !e.run.revived && !this.continueOffered && adService.isAvailable()) {
+    if (!e.victory && !this.abandoned && !this.rewardApplied && !e.run.revived && !this.continueOffered && adService.isAvailable()) {
       this.continueOffered = true;
       return this.offerContinue(e);
     }
@@ -1466,7 +1475,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
         : this.chapter.isDungeon
         ? applyDungeonResult(app.save, this.chapter, run, { victory: e.victory })
         : this.chapter.isStage
-        ? applyStageResult(app.save, this.chapter, run, { victory: e.victory, stars: e.stars })
+        ? applyStageResult(app.save, this.chapter, run, { victory: e.victory, stars: e.stars, abandoned: !!this.abandoned })
         : applyRunResult(app.save, this.chapter, run, { victory: e.victory, stars: e.stars });
       if (out && !out.duplicate) noteRunCompleted(app.save); // interstitial pacing counter
       app.persist(); // reward + cleared snapshot in ONE write
@@ -1534,7 +1543,14 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     } else if (out && !out.duplicate) {
       const r = out.reward;
       lines = e.victory
-        ? [(LM_EN ? `Base tips: ${r.base}` : `Temel bahşiş: ${r.base}`), (LM_EN ? `Quality bonus: ${r.quality}` : `Kalite bonusu: ${r.quality}`), (LM_EN ? `First service bonus: ${r.firstBonus}` : `İlk servis bonusu: ${r.firstBonus}`)]
+        ? [
+            r.kills != null && this.chapter.isStage ? (LM_EN ? `Kill tips: ${r.kills} · Victory bonus: ${r.victoryBonus}` : `Avcı bahşişi: ${r.kills} · Zafer bonusu: ${r.victoryBonus}`) : (LM_EN ? `Base tips: ${r.base} · Quality: ${r.quality}` : `Temel bahşiş: ${r.base} · Kalite: ${r.quality}`),
+            r.firstBonus ? (LM_EN ? `First clear bonus: ${r.firstBonus}` : `İlk tamamlama bonusu: ${r.firstBonus}`) : (LM_EN ? 'Replay — first clear bonus already taken' : 'Tekrar — ilk tamamlama bonusu alınmıştı'),
+          ]
+        : r.abandoned
+        ? [LM_EN ? 'Order abandoned: no tips for this battle.' : 'Sipariş bırakıldı: bu savaşın bahşişi yok.']
+        : this.chapter.isStage
+        ? [(LM_EN ? `Waves completed: ${Math.min(this.chapter.waves.length, run.stats.completedWaves)}/${this.chapter.waves.length}` : `Tamamlanan dalga: ${Math.min(this.chapter.waves.length, run.stats.completedWaves)}/${this.chapter.waves.length}`), (LM_EN ? `Kill tips kept: ${r.kills}` : `Korunan avcı bahşişi: ${r.kills}`)]
         : [(LM_EN ? `Waves completed: ${Math.min(this.chapter.waves.length, run.stats.completedWaves)}/${this.chapter.waves.length}` : `Tamamlanan dalga: ${Math.min(this.chapter.waves.length, run.stats.completedWaves)}/${this.chapter.waves.length}`), (LM_EN ? `Partial tips: ${r.failReward}` : `Kısmi bahşiş: ${r.failReward}`)];
       lines.push((LM_EN ? `TOTAL: +${r.total}` : `TOPLAM: +${r.total}`));
       if (out.energyRefund) lines.push((LM_EN ? `First clear energy refund: +${out.energyRefund}` : `İlk temizleme enerji iadesi: +${out.energyRefund}`));
@@ -1550,7 +1566,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     c.add(text(this, L.W / 2, top + 418, lines.join('\n'), 18, COLORS.gold, { lineSpacing: 6 }));
     c.add(this.add.image(L.W / 2 - 100, top + 506, 'coin').setScale(2.2));
     c.add(text(this, L.W / 2 - 80, top + 506, (LM_EN ? `Total tips: ${app.save.tips}` : `Toplam bahşiş: ${app.save.tips}`), 18, COLORS.cream, { ox: 0 }));
-    const runTips = out && !out.duplicate ? out.reward?.total || 0 : 0;
+    const runTips = out && !out.duplicate ? out.reward?.tipBonusBase ?? out.reward?.total ?? 0 : 0; // V1.5: never doubles the one-time first clear bonus
     const tipBtn = button(this, L.W / 2, top + 560, 380, 44, adService.isAvailable() ? (LM_EN ? "+40% tips with ad" : 'Reklamla +%40 bahşiş') : (LM_EN ? "+40% tips with ad — Android version" : 'Reklamla +%40 bahşiş — Android sürümünde'), async () => {
       if (adService.busy || this.leavingResult) return;
       tipBtn.setEnabled(false);

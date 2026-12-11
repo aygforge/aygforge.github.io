@@ -4,7 +4,7 @@ import { app } from '../game/AppState.js';
 import { CHAPTERS, UPGRADES, RECIPE_LABELS, MAX_UPGRADE_LEVEL, ENEMIES } from '../data/content.js';
 import { purchaseUpgrade, upgradeCost, upgradeValue, isUnlocked, currentLevel, stageState, isStageUnlocked, chefPower } from '../systems/Progression.js';
 import { findChapter, stageByLevel, LEVEL_COUNT } from '../data/stages.js';
-import { tickEnergy, msToNextPoint, msToUtcReset, adRefillsLeft, applyAdRefill, ENERGY } from '../systems/EnergyService.js';
+import { tickEnergy, msToNextPoint, msToUtcReset, adRefillsLeft, applyAdRefill, ENERGY, energyCap, settlePendingStart, hasFreeAttempt } from '../systems/EnergyService.js';
 import { launchLevel, launchDungeon } from '../game/StageLauncher.js';
 import { DUNGEONS, stageByLevel as _stage } from '../data/stages.js';
 import { t, chapterName } from '../i18n.js';
@@ -20,6 +20,7 @@ import { lifecycle } from '../platform/Lifecycle.js';
 import { text, panel, button, blocker, COLORS, pill, ribbon, closeButton, backdrop } from '../ui/widgets.js';
 import { installEventMenus } from './EventMenus.js';
 import { installCosmeticShop } from './CosmeticShop.js';
+import { MAIN_IDS, MAIN_MAX, mainLevel, mainCost, mainTotal, buyMain, undoBuyMain, rankOf, nextRank, damageBonusPct, healthBonusHp, armorReduction } from '../systems/MainUpgrades.js';
 import { chefLayers } from '../events/Cosmetics.js';
 import { LM_EN, LM_LANG, APP_VERSION, GAME_NAME } from '../lang.js';
 
@@ -44,6 +45,12 @@ export class MenuScene extends Phaser.Scene {
     this.energyPill = pill(this, 322, 34, 150, 'ic_energy', '', { iconScale: 2, size: 18, color: '#9ef0ff' });
     this.energyTimer = text(this, 397, 64, '', 13, '#ffffff', { strokeThickness: 3 });
     button(this, W - 33, 34, 50, 46, '', () => this.openSettings(), { skin: 'grey', icon: 'ic_settings', iconScale: 2.4, radius: 14 });
+    // V1.5: a battle start that never reached the battle scene gives its energy / free attempt back (once)
+    const back = settlePendingStart(app.save.energy);
+    if (back && (back.refunded || back.freeRestored != null)) {
+      app.persist();
+      app.notice = LM_EN ? `The battle did not start; ${back.refunded} energy refunded.` : `Savaş başlatılamadı; ${back.refunded} enerji iade edildi.`;
+    }
     this.refreshEnergy();
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.refreshEnergy() });
 
@@ -51,7 +58,7 @@ export class MenuScene extends Phaser.Scene {
     let run = app.save.activeRun;
     // V1.0: a half-run whose encounter no longer exists is closed safely and its entry energy is refunded (never silent loss)
     if (run && !findChapter(run.chapterId)) {
-      app.save.energy.value = Math.min(ENERGY.max, app.save.energy.value + 5);
+      app.save.energy.value += 5; // refund (V1.5: energy above the capacity is kept)
       app.save.activeRun = null;
       app.persist();
       app.notice = (LM_EN ? "Old run could not be loaded; safely closed, 5 energy refunded." : 'Eski yarım koşu açılamadı: güvenle kapatıldı, 5 enerji iade edildi.');
@@ -170,7 +177,7 @@ export class MenuScene extends Phaser.Scene {
     const ms = msToNextPoint(e, now);
     const mm = String(Math.floor(ms / 60000)).padStart(2, '0');
     const ss = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
-    this.energyPill.setValue(`${e.value}/${ENERGY.max}`);
+    this.energyPill.setValue(`${e.value}/${energyCap(e)}`);
     this.energyTimer.setText(ms ? `+1 ${mm}:${ss}` : LM_EN ? 'FULL' : 'DOLU');
   }
 
@@ -179,7 +186,7 @@ export class MenuScene extends Phaser.Scene {
     const r = launchLevel(this, level);
     if (!r.ok) {
       const ms = msToNextPoint(app.save.energy, Date.now());
-      this.toast(r.reason === 'energy' ? (LM_EN ? `Not enough energy (${app.save.energy.value}/${ENERGY.max}). Next +1: ${Math.ceil(ms / 60000)} min.` : `Enerji yetersiz (${app.save.energy.value}/${ENERGY.max}). Sonraki +1: ${Math.ceil(ms / 60000)} dk.`) : (LM_EN ? "This level is still locked." : 'Bu level henüz kilitli.'));
+      this.toast(r.reason === 'energy' ? (LM_EN ? `Not enough energy (${app.save.energy.value}/${energyCap(app.save.energy)}). Next +1: ${Math.ceil(ms / 60000)} min.` : `Enerji yetersiz (${app.save.energy.value}/${energyCap(app.save.energy)}). Sonraki +1: ${Math.ceil(ms / 60000)} dk.`) : (LM_EN ? "This level is still locked." : 'Bu level henüz kilitli.'));
     }
   }
 
@@ -219,6 +226,7 @@ export class MenuScene extends Phaser.Scene {
       if (open) for (let q = 0; q < 3; q++) c.add(this.add.image(x - 22 + q * 22, y + 22, q < ss.stars ? 'star' : 'star_empty').setScale(1.25));
       c.add(text(this, x, y + bh / 2 + 14, st.name, 11, '#d8c9b0', { wrap: bw + 8 }));
       if (lvl === cur) c.add(text(this, x, y - bh / 2 - 8, '▶', 14, COLORS.gold));
+      if (open && hasFreeAttempt(app.save.energy, lvl)) c.add(text(this, x, y - bh / 2 + 10, LM_EN ? 'FREE' : 'ÜCRETSİZ', 11, '#8be07a')); // V1.5 first attempt
     }
     const fy = top + 540;
     const ev = (id) => app.save.unlockEvents.some((u) => u.id === id);
@@ -232,8 +240,8 @@ export class MenuScene extends Phaser.Scene {
     const reset = Math.ceil(msToUtcReset(now) / 3600000);
     c.add(text(this, this.W / 2, fy + 70, (LM_EN ? `${t('ui.adRefill')}: ${left}/${ENERGY.dailyAdFullRefills} · UTC ~${reset} h` : `${t('ui.adRefill')}: ${left}/${ENERGY.dailyAdFullRefills} · UTC ~${reset} sa`), 15, '#9ef0ff'));
     // rewarded energy refill: only a verified native reward counts; in the browser the button stays disabled
-    const ad = button(this, this.W / 2, top + h - 104, 380, 44, adService.isAvailable() ? (LM_EN ? "REFILL ENERGY (ad)" : 'ENERJİYİ DOLDUR (reklam)') : (LM_EN ? "Energy refill (ad) — Android version" : 'Enerji dolumu (reklam) — Android sürümünde'), async () => {
-      if (adService.busy || app.save.energy.value >= ENERGY.max || adRefillsLeft(app.save.energy, Date.now()) <= 0) return;
+    const ad = button(this, this.W / 2, top + h - 104, 380, 44, adService.isAvailable() ? (LM_EN ? `+${ENERGY.adAmount} ENERGY (ad)` : `+${ENERGY.adAmount} ENERJİ (reklam)`) : (LM_EN ? `+${ENERGY.adAmount} energy (ad) — Android version` : `+${ENERGY.adAmount} enerji (reklam) — Android sürümünde`), async () => {
+      if (adService.busy || app.save.energy.value >= energyCap(app.save.energy) || adRefillsLeft(app.save.energy, Date.now()) <= 0) return;
       ad.setEnabled(false);
       const res = await adService.show('rewarded_energy_refill');
       const r = consumeAdReward(app.save, res) ? applyAdRefill(app.save.energy, res, Date.now()) : { ok: false };
@@ -241,8 +249,8 @@ export class MenuScene extends Phaser.Scene {
         app.persist();
         this.refreshEnergy();
       } else this.toast((LM_EN ? "Ad reward not verified; no energy granted." : 'Reklam ödülü doğrulanmadı; enerji verilmedi.'));
-      if (ad.active) ad.setEnabled(adRefillsLeft(app.save.energy, Date.now()) > 0 && app.save.energy.value < ENERGY.max);
-    }, { size: 15, enabled: adService.isAvailable() && left > 0 && app.save.energy.value < ENERGY.max });
+      if (ad.active) ad.setEnabled(adRefillsLeft(app.save.energy, Date.now()) > 0 && app.save.energy.value < energyCap(app.save.energy));
+    }, { size: 15, enabled: adService.isAvailable() && left > 0 && app.save.energy.value < energyCap(app.save.energy) });
     c.add(ad);
     const legacy = app.save.legacyCompletedChapters;
     if (legacy.length) c.add(text(this, this.W / 2, fy + 100, (LM_EN ? `Legacy badges: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}` : `Eski sürüm rozetleri: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}`), 13, '#b7a9c4'));
@@ -446,42 +454,89 @@ export class MenuScene extends Phaser.Scene {
   }
 
   // ---------------- upgrades ----------------
-  openUpgrades() {
-    const { c, top } = this.openOverlay((LM_EN ? "UPGRADE" : 'GELİŞTİR'), 820);
-    const tip = text(this, this.W / 2, top + 66, (LM_EN ? `Tips: ${app.save.tips}` : `Bahşiş: ${app.save.tips}`), 18, COLORS.gold);
+  // V1.5 Phase 01: functional upgrade screen inside the existing menu (the Phase 02 redesign is not done here).
+  // Tab "main": Damage / Health / Armor 0–200 (bought with tips) + rank / energy capacity.
+  // Tab "spec": the six V1.4 upgrades, unchanged, now called Chef Specializations.
+  openUpgrades(tab = 'main') {
+    const { c, top } = this.openOverlay(LM_EN ? 'UPGRADE' : 'GELİŞTİR', 860);
+    const W = this.W;
+    c.add(button(this, W / 2 - 112, top + 70, 210, 46, LM_EN ? 'MAIN' : 'ANA GELİŞİM', () => this.openUpgrades('main'), { size: 16, skin: tab === 'main' ? 'yellow' : 'blue' }));
+    c.add(button(this, W / 2 + 112, top + 70, 210, 46, LM_EN ? 'SPECIALIZATIONS' : 'UZMANLIKLAR', () => this.openUpgrades('spec'), { size: 16, skin: tab === 'spec' ? 'yellow' : 'blue' }));
+    const tip = text(this, W / 2, top + 116, '', 18, COLORS.gold);
     c.add(tip);
     const rows = [];
+    const ok = (r) => {
+      app.persist();
+      audio.play('coin');
+      this.refreshTips();
+      this.refreshEnergy();
+      render();
+      return r;
+    };
+    const buyRow = (y, title, line, cost, onBuy) => {
+      const row = this.add.container(0, 0);
+      row.add(panel(this, 40, y, W - 80, 92, { fill: 0x3d3447, light: 0x51465d }));
+      row.add(text(this, 58, y + 22, title, 19, COLORS.cream, { ox: 0 }));
+      row.add(text(this, 58, y + 56, line, 14, '#e9dcc4', { ox: 0, wrap: 290 }));
+      row.add(button(this, W - 110, y + 46, 120, 52, cost == null ? (LM_EN ? 'MAX' : 'MAKS') : `${cost}`, onBuy, { size: 18, enabled: cost != null && app.save.tips >= cost, fill: COLORS.btnGreen, dark: COLORS.btnGreenDark, light: 0x8be07a }));
+      if (cost != null) row.add(this.add.image(W - 154, y + 44, 'coin').setScale(1.8));
+      rows.push(row);
+      c.add(row);
+    };
+    const pct = (v) => `${Math.round(v * 1000) / 10}`;
+    const MAIN_TEXT = {
+      damage: { tr: 'Hasar', en: 'Damage', fx: (L) => (LM_EN ? `+${pct(damageBonusPct(L))}% oil damage` : `+%${pct(damageBonusPct(L))} yağ hasarı`) },
+      health: { tr: 'Can', en: 'Health', fx: (L) => (LM_EN ? `+${healthBonusHp(L)} max HP` : `+${healthBonusHp(L)} maks. can`) },
+      armor: { tr: 'Savunma', en: 'Armor', fx: (L) => (LM_EN ? `-${pct(armorReduction(L))}% damage taken` : `-%${pct(armorReduction(L))} alınan hasar`) },
+    };
     const render = () => {
       for (const r of rows) r.destroy(true);
       rows.length = 0;
-      tip.setText((LM_EN ? `Tips: ${app.save.tips}` : `Bahşiş: ${app.save.tips}`));
-      UPGRADES.forEach((u, i) => {
-        const y = top + 96 + i * 104;
-        const lvl = app.save.upgrades[u.id];
-        const row = this.add.container(0, 0);
-        row.add(panel(this, 40, y, this.W - 80, 92, { fill: 0x3d3447, light: 0x51465d }));
-        row.add(text(this, 58, y + 22, (LM_EN ? `${u.name}  Lv ${lvl}/${MAX_UPGRADE_LEVEL}` : `${u.name}  Sv ${lvl}/${MAX_UPGRADE_LEVEL}`), 19, COLORS.cream, { ox: 0 }));
-        const cur = u.fmt(upgradeValue(app.save, u.id));
-        const next = lvl < MAX_UPGRADE_LEVEL ? u.fmt(u.values[lvl]) : null;
-        row.add(text(this, 58, y + 52, next ? `${cur}  →  ${next}` : (LM_EN ? `${cur}  (MAX)` : `${cur}  (MAKS)`), 15, '#e9dcc4', { ox: 0, wrap: 300 }));
-        const cost = upgradeCost(app.save, u.id);
-        const b = button(this, this.W - 110, y + 46, 120, 52, cost == null ? (LM_EN ? "MAX" : 'MAKS') : `${cost}`, () => {
-          const r = purchaseUpgrade(app.save, u.id);
-          if (r.ok) {
-            app.persist(); // atomic: check -> subtract -> level -> save
-            audio.play('coin');
-            this.refreshTips();
-            render();
-          }
-        }, { size: 20, enabled: cost != null && app.save.tips >= cost, fill: COLORS.btnGreen, dark: COLORS.btnGreenDark, light: 0x8be07a });
-        row.add(b);
-        if (cost != null) row.add(this.add.image(this.W - 154, y + 44, 'coin').setScale(1.8));
-        rows.push(row);
-        c.add(row);
-      });
+      tip.setText(LM_EN ? `Tips: ${app.save.tips}` : `Bahşiş: ${app.save.tips}`);
+      if (tab === 'main') {
+        const total = mainTotal(app.save);
+        const rank = rankOf(app.save);
+        const nr = nextRank(app.save);
+        const head = this.add.container(0, 0);
+        head.add(text(this, W / 2, top + 150, `${LM_EN ? rank.en : rank.tr} · ${LM_EN ? 'Main total' : 'Ana gelişim'} ${total}/600`, 17, '#ffd84a'));
+        head.add(text(this, W / 2, top + 176, (LM_EN ? `Energy capacity ${rank.energyCap}` : `Enerji kapasitesi ${rank.energyCap}`) + (nr ? (LM_EN ? ` · next rank ${nr.en} at ${nr.minTotal} (${nr.energyCap})` : ` · sonraki rütbe ${nr.tr}: ${nr.minTotal} (${nr.energyCap})`) : ''), 13, '#9ef0ff', { wrap: W - 80 }));
+        rows.push(head);
+        c.add(head);
+        MAIN_IDS.forEach((id, i) => {
+          const L = mainLevel(app.save, id);
+          const tx = MAIN_TEXT[id];
+          const cost = mainCost(app.save, id);
+          const cur = tx.fx(L);
+          const line = L >= MAIN_MAX ? (LM_EN ? `${cur} (MAX)` : `${cur} (MAKS)`) : `${cur}  →  ${tx.fx(L + 1)}`;
+          buyRow(top + 200 + i * 104, `${LM_EN ? tx.en : tx.tr}  ${LM_EN ? 'Lv' : 'Sv'} ${L}/${MAIN_MAX}`, line, cost, () => {
+            const r = buyMain(app.save, id);
+            if (!r.ok) return;
+            if (app.persist() === false) {
+              undoBuyMain(app.save, id, r.cost); // nothing is lost when the save cannot be written
+              this.toast(LM_EN ? 'Could not save; purchase cancelled.' : 'Kayıt yazılamadı; satın alma geri alındı.');
+              return render();
+            }
+            ok(r);
+          });
+        });
+        const note = text(this, W / 2, top + 530, LM_EN
+          ? 'Main upgrades count towards ranks; ranks only raise the energy capacity.\nChef Specializations and equipment are separate.'
+          : 'Ana gelişim rütbeyi yükseltir; rütbe yalnız enerji kapasitesini artırır.\nŞef Uzmanlıkları ve ekipman ayrıdır.', 13, '#d8c9b0', { wrap: W - 80 });
+        rows.push(note);
+        c.add(note);
+      } else {
+        UPGRADES.forEach((u, i) => {
+          const lvl = app.save.upgrades[u.id];
+          const cur = u.fmt(upgradeValue(app.save, u.id));
+          const next = lvl < MAX_UPGRADE_LEVEL ? u.fmt(u.values[lvl]) : null;
+          buyRow(top + 150 + i * 104, LM_EN ? `${u.name}  Lv ${lvl}/${MAX_UPGRADE_LEVEL}` : `${u.name}  Sv ${lvl}/${MAX_UPGRADE_LEVEL}`, next ? `${cur}  →  ${next}` : LM_EN ? `${cur}  (MAX)` : `${cur}  (MAKS)`, upgradeCost(app.save, u.id), () => {
+            const r = purchaseUpgrade(app.save, u.id);
+            if (r.ok) ok(r); // atomic: check -> subtract -> level -> save
+          });
+        });
+      }
     };
     render();
-    c.add(text(this, this.W / 2, top + 730, (LM_EN ? "Permanent upgrades apply to every run." : 'Kalıcı geliştirmeler her koşuda geçerlidir.'), 14, '#d8c9b0'));
   }
 
   // ---------------- shop (future integration only) ----------------

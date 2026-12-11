@@ -1,5 +1,6 @@
 // EnemyDirector — dalga spawn'ı, SAĞDAN SOLA tur bazlı hareket, boss davranışları ve temas.
 // Hareket yalnızca ENEMY_ACTION fazında, tur başına bir kez çağrılır. Asla sürekli hareket yok.
+import { armoredDamage } from './MainUpgrades.js';
 import { ENEMIES, FIELD, CHAPTERS, ABILITY_VALUES } from '../data/content.js';
 import { findChapter } from '../data/stages.js';
 import { resolveReflect } from './CombatResolver.js';
@@ -410,7 +411,8 @@ export function enemyAction(run, rng) {
 
 // Damage to the chef: salt shield charge (-1) -> starting shield points -> HP. Shield-prevented damage is not HP loss.
 export function damageChef(run, amount) {
-  let dmg = amount;
+  const armor = armoredDamage(run, amount); // V1.5 main Armor (deterministic absorb meter), before salt/shield
+  let dmg = armor.dmg;
   let salt = 0;
   let shield = 0;
   if (dmg > 0 && run.chef.saltCharges > 0) {
@@ -427,7 +429,8 @@ export function damageChef(run, amount) {
   const hpLoss = Math.min(run.chef.hp, dmg);
   run.chef.hp -= hpLoss;
   run.stats.hpLost += hpLoss;
-  return { salt, shield, hpLoss };
+  if (armor.absorbed) run.stats.armorAbsorbed = (run.stats.armorAbsorbed || 0) + armor.absorbed;
+  return { salt, shield, hpLoss, armor: armor.absorbed };
 }
 
 export function resolveContacts(run, chapter = chapterOf(run)) {

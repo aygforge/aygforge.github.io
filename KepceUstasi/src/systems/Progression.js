@@ -1,6 +1,7 @@
 // Progression — bahşiş, kalıcı geliştirmeler, chapter açılımı ve koşu ödülü.
-import { UPGRADES, UPGRADE_BY_ID, MAX_UPGRADE_LEVEL, CHAPTERS, ECONOMY, NORMAL_WAVES } from '../data/content.js';
+import { UPGRADES, UPGRADE_BY_ID, MAX_UPGRADE_LEVEL, CHAPTERS, ECONOMY, NORMAL_WAVES, ENEMIES as ENEMIES_REF } from '../data/content.js';
 import { apronHpBonus, defaultEquipment, defaultEquipLevels, weaponBaseBonus, ladleCapacityBonus, V1_POWER } from './Equipment.js';
+import { mainLevel, damageBonusPct, healthBonusHp, armorReduction, MAIN_IDS, ECONOMY15 } from './MainUpgrades.js';
 
 export function upgradeValue(save, id) {
   const u = UPGRADE_BY_ID[id];
@@ -30,7 +31,8 @@ export function permStats(save) {
   return {
     capacity: Math.min(15, upgradeValue(save, 'capacity') + ladleCapacityBonus(save.equipLevels)), // V1 enhance, cap 15
     width: upgradeValue(save, 'width'),
-    hp: tough.hp + apronHpBonus(save.equipment, save.equipLevels), // Önlük rarity + V1 enhance
+    // V1.5: + main Health (+1 heart / 3 levels). Specialization (toughness) and equipment keep their own share.
+    hp: tough.hp + apronHpBonus(save.equipment, save.equipLevels) + healthBonusHp(mainLevel(save, 'health')),
     shield: tough.shield,
     mastery: upgradeValue(save, 'mastery'),
     pan: upgradeValue(save, 'pan'),
@@ -38,6 +40,9 @@ export function permStats(save) {
     equip: { ...defaultEquipment(), ...(save.equipment || {}) }, // copied into the run (snapshot-safe)
     equipLevels: { ...defaultEquipLevels(), ...(save.equipLevels || {}) },
     weaponBase: weaponBaseBonus(save.equipment, save.equipLevels), // V1: real +damage on every real normal oil
+    // V1.5 main upgrades (one shared calculation; CombatResolver / EnemyDirector consume these through meters)
+    mainDamagePct: damageBonusPct(mainLevel(save, 'damage')),
+    mainArmor: armorReduction(mainLevel(save, 'armor')),
   };
 }
 
@@ -102,32 +107,59 @@ export function currentLevel(save) {
   return h;
 }
 
-// Stage reward from the JSON: round(baseTips * starMultiplier[stars]) + firstClearTips once.
-// Failure keeps the Alpha 0.1 partial formula on the stage's base tips.
-export function computeStageReward(stage, { victory, stars, completedWaves, firstClear }) {
-  if (!victory) {
-    const nw = stage.waves?.length || NORMAL_WAVES; // Alpha 0.4C: 3–6 waves per level
-    const w = Math.max(0, Math.min(nw, completedWaves));
-    const fail = Math.floor((stage.baseTip * ECONOMY.failFactor * w) / nw);
-    return { base: 0, quality: 0, firstBonus: 0, failReward: fail, total: fail };
+// V1.5 Phase 01 stage reward (economy_v15.json -> tips):
+//  - kill tips: killPoolShare × baseTip, paid per planned enemy killed (weight = its HP); kept on a normal defeat
+//  - victory bonus: round(baseTip × starMultiplier) − kill pool (so a full win pays the same as V1.4.9)
+//  - first clear bonus: separate, once per level (never again for a level cleared before)
+//  - voluntary abandon: 0 tips
+// tipBonusBase = what the rewarded "+40 % tips" ad may multiply (kills + victory, never the one-time first clear bonus).
+export function stagePlan(stage) {
+  const plan = {};
+  for (const w of stage.waves || []) for (const [t, n] of Object.entries(w)) plan[t] = (plan[t] || 0) + n;
+  for (const t of stage.finals || [stage.boss]) if (t) plan[t] = (plan[t] || 0) + 1;
+  return plan;
+}
+function enemyWeight(stage, type) {
+  if (stage.balance?.hp?.[type] != null) return stage.balance.hp[type];
+  if ((stage.finals || [stage.boss]).includes(type)) return stage.balance?.bossHp ?? ENEMIES_REF[type]?.hp ?? 1;
+  return ENEMIES_REF[type]?.hp ?? 1;
+}
+export function killTips(stage, killsByType = {}) {
+  const pool = Math.round(stage.baseTip * ECONOMY15.tips.killPoolShare);
+  const plan = stagePlan(stage);
+  let total = 0;
+  let got = 0;
+  for (const [t, n] of Object.entries(plan)) {
+    const w = enemyWeight(stage, t) * n;
+    total += w;
+    got += enemyWeight(stage, t) * Math.min(n, Math.max(0, killsByType[t] || 0));
   }
+  return { pool, earned: total ? Math.floor((pool * got) / total) : 0 };
+}
+export function computeStageReward(stage, { victory, stars, firstClear, killsByType = {}, abandoned = false }) {
+  const none = { base: 0, quality: 0, firstBonus: 0, failReward: 0, kills: 0, victoryBonus: 0, total: 0, tipBonusBase: 0, abandoned };
+  if (abandoned && !victory) return none;
+  const k = killTips(stage, killsByType);
+  if (!victory) return { ...none, failReward: k.earned, kills: k.earned, total: k.earned, tipBonusBase: k.earned };
   const mult = stage.starMultipliers?.[String(stars)] ?? 1;
   const withStars = Math.round(stage.baseTip * mult);
   const firstBonus = firstClear ? stage.firstClearBonus : 0;
-  return { base: stage.baseTip, quality: withStars - stage.baseTip, firstBonus, failReward: 0, total: withStars + firstBonus };
+  return {
+    base: stage.baseTip, quality: withStars - stage.baseTip, firstBonus, failReward: 0,
+    kills: k.pool, victoryBonus: withStars - k.pool, total: withStars + firstBonus, tipBonusBase: withStars, abandoned: false,
+  };
 }
 
 // Applies a finished campaign run EXACTLY once (runId guard). Everything (tips, stars, unlocks, energy refund,
 // unlock events, cleared snapshot) changes in this one object, which the caller persists in a single write.
-export function applyStageResult(save, stage, run, { victory, stars }, now = Date.now()) {
+export function applyStageResult(save, stage, run, { victory, stars, abandoned = false }, now = Date.now()) {
+  const opts = { abandoned };
   if (save.claimedRuns.includes(run.runId)) return { duplicate: true, reward: null };
   recordQuest(save, 'runs', 1, now);
   recordQuest(save, 'kills', run.stats?.kills || 0, now);
   const st = { ...stageState(save, stage.level) };
   const firstClear = victory && !st.cleared;
-  const nw = stage.waves?.length || NORMAL_WAVES;
-  const completedWaves = run.wave > nw ? nw : run.stats.completedWaves;
-  const reward = computeStageReward(stage, { victory, stars, completedWaves, firstClear });
+  const reward = computeStageReward(stage, { victory, stars, firstClear, killsByType: run.stats?.killsByType || {}, abandoned: !!opts.abandoned });
   save.tips += reward.total;
   st.plays++;
   let energyRefund = 0;
@@ -164,6 +196,7 @@ export function chefPower(save) {
   const w = ECONOMY04.chefPower.upgradeWeights;
   let p = 100;
   for (const [id, weight] of Object.entries(w)) p += weight * ((save.upgrades[id] || 1) - 1);
+  for (const id of MAIN_IDS) p += ECONOMY15.mainUpgrades.chefPowerWeight[id] * mainLevel(save, id); // V1.5 main levels
   for (const item of ECONOMY04.equipment.items) {
     const rar = save.equipment?.[item.slot] || 'common';
     p += item.power[rar] ?? V1_POWER[rar]?.[item.slot] ?? 0;

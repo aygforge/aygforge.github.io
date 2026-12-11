@@ -13,7 +13,8 @@ export function launchLevel(scene, level) {
   const stage = stageByLevel(level);
   if (!stage || !isStageUnlocked(app.save, level)) return { ok: false, reason: 'locked' };
   const runId = newRunId(stage.id);
-  const r = debitForRun(app.save.energy, runId, Date.now(), stage.energyCost);
+  // V1.5: one central start rule for menu / NEXT / REPLAY / RETRY (Menemen L1–L3 first attempt free)
+  const r = debitForRun(app.save.energy, runId, Date.now(), stage.energyCost, { freeLevel: level });
   if (!r.ok) return r;
   app.save.activeRun = null; // a new order replaces an old wave checkpoint (its energy was already spent)
   // seasonal: one Santa Potato encounter opportunity per normal run (pity counter persisted with the debit)
@@ -21,7 +22,7 @@ export function launchLevel(scene, level) {
   const santa = cfg ? { wave: cfg.santa.spawnWave, type: santaEnemyId(cfg) } : null;
   app.persist(); // energy debit is committed before the run starts
   scene.scene.start('Game', { chapterId: stage.id, runId, santa });
-  return { ok: true, charged: r.charged };
+  return { ok: true, charged: r.charged, free: !!r.free };
 }
 
 // Alpha 0.4B dungeons: same engine/scene, same energy rule (10, once per runId), unlocked by the campaign.

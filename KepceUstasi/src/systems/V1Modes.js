@@ -54,7 +54,7 @@ export function buildBossKitchen(levels, stageByLevel) {
   const bossHpByType = {};
   const bossShieldByType = {};
   for (const s of stages) {
-    bossHpByType[s.finals[0]] = s.balance.bossHp ?? ENEMIES[s.finals[0]].hp;
+    bossHpByType[s.finals[0]] = s.baseBossHp ?? s.balance.bossHp ?? ENEMIES[s.finals[0]].hp; // V1.5: unscaled (mode unchanged until Phase 05)
     bossShieldByType[s.finals[0]] = s.balance.bossShield ?? ENEMIES[s.finals[0]].shield;
   }
   return {

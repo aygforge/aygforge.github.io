@@ -1,7 +1,7 @@
 // V1.0 — veri bütünlüğü (120 level), yeni düşman/boss mekanikleri, Epic/Legendary, modlar, görevler, migrasyon, monetizasyon.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STAGES, stageByLevel, findChapter, LEVEL_COUNT, DUNGEONS } from '../../src/data/stages.js';
+import { difficultyMult, STAGES, stageByLevel, findChapter, LEVEL_COUNT, DUNGEONS } from '../../src/data/stages.js';
 import { ENEMIES } from '../../src/data/content.js';
 import { V1 } from '../../src/data/v1/v1Adapter.js';
 import { spawnWave, enemyAction, resolveContacts } from '../../src/systems/EnemyDirector.js';
@@ -39,7 +39,7 @@ const enemy = (run, lvl, type, x = 0.6) => {
 test('data: 120 unique stages, L1–30 kept, 12 chapters, 3–6 waves of defined enemies, recipes reachable, bosses/minis placed', () => {
   assert.equal(LEVEL_COUNT, 120);
   assert.equal(new Set(STAGES.map((s) => s.id)).size, 120);
-  assert.deepEqual([stageByLevel(10).balance.bossHp, stageByLevel(20).boss, stageByLevel(30).boss, stageByLevel(30).balance.bossHp], [42, 'potato_king', 'giant_mushroom', 72]);
+  assert.deepEqual([stageByLevel(10).baseBossHp, stageByLevel(20).boss, stageByLevel(30).boss, stageByLevel(30).baseBossHp], [42, 'potato_king', 'giant_mushroom', 72]);
   assert.equal(new Set(STAGES.map((s) => s.chapterId)).size, 12);
   assert.equal(V1.st.reduce((n, s) => n + s.w.length, 0), 405);
   for (const s of STAGES) {
@@ -56,7 +56,7 @@ test('data: 120 unique stages, L1–30 kept, 12 chapters, 3–6 waves of defined
     if (s.level % 10 === 0) assert.equal(s.stageType, 'chapter_boss', s.id);
     if (s.level > 30 && s.level % 10 === 5) assert.equal(s.stageType, 'mini_boss', s.id);
   }
-  assert.deepEqual([40, 80, 120].map((l) => [stageByLevel(l).boss, stageByLevel(l).balance.bossHp]), [['spaghetti_king', 106], ['pan_guardian', 309], ['feast_lord', 897]]);
+  assert.deepEqual([40, 80, 120].map((l) => [stageByLevel(l).boss, stageByLevel(l).baseBossHp]), [['spaghetti_king', 106], ['pan_guardian', 309], ['feast_lord', 897]]);
   assert.ok(stageByLevel(120).unlocksOnFirstClear.includes('game_complete'));
   assert.equal(stageByLevel(36).finals.length, 3);
 });
@@ -126,7 +126,7 @@ test('new enemies: spiral splits once (2×2 HP, counted once), broccoli shields 
 test('bosses: Spagetti Kralı 60 % summons 2 spirals once, 30 % +3 shield; dead boss fires nothing; Hamur Devi shell + speed', () => {
   const run = runFor(40);
   const [b] = finalsOf(run, 40);
-  assert.deepEqual([b.hp, b.shield], [106, 4]);
+  assert.deepEqual([b.hp, b.shield], [Math.round(106 * difficultyMult(40)), 4]); // V1.5 profile
   b.hp = 63;
   let ev = enemyAction(run, new Rng(1));
   assert.equal(ev.find((e) => e.type === 'summon').minions.length, 2);
@@ -262,7 +262,7 @@ test('migration v6: a 0.5A.1 save keeps everything, gets V1 fields once; unknown
   old.energy.lastRegenAt = Date.now();
   new SaveService(st).save(old);
   const s = new SaveService(st).load();
-  assert.deepEqual([s.tips, s.currencyParts, s.equipment.weapon, s.stageProgress.levels[30].stars, s.energy.value, s.dataVersion], [4321, 77, 'rare', 3, 13, 7]); // data version 7 (seasonal events)
+  assert.deepEqual([s.tips, s.currencyParts, s.equipment.weapon, s.stageProgress.levels[30].stars, s.energy.value, s.dataVersion], [4321, 77, 'rare', 3, 13, 8]); // data version 8 (V1.5)
   assert.deepEqual([s.equipLevels, s.bossSeals, s.tower.best], [{ weapon: 0, ladle: 0, apron: 0, pan: 0 }, 0, 0]);
   s.bossSeals = 5;
   new SaveService(st).save(s);

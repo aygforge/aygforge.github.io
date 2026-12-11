@@ -4,8 +4,12 @@ import { DEBUG_TOOLS } from '../debugFlag.js';
 // Debug/test builds keep their data under separate keys: debug test data never touches a real player's save.
 export const SAVE_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug' : 'kepceUstasi.save.v1';
 export const BACKUP_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.bak' : 'kepceUstasi.save.v1.bak';
+// V1.5: untouched copy of the last pre-V1.5 save, written once before the first V1.5 migration is stored
+export const PRE15_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.preV15' : 'kepceUstasi.save.v1.preV15';
+export const DATA_VERSION = 8;
 
-import { defaultEnergy } from './EnergyService.js';
+import { defaultEnergy, grantEnergy } from './EnergyService.js';
+import { mainState, syncEnergyCap, ECONOMY15 } from './MainUpgrades.js';
 import { LM_EN, LM_LANG } from '../lang.js';
 
 // Alpha 0.4A fields (data/alpha04_progression_economy.json -> saveMigration.newSaveFields)
@@ -61,7 +65,41 @@ export function migrateToAlpha04(s, now = Date.now()) {
   s.cosmetics ||= { owned: {}, equipped: {} };
   s.cosmetics.owned ||= {};
   s.cosmetics.equipped ||= {};
-  s.dataVersion = 7;
+  if (!(s.dataVersion >= 7)) s.dataVersion = 7;
+  return s;
+}
+
+// V1.5 Phase 01 (dataVersion 8). Idempotent: runs its one-time part only when save.v15 is missing.
+//  - everything stored is kept (tips, energy incl. overflow, levels, 6 specializations, equipment, parts, cosmetics,
+//    modes, quests, events, purchases, ad counters, language/sound)
+//  - new main upgrades start at 0; energy capacity follows the rank (0 -> 30)
+//  - Menemen L1–L3 already played -> no free first attempt
+//  - one-time transfer gift for an old save with cleared campaign levels (economy_v15.json -> migrationGift)
+//  - first-clear rewards of cleared levels are not paid again (stageProgress is untouched)
+export function migrateToV15(s, now = Date.now()) {
+  mainState(s);
+  s.energy.freeUsed ||= [];
+  if (s.energy.pendingStart === undefined) s.energy.pendingStart = null;
+  if (!s.v15 || s.v15.done !== true) {
+    const levels = s.stageProgress?.levels || {};
+    for (const l of [1, 2, 3]) {
+      const st = levels[l];
+      const played = (st && (st.cleared || st.plays > 0)) || (s.energy.refundedLevels || []).includes(l);
+      if (played && !s.energy.freeUsed.includes(l)) s.energy.freeUsed.push(l);
+    }
+    const cleared = Object.values(levels).filter((x) => x && x.cleared).length;
+    const g = ECONOMY15.migrationGift;
+    let gift = null;
+    if (cleared > 0) {
+      gift = { clearedLevels: cleared, tips: cleared * g.tipsPerClearedLevel, parts: cleared * g.partsPerClearedLevel, energy: g.energyIfAnyCleared };
+      s.tips = (Number.isFinite(s.tips) ? s.tips : 0) + gift.tips;
+      s.currencyParts = (Number.isFinite(s.currencyParts) ? s.currencyParts : 0) + gift.parts;
+      grantEnergy(s.energy, gift.energy, now);
+    }
+    s.v15 = { done: true, fromDataVersion: s.dataVersion ?? null, at: now, gift, newInstall: false };
+  }
+  syncEnergyCap(s);
+  s.dataVersion = Math.max(DATA_VERSION, s.dataVersion || 0);
   return s;
 }
 
@@ -78,6 +116,9 @@ export function defaultSave() {
     activeRun: null,
     stats: { runs: 0, wins: 0 },
     ...alpha04Fields(),
+    dataVersion: DATA_VERSION,
+    mainUpgrades: { damage: 0, health: 0, armor: 0, milestonesClaimed: [] },
+    v15: { done: true, fromDataVersion: null, at: null, gift: null, newInstall: true }, // fresh install: no transfer gift
   };
 }
 
@@ -122,6 +163,7 @@ function merge(s) {
     dataVersion: s.dataVersion,
     // V1.0 objects: stored value or (missing) filled by migration
     events: s.events, cosmetics: s.cosmetics,
+    mainUpgrades: s.mainUpgrades, v15: s.v15, // V1.5: stored value or (missing) created by migrateToV15
     equipLevels: s.equipLevels, bossSeals: s.bossSeals, bossKitchen: s.bossKitchen, tower: s.tower, quests: s.quests, iap: s.iap, monet: s.monet,
   };
 }
@@ -160,7 +202,9 @@ export class SaveService {
       const env = JSON.parse(raw);
       if (!env || typeof env.data !== 'string' || checksum(env.data) !== env.sum) return { corrupt: true };
       const s = JSON.parse(env.data);
-      return validate(s) ? { save: migrateToAlpha04(merge(s)) } : { corrupt: true };
+      if (!validate(s)) return { corrupt: true };
+      const preV15 = !(s.v15 && s.v15.done === true);
+      return { save: migrateToV15(migrateToAlpha04(merge(s))), raw, preV15 };
     } catch {
       return { corrupt: true };
     }
@@ -168,14 +212,28 @@ export class SaveService {
 
   load() {
     const main = this._read(SAVE_KEY);
-    if (main && main.save) return main.save;
+    if (main && main.save) return this._keepPreV15(main);
     const bak = this._read(BACKUP_KEY);
     if (bak && bak.save) {
+      this._keepPreV15(bak);
       this.notice = (LM_EN ? "Save corrupted; last valid backup loaded." : 'Kayıt bozuktu; son geçerli yedek yüklendi.');
       return bak.save;
     }
     if (main && main.corrupt) this.notice = (LM_EN ? "Save unreadable; started a new save." : 'Kayıt okunamadı; yeni kayıt başlatıldı.');
     return defaultSave();
+  }
+
+  // V1.5: the original pre-V1.5 envelope is stored once (never overwritten) before the migrated save is written.
+  _keepPreV15(r) {
+    if (r.preV15) {
+      this.migratedFromOld = true;
+      try {
+        if (!this.storage.getItem(PRE15_KEY)) this.storage.setItem(PRE15_KEY, r.raw);
+      } catch {
+        /* storage full: the regular backup still holds the old save until the next write */
+      }
+    }
+    return r.save;
   }
 
   // Atomic write: serialize fully first, keep the previous good copy as backup, then replace.

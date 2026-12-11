@@ -1,7 +1,7 @@
 // Alpha 0.5A — Mantarlı Omlet L21–30: kabuk, koruyucu kalkanı, Elit Şapka, çift final, Koca Mantar, kayıt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stageByLevel, LEVEL_COUNT } from '../../src/data/stages.js';
+import { difficultyMult, stageByLevel, LEVEL_COUNT } from '../../src/data/stages.js';
 import { ENEMIES, FIELD } from '../../src/data/content.js';
 import { spawnWave, enemyAction, stepsFor } from '../../src/systems/EnemyDirector.js';
 import { resolveVolley } from '../../src/systems/CombatResolver.js';
@@ -21,13 +21,13 @@ const only = (run, keep) => run.enemies.forEach((e) => { if (!keep.includes(e)) 
 
 test('L21–30 data: 30 levels, JSON waves/recipes/finals, L1–20 untouched, picks only after normal waves', () => {
   assert.equal(LEVEL_COUNT, 120); // V1.0
-  assert.deepEqual([stageByLevel(10).boss, stageByLevel(20).boss, stageByLevel(20).balance.bossHp], ['giant_tomato', 'potato_king', 54]);
+  assert.deepEqual([stageByLevel(10).boss, stageByLevel(20).boss, stageByLevel(20).baseBossHp], ['giant_tomato', 'potato_king', 54]);
   const n = [21, 22, 23, 24, 25, 26, 27, 28, 29, 30].map((l) => stageByLevel(l).waves.length);
   assert.deepEqual(n, [3, 4, 4, 5, 5, 3, 4, 5, 5, 6]);
   for (let l = 21; l <= 30; l++) assert.deepEqual(stageByLevel(l).skillWaves, stageByLevel(l).waves.map((_, i) => i + 1));
   assert.deepEqual([23, 24, 27, 29].map((l) => stageByLevel(l).finals.length), [2, 2, 2, 2]);
   assert.equal(stageByLevel(30).boss, 'giant_mushroom');
-  assert.equal(stageByLevel(21).balance.hp.mushroom, Math.round(7 * 0.92));
+  assert.equal(stageByLevel(21).baseHp.mushroom, Math.round(7 * 0.92));
 });
 
 test('L22 onion: external shield -> shell -> HP; shell not scaled; faster 1,2 only from the NEXT move', () => {
@@ -82,7 +82,7 @@ test('L23 guard: +2 shield on own 3rd/6th action to nearest non-guard ally (x<=0
 test('L25 Elit Şapka: 38 HP + 3 shield, once +2 shield (cap 4) after surviving a hit at <= 50 %', () => {
   const run = runFor(25);
   const [elite] = finalsOf(run, 25);
-  assert.deepEqual([elite.hp, elite.shield, ENEMIES[elite.type].miniBoss], [38, 3, true]);
+  assert.deepEqual([elite.hp, elite.shield, ENEMIES[elite.type].miniBoss], [Math.round(38 * difficultyMult(25)), 3, true]); // V1.5 profile
   elite.shield = 0;
   elite.hp = 20;
   const r = resolveVolley(run, stageByLevel(25), normal(1));
@@ -113,7 +113,7 @@ test('L29 dual final: no win until both are down; win and stage reward exactly o
 test('L30 Koca Mantar: 72+4 at x 0.70; at <=50 % once 2 mushrooms (6 HP) + 1,2 moves; pulses; boss death = instant win', () => {
   const run = runFor(30);
   const [boss] = finalsOf(run, 30);
-  assert.deepEqual([boss.hp, boss.shield, boss.x, ENEMIES.giant_mushroom.contactDamage], [72, 4, 0.7, 2]);
+  assert.deepEqual([boss.hp, boss.shield, boss.x, ENEMIES.giant_mushroom.contactDamage], [Math.round(72 * difficultyMult(30)), 4, 0.7, 2]); // V1.5 profile
   boss.hp = 36;
   const ev = enemyAction(run, new Rng(1));
   const sm = ev.find((e) => e.type === 'summon');

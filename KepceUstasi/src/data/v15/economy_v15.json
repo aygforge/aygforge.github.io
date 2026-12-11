@@ -1,0 +1,63 @@
+{
+  "schema": "ladlemaster-v15-economy/1",
+  "phase": "V1.5 Phase 01 first balance pass (candidate values; final balance in Phase 04/07)",
+  "mainUpgrades": {
+    "maxLevel": 200,
+    "order": ["damage", "health", "armor"],
+    "cost": {
+      "formula": "round(base * growth^(L-1) * (1 + L/linearDiv)) for L <= softcapLevel, then the curve continues with lateGrowth",
+      "base": 50,
+      "growth": 1.035,
+      "linearDiv": 40,
+      "softcapLevel": 100,
+      "lateGrowth": 1.02
+    },
+    "damage": { "pctPerLevel": 0.05, "note": "+5 % direct oil-shot damage per level; fractional part via a deterministic bonus meter" },
+    "health": { "levelsPerHeart": 3, "note": "+1 max HP (heart) every 3 levels" },
+    "armor": { "maxReduction": 0.6, "halfLevel": 50, "note": "reduction = maxReduction * L / (L + halfLevel); absorbed through a deterministic meter (every 1/r damage points one is absorbed)" },
+    "chefPowerWeight": { "damage": 3, "health": 3, "armor": 3 }
+  },
+  "ranks": [
+    { "id": "novice", "minTotal": 0, "energyCap": 30, "tr": "Acemi Şef", "en": "Novice Chef" },
+    { "id": "apprentice", "minTotal": 10, "energyCap": 35, "tr": "Çırak", "en": "Apprentice" },
+    { "id": "commis", "minTotal": 25, "energyCap": 40, "tr": "Yardımcı", "en": "Commis" },
+    { "id": "master", "minTotal": 50, "energyCap": 45, "tr": "Usta", "en": "Master" },
+    { "id": "head", "minTotal": 100, "energyCap": 50, "tr": "Baş", "en": "Head" },
+    { "id": "legendary", "minTotal": 200, "energyCap": 55, "tr": "Efsane", "en": "Legendary" },
+    { "id": "grand", "minTotal": 300, "energyCap": 60, "tr": "Büyük", "en": "Grand" },
+    { "id": "emperor", "minTotal": 600, "energyCap": 75, "tr": "Mutfak İmparatoru", "en": "Culinary Emperor" }
+  ],
+  "milestones": {
+    "note": "45 thresholds on damage+health+armor total. Rewards are defined in Phase 02; this phase only stores reach/claim state.",
+    "ranges": [
+      { "from": 5, "to": 50, "step": 5 },
+      { "from": 60, "to": 200, "step": 10 },
+      { "from": 220, "to": 600, "step": 20 }
+    ]
+  },
+  "energy": {
+    "initial": 30,
+    "costPerRun": 5,
+    "regenMinutesPerPoint": 3,
+    "adRewardAmount": 10,
+    "adRewardsPerUtcDay": 5,
+    "freeFirstAttemptLevels": [1, 2, 3]
+  },
+  "tips": {
+    "killPoolShare": 0.5,
+    "note": "Victory total = round(baseTip * starMultiplier) (unchanged from V1.4.9); killPoolShare of baseTip is paid per kill (by enemy HP weight) and kept on a normal defeat; the rest is the victory bonus. First clear bonus is separate and once. Voluntary abandon pays 0."
+  },
+  "difficulty": {
+    "note": "Fixed per-level profile on enemy HP (normal enemies and finals). Never depends on player power.",
+    "withinChapterHpMult": { "1": 1.0, "2": 1.05, "3": 1.4, "4": 1.1, "5": 1.55, "6": 1.2, "7": 1.25, "8": 1.6, "9": 1.3, "10": 1.6 },
+    "menemenAmplitude": 1.0,
+    "otherAmplitude": 0.5,
+    "wallLevels": [3, 5, 8, 10],
+    "wallTipMult": 1.1
+  },
+  "migrationGift": {
+    "tipsPerClearedLevel": 100,
+    "partsPerClearedLevel": 2,
+    "energyIfAnyCleared": 30
+  }
+}

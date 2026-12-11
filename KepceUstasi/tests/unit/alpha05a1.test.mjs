@@ -95,9 +95,9 @@ test('pendingAmmo across waves (controller): leftover fires at the next wave bef
   assert.deepEqual([old.pendingAmmo, old.enemies[0].contactState], [[], null]);
 });
 
-test('energy: level and dungeon entry 5 (30->25->20), once per runId, refused when short; max/regen/ads unchanged', () => {
+test('energy: level and dungeon entry 5 (30->25->20), once per runId, refused when short; V1.5 base cap 30, 3 min, 5 ads', () => {
   const s = defaultSave();
-  assert.deepEqual([ENERGY.max, ENERGY.regenMinutesPerPoint, ENERGY.dailyAdFullRefills], [30, 12, 2]);
+  assert.deepEqual([ENERGY.max, ENERGY.regenMinutesPerPoint, ENERGY.dailyAdFullRefills, ENERGY.adAmount], [30, 3, 5, 10]);
   const now = Date.UTC(2026, 10, 22, 10);
   debitForRun(s.energy, 'L1run', now, stageByLevel(1).energyCost);
   assert.equal(s.energy.value, 25);

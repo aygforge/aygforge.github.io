@@ -65,6 +65,11 @@ test('L9 / L19 dual elite: both spawn, victory only when BOTH are down (once)', 
 test('L10/L20 keep the chapter boss AI types; partial reward uses the level\'s own wave count', () => {
   assert.deepEqual(stageByLevel(10).finals, ['giant_tomato']);
   assert.deepEqual(stageByLevel(20).finals, ['potato_king']);
-  const r = computeStageReward(stageByLevel(1), { victory: false, completedWaves: 3 });
-  assert.equal(r.total, Math.floor(60 * 0.7)); // 3 of 3 waves
+  // V1.5: a defeat keeps the kill tips (all normal enemies of L1 killed, final alive) instead of the wave share
+  const s1 = stageByLevel(1);
+  const kills = {};
+  for (const w of s1.waves) for (const [t, n] of Object.entries(w)) kills[t] = (kills[t] || 0) + n;
+  const r = computeStageReward(s1, { victory: false, killsByType: kills });
+  assert.ok(r.total > 0 && r.total < Math.round(s1.baseTip * 0.5), String(r.total));
+  assert.equal(computeStageReward(s1, { victory: false, killsByType: kills, abandoned: true }).total, 0);
 });

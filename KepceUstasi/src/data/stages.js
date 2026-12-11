@@ -136,6 +136,31 @@ for (const s of STAGES) if (V1_UNLOCKS[s.level]) s.unlocksOnFirstClear = [...s.u
 for (const l of [10, 20, 30]) STAGES[l - 1].powerWall = l === 20 ? 'hardwall' : 'softwall';
 export const LEVEL_COUNT = STAGES.length; // 120
 
+// V1.5 Phase 01: fixed wave-shaped difficulty (economy_v15.json -> difficulty). Scales enemy HP of normal enemies and
+// finals per position inside the 10-level episode; Menemen gets the full amplitude (walls at 3/5/8/10), later
+// episodes half of it. Shields/shells/contact damage are unchanged. Never reads player power.
+import ECO15 from './v15/economy_v15.json' with { type: 'json' };
+export function difficultyMult(level) {
+  const d = ECO15.difficulty;
+  const w = ((level - 1) % 10) + 1;
+  const amp = level <= 10 ? d.menemenAmplitude : d.otherAmplitude;
+  return +(1 + (d.withinChapterHpMult[w] - 1) * amp).toFixed(4);
+}
+for (const s of STAGES) {
+  const m = difficultyMult(s.level);
+  const w = ((s.level - 1) % 10) + 1;
+  s.difficulty = { mult: m, wall: ECO15.difficulty.wallLevels.includes(w) };
+  s.baseHp = { ...s.balance.hp };
+  s.baseBossHp = s.balance.bossHp; // V1.4.9 value: alternative modes (Boss Kitchen) keep their current balance
+  for (const k of Object.keys(s.balance.hp)) s.balance.hp[k] = Math.max(1, Math.round(s.balance.hp[k] * m));
+  if (s.balance.bossHp != null) s.balance.bossHp = Math.max(1, Math.round(s.balance.bossHp * m));
+  else for (const t of s.finals || []) if (/^final_L\d+_/.test(t)) ENEMIES[t].hp = Math.max(1, Math.round(ENEMIES[t].hp * m));
+  if (s.difficulty.wall) {
+    s.baseTip = Math.round(s.baseTip * ECO15.difficulty.wallTipMult);
+    s.firstClearBonus = Math.round(s.firstClearBonus * ECO15.difficulty.wallTipMult);
+  }
+}
+
 // ---------------------------------------------------------------- Alpha 0.4B dungeons (same engine)
 // 4 normal waves + final, a skill pick after each normal wave, no recipe/star requirement. Enemy HP = Alpha03 base
 // (JSON enemyHpAlpha03 of the matching chapter), spawn range = that chapter's Alpha03 balance.

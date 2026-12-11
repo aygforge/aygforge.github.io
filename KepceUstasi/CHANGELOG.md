@@ -1,5 +1,30 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.5 Phase 01 — ana gelişim, enerji, bahşiş, zorluk, migration (geliştirme derlemesi, yayınlanmadı)
+
+Başlangıç: V1.4.9 VC18 kurtarılmış kaynak (commit affcb24, `LadleMaster_V1.4.9_VC18_Recovered_Source.zip`
+sha256 `5b10fe62110fe68cf940b1c0c7ba3ea96aeb39636a27ac74fbc2246b3c992ea9`). Sürüm adı/versionCode değişmedi (V1.4.9 / 18).
+
+- **Ana gelişim (3×200):** Hasar (+%5/seviye), Can (her 3 seviyede +1 maks. can), Savunma (alınan hasar −0,6·L/(L+50)).
+  Bahşişle satın alınır; MAX, yetersiz bahşiş, NaN/negatif, kayıt yazma hatasında geri alma kontrolleri.
+  Mevcut 6 geliştirme "Şef Uzmanlıkları" sekmesine taşındı (ID, etki, seviyeler aynı).
+- **Rütbe:** toplam ana seviye 0/10/25/50/100/200/300/600 → enerji kapasitesi 30/35/40/45/50/55/60/75. Savaş bonusu yok.
+  45 milestone eşiği ve tek seferlik alma altyapısı (ödül/görsel Phase 02).
+- **Enerji:** başlangıç 30, savaş 5, 3 dk'da +1 (offline dahil, kapasitede durur, kapasitede geçen süre birikmez),
+  ödül enerjisi kapasiteyi aşabilir, reklam +10 (günde 5). Menemen L1–L3 ilk geçerli deneme ücretsiz;
+  ücretsiz hak/enerji, savaş sahnesi gerçekten başlamazsa menüye dönüşte iade edilir. Revive enerji harcamaz.
+  Alternatif mod girişleri değişmedi.
+- **Bahşiş:** level bahşişinin %50'si öldürülen düşmanlara (HP ağırlıklı) dağıtılır ve normal yenilgide korunur;
+  zafer bonusu ve ilk clear bonusu ayrı alanlar. Gönüllü terk 0 bahşiş. Zafer toplamı V1.4.9 ile aynı. +%40 rewarded bonus korunur
+  (ilk clear bonusu katlanmaz).
+- **Zorluk:** her 10'luk episode içinde sabit dalga (düşman HP çarpanı); Menemen duvarları L3 ×1,4, L5 ×1,55, L8 ×1,6, L10 ×1,6;
+  diğer episode'larda yarım genlik. Duvar level'larında bahşiş ×1,1. Oyuncu gücüne göre ölçekleme yok.
+- **Kayıt:** dataVersion 8; idempotent `migrateToV15`, eski ham kayıt `…preV15` anahtarına bir kez yedeklenir.
+  Eski kayıtta tamamlanan her level için 100 bahşiş + 2 malzeme, en az bir clear varsa +30 enerji tek seferlik geçiş hediyesi.
+  Yeni kurulumda hediye yok.
+- Savaş HUD'ı 10'dan fazla canda kompakt "♥ can/maks" gösterir. Sonuç ekranı öldürme bahşişi / zafer / ilk clear satırlarını ayırır.
+- Testler: `tests/unit/v15phase01.test.mjs`, `tests/e2e/v15-phase01-smoke.mjs`, V1.4.9 kayıt örneği `tests/fixtures/v149_save_sample.json`.
+
 ## V1.4.9 (VC18) — kaynak kurtarma, 11 Aralık 2026
 
 Bu bölüm V1.4.1–V1.4.9 değişikliklerini, VC17/VC18 production derlemelerinden kaynak koda yeniden uygulanmış
