@@ -143,7 +143,7 @@ test('P02 save: V1.4.9 sample loads through all migrations, p02 created once, re
   st.setItem(SAVE_KEY, fx.envelope);
   const svc = new SaveService(st);
   const s = svc.load();
-  assert.equal(s.dataVersion, 10); // V1.5 Phase 03
+  assert.equal(s.dataVersion, 11); // V1.5 Phase 04
   assert.deepEqual(s.p02.celebrated, []);
   assert.deepEqual(readyChapterRewards(s), [1, 3], 'L1–L4 cleared -> chapter rewards L1 and L3 claimable');
   const tips = s.tips;

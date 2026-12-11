@@ -6,10 +6,11 @@ export const SAVE_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug' : 'kepceUstasi
 export const BACKUP_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.bak' : 'kepceUstasi.save.v1.bak';
 // V1.5: untouched copy of the last pre-V1.5 save, written once before the first V1.5 migration is stored
 export const PRE15_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.preV15' : 'kepceUstasi.save.v1.preV15';
-export const DATA_VERSION = 10; // V1.5 Phase 03: p03 (tip jar, daily gifts, quests, achievements, counters)
+export const DATA_VERSION = 11; // V1.5 Phase 04: p04 (equipment 20-level migration, Recipe Book)
 
 import { defaultEnergy, grantEnergy } from './EnergyService.js';
 import { mainState, syncEnergyCap, ECONOMY15 } from './MainUpgrades.js';
+import { migrateEquipLevels } from './Equipment.js';
 import { LM_EN, LM_LANG } from '../lang.js';
 
 // Alpha 0.4A fields (data/alpha04_progression_economy.json -> saveMigration.newSaveFields)
@@ -132,6 +133,18 @@ export function migrateToP03(s, now = Date.now()) {
   return s;
 }
 
+// V1.5 Phase 04 (dataVersion 11). Idempotent: creates save.p04 once; converts old 0–30 equipment levels to the
+// 20-level scale without loss (same total investment, remainder refunded) and keeps a one-time report.
+export const defaultP04 = () => ({ equipMigrated: true, equipReport: null, reportSeen: false, book: { seen: {}, picked: {}, evolved: {} } });
+export function migrateToP04(s) {
+  if (!s.p04 || typeof s.p04 !== 'object') s.p04 = { equipMigrated: false, equipReport: null, reportSeen: false };
+  s.p04.book ||= { seen: {}, picked: {}, evolved: {} };
+  for (const k of ['seen', 'picked', 'evolved']) if (!s.p04.book[k] || typeof s.p04.book[k] !== 'object') s.p04.book[k] = {};
+  if (!s.p04.equipMigrated) migrateEquipLevels(s);
+  s.dataVersion = Math.max(DATA_VERSION, s.dataVersion || 0);
+  return s;
+}
+
 export function defaultSave() {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -150,6 +163,7 @@ export function defaultSave() {
     v15: { done: true, fromDataVersion: null, at: null, gift: null, newInstall: true }, // fresh install: no transfer gift
     p02: { chapterRewards: [], celebrated: [], at: null, newInstall: true },
     p03: { seed: newSeed(), life: {}, cnt: { d: {}, w: {} }, ach: [], carry: [], at: null, newInstall: true },
+    p04: defaultP04(),
   };
 }
 
@@ -194,7 +208,7 @@ function merge(s) {
     dataVersion: s.dataVersion,
     // V1.0 objects: stored value or (missing) filled by migration
     events: s.events, cosmetics: s.cosmetics,
-    mainUpgrades: s.mainUpgrades, v15: s.v15, p02: s.p02, p03: s.p03, // V1.5: stored value or (missing) created by migrateToV15
+    mainUpgrades: s.mainUpgrades, v15: s.v15, p02: s.p02, p03: s.p03, p04: s.p04, // V1.5: stored value or (missing) created by migrateToV15
     equipLevels: s.equipLevels, bossSeals: s.bossSeals, bossKitchen: s.bossKitchen, tower: s.tower, quests: s.quests, iap: s.iap, monet: s.monet,
   };
 }
@@ -235,7 +249,7 @@ export class SaveService {
       const s = JSON.parse(env.data);
       if (!validate(s)) return { corrupt: true };
       const preV15 = !(s.v15 && s.v15.done === true);
-      return { save: migrateToP03(migrateToP02(migrateToV15(migrateToAlpha04(merge(s))))), raw, preV15 };
+      return { save: migrateToP04(migrateToP03(migrateToP02(migrateToV15(migrateToAlpha04(merge(s)))))), raw, preV15 };
     } catch {
       return { corrupt: true };
     }

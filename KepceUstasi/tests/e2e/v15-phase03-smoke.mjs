@@ -60,7 +60,7 @@ for (const [lang, vw, vh] of [['tr', 360, 640], ['en', 360, 640], ['tr', 412, 91
   await restartMenu();
   await shot('01-home-fresh');
   const fresh = await S(() => window.__KEPCE__.app.save.dataVersion);
-  report(fresh === 10, `[${tag}] fresh save dataVersion 10 (${fresh})`);
+  report(fresh >= 10, `[${tag}] fresh save dataVersion >= 10 (${fresh})`);
   report((await btn(p, T('HEDİYE', 'GIFT'), 'home', false)) === 'enabled' && (await btn(p, T('KUMBARA', 'TIP JAR'), 'home', false)) === 'enabled', `[${tag}] gift + tip jar entries on the battle tab`);
   await btn(p, T('KUMBARA', 'TIP JAR'), 'home');
   await p.waitForTimeout(200);

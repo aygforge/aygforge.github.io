@@ -1,6 +1,6 @@
 // Progression — bahşiş, kalıcı geliştirmeler, chapter açılımı ve koşu ödülü.
 import { UPGRADES, UPGRADE_BY_ID, MAX_UPGRADE_LEVEL, CHAPTERS, ECONOMY, NORMAL_WAVES, ENEMIES as ENEMIES_REF } from '../data/content.js';
-import { apronHpBonus, defaultEquipment, defaultEquipLevels, weaponBaseBonus, ladleCapacityBonus, V1_POWER } from './Equipment.js';
+import { apronHpBonus, defaultEquipment, defaultEquipLevels, weaponBaseBonus, ladleCapacityBonus, V1_POWER, masteryOf } from './Equipment.js';
 import { mainLevel, damageBonusPct, healthBonusHp, armorReduction, MAIN_IDS, ECONOMY15 } from './MainUpgrades.js';
 
 export function upgradeValue(save, id) {
@@ -34,7 +34,13 @@ export function permStats(save) {
     width: upgradeValue(save, 'width'),
     // V1.5: + main Health (+1 heart / 3 levels). Specialization (toughness) and equipment keep their own share.
     hp: tough.hp + apronHpBonus(save.equipment, save.equipLevels) + healthBonusHp(mainLevel(save, 'health')),
-    shield: tough.shield,
+    // V1.5 Phase 04 equipment mastery (5/10/15/20): own effects, never a copy of a main upgrade / specialization
+    shield: tough.shield + (masteryOf(save.equipLevels, 'apron')?.startShield || 0),
+    apronShieldCap: masteryOf(save.equipLevels, 'apron')?.cap || 0,
+    eqCrit: masteryOf(save.equipLevels, 'weapon')?.crit || 0,
+    eqCritDmg: masteryOf(save.equipLevels, 'weapon')?.critDmg || 0,
+    ladleMastery: masteryOf(save.equipLevels, 'ladle') || null,
+    panArea: masteryOf(save.equipLevels, 'pan') || null,
     mastery: upgradeValue(save, 'mastery'),
     pan: upgradeValue(save, 'pan'),
     spice: upgradeValue(save, 'spice'),

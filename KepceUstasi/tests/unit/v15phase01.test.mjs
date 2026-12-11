@@ -228,12 +228,15 @@ test('AC02 migration: V1.4.9 save sample keeps everything, gift once, backup kep
   const cleared = Object.values(old.stageProgress.levels).filter((l) => l.cleared).length;
   assert.equal(cleared, 4);
   assert.deepEqual(s.v15.gift, { clearedLevels: 4, tips: 400, parts: 8, energy: 30 });
-  assert.equal(s.tips, old.tips + 400);
-  assert.equal(s.currencyParts, old.currencyParts + 8);
+  // V1.5 Phase 04: old 0–30 equipment levels move to the 20-level scale; the remainder is refunded (lossless)
+  const eq = s.p04.equipReport || { refund: { tips: 0, parts: 0 }, from: old.equipLevels, to: old.equipLevels };
+  assert.deepEqual(eq.from, old.equipLevels);
+  assert.equal(s.tips, old.tips + 400 + eq.refund.tips);
+  assert.equal(s.currencyParts, old.currencyParts + 8 + eq.refund.parts);
   assert.equal(s.energy.value, old.energy.value + 30, 'old energy (33, above 30) kept + gift');
   assert.deepEqual(s.mainUpgrades, { damage: 0, health: 0, armor: 0, milestonesClaimed: [] });
   assert.deepEqual(s.upgrades, old.upgrades, 'six specializations unchanged');
-  assert.deepEqual([s.equipment, s.equipLevels, s.cosmetics, s.iap, s.settings.music, s.settings.language], [old.equipment, old.equipLevels, old.cosmetics, old.iap, false, old.settings.language]);
+  assert.deepEqual([s.equipment, s.equipLevels, s.cosmetics, s.iap, s.settings.music, s.settings.language], [old.equipment, eq.to, old.cosmetics, old.iap, false, old.settings.language]);
   assert.deepEqual(s.stageProgress, old.stageProgress, 'campaign progress / stars / plays untouched');
   assert.deepEqual(s.monet, old.monet, 'ad counters untouched');
   assert.deepEqual(s.energy.freeUsed.sort(), [1, 2, 3], 'L1–L3 already played: no free attempt again');

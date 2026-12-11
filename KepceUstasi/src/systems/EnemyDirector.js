@@ -416,6 +416,36 @@ export function damageChef(run, amount) {
   let dmg = armor.dmg;
   let salt = 0;
   let shield = 0;
+  const ab = run.abilities || {};
+  const AV = ABILITY_VALUES;
+  const procs = (id) => run.stats.procs && (run.stats.procs[id] = (run.stats.procs[id] || 0) + 1);
+  let reduced = 0;
+  // Yıkılmaz Şef: a single contact deals at most 2
+  if (ab.unbreakable_chef && dmg > 2) {
+    reduced += dmg - 2;
+    dmg = 2;
+    procs('unbreakable_chef');
+  }
+  // Sağlam Duruş: every Nth contact hit taken -1
+  if (ab.steady_stance && dmg > 0) {
+    run.counters.stance = (run.counters.stance || 0) + 1;
+    if (run.counters.stance >= AV.steady_stance[ab.steady_stance - 1]) {
+      run.counters.stance = 0;
+      dmg -= 1;
+      reduced += 1;
+      procs('steady_stance');
+    }
+  }
+  // Son Direniş: at low HP contact -1 (limited uses per wave)
+  if (ab.last_stand && dmg > 0) {
+    const ls = AV.last_stand[ab.last_stand - 1];
+    if (run.chef.hp <= ls.hp && (run.counters.lastStandUses || 0) < ls.uses) {
+      run.counters.lastStandUses = (run.counters.lastStandUses || 0) + 1;
+      dmg -= 1;
+      reduced += 1;
+      procs('last_stand');
+    }
+  }
   if (dmg > 0 && run.chef.saltCharges > 0) {
     run.chef.saltCharges--;
     salt = 1;
@@ -427,11 +457,21 @@ export function damageChef(run, amount) {
     run.chef.shield -= shield;
     dmg -= shield;
   }
-  const hpLoss = Math.min(run.chef.hp, dmg);
+  let hpLoss = Math.min(run.chef.hp, dmg);
+  let secondChance = false;
+  // İkinci Şans: once per BATTLE (a rewarded revive does not refill it)
+  if (ab.second_chance && !run.secondChanceUsed && hpLoss > 0 && run.chef.hp - hpLoss <= 0) {
+    run.secondChanceUsed = true;
+    secondChance = true;
+    const keep = Math.min(run.chef.maxHp, AV.second_chance[ab.second_chance - 1]);
+    hpLoss = Math.max(0, run.chef.hp - keep);
+    run.chef.hp = keep + hpLoss; // set below
+    procs('second_chance');
+  }
   run.chef.hp -= hpLoss;
   run.stats.hpLost += hpLoss;
   if (armor.absorbed) run.stats.armorAbsorbed = (run.stats.armorAbsorbed || 0) + armor.absorbed;
-  return { salt, shield, hpLoss, armor: armor.absorbed };
+  return { salt, shield, hpLoss, armor: armor.absorbed, reduced, secondChance };
 }
 
 export function resolveContacts(run, chapter = chapterOf(run)) {
@@ -440,12 +480,14 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
   const touching = living(run)
     .filter((e) => e.x <= FIELD.contactX + 1e-6 && (!usesContactLoop(e) || e.contactState == null || e.contactState === 'strike'))
     .sort((a, b) => a.id - b.id);
-  const spikes = run.abilities.spiked_apron ? ABILITY_VALUES.spiked_apron[run.abilities.spiked_apron - 1] : 0;
+  const spikes = run.abilities.spiked_apron ? ABILITY_VALUES.spiked_apron[run.abilities.spiked_apron - 1] + (run.abilities.unbreakable_chef ? 1 : 0) : 0;
+  let lost = 0;
   for (const e of touching) {
     if (run.chef.hp <= 0) break;
     const def = ENEMIES[e.type];
     const dmg = def.contactDamage + (e.contactBonus || 0);
     const r = damageChef(run, dmg);
+    lost += r.hpLoss;
     const ev = { type: 'contact', id: e.id, damage: dmg, ...r, boss: !!e.boss };
     events.push(ev);
     if (run.chef.hp <= 0) break;
@@ -469,6 +511,13 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
       e.x = def.retreatX; // boss: safe retreat, one contact per turn (unchanged)
       ev.retreatX = e.x;
     }
+  }
+  // Karşı Saldırı: lost HP this turn -> bonus oils next volley (once per turn)
+  if (lost > 0 && run.chef.hp > 0 && run.abilities.counter_attack) {
+    const l = run.abilities.counter_attack;
+    run.pending.counter = ABILITY_VALUES.counter_attack[l - 1];
+    run.pending.counterDmg = ABILITY_VALUES.counter_attack_dmg[l - 1];
+    events.push({ type: 'bonusReady', source: 'counter_attack' });
   }
   if (run.chef.hp <= 0) events.push({ type: 'chefDown' });
   return events;

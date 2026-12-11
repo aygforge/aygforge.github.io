@@ -19,7 +19,7 @@ const BIG = { hp: 999, maxHp: 999 };
 
 test('card data: every ability has values for every level and the card text is generated from them', () => {
   for (const a of ABILITIES) {
-    assert.ok(ABILITY_VALUES[a.id], `${a.id} has mechanic values`);
+    if (!a.evolution) assert.ok(ABILITY_VALUES[a.id], `${a.id} has mechanic values`);
     for (let l = 1; l <= a.max; l++) {
       const t = a.desc(l);
       assert.ok(typeof t === 'string' && t.length > 8, `${a.id} L${l}`);
@@ -36,7 +36,7 @@ test('card data: every ability has values for every level and the card text is g
   const run = makeRun();
   run.abilities.critical_fry = 1;
   const info = cardInfo(run, 'critical_fry');
-  assert.deepEqual([info.level, info.nextLevel, info.max], [1, 2, 2]);
+  assert.deepEqual([info.level, info.nextLevel, info.max], [1, 2, 3]);
   assert.match(info.now, /%15/);
   assert.match(info.next, /%25/);
 });
@@ -287,7 +287,7 @@ test('offers: a combat card in each of the first two choices; consecutive offers
     const ch = i % 2 ? CH1 : CH2;
     run.choiceCount = 1;
     const o1 = makeOffer(run, ch, rng);
-    assert.ok(o1.some((id) => ['attack', 'pan'].includes(ABILITIES.find((a) => a.id === id).cat)));
+    assert.ok(o1.some((id) => ['savas', 'kaos'].includes(ABILITIES.find((a) => a.id === id).branch)));
     run.lastOffer = o1;
     run.choiceCount = 3;
     const o2 = makeOffer(run, ch, rng);

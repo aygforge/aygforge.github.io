@@ -1,5 +1,21 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.5 Phase 04 — ekipman ve yetenek sistemi (geliştirme derlemesi, yayınlanmadı)
+
+- **60 yetenek kartı:** 48 temel (6 dal × 8, hepsi Lv3) + 12 evrim (Efsanevi). Dallar: Savaş Ustası, Kepçe Ustası, Demir Şef,
+  Element Şefi, Kaos Aşçısı, Simyacı. Rarity Normal/Sıra Dışı/Epik/Efsanevi. Eski 24 yetenek aynı kimlikle korunur, dallara dağıtıldı.
+- **Evrim:** tarifin iki temeli Lv2+ olunca sonraki teklifte garanti EVRİM kartı (rastgele gelmez); birden fazla hazırsa sıra.
+- **6 set / 12 bonus:** aynı daldan 2 ve 4 farklı temel kart; evrimler sayılmaz (çift bonus yok).
+- Kart teklifi: 3 farklı kart, ≥2 dal, maks./kopya yok; dal ve tarif yönüne ağırlık. 1 ücretsiz yenileme (+Enerjik Şef).
+- Ortak sınırlar: tek atış ≤30 hasar, tur başına ≤40 ikincil vuruş, zincir derinliği 3, savaş başına ≤12 iyileşme, durum ≤3 tur.
+- **Dinamik savaş ağacı** (kart seçiminde AĞAÇ, duraklatta YETENEK AĞACI) ve **Tarif Defteri** (6 sekme, görülmemiş `???`).
+- **Ekipman:** 5 kalite, 20 seviye, %100 üretim/güçlendirme, ustalık 5/10/15/20 (kritik, tam kepçe yağı, kalkan, tava alan hasarı).
+  Eski 0–30 seviye kayıpsız taşınır (harcanan korunur, artan iade). **Malzeme çantası:** yalnız parça ve boss mührü.
+- Görev/başarım sayaçları gerçek yetenek olaylarına bağlandı (kart, maks. yetenek, evrim, set).
+- Tüm modlar (hikâye, zindan, Boss Mutfağı, Kule, etkinlik) aynı RunController/CombatResolver yetenek API'sini kullanır.
+- Kayıt: dataVersion 11, `save.p04`, idempotent `migrateToP04`. Yeni asset yok.
+- Kod: `src/data/skills.js`, `src/systems/Abilities.js`, `src/scenes/SkillTreeUI.js`, `src/scenes/SkillMenus.js`. Rapor: `PHASE_04_REPORT.md`.
+
 ## V1.5 Phase 03 — günlük geri dönüş sistemleri (geliştirme derlemesi, yayınlanmadı)
 
 - **Bahşiş Kumbarası** (Menemen L3 sonrası): en ileri chapter'a göre bahşiş + malzeme biriktirir, çevrimdışı çalışır, 12 saat tavan.

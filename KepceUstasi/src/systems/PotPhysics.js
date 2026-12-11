@@ -195,8 +195,11 @@ export class PotPhysics {
     return { remain: r, add, next: r + add };
   }
 
-  refill(bigRate, coldRate = 0, bellRate = 0) {
-    const { remain, add } = PotPhysics.refillAmount(this.count);
+  // extra (V1.5 Phase 04 Bereketli Servis): additional balls this refill, never above maxCount + 4 in the pot.
+  refill(bigRate, coldRate = 0, bellRate = 0, extra = 0) {
+    const { remain, add: base } = PotPhysics.refillAmount(this.count);
+    const bonus = Math.max(0, Math.min(extra, POT.maxCount + 4 - (remain + base)));
+    const add = base + bonus;
     for (let i = 0; i < add; i++) this.pendingAdds.push(this.rollType(bigRate, coldRate));
     // event levels: at most one Golden Bell in the pot at a time (it replaces one new oil ball)
     if (bellRate > 0 && add > 0 && !this.pendingAdds.includes('bell') && ![...this.balls.values()].some((b) => b.oilType === 'bell') && this.rng.next() < bellRate) {
@@ -208,7 +211,7 @@ export class PotPhysics {
       Body.setVelocity(b, { x: b.velocity.x + this.rng.range(-1.2, 1.2), y: b.velocity.y - this.rng.range(0, 1.6) });
     }
     this.placePending(6);
-    return { remain, add };
+    return { remain, add, extra: bonus };
   }
 
   // Tencereyi Karıştır: strong physical impulse to every ball. Ids/types are untouched, nothing is spawned

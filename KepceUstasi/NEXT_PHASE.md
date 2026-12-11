@@ -1,15 +1,15 @@
-# NEXT PHASE — V1.5 Phase 04 hazırlık notu
+# NEXT PHASE — V1.5 Phase 05 hazırlık notu
 
-**Phase 04, kullanıcı onayı olmadan başlamaz.**
+**Phase 05, kullanıcı onayı olmadan başlamaz.**
 
 ## Kanonik kaynak
 
-- `release/LadleMaster_V1.5_Phase03_Source.zip` (SHA-256: `release/LadleMaster_V1.5_Phase03.sha256`) — Phase 01 + 01.1 + 02 + Phase 03 günlük geri dönüş sistemleri
-- Git: dal `ccr-7f1e58ef-ivufd8`, Phase 03 commit'i (Phase 02 `58616c4`, Phase 01.1 `adad6f2`, Phase 01 `b7be526`, Phase 00 temeli `affcb24`)
+- `release/LadleMaster_V1.5_Phase04_Source.zip` (SHA-256: `release/LadleMaster_V1.5_Phase04.sha256`) — Phase 01 + 01.1 + 02 + 03 + Phase 04 ekipman ve yetenek sistemi
+- Git: dal `ccr-7f1e58ef-ivufd8`, Phase 04 commit'i (Phase 03 `9d5d436`, Phase 02 `58616c4`, Phase 01.1 `adad6f2`, Phase 01 `b7be526`, Phase 00 temeli `affcb24`)
 - Çalıştırma: `npm ci && npm test && npm run build` · test derlemesi `npm run build:test` (`window.__KEPCE__` hook'ları) · standalone `node tools/make-standalone.mjs <çıktı.html>`
-- Browser smoke: `node tests/e2e/v15-phase03-smoke.mjs`, `v15-phase02-smoke.mjs` ve `v15-phase01-smoke.mjs` (önce `npm run build:test`), `recovery-smoke.mjs` (ayrıca `npx vite build --outDir dist-release`)
+- Browser smoke: `node tests/e2e/v15-phase04-smoke.mjs`, `v15-phase03-smoke.mjs`, `v15-phase02-smoke.mjs` ve `v15-phase01-smoke.mjs` (önce `npm run build:test`), `recovery-smoke.mjs` (ayrıca `npx vite build --outDir dist-release`)
 
-## Kayıt şeması (dataVersion 10)
+## Kayıt şeması (dataVersion 11)
 
 | Alan | Anlam |
 |---|---|
@@ -23,6 +23,7 @@
 | `mainUpgrades.milestonesClaimed: string[]` | alınmış milestone ID'leri (`main_<eşik>`); ödül: `Rewards.claimMilestoneReward(save, v)` |
 | `p02: {chapterRewards: string[], celebrated: number[], at, newInstall}` | alınmış chapter ödülleri (`chapter_L<n>`), kutlanmış bölümler; `migrateToP02` eski kayıtta bitmiş bölümleri kutlanmış sayar |
 | `p03: {seed, life, cnt:{d,w}, jar, gift, q:{daily,weekly}, ach, carry, at, newInstall}` | Phase 03: sayaçlar, kumbara, hediye döngüsü, aktif görev dönemleri, alınmış başarımlar (ayrıntı `PHASE_03_REPORT.md` §4). `save.quests` (V1) artık okunmuyor |
+| `p04: {book:{seen,picked,evolved}, equipMigrated, equipReport}` | Phase 04: Tarif Defteri ilerlemesi, eski 0–30 ekipman seviyesinin 0–20'ye kayıpsız taşınma işareti ve tek seferlik bilgi. `equipLevels` artık 0–20 |
 
 - Eski ham kayıt bir kez `kepceUstasi.save.v1.preV15` anahtarına yazılır (debug derlemede `…debug.preV15`).
 - `stageProgress.levels[*]` tamamlanma/first-clear verisi değiştirilmedi; Phase 02 özel chapter ödülleri için uygunluk buradan okunmalı, eski clear'lar için **çift ödül verilmemeli**.
@@ -40,22 +41,27 @@
 - `src/data/stages.js` — `difficultyMult(level)`, `menemenTuning(level)`, her stage'de `difficulty`, `baseHp`, `baseBossHp`, `baseBossShield` (alternatif modlar V1.4.9 değerlerini bunlardan okur).
 - `EnemyDirector.makeEnemy`: stage `balance.bossPhases` → yalnız o stage'in boss örneğine `phases` (ortak boss tanımı değişmez).
 
-## Phase 04 sınırı
+## Phase 04 yetenek/ekipman API'si (Phase 05 modları bunu kullanır)
 
-Phase 04 (plan): ekipman ve yetenek sistemi — 5 kalite, 20 seviye, ustalık 5/10/15/20, malzeme çantası, 48 temel + 12 evrim yetenek,
-6 dal, 4 rarity, 6 set / 12 bonus, dinamik savaş ağacı, Tarif Defteri, eski 24 yeteneğin karşılıkları, tüm modlara ortak API.
+- `src/data/skills.js` — 60 kart, `ABILITY_VALUES` (seviye etkileri), `EVOLUTIONS`, `SET_BONUSES`, `LIMITS`, `BRANCHES`, `RARITY`.
+- `src/systems/Abilities.js` — `makeOffer`, `applyAbility`, `lv/val/hasSet`, `healChef`, `skillTree(run)`, `cardInfo`.
+- `RunController` her modda aynı: yeni mod yalnız stage/mode config vermeli; kart seçimi, setler, evrim, durum etkileri, revive otomatik.
+  `run.picks/sets/evoQueue/secondChanceUsed` revive'da korunur, yeni `RunController` ile sıfırlanır.
+- `src/systems/Equipment.js` — `ENHANCE_MAX 20`, `QUALITY_GATE`, `MASTERY`, `masteryOf`, `enhanceCost`, `migrateEquipLevels`, `bagItems`.
+- Sayaçlar: `cards`, `skillMax`, `evolutions`, `sets` (Daily.trackRun + `recordBook`).
 
-Phase 03'ten kalan bağlantı noktaları:
-- **Görev sayaçlarını gerçek yetenek olaylarına bağla:** şu an `cards` (seçilen kart), `skillMax` (maks. seviyeye çıkan yetenek), `crits` kullanılıyor.
-  Evrim/yeni ekipman olayları için `track(save, '<metric>', n)` çağrısı eklenip `daily_p03.json` şablonlarında / başarım serilerinde kullanılabilir.
-- `NEEDS` (Daily.js): yeni ekipman sistemi gelince `enhance` / `craft` kapıları yeni API'ye göre güncellenmeli; başarım `STATE.enhanceLevels`, `slots*` aynı şekilde.
-- Tarif Mücadelesi görevleri (`challengeWins`, `challengeRuns`) `needs: 'challenges'` ile kapalı; mod geldiğinde `NEEDS.challenges` açılıp sayaçlar bağlanmalı.
-- Yeni reklam yerleşimleri (`testOnlyUnits`) Phase 06'da production ID alacak (JS `monetization.config.js` + `GameAdsPlugin.java`).
+## Phase 05 sınırı
 
-Henüz yapılmadı (sonraki fazlar): mod ekonomisi ve Tarif Mücadeleleri (05), mağaza/IAP/yeni reklam ID'leri, etkinlik birleştirme (06), final denge (07).
+Phase 05 (plan): 5 parametrik mücadele × 12 episode × 3 zorluk (180 aşama, 180 yıldız + milestone), zindan/boss günlük girişleri,
+kule 100 kat, ayrı mode config, ortak savaş/skill/ads; yeni reklam yerleşimleri mock/test; görevlerin yeni modlara bağlanması.
+
+Bağlantı noktaları:
+- Tarif Mücadelesi görevleri (`challengeWins`, `challengeRuns`) `needs: 'challenges'` ile kapalı; mod gelince `NEEDS.challenges` açılmalı.
+- Zindan/Boss Mutfağı enerji yerine günlük giriş (plan §73); ortak interstitial sayacı değişmemeli.
+- Yeni reklam yerleşimleri yalnız `testOnlyUnits`; production ID Phase 06.
+
+Henüz yapılmadı (sonraki fazlar): mağaza/IAP/yeni reklam ID'leri, etkinlik birleştirme (06), final denge ve görsel cila (07).
 
 Açık kalanlar:
-- Phase 02 ana menü ve Phase 03 günlük sistemlerin manuel testi (özellikle gerçek gün/hafta geçişi).
-- Sekme ekranlarında kalıcı alt menü (Phase 02 raporu, sınırlama 1).
-- Gerçek cihaz testleri: güvenli alan, AdMob (yeni yerleşimler dahil, yalnız test reklamı), satın alma.
-- V1.5 sürüm adı ve versionCode.
+- Phase 02–04 ekranlarının manuel testi (özellikle evrim/set akışı, ekipman migrasyonu, gerçek gün/hafta geçişi).
+- Gerçek cihaz: performans/kontrol hissi, güvenli alan, AdMob (yalnız test reklamı), satın alma.

@@ -22,6 +22,7 @@ import { installEventMenus } from './EventMenus.js';
 import { installCosmeticShop } from './CosmeticShop.js';
 import { installHomeMenu } from './HomeMenu.js';
 import { installDailyMenus } from './DailyMenus.js';
+import { installSkillMenus } from './SkillMenus.js';
 import { readyMilestones } from '../systems/Rewards.js';
 import { syncEnergyCap } from '../systems/MainUpgrades.js';
 import { MAIN_IDS, MAIN_MAX, mainLevel, mainCost, mainTotal, buyMain, undoBuyMain, rankOf, nextRank, damageBonusPct, healthBonusHp, armorReduction } from '../systems/MainUpgrades.js';
@@ -86,6 +87,7 @@ export class MenuScene extends Phaser.Scene {
       if (adService.isAvailable()) adService.init();
       this.maybeCelebrate(); // V1.5 Phase 02: episode completion (once per episode)
       this.showCarryover(); // V1.5 Phase 03: quest rewards delivered at a period change (shown once)
+      this.showEquipReport(); // V1.5 Phase 04: one-time lossless equipment level migration report
     }
     this.offBack = lifecycle.on('back', () => (this.overlay?.locked ? null : this.closeOverlay()));
     this.events.once('shutdown', () => this.offBack?.());
@@ -182,40 +184,7 @@ export class MenuScene extends Phaser.Scene {
     if (legacy.length) c.add(text(this, this.W / 2, fy + 100, (LM_EN ? `Legacy badges: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}` : `Eski sürüm rozetleri: ${legacy.map((id) => `${CHAPTERS.find((x) => x.id === id)?.name} ${'★'.repeat(app.save.chapters[id]?.stars || 0)}`).join(' · ')}`), 13, '#b7a9c4'));
   }
 
-  // ---------------- equipment & crafting (Alpha 0.4B) ----------------
-  openEquipment() {
-    const { c, top } = this.openOverlay(t('menu.equipment'), 860);
-    const sg = chefPower(app.save);
-    const cur = currentLevel(app.save);
-    c.add(text(this, this.W / 2, top + 66, (LM_EN ? `${t('ui.chefPower')} ${sg} · L${cur} ${t('ui.recommended')} ${_stage(cur).recommendedChefPower} · Power is advisory` : `${t('ui.chefPower')} ${sg} · L${cur} ${t('ui.recommended')} ${_stage(cur).recommendedChefPower} · SG yalnız öneridir`), 15, '#9ef0ff'));
-    c.add(text(this, this.W / 2, top + 92, `${t('ui.parts')} ${app.save.currencyParts} · ${t('ui.tips')} ${app.save.tips} · ${t('ui.seals')} ${app.save.bossSeals || 0}`, 15, '#d8c9b0'));
-    const reopen = () => {
-      app.persist(); // atomic: cost + upgrade in one write
-      audio.play('coin');
-      this.refreshTips();
-      this.openEquipment();
-    };
-    EQUIP.slots.forEach((slot, i) => {
-      const y = top + 116 + i * 150;
-      const info = craftInfo(app.save, slot);
-      const en = enhanceInfo(app.save, slot);
-      c.add(panel(this, 36, y, this.W - 72, 140, { fill: 0x3d3447, light: 0x51465d }));
-      c.add(text(this, 52, y + 20, `${SLOT_LABEL[slot]} · ${RARITY_LABEL[info.cur]} · +${en.level}`, 19, RARITY_COLOR[info.cur], { ox: 0 }));
-      c.add(text(this, 52, y + 46, EFFECT_TEXT[slot][info.cur], 13, '#e9dcc4', { ox: 0, wrap: 300, align: 'left' }));
-      c.add(text(this, 52, y + 68, ENHANCE_TEXT[slot](en.level), 13, '#b7a9c4', { ox: 0, wrap: 300, align: 'left' }));
-      if (info.next) {
-        c.add(text(this, 52, y + 92, `→ ${RARITY_LABEL[info.next]}: ${EFFECT_TEXT[slot][info.next]}`, 12, '#b7a9c4', { ox: 0, oy: 0, wrap: 300, align: 'left' }));
-        const label = info.unlocked ? `${info.cost.parts}P${info.cost.seals ? `+${info.cost.seals}M` : ''}+${info.cost.tips}` : `L${info.gateLevel}`;
-        c.add(button(this, this.W - 110, y + 36, 136, 46, `${t('ui.craft')} ${label}`, () => {
-          if (craft(app.save, slot).ok) reopen();
-        }, { size: 12, enabled: info.unlocked && info.affordable, fill: COLORS.btnGreen, dark: COLORS.btnGreenDark, light: 0x8be07a }));
-      } else c.add(text(this, this.W - 110, y + 36, (LM_EN ? "MAX" : 'MAKS'), 16, COLORS.gold));
-      c.add(button(this, this.W - 110, y + 98, 136, 42, en.max ? (LM_EN ? "MAX +30" : 'MAKS +30') : `${t('ui.enhance')} ${en.cost.tips}+${en.cost.parts}P`, () => {
-        if (enhance(app.save, slot).ok) reopen();
-      }, { size: 12, enabled: !en.max && en.affordable }));
-    });
-    c.add(button(this, this.W / 2, top + 790, 260, 46, LM_EN ? 'WARDROBE (cosmetics)' : 'GARDIROP (kozmetik)', () => this.openWardrobe(), { size: 15, skin: 'purple' }));
-  }
+  // equipment / material bag / Recipe Book: SkillMenus.js (V1.5 Phase 04)
 
   // ---------------- dungeons (Alpha 0.4B) ----------------
   openDungeons() {
@@ -558,3 +527,4 @@ installEventMenus(MenuScene);
 installCosmeticShop(MenuScene); // must come after installEventMenus: overrides openShop / openWardrobe
 installHomeMenu(MenuScene); // V1.5 Phase 02: battle tab, ranks, chapter rewards, energy screen, celebrations
 installDailyMenus(MenuScene); // V1.5 Phase 03: tip jar, daily gifts, quests, achievements
+installSkillMenus(MenuScene); // V1.5 Phase 04: equipment (20 levels + mastery), material bag, Recipe Book

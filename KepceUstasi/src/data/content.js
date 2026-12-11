@@ -127,69 +127,8 @@ export const LADLE = {
 
 export const CHEF = { baseHp: 5 };
 
-// 24 run abilities (Alpha 0.1's 16 ids kept + 8 new). desc(level) = what that level gives (shown on the card).
-// eligibleTags: chapter must contain ALL of these enemy tags. requires: extra predicate id.
-// tier values used by the combat code live in ABILITY_VALUES so the card text and the mechanics share one source.
-export const ABILITY_VALUES = {
-  wide_ladle: [0.12, 0.24, 0.36],
-  deep_ladle: [1, 2, 3],
-  slow_swing: [0.12, 0.2256],
-  stable_rim: [0.1, 0.2],
-  double_shot: [2, 1], // a bonus oil after every Nth real normal shot
-  heavy_oil: [1, 2],
-  power_shot: [{ every: 4, bonus: 1 }, { every: 3, bonus: 1 }, { every: 3, bonus: 2 }],
-  last_drop: [2],
-  first_bite: [1, 2],
-  thick_apron: [1, 2],
-  first_aid: [2],
-  salt_shield: [1, 2],
-  pan_burst: [1, 2],
-  pan_burst_every: 2, // Alpha 0.3: every 2nd kill in a turn (0.2: every 3rd -> 92 % of picks never triggered)
-  tomato_splash: [1, 2],
-  chain_cooking: [1],
-  chain_min_kills: 2, // Alpha 0.3: 2+ kills in a turn (0.2: 3+ -> 86 % never triggered)
-  pan_echo: [1],
-  critical_fry: [0.15, 0.25], // crit chance, crit = 2x damage
-  explosive_oil: [4, 3], // every Nth real hit: 1 damage to up to 2 nearby enemies
-  oil_knockback: [5, 4], // every Nth real hit: push a normal enemy 1 step right / +1 damage on a boss
-  tasty_heal: [10, 8], // +1 HP per N real HP damage, max 1 heal per volley
-  spiked_apron: [2, 3], // reflect damage on contact
-  cold_oil: [0.07],
-  pot_shuffle: [1],
-  piercing_oil: [4, 3], // every Nth real shot also hits 1 enemy behind the target for 1
-};
-const V = ABILITY_VALUES;
-const pct = (x) => (LM_EN ? `${Math.round(x * 100)}%` : `%${Math.round(x * 100)}`);
-export const ABILITIES = [
-  { id: 'wide_ladle', name: (LM_EN ? "Wide Ladle" : 'Geniş Kepçe'), cat: 'catch', max: 3, desc: (l) => (LM_EN ? `Ladle mouth is ${pct(V.wide_ladle[l - 1])} wider.` : `Kepçe ağzı fiziksel olarak ${pct(V.wide_ladle[l - 1])} geniş.`) },
-  { id: 'deep_ladle', name: (LM_EN ? "Deep Ladle" : 'Derin Kepçe'), cat: 'catch', max: 3, desc: (l) => (LM_EN ? `Capacity +${V.deep_ladle[l - 1]} units.` : `Taşıma kapasitesi +${V.deep_ladle[l - 1]} yük.`) },
-  { id: 'slow_swing', name: (LM_EN ? "Steady Ladle" : 'Ağırbaşlı Kepçe'), cat: 'catch', max: 2, desc: (l) => (LM_EN ? `Swing ${pct(V.slow_swing[l - 1])} slower.` : `Salınım ${pct(V.slow_swing[l - 1])} yavaş.`) },
-  { id: 'stable_rim', name: (LM_EN ? "Sturdy Rim" : 'Sağlam Kenar'), cat: 'catch', max: 2, desc: (l) => (LM_EN ? `Ladle rim ${pct(V.stable_rim[l - 1])} higher: less spillage when lifting.` : `Kepçe kenarı ${pct(V.stable_rim[l - 1])} yüksek: çıkışta daha az dökülür.`) },
-  { id: 'pot_shuffle', name: (LM_EN ? "Stir the Pot" : 'Tencereyi Karıştır'), cat: 'catch', max: 1, desc: () => (LM_EN ? "STIR while swinging: scatter balls into the center once per wave." : 'Salınım sırasında KARIŞTIR: dalga başına 1 kez topçukları savurup orta havuza toplar.') },
-  { id: 'double_shot', name: (LM_EN ? "Double Oil Shot" : 'Çifte Yağ Atışı'), cat: 'attack', max: 2, desc: (l) => (V.double_shot[l - 1] === 1 ? (LM_EN ? "+1 bonus oil after each real normal shot." : 'Her gerçek normal atıştan sonra +1 bonus yağ.') : (LM_EN ? `+1 bonus oil after every ${V.double_shot[l - 1]} normal shots.` : `Her ${V.double_shot[l - 1]}. gerçek normal atıştan sonra +1 bonus yağ.`)) },
-  { id: 'heavy_oil', name: (LM_EN ? "Big Bite" : 'Büyük Lokma'), cat: 'attack', max: 2, desc: (l) => (LM_EN ? `Large oil damage +${V.heavy_oil[l - 1]} (total ${3 + V.heavy_oil[l - 1]}).` : `Büyük yağ hasarı +${V.heavy_oil[l - 1]} (toplam ${3 + V.heavy_oil[l - 1]}).`) },
-  { id: 'power_shot', name: (LM_EN ? "Hot Oil Mastery" : 'Kızgın Yağ Ustalığı'), cat: 'attack', max: 3, desc: (l) => (LM_EN ? `Every ${V.power_shot[l - 1].every} normal shots deals +${V.power_shot[l - 1].bonus} damage.` : `Her ${V.power_shot[l - 1].every}. normal atış +${V.power_shot[l - 1].bonus} hasar.`) },
-  { id: 'last_drop', name: (LM_EN ? "Last Drop" : 'Son Damla'), cat: 'attack', max: 1, desc: () => (LM_EN ? "Last real normal shot in the volley deals +2 damage." : 'Salvodaki son gerçek normal yağ +2 hasar.') },
-  { id: 'first_bite', name: (LM_EN ? "First Bite" : 'İlk Lokma'), cat: 'attack', max: 2, desc: (l) => (LM_EN ? `First real hit in the volley deals +${V.first_bite[l - 1]} damage.` : `Salvodaki ilk gerçek isabet +${V.first_bite[l - 1]} hasar.`) },
-  { id: 'critical_fry', name: (LM_EN ? "Critical Fry" : 'Kritik Kızartma'), cat: 'attack', max: 2, desc: (l) => (LM_EN ? `Real shots have a ${pct(V.critical_fry[l - 1])} chance to CRIT for 2x damage.` : `Gerçek atışlar ${pct(V.critical_fry[l - 1])} şansla KRİTİK: 2x hasar.`) },
-  { id: 'piercing_oil', name: (LM_EN ? "Piercing Oil" : 'Delici Yağ'), cat: 'attack', max: 2, desc: (l) => (LM_EN ? `Every ${V.piercing_oil[l - 1]} real shots deals 1 damage to the enemy behind; if none, +1 to the target.` : `Her ${V.piercing_oil[l - 1]}. gerçek atış arkadaki düşmana 1 hasar; arkada kimse yoksa (boss) hedefe +1.`) },
-  { id: 'thick_apron', name: (LM_EN ? "Thick Apron" : 'Kalın Önlük'), cat: 'defense', max: 2, desc: () => (LM_EN ? "Max HP +1 and current HP +1." : 'Maksimum can +1 ve mevcut can +1.') },
-  { id: 'first_aid', name: (LM_EN ? "First Aid" : 'İlk Yardım'), cat: 'defense', max: 1, requires: 'injured', desc: () => (LM_EN ? "Heal 2 HP (up to max)." : '2 can iyileştirir (maksimumu aşmaz).') },
-  { id: 'salt_shield', name: (LM_EN ? "Salt Shield" : 'Tuz Kalkanı'), cat: 'defense', max: 2, desc: () => (LM_EN ? "+1 shield charge, reducing next contact damage by 1." : 'Sıradaki temas hasarını 1 azaltan +1 kalkan yükü.') },
-  { id: 'spiked_apron', name: (LM_EN ? "Spiked Apron" : 'Dikenli Önlük'), cat: 'defense', max: 2, desc: (l) => (LM_EN ? `Deal ${V.spiked_apron[l - 1]} retaliation damage to enemies that hit you, including bosses.` : `Sana çarpan düşmana (boss dahil) ${V.spiked_apron[l - 1]} karşılık hasarı.`) },
-  { id: 'tasty_heal', name: (LM_EN ? "Tasty Bite" : 'Lezzetli Lokma'), cat: 'defense', max: 2, desc: (l) => (LM_EN ? `Heal 1 HP per ${V.tasty_heal[l - 1]} real HP damage (max 1 per volley).` : `Her ${V.tasty_heal[l - 1]} gerçek can hasarında +1 can (salvo başına en fazla 1).`) },
-  { id: 'pan_burst', name: (LM_EN ? "Pan Burst" : 'Tava Patlaması'), cat: 'pan', max: 2, desc: (l) => (LM_EN ? `Every ${V.pan_burst_every} kills in a turn deals ${V.pan_burst[l - 1]} area damage nearby.` : `Bir turda her ${V.pan_burst_every}. öldürmede yakına ${V.pan_burst[l - 1]} alan hasarı.`) },
-  { id: 'tomato_splash', name: (LM_EN ? "Sauce Splash" : 'Sos Sıçraması'), cat: 'pan', max: 2, eligibleTags: ['tomato'], desc: (l) => (LM_EN ? `Cooked tomatoes deal 1 damage to ${V.tomato_splash[l - 1]} nearby enemies.` : `Pişen domates yakındaki ${V.tomato_splash[l - 1]} canlıya 1 hasar verir.`) },
-  { id: 'chain_cooking', name: (LM_EN ? "Chain Cooking" : 'Zincir Pişirme'), cat: 'pan', max: 1, desc: () => (LM_EN ? `${V.chain_min_kills}+ kills in a turn: 1 bonus normal oil next volley.` : `Bir turda ${V.chain_min_kills}+ öldürme: sonraki salvoya 1 bonus normal yağ.`) },
-  { id: 'pan_echo', name: (LM_EN ? "Pan Echo" : 'Tava Yankısı'), cat: 'pan', max: 1, desc: () => (LM_EN ? "First kill of each wave deals 1 damage to a nearby enemy." : 'Dalganın ilk öldürmesi yakındaki bir canlıya 1 hasar verir.') },
-  { id: 'explosive_oil', name: (LM_EN ? "Explosive Oil" : 'Patlayan Yağ'), cat: 'pan', max: 2, desc: (l) => (LM_EN ? `Every ${V.explosive_oil[l - 1]} real hits explodes: 1 damage to up to 2 nearby enemies.` : `Her ${V.explosive_oil[l - 1]}. gerçek isabet patlar: yakındaki en fazla 2 düşmana 1 hasar.`) },
-  { id: 'oil_knockback', name: (LM_EN ? "Powerful Knockback" : 'Güçlü Püskürtme'), cat: 'control', max: 2, desc: (l) => (LM_EN ? `Every ${V.oil_knockback[l - 1]} real hits pushes an enemy back 1 step. Bosses take +1 damage instead.` : `Her ${V.oil_knockback[l - 1]}. gerçek isabet düşmanı 1 adım geri iter. Boss itilmez: +1 hasar alır.`) },
-  { id: 'cold_oil', name: (LM_EN ? "Cold Sauce" : 'Soğuk Sos'), cat: 'control', max: 1, desc: () => (LM_EN ? `Cold sauce balls spawn at ${pct(V.cold_oil[0])} rate: target skips next move (bosses at most once per 3 actions).` : `Tencereye ${pct(V.cold_oil[0])} oranla soğuk sos küresi gelir: vurduğu düşman sonraki hareketini atlar (boss en fazla 3 eylemde 1).`) },
-];
-export const ABILITY_BY_ID = Object.fromEntries(ABILITIES.map((a) => [a.id, a]));
-export const ABILITY_CATS = { catch: (LM_EN ? "Catching" : 'Yakalama'), attack: (LM_EN ? "Attack" : 'Saldırı'), defense: (LM_EN ? "Defense" : 'Savunma'), pan: (LM_EN ? "Pan/Area" : 'Tava/Alan'), control: (LM_EN ? "Control" : 'Kontrol') };
-// cards that directly add combat damage (used to guarantee a combat card in the first two offers)
-export const COMBAT_CARD_CATS = ['attack', 'pan'];
+// V1.5 Phase 04: the run-ability catalog (60 cards, 6 branches, sets, evolutions) lives in skills.js.
+export { ABILITY_VALUES, ABILITIES, ABILITY_BY_ID, ABILITY_CATS, COMBAT_CARD_CATS, BASE_ABILITIES, EVOLUTIONS, EVOLUTION_BY_ID, BRANCHES, BRANCH_BY_ID, RARITY, SET_BONUSES, SET_IDS, LIMITS, LEGACY_IDS, ELEMENT_CARDS } from './skills.js';
 
 export const SECONDARY_EVENT_CAP = 40; // Alpha 0.2: raised from 12; overflow is counted and reported (capReached)
 export const AREA_RADIUS = 0.22; // normalised distance for "yakın"

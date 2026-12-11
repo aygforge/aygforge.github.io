@@ -1,7 +1,7 @@
 // QA 11 — 16 yeteneğin HER BİRİ için ölçülebilir etki + teklif/uygunluk kuralları.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ABILITIES, LADLE } from '../../src/data/content.js';
+import { ABILITIES, LADLE, LEGACY_IDS } from '../../src/data/content.js';
 import { resolveVolley, buildShots } from '../../src/systems/CombatResolver.js';
 import { applyAbility, ladleParams, makeOffer, eligiblePool } from '../../src/systems/Abilities.js';
 import { resolveContacts } from '../../src/systems/EnemyDirector.js';
@@ -17,11 +17,12 @@ const dmgTo = (run, shots, ch = CH1) => {
   return before - boss.hp - boss.shield;
 };
 
-test('all 24 abilities exist with the GDD max stacks (16 Alpha 0.1 ids kept + 8 new)', () => {
-  const want = { wide_ladle: 3, deep_ladle: 3, slow_swing: 2, stable_rim: 2, double_shot: 2, heavy_oil: 2, power_shot: 3, last_drop: 1, first_bite: 2, thick_apron: 2, first_aid: 1, salt_shield: 2, pan_burst: 2, tomato_splash: 2, chain_cooking: 1, pan_echo: 1,
-    critical_fry: 2, explosive_oil: 2, oil_knockback: 2, tasty_heal: 2, spiked_apron: 2, cold_oil: 1, pot_shuffle: 1, piercing_oil: 2 };
-  assert.equal(ABILITIES.length, 24);
-  for (const a of ABILITIES) assert.equal(a.max, want[a.id], a.id);
+test('Phase 04: the 24 legacy abilities are kept among 48 bases (all Lv3) + 12 evolutions (Lv1)', () => {
+  assert.equal(ABILITIES.length, 60);
+  assert.equal(ABILITIES.filter((a) => !a.evolution).length, 48);
+  for (const a of ABILITIES) assert.equal(a.max, a.evolution ? 1 : 3, a.id);
+  for (const id of LEGACY_IDS) assert.ok(ABILITIES.find((a) => a.id === id && !a.evolution), id);
+  assert.equal(LEGACY_IDS.length, 24);
 });
 
 test('wide_ladle: +12 % physical mouth per stack (real collider geometry)', () => {
@@ -168,7 +169,7 @@ test('offers: 3 eligible cards, >=2 families, reroll never repeats the same set,
   const rng = new Rng(11);
   for (let i = 0; i < 200; i++) {
     const run = makeRun(i % 2 ? CH1 : CH2);
-    run.abilities.last_drop = 1;
+    run.abilities.last_drop = 3;
     const ch = i % 2 ? CH1 : CH2;
     const o = makeOffer(run, ch, rng);
     assert.equal(o.length, 3);

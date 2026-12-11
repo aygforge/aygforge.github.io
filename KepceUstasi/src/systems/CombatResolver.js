@@ -8,7 +8,8 @@
 //  - Bonus mermi (çifte atış, zincir pişirme, tava ustalığı, güvence damlası): canProc=false → hiçbir şey
 //    tetiklemez, kritik olmaz, kendini kopyalamaz. Fiziksel topçuk sayısı asla artmaz.
 import { boostedDamage } from './MainUpgrades.js';
-import { ENEMIES, FIELD, OILS, SECONDARY_EVENT_CAP, AREA_RADIUS, ABILITY_VALUES, CHAPTERS } from '../data/content.js';
+import { ENEMIES, FIELD, OILS, SECONDARY_EVENT_CAP, AREA_RADIUS, ABILITY_VALUES, CHAPTERS, LIMITS } from '../data/content.js';
+import { healChef, hasSet } from './Abilities.js';
 import { findChapter } from '../data/stages.js';
 import { weaponEffect, panEvery } from './Equipment.js';
 import { living, nextSteps, BOSS_FREEZE_EVERY, summonNear } from './EnemyDirector.js';
@@ -142,6 +143,21 @@ export function killEnemy(run, chapter, e, cause, ctx) {
     counted = def.recipe ? addRecipe(run, chapterFor(run, chapter), def.recipe) : false;
   }
   ctx.events.push({ type: 'kill', id: e.id, enemyType: e.type, recipeKey: def.recipe, counted, cause, recipe: { ...run.recipe } });
+  // Simyacı: Can Çalma (every N kills) and Şifalı Tarif (every N counted ingredients) — limited heals
+  if (lvl(run, 'life_steal')) {
+    run.counters.lifeKills = (run.counters.lifeKills || 0) + 1;
+    if (run.counters.lifeKills >= val(run, 'life_steal')) {
+      run.counters.lifeKills = 0;
+      healEvent(run, ctx, 1, 'life_steal');
+    }
+  }
+  if (counted && lvl(run, 'healing_recipe')) {
+    run.counters.recipeHeal = (run.counters.recipeHeal || 0) + 1;
+    if (run.counters.recipeHeal >= val(run, 'healing_recipe')) {
+      run.counters.recipeHeal = 0;
+      healEvent(run, ctx, 1, 'healing_recipe');
+    }
+  }
   if (def.gift && !e.giftDone) {
     // Surprise Box: opens once. Gives a gift snowflake (capped per run, paid only on victory) or, after the cap,
     // releases one small enemy. Bounded either way: no endless spawn, no farm.
@@ -173,16 +189,87 @@ export function killEnemy(run, chapter, e, cause, ctx) {
   }
   if (!ctx.chains) return; // reflect kills do not start pan chains
   const from = { id: e.id, x: e.x, y: e.y };
+  // Tava ekipman ustalığı: every Nth unique kill -> area damage nearby (its kills never re-trigger it this kill)
+  const pa = run.perm.panArea;
+  if (pa && cause !== 'eq_pan_area') {
+    run.counters.eqArea = (run.counters.eqArea || 0) + 1;
+    if (run.counters.eqArea >= pa.every) {
+      run.counters.eqArea = 0;
+      ctx.pending.push({ kind: 'eq_pan_area', from, dmg: pa.dmg });
+    }
+  }
+  // Yıldırım Zinciri: only a kill by a REAL shot starts it; lightning kills never start another chain
+  if (cause === 'shot' && ctx.curReal && lvl(run, 'lightning_chain')) ctx.pending.push({ kind: 'lightning', from, n: Math.min(LIMITS.chainDepth, val(run, 'lightning_chain')) });
+  // Volkanik Mutfak: a burning enemy explodes once on death (an explosion kill never explodes again)
+  if (e.burn > 0 && lvl(run, 'volcanic_kitchen') && cause !== 'volcanic_kitchen') ctx.pending.push({ kind: 'volcano', from });
   if (lvl(run, 'pan_burst') && run.turnKills % AV.pan_burst_every === 0) ctx.pending.push({ kind: 'pan_burst', from, dmg: val(run, 'pan_burst') });
   if (lvl(run, 'tomato_splash') && def.recipe === 'tomato') ctx.pending.push({ kind: 'tomato_splash', from, n: val(run, 'tomato_splash') });
-  if (lvl(run, 'pan_echo') && !run.counters.echoUsedThisWave) {
-    run.counters.echoUsedThisWave = true;
+  if (lvl(run, 'pan_echo') && (run.counters.echoCount || 0) < val(run, 'pan_echo')) {
+    run.counters.echoCount = (run.counters.echoCount || 0) + 1;
+    run.counters.echoUsedThisWave = run.counters.echoCount >= val(run, 'pan_echo');
     ctx.pending.push({ kind: 'pan_echo', from });
   }
 }
 
 function makeCtx(run, chains) {
-  return { events: [], victory: false, pending: [], chains, hpDamage: 0 };
+  return { events: [], victory: false, pending: [], chains, hpDamage: 0, curReal: false };
+}
+
+// Every ability heal goes through Abilities.healChef (battle heal limit) and shows one event.
+function healEvent(run, ctx, amount, source) {
+  const gain = healChef(run, amount, source);
+  if (gain > 0) ctx.events.push({ type: 'heal', amount: gain, hp: run.chef.hp, source });
+  return gain;
+}
+
+// Kaos 4-set: Kaos area sources deal +1
+const KAOS_AREA = new Set(['pan_burst', 'tomato_splash', 'pan_echo', 'piercing_oil', 'explosive_oil', 'chaos_shot', 'set_kaos2']);
+const OWNER = { knockback_boss: 'oil_knockback', set_kaos2: 'set_kaos2', poison: 'poison_spice' };
+
+// Element statuses (stored on the enemy, snapshot-safe). Burn: fixed damage per enemy turn for N turns;
+// poison: stacks deal their count per enemy turn and decay by 1.
+function statusBonus(run) {
+  return (val(run, 'element_power')?.dmg || 0) + (hasSet(run, 'element4') ? 1 : 0);
+}
+export function applyBurn(run, e, source) {
+  if (!e || e.dead) return false;
+  const turns = 2 + (val(run, 'element_power')?.turns || 0) + (hasSet(run, 'element2') ? 1 : 0);
+  e.burn = Math.max(e.burn || 0, turns);
+  e.burnSrc = source;
+  return true;
+}
+export function applyPoison(run, e) {
+  if (!e || e.dead) return false;
+  const max = val(run, 'poison_spice').max + (hasSet(run, 'element2') ? 1 : 0);
+  e.poison = Math.min(max, (e.poison || 0) + 1);
+  return true;
+}
+
+// Status ticks at the start of the enemy phase (same damage / death / recipe authority as shots).
+export function resolveStatusTicks(run, chapter) {
+  const ctx = makeCtx(run, true);
+  run.turnKills = 0;
+  run.turnSecondary = 0;
+  const bonus = statusBonus(run);
+  for (const e of living(run).sort((a, b) => a.id - b.id)) {
+    if (ctx.victory) break;
+    const from = { id: e.id, x: e.x, y: e.y };
+    if (e.burn > 0) {
+      const src = e.burnSrc || 'fire_oil';
+      const dmg = Math.min(LIMITS.statusTickMax, 1 + bonus);
+      if (!secondaryHit(run, chapter, ctx, 'burn', from, e, dmg, { owner: src })) break;
+      if (e.burn > 0) e.burn--; // a burning enemy that died keeps burn>0 for Volkanik Mutfak (already resolved)
+    }
+    if (!e.dead && e.poison > 0 && !ctx.victory) {
+      const dmg = Math.min(LIMITS.statusTickMax, e.poison + bonus);
+      if (!secondaryHit(run, chapter, ctx, 'poison', from, e, dmg)) break;
+      e.poison = Math.max(0, e.poison - 1);
+    }
+    drainPending(run, chapter, ctx);
+  }
+  if (ctx.capped) ctx.events.push({ type: 'capReached', dropped: ctx.capped });
+  if (ctx.victory) ctx.events.push({ type: 'victory' });
+  return { events: ctx.events, victory: ctx.victory };
 }
 
 // A secondary damage event (area, splash, pierce, explosion, boss knock). Capped per turn; overflow is
@@ -194,13 +281,13 @@ function secondaryHit(run, chapter, ctx, source, from, target, dmg, extra = {}) 
     return false;
   }
   run.turnSecondary++;
+  if (hasSet(run, 'kaos4') && KAOS_AREA.has(source)) dmg += 1;
   const r = applyDamage(target, dmg);
   ctx.hpDamage += r.hpDmg;
   run.stats.damageDealt += r.hpDmg + r.shieldDmg + r.shellDmg;
   ctx.events.push({ type: 'area', source, fromId: from.id, fromX: from.x, fromY: from.y, targetId: target.id, damage: dmg, ...r, hp: target.hp, shield: target.shield, ...extra });
   if (target.hp <= 0) killEnemy(run, chapter, target, source, ctx);
-  const owner = { knockback_boss: 'oil_knockback' }[source] || source;
-  proc(run, owner);
+  proc(run, extra.owner || OWNER[source] || source);
   return true;
 }
 
@@ -213,6 +300,23 @@ function drainPending(run, chapter, ctx) {
       for (const t of nearestLiving(run, fx.from, fx.n, null)) if (!ctx.victory) secondaryHit(run, chapter, ctx, 'tomato_splash', fx.from, t, 1);
     } else if (fx.kind === 'pan_echo') {
       for (const t of nearestLiving(run, fx.from, 1, null)) if (!ctx.victory) secondaryHit(run, chapter, ctx, 'pan_echo', fx.from, t, 1);
+    } else if (fx.kind === 'lightning') {
+      // jumps from enemy to enemy, never back to one already hit; depth limited (LIMITS.chainDepth)
+      let from = fx.from;
+      const hit = [];
+      for (let k = 0; k < fx.n && !ctx.victory; k++) {
+        const t = nearestLiving(run, from, 1, null, hit)[0];
+        if (!t) break;
+        hit.push(t.id);
+        const at = { id: t.id, x: t.x, y: t.y };
+        if (!secondaryHit(run, chapter, ctx, 'lightning_chain', from, t, 1, { depth: k + 1 })) break;
+        from = at;
+      }
+    } else if (fx.kind === 'eq_pan_area') {
+      for (const t of nearestLiving(run, fx.from, 2, AREA_RADIUS)) if (!ctx.victory) secondaryHit(run, chapter, ctx, 'eq_pan_area', fx.from, t, fx.dmg);
+    } else if (fx.kind === 'volcano') {
+      ctx.events.push({ type: 'explosion', x: fx.from.x, y: fx.from.y, source: 'volcanic_kitchen' });
+      for (const t of nearestLiving(run, fx.from, 2, AREA_RADIUS * 1.4)) if (!ctx.victory) secondaryHit(run, chapter, ctx, 'volcanic_kitchen', fx.from, t, 1);
     }
   }
 }
@@ -245,7 +349,8 @@ export function resolveVolley(run, chapter, shots) {
       break;
     }
     const real = !!shot.canProc;
-    let dmg = OILS[shot.oil].damage;
+    ctx.curReal = real;
+    let dmg = OILS[shot.oil].damage + (shot.bonusDmg || 0); // bonusDmg: Karşı Saldırı / Kusursuz Servis bonus oils
     const bonusParts = [];
     if (shot.oil === 'big' && ab.heavy_oil) {
       dmg += val(run, 'heavy_oil');
@@ -287,7 +392,7 @@ export function resolveVolley(run, chapter, shots) {
         }
       }
       if (ab.last_drop && shot.id === lastNormalId) {
-        dmg += AV.last_drop[0];
+        dmg += val(run, 'last_drop');
         bonusParts.push('last_drop');
         proc(run, 'last_drop');
       }
@@ -299,15 +404,50 @@ export function resolveVolley(run, chapter, shots) {
         bonusParts.push('first_bite');
         proc(run, 'first_bite');
       }
+      if (ab.chef_wrath) {
+        dmg += 2;
+        bonusParts.push('chef_wrath');
+        proc(run, 'chef_wrath');
+      }
+    }
+    if (real) {
+      // Savaş 2-set: every 4th real shot +1 (own counter)
+      if (hasSet(run, 'savas2')) {
+        run.counters.setShot = (run.counters.setShot || 0) + 1;
+        if (run.counters.setShot >= 4) {
+          run.counters.setShot = 0;
+          dmg += 1;
+          bonusParts.push('set_savas2');
+          proc(run, 'set_savas2');
+        }
+      }
+      const fury = val(run, 'fury');
+      if (fury && (ab.chef_wrath || run.chef.hp <= run.chef.maxHp * fury.hp)) {
+        dmg += fury.bonus;
+        bonusParts.push('fury');
+        proc(run, 'fury');
+      }
+      if (ab.armor_breaker && (target.shield > 0 || target.shell > 0 || target.guard)) {
+        dmg += val(run, 'armor_breaker');
+        bonusParts.push('armor_breaker');
+        proc(run, 'armor_breaker');
+      }
+      if (ab.deep_freeze && target.frozen) {
+        dmg += val(run, 'deep_freeze');
+        bonusParts.push('deep_freeze');
+        proc(run, 'deep_freeze');
+      }
     }
     let crit = false;
-    if (real && ab.critical_fry && rollCrit(run, val(run, 'critical_fry'))) {
+    const critChance = (val(run, 'critical_fry') || 0) + (hasSet(run, 'savas4') ? 0.1 : 0) + (ab.deadly_recipe ? 0.05 : 0) + (run.perm.eqCrit || 0);
+    if (real && critChance > 0 && rollCrit(run, critChance)) {
       crit = true;
-      dmg *= 2;
+      dmg = dmg * (ab.deadly_recipe ? 3 : 2) + (run.perm.eqCritDmg || 0); // weapon mastery Lv20: crits +1
       run.stats.crits = (run.stats.crits || 0) + 1;
-      proc(run, 'critical_fry');
+      proc(run, ab.critical_fry ? 'critical_fry' : hasSet(run, 'savas4') ? 'set_savas4' : 'eq_weapon_mastery');
+      if (ab.deadly_recipe) proc(run, 'deadly_recipe');
     }
-    dmg = boostedDamage(run, dmg); // V1.5 main Damage (+5 %/level, deterministic meter)
+    dmg = Math.min(LIMITS.shotDamageMax, boostedDamage(run, dmg)); // V1.5 main Damage; single-shot damage limit
     const tdef = ENEMIES[target.type];
     let reduced = 0;
     if (real && tdef.firstHitGuard && !target.firstGuardUsed) {
@@ -349,6 +489,77 @@ export function resolveVolley(run, chapter, shots) {
           events.push({ type: 'freezeResisted', id: target.id });
         }
       }
+      // Alevli Yağ: every Nth real hit sets the target on fire
+      if (ab.fire_oil && !target.dead) {
+        run.counters.fire = (run.counters.fire || 0) + 1;
+        if (run.counters.fire >= val(run, 'fire_oil')) {
+          run.counters.fire = 0;
+          applyBurn(run, target, 'fire_oil');
+          events.push({ type: 'status', status: 'burn', id: target.id, turns: target.burn });
+          proc(run, 'fire_oil');
+        }
+      }
+      // Zehirli Baharat: every Nth real hit adds a poison stack
+      if (ab.poison_spice && !target.dead) {
+        run.counters.poison = (run.counters.poison || 0) + 1;
+        if (run.counters.poison >= val(run, 'poison_spice').every) {
+          run.counters.poison = 0;
+          applyPoison(run, target);
+          events.push({ type: 'status', status: 'poison', id: target.id, stacks: target.poison });
+          proc(run, 'poison_spice');
+        }
+      }
+      // Elektrikli Yağ: every Nth real hit jumps 1 damage to n nearby enemies (Element Fırtınası: they freeze)
+      if (!ctx.victory && ab.electric_oil) {
+        run.counters.electric = (run.counters.electric || 0) + 1;
+        const ev = val(run, 'electric_oil');
+        if (run.counters.electric >= ev.every) {
+          run.counters.electric = 0;
+          const from = { id: target.id, x: target.x, y: target.y };
+          for (const t of nearestLiving(run, from, ev.n, AREA_RADIUS * 1.6)) {
+            if (ctx.victory) break;
+            secondaryHit(run, chapter, ctx, 'electric_oil', from, t, 1, { shotId: shot.id });
+            if (ab.element_storm && !t.dead && !t.boss && !t.frozen) {
+              t.frozen = true;
+              events.push({ type: 'freeze', id: t.id, boss: false, source: 'element_storm' });
+              proc(run, 'element_storm');
+            }
+          }
+        }
+      }
+      // Kaos Atışı: every Nth real shot hits a random living enemy (Mutfak Kıyameti: also the one behind it)
+      if (!ctx.victory && ab.chaos_shot) {
+        run.counters.chaos = (run.counters.chaos || 0) + 1;
+        const cv = val(run, 'chaos_shot');
+        if (run.counters.chaos >= cv.every) {
+          run.counters.chaos = 0;
+          const alive = living(run).sort((a, b) => a.id - b.id);
+          if (alive.length) {
+            const r = new Rng(1);
+            r.state = run.critRng >>> 0 || 1;
+            const t = alive[Math.floor(r.next() * alive.length) % alive.length];
+            run.critRng = r.state;
+            const from = { id: target.id, x: target.x, y: target.y };
+            const at = { id: t.id, x: t.x, y: t.y };
+            secondaryHit(run, chapter, ctx, 'chaos_shot', from, t, cv.dmg, { shotId: shot.id });
+            if (ab.kitchen_apocalypse && !ctx.victory) {
+              const behind = behindTarget(run, t);
+              if (behind) {
+                secondaryHit(run, chapter, ctx, 'kitchen_apocalypse', at, behind, 1, { shotId: shot.id });
+              }
+            }
+          }
+        }
+      }
+      // Kaos 2-set: every 6th real hit 1 damage to 2 nearby
+      if (!ctx.victory && hasSet(run, 'kaos2')) {
+        run.counters.setHit = (run.counters.setHit || 0) + 1;
+        if (run.counters.setHit >= 6) {
+          run.counters.setHit = 0;
+          const from = { id: target.id, x: target.x, y: target.y };
+          for (const t of nearestLiving(run, from, 2, AREA_RADIUS * 1.4)) if (!ctx.victory) secondaryHit(run, chapter, ctx, 'set_kaos2', from, t, 1, { shotId: shot.id });
+        }
+      }
       // Delici Yağ: every Nth real shot also hits one enemy behind the target
       if (ab.piercing_oil) {
         run.counters.pierce++;
@@ -369,8 +580,10 @@ export function resolveVolley(run, chapter, shots) {
         if (run.counters.explode >= val(run, 'explosive_oil')) {
           run.counters.explode = 0;
           const from = { id: target.id, x: target.x, y: target.y };
-          events.push({ type: 'explosion', x: target.x, y: target.y, shotId: shot.id }); // proc counted per real hit below
-          for (const t of nearestLiving(run, from, 2, AREA_RADIUS * 1.4)) if (!ctx.victory) secondaryHit(run, chapter, ctx, 'explosive_oil', from, t, 1, { shotId: shot.id });
+          events.push({ type: 'explosion', x: target.x, y: target.y, shotId: shot.id, big: !!ab.big_bang }); // proc counted per real hit below
+          const bb = ab.big_bang ? { n: 3, dmg: 2 } : { n: 2, dmg: 1 }; // Büyük Patlama
+          if (ab.big_bang) proc(run, 'big_bang');
+          for (const t of nearestLiving(run, from, bb.n, AREA_RADIUS * 1.4)) if (!ctx.victory) secondaryHit(run, chapter, ctx, 'explosive_oil', from, t, bb.dmg, { shotId: shot.id });
         }
       }
       // Güçlü Püskürtme: every Nth real hit pushes a NORMAL enemy one step right (a hit effect, not its own move)
@@ -392,7 +605,7 @@ export function resolveVolley(run, chapter, shots) {
     drainPending(run, chapter, ctx);
     if (ctx.victory) break;
     // Çifte Yağ Atışı: a bonus oil after every Nth REAL normal shot; bonuses never trigger bonuses.
-    if (ab.double_shot && shot.oil === 'normal' && real) {
+    if (ab.double_shot && real && (shot.oil === 'normal' || (lvl(run, 'double_shot') >= 3 && shot.oil === 'big'))) {
       run.counters.doubleShot++;
       if (run.counters.doubleShot >= val(run, 'double_shot')) {
         run.counters.doubleShot = 0;
@@ -402,22 +615,22 @@ export function resolveVolley(run, chapter, shots) {
     }
   }
 
+  ctx.curReal = false;
   // Lezzetli Lokma: heal from REAL HP damage dealt this volley; max 1 heal per volley; no banking.
   if (ab.tasty_heal && ctx.hpDamage > 0) {
     const need = val(run, 'tasty_heal');
     run.counters.healDmg += ctx.hpDamage;
     if (run.counters.healDmg >= need) {
       run.counters.healDmg = Math.min(need - 1, run.counters.healDmg - need);
-      const before = run.chef.hp;
-      run.chef.hp = Math.min(run.chef.maxHp, run.chef.hp + 1);
-      events.push({ type: 'heal', amount: run.chef.hp - before, hp: run.chef.hp });
-      if (run.chef.hp > before) proc(run, 'tasty_heal');
+      const gain = healChef(run, 1, 'tasty_heal');
+      events.push({ type: 'heal', amount: gain, hp: run.chef.hp, source: 'tasty_heal' });
     }
   }
 
   if (!ctx.victory) {
-    if (ab.chain_cooking && run.turnKills >= AV.chain_min_kills) {
-      run.pending.chain = 1;
+    const cc = val(run, 'chain_cooking');
+    if (cc && run.turnKills >= cc.min) {
+      run.pending.chain = cc.n;
       events.push({ type: 'bonusReady', source: 'chain_cooking' });
       proc(run, 'chain_cooking');
     }
@@ -459,10 +672,40 @@ export function buildShots(run, caught, ammo = null) {
   for (let i = 0; i < run.pending.chain; i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'chain_cooking' });
   for (let i = 0; i < run.pending.mastery; i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'pan_mastery' });
   for (let i = 0; i < (run.pending.eqPan || 0); i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'eq_pan' });
+  const ab = run.abilities;
+  const serviceDmg = ab.perfect_service ? 1 : 0; // Kusursuz Servis
+  for (let i = 0; i < (run.pending.perfect || 0); i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'perfect_catch', bonusDmg: serviceDmg });
+  for (let i = 0; i < (run.pending.fullSet || 0); i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'set_kepce4' });
+  for (let i = 0; i < (run.pending.eqLadle || 0); i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'eq_ladle' });
+  run.pending.eqLadle = 0;
+  for (let i = 0; i < (run.pending.counter || 0); i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'counter_attack', bonusDmg: run.pending.counterDmg || 0 });
+  if (run.pending.counter) proc(run, 'counter_attack');
   run.pending.chain = 0;
   run.pending.mastery = 0;
   run.pending.eqPan = 0;
+  run.pending.perfect = 0;
+  run.pending.fullSet = 0;
+  run.pending.counter = 0;
+  run.pending.counterDmg = 0;
   const real = ammo || caught.map((b) => ({ oil: b.type, ballId: b.id }));
+  // Usta Hazırlık: first volley of a wave (Bitmeyen Servis: first 2) gets bonus oils
+  run.counters.waveVolley = (run.counters.waveVolley || 0) + 1;
+  if (ab.master_prep && run.counters.waveVolley <= (ab.endless_service ? 2 : 1)) {
+    for (let i = 0; i < val(run, 'master_prep'); i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'master_prep' });
+    proc(run, 'master_prep');
+    if (run.counters.waveVolley === 2) proc(run, 'endless_service');
+  }
+  // Ekstra Porsiyon: every Nth volley that has real oil
+  if (ab.extra_portion && real.length) {
+    const ep = val(run, 'extra_portion');
+    run.counters.portion = (run.counters.portion || 0) + 1;
+    if (run.counters.portion >= ep.every) {
+      run.counters.portion = 0;
+      for (let i = 0; i < ep.bonus; i++) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'extra_portion', bonusDmg: serviceDmg });
+      proc(run, 'extra_portion');
+      if (serviceDmg) proc(run, 'perfect_service');
+    }
+  }
   for (const b of real) shots.push({ oil: b.oil, isBonus: false, canProc: true, source: 'pot', ballId: b.ballId });
   if (real.length === 0) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'guarantee' });
   return shots;

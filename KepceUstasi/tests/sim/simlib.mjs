@@ -12,6 +12,10 @@ import { Rng } from '../../src/core/rng.js';
 import { permStats } from '../../src/systems/Progression.js';
 import { defaultSave } from '../../src/systems/SaveService.js';
 import { STEP_MS } from '../../src/systems/PotPhysics.js';
+import { EVOLUTIONS } from '../../src/data/content.js';
+
+const EVO_IDS = new Set(EVOLUTIONS.map((e) => e.id));
+const EVO_PAIRS = EVOLUTIONS.map((e) => e.needs);
 
 const SIGMA = { perfect: 0, good: 4, average: 8 };
 const LOAD = { normal: 1, big: 2, cold: 1 };
@@ -54,8 +58,19 @@ export function crossingStep(ctl, x, minStep = 10) {
   return Math.round(c.filter((t) => t >= minStep).sort((p, q) => p - q)[0]);
 }
 
-function pickCard(offer, pickPolicy, rng) {
+function pickCard(offer, pickPolicy, rng, run = null) {
   if (pickPolicy === 'random') return rng.pick(offer);
+  if (Array.isArray(pickPolicy)) {
+    // V1.5 Phase 04 deliberate build (a focused player): an offered evolution, else a listed card that pushes an
+    // owned card towards Lv2 / adds its recipe partner, else the first listed card, else the first card
+    const lvl = (id) => run?.abilities?.[id] || 0;
+    const evo = offer.find((id) => pickPolicy.includes(id) && EVO_IDS.has(id));
+    if (evo) return evo;
+    const listed = pickPolicy.filter((id) => offer.includes(id));
+    const partner = (id) => EVO_PAIRS.some(([x, y]) => (x === id && lvl(y)) || (y === id && lvl(x)));
+    const focus = listed.find((id) => lvl(id) === 1 && partner(id)) || listed.find((id) => lvl(id) === 0 && partner(id)) || listed.find((id) => lvl(id) === 1);
+    return focus || listed[0] || offer[0];
+  }
   if (BUILDS[pickPolicy]) {
     for (const id of BUILDS[pickPolicy]) if (offer.includes(id)) return id;
     return rng.pick(offer);
@@ -81,7 +96,7 @@ export function simulateRun({ chapterId = 'menemen', seed = 1, save = defaultSav
         tapAt = null; // decided after a possible shuffle settles
       } else tapAt = typeof policy === 'number' ? policy : null;
     }
-    if (e.kind === 'skillChoice') log.pendingPick = pickCard(e.offer, pickPolicy, tapRng);
+    if (e.kind === 'skillChoice') log.pendingPick = pickCard(e.offer, pickPolicy, tapRng, ctl.run);
     if (e.kind === 'checkpoint') log.checkpoints.push(e.snapshot);
     if (e.kind === 'result') {
       log.results++;

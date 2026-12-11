@@ -2,15 +2,15 @@
 // Sıra: kepçe → mermi kuyruğu → isabet → ölüm/tava/yetenek → boss zafer kapısı → düşman eylemi →
 //       sağdan sola hareket → temas → dalga/boss geçişi → hibrit tencere yenileme → sonraki kepçe.
 // Sahne (Phaser) yalnızca olayları oynatır ve token ile "bitti" bildirir; hiçbir oyun sonucu sahnede hesaplanmaz.
-import { CHEF, POT, SKILL_WAVES, NORMAL_WAVES, COLD_OIL_RATE } from '../data/content.js';
+import { CHEF, POT, SKILL_WAVES, NORMAL_WAVES, BIG_OIL_RATE_CAP, LIMITS, ABILITY_VALUES } from '../data/content.js';
 import { findChapter } from '../data/stages.js';
 import { Rng } from '../core/rng.js';
 import { PotPhysics, STEP_MS } from './PotPhysics.js';
 import { LadleController } from './LadleController.js';
 import { spawnWave, enemyAction, resolveContacts, living, makeEnemy } from './EnemyDirector.js';
-import { resolveVolley, buildShots } from './CombatResolver.js';
+import { resolveVolley, buildShots, resolveStatusTicks, applyBurn } from './CombatResolver.js';
 import { emptyRecipe, starsFor } from './RecipeTracker.js';
-import { makeOffer, applyAbility, ladleParams } from './Abilities.js';
+import { makeOffer, applyAbility, ladleParams, val, lv, hasSet, healChef } from './Abilities.js';
 
 export const PHASE = {
   WAVE_PREP: 'WAVE_PREP',
@@ -38,7 +38,14 @@ const MAX_STEPS_PER_UPDATE = 6;
 export const RUN_COUNTER_DEFAULTS = {
   permShot: 0, powerShot: 0, doubleShot: 0, panKills: 0, echoUsedThisWave: false,
   pierce: 0, explode: 0, knock: 0, healDmg: 0, shuffleUsedThisWave: false, weaponShot: 0, eqPanKills: 0,
+  // V1.5 Phase 04
+  shuffleCount: 0, echoCount: 0, portion: 0, stance: 0, lastStandUses: 0, fire: 0, electric: 0, poison: 0,
+  chaos: 0, setShot: 0, setHit: 0, lifeKills: 0, recipeHeal: 0, waveVolley: 0, eqCrit: 0, eqArea: 0,
 };
+// V1.5 Phase 04 run fields (temporary build): kept by a revive, reset by a new battle.
+export const RUN_P04_DEFAULTS = () => ({
+  sets: {}, evoQueue: [], picks: [], seenCards: [], healed: 0, rerollBank: 0, secondChanceUsed: false, lastPick: null,
+});
 
 // Safe migration of an older (Alpha 0.1) wave snapshot: only adds missing fields with neutral defaults.
 export function migrateRunState(run) {
@@ -48,6 +55,8 @@ export function migrateRunState(run) {
   if (run.offerSeq == null) run.offerSeq = 0;
   if (run.lastOffer === undefined) run.lastOffer = null;
   if (!Array.isArray(run.pendingAmmo)) run.pendingAmmo = []; // Alpha 0.5A.1: old snapshots open with an empty queue
+  for (const [k, v] of Object.entries(RUN_P04_DEFAULTS())) if (run[k] === undefined) run[k] = v;
+  run.pending = { chain: 0, mastery: 0, eqPan: 0, perfect: 0, fullSet: 0, counter: 0, counterDmg: 0, ...(run.pending || {}) };
   if (run.bells == null) run.bells = 0;
   if (!run.eventLoot) run.eventLoot = { snowflakes: 0, gifts: 0 };
   if (run.seasonal == null) run.seasonal = false;
@@ -78,7 +87,8 @@ export function newRunState({ chapter, perm, seed, runId }) {
     perm: { ...perm },
     carry: { dmg: 0, armor: 0 }, // V1.5 main Damage / Armor meters (deterministic, saved with the snapshot)
     counters: { ...RUN_COUNTER_DEFAULTS },
-    pending: { chain: 0, mastery: 0, eqPan: 0 },
+    pending: { chain: 0, mastery: 0, eqPan: 0, perfect: 0, fullSet: 0, counter: 0, counterDmg: 0 },
+    ...RUN_P04_DEFAULTS(),
     pendingAmmo: [], // Alpha 0.5A.1: caught oil balls not fired yet [{ oil, ballId }], kept across waves of THIS run
     bells: 0, // seasonal event: Golden Bells towards Snowstorm (0..bellsForSnowstorm)
     eventLoot: { snowflakes: 0, gifts: 0 }, // gift-box snowflakes found in THIS run (capped, paid on victory)
@@ -142,11 +152,13 @@ export class RunController {
   }
 
   get coldRate() {
-    return this.run.abilities.cold_oil ? COLD_OIL_RATE : 0;
+    const df = lv(this.run, 'deep_freeze');
+    return (val(this.run, 'cold_oil') || 0) + (df ? ABILITY_VALUES.deep_freeze_rate[df - 1] : 0);
   }
 
   get bigRate() {
-    return Math.min(0.18, this.chapter.bigOilRate + (this.run.perm.spice || 0));
+    const golden = val(this.run, 'golden_oil') || 0; // Altın Yağ also raises the cap by the same amount
+    return Math.min(BIG_OIL_RATE_CAP + golden, this.chapter.bigOilRate + (this.run.perm.spice || 0) + golden);
   }
 
   start() {
@@ -208,6 +220,7 @@ export class RunController {
     this.setPhase(PHASE.WAVE_PREP);
     this.run.counters.echoUsedThisWave = false;
     this.run.counters.shuffleUsedThisWave = false;
+    Object.assign(this.run.counters, { echoCount: 0, shuffleCount: 0, lastStandUses: 0, waveVolley: 0 });
     this.run.waveTurn = 0;
     if (this.run.wave > this.normalWaves && this.run.stats.bossStartTurn == null) this.run.stats.bossStartTurn = this.run.turn;
     const spawned = spawnWave(this.run, this.chapter, this.rng);
@@ -216,6 +229,7 @@ export class RunController {
       spawned.push(makeEnemy(this.run, this.run.santa.type || 'winter_secret_santa_potato', 0.8, 0.5));
       this.run.santa = null;
     }
+    const startFx = this.waveStartEffects();
     const firstOfRun = this.run.turn === 0;
     // leftover caught oil keeps firing at the new wave before the ladle opens again (Alpha 0.5A.1)
     this.onAck = () => (this.run.pendingAmmo.length ? this.enterAmmoVolley(true) : firstOfRun ? this.enterSwing(true) : this.enterPotRefill(true));
@@ -224,12 +238,44 @@ export class RunController {
       wave: this.run.wave,
       isBoss: this.run.wave > this.normalWaves,
       enemies: spawned.map((e) => ({ ...e })),
+      startFx,
+      chef: { ...this.run.chef },
     });
+  }
+
+  // V1.5 Phase 04 wave-start abilities / sets / equipment mastery (applied once per wave, before the first drop).
+  waveStartEffects() {
+    const run = this.run;
+    const fx = [];
+    const shieldCap = Math.max(val(run, 'chef_breath') || 0, hasSet(run, 'demir4') ? 2 : 0, run.perm.apronShieldCap || 0);
+    if (shieldCap > 0 && run.chef.shield < shieldCap) {
+      run.chef.shield += 1;
+      fx.push({ type: 'shield', amount: 1, source: lv(run, 'chef_breath') && run.chef.shield <= (val(run, 'chef_breath') || 0) ? 'chef_breath' : hasSet(run, 'demir4') ? 'set_demir4' : 'eq_apron' });
+      if (lv(run, 'chef_breath')) run.stats.procs.chef_breath = (run.stats.procs.chef_breath || 0) + 1;
+    }
+    if (lv(run, 'iron_emperor') && run.chef.saltCharges < LIMITS.saltChargesMax) {
+      run.chef.saltCharges += 1;
+      fx.push({ type: 'salt', amount: 1, source: 'iron_emperor' });
+      run.stats.procs.iron_emperor = (run.stats.procs.iron_emperor || 0) + 1;
+    }
+    const fw = val(run, 'flame_wave');
+    if (fw) {
+      const front = living(run).sort((a, b) => a.x - b.x || a.id - b.id).slice(0, fw);
+      for (const e of front) {
+        applyBurn(run, e, 'flame_wave');
+        fx.push({ type: 'burn', id: e.id, turns: e.burn, source: 'flame_wave' });
+      }
+      if (front.length) run.stats.procs.flame_wave = (run.stats.procs.flame_wave || 0) + 1;
+    }
+    return fx;
   }
 
   enterPotRefill(waveStart) {
     this.setPhase(PHASE.POT_REFILL);
-    const r = this.pot.refill(this.bigRate, this.coldRate, this.chapter.bellRate || 0);
+    // Bereketli Servis: extra balls at the start of every wave (bounded by the pot)
+    const extra = waveStart && lv(this.run, 'bountiful') ? val(this.run, 'bountiful') : 0;
+    const r = this.pot.refill(this.bigRate, this.coldRate, this.chapter.bellRate || 0, extra);
+    if (r.extra) this.run.stats.procs.bountiful = (this.run.stats.procs.bountiful || 0) + 1;
     this.refillSteps = REFILL_SETTLE_STEPS;
     this.refillWaveStart = waveStart;
     this.emit({ kind: 'potRefill', ...r });
@@ -266,6 +312,27 @@ export class RunController {
     // catch cards change the physical ladle itself: they are in effect on every catch
     for (const id of ['wide_ladle', 'deep_ladle', 'slow_swing', 'stable_rim']) {
       if (this.run.abilities[id]) this.run.stats.procs[id] = (this.run.stats.procs[id] || 0) + 1;
+    }
+    // Kusursuz Yakalama / Kepçe 4-set: a well-filled ladle earns bonus oils in THIS volley
+    const cap = ladleParams(this.run).capacity;
+    const pc = val(this.run, 'perfect_catch');
+    if (pc && res.load > 0 && res.load >= cap * pc.fill) {
+      this.run.pending.perfect = (this.run.pending.perfect || 0) + pc.bonus;
+      this.run.stats.procs.perfect_catch = (this.run.stats.procs.perfect_catch || 0) + 1;
+      if (this.run.abilities.perfect_service) this.run.stats.procs.perfect_service = (this.run.stats.procs.perfect_service || 0) + 1;
+    }
+    if (hasSet(this.run, 'kepce4') && res.load >= cap) {
+      this.run.pending.fullSet = (this.run.pending.fullSet || 0) + 1;
+      this.run.stats.procs.set_kepce4 = (this.run.stats.procs.set_kepce4 || 0) + 1;
+    }
+    // Kepçe ekipman ustalığı: a (nearly) full ladle -> bonus oil(s)
+    const lm = this.run.perm.ladleMastery;
+    if (lm && res.load > 0 && res.load >= cap * lm.full) {
+      this.run.counters.eqFull = (this.run.counters.eqFull || 0) + 1;
+      if (this.run.counters.eqFull >= lm.every) {
+        this.run.counters.eqFull = 0;
+        this.run.pending.eqLadle = (this.run.pending.eqLadle || 0) + lm.bonus;
+      }
     }
     let bells = 0;
     for (const b of res.caught) {
@@ -310,7 +377,14 @@ export class RunController {
 
   enterEnemyAction() {
     this.setPhase(PHASE.ENEMY_ACTION);
-    const events = enemyAction(this.run, this.rng);
+    // Element statuses tick first (burn / poison) through the combat authority
+    const st = resolveStatusTicks(this.run, this.chapter);
+    if (st.victory || living(this.run).length === 0) {
+      this.onAck = () => (st.victory ? this.finish(true) : this.waveCleared());
+      this.awaitAck({ kind: 'enemyAction', events: st.events });
+      return;
+    }
+    const events = [...st.events, ...enemyAction(this.run, this.rng)];
     this.onAck = () => this.enterContact();
     this.awaitAck({ kind: 'enemyAction', events });
   }
@@ -332,7 +406,11 @@ export class RunController {
   waveCleared() {
     this.setPhase(PHASE.WAVE_OR_TURN_END);
     if (this.run.wave <= this.normalWaves) this.run.stats.completedWaves = this.run.wave;
-    this.emit({ kind: 'waveCleared', wave: this.run.wave });
+    // Şifa Yağı / Simyacı 4-set: heal on a cleared wave (battle heal limit)
+    let healed = 0;
+    if (lv(this.run, 'healing_oil')) healed += healChef(this.run, val(this.run, 'healing_oil'), 'healing_oil');
+    if (hasSet(this.run, 'simya4')) healed += healChef(this.run, 1, 'set_simya4');
+    this.emit({ kind: 'waveCleared', wave: this.run.wave, healed, chef: { ...this.run.chef } });
     if (this.skillWaves.includes(this.run.wave)) return this.enterSkillChoice();
     this.nextWave();
   }
@@ -348,17 +426,36 @@ export class RunController {
     this.run.offer = offer;
     this.run.offerSeq++;
     this.run.choiceCount++;
+    this.markSeen(offer);
     this.setPhase(PHASE.SKILL_CHOICE);
-    this.emit({ kind: 'skillChoice', offer, offerSeq: this.run.offerSeq, rerollAvailable: !this.run.rerollUsed, choice: this.run.choiceCount, total: this.skillWaves.length });
+    this.emit({ kind: 'skillChoice', offer, offerSeq: this.run.offerSeq, rerollAvailable: this.rerollAvailable, rerollsLeft: this.rerollsLeft, choice: this.run.choiceCount, total: this.skillWaves.length });
+  }
+
+  markSeen(offer) {
+    const seen = (this.run.seenCards ||= []);
+    for (const id of offer) if (!seen.includes(id)) seen.push(id);
+  }
+
+  // free reroll (1) + Enerjik Şef bank
+  get rerollsLeft() {
+    return (this.run.rerollUsed ? 0 : 1) + (this.run.rerollBank || 0);
+  }
+  get rerollAvailable() {
+    return this.rerollsLeft > 0;
   }
 
   rerollSkills() {
-    if (this.phase !== PHASE.SKILL_CHOICE || this.run.rerollUsed) return false;
-    this.run.rerollUsed = true;
+    if (this.phase !== PHASE.SKILL_CHOICE || !this.rerollAvailable) return false;
+    if (!this.run.rerollUsed) this.run.rerollUsed = true;
+    else {
+      this.run.rerollBank -= 1;
+      this.run.stats.procs.energetic_chef = (this.run.stats.procs.energetic_chef || 0) + 1;
+    }
     const offer = makeOffer(this.run, this.chapter, this.rng, this.run.offer);
     this.run.offer = offer;
     this.run.offerSeq++;
-    this.emit({ kind: 'skillChoice', offer, offerSeq: this.run.offerSeq, rerollAvailable: false, choice: this.run.choiceCount, total: this.skillWaves.length, rerolled: true });
+    this.markSeen(offer);
+    this.emit({ kind: 'skillChoice', offer, offerSeq: this.run.offerSeq, rerollAvailable: this.rerollAvailable, rerollsLeft: this.rerollsLeft, choice: this.run.choiceCount, total: this.skillWaves.length, rerolled: true });
     return true;
   }
 
@@ -369,7 +466,7 @@ export class RunController {
     if (!applyAbility(this.run, this.chapter, id)) return false;
     this.run.lastOffer = this.run.offer;
     this.run.offer = null;
-    this.emit({ kind: 'skillPicked', id, stacks: this.run.abilities[id], chef: { ...this.run.chef } });
+    this.emit({ kind: 'skillPicked', id, stacks: this.run.abilities[id], chef: { ...this.run.chef }, sets: this.run.lastPick?.sets || [], queued: this.run.lastPick?.queued || [], evolution: !!this.run.lastPick?.evolution });
     this.nextWave();
     return true;
   }
@@ -426,7 +523,7 @@ export class RunController {
 
   // V1.0 rewarded extra reroll: once per run, during a skill choice, after the free reroll was used.
   grantAdReroll() {
-    if (this.phase !== PHASE.SKILL_CHOICE || this.run.adRerollUsed || !this.run.rerollUsed) return false;
+    if (this.phase !== PHASE.SKILL_CHOICE || this.run.adRerollUsed || this.rerollAvailable) return false;
     this.run.adRerollUsed = true;
     this.run.rerollUsed = false;
     return this.rerollSkills();
@@ -434,12 +531,13 @@ export class RunController {
 
   // Tencereyi Karıştır: once per wave, only while the ladle swings; does not use the turn.
   canShuffle() {
-    return this.phase === PHASE.SWING_WAIT && !!this.run.abilities.pot_shuffle && !this.run.counters.shuffleUsedThisWave && this.inputGuard <= 0;
+    return this.phase === PHASE.SWING_WAIT && !!this.run.abilities.pot_shuffle && (this.run.counters.shuffleCount || 0) < val(this.run, 'pot_shuffle') && this.inputGuard <= 0;
   }
 
   shufflePot() {
     if (!this.canShuffle()) return false;
-    this.run.counters.shuffleUsedThisWave = true;
+    this.run.counters.shuffleCount = (this.run.counters.shuffleCount || 0) + 1;
+    this.run.counters.shuffleUsedThisWave = this.run.counters.shuffleCount >= val(this.run, 'pot_shuffle');
     this.run.stats.shuffles++;
     this.run.stats.procs.pot_shuffle = (this.run.stats.procs.pot_shuffle || 0) + 1;
     this.pot.shuffle();

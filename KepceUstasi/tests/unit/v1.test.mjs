@@ -151,24 +151,24 @@ test('bosses: Spagetti Kralı 60 % summons 2 spirals once, 30 % +3 shield; dead 
   assert.ok(d.altFrom != null && ev.some((e) => e.type === 'bossPhase' && e.kind === 'speed'));
 });
 
-test('equipment V1: Epic/Legendary real effects, gates + seals, enhancement 0–30 atomic', () => {
+test('equipment V1: Epic/Legendary real effects, gates + seals, enhancement (Phase 04: 0–20) atomic', () => {
   const s = defaultSave();
   Object.assign(s.equipment, { weapon: 'rare', ladle: 'rare', apron: 'rare', pan: 'rare' });
   s.tips = 100000;
   s.currencyParts = 2000;
   s.bossSeals = 1;
   assert.equal(craft(s, 'weapon').reason, 'locked');
-  s.stageProgress.levels[35] = { cleared: true, stars: 1, plays: 1 };
+  s.stageProgress.levels[60] = { cleared: true, stars: 1, plays: 1 };
   assert.equal(craft(s, 'weapon').reason, 'funds', 'needs 2 seals');
   s.bossSeals = 8;
   assert.ok(craft(s, 'weapon').ok);
   assert.deepEqual([s.bossSeals, s.currencyParts, s.tips], [6, 1860, 99100]);
   const before = permStats(s);
   assert.equal(before.weaponBase, 1);
-  s.stageProgress.levels[70] = { cleared: true, stars: 1, plays: 1 };
+  s.stageProgress.levels[90] = { cleared: true, stars: 1, plays: 1 };
   assert.ok(craft(s, 'weapon').ok);
   assert.equal(permStats(s).weaponBase, 2);
-  for (let i = 0; i < 10; i++) assert.ok(enhance(s, 'weapon').ok);
+  for (let i = 0; i < 7; i++) assert.ok(enhance(s, 'weapon').ok); // Phase 04: 7 new levels = old 10–11 -> +2
   assert.equal(permStats(s).weaponBase, 4);
   // real damage: one normal real shot = 1 + 4
   const run = newRunState({ chapter: stageByLevel(31), perm: permStats(s), seed: 1, runId: 'w' });
@@ -189,7 +189,7 @@ test('equipment V1: Epic/Legendary real effects, gates + seals, enhancement 0–
   const r = newRunState({ chapter: stageByLevel(1), perm: p, seed: 1, runId: 'l' });
   const r0 = newRunState({ chapter: stageByLevel(1), perm: permStats(defaultSave()), seed: 1, runId: 'l0' });
   assert.equal(ladleParams(r).radius, +(ladleParams(r0).radius * 1.12).toFixed(3));
-  assert.deepEqual(enhanceCost(0), { tips: 45, parts: 5 });
+  assert.deepEqual(enhanceCost(0), { tips: 45 + 52, parts: 5 + 5 }); // Phase 04: new Lv1 = old Lv0–2 (same total)
   s.tips = 10;
   assert.equal(enhance(s, 'pan').reason, 'funds');
   assert.equal(s.equipLevels.pan, 0, 'failed enhance changes nothing');
@@ -255,7 +255,7 @@ test('migration v6: a 0.5A.1 save keeps everything, gets V1 fields once; unknown
   old.energy.lastRegenAt = Date.now();
   new SaveService(st).save(old);
   const s = new SaveService(st).load();
-  assert.deepEqual([s.tips, s.currencyParts, s.equipment.weapon, s.stageProgress.levels[30].stars, s.energy.value, s.dataVersion], [4321, 77, 'rare', 3, 13, 10]); // data version 10 (V1.5 Phase 03)
+  assert.deepEqual([s.tips, s.currencyParts, s.equipment.weapon, s.stageProgress.levels[30].stars, s.energy.value, s.dataVersion], [4321, 77, 'rare', 3, 13, 11]); // data version 11 (V1.5 Phase 04)
   assert.deepEqual([s.equipLevels, s.bossSeals, s.tower.best], [{ weapon: 0, ladle: 0, apron: 0, pan: 0 }, 0, 0]);
   s.bossSeals = 5;
   new SaveService(st).save(s);

@@ -310,6 +310,8 @@ const QT = {
   oilShots: ['{n} yağ atışı yap', 'Fire {n} oil shots'],
   cards: ['{n} yetenek kartı seç', 'Pick {n} skill cards'],
   skillMax: ['{n} yeteneği en üst seviyeye çıkar', 'Max out {n} skills in battle'],
+  evolutions: ['{n} yetenek evrimi yap', 'Evolve {n} skill'],
+  sets: ['Savaşta {n} set bonusu aç', 'Unlock {n} set bonus in battle'],
   waves: ['{n} dalga temizle', 'Clear {n} waves'],
   threeStars: ['{n} kez 3 yıldız al', 'Earn 3 stars {n} times'],
   flawless: ['{n} savaşı hasar almadan kazan', 'Win {n} battles without damage'],
@@ -333,6 +335,7 @@ export const questText = (q) => (QT[q.metric]?.[LM_EN ? 1 : 0] || q.metric).repl
 // ================================================================= battle events -> counters
 // mode: 'campaign' | 'dungeon' | 'boss_kitchen' | 'tower'. A voluntarily abandoned defeat counts nothing.
 export function trackRun(save, stage, run, { victory, stars = 0, abandoned = false, mode = 'campaign', tipsEarned = 0 }, now = Date.now()) {
+  recordBook(save, run); // V1.5 Phase 04 Recipe Book: discovery only (no stat bonus), every finished battle
   if (abandoned && !victory) return;
   const st = run.stats || {};
   const t = (m, n) => track(save, m, n, now);
@@ -348,7 +351,10 @@ export function trackRun(save, stage, run, { victory, stars = 0, abandoned = fal
   t('oilShots', st.normalShots || st.shots || 0);
   const ab = run.abilities || {};
   t('cards', Object.values(ab).reduce((a, b) => a + (Number(b) || 0), 0));
-  t('skillMax', Object.entries(ab).filter(([id, n]) => ABILITY_BY_ID[id] && n >= ABILITY_BY_ID[id].max).length);
+  t('skillMax', Object.entries(ab).filter(([id, n]) => ABILITY_BY_ID[id] && !ABILITY_BY_ID[id].evolution && n >= ABILITY_BY_ID[id].max).length);
+  // V1.5 Phase 04: real evolution / set events of this battle
+  t('evolutions', Object.keys(ab).filter((id) => ABILITY_BY_ID[id]?.evolution && ab[id] > 0).length);
+  t('sets', Object.values(run.sets || {}).filter(Boolean).length);
   t('waves', st.completedWaves || 0);
   t('crits', st.crits || 0);
   if (victory && (st.hpLost || 0) === 0) t('flawless', 1);
@@ -360,6 +366,20 @@ export function trackRun(save, stage, run, { victory, stars = 0, abandoned = fal
     t('dungeonRuns', 1);
     if (victory) t('dungeonWins', 1);
   } else if (victory) t(mode === 'boss_kitchen' ? 'bossKitchenWins' : 'towerWins', 1);
+}
+
+// Recipe Book (save.p04.book): seen / picked / evolved counts. Pure record; never changes battle stats.
+export function recordBook(save, run) {
+  if (!save.p04 || !run || run.bookRecorded) return;
+  const book = (save.p04.book ||= { seen: {}, picked: {}, evolved: {} });
+  for (const id of run.seenCards || []) if (ABILITY_BY_ID[id]) book.seen[id] = (book.seen[id] || 0) + 1;
+  for (const [id, n] of Object.entries(run.abilities || {})) {
+    if (!ABILITY_BY_ID[id] || !(n > 0)) continue;
+    book.seen[id] ||= 1;
+    if (ABILITY_BY_ID[id].evolution) book.evolved[id] = (book.evolved[id] || 0) + 1;
+    else book.picked[id] = Math.max(book.picked[id] || 0, n); // best level reached
+  }
+  run.bookRecorded = true;
 }
 
 // ================================================================= achievements
@@ -429,6 +449,7 @@ const AT = {
   slotsLegendary: ['{n} ekipman Efsanevi', '{n} items Legendary'],
   cards: ['{n} yetenek kartı seç', 'Pick {n} skill cards'],
   skillMax: ['{n} kez bir yeteneği en üst seviyeye çıkar', 'Max out a skill {n} times'],
+  evolutions: ['{n} kez yetenek evrimi yap', 'Evolve skills {n} times'],
   crits: ['{n} kritik vuruş yap', 'Land {n} critical hits'],
   dungeonWins: ['{n} zindan kazan', 'Win {n} dungeons'],
   bossKitchenWins: ['Boss Mutfağı\'nı {n} kez kazan', 'Win Boss Kitchen {n} times'],

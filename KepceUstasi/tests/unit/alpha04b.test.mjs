@@ -102,11 +102,11 @@ test('guaranteed 100-part route: L15 +18, depot first clear +10+18, 3 more full 
   const tips = s.tips;
   assert.equal(craft(s, 'weapon').ok, true);
   assert.deepEqual([s.currencyParts, s.tips, s.equipment.weapon], [60, tips - 120, 'uncommon']);
-  assert.equal(craft(s, 'weapon').reason, 'locked', 'rare needs L16');
-  win(16);
+  assert.equal(craft(s, 'weapon').reason, 'locked', 'V1.5 Phase 04: rare needs L30');
+  s.stageProgress.levels[30] = { cleared: true, stars: 1, plays: 1 };
   assert.equal(craft(s, 'weapon').ok, true);
   assert.deepEqual([s.currencyParts, s.equipment.weapon], [0, 'rare']);
-  assert.equal(craft(s, 'weapon').reason, 'locked', 'V1.0: Rare -> Epic opens after L35');
+  assert.equal(craft(s, 'weapon').reason, 'locked', 'V1.5 Phase 04: Rare -> Epic opens after L60');
   assert.equal(craft(s, 'pan').reason, 'funds');
   assert.equal(s.equipment.pan, 'common', 'failed craft changes nothing');
 });
@@ -134,7 +134,7 @@ test('0.4A save: recorded L15 grant paid once on load; equipment/dungeon fields 
   s.tips = 321;
   new SaveService(st).save(s);
   const a = new SaveService(st).load();
-  assert.deepEqual([a.currencyParts, a.paidGrants, a.tips, a.dataVersion], [18, ['materials_starter_grant_18'], 321, 10]); // data version (V1.5 Phase 03: 10)
+  assert.deepEqual([a.currencyParts, a.paidGrants, a.tips, a.dataVersion], [18, ['materials_starter_grant_18'], 321, 11]); // data version (V1.5 Phase 04: 11)
   new SaveService(st).save(a);
   assert.equal(new SaveService(st).load().currencyParts, 18, 'not paid twice');
 });

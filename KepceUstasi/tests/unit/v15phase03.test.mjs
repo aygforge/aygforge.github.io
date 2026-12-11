@@ -208,7 +208,7 @@ test('P03 period end: completed-unclaimed quests + earned activity delivered onc
   rollQuests(s, T0 + D);
   const got = takeCarryover(s).filter((c) => c.kind === 'daily');
   assert.equal(got.length, 1);
-  assert.equal(got[0].granted.tips, 2 * v.list[0].reward.tips + Math.round(DAILY03.quests.activity.daily[0].tipsX * tipUnit(s)), '2 quests + the 30-chest');
+  assert.equal(got[0].granted.tips, v.list[0].reward.tips + v.list[1].reward.tips + Math.round(DAILY03.quests.activity.daily[0].tipsX * tipUnit(s)), '2 quests + the 30-chest');
   assert.equal(s.tips - tips >= got[0].granted.tips, true);
   assert.equal(questView(s, 'daily', T0 + D).points, 0, 'new period');
   const again = s.tips;
@@ -222,7 +222,7 @@ test('P03 battle events feed counters; unsaved purchase rollback takes back its 
   upTo(s, 2);
   const run = { runId: 'x1', stats: { kills: 7, killsByType: { egg: 1 }, catches: [2, 3], normalShots: 5, completedWaves: 4, hpLost: 0, crits: 2 }, abilities: { wide_ladle: 3, pot_shuffle: 1, heavy_oil: 1 } };
   trackRun(s, stageByLevel(3), run, { victory: true, stars: 3, mode: 'campaign', tipsEarned: 50 }, T0);
-  for (const [m, n] of Object.entries({ battles: 1, wins: 1, kills: 7, oilCaught: 5, oilShots: 5, cards: 5, skillMax: 2, waves: 4, flawless: 1, threeStars: 1, campaignWins: 1, tipsEarned: 50, crits: 2 })) assert.equal(lifeCount(s, m), n, m);
+  for (const [m, n] of Object.entries({ battles: 1, wins: 1, kills: 7, oilCaught: 5, oilShots: 5, cards: 5, skillMax: 1, waves: 4, flawless: 1, threeStars: 1, campaignWins: 1, tipsEarned: 50, crits: 2 })) assert.equal(lifeCount(s, m), n, m);
   trackRun(s, stageByLevel(3), { ...run, runId: 'x2' }, { victory: false, abandoned: true }, T0);
   assert.equal(lifeCount(s, 'battles'), 1, 'abandoned defeat counts nothing');
   s.tips = 1000;
@@ -266,7 +266,7 @@ test('P03 save v10: a Phase 02 save loads with p03 created once; jar/gift/quest 
   svc.save(s);
   const a = new SaveService(st).load();
   assert.equal(a.dataVersion, DATA_VERSION);
-  assert.equal(DATA_VERSION, 10);
+  assert.equal(DATA_VERSION, 11); // Phase 04
   assert.ok(Number.isInteger(a.p03.seed));
   jarSettle(a, T0);
   assert.ok(claimGift(a, null, T0).ok);
