@@ -6,6 +6,7 @@ import { MenuScene } from './scenes/MenuScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { app } from './game/AppState.js';
 import { DEBUG_TOOLS } from './debugFlag.js';
+import { adService } from './platform/AdService.js';
 
 // Asset Preview exists only in debug builds (dead-code-eliminated from production).
 async function debugScenes() {
@@ -87,7 +88,7 @@ export async function bootGame({ registerServiceWorker = false } = {}) {
   });
   document.getElementById('boot')?.remove();
   watchResize(game, frame);
-  if (app.dev) window.__KEPCE__ = { game, app };
+  if (app.dev) window.__KEPCE__ = { game, app, ads: adService }; // test builds only: lets a smoke test plug in a MOCK ad bridge
   if (registerServiceWorker && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const reg = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
     if (document.readyState === 'complete') reg();

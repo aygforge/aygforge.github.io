@@ -7,6 +7,8 @@ const plugin = () => {
   if (!C?.isNativePlatform?.() || !C.isPluginAvailable?.('GameAds')) return null;
   return (nativePlugin ||= registerPlugin('GameAds'));
 };
+// Production units + the Phase 03 test-only placements (no production id until Phase 06; native side decides).
+export const isKnownKind = (kind) => Object.hasOwn(MONETIZATION.admob.units, kind) || Object.hasOwn(MONETIZATION.admob.testOnlyUnits, kind);
 export class AdService {
   constructor(getPlugin = plugin) {
     this.getPlugin = getPlugin;
@@ -47,7 +49,7 @@ export class AdService {
   async show(kind) {
     const fail = status => ({ status, kind, rewarded: false });
     const p = this.getPlugin();
-    if (!p || this.busy || !Object.hasOwn(MONETIZATION.admob.units, kind)) return fail('unavailable');
+    if (!p || this.busy || !isKnownKind(kind)) return fail('unavailable');
     this.busy = true;
     try {
       if (!(await this.init())) return fail('unavailable');

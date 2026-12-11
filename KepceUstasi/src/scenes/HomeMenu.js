@@ -17,7 +17,7 @@ import {
 } from '../systems/Rewards.js';
 import { COSMETICS } from '../events/Cosmetics.js';
 import { chefLayers } from '../events/Cosmetics.js';
-import { questList } from '../systems/V1Modes.js';
+import { dailyBadges, jarUnlocked, giftUnlocked } from '../systems/Daily.js';
 import { adService } from '../platform/AdService.js';
 import { consumeAdReward } from '../systems/Monetization.js';
 import { audio } from '../platform/AudioService.js';
@@ -205,15 +205,21 @@ export const HomeMenu = {
       add(button(this, W / 2, y0 + 50, 220, 50, T('GÜNCEL CHAPTER', 'CURRENT CHAPTER'), () => this.viewEpisode(episodeOf(cur), cur), { size: 16 }));
     }
 
-    // ---- quick access (only working features)
-    const side = { iconScale: 2.6, size: 11, radius: 16 };
+    // ---- quick access (only working features; badges only for something really claimable)
+    // V1.5 Phase 03: three per column — gift / rewards / quests on the left, tip jar / modes / wardrobe on the right
+    const side = { iconScale: 2.3, size: 10, radius: 14 };
     const chReady = readyChapterRewards(save).length;
-    const qReady = questList(save, Date.now()).some((q) => q.done && !q.claimed);
-    add(button(this, 50, y0 - 42, 76, 76, T('ÖDÜLLER', 'REWARDS'), () => this.openChapterRewards(), { ...side, skin: 'yellow', icon: 'coin', badge: chReady > 0 }));
-    add(button(this, 50, y0 + 44, 76, 76, t('menu.quests'), () => this.openQuests(), { ...side, skin: 'green', icon: 'ic_quests', badge: qReady }));
+    const db = dailyBadges(save, Date.now());
+    const qy = [y0 - 70, y0 - 6, y0 + 58];
+    const qw = 68;
+    const qh = 56;
+    add(button(this, 46, qy[0], qw, qh, T('HEDİYE', 'GIFT'), () => this.openDailyGift(), { ...side, skin: giftUnlocked(save) ? 'orange' : 'grey', icon: 'ic_star', badge: db.gift }));
+    add(button(this, 46, qy[1], qw, qh, T('ÖDÜLLER', 'REWARDS'), () => this.openChapterRewards(), { ...side, skin: 'yellow', icon: 'coin', iconScale: 2.6, badge: chReady > 0 }));
+    add(button(this, 46, qy[2], qw, qh, t('menu.quests'), () => this.openQuests(), { ...side, skin: 'green', icon: 'ic_quests', badge: db.quests + db.achievements > 0 }));
     const twOpen = !!stageState(save, 35).cleared;
-    add(button(this, W - 50, y0 - 42, 76, 76, T('MODLAR', 'MODES'), () => this.openDungeons(), { ...side, skin: 'purple', icon: 'ic_tower', badge: twOpen && !(save.tower?.best > 0) }));
-    add(button(this, W - 50, y0 + 44, 76, 76, T('GARDIROP', 'WARDROBE'), () => this.openWardrobe(), { ...side, skin: 'blue', icon: 'regular_wardrobe' }));
+    add(button(this, W - 46, qy[0], qw, qh, T('KUMBARA', 'TIP JAR'), () => this.openTipJar(), { ...side, skin: jarUnlocked(save) ? 'orange' : 'grey', icon: 'pot', iconScale: 0.22, badge: db.jar }));
+    add(button(this, W - 46, qy[1], qw, qh, T('MODLAR', 'MODES'), () => this.openDungeons(), { ...side, skin: 'purple', icon: 'ic_tower', badge: twOpen && !(save.tower?.best > 0) }));
+    add(button(this, W - 46, qy[2], qw, qh, T('GARDIROP', 'WARDROBE'), () => this.openWardrobe(), { ...side, skin: 'blue', icon: 'regular_wardrobe' }));
 
     // ---- bottom navigation: Shop / Equipment / BATTLE / Upgrade / Events (no navigation inside battles)
     const ev = this.eventInfo || {};

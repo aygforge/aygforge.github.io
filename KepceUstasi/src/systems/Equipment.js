@@ -5,6 +5,7 @@
 //  apron : maks can +1 / +2                               pan  : her N. tekil öldürme -> sonraki salvoya 1 bonus yağ (proc etmez)
 import { ECONOMY04 } from '../data/stages.js';
 import { LM_EN } from '../lang.js';
+import { track } from './Counters.js';
 
 export const EQUIP = ECONOMY04.equipment;
 // V1.0: Epic (after L35) and Legendary (after L70) on top of the unchanged Common/Uncommon/Rare.
@@ -81,6 +82,7 @@ export function enhance(save, slot) {
   save.tips -= info.cost.tips;
   save.currencyParts -= info.cost.parts;
   save.equipLevels[slot] = info.level + 1;
+  track(save, 'enhance', 1);
   return { ok: true, level: info.level + 1, cost: info.cost };
 }
 
@@ -110,5 +112,6 @@ export function craft(save, slot) {
   save.tips -= info.cost.tips;
   if (info.cost.seals) save.bossSeals -= info.cost.seals;
   save.equipment[slot] = info.next;
+  track(save, 'craft', 1);
   return { ok: true, rarity: info.next, cost: info.cost };
 }

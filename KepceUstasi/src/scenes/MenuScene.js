@@ -10,7 +10,7 @@ import { DUNGEONS, stageByLevel as _stage } from '../data/stages.js';
 import { t, chapterName } from '../i18n.js';
 import { EQUIP, SLOT_LABEL, RARITY_LABEL, RARITY_COLOR, EFFECT_TEXT, ENHANCE_TEXT, craftInfo, craft, enhanceInfo, enhance } from '../systems/Equipment.js';
 import { isDungeonUnlocked, dungeonFullLeft } from '../systems/Progression.js';
-import { scaledDungeonReward, BOSS_KITCHEN, TOWER, utcWeek, bossKitchenPool, towerNextBlock, questList, claimQuest } from '../systems/V1Modes.js';
+import { scaledDungeonReward, BOSS_KITCHEN, TOWER, utcWeek, bossKitchenPool, towerNextBlock } from '../systems/V1Modes.js';
 import { adService } from '../platform/AdService.js';
 import { consumeAdReward, applyPurchase, restorePurchases, hasEntitlement } from '../systems/Monetization.js';
 import { setLanguage, getLanguage } from '../i18n.js';
@@ -21,6 +21,7 @@ import { text, panel, button, blocker, COLORS, pill, ribbon, closeButton, backdr
 import { installEventMenus } from './EventMenus.js';
 import { installCosmeticShop } from './CosmeticShop.js';
 import { installHomeMenu } from './HomeMenu.js';
+import { installDailyMenus } from './DailyMenus.js';
 import { readyMilestones } from '../systems/Rewards.js';
 import { syncEnergyCap } from '../systems/MainUpgrades.js';
 import { MAIN_IDS, MAIN_MAX, mainLevel, mainCost, mainTotal, buyMain, undoBuyMain, rankOf, nextRank, damageBonusPct, healthBonusHp, armorReduction } from '../systems/MainUpgrades.js';
@@ -84,6 +85,7 @@ export class MenuScene extends Phaser.Scene {
     else {
       if (adService.isAvailable()) adService.init();
       this.maybeCelebrate(); // V1.5 Phase 02: episode completion (once per episode)
+      this.showCarryover(); // V1.5 Phase 03: quest rewards delivered at a period change (shown once)
     }
     this.offBack = lifecycle.on('back', () => (this.overlay?.locked ? null : this.closeOverlay()));
     this.events.once('shutdown', () => this.offBack?.());
@@ -287,27 +289,6 @@ export class MenuScene extends Phaser.Scene {
     c.locked = first;
     this.overlay = c;
   }
-
-  // ---------------- daily / weekly quests (V1.0) ----------------
-  openQuests() {
-    const { c, top } = this.openOverlay(t('menu.quests'), 640);
-    const now = Date.now();
-    questList(app.save, now).forEach((q, i) => {
-      const y = top + 80 + i * 78 + (q.kind === 'weekly' ? 20 : 0);
-      if (i === 0 || (q.kind === 'weekly' && i === 3)) c.add(text(this, 52, y - 12, q.kind === 'daily' ? t('ui.daily') : t('ui.weekly'), 15, COLORS.gold, { ox: 0 }));
-      const rw = q.reward.tips ? (LM_EN ? `${q.reward.tips} tips` : `${q.reward.tips} bahşiş`) : (LM_EN ? `${q.reward.parts} parts` : `${q.reward.parts} parça`);
-      c.add(text(this, 52, y + 18, `${q.name} (${Math.min(q.progress, q.target)}/${q.target}) · ${rw}`, 15, q.done ? '#8be07a' : COLORS.cream, { ox: 0 }));
-      c.add(button(this, this.W - 100, y + 18, 120, 40, q.claimed ? t('ui.claimed') : t('ui.claim'), () => {
-        if (claimQuest(app.save, q.id, Date.now()).ok) {
-          app.persist();
-          audio.play('coin');
-          this.refreshTips();
-          this.openQuests();
-        }
-      }, { size: 15, enabled: q.done && !q.claimed }));
-    });
-  }
-
 
   startRun(data) {
     audio.play('click');
@@ -576,3 +557,4 @@ Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Go
 installEventMenus(MenuScene);
 installCosmeticShop(MenuScene); // must come after installEventMenus: overrides openShop / openWardrobe
 installHomeMenu(MenuScene); // V1.5 Phase 02: battle tab, ranks, chapter rewards, energy screen, celebrations
+installDailyMenus(MenuScene); // V1.5 Phase 03: tip jar, daily gifts, quests, achievements

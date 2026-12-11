@@ -162,6 +162,7 @@ export function button(scene, x, y, w, h, label, onClick, opts = {}) {
     draw();
     onClick?.();
   });
+  c.isEnabled = () => enabled;
   c.setEnabled = (v) => {
     enabled = v;
     draw();

@@ -6,7 +6,7 @@ export const SAVE_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug' : 'kepceUstasi
 export const BACKUP_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.bak' : 'kepceUstasi.save.v1.bak';
 // V1.5: untouched copy of the last pre-V1.5 save, written once before the first V1.5 migration is stored
 export const PRE15_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.preV15' : 'kepceUstasi.save.v1.preV15';
-export const DATA_VERSION = 9; // V1.5 Phase 02: p02 (chapter rewards, episode celebrations)
+export const DATA_VERSION = 10; // V1.5 Phase 03: p03 (tip jar, daily gifts, quests, achievements, counters)
 
 import { defaultEnergy, grantEnergy } from './EnergyService.js';
 import { mainState, syncEnergyCap, ECONOMY15 } from './MainUpgrades.js';
@@ -118,6 +118,20 @@ export function migrateToP02(s, now = Date.now()) {
   return s;
 }
 
+// V1.5 Phase 03 (dataVersion 10). Idempotent: creates save.p03 once. Only counters an old save can prove are carried
+// (stats.runs -> battles, stats.wins -> wins); everything else starts at 0. The jar starts empty (no back-pay) and the
+// 28-day gift cycle starts at day 1. The retired V1 quest object (save.quests) is left as it was and no longer read.
+export const newSeed = () => 1 + Math.floor(Math.random() * 0x3fffffff);
+export function migrateToP03(s, now = Date.now()) {
+  if (!s.p03 || typeof s.p03 !== 'object' || !Number.isInteger(s.p03.seed)) {
+    const runs = Number.isFinite(s.stats?.runs) && s.stats.runs > 0 ? Math.floor(s.stats.runs) : 0;
+    const wins = Number.isFinite(s.stats?.wins) && s.stats.wins > 0 ? Math.min(runs, Math.floor(s.stats.wins)) : 0;
+    s.p03 = { seed: newSeed(), life: { battles: runs, wins }, cnt: { d: {}, w: {} }, ach: [], carry: [], at: now, newInstall: false };
+  }
+  s.dataVersion = Math.max(DATA_VERSION, s.dataVersion || 0);
+  return s;
+}
+
 export function defaultSave() {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -135,6 +149,7 @@ export function defaultSave() {
     mainUpgrades: { damage: 0, health: 0, armor: 0, milestonesClaimed: [] },
     v15: { done: true, fromDataVersion: null, at: null, gift: null, newInstall: true }, // fresh install: no transfer gift
     p02: { chapterRewards: [], celebrated: [], at: null, newInstall: true },
+    p03: { seed: newSeed(), life: {}, cnt: { d: {}, w: {} }, ach: [], carry: [], at: null, newInstall: true },
   };
 }
 
@@ -179,7 +194,7 @@ function merge(s) {
     dataVersion: s.dataVersion,
     // V1.0 objects: stored value or (missing) filled by migration
     events: s.events, cosmetics: s.cosmetics,
-    mainUpgrades: s.mainUpgrades, v15: s.v15, p02: s.p02, // V1.5: stored value or (missing) created by migrateToV15
+    mainUpgrades: s.mainUpgrades, v15: s.v15, p02: s.p02, p03: s.p03, // V1.5: stored value or (missing) created by migrateToV15
     equipLevels: s.equipLevels, bossSeals: s.bossSeals, bossKitchen: s.bossKitchen, tower: s.tower, quests: s.quests, iap: s.iap, monet: s.monet,
   };
 }
@@ -220,7 +235,7 @@ export class SaveService {
       const s = JSON.parse(env.data);
       if (!validate(s)) return { corrupt: true };
       const preV15 = !(s.v15 && s.v15.done === true);
-      return { save: migrateToP02(migrateToV15(migrateToAlpha04(merge(s)))), raw, preV15 };
+      return { save: migrateToP03(migrateToP02(migrateToV15(migrateToAlpha04(merge(s))))), raw, preV15 };
     } catch {
       return { corrupt: true };
     }

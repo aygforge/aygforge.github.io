@@ -1,5 +1,25 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.5 Phase 03 — günlük geri dönüş sistemleri (geliştirme derlemesi, yayınlanmadı)
+
+- **Bahşiş Kumbarası** (Menemen L3 sonrası): en ileri chapter'a göre bahşiş + malzeme biriktirir, çevrimdışı çalışır, 12 saat tavan.
+  Ücretsiz TOPLA veya reklamla ×2 (tek ödül). **Hızlı Servis**: reklamla 120 dk gelir, UTC günde 2, kumbarayı boşaltmaz.
+  Chapter ilerleyince eski birikim eski oranla korunur.
+- **28 günlük hediye** (Menemen L1 sonrası): günde bir, gün kaçırmak sıfırlamaz; 7/14/21/28 büyük gün, 28. gün özel kozmetik
+  (sahipsen bahşiş). Reklamla ×2 kaynak, kozmetik katlanmaz.
+- **Görevler** (Menemen L2 sonrası): 40 günlük / 30 haftalık şablondan 6 / 8 aktif; kilitli mod, Phase 04 içerik, reklam/satın alma
+  gerektiren veya imkânsız görev seçilmez. Görev başına 20 puan; aktivite sandıkları günlük 30/60/90/120, haftalık 40/80/120/160.
+  Dönem sonunda tamamlanmış ama alınmamış ödüller bir kez otomatik teslim edilir. Reset: 00:00 UTC, haftalık Pazartesi 00:00 UTC.
+- **100 başarım** (7 kategori), Görevler ekranında ayrı sekme; tek seferlik claim.
+- **Ortak sayaç altyapısı** (`Counters.js`): savaş, düşman, yağ, kart, geliştirme, ekipman, kumbara, hediye, mod olayları tek yerden.
+- Ana ekranda hızlı erişim 3+3: Hediye · Ödüller · Görevler / Kumbara · Modlar · Gardırop.
+- Yeni ödüllü reklam yerleşimleri (PatrolDouble, QuickPatrol, DailyGiftDouble) **yalnız test/demo**; production ID yok (Phase 06).
+  Başarısız reklam hiçbir hakkı tüketmez. Tarayıcıda reklam butonları kapalı.
+- Eski sabit V1 günlük/haftalık görevleri kaldırıldı (etkinlik görevleri değişmedi).
+- Kayıt: dataVersion 10, `save.p03`, idempotent `migrateToP03` (yalnız kanıtlanabilir sayaçlar taşınır).
+- Veri: `src/data/v15/daily_p03.json`. Kod: `src/systems/Daily.js`, `src/systems/Counters.js`, `src/scenes/DailyMenus.js`.
+- Rapor: `PHASE_03_REPORT.md`.
+
 ## V1.5 Phase 02 — ana menü ve chapter sistemi (geliştirme derlemesi, yayınlanmadı)
 
 - **Yeni ana ekran (SAVAŞ sekmesi):** ortak restoran sahnesi + bölüm renginde tente/tabela, kozmetikli şef, seçili chapter'ın finali,

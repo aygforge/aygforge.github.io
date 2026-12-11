@@ -11,7 +11,7 @@ import { permStats, applyStageResult, applyDungeonResult, chefPower } from '../.
 import { craft, craftInfo, enhance, enhanceCost } from '../../src/systems/Equipment.js';
 import { ladleParams } from '../../src/systems/Abilities.js';
 import { defaultSave, SaveService } from '../../src/systems/SaveService.js';
-import { scaledDungeonReward, bossKitchenPool, utcWeek, questList, claimQuest, recordQuest, towerNextBlock } from '../../src/systems/V1Modes.js';
+import { scaledDungeonReward, bossKitchenPool, utcWeek, towerNextBlock } from '../../src/systems/V1Modes.js';
 import { interstitialDue, noteRunCompleted, consumeAdReward, applyTipBonus, applyPurchase, restorePurchases, hasEntitlement } from '../../src/systems/Monetization.js';
 import { debitForRun } from '../../src/systems/EnergyService.js';
 import { t, setLanguage } from '../../src/i18n.js';
@@ -233,16 +233,9 @@ test('modes: depot/gold scale after L30 only; Boss Mutfağı 3 weekly full wins 
   assert.equal(s.tower.best, 15, 'checkpoint kept');
 });
 
-test('quests reset by UTC day/week and pay once; every run entry is 5 energy', () => {
+// V1 quests were replaced by the Phase 03 pools (tests/unit/v15phase03.test.mjs)
+test('every run entry is 5 energy', () => {
   const s = defaultSave();
-  recordQuest(s, 'runs', 3, T0);
-  assert.ok(questList(s, T0).find((q) => q.id === 'd_runs').done);
-  const tips = s.tips;
-  assert.ok(claimQuest(s, 'd_runs', T0).ok);
-  assert.equal(claimQuest(s, 'd_runs', T0).reason, 'claimed');
-  assert.equal(s.tips, tips + 60);
-  assert.equal(questList(s, T0 + 86400000).find((q) => q.id === 'd_runs').progress, 0, 'next UTC day');
-  assert.equal(questList(s, T0 + 86400000).find((q) => q.id === 'w_runs').progress, 3, 'weekly kept');
   for (const id of ['D_boss_kitchen:10,20,30', 'T_tower:4']) assert.equal(findChapter(id).energyCost, 5);
   const e = s.energy;
   debitForRun(e, 'a', T0, findChapter('T_tower:4').energyCost);
@@ -262,7 +255,7 @@ test('migration v6: a 0.5A.1 save keeps everything, gets V1 fields once; unknown
   old.energy.lastRegenAt = Date.now();
   new SaveService(st).save(old);
   const s = new SaveService(st).load();
-  assert.deepEqual([s.tips, s.currencyParts, s.equipment.weapon, s.stageProgress.levels[30].stars, s.energy.value, s.dataVersion], [4321, 77, 'rare', 3, 13, 9]); // data version 9 (V1.5 Phase 02)
+  assert.deepEqual([s.tips, s.currencyParts, s.equipment.weapon, s.stageProgress.levels[30].stars, s.energy.value, s.dataVersion], [4321, 77, 'rare', 3, 13, 10]); // data version 10 (V1.5 Phase 03)
   assert.deepEqual([s.equipLevels, s.bossSeals, s.tower.best], [{ weapon: 0, ladle: 0, apron: 0, pan: 0 }, 0, 0]);
   s.bossSeals = 5;
   new SaveService(st).save(s);

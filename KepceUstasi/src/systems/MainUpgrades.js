@@ -3,6 +3,7 @@
 // (save.upgrades, unchanged ids/effects) and are NOT counted in the 600 total.
 import ECO from '../data/v15/economy_v15.json' with { type: 'json' };
 import { tickEnergy } from './EnergyService.js';
+import { track } from './Counters.js';
 
 export const ECONOMY15 = ECO;
 export const MAIN_IDS = ECO.mainUpgrades.order; // ['damage', 'health', 'armor']
@@ -68,12 +69,14 @@ export function buyMain(save, id) {
   save.tips = tips - cost;
   m[id] += 1;
   syncEnergyCap(save);
+  track(save, 'mainUpg', 1);
   return { ok: true, cost, level: m[id] };
 }
 export function undoBuyMain(save, id, cost) {
   const m = mainState(save);
   if (m[id] > 0) m[id] -= 1;
   save.tips += cost;
+  track(save, 'mainUpg', -1); // the purchase was not saved: take back exactly what it counted
   syncEnergyCap(save);
 }
 

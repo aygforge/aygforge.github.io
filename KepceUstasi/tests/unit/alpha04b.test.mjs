@@ -1,3 +1,4 @@
+import { takeCarryover } from '../../src/systems/Daily.js';
 // Alpha 0.4B — ekipman etkileri, garantili crafting, dungeon ödülleri/günlük haklar, SG, kayıt uyumluluğu.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -93,6 +94,8 @@ test('guaranteed 100-part route: L15 +18, depot first clear +10+18, 3 more full 
   const day2 = T0 + 24 * 3600 * 1000;
   dwin('d4', day2);
   dwin('d5', day2);
+  // V1.5 Phase 03: day 1's completed quests / activity rewards are delivered at the UTC day change; not part of this route
+  s.currencyParts -= takeCarryover(s).reduce((a, c) => a + (c.granted.parts || 0), 0);
   assert.equal(s.currencyParts, 18 + 28 + 18 + 8 + 18 + 18);
   s.currencyParts -= 8; // remove the extra repeat run to check the exact 100-part route
   assert.equal(s.currencyParts, 100);
@@ -131,7 +134,7 @@ test('0.4A save: recorded L15 grant paid once on load; equipment/dungeon fields 
   s.tips = 321;
   new SaveService(st).save(s);
   const a = new SaveService(st).load();
-  assert.deepEqual([a.currencyParts, a.paidGrants, a.tips, a.dataVersion], [18, ['materials_starter_grant_18'], 321, 9]); // data version (V1.5 Phase 02: 9)
+  assert.deepEqual([a.currencyParts, a.paidGrants, a.tips, a.dataVersion], [18, ['materials_starter_grant_18'], 321, 10]); // data version (V1.5 Phase 03: 10)
   new SaveService(st).save(a);
   assert.equal(new SaveService(st).load().currencyParts, 18, 'not paid twice');
 });

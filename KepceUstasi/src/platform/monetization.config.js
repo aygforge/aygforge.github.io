@@ -11,6 +11,13 @@ export const MONETIZATION = {
       rewarded_energy_refill: 'ca-app-pub-4335865220444326/7414276849',
       interstitial: 'ca-app-pub-4335865220444326/8769263101',
     },
+    // V1.5 Phase 03 placements. NO production unit yet (added in Phase 06): the native bridge serves only Google's
+    // demo rewarded unit for these in test/debug builds and reports 'unavailable' in a production-ads build.
+    testOnlyUnits: {
+      rewarded_patrol_double: 'LadleMaster_Rewarded_PatrolDouble',
+      rewarded_quick_patrol: 'LadleMaster_Rewarded_QuickPatrol',
+      rewarded_daily_gift_double: 'LadleMaster_Rewarded_DailyGiftDouble',
+    },
     // Native test ads are always used in debug and in release unless -PproductionAds=true.
     testAppId: 'ca-app-pub-3940256099942544~3347511713',
     testUnits: { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712' },

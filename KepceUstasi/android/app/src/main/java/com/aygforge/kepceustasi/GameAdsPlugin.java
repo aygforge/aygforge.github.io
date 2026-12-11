@@ -39,9 +39,11 @@ public class GameAdsPlugin extends Plugin {
             case "rewarded_reroll": production = "ca-app-pub-4335865220444326/3666603525"; break;
             case "rewarded_energy_refill": production = "ca-app-pub-4335865220444326/7414276849"; break;
             case "interstitial": production = "ca-app-pub-4335865220444326/8769263101"; break;
+            // V1.5 Phase 03 placements (PatrolDouble, QuickPatrol, DailyGiftDouble): demo unit only, no production id yet.
+            case "rewarded_patrol_double": case "rewarded_quick_patrol": case "rewarded_daily_gift_double": production = null; break;
             default: return null;
         }
-        if (BuildConfig.PRODUCTION_ADS && !BuildConfig.DEBUG) return production;
+        if (BuildConfig.PRODUCTION_ADS && !BuildConfig.DEBUG) return production; // null for test-only placements -> unavailable
         return "interstitial".equals(kind) ? "ca-app-pub-3940256099942544/1033173712" : "ca-app-pub-3940256099942544/5224354917";
     }
     private boolean validActivity() {

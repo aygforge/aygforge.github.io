@@ -23,6 +23,7 @@ export function purchaseUpgrade(save, id) {
   if (save.tips < cost) return { ok: false, reason: 'funds' };
   save.tips -= cost;
   save.upgrades[id] = (save.upgrades[id] || 1) + 1;
+  track(save, 'specUpg', 1);
   return { ok: true, cost, level: save.upgrades[id] };
 }
 
@@ -155,8 +156,8 @@ export function computeStageReward(stage, { victory, stars, firstClear, killsByT
 export function applyStageResult(save, stage, run, { victory, stars, abandoned = false }, now = Date.now()) {
   const opts = { abandoned };
   if (save.claimedRuns.includes(run.runId)) return { duplicate: true, reward: null };
-  recordQuest(save, 'runs', 1, now);
-  recordQuest(save, 'kills', run.stats?.kills || 0, now);
+  jarSettle(save, now); // Phase 03: income so far keeps the old chapter rate
+  rollQuests(save, now);
   const st = { ...stageState(save, stage.level) };
   const firstClear = victory && !st.cleared;
   const reward = computeStageReward(stage, { victory, stars, firstClear, killsByType: run.stats?.killsByType || {}, abandoned: !!opts.abandoned });
@@ -180,6 +181,9 @@ export function applyStageResult(save, stage, run, { victory, stars, abandoned =
     }
   }
   save.stageProgress.levels[stage.level] = st;
+  trackRun(save, stage, run, { victory, stars, abandoned: !!opts.abandoned, mode: 'campaign', tipsEarned: reward.total }, now);
+  jarSettle(save, now); // the new rate applies only from now on
+  rollQuests(save, now); // a quest unlock (L2) opens the first period right away
   save.claimedRuns.push(run.runId);
   if (save.claimedRuns.length > 50) save.claimedRuns.splice(0, save.claimedRuns.length - 50);
   save.activeRun = null;
@@ -223,7 +227,9 @@ export function settleGrants(save) {
 
 import { EVENT_CONFIGS } from '../events/EventManager.js';
 import { onNormalStageResult } from '../events/EventProgress.js';
-import { scaledDungeonReward, applyBossKitchenResult, applyTowerResult, recordQuest } from './V1Modes.js';
+import { scaledDungeonReward, applyBossKitchenResult, applyTowerResult } from './V1Modes.js';
+import { jarSettle, rollQuests, trackRun } from './Daily.js';
+import { track } from './Counters.js';
 
 // UTC-day reset of dungeon full-reward rights.
 export function dungeonDaily(save, now = Date.now()) {
@@ -246,13 +252,11 @@ export function dungeonFullLeft(save, dg, now = Date.now()) {
 // Loss: nothing (energy stays spent, no daily right used).
 export function applyDungeonResult(save, dg, run, { victory }, now = Date.now()) {
   if (save.claimedRuns.includes(run.runId)) return { duplicate: true, reward: null };
-  recordQuest(save, 'runs', 1, now);
-  recordQuest(save, 'kills', run.stats?.kills || 0, now);
-  if (victory) recordQuest(save, 'dungeonWins', 1, now);
+  rollQuests(save, now);
   if (dg.dungeonId === 'boss_kitchen' || dg.dungeonId === 'tower') {
     // V1.0 modes: weekly boss seals / tower milestones (each once), same single-write result
     const reward = dg.dungeonId === 'boss_kitchen' ? applyBossKitchenResult(save, run, victory, now) : applyTowerResult(save, dg.towerBlock, victory);
-    if (victory) recordQuest(save, dg.dungeonId === 'boss_kitchen' ? 'bossKitchenWins' : 'towerBlocks', 1, now);
+    trackRun(save, dg, run, { victory, mode: dg.dungeonId, tipsEarned: reward?.tips || 0 }, now);
     save.claimedRuns.push(run.runId);
     if (save.claimedRuns.length > 50) save.claimedRuns.splice(0, save.claimedRuns.length - 50);
     save.activeRun = null;
@@ -278,6 +282,7 @@ export function applyDungeonResult(save, dg, run, { victory }, now = Date.now())
     save.currencyParts += reward.parts;
     reward.total = reward.tips;
   }
+  trackRun(save, dg, run, { victory, mode: 'dungeon', tipsEarned: reward.tips }, now);
   save.claimedRuns.push(run.runId);
   if (save.claimedRuns.length > 50) save.claimedRuns.splice(0, save.claimedRuns.length - 50);
   save.activeRun = null;
