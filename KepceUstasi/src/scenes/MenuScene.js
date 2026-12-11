@@ -20,6 +20,9 @@ import { lifecycle } from '../platform/Lifecycle.js';
 import { text, panel, button, blocker, COLORS, pill, ribbon, closeButton, backdrop } from '../ui/widgets.js';
 import { installEventMenus } from './EventMenus.js';
 import { installCosmeticShop } from './CosmeticShop.js';
+import { installHomeMenu } from './HomeMenu.js';
+import { readyMilestones } from '../systems/Rewards.js';
+import { syncEnergyCap } from '../systems/MainUpgrades.js';
 import { MAIN_IDS, MAIN_MAX, mainLevel, mainCost, mainTotal, buyMain, undoBuyMain, rankOf, nextRank, damageBonusPct, healthBonusHp, armorReduction } from '../systems/MainUpgrades.js';
 import { chefLayers } from '../events/Cosmetics.js';
 import { LM_EN, LM_LANG, APP_VERSION, GAME_NAME } from '../lang.js';
@@ -40,8 +43,8 @@ export class MenuScene extends Phaser.Scene {
 
     // ---- top bar: currency capsules + settings
     this.tipPill = pill(this, 10, 34, 124, 'coin', app.save.tips, { iconScale: 2.4 });
-    pill(this, 140, 34, 92, 'ic_parts', app.save.currencyParts, { iconScale: 2 });
-    pill(this, 238, 34, 78, 'ic_seal', app.save.bossSeals || 0, { iconScale: 2 });
+    this.partsPill = pill(this, 140, 34, 92, 'ic_parts', app.save.currencyParts, { iconScale: 2 });
+    this.sealPill = pill(this, 238, 34, 78, 'ic_seal', app.save.bossSeals || 0, { iconScale: 2 });
     this.energyPill = pill(this, 322, 34, 150, 'ic_energy', '', { iconScale: 2, size: 18, color: '#9ef0ff' });
     this.energyTimer = text(this, 397, 64, '', 13, '#ffffff', { strokeThickness: 3 });
     button(this, W - 33, 34, 50, 46, '', () => this.openSettings(), { skin: 'grey', icon: 'ic_settings', iconScale: 2.4, radius: 14 });
@@ -51,10 +54,11 @@ export class MenuScene extends Phaser.Scene {
       app.persist();
       app.notice = LM_EN ? `The battle did not start; ${back.refunded} energy refunded.` : `Savaş başlatılamadı; ${back.refunded} enerji iade edildi.`;
     }
+    if (syncEnergyCap(app.save) !== undefined) app.persist(); // V1.5 Phase 02: the rank capacity is always current on the menu
     this.refreshEnergy();
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.refreshEnergy() });
 
-    // ---- what is played next
+    // ---- half-run check (the battle tab shows CONTINUE for it)
     let run = app.save.activeRun;
     // V1.0: a half-run whose encounter no longer exists is closed safely and its entry energy is refunded (never silent loss)
     if (run && !findChapter(run.chapterId)) {
@@ -64,95 +68,12 @@ export class MenuScene extends Phaser.Scene {
       app.notice = (LM_EN ? "Old run could not be loaded; safely closed, 5 energy refunded." : 'Eski yarım koşu açılamadı: güvenle kapatıldı, 5 enerji iade edildi.');
       run = null;
     }
-    const lvl = currentLevel(app.save);
-    const runCh = run ? findChapter(run.chapterId) || CHAPTERS[0] : null;
-    const st = runCh?.isStage ? runCh : stageByLevel(lvl);
-    const shown = runCh || st;
-
-    // ---- chapter title + level pill (like a stage header)
-    text(this, W / 2, 108, (runCh && !runCh.isStage ? runCh.name : chapterName(st)) || GAME_NAME, 38, '#ffffff', { strokeThickness: 8 });
-    const lp = this.add.graphics();
-    lp.fillStyle(COLORS.panelEdge, 0.75);
-    lp.fillRoundedRect(W / 2 - 150, 136, 300, 40, 20);
-    this.add.image(W / 2 - 124, 156, 'ic_star').setScale(1.8);
-    text(this, W / 2 + 12, 156, shown.isStage ? `${LM_EN ? 'Level' : 'Level'} ${shown.level} · ${shown.name}` : shown.name, 19, COLORS.gold, { strokeThickness: 4 }).setFontSize(19);
-
-    // ---- stage card: the kitchen with the chef and this level's final enemy
-    const cw = 330;
-    const cx = W / 2 - cw / 2;
-    const cy = 194;
-    const chH = Math.max(300, H - 540); // fills the space between the header and the start button
-    panel(this, cx - 6, cy - 6, cw + 12, chH + 12, { fill: 0x2a223f, light: 0x3a3358, radius: 26 });
-    const wall = this.add.rectangle(cx, cy, cw, chH, 0xc8693f).setOrigin(0); // the kitchen wall continues upwards
-    const bg = this.add.image(W / 2, cy + chH - 70, 'restaurant_bg').setOrigin(0.5, 200 / 320).setScale(2.1);
-    if (st.theme) {
-      bg.setTint(st.theme);
-      const mul = (a, b, sh) => Math.round((((a >> sh) & 255) * ((b >> sh) & 255)) / 255) << sh; // same multiply as a tint
-      wall.setFillStyle(mul(0xc8693f, st.theme, 16) | mul(0xc8693f, st.theme, 8) | mul(0xc8693f, st.theme, 0));
-    }
-    const mask = this.make.graphics({ add: false });
-    mask.fillStyle(0xffffff);
-    mask.fillRoundedRect(cx, cy, cw, chH, 22);
-    const gm = mask.createGeometryMask();
-    bg.setMask(gm);
-    wall.setMask(gm);
-    const floorY = cy + chH - 54;
-    const chef = this.add.image(cx + 92, floorY, 'chef').setOrigin(0.5, 1).setScale(5);
-    const chefCos = chefLayers(app.save, this, chef); // wardrobe cosmetics (visual only)
-    this.baseChef = chef; // V1.4.x: re-dressed live by the wardrobe / shop (CosmeticShop.refreshMenuChef)
-    this.baseChefLayers = chefCos;
-    const foe = ENEMIES[shown.boss];
-    const foeImg = foe ? this.add.image(cx + cw - 86, floorY, foe.sprite || shown.boss).setOrigin(0.5, 1).setScale(foe.boss && !foe.elite ? 3.6 : 4.4) : null;
-    if (foe?.tint) foeImg.setTint(foe.tint);
-    this.add.image(W / 2, floorY + 4, shown.dish || 'dish_menemen').setOrigin(0.5, 1).setScale(2.4);
-    if (!app.save.settings.lowMotion) {
-      this.tweens.add({ targets: [chef, ...chefCos], y: '-=4', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      if (foeImg) this.tweens.add({ targets: foeImg, y: foeImg.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    }
-    const stageLabel = shown.stageType === 'chapter_boss' ? 'BOSS' : shown.stageType === 'mini_boss' ? 'MINI BOSS' : /dual|triple/.test(shown.stageType || '') ? (LM_EN ? 'ELITE FINAL' : 'ELİT FİNAL') : null;
-    if (stageLabel) {
-      const tag = this.add.graphics();
-      tag.fillStyle(0xf2525a, 1);
-      tag.fillRoundedRect(cx + cw - 128, cy + 12, 116, 30, 15);
-      text(this, cx + cw - 70, cy + 27, stageLabel, 15, '#ffffff', { strokeThickness: 3 });
-    }
-    text(this, W / 2, cy + chH - 22, foe ? `${LM_EN ? 'Final' : 'Final'}: ${shown.finalName || foe.name}` : '', 16, '#ffffff', { strokeThickness: 4 });
-
-    // ---- big start button (+ side shortcuts like a mobile home screen)
-    const y0 = cy + chH + 70;
-    if (run) {
-      const wave = run.run.wave > (runCh.waves?.length ?? 6) ? 'Final' : (LM_EN ? `Wave ${run.run.wave}` : `Dalga ${run.run.wave}`);
-      button(this, W / 2, y0, 280, 92, t('menu.continue'), () => this.startRun({ snapshot: run }), { size: 34, skin: 'green' });
-      text(this, W / 2, y0 + 70, LM_EN ? `${wave} · no energy cost` : `${wave} başı · enerji düşmez`, 15, '#ffffff');
-    } else {
-      button(this, W / 2, y0, 280, 92, `${t('menu.play')}!`, () => this.playLevel(lvl), { size: 40, skin: 'red' });
-      const cost = this.add.graphics();
-      cost.fillStyle(COLORS.panelEdge, 0.8);
-      cost.fillRoundedRect(W / 2 - 62, y0 + 56, 124, 30, 15);
-      this.add.image(W / 2 - 38, y0 + 71, 'ic_energy').setScale(1.6);
-      text(this, W / 2 + 10, y0 + 71, `${st.energyCost}${stageState(app.save, lvl).cleared ? (LM_EN ? ' · replay' : ' · tekrar') : ''}`, 16, '#9ef0ff', { strokeThickness: 3 });
-    }
-    const qReady = questList(app.save, Date.now()).some((q) => q.done && !q.claimed);
-    const side = { skin: 'green', icon: 'ic_quests', iconScale: 3, size: 13, radius: 16 };
-    button(this, 52, y0, 84, 84, t('menu.quests'), () => this.openQuests(), { ...side, badge: qReady });
-    const twOpen = !!stageState(app.save, 35).cleared;
-    button(this, W - 52, y0, 84, 84, LM_EN ? 'TOWER' : 'KULE', () => this.openDungeons(), { ...side, skin: 'purple', icon: 'ic_tower', badge: twOpen && !(app.save.tower?.best > 0) });
-
-    this.addEventEntry(y0); // seasonal event entry (hidden outside the event window)
-
-    // ---- bottom navigation: five icon tiles
-    const nav = [
-      [t('menu.shop'), 'ic_shop', () => this.openShop(), 'blue'],
-      [t('menu.upgrade'), 'ic_upgrade', () => this.openUpgrades(), 'blue'],
-      [t('menu.levels'), 'ic_levels', () => this.openLevels(), 'yellow'],
-      [t('menu.equipment'), 'ic_gear', () => this.openEquipment(), 'blue'],
-      // V1.4.x: the wardrobe took this slot; dungeons stay reachable through the TOWER button (openDungeons)
-      [LM_EN ? 'WARDROBE' : 'GARDIROP', 'regular_wardrobe', () => this.openWardrobe(), 'blue'],
-    ];
-    const tw = 96;
-    const gap = (W - 16 - 5 * tw) / 4;
-    nav.forEach(([label, icon, go, skin], i) => button(this, 8 + tw / 2 + i * (tw + gap), H - 74, tw, 92, label, go, { skin, icon, iconScale: 3.2, size: 15, radius: 18 }));
-    text(this, W / 2, H - 10, `${APP_VERSION} · Ayg Forge · ${LM_EN ? 'Offline play' : 'çevrimdışı oynanır'}`, 11, '#ffffff', { strokeThickness: 2 }).setAlpha(0.7);
+    // V1.5 Phase 02: tapping the energy capsule opens the energy screen (regen info + rewarded +10)
+    this.energyPill.setInteractive(new Phaser.Geom.Rectangle(0, -20, 150, 40), Phaser.Geom.Rectangle.Contains).on('pointerup', () => this.openEnergy());
+    this.eventInfo = this.addEventEntry(0, { buttonless: true }); // settles ended events; the entry lives in the EVENTS tab
+    this.selLevel = app.ui?.selLevel ?? null; // the battle tab remembers the chosen chapter while the game runs
+    this.viewEp = app.ui?.viewEp ?? null;
+    this.rebuildHome();
 
     if (app.notice) {
       this.toast(app.notice);
@@ -160,7 +81,10 @@ export class MenuScene extends Phaser.Scene {
     }
     // V1.3: the language is chosen once, right at the start (pre-selected from the phone's language)
     if (!app.save.settings.languageChosen) this.openLanguagePicker(true);
-    else if (adService.isAvailable()) adService.init();
+    else {
+      if (adService.isAvailable()) adService.init();
+      this.maybeCelebrate(); // V1.5 Phase 02: episode completion (once per episode)
+    }
     this.offBack = lifecycle.on('back', () => (this.overlay?.locked ? null : this.closeOverlay()));
     this.events.once('shutdown', () => this.offBack?.());
     if (app.dev) window.__KEPCE__.menu = this;
@@ -402,12 +326,18 @@ export class MenuScene extends Phaser.Scene {
 
   refreshTips() {
     this.tipPill.setValue(app.save.tips);
+    this.partsPill?.setValue(app.save.currencyParts);
+    this.sealPill?.setValue(app.save.bossSeals || 0);
   }
 
   closeOverlay() {
     if (this.overlay) {
       this.overlay.destroy(true);
       this.overlay = null;
+      if (this.homeC) {
+        this.refreshTips();
+        this.rebuildHome(); // V1.5 Phase 02: badges, rank, chef and the chapter panel follow what changed in the screen
+      }
     }
   }
 
@@ -524,6 +454,9 @@ export class MenuScene extends Phaser.Scene {
           : 'Ana gelişim rütbeyi yükseltir; rütbe yalnız enerji kapasitesini artırır.\nŞef Uzmanlıkları ve ekipman ayrıdır.', 13, '#d8c9b0', { wrap: W - 80 });
         rows.push(note);
         c.add(note);
+        const rk = button(this, W / 2, top + 610, 300, 50, LM_EN ? 'RANK & REWARDS' : 'RÜTBE & ÖDÜLLER', () => this.openRanks(), { size: 17, skin: 'purple', badge: readyMilestones(app.save).length > 0 });
+        rows.push(rk);
+        c.add(rk);
       } else {
         UPGRADES.forEach((u, i) => {
           const lvl = app.save.upgrades[u.id];
@@ -642,3 +575,4 @@ Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Go
 // seasonal event menus (entry, hub, shop, quests, wardrobe, debug)
 installEventMenus(MenuScene);
 installCosmeticShop(MenuScene); // must come after installEventMenus: overrides openShop / openWardrobe
+installHomeMenu(MenuScene); // V1.5 Phase 02: battle tab, ranks, chapter rewards, energy screen, celebrations

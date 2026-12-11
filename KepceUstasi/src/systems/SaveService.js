@@ -6,7 +6,7 @@ export const SAVE_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug' : 'kepceUstasi
 export const BACKUP_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.bak' : 'kepceUstasi.save.v1.bak';
 // V1.5: untouched copy of the last pre-V1.5 save, written once before the first V1.5 migration is stored
 export const PRE15_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.preV15' : 'kepceUstasi.save.v1.preV15';
-export const DATA_VERSION = 8;
+export const DATA_VERSION = 9; // V1.5 Phase 02: p02 (chapter rewards, episode celebrations)
 
 import { defaultEnergy, grantEnergy } from './EnergyService.js';
 import { mainState, syncEnergyCap, ECONOMY15 } from './MainUpgrades.js';
@@ -103,6 +103,21 @@ export function migrateToV15(s, now = Date.now()) {
   return s;
 }
 
+// V1.5 Phase 02 (dataVersion 9). Idempotent: creates save.p02 once. Chapter rewards start unclaimed (old clears make
+// them claimable, each once); episodes already completed before the update are marked celebrated (no replayed animation).
+export function migrateToP02(s, now = Date.now()) {
+  if (!s.p02 || typeof s.p02 !== 'object') {
+    const levels = s.stageProgress?.levels || {};
+    const celebrated = [];
+    for (let e = 1; e <= 12; e++) if (levels[e * 10]?.cleared) celebrated.push(e);
+    s.p02 = { chapterRewards: [], celebrated, at: now, newInstall: false };
+  }
+  if (!Array.isArray(s.p02.chapterRewards)) s.p02.chapterRewards = [];
+  if (!Array.isArray(s.p02.celebrated)) s.p02.celebrated = [];
+  s.dataVersion = Math.max(DATA_VERSION, s.dataVersion || 0);
+  return s;
+}
+
 export function defaultSave() {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -119,6 +134,7 @@ export function defaultSave() {
     dataVersion: DATA_VERSION,
     mainUpgrades: { damage: 0, health: 0, armor: 0, milestonesClaimed: [] },
     v15: { done: true, fromDataVersion: null, at: null, gift: null, newInstall: true }, // fresh install: no transfer gift
+    p02: { chapterRewards: [], celebrated: [], at: null, newInstall: true },
   };
 }
 
@@ -163,7 +179,7 @@ function merge(s) {
     dataVersion: s.dataVersion,
     // V1.0 objects: stored value or (missing) filled by migration
     events: s.events, cosmetics: s.cosmetics,
-    mainUpgrades: s.mainUpgrades, v15: s.v15, // V1.5: stored value or (missing) created by migrateToV15
+    mainUpgrades: s.mainUpgrades, v15: s.v15, p02: s.p02, // V1.5: stored value or (missing) created by migrateToV15
     equipLevels: s.equipLevels, bossSeals: s.bossSeals, bossKitchen: s.bossKitchen, tower: s.tower, quests: s.quests, iap: s.iap, monet: s.monet,
   };
 }
@@ -204,7 +220,7 @@ export class SaveService {
       const s = JSON.parse(env.data);
       if (!validate(s)) return { corrupt: true };
       const preV15 = !(s.v15 && s.v15.done === true);
-      return { save: migrateToV15(migrateToAlpha04(merge(s))), raw, preV15 };
+      return { save: migrateToP02(migrateToV15(migrateToAlpha04(merge(s)))), raw, preV15 };
     } catch {
       return { corrupt: true };
     }

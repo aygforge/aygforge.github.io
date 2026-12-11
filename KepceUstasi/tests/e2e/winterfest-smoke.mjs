@@ -39,7 +39,7 @@ await shot('01_menu');
 // open the hub through the real entry button
 await p.evaluate(async () => {
   const m = window.__KEPCE__.menu;
-  const btn = m.children.list.find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text));
+  const btn = [...m.children.list, ...(m.homeC?.list || [])].find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text));
   btn.emit('pointerdown', null, 0, 0, null);
   btn.emit('pointerup', null, 0, 0, null);
 });
@@ -48,7 +48,7 @@ await shot('02_hub');
 const tapLabel = async (re) => {
   const ok = await p.evaluate((src) => {
     const m = window.__KEPCE__.menu;
-    const all = m.overlay ? m.overlay.list : m.children.list;
+    const all = m.overlay ? m.overlay.list : [...m.children.list, ...(m.homeC?.list || [])]; // V1.5 Phase 02: home buttons live in homeC
     const btn = all.find((o) => o.label && new RegExp(src).test(o.label.text));
     if (!btn) return false;
     btn.emit('pointerdown', null, 0, 0, null);
@@ -68,7 +68,7 @@ await p.evaluate(() => {
 await p.evaluate(() => window.__KEPCE__.menu.closeOverlay());
 await p.evaluate(() => {
   const m = window.__KEPCE__.menu;
-  const btn = m.children.list.find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text));
+  const btn = [...m.children.list, ...(m.homeC?.list || [])].find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text));
   btn.emit('pointerdown', null, 0, 0, null);
   btn.emit('pointerup', null, 0, 0, null);
 });
@@ -78,17 +78,17 @@ const bought = await tapLabel('SATIN AL|BUY');
 await shot('04_shop_bought');
 await tapLabel('KUŞAN|EQUIP');
 await p.evaluate(() => window.__KEPCE__.menu.closeOverlay());
-await p.evaluate(() => { const m = window.__KEPCE__.menu; const b2 = m.children.list.find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text)); b2.emit('pointerdown', null, 0, 0, null); b2.emit('pointerup', null, 0, 0, null); });
+await p.evaluate(() => { const m = window.__KEPCE__.menu; const b2 = [...m.children.list, ...(m.homeC?.list || [])].find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text)); b2.emit('pointerdown', null, 0, 0, null); b2.emit('pointerup', null, 0, 0, null); });
 await p.waitForTimeout(400);
 await tapLabel('GÖREVLER|QUESTS');
 await shot('05_quests');
 await p.evaluate(() => window.__KEPCE__.menu.closeOverlay());
-await p.evaluate(() => { const m = window.__KEPCE__.menu; const b2 = m.children.list.find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text)); b2.emit('pointerdown', null, 0, 0, null); b2.emit('pointerup', null, 0, 0, null); });
+await p.evaluate(() => { const m = window.__KEPCE__.menu; const b2 = [...m.children.list, ...(m.homeC?.list || [])].find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text)); b2.emit('pointerdown', null, 0, 0, null); b2.emit('pointerup', null, 0, 0, null); });
 await p.waitForTimeout(400);
 await tapLabel('GARDIROP|WARDROBE');
 await shot('06_wardrobe');
 await p.evaluate(() => window.__KEPCE__.menu.closeOverlay());
-await p.evaluate(() => { const m = window.__KEPCE__.menu; const b2 = m.children.list.find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text)); b2.emit('pointerdown', null, 0, 0, null); b2.emit('pointerup', null, 0, 0, null); });
+await p.evaluate(() => { const m = window.__KEPCE__.menu; const b2 = [...m.children.list, ...(m.homeC?.list || [])].find((o) => o.label && /ETKİNLİK|EVENT/.test(o.label.text)); b2.emit('pointerdown', null, 0, 0, null); b2.emit('pointerup', null, 0, 0, null); });
 await p.waitForTimeout(400);
 await tapLabel('BÖLÜMLER|LEVELS');
 await shot('07_levels');

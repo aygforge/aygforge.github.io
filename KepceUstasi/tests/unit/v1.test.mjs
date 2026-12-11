@@ -262,7 +262,7 @@ test('migration v6: a 0.5A.1 save keeps everything, gets V1 fields once; unknown
   old.energy.lastRegenAt = Date.now();
   new SaveService(st).save(old);
   const s = new SaveService(st).load();
-  assert.deepEqual([s.tips, s.currencyParts, s.equipment.weapon, s.stageProgress.levels[30].stars, s.energy.value, s.dataVersion], [4321, 77, 'rare', 3, 13, 8]); // data version 8 (V1.5)
+  assert.deepEqual([s.tips, s.currencyParts, s.equipment.weapon, s.stageProgress.levels[30].stars, s.energy.value, s.dataVersion], [4321, 77, 'rare', 3, 13, 9]); // data version 9 (V1.5 Phase 02)
   assert.deepEqual([s.equipLevels, s.bossSeals, s.tower.best], [{ weapon: 0, ladle: 0, apron: 0, pan: 0 }, 0, 0]);
   s.bossSeals = 5;
   new SaveService(st).save(s);

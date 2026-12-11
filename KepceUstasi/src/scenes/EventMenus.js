@@ -32,7 +32,9 @@ const isLive = (cfg) => eventState(cfg, effectiveNow(app.save, cfg)) === 'active
 
 export const EventMenus = {
   // ---------------------------------------------------------------- main menu hooks
-  addEventEntry(y0) {
+  // V1.5 Phase 02: with { buttonless: true } the menu only settles ended events and gets the entry state back; the
+  // entry itself is the EVENTS tab (openEventsTab).
+  addEventEntry(y0, opts = {}) {
     // finished events: earned-but-unclaimed rewards are delivered once
     for (const c of EVENT_CONFIGS) {
       const r = settleEndedEvent(app.save, c);
@@ -43,13 +45,39 @@ export const EventMenus = {
     }
     const cfg = cfgNow();
     if (DEBUG_TOOLS) button(this, 34, 92, 56, 34, 'DBG', () => this.openDebugPanel(), { size: 13, skin: 'purple', radius: 10 });
-    if (!cfg) return;
+    if (!cfg) return { cfg: null, dot: false };
     const ev = eventSave(app.save, cfg);
     const open = isEventUnlocked(app.save, cfg);
     const q = open ? questView(app.save, cfg).quests : [];
     const dot = open && isLive(cfg) && q.some((x) => x.done && !x.claimed);
+    if (opts.buttonless) return { cfg, open, dot };
     button(this, 52, y0 - 112, 84, 84, open ? T('ETKİNLİK', 'EVENT') : `L${cfg.unlockLevel}`, () => this.openEvent(cfg), { skin: 'red', icon: this.textures.exists(cfg.visualTheme.eventButton) ? cfg.visualTheme.eventButton : 'ic_star', iconScale: 3, size: 12, radius: 16, badge: dot });
     if (ev && open) text(this, 52, y0 - 166, fmtLeft(timeLeftMs(cfg, effectiveNow(app.save, cfg))), 12, '#bfeaff', { strokeThickness: 3 });
+  },
+  // EVENTS tab: the running event (or its still-open shop) opens its hub; otherwise an honest status screen —
+  // upcoming events with their start date, nothing else (no fake buttons).
+  openEventsTab() {
+    const cfg = cfgNow();
+    if (cfg && isEventUnlocked(app.save, cfg)) return this.openEvent(cfg);
+    const { c, top } = this.openOverlay(T('ETKİNLİKLER', 'EVENTS'), 560);
+    const W = this.W;
+    let y = top + 90;
+    const fmtDate = (iso) => new Date(iso).toLocaleDateString(LM_EN ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const list = EVENT_CONFIGS.filter((x) => x.enabled !== false);
+    if (!list.length) c.add(text(this, W / 2, y, T('Şu anda etkinlik yok.\nYeni etkinlikler başladığında burada görünür.', 'No events right now.\nNew events appear here when they start.'), 18, COLORS.cream, { wrap: W - 100 }));
+    for (const x of list) {
+      const st = eventState(x, effectiveNow(app.save, x));
+      const line = st === 'upcoming'
+        ? T(`${fmtDate(x.startAt)} tarihinde başlar.`, `Starts on ${fmtDate(x.startAt)}.`)
+        : st === 'active'
+          ? T(`Devam ediyor · L${x.unlockLevel} geçilince açılır.`, `Running · unlocks after clearing L${x.unlockLevel}.`)
+          : T('Sona erdi.', 'Ended.');
+      c.add(panel(this, 40, y - 20, W - 80, 130, { fill: 0x3d3447, light: 0x51465d }));
+      c.add(text(this, W / 2, y + 8, L(x.name), 22, '#ffd84a'));
+      c.add(text(this, W / 2, y + 44, line, 15, COLORS.cream, { wrap: W - 120 }));
+      if (st === 'upcoming') c.add(text(this, W / 2, y + 76, T(`Katılım: L${x.unlockLevel} sonrası`, `Entry: after L${x.unlockLevel}`), 14, '#9ef0ff'));
+      y += 150;
+    }
   },
   addSeasonalMenu() {
     const cfg = cfgNow();

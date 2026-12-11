@@ -1,5 +1,21 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.5 Phase 02 — ana menü ve chapter sistemi (geliştirme derlemesi, yayınlanmadı)
+
+- **Yeni ana ekran (SAVAŞ sekmesi):** ortak restoran sahnesi + bölüm renginde tente/tabela, kozmetikli şef, seçili chapter'ın finali,
+  10 chapter bayrağı ve ◀ ▶ ile 12 bölüm, önerilen güç, SAVAŞ butonu + enerji maliyeti (ÜCRETSİZ / tekrar), yarım koşuda DEVAM.
+- **5 sekmeli alt menü:** Mağaza · Ekipman · Savaş · Geliştir · Etkinlik. Hızlı erişim: Ödüller, Görevler, Modlar, Gardırop.
+  Bildirim noktaları yalnız gerçekten alınabilir ödüllerde.
+- **Rütbe ekranı:** 8 rütbe ve 45 gelişim milestone'u; ödüller elle, tek seferlik. Rütbe savaş statı vermez, yalnız enerji kapasitesi.
+- **60 chapter ödülü** (her bölümde 1/3/5/8/10): bahşiş, malzeme, enerji, boss mührü, 7 bölümde kozmetik. İlk zafer bonusundan ayrı kimlik;
+  eski sürümde geçilmiş chapter'lar için alınabilir, her biri bir kez. Sahip olunan kozmetik yerine fiyatın %50'si bahşiş.
+- **Bölüm tamamlama** kutlaması (bir kez) ve sonraki bölümün açıldığı bilgisi.
+- **Enerji ekranı** (enerji kapsülüne dokununca) ve **Etkinlik sekmesi** (etkinlik yoksa dürüst durum ekranı).
+- Kayıt: dataVersion 9, `save.p02` (`chapterRewards`, `celebrated`), idempotent `migrateToP02`.
+  Daha önce bitirilmiş bölümler kutlanmış sayılır.
+- Veri: `src/data/v15/rewards_p02.json`. Kod: `src/systems/Rewards.js`, `src/scenes/HomeMenu.js`.
+- Rapor: `PHASE_02_REPORT.md`.
+
 ## V1.5 Phase 01.1 — Menemen zorluk ve oyun hissi revizyonu (geliştirme derlemesi, yayınlanmadı)
 
 Manuel testte (ilk yenilgi L8, L1–7 geliştirmesiz rahat) dalgalı eğri oluşmadığı görüldü. Yalnız Menemen L1–L10 yeniden dengelendi;
