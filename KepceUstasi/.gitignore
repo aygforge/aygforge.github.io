@@ -3,3 +3,4 @@ artifact-dist/
 dist-eventdebug/
 dist-release/
 dist-standalone/
+release/
