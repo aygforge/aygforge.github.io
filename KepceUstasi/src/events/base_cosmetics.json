@@ -1,0 +1,418 @@
+{
+  "_source": "Recovered from the V1.4.9 VC18 production bundle (base cosmetics, added in V1.4.x). Prices are in tips (shown as gold in the UI).",
+  "items": {
+    "regular_hat_master": {
+      "category": "hat",
+      "rarity": "common",
+      "nameTR": "Usta Şef Şapkası",
+      "nameEN": "Master Chef Hat",
+      "assetKey": "regular_hat_master",
+      "price": 750,
+      "renderLayer": 3,
+      "anchor": "head_top",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    "regular_hat_pirate": {
+      "category": "hat",
+      "rarity": "rare",
+      "nameTR": "Korsan Şapkası",
+      "nameEN": "Pirate Hat",
+      "assetKey": "regular_hat_pirate",
+      "price": 1500,
+      "renderLayer": 3,
+      "anchor": "head_top",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    "regular_hat_sushi": {
+      "category": "hat",
+      "rarity": "common",
+      "nameTR": "Sushi Ustası Bandanası",
+      "nameEN": "Sushi Headband",
+      "assetKey": "regular_hat_sushi",
+      "price": 1000,
+      "renderLayer": 3,
+      "anchor": "head_top",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    "regular_hat_viking": {
+      "category": "hat",
+      "rarity": "rare",
+      "nameTR": "Viking Miğferi",
+      "nameEN": "Viking Helmet",
+      "assetKey": "regular_hat_viking",
+      "price": 2000,
+      "renderLayer": 3,
+      "anchor": "head_top",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    "regular_hat_crown": {
+      "category": "hat",
+      "rarity": "epic",
+      "nameTR": "Mutfak Kralının Tacı",
+      "nameEN": "Kitchen King Crown",
+      "assetKey": "regular_hat_crown",
+      "price": 4000,
+      "renderLayer": 3,
+      "anchor": "head_top",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    "regular_outfit_pirate": {
+      "category": "outfit",
+      "rarity": "epic",
+      "nameTR": "Korsan Şef",
+      "nameEN": "Pirate Chef",
+      "assetKey": "regular_outfit_pirate",
+      "price": 6000,
+      "renderLayer": 1,
+      "anchor": "body",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "regular_outfit_knight": {
+      "category": "outfit",
+      "rarity": "epic",
+      "nameTR": "Şövalye Şef",
+      "nameEN": "Knight Chef",
+      "assetKey": "regular_outfit_knight",
+      "price": 7500,
+      "renderLayer": 1,
+      "anchor": "body",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "regular_outfit_robot": {
+      "category": "outfit",
+      "rarity": "legendary",
+      "nameTR": "Robo Şef 3000",
+      "nameEN": "Robo Chef 3000",
+      "assetKey": "regular_outfit_robot",
+      "price": 12000,
+      "renderLayer": 1,
+      "anchor": "body",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "regular_ladle_wood": {
+      "category": "ladle",
+      "rarity": "common",
+      "nameTR": "Ahşap Kepçe",
+      "nameEN": "Wooden Ladle",
+      "assetKey": "regular_ladle_wood",
+      "price": 1250,
+      "palette": {
+        "handleDark": 5848364,
+        "handle": 11893833,
+        "handleLight": 15054713,
+        "shell": 12094552,
+        "shellEdge": 5585448
+      }
+    },
+    "regular_ladle_gold": {
+      "category": "ladle",
+      "rarity": "epic",
+      "nameTR": "Altın Kepçe",
+      "nameEN": "Golden Ladle",
+      "assetKey": "regular_ladle_gold",
+      "price": 4500,
+      "palette": {
+        "handleDark": 6833677,
+        "handle": 15049511,
+        "handleLight": 16769674,
+        "shell": 16239700,
+        "shellEdge": 10709011
+      }
+    },
+    "regular_ladle_plasma": {
+      "category": "ladle",
+      "rarity": "legendary",
+      "nameTR": "Plazma Kepçesi",
+      "nameEN": "Plasma Ladle",
+      "assetKey": "regular_ladle_plasma",
+      "price": 8000,
+      "palette": {
+        "handleDark": 2370901,
+        "handle": 7818143,
+        "handleLight": 7664383,
+        "shell": 3702447,
+        "shellEdge": 4121837
+      }
+    },
+    "regular_pot_copper": {
+      "category": "cauldron",
+      "rarity": "common",
+      "nameTR": "Bakır Kazan",
+      "nameEN": "Copper Cauldron",
+      "assetKey": "regular_pot_copper",
+      "price": 1500
+    },
+    "regular_pot_witch": {
+      "category": "cauldron",
+      "rarity": "epic",
+      "nameTR": "Cadı Kazanı",
+      "nameEN": "Witch Cauldron",
+      "assetKey": "regular_pot_witch",
+      "price": 5000
+    },
+    "regular_pot_volcano": {
+      "category": "cauldron",
+      "rarity": "legendary",
+      "nameTR": "Volkan Kazanı",
+      "nameEN": "Volcano Cauldron",
+      "assetKey": "regular_pot_volcano",
+      "price": 9000
+    },
+    "regular_kitchen_japan": {
+      "category": "kitchen",
+      "rarity": "rare",
+      "nameTR": "Japon Mutfağı",
+      "nameEN": "Japanese Kitchen",
+      "assetKey": "regular_kitchen_japan",
+      "price": 3500,
+      "fullBackground": true
+    },
+    "regular_kitchen_royal": {
+      "category": "kitchen",
+      "rarity": "epic",
+      "nameTR": "Kraliyet Mutfağı",
+      "nameEN": "Royal Kitchen",
+      "assetKey": "regular_kitchen_royal",
+      "price": 6500,
+      "fullBackground": true
+    },
+    "regular_kitchen_future": {
+      "category": "kitchen",
+      "rarity": "legendary",
+      "nameTR": "Geleceğin Mutfağı",
+      "nameEN": "Future Kitchen",
+      "assetKey": "regular_kitchen_future",
+      "price": 10000,
+      "fullBackground": true
+    },
+    "regular_shot_fire": {
+      "category": "projectile",
+      "rarity": "rare",
+      "nameTR": "Ateş Topu",
+      "nameEN": "Fireball",
+      "assetKey": "regular_shot_fire",
+      "price": 2500
+    },
+    "regular_shot_magic": {
+      "category": "projectile",
+      "rarity": "epic",
+      "nameTR": "Büyü Küresi",
+      "nameEN": "Magic Orb",
+      "assetKey": "regular_shot_magic",
+      "price": 4500
+    },
+    "regular_shot_lightning": {
+      "category": "projectile",
+      "rarity": "legendary",
+      "nameTR": "Şimşek Atışı",
+      "nameEN": "Lightning Shot",
+      "assetKey": "regular_shot_lightning",
+      "price": 7500
+    },
+    "regular_outfit_ninja": {
+      "category": "outfit",
+      "rarity": "rare",
+      "nameTR": "Ninja Şef",
+      "nameEN": "Ninja Chef",
+      "assetKey": "regular_outfit_ninja",
+      "price": 4500,
+      "renderLayer": 1,
+      "anchor": "body",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "regular_outfit_mage": {
+      "category": "outfit",
+      "rarity": "epic",
+      "nameTR": "Büyücü Şef",
+      "nameEN": "Wizard Chef",
+      "assetKey": "regular_outfit_mage",
+      "price": 6500,
+      "renderLayer": 1,
+      "anchor": "body",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "regular_outfit_samurai": {
+      "category": "outfit",
+      "rarity": "epic",
+      "nameTR": "Samuray Şef",
+      "nameEN": "Samurai Chef",
+      "assetKey": "regular_outfit_samurai",
+      "price": 8500,
+      "renderLayer": 1,
+      "anchor": "body",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "regular_outfit_astronaut": {
+      "category": "outfit",
+      "rarity": "legendary",
+      "nameTR": "Astronot Şef",
+      "nameEN": "Astronaut Chef",
+      "assetKey": "regular_outfit_astronaut",
+      "price": 11000,
+      "renderLayer": 1,
+      "anchor": "body",
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "retiredAprons": {
+    "regular_apron_grill": 750,
+    "regular_apron_berry": 1000,
+    "regular_apron_commando": 1500,
+    "regular_apron_flame": 2000,
+    "regular_apron_royal": 3500
+  },
+  "costumeSignatures": {
+    "regular_outfit_pirate": {
+      "key": "regular_signature_pirate",
+      "tr": "Minyatür top güllesi",
+      "en": "Cannonball",
+      "color": 16172139,
+      "shade": 8681099,
+      "spin": false
+    },
+    "regular_outfit_knight": {
+      "key": "regular_signature_knight",
+      "tr": "Dönen kılıç",
+      "en": "Spinning sword",
+      "color": 15070719,
+      "shade": 8297147,
+      "spin": true
+    },
+    "regular_outfit_robot": {
+      "key": "regular_signature_robot",
+      "tr": "Plazma mermisi",
+      "en": "Plasma bolt",
+      "color": 9043967,
+      "shade": 3516909,
+      "spin": false
+    },
+    "regular_outfit_ninja": {
+      "key": "regular_signature_ninja",
+      "tr": "Shuriken",
+      "en": "Shuriken",
+      "color": 14477811,
+      "shade": 6782364,
+      "spin": true
+    },
+    "regular_outfit_mage": {
+      "key": "regular_signature_mage",
+      "tr": "Mor büyü küresi",
+      "en": "Arcane orb",
+      "color": 16040191,
+      "shade": 10244589,
+      "spin": false
+    },
+    "regular_outfit_samurai": {
+      "key": "regular_signature_samurai",
+      "tr": "Hilal enerjisi",
+      "en": "Crescent slash",
+      "color": 16773296,
+      "shade": 16751173,
+      "spin": false
+    },
+    "regular_outfit_astronaut": {
+      "key": "regular_signature_astronaut",
+      "tr": "Minyatür meteor",
+      "en": "Mini meteor",
+      "color": 16769696,
+      "shade": 15623735,
+      "spin": false
+    }
+  }
+}

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: all five placements configured
+ok 1 - all five placements configured
+  ---
+  duration_ms: 0.874337
+  type: 'test'
+  ...
+# Subtest: no plugin/web: no reward
+ok 2 - no plugin/web: no reward
+  ---
+  duration_ms: 0.238069
+  type: 'test'
+  ...
+# Subtest: consent blocked: no ad request
+ok 3 - consent blocked: no ad request
+  ---
+  duration_ms: 0.302526
+  type: 'test'
+  ...
+# Subtest: valid callback only, replay denied, existing tip bonus preserved
+ok 4 - valid callback only, replay denied, existing tip bonus preserved
+  ---
+  duration_ms: 0.375305
+  type: 'test'
+  ...
+# Subtest: cancelled and missing reward callback never grant
+ok 5 - cancelled and missing reward callback never grant
+  ---
+  duration_ms: 0.27222
+  type: 'test'
+  ...
+# Subtest: concurrent requests and unknown kind blocked
+ok 6 - concurrent requests and unknown kind blocked
+  ---
+  duration_ms: 0.224227
+  type: 'test'
+  ...
+# Subtest: interstitial shown vs failed, no reward
+ok 7 - interstitial shown vs failed, no reward
+  ---
+  duration_ms: 0.74985
+  type: 'test'
+  ...
+# Subtest: privacy options and re-init
+ok 8 - privacy options and re-init
+  ---
+  duration_ms: 1.105756
+  type: 'test'
+  ...
+# Subtest: existing pacing: first two runs ad-free, five minute interval
+ok 9 - existing pacing: first two runs ad-free, five minute interval
+  ---
+  duration_ms: 0.407994
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.488916

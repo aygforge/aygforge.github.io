@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "eventId": "winter_fest_2027",
+  "campaign": "Ayg Forge Winter Fest 2027",
+  "enabled": false,
+  "startAt": "2026-12-24T00:00:00+03:00",
+  "endAt": "2027-01-08T00:00:00+03:00",
+  "shopCloseAt": "2027-01-08T00:00:00+03:00",
+  "dailyResetUtcOffsetMinutes": 180,
+  "unlockLevel": 30,
+  "energyCost": 5,
+  "currencyId": "winter_snowflake_2027",
+  "name": { "tr": "Yılbaşı Mutfağı 2027", "en": "Holiday Kitchen 2027" },
+  "story": {
+    "tr": "Şef yılbaşı ziyafetini hazırlarken malzemeler ayaklandı! Kurabiyeler, şeker kamışları, çikolatalar ve yılbaşı şapkalı sebzeler mutfağı ele geçirdi. Gece yarısından önce mutfağı kurtar!",
+    "en": "While the chef prepared the holiday feast, the ingredients rebelled! Cookies, candy canes, chocolates and veggies in party hats took over the kitchen. Save it before midnight!"
+  },
+  "currency": { "name": { "tr": "Kar Tanesi", "en": "Snowflake" }, "icon": "winter_ui_snowflake", "purchasable": false },
+  "rewards": {
+    "normalLevelWin": 5,
+    "eventFirstWin": 25,
+    "eventReplayWin": 10,
+    "dailyQuest": 30,
+    "bossFirstWinBonus": { "5": 50, "10": 100 },
+    "giftSnowflakePerOpen": 1,
+    "giftSnowflakeMaxPerRun": 3,
+    "firstQuestCosmetic": "winter_2027_chef_hat",
+    "finalReward": "winter_2027_legendary_chef_set",
+    "finalLevel": 10
+  },
+  "standardPower": { "upgradeLevel": 3, "equipment": "common", "note": "Every player enters event levels with the same permanent power (all upgrades Lv3, common gear, no enhancement). Run skills, ladle physics and cosmetics stay." },
+  "bellRate": 0.35,
+  "bellsForSnowstorm": 3,
+  "santa": { "enemyId": "winter_secret_santa_potato", "chancePerOpportunity": 0.05, "pityMax": 30, "spawnWave": 2, "reward": "winter_2027_golden_potato_hat" },
+  "recipeLabels": {
+    "cookie": { "tr": "Kurabiye", "en": "Cookie" },
+    "candy": { "tr": "Şeker", "en": "Candy" },
+    "chocolate": { "tr": "Çikolata", "en": "Chocolate" },
+    "gift": { "tr": "Hediye", "en": "Gift" },
+    "ice": { "tr": "Buz", "en": "Ice" }
+  },
+  "enemies": {
+    "winter_gingerbread": { "name": { "tr": "Asi Kurabiye", "en": "Rebel Gingerbread" }, "hp": 4, "move": [1, 2], "recipe": "cookie", "contact": 1, "asset": "winter_enemy_gingerbread" },
+    "winter_candy_cane": { "name": { "tr": "Şeker Kamışı", "en": "Candy Cane" }, "hp": 6, "move": "telegraph3", "telegraph": true, "recipe": "candy", "contact": 1, "asset": "winter_enemy_candy_cane" },
+    "winter_chocolate": { "name": { "tr": "Çikolata Canavarı", "en": "Chocolate Monster" }, "hp": 9, "move": "one", "recipe": "chocolate", "contact": 1, "split": { "count": 2, "hp": 3 }, "asset": "winter_enemy_chocolate" },
+    "winter_chocolate_mini": { "name": { "tr": "Küçük Çikolata", "en": "Little Chocolate" }, "hp": 3, "move": "one", "recipe": null, "contact": 1, "splitChild": true, "asset": "winter_enemy_chocolate_mini" },
+    "winter_gift_mimic": { "name": { "tr": "Sürpriz Kutusu", "en": "Surprise Box" }, "hp": 8, "move": "odd", "recipe": "gift", "contact": 1, "gift": { "spawn": "winter_gingerbread" }, "asset": "winter_enemy_gift_mimic" },
+    "winter_ice_cube": { "name": { "tr": "Buz Küpü", "en": "Ice Cube" }, "hp": 6, "shield": 3, "iceShield": true, "move": "odd", "recipe": "ice", "contact": 1, "asset": "winter_enemy_ice_cube" },
+    "winter_secret_santa_potato": { "name": { "tr": "Noel Patatesi", "en": "Santa Potato" }, "hp": 8, "move": "one", "recipe": null, "contact": 1, "secret": true, "asset": "winter_enemy_santa_potato" }
+  },
+  "bosses": {
+    "winter_gingerbread_king": {
+      "name": { "tr": "Kurabiye Kralı", "en": "Gingerbread King" }, "hp": 70, "shield": 2, "contact": 2, "asset": "winter_boss_gingerbread_king",
+      "phases": [
+        { "at": 0.75, "kind": "summon", "type": "winter_gingerbread", "count": 2, "label": { "tr": "Kurabiye ordusunu çağırdı!", "en": "Summoned his cookie army!" } },
+        { "at": 0.5, "kind": "shield", "amount": 3, "label": { "tr": "Şeker kaplaması: +3 kalkan", "en": "Sugar glaze: +3 shield" } },
+        { "at": 0.35, "kind": "speed", "label": { "tr": "Kurabiye Kralı hızlandı!", "en": "The Gingerbread King speeds up!" } }
+      ]
+    },
+    "winter_feast_monster": {
+      "name": { "tr": "Yılbaşı Ziyafeti Canavarı", "en": "Holiday Feast Monster" }, "hp": 130, "shield": 3, "contact": 2, "asset": "winter_boss_feast_monster",
+      "phases": [
+        { "at": 0.9, "kind": "summon", "types": ["winter_gingerbread", "winter_candy_cane"], "label": { "tr": "1. Aşama: ziyafet misafirleri!", "en": "Phase 1: feast guests arrive!" } },
+        { "at": 0.66, "kind": "shield", "amount": 5, "label": { "tr": "2. Aşama: buz kalkanı +5", "en": "Phase 2: ice shield +5" } },
+        { "at": 0.66, "kind": "summon", "type": "winter_gift_mimic", "count": 1, "label": { "tr": "Bir sürpriz kutusu fırlattı!", "en": "It tossed a surprise box!" } },
+        { "at": 0.33, "kind": "enrage", "contactBonus": 1, "label": { "tr": "3. Aşama: ÖFKE! Daha hızlı, daha sert", "en": "Phase 3: RAGE! Faster and harder" } }
+      ]
+    }
+  },
+  "normalHats": {
+    "default": { "asset": "winter_acc_hat_red", "x": 0, "y": 0, "scale": 1 },
+    "pepper": { "asset": "winter_acc_hat_green", "x": 1, "y": 0, "scale": 0.9 },
+    "egg": { "asset": "winter_acc_hat_green", "x": 0, "y": 0, "scale": 0.9 },
+    "salt": { "asset": "winter_acc_hat_green", "x": 0, "y": 0, "scale": 0.85 },
+    "potato": { "asset": "winter_acc_hat_red", "x": 1, "y": 0, "scale": 1 },
+    "armored_potato": { "asset": "winter_acc_hat_red", "x": 0, "y": 0, "scale": 1 },
+    "onion": { "asset": "winter_acc_hat_red", "x": 0, "y": 0, "scale": 0.95 },
+    "mushroom": { "asset": "winter_acc_hat_red", "x": 0, "y": 0, "scale": 0.95 },
+    "mushroom_guard": { "asset": "winter_acc_hat_green", "x": 0, "y": 0, "scale": 0.95 }
+  },
+  "bossAccessories": {
+    "default": { "asset": "winter_acc_boss_scarf", "x": 0, "y": 6, "scale": 1.4, "anchor": "center" },
+    "giant_tomato": { "asset": "winter_acc_giant_tomato", "x": 0, "y": -1, "scale": 1.6, "anchor": "top" },
+    "potato_king": { "asset": "winter_acc_potato_king", "x": 0, "y": -3, "scale": 1.3, "anchor": "top", "note": "sits on top of the crown" }
+  },
+  "levels": [
+    { "n": 1, "name": { "tr": "Yılbaşı Hazırlıkları", "en": "Holiday Prep" }, "hpScale": 1.3, "waves": [{ "tomato": 2 }, { "tomato": 2, "pepper": 1 }, { "tomato": 1, "pepper": 1, "egg": 1 }], "recipe": { "tomato": 3, "pepper": 1 }, "final": { "type": "elite", "base": "tomato", "name": { "tr": "Şapkalı Domates", "en": "Party Tomato" }, "hp": 16, "shield": 0 } },
+    { "n": 2, "name": { "tr": "Kurabiye İsyanı", "en": "Cookie Rebellion" }, "hpScale": 1.35, "waves": [{ "winter_gingerbread": 2 }, { "winter_gingerbread": 2, "tomato": 1 }, { "winter_gingerbread": 3, "pepper": 1 }, { "winter_gingerbread": 4 }], "recipe": { "cookie": 6 }, "final": { "type": "elite", "base": "winter_gingerbread", "name": { "tr": "Kurabiye Çavuşu", "en": "Cookie Sergeant" }, "hp": 18, "shield": 0 } },
+    { "n": 3, "name": { "tr": "Şeker Yağmuru", "en": "Candy Rain" }, "hpScale": 1.4, "waves": [{ "winter_candy_cane": 1, "tomato": 1 }, { "winter_candy_cane": 2, "winter_gingerbread": 1 }, { "winter_candy_cane": 2, "pepper": 1 }, { "winter_candy_cane": 2, "winter_gingerbread": 2 }], "recipe": { "candy": 5, "cookie": 2 }, "final": { "type": "elite", "base": "winter_candy_cane", "name": { "tr": "Şeker Şövalyesi", "en": "Candy Knight" }, "hp": 20, "shield": 1 } },
+    { "n": 4, "name": { "tr": "Donmuş Mutfak", "en": "Frozen Kitchen" }, "hpScale": 1.45, "waves": [{ "winter_ice_cube": 1, "tomato": 1 }, { "winter_ice_cube": 2, "winter_gingerbread": 1 }, { "winter_ice_cube": 1, "winter_candy_cane": 1, "egg": 1 }, { "winter_ice_cube": 2, "winter_gingerbread": 2 }], "recipe": { "ice": 4, "cookie": 2 }, "final": { "type": "elite", "base": "winter_ice_cube", "name": { "tr": "Buzdağı", "en": "Iceberg" }, "hp": 18, "shield": 4 } },
+    { "n": 5, "name": { "tr": "Kurabiye Kralı", "en": "Gingerbread King" }, "hpScale": 1.5, "waves": [{ "winter_gingerbread": 3 }, { "winter_gingerbread": 2, "winter_candy_cane": 1 }, { "winter_ice_cube": 1, "winter_gingerbread": 2 }, { "winter_gingerbread": 3, "winter_candy_cane": 1 }, { "winter_gingerbread": 2, "winter_ice_cube": 1, "tomato": 1 }], "recipe": { "cookie": 8, "candy": 2 }, "final": { "type": "boss", "id": "winter_gingerbread_king" } },
+    { "n": 6, "name": { "tr": "Çikolata Felaketi", "en": "Chocolate Chaos" }, "hpScale": 1.55, "waves": [{ "winter_chocolate": 1, "tomato": 1 }, { "winter_chocolate": 2 }, { "winter_chocolate": 1, "winter_gingerbread": 2 }, { "winter_chocolate": 2, "winter_candy_cane": 1 }], "recipe": { "chocolate": 5, "cookie": 2 }, "final": { "type": "elite", "base": "winter_chocolate", "name": { "tr": "Çikolata Devi", "en": "Chocolate Giant" }, "hp": 26, "shield": 0 } },
+    { "n": 7, "name": { "tr": "Hediye Kutusu Kaosu", "en": "Gift Box Chaos" }, "hpScale": 1.6, "waves": [{ "winter_gift_mimic": 1, "tomato": 1 }, { "winter_gift_mimic": 1, "winter_gingerbread": 2 }, { "winter_gift_mimic": 2, "winter_candy_cane": 1 }, { "winter_gift_mimic": 1, "winter_chocolate": 1, "winter_ice_cube": 1 }], "recipe": { "gift": 4, "cookie": 2 }, "final": { "type": "elite", "base": "winter_gift_mimic", "name": { "tr": "Dev Hediye", "en": "Giant Present" }, "hp": 24, "shield": 2 } },
+    { "n": 8, "name": { "tr": "Gece Yarısı Telaşı", "en": "Midnight Rush" }, "hpScale": 1.6, "spawn": "near", "waves": [{ "winter_gingerbread": 3, "winter_candy_cane": 1 }, { "winter_gingerbread": 4, "pepper": 1 }, { "winter_candy_cane": 3, "winter_gingerbread": 2 }, { "winter_gingerbread": 4, "winter_candy_cane": 2 }, { "winter_gingerbread": 3, "winter_ice_cube": 1, "winter_candy_cane": 2 }], "recipe": { "cookie": 10, "candy": 4 }, "final": { "type": "dual", "list": [{ "base": "winter_gingerbread", "name": { "tr": "Gece Kurabiyesi", "en": "Midnight Cookie" }, "hp": 18, "shield": 0 }, { "base": "winter_candy_cane", "name": { "tr": "Gece Şekeri", "en": "Midnight Candy" }, "hp": 18, "shield": 0 }] } },
+    { "n": 9, "name": { "tr": "Son Ziyafet", "en": "The Last Feast" }, "hpScale": 1.65, "spawn": "staggered", "waves": [{ "winter_chocolate": 1, "winter_gingerbread": 2 }, { "winter_ice_cube": 1, "winter_candy_cane": 2 }, { "winter_gift_mimic": 1, "winter_chocolate": 1, "tomato": 1 }, { "winter_ice_cube": 2, "winter_gingerbread": 2 }, { "winter_chocolate": 1, "winter_gift_mimic": 1, "winter_candy_cane": 2 }], "recipe": { "chocolate": 3, "ice": 3, "candy": 4 }, "final": { "type": "dual", "list": [{ "base": "winter_chocolate", "name": { "tr": "Ziyafet Çikolatası", "en": "Feast Chocolate" }, "hp": 22, "shield": 0 }, { "base": "winter_ice_cube", "name": { "tr": "Ziyafet Buzu", "en": "Feast Ice" }, "hp": 18, "shield": 4 }] } },
+    { "n": 10, "name": { "tr": "Yılbaşını Kurtar!", "en": "Save the Holidays!" }, "hpScale": 1.7, "waves": [{ "winter_gingerbread": 3, "winter_candy_cane": 1 }, { "winter_chocolate": 1, "winter_ice_cube": 1, "tomato": 1 }, { "winter_gift_mimic": 1, "winter_gingerbread": 2, "winter_candy_cane": 1 }, { "winter_chocolate": 2, "winter_ice_cube": 1 }, { "winter_candy_cane": 2, "winter_gift_mimic": 1, "winter_gingerbread": 2 }, { "winter_chocolate": 1, "winter_ice_cube": 2, "winter_gingerbread": 2 }], "recipe": { "cookie": 8, "chocolate": 4, "ice": 3 }, "final": { "type": "boss", "id": "winter_feast_monster" } }
+  ],
+  "shopItems": [
+    { "id": "winter_2027_apron", "price": 75 },
+    { "id": "winter_2027_candy_ladle", "price": 125 },
+    { "id": "winter_2027_ice_cauldron", "price": 150 },
+    { "id": "winter_2027_snow_projectile", "price": 100 },
+    { "id": "winter_2027_kitchen", "price": 200 }
+  ],
+  "dailyQuests": {
+    "perDay": 3,
+    "catchUpMaxBacklog": 3,
+    "pool": [
+      { "id": "service", "metric": "eventWins", "target": 3, "minEventLevel": 1, "name": { "tr": "Yılbaşı Servisi: 3 etkinlik leveli tamamla", "en": "Holiday Service: clear 3 event levels" } },
+      { "id": "cookie_hunter", "metric": "kill_winter_gingerbread", "target": 10, "minEventLevel": 2, "name": { "tr": "Kurabiye Avcısı: 10 Asi Kurabiye yen", "en": "Cookie Hunter: defeat 10 Rebel Gingerbread" } },
+      { "id": "bell_collector", "metric": "bells", "target": 5, "minEventLevel": 1, "name": { "tr": "Çan Koleksiyoncusu: 5 Altın Çan yakala", "en": "Bell Collector: catch 5 Golden Bells" } },
+      { "id": "ice_cold", "metric": "snowstorms", "target": 2, "minEventLevel": 2, "name": { "tr": "Buz Gibi: 2 kez Kar Fırtınası kullan", "en": "Ice Cold: use Snowstorm 2 times" } },
+      { "id": "flawless", "metric": "flawlessEventWins", "target": 1, "minEventLevel": 1, "name": { "tr": "Kusursuz Şef: hasar almadan bir etkinlik leveli tamamla", "en": "Flawless Chef: clear an event level without losing HP" } },
+      { "id": "festive", "metric": "hattedKills", "target": 20, "minEventLevel": 1, "name": { "tr": "Şenlik Vakti: 20 yılbaşı şapkalı düşman yen", "en": "Party Time: defeat 20 enemies wearing party hats" } }
+    ]
+  },
+  "visualTheme": {
+    "menuSnow": true, "menuOverlay": "winter_bg_menu_overlay", "kitchenOverlay": "winter_bg_kitchen_lights",
+    "decorations": ["winter_deco_tree", "winter_deco_gifts"], "killEffect": "winter_fx_snowflake", "confetti": "winter_fx_confetti",
+    "music": "winter_audio_music", "eventButton": "winter_ui_event_button", "logo": "winter_ui_logo"
+  },
+  "assetManifest": "assets/events/winter_fest_2027/winter_fest_2027_assets.json"
+}
