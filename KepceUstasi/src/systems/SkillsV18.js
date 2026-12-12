@@ -1,0 +1,251 @@
+// SkillsV18 — V1.8 savaş içi yetenekleri ve yıldız ekonomisi (V1.8-A çekirdeği).
+//  - Savaş içi para birimleri: run.yellowStars / run.redStars. 0'dan başlar, yalnız tencereden FİZİKSEL olarak
+//    yakalanan yıldızlarla artar, dalgalar arasında korunur, savaşta harcanır, savaş bitince yok olur.
+//    Kalıcı para (bahşiş, elmas, premium) ya da bölüm yıldızlarıyla hiçbir bağı yoktur.
+//  - Yetenek seviyesi: run.skills[id] = { lv: 0..3, sp: false }. Sıra L1 → L2 → L3 → Özel (atlama yok).
+//  - Fiyat: L1 ücretsiz, L2 1 sarı, L3 3 sarı, Özel 1 kırmızı (V18.prices).
+//  - Satın alma atomiktir: teklif kimliği (offer.seq) + teklif kapanışı aynı çağrıda; çift dokunma, eski teklif,
+//    sahne değişimi ya da yeniden açılış ikinci kez satın alamaz.
+//  - Teklif üreteci kendi seeded akışını (run.skillRng) kullanır: kayıt/yükleme sonrası aynı sonuç.
+import { V18 } from '../data/v18/balance_v18.js';
+import { AB18_BY_ID, AB18_ACTIVE } from '../data/v18/abilities_v18.js';
+import { LADLE } from '../data/content.js';
+import { ladleWidthBonus } from './Equipment.js';
+import { Rng } from '../core/rng.js';
+import { q, add, sub, mul } from '../core/fixed.js';
+
+// ---------------------------------------------------------------- state
+export function initV18(run, seed = run.seed || 1) {
+  run.v18 = 1;
+  if (run.yellowStars == null) run.yellowStars = 0;
+  if (run.redStars == null) run.redStars = 0;
+  if (!run.skills || typeof run.skills !== 'object') run.skills = {};
+  if (!run.skillRng) run.skillRng = ((seed ^ 0x5bd1e995) >>> 0) || 7;
+  if (!Array.isArray(run.purchases)) run.purchases = [];
+  if (!Array.isArray(run.bonusIds)) run.bonusIds = []; // last collected bonus ball ids (double-reward guard)
+  if (run.baseMaxHp == null) run.baseMaxHp = run.chef?.maxHp ?? 5;
+  run.stats ||= {};
+  for (const k of ['yellowEarned', 'redEarned', 'yellowSpent', 'redSpent', 'healPickups', 'healPickupHp', 'converted', 'copies', 'bombs']) run.stats[k] ??= 0;
+  return run;
+}
+
+export const skillLv = (run, id) => run.skills?.[id]?.lv || 0;
+export const hasSpecial = (run, id) => !!run.skills?.[id]?.sp;
+const levelVal = (run, id) => {
+  const l = skillLv(run, id);
+  return l ? AB18_BY_ID[id].levels[l - 1] : null;
+};
+
+// next buyable tier of an ability, or null when fully upgraded (L3 + special)
+export function nextTier(run, id) {
+  const a = AB18_BY_ID[id];
+  if (!a?.active) return null;
+  const l = skillLv(run, id);
+  if (l < 3) return l + 1;
+  return hasSpecial(run, id) ? null : 'special';
+}
+export const priceOf = (tier) => V18.prices[tier] || null;
+export function canAfford(run, tier) {
+  const p = priceOf(tier);
+  return !!p && run.yellowStars >= p.yellow && run.redStars >= p.red;
+}
+
+// ---------------------------------------------------------------- derived combat values
+export function attackPct(run) {
+  return (levelVal(run, 'attack_damage') || 0) + (levelVal(run, 'power_duo')?.dmg || 0);
+}
+export function maxHpPct(run) {
+  return (levelVal(run, 'health_boost') || 0) + (levelVal(run, 'power_duo')?.hp || 0);
+}
+export function clawPct(run) {
+  return levelVal(run, 'claw_size') || 0;
+}
+// Attack multiplier for every attack damage (shots, explosions, special AoE)
+export function attackMult(run) {
+  let m = 1 + attackPct(run);
+  if (hasSpecial(run, 'health_boost')) {
+    const s = AB18_BY_ID.health_boost.special;
+    if (run.chef.hp < run.chef.maxHp * s.hpBelow) m *= s.dmgMult;
+  }
+  return m;
+}
+
+// Max HP from the battle's base max HP; ONLY the newly added max HP is added to the current HP (no full heal).
+export function recomputeMaxHp(run) {
+  const target = q(run.baseMaxHp * (1 + maxHpPct(run)));
+  const delta = sub(target, run.chef.maxHp);
+  run.chef.maxHp = target;
+  if (delta > 0) run.chef.hp = add(run.chef.hp, delta);
+  if (run.chef.hp > run.chef.maxHp) run.chef.hp = run.chef.maxHp;
+  return delta;
+}
+
+// Battle heal limit. Mode rule healMult (Son Nefes) keeps its V1.5 meaning: a share of the classic 12-point cap.
+export function healLimit(run) {
+  return run.rules?.healMult ? Math.floor(V18.limits.modeHealBase * run.rules.healMult) : V18.limits.healPerBattle;
+}
+
+// One limited heal path (health pickup, future lifesteal…). 2-decimal precise, never above max HP.
+export function healChef(run, amount, source = null) {
+  const room = Math.max(0, sub(healLimit(run), run.healed || 0));
+  const gain = Math.max(0, Math.min(q(amount), room, sub(run.chef.maxHp, run.chef.hp)));
+  if (gain <= 0) return 0;
+  run.chef.hp = add(run.chef.hp, gain);
+  run.healed = add(run.healed || 0, gain);
+  run.stats.heals = add(run.stats.heals || 0, gain);
+  if (source) {
+    run.stats.procs ||= {};
+    run.stats.procs[source] = (run.stats.procs[source] || 0) + 1;
+  }
+  return gain;
+}
+
+// Ladle parameters: permanent width/capacity/equipment + Geniş Kepçe (a REAL collider radius change).
+export function ladleParams(run) {
+  const claw = clawPct(run);
+  return {
+    radius: +(LADLE.radius * run.perm.width * (1 + ladleWidthBonus(run.perm.equip)) * (1 + claw)).toFixed(3),
+    capacity: Math.max(run.rules?.capDelta ? run.rules.capMin ?? 2 : 0, run.perm.capacity + (run.rules?.capDelta || 0)),
+    period: LADLE.swingPeriod,
+    rimLift: LADLE.rimBase,
+  };
+}
+
+// ---------------------------------------------------------------- seeded stream
+function withRng(run, fn) {
+  const r = new Rng(1);
+  r.state = run.skillRng >>> 0 || 7;
+  const out = fn(r);
+  run.skillRng = r.state;
+  return out;
+}
+export const skillRoll = (run) => withRng(run, (r) => r.next());
+
+// ---------------------------------------------------------------- offers
+// Up to 3 DISTINCT abilities, each with its next tier. Specials only after L3. Fully upgraded abilities never
+// return. A free (L1) card is guaranteed when one exists. `avoid` = ids of the replaced offer (reroll).
+export function makeOffer18(run, { avoid = [] } = {}) {
+  const pool = AB18_ACTIVE.filter((id) => nextTier(run, id) != null);
+  if (!pool.length) return [];
+  const n = Math.min(V18.cards.offerSize, pool.length);
+  return withRng(run, (r) => {
+    let order = r.shuffle(pool);
+    // reroll: prefer abilities that were not just shown (when enough remain)
+    if (avoid.length && pool.filter((id) => !avoid.includes(id)).length >= n) order = order.filter((id) => !avoid.includes(id)).concat(order.filter((id) => avoid.includes(id)));
+    let pick = order.slice(0, n);
+    const free = order.find((id) => nextTier(run, id) === 1);
+    if (free && !pick.some((id) => nextTier(run, id) === 1)) pick[pick.length - 1] = free;
+    pick = [...new Set(pick)];
+    return pick.map((id) => {
+      const tier = nextTier(run, id);
+      return { id, tier, price: { ...priceOf(tier) } };
+    });
+  });
+}
+
+export function openOffer(run, kind, extra = {}) {
+  const cards = makeOffer18(run, { avoid: extra.avoid || [] });
+  if (!cards.length) return null;
+  run.offerSeq = (run.offerSeq || 0) + 1;
+  run.offer = { seq: run.offerSeq, kind, cards, closed: false, wave: run.wave, ...(extra.preview ? { preview: extra.preview } : {}) };
+  return run.offer;
+}
+
+// Card state for the UI (affordability is always computed from the current stars)
+export function offerView(run) {
+  const o = run.offer;
+  if (!o) return null;
+  return {
+    seq: o.seq,
+    kind: o.kind,
+    preview: o.preview || null,
+    cards: o.cards.map((c) => ({ ...c, affordable: canAfford(run, c.tier), valid: nextTier(run, c.id) === c.tier })),
+    anyAffordable: o.cards.some((c) => canAfford(run, c.tier) && nextTier(run, c.id) === c.tier),
+  };
+}
+
+// Atomic purchase. Returns { ok, reason?, id, tier }.
+export function buyCard(run, seq, id) {
+  const o = run.offer;
+  if (!o || o.closed) return { ok: false, reason: 'no_offer' };
+  if (seq == null || seq !== o.seq) return { ok: false, reason: 'stale' };
+  const card = o.cards.find((c) => c.id === id);
+  if (!card) return { ok: false, reason: 'not_offered' };
+  if (nextTier(run, id) !== card.tier) return { ok: false, reason: 'tier' }; // order L1 → L2 → L3 → Special
+  if (card.tier === 'special' && skillLv(run, id) < 3) return { ok: false, reason: 'tier' };
+  const p = priceOf(card.tier);
+  if (run.yellowStars < p.yellow || run.redStars < p.red) return { ok: false, reason: 'funds' };
+  // ---- commit (single synchronous step)
+  o.closed = true;
+  run.yellowStars -= p.yellow;
+  run.redStars -= p.red;
+  run.stats.yellowSpent += p.yellow;
+  run.stats.redSpent += p.red;
+  const s = (run.skills[id] ||= { lv: 0, sp: false });
+  if (card.tier === 'special') s.sp = true;
+  else s.lv = card.tier;
+  run.purchases.push({ seq: o.seq, id, tier: card.tier, yellow: p.yellow, red: p.red, wave: run.wave });
+  if (id === 'health_boost' || id === 'power_duo') recomputeMaxHp(run);
+  return { ok: true, id, tier: card.tier };
+}
+
+// Keep the stars and close the offer without buying.
+export function skipOffer(run, seq) {
+  const o = run.offer;
+  if (!o || o.closed || seq !== o.seq) return false;
+  o.closed = true;
+  return true;
+}
+
+// ---- "Get All" infrastructure (NOT an active feature in V1.8-A: V18.cards.getAll.enabled = false)
+export function getAllAvailable(run) {
+  return !!V18.cards.getAll.enabled && !!run.offer && !run.offer.closed;
+}
+
+// ---------------------------------------------------------------- catch processing
+// Physical bonus objects + ammo transforms for one catch. `caught` = [{ id, type }]. Returns a summary.
+// Bonus objects are counted/healed here and NEVER enter the ammo queue. Every ball id is rewarded once.
+export function collectCatch(run, caught) {
+  const out = { yellow: 0, red: 0, heal: 0, healItems: 0, converted: [], copies: [], ammo: [] };
+  const seen = run.bonusIds;
+  for (const b of caught) {
+    const t = b.type;
+    if (t === 'yellow_star' || t === 'red_star' || t === 'health_pickup') {
+      if (seen.includes(b.id)) continue; // never reward twice
+      seen.push(b.id);
+      if (seen.length > 64) seen.shift();
+      if (t === 'yellow_star') {
+        run.yellowStars++;
+        run.stats.yellowEarned++;
+        out.yellow++;
+      } else if (t === 'red_star') {
+        run.redStars++;
+        run.stats.redEarned++;
+        out.red++;
+      } else {
+        const gain = healChef(run, mul(run.chef.maxHp, V18.bonus.health_pickup.healPct), 'health_pickup');
+        run.stats.healPickups++;
+        run.stats.healPickupHp = add(run.stats.healPickupHp, gain);
+        out.heal = add(out.heal, gain);
+        out.healItems++;
+      }
+      continue;
+    }
+    if (t === 'bell') continue; // seasonal Golden Bell: counted by the controller
+    let oil = t;
+    // Geniş Kepçe Özel: a caught normal oil may turn into Explosive / Frost oil (seeded)
+    if (oil === 'normal' && hasSpecial(run, 'claw_size') && skillRoll(run) < AB18_BY_ID.claw_size.special.convertChance) {
+      oil = skillRoll(run) < 0.5 ? 'bomb' : 'cold';
+      out.converted.push({ id: b.id, to: oil });
+      run.stats.converted++;
+    }
+    out.ammo.push({ oil, ballId: b.id });
+    // Çifte Güç Özel: caught Large / Explosive / Frost oil gets ONE extra copy (a copy never copies)
+    if (hasSpecial(run, 'power_duo') && (oil === 'big' || oil === 'bomb' || oil === 'cold')) {
+      out.ammo.push({ oil, ballId: null, copy: true });
+      out.copies.push({ id: b.id, oil });
+      run.stats.copies++;
+    }
+  }
+  return out;
+}

@@ -1,4 +1,5 @@
 // MenuScene — minimal restoran ana ekranı: OYNA (sıradaki level), LEVEL SEÇ, GELİŞTİR, MAĞAZA, AYARLAR, enerji.
+import { retireLegacyRun } from '../systems/V18Migration.js';
 import Phaser from 'phaser';
 import { app } from '../game/AppState.js';
 import { CHAPTERS, UPGRADES, RECIPE_LABELS, MAX_UPGRADE_LEVEL, ENEMIES } from '../data/content.js';
@@ -71,6 +72,14 @@ export class MenuScene extends Phaser.Scene {
     this.refreshEnergy();
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.refreshEnergy() });
 
+    // ---- V1.8-A: a half battle saved by V1.7 (old ability system) is closed safely, entry energy given back once
+    const retired = retireLegacyRun(app.save, findChapter);
+    if (retired) {
+      app.persist();
+      app.notice = LM_EN
+        ? `V1.8 update: your unfinished battle was closed safely${retired.refund ? ` and ${retired.refund} energy returned` : ''}. All progress is kept.`
+        : `V1.8 güncellemesi: yarım kalan savaş güvenle kapatıldı${retired.refund ? `, ${retired.refund} enerji iade edildi` : ''}. Bütün ilerlemen korundu.`;
+    }
     // ---- half-run check (the battle tab shows CONTINUE for it)
     let run = app.save.activeRun;
     // V1.0: a half-run whose encounter no longer exists is closed safely and its entry energy is refunded (never silent loss)

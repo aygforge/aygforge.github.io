@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { v18Auto } from './v18-auto.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -35,6 +36,7 @@ const clickLabel = (p, label) => p.evaluate((label) => {
 
 for (const lang of ['tr', 'en']) {
   const p = await b.newPage({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1, locale: lang === 'en' ? 'en-US' : 'tr-TR' });
+  await v18Auto(p);
   const errs = [];
   p.on('pageerror', (e) => errs.push(String(e)));
   p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
@@ -94,6 +96,7 @@ for (const lang of ['tr', 'en']) {
 // migration of the V1.4.9 save sample in the real game (build:test uses the production save key)
 {
   const p = await b.newPage({ viewport: { width: 360, height: 640 }, locale: 'tr-TR' });
+  await v18Auto(p);
   const errs = [];
   p.on('pageerror', (e) => errs.push(String(e)));
   await p.addInitScript((env) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('kepceUstasi.save.v1', env); sessionStorage.setItem('seeded', '1'); } }, FX.envelope);

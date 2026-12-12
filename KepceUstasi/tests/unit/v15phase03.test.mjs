@@ -221,7 +221,7 @@ test('P03 period end: completed-unclaimed quests + earned activity delivered onc
 test('P03 battle events feed counters; unsaved purchase rollback takes back its count', () => {
   const s = defaultSave();
   upTo(s, 2);
-  const run = { runId: 'x1', stats: { kills: 7, killsByType: { egg: 1 }, catches: [2, 3], normalShots: 5, completedWaves: 4, hpLost: 0, crits: 2 }, abilities: { wide_ladle: 3, pot_shuffle: 1, heavy_oil: 1 } };
+  const run = { runId: 'x1', stats: { kills: 7, killsByType: { egg: 1 }, catches: [2, 3], normalShots: 5, completedWaves: 4, hpLost: 0, crits: 2 }, skills: { claw_size: { lv: 3 }, attack_damage: { lv: 2 } }, purchases: [1, 2, 3, 4, 5].map((i) => ({ seq: i })) }; // V1.8-A cards
   trackRun(s, stageByLevel(3), run, { victory: true, stars: 3, mode: 'campaign', tipsEarned: 50 }, T0);
   for (const [m, n] of Object.entries({ battles: 1, wins: 1, kills: 7, oilCaught: 5, oilShots: 5, cards: 5, skillMax: 1, waves: 4, flawless: 1, threeStars: 1, campaignWins: 1, tipsEarned: 50, crits: 2 })) assert.equal(lifeCount(s, m), n, m);
   trackRun(s, stageByLevel(3), { ...run, runId: 'x2' }, { victory: false, abandoned: true }, T0);

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { v18Auto } from './v18-auto.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -12,6 +13,7 @@ const srv = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js')
 await new Promise((r) => setTimeout(r, 2500));
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+await v18Auto(p);
 const errs = [];
 p.on('pageerror', (e) => errs.push(String(e)));
 await p.goto('http://localhost:4186/?dev=1');
@@ -23,7 +25,7 @@ const play = async (n) => {
   for (let i = 0; i < n; i++) {
     const s = await st();
     if (s.phase === 'SWING_WAIT') await p.mouse.click(206, 700);
-    if (s.phase === 'SKILL_CHOICE') await p.evaluate(() => { const c = window.__KEPCE__.controller; c.chooseSkill(c.run.offer[0]); });
+    if (s.phase === 'SKILL_CHOICE') await p.evaluate(() => { const c = window.__KEPCE__.controller; window.__v18pick(); });
     await p.waitForTimeout(400);
   }
 };

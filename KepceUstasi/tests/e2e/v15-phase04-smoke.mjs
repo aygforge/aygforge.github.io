@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { v18Auto } from './v18-auto.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -46,6 +47,7 @@ for (const [lang, vw, vh] of [['tr', 360, 640], ['en', 360, 640], ['tr', 412, 91
   const tag = `${lang}-${vw}x${vh}`;
   const T = (tr, en) => (lang === 'en' ? en : tr);
   const p = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1, locale: lang === 'en' ? 'en-US' : 'tr-TR' });
+  await v18Auto(p);
   const errs = [];
   p.on('pageerror', (e) => errs.push(String(e)));
   p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
@@ -103,44 +105,44 @@ for (const [lang, vw, vh] of [['tr', 360, 640], ['en', 360, 640], ['tr', 412, 91
   // Recipe Book
   await btn(p, T('EKİPMANA DÖN', 'BACK TO GEAR'));
   await p.waitForTimeout(200);
+  // V1.8-A: the Recipe Book lists the V1.8 star abilities (no category tabs any more)
+  await S(() => { const b = window.__KEPCE__.app.save.p04.book; b.seen.claw_size = 1; b.picked.claw_size = 3; b.evolved.claw_size = 1; });
   await btn(p, T('TARİF DEFTERİ', 'RECIPE BOOK'));
   await p.waitForTimeout(300);
   await shot('05-book-savas');
-  await btn(p, 'Element');
-  await p.waitForTimeout(300);
   await btn(p, T('DETAY', 'INFO'));
   await p.waitForTimeout(300);
   await shot('06-book-element-detail');
-  report(await S(() => !!window.__KEPCE__.menu.overlay), `[${tag}] Recipe Book tabs + evolution detail open`);
+  report(await S(() => !!window.__KEPCE__.menu.overlay), `[${tag}] Recipe Book + ability detail open`);
   await S(() => window.__KEPCE__.menu.closeOverlay());
 
-  // battle: card choice with a guaranteed evolution, tree, pick
+  // battle (V1.8-A): star card choice, ability list, pick
   await S(() => { window.__KEPCE__.controller = null; window.__KEPCE__.menu.playLevel(3); });
   await p.waitForFunction(() => window.__KEPCE__.game.scene.isActive('Game') && window.__KEPCE__.controller?.phase === 'SWING_WAIT', null, { timeout: 20000 });
   await S(() => {
     const c = window.__KEPCE__.controller;
-    c.run.abilities.wide_ladle = 2;
-    c.run.abilities.deep_ladle = 2;
-    c.run.evoQueue = ['masters_ladle'];
-    c.run.abilities.fire_oil = 1;
-    c.enterSkillChoice();
+    c.run.yellowStars = 3;
+    c.run.redStars = 1;
+    c.run.afterChoice = 'swing';
+    c.enterSkillChoice('wave');
   });
   await p.waitForTimeout(500);
   await shot('07-card-choice-evolution');
-  const offer = await S(() => window.__KEPCE__.controller.run.offer);
-  report(offer?.[0] === 'masters_ladle' && offer.length === 3, `[${tag}] evolution card guaranteed in the offer ${JSON.stringify(offer)}`);
-  report((await btn(p, T('AĞAÇ', 'TREE'), 'skill')) === 'enabled', `[${tag}] tree button in the card choice`);
+  const offer = await S(() => window.__KEPCE__.controller.choiceInfo().offer);
+  report(offer.length >= 1 && offer.length <= 3 && new Set(offer.map((o) => o.id)).size === offer.length, `[${tag}] distinct V1.8 cards ${JSON.stringify(offer.map((o) => o.id + ':' + o.tier))}`);
+  report((await btn(p, T('LİSTE', 'LIST'), 'skill')) === 'enabled', `[${tag}] ability list button in the card choice`);
   await p.waitForTimeout(300);
   await shot('08-tree-from-choice');
   await btn(p, T('KAPAT', 'CLOSE'), 'tree');
-  await S(() => { const c = window.__KEPCE__.controller; c.chooseSkill('masters_ladle', c.run.offerSeq); });
+  const pick = offer.find((o) => o.affordable);
+  await S((id) => { const c = window.__KEPCE__.controller; c.chooseSkill(id, c.run.offer.seq); }, pick.id);
   await p.waitForTimeout(900);
-  const after = await S(() => { const r = window.__KEPCE__.controller.run; return [r.abilities.masters_ladle, r.abilities.wide_ladle, r.abilities.deep_ladle, window.__KEPCE__.controller.ladle.params.capacity]; });
-  report(after[0] === 1 && after[1] === 2 && after[2] === 2, `[${tag}] evolution picked, bases kept ${JSON.stringify(after)}`);
+  const after = await S((id) => window.__KEPCE__.controller.run.skills[id]?.lv, pick.id);
+  report(after === pick.tier, `[${tag}] card bought (${pick.id} → ${after})`);
   await p.waitForFunction(() => window.__KEPCE__.controller?.phase === 'SWING_WAIT', null, { timeout: 20000 });
   await S(() => window.__KEPCE__.scene.pauseGame());
   await p.waitForTimeout(300);
-  await btn(p, T('YETENEK AĞACI', 'SKILL TREE'), 'pause');
+  await btn(p, T('YETENEKLER', 'SKILLS'), 'pause');
   await p.waitForTimeout(300);
   await shot('09-tree-from-pause');
   report(await S(() => !!window.__KEPCE__.scene.treeOverlay?.scene), `[${tag}] tree opens from pause`);

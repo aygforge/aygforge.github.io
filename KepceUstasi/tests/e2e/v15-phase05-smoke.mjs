@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { v18Auto } from './v18-auto.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -53,6 +54,7 @@ for (const [lang, vw, vh] of [['tr', 360, 640], ['en', 360, 640], ['tr', 412, 91
   const tag = `${lang}-${vw}x${vh}`;
   const T = (tr, en) => (lang === 'en' ? en : tr);
   const p = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1, locale: lang === 'en' ? 'en-US' : 'tr-TR' });
+  await v18Auto(p);
   const errs = [];
   p.on('pageerror', (e) => errs.push(String(e)));
   p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));

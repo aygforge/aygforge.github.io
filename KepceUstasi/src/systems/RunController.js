@@ -2,15 +2,16 @@
 // Sıra: kepçe → mermi kuyruğu → isabet → ölüm/tava/yetenek → boss zafer kapısı → düşman eylemi →
 //       sağdan sola hareket → temas → dalga/boss geçişi → hibrit tencere yenileme → sonraki kepçe.
 // Sahne (Phaser) yalnızca olayları oynatır ve token ile "bitti" bildirir; hiçbir oyun sonucu sahnede hesaplanmaz.
-import { CHEF, POT, SKILL_WAVES, NORMAL_WAVES, BIG_OIL_RATE_CAP, LIMITS, ABILITY_VALUES, ENEMIES as ENEMIES_REF } from '../data/content.js';
+import { CHEF, POT, SKILL_WAVES, NORMAL_WAVES, BIG_OIL_RATE_CAP, ENEMIES as ENEMIES_REF } from '../data/content.js';
+import { V18 } from '../data/v18/balance_v18.js';
 import { findChapter } from '../data/stages.js';
 import { Rng } from '../core/rng.js';
 import { PotPhysics, STEP_MS } from './PotPhysics.js';
 import { LadleController } from './LadleController.js';
-import { spawnWave, enemyAction, resolveContacts, living, makeEnemy } from './EnemyDirector.js';
-import { resolveVolley, buildShots, resolveStatusTicks, applyBurn } from './CombatResolver.js';
+import { spawnWave, enemyAction, resolveContacts, living, makeEnemy, wavesFor } from './EnemyDirector.js';
+import { resolveVolley, buildShots, resolveStatusTicks } from './CombatResolver.js';
 import { emptyRecipe, starsFor } from './RecipeTracker.js';
-import { makeOffer, applyAbility, ladleParams, val, lv, hasSet, healChef } from './Abilities.js';
+import { initV18, ladleParams, openOffer, offerView, buyCard, skipOffer, collectCatch } from './SkillsV18.js';
 
 export const PHASE = {
   WAVE_PREP: 'WAVE_PREP',
@@ -42,10 +43,9 @@ export const RUN_COUNTER_DEFAULTS = {
   shuffleCount: 0, echoCount: 0, portion: 0, stance: 0, lastStandUses: 0, fire: 0, electric: 0, poison: 0,
   chaos: 0, setShot: 0, setHit: 0, lifeKills: 0, recipeHeal: 0, waveVolley: 0, eqCrit: 0, eqArea: 0,
 };
-// V1.5 Phase 04 run fields (temporary build): kept by a revive, reset by a new battle.
-export const RUN_P04_DEFAULTS = () => ({
-  sets: {}, evoQueue: [], picks: [], seenCards: [], healed: 0, rerollBank: 0, secondChanceUsed: false, lastPick: null,
-});
+// Run fields kept by a revive, reset by a new battle. (V1.8-A: the V1.5 ability fields — sets, evolution queue,
+// reroll bank, second chance — were removed with the old ability system.)
+export const RUN_P04_DEFAULTS = () => ({ healed: 0 });
 
 // Safe migration of an older (Alpha 0.1) wave snapshot: only adds missing fields with neutral defaults.
 export function migrateRunState(run) {
@@ -58,6 +58,10 @@ export function migrateRunState(run) {
   if (run.lastOffer === undefined) run.lastOffer = null;
   if (!Array.isArray(run.pendingAmmo)) run.pendingAmmo = []; // Alpha 0.5A.1: old snapshots open with an empty queue
   for (const [k, v] of Object.entries(RUN_P04_DEFAULTS())) if (run[k] === undefined) run[k] = v;
+  // V1.8-A: a run must never carry an old-ability state (a pre-V1.8 battle is retired by V18Migration before this)
+  for (const k of ['abilities', 'sets', 'evoQueue', 'picks', 'seenCards', 'rerollBank', 'lastPick']) delete run[k];
+  if (Array.isArray(run.offer)) run.offer = null;
+  initV18(run);
   run.pending = { chain: 0, mastery: 0, eqPan: 0, perfect: 0, fullSet: 0, counter: 0, counterDmg: 0, ...(run.pending || {}) };
   if (run.bells == null) run.bells = 0;
   if (!run.eventLoot) run.eventLoot = { snowflakes: 0, gifts: 0 };
@@ -76,7 +80,7 @@ export function migrateRunState(run) {
 }
 
 export function newRunState({ chapter, perm, seed, runId }) {
-  return {
+  return initV18({
     runId,
     seed,
     chapterId: chapter.id,
@@ -88,7 +92,6 @@ export function newRunState({ chapter, perm, seed, runId }) {
     chef: { hp: perm.hp, maxHp: perm.hp, shield: perm.shield, saltCharges: 0 },
     enemies: [],
     nextEnemyId: 1,
-    abilities: {},
     perm: { ...perm },
     carry: { dmg: 0, armor: 0 }, // V1.5 main Damage / Armor meters (deterministic, saved with the snapshot)
     counters: { ...RUN_COUNTER_DEFAULTS },
@@ -115,7 +118,8 @@ export function newRunState({ chapter, perm, seed, runId }) {
     turnKills: 0,
     turnSecondary: 0,
     result: null,
-  };
+    afterChoice: null, // V1.8-A: where the run continues after a card choice ('swing' | 'nextWave')
+  }, seed);
 }
 
 export class RunController {
@@ -156,14 +160,8 @@ export class RunController {
     return this.phase === PHASE.PAUSED;
   }
 
-  get coldRate() {
-    const df = lv(this.run, 'deep_freeze');
-    return (val(this.run, 'cold_oil') || 0) + (df ? ABILITY_VALUES.deep_freeze_rate[df - 1] : 0);
-  }
-
   get bigRate() {
-    const golden = val(this.run, 'golden_oil') || 0; // Altın Yağ also raises the cap by the same amount
-    return Math.min(BIG_OIL_RATE_CAP + golden, this.chapter.bigOilRate + (this.run.perm.spice || 0) + golden);
+    return Math.min(BIG_OIL_RATE_CAP, this.chapter.bigOilRate + (this.run.perm.spice || 0));
   }
 
   start() {
@@ -177,7 +175,9 @@ export class RunController {
       this.pot.restore(snap.pot);
       this.ladle = new LadleController(this.pot);
       this.ladle.configure(ladleParams(this.run));
-      this.emit({ kind: 'restored', run: this.run });
+      this.emit({ kind: 'restored', run: this.run, resume: snap.resume || 'swing' });
+      if (snap.resume === 'choice' && this.run.offer && !this.run.offer.closed) return this.showChoice(); // same offer, same id
+      if (snap.resume === 'continue') return this.continueAfterChoice();
       if (this.run.pendingAmmo.length) this.enterAmmoVolley(false); // leftover ammo fires before any new ladle drop
       else this.enterSwing(false);
       return;
@@ -238,7 +238,15 @@ export class RunController {
     const startFx = this.waveStartEffects();
     const firstOfRun = this.run.turn === 0;
     // leftover caught oil keeps firing at the new wave before the ladle opens again (Alpha 0.5A.1)
-    this.onAck = () => (this.run.pendingAmmo.length ? this.enterAmmoVolley(true) : firstOfRun ? this.enterSwing(true) : this.enterPotRefill(true));
+    // V1.8-A: the battle's free first pick opens once the first enemy formation is visible
+    this.onAck = () => {
+      if (firstOfRun && V18.cards.startPick && !this.run.startPicked) {
+        this.run.startPicked = true;
+        this.run.afterChoice = 'swing';
+        if (this.enterSkillChoice('start')) return;
+      }
+      this.waveGo(firstOfRun);
+    };
     this.awaitAck({
       kind: 'wavePrep',
       wave: this.run.wave,
@@ -249,39 +257,29 @@ export class RunController {
     });
   }
 
+  waveGo(firstOfRun) {
+    if (this.run.pendingAmmo.length) this.enterAmmoVolley(true);
+    else if (firstOfRun) this.enterSwing(true);
+    else this.enterPotRefill(true);
+  }
+
   // V1.5 Phase 04 wave-start abilities / sets / equipment mastery (applied once per wave, before the first drop).
+  // Wave-start effects (applied once per wave, before the first drop). V1.8-A: only the permanent apron
+  // equipment shield remains (the removed abilities Şef Nefesi / Demir İmparator / Alev Dalgası are gone).
   waveStartEffects() {
     const run = this.run;
     const fx = [];
-    const shieldCap = Math.max(val(run, 'chef_breath') || 0, hasSet(run, 'demir4') ? 2 : 0, run.perm.apronShieldCap || 0);
+    const shieldCap = run.perm.apronShieldCap || 0;
     if (shieldCap > 0 && run.chef.shield < shieldCap) {
       run.chef.shield += 1;
-      fx.push({ type: 'shield', amount: 1, source: lv(run, 'chef_breath') && run.chef.shield <= (val(run, 'chef_breath') || 0) ? 'chef_breath' : hasSet(run, 'demir4') ? 'set_demir4' : 'eq_apron' });
-      if (lv(run, 'chef_breath')) run.stats.procs.chef_breath = (run.stats.procs.chef_breath || 0) + 1;
-    }
-    if (lv(run, 'iron_emperor') && run.chef.saltCharges < LIMITS.saltChargesMax) {
-      run.chef.saltCharges += 1;
-      fx.push({ type: 'salt', amount: 1, source: 'iron_emperor' });
-      run.stats.procs.iron_emperor = (run.stats.procs.iron_emperor || 0) + 1;
-    }
-    const fw = val(run, 'flame_wave');
-    if (fw) {
-      const front = living(run).sort((a, b) => a.x - b.x || a.id - b.id).slice(0, fw);
-      for (const e of front) {
-        applyBurn(run, e, 'flame_wave');
-        fx.push({ type: 'burn', id: e.id, turns: e.burn, source: 'flame_wave' });
-      }
-      if (front.length) run.stats.procs.flame_wave = (run.stats.procs.flame_wave || 0) + 1;
+      fx.push({ type: 'shield', amount: 1, source: 'eq_apron' });
     }
     return fx;
   }
 
   enterPotRefill(waveStart) {
     this.setPhase(PHASE.POT_REFILL);
-    // Bereketli Servis: extra balls at the start of every wave (bounded by the pot)
-    const extra = waveStart && lv(this.run, 'bountiful') ? val(this.run, 'bountiful') : 0;
-    const r = this.pot.refill(this.bigRate, this.coldRate, this.chapter.bellRate || 0, extra);
-    if (r.extra) this.run.stats.procs.bountiful = (this.run.stats.procs.bountiful || 0) + 1;
+    const r = this.pot.refill(this.bigRate, 0, this.chapter.bellRate || 0, 0);
     this.refillSteps = REFILL_SETTLE_STEPS;
     this.refillWaveStart = waveStart;
     this.emit({ kind: 'potRefill', ...r });
@@ -315,22 +313,7 @@ export class RunController {
     this.lastCatch = res;
     this.run.stats.catches.push(res.caught.length);
     this.run.stats.loads.push(res.load);
-    // catch cards change the physical ladle itself: they are in effect on every catch
-    for (const id of ['wide_ladle', 'deep_ladle', 'slow_swing', 'stable_rim']) {
-      if (this.run.abilities[id]) this.run.stats.procs[id] = (this.run.stats.procs[id] || 0) + 1;
-    }
-    // Kusursuz Yakalama / Kepçe 4-set: a well-filled ladle earns bonus oils in THIS volley
     const cap = ladleParams(this.run).capacity;
-    const pc = val(this.run, 'perfect_catch');
-    if (pc && res.load > 0 && res.load >= cap * pc.fill) {
-      this.run.pending.perfect = (this.run.pending.perfect || 0) + pc.bonus;
-      this.run.stats.procs.perfect_catch = (this.run.stats.procs.perfect_catch || 0) + 1;
-      if (this.run.abilities.perfect_service) this.run.stats.procs.perfect_service = (this.run.stats.procs.perfect_service || 0) + 1;
-    }
-    if (hasSet(this.run, 'kepce4') && res.load >= cap) {
-      this.run.pending.fullSet = (this.run.pending.fullSet || 0) + 1;
-      this.run.stats.procs.set_kepce4 = (this.run.stats.procs.set_kepce4 || 0) + 1;
-    }
     // Kepçe ekipman ustalığı: a (nearly) full ladle -> bonus oil(s)
     const lm = this.run.perm.ladleMastery;
     if (lm && res.load > 0 && res.load >= cap * lm.full) {
@@ -341,16 +324,20 @@ export class RunController {
       }
     }
     let bells = 0;
-    for (const b of res.caught) {
-      if (b.type === 'bell') bells++; // a Golden Bell is collected, never fired
-      else this.run.pendingAmmo.push({ oil: b.type, ballId: b.id });
-    }
+    for (const b of res.caught) if (b.type === 'bell') bells++; // a Golden Bell is collected, never fired
+    // V1.8-A: stars / health packs are counted here (never fired); ammo (with Special transforms) is queued
+    const got = collectCatch(this.run, res.caught);
+    for (const a of got.ammo) this.run.pendingAmmo.push(a);
     if (bells) {
       this.run.stats.bellsCaught += bells;
       this.run.bells = Math.min(this.bellsNeeded, this.run.bells + bells);
     }
     this.setPhase(PHASE.CLAW_RETURN);
-    this.emit({ kind: 'catch', ...res, ammo: this.run.pendingAmmo.map((a) => a.oil) });
+    this.emit({
+      kind: 'catch', ...res, ammo: this.run.pendingAmmo.map((a) => a.oil),
+      stars: { yellow: got.yellow, red: got.red, totalYellow: this.run.yellowStars, totalRed: this.run.redStars },
+      heal: got.heal, healItems: got.healItems, converted: got.converted, copies: got.copies, chef: { ...this.run.chef },
+    });
   }
 
   enterVolley() {
@@ -412,12 +399,11 @@ export class RunController {
   waveCleared() {
     this.setPhase(PHASE.WAVE_OR_TURN_END);
     if (this.run.wave <= this.normalWaves) this.run.stats.completedWaves = this.run.wave;
-    // Şifa Yağı / Simyacı 4-set: heal on a cleared wave (battle heal limit)
-    let healed = 0;
-    if (lv(this.run, 'healing_oil')) healed += healChef(this.run, val(this.run, 'healing_oil'), 'healing_oil');
-    if (hasSet(this.run, 'simya4')) healed += healChef(this.run, 1, 'set_simya4');
-    this.emit({ kind: 'waveCleared', wave: this.run.wave, healed, chef: { ...this.run.chef } });
-    if (this.skillWaves.includes(this.run.wave)) return this.enterSkillChoice();
+    this.emit({ kind: 'waveCleared', wave: this.run.wave, healed: 0, chef: { ...this.run.chef } });
+    if (this.skillWaves.includes(this.run.wave)) {
+      this.run.afterChoice = 'nextWave';
+      if (this.enterSkillChoice('wave')) return;
+    }
     this.nextWave();
   }
 
@@ -426,55 +412,97 @@ export class RunController {
     this.enterWavePrep();
   }
 
-  enterSkillChoice() {
-    const offer = makeOffer(this.run, this.chapter, this.rng);
-    if (!offer.length) return this.nextWave();
-    this.run.offer = offer;
-    this.run.offerSeq++;
+  // Next wave preview for the card screen: { types: { type: n }, boss } from the chapter data (no RNG used).
+  previewWave(w) {
+    if (w > this.normalWaves + (this.chapter.bossRush ? 0 : 1)) return null;
+    if (w > this.chapter.waves.length) return { boss: true, types: Object.fromEntries((this.chapter.finals || [this.chapter.boss]).filter(Boolean).map((t) => [t, 1])) };
+    const comp = wavesFor(this.chapter, this.run)[w - 1];
+    return comp ? { boss: false, types: { ...comp } } : null;
+  }
+
+  // V1.8-A card choice. kind 'start' (free first pick) | 'wave' (between waves). Battle, enemies and the ladle
+  // physics are frozen in SKILL_CHOICE (fixedStep does nothing). Returns false when nothing can be offered.
+  enterSkillChoice(kind) {
+    const preview = kind === 'wave' ? this.previewWave(this.run.wave + 1) : null;
+    const offer = openOffer(this.run, kind, { preview });
+    if (!offer) return false;
     this.run.choiceCount++;
-    this.markSeen(offer);
     this.setPhase(PHASE.SKILL_CHOICE);
-    this.emit({ kind: 'skillChoice', offer, offerSeq: this.run.offerSeq, rerollAvailable: this.rerollAvailable, rerollsLeft: this.rerollsLeft, choice: this.run.choiceCount, total: this.skillWaves.length });
+    this.emit({ kind: 'checkpoint', snapshot: this.snapshot('choice') }); // reopen shows the SAME offer (same id)
+    this.showChoice();
+    return true;
   }
 
-  markSeen(offer) {
-    const seen = (this.run.seenCards ||= []);
-    for (const id of offer) if (!seen.includes(id)) seen.push(id);
+  showChoice() {
+    this.setPhase(PHASE.SKILL_CHOICE);
+    this.emit({ kind: 'skillChoice', ...this.choiceInfo() });
   }
 
-  // free reroll (1) + Enerjik Şef bank
+  choiceInfo() {
+    const v = offerView(this.run);
+    return {
+      offer: v.cards, offerSeq: v.seq, choiceKind: v.kind, preview: v.preview, anyAffordable: v.anyAffordable,
+      yellow: this.run.yellowStars, red: this.run.redStars,
+      rerollAvailable: this.rerollAvailable, rerollsLeft: this.rerollsLeft, adRerollAvailable: !this.run.adRerollUsed,
+      choice: this.run.choiceCount, total: this.skillWaves.length + (V18.cards.startPick ? 1 : 0),
+    };
+  }
+
+  // one free reroll per battle (+ the rewarded-ad reroll). A reroll never spends stars.
   get rerollsLeft() {
-    return (this.run.rerollUsed ? 0 : 1) + (this.run.rerollBank || 0);
+    return this.run.rerollUsed ? 0 : V18.cards.freeRerolls;
   }
   get rerollAvailable() {
     return this.rerollsLeft > 0;
   }
 
   rerollSkills() {
-    if (this.phase !== PHASE.SKILL_CHOICE || !this.rerollAvailable) return false;
-    if (!this.run.rerollUsed) this.run.rerollUsed = true;
-    else {
-      this.run.rerollBank -= 1;
-      this.run.stats.procs.energetic_chef = (this.run.stats.procs.energetic_chef || 0) + 1;
+    if (this.phase !== PHASE.SKILL_CHOICE || !this.rerollAvailable || !this.run.offer || this.run.offer.closed) return false;
+    this.run.rerollUsed = true;
+    const old = this.run.offer;
+    const next = openOffer(this.run, old.kind, { avoid: old.cards.map((c) => c.id), preview: old.preview });
+    if (!next) {
+      this.run.offer = old;
+      return false;
     }
-    const offer = makeOffer(this.run, this.chapter, this.rng, this.run.offer);
-    this.run.offer = offer;
-    this.run.offerSeq++;
-    this.markSeen(offer);
-    this.emit({ kind: 'skillChoice', offer, offerSeq: this.run.offerSeq, rerollAvailable: this.rerollAvailable, rerollsLeft: this.rerollsLeft, choice: this.run.choiceCount, total: this.skillWaves.length, rerolled: true });
+    this.emit({ kind: 'checkpoint', snapshot: this.snapshot('choice') });
+    this.emit({ kind: 'skillChoice', ...this.choiceInfo(), rerolled: true });
     return true;
   }
 
-  // offerSeq (optional) rejects a stale card from an offer that was already rerolled/replaced.
-  chooseSkill(id, offerSeq = null) {
-    if (this.phase !== PHASE.SKILL_CHOICE || !this.run.offer || !this.run.offer.includes(id)) return false;
-    if (offerSeq != null && offerSeq !== this.run.offerSeq) return false;
-    if (!applyAbility(this.run, this.chapter, id)) return false;
+  // Atomic star purchase. offerSeq rejects a card from an offer that was already rerolled / closed.
+  chooseSkill(id, offerSeq = this.run.offer?.seq) {
+    if (this.phase !== PHASE.SKILL_CHOICE) return false;
+    const r = buyCard(this.run, offerSeq, id);
+    if (!r.ok) {
+      this.emit({ kind: 'skillRejected', id, reason: r.reason });
+      return false;
+    }
     this.run.lastOffer = this.run.offer;
     this.run.offer = null;
-    this.emit({ kind: 'skillPicked', id, stacks: this.run.abilities[id], chef: { ...this.run.chef }, sets: this.run.lastPick?.sets || [], queued: this.run.lastPick?.queued || [], evolution: !!this.run.lastPick?.evolution });
-    this.nextWave();
+    this.emit({ kind: 'skillPicked', id, tier: r.tier, yellow: this.run.yellowStars, red: this.run.redStars, chef: { ...this.run.chef }, params: ladleParams(this.run) });
+    this.ladle.configure(ladleParams(this.run)); // Geniş Kepçe changes the real collider right away
+    this.emit({ kind: 'checkpoint', snapshot: this.snapshot('continue') }); // the purchase is committed to the save
+    this.continueAfterChoice();
     return true;
+  }
+
+  // Keep the stars: close the offer without buying.
+  skipSkill(offerSeq = this.run.offer?.seq) {
+    if (this.phase !== PHASE.SKILL_CHOICE || !skipOffer(this.run, offerSeq)) return false;
+    this.run.lastOffer = this.run.offer;
+    this.run.offer = null;
+    this.emit({ kind: 'skillSkipped' });
+    this.emit({ kind: 'checkpoint', snapshot: this.snapshot('continue') });
+    this.continueAfterChoice();
+    return true;
+  }
+
+  continueAfterChoice() {
+    const next = this.run.afterChoice;
+    this.run.afterChoice = null;
+    if (next === 'swing') return this.waveGo(true);
+    return this.nextWave();
   }
 
   finish(victory) {
@@ -529,26 +557,18 @@ export class RunController {
 
   // V1.0 rewarded extra reroll: once per run, during a skill choice, after the free reroll was used.
   grantAdReroll() {
-    if (this.phase !== PHASE.SKILL_CHOICE || this.run.adRerollUsed || this.rerollAvailable) return false;
+    if (this.phase !== PHASE.SKILL_CHOICE || this.run.adRerollUsed || this.rerollAvailable || !this.run.offer || this.run.offer.closed) return false;
     this.run.adRerollUsed = true;
     this.run.rerollUsed = false;
     return this.rerollSkills();
   }
 
-  // Tencereyi Karıştır: once per wave, only while the ladle swings; does not use the turn.
+  // Tencereyi Karıştır came from a removed V1.5 ability: never available in V1.8-A (API kept for the scene).
   canShuffle() {
-    return this.phase === PHASE.SWING_WAIT && !!this.run.abilities.pot_shuffle && (this.run.counters.shuffleCount || 0) < val(this.run, 'pot_shuffle') && this.inputGuard <= 0;
+    return false;
   }
-
   shufflePot() {
-    if (!this.canShuffle()) return false;
-    this.run.counters.shuffleCount = (this.run.counters.shuffleCount || 0) + 1;
-    this.run.counters.shuffleUsedThisWave = this.run.counters.shuffleCount >= val(this.run, 'pot_shuffle');
-    this.run.stats.shuffles++;
-    this.run.stats.procs.pot_shuffle = (this.run.stats.procs.pot_shuffle || 0) + 1;
-    this.pot.shuffle();
-    this.emit({ kind: 'shuffle' });
-    return true;
+    return false;
   }
 
   // ---------------- pause ----------------
@@ -621,10 +641,13 @@ export class RunController {
   }
 
   // Wave-boundary snapshot (taken on SWING_WAIT entry of a wave's first turn).
-  snapshot() {
+  // V1.8-A: also taken when a card offer opens (resume 'choice') and right after a purchase / skip ('continue').
+  snapshot(resume = 'swing') {
     return JSON.parse(
       JSON.stringify({
         schema: 1,
+        v18: 1,
+        resume,
         chapterId: this.chapter.id,
         runId: this.run.runId,
         rngState: this.rng.state,

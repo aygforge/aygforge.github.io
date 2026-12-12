@@ -5,7 +5,7 @@ import { UPGRADES } from '../../src/data/content.js';
 import { purchaseUpgrade, permStats, computeReward, applyRunResult, upgradeCost } from '../../src/systems/Progression.js';
 import { SaveService, defaultSave, SAVE_KEY } from '../../src/systems/SaveService.js';
 import { starsFor } from '../../src/systems/RecipeTracker.js';
-import { ladleParams } from '../../src/systems/Abilities.js';
+import { ladleParams } from '../../src/systems/SkillsV18.js';
 import { newRunState } from '../../src/systems/RunController.js';
 import { makeRun, CH1, CH2, memStorage } from './helpers.mjs';
 

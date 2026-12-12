@@ -2,6 +2,7 @@
 // Kullanım: npm run build && node tests/e2e/first-run-smoke.mjs reports/v1/screens en-US   (veya tr-TR)
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
+import { v18Auto } from './v18-auto.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = new URL('../..', import.meta.url).pathname;
@@ -12,6 +13,7 @@ await new Promise((r) => setTimeout(r, 2500));
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, locale: LOC });
 const p = await ctx.newPage();
+await v18Auto(p);
 const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
 await p.goto('http://localhost:4188/?dev=1');
 await p.waitForFunction(() => window.__KEPCE__?.menu); await p.waitForTimeout(800);

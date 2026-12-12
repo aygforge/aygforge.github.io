@@ -1,7 +1,8 @@
 // EnemyDirector — dalga spawn'ı, SAĞDAN SOLA tur bazlı hareket, boss davranışları ve temas.
 // Hareket yalnızca ENEMY_ACTION fazında, tur başına bir kez çağrılır. Asla sürekli hareket yok.
 import { armoredDamage } from './MainUpgrades.js';
-import { ENEMIES, FIELD, CHAPTERS, ABILITY_VALUES } from '../data/content.js';
+import { ENEMIES, FIELD, CHAPTERS } from '../data/content.js';
+import { q, sub, add, min as qmin } from '../core/fixed.js';
 import { findChapter } from '../data/stages.js';
 import { resolveReflect } from './CombatResolver.js';
 import { LM_EN } from '../lang.js';
@@ -96,7 +97,7 @@ export function makeEnemy(run, type, x, y) {
     bonusStep: 0, // V1: +1 step granted by an ally (garlic/soy/leek), used on the NEXT enemy move only
     phasesDone: [], // V1: boss HP thresholds already fired (each once)
     freezeEvery: def.freezeEvery, // V1 Köri Sultanı: freeze cap changes at 30 %
-    frozen: false, // Soğuk Sos: skips its next move once
+    frozen: false, // Buzlu Yağ: skips its next move once
     lastFrozenAction: null, // bosses: freeze limited to once per BOSS_FREEZE_EVERY actions
     ...(def.attack ? { atk: null, chargeUsed: false, chargeHit: false } : {}), // V1.7 special attack state
     ...(def.boss && bal?.bossPhases ? { phases: bal.bossPhases } : {}), // V1.5 Phase 01.1: story-stage boss phases (data)
@@ -224,7 +225,7 @@ function bossPhases(run, e, def, events, phases = def.phases) {
       e.altFrom = e.moveOpp;
       e.contactBonus = (e.contactBonus || 0) + (p.contactBonus || 1);
     } else if (p.kind === 'freezeCap') {
-      e.freezeEvery = 3; // from now on Soğuk Sos can make it skip at most once per 3 of its actions
+      e.freezeEvery = 3; // from now on Buzlu Yağ can make it skip at most once per 3 of its actions
       ev.label = (LM_EN ? `${def.name}: freeze resistance` : `${def.name}: buz direnci`);
     }
     if (p.label && p.kind !== 'summon') ev.label = p.label; // data labels (event bosses) override the defaults
@@ -375,7 +376,7 @@ export function enemyAction(run, rng) {
       events.push({ type: 'haste', id: e.id });
     }
     if (e.frozen) {
-      // Soğuk Sos: this move opportunity is skipped once (specials above still happen)
+      // Buzlu Yağ: this move opportunity is skipped once (specials above still happen)
       e.frozen = false;
       events.push({ type: 'frozenSkip', id: e.id });
       continue;
@@ -422,74 +423,24 @@ export function enemyAction(run, rng) {
 
 // Damage to the chef: salt shield charge (-1) -> starting shield points -> HP. Shield-prevented damage is not HP loss.
 export function damageChef(run, amount) {
-  // V1.5 Phase 05 mode damage multiplier (e.g. ×1.15): the fractional part is carried exactly, no randomness
+  // V1.5 Phase 05 mode damage multiplier (e.g. ×1.15). V1.8-A: exact 2-decimal value (no carried fraction).
   const dm = run.rules?.dmgMult;
-  if (dm > 1 && amount > 0) {
-    run.counters.dmgFrac = (run.counters.dmgFrac || 0) + amount * (dm - 1);
-    const extra = Math.floor(run.counters.dmgFrac + 1e-9);
-    run.counters.dmgFrac -= extra;
-    amount += extra;
-  }
-  const armor = armoredDamage(run, amount); // V1.5 main Armor (deterministic absorb meter), before salt/shield
+  if (dm > 1 && amount > 0) amount = q(amount * dm);
+  const armor = armoredDamage(run, amount); // V1.5 main Armor (2-decimal absorb), before the shield
   let dmg = armor.dmg;
-  let salt = 0;
   let shield = 0;
-  const ab = run.abilities || {};
-  const AV = ABILITY_VALUES;
-  const procs = (id) => run.stats.procs && (run.stats.procs[id] = (run.stats.procs[id] || 0) + 1);
-  let reduced = 0;
-  // Yıkılmaz Şef: a single contact deals at most 2
-  if (ab.unbreakable_chef && dmg > 2) {
-    reduced += dmg - 2;
-    dmg = 2;
-    procs('unbreakable_chef');
-  }
-  // Sağlam Duruş: every Nth contact hit taken -1
-  if (ab.steady_stance && dmg > 0) {
-    run.counters.stance = (run.counters.stance || 0) + 1;
-    if (run.counters.stance >= AV.steady_stance[ab.steady_stance - 1]) {
-      run.counters.stance = 0;
-      dmg -= 1;
-      reduced += 1;
-      procs('steady_stance');
-    }
-  }
-  // Son Direniş: at low HP contact -1 (limited uses per wave)
-  if (ab.last_stand && dmg > 0) {
-    const ls = AV.last_stand[ab.last_stand - 1];
-    if (run.chef.hp <= ls.hp && (run.counters.lastStandUses || 0) < ls.uses) {
-      run.counters.lastStandUses = (run.counters.lastStandUses || 0) + 1;
-      dmg -= 1;
-      reduced += 1;
-      procs('last_stand');
-    }
-  }
-  if (dmg > 0 && run.chef.saltCharges > 0) {
-    run.chef.saltCharges--;
-    salt = 1;
-    dmg -= 1;
-    if (run.stats.procs) run.stats.procs.salt_shield = (run.stats.procs.salt_shield || 0) + 1;
-  }
+  // V1.8-A: the removed V1.5 abilities (Yıkılmaz Şef, Sağlam Duruş, Son Direniş, Tuz Kalkanı, İkinci Şans) no
+  // longer change contact damage. Shield points come from permanent upgrades / equipment only.
   if (dmg > 0 && run.chef.shield > 0) {
-    shield = Math.min(run.chef.shield, dmg);
-    run.chef.shield -= shield;
-    dmg -= shield;
+    shield = qmin(run.chef.shield, dmg);
+    run.chef.shield = sub(run.chef.shield, shield);
+    dmg = sub(dmg, shield);
   }
-  let hpLoss = Math.min(run.chef.hp, dmg);
-  let secondChance = false;
-  // İkinci Şans: once per BATTLE (a rewarded revive does not refill it)
-  if (ab.second_chance && !run.secondChanceUsed && hpLoss > 0 && run.chef.hp - hpLoss <= 0) {
-    run.secondChanceUsed = true;
-    secondChance = true;
-    const keep = Math.min(run.chef.maxHp, AV.second_chance[ab.second_chance - 1]);
-    hpLoss = Math.max(0, run.chef.hp - keep);
-    run.chef.hp = keep + hpLoss; // set below
-    procs('second_chance');
-  }
-  run.chef.hp -= hpLoss;
-  run.stats.hpLost += hpLoss;
-  if (armor.absorbed) run.stats.armorAbsorbed = (run.stats.armorAbsorbed || 0) + armor.absorbed;
-  return { salt, shield, hpLoss, armor: armor.absorbed, reduced, secondChance };
+  const hpLoss = qmin(run.chef.hp, Math.max(0, dmg));
+  run.chef.hp = sub(run.chef.hp, hpLoss);
+  run.stats.hpLost = add(run.stats.hpLost, hpLoss);
+  if (armor.absorbed) run.stats.armorAbsorbed = add(run.stats.armorAbsorbed || 0, armor.absorbed);
+  return { salt: 0, shield, hpLoss, armor: armor.absorbed, reduced: 0, secondChance: false };
 }
 
 export function resolveContacts(run, chapter = chapterOf(run)) {
@@ -499,7 +450,7 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
   const touching = living(run)
     .filter((e) => strikesNow(e) || (e.x <= FIELD.contactX + 1e-6 && (!usesContactLoop(e) || e.contactState == null || e.contactState === 'strike')))
     .sort((a, b) => a.id - b.id);
-  const spikes = run.abilities.spiked_apron ? ABILITY_VALUES.spiked_apron[run.abilities.spiked_apron - 1] + (run.abilities.unbreakable_chef ? 1 : 0) : 0;
+  const spikes = run.reflectDamage || 0; // V1.8-B Dikenli Önlük hook (0 in V1.8-A: no reflect source)
   let lost = 0;
   for (const e of touching) {
     if (run.chef.hp <= 0) break;
@@ -554,13 +505,6 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
       e.x = def.retreatX; // boss: safe retreat, one contact per turn (unchanged)
       ev.retreatX = e.x;
     }
-  }
-  // Karşı Saldırı: lost HP this turn -> bonus oils next volley (once per turn)
-  if (lost > 0 && run.chef.hp > 0 && run.abilities.counter_attack) {
-    const l = run.abilities.counter_attack;
-    run.pending.counter = ABILITY_VALUES.counter_attack[l - 1];
-    run.pending.counterDmg = ABILITY_VALUES.counter_attack_dmg[l - 1];
-    events.push({ type: 'bonusReady', source: 'counter_attack' });
   }
   // V1.7: nothing stays pending after the chef went down (a revive never replays a shot / dive / charge)
   for (const e of run.enemies) {

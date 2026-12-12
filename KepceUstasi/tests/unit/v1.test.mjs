@@ -9,7 +9,7 @@ import { resolveVolley, selectTarget } from '../../src/systems/CombatResolver.js
 import { newRunState, RunController, PHASE } from '../../src/systems/RunController.js';
 import { permStats, applyStageResult, applyDungeonResult, chefPower } from '../../src/systems/Progression.js';
 import { craft, craftInfo, enhance, enhanceCost } from '../../src/systems/Equipment.js';
-import { ladleParams } from '../../src/systems/Abilities.js';
+import { ladleParams } from '../../src/systems/SkillsV18.js';
 import { defaultSave, SaveService } from '../../src/systems/SaveService.js';
 import { scaledDungeonReward, bossKitchenPool, utcWeek, towerNextBlock } from '../../src/systems/V1Modes.js';
 import { interstitialDue, noteRunCompleted, consumeAdReward, applyTipBonus, applyPurchase, restorePurchases, hasEntitlement } from '../../src/systems/Monetization.js';

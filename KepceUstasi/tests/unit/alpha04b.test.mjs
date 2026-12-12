@@ -3,7 +3,7 @@ import { takeCarryover } from '../../src/systems/Daily.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveVolley, buildShots } from '../../src/systems/CombatResolver.js';
-import { ladleParams } from '../../src/systems/Abilities.js';
+import { ladleParams } from '../../src/systems/SkillsV18.js';
 import { permStats, chefPower, applyStageResult, applyDungeonResult, dungeonFullLeft, isDungeonUnlocked } from '../../src/systems/Progression.js';
 import { craft, craftInfo } from '../../src/systems/Equipment.js';
 import { defaultSave, SaveService } from '../../src/systems/SaveService.js';
@@ -21,26 +21,27 @@ const withEquip = (eq) => {
   return r;
 };
 
-test('weapon (Yağ Silahı): uncommon every 6th, rare every 4th REAL normal shot +1; stacks with power_shot', () => {
+test('weapon (Yağ Silahı): uncommon every 6th, rare every 4th REAL normal shot +1; V1.8 Attack Damage multiplies it', () => {
   for (const [rar, every] of [['uncommon', 6], ['rare', 4]]) {
     const run = withEquip({ weapon: rar });
     const boss = addEnemy(run, 'giant_tomato', 0.8, 0.5, { hp: 500, maxHp: 500 });
     resolveVolley(run, CH1, [...normal(12), ...normal(4, { isBonus: true, canProc: false, source: 'double_shot' })]);
     assert.equal(500 - boss.hp, 16 + Math.floor(12 / every));
   }
+  // V1.8-A (the V1.5 power_shot card was removed): Attack Damage L1 (+15 %) multiplies every shot incl. the weapon bonus
   const run = withEquip({ weapon: 'rare' });
-  run.abilities.power_shot = 1;
+  run.skills.attack_damage = { lv: 1, sp: false };
   const boss = addEnemy(run, 'giant_tomato', 0.8, 0.5, { hp: 500, maxHp: 500 });
   resolveVolley(run, CH1, normal(8));
-  assert.equal(500 - boss.hp, 8 + 2 + 2, 'both counters apply');
+  assert.equal(+(500 - boss.hp).toFixed(2), 6 * 1.15 + 2 * 2.3, 'weapon counter applies, then +15 %');
 });
 
-test('ladle (Kepçe): +3% / +6% real mouth radius, multiplies with width upgrade and Geniş Kepçe, real colliders', () => {
+test('ladle (Kepçe): +3% / +6% real mouth radius, multiplies with width upgrade and V1.8 Claw Size, real colliders', () => {
   const base = ladleParams(withEquip({})).radius;
   assert.equal(ladleParams(withEquip({ ladle: 'uncommon' })).radius, +(base * 1.03).toFixed(3));
   const r = withEquip({ ladle: 'rare' });
-  r.abilities.wide_ladle = 1;
-  assert.equal(ladleParams(r).radius, +(base * 1.12 * 1.06).toFixed(3));
+  r.skills.claw_size = { lv: 1, sp: false }; // V1.8 Geniş Kepçe L1 +7 %
+  assert.equal(ladleParams(r).radius, +(base * 1.07 * 1.06).toFixed(3));
   const pot = new PotPhysics(new Rng(1));
   new LadleController(pot).configure(ladleParams(r));
   assert.equal(pot.ladleShape.radius, ladleParams(r).radius);

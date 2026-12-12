@@ -19,8 +19,19 @@ function ctl(opts = {}) {
 const stepN = (c, n) => {
   for (let i = 0; i < n; i++) c.update(STEP_MS + 0.0001);
 };
+// V1.8-A: a card offer opens at battle start (free pick) and between waves. Tests that are not about cards
+// resolve it like a player: buy the first affordable card, otherwise keep the stars.
+function resolveChoice(c) {
+  if (c.phase !== PHASE.SKILL_CHOICE) return false;
+  const info = c.choiceInfo();
+  const card = info.offer.find((x) => x.affordable && x.valid);
+  return card ? c.chooseSkill(card.id, info.offerSeq) : c.skipSkill(info.offerSeq);
+}
 function untilPhase(c, phase, max = 3000) {
-  for (let i = 0; i < max && c.phase !== phase; i++) c.update(STEP_MS + 0.0001);
+  for (let i = 0; i < max && c.phase !== phase; i++) {
+    if (phase !== PHASE.SKILL_CHOICE && resolveChoice(c)) continue;
+    c.update(STEP_MS + 0.0001);
+  }
   assert.equal(c.phase, phase);
 }
 
@@ -70,6 +81,8 @@ test('stale / duplicate acks are ignored (token check)', () => {
   assert.equal(c.ack(999), false);
   assert.equal(c.ack(tokens[0]), true);
   assert.equal(c.ack(tokens[0]), false);
+  assert.equal(c.phase, PHASE.SKILL_CHOICE, 'V1.8-A: the free start pick opens after the first formation');
+  assert.ok(resolveChoice(c));
   assert.equal(c.phase, PHASE.SWING_WAIT);
 });
 
@@ -90,7 +103,7 @@ test('enemies move only in ENEMY_ACTION and only leftwards', () => {
   c.start();
   for (let i = 0; i < 200000 && !c.finished; i++) {
     if (c.phase === PHASE.SWING_WAIT && c.ladle.swingStep === 50) c.tap();
-    if (c.phase === PHASE.SKILL_CHOICE) c.chooseSkill(c.run.offer[0]);
+    if (resolveChoice(c)) continue;
     c.update(STEP_MS + 0.0001);
   }
   assert.ok(c.finished);
@@ -137,8 +150,9 @@ test('Menemen and Patates Kızartması are completed end-to-end (first time + re
 });
 
 test('checkpoint snapshot: restore resumes at wave start without double kill, double reward or double wave', () => {
-  const first = simulateRun({ chapterId: 'menemen', seed: 31, snapshotAt: 3 });
-  const snap = first.log.checkpoints[2];
+  const first = simulateRun({ chapterId: 'menemen', seed: 31, snapshotAt: 9 });
+  // V1.8-A: card screens also checkpoint ('choice' / 'continue'); this test restores a wave-start one
+  const snap = first.log.checkpoints.find((x) => x.resume === 'swing' && x.run.wave >= 2);
   assert.ok(snap.run.wave >= 2);
   const recipeAtSnap = JSON.stringify(snap.run.recipe);
   const killsAtSnap = snap.run.stats.kills;
@@ -164,7 +178,7 @@ test('checkpoint snapshot: restore resumes at wave start without double kill, do
   let steps = 0;
   while (!c.finished && steps++ < 200000) {
     if (c.phase === PHASE.SWING_WAIT && c.ladle.swingStep === 55) c.tap();
-    if (c.phase === PHASE.SKILL_CHOICE) c.chooseSkill(c.run.offer[0]);
+    if (resolveChoice(c)) continue;
     c.update(STEP_MS + 0.0001);
   }
   assert.ok(c.finished);
@@ -178,32 +192,35 @@ test('checkpoint snapshot: restore resumes at wave start without double kill, do
   assert.equal(s2.activeRun, null);
 });
 
-test('skill choice (Alpha 0.2): after every normal wave 1–6, 6 picks per run, none after the boss; one free reroll; stale card rejected', () => {
+test('skill choice (V1.8-A): free start pick + after every skill wave, none after the boss; one free reroll; stale card rejected; stars never spent on reroll', () => {
   const { c, events } = ctl({ seed: 8 });
-  const waves = [];
+  const kinds = [];
   let rerolled = false;
   for (let i = 0; i < 200000 && !c.finished; i++) {
     if (c.phase === PHASE.SWING_WAIT && c.ladle.swingStep === 52) c.tap();
     if (c.phase === PHASE.SKILL_CHOICE) {
-      waves.push(c.run.wave);
+      const info = c.choiceInfo();
+      kinds.push(info.choiceKind === 'start' ? 0 : c.run.wave);
       if (!rerolled) {
-        const before = c.run.offer.slice();
+        const before = info.offer.map((x) => x.id);
+        const stars = [c.run.yellowStars, c.run.redStars];
         assert.equal(c.rerollSkills(), true);
-        assert.notDeepEqual(c.run.offer, before);
+        assert.notDeepEqual(c.choiceInfo().offer.map((x) => x.id), before);
+        assert.deepEqual([c.run.yellowStars, c.run.redStars], stars, 'reroll never spends stars');
         assert.equal(c.rerollSkills(), false, 'second free reroll refused');
         rerolled = true;
       }
-      assert.equal(c.chooseSkill('not_offered'), false);
-      assert.equal(c.chooseSkill(c.run.offer[0], c.run.offerSeq - 1), false, 'card from an older offer is rejected');
-      assert.ok(c.chooseSkill(c.run.offer[0], c.run.offerSeq));
+      const seq = c.choiceInfo().offerSeq;
+      assert.equal(c.chooseSkill('not_offered', seq), false);
+      assert.equal(c.chooseSkill(c.choiceInfo().offer[0].id, seq - 1), false, 'card from an older offer is rejected');
+      assert.ok(resolveChoice(c));
+      continue;
     }
     c.update(STEP_MS + 0.0001);
   }
-  assert.deepEqual(waves, [1, 2, 3, 4, 5, 6]);
-  assert.equal(Object.values(c.run.abilities).reduce((a, b) => a + b, 0), 6);
-  assert.equal(events.filter((e) => e.kind === 'skillChoice').length, 7);
-  assert.ok(events.filter((e) => e.kind === 'skillChoice').every((e) => e.total === 6));
-  const lastPick = events.findLastIndex((e) => e.kind === 'skillPicked');
+  assert.deepEqual(kinds, [0, ...c.skillWaves]);
+  assert.equal(c.run.abilities, undefined, 'no old ability map');
+  const lastPick = events.findLastIndex((e) => e.kind === 'skillPicked' || e.kind === 'skillSkipped');
   const bossWave = events.findIndex((e) => e.kind === 'wavePrep' && e.isBoss);
-  assert.ok(lastPick < bossWave, 'the 6th pick happens before the boss; none after');
+  assert.ok(lastPick < bossWave, 'the last pick happens before the boss; none after');
 });

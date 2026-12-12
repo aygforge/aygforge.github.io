@@ -13,8 +13,7 @@ import {
 import { audio } from '../platform/AudioService.js';
 import { paint, type, plate, icon, press, arrowButton, counter, caption, meter, shortcut } from '../ui/pilot.js';
 import { text, panel, button, blocker, COLORS } from '../ui/widgets.js';
-import { BRANCHES, bookEntries, bookProgress, rarityName, hex, ROMAN } from './SkillTreeUI.js';
-import { RARITY } from '../data/content.js';
+import { bookEntries, bookProgress, hex, ROMAN } from './SkillTreeUI.js';
 
 const T = (tr, en) => (LM_EN ? en : tr);
 
@@ -268,58 +267,43 @@ export const SkillMenus = {
   },
 
   // ------------------------------------------------------------------------------------------ Recipe Book
-  openRecipeBook(branch = 'savas', detail = null) {
+  openRecipeBook(_branch = null, detail = null) {
     const { c, top, h } = this.openOverlay(T('TARİF DEFTERİ', 'RECIPE BOOK'), 900);
     const W = this.W;
     const pr = bookProgress(app.save);
-    c.add(text(this, W / 2, top + 58, T(`Keşfedilen kart: ${pr.seen}/${pr.total} · Defter yalnız kayıttır, güç vermez`, `Discovered: ${pr.seen}/${pr.total} · The book is a record, it gives no power`), 13, '#d8c9b0'));
-    BRANCHES.forEach((b, i) => {
-      const bw = (W - 60) / 6;
-      const x = 30 + bw * i + bw / 2;
-      const btn = button(this, x, top + 92, bw - 6, 40, b.name.split(' ')[0], () => this.openRecipeBook(b.id), { size: 11, skin: b.id === branch ? 'yellow' : 'grey' });
-      c.add(btn);
-    });
-    const data = bookEntries(app.save, branch);
-    const rowH = 54;
-    let y = top + 124;
-    for (const e of data.bases) {
-      c.add(panel(this, 30, y, W - 60, rowH - 6, { fill: e.seen ? 0x3d3447 : 0x2a2431, light: 0x51465d, radius: 10 }));
+    c.add(text(this, W / 2, top + 58, T(`Keşfedilen yetenek: ${pr.seen}/${pr.total} · Defter yalnız kayıttır, güç vermez`, `Discovered: ${pr.seen}/${pr.total} · The book is a record, it gives no power`), 13, '#d8c9b0'));
+    c.add(text(this, W / 2, top + 84, T('Savaşta sarı ve kırmızı yıldız topla, kartlarla yeteneklerini yükselt.', 'Collect yellow and red stars in battle, upgrade skills with cards.'), 12, '#b7a9c4', { wrap: W - 80 }));
+    const rowH = 92;
+    let y = top + 112;
+    for (const e of bookEntries(app.save)) {
+      c.add(panel(this, 30, y, W - 60, rowH - 8, { fill: e.seen ? 0x3d3447 : 0x2a2431, light: 0x51465d, radius: 10 }));
       const g = this.add.graphics();
-      g.fillStyle(RARITY[e.rarity].color, 1);
-      g.fillRect(34, y + 6, 5, rowH - 18);
+      g.fillStyle(e.color, 1);
+      g.fillRect(34, y + 6, 5, rowH - 20);
       c.add(g);
-      c.add(text(this, 48, y + 16, e.seen ? e.name : '???', 16, e.seen ? COLORS.cream : '#7d7488', { ox: 0 }));
-      c.add(text(this, 48, y + 36, e.seen ? (e.best ? T(`En iyi: Sv ${ROMAN[e.best]}`, `Best: Lv ${ROMAN[e.best]}`) : T('Görüldü', 'Seen')) + (e.old ? ` · ${T('eski adı', 'old name')}: ${e.old}` : '') : T('Savaşta karşılaşınca açılır', 'Unlocks when met in battle'), 11, '#b7a9c4', { ox: 0 }));
-      c.add(text(this, W - 140, y + 24, rarityName(e.rarity), 12, hex(RARITY[e.rarity].color), { ox: 1 }));
-      if (e.seen) c.add(button(this, W - 82, y + 24, 84, 34, T('DETAY', 'INFO'), () => this.openRecipeBook(branch, e.id), { size: 11, skin: 'blue' }));
+      if (this.textures.exists(e.icon)) c.add(this.add.image(80, y + rowH / 2 - 4, e.icon).setScale(1.8).setAlpha(e.seen ? 1 : 0.35));
+      c.add(text(this, 120, y + 24, e.seen ? e.name : '???', 18, e.seen ? COLORS.cream : '#7d7488', { ox: 0 }));
+      c.add(text(this, 120, y + 52, e.seen ? (e.best ? T(`En iyi: Sv ${ROMAN[e.best]}`, `Best: Lv ${ROMAN[e.best]}`) : T('Görüldü', 'Seen')) + (e.specials ? ` · ${T('Özel', 'Special')} x${e.specials}` : '') : T('Savaşta karşılaşınca açılır', 'Unlocks when met in battle'), 12, '#b7a9c4', { ox: 0 }));
+      if (e.seen) c.add(button(this, W - 82, y + rowH / 2 - 4, 84, 34, T('DETAY', 'INFO'), () => this.openRecipeBook(null, e.id), { size: 11, skin: 'blue' }));
       y += rowH;
     }
-    for (const e of data.evos) {
-      c.add(panel(this, 30, y, W - 60, rowH + 6, { fill: 0x45391f, light: 0x6a5530, radius: 10 }));
-      c.add(text(this, 48, y + 16, `★ ${e.name}`, 16, COLORS.gold, { ox: 0 }));
-      c.add(text(this, 48, y + 38, `${T('Tarif', 'Recipe')}: ${e.recipe} (${T('ikisi Sv II', 'both Lv II')})${e.count ? ` · ${T('evrim', 'evolved')} x${e.count}` : ''}`, 11, '#e9dcc4', { ox: 0, wrap: W - 190, align: 'left' }));
-      c.add(button(this, W - 82, y + 28, 84, 34, T('DETAY', 'INFO'), () => this.openRecipeBook(branch, e.id), { size: 11, skin: 'orange' }));
-      y += rowH + 12;
-    }
-    c.add(text(this, 40, y + 6, data.sets.map((s) => `Set ${s.need}: ${s.text}`).join('\n'), 12, '#8be07a', { ox: 0, oy: 0, wrap: W - 80, align: 'left', lineSpacing: 4 }));
-    if (detail) this.recipeDetail(c, branch, detail, top, h);
+    if (detail) this.recipeDetail(c, detail, top, h);
   },
 
-  recipeDetail(c, branch, id, top, h) {
+  recipeDetail(c, id, top) {
     const W = this.W;
-    const data = bookEntries(app.save, branch);
-    const e = [...data.bases, ...data.evos].find((x) => x.id === id);
+    const e = bookEntries(app.save).find((x) => x.id === id);
     if (!e) return;
     const d = this.add.container(0, 0);
-    const y0 = top + 220;
+    const y0 = top + 200;
     d.add(this.add.zone(0, 0, W, this.H).setOrigin(0).setInteractive()); // swallow taps behind the card
-    d.add(panel(this, 40, y0, W - 80, 380, { fill: 0x2f2838, light: 0x6b5a80 }));
-    d.add(text(this, W / 2, y0 + 30, e.evolution ? `★ ${e.name}` : e.name, 22, e.evolution ? COLORS.gold : COLORS.cream));
-    d.add(text(this, W / 2, y0 + 58, `${rarityName(e.rarity)} · ${BRANCHES.find((b) => b.id === branch).name}${e.evolution ? ` · ${T('Tarif', 'Recipe')}: ${e.recipe}` : ''}`, 13, hex(RARITY[e.rarity].color), { wrap: W - 120 }));
+    d.add(panel(this, 40, y0, W - 80, 420, { fill: 0x2f2838, light: 0x6b5a80 }));
+    d.add(text(this, W / 2, y0 + 30, e.name, 22, COLORS.cream));
     e.levels.forEach((txt, k) => {
-      d.add(text(this, 62, y0 + 92 + k * 74, e.evolution ? txt : `${T('Sv', 'Lv')} ${ROMAN[k + 1]}: ${txt}`, 15, '#fff4dc', { ox: 0, oy: 0, wrap: W - 130, align: 'left' }));
+      d.add(text(this, 62, y0 + 66 + k * 70, `${T('Sv', 'Lv')} ${ROMAN[k + 1]}: ${txt}`, 15, '#fff4dc', { ox: 0, oy: 0, wrap: W - 130, align: 'left' }));
     });
-    d.add(button(this, W / 2, y0 + 340, 200, 44, T('KAPAT', 'CLOSE'), () => d.destroy(true), { size: 16 }));
+    d.add(text(this, 62, y0 + 276, `${T('Özel', 'Special')}: ${e.special}`, 15, hex(0xff8a6a), { ox: 0, oy: 0, wrap: W - 130, align: 'left' }));
+    d.add(button(this, W / 2, y0 + 380, 200, 44, T('KAPAT', 'CLOSE'), () => d.destroy(true), { size: 16 }));
     c.add(d);
   },
 

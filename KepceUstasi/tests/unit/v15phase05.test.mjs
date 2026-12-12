@@ -13,7 +13,7 @@ import { findChapter, stageByLevel, LEVEL_COUNT } from '../../src/data/stages.js
 import { ENEMIES } from '../../src/data/content.js';
 import { RunController } from '../../src/systems/RunController.js';
 import { permStats } from '../../src/systems/Progression.js';
-import { ladleParams, healLimit } from '../../src/systems/Abilities.js';
+import { ladleParams, healLimit } from '../../src/systems/SkillsV18.js';
 import { damageChef, makeEnemy } from '../../src/systems/EnemyDirector.js';
 import { defaultSave, SaveService, DATA_VERSION, migrateToP05, SAVE_KEY } from '../../src/systems/SaveService.js';
 import { noteRunCompleted } from '../../src/systems/Monetization.js';
@@ -130,11 +130,11 @@ test('P05 sample battles: one challenge in all 3 difficulties + dungeon + Boss K
     const r = simulateRun({ chapterId: id, seed: 40 + out.length, save, policy: 'good', pickPolicy: 'first' });
     assert.deepEqual(r.log.errors, [], id);
     assert.equal(r.log.results, 1, `${id} finished exactly once`);
-    out.push({ id, victory: r.result.victory, picks: r.run.picks.length, waves: r.run.stats.completedWaves, hpLost: r.run.stats.hpLost });
+    out.push({ id, victory: r.result.victory, picks: r.run.purchases.length, waves: r.run.stats.completedWaves, hpLost: r.run.stats.hpLost });
   }
   console.log('# battles', JSON.stringify(out));
   assert.ok(out.filter((o) => o.id.startsWith('C_')).some((o) => o.victory), 'a challenge can be won');
-  assert.ok(out.every((o) => o.picks >= 1));
+  assert.ok(out.every((o) => o.picks >= 1), "every battle has at least the free start pick (V1.8-A)");
 });
 
 // ---------------------------------------------------------------------------------------------------- stars

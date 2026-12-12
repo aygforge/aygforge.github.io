@@ -1,6 +1,7 @@
 // V1.5 Phase 01 — main progression: Damage / Health / Armor (0–200 each, 600 total), ranks and milestone state.
 // Values come from data/v15/economy_v15.json (single source). The six V1.4 upgrades stay as Chef Specializations
 // (save.upgrades, unchanged ids/effects) and are NOT counted in the 600 total.
+import { q, qpos, sub } from '../core/fixed.js';
 import ECO from '../data/v15/economy_v15.json' with { type: 'json' };
 import { tickEnergy } from './EnergyService.js';
 import { track } from './Counters.js';
@@ -119,22 +120,17 @@ export function claimMilestone(save, id, grant = null) {
 
 // ---- in-battle meters (deterministic, snapshot-safe: plain numbers in run.carry)
 // Damage: adds the fractional bonus through a meter, e.g. +5 % -> every 20th damage point one extra.
+// V1.8-A: precise 2-decimal arithmetic (src/core/fixed.js) replaces the V1.5 floor-carry meters. The long-run
+// total is identical (+20 % of 10 hits = 12 either way), each hit simply carries its exact share now.
 export function boostedDamage(run, dmg) {
   const pct = run.perm?.mainDamagePct || 0;
   if (!pct || dmg <= 0) return dmg;
-  run.carry ||= { dmg: 0, armor: 0 };
-  run.carry.dmg += dmg * pct;
-  const extra = Math.floor(run.carry.dmg + 1e-9);
-  run.carry.dmg -= extra;
-  return dmg + extra;
+  return qpos(dmg * (1 + pct));
 }
-// Armor: every 1/r incoming damage points one is absorbed (r = reduction), never more than the hit itself.
+// Armor: the reduction share of every incoming hit is absorbed (2 decimals), never more than the hit itself.
 export function armoredDamage(run, dmg) {
   const r = run.perm?.mainArmor || 0;
   if (!r || dmg <= 0) return { dmg, absorbed: 0 };
-  run.carry ||= { dmg: 0, armor: 0 };
-  run.carry.armor += dmg * r;
-  const absorbed = Math.min(dmg, Math.floor(run.carry.armor + 1e-9));
-  run.carry.armor -= absorbed;
-  return { dmg: dmg - absorbed, absorbed };
+  const absorbed = Math.min(q(dmg), q(dmg * r));
+  return { dmg: sub(dmg, absorbed), absorbed };
 }

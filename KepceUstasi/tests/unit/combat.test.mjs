@@ -65,10 +65,7 @@ test('armor: shield absorbs before HP for normal and big oil; HP never negative'
 });
 
 test('three enemies dying in the same volley are counted once each (recipe +1 each)', () => {
-  const run = makeRun();
-  run.abilities.pan_burst = 2;
-  run.abilities.tomato_splash = 2;
-  run.abilities.pan_echo = 1;
+  const run = makeRun(); // V1.8-A: no ability chains; plain normal oils kill the three
   const t1 = addEnemy(run, 'tomato', 0.5, 0.3, { hp: 1 });
   const t2 = addEnemy(run, 'tomato', 0.52, 0.5, { hp: 1 });
   const t3 = addEnemy(run, 'tomato', 0.54, 0.7, { hp: 1 });
@@ -85,11 +82,10 @@ test('three enemies dying in the same volley are counted once each (recipe +1 ea
 
 test('secondary chain cap: at most 12 secondary damage events per turn, no infinite loop', () => {
   const run = makeRun();
-  run.abilities = { pan_burst: 2, tomato_splash: 2, pan_echo: 1, double_shot: 2 };
-  for (let i = 0; i < 8; i++) addEnemy(run, 'tomato_minion', 0.5 + (i % 4) * 0.03, 0.2 + i * 0.08, { hp: 1 });
-  run.abilities.explosive_oil = 2;
-  run.abilities.piercing_oil = 2;
-  const { events } = resolveVolley(run, CH1, normal(12));
+  // V1.8-A: the secondary hits now come from Patlayıcı Yağ (AoE, never chains) + Attack Damage special splash
+  run.skills = { attack_damage: 4 };
+  for (let i = 0; i < 8; i++) addEnemy(run, 'tomato_minion', 0.5 + (i % 4) * 0.03, 0.2 + i * 0.08, { hp: 30, maxHp: 30 });
+  const { events } = resolveVolley(run, CH1, Array.from({ length: 12 }, () => ({ oil: 'bomb', isBonus: false, source: 'pot' })));
   const secondary = events.filter((e) => e.type === 'area').length;
   assert.ok(secondary <= SECONDARY_EVENT_CAP, `secondary=${secondary}`);
   assert.ok(run.turnSecondary <= SECONDARY_EVENT_CAP);
@@ -98,20 +94,17 @@ test('secondary chain cap: at most 12 secondary damage events per turn, no infin
   assert.equal(capped ? capped.dropped : 0, run.stats.cappedEvents);
 });
 
-test('bonus shots never trigger more bonus shots (double_shot Lv2: exactly one per real normal)', () => {
+test('V1.8-A: AoE hits from Patlayıcı Yağ never trigger more AoE (no chain): one explosion per real bomb shot', () => {
   const run = makeRun();
-  run.abilities.double_shot = 2;
-  run.abilities.critical_fry = 2;
   addEnemy(run, 'giant_tomato', 0.85, 0.5, { hp: 999, maxHp: 999 });
-  const { events } = resolveVolley(run, CH1, normal(12));
-  const bonus = events.filter((e) => e.type === 'shot' && e.isBonus);
-  assert.equal(bonus.length, 12);
-  for (const b of bonus) {
-    assert.equal(b.source, 'double_shot');
-    assert.equal(b.canProc, false);
-    assert.equal(b.crit, false, 'bonus shots never crit');
-    assert.ok(events.some((e) => e.type === 'shot' && e.shotId === b.parentShotId && !e.isBonus), 'parent is a real shot');
-  }
+  addEnemy(run, 'tomato', 0.83, 0.45, { hp: 999, maxHp: 999 });
+  const bombs = Array.from({ length: 3 }, () => ({ oil: 'bomb', isBonus: false, source: 'pot' }));
+  const { events } = resolveVolley(run, CH1, bombs);
+  const real = events.filter((e) => e.type === 'shot' && !e.isBonus);
+  const blasts = events.filter((e) => e.type === 'explosion' && e.source === 'bomb');
+  assert.equal(real.length, 3);
+  assert.equal(blasts.length, 3, 'exactly one explosion per real bomb shot');
+  for (const e of events.filter((x) => x.type === 'area')) assert.notEqual(e.canProc, true, 'AoE hits do not proc');
 });
 
 test('enemy movement: only to the LEFT, only in the action phase; pepper 2 steps on its own 3rd opportunity', () => {
@@ -132,14 +125,13 @@ test('enemy movement: only to the LEFT, only in the action phase; pepper 2 steps
 
 test('contact: normal enemy hits for 1, steps back (stays alive), is NOT counted; salt shield and start shield absorb first', () => {
   const run = makeRun();
-  run.chef.saltCharges = 1;
-  run.chef.shield = 1;
+  run.chef.shield = 1; // V1.8-A: the salt-shield ability is gone; only the start shield absorbs
   const a = addEnemy(run, 'tomato', 0.2, 0.3);
   const b = addEnemy(run, 'tomato', 0.15, 0.5);
   const c = addEnemy(run, 'tomato', 0.1, 0.7);
   const ev = resolveContacts(run);
   assert.equal(ev.filter((e) => e.type === 'contact').length, 3);
-  assert.deepEqual([run.chef.hp, run.stats.hpLost, run.chef.saltCharges, run.chef.shield], [4, 1, 0, 0]);
+  assert.deepEqual([run.chef.hp, run.stats.hpLost, run.chef.shield], [3, 2, 0]);
   assert.ok([a, b, c].every((e) => !e.escaped && !e.dead && e.contactState === 'retreated'));
   assert.deepEqual([a.x, b.x, c.x], [0.3, 0.25, 0.2]); // one step (0.1) back each
   assert.equal(run.recipe.tomato, 0);

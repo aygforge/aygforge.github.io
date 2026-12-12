@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { v18Auto } from './v18-auto.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -25,6 +26,7 @@ const report = (ok, msg) => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FA
 
 for (const lang of ['tr', 'en']) {
   const p = await b.newPage({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1, locale: lang === 'en' ? 'en-US' : 'tr-TR' });
+  await v18Auto(p);
   const errs = [];
   p.on('pageerror', (e) => errs.push(String(e)));
   p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
@@ -80,7 +82,7 @@ for (const lang of ['tr', 'en']) {
   for (let i = 0; i < 30 && !seen.has('regular_signature_ninja'); i++) {
     const ph = await p.evaluate(() => window.__KEPCE__.controller.phase);
     if (ph === 'SWING_WAIT') await p.mouse.click(180, 520);
-    if (ph === 'SKILL_CHOICE') await p.evaluate(() => { const c = window.__KEPCE__.controller; c.chooseSkill(c.run.offer[0]); });
+    if (ph === 'SKILL_CHOICE') await p.evaluate(() => { const c = window.__KEPCE__.controller; window.__v18pick(); });
     await p.waitForTimeout(120);
     const keys = await p.evaluate(() => window.__KEPCE__.scene.children.list.map((o) => o.texture?.key).filter(Boolean));
     seen = new Set([...seen, ...keys]);
@@ -140,6 +142,7 @@ for (const lang of ['tr', 'en']) {
 
 if (servers.length > 1) {
   const p = await b.newPage({ viewport: { width: 360, height: 640 } });
+  await v18Auto(p);
   await p.goto('http://localhost:4193/?dev=1&seed=1');
   await p.waitForTimeout(4000);
   const hooks = await p.evaluate(() => typeof window.__KEPCE__);

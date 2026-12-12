@@ -1,17 +1,27 @@
 import { LM_EN } from '../lang.js';
+import { V18 } from './v18/balance_v18.js';
 // Kepçe Ustası — Alpha 0.2 içerik verisi.
 // Temel tablolar GDD v1.0'dan; Alpha 0.2 yetenek/denge revizyonu "Alpha 0.2 Yetenek ve Denge GDD"den.
 // Denge değişiklikleri BALANCE_REPORT_ALPHA02.md ve CHANGELOG_ALPHA02.md'de raporlanır.
 
+// V1.8-A: damage values come from the central balance table (src/data/v18/balance_v18.js).
+// Ammo (fired): normal / big / bomb / cold. Bonus objects (never fired): yellow_star / red_star / health_pickup / bell.
 export const OILS = {
-  normal: { id: 'normal', name: (LM_EN ? "Normal Oil Ball" : 'Normal yağ topçuğu'), load: 1, damage: 1, radius: 12 },
-  big: { id: 'big', name: (LM_EN ? "Large Oil Ball" : 'Büyük yağ küresi'), load: 2, damage: 3, radius: 16.5 },
-  // Alpha 0.2: Soğuk Sos yeteneğiyle tencereye giren gerçek fiziksel topçuk (1 yük, 1 hasar, dondurur)
-  cold: { id: 'cold', name: (LM_EN ? "Cold Sauce Ball" : 'Soğuk sos küresi'), load: 1, damage: 1, radius: 12, special: true },
+  normal: { id: 'normal', name: (LM_EN ? 'Normal Oil' : 'Normal Yağ'), load: 1, damage: V18.ammo.normal.damage, radius: 12 },
+  big: { id: 'big', name: (LM_EN ? 'Large Oil' : 'Büyük Yağ'), load: 2, damage: V18.ammo.big.damage, radius: 16.5 },
+  // V1.8-A: purple Explosive Oil — 2.5 to the target, 50 % of that to nearby enemies (no chain)
+  bomb: { id: 'bomb', name: (LM_EN ? 'Explosive Oil' : 'Patlayıcı Yağ'), load: 1, damage: V18.ammo.bomb.damage, radius: 13 },
+  // V1.8-A: Frost Oil is a natural pot ammo (no ability needed): 1 damage + freeze for one enemy action
+  cold: { id: 'cold', name: (LM_EN ? 'Frost Oil' : 'Buzlu Yağ'), load: 1, damage: V18.ammo.cold.damage, radius: 12 },
+  // V1.8-A physical bonus objects: caught by the ladle (1 load), counted / healed, never fired
+  yellow_star: { id: 'yellow_star', name: (LM_EN ? 'Yellow Star' : 'Sarı Yıldız'), load: V18.bonus.yellow_star.load, damage: 0, radius: 12, item: true, bonus: true },
+  red_star: { id: 'red_star', name: (LM_EN ? 'Red Star' : 'Kırmızı Yıldız'), load: V18.bonus.red_star.load, damage: 0, radius: 12, item: true, bonus: true },
+  health_pickup: { id: 'health_pickup', name: (LM_EN ? 'Health Pack' : 'Can Paketi'), load: V18.bonus.health_pickup.load, damage: 0, radius: 12, item: true, bonus: true },
   // Seasonal event item (winter_golden_bell): a real physical ball, caught like oil, counted instead of fired
   bell: { id: 'bell', name: (LM_EN ? 'Golden Bell' : 'Altın Çan'), load: 1, damage: 0, radius: 12, item: true },
 };
-export const COLD_OIL_RATE = 0.07; // share of NEW pot balls once Soğuk Sos is owned
+export const AMMO_TYPES = ['normal', 'big', 'bomb', 'cold'];
+export const BONUS_TYPES = ['yellow_star', 'red_star', 'health_pickup'];
 
 // Battle field is normalised: x,y ∈ [0,1].
 export const FIELD = {
@@ -127,8 +137,8 @@ export const LADLE = {
 
 export const CHEF = { baseHp: 5 };
 
-// V1.5 Phase 04: the run-ability catalog (60 cards, 6 branches, sets, evolutions) lives in skills.js.
-export { ABILITY_VALUES, ABILITIES, ABILITY_BY_ID, ABILITY_CATS, COMBAT_CARD_CATS, BASE_ABILITIES, EVOLUTIONS, EVOLUTION_BY_ID, BRANCHES, BRANCH_BY_ID, RARITY, SET_BONUSES, SET_IDS, LIMITS, LEGACY_IDS, ELEMENT_CARDS } from './skills.js';
+// V1.8-A: the V1.5 run-ability catalog (48 abilities, 12 evolutions, 6 branches, sets) was removed.
+// The V1.8 catalog lives in src/data/v18/abilities_v18.js, the star economy in src/systems/SkillsV18.js.
 
 export const SECONDARY_EVENT_CAP = 40; // Alpha 0.2: raised from 12; overflow is counted and reported (capReached)
 export const AREA_RADIUS = 0.22; // normalised distance for "yakın"

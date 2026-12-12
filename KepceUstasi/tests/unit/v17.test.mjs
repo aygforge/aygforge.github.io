@@ -1,22 +1,23 @@
 // V1.7 Enemy Diversity & Combat Expansion — targeted checks (no long simulations).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ENEMIES, FIELD, ABILITY_VALUES } from '../../src/data/content.js';
+import { ENEMIES, FIELD } from '../../src/data/content.js';
 import { STAGES, stageByLevel, findChapter, V17_SCHEDULE } from '../../src/data/stages.js';
 import { V17_ENEMIES, V17_IDS, ATTACK_CLASS } from '../../src/data/v17_enemies.js';
 import { enemyAction, resolveContacts, makeEnemy, wavesFor, living } from '../../src/systems/EnemyDirector.js';
 import { resolveVolley, selectTarget, threatScore } from '../../src/systems/CombatResolver.js';
 import { newRunState, migrateRunState } from '../../src/systems/RunController.js';
-import { applyAbility } from '../../src/systems/Abilities.js';
+import { onDisplaced } from '../../src/systems/EnemyBehaviors.js';
 import { buildShots } from '../../src/systems/CombatResolver.js';
 import { spawnWave } from '../../src/systems/EnemyDirector.js';
-import { ABILITY_BY_ID } from '../../src/data/skills.js';
 import { readFileSync } from 'node:fs';
 import { permStats, stagePlan, killTips, applyStageResult } from '../../src/systems/Progression.js';
 import { defaultSave } from '../../src/systems/SaveService.js';
 import { buildChallenge, buildBossStage, buildTowerFloor, CH } from '../../src/data/modeStages.js';
 import { Rng } from '../../src/core/rng.js';
 import { normal } from './helpers.mjs';
+import { q } from '../../src/core/fixed.js';
+// V1.8-A: the episode damage multiplier is exact to 2 decimals (no carried fraction): L14 ×1.1 -> 1.1 per hit
 
 const RNG = () => new Rng(7);
 function runOn(level, save = defaultSave()) {
@@ -69,11 +70,11 @@ test('(1)+(2) ranged: stops at x=0.50, never contacts, aim -> fire -> rest cycle
     const hp = run.chef.hp;
     const r = turn(run, ch);
     assert.ok(e.x >= ATTACK_CLASS.ranged.stopX - 1e-9, 'never past the stop line');
-    log.push(`${e.atk || '-'}:${hp - run.chef.hp}`);
+    log.push(`${e.atk || '-'}:${q(hp - run.chef.hp)}`);
     if (r.hits.length) assert.deepEqual([r.hits[0].attack, r.hits[0].damage, r.hits[0].projectile], ['shot', 1, 'salt']);
   }
   // 0.9 -> 0.5 in 4 walking turns, then aim / fire(+rest state) / rest / aim / fire …
-  assert.deepEqual(log, ['-:0', '-:0', '-:0', '-:0', 'aim:0', 'rest:1', '-:0', 'aim:0', 'rest:1', '-:0', 'aim:0', 'rest:1']);
+  assert.deepEqual(log, ['-:0', '-:0', '-:0', '-:0', 'aim:0', 'rest:1.1', '-:0', 'aim:0', 'rest:1.1', '-:0', 'aim:0', 'rest:1.1']);
   assert.equal(e.x, 0.5);
   assert.equal(e.contactState, null);
 });
@@ -89,7 +90,7 @@ test('(3) flying: stops at x=0.40, dive warning, dive hits once and returns home
   }
   assert.deepEqual(seq, ['move', 'move', 'move', 'specialPrep', 'diveStart/dive', 'rest', 'specialPrep', 'diveStart/dive', 'rest']);
   assert.equal(e.x, 0.4, 'logical position unchanged after the dive (returns home)');
-  assert.equal(run.chef.hp, 18);
+  assert.equal(run.chef.hp, 17.6); // 2 dives × 1 × 1.2 (L24 episode multiplier)
 });
 
 test('(4) charger: walks, prepares within 3 steps, charges 3 steps into the chef (1 dmg) once, then normal contact loop', () => {
@@ -103,7 +104,7 @@ test('(4) charger: walks, prepares within 3 steps, charges 3 steps into the chef
   assert.equal(threatScore(e), 1, 'charge ready is a real threat');
   const r3 = turn(run, ch);
   assert.deepEqual([r3.act[0].type, r3.act[0].steps, r3.act[0].toX], ['charge', 3, FIELD.contactX]);
-  assert.deepEqual([r3.hits.length, r3.hits[0].attack, r3.hits[0].damage, run.chef.hp], [1, 'charge', 1, 19]);
+  assert.deepEqual([r3.hits.length, r3.hits[0].attack, r3.hits[0].damage, run.chef.hp], [1, 'charge', 1, 18.6]); // 1 × 1.4 (L44 episode multiplier)
   assert.ok(e.chargeUsed);
   assert.equal(e.contactState, 'retreated'); // existing melee loop from now on
   const later = [];
@@ -125,16 +126,15 @@ test('(5) frozen special enemy does not attack that turn (keeps its prep, attack
   }
 });
 
+// V1.8-A: the V1.5 Güçlü Püskürtme card is gone (V1.8-B brings Knockback); the V1.7 displacement rule itself is kept
+// and is tested directly through EnemyBehaviors.onDisplaced (the hook every future knockback source must call).
 test('(6) knockback cancels a ranged / flying prep; the enemy re-approaches and must prep again', () => {
   for (const [lv, type, x] of [[14, 'salt_sniper', 0.5], [84, 'flying_sesame', 0.4]]) {
     const { run, ch } = runOn(lv);
-    applyAbility(run, ch, 'oil_knockback');
-    run.counters.knock = ABILITY_VALUES.oil_knockback[0] - 1;
     const e = spawn(run, type, x, 0.5, 500);
     e.atk = 'aim';
-    const res = resolveVolley(run, ch, normal(1));
-    const kb = res.events.find((v) => v.type === 'knockback');
-    assert.ok(kb && kb.cancelled, `${type} knockback cancelled the prep`);
+    e.x = +(e.x + 0.1).toFixed(4); // pushed one step back by a hit
+    assert.ok(onDisplaced(e), `${type} knockback cancelled the prep`);
     assert.equal(e.atk, null);
     assert.equal(threatScore(e), 0);
     const r = turn(run, ch);
@@ -203,38 +203,36 @@ test('(8) auto-targeting: ready shooters / divers / chargers count as threats; r
   assert.equal(selectTarget(g.run).id, wrap.id);
 });
 
-test('(9) Spiked Apron: no reflect on ranged shots, reflects on dive and charge; Counter Attack on every real HP loss', () => {
+// V1.8-A: the V1.5 Dikenli Önlük / Karşı Saldırı cards are gone. The V1.7 contact rule (reflect only on physical
+// hits) is kept behind the reflect hook run.reflectDamage that V1.8-B Spiked Armor will set.
+test('(9) reflect hook: no reflect on ranged shots, reflects on dive and charge; shield absorbs a shot', () => {
   const kinds = [
     [14, 'salt_sniper', 0.5, 'aim', false],
     [24, 'flying_mushroom', 0.4, 'aim', true],
   ];
   for (const [lv, type, x, st, reflects] of kinds) {
     const { run, ch } = runOn(lv);
-    applyAbility(run, ch, 'spiked_apron');
-    applyAbility(run, ch, 'counter_attack');
-    run.chef.saltCharges = 0; // 2 Iron cards grant a Guard Shield charge (set bonus); test real HP loss
+    run.reflectDamage = 1;
     const e = spawn(run, type, x, 0.5, 50);
     e.atk = st;
     const r = turn(run, ch);
     assert.equal(r.con.some((c) => c.type === 'reflect'), reflects, type);
-    assert.equal(e.hp, reflects ? 50 - ABILITY_VALUES.spiked_apron[0] : 50);
-    assert.ok(r.con.some((c) => c.type === 'bonusReady' && c.source === 'counter_attack'), `${type} counter attack`);
-    assert.ok(buildShots(run, [], []).some((s) => s.source === 'counter_attack'));
+    assert.equal(e.hp, reflects ? 49 : 50);
+    assert.ok(!r.con.some((c) => c.type === 'bonusReady'), 'no removed counter-attack card fires');
   }
   const { run, ch } = runOn(44);
-  applyAbility(run, ch, 'spiked_apron');
+  run.reflectDamage = 1;
   const c = spawn(run, 'charging_olive', 0.5, 0.5, 50);
   c.atk = 'aim';
   const r = turn(run, ch);
   assert.ok(r.hits[0].attack === 'charge' && r.con.some((x) => x.type === 'reflect'));
   // shield absorbs a shot: no HP lost -> no counter attack
   const s = runOn(14);
-  applyAbility(s.run, s.ch, 'counter_attack');
   s.run.chef.shield = 3;
   const sn = spawn(s.run, 'salt_sniper', 0.5, 0.5, 50);
   sn.atk = 'aim';
   const rs = turn(s.run, s.ch);
-  assert.deepEqual([rs.hits[0].shield, rs.hits[0].hpLoss, rs.con.some((x) => x.type === 'bonusReady')], [1, 0, false]);
+  assert.deepEqual([rs.hits[0].shield, rs.hits[0].hpLoss, rs.con.some((x) => x.type === 'bonusReady')], [1.1, 0, false]);
   // episode damage multiplier (story L54+) applies to the new attacks through damageChef
   const m = runOn(114);
   assert.ok(m.run.rules?.dmgMult > 1);
@@ -341,10 +339,7 @@ test('(11) 120-level data validation: counts, finals, recipes, one special per w
 
 test('(12) TR/EN texts: names and defensive skill descriptions mention the new attacks', () => {
   for (const v of V17_ENEMIES) assert.ok(ENEMIES[v.id].name === v.tr || ENEMIES[v.id].name === v.en);
-  const desc = ABILITY_BY_ID.spiked_apron.desc(1);
-  assert.ok(/Menzilli|ranged/.test(desc), desc);
-  const src = readFileSync(new URL('../../src/data/skills.js', import.meta.url), 'utf8');
-  for (const s of ['Menzilli atışlara işlemez', 'Does not work on ranged shots', 'temas, atış, dalış veya hücum', 'contact, shot, dive or charge', 'Tek isabet (temas, atış, dalış, hücum)', 'A single hit (contact, shot, dive, charge)']) assert.ok(src.includes(s), s);
+  // V1.8-A: the V1.5 defensive card texts were removed with the old ability system (no stale card text remains)
   const gs = readFileSync(new URL('../../src/scenes/GameScene.js', import.meta.url), 'utf8');
   for (const s of ["T('Nişan alıyor!', 'Taking aim!')", "T('Dalışa hazırlanıyor!', 'Preparing to dive!')", "T('Hücuma hazırlanıyor!', 'Preparing to charge!')", "T('Hazırlık bozuldu!', 'Attack cancelled!')", "T('Dinleniyor', 'Resting')"]) assert.ok(gs.includes(s), s);
 });

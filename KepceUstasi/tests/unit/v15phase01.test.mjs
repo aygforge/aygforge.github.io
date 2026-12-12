@@ -60,14 +60,16 @@ test('AC03 effects: damage +5 %/lvl (meter), +1 HP / 3 lvls, armor r = 0.6·L/(L
   // damage meter: +20 % -> 1 extra point every 5 damage points, deterministic
   const run = makeRun(undefined, s);
   const dealt = Array.from({ length: 10 }, () => boostedDamage(run, 1));
-  assert.equal(dealt.reduce((a, b) => a + b, 0), 12);
+  // V1.8-A: exact 2-decimal damage (1.2 per hit) instead of the old integer meter; same total
+  assert.ok(dealt.every((d) => d === 1.2));
+  assert.equal(Math.round(dealt.reduce((a, b) => a + b, 0) * 100) / 100, 12);
   // armor meter: 30 % -> 3 of 10 contact points absorbed; never more than the hit
   const run2 = makeRun(undefined, s);
   run2.chef.hp = 50;
   run2.chef.shield = 0;
   let lost = 0;
   for (let i = 0; i < 10; i++) lost += damageChef(run2, 1).hpLoss;
-  assert.equal(lost, 7);
+  assert.equal(Math.round(lost * 100) / 100, 7); // exact 0.7 per hit (V1.8-A precision)
   assert.equal(armoredDamage({ perm: { mainArmor: 0.48 } }, 0).dmg, 0);
   // zero main levels change nothing (event levels use standard power without main stats)
   const base = permStats(defaultSave());

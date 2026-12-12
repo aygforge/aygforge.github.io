@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { v18Auto } from './v18-auto.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = new URL('../..', import.meta.url).pathname;
@@ -16,6 +17,7 @@ const b = await chromium.launch();
 const [VW, VH] = (process.argv[4] || '390x844').split('x').map(Number);
 const ctx = await b.newContext({ viewport: { width: VW, height: VH }, locale: LOC });
 const p = await ctx.newPage();
+await v18Auto(p);
 const errs = [];
 p.on('pageerror', (e) => errs.push(String(e)));
 p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
@@ -99,7 +101,7 @@ const lvl1 = await p.evaluate(() => { const c = window.__KEPCE__.controller; ret
 for (let i = 0; i < 12; i++) {
   const ph = await p.evaluate(() => window.__KEPCE__.controller.phase);
   if (ph === 'SWING_WAIT') await p.mouse.click(VW / 2, VH * 0.82);
-  if (ph === 'SKILL_CHOICE') await p.evaluate(() => { const c = window.__KEPCE__.controller; c.chooseSkill(c.run.offer[0]); });
+  if (ph === 'SKILL_CHOICE') await p.evaluate(() => { const c = window.__KEPCE__.controller; window.__v18pick(); });
   await p.waitForTimeout(450);
 }
 await shot('08_level1');
@@ -108,7 +110,7 @@ await shot('08_level1');
 for (let i = 0; i < 60; i++) {
   const ph = await p.evaluate(() => window.__KEPCE__.controller.phase);
   if (ph === 'SWING_WAIT') break;
-  if (ph === 'SKILL_CHOICE') await p.evaluate(() => { const c = window.__KEPCE__.controller; c.chooseSkill(c.run.offer[0]); });
+  if (ph === 'SKILL_CHOICE') await p.evaluate(() => { const c = window.__KEPCE__.controller; window.__v18pick(); });
   await p.waitForTimeout(300);
 }
 const storm = await p.evaluate(() => { const c = window.__KEPCE__.controller; c.run.bells = 3; const ok = c.useSnowstorm(); return { ok, frozen: c.run.enemies.filter((e) => !e.dead && e.frozen).length }; });
@@ -126,7 +128,7 @@ await p.evaluate(() => window.__KEPCE__.menu.playEventLevel({ eventId: 'winter_f
 await p.waitForFunction(() => window.__KEPCE__?.controller?.chapter?.level === 5 && window.__KEPCE__.controller.phase === 'SWING_WAIT', null, { timeout: 20000 });
 await p.evaluate(() => { const c = window.__KEPCE__.controller; c.run.enemies.forEach((e) => (e.dead = true)); c.run.wave = c.chapter.waves.length; c.waveCleared(); });
 await p.waitForTimeout(800);
-await p.evaluate(() => { const c = window.__KEPCE__.controller; if (c.run.offer) c.chooseSkill(c.run.offer[0]); });
+await p.evaluate(() => { const c = window.__KEPCE__.controller; window.__v18pick(); });
 await p.waitForTimeout(2500);
 await p.evaluate(() => { const c = window.__KEPCE__.controller; const k = c.run.enemies.find((e) => e.type === 'winter_gingerbread_king'); if (k) k.hp = 50; });
 for (let i = 0; i < 10; i++) {

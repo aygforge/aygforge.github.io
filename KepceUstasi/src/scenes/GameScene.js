@@ -10,11 +10,13 @@ import { launchLevel, launchDungeon, launchEventLevel, launchMode } from '../gam
 import { applyModeResult, confirmEntry, challengeState, challengeId, towerNext, towerBest, dungeonEntries, bossEntries, challengeStars, totalStars } from '../systems/Modes.js';
 import { confirmStart } from '../systems/EnergyService.js';
 import { living, nextSteps } from '../systems/EnemyDirector.js';
-import { CHAPTERS, ENEMIES, RECIPE_LABELS, ABILITY_BY_ID, ABILITY_CATS, NORMAL_WAVES, FIELD, LADLE, BRANCH_BY_ID, RARITY, SET_BONUSES, EVOLUTIONS } from '../data/content.js';
+import { CHAPTERS, ENEMIES, RECIPE_LABELS, NORMAL_WAVES, FIELD, LADLE, OILS } from '../data/content.js';
+import { AB18_BY_ID, tierText } from '../data/v18/abilities_v18.js';
+import { killTips } from '../systems/Progression.js';
+import { fmt } from '../core/fixed.js';
 import { openTreeOverlay, hex } from './SkillTreeUI.js';
 import { recordBook } from '../systems/Daily.js';
 import { recipeComplete, STAR2_MAX_HP_LOSS } from '../systems/RecipeTracker.js';
-import { cardInfo } from '../systems/Abilities.js';
 import { audio } from '../platform/AudioService.js';
 import { adService } from '../platform/AdService.js';
 import { t } from '../i18n.js';
@@ -40,16 +42,13 @@ export const UNLOCK_LABELS = {
   rare_crafting: (LM_EN ? "Rare crafting (GEAR)" : 'Rare üretim (EKİPMAN)'),
   alpha04_campaign_complete: (LM_EN ? "Campaign completed" : 'Kampanya tamamlandı'),
 };
-const SOURCE_LABEL = { pan_burst: (LM_EN ? "Pan Burst" : 'Tava Patlaması'), tomato_splash: (LM_EN ? "Sauce Splash" : 'Sos Sıçraması'), pan_echo: (LM_EN ? "Shatter" : 'Parçalanma'), explosive_oil: (LM_EN ? "Explosion" : 'Patlama'), piercing_oil: (LM_EN ? "Pierce" : 'Delme'), knockback_boss: (LM_EN ? "Knockback" : 'Püskürtme'),
-  // V1.5 Phase 04
-  burn: (LM_EN ? 'Burn' : 'Yanma'), poison: (LM_EN ? 'Poison' : 'Zehir'), electric_oil: (LM_EN ? 'Electric' : 'Elektrik'), lightning_chain: (LM_EN ? 'Lightning' : 'Yıldırım'),
-  chaos_shot: (LM_EN ? 'Chaos' : 'Kaos'), kitchen_apocalypse: (LM_EN ? 'Apocalypse' : 'Kıyamet'), volcanic_kitchen: (LM_EN ? 'Volcano' : 'Volkan'), set_kaos2: (LM_EN ? 'Chaos set' : 'Kaos seti'), eq_pan_area: (LM_EN ? 'Pan (gear)' : 'Tava (ekipman)') };
+const SOURCE_LABEL = { bomb: (LM_EN ? 'Explosion' : 'Patlama'), attack_damage: (LM_EN ? 'Splash' : 'Sıçrama'), knockback_boss: (LM_EN ? 'Knockback' : 'Püskürtme'), eq_pan_area: (LM_EN ? 'Pan (gear)' : 'Tava (ekipman)') };
 const T = (tr, en) => (LM_EN ? en : tr);
 const BONUS_LABEL = {
-  chain_cooking: T('Zincirleme Patlama: bonus yağ', 'Chain Reaction: bonus oil'), pan_mastery: T('Tava Ustalığı: +1 yağ', 'Pan Mastery: +1 oil'), eq_pan: T('Tava (ekipman): +1 yağ', 'Pan (gear): +1 oil'),
-  counter_attack: T('Karşı Saldırı: bonus yağ hazır', 'Counterattack: bonus oil ready'),
+  pan_mastery: T('Tava Ustalığı: +1 yağ', 'Pan Mastery: +1 oil'), eq_pan: T('Tava (ekipman): +1 yağ', 'Pan (gear): +1 oil'),
 };
 const HEAL_LABEL = {
+  health_pickup: T('Can Paketi', 'Health Pack'),
   tasty_heal: T('Lezzetli Lokma', 'Tasty Bite'), life_steal: T('Can Çalma', 'Life Steal'), healing_recipe: T('Şifalı Tarif', 'Healing Recipe'),
   healing_oil: T('Şifa Yağı', 'Healing Oil'), set_simya4: T('Simyacı seti', 'Alchemist set'),
 };
@@ -209,8 +208,19 @@ export class GameScene extends Phaser.Scene {
     g.fillRect(0, 0, L.W, L.hud);
     g.fillStyle(0x3d3447, 1);
     g.fillRect(0, L.hud - 4, L.W, 4);
-    this.hudDish = text(this, 12, 18, this.chapter.isStage ? `L${this.chapter.level} · ${this.chapter.name}` : this.chapter.name, 18, COLORS.gold, { ox: 0 }).setDepth(41);
-    this.hudWave = text(this, 12, 40, '', 15, COLORS.cream, { ox: 0 }).setDepth(41);
+    this.hudDish = text(this, 12, 16, this.chapter.isStage ? `L${this.chapter.level} · ${this.chapter.name}` : this.chapter.name, 16, COLORS.gold, { ox: 0 }).setDepth(41);
+    if (this.hudDish.width > 196) this.hudDish.setScale(196 / this.hudDish.width);
+    this.hudWave = text(this, 12, 40, '', 14, COLORS.cream, { ox: 0 }).setDepth(41);
+    this.waveBar = this.add.graphics().setDepth(41); // V1.8-A wave progress
+    // V1.8-A battle currencies (in-battle only): yellow / red stars + tips earned in this battle
+    this.starY = { icon: this.add.image(226, 17, 'hud_star_yellow').setScale(2).setDepth(41) };
+    this.starY.txt = text(this, 242, 17, '0', 19, '#ffe27a', { ox: 0, strokeThickness: 4 }).setDepth(41);
+    this.starR = { icon: this.add.image(290, 17, 'hud_star_red').setScale(2.2).setDepth(41) };
+    this.starR.txt = text(this, 306, 17, '0', 19, '#ff8a7a', { ox: 0, strokeThickness: 4 }).setDepth(41);
+    this.coinIcon = this.add.image(226, 41, 'coin').setDepth(41);
+    this.coinIcon.setScale(18 / Math.max(1, this.coinIcon.height));
+    this.coinTxt = text(this, 242, 41, '0', 15, '#ffd84a', { ox: 0, strokeThickness: 3 }).setDepth(41);
+    if (!this.chapter.baseTip) this.coinIcon.setVisible(false), this.coinTxt.setVisible(false);
     this.hearts = [];
     this.pauseBtn = button(this, L.W - 34, 28, 52, 44, 'II', () => this.togglePause(), { size: 22, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 });
     this.pauseBtn.setDepth(45);
@@ -242,21 +252,87 @@ export class GameScene extends Phaser.Scene {
     const run = this.controller.run;
     const L = this.L;
     const nw = this.chapter.waves.length;
-    this.hudWave.setText(run.wave > nw ? (LM_EN ? "BOSS · Time to serve" : 'BOSS · Servis zamanı') : (LM_EN ? `Wave ${run.wave}/${nw}` : `Dalga ${run.wave}/${nw}`));
+    this.hudWave.setText(run.wave > nw ? (LM_EN ? 'BOSS' : 'BOSS') : (LM_EN ? `Wave ${run.wave}/${nw}` : `Dalga ${run.wave}/${nw}`));
+    // wave progress: one pip per normal wave + the final (boss) pip
+    const wb = this.waveBar;
+    wb.clear();
+    const segs = nw + 1;
+    const bx = 12 + Math.max(70, this.hudWave.width + 8);
+    const sw = Math.max(6, Math.min(14, Math.floor((210 - bx) / segs) - 2));
+    for (let i = 0; i < segs; i++) {
+      const done = i < run.wave - 1;
+      const cur = i === run.wave - 1;
+      wb.fillStyle(done ? 0x8be07a : cur ? (i === nw ? 0xff6a5a : 0xffd84a) : 0x4a4256, 1);
+      wb.fillRect(bx + i * (sw + 2), 36, sw, 8);
+    }
     this.heartsC.removeAll(true);
     const n = run.chef.maxHp;
     // V1.5: main Health can raise max HP well above 10 -> compact "♥ hp/max" instead of a heart row
-    const compact = n > 10;
+    const compact = n > 5 || !Number.isInteger(n) || !Number.isInteger(run.chef.hp); // V1.8-A: 2-decimal HP
     const x0 = compact ? L.W - 74 - 3 * 24 : L.W - 74 - n * 24;
     if (compact) {
-      this.heartsC.add(this.add.image(x0, 20, run.chef.hp > 0 ? 'heart' : 'heart_empty').setScale(2.2));
-      this.heartsC.add(text(this, x0 + 16, 20, `${run.chef.hp}/${n}`, 18, '#ffffff', { ox: 0, strokeThickness: 4 }));
+      // right-aligned so 2-decimal values ("12.25/15.75") never run under the pause button
+      const label = `${fmt(run.chef.hp)}/${fmt(n)}`;
+      const t = text(this, L.W - 64, 20, label, label.length > 9 ? 15 : 18, '#ffffff', { ox: 1, strokeThickness: 4 });
+      this.heartsC.add(this.add.image(L.W - 64 - t.width - 14, 20, run.chef.hp > 0 ? 'heart' : 'heart_empty').setScale(2.2));
+      this.heartsC.add(t);
     } else for (let i = 0; i < n; i++) this.heartsC.add(this.add.image(x0 + i * 24, 20, i < run.chef.hp ? 'heart' : 'heart_empty').setScale(2.2));
     let sx = x0;
     for (let i = 0; i < run.chef.shield; i++, sx += 22) this.heartsC.add(this.add.image(sx, 44, 'shield').setScale(1.7));
-    for (let i = 0; i < run.chef.saltCharges; i++, sx += 22) this.heartsC.add(this.add.image(sx, 44, 'salt').setScale(1.2));
+    this.refreshStars();
     this.refreshRecipe(run.recipe);
     this.refreshPotHud();
+  }
+
+  // V1.8-A HUD: stars (this battle only) + tips earned so far (same formula as the result screen's kill tips)
+  refreshStars() {
+    const run = this.controller?.run;
+    if (!run || !this.starY) return;
+    this.starY.txt.setText(String(run.yellowStars || 0));
+    this.starR.txt.setText(String(run.redStars || 0));
+    if (this.chapter.baseTip) {
+      let tips = 0;
+      try {
+        tips = killTips(this.chapter, run.stats.killsByType).earned;
+      } catch {
+        tips = 0;
+      }
+      this.coinTxt.setText(`+${tips}`);
+    }
+  }
+
+  // A caught bonus object flies from the ladle to its counter, then the counter pops (+ short sound).
+  collectFx(kind, from, i) {
+    const sp = this.speed;
+    const target = kind === 'red_star' ? this.starR : kind === 'yellow_star' ? this.starY : null;
+    const key = kind === 'red_star' ? 'oil_red_star' : kind === 'yellow_star' ? 'oil_yellow_star' : 'oil_health_pickup';
+    const s = this.add.image(from.x, from.y, key).setScale(3).setDepth(95);
+    const to = target ? { x: target.icon.x, y: target.icon.y } : { x: this.chefPos.x, y: this.chefPos.y - 20 };
+    this.tweens.add({
+      targets: s, x: to.x, y: to.y, scale: kind === 'red_star' ? 2.6 : 2, duration: (this.lowMotion ? 260 : 520) / sp, delay: i * 90, ease: 'Cubic.inOut',
+      onComplete: () => {
+        s.destroy();
+        if (target) {
+          this.refreshStars();
+          audio.play(kind === 'red_star' ? 'skill' : 'coin', { volume: kind === 'red_star' ? 0.9 : 0.6 });
+          if (!this.lowMotion) this.tweens.add({ targets: [target.icon, target.txt], scale: '*=1.35', duration: 110, yoyo: true });
+          if (kind === 'red_star') this.floatText(to.x + 20, to.y + 30, T('Kırmızı Yıldız!', 'Red Star!'), '#ff8a7a', 15);
+        }
+      },
+    });
+  }
+
+  healFx(amount) {
+    const p = this.chefPos;
+    audio.play('coin', { volume: 0.4, detune: 500 });
+    const ring = this.add.circle(p.x, p.y, 16).setStrokeStyle(4, 0x5ad86a).setDepth(54);
+    this.tweens.add({ targets: ring, radius: 56, alpha: 0, duration: 420 / this.speed, onUpdate: () => ring.setRadius(ring.radius), onComplete: () => ring.destroy() });
+    for (const tgt of [this.chef, ...this.chefCos]) {
+      tgt.setTint(0x9bffb0);
+      this.time.delayedCall(260, () => tgt.active && tgt.clearTint());
+    }
+    this.floatText(p.x, p.y - 100, T(`+${fmt(amount)} can`, `+${fmt(amount)} HP`), '#5ad86a', 18);
+    this.refreshHud();
   }
 
   refreshRecipe(recipe) {
@@ -285,7 +361,8 @@ export class GameScene extends Phaser.Scene {
     const cap = c.ladle.params.capacity;
     this.capText.setText((LM_EN ? `Ladle load: ${load ?? 0}/${cap}` : `Kepçe yükü: ${load ?? 0}/${cap}`));
     const counts = c.pot.countByType();
-    this.potText.setText((LM_EN ? `Pot: ${c.pot.count} (large ${counts.big})` : `Tencere: ${c.pot.count}  (büyük ${counts.big})`));
+    const stars = (counts.yellow_star || 0) + (counts.red_star || 0);
+    this.potText.setText((LM_EN ? `Pot: ${c.pot.count} · large ${counts.big}${stars ? ` · ★${stars}` : ''}` : `Tencere: ${c.pot.count} · büyük ${counts.big}${stars ? ` · ★${stars}` : ''}`));
   }
 
   // ======================================================== enemies
@@ -433,10 +510,11 @@ export class GameScene extends Phaser.Scene {
         break;
       case 'restored':
         for (const en of living(e.run)) this.createView(en);
+        this.restoredMsg = e.resume;
         this.renderAmmo((e.run.pendingAmmo || []).map((a) => a.oil));
         this.refreshHud();
         this.refreshStatuses();
-        this.flash((LM_EN ? "Resumed from save: wave start" : 'Kayıttan devam: dalga başı'), 1200);
+        if (e.resume === 'swing') this.flash((LM_EN ? "Resumed from save: wave start" : 'Kayıttan devam: dalga başı'), 1200);
         break;
       case 'phase':
         this.onPhase(e.phase);
@@ -489,7 +567,7 @@ export class GameScene extends Phaser.Scene {
         }
         this.flash(e.wave <= this.chapter.waves.length ? (LM_EN ? "Wave cleared!" : 'Dalga temizlendi!') : '', 900);
         if (e.healed > 0) {
-          this.floatText(this.chefPos.x, this.chefPos.y - 100, T(`+${e.healed} can`, `+${e.healed} HP`), '#8be07a', 16);
+          this.floatText(this.chefPos.x, this.chefPos.y - 100, T(`+${fmt(e.healed)} can`, `+${fmt(e.healed)} HP`), '#8be07a', 16);
           this.refreshHud();
         }
         break;
@@ -499,14 +577,21 @@ export class GameScene extends Phaser.Scene {
       case 'shuffle':
         this.floatText(this.L.W / 2, this.L.pot.y + 20, (LM_EN ? "Pot stirred!" : 'Tencere karıştırıldı!'), '#7fb0ff', 18);
         break;
-      case 'skillPicked':
+      case 'skillPicked': {
         this.closeOverlay();
         audio.play('skill');
         this.refreshHud();
-        this.flash(e.evolution ? `★ ${ABILITY_BY_ID[e.id].name}` : ABILITY_BY_ID[e.id].name, 900);
-        // V1.5 Phase 04: set bonuses unlocked / evolution queued by this pick
-        (e.sets || []).forEach((sid, i) => this.time.delayedCall(500 + i * 700, () => this.flash(`${T('SET BONUSU', 'SET BONUS')}: ${BRANCH_BY_ID[SET_BONUSES[sid].branch].name} ${SET_BONUSES[sid].need}\n${SET_BONUSES[sid].text}`, 1300)));
-        if ((e.queued || []).length) this.time.delayedCall(500 + (e.sets || []).length * 700, () => this.flash(T(`Evrim hazır: ${e.queued.map((id) => ABILITY_BY_ID[id].name).join(', ')}\n(sonraki seçimde garanti)`, `Evolution ready: ${e.queued.map((id) => ABILITY_BY_ID[id].name).join(', ')}\n(guaranteed next pick)`), 1400));
+        const a = AB18_BY_ID[e.id];
+        this.flash(e.tier === 'special' ? `${a.name} — ${T('ÖZEL', 'SPECIAL')}` : `${a.name} ${T('Sv', 'Lv')} ${e.tier}`, 900);
+        break;
+      }
+      case 'skillSkipped':
+        this.closeOverlay();
+        this.refreshHud();
+        this.flash(T('Yıldızlar saklandı', 'Stars kept'), 700);
+        break;
+      case 'skillRejected':
+        if (e.reason === 'funds') this.flash(T('Yıldız yetersiz', 'Not enough stars'), 700);
         break;
       case 'result':
         this.onResult(e);
@@ -755,7 +840,6 @@ export class GameScene extends Phaser.Scene {
   update(time, delta) {
     if (!this.controller) return;
     this.controller.update(delta);
-    if (this.controller.run.abilities.pot_shuffle) this.refreshShuffleButton();
     this.syncBalls();
     this.drawLadle(time);
     this.updateCoachHand(delta);
@@ -845,10 +929,9 @@ export class GameScene extends Phaser.Scene {
   playWavePrep(e) {
     const sp = this.speed;
     this.refreshHud();
-    // V1.5 Phase 04 wave-start abilities (shield / salt charge / flame wave)
-    const fxl = (e.startFx || []).filter((f) => f.type !== 'burn');
-    if (fxl.length) this.time.delayedCall(500 / sp, () => this.floatText(this.chefPos.x, this.chefPos.y - 110, fxl.map((f) => (f.type === 'salt' ? T('+1 kalkan yükü', '+1 shield charge') : T('+1 kalkan', '+1 shield'))).join(' · '), '#8fc6f0', 15));
-    if ((e.startFx || []).some((f) => f.type === 'burn')) this.time.delayedCall(800 / sp, () => this.flash(T('Alev Dalgası!', 'Flame Wave!'), 600 / sp));
+    // wave-start equipment shield (apron mastery)
+    const fxl = e.startFx || [];
+    if (fxl.length) this.time.delayedCall(500 / sp, () => this.floatText(this.chefPos.x, this.chefPos.y - 110, T('+1 kalkan', '+1 shield'), '#8fc6f0', 15));
     if (e.isBoss) {
       audio.play(ENEMIES[this.chapter.boss]?.chapterBoss || ENEMIES[this.chapter.boss]?.boss && !ENEMIES[this.chapter.boss]?.elite ? 'boss_warn' : 'warn');
       this.flash(`${this.chapter.finals?.length > 2 ? (LM_EN ? "TRIPLE FINAL" : 'ÜÇLÜ FİNAL') : this.chapter.finals?.length > 1 ? (LM_EN ? "DOUBLE FINAL" : 'ÇİFT FİNAL') : (LM_EN ? "FINAL" : 'FİNAL')}: ${this.chapter.finalName || ENEMIES[this.chapter.boss].name}`, 1100 / sp);
@@ -881,9 +964,18 @@ export class GameScene extends Phaser.Scene {
     const sp = this.speed;
     this.refreshPotHud(e.load);
     if (e.caught.length) audio.play('catch');
+    let bi = 0;
     e.caught.forEach((b, i) => {
       const s = this.ballSprites.get(b.id);
       if (!s) return;
+      if (OILS[b.type]?.bonus) {
+        // V1.8-A bonus object: flies to its HUD counter (stars) or to the chef (health pack); never fired
+        const from = { x: s.x, y: s.y };
+        s.destroy();
+        this.ballSprites.delete(b.id);
+        this.collectFx(b.type, from, bi++);
+        return;
+      }
       this.flying.add(b.id);
       s.setDepth(55);
       this.tweens.add({
@@ -901,13 +993,23 @@ export class GameScene extends Phaser.Scene {
         },
       });
     });
-    const big = e.caught.filter((b) => b.type === 'big').length;
-    const norm = e.caught.length - big;
+    if (e.healItems) this.time.delayedCall(300 / sp, () => this.healFx(e.heal));
+    const n = (t) => e.caught.filter((b) => b.type === t).length;
+    const parts = [];
+    if (n('normal')) parts.push(`${n('normal')} ${T('normal', 'normal')}`);
+    if (n('big')) parts.push(`${n('big')} ${T('büyük', 'large')}`);
+    if (n('bomb')) parts.push(`${n('bomb')} ${T('patlayıcı', 'explosive')}`);
+    if (n('cold')) parts.push(`${n('cold')} ${T('buzlu', 'frost')}`);
+    const stars = n('yellow_star') + n('red_star');
+    if (stars) parts.push(`${stars}★`);
+    if (n('health_pickup')) parts.push(`${n('health_pickup')} ${T('can', 'HP')}`);
     if (e.caught.length === 0) {
       this.floatText(L.W / 2, L.railY - 26, (LM_EN ? "Empty ladle! Safety drop +1" : 'Boş kepçe! Güvence damlası +1'), '#ffb35a');
     } else {
-      this.floatText(L.W / 2, L.railY - 26, (LM_EN ? `${norm} normal${big ? (LM_EN ? ` + ${big} large` : ` + ${big} büyük`) : ''} (load ${e.load}/${e.capacity})` : `${norm} normal${big ? (LM_EN ? ` + ${big} large` : ` + ${big} büyük`) : ''}  (yük ${e.load}/${e.capacity})`), '#fff4dc');
+      this.floatText(L.W / 2, L.railY - 26, `${parts.join(' + ')}  (${T('yük', 'load')} ${e.load}/${e.capacity})`, '#fff4dc');
     }
+    if (e.converted?.length) this.time.delayedCall(250 / sp, () => this.floatText(this.chefPos.x + 40, this.chefPos.y - 110, T(`Geniş Kepçe: ${e.converted.length} yağ dönüştü!`, `Claw Size: ${e.converted.length} oil transformed!`), '#d6a2ff', 15));
+    if (e.copies?.length) this.time.delayedCall(450 / sp, () => this.floatText(this.chefPos.x + 40, this.chefPos.y - 130, T(`Çifte Güç: +${e.copies.length} kopya`, `Power Duo: +${e.copies.length} copy`), '#d6a2ff', 15));
     if (e.spilled.length) this.floatText(L.W / 2, L.railY - 2, (LM_EN ? `Capacity full: ${e.spilled.length} balls spilled back` : `Kapasite doldu: ${e.spilled.length} topçuk geri döküldü`), '#ffb35a');
     this.renderAmmo(e.ammo || []);
   }
@@ -921,7 +1023,7 @@ export class GameScene extends Phaser.Scene {
     const extra = list.length - shown.length;
     const gap = 15;
     const w = (shown.length - 1) * gap + (extra > 0 ? 26 : 0);
-    shown.forEach((oil, i) => row.add(this.add.image(-w / 2 + i * gap, 0, `oil_${oil}`).setScale(oil === 'big' ? 1.6 : 1.3)));
+    shown.forEach((oil, i) => row.add(this.add.image(-w / 2 + i * gap, 0, `oil_${oil}`).setScale(oil === 'big' || oil === 'bomb' ? 1.5 : 1.3)));
     if (extra > 0) row.add(text(this, -w / 2 + (shown.length - 1) * gap + 22, 0, `+${extra}`, 14, COLORS.gold));
   }
 
@@ -957,7 +1059,7 @@ export class GameScene extends Phaser.Scene {
         this.time.delayedCall(at, () => this.areaFx(ev, 160 / sp));
         lastLand = at + 160 / sp;
         t = at + 60 / sp;
-      } else if (ev.type === 'knockback' || ev.type === 'freeze' || ev.type === 'freezeResisted' || ev.type === 'explosion' || ev.type === 'heal' || ev.type === 'capReached' || ev.type === 'status') {
+      } else if (ev.type === 'knockback' || ev.type === 'freeze' || ev.type === 'freezeResisted' || ev.type === 'explosion' || ev.type === 'splash' || ev.type === 'heal' || ev.type === 'capReached' || ev.type === 'status') {
         this.time.delayedCall(lastLand + 10, () => this.effectFx(ev));
       } else if (ev.type === 'bonusReady') {
         this.time.delayedCall(lastLand + 60, () => this.floatText(this.chefPos.x + 40, this.chefPos.y - 90, BONUS_LABEL[ev.source] || (LM_EN ? "+1 oil" : '+1 yağ'), '#8be07a'));
@@ -986,14 +1088,10 @@ export class GameScene extends Phaser.Scene {
     lifecycle.tap(ev.crit || ev.oil === 'big' ? 'medium' : 'light'); // V1.2: a haptic tick on every shot
     const sigFx = activeSignature(app.save, (k) => this.textures.exists(k)); // costume signature shot (visual only)
     const proj = this.add.image(start.x, start.y, projectileKey(app.save, ev.oil, (k) => this.textures.exists(k))).setScale(ev.oil === 'big' ? 2.6 : 2.2).setDepth(50);
+    if (ev.copy) proj.setTint(0xe0c0ff); // Çifte Güç copy
     if (sigFx) proj.setDisplaySize(ev.oil === 'big' ? 29 : 24, ev.oil === 'big' ? 29 : 24);
     let trailStep = 0;
     if (ev.isBonus) proj.setTint(0xb8ffb0);
-    if (ev.source === 'double_shot' && !this.dsShown) {
-      // once per volley: name the extra oil so the player connects it to the card
-      this.dsShown = true;
-      this.floatText(this.muzzle.x + 30, this.muzzle.y - 40, (LM_EN ? "DOUBLE OIL!" : 'ÇİFTE YAĞ!'), '#b8ffb0', 16);
-    }
     const end = v ? { x: v.c.x, y: v.c.y } : { x: this.L.W - 40, y: start.y };
     const ctrl = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 60 };
     const o = { t: 0 };
@@ -1032,7 +1130,7 @@ export class GameScene extends Phaser.Scene {
           if (ev.cracked) this.floatText(tv.c.x, tv.c.y - tv.half - 44, (LM_EN ? "Shell cracked! Will speed up" : 'Kabuk çatladı! Hızlanacak'), '#e8b8f0', 15);
           if (ev.halfShield) this.floatText(tv.c.x, tv.c.y - tv.half - 56, (LM_EN ? `Shield +${ev.halfShield}` : `Kalkan +${ev.halfShield}`), '#8fc6f0', 15);
         }
-        const label = ev.shieldDmg && !ev.hpDmg ? (LM_EN ? `-${ev.shieldDmg} shield` : `-${ev.shieldDmg} kalkan`) : ev.shellDmg && !ev.hpDmg ? (LM_EN ? `-${ev.shellDmg} shell` : `-${ev.shellDmg} kabuk`) : `-${ev.damage}`;
+        const label = ev.shieldDmg && !ev.hpDmg ? (LM_EN ? `-${fmt(ev.shieldDmg)} shield` : `-${fmt(ev.shieldDmg)} kalkan`) : ev.shellDmg && !ev.hpDmg ? (LM_EN ? `-${fmt(ev.shellDmg)} shell` : `-${fmt(ev.shellDmg)} kabuk`) : `-${fmt(ev.damage)}`;
         if (ev.crit) {
           // critical: bigger number + short flash on the target
           this.floatText(end.x + 10, end.y - 30, (LM_EN ? `CRITICAL ${label}` : `KRİTİK ${label}`), '#ffef5a', 26);
@@ -1076,12 +1174,16 @@ export class GameScene extends Phaser.Scene {
       this.floatText(v.c.x, v.c.y - v.half - 30, (LM_EN ? "Boss resisted freezing" : 'Boss donmaya direndi'), '#9fdcff', 13);
     } else if (ev.type === 'explosion') {
       const p = fieldToScreen(this.L, ev.x, ev.y);
-      const ring = this.add.circle(p.x, p.y, 10).setStrokeStyle(4, ev.source === 'volcanic_kitchen' ? 0xff5a2a : 0xffa81f).setDepth(53);
-      this.tweens.add({ targets: ring, radius: ev.big ? 96 : 70, alpha: 0, duration: 260 / sp, onUpdate: () => ring.setRadius(ring.radius), onComplete: () => ring.destroy() });
+      const ring = this.add.circle(p.x, p.y, 10).setStrokeStyle(4, ev.source === 'bomb' ? 0xb45aff : 0xffa81f).setDepth(53);
+      this.tweens.add({ targets: ring, radius: ev.source === 'bomb' ? 96 : 70, alpha: 0, duration: 260 / sp, onUpdate: () => ring.setRadius(ring.radius), onComplete: () => ring.destroy() });
       audio.play('sizzle', { volume: 0.5 });
+    } else if (ev.type === 'splash') {
+      const p = fieldToScreen(this.L, ev.x, ev.y);
+      const ring = this.add.circle(p.x, p.y, 8).setStrokeStyle(3, 0xff7a3a).setDepth(53);
+      this.tweens.add({ targets: ring, radius: 56, alpha: 0, duration: 220 / sp, onUpdate: () => ring.setRadius(ring.radius), onComplete: () => ring.destroy() });
     } else if (ev.type === 'heal' && ev.amount > 0) {
       const src = HEAL_LABEL[ev.source || 'tasty_heal'] || '';
-      this.floatText(this.chefPos.x, this.chefPos.y - 100, (LM_EN ? `+${ev.amount} HP (${src})` : `+${ev.amount} can (${src})`), '#8be07a', 16);
+      this.floatText(this.chefPos.x, this.chefPos.y - 100, (LM_EN ? `+${fmt(ev.amount)} HP (${src})` : `+${fmt(ev.amount)} can (${src})`), '#8be07a', 16);
       this.refreshHud();
     } else if (ev.type === 'status' && v && !v.dead) {
       // V1.5 Phase 04 element statuses: short tint + label (no new animation)
@@ -1114,7 +1216,7 @@ export class GameScene extends Phaser.Scene {
           v.spr.setTintFill(0xffd84a);
           this.time.delayedCall(70, () => v.spr.active && v.spr.clearTint());
         }
-        this.floatText(to.x, to.y - 24, `-${ev.damage} ${ev.drill ? (LM_EN ? "Pierced through" : 'Delip geçti') : SOURCE_LABEL[ev.source] || ''}`, '#ffd84a', 15);
+        this.floatText(to.x, to.y - 24, `-${fmt(ev.damage)} ${ev.drill ? (LM_EN ? "Pierced through" : 'Delip geçti') : SOURCE_LABEL[ev.source] || ''}`, '#ffd84a', 15);
       },
     });
   }
@@ -1278,7 +1380,7 @@ export class GameScene extends Phaser.Scene {
             this.drawBar(v, ev.hp, ev.shield);
             v.spr.setTintFill(0xffffff);
             this.time.delayedCall(70, () => v.spr.active && v.spr.clearTint());
-            this.floatText(v.c.x, v.c.y - 30, (LM_EN ? `-${ev.damage} Spiked Apron` : `-${ev.damage} Dikenli Önlük`), '#ffd84a', 15);
+            this.floatText(v.c.x, v.c.y - 30, (LM_EN ? `-${fmt(ev.damage)} Reflect` : `-${fmt(ev.damage)} Yansıtma`), '#ffd84a', 15);
           }
         });
         continue;
@@ -1347,7 +1449,7 @@ export class GameScene extends Phaser.Scene {
       this.chef.setTintFill(0xff4040);
       this.time.delayedCall(90, () => this.chef.active && this.chef.clearTint());
       if (!this.lowMotion) this.shake(this.chef, 5);
-      this.floatText(this.chefPos.x, this.chefPos.y - 70, (LM_EN ? `-${ev.hpLoss} HP` : `-${ev.hpLoss} can`), '#ff6a6a', 20);
+      this.floatText(this.chefPos.x, this.chefPos.y - 70, (LM_EN ? `-${fmt(ev.hpLoss)} HP` : `-${fmt(ev.hpLoss)} can`), '#ff6a6a', 20);
     }
     if (ev.salt || ev.shield) {
       audio.play('shield');
@@ -1474,91 +1576,112 @@ export class GameScene extends Phaser.Scene {
   }
 
   // ======================================================== skill choice
+  // V1.8-A card choice: up to 3 different abilities, each with the star level it buys, its price and whether the
+  // stars are enough. Special cards are red / red-gold. The battle stays frozen (SKILL_CHOICE) until a card is
+  // bought or the stars are kept.
   showSkillChoice(e) {
     this.closeOverlay();
     const L = this.L;
-    const run = this.controller.run;
     const c = this.add.container(0, 0).setDepth(100);
-    c.add(blocker(this, 0.72));
-    const top = Math.max(24, L.H / 2 - 440);
-    c.add(panel(this, 16, top, L.W - 32, 860));
-    c.add(text(this, L.W / 2, top + 34, (LM_EN ? `CHOOSE SKILL (${e.choice}/${e.total ?? 6})` : `YETENEK SEÇ (${e.choice}/${e.total ?? 6})`), 28, COLORS.gold));
-    c.add(text(this, L.W / 2, top + 66, (LM_EN ? "Cards apply from next turn until the run ends." : 'Kartlar sonraki turdan itibaren koşu boyunca geçerli.'), 14, '#e9dcc4'));
-    e.offer.forEach((id, i) => {
-      const info = cardInfo(run, id);
-      const y = top + 88 + i * 190;
-      const card = this.add.container(0, 0);
+    c.add(blocker(this, 0.74));
+    const cardH = 176;
+    const prevH = e.preview ? 64 : 0;
+    const total = 150 + prevH + 3 * (cardH + 12) + 150;
+    const top = Math.max(16, Math.round(L.H / 2 - total / 2));
+    c.add(panel(this, 16, top, L.W - 32, total));
+    const title = e.choiceKind === 'start' ? T('BAŞLANGIÇ YETENEĞİ', 'STARTING SKILL') : T('YETENEK SEÇ', 'CHOOSE A SKILL');
+    c.add(text(this, L.W / 2, top + 32, title, 26, COLORS.gold));
+    // current stars
+    c.add(this.add.image(L.W / 2 - 70, top + 68, 'hud_star_yellow').setScale(2.2));
+    c.add(text(this, L.W / 2 - 52, top + 68, `${e.yellow}`, 20, '#ffe27a', { ox: 0 }));
+    c.add(this.add.image(L.W / 2 + 30, top + 68, 'hud_star_red').setScale(2.4));
+    c.add(text(this, L.W / 2 + 48, top + 68, `${e.red}`, 20, '#ff8a7a', { ox: 0 }));
+    c.add(text(this, L.W / 2, top + 98, T('Yıldızlar yalnız bu savaşta geçerlidir.', 'Stars are valid in this battle only.'), 13, '#d8c9b0'));
+    let y = top + 118;
+    if (e.preview) {
+      // next wave preview (enemy icons + counts)
+      c.add(panel(this, 32, y, L.W - 64, 56, { fill: 0x2a2431, light: 0x463b52, radius: 10 }));
+      c.add(text(this, 46, y + 28, e.preview.boss ? T('Sıradaki: BOSS', 'Next: BOSS') : T('Sıradaki dalga', 'Next wave'), 14, e.preview.boss ? '#ff8a7a' : '#e9dcc4', { ox: 0 }));
+      let x = 200;
+      for (const [type, n] of Object.entries(e.preview.types).slice(0, 6)) {
+        const key = this.textures.exists(type) ? type : ENEMIES[type]?.baseType && this.textures.exists(ENEMIES[type].baseType) ? ENEMIES[type].baseType : null;
+        if (key) {
+          const im = this.add.image(x, y + 28, key);
+          im.setScale(Math.min(2, 38 / Math.max(im.width, im.height)));
+          c.add(im);
+        }
+        c.add(text(this, x + 20, y + 40, `x${n}`, 13, COLORS.cream, { ox: 0 }));
+        x += 52;
+      }
+      y += prevH;
+    }
+    e.offer.forEach((card) => {
+      const a = AB18_BY_ID[card.id];
+      const special = card.tier === 'special';
+      const ok = card.affordable && card.valid;
       const g = this.add.graphics();
       g.fillStyle(0x15111a, 1);
-      g.fillRect(32, y, L.W - 64, 178);
-      g.fillStyle(0x3d3447, 1);
-      g.fillRect(35, y + 3, L.W - 70, 172);
-      const br = BRANCH_BY_ID[info.branch];
-      const rar = RARITY[info.rarity];
-      g.fillStyle(br.color, 1);
-      g.fillRect(35, y + 3, 10, 172);
-      // rarity frame (Efsanevi evolutions: gold, thicker)
-      g.lineStyle(info.evolution ? 4 : 2, rar.color, 1);
-      g.strokeRect(33, y + 1, L.W - 66, 176);
-      card.add(g);
-      card.add(this.add.image(72, y + 30, br.icon).setScale(br.icon === 'heart' ? 2.2 : 3));
-      card.add(text(this, 98, y + 30, info.evolution ? `★ ${info.name}` : info.name, 23, info.evolution ? COLORS.gold : COLORS.cream, { ox: 0 }));
-      card.add(text(this, L.W - 48, y + 30, info.evolution ? T('EVRİM', 'EVOLUTION') : rar.name, 14, hex(rar.color), { ox: 1 }));
-      const lvl = info.evolution ? T('Efsanevi · normal seçim hakkını kullanır', 'Legendary · uses a normal pick') : info.level ? (LM_EN ? `Lv ${ROMAN[info.level]} → ${ROMAN[info.nextLevel]}` : `Sv ${ROMAN[info.level]} → ${ROMAN[info.nextLevel]}`) : (LM_EN ? `New · Lv ${ROMAN[info.nextLevel]}` : `Yeni · Sv ${ROMAN[info.nextLevel]}`);
-      card.add(text(this, L.W - 48, y + 58, info.evolution ? lvl : (LM_EN ? `${br.name} · ${lvl} (max ${ROMAN[info.max]})` : `${br.name} · ${lvl} (maks ${ROMAN[info.max]})`), 14, '#d8c9b0', { ox: 1 }));
-      card.add(text(this, 56, y + 78, info.next, 20, '#fff4dc', { ox: 0, oy: 0, wrap: L.W - 104, align: 'left' }));
-      if (info.evolution) card.add(text(this, 56, y + 150, T(`Tarif: ${info.needs.map((n) => ABILITY_BY_ID[n].name).join(' + ')} (ikisi de kalır)`, `Recipe: ${info.needs.map((n) => ABILITY_BY_ID[n].name).join(' + ')} (both stay)`), 14, COLORS.gold, { ox: 0, oy: 0, wrap: L.W - 120, align: 'left' }));
-      else if (info.now) card.add(text(this, 56, y + 150, (LM_EN ? `Current: ${info.now}` : `Şu an: ${info.now}`), 14, '#b7a9c4', { ox: 0, oy: 0, wrap: L.W - 120, align: 'left' }));
-      const hit = this.add.zone(32, y, L.W - 64, 178).setOrigin(0).setInteractive({ useHandCursor: true });
-      hit.on('pointerup', () => { if (!adService.busy) this.controller.chooseSkill(id, e.offerSeq); });
-      card.add(hit);
-      c.add(card);
+      g.fillRoundedRect(32, y, L.W - 64, cardH, 14);
+      g.fillStyle(special ? 0x5a1a1a : 0x3d3447, 1);
+      g.fillRoundedRect(35, y + 3, L.W - 70, cardH - 6, 12);
+      g.fillStyle(a.color, 1);
+      g.fillRect(35, y + 14, 8, cardH - 28);
+      g.lineStyle(special ? 4 : 2, special ? 0xffc23a : 0x6b5a80, 1);
+      g.strokeRoundedRect(33, y + 1, L.W - 66, cardH - 2, 13);
+      if (!ok) g.fillStyle(0x000000, 0.35).fillRoundedRect(35, y + 3, L.W - 70, cardH - 6, 12);
+      c.add(g);
+      c.add(this.add.image(86, y + 52, a.icon).setScale(3).setAlpha(ok ? 1 : 0.6));
+      c.add(text(this, 132, y + 30, a.name, 22, special ? '#ffd84a' : COLORS.cream, { ox: 0 }));
+      // star level being bought: filled stars up to the tier, dim ones after it (Special: red star + label)
+      if (special) {
+        c.add(this.add.image(L.W - 150, y + 30, 'hud_star_red').setScale(2.2));
+        c.add(text(this, L.W - 52, y + 30, T('ÖZEL', 'SPECIAL'), 18, '#ff6a5a', { ox: 1 }));
+      } else {
+        [1, 2, 3].forEach((l) => {
+          const im = this.add.image(L.W - 118 + (l - 1) * 30, y + 30, 'hud_star_yellow').setScale(2);
+          if (l > card.tier) im.setTint(0x4a4058).setAlpha(0.8);
+          c.add(im);
+        });
+      }
+      c.add(text(this, 132, y + 58, tierText(card.id, card.tier), 15, '#fff4dc', { ox: 0, oy: 0, wrap: L.W - 200, align: 'left' }));
+      // buy button: Free / Yellow ×1 / Yellow ×3 / Red ×1
+      const price = card.price;
+      const label = price.red ? T('KIRMIZI ×1', 'RED ×1') : price.yellow ? `${T('SARI', 'YELLOW')} ×${price.yellow}` : T('ÜCRETSİZ', 'FREE');
+      const btn = button(this, L.W - 130, y + cardH - 32, 180, 42, label, () => {
+        if (adService.busy) return;
+        this.controller.chooseSkill(card.id, e.offerSeq);
+      }, {
+        size: 16, enabled: ok,
+        ...(price.red ? { fill: 0xc8302a, dark: 0x7a1410, light: 0xff7a6a } : price.yellow ? { fill: 0xe0a81a, dark: 0x8a6408, light: 0xffe07a } : { fill: COLORS.btnGreen, dark: COLORS.btnGreenDark, light: 0x8be07a }),
+      });
+      c.add(btn);
+      if (!ok) c.add(text(this, 60, y + cardH - 32, card.valid ? T('Yıldız yetersiz', 'Not enough stars') : T('Geçersiz', 'Invalid'), 13, '#ff9a8a', { ox: 0 }));
+      y += cardH + 12;
     });
-    const by = top + 88 + 3 * 190 + 30;
-    const left = e.rerollsLeft ?? (e.rerollAvailable ? 1 : 0);
-    c.add(button(this, L.W / 2 - 60, by, 300, 52, e.rerollAvailable ? (LM_EN ? `REROLL (free${left > 1 ? ` x${left}` : ''})` : `YENİDEN SEÇ (ücretsiz${left > 1 ? ` x${left}` : ''})`) : (LM_EN ? "Free reroll used" : 'Ücretsiz yenileme kullanıldı'), () => this.controller.rerollSkills(), { size: 17, enabled: e.rerollAvailable, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 }));
-    // V1.5 Phase 04: the dynamic tree (battle stays paused in the card choice)
-    c.add(button(this, L.W - 74, by, 104, 52, T('AĞAÇ', 'TREE'), () => {
-      this.closeTree();
-      this.treeOverlay = openTreeOverlay(this, this.controller.run, 110);
-    }, { size: 17, fill: 0x7a4fb0, dark: 0x4d2f75, light: 0xb08ae0 }));
-    c.add(button(this, L.W / 2, by + 62, 330, 44, adService.isAvailable() ? (LM_EN ? "Reroll once more with ad" : 'Reklamla bir kez daha yenile') : (LM_EN ? "Reroll with ad — Android version" : 'Reklamla yenile — Android sürümünde'), async () => {
+    const by = y + 34;
+    // keep the stars / skip (always possible)
+    c.add(button(this, L.W / 2 - 130, by, 220, 48, T('YILDIZLARI SAKLA', 'KEEP STARS'), () => {
+      if (!adService.busy) this.controller.skipSkill(e.offerSeq);
+    }, { size: 15, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 }));
+    c.add(button(this, L.W / 2 + 120, by, 220, 48, e.rerollAvailable ? T('YENİLE (ücretsiz)', 'REROLL (free)') : T('Yenileme kullanıldı', 'Reroll used'), () => this.controller.rerollSkills(), { size: 15, enabled: e.rerollAvailable, fill: 0x3a7de0, dark: 0x234f94, light: 0x7fb0ff }));
+    c.add(button(this, L.W / 2 - 60, by + 58, 330, 42, adService.isAvailable() ? T('Reklamla bir kez daha yenile', 'Reroll once more with ad') : T('Reklamla yenile — Android sürümünde', 'Reroll with ad — Android version'), async () => {
       const res = await adService.show('rewarded_reroll');
       if (consumeAdReward(app.save, res)) {
         app.persist();
         this.controller.grantAdReroll();
       }
-    }, { size: 15, enabled: adService.isAvailable() && !e.rerollAvailable && !this.controller.run.adRerollUsed }));
+    }, { size: 14, enabled: adService.isAvailable() && !e.rerollAvailable && e.adRerollAvailable }));
+    c.add(button(this, L.W - 74, by + 58, 104, 42, T('LİSTE', 'LIST'), () => {
+      this.closeTree();
+      this.treeOverlay = openTreeOverlay(this, this.controller.run, 110);
+    }, { size: 15, fill: 0x7a4fb0, dark: 0x4d2f75, light: 0xb08ae0 }));
     this.overlay = c;
-    if (this.tutorial && e.choice === 1) c.add(text(this, L.W / 2, by + 108, LM_EN ? 'Pick ONE card — it powers you up until this run ends.\nCatching cards change the ladle itself.' : 'BİR kart seç — bu koşu bitene kadar seni güçlendirir.\nYakalama kartları kepçenin kendisini değiştirir.', 15, COLORS.gold, { wrap: 470, lineSpacing: 4 }));
+    if (this.tutorial && e.choiceKind === 'start') c.add(text(this, L.W / 2, by + 104, T('Tencereden yakaladığın yıldızlarla kartları yükselt.', 'Upgrade cards with the stars you catch from the pot.'), 14, COLORS.gold, { wrap: 470 }));
   }
 
-  // Tencereyi Karıştır button: only exists with the card, only usable while the ladle swings, once per wave.
+  // Tencereyi Karıştır came from a removed V1.5 ability: the button never shows in V1.8-A.
   refreshShuffleButton() {
-    const c = this.controller;
-    const show = !!c.run.abilities.pot_shuffle && !this.overlay && !this.pauseOverlay;
-    if (!show) {
-      this.shuffleBtn?.setVisible(false);
-      return;
-    }
-    if (!this.shuffleBtn) {
-      const L = this.L;
-      const y = Math.round((L.potArea.top + L.railY) / 2) - 2;
-      this.shuffleBtn = button(this, L.W - 78, y, 136, 40, (LM_EN ? "STIR" : 'KARIŞTIR'), () => {
-        if (this.controller.shufflePot()) {
-          audio.play('swing', { volume: 0.6 });
-          lifecycle.vibrate(20);
-        }
-        this.refreshShuffleButton();
-      }, { size: 17, fill: 0x3a7de0, dark: 0x234f94, light: 0x7fb0ff });
-      this.shuffleBtn.setDepth(46);
-    }
-    this.shuffleBtn.setVisible(true);
-    const en = c.canShuffle();
-    if (en !== this._shuffleEnabled) {
-      this._shuffleEnabled = en;
-      this.shuffleBtn.setEnabled(en);
-    }
+    this.shuffleBtn?.setVisible(false);
   }
 
   // ======================================================== pause
@@ -1579,11 +1702,9 @@ export class GameScene extends Phaser.Scene {
     c.add(panel(this, 40, top, L.W - 80, 660));
     c.add(text(this, L.W / 2, top + 40, (LM_EN ? "PAUSED" : 'DURAKLATILDI'), 30, COLORS.gold));
     const run = this.controller.run;
-    const nCards = Object.keys(run.abilities).length;
-    const nSets = Object.values(run.sets || {}).filter(Boolean).length;
-    const nEvo = EVOLUTIONS.filter((x) => run.abilities[x.id]).length;
-    c.add(text(this, L.W / 2, top + 86, nCards ? T(`Yetenekler: ${nCards} kart · ${nSets} set · ${nEvo} evrim`, `Skills: ${nCards} cards · ${nSets} sets · ${nEvo} evolutions`) : (LM_EN ? "No skills yet" : 'Henüz yetenek yok'), 15, '#e9dcc4', { wrap: L.W - 140 }));
-    c.add(button(this, L.W / 2, top + 124, 240, 40, T('YETENEK AĞACI', 'SKILL TREE'), () => {
+    const nCards = (run.purchases || []).length;
+    c.add(text(this, L.W / 2, top + 86, T(`Yetenek kartı: ${nCards} · Sarı ★${run.yellowStars} · Kırmızı ★${run.redStars}`, `Skill cards: ${nCards} · Yellow ★${run.yellowStars} · Red ★${run.redStars}`), 15, '#e9dcc4', { wrap: L.W - 140 }));
+    c.add(button(this, L.W / 2, top + 124, 240, 40, T('YETENEKLER', 'SKILLS'), () => {
       this.closeTree();
       this.treeOverlay = openTreeOverlay(this, run, 125);
     }, { size: 16, fill: 0x7a4fb0, dark: 0x4d2f75, light: 0xb08ae0 }));

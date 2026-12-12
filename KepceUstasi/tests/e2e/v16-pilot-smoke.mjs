@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
+import { v18Auto } from './v18-auto.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const dist = fileURLToPath(new URL('../../dist', import.meta.url));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -13,6 +14,7 @@ try {
     ['en-US', 412, 915],
   ]) {
     const p = await browser.newPage({ viewport: { width, height }, locale, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await v18Auto(p);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     p.on('console', (m) => {

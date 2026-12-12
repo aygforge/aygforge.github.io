@@ -63,6 +63,8 @@ test('pendingAmmo across waves (controller): leftover fires at the next wave bef
   c.on((e) => ev.push(e));
   c.start();
   c.update(STEP_MS + 0.0001); // wave prep acked
+  assert.equal(c.phase, PHASE.SKILL_CHOICE, 'V1.8-A free start pick');
+  assert.ok(c.skipSkill());
   for (const e of c.run.enemies) Object.assign(e, { hp: 1, shield: 0 });
   const n = c.run.enemies.length;
   c.run.pendingAmmo = Array.from({ length: n + 3 }, (_, i) => ({ oil: ['normal', 'big', 'cold'][i % 3], ballId: 100 + i }));
@@ -71,7 +73,7 @@ test('pendingAmmo across waves (controller): leftover fires at the next wave bef
   assert.equal(c.run.pendingAmmo.length, 3, 'only real hits used ammo');
   for (let i = 0; i < 50 && c.phase !== PHASE.SKILL_CHOICE; i++) c.update(STEP_MS + 0.0001);
   assert.equal(c.phase, PHASE.SKILL_CHOICE);
-  c.chooseSkill(c.run.offer[0]);
+  assert.ok(c.skipSkill()); // keep the stars
   const snap = ev.filter((e) => e.kind === 'checkpoint').at(-1);
   c.update(STEP_MS + 0.0001); // wave 2 prep acked -> leftover volley, no swing in between
   const kinds = ev.slice(ev.findIndex((e) => e.kind === 'wavePrep' && e.wave === 2)).map((e) => e.kind);

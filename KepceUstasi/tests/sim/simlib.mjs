@@ -6,24 +6,21 @@
 //  - perfect / good / average : "pot readers". At each swing they look at the pot, pick the visibly richest spot
 //    (oil load under a ladle-wide window, at 9 candidate positions) and tap when the ladle passes it, with a
 //    Gaussian timing error of 0 / 4 / 8 fixed steps (0 / 67 / 133 ms).
-// Card policies: random | first | dmg | control | sustain (deliberate builds, see BUILDS).
+// Card policies (V1.8-A star cards): random | first | dmg | control | sustain | [ids] (preferred abilities).
+// A policy only picks an affordable card; with none affordable it keeps the stars (skip).
 import { RunController, PHASE } from '../../src/systems/RunController.js';
 import { Rng } from '../../src/core/rng.js';
 import { permStats } from '../../src/systems/Progression.js';
 import { defaultSave } from '../../src/systems/SaveService.js';
 import { STEP_MS } from '../../src/systems/PotPhysics.js';
-import { EVOLUTIONS } from '../../src/data/content.js';
-
-const EVO_IDS = new Set(EVOLUTIONS.map((e) => e.id));
-const EVO_PAIRS = EVOLUTIONS.map((e) => e.needs);
 
 const SIGMA = { perfect: 0, good: 4, average: 8 };
-const LOAD = { normal: 1, big: 2, cold: 1 };
+const LOAD = { normal: 1, big: 2, bomb: 1, cold: 1, yellow_star: 1, red_star: 1, health_pickup: 1 };
 
 export const BUILDS = {
-  dmg: ['double_shot', 'critical_fry', 'power_shot', 'heavy_oil', 'explosive_oil', 'piercing_oil', 'first_bite', 'last_drop', 'deep_ladle', 'wide_ladle'],
-  control: ['oil_knockback', 'cold_oil', 'slow_swing', 'explosive_oil', 'pot_shuffle', 'salt_shield', 'wide_ladle', 'double_shot'],
-  sustain: ['thick_apron', 'tasty_heal', 'spiked_apron', 'salt_shield', 'first_aid', 'stable_rim', 'deep_ladle', 'double_shot'],
+  dmg: ['attack_damage', 'power_duo', 'claw_size', 'health_boost'],
+  control: ['claw_size', 'attack_damage', 'power_duo', 'health_boost'],
+  sustain: ['health_boost', 'power_duo', 'claw_size', 'attack_damage'],
 };
 
 function gauss(r) {
@@ -58,24 +55,13 @@ export function crossingStep(ctl, x, minStep = 10) {
   return Math.round(c.filter((t) => t >= minStep).sort((p, q) => p - q)[0]);
 }
 
-function pickCard(offer, pickPolicy, rng, run = null) {
-  if (pickPolicy === 'random') return rng.pick(offer);
-  if (Array.isArray(pickPolicy)) {
-    // V1.5 Phase 04 deliberate build (a focused player): an offered evolution, else a listed card that pushes an
-    // owned card towards Lv2 / adds its recipe partner, else the first listed card, else the first card
-    const lvl = (id) => run?.abilities?.[id] || 0;
-    const evo = offer.find((id) => pickPolicy.includes(id) && EVO_IDS.has(id));
-    if (evo) return evo;
-    const listed = pickPolicy.filter((id) => offer.includes(id));
-    const partner = (id) => EVO_PAIRS.some(([x, y]) => (x === id && lvl(y)) || (y === id && lvl(x)));
-    const focus = listed.find((id) => lvl(id) === 1 && partner(id)) || listed.find((id) => lvl(id) === 0 && partner(id)) || listed.find((id) => lvl(id) === 1);
-    return focus || listed[0] || offer[0];
-  }
-  if (BUILDS[pickPolicy]) {
-    for (const id of BUILDS[pickPolicy]) if (offer.includes(id)) return id;
-    return rng.pick(offer);
-  }
-  return offer[0];
+function pickCard(offer, pickPolicy, rng) {
+  const ok = offer.filter((c) => c.affordable && c.valid);
+  if (!ok.length) return null; // keep the stars
+  if (pickPolicy === 'random') return rng.pick(ok).id;
+  const list = Array.isArray(pickPolicy) ? pickPolicy : BUILDS[pickPolicy];
+  if (list) for (const id of list) if (ok.some((c) => c.id === id)) return id;
+  return ok[0].id;
 }
 
 export function simulateRun({ chapterId = 'menemen', seed = 1, save = defaultSave(), policy = 'random', maxSteps = 200000, snapshotAt = null, pickPolicy = 'first' } = {}) {
@@ -92,11 +78,11 @@ export function simulateRun({ chapterId = 'menemen', seed = 1, save = defaultSav
       if (policy === 'random') tapAt = tapRng.int(4, T);
       else if (policy in SIGMA) {
         // a reader with the Tencereyi Karıştır card shakes the pot when no spot is worth a full ladle
-        wantShuffle = !!ctl.run.abilities.pot_shuffle && ctl.canShuffle && readPot(ctl).density < e.params.capacity * 0.75;
+        wantShuffle = false; // V1.8-A: no pot-stir ability
         tapAt = null; // decided after a possible shuffle settles
       } else tapAt = typeof policy === 'number' ? policy : null;
     }
-    if (e.kind === 'skillChoice') log.pendingPick = pickCard(e.offer, pickPolicy, tapRng, ctl.run);
+    if (e.kind === 'skillChoice') log.pendingPick = { id: pickCard(e.offer, pickPolicy, tapRng), seq: e.offerSeq };
     if (e.kind === 'checkpoint') log.checkpoints.push(e.snapshot);
     if (e.kind === 'result') {
       log.results++;
@@ -108,9 +94,11 @@ export function simulateRun({ chapterId = 'menemen', seed = 1, save = defaultSav
   let swingSteps = 0;
   while (!ctl.finished && steps < maxSteps) {
     if (ctl.phase === PHASE.SKILL_CHOICE && log.pendingPick) {
-      const id = log.pendingPick;
+      const { id, seq } = log.pendingPick;
       log.pendingPick = null;
-      if (!ctl.chooseSkill(id)) log.errors.push('chooseSkill failed ' + id);
+      if (id == null) {
+        if (!ctl.skipSkill(seq)) log.errors.push('skipSkill failed');
+      } else if (!ctl.chooseSkill(id, seq)) log.errors.push('chooseSkill failed ' + id);
       continue;
     }
     if (ctl.phase === PHASE.SWING_WAIT) {

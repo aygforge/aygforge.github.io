@@ -7,7 +7,8 @@
 //  - offline: everything is computed from timestamps on the next start
 import DATA from '../data/v15/daily_p03.json' with { type: 'json' };
 import { stageByLevel, LEVEL_COUNT } from '../data/stages.js';
-import { ABILITY_BY_ID, UPGRADES, MAX_UPGRADE_LEVEL } from '../data/content.js';
+import { UPGRADES, MAX_UPGRADE_LEVEL } from '../data/content.js';
+import { AB18_BY_ID } from '../data/v18/abilities_v18.js';
 import { LM_EN } from '../lang.js';
 import { highestCleared, BOSS_KITCHEN, TOWER } from './V1Modes.js';
 import { grantBundle, episodeOf, completedEpisodes } from './Rewards.js';
@@ -311,9 +312,9 @@ const QT = {
   oilCaught: ['Kepçeyle {n} yağ topla', 'Collect {n} oil with the ladle'],
   oilShots: ['{n} yağ atışı yap', 'Fire {n} oil shots'],
   cards: ['{n} yetenek kartı seç', 'Pick {n} skill cards'],
-  skillMax: ['{n} yeteneği en üst seviyeye çıkar', 'Max out {n} skills in battle'],
-  evolutions: ['{n} yetenek evrimi yap', 'Evolve {n} skill'],
-  sets: ['Savaşta {n} set bonusu aç', 'Unlock {n} set bonus in battle'],
+  skillMax: ['Savaşta {n} yeteneği 3. seviyeye çıkar', 'Raise {n} skills to Level 3 in battle'],
+  evolutions: ['{n} özel yetenek aç', 'Unlock {n} special skill'],
+  sets: ['Savaşta {n} kırmızı yıldız topla', 'Collect {n} red star in battle'],
   waves: ['{n} dalga temizle', 'Clear {n} waves'],
   threeStars: ['{n} kez 3 yıldız al', 'Earn 3 stars {n} times'],
   flawless: ['{n} savaşı hasar almadan kazan', 'Win {n} battles without damage'],
@@ -351,12 +352,14 @@ export function trackRun(save, stage, run, { victory, stars = 0, abandoned = fal
   t('bossKills', bossKills);
   t('oilCaught', (st.catches || []).reduce((a, b) => a + (Number(b) || 0), 0));
   t('oilShots', st.normalShots || st.shots || 0);
-  const ab = run.abilities || {};
-  t('cards', Object.values(ab).reduce((a, b) => a + (Number(b) || 0), 0));
-  t('skillMax', Object.entries(ab).filter(([id, n]) => ABILITY_BY_ID[id] && !ABILITY_BY_ID[id].evolution && n >= ABILITY_BY_ID[id].max).length);
-  // V1.5 Phase 04: real evolution / set events of this battle
-  t('evolutions', Object.keys(ab).filter((id) => ABILITY_BY_ID[id]?.evolution && ab[id] > 0).length);
-  t('sets', Object.values(run.sets || {}).filter(Boolean).length);
+  // V1.8-A: skill metrics follow the V1.8 star-ability system (quest ids unchanged, so saved progress stays valid):
+  //  cards = cards bought, skillMax = abilities raised to Level 3, evolutions = Specials unlocked,
+  //  sets = red stars collected (the category set bonuses were removed)
+  const sk = Object.entries(run.skills || {}).filter(([id]) => AB18_BY_ID[id]);
+  t('cards', (run.purchases || []).length);
+  t('skillMax', sk.filter(([, v]) => (v?.lv || 0) >= 3).length);
+  t('evolutions', sk.filter(([, v]) => v?.sp).length);
+  t('sets', st.redEarned || 0);
   t('waves', st.completedWaves || 0);
   t('crits', st.crits || 0);
   if (victory && (st.hpLost || 0) === 0) t('flawless', 1);
@@ -373,16 +376,17 @@ export function trackRun(save, stage, run, { victory, stars = 0, abandoned = fal
   } else if (victory) t(mode === 'boss_kitchen' ? 'bossKitchenWins' : 'towerWins', 1);
 }
 
-// Recipe Book (save.p04.book): seen / picked / evolved counts. Pure record; never changes battle stats.
+// Recipe Book (save.p04.book): seen / picked / special counts of the V1.8 abilities. Pure record; never changes
+// battle stats. V1.8-A: entries of the removed V1.5 abilities stay in the save untouched but are never shown.
 export function recordBook(save, run) {
   if (!save.p04 || !run || run.bookRecorded) return;
   const book = (save.p04.book ||= { seen: {}, picked: {}, evolved: {} });
-  for (const id of run.seenCards || []) if (ABILITY_BY_ID[id]) book.seen[id] = (book.seen[id] || 0) + 1;
-  for (const [id, n] of Object.entries(run.abilities || {})) {
-    if (!ABILITY_BY_ID[id] || !(n > 0)) continue;
+  for (const o of [run.offer, run.lastOffer]) for (const c of o?.cards || []) if (AB18_BY_ID[c.id]) book.seen[c.id] ||= 1;
+  for (const [id, v] of Object.entries(run.skills || {})) {
+    if (!AB18_BY_ID[id] || !(v?.lv > 0)) continue;
     book.seen[id] ||= 1;
-    if (ABILITY_BY_ID[id].evolution) book.evolved[id] = (book.evolved[id] || 0) + 1;
-    else book.picked[id] = Math.max(book.picked[id] || 0, n); // best level reached
+    book.picked[id] = Math.max(book.picked[id] || 0, v.lv); // best level reached
+    if (v.sp) book.evolved[id] = (book.evolved[id] || 0) + 1; // specials unlocked
   }
   run.bookRecorded = true;
 }
@@ -454,8 +458,8 @@ const AT = {
   slotsEpic: ['{n} ekipman Epik', '{n} item Epic'],
   slotsLegendary: ['{n} ekipman Efsanevi', '{n} items Legendary'],
   cards: ['{n} yetenek kartı seç', 'Pick {n} skill cards'],
-  skillMax: ['{n} kez bir yeteneği en üst seviyeye çıkar', 'Max out a skill {n} times'],
-  evolutions: ['{n} kez yetenek evrimi yap', 'Evolve skills {n} times'],
+  skillMax: ['{n} kez bir yeteneği 3. seviyeye çıkar', 'Raise a skill to Level 3 {n} times'],
+  evolutions: ['{n} kez özel yetenek aç', 'Unlock special skills {n} times'],
   crits: ['{n} kritik vuruş yap', 'Land {n} critical hits'],
   dungeonWins: ['{n} zindan kazan', 'Win {n} dungeons'],
   bossKitchenWins: ['Boss Mutfağı\'nı {n} kez kazan', 'Win Boss Kitchen {n} times'],

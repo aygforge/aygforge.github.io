@@ -1,7 +1,8 @@
 // PotPhysics — gerçek çarpışmalı yağ topçuğu tenceresi (Matter.js, sabit timestep).
 // Bu modül Phaser'dan bağımsızdır; Node test ortamında da aynı kod çalışır.
 import Matter from 'matter-js';
-import { OILS, POT } from '../data/content.js';
+import { OILS, POT, BONUS_TYPES } from '../data/content.js';
+import { V18 } from '../data/v18/balance_v18.js';
 
 const { Engine, Bodies, Body, Composite } = Matter;
 
@@ -57,6 +58,7 @@ export class PotPhysics {
     this.ladleParts = [];
     this.ladleShape = null;
     this.stepCount = 0;
+    this.dist = null; // V1.8-A seeded distribution bag { bag, idx, big }
     this._buildWalls();
   }
 
@@ -93,12 +95,59 @@ export class PotPhysics {
     return Math.min(0.18, chapter.bigOilRate + (spiceBonus || 0));
   }
 
-  // One seeded roll per new ball: big by chapter rate, else cold (only with Soğuk Sos), else normal.
+  // Legacy one-roll type (pre-V1.8 tests/tools). The V1.8 pot uses the controlled bag below (drawType).
   rollType(bigRate, coldRate = 0) {
     const u = this.rng.next();
     if (u < bigRate) return 'big';
     if (u < bigRate + coldRate) return 'cold';
     return 'normal';
+  }
+
+  // ---------- V1.8-A controlled distribution ----------
+  // A "bag" holds exactly the configured weights (per 100 balls), shuffled with the pot's seeded RNG and drawn in
+  // order, so every 100 new balls match the targets exactly (not pure random streaks). The chapter / mode big-oil
+  // rate replaces the big weight (difference goes to normal oil). Per-pot caps keep bonus objects from crowding
+  // out the ammo; a capped draw becomes a normal oil.
+  static weightsFor(bigRate) {
+    const w = { ...V18.pot.weights };
+    if (V18.pot.useChapterBigRate && bigRate != null) {
+      const big = Math.max(0, Math.round(bigRate * V18.pot.bagSize));
+      w.normal += w.big - big;
+      w.big = big;
+    }
+    return w;
+  }
+  _newBag(bigRate) {
+    const w = PotPhysics.weightsFor(bigRate);
+    let bag = [];
+    for (const [t, n] of Object.entries(w)) for (let i = 0; i < n; i++) bag.push(t);
+    bag = this.rng.shuffle(bag);
+    // the red star of every bag sits within its first draws (rare, but collectible early in a battle)
+    const ri = bag.indexOf('red_star');
+    const lim = Math.min(bag.length, V18.pot.startRedMaxIndex);
+    if (ri >= lim) {
+      const j = Math.floor(this.rng.next() * lim);
+      [bag[ri], bag[j]] = [bag[j], bag[ri]];
+    }
+    this.dist = { bag, idx: 0, big: bigRate };
+  }
+  inPot(type, extra = []) {
+    let n = this.pendingAdds.filter((t) => t === type).length + extra.filter((t) => t === type).length;
+    for (const b of this.balls.values()) if (b.oilType === type) n++;
+    return n;
+  }
+  // `extra` = types already drawn for the same fill but not placed yet (they count for the caps too)
+  drawType(bigRate, extra = []) {
+    if (!this.dist || this.dist.idx >= this.dist.bag.length) this._newBag(bigRate);
+    const t = this.dist.bag[this.dist.idx++];
+    if (BONUS_TYPES.includes(t)) {
+      const cap = V18.pot.caps[t] ?? Infinity;
+      let bonus = this.pendingAdds.filter((x) => BONUS_TYPES.includes(x)).length + extra.filter((x) => BONUS_TYPES.includes(x)).length;
+      for (const b of this.balls.values()) if (BONUS_TYPES.includes(b.oilType)) bonus++;
+      const total = this.count + extra.length + 1;
+      if (this.inPot(t, extra) >= cap || (bonus + 1) / Math.max(total, POT.minTarget) > V18.pot.bonusMaxShare) return 'normal';
+    }
+    return t;
   }
 
   _makeBall(type, x, y, id) {
@@ -108,7 +157,7 @@ export class PotPhysics {
       friction: 0.02,
       frictionStatic: 0.05,
       frictionAir: 0.012,
-      density: type === 'big' ? 0.0016 : 0.001,
+      density: type === 'big' ? 0.0016 : OILS[type].bonus ? 0.0009 : 0.001,
       collisionFilter: { ...BALL_FILTER },
       slop: 0.02,
     });
@@ -125,7 +174,14 @@ export class PotPhysics {
   fillInitial(n, bigRate) {
     const { W } = POT_GEOM;
     const types = [];
-    for (let i = 0; i < n; i++) types.push(this.rollType(bigRate));
+    for (let i = 0; i < n; i++) types.push(this.drawType(bigRate, types));
+    // V1.8-A: the starting pot always holds at least V18.pot.startYellowMin yellow stars (at a seeded spot)
+    let need = V18.pot.startYellowMin - types.filter((t) => t === 'yellow_star').length;
+    while (need-- > 0) {
+      const normals = types.map((t, k) => (t === 'normal' ? k : -1)).filter((k) => k >= 0);
+      if (!normals.length) break;
+      types[normals[Math.floor(this.rng.next() * normals.length)]] = 'yellow_star';
+    }
     let i = 0;
     const cols = 15;
     for (let row = 0; i < n; row++) {
@@ -200,7 +256,7 @@ export class PotPhysics {
     const { remain, add: base } = PotPhysics.refillAmount(this.count);
     const bonus = Math.max(0, Math.min(extra, POT.maxCount + 4 - (remain + base)));
     const add = base + bonus;
-    for (let i = 0; i < add; i++) this.pendingAdds.push(this.rollType(bigRate, coldRate));
+    for (let i = 0; i < add; i++) this.pendingAdds.push(this.drawType(bigRate)); // V1.8-A bag (coldRate unused)
     // event levels: at most one Golden Bell in the pot at a time (it replaces one new oil ball)
     if (bellRate > 0 && add > 0 && !this.pendingAdds.includes('bell') && ![...this.balls.values()].some((b) => b.oilType === 'bell') && this.rng.next() < bellRate) {
       this.pendingAdds[this.pendingAdds.length - 1] = 'bell';
@@ -355,6 +411,7 @@ export class PotPhysics {
     return {
       nextBallId: this.nextBallId,
       pending: this.pendingAdds.slice(),
+      dist: this.dist ? { bag: this.dist.bag.slice(), idx: this.dist.idx, big: this.dist.big } : null,
       balls: [...this.balls.values()].map((b) => ({
         id: b.ballId,
         t: b.oilType,
@@ -374,12 +431,13 @@ export class PotPhysics {
       Body.setVelocity(b, { x: s.vx, y: s.vy });
     }
     this.pendingAdds = data.pending.slice();
+    this.dist = data.dist ? { bag: data.dist.bag.slice(), idx: data.dist.idx, big: data.dist.big } : null;
     this.nextBallId = Math.max(this.nextBallId, data.nextBallId);
   }
 
   countByType() {
-    const c = { normal: 0, big: 0, cold: 0, bell: 0 };
-    for (const b of this.balls.values()) c[b.oilType]++;
+    const c = { normal: 0, big: 0, bomb: 0, cold: 0, yellow_star: 0, red_star: 0, health_pickup: 0, bell: 0 };
+    for (const b of this.balls.values()) c[b.oilType] = (c[b.oilType] || 0) + 1;
     return c;
   }
 }

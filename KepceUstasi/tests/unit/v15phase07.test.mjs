@@ -11,7 +11,7 @@ import { CH, TOWER_MILESTONES, towerMilestoneReward } from '../../src/systems/Mo
 import { MAIN_IDS, MAIN_MAX, buyMain, mainCost, mainEffect, mainLevel } from '../../src/systems/MainUpgrades.js';
 import { permStats } from '../../src/systems/Progression.js';
 import { ENHANCE_MAX, enhance, EQUIP } from '../../src/systems/Equipment.js';
-import { LIMITS } from '../../src/data/skills.js';
+import { V18 } from '../../src/data/v18/balance_v18.js';
 import { CHAPTER_REWARD_LEVELS, chapterReward, MILESTONE_REWARDS } from '../../src/systems/Rewards.js';
 import { giftReward, questReward, jarView, claimGift, giftView } from '../../src/systems/Daily.js';
 import { GROWTH_REWARDS, growthReward, PRODUCTS } from '../../src/systems/Store.js';
@@ -73,7 +73,8 @@ test('limits: main stats 0–200, equipment 0–20, ability caps, every reward t
     s.equipLevels[slot] = ENHANCE_MAX;
     assert.equal(enhance(s, slot).reason, 'max');
   }
-  assert.deepEqual([LIMITS.shotDamageMax, LIMITS.secondaryPerTurn, LIMITS.chainDepth, LIMITS.healPerBattle, LIMITS.statusTickMax], [30, 40, 3, 12, 3]);
+  // V1.8-A: the V1.5 ability limits moved to the central V1.8 table (old chain / status limits left with the abilities)
+  assert.deepEqual([V18.limits.shotDamageMax, V18.limits.secondaryPerTurn, V18.limits.modeHealBase], [9999, 60, 12]);
   assert.equal(permStats(s).capacity <= 15, true, 'ladle capacity cap');
   CHAPTER_REWARD_LEVELS.forEach((l) => bundleOk(chapterReward(l), `chapter ${l}`));
   assert.equal(CHAPTER_REWARD_LEVELS.length, 60);
@@ -131,7 +132,7 @@ test('migration: V1.4.9 sample reaches v12 with every phase state, 3 reloads cha
     cur = new SaveService(st).load();
     assert.equal(snap(cur), first, `reload ${i + 1}`);
   }
-  assert.equal(APP_VERSION, 'V1.7.0'); // V1.7 (was V1.5.0 in Phase 07)
+  assert.equal(APP_VERSION, 'V1.8.0-A'); // V1.8-A internal build (was V1.5.0 in Phase 07)
 });
 
 test('corrupt save: backup used when valid; without a backup the unreadable save is kept aside, never silently lost', () => {
