@@ -42,7 +42,7 @@ for (const [w, h] of [[360, 640], [390, 844], [412, 915]]) {
   await shot('menu', () => {});
   await shot('levels-ch4', () => window.__KEPCE__.menu.openLevels(4));
   await shot('equipment', () => window.__KEPCE__.menu.openEquipment());
-  await shot('dungeons', () => window.__KEPCE__.menu.openDungeons());
+  await shot('dungeons', () => window.__KEPCE__.menu.openModes());
   await shot('quests', () => window.__KEPCE__.menu.openQuests());
   await shot('shop', () => window.__KEPCE__.menu.openShop());
   await page.evaluate(() => window.__KEPCE__.menu.closeOverlay());

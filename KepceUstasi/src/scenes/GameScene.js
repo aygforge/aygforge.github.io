@@ -6,7 +6,8 @@ import { computeLayout, fieldToScreen } from '../config/layout.js';
 import { RunController, PHASE } from '../systems/RunController.js';
 import { permStats, applyRunResult, applyStageResult, isStageUnlocked, applyDungeonResult, dungeonFullLeft } from '../systems/Progression.js';
 import { findChapter, stageByLevel, LEVEL_COUNT } from '../data/stages.js';
-import { launchLevel, launchDungeon, launchEventLevel } from '../game/StageLauncher.js';
+import { launchLevel, launchDungeon, launchEventLevel, launchMode } from '../game/StageLauncher.js';
+import { applyModeResult, confirmEntry, challengeState, challengeId, towerNext, towerBest, dungeonEntries, bossEntries, challengeStars, totalStars } from '../systems/Modes.js';
 import { confirmStart } from '../systems/EnergyService.js';
 import { living, nextSteps } from '../systems/EnemyDirector.js';
 import { CHAPTERS, ENEMIES, RECIPE_LABELS, ABILITY_BY_ID, ABILITY_CATS, NORMAL_WAVES, FIELD, LADLE, BRANCH_BY_ID, RARITY, SET_BONUSES, EVOLUTIONS } from '../data/content.js';
@@ -90,7 +91,7 @@ export class GameScene extends Phaser.Scene {
     const chapterId = snapshot ? snapshot.chapterId : this.startData.chapterId || 'menemen';
     this.chapter = findChapter(chapterId) || CHAPTERS[0];
     this.dishKey = this.chapter.dish || (this.chapter.id === 'fries' ? 'dish_fries' : 'dish_menemen');
-    this.tutorial = !app.save.tutorialDone && !this.chapter.isDungeon;
+    this.tutorial = !app.save.tutorialDone && !this.chapter.isDungeon && !this.chapter.isMode;
     this.coachSeen = new Set(); // V1.3 first-run coach marks shown in this run
 
     // seasonal event context (visual only in normal levels; full rules in event levels)
@@ -130,7 +131,7 @@ export class GameScene extends Phaser.Scene {
 
     this.controller.start();
     // V1.5: the battle really started -> the energy debit / free first attempt is final (else refunded in the menu)
-    if (this.startData.runId && confirmStart(app.save.energy, this.startData.runId)) app.persist();
+    if (this.startData.runId && (confirmStart(app.save.energy, this.startData.runId) | confirmEntry(app.save, this.startData.runId))) app.persist();
     if (app.dev) {
       window.__KEPCE__.scene = this;
       window.__KEPCE__.controller = this.controller;
@@ -823,7 +824,9 @@ export class GameScene extends Phaser.Scene {
     if (e.isBoss) {
       audio.play(ENEMIES[this.chapter.boss]?.chapterBoss || ENEMIES[this.chapter.boss]?.boss && !ENEMIES[this.chapter.boss]?.elite ? 'boss_warn' : 'warn');
       this.flash(`${this.chapter.finals?.length > 2 ? (LM_EN ? "TRIPLE FINAL" : 'ÜÇLÜ FİNAL') : this.chapter.finals?.length > 1 ? (LM_EN ? "DOUBLE FINAL" : 'ÇİFT FİNAL') : (LM_EN ? "FINAL" : 'FİNAL')}: ${this.chapter.finalName || ENEMIES[this.chapter.boss].name}`, 1100 / sp);
-    } else if (e.wave === 1 && this.chapter.identity) {
+    } else if (e.wave === 1 && this.chapter.modeIntro) {
+      this.flash(`${this.chapter.modeIntro}\n${this.chapter.waves.length} ${LM_EN ? 'waves' : 'dalga'}`, 1600 / sp);
+    } else if (e.wave === 1 && this.chapter.identity?.subtitle) {
       // short level intro: title, rule label, recipe target (1.6 s, then the run starts)
       const goal = Object.entries(this.chapter.recipe).map(([k, n]) => `${n} ${RECIPE_LABELS[k]}`).join(' · ');
       const idn = this.chapter.identity;
@@ -1559,7 +1562,9 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     let out = null;
     if (!this.rewardApplied) {
       this.rewardApplied = true;
-      out = this.chapter.isEventStage
+      out = this.chapter.isMode
+        ? applyModeResult(app.save, this.chapter, run, { victory: e.victory, abandoned: !!this.abandoned })
+        : this.chapter.isEventStage
         ? applyEventStageResult(app.save, this.eventCfg, this.chapter, run, { victory: e.victory })
         : this.chapter.isDungeon
         ? applyDungeonResult(app.save, this.chapter, run, { victory: e.victory })
@@ -1595,7 +1600,7 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     c.add(text(this, L.W / 2, top + 40, e.victory ? (LM_EN ? "ORDER COMPLETE!" : 'SİPARİŞ TAMAM!') : (LM_EN ? "ORDER BURNED" : 'SİPARİŞ YANDI'), 32, e.victory ? COLORS.gold : '#ff8a7a'));
     c.add(text(this, L.W / 2, top + 78, this.chapter.name, 20, COLORS.cream));
     c.add(this.add.image(L.W / 2, top + 140, this.dishKey).setScale(3.4).setAlpha(e.victory ? 1 : 0.45));
-    for (let s = 0; s < 3; s++) {
+    for (let s = 0; s < 3 && !this.chapter.isMode; s++) { // V1.5 Phase 05: modes have no campaign stars
       const st = this.add.image(L.W / 2 - 56 + s * 56, top + 218, s < e.stars ? 'star' : 'star_empty').setScale(3.4);
       c.add(st);
       if (s < e.stars && !this.lowMotion) {
@@ -1608,9 +1613,11 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
       .join('   ');
     c.add(text(this, L.W / 2, top + 268, recipeLines, 17, recipeComplete(run, this.chapter) ? '#8be07a' : COLORS.cream));
     const starRules = [(LM_EN ? "1★ Boss defeated" : '1★ Boss yenildi'), (LM_EN ? `2★ Full recipe + HP lost ≤ ${STAR2_MAX_HP_LOSS}` : `2★ Tam tarif + can kaybı ≤ ${STAR2_MAX_HP_LOSS}`), (LM_EN ? `3★ Total HP lost ≤ 1 (this run: ${run.stats.hpLost})` : `3★ Toplam can kaybı ≤ 1 (bu koşu: ${run.stats.hpLost})`)];
-    c.add(text(this, L.W / 2, top + 312, this.chapter.isDungeon ? (LM_EN ? "Dungeon: no recipe or stars required" : 'Dungeon: tarif ve yıldız gerekmez') : starRules.join('\n'), 14, '#d8c9b0', { lineSpacing: 4 }));
+    c.add(text(this, L.W / 2, top + 312, this.chapter.isMode ? this.modeResultHint() : this.chapter.isDungeon ? (LM_EN ? "Dungeon: no recipe or stars required" : 'Dungeon: tarif ve yıldız gerekmez') : starRules.join('\n'), 14, '#d8c9b0', { lineSpacing: 4 }));
     let lines;
-    if (out && !out.duplicate && (this.chapter.dungeonId === 'boss_kitchen' || this.chapter.dungeonId === 'tower')) {
+    if (out && !out.duplicate && this.chapter.isMode) {
+      lines = this.modeResultLines(e, out.reward);
+    } else if (out && !out.duplicate && (this.chapter.dungeonId === 'boss_kitchen' || this.chapter.dungeonId === 'tower')) {
       const r = out.reward;
       const tw = this.chapter.dungeonId === 'tower';
       lines = e.victory
@@ -1674,6 +1681,8 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
     if (this.chapter.isEventStage) {
       const n = this.chapter.level + 1;
       next = this.eventCfg && n <= this.eventCfg.levels.length && levelUnlocked(app.save, this.eventCfg, n) ? { name: `${n} · ${evText(this.eventCfg.levels[n - 1].name)}`, go: () => this.handleLaunch(launchEventLevel(this, this.chapter.eventId, n)) } : null;
+    } else if (this.chapter.isMode) {
+      next = this.modeNext();
     } else if (this.chapter.isDungeon) {
       next = null;
     } else if (this.chapter.isStage) {
@@ -1740,15 +1749,64 @@ Abandon: get partial tips for completed waves.` : 'Kaydet ve çık: bu dalganın
   // Called from inside leaveResult (leavingResult is already true there), so only an open ad blocks it.
   startOrder(level, legacyId) {
     if (adService.busy) return;
+    if (this.chapter.isMode) return this.handleLaunch(launchMode(this, this.chapter.id));
     if (this.chapter.isEventStage) return this.handleLaunch(launchEventLevel(this, this.chapter.eventId, this.chapter.level));
     if (level == null && this.chapter.isDungeon) return this.handleLaunch(launchDungeon(this, this.chapter.dungeonId));
     if (level == null) return this.scene.start('Game', { chapterId: legacyId });
     return this.handleLaunch(launchLevel(this, level));
   }
 
+  // ---------------- V1.5 Phase 05 mode result texts / next step
+  modeResultHint() {
+    const ch = this.chapter;
+    if (ch.modeKind === 'challenge') return T(`Tarif Mücadelesi · ilk zafer 1 yıldız (${challengeStars(app.save)}/${totalStars()})`, `Recipe Challenge · first win = 1 star (${challengeStars(app.save)}/${totalStars()})`);
+    if (ch.modeKind === 'tower') return T(`Kazan Kulesi · en yüksek kat ${towerBest(app.save)}/100`, `Cauldron Tower · best floor ${towerBest(app.save)}/100`);
+    if (ch.modeKind === 'dungeon') {
+      const en = dungeonEntries(app.save, ch.dungeonId);
+      return T(`Zindan · bugün kalan giriş: ${en.free + en.bank} (+${en.adLeft} reklamla)`, `Dungeon · entries left today: ${en.free + en.bank} (+${en.adLeft} with ad)`);
+    }
+    const en = bossEntries(app.save);
+    return T(`Boss Mutfağı · bugün kalan giriş: ${en.free + en.bank} (+${en.adLeft} reklamla)`, `Boss Kitchen · entries left today: ${en.free + en.bank} (+${en.adLeft} with ad)`);
+  }
+  modeResultLines(e, r) {
+    const res = [r.tips ? T(`+${r.tips} bahşiş`, `+${r.tips} tips`) : '', r.parts ? T(`+${r.parts} parça`, `+${r.parts} parts`) : '', r.seals ? T(`+${r.seals} boss mührü`, `+${r.seals} boss seals`) : ''].filter(Boolean).join(' · ');
+    const ch = this.chapter;
+    if (!e.victory) {
+      if (this.abandoned) return [T('Savaş bırakıldı: ödül yok.', 'Battle abandoned: no reward.')];
+      if (ch.modeKind === 'tower') return [T('Kat geçilemedi: ilerleme korunur, ödül yok.', 'Floor failed: progress kept, no reward.')];
+      return [T('Yenilgi — korunan kaynaklar:', 'Defeat — resources kept:'), res || T('yok', 'none')];
+    }
+    const out = [];
+    if (r.star) out.push(T('★ Yeni yıldız! İlk zafer bonusu dahil', '★ New star! First win bonus included'));
+    else if (ch.modeKind === 'challenge') out.push(T('Tekrar zaferi (yıldız alınmıştı)', 'Replay win (star already earned)'));
+    if (ch.modeKind === 'tower') out.push(r.first ? T(`${ch.floor}. kat ilk kez geçildi`, `Floor ${ch.floor} cleared for the first time`) : T('Tekrar ödülü', 'Replay reward'));
+    if (ch.modeKind === 'dungeon' && r.first) out.push(T('Bu zorlukta ilk zafer bonusu dahil', 'First clear bonus of this difficulty included'));
+    if (ch.modeKind === 'boss' && r.first) out.push(T('Bu boss için ilk zafer bonusu dahil', 'First win bonus for this boss included'));
+    out.push(res || T('ödül yok', 'no reward'));
+    return out;
+  }
+  modeNext() {
+    const ch = this.chapter;
+    if (ch.modeKind === 'challenge' && ch.difficulty < 2 && challengeState(app.save, ch.family, ch.episode, ch.difficulty + 1) !== 'locked') {
+      const id = challengeId(ch.family, ch.episode, ch.difficulty + 1);
+      return { name: findChapter(id).name, go: () => this.handleLaunch(launchMode(this, id)) };
+    }
+    if (ch.modeKind === 'tower' && ch.floor < 100 && towerNext(app.save) === ch.floor + 1) {
+      return { name: T(`Kat ${ch.floor + 1}`, `Floor ${ch.floor + 1}`), go: () => this.handleLaunch(launchMode(this, `TF_${ch.floor + 1}`)) };
+    }
+    if (ch.modeKind === 'dungeon' && ch.difficulty < 2 && app.save.p05?.dg?.cleared?.[ch.dungeonId]?.[ch.difficulty]) {
+      const id = `DG_${ch.dungeonId}:${ch.difficulty + 1}`;
+      return { name: findChapter(id).name, go: () => this.handleLaunch(launchMode(this, id)) };
+    }
+    return null;
+  }
+
   handleLaunch(r) {
     if (!r.ok) {
-      this.floatText(this.L.W / 2, this.L.H / 2, r.reason === 'energy' ? (LM_EN ? "Not enough energy — returning to restaurant" : 'Enerji yetersiz — restorana dönülüyor') : (LM_EN ? "Level locked" : 'Level kilitli'), '#ff8a7a', 20);
+      const msg = r.reason === 'energy' ? T('Enerji yetersiz — restorana dönülüyor', 'Not enough energy — returning to restaurant')
+        : r.reason === 'entries' || r.reason === 'entries_ad' ? T('Bugünkü giriş hakkı bitti — restorana dönülüyor', 'No entries left today — returning to restaurant')
+        : T('Level kilitli', 'Level locked');
+      this.floatText(this.L.W / 2, this.L.H / 2, msg, '#ff8a7a', 20);
       this.time.delayedCall(1200, () => this.scene.start('Menu'));
     }
   }

@@ -502,7 +502,7 @@ test('P04 material bag: only production materials (parts, boss seals) with their
 
 // ---------------------------------------------------------------------------------------------------- save / counters / book
 test('P04 save v11: new save has p04; an old v10 save migrates once; Recipe Book + evolution/set counters from real events', () => {
-  assert.equal(DATA_VERSION, 11);
+  assert.equal(DATA_VERSION, 12);
   const fresh = defaultSave();
   assert.equal(fresh.p04.equipMigrated, true);
   const old = defaultSave();
@@ -514,7 +514,7 @@ test('P04 save v11: new save has p04; an old v10 save migrates once; Recipe Book
   svc.save(old);
   const s = new SaveService(st).load();
   assert.deepEqual(s.equipLevels, { weapon: 20, ladle: 4, apron: 0, pan: 0 });
-  assert.equal(s.dataVersion, 11);
+  assert.equal(s.dataVersion, 12);
   assert.ok(s.p04.equipReport && s.p04.equipReport.refund.tips > 0);
   const tips = s.tips;
   new SaveService(st).save(s);

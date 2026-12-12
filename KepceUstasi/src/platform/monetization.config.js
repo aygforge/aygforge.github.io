@@ -17,6 +17,9 @@ export const MONETIZATION = {
       rewarded_patrol_double: 'LadleMaster_Rewarded_PatrolDouble',
       rewarded_quick_patrol: 'LadleMaster_Rewarded_QuickPatrol',
       rewarded_daily_gift_double: 'LadleMaster_Rewarded_DailyGiftDouble',
+      // V1.5 Phase 05 (same rule: demo unit only until Phase 06)
+      rewarded_dungeon_entry: 'LadleMaster_Rewarded_DungeonEntry',
+      rewarded_boss_entry: 'LadleMaster_Rewarded_BossEntry',
     },
     // Native test ads are always used in debug and in release unless -PproductionAds=true.
     testAppId: 'ca-app-pub-3940256099942544~3347511713',

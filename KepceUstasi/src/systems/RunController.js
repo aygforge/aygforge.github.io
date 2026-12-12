@@ -53,6 +53,7 @@ export function migrateRunState(run) {
   run.stats = { crits: 0, cappedEvents: 0, heals: 0, shuffles: 0, bossStartTurn: null, procs: {}, ...(run.stats || {}) };
   if (!run.critRng) run.critRng = ((run.seed || 1) ^ 0x9e3779b9) >>> 0 || 1;
   if (run.offerSeq == null) run.offerSeq = 0;
+  if (run.rules === undefined) run.rules = null; // pre-Phase 05 snapshot: no mode rules
   if (run.lastOffer === undefined) run.lastOffer = null;
   if (!Array.isArray(run.pendingAmmo)) run.pendingAmmo = []; // Alpha 0.5A.1: old snapshots open with an empty queue
   for (const [k, v] of Object.entries(RUN_P04_DEFAULTS())) if (run[k] === undefined) run[k] = v;
@@ -77,6 +78,7 @@ export function newRunState({ chapter, perm, seed, runId }) {
     runId,
     seed,
     chapterId: chapter.id,
+    rules: chapter.rules ? { ...chapter.rules } : null, // V1.5 Phase 05 mode rules (challenge / tower …), saved with the snapshot
     wave: 1,
     turn: 0,
     waveTurn: 0,
@@ -179,6 +181,7 @@ export class RunController {
     }
     this.rng = new Rng(o.seed);
     this.run = newRunState({ chapter: this.chapter, perm: o.perm, seed: o.seed, runId: o.runId });
+    if (this.run.rules?.startHpFrac) this.run.chef.hp = Math.max(1, Math.ceil(this.run.chef.maxHp * this.run.rules.startHpFrac)); // Son Nefes
     this.run.seasonal = !!o.seasonal;
     if (o.santa) this.run.santa = { wave: Math.min(o.santa.wave || 2, this.normalWaves) };
     this.pot = new PotPhysics(this.rng);

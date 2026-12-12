@@ -6,7 +6,7 @@ export const SAVE_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug' : 'kepceUstasi
 export const BACKUP_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.bak' : 'kepceUstasi.save.v1.bak';
 // V1.5: untouched copy of the last pre-V1.5 save, written once before the first V1.5 migration is stored
 export const PRE15_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.preV15' : 'kepceUstasi.save.v1.preV15';
-export const DATA_VERSION = 11; // V1.5 Phase 04: p04 (equipment 20-level migration, Recipe Book)
+export const DATA_VERSION = 12; // V1.5 Phase 05: p05 (Recipe Challenges, daily mode entries, 100-floor tower)
 
 import { defaultEnergy, grantEnergy } from './EnergyService.js';
 import { mainState, syncEnergyCap, ECONOMY15 } from './MainUpgrades.js';
@@ -145,6 +145,33 @@ export function migrateToP04(s) {
   return s;
 }
 
+// V1.5 Phase 05 (dataVersion 12). Idempotent: creates save.p05 once. Old dungeon clears -> Normal cleared; the old
+// tower best (floors) -> first-clear rewards already paid for those floors; old Boss Kitchen data is left as it was.
+// New unlock levels are lower than the old ones, so no mode is locked again.
+const P05_DUNGEONS = ['gold_kitchen', 'materials_depot'];
+export const defaultP05 = () => ({
+  ch: { stars: {}, plays: {}, ms: [] },
+  dg: { day: '', used: {}, ad: {}, bank: {}, cleared: {} },
+  bk: { day: '', picks: [], used: 0, ad: 0, bank: 0, firstWins: [], wins: 0 },
+  tw: { paidUpTo: 0, claimed: [] },
+  pendingEntry: null,
+  migrated: false,
+});
+export function migrateToP05(s) {
+  const d = defaultP05();
+  if (!s.p05 || typeof s.p05 !== 'object') s.p05 = d;
+  const p = s.p05;
+  for (const k of Object.keys(d)) if (p[k] === undefined || (typeof d[k] === 'object' && d[k] && (typeof p[k] !== 'object' || !p[k]))) p[k] = d[k];
+  for (const sec of ['ch', 'dg', 'bk', 'tw']) for (const k of Object.keys(d[sec])) if (p[sec][k] === undefined) p[sec][k] = d[sec][k];
+  if (!p.migrated) {
+    for (const id of P05_DUNGEONS) if (s.dungeonDaily?.cleared?.[id]) (p.dg.cleared[id] ||= [false, false, false])[0] = true;
+    p.tw.paidUpTo = Math.max(p.tw.paidUpTo || 0, Math.min(100, s.tower?.best || 0));
+    p.migrated = true;
+  }
+  s.dataVersion = Math.max(DATA_VERSION, s.dataVersion || 0);
+  return s;
+}
+
 export function defaultSave() {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -164,6 +191,7 @@ export function defaultSave() {
     p02: { chapterRewards: [], celebrated: [], at: null, newInstall: true },
     p03: { seed: newSeed(), life: {}, cnt: { d: {}, w: {} }, ach: [], carry: [], at: null, newInstall: true },
     p04: defaultP04(),
+    p05: { ...defaultP05(), migrated: true },
   };
 }
 
@@ -208,7 +236,7 @@ function merge(s) {
     dataVersion: s.dataVersion,
     // V1.0 objects: stored value or (missing) filled by migration
     events: s.events, cosmetics: s.cosmetics,
-    mainUpgrades: s.mainUpgrades, v15: s.v15, p02: s.p02, p03: s.p03, p04: s.p04, // V1.5: stored value or (missing) created by migrateToV15
+    mainUpgrades: s.mainUpgrades, v15: s.v15, p02: s.p02, p03: s.p03, p04: s.p04, p05: s.p05, // V1.5: stored value or (missing) created by migrateToV15
     equipLevels: s.equipLevels, bossSeals: s.bossSeals, bossKitchen: s.bossKitchen, tower: s.tower, quests: s.quests, iap: s.iap, monet: s.monet,
   };
 }
@@ -249,7 +277,7 @@ export class SaveService {
       const s = JSON.parse(env.data);
       if (!validate(s)) return { corrupt: true };
       const preV15 = !(s.v15 && s.v15.done === true);
-      return { save: migrateToP04(migrateToP03(migrateToP02(migrateToV15(migrateToAlpha04(merge(s)))))), raw, preV15 };
+      return { save: migrateToP05(migrateToP04(migrateToP03(migrateToP02(migrateToV15(migrateToAlpha04(merge(s))))))), raw, preV15 };
     } catch {
       return { corrupt: true };
     }

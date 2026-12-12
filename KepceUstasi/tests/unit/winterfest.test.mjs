@@ -287,7 +287,7 @@ test('save migration v7 keeps old data; ad integration files untouched by the ev
   old.stageProgress.levels[12] = { cleared: true, stars: 3, plays: 1 };
   new SaveService(st).save(old);
   const s = new SaveService(st).load();
-  assert.deepEqual([s.tips, s.stageProgress.levels[12].stars, s.dataVersion, s.events, s.cosmetics.owned], [777, 3, 11, {}, {}]); // V1.5 Phase 04: dataVersion 11
+  assert.deepEqual([s.tips, s.stageProgress.levels[12].stars, s.dataVersion, s.events, s.cosmetics.owned], [777, 3, 12, {}, {}]); // V1.5 Phase 05: dataVersion 12
   const ads = readFileSync(new URL('../../src/platform/monetization.config.js', import.meta.url), 'utf8');
   assert.ok(ads.includes('ca-app-pub-4335865220444326~1287852195') && !/winter_fest|snowflake|EventManager/i.test(ads));
   const adSvc = readFileSync(new URL('../../src/platform/AdService.js', import.meta.url), 'utf8');

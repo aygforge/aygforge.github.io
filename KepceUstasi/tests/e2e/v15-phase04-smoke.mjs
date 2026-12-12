@@ -55,7 +55,7 @@ for (const [lang, vw, vh] of [['tr', 360, 640], ['en', 360, 640], ['tr', 412, 91
   await p.waitForFunction(() => window.__KEPCE__?.menu, null, { timeout: 20000 });
   await S(() => { const { app } = window.__KEPCE__; app.save.settings.languageChosen = true; app.save.tutorialDone = true; app.persist(); });
   const fresh = await S(() => [window.__KEPCE__.app.save.dataVersion, window.__KEPCE__.app.save.p04?.equipMigrated]);
-  report(fresh[0] === 11 && fresh[1] === true, `[${tag}] fresh save v11 with p04 ${JSON.stringify(fresh)}`);
+  report(fresh[0] >= 11 && fresh[1] === true, `[${tag}] fresh save v11+ with p04 ${JSON.stringify(fresh)}`);
 
   // an "old" save: 0–30 levels, not migrated yet -> reload migrates once and shows the report once
   await S(() => {

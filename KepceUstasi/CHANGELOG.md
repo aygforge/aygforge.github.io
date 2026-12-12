@@ -1,5 +1,26 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.5 Phase 05 — alternatif oyun modları (geliştirme derlemesi, yayınlanmadı)
+
+- **Modlar merkezi** (ana ekran MODLAR): Tarif Mücadeleleri, Zindanlar, Boss Mutfağı, Kazan Kulesi. Açılış: zindan L5, Boss Mutfağı
+  ve mücadeleler L10, kule L20. Hiçbir mod tekrar kilitlenmez.
+- **Tarif Mücadeleleri:** 5 aile (Son Nefes, Sert Kabuk, Kızgın Mutfak, Kısıtlı Kepçe, Şefin Sınavı) × 12 bölüm × Normal/Zor/Usta =
+  180 parametrik aşama, sırayla açılır, 5 enerji. İlk zafer 1 yıldız + tek seferlik bonus; tekrar ayrı ödül; yenilgide öldürme
+  bahşişi korunur. 11 yıldız ödülü (5…180), 30'da kozmetik, 180'de Mücadele Ustası Seti.
+- **Zindanlar:** Altın Mutfak ve Malzeme Deposu, Normal/Zor/Usta; zindan başına günde 2 ücretsiz + 1 reklamlı giriş, enerji yok;
+  zorluk başına ilk zafer bonusu.
+- **Boss Mutfağı:** her gün yalnız yenilmiş bosslardan 3 seçenek, toplam günde 3 ücretsiz + 1 reklamlı giriş, enerji yok;
+  boss başına ilk zafer bonusu.
+- **Kazan Kulesi:** 100 kat, 5 enerji, sıralı, sıfırlanma yok; her 5 kat güç duvarı, her 10 kat boss; ilk kat ödülü bir kez,
+  20 kat ödülü (25/50/75 kozmetik, 100'de Kule Efendisi Seti).
+- Mod kuralları ortak motorda `run.rules` (can oranı, iyileşme, hasar çarpanı, ek kalkan, kepçe kapasitesi); kart/set/evrim/revive aynı.
+- Giriş hakkı savaş başında bir kez harcanır, savaşa ulaşmayan başlatma menüde iade edilir.
+- Yeni reklam yerleşimleri **DungeonEntry**, **BossEntry** yalnız test/demo (production ID Phase 06). Başarısız reklam hak vermez.
+  Ortak interstitial sayacı ve kuralları değişmedi.
+- Görevler: mücadele görevleri açıldı, mod görevi seviye eşikleri yeni açılışlara göre; başarım "modlar" serisine mücadele yıldızı eklendi.
+- Kayıt: dataVersion 12, `save.p05`, idempotent `migrateToP05` (eski zindan geçişleri ve kule katı korunur). Yeni asset yok.
+- Kod: `src/data/v15/modes_p05.json`, `src/data/modeStages.js`, `src/systems/Modes.js`, `src/scenes/ModeMenus.js`. Rapor: `PHASE_05_REPORT.md`.
+
 ## V1.5 Phase 04 — ekipman ve yetenek sistemi (geliştirme derlemesi, yayınlanmadı)
 
 - **60 yetenek kartı:** 48 temel (6 dal × 8, hepsi Lv3) + 12 evrim (Efsanevi). Dallar: Savaş Ustası, Kepçe Ustası, Demir Şef,

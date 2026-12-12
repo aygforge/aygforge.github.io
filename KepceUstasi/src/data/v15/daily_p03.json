@@ -103,13 +103,13 @@
       { "id": "d31", "metric": "enhance", "target": 2, "minLevel": 12, "needs": "enhance" },
       { "id": "d32", "metric": "jarCollect", "target": 1, "minLevel": 3, "needs": "tipJar" },
       { "id": "d33", "metric": "giftClaim", "target": 1, "minLevel": 2 },
-      { "id": "d34", "metric": "dungeonRuns", "target": 1, "minLevel": 7, "needs": "dungeon" },
-      { "id": "d35", "metric": "dungeonWins", "target": 1, "minLevel": 7, "needs": "dungeon" },
+      { "id": "d34", "metric": "dungeonRuns", "target": 1, "minLevel": 5, "needs": "dungeon" },
+      { "id": "d35", "metric": "dungeonWins", "target": 1, "minLevel": 5, "needs": "dungeon" },
       { "id": "d36", "metric": "dungeonWins", "target": 2, "minLevel": 15, "needs": "dungeon" },
-      { "id": "d37", "metric": "bossKitchenWins", "target": 1, "minLevel": 25, "needs": "bossKitchen" },
-      { "id": "d38", "metric": "towerWins", "target": 1, "minLevel": 35, "needs": "tower" },
-      { "id": "d39", "metric": "challengeWins", "target": 1, "minLevel": 2, "needs": "challenges" },
-      { "id": "d40", "metric": "challengeRuns", "target": 2, "minLevel": 2, "needs": "challenges" }
+      { "id": "d37", "metric": "bossKitchenWins", "target": 1, "minLevel": 10, "needs": "bossKitchen" },
+      { "id": "d38", "metric": "towerWins", "target": 1, "minLevel": 20, "needs": "tower" },
+      { "id": "d39", "metric": "challengeWins", "target": 1, "minLevel": 10, "needs": "challenges" },
+      { "id": "d40", "metric": "challengeRuns", "target": 2, "minLevel": 10, "needs": "challenges" }
     ],
     "weekly": [
       { "id": "w01", "metric": "battles", "target": 20, "minLevel": 2 },
@@ -135,13 +135,13 @@
       { "id": "w21", "metric": "jarCollect", "target": 5, "minLevel": 3, "needs": "tipJar" },
       { "id": "w22", "metric": "giftClaim", "target": 5, "minLevel": 2 },
       { "id": "w23", "metric": "dailyQuests", "target": 15, "minLevel": 2 },
-      { "id": "w24", "metric": "dungeonWins", "target": 5, "minLevel": 7, "needs": "dungeon" },
+      { "id": "w24", "metric": "dungeonWins", "target": 5, "minLevel": 5, "needs": "dungeon" },
       { "id": "w25", "metric": "dungeonWins", "target": 10, "minLevel": 15, "needs": "dungeon" },
-      { "id": "w26", "metric": "bossKitchenWins", "target": 3, "minLevel": 25, "needs": "bossKitchen" },
-      { "id": "w27", "metric": "towerWins", "target": 3, "minLevel": 35, "needs": "tower" },
-      { "id": "w28", "metric": "towerWins", "target": 6, "minLevel": 40, "needs": "tower" },
-      { "id": "w29", "metric": "challengeWins", "target": 5, "minLevel": 2, "needs": "challenges" },
-      { "id": "w30", "metric": "challengeRuns", "target": 10, "minLevel": 2, "needs": "challenges" }
+      { "id": "w26", "metric": "bossKitchenWins", "target": 3, "minLevel": 10, "needs": "bossKitchen" },
+      { "id": "w27", "metric": "towerWins", "target": 3, "minLevel": 20, "needs": "tower" },
+      { "id": "w28", "metric": "towerWins", "target": 6, "minLevel": 25, "needs": "tower" },
+      { "id": "w29", "metric": "challengeWins", "target": 5, "minLevel": 10, "needs": "challenges" },
+      { "id": "w30", "metric": "challengeRuns", "target": 10, "minLevel": 10, "needs": "challenges" }
     ]
   },
   "achievements": {
@@ -166,10 +166,11 @@
       { "cat": "skill", "key": "skillMax", "src": "life", "metric": "skillMax", "steps": [1, 10, 25, 50] },
       { "cat": "skill", "key": "evolutions", "src": "life", "metric": "evolutions", "steps": [1, 10, 50] },
       { "cat": "skill", "key": "crits", "src": "life", "metric": "crits", "steps": [100, 1000] },
-      { "cat": "modes", "key": "dungeonWins", "src": "life", "metric": "dungeonWins", "steps": [1, 5, 10, 25, 50, 100] },
-      { "cat": "modes", "key": "bossKitchenWins", "src": "life", "metric": "bossKitchenWins", "steps": [1, 5, 10, 25, 50] },
+      { "cat": "modes", "key": "dungeonWins", "src": "life", "metric": "dungeonWins", "steps": [1, 5, 10, 50, 100] },
+      { "cat": "modes", "key": "bossKitchenWins", "src": "life", "metric": "bossKitchenWins", "steps": [1, 5, 10, 50] },
       { "cat": "modes", "key": "towerFloor", "src": "state", "metric": "towerBest", "steps": [5, 10, 25, 50, 75, 100] },
-      { "cat": "modes", "key": "towerWins", "src": "life", "metric": "towerWins", "steps": [10, 25, 50] },
+      { "cat": "modes", "key": "towerWins", "src": "life", "metric": "towerWins", "steps": [10, 50] },
+      { "cat": "modes", "key": "challengeStars", "src": "state", "metric": "challengeStars", "steps": [10, 50, 180] },
       { "cat": "loyalty", "key": "jar", "src": "life", "metric": "jarCollect", "steps": [1, 10, 50] },
       { "cat": "loyalty", "key": "gifts", "src": "life", "metric": "giftClaim", "steps": [7, 28] }
     ]

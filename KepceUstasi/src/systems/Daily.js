@@ -18,6 +18,7 @@ import { p03State, track, lifeCount, periodCount, utcDayKey, utcWeekKey } from '
 
 export const DAILY03 = DATA;
 const H = 3600000;
+import MODES05 from '../data/v15/modes_p05.json' with { type: 'json' };
 const lvCleared = (save, l) => !!save.stageProgress?.levels?.[l]?.cleared;
 const progressLevel = (save) => Math.max(1, Math.min(LEVEL_COUNT, highestCleared(save)));
 export const tipUnit = (save, level = progressLevel(save)) => stageByLevel(Math.max(1, level)).baseTip;
@@ -178,10 +179,11 @@ const NEEDS = {
   enhance: (s) => EQUIP.slots.some((slot) => (s.equipLevels?.[slot] || 0) < ENHANCE_MAX),
   craft: (s) => EQUIP.slots.some((slot) => { const c = craftInfo(s, slot); return c.next && c.unlocked; }),
   tipJar: (s) => jarUnlocked(s),
-  dungeon: (s) => lvCleared(s, 7),
-  bossKitchen: (s) => lvCleared(s, BOSS_KITCHEN.unlockedAfterLevel),
-  tower: (s) => lvCleared(s, TOWER.unlockedAfterLevel),
-  challenges: () => false, // Recipe Challenges arrive in Phase 04
+  // V1.5 Phase 05 unlocks (modes_p05.json): dungeon L5, Boss Kitchen + Recipe Challenges L10, Cauldron Tower L20
+  dungeon: (s) => lvCleared(s, MODES05.dungeons.unlock.gold_kitchen),
+  bossKitchen: (s) => lvCleared(s, MODES05.bossKitchen.unlockAfterLevel),
+  tower: (s) => lvCleared(s, MODES05.tower.unlockAfterLevel) && (s.tower?.best || 0) < MODES05.tower.floors,
+  challenges: (s) => lvCleared(s, MODES05.challenges.unlockAfterLevel),
 };
 export function questEligible(save, tpl) {
   if (!questsUnlocked(save) || highestCleared(save) < (tpl.minLevel || 0)) return false;
@@ -326,7 +328,7 @@ const QT = {
   dungeonRuns: ['{n} zindan savaşı yap', 'Play {n} dungeon battles'],
   dungeonWins: ['{n} zindan kazan', 'Win {n} dungeons'],
   bossKitchenWins: ['Boss Mutfağı\'nı {n} kez kazan', 'Win Boss Kitchen {n} times'],
-  towerWins: ['Kazan Kulesi\'nde {n} blok geç', 'Clear {n} Cauldron Tower blocks'],
+  towerWins: ['Kazan Kulesi\'nde {n} kat geç', 'Clear {n} Cauldron Tower floors'],
   challengeWins: ['{n} tarif mücadelesi kazan', 'Win {n} recipe challenges'],
   challengeRuns: ['{n} tarif mücadelesine katıl', 'Play {n} recipe challenges'],
 };
@@ -365,6 +367,9 @@ export function trackRun(save, stage, run, { victory, stars = 0, abandoned = fal
   } else if (mode === 'dungeon') {
     t('dungeonRuns', 1);
     if (victory) t('dungeonWins', 1);
+  } else if (mode === 'challenge') {
+    t('challengeRuns', 1); // V1.5 Phase 05 Recipe Challenges
+    if (victory) t('challengeWins', 1);
   } else if (victory) t(mode === 'boss_kitchen' ? 'bossKitchenWins' : 'towerWins', 1);
 }
 
@@ -408,7 +413,8 @@ const STATE = {
   slotsRare: (s) => rarityAtLeast(s, 'rare'),
   slotsEpic: (s) => rarityAtLeast(s, 'epic'),
   slotsLegendary: (s) => rarityAtLeast(s, 'legendary'),
-  towerBest: (s) => s.tower?.best || 0,
+  towerBest: (s) => Math.min(MODES05.tower.floors, s.tower?.best || 0),
+  challengeStars: (s) => Object.keys(s.p05?.ch?.stars || {}).filter((id) => /^C_[a-z_]+:\d+:\d$/.test(id)).length,
 };
 export const achievementValue = (save, a) => (a.src === 'state' ? STATE[a.metric](save) : lifeCount(save, a.metric));
 function achClaimed(save) {
@@ -454,7 +460,8 @@ const AT = {
   dungeonWins: ['{n} zindan kazan', 'Win {n} dungeons'],
   bossKitchenWins: ['Boss Mutfağı\'nı {n} kez kazan', 'Win Boss Kitchen {n} times'],
   towerBest: ['Kazan Kulesi {n}. kata ulaş', 'Reach Cauldron Tower floor {n}'],
-  towerWins: ['Kazan Kulesi\'nde {n} blok geç', 'Clear {n} tower blocks'],
+  towerWins: ['Kazan Kulesi\'nde {n} kat geç', 'Clear {n} tower floors'],
+  challengeStars: ['Tarif Mücadelelerinde {n} yıldız topla', 'Collect {n} Recipe Challenge stars'],
   jarCollect: ['Bahşiş Kumbarası\'nı {n} kez topla', 'Collect the Tip Jar {n} times'],
   giftClaim: ['{n} günlük hediye al', 'Claim {n} daily gifts'],
 };

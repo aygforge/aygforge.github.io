@@ -168,7 +168,8 @@ test('P03 quests: open after L2, 6 daily / 8 weekly, lock-aware picks, same list
   upTo(hi, 40);
   const tower = QUEST_TEMPLATES.weekly.find((q) => q.needs === 'tower');
   assert.ok(questEligible(hi, tower) && !questEligible(s, tower));
-  assert.ok(!questEligible(hi, QUEST_TEMPLATES.daily.find((q) => q.needs === 'challenges')), 'Phase 04 mode never');
+  const chq = QUEST_TEMPLATES.daily.find((q) => q.needs === 'challenges');
+  assert.ok(questEligible(hi, chq) && !questEligible(s, chq), 'Phase 05: challenge quests only after L10');
   hi.mainUpgrades = { damage: 200, health: 200, armor: 200, milestonesClaimed: [] };
   assert.ok(!pickQuests(hi, 'weekly', 'k').some((q) => q.metric === 'mainUpg'), 'impossible upgrade quest not offered');
 });
@@ -266,7 +267,7 @@ test('P03 save v10: a Phase 02 save loads with p03 created once; jar/gift/quest 
   svc.save(s);
   const a = new SaveService(st).load();
   assert.equal(a.dataVersion, DATA_VERSION);
-  assert.equal(DATA_VERSION, 11); // Phase 04
+  assert.equal(DATA_VERSION, 12); // Phase 05
   assert.ok(Number.isInteger(a.p03.seed));
   jarSettle(a, T0);
   assert.ok(claimGift(a, null, T0).ok);

@@ -12,6 +12,7 @@ import omelet from './alpha05/alpha05a_level_21_30.json' with { type: 'json' };
 import { CHAPTERS, ENEMIES } from './content.js';
 import { buildV1Stages } from './v1/v1Adapter.js';
 import { buildBossKitchen, buildTowerBlock } from '../systems/V1Modes.js';
+import { buildModeChapter } from './modeStages.js';
 import { EVENT_STAGES } from '../events/EventManager.js';
 import { LM_EN } from '../lang.js';
 import { patchEN } from './langPatch.js';
@@ -246,6 +247,7 @@ export function findChapter(id) {
     const lv = bk.slice(1, 4).map(Number);
     if (lv.every((l) => l % 10 === 0 && l >= 10 && l <= LEVEL_COUNT)) ch = buildBossKitchen(lv, stageByLevel);
   } else if (tw) ch = buildTowerBlock(Number(tw[1]));
+  else ch = buildModeChapter(id, { stageByLevel, dungeonById }); // V1.5 Phase 05 parametric mode stages
   if (ch) DYN.set(id, ch);
   return ch;
 }

@@ -5,6 +5,7 @@
 // episode facade (awning) and the flags are drawn with graphics.
 import Phaser from 'phaser';
 import { app } from '../game/AppState.js';
+import { modesUnlocked, modeRewardsReady } from '../systems/Modes.js';
 import { LM_EN } from '../lang.js';
 import { ENEMIES } from '../data/content.js';
 import { findChapter, stageByLevel, LEVEL_COUNT } from '../data/stages.js';
@@ -216,9 +217,8 @@ export const HomeMenu = {
     add(button(this, 46, qy[0], qw, qh, T('HEDİYE', 'GIFT'), () => this.openDailyGift(), { ...side, skin: giftUnlocked(save) ? 'orange' : 'grey', icon: 'ic_star', badge: db.gift }));
     add(button(this, 46, qy[1], qw, qh, T('ÖDÜLLER', 'REWARDS'), () => this.openChapterRewards(), { ...side, skin: 'yellow', icon: 'coin', iconScale: 2.6, badge: chReady > 0 }));
     add(button(this, 46, qy[2], qw, qh, t('menu.quests'), () => this.openQuests(), { ...side, skin: 'green', icon: 'ic_quests', badge: db.quests + db.achievements > 0 }));
-    const twOpen = !!stageState(save, 35).cleared;
     add(button(this, W - 46, qy[0], qw, qh, T('KUMBARA', 'TIP JAR'), () => this.openTipJar(), { ...side, skin: jarUnlocked(save) ? 'orange' : 'grey', icon: 'pot', iconScale: 0.22, badge: db.jar }));
-    add(button(this, W - 46, qy[1], qw, qh, T('MODLAR', 'MODES'), () => this.openDungeons(), { ...side, skin: 'purple', icon: 'ic_tower', badge: twOpen && !(save.tower?.best > 0) }));
+    add(button(this, W - 46, qy[1], qw, qh, T('MODLAR', 'MODES'), () => this.openModes(), { ...side, skin: modesUnlocked(save) ? 'purple' : 'grey', icon: 'ic_tower', badge: modeRewardsReady(save) > 0 }));
     add(button(this, W - 46, qy[2], qw, qh, T('GARDIROP', 'WARDROBE'), () => this.openWardrobe(), { ...side, skin: 'blue', icon: 'regular_wardrobe' }));
 
     // ---- bottom navigation: Shop / Equipment / BATTLE / Upgrade / Events (no navigation inside battles)

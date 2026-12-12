@@ -63,3 +63,26 @@ export function launchEventLevel(scene, eventId, n) {
   scene.scene.start('Game', { chapterId: stage.id, runId });
   return { ok: true, charged: r.charged };
 }
+
+// V1.5 Phase 05 modes (Recipe Challenge / Cauldron Tower: 5 energy; dungeon / Boss Kitchen: one daily entry).
+// Same single start rule for the menu and the result screen's PLAY AGAIN / NEXT; a revive costs nothing extra.
+import { modeStartCheck, spendEntry } from '../systems/Modes.js';
+
+export function launchMode(scene, chapterId) {
+  const now = Date.now();
+  const chk = modeStartCheck(app.save, chapterId, now);
+  if (!chk.ok) return chk;
+  const ch = chk.chapter;
+  const runId = newRunId(ch.id);
+  if (chk.cost.entry) {
+    const r = spendEntry(app.save, chk.cost.entry, chk.cost.id, runId, now);
+    if (!r.ok) return r;
+  } else {
+    const r = debitForRun(app.save.energy, runId, now, chk.cost.energy);
+    if (!r.ok) return r;
+  }
+  app.save.activeRun = null;
+  app.persist(); // the energy / entry is committed before the battle starts
+  scene.scene.start('Game', { chapterId: ch.id, runId });
+  return { ok: true };
+}

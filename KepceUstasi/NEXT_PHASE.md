@@ -1,15 +1,15 @@
-# NEXT PHASE — V1.5 Phase 05 hazırlık notu
+# NEXT PHASE — V1.5 Phase 06 hazırlık notu
 
-**Phase 05, kullanıcı onayı olmadan başlamaz.**
+**Phase 06, kullanıcı onayı olmadan başlamaz.**
 
 ## Kanonik kaynak
 
-- `release/LadleMaster_V1.5_Phase04_Source.zip` (SHA-256: `release/LadleMaster_V1.5_Phase04.sha256`) — Phase 01 + 01.1 + 02 + 03 + Phase 04 ekipman ve yetenek sistemi
-- Git: dal `ccr-7f1e58ef-ivufd8`, Phase 04 commit'i (Phase 03 `9d5d436`, Phase 02 `58616c4`, Phase 01.1 `adad6f2`, Phase 01 `b7be526`, Phase 00 temeli `affcb24`)
+- `release/LadleMaster_V1.5_Phase05_Source.zip` (SHA-256: `release/LadleMaster_V1.5_Phase05.sha256`) — Phase 01 + 01.1 + 02 + 03 + 04 + Phase 05 alternatif modlar
+- Git: dal `ccr-7f1e58ef-ivufd8`, Phase 05 commit'i (Phase 04 `1e1d3c4`, Phase 03 `9d5d436`, Phase 02 `58616c4`, Phase 01.1 `adad6f2`, Phase 01 `b7be526`, Phase 00 temeli `affcb24`)
 - Çalıştırma: `npm ci && npm test && npm run build` · test derlemesi `npm run build:test` (`window.__KEPCE__` hook'ları) · standalone `node tools/make-standalone.mjs <çıktı.html>`
-- Browser smoke: `node tests/e2e/v15-phase04-smoke.mjs`, `v15-phase03-smoke.mjs`, `v15-phase02-smoke.mjs` ve `v15-phase01-smoke.mjs` (önce `npm run build:test`), `recovery-smoke.mjs` (ayrıca `npx vite build --outDir dist-release`)
+- Browser smoke: `node tests/e2e/v15-phase05-smoke.mjs`, `v15-phase04-smoke.mjs`, `v15-phase03-smoke.mjs`, `v15-phase02-smoke.mjs` ve `v15-phase01-smoke.mjs` (önce `npm run build:test`), `recovery-smoke.mjs` (ayrıca `npx vite build --outDir dist-release`)
 
-## Kayıt şeması (dataVersion 11)
+## Kayıt şeması (dataVersion 12)
 
 | Alan | Anlam |
 |---|---|
@@ -24,6 +24,7 @@
 | `p02: {chapterRewards: string[], celebrated: number[], at, newInstall}` | alınmış chapter ödülleri (`chapter_L<n>`), kutlanmış bölümler; `migrateToP02` eski kayıtta bitmiş bölümleri kutlanmış sayar |
 | `p03: {seed, life, cnt:{d,w}, jar, gift, q:{daily,weekly}, ach, carry, at, newInstall}` | Phase 03: sayaçlar, kumbara, hediye döngüsü, aktif görev dönemleri, alınmış başarımlar (ayrıntı `PHASE_03_REPORT.md` §4). `save.quests` (V1) artık okunmuyor |
 | `p04: {book:{seen,picked,evolved}, equipMigrated, equipReport}` | Phase 04: Tarif Defteri ilerlemesi, eski 0–30 ekipman seviyesinin 0–20'ye kayıpsız taşınma işareti ve tek seferlik bilgi. `equipLevels` artık 0–20 |
+| `p05: {ch:{stars,plays,ms}, dg:{day,used,ad,bank,cleared}, bk:{day,picks,used,ad,bank,firstWins,wins}, tw:{paidUpTo,claimed}, pendingEntry, migrated}` | Phase 05: mücadele yıldızları (`C_<aile>:<bölüm>:<zorluk>` → true) ve alınmış yıldız ödülleri; günlük zindan/Boss Mutfağı girişleri (UTC gün, `bank` = reklam girişi), zindan zorluk geçişleri, Boss seçenekleri ve ilk zaferler; kule ilk ödül sınırı ve alınmış kat ödülleri; savaşa ulaşmamış giriş (`settlePendingEntry` iade eder). `tower.best` en yüksek kat (1–100) |
 
 - Eski ham kayıt bir kez `kepceUstasi.save.v1.preV15` anahtarına yazılır (debug derlemede `…debug.preV15`).
 - `stageProgress.levels[*]` tamamlanma/first-clear verisi değiştirilmedi; Phase 02 özel chapter ödülleri için uygunluk buradan okunmalı, eski clear'lar için **çift ödül verilmemeli**.
@@ -50,18 +51,26 @@
 - `src/systems/Equipment.js` — `ENHANCE_MAX 20`, `QUALITY_GATE`, `MASTERY`, `masteryOf`, `enhanceCost`, `migrateEquipLevels`, `bagItems`.
 - Sayaçlar: `cards`, `skillMax`, `evolutions`, `sets` (Daily.trackRun + `recordBook`).
 
-## Phase 05 sınırı
+## Phase 05 mod API'si
 
-Phase 05 (plan): 5 parametrik mücadele × 12 episode × 3 zorluk (180 aşama, 180 yıldız + milestone), zindan/boss günlük girişleri,
-kule 100 kat, ayrı mode config, ortak savaş/skill/ads; yeni reklam yerleşimleri mock/test; görevlerin yeni modlara bağlanması.
+- `src/data/v15/modes_p05.json` — tüm mod değerleri (aday; Phase 07 dengeler).
+- `src/data/modeStages.js` — kimlikten aşama üretimi (`challengeId`, `dungeonStageId`, `bossStageId`, `towerStageId`, `buildModeChapter`); `stages.findChapter` bunları çözer.
+- `src/systems/Modes.js` — açılışlar, `modeStartCheck`, `spendEntry/confirmEntry/settlePendingEntry`, `grantAdEntry(save, 'dungeon'|'boss', id, adResult)`, `applyModeResult` (runId başına tek sonuç), yıldız/kat ödülleri, `modeRewardsReady`.
+- `src/game/StageLauncher.launchMode`, `src/scenes/ModeMenus.js` (`openModes`, `openChallenges`, `openDungeons5`, `openBossKitchen`, `openTower`).
+- Reklam: `monetization.config.js → testOnlyUnits` artık 5 yerleşim (PatrolDouble, QuickPatrol, DailyGiftDouble, DungeonEntry, BossEntry); hepsinin production ID'si Phase 06'da kullanıcıdan gelir. `GameAdsPlugin.java` bunlar için production'da null döner.
+
+## Phase 06 sınırı
+
+Phase 06 (plan): onaylı hibrit mağaza, gerçek ürün ID/yerel fiyat, one-time/consumable, restore; 5 yeni gerçek rewarded ID
+(kullanıcı sağlar), eski 5 korunur; Yılbaşı Mutfağı ve mevcut sürüm birleştirme. Eksik ID/mağaza kurulumu varsa CONDITIONAL.
 
 Bağlantı noktaları:
-- Tarif Mücadelesi görevleri (`challengeWins`, `challengeRuns`) `needs: 'challenges'` ile kapalı; mod gelince `NEEDS.challenges` açılmalı.
-- Zindan/Boss Mutfağı enerji yerine günlük giriş (plan §73); ortak interstitial sayacı değişmemeli.
-- Yeni reklam yerleşimleri yalnız `testOnlyUnits`; production ID Phase 06.
+- 5 test-only yerleşimin `testOnlyUnits`'ten gerçek birime taşınması (ID'ler kullanıcıdan; asla uydurulmaz).
+- Gerçek ödüller yalnız doğrulanmış reklam callback'iyle (`Monetization.consumeAdReward`); fail/cancel/duplicate hak vermez.
 
-Henüz yapılmadı (sonraki fazlar): mağaza/IAP/yeni reklam ID'leri, etkinlik birleştirme (06), final denge ve görsel cila (07).
+Henüz yapılmadı: mağaza/IAP/yeni reklam ID'leri, etkinlik birleştirme (06), final denge ve görsel cila (07).
 
 Açık kalanlar:
-- Phase 02–04 ekranlarının manuel testi (özellikle evrim/set akışı, ekipman migrasyonu, gerçek gün/hafta geçişi).
+- Phase 02–05 ekranlarının manuel testi (mod girişleri, gerçek UTC gün geçişi, eski kayıtla kule/zindan geçişleri).
 - Gerçek cihaz: performans/kontrol hissi, güvenli alan, AdMob (yalnız test reklamı), satın alma.
+- Mod kart seçim sayıları ve ödül değerleri Phase 07 dengesinde (bkz. `PHASE_05_REPORT.md` §5).

@@ -6,6 +6,7 @@ import { purchaseUpgrade, upgradeCost, upgradeValue, isUnlocked, currentLevel, s
 import { findChapter, stageByLevel, LEVEL_COUNT } from '../data/stages.js';
 import { tickEnergy, msToNextPoint, msToUtcReset, adRefillsLeft, applyAdRefill, ENERGY, energyCap, settlePendingStart, hasFreeAttempt } from '../systems/EnergyService.js';
 import { launchLevel, launchDungeon } from '../game/StageLauncher.js';
+import { settlePendingEntry } from '../systems/Modes.js';
 import { DUNGEONS, stageByLevel as _stage } from '../data/stages.js';
 import { t, chapterName } from '../i18n.js';
 import { EQUIP, SLOT_LABEL, RARITY_LABEL, RARITY_COLOR, EFFECT_TEXT, ENHANCE_TEXT, craftInfo, craft, enhanceInfo, enhance } from '../systems/Equipment.js';
@@ -23,6 +24,7 @@ import { installCosmeticShop } from './CosmeticShop.js';
 import { installHomeMenu } from './HomeMenu.js';
 import { installDailyMenus } from './DailyMenus.js';
 import { installSkillMenus } from './SkillMenus.js';
+import { installModeMenus } from './ModeMenus.js';
 import { readyMilestones } from '../systems/Rewards.js';
 import { syncEnergyCap } from '../systems/MainUpgrades.js';
 import { MAIN_IDS, MAIN_MAX, mainLevel, mainCost, mainTotal, buyMain, undoBuyMain, rankOf, nextRank, damageBonusPct, healthBonusHp, armorReduction } from '../systems/MainUpgrades.js';
@@ -55,6 +57,10 @@ export class MenuScene extends Phaser.Scene {
     if (back && (back.refunded || back.freeRestored != null)) {
       app.persist();
       app.notice = LM_EN ? `The battle did not start; ${back.refunded} energy refunded.` : `Savaş başlatılamadı; ${back.refunded} enerji iade edildi.`;
+    }
+    if (settlePendingEntry(app.save)) { // V1.5 Phase 05: same rule for a daily mode entry
+      app.persist();
+      app.notice = LM_EN ? 'The battle did not start; the entry was given back.' : 'Savaş başlatılamadı; giriş hakkı iade edildi.';
     }
     if (syncEnergyCap(app.save) !== undefined) app.persist(); // V1.5 Phase 02: the rank capacity is always current on the menu
     this.refreshEnergy();
@@ -186,45 +192,7 @@ export class MenuScene extends Phaser.Scene {
 
   // equipment / material bag / Recipe Book: SkillMenus.js (V1.5 Phase 04)
 
-  // ---------------- dungeons (Alpha 0.4B) ----------------
-  openDungeons() {
-    const { c, top } = this.openOverlay(t('menu.dungeon'), 880);
-    const now = Date.now();
-    const reset = Math.ceil(msToUtcReset(now) / 3600000);
-    c.add(text(this, this.W / 2, top + 64, (LM_EN ? `Entry: ${DUNGEONS[0]?.energyCost ?? 5} energy · Daily UTC ~${reset} h · Weekly Mon 00:00 UTC` : `Giriş ${DUNGEONS[0]?.energyCost ?? 5} enerji · günlük UTC ~${reset} sa · haftalık Pazartesi 00:00 UTC`), 13, '#d8c9b0', { wrap: 470 }));
-    const go = (id, block) => {
-      const r = launchDungeon(this, id, block);
-      if (!r.ok) this.toast(r.reason === 'energy' ? (LM_EN ? "Not enough energy." : 'Enerji yetersiz.') : (LM_EN ? "Dungeon locked." : 'Dungeon kilitli.'));
-    };
-    const row = (i, name, open, lockLevel, l1, l2, btnLabel, onGo, extra) => {
-      const y = top + 88 + i * 172;
-      c.add(panel(this, 36, y, this.W - 72, 160, { fill: 0x3d3447, light: 0x51465d }));
-      c.add(text(this, 52, y + 22, name, 20, open ? COLORS.cream : '#9a92a6', { ox: 0 }));
-      c.add(text(this, 52, y + 52, open ? l1 : (LM_EN ? `Unlocks after clearing L${lockLevel}` : `L${lockLevel} temizlenince açılır`), 13, open ? '#e9dcc4' : '#ffb35a', { ox: 0, wrap: this.W - 110, align: 'left' }));
-      if (open && l2) c.add(text(this, 52, y + 78, l2, 13, '#9ef0ff', { ox: 0, wrap: this.W - 110, align: 'left' }));
-      c.add(button(this, extra ? this.W / 2 - 80 : this.W / 2, y + 126, extra ? 200 : 260, 42, open ? btnLabel : t('ui.locked'), onGo, { size: 15, enabled: open }));
-      if (extra && open) c.add(button(this, this.W / 2 + 116, y + 126, 160, 42, extra.label, extra.go, { size: 13, enabled: extra.enabled, fill: COLORS.btnGrey, dark: COLORS.btnGreyDark, light: 0x9a92a6 }));
-    };
-    DUNGEONS.forEach((dg, i) => {
-      const d = scaledDungeonReward(app.save, dg.dungeonId, dg.reward);
-      const full = d.fullRewardTips ? (LM_EN ? `${d.fullRewardTips} tips` : `${d.fullRewardTips} bahşiş`) : (LM_EN ? `${d.fullRewardParts} parts` : `${d.fullRewardParts} parça`);
-      const rep = d.repeatRewardTips ? (LM_EN ? `${d.repeatRewardTips} tips` : `${d.repeatRewardTips} bahşiş`) : (LM_EN ? `${d.repeatRewardParts} parts` : `${d.repeatRewardParts} parça`);
-      row(i, dg.name, isDungeonUnlocked(app.save, dg), dg.unlockedAfterLevel, (LM_EN ? `Full: ${full} · Repeat: ${rep}${d.firstClearPartsBonus ? (LM_EN ? ` · First: +${d.firstClearPartsBonus} parts` : ` · İlk: +${d.firstClearPartsBonus} parça`) : ''}` : `Tam: ${full} · Tekrar: ${rep}${d.firstClearPartsBonus ? (LM_EN ? ` · First: +${d.firstClearPartsBonus} parts` : ` · İlk: +${d.firstClearPartsBonus} parça`) : ''}`),
-        (LM_EN ? `Full rewards left today: ${dungeonFullLeft(app.save, dg)}/2 · 4 waves + ${dg.finalName}` : `Bugün kalan tam ödül: ${dungeonFullLeft(app.save, dg)}/2 · 4 dalga + ${dg.finalName}`), (LM_EN ? `ENTER (${dg.energyCost} energy)` : `GİR (${dg.energyCost} enerji)`), () => go(dg.dungeonId));
-    });
-    // Boss Mutfağı
-    const bkOpen = !!stageState(app.save, BOSS_KITCHEN.unlockedAfterLevel).cleared;
-    const bk = app.save.bossKitchen || {};
-    const winsLeft = bk.week === utcWeek(now) ? Math.max(0, 3 - bk.wins) : 3;
-    const pool = bossKitchenPool(app.save).map((l) => stageByLevel(l).finalName).join(' → ');
-    row(2, t('ui.bossKitchen'), bkOpen, BOSS_KITCHEN.unlockedAfterLevel, (LM_EN ? `3 bosses in a row: ${pool}` : `3 boss art arda: ${pool}`), (LM_EN ? `Full rewards this week (2 seals): ${winsLeft}/3 · ${t('ui.seals')}: ${app.save.bossSeals || 0}` : `Bu hafta tam ödül (2 mühür): ${winsLeft}/3 · ${t('ui.seals')}: ${app.save.bossSeals || 0}`), (LM_EN ? "ENTER (5 energy)" : 'GİR (5 enerji)'), () => go('boss_kitchen'));
-    // Kazan Kulesi
-    const twOpen = !!stageState(app.save, TOWER.unlockedAfterLevel).cleared;
-    const nb = towerNextBlock(app.save);
-    row(3, t('ui.tower'), twOpen, TOWER.unlockedAfterLevel, (LM_EN ? `Next: ${t('ui.floor')} ${5 * nb + 1}–${5 * nb + 5} · checkpoint floor ${app.save.tower?.best || 0}` : `Sıradaki: ${t('ui.floor')} ${5 * nb + 1}–${5 * nb + 5} · checkpoint ${app.save.tower?.best || 0}. kat`),
-      (LM_EN ? `First clear every 5 floors: tips + parts; every 15th: +1 seal · ${100 - Math.min(100, app.save.tower?.best || 0)} floors left (100+ endless)` : `Her 5 katta ilk kez bahşiş+parça, her 15. katta +1 mühür · ${100 - Math.min(100, app.save.tower?.best || 0)} kat kaldı (100+ sonsuz)`), `${t('ui.floor')} ${5 * nb + 1}`, () => go('tower', nb),
-      { label: (LM_EN ? "Replay last block" : 'Son bloğu tekrarla'), go: () => go('tower', nb - 1), enabled: nb > 0 });
-  }
+  // dungeons / Boss Kitchen / Cauldron Tower / Recipe Challenges: ModeMenus.js (V1.5 Phase 05)
 
   // ---------------- language picker (V1.3) ----------------
   openLanguagePicker(first = false) {
@@ -528,3 +496,4 @@ installCosmeticShop(MenuScene); // must come after installEventMenus: overrides 
 installHomeMenu(MenuScene); // V1.5 Phase 02: battle tab, ranks, chapter rewards, energy screen, celebrations
 installDailyMenus(MenuScene); // V1.5 Phase 03: tip jar, daily gifts, quests, achievements
 installSkillMenus(MenuScene); // V1.5 Phase 04: equipment (20 levels + mastery), material bag, Recipe Book
+installModeMenus(MenuScene); // V1.5 Phase 05: Modes hub, Recipe Challenges, dungeons, Boss Kitchen, Cauldron Tower

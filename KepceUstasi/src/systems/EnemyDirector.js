@@ -66,6 +66,7 @@ export function makeEnemy(run, type, x, y) {
   const hp = scaledHp(chapterOf(run), type);
   const bal = chapterOf(run).balance;
   const bossShield = def.boss && bal?.bossShieldByType?.[type] != null ? bal.bossShieldByType[type] : def.boss && bal?.bossShield != null ? bal.bossShield : def.shield; // Alpha 0.4 final shield
+  const extraShield = !def.boss && run.rules?.shieldAdd ? run.rules.shieldAdd : 0; // V1.5 Phase 05 Sert Kabuk
   const e = {
     id: run.nextEnemyId++,
     type,
@@ -73,8 +74,8 @@ export function makeEnemy(run, type, x, y) {
     y,
     hp,
     maxHp: hp,
-    shield: bossShield,
-    maxShield: bossShield,
+    shield: (bossShield || 0) + extraShield,
+    maxShield: (bossShield || 0) + extraShield,
     moveOpp: 0,
     dead: false,
     escaped: false,
@@ -412,6 +413,14 @@ export function enemyAction(run, rng) {
 
 // Damage to the chef: salt shield charge (-1) -> starting shield points -> HP. Shield-prevented damage is not HP loss.
 export function damageChef(run, amount) {
+  // V1.5 Phase 05 mode damage multiplier (e.g. ×1.15): the fractional part is carried exactly, no randomness
+  const dm = run.rules?.dmgMult;
+  if (dm > 1 && amount > 0) {
+    run.counters.dmgFrac = (run.counters.dmgFrac || 0) + amount * (dm - 1);
+    const extra = Math.floor(run.counters.dmgFrac + 1e-9);
+    run.counters.dmgFrac -= extra;
+    amount += extra;
+  }
   const armor = armoredDamage(run, amount); // V1.5 main Armor (deterministic absorb meter), before salt/shield
   let dmg = armor.dmg;
   let salt = 0;

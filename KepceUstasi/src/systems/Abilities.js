@@ -20,7 +20,8 @@ function procCount(run, id) {
 
 // ---------------- healing (one limited path for every ability heal) ----------------
 export function healLimit(run) {
-  return LIMITS.healPerBattle + (lv(run, 'elixir_of_life') ? 4 : 0);
+  const base = LIMITS.healPerBattle + (lv(run, 'elixir_of_life') ? 4 : 0);
+  return run.rules?.healMult ? Math.floor(base * run.rules.healMult) : base; // V1.5 Phase 05 Son Nefes
 }
 export function healChef(run, amount, source = null) {
   const room = Math.max(0, healLimit(run) - (run.healed || 0));
@@ -215,7 +216,7 @@ export function ladleParams(run) {
   return {
     // equipment ladle bonus stacks multiplicatively with the width upgrade and Geniş Kepçe (real collider radius)
     radius: +(LADLE.radius * run.perm.width * (1 + wide) * (1 + ladleWidthBonus(run.perm.equip)) * (1 + 0.1 * masters)).toFixed(3),
-    capacity: run.perm.capacity + deep + 2 * masters + (hasSet(run, 'kepce2') ? 1 : 0),
+    capacity: Math.max(run.rules?.capDelta ? run.rules.capMin ?? 2 : 0, run.perm.capacity + deep + 2 * masters + (hasSet(run, 'kepce2') ? 1 : 0) + (run.rules?.capDelta || 0)),
     period: +(LADLE.swingPeriod / (1 - slow)).toFixed(4),
     rimLift: +(LADLE.rimBase + rim).toFixed(3),
   };
