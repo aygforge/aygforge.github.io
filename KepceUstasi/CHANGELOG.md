@@ -1,5 +1,18 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.5.0 Phase 07 — final denge, QA ve yayın adayı (VC19 RC1 · imzasız · yayınlanmadı · CONDITIONAL)
+
+- **Merkezi kalibrasyon:** kariyer simülasyonu (`tests/sim/career.mjs`, ücretsiz/reklamsız oyuncu, gerçek sistemler)
+  oyunun 120 level'ı 17 günde/121 savaşta bittiğini gösterdi. Bölüm 2–12 için sabit bölüm adımları: düşman HP
+  (`episodeHpMult` ×5–9), temas hasarı (`episodeDmgMult` ×1.1–2.1), ep12 finalleri ×0.7; L13+ ana gelişim fiyatı
+  ×1.04^(min(L,45)−12). Menemen L1–10 ve L1–12 maliyetleri değişmedi. Regular oyuncu: 277–320 savaş, 39–45 gün;
+  dört profil de takılmadan bitiriyor. Önerilen Şef Gücü yeni eğriye göre güncellendi (yalnız gösterim).
+- Bölüm adımı story'den türeyen modlara da geçer (Tarif Mücadelesi, Kazan Kulesi, Boss Mutfağı).
+- **Kayıt güvenliği:** bozuk ana kayıt `kepceUstasi.save.v1.corrupt` anahtarına bir kez karantinaya alınır; sessiz kayıp yok.
+- **Sürüm:** V1.5.0, versionCode 19, versionName 1.5.0; imzasız RC AAB (`release/LadleMaster_V1.5.0_VC19_RC1_PRODUCTION_ADS_UNSIGNED.aab`).
+- QA: 120 bölüm/180 mücadele/100 kat/zindan/Boss Mutfağı config doğrulaması, sınırlar, V1.4.9 migration, haftalık
+  offline, TR/EN 26 ekran taşma testi, tüm regresyon smoke'ları. Rapor: `PHASE_07_REPORT.md`.
+
 ## V1.5 Phase 06 — monetizasyon ve etkinlik uyumu (geliştirme derlemesi, yayınlanmadı · CONDITIONAL)
 
 - **Gerçek Google Play Billing:** yerel Capacitor eklentisi `GameBilling` (Play Billing Library 8.0.0, yalnız uygulama içi

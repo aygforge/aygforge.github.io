@@ -43,6 +43,7 @@ function fromStage(stage, hpMult, extra) {
     identity: stage.identity?.spawnStyle ? { spawnStyle: stage.identity.spawnStyle } : null,
     balance: bal, waves: clone(stage.waves), skillWaves: [...(stage.skillWaves || [1, 2, 3, 4])],
     isMode: true, unlocksOnFirstClear: [], starMultipliers: { 1: 1, 2: 1, 3: 1 },
+    ...(stage.rules ? { rules: { ...stage.rules } } : {}), // V1.5 Phase 07: episode contact-damage step
     ...extra,
   };
   return ch;
@@ -86,7 +87,7 @@ export function buildChallenge(famId, ep, d, stageByLevel) {
     baseTip: Math.round(stage.baseTip * diff.tips), firstClearBonus: Math.round(stage.firstClearBonus * diff.tips), energyCost: CH.energyCost,
     modeIntro: `${T('Tarif Mücadelesi', 'Recipe Challenge')} · ${episodeName(ep, stageByLevel)}\n${T(fam.ruleTr, fam.ruleEn)}`,
     rules: {
-      dmgMult: diff.dmg,
+      dmgMult: +(diff.dmg * (stage.rules?.dmgMult ?? 1)).toFixed(4), // challenge ×episode step
       ...(r.startHpFrac ? { startHpFrac: r.startHpFrac } : {}),
       ...(r.healMult ? { healMult: r.healMult } : {}),
       ...(r.shieldAdd ? { shieldAdd: pick(r.shieldAdd) } : {}),

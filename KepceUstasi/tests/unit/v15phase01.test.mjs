@@ -9,9 +9,10 @@ import {
 import { permStats, applyStageResult, computeStageReward, killTips, stagePlan, purchaseUpgrade, chefPower } from '../../src/systems/Progression.js';
 import { SaveService, defaultSave, SAVE_KEY, PRE15_KEY, DATA_VERSION } from '../../src/systems/SaveService.js';
 import { debitForRun, tickEnergy, applyAdRefill, confirmStart, energyCap } from '../../src/systems/EnergyService.js';
-import { STAGES, stageByLevel, difficultyMult, menemenTuning, findChapter, LEVEL_COUNT } from '../../src/data/stages.js';
+import { STAGES, stageByLevel, difficultyMult, finalDifficultyMult, menemenTuning, findChapter, LEVEL_COUNT } from '../../src/data/stages.js';
 import { ENEMIES } from '../../src/data/content.js';
 import { applyTipBonus } from '../../src/systems/Monetization.js';
+const EPI_HP = JSON.parse(readFileSync(new URL('../../src/data/v15/economy_v15.json', import.meta.url), 'utf8')).difficulty.episodeHpMult; // Phase 07
 import { damageChef, spawnWave, enemyAction } from '../../src/systems/EnemyDirector.js';
 import { Rng } from '../../src/core/rng.js';
 import { makeRun, memStorage } from './helpers.mjs';
@@ -158,7 +159,7 @@ test('AC05 tips: defeat keeps kill tips, abandon 0, victory = V1.4.9 total, firs
 test('AC06 difficulty: 120 levels valid; fixed Menemen walls 3/5/8/10; episodes 6 and 12 bounded; never reads player power', () => {
   assert.equal(LEVEL_COUNT, 120);
   for (const s of STAGES) {
-    assert.ok(s.difficulty.mult >= 1 && s.difficulty.mult <= 1.6, s.id);
+    assert.ok(s.difficulty.mult >= 1 && s.difficulty.mult <= 1.6 * (EPI_HP[Math.ceil(s.level / 10)] ?? 1), s.id); // Phase 07 episode step
     for (const [t, v] of Object.entries(s.balance.hp)) assert.ok(Number.isInteger(v) && v >= 1, `${s.id} ${t}`);
     if (s.balance.bossHp != null) assert.ok(Number.isInteger(s.balance.bossHp) && s.balance.bossHp > 0);
     for (const t of s.finals) assert.ok(ENEMIES[t] && ENEMIES[t].hp > 0, `${s.id} final ${t}`);
@@ -169,10 +170,10 @@ test('AC06 difficulty: 120 levels valid; fixed Menemen walls 3/5/8/10; episodes 
   assert.ok(m[2] > m[1] && m[2] > m[3], 'L3 wall above L2 and L4 relief');
   assert.ok(m[7] > m[8], 'L9 below the L8 wall');
   assert.deepEqual([3, 5, 8, 10].map((l) => stageByLevel(l).difficulty.wall), [true, true, true, true]);
-  assert.equal(difficultyMult(53), 1.2); // episode 6 wall: half amplitude (unchanged by Phase 01.1)
-  assert.equal(difficultyMult(120), 1.3); // episode 12 boss
+  assert.equal(difficultyMult(53), +(1.2 * EPI_HP[6]).toFixed(4)); // episode 6 wall: half amplitude × Phase 07 episode step
+  assert.equal(difficultyMult(120), +(1.3 * EPI_HP[12]).toFixed(4)); // episode 12 boss
   assert.equal(stageByLevel(10).balance.bossHp, Math.round(42 * menemenTuning(10).final.hpMult));
-  assert.equal(stageByLevel(120).balance.bossHp, Math.round(897 * 1.3));
+  assert.equal(stageByLevel(120).balance.bossHp, Math.round(897 * finalDifficultyMult(120))); // Phase 07 final step
   const src = readFileSync(new URL('../../src/data/stages.js', import.meta.url), 'utf8');
   const block = src.slice(src.indexOf('export function difficultyMult'), src.indexOf('// ---------------------------------------------------------------- Alpha 0.4B dungeons'));
   assert.ok(!/save|mainUpgrades|chefPower|permStats/.test(block), 'profile is fixed data');

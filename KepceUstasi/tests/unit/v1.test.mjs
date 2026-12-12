@@ -120,20 +120,21 @@ test('new enemies: spiral splits once (2×2 HP, counted once), broccoli shields 
   const ch = enemy(r8, 51, 'chili', 0.2);
   only(r8, [ch]);
   resolveContacts(r8);
-  assert.deepEqual([r8.chef.maxHp - r8.chef.hp, ch.contactState, ch.dead], [2, 'retreated', false]);
+  const dm51 = stageByLevel(51).rules?.dmgMult ?? 1; // V1.5 Phase 07 episode contact-damage step (fraction carried)
+  assert.deepEqual([r8.chef.maxHp - r8.chef.hp, ch.contactState, ch.dead], [2 + Math.floor(2 * (dm51 - 1) + 1e-9), 'retreated', false]);
 });
 
 test('bosses: Spagetti Kralı 60 % summons 2 spirals once, 30 % +3 shield; dead boss fires nothing; Hamur Devi shell + speed', () => {
   const run = runFor(40);
   const [b] = finalsOf(run, 40);
   assert.deepEqual([b.hp, b.shield], [Math.round(106 * difficultyMult(40)), 4]); // V1.5 profile
-  b.hp = 63;
+  b.hp = Math.round(b.maxHp * 0.59); // V1 thresholds were 63 / 30 of 106 HP (60 % summon, 30 % shield)
   let ev = enemyAction(run, new Rng(1));
   assert.equal(ev.find((e) => e.type === 'summon').minions.length, 2);
   enemyAction(run, new Rng(1));
   assert.equal(run.enemies.filter((e) => e.summonedBy === b.id).length, 2, 'once');
   const sh = b.shield;
-  b.hp = 30;
+  b.hp = Math.round(b.maxHp * 0.28);
   enemyAction(run, new Rng(1));
   assert.equal(b.shield, sh + 3);
   const r2 = runFor(40);
@@ -143,10 +144,10 @@ test('bosses: Spagetti Kralı 60 % summons 2 spirals once, 30 % +3 shield; dead 
   assert.equal(enemyAction(r2, new Rng(1)).length, 0);
   const r3 = runFor(50);
   const [d] = finalsOf(r3, 50);
-  d.hp = 69;
+  d.hp = Math.round(d.maxHp * 0.49); // phases at 50 % (shell) and 25 % (speed) of the scaled HP
   enemyAction(r3, new Rng(1));
   assert.equal(d.shell, 4);
-  d.hp = 30;
+  d.hp = Math.round(d.maxHp * 0.24);
   ev = enemyAction(r3, new Rng(1));
   assert.ok(d.altFrom != null && ev.some((e) => e.type === 'bossPhase' && e.kind === 'speed'));
 });

@@ -65,7 +65,7 @@ test('Chef Power uses the JSON weights + item power; it is only a guide', () => 
   s.upgrades.mastery = 3;
   s.equipment.weapon = 'rare';
   assert.equal(chefPower(s), 100 + 10 * 2 + 20);
-  assert.deepEqual([stageByLevel(10).recommendedChefPower, stageByLevel(20).recommendedChefPower], [138, 183]);
+  assert.deepEqual([stageByLevel(10).recommendedChefPower, stageByLevel(20).baseRecommendedChefPower], [138, 183]); // V1.5 Phase 07 scales L11+ (display only)
 });
 
 test('guaranteed 100-part route: L15 +18, depot first clear +10+18, 3 more full clears 3x18 -> Common->Uncommon->Rare', () => {

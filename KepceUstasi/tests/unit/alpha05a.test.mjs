@@ -35,10 +35,11 @@ test('L22 onion: external shield -> shell -> HP; shell not scaled; faster 1,2 on
   run.wave = 1;
   const onion = spawnWave(run, stageByLevel(22), new Rng(3)).find((e) => e.type === 'onion');
   only(run, [onion]);
-  assert.deepEqual([onion.shell, onion.hp], [2, 8]); // 8 * 0.96 -> 8, shell stays 2
+  const hp22 = stageByLevel(22).balance.hp.onion; // V1.5 profile (Phase 07 episode step); shell is never scaled
+  assert.deepEqual([onion.shell, onion.hp], [2, hp22]);
   onion.shield = 1; // e.g. from a guard
   resolveVolley(run, stageByLevel(22), normal(2));
-  assert.deepEqual([onion.shield, onion.shell, onion.hp], [0, 1, 8]);
+  assert.deepEqual([onion.shield, onion.shell, onion.hp], [0, 1, hp22]);
   assert.equal(stepsFor(onion, onion.moveOpp + 1), 1);
   enemyAction(run, new Rng(1)); // shell intact: 1 step
   const r = resolveVolley(run, stageByLevel(22), [{ oil: 'big', isBonus: false, source: 'pot' }]);

@@ -2,6 +2,12 @@
 
 Status: source integration only. The Android SDK / Gradle / npm dependencies were not available in the editing environment; no APK or AAB was built or signed here. Nine targeted JS tests passed using an injected mock native adapter. Full unit, native compilation, consent and Android device tests are required before release.
 
+> **V1.5.0 release candidate (Phase 07):** applicationId `com.aygforge.ladlemaster`, **versionName `1.5.0`, versionCode `19`**
+> (highest published so far: VC18 = V1.4.9). The RC bundle in `release/` is **UNSIGNED**: sign it yourself with the
+> existing upload key (`jarsigner` or Android Studio *Generate Signed Bundle*) before uploading; never commit or zip the
+> keystore. Build: `npm ci && npx vite build && npx cap sync android && cd android && ./gradlew bundleRelease -PproductionAds=true`.
+> Store upload is a separate, user-approved step.
+
 ## Release identity
 
 - applicationId `com.aygforge.ladlemaster`; versionName `1.4`; versionCode `6`.

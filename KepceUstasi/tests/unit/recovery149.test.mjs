@@ -14,11 +14,11 @@ import { SaveService } from '../../src/systems/SaveService.js';
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
-test('version is V1.4.9 / VC18 (web + Android) and the package id is unchanged', () => {
-  assert.equal(APP_VERSION, 'V1.4.9');
+test('version is V1.5.0 / VC19 (> published VC18) and the package id is unchanged', () => {
+  assert.equal(APP_VERSION, 'V1.5.0'); // V1.5 Phase 07 release candidate
   const g = read('android/app/build.gradle');
-  assert.match(g, /versionCode 18\b/);
-  assert.match(g, /versionName "1\.4\.9"/);
+  assert.match(g, /versionCode 19\b/);
+  assert.match(g, /versionName "1\.5\.0"/);
   assert.match(g, /applicationId "com\.aygforge\.ladlemaster"/);
 });
 

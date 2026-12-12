@@ -9,6 +9,10 @@
       "base": 50,
       "growth": 1.035,
       "linearDiv": 40,
+      "midGrowth": 1.04,
+      "midFrom": 12,
+      "midTo": 45,
+      "midNote": "V1.5 Phase 07 central calibration: levels above midFrom cost an extra midGrowth^(min(L, midTo) - midFrom) (Menemen levels unchanged; capped so late levels never become a hard wall)",
       "softcapLevel": 100,
       "lateGrowth": 1.02
     },
@@ -48,9 +52,16 @@
     "note": "Victory total = round(baseTip * starMultiplier) (unchanged from V1.4.9); killPoolShare of baseTip is paid per kill (by enemy HP weight) and kept on a normal defeat; the rest is the victory bonus. First clear bonus is separate and once. Voluntary abandon pays 0."
   },
   "difficulty": {
-    "note": "Fixed per-level profile, never depends on player power. Episodes 2-12: withinChapterHpMult x otherAmplitude on enemy HP (Phase 07 re-balances them). Menemen L1-L10: own table (Phase 01.1).",
+    "note": "Fixed per-level profile, never depends on player power. Episodes 2-12: (1 + (withinChapterHpMult-1) x otherAmplitude) x episodeHpMult on enemy HP, episodeDmgMult on enemy contact damage (Phase 07 central calibration, tests/sim/career.mjs). Menemen L1-L10: own table (Phase 01.1).",
     "withinChapterHpMult": { "1": 1.0, "2": 1.05, "3": 1.4, "4": 1.1, "5": 1.55, "6": 1.2, "7": 1.25, "8": 1.6, "9": 1.3, "10": 1.6 },
     "otherAmplitude": 0.5,
+    "episodeHpMult": { "2": 5, "3": 5.5, "4": 5.1, "5": 9, "6": 7, "7": 7.3, "8": 8.2, "9": 8, "10": 7, "11": 6.5, "12": 5 },
+    "episodeFinalMult": { "12": 0.7 },
+    "episodeRecPowerMult": { "2": 3.56, "3": 3.96, "4": 4.01, "5": 3.69, "6": 3.39, "7": 3.08, "8": 2.87, "9": 2.47, "10": 2.29, "11": 2.04, "12": 1.74 },
+    "recPowerNote": "Phase 07: advisory recommended chef power x this (0.95 x median clear power of the free no-ads career sims, tests/sim/career.mjs regular seeds 1-2); display only.",
+    "episodeDmgMult": { "2": 1.1, "3": 1.2, "4": 1.3, "5": 1.4, "6": 1.5, "7": 1.6, "8": 1.7, "9": 1.8, "10": 1.9, "11": 2.0, "12": 2.1 },
+    "episodeNote": "Phase 07: fixed per-episode steps (with mainUpgrades.cost.midGrowth) so a free, no-ads, average-aim player needs more battles per episode (plan 3.1 target 20-40) while a matched fight stays about 1.5-3 min; applied to story L11-L120 and every mode built from them (challenges, tower, Boss Kitchen). finalHpExp: finals/bosses take episodeHpMult^finalHpExp; episodeFinalMult: extra factor on that episode's finals (L120 final boss must stay a power check, not a 100-battle wall).",
+    "finalHpExp": 1,
     "menemen": {
       "note": "mult = HP multiplier of normal enemies (hp = per-type override); final = synthetic final or chapter boss: hpMult, shield, contactDamage; spawnX = normal-enemy spawn range; bossPhases = existing V1 boss phase kinds for the story L10 boss only (Boss Kitchen keeps V1.4.9 values).",
       "1": { "mult": 1.0 },

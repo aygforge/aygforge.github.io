@@ -6,6 +6,7 @@ export const SAVE_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug' : 'kepceUstasi
 export const BACKUP_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.bak' : 'kepceUstasi.save.v1.bak';
 // V1.5: untouched copy of the last pre-V1.5 save, written once before the first V1.5 migration is stored
 export const PRE15_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.preV15' : 'kepceUstasi.save.v1.preV15';
+export const CORRUPT_KEY = DEBUG_TOOLS ? 'kepceUstasi.save.v1.debug.corrupt' : 'kepceUstasi.save.v1.corrupt'; // V1.5 Phase 07
 export const DATA_VERSION = 12; // V1.5 Phase 05: p05 (Recipe Challenges, daily mode entries, 100-floor tower)
 
 import { defaultEnergy, grantEnergy } from './EnergyService.js';
@@ -272,19 +273,34 @@ export class SaveService {
     try {
       const raw = this.storage.getItem(key);
       if (!raw) return null;
+      const bad = { corrupt: true, raw };
       const env = JSON.parse(raw);
-      if (!env || typeof env.data !== 'string' || checksum(env.data) !== env.sum) return { corrupt: true };
+      if (!env || typeof env.data !== 'string' || checksum(env.data) !== env.sum) return bad;
       const s = JSON.parse(env.data);
-      if (!validate(s)) return { corrupt: true };
+      if (!validate(s)) return bad;
       const preV15 = !(s.v15 && s.v15.done === true);
       return { save: migrateToP05(migrateToP04(migrateToP03(migrateToP02(migrateToV15(migrateToAlpha04(merge(s))))))), raw, preV15 };
     } catch {
-      return { corrupt: true };
+      let raw = null;
+      try { raw = this.storage.getItem(key); } catch { /* unreadable storage */ }
+      return { corrupt: true, raw };
+    }
+  }
+
+  // V1.5 Phase 07: an unreadable main save is never silently lost — its raw text is kept once under CORRUPT_KEY
+  // (the next normal write would otherwise replace it) so it can still be recovered by hand / a later fix.
+  _quarantine(r) {
+    if (!r?.corrupt || !r.raw) return;
+    try {
+      if (!this.storage.getItem(CORRUPT_KEY)) this.storage.setItem(CORRUPT_KEY, r.raw);
+    } catch {
+      /* storage full: nothing more we can do */
     }
   }
 
   load() {
     const main = this._read(SAVE_KEY);
+    this._quarantine(main);
     if (main && main.save) return this._keepPreV15(main);
     const bak = this._read(BACKUP_KEY);
     if (bak && bak.save) {

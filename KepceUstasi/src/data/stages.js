@@ -149,14 +149,26 @@ export function difficultyMult(level) {
   if (t) return t.mult;
   const d = ECO15.difficulty;
   const w = ((level - 1) % 10) + 1;
-  return +(1 + (d.withinChapterHpMult[w] - 1) * d.otherAmplitude).toFixed(4);
+  const e = Math.ceil(level / 10); // V1.5 Phase 07: fixed per-episode HP step (central calibration, never player power)
+  return +((1 + (d.withinChapterHpMult[w] - 1) * d.otherAmplitude) * (d.episodeHpMult?.[e] ?? 1)).toFixed(4);
+}
+// V1.5 Phase 07: finals / chapter bosses take a softer share of the episode step (episodeHpMult ^ finalHpExp) so a
+// boss wall is a power check, not a long HP sponge decided by luck.
+export function finalDifficultyMult(level) {
+  const t = menemenTuning(level);
+  if (t) return t.final?.hpMult ?? t.mult;
+  const d = ECO15.difficulty;
+  const w = ((level - 1) % 10) + 1;
+  const e = Math.ceil(level / 10);
+  const ep = (d.episodeHpMult?.[e] ?? 1) ** (d.finalHpExp ?? 1) * (d.episodeFinalMult?.[e] ?? 1);
+  return +((1 + (d.withinChapterHpMult[w] - 1) * d.otherAmplitude) * ep).toFixed(4);
 }
 const scale = (v, m) => Math.max(1, Math.round(v * m));
 for (const s of STAGES) {
   const m = difficultyMult(s.level);
   const t = menemenTuning(s.level) || {};
   const f = t.final || {};
-  const fm = f.hpMult ?? m;
+  const fm = finalDifficultyMult(s.level);
   const w = ((s.level - 1) % 10) + 1;
   s.difficulty = { mult: m, wall: ECO15.difficulty.wallLevels.includes(w) };
   s.baseHp = { ...s.balance.hp };
@@ -180,6 +192,11 @@ for (const s of STAGES) {
   if (t.spawnX) [s.balance.spawnXMin, s.balance.spawnXMax] = t.spawnX;
   if (t.bossX != null) s.balance.bossX = t.bossX;
   if (t.waves) s.waves = t.waves.map((wv) => ({ ...wv })); // Menemen composition change (recipe stays reachable)
+  const dmg = s.level > 10 ? ECO15.difficulty.episodeDmgMult?.[Math.ceil(s.level / 10)] : null; // V1.5 Phase 07
+  if (dmg > 1) s.rules = { dmgMult: dmg }; // enemy contact damage ×dmg (fraction carried exactly, EnemyDirector.damageChef)
+  s.baseRecommendedChefPower = s.recommendedChefPower; // V1.5 Phase 07: advisory value follows the calibrated curve
+  const rp = s.level > 10 ? ECO15.difficulty.episodeRecPowerMult?.[Math.ceil(s.level / 10)] : null;
+  if (rp) s.recommendedChefPower = Math.round(s.recommendedChefPower * rp);
   if (s.difficulty.wall) {
     s.baseTip = Math.round(s.baseTip * ECO15.difficulty.wallTipMult);
     s.firstClearBonus = Math.round(s.firstClearBonus * ECO15.difficulty.wallTipMult);

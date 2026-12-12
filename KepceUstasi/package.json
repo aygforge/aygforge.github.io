@@ -1,8 +1,8 @@
 {
   "name": "kepce-ustasi",
-  "version": "1.4.9",
+  "version": "1.5.0",
   "private": true,
-  "description": "Kepçe Ustası / Ladle Master V1.4.9 (VC18, recovered source) — Ayg Forge portrait HTML5 oyunu",
+  "description": "Kepçe Ustası / Ladle Master V1.5.0 (VC19 release candidate) — Ayg Forge portrait HTML5 oyunu",
   "type": "module",
   "scripts": {
     "assets": "node tools/gen-assets.mjs",

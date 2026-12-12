@@ -16,7 +16,8 @@ const COSTS = (() => {
   for (let L = 1; L <= MAIN_MAX; L++) {
     const early = Math.min(L, C.softcapLevel);
     const late = Math.max(0, L - C.softcapLevel);
-    out.push(Math.round(C.base * C.growth ** (early - 1) * C.lateGrowth ** late * (1 + L / C.linearDiv)));
+    const mid = (C.midGrowth ?? 1) ** Math.max(0, Math.min(early, C.midTo ?? early) - (C.midFrom ?? early)); // V1.5 Phase 07: steeper after Menemen, capped
+    out.push(Math.round(C.base * C.growth ** (early - 1) * mid * C.lateGrowth ** late * (1 + L / C.linearDiv)));
   }
   return out;
 })();
