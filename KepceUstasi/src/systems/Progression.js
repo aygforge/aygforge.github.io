@@ -166,7 +166,9 @@ export function applyStageResult(save, stage, run, { victory, stars, abandoned =
   rollQuests(save, now);
   const st = { ...stageState(save, stage.level) };
   const firstClear = victory && !st.cleared;
-  const reward = computeStageReward(stage, { victory, stars, firstClear, killsByType: run.stats?.killsByType || {}, abandoned: !!opts.abandoned });
+  // V1.7: a half battle saved before V1.7 was played with the V1.6 waves -> kill tips use that plan (no loss / double)
+  const planStage = stage.legacyWaves && !(run.encounterV >= 2) ? { ...stage, waves: stage.legacyWaves } : stage;
+  const reward = computeStageReward(planStage, { victory, stars, firstClear, killsByType: run.stats?.killsByType || {}, abandoned: !!opts.abandoned });
   save.tips += reward.total;
   st.plays++;
   let energyRefund = 0;

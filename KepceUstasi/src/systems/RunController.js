@@ -2,7 +2,7 @@
 // Sıra: kepçe → mermi kuyruğu → isabet → ölüm/tava/yetenek → boss zafer kapısı → düşman eylemi →
 //       sağdan sola hareket → temas → dalga/boss geçişi → hibrit tencere yenileme → sonraki kepçe.
 // Sahne (Phaser) yalnızca olayları oynatır ve token ile "bitti" bildirir; hiçbir oyun sonucu sahnede hesaplanmaz.
-import { CHEF, POT, SKILL_WAVES, NORMAL_WAVES, BIG_OIL_RATE_CAP, LIMITS, ABILITY_VALUES } from '../data/content.js';
+import { CHEF, POT, SKILL_WAVES, NORMAL_WAVES, BIG_OIL_RATE_CAP, LIMITS, ABILITY_VALUES, ENEMIES as ENEMIES_REF } from '../data/content.js';
 import { findChapter } from '../data/stages.js';
 import { Rng } from '../core/rng.js';
 import { PotPhysics, STEP_MS } from './PotPhysics.js';
@@ -54,6 +54,7 @@ export function migrateRunState(run) {
   if (!run.critRng) run.critRng = ((run.seed || 1) ^ 0x9e3779b9) >>> 0 || 1;
   if (run.offerSeq == null) run.offerSeq = 0;
   if (run.rules === undefined) run.rules = null; // pre-Phase 05 snapshot: no mode rules
+  if (run.encounterV == null) run.encounterV = 1; // V1.7: pre-V1.7 half battle keeps its V1.6 enemy distribution
   if (run.lastOffer === undefined) run.lastOffer = null;
   if (!Array.isArray(run.pendingAmmo)) run.pendingAmmo = []; // Alpha 0.5A.1: old snapshots open with an empty queue
   for (const [k, v] of Object.entries(RUN_P04_DEFAULTS())) if (run[k] === undefined) run[k] = v;
@@ -69,6 +70,7 @@ export function migrateRunState(run) {
     if (e.contactState === undefined) e.contactState = null; // old snapshot: normal approach
     if (e.frozen == null) e.frozen = false;
     if (e.lastFrozenAction === undefined) e.lastFrozenAction = null;
+    if (ENEMIES_REF[e.type]?.attack && e.atk === undefined) Object.assign(e, { atk: null, chargeUsed: false, chargeHit: false });
   }
   return run;
 }
@@ -79,6 +81,7 @@ export function newRunState({ chapter, perm, seed, runId }) {
     seed,
     chapterId: chapter.id,
     rules: chapter.rules ? { ...chapter.rules } : null, // V1.5 Phase 05 mode rules (challenge / tower …), saved with the snapshot
+    encounterV: 2, // V1.7 wave composition (special enemies); V1.6 snapshots resume with encounterV 1
     wave: 1,
     turn: 0,
     waveTurn: 0,

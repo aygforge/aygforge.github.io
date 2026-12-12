@@ -15,7 +15,7 @@ test('adapter: L1–20 from the 0.4C identity JSON (waves, recipes, HP, rewards)
   assert.equal(STAGES.length, 120); // Alpha 0.5A adds L21–30, V1.0 L31–120
   for (const L of IDENTITY.levels) {
     const s = stageByLevel(L.level);
-    assert.deepEqual(s.waves, menemenTuning(L.level)?.waves ?? L.waves); // V1.5 Phase 01.1: L3 composition tuned
+    assert.deepEqual(s.legacyWaves || s.waves, menemenTuning(L.level)?.waves ?? L.waves); // V1.5 Phase 01.1: L3 composition tuned; V1.7 keeps the V1.6 waves in legacyWaves
     assert.equal(s.waves.length, L.waveCount);
     for (const [t, v] of Object.entries(L.enemyBalance.alpha03BaseHpById)) assert.equal(s.baseHp[t], Math.round(v * L.enemyBalance.hpScale)); // V1.5: s.balance.hp = baseHp × fixed difficulty profile
     assert.deepEqual(s.recipe, L.recipe);

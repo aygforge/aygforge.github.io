@@ -30,6 +30,7 @@ import { LM_EN } from '../lang.js';
 
 const CAT_COLORS = { catch: 0x3a7de0, attack: 0xe8582f, defense: 0x4caf3a, pan: 0xf2b11c, control: 0x7fd8f0 };
 const ROMAN = ['', 'I', 'II', 'III'];
+const FLY_H = 34; // V1.7 flying enemies: visual flight height in px (logical field position unchanged)
 export const UNLOCK_LABELS = {
   epic_crafting: (LM_EN ? "Epic crafting" : 'Epic üretim'), kazan_tower: (LM_EN ? "Cauldron Tower (DUNGEON)" : 'Kazan Kulesi (DUNGEON)'), legendary_crafting: (LM_EN ? "Legendary crafting" : 'Legendary üretim'), game_complete: (LM_EN ? "Game completed" : 'Oyun tamamlandı'), boss_kitchen_future_eligibility: (LM_EN ? "Boss Kitchen (DUNGEON)" : 'Boss Mutfağı (DUNGEON)'), chapter4_pasta_future_eligibility: (LM_EN ? "Veggie Pasta chapter" : 'Sebzeli Makarna bölümü'),
   gold_kitchen: (LM_EN ? "Golden Kitchen (DUNGEON)" : 'Altın Mutfak (DUNGEON)'),
@@ -304,8 +305,21 @@ export class GameScene extends Phaser.Scene {
     if (ENEMIES[e.type].tint && ENEMIES[e.type].eventEnemy) spr.setTint(ENEMIES[e.type].tint);
     const bar = this.add.graphics();
     let half = spr.displayHeight / 2;
+    const atk = ENEMIES[e.type].attack; // V1.7 special attack class (visual only: logical x/y never change here)
+    let lift = null;
+    let shadow = null;
+    if (atk?.kind === 'flying') {
+      // flight height is presentation only; the logical field position stays the container position
+      shadow = this.add.ellipse(0, half - 2, spr.displayWidth * 0.62, 9, 0x000000, 0.28);
+      lift = this.add.container(0, -FLY_H, [spr]);
+      half += FLY_H;
+    }
     const status = this.add.container(0, -half - 26);
-    c.add([spr, bar, status]);
+    c.add(lift ? [shadow, lift, bar, status] : [spr, bar, status]);
+    if (atk) {
+      const badge = this.add.image(-spr.displayWidth / 2 - 2, (lift ? -FLY_H : 0) + spr.displayHeight / 2 - 6, `ico_${atk.kind}`).setScale(1.5).setAlpha(0.95);
+      (lift || c).add(lift ? badge.setPosition(-spr.displayWidth / 2 - 2, spr.displayHeight / 2 - 6) : badge);
+    }
     const acc = this.seasonal ? this.holidayAccessory(e, spr) : null; // visual only: HP/speed/hitbox unchanged
     if (acc) {
       c.add(acc);
@@ -315,10 +329,14 @@ export class GameScene extends Phaser.Scene {
     }
     // Alpha 0.4C: elites/finals reuse the base sprite (bigger) + a short name tag; no new animation
     if (ENEMIES[e.type].elite) c.add(text(this, 0, spr.displayHeight / 2 + 12, ENEMIES[e.type].name, 13, ENEMIES[e.type].miniBoss ? '#ff9a8a' : '#ffd84a'));
-    const view = { id: e.id, c, spr, hat: acc, bar, status, half, boss: e.boss, maxHp: e.maxHp, maxShield: e.maxShield, dead: false };
+    const view = { id: e.id, c, spr, hat: acc, bar, status, half, boss: e.boss, maxHp: e.maxHp, maxShield: e.maxShield, dead: false, lift, shadow, kind: atk?.kind || null };
     this.views.set(e.id, view);
     this.drawBar(view, e.hp, e.shield);
-    if (!this.lowMotion) view.bob = this.tweens.add({ targets: acc ? [spr, acc] : spr, y: '-=3', duration: 500 + (e.id % 5) * 60, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    if (!this.lowMotion) view.bob = this.tweens.add({ targets: acc ? [spr, acc] : spr, y: lift ? '-=6' : '-=3', duration: (lift ? 700 : 500) + (e.id % 5) * 60, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    if (lift && !this.lowMotion && this.textures.exists(`${key}_f2`)) {
+      // wing flap: two generated frames, scene clock (pauses with the scene, removed with the view)
+      view.flap = this.time.addEvent({ delay: 170 + (e.id % 3) * 20, loop: true, callback: () => spr.active && spr.setTexture(spr.texture.key === key ? `${key}_f2` : key) });
+    }
     return view;
   }
 
@@ -358,12 +376,20 @@ export class GameScene extends Phaser.Scene {
     for (const e of living(run)) {
       const v = this.views.get(e.id);
       if (!v) continue;
+      for (const o of v.status.list) this.tweens.killTweensOf(o); // V1.7 pulsing warning icons
       v.status.removeAll(true);
       const icons = [];
       if (nextSteps(e) >= 2 || (e.type === 'potato_king' && e.hasted)) icons.push(this.add.image(0, 0, 'fast').setScale(2.2));
       if (e.guard) icons.push(this.add.image(0, 0, 'shield').setScale(2));
       if (e.frozen) icons.push(this.add.image(0, 0, 'oil_cold').setScale(2));
       if (e.guardWarn) icons.push(text(this, 0, 0, '!', 22, COLORS.gold));
+      const atk = ENEMIES[e.type].attack;
+      if (atk && e.atk === 'aim' && !e.frozen) {
+        // V1.7 readable warning: class icon + '!' pulsing (static in low-motion mode)
+        const warn = this.add.container(0, 0, [this.add.image(-6, 0, `ico_${atk.kind}`).setScale(2.4), text(this, 12, -2, '!', 22, '#ff5a4a')]);
+        if (!this.lowMotion) this.tweens.add({ targets: warn, scale: 1.18, duration: 320, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        icons.push(warn);
+      } else if (atk && e.atk === 'rest') icons.push(text(this, 0, 0, 'z', 18, '#bfe4fa'));
       if (e.burn > 0) icons.push(text(this, 0, 0, `${T('Y', 'B')}${e.burn}`, 15, '#ffb35a'));
       if (e.poison > 0) icons.push(text(this, 0, 0, `${T('Z', 'P')}${e.poison}`, 15, '#9be07a'));
       icons.forEach((ic, i) => {
@@ -393,6 +419,8 @@ export class GameScene extends Phaser.Scene {
   removeView(v) {
     v.dead = true;
     v.bob?.stop();
+    v.flap?.remove();
+    for (const o of v.status.list) this.tweens.killTweensOf(o);
     v.c.destroy(true);
     this.views.delete(v.id);
   }
@@ -1039,6 +1067,7 @@ export class GameScene extends Phaser.Scene {
       // pushed back by the hit (not the enemy's own move)
       this.tweens.add({ targets: v.c, x: fieldToScreen(this.L, ev.toX, 0).x, duration: 160 / sp, ease: 'Quad.out' });
       this.floatText(v.c.x, v.c.y - v.half - 30, (LM_EN ? "Knockback!" : 'Püskürtme!'), '#ffffff', 15);
+      if (ev.cancelled) this.time.delayedCall(260 / sp, () => v.c.active && this.floatText(v.c.x, v.c.y - v.half - 52, T('Hazırlık bozuldu!', 'Attack cancelled!'), '#bfe4fa', 14));
     } else if (ev.type === 'freeze' && v && !v.dead) {
       v.spr.setTint(0x9fdcff);
       this.floatText(v.c.x, v.c.y - v.half - 30, (LM_EN ? "Frozen: skips next move" : 'Dondu: sonraki adım yok'), '#9fdcff', 14);
@@ -1098,7 +1127,10 @@ export class GameScene extends Phaser.Scene {
     if (!v || v.dead) return;
     v.dead = true;
     v.bob?.stop();
+    v.flap?.remove();
+    v.shadow?.destroy();
     v.bar.clear();
+    for (const o of v.status.list) this.tweens.killTweensOf(o);
     v.status.removeAll(true);
     const sp = this.speed;
     const start = { x: v.c.x, y: v.c.y };
@@ -1176,6 +1208,20 @@ export class GameScene extends Phaser.Scene {
         }
         this.floatText(v ? v.c.x : 400, v ? v.c.y - 90 : 200, ev.label || (LM_EN ? "Summoned two little tomatoes!" : 'İki küçük domates çağırdı!'), '#ff8a7a', 16);
         dur = Math.max(dur, 520 / sp);
+      } else if (ev.type === 'specialPrep' && v) {
+        this.playSpecialPrep(v, ev);
+        dur = Math.max(dur, 420 / sp);
+      } else if (ev.type === 'specialCancel' && v) {
+        this.floatText(v.c.x, v.c.y - v.half - 44, T('Hazırlık bozuldu!', 'Attack cancelled!'), '#bfe4fa', 14);
+      } else if (ev.type === 'rangedFire' && v) {
+        if (!this.lowMotion) this.tweens.add({ targets: v.spr, x: 6, duration: 90 / sp, yoyo: true, ease: 'Quad.out' }); // recoil
+      } else if (ev.type === 'diveStart' && v && v.lift) {
+        if (!this.lowMotion) this.tweens.add({ targets: v.lift, y: -FLY_H - 14, duration: 200 / sp, ease: 'Quad.out' }); // rise before the dive
+      } else if (ev.type === 'charge' && v) {
+        this.playCharge(v, ev);
+        dur = Math.max(dur, 300 / sp);
+      } else if (ev.type === 'rest' && ev.special && v) {
+        this.floatText(v.c.x, v.c.y - v.half - 40, T('Dinleniyor', 'Resting'), '#bfe4fa', 13);
       } else if (ev.type === 'frozenSkip' && v) {
         v.spr.clearTint();
         this.floatText(v.c.x, v.c.y - v.half - 40, (LM_EN ? "Frozen: waiting" : 'Donmuş: bekliyor'), '#9fdcff', 14);
@@ -1257,6 +1303,12 @@ export class GameScene extends Phaser.Scene {
       if (ev.secondChance) this.time.delayedCall(t + 160 / sp, () => this.floatText(this.chefPos.x, this.chefPos.y - 130, T('İKİNCİ ŞANS!', 'SECOND CHANCE!'), COLORS.gold, 22));
       else if (ev.reduced) this.time.delayedCall(t + 160 / sp, () => this.floatText(this.chefPos.x + 30, this.chefPos.y - 120, T(`-${ev.reduced} hasar engellendi`, `-${ev.reduced} damage blocked`), '#8fc6f0', 14));
       const v = this.views.get(ev.id);
+      if (ev.attack === 'shot' || ev.attack === 'dive') {
+        // V1.7 ranged shot / flying dive: the damage was resolved once by the director; this only plays it
+        this.time.delayedCall(t, () => this.playSpecialHit(v, ev));
+        t += 420 / sp;
+        continue;
+      }
       this.time.delayedCall(t, () => {
         if (v && !v.dead) {
           this.tweens.add({
@@ -1273,18 +1325,8 @@ export class GameScene extends Phaser.Scene {
             },
           });
         }
-        if (ev.hpLoss > 0) {
-          audio.play('hurt');
-          lifecycle.vibrate(90, 255);
-          this.chef.setTintFill(0xff4040);
-          this.time.delayedCall(90, () => this.chef.clearTint());
-          if (!this.lowMotion) this.shake(this.chef, 5);
-          this.floatText(this.chefPos.x, this.chefPos.y - 70, (LM_EN ? `-${ev.hpLoss} HP` : `-${ev.hpLoss} can`), '#ff6a6a', 20);
-        }
-        if (ev.salt || ev.shield) {
-          audio.play('shield');
-          this.floatText(this.chefPos.x, this.chefPos.y - 96, (LM_EN ? `Shield blocked ${ev.salt + ev.shield}` : `Kalkan engelledi ${ev.salt + ev.shield}`), '#8fc6f0', 16);
-        }
+        if (ev.attack === 'charge' && v && !v.dead) this.floatText(v.c.x, v.c.y - v.half - 40, T('Hücum!', 'Charge!'), '#ffb35a', 15);
+        this.chefHitFx(ev);
         if (ev.escaped) this.floatText(this.chefPos.x + 60, this.chefPos.y + 60, (LM_EN ? "Escaped (not counted in recipe)" : 'Kaçtı (tarife sayılmaz)'), '#d8c9b0', 14);
         this.refreshHud();
       });
@@ -1294,6 +1336,103 @@ export class GameScene extends Phaser.Scene {
       this.syncViewsToLogic();
       this.refreshHud();
       this.controller.ack(e.token);
+    });
+  }
+
+  // Chef-side feedback of one resolved hit (contact, shot, dive, charge): presentation only, numbers come from the event.
+  chefHitFx(ev) {
+    if (ev.hpLoss > 0) {
+      audio.play('hurt');
+      lifecycle.vibrate(90, 255);
+      this.chef.setTintFill(0xff4040);
+      this.time.delayedCall(90, () => this.chef.active && this.chef.clearTint());
+      if (!this.lowMotion) this.shake(this.chef, 5);
+      this.floatText(this.chefPos.x, this.chefPos.y - 70, (LM_EN ? `-${ev.hpLoss} HP` : `-${ev.hpLoss} can`), '#ff6a6a', 20);
+    }
+    if (ev.salt || ev.shield) {
+      audio.play('shield');
+      this.floatText(this.chefPos.x, this.chefPos.y - 96, (LM_EN ? `Shield blocked ${ev.salt + ev.shield}` : `Kalkan engelledi ${ev.salt + ev.shield}`), '#8fc6f0', 16);
+    }
+    if (ev.armor > 0 && !ev.hpLoss && !ev.salt && !ev.shield) this.floatText(this.chefPos.x + 20, this.chefPos.y - 96, T('Zırh emdi', 'Armor absorbed'), '#c0c8d0', 14);
+    this.refreshHud();
+  }
+
+  // ======================================================== V1.7 special attacks (presentation only)
+  playSpecialPrep(v, ev) {
+    const sp = this.speed;
+    audio.play('warn');
+    const msg = ev.kind === 'ranged' ? T('Nişan alıyor!', 'Taking aim!') : ev.kind === 'flying' ? T('Dalışa hazırlanıyor!', 'Preparing to dive!') : T('Hücuma hazırlanıyor!', 'Preparing to charge!');
+    this.floatText(v.c.x, v.c.y - v.half - 46, msg, '#ffb35a', 15);
+    if (this.lowMotion) return;
+    if (ev.kind === 'charger') {
+      // crouch + scrape: squash, lean back, short dust lines behind
+      this.tweens.add({ targets: v.spr, scaleY: v.spr.scaleY * 0.86, x: 5, duration: 160 / sp, yoyo: true, repeat: 1 });
+      this.speedLines(v, 3, 0xd8c9b0, 260 / sp);
+    } else if (ev.kind === 'flying' && v.lift) {
+      this.tweens.add({ targets: v.lift, angle: -12, duration: 180 / sp, yoyo: true, repeat: 1 });
+    } else {
+      this.tweens.add({ targets: v.spr, angle: -8, duration: 180 / sp, yoyo: true, repeat: 1 });
+    }
+  }
+
+  playCharge(v, ev) {
+    const sp = this.speed;
+    audio.play('swing');
+    const to = fieldToScreen(this.L, ev.toX, 0).x;
+    this.tweens.add({ targets: v.c, x: to, duration: 220 / sp, ease: 'Cubic.in' });
+    if (!this.lowMotion) {
+      this.speedLines(v, 5, 0xffffff, 300 / sp);
+      this.tweens.add({ targets: v.spr, angle: -10, duration: 110 / sp, yoyo: true });
+    }
+  }
+
+  speedLines(v, n, color, dur) {
+    for (let i = 0; i < n; i++) {
+      const y = v.c.y - v.spr.displayHeight * 0.35 + (i * v.spr.displayHeight * 0.7) / Math.max(1, n - 1);
+      const g = this.add.rectangle(v.c.x + v.spr.displayWidth / 2 + 6 + (i % 2) * 8, y, 18 + (i % 3) * 6, 3, color, 0.85).setDepth(14);
+      this.tweens.add({ targets: g, x: g.x + 26, alpha: 0, scaleX: 0.3, duration: dur, delay: i * 30, onComplete: () => g.destroy() });
+    }
+  }
+
+  // ranged shot: projectile arcs from the enemy to the chef; flying dive: the body dives and flies back home
+  playSpecialHit(v, ev) {
+    const sp = this.speed;
+    const chef = { x: this.chefPos.x + 30, y: this.chefPos.y - 30 };
+    if (ev.attack === 'shot') {
+      audio.play('shoot');
+      const from = v && !v.dead ? { x: v.c.x - 16, y: v.c.y - 10 } : { x: chef.x + 240, y: chef.y - 40 };
+      const p = this.add.image(from.x, from.y, `proj_${ev.projectile || 'salt'}`).setScale(3).setDepth(57);
+      const ctrl = { x: (from.x + chef.x) / 2, y: Math.min(from.y, chef.y) - (this.lowMotion ? 20 : 90) };
+      const o = { t: 0 };
+      this.tweens.add({
+        targets: o, t: 1, duration: 300 / sp, ease: 'Sine.in',
+        onUpdate: () => {
+          const k = o.t;
+          p.x = (1 - k) * (1 - k) * from.x + 2 * (1 - k) * k * ctrl.x + k * k * chef.x;
+          p.y = (1 - k) * (1 - k) * from.y + 2 * (1 - k) * k * ctrl.y + k * k * chef.y;
+          if (!this.lowMotion) p.rotation = k * 6;
+        },
+        onComplete: () => {
+          p.destroy();
+          const s = this.add.image(chef.x, chef.y, 'spark').setScale(2.4).setDepth(57);
+          this.tweens.add({ targets: s, alpha: 0, scale: 3.4, duration: 220, onComplete: () => s.destroy() });
+          this.chefHitFx(ev);
+        },
+      });
+      return;
+    }
+    // dive
+    if (!v || v.dead || !v.lift) return this.chefHitFx(ev);
+    audio.play('swing');
+    const dx = chef.x - v.c.x;
+    const dy = chef.y - v.c.y;
+    this.tweens.add({
+      targets: v.lift, x: dx, y: dy, angle: -25, duration: 200 / sp, ease: 'Quad.in',
+      onComplete: () => {
+        this.chefHitFx(ev);
+        if (v.dead || !v.lift.active) return;
+        this.tweens.add({ targets: v.lift, x: 0, y: -FLY_H, angle: 0, duration: 260 / sp, ease: 'Quad.out' }); // back to its air spot
+      },
     });
   }
 

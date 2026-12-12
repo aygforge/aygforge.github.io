@@ -14,6 +14,7 @@ import { findChapter } from '../data/stages.js';
 import { weaponEffect, panEvery } from './Equipment.js';
 import { living, nextSteps, BOSS_FREEZE_EVERY, summonNear } from './EnemyDirector.js';
 import { addRecipe } from './RecipeTracker.js';
+import { attackOf, attackReady, onDisplaced } from './EnemyBehaviors.js';
 import { Rng } from '../core/rng.js';
 
 const AV = ABILITY_VALUES;
@@ -25,7 +26,14 @@ export function proc(run, id) {
 const lvl = (run, id) => run.abilities[id] || 0;
 const val = (run, id) => (lvl(run, id) ? AV[id][lvl(run, id) - 1] : null);
 
+// 1 = can really hurt the chef in the NEXT enemy phase: contact (walk-in), V1.7 ranged shot ready, flying dive
+// ready, charger charge ready. A ranged / flying enemy waiting at its stop line is never a contact threat.
 export function threatScore(e) {
+  const a = attackOf(e);
+  if (a) {
+    if (attackReady(e)) return 1;
+    if (a.kind !== 'charger' || (!e.chargeUsed && !e.contactState)) return 0; // charger before its charge: prep first
+  }
   return e.x - nextSteps(e) * FIELD.step <= FIELD.contactX + 1e-6 ? 1 : 0;
 }
 
@@ -594,7 +602,8 @@ export function resolveVolley(run, chapter, shots) {
           if (!target.dead && !target.boss) {
             const fromX = target.x;
             target.x = +Math.min(FIELD.knockbackMaxX, target.x + FIELD.step).toFixed(4);
-            events.push({ type: 'knockback', id: target.id, fromX, toX: target.x, shotId: shot.id });
+            const cancelled = onDisplaced(target); // V1.7: pushed out of range -> pending shot / dive / charge cancelled
+            events.push({ type: 'knockback', id: target.id, fromX, toX: target.x, shotId: shot.id, ...(cancelled ? { cancelled: true } : {}) });
             proc(run, 'oil_knockback');
           } else if (!target.dead && target.boss) {
             secondaryHit(run, chapter, ctx, 'knockback_boss', { id: target.id, x: target.x, y: target.y }, target, 1, { shotId: shot.id });

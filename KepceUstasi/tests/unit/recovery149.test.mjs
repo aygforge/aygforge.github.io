@@ -14,11 +14,11 @@ import { SaveService } from '../../src/systems/SaveService.js';
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
-test('version is V1.5.0 / VC19 (> published VC18) and the package id is unchanged', () => {
-  assert.equal(APP_VERSION, 'V1.5.0'); // V1.5 Phase 07 release candidate
+test('version is V1.7.0 / VC20 (> V1.6 pilot VC19 > published VC18) and the package id is unchanged', () => {
+  assert.equal(APP_VERSION, 'V1.7.0'); // V1.7 Enemy Diversity & Combat Expansion
   const g = read('android/app/build.gradle');
-  assert.match(g, /versionCode 19\b/);
-  assert.match(g, /versionName "1\.5\.0"/);
+  assert.match(g, /versionCode 20\b/);
+  assert.match(g, /versionName "1\.7\.0"/);
   assert.match(g, /applicationId "com\.aygforge\.ladlemaster"/);
 });
 

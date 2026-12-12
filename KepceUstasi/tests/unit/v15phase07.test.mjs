@@ -131,7 +131,7 @@ test('migration: V1.4.9 sample reaches v12 with every phase state, 3 reloads cha
     cur = new SaveService(st).load();
     assert.equal(snap(cur), first, `reload ${i + 1}`);
   }
-  assert.equal(APP_VERSION, 'V1.5.0');
+  assert.equal(APP_VERSION, 'V1.7.0'); // V1.7 (was V1.5.0 in Phase 07)
 });
 
 test('corrupt save: backup used when valid; without a backup the unreadable save is kept aside, never silently lost', () => {

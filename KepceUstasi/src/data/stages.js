@@ -11,6 +11,7 @@ import identity from './alpha04/alpha04c_level_identity_20.json' with { type: 'j
 import omelet from './alpha05/alpha05a_level_21_30.json' with { type: 'json' };
 import { CHAPTERS, ENEMIES } from './content.js';
 import { buildV1Stages } from './v1/v1Adapter.js';
+import { V17_ENEMIES, ATTACK_CLASS } from './v17_enemies.js';
 import { buildBossKitchen, buildTowerBlock } from '../systems/V1Modes.js';
 import { buildModeChapter } from './modeStages.js';
 import { EVENT_STAGES } from '../events/EventManager.js';
@@ -201,6 +202,41 @@ for (const s of STAGES) {
     s.baseTip = Math.round(s.baseTip * ECO15.difficulty.wallTipMult);
     s.firstClearBonus = Math.round(s.firstClearBonus * ECO15.difficulty.wallTipMult);
   }
+}
+
+// V1.7 Enemy Diversity: story stages only (common layer for L1–30 and L31–120, after the V1.5 balance pass).
+// From its first level to the end of that restaurant (episode), a new variant replaces ONE base enemy of a wave
+// one-for-one: total enemy count, wave count, finals and recipe requirements stay identical. First encounter: one
+// wave; then one more wave every two levels; never more than one new special enemy in a wave. HP = the base enemy's
+// scaled HP at that level × class share (ranged 80 %, flying 90 %, charger 100 %), min 1. legacyWaves keeps the V1.6
+// composition for half battles stored before V1.7 and for every alternative mode (modeStages uses it).
+export const V17_SCHEDULE = [];
+for (const v of V17_ENEMIES) {
+  const end = Math.ceil(v.level / 10) * 10;
+  for (let lv = v.level; lv <= end; lv++) {
+    const s = STAGES[lv - 1];
+    if (lv <= 10 || !s) continue;
+    const eligible = s.waves.map((w, i) => ((w[v.base] || 0) > 0 ? i : -1)).filter((i) => i >= 0);
+    if (!eligible.length) continue; // no base enemy in this level: nothing to replace
+    const want = 1 + Math.floor((lv - v.level) / 2);
+    // prefer waves after the first (the first wave of a level stays familiar), then wave 1 as a last resort
+    const picks = [...eligible].sort((a, b) => (a === 0) - (b === 0) || a - b).filter((i) => !V17_SPECIAL_IN(s.waves[i])).slice(0, want);
+    if (!picks.length) continue;
+    s.legacyWaves ||= s.waves.map((w) => ({ ...w }));
+    for (const i of picks) {
+      const w = s.waves[i];
+      w[v.base] -= 1;
+      if (w[v.base] <= 0) delete w[v.base];
+      w[v.id] = 1;
+    }
+    const baseHp = s.balance.hp[v.base];
+    s.balance.hp[v.id] = Math.max(1, Math.round(baseHp * ATTACK_CLASS[ENEMIES[v.id].attack.kind].hpPct));
+    if (s.baseHp) s.baseHp[v.id] = Math.max(1, Math.round((s.baseHp[v.base] ?? baseHp) * ATTACK_CLASS[ENEMIES[v.id].attack.kind].hpPct));
+    V17_SCHEDULE.push({ level: lv, type: v.id, base: v.base, waves: picks.map((i) => i + 1), hp: s.balance.hp[v.id] });
+  }
+}
+function V17_SPECIAL_IN(w) {
+  return Object.keys(w).some((t) => ENEMIES[t]?.attack);
 }
 
 // ---------------------------------------------------------------- Alpha 0.4B dungeons (same engine)

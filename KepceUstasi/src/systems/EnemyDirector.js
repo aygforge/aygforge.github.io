@@ -5,6 +5,7 @@ import { ENEMIES, FIELD, CHAPTERS, ABILITY_VALUES } from '../data/content.js';
 import { findChapter } from '../data/stages.js';
 import { resolveReflect } from './CombatResolver.js';
 import { LM_EN } from '../lang.js';
+import { specialAction, strikesNow } from './EnemyBehaviors.js';
 
 export const BOSS_FREEZE_EVERY = 3; // a boss can be frozen at most once per 3 of its own actions
 
@@ -97,6 +98,7 @@ export function makeEnemy(run, type, x, y) {
     freezeEvery: def.freezeEvery, // V1 Köri Sultanı: freeze cap changes at 30 %
     frozen: false, // Soğuk Sos: skips its next move once
     lastFrozenAction: null, // bosses: freeze limited to once per BOSS_FREEZE_EVERY actions
+    ...(def.attack ? { atk: null, chargeUsed: false, chargeHit: false } : {}), // V1.7 special attack state
     ...(def.boss && bal?.bossPhases ? { phases: bal.bossPhases } : {}), // V1.5 Phase 01.1: story-stage boss phases (data)
   };
   run.enemies.push(e);
@@ -126,6 +128,11 @@ function pickSpot(run, rng, xMin, xMax, minDist) {
   return best;
 }
 
+// V1.7: a run started before V1.7 (snapshot without encounterV) finishes with the V1.6 wave composition.
+export function wavesFor(chapter, run) {
+  return chapter.legacyWaves && !(run?.encounterV >= 2) ? chapter.legacyWaves : chapter.waves;
+}
+
 export function spawnWave(run, chapter, rng) {
   run.enemies = run.enemies.filter((e) => !e.dead && !e.escaped); // keep the list small
   const spawned = [];
@@ -136,7 +143,7 @@ export function spawnWave(run, chapter, rng) {
     finals.forEach((t, i) => spawned.push(makeEnemy(run, t, (chapter.balance?.bossX ?? 0.86) - i * 0.04, ys[i])));
     return spawned;
   }
-  const comp = chapter.waves[run.wave - 1];
+  const comp = wavesFor(chapter, run)[run.wave - 1];
   const list = [];
   for (const [type, n] of Object.entries(comp)) for (let i = 0; i < n; i++) list.push(type);
   const staggered = chapter.identity?.spawnStyle === 'staggered';
@@ -375,6 +382,8 @@ export function enemyAction(run, rng) {
     }
     e.moveOpp++;
     if (skipMove) continue;
+    // V1.7 ranged / flying / charger: explicit attack states (EnemyBehaviors); damage only in CONTACT_RESOLVE
+    if (def.attack && specialAction(run, e, events, stepsFor)) continue;
     // contact loop (frozen enemies never reach here, so a pending approach/strike simply waits)
     if (e.contactState) e.bonusStep = 0; // the loop's own 1-step rhythm is never sped up
     if (e.contactState === 'retreated') {
@@ -486,18 +495,43 @@ export function damageChef(run, amount) {
 export function resolveContacts(run, chapter = chapterOf(run)) {
   const events = [];
   // loop enemies only strike when walking in (state null) or on their 'strike' action — never right after an approach
+  // V1.7: ranged shots and flying dives that fire this turn join the same id-ordered list (one hit each)
   const touching = living(run)
-    .filter((e) => e.x <= FIELD.contactX + 1e-6 && (!usesContactLoop(e) || e.contactState == null || e.contactState === 'strike'))
+    .filter((e) => strikesNow(e) || (e.x <= FIELD.contactX + 1e-6 && (!usesContactLoop(e) || e.contactState == null || e.contactState === 'strike')))
     .sort((a, b) => a.id - b.id);
   const spikes = run.abilities.spiked_apron ? ABILITY_VALUES.spiked_apron[run.abilities.spiked_apron - 1] + (run.abilities.unbreakable_chef ? 1 : 0) : 0;
   let lost = 0;
   for (const e of touching) {
     if (run.chef.hp <= 0) break;
     const def = ENEMIES[e.type];
+    if (strikesNow(e)) {
+      // V1.7 ranged shot / flying dive: consumed BEFORE the damage so it can never be executed twice
+      const kind = e.atk === 'fire' ? 'shot' : 'dive';
+      e.atk = 'rest';
+      const dmg = (def.attack.damage ?? 1) + (e.contactBonus || 0);
+      const r = damageChef(run, dmg);
+      lost += r.hpLoss;
+      events.push({ type: 'contact', id: e.id, damage: dmg, ...r, boss: false, attack: kind, projectile: def.attack.projectile || null, homeX: e.x });
+      if (run.chef.hp <= 0) break;
+      if (kind === 'dive' && spikes > 0) {
+        // Dikenli Önlük works on the physical dive, never on a projectile
+        const rr = resolveReflect(run, chapter, e, spikes);
+        events.push(...rr.events);
+        if (rr.victory) {
+          events.push({ type: 'victory' });
+          return events;
+        }
+      }
+      continue;
+    }
     const dmg = def.contactDamage + (e.contactBonus || 0);
     const r = damageChef(run, dmg);
     lost += r.hpLoss;
     const ev = { type: 'contact', id: e.id, damage: dmg, ...r, boss: !!e.boss };
+    if (e.chargeHit) {
+      ev.attack = 'charge'; // V1.7 charger: the charge hit is a normal (physical) contact
+      e.chargeHit = false;
+    }
     events.push(ev);
     if (run.chef.hp <= 0) break;
     if (spikes > 0) {
@@ -527,6 +561,11 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
     run.pending.counter = ABILITY_VALUES.counter_attack[l - 1];
     run.pending.counterDmg = ABILITY_VALUES.counter_attack_dmg[l - 1];
     events.push({ type: 'bonusReady', source: 'counter_attack' });
+  }
+  // V1.7: nothing stays pending after the chef went down (a revive never replays a shot / dive / charge)
+  for (const e of run.enemies) {
+    if (e.atk === 'fire' || e.atk === 'dive') e.atk = 'rest';
+    if (e.chargeHit) e.chargeHit = false;
   }
   if (run.chef.hp <= 0) events.push({ type: 'chefDown' });
   return events;

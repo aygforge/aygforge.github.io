@@ -2,6 +2,7 @@
 // Tüm varlıklar bu betikte prosedürel olarak çizilir/sentezlenir; dış kaynak kullanılmaz.
 // Çalıştırma: npm run assets  ->  public/assets/** dosyalarını yeniden yazar.
 import { pilotSheet } from './gen-pilot.mjs';
+import { v17Sheet } from './gen-v17.mjs';
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -1048,6 +1049,11 @@ function audio() {
 }
 
 // ---------------------------------------------------------------- run
+if (process.argv.includes('--v17-only')) {
+  v17Sheet({ Px, eyes }); // V1.7 enemies / projectiles / class icons only
+  console.log(`V1.7 enemy sprites generated: ${count.png} png`);
+  process.exit(0);
+}
 pilotSheet(Px, restaurant(), ROOT);
 if (process.argv.includes('--pilot-only')) {
   console.log('Pilot UI atlas generated');
@@ -1068,6 +1074,7 @@ onion();
 mushroomSprite('bosses/giant_mushroom.png', 34, 36, '#c8553d', '#e8826a', '#8e3424', { angry: true });
 omeletDish();
 v1Assets();
+v17Sheet({ Px, eyes });
 uiIcons();
 flags();
 oils();

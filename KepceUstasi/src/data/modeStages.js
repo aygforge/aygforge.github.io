@@ -41,7 +41,8 @@ function fromStage(stage, hpMult, extra) {
     index: stage.index, chapterId: stage.chapterId, tags: stage.tags, recipe: {}, boss: stage.boss, finals: [...finalsOf(stage)],
     finalName: stage.finalName, bigOilRate: stage.bigOilRate, dish: stage.dish, theme: stage.theme, srcLevel: stage.level,
     identity: stage.identity?.spawnStyle ? { spawnStyle: stage.identity.spawnStyle } : null,
-    balance: bal, waves: clone(stage.waves), skillWaves: [...(stage.skillWaves || [1, 2, 3, 4])],
+    // V1.7: special enemies stay in story mode only (alternative modes use the V1.6 composition)
+    balance: bal, waves: clone(stage.legacyWaves || stage.waves), skillWaves: [...(stage.skillWaves || [1, 2, 3, 4])],
     isMode: true, unlocksOnFirstClear: [], starMultipliers: { 1: 1, 2: 1, 3: 1 },
     ...(stage.rules ? { rules: { ...stage.rules } } : {}), // V1.5 Phase 07: episode contact-damage step
     ...extra,

@@ -1,7 +1,7 @@
 // Dil seçimi (V1.1): içerik tabloları kurulmadan ÖNCE, doğrulanmış kayıt zarfından okunur. Değişince sayfa yeniden
 // yüklenir; böylece veri tablolarındaki TR/EN metinler (LM_EN ? en : tr) tek kez ve tutarlı seçilir.
 // Node (testler) / bozuk kayıt: Türkçe.
-export const APP_VERSION = 'V1.5.0'; // V1.5 Phase 07 release candidate (VC19)
+export const APP_VERSION = 'V1.7.0'; // V1.7 Enemy Diversity & Combat Expansion (VC20; V1.6 UI pilot was VC19, published VC18)
 export const LM_LANG = (() => {
   try {
     const keys = ['kepceUstasi.save.v1', 'kepceUstasi.save.v1.bak'];
