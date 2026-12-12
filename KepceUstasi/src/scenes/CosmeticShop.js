@@ -7,8 +7,11 @@
 import { app } from '../game/AppState.js';
 import { LM_EN } from '../lang.js';
 import { text, panel, button } from '../ui/widgets.js';
-import { purchaseService } from '../platform/PurchaseService.js';
-import { applyPurchase, restorePurchases, hasEntitlement } from '../systems/Monetization.js';
+import { purchaseService, PRODUCTS as PRODUCT_TEXT } from '../platform/PurchaseService.js';
+import { hasEntitlement } from '../systems/Monetization.js';
+import { buyProduct, syncPurchases } from '../platform/StoreFlow.js';
+import { visibleProducts, contentsOf, GROUPS, GROWTH_REWARDS, growthReward, growthState, claimGrowth, storeBadges } from '../systems/Store.js';
+import { rewardLines } from './HomeMenu.js';
 import {
   COSMETICS, SETS, RARITY_COLOR, BASE_ITEMS, BASE_IDS, cosmeticsSave, owns, grantCosmetic, equip, unequip, equipSet,
   equippedId, isEquipped, chefLayers, signatureFor, activeSignature, retireBaseAprons, buyBaseItem, equipBase,
@@ -127,11 +130,16 @@ function refreshMenuChef(scene) {
 }
 
 const CosmeticShop = {
+  // V1.5 Phase 06 tabs: Cosmetics (tips) · Packs (Google Play) · Growth (Chef Growth Pack rewards).
+  // Old tab keys still open: 'gold' -> tip packs, 'premium' -> offers.
   openShop(tab = 'cosmetics', cat = 'all', page = 0) {
+    if (tab === 'gold') [tab, cat] = ['packs', 'tips'];
+    if (tab === 'premium') [tab, cat] = ['packs', 'offers'];
     const { c, top, h } = this.openOverlay(T('MAĞAZA', 'SHOP'), 900);
     header(this, c, top);
-    [['cosmetics', T('Kozmetikler', 'Cosmetics')], ['gold', T('Altın', 'Gold')], ['premium', 'Premium']].forEach(([key, name], i) =>
-      btn(this, c, 110 + i * 160, top + 109, 150, 44, name, () => this.openShop(key), true, key === tab ? 'yellow' : 'blue', 16));
+    const gb = storeBadges(app.save);
+    [['cosmetics', T('Kozmetikler', 'Cosmetics')], ['packs', T('Paketler', 'Packs')], ['growth', T('Gelişim', 'Growth')]].forEach(([key, name], i) =>
+      c.add(button(this, 110 + i * 160, top + 109, 150, 44, name, () => this.openShop(key), { size: 16, skin: key === tab ? 'yellow' : 'blue', radius: 12, badge: key === 'growth' && gb ? gb : 0 })));
     if (tab === 'cosmetics') {
       filters(this, c, top + 165, cat, ['all', ...BASE_CATS], (v) => this.openShop(tab, v, 0));
       const ids = BASE_IDS.filter((id) => cat === 'all' || COSMETICS[id].category === cat);
@@ -144,38 +152,95 @@ const CosmeticShop = {
       pager(this, c, top, h, page, total, (p) => this.openShop(tab, cat, p));
       return;
     }
+    if (tab === 'growth') return this.shopGrowth(c, top, h, page);
+    this.shopPacks(c, top, h, GROUPS.includes(cat) ? cat : 'offers', page);
+  },
+
+  shopNote(c, y) {
     const live = purchaseService.isAvailable();
-    c.add(text(this, 270, top + 161, live ? T('Google Play üzerinden güvenli satın alma', 'Secure purchases via Google Play') : T('Gerçek para ürünleri yalnız Google Play sürümünde etkin.', 'Real-money purchases are enabled in the Google Play version only.'), 15, '#d8c9b0', { wrap: 430 }));
-    purchaseService.listProducts().then((list) => {
+    c.add(text(this, 270, y, live ? T('Fiyatlar Google Play\'den gelir. Ödeme Google Play ile.', 'Prices come from Google Play. Payment via Google Play.')
+      : T('Gerçek para ürünleri yalnız Google Play sürümünde etkin; burada fiyat ve satın alma gösterilmez.', 'Real-money products work in the Google Play version only; no prices or purchases here.'), 13, '#d8c9b0', { wrap: 450 }));
+    return live;
+  },
+
+  shopPacks(c, top, h, group, page = 0) {
+    const GL = { offers: T('Teklifler', 'Offers'), tips: T('Bahşiş', 'Tips'), energy: T('Enerji', 'Energy'), materials: T('Malzeme', 'Materials'), cosmetics: T('Kozmetik', 'Cosmetic'), seasonal: T('Sezon', 'Season') };
+    const groups = GROUPS.filter((g) => visibleProducts(app.save, g).length);
+    groups.forEach((g, i) => btn(this, c, 91 + (i % 4) * 119, top + 165 + Math.floor(i / 4) * 43, 112, 37, GL[g], () => this.openShop('packs', g, 0), true, g === group ? 'yellow' : 'grey', 14));
+    const rows = Math.ceil(groups.length / 4);
+    const live = this.shopNote(c, top + 165 + rows * 43 + 4);
+    const y0 = top + 165 + rows * 43 + 34;
+    const list = visibleProducts(app.save, group);
+    const rowH = 118;
+    const per = Math.max(1, Math.floor((h - (y0 - top) - 140) / (rowH + 10)));
+    const total = Math.max(1, Math.ceil(list.length / per));
+    page = Math.min(total - 1, Math.max(page, 0));
+    const shown = list.slice(page * per, page * per + per);
+    const draw = (prices) => {
       if (this.overlay !== c) return;
-      const ids = tab === 'gold' ? ['tip_pack', 'starter_pack'] : ['remove_ads'];
-      list.filter((p) => ids.includes(p.id)).forEach((p, i) => {
-        const y = top + 205 + i * 136;
-        const owned = hasEntitlement(app.save, p.id);
-        c.add(panel(this, 40, y, 460, 123, { fill: 0x3d3447, light: 0x51465d, radius: 16 }));
-        fitImage(this, c, p.id === 'remove_ads' ? 'shield' : 'coin', 86, y + 38, 46, 46);
-        c.add(text(this, 130, y + 23, p.name, 21, '#ffffff', { ox: 0, wrap: 320 }));
-        c.add(text(this, 130, y + 53, p.desc, 14, '#d8c9b0', { ox: 0, wrap: 330 }));
-        btn(this, c, 370, y + 98, 226, 36, owned ? T('Sahipsin', 'Owned') : live && p.available && p.price ? p.price : T('Play sürümünde', 'Play version'), async () => {
-          const r = applyPurchase(app.save, await purchaseService.purchase(p.id)); // one grant per purchase token
-          if (r.ok) {
-            app.persist();
-            this.refreshTips();
-            this.openShop(tab);
-          } else this.toast(T('Satın alma tamamlanmadı.', 'Purchase incomplete.'));
-        }, live && p.available && !owned, 'green', 14);
+      shown.forEach((p, i) => {
+        const y = y0 + i * (rowH + 10);
+        const t = PRODUCT_TEXT.find((x) => x.id === p.id);
+        const owned = p.type === 'non_consumable' && hasEntitlement(app.save, p.id);
+        c.add(panel(this, 40, y, 460, rowH, { fill: 0x3d3447, light: 0x51465d, radius: 16 }));
+        fitImage(this, c, { remove_ads: 'shield', energy: 'ic_energy' }[p.id] || (p.group === 'energy' ? 'ic_energy' : p.group === 'cosmetics' ? 'chef' : 'coin'), 80, y + 36, 42, 42);
+        c.add(text(this, 116, y + 20, t?.name || p.id, 19, '#ffffff', { ox: 0, wrap: 370 }));
+        const inside = contentsOf(app.save, p.id);
+        const line = inside?.cosmetics ? inside.cosmetics.map((id) => COSMETICS[id]?.name || id).join(' + ')
+          : inside?.growthPack || inside?.removesAds ? t?.desc : rewardLines(inside).join(' · ');
+        c.add(text(this, 116, y + 47, line || '', 13, '#ffd985', { ox: 0, wrap: 370 }));
+        if (inside && !inside.removesAds && !inside.growthPack && !inside.cosmetics) c.add(text(this, 116, y + 72, t?.desc || '', 12, '#d8c9b0', { ox: 0, wrap: 190 }));
+        const price = prices.get(p.id);
+        btn(this, c, 400, y + rowH - 20, 170, 32, owned ? T('Sahipsin', 'Owned') : live && price ? price : live ? T('Mağazada yok', 'Not in store') : T('Play sürümünde', 'Play version'), async () => {
+          const r = await buyProduct(app, p.id);
+          if (r.state === 'purchased' && r.ok) {
+            this.refreshTips?.();
+            this.toast(T('Satın alma tamamlandı.', 'Purchase complete.'));
+          } else if (r.state === 'purchased') this.toast(T('Bu satın alma zaten işlendi.', 'This purchase was already processed.'));
+          else if (r.state === 'pending') this.toast(T('Ödeme bekliyor. Onaylanınca ürün otomatik verilir.', 'Payment pending. The item is given automatically once approved.'));
+          else if (r.state === 'cancelled') this.toast(T('Satın alma iptal edildi; ücret alınmadı.', 'Purchase cancelled; nothing charged.'));
+          else this.toast(T('Satın alma tamamlanmadı; hiçbir şey verilmedi.', 'Purchase incomplete; nothing granted.'));
+          if (this.overlay === c) this.openShop('packs', group, page);
+        }, live && !!price && !owned, 'green', 14);
       });
-      btn(this, c, 270, top + h - 80, 365, 44, T('Satın alımları geri yükle', 'Restore purchases'), async () => {
-        const res = await purchaseService.restore();
-        if (res.status !== 'ok') return this.toast(T('Geri yükleme kullanılamıyor.', 'Restore unavailable.'));
-        const d = restorePurchases(app.save, res.owned);
-        app.persist();
-        this.toast(T(`Geri yüklendi: ${d.added.length}`, `Restored: ${d.added.length}`));
-        this.openShop(tab);
+      if (total > 1) pager(this, c, top - 56, h, page, total, (pg) => this.openShop('packs', group, pg));
+      btn(this, c, 270, top + h - 62, 365, 44, T('Satın alımları geri yükle', 'Restore purchases'), async () => {
+        const r = await syncPurchases(app);
+        if (r.status !== 'ok') return this.toast(T('Geri yükleme kullanılamıyor.', 'Restore unavailable.'));
+        this.refreshTips?.();
+        this.toast(T(`Geri yüklendi: ${r.restored.length} · bekleyen teslim: ${r.granted.length}`, `Restored: ${r.restored.length} · delivered: ${r.granted.length}`));
+        if (this.overlay === c) this.openShop('packs', group, page);
       }, live, 'blue', 15);
-    }).catch(() => {
-      if (this.overlay === c) this.toast(T('Ürün bilgileri alınamadı.', 'Products unavailable.'));
+    };
+    if (!live) return draw(new Map());
+    purchaseService.listProducts(shown.map((p) => p.id)).then((l) => draw(new Map(l.filter((x) => x.price).map((x) => [x.id, x.price]))))
+      .catch(() => draw(new Map()));
+  },
+
+  shopGrowth(c, top, h, page = 0) {
+    const has = hasEntitlement(app.save, 'chef_growth_pack');
+    c.add(text(this, 270, top + 168, T('Şef Gelişim Paketi', 'Chef Growth Pack'), 22, '#ffd985'));
+    c.add(text(this, 270, top + 198, has ? T('Her bitirdiğin bölümün ödülünü al.', 'Claim a reward for every episode you finish.')
+      : T('Paketle her bitirdiğin bölüm için bir ödül alırsın (geçmiş bölümler dahil).', 'With the pack you get a reward for each finished episode (past ones included).'), 14, '#d8c9b0', { wrap: 450 }));
+    const per = 4;
+    const total = Math.ceil(GROWTH_REWARDS.length / per);
+    page = Math.min(total - 1, Math.max(0, page));
+    const rowH = Math.min(118, Math.floor((h - 360) / per) - 8);
+    GROWTH_REWARDS.slice(page * per, page * per + per).forEach((g, i) => {
+      const e = g.episode;
+      const y = top + 228 + i * (rowH + 8);
+      const st = growthState(app.save, e);
+      c.add(panel(this, 40, y, 460, rowH, { fill: st === 'ready' ? 0x4c3b35 : 0x342b42, light: st === 'ready' ? 0xd5ab55 : 0x52465e, radius: 14 }));
+      c.add(text(this, 60, y + 22, T(`${e}. bölümü bitir`, `Finish episode ${e}`), 17, '#ffffff', { ox: 0 }));
+      c.add(text(this, 60, y + 50, rewardLines(growthReward(e)).join(' · '), 13, '#ffd985', { ox: 0, wrap: 290 }));
+      const label = { claimed: T('Alındı', 'Claimed'), ready: T('AL', 'CLAIM'), locked: T('Kilitli', 'Locked'), needs_pack: T('Paket gerekli', 'Needs pack') }[st];
+      btn(this, c, 420, y + rowH / 2, 130, 40, label, () => this.claimAndShow(() => claimGrowth(app.save, e), () => this.openShop('growth', 'all', page)), st === 'ready', st === 'ready' ? 'green' : 'grey', 14);
     });
+    const py = top + h - 118;
+    btn(this, c, 95, py, 100, 40, '◀', () => this.openShop('growth', 'all', page - 1), page > 0, 'grey');
+    btn(this, c, 445, py, 100, 40, '▶', () => this.openShop('growth', 'all', page + 1), page + 1 < total, 'grey');
+    c.add(text(this, 270, py, `${page + 1} / ${total}`, 16, '#d8c9b0'));
+    if (!has) btn(this, c, 270, top + h - 62, 365, 44, T('PAKETİ GÖR', 'SEE THE PACK'), () => this.openShop('packs', 'offers'), true, 'orange', 16);
   },
 
   openBaseItem(id, cat = 'all', page = 0, fromWardrobe = false) {

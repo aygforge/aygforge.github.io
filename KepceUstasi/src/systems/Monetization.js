@@ -49,31 +49,39 @@ export function applyTipBonus(save, runId, runTips, adResult) {
   return bonus;
 }
 
-// Purchase from the billing adapter: { productId, token, state: 'purchased' | 'pending' | 'failed' | 'cancelled' }
-export function applyPurchase(save, p) {
+// Purchase from the billing adapter: { productId, token, state: 'purchased' | 'pending' | 'failed' | 'cancelled' }.
+// Only a 'purchased' state with a token grants, once per token (duplicate callbacks / restarts find the token).
+// The contents are granted by `grant(save, productId)` (Store.grantContents); a non-consumable is recorded as an
+// entitlement and never granted twice, even under a different token.
+export function applyPurchase(save, p, grant = null) {
   const def = MONETIZATION.billing.products[p?.productId];
-  if (!def || p.state !== 'purchased' || !p.token) return { ok: false, reason: 'not_purchased' };
+  if (!def) return { ok: false, reason: 'unknown' };
+  if (p.state === 'pending') return { ok: false, reason: 'pending' };
+  if (p.state !== 'purchased' || !p.token) return { ok: false, reason: 'not_purchased' };
   const s = iap(save);
   if (s.tokens.includes(p.token)) return { ok: false, reason: 'duplicate' };
   if (def.type === 'non_consumable' && s.entitlements.includes(p.productId)) {
     s.tokens.push(p.token);
     return { ok: false, reason: 'owned' };
   }
-  s.tokens.push(p.token);
+  s.tokens.push(p.token); // recorded before granting: a second callback finds 'duplicate'
+  if (s.tokens.length > 500) s.tokens.splice(0, s.tokens.length - 500);
   if (def.type === 'non_consumable') s.entitlements.push(p.productId);
-  if (def.grant) {
-    save.tips += def.grant.tips || 0;
-    save.currencyParts += def.grant.parts || 0;
-  }
-  return { ok: true, grant: def.grant || null };
+  const granted = grant ? grant(save, p.productId) : null;
+  return { ok: true, productId: p.productId, granted };
 }
 
-// Restore: the store's list of currently OWNED non-consumables is the truth. Refunded/revoked items disappear;
-// already-granted resources are never clawed back into negatives.
-export function restorePurchases(save, ownedIds) {
+// Restore: entitlements the store reports as owned are added (permanent contents granted by `grant`).
+// V1.5 Phase 06: restore never removes a right on its own. Google Play's purchase list cannot tell a refund from
+// a different account / an incomplete list, so the old no-ads right stays; refund revocation needs a server
+// (Voided Purchases API) and is reported as an open item.
+export function restorePurchases(save, ownedIds, grant = null) {
   const s = iap(save);
   const nonCons = Object.entries(MONETIZATION.billing.products).filter(([, d]) => d.type === 'non_consumable').map(([id]) => id);
-  const before = [...s.entitlements];
-  s.entitlements = nonCons.filter((id) => ownedIds.includes(id));
-  return { added: s.entitlements.filter((id) => !before.includes(id)), removed: before.filter((id) => !s.entitlements.includes(id)) };
+  const added = nonCons.filter((id) => (ownedIds || []).includes(id) && !s.entitlements.includes(id));
+  added.forEach((id) => {
+    s.entitlements.push(id);
+    if (grant) grant(save, id);
+  });
+  return { added, removed: [] };
 }

@@ -54,4 +54,14 @@ Production (only once reviewed, with a new versionCode if needed): `.\gradlew.ba
 4. After production switch, test on AdMob-registered device only when ad has Test Ad label: https://developers.google.com/admob/android/test-ads .
 
 ## Web
-`npm ci`, `npm run build`; no native plugin = ad unavailable, no fake reward. No billing integration in this update.
+`npm ci`, `npm run build`; no native plugin = ad unavailable, no fake reward. No billing on web: no price, no purchase.
+
+## Google Play Billing (V1.5 Phase 06)
+
+- Native bridge `GameBillingPlugin.java` (Play Billing Library 8.0.0, in-app products only, no subscriptions).
+- Create the in-app products in Play Console with exactly the ids in `src/data/v15/store_p06.json` (list and candidate
+  prices in `PHASE_06_REPORT.md`). The game shows only the price returned by Google Play.
+- Grant once per purchase token, save, then acknowledge (non-consumable) / consume (consumable). Pending, cancelled
+  and failed results grant nothing. Purchases finished while the app was closed are delivered at the next start.
+- No server-side receipt verification and no refund revocation (needs a backend + Voided Purchases API).
+- Test with license testers on an internal testing track; real purchases are never made by the developer tools.

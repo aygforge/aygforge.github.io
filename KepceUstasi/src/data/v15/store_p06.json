@@ -1,0 +1,40 @@
+{
+  "_note": "V1.5 Phase 06 hybrid store. Product ids must exist with the same id in Google Play Console (in-app products). usdCandidate is a planning value only: the price shown in the game always comes from Google Play (local currency). Amounts are candidates for user approval / Phase 07 balance.",
+  "products": [
+    { "id": "starter_pack", "type": "non_consumable", "group": "offers", "usdCandidate": 1.99, "unlockAfterLevel": 2,
+      "grant": { "tips": 1500, "parts": 40, "energy": 30 } },
+    { "id": "chef_growth_pack", "type": "non_consumable", "group": "offers", "usdCandidate": 4.99, "growthPack": true },
+    { "id": "remove_ads", "type": "non_consumable", "group": "offers", "usdCandidate": 2.99, "removesAds": true },
+    { "id": "tip_pack", "type": "consumable", "group": "tips", "usdCandidate": 0.99, "scaled": { "tipsX": 25 } },
+    { "id": "tip_pack_medium", "type": "consumable", "group": "tips", "usdCandidate": 2.99, "scaled": { "tipsX": 90 } },
+    { "id": "tip_pack_large", "type": "consumable", "group": "tips", "usdCandidate": 4.99, "scaled": { "tipsX": 170 } },
+    { "id": "energy_pack_small", "type": "consumable", "group": "energy", "usdCandidate": 0.99, "grant": { "energy": 40 } },
+    { "id": "energy_pack_medium", "type": "consumable", "group": "energy", "usdCandidate": 1.99, "grant": { "energy": 100 } },
+    { "id": "energy_pack_large", "type": "consumable", "group": "energy", "usdCandidate": 3.99, "grant": { "energy": 240 } },
+    { "id": "parts_pack", "type": "consumable", "group": "materials", "usdCandidate": 1.99, "scaled": { "parts": 120, "seals": 2 } },
+    { "id": "cosmetic_pack_pirate", "type": "non_consumable", "group": "cosmetics", "usdCandidate": 1.99,
+      "cosmetics": ["regular_outfit_pirate", "regular_hat_pirate"] },
+    { "id": "cosmetic_pack_royal", "type": "non_consumable", "group": "cosmetics", "usdCandidate": 2.99,
+      "cosmetics": ["regular_kitchen_royal", "regular_ladle_gold", "regular_hat_crown"] },
+    { "id": "winter_fest_pack_2027", "type": "non_consumable", "group": "seasonal", "usdCandidate": 2.99, "requiresEvent": "winter_fest_2027",
+      "grant": { "tips": 4000, "parts": 60, "energy": 60 } },
+    { "id": "apron_cosmetic", "type": "non_consumable", "group": "legacy", "hidden": true }
+  ],
+  "growthPack": {
+    "_note": "Episode n finished (L10n cleared) -> reward n, claimable once, retroactive. tipsX is multiplied by the episode's last stage baseTip.",
+    "rewards": [
+      { "episode": 1, "tipsX": 30, "parts": 20, "energy": 20 },
+      { "episode": 2, "tipsX": 30, "parts": 25, "energy": 20 },
+      { "episode": 3, "tipsX": 30, "parts": 30, "energy": 20, "seals": 1 },
+      { "episode": 4, "tipsX": 30, "parts": 35, "energy": 20 },
+      { "episode": 5, "tipsX": 30, "parts": 40, "energy": 20 },
+      { "episode": 6, "tipsX": 30, "parts": 45, "energy": 20, "seals": 1 },
+      { "episode": 7, "tipsX": 30, "parts": 50, "energy": 20 },
+      { "episode": 8, "tipsX": 30, "parts": 55, "energy": 20 },
+      { "episode": 9, "tipsX": 30, "parts": 60, "energy": 20, "seals": 1 },
+      { "episode": 10, "tipsX": 30, "parts": 65, "energy": 20 },
+      { "episode": 11, "tipsX": 30, "parts": 70, "energy": 20 },
+      { "episode": 12, "tipsX": 30, "parts": 80, "energy": 30, "seals": 2, "cosmetic": "regular_outfit_mage" }
+    ]
+  }
+}

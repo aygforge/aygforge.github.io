@@ -1,13 +1,13 @@
-# NEXT PHASE — V1.5 Phase 06 hazırlık notu
+# NEXT PHASE — V1.5 Phase 07 hazırlık notu
 
-**Phase 06, kullanıcı onayı olmadan başlamaz.**
+**Phase 07, kullanıcı onayı olmadan başlamaz.**
 
 ## Kanonik kaynak
 
-- `release/LadleMaster_V1.5_Phase05_Source.zip` (SHA-256: `release/LadleMaster_V1.5_Phase05.sha256`) — Phase 01 + 01.1 + 02 + 03 + 04 + Phase 05 alternatif modlar
-- Git: dal `ccr-7f1e58ef-ivufd8`, Phase 05 commit'i (Phase 04 `1e1d3c4`, Phase 03 `9d5d436`, Phase 02 `58616c4`, Phase 01.1 `adad6f2`, Phase 01 `b7be526`, Phase 00 temeli `affcb24`)
+- `release/LadleMaster_V1.5_Phase06_Source.zip` (SHA-256: `release/LadleMaster_V1.5_Phase06.sha256`) — Phase 01 + 01.1 + 02 + 03 + 04 + 05 + Phase 06 mağaza/billing
+- Git: dal `ccr-7f1e58ef-ivufd8`, Phase 06 commit'i (Phase 05 `3ba8b3e`, Phase 04 `1e1d3c4`, Phase 03 `9d5d436`, Phase 02 `58616c4`, Phase 01.1 `adad6f2`, Phase 01 `b7be526`, Phase 00 temeli `affcb24`)
 - Çalıştırma: `npm ci && npm test && npm run build` · test derlemesi `npm run build:test` (`window.__KEPCE__` hook'ları) · standalone `node tools/make-standalone.mjs <çıktı.html>`
-- Browser smoke: `node tests/e2e/v15-phase05-smoke.mjs`, `v15-phase04-smoke.mjs`, `v15-phase03-smoke.mjs`, `v15-phase02-smoke.mjs` ve `v15-phase01-smoke.mjs` (önce `npm run build:test`), `recovery-smoke.mjs` (ayrıca `npx vite build --outDir dist-release`)
+- Browser smoke: `node tests/e2e/v15-phase06-smoke.mjs`, `v15-phase05-smoke.mjs`, `v15-phase04-smoke.mjs`, `v15-phase03-smoke.mjs`, `v15-phase02-smoke.mjs` ve `v15-phase01-smoke.mjs` (önce `npm run build:test`), `recovery-smoke.mjs` (ayrıca `npx vite build --outDir dist-release`)
 
 ## Kayıt şeması (dataVersion 12)
 
@@ -59,18 +59,26 @@
 - `src/game/StageLauncher.launchMode`, `src/scenes/ModeMenus.js` (`openModes`, `openChallenges`, `openDungeons5`, `openBossKitchen`, `openTower`).
 - Reklam: `monetization.config.js → testOnlyUnits` artık 5 yerleşim (PatrolDouble, QuickPatrol, DailyGiftDouble, DungeonEntry, BossEntry); hepsinin production ID'si Phase 06'da kullanıcıdan gelir. `GameAdsPlugin.java` bunlar için production'da null döner.
 
-## Phase 06 sınırı
+## Phase 06 mağaza / billing API'si
 
-Phase 06 (plan): onaylı hibrit mağaza, gerçek ürün ID/yerel fiyat, one-time/consumable, restore; 5 yeni gerçek rewarded ID
-(kullanıcı sağlar), eski 5 korunur; Yılbaşı Mutfağı ve mevcut sürüm birleştirme. Eksik ID/mağaza kurulumu varsa CONDITIONAL.
+- `src/data/v15/store_p06.json` — ürün kataloğu (ID, tür, grup, aday USD, içerik) ve Şef Gelişim Paketi ödülleri.
+- `src/systems/Store.js` — `visibleProducts`, `contentsOf`, `grantContents`, `handlePurchase`, `handleRestore`, `reconcile`, `growthState/claimGrowth`, `storeBadges`.
+- `src/platform/PurchaseService.js` (GameBilling köprüsü, mock için `getPlugin` enjekte edilebilir) + `src/platform/StoreFlow.js` (`buyProduct`, `syncPurchases`, `watchPurchases`).
+- `save.iap = {entitlements, tokens, growthClaimed}`; hak silme yok, token başına tek grant.
+- Android: `GameBillingPlugin.java` (Play Billing 8.0.0), `GameAdsPlugin.java` (5 production + 5 test-only yerleşim).
 
-Bağlantı noktaları:
-- 5 test-only yerleşimin `testOnlyUnits`'ten gerçek birime taşınması (ID'ler kullanıcıdan; asla uydurulmaz).
-- Gerçek ödüller yalnız doğrulanmış reklam callback'iyle (`Monetization.consumeAdReward`); fail/cancel/duplicate hak vermez.
+## Phase 07 sınırı
 
-Henüz yapılmadı: mağaza/IAP/yeni reklam ID'leri, etkinlik birleştirme (06), final denge ve görsel cila (07).
+Phase 07 (plan): merkezi ekonomi kalibrasyonu (paket miktarları dahil), 120 chapter / 180 challenge / 100 kule config doğrulaması,
+kayıt migration (her eski şema), offline zaman, mobil performans, TR/EN taşma, reklam/oyun regresyonu; Android versionCode
+mevcut yayımlanandan büyük (şu an 18 / 1.4.9), mevcut paket ve doğru imza; imza yoksa unsigned açıkça etiketlenir.
+
+Phase 06'dan devreden (kullanıcı aksiyonu):
+- Play Console'da `PHASE_06_REPORT.md` §2 ürünlerini açmak ve lisans test hesabıyla gerçek test satın alma.
+- 5 yeni AdMob ödüllü birim ID'si (`monetization.config.js → units` + `GameAdsPlugin.adUnit`).
+- Yılbaşı Mutfağı'nı açma kararı (`enabled`).
 
 Açık kalanlar:
-- Phase 02–05 ekranlarının manuel testi (mod girişleri, gerçek UTC gün geçişi, eski kayıtla kule/zindan geçişleri).
-- Gerçek cihaz: performans/kontrol hissi, güvenli alan, AdMob (yalnız test reklamı), satın alma.
-- Mod kart seçim sayıları ve ödül değerleri Phase 07 dengesinde (bkz. `PHASE_05_REPORT.md` §5).
+- Phase 02–06 ekranlarının manuel testi; gerçek cihazda performans, AdMob ve satın alma.
+- Sunucu tarafı satın alma doğrulaması / iade iptali yok (rapor §6).
+- Mod kart seçim sayıları, ödül ve paket miktarları Phase 07 dengesinde.

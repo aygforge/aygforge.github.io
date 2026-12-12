@@ -13,9 +13,10 @@ import { EQUIP, SLOT_LABEL, RARITY_LABEL, RARITY_COLOR, EFFECT_TEXT, ENHANCE_TEX
 import { isDungeonUnlocked, dungeonFullLeft } from '../systems/Progression.js';
 import { scaledDungeonReward, BOSS_KITCHEN, TOWER, utcWeek, bossKitchenPool, towerNextBlock } from '../systems/V1Modes.js';
 import { adService } from '../platform/AdService.js';
-import { consumeAdReward, applyPurchase, restorePurchases, hasEntitlement } from '../systems/Monetization.js';
+import { consumeAdReward } from '../systems/Monetization.js';
 import { setLanguage, getLanguage } from '../i18n.js';
 import { purchaseService } from '../platform/PurchaseService.js';
+import { syncPurchases, watchPurchases } from '../platform/StoreFlow.js';
 import { audio } from '../platform/AudioService.js';
 import { lifecycle } from '../platform/Lifecycle.js';
 import { text, panel, button, blocker, COLORS, pill, ribbon, closeButton, backdrop } from '../ui/widgets.js';
@@ -61,6 +62,17 @@ export class MenuScene extends Phaser.Scene {
     if (settlePendingEntry(app.save)) { // V1.5 Phase 05: same rule for a daily mode entry
       app.persist();
       app.notice = LM_EN ? 'The battle did not start; the entry was given back.' : 'Savaş başlatılamadı; giriş hakkı iade edildi.';
+    }
+    // V1.5 Phase 06: deliver purchases that finished while the game was closed / a pending payment that completed
+    // (granted once per token, then acknowledged / consumed). Web: no billing, nothing happens.
+    if (purchaseService.isAvailable()) {
+      const done = (r) => {
+        if (!r || !(r.granted?.length || r.restored?.length) || !this.sys?.isActive()) return;
+        this.refreshTips?.();
+        this.toast?.(LM_EN ? 'Your purchase was delivered.' : 'Satın alman teslim edildi.');
+      };
+      syncPurchases(app).then(done).catch(() => {});
+      watchPurchases(app, done);
     }
     if (syncEnergyCap(app.save) !== undefined) app.persist(); // V1.5 Phase 02: the rank capacity is always current on the menu
     this.refreshEnergy();
@@ -390,40 +402,7 @@ export class MenuScene extends Phaser.Scene {
     render();
   }
 
-  // ---------------- shop (future integration only) ----------------
-  // Superseded in V1.4.x by CosmeticShop.openShop (installed after this class; kept like in the VC18 bundle).
-  openShop() {
-    const { c, top } = this.openOverlay(t('menu.shop'), 700);
-    const live = purchaseService.isAvailable();
-    c.add(text(this, this.W / 2, top + 76, live ? (LM_EN ? "Purchases through Google Play." : 'Satın almalar Google Play üzerinden.') : (LM_EN ? `Shop only works in the Android (Google Play) version.
-Prices and purchases are hidden in this version.` : 'Mağaza yalnız Android (Google Play) sürümünde çalışır.\nBu sürümde fiyat ve satın alma gösterilmez.'), 15, COLORS.cream, { wrap: 440 }));
-    purchaseService.listProducts().then((list) => {
-      if (!this.overlay || this.overlay !== c) return;
-      list.forEach((p, i) => {
-        const y = top + 130 + i * 96;
-        const owned = hasEntitlement(app.save, p.id);
-        c.add(panel(this, 40, y, this.W - 80, 84, { fill: 0x3d3447, light: 0x51465d }));
-        c.add(text(this, 58, y + 24, p.name, 19, COLORS.cream, { ox: 0 }));
-        c.add(text(this, 58, y + 54, p.desc, 13, '#e9dcc4', { ox: 0, wrap: 300 }));
-        c.add(button(this, this.W - 110, y + 42, 130, 48, owned ? (LM_EN ? "OWNED" : 'SAHİPSİN') : live && p.available && p.price ? p.price : (LM_EN ? "OFF" : 'KAPALI'), async () => {
-          const r = applyPurchase(app.save, await purchaseService.purchase(p.id)); // one grant per purchase token
-          if (r.ok) {
-            app.persist();
-            this.refreshTips();
-            this.openShop();
-          } else this.toast((LM_EN ? "Purchase incomplete; nothing granted." : 'Satın alma tamamlanmadı; hiçbir şey verilmedi.'));
-        }, { size: 15, enabled: live && p.available && !owned }));
-      });
-      c.add(button(this, this.W / 2, top + 130 + list.length * 96 + 20, 300, 46, (LM_EN ? "RESTORE PURCHASES" : 'SATIN ALIMLARI GERİ YÜKLE'), async () => {
-        const res = await purchaseService.restore();
-        if (res.status !== 'ok') return this.toast((LM_EN ? "Restore is only available on Android." : 'Geri yükleme yalnız Android sürümünde.'));
-        const d = restorePurchases(app.save, res.owned); // refunded / revoked items drop out
-        app.persist();
-        this.toast((LM_EN ? `Restored: ${d.added.length} · Removed: ${d.removed.length}` : `Geri yüklendi: ${d.added.length} · kaldırılan: ${d.removed.length}`));
-      }, { size: 15, enabled: live }));
-    });
-  }
-
+  // ---------------- shop: CosmeticShop.openShop (V1.5 Phase 06 store) ----------------
 
   // ---------------- settings ----------------
   openSettings() {

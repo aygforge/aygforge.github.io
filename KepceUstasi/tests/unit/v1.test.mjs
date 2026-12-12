@@ -278,9 +278,9 @@ test('monetization: interstitial pacing, no reward without verified callback, ti
   assert.equal(applyPurchase(s, { productId: 'remove_ads', token: 'tok1', state: 'purchased' }).reason, 'duplicate');
   assert.equal(applyPurchase(s, { productId: 'tip_pack', token: 'tok2', state: 'pending' }).ok, false);
   assert.equal(interstitialDue(s, T0 + 3600000), false, 'remove_ads owned');
-  const d = restorePurchases(s, []); // refunded in the store
-  assert.deepEqual(d.removed, ['remove_ads']);
-  assert.equal(hasEntitlement(s, 'remove_ads'), false);
+  const d = restorePurchases(s, []); // V1.5 Phase 06: an empty / incomplete store list never removes the no-ads right
+  assert.deepEqual(d.removed, []);
+  assert.equal(hasEntitlement(s, 'remove_ads'), true);
   const c = new RunController({ chapterId: 'L1', perm: permStats(defaultSave()), seed: 2, runId: 'rv', autoAck: true });
   c.start();
   c.run.chef.hp = 0;

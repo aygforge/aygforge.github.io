@@ -1,5 +1,22 @@
 # CHANGELOG — Kepçe Ustası
 
+## V1.5 Phase 06 — monetizasyon ve etkinlik uyumu (geliştirme derlemesi, yayınlanmadı · CONDITIONAL)
+
+- **Gerçek Google Play Billing:** yerel Capacitor eklentisi `GameBilling` (Play Billing Library 8.0.0, yalnız uygulama içi
+  ürün). V1.4.9'daki satın alma kodu kurulu olmayan bir eklentiye bağlıydı ve hiç çalışmıyordu.
+- Kural: token başına tek grant → kaydet → acknowledge/consume. Bekleyen / iptal / başarısız ödeme hiçbir şey vermez;
+  uygulama kapalıyken tamamlanan satın alma sonraki açılışta bir kez teslim edilir. Fiyat yalnız Google Play'den gelir.
+- **Hibrit mağaza:** Paketler sekmesi (Teklifler, Bahşiş ×3, Enerji ×3, Malzeme, Kozmetik ×2, Sezon) ve Gelişim sekmesi.
+  Başlangıç Paketi (L2 sonrası), **Şef Gelişim Paketi** (12 bölüm ödülü, geriye dönük, finalde kozmetik), Reklamsız.
+  Bahşiş/malzeme paketleri ilerlemeye göre ölçeklenir. Ürün kimlikleri ve aday fiyatlar `PHASE_06_REPORT.md` §2.
+- Geri yükleme kalıcı hakları ve kozmetikleri geri getirir; artık hak silmez (eski reklamsız hakkı korunur).
+- Reklamlar: 5 mevcut production birimi aynen; 5 yeni ödüllü yerleşim gerçek ID verilmediği için test/demo birimde.
+- Yılbaşı Mutfağı: yapılandırma, tarih ve kayıtlar korundu, kullanıcı kararıyla kapalı; kar tanesi satılmaz;
+  Yılbaşı Paketi yalnız etkinlik aktifken görünür.
+- Kayıt şeması değişmedi (dataVersion 12; `iap.growthClaimed` eklendi). Yeni asset yok.
+- Kod: `src/data/v15/store_p06.json`, `src/systems/Store.js`, `src/platform/PurchaseService.js`, `src/platform/StoreFlow.js`,
+  `android/.../GameBillingPlugin.java`. Rapor: `PHASE_06_REPORT.md`.
+
 ## V1.5 Phase 05 — alternatif oyun modları (geliştirme derlemesi, yayınlanmadı)
 
 - **Modlar merkezi** (ana ekran MODLAR): Tarif Mücadeleleri, Zindanlar, Boss Mutfağı, Kazan Kulesi. Açılış: zindan L5, Boss Mutfağı

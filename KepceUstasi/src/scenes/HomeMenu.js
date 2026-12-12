@@ -6,6 +6,7 @@
 import Phaser from 'phaser';
 import { app } from '../game/AppState.js';
 import { modesUnlocked, modeRewardsReady } from '../systems/Modes.js';
+import { storeBadges } from '../systems/Store.js';
 import { LM_EN } from '../lang.js';
 import { ENEMIES } from '../data/content.js';
 import { findChapter, stageByLevel, LEVEL_COUNT } from '../data/stages.js';
@@ -225,7 +226,7 @@ export const HomeMenu = {
     const ev = this.eventInfo || {};
     const evIcon = ev.cfg && this.textures.exists(ev.cfg.visualTheme?.eventButton) ? ev.cfg.visualTheme.eventButton : 'ic_star';
     const nav = [
-      [t('menu.shop'), 'ic_shop', () => this.openShop(), false],
+      [t('menu.shop'), 'ic_shop', () => this.openShop(storeBadges(save) ? 'growth' : 'cosmetics'), storeBadges(save) > 0],
       [t('menu.equipment'), 'ic_gear', () => this.openEquipment(), false],
       [T('SAVAŞ', 'BATTLE'), 'ic_play', () => this.viewEpisode(episodeOf(cur), cur), false],
       [t('menu.upgrade'), 'ic_upgrade', () => this.openUpgrades(), msReady > 0],
