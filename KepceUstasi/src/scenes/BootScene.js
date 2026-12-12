@@ -122,6 +122,7 @@ export class BootScene extends Phaser.Scene {
     this.load.on('progress', (v) => (bar.width = 300 * v));
     queueEventManifests(this); // seasonal events: manifest-driven assets (Event Asset Registry)
     this.load.setPath('assets/');
+    this.load.atlas('pilot', 'ui/pilot.png', 'ui/pilot.json');
     for (const [k, f] of Object.entries(IMAGES)) this.load.image(k, f);
     for (const k of SFX) this.load.audio(k, `audio/${k}.wav`);
     this.load.audio('music', 'audio/music.wav');

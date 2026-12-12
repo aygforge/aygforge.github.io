@@ -1,9 +1,6 @@
-// V1.5 Phase 02 main menu (mixed into MenuScene): themed restaurant + BATTLE tab, chapter flags per episode,
-// recommended power, five-tab bottom navigation (Shop / Equipment / Battle / Upgrade / Events), rank & milestone
-// screen, 60 chapter rewards, energy screen and the episode completion celebration.
-// Only existing assets are used (restaurant background, chef + cosmetics, enemies, dishes, UI icons); the
-// episode facade (awning) and the flags are drawn with graphics.
+// V1.6 pilot lobby and shared navigation. Rank, reward, energy and celebration overlays retain V1.5 behaviour.
 import Phaser from 'phaser';
+import { paint, icon, type, plate, press, caption, shortcut, meter, arrowButton, navBar } from '../ui/pilot.js';
 import { app } from '../game/AppState.js';
 import { modesUnlocked, modeRewardsReady } from '../systems/Modes.js';
 import { storeBadges } from '../systems/Store.js';
@@ -14,12 +11,12 @@ import { currentLevel, stageState, isStageUnlocked, chefPower } from '../systems
 import { msToNextPoint, msToUtcReset, adRefillsLeft, applyAdRefill, ENERGY, energyCap, hasFreeAttempt } from '../systems/EnergyService.js';
 import { RANKS, rankOf, nextRank, mainTotal, MAIN_MAX, MAIN_IDS } from '../systems/MainUpgrades.js';
 import {
-  EPISODES, episodeOf, chapterInEpisode, episodeColor, chapterReward, chapterRewardState, claimChapterReward, isChapterRewardLevel,
+  EPISODES, episodeOf, episodeColor, chapterReward, chapterRewardState, claimChapterReward, isChapterRewardLevel,
   readyChapterRewards, readyMilestones, MILESTONE_REWARDS, milestoneState, claimMilestoneReward, pendingCelebrations, markCelebrated,
 } from '../systems/Rewards.js';
 import { COSMETICS } from '../events/Cosmetics.js';
 import { chefLayers } from '../events/Cosmetics.js';
-import { dailyBadges, jarUnlocked, giftUnlocked } from '../systems/Daily.js';
+import { dailyBadges, jarUnlocked, giftUnlocked, questsUnlocked } from '../systems/Daily.js';
 import { adService } from '../platform/AdService.js';
 import { consumeAdReward } from '../systems/Monetization.js';
 import { audio } from '../platform/AudioService.js';
@@ -55,7 +52,6 @@ export const HomeMenu = {
     if (this.homeC) {
       this.tweens.killTweensOf(this.homeTw || []);
       this.homeC.destroy(true);
-      this.homeMask?.destroy();
     }
     const { W, H } = this;
     const C = this.add.container(0, 0);
@@ -73,168 +69,258 @@ export const HomeMenu = {
     const sel = inEp ? stageByLevel(this.selLevel) : null;
     const shown = runCh || sel || stageByLevel((ep - 1) * 10 + 1);
     app.ui = { selLevel: this.selLevel, viewEp: this.viewEp };
-    const epColor = hex(episodeColor(ep));
 
-    // ---- rank chip (opens ranks & milestone rewards)
     const rank = rankOf(save);
-    const msReady = readyMilestones(save).length;
-    add(button(this, W / 2, 104, 300, 40, `${LM_EN ? rank.en : rank.tr} · ${mainTotal(save)}/${MAIN_MAX * MAIN_IDS.length}`, () => this.openRanks(), { skin: 'purple', size: 16, radius: 16, badge: msReady > 0 }));
+    const total = mainTotal(save),
+      max = MAIN_MAX * MAIN_IDS.length;
+    const rankBtn = add(press(this, 173, 93, 338, 64, () => this.openRanks()));
+    const row = rankBtn.faceGroup;
+    row.add(icon(this, -135, 0, 'toque', 50));
+    caption(rankBtn, type(this, -103, -10, LM_EN ? rank.en : rank.tr, 20, 156, { left: true }));
+    row.add(type(this, 129, -10, total + ' / ' + max, 16, 72, { right: true, color: paint.gold }));
+    row.add(meter(this, -103, 7, 232, 12, total / max));
+    row.add(icon(this, 147, 0, 'arrow', 21));
+    if (readyMilestones(save).length) row.add(badge(this, -115, -17));
+    add(this.add.rectangle(346, 94, 2, 45, paint.ink));
+    add(icon(this, 377, 92, 'fire', 42));
+    add(type(this, 456, 80, t('ui.chefPower'), 16, 116, { color: paint.dim }));
+    add(type(this, 456, 102, chefPower(save), 24, 125, { color: paint.gold }));
 
-    // ---- restaurant: shared scene + episode facade (awning colour, dish, theme tint)
-    const y0 = H - 214; // battle button centre
-    const flagsY = y0 - 140;
-    const cw = 500;
-    const cx = W / 2 - cw / 2;
-    const cy = 136;
-    const chH = Math.max(260, flagsY - 46 - cy);
-    add(panel(this, cx - 6, cy - 6, cw + 12, chH + 12, { fill: 0x2a223f, light: 0x3a3358, radius: 26 }));
-    const wall = add(this.add.rectangle(cx, cy, cw, chH, 0xc8693f).setOrigin(0));
-    const bg = add(this.add.image(W / 2, cy + chH - 70, 'restaurant_bg').setOrigin(0.5, 200 / 320).setScale(2.9));
-    if (shown.theme) {
-      bg.setTint(shown.theme);
-      const mul = (a, b, sh) => Math.round((((a >> sh) & 255) * ((b >> sh) & 255)) / 255) << sh;
-      wall.setFillStyle(mul(0xc8693f, shown.theme, 16) | mul(0xc8693f, shown.theme, 8) | mul(0xc8693f, shown.theme, 0));
-    }
-    const mask = this.make.graphics({ add: false });
-    mask.fillStyle(0xffffff);
-    mask.fillRoundedRect(cx, cy, cw, chH, 22);
-    this.homeMask = mask;
-    const gm = mask.createGeometryMask();
-    bg.setMask(gm);
-    wall.setMask(gm);
-    // awning (episode colour) with a scalloped edge
-    const aw = add(this.add.graphics());
-    const stripes = 10;
-    const sw = cw / stripes;
-    for (let i = 0; i < stripes; i++) {
-      aw.fillStyle(i % 2 ? 0xfff3e0 : epColor, 1);
-      aw.fillRect(cx + i * sw, cy, sw, 34);
-      aw.fillCircle(cx + i * sw + sw / 2, cy + 34, sw / 2);
-    }
-    aw.setMask(gm);
-    const sign = add(this.add.graphics());
-    sign.fillStyle(COLORS.panelEdge, 0.85);
-    sign.fillRoundedRect(W / 2 - 190, cy + 54, 380, 40, 20);
-    add(text(this, W / 2, cy + 74, `${T('BÖLÜM', 'EPISODE')} ${ep} · ${chapterName(stageByLevel((ep - 1) * 10 + 1))}`, 20, '#ffffff', { strokeThickness: 4 }));
-    const floorY = cy + chH - 50;
-    const chef = add(this.add.image(cx + 110, floorY, 'chef').setOrigin(0.5, 1).setScale(5.5));
-    const layers = chefLayers(save, this, chef); // wardrobe cosmetics on the chef (visual only)
-    layers.forEach((l) => C.add(l));
+    // Stage artwork stretches behind the actors. Sprite proportions and cosmetic anchors stay intact.
+    const floor = H - 526;
+    const room = add(
+      this.add
+        .image(0, 166, 'pilot', H < 1070 ? 'smallRoom' : 'restaurant')
+        .setOrigin(0)
+        .setDisplaySize(W, floor - 160),
+    );
+    if (shown.theme) room.setTint(shown.theme);
+    add(this.add.image(0, floor, 'pilot', 'wood').setOrigin(0).setDisplaySize(W, 60));
+    const shadow = (x, y, w) => add(this.add.ellipse(x, y, w, 11, 0x4f2132, 0.52));
+    const chefScale = H < 1030 ? 5 : H < 1140 ? 6 : 7;
+    const chefX = 118;
+    shadow(chefX - 3 * chefScale, floor, chefScale * 16);
+    const chef = add(this.add.image(chefX, floor, 'chef').setOrigin(0.5, 1).setScale(chefScale));
+    const layers = chefLayers(save, this, chef);
+    layers.forEach(add);
     this.baseChef = chef;
     this.baseChefLayers = layers;
     const foe = ENEMIES[shown.boss];
-    const foeImg = foe ? add(this.add.image(cx + cw - 100, floorY, foe.sprite || shown.boss).setOrigin(0.5, 1).setScale(foe.boss && !foe.elite ? 4 : 4.8)) : null;
-    if (foe?.tint) foeImg.setTint(foe.tint);
-    add(this.add.image(W / 2 + 10, floorY + 4, shown.dish || 'dish_menemen').setOrigin(0.5, 1).setScale(2.6));
-    if (!save.settings.lowMotion) {
-      this.homeTw.push(chef, ...layers);
-      this.tweens.add({ targets: [chef, ...layers], y: '-=4', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      if (foeImg) {
-        this.homeTw.push(foeImg);
-        this.tweens.add({ targets: foeImg, y: foeImg.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      }
+    const foeKey = foe?.sprite || shown.boss;
+    const foeImg = foe && this.textures.exists(foeKey) ? this.add.image(421, floor, foeKey).setOrigin(0.5, 1) : null;
+    if (foeImg) {
+      const zoom = Math.max(1, Math.min(8, Math.floor(Math.min(164 / foeImg.width, (floor - 256) / foeImg.height))));
+      foeImg.setScale(zoom);
+      if (foe.tint) foeImg.setTint(foe.tint);
+      shadow(421, floor, foeImg.displayWidth * 0.85);
+      add(foeImg);
     }
-    const tagTxt = shown.stageType === 'chapter_boss' ? 'BOSS' : shown.stageType === 'mini_boss' ? 'MINI BOSS' : /dual|triple/.test(shown.stageType || '') ? T('ELİT FİNAL', 'ELITE FINAL') : null;
-    if (tagTxt) {
-      const tag = add(this.add.graphics());
-      tag.fillStyle(0xf2525a, 1);
-      tag.fillRoundedRect(cx + cw - 132, cy + 104, 120, 30, 15);
-      add(text(this, cx + cw - 72, cy + 119, tagTxt, 15, '#ffffff', { strokeThickness: 3 }));
+    const dish = add(this.add.image(271, floor + 9, shown.dish || 'dish_menemen').setOrigin(0.5, 1));
+    dish.setScale(Math.min(3.6, 117 / dish.width));
+    const breathe = (targets, delta, duration) => {
+      if (save.settings.lowMotion) return;
+      this.homeTw.push(...targets);
+      this.tweens.add({ targets, y: '-=' + delta, duration, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    };
+    breathe([chef, ...layers], 4, 900);
+    if (foeImg) breathe([foeImg], 6, 700);
+    for (let i = 0; i < 3; i++) {
+      const puff = add(
+        this.add
+          .image(253 + i * 19, floor - dish.displayHeight + 1 - (i % 2) * 10, 'pilot', 'steam')
+          .setScale(2)
+          .setAlpha(0.7),
+      );
+      breathe([puff], 5, 620 + i * 135);
     }
-    if (foe) add(text(this, W / 2, cy + chH - 20, `${T('Final', 'Final')}: ${shown.finalName || foe.name}`, 16, '#ffffff', { strokeThickness: 4 }));
+    // The episode controls never share hit areas with the ten stage nodes.
+    add(this.add.rectangle(W / 2, 147, W, 44, 0x502635));
+    for (let i = 0; i < 9; i++) {
+      add(
+        this.add
+          .image(i * 60, 129, 'pilot', i % 2 ? 'cream' : 'stripe' + ep)
+          .setOrigin(0)
+          .setScale(3),
+      );
+    }
+    const signY = 201;
+    for (const x of [151, 389]) {
+      add(this.add.rectangle(x, 154, 9, 50, 0x512330));
+      add(this.add.rectangle(x - 1, 154, 3, 48, 0xe39750));
+    }
+    add(plate(this, 270, signY, 340, 83, paint.timber, { r: 12, depth: 6 }));
+    add(plate(this, 270, signY - 2, 324, 67, [0x462739, 0x633038, 0x2e1f31], { depth: 0, edge: 2, r: 8 }));
+    add(type(this, 270, signY - 19, T('BÖLÜM ', 'EPISODE ') + ep, 17, 190, { color: paint.gold }));
+    add(type(this, 270, signY + 8, chapterName(stageByLevel((ep - 1) * 10 + 1)), 28, 296));
+    for (const x of [123, 417]) add(this.add.rectangle(x, signY - 3, 5, 5, 0xf4be69));
+    add(arrowButton(this, 48, signY, false, () => this.viewEpisode(ep - 1), ep > 1));
+    add(arrowButton(this, W - 48, signY, true, () => this.viewEpisode(ep + 1), ep < EPISODES));
+    if (foe) {
+      const tag =
+        shown.stageType === 'chapter_boss'
+          ? 'BOSS'
+          : shown.stageType === 'mini_boss'
+            ? 'MINI BOSS'
+            : /dual|triple/.test(shown.stageType || '')
+              ? T('ELİT FİNAL', 'ELITE FINAL')
+              : T('Final', 'Final');
+      const label = type(this, 270, floor + 31, tag + '  ·  ' + (shown.finalName || foe.name), 18, 445, { outline: 3 });
+      add(
+        plate(this, 270, floor + 31, Math.round(label.displayWidth) + 46, 39, [0x673138, 0x462336, 0x914638], {
+          depth: 2,
+          edge: 2,
+          r: 7,
+        }),
+      );
+      add(label);
+    }
 
-    // ---- chapter flags of the viewed episode (◀ ▶ = previous / next episode)
-    add(button(this, 24, flagsY, 40, 54, '◀', () => this.viewEpisode(ep - 1), { size: 20, radius: 12, enabled: ep > 1 }));
-    add(button(this, W - 24, flagsY, 40, 54, '▶', () => this.viewEpisode(ep + 1), { size: 20, radius: 12, enabled: ep < EPISODES }));
-    const step = (W - 104) / 9;
+    const track = H - 422;
+    add(this.add.rectangle(270, track, 540, 88, paint.night));
+    const step = 52;
+    add(this.add.rectangle(270, track, step * 9, 7, paint.ink));
     for (let k = 0; k < 10; k++) {
       const lvl = (ep - 1) * 10 + k + 1;
       if (lvl > LEVEL_COUNT) break;
-      const x = 52 + k * step;
-      const st = stageState(save, lvl);
-      const open = isStageUnlocked(save, lvl);
+      const st = stageState(save, lvl),
+        open = isStageUnlocked(save, lvl);
       const isSel = lvl === this.selLevel && inEp;
-      const g = add(this.add.graphics());
-      const top = flagsY - 26 - (isSel ? 6 : 0);
-      g.fillStyle(0x3b2a1a, 1);
-      g.fillRect(x - 15, top, 4, 54);
-      const col = !open ? 0x5a5068 : st.cleared ? 0x4fb84f : epColor;
-      if (isSel) {
-        g.fillStyle(0xffffff, 1);
-        g.fillRoundedRect(x - 14, top - 3, 36, 32, 6);
-      }
-      g.fillStyle(col, 1);
-      g.fillRoundedRect(x - 11, top, 30, 26, 5);
-      g.fillTriangle(x + 19, top, x + 19, top + 26, x + 27, top + 13);
-      add(text(this, x + 6, top + 13, String(k + 1), 15, open ? '#ffffff' : '#a99fb8', { strokeThickness: 3 }));
-      if (st.cleared) add(text(this, x + 2, flagsY + 20, '★'.repeat(st.stars || 0) || '✓', 10, COLORS.gold, { strokeThickness: 2 }));
-      else if (!open) add(text(this, x + 2, flagsY + 20, '—', 10, '#8d84a0'));
+      const x = 36 + k * step;
+      const node = add(
+        press(
+          this,
+          x,
+          track,
+          step - 1,
+          86,
+          () => {
+            if (!open) return this.toast(T('Bir önceki seviyeyi tamamla.', 'Complete the previous level first.'));
+            if (lvl === this.selLevel) return;
+            audio.play('click');
+            this.selLevel = lvl;
+            this.rebuildHome();
+          },
+          { travel: 2 },
+        ),
+      );
+      const b = node.faceGroup;
+      b.add(
+        plate(
+          this,
+          0,
+          0,
+          isSel ? 50 : 44,
+          isSel ? 48 : 42,
+          isSel ? paint.honey : st.cleared ? paint.green : open ? paint.panel : paint.quiet,
+          { depth: 3, edge: 2, r: 8, rim: isSel ? 0xffecae : paint.ink },
+        ),
+      );
+      b.add(type(this, 0, -1, k + 1, 22, 38, { color: isSel ? paint.tea : open ? paint.ivory : '#c2b9d3' }));
       if (isChapterRewardLevel(lvl)) {
-        const rs = chapterRewardState(save, lvl);
-        add(this.add.image(x + 12, top - 10, 'coin').setScale(1.1).setAlpha(rs === 'claimed' ? 0.35 : 1));
-        if (rs === 'ready') add(badge(this, x + 24, top - 12));
+        const state = chapterRewardState(save, lvl);
+        b.add(icon(this, 0, -25, 'coin', 19).setAlpha(state === 'claimed' ? 0.38 : 1));
+        if (state === 'ready') b.add(badge(this, 15, -29));
       }
-      const hit = add(this.add.zone(x + 4, flagsY, step - 2, 74).setInteractive());
-      hit.on('pointerup', () => {
-        if (!open) return this.toast(T(`Chapter ${k + 1} kilitli: önce önceki chapter'ı geç.`, `Chapter ${k + 1} is locked: clear the previous chapter first.`));
-        audio.play('click');
-        this.selLevel = lvl;
-        this.rebuildHome();
-      });
+      if (st.cleared) {
+        for (let a = 0; a < 3; a++) b.add(icon(this, a * 14 - 14, 28, 'star', 16).setAlpha(a < (st.stars || 0) ? 1 : 0.26));
+      } else if (!open) b.add(icon(this, 0, 24, 'lock', 17).setTint(0xb4a5cb).setAlpha(0.85));
+      else if (isSel) add(this.add.triangle(x, track + 30, 0, 10, 9, 1, 18, 10, 0xffda72));
     }
+    const db = dailyBadges(save, Date.now());
+    const actions = [
+      [T('HEDİYE', 'GIFT'), 'gift', () => this.openDailyGift(), !giftUnlocked(save), db.gift],
+      [T('ÖDÜLLER', 'REWARDS'), 'chest', () => this.openChapterRewards(), false, readyChapterRewards(save).length > 0],
+      [
+        t('menu.quests'),
+        'quests',
+        () => this.openQuests(),
+        !questsUnlocked(save) && db.achievements === 0,
+        db.quests + db.achievements > 0,
+      ],
+      [T('KUMBARA', 'TIP JAR'), 'jar', () => this.openTipJar(), !jarUnlocked(save), db.jar],
+      [T('MODLAR', 'MODES'), 'modes', () => this.openModes(), !modesUnlocked(save), modeRewardsReady(save) > 0],
+      [T('GARDIROP', 'WARDROBE'), 'wardrobe', () => this.openWardrobe(), false, false],
+    ];
+    actions.forEach(([label, art, go, locked, dot], i) => {
+      add(shortcut(this, i < 3 ? 60 : W - 60, H - 330 + (i % 3) * 81, 100, 80, label, art, go, { locked, dot, skin: paint.panel }));
+    });
 
-    // ---- battle panel: chapter, recommended power, start button + energy cost
-    if (run) {
-      const wave = run.run.wave > (runCh.waves?.length ?? 6) ? 'Final' : T(`Dalga ${run.run.wave}`, `Wave ${run.run.wave}`);
-      add(text(this, W / 2, y0 - 72, runCh.isStage ? `L${runCh.level} · ${runCh.name}` : runCh.name, 18, COLORS.cream, { strokeThickness: 4 }));
-      add(button(this, W / 2, y0, 260, 92, t('menu.continue'), () => this.startRun({ snapshot: run }), { size: 32, skin: 'green' }));
-      add(text(this, W / 2, y0 + 66, T(`${wave} başı · enerji düşmez`, `${wave} · no energy cost`), 14, '#ffffff'));
+    const title = (tag, name, sub, color = paint.dim) => {
+      for (const x of [163, 377]) add(this.add.rectangle(x, H - 338, 55, 3, 0x695479));
+      add(type(this, 270, H - 338, tag, 17, 148, { color: paint.gold }));
+      add(type(this, 270, H - 306, name, 28, 300, { outline: 3 }));
+      add(type(this, 270, H - 273, sub, 18, 295, { color }));
+    };
+    const action = (label, go, skin, price, bolt) => {
+      const btn = add(press(this, 270, H - 201, 292, 110, go));
+      const b = btn.faceGroup;
+      b.add(plate(this, 0, 0, 292, 105, skin, { r: 15, depth: 9, edge: 4 }));
+      caption(btn, type(this, 0, -20, label, 37, 261, { outline: 5 }));
+      const t2 = type(this, bolt ? 11 : 0, 20, price, 17, 239, { color: '#fff7db', outline: 3 });
+      if (bolt) b.add(icon(this, -t2.displayWidth / 2 - 5, 20, 'energy', 25));
+      b.add(t2);
+    };
+    if (run && runCh) {
+      const wave = run.run.wave > (runCh.waves?.length ?? 6) ? 'Final' : T('Dalga ', 'Wave ') + run.run.wave;
+      title(T('YARIM KALDI', 'IN PROGRESS'), runCh.name, (runCh.isStage ? 'L' + runCh.level + '  ·  ' : '') + wave);
+      action(t('menu.continue'), () => this.startRun({ snapshot: run }), paint.green, T('Enerji harcanmaz', 'No energy cost'), false);
     } else if (sel) {
-      const sg = chefPower(save);
       const rec = sel.recommendedChefPower;
-      add(text(this, W / 2, y0 - 88, `Chapter ${chapterInEpisode(sel.level)} · ${sel.name}`, 19, COLORS.cream, { strokeThickness: 4 }));
-      add(text(this, W / 2, y0 - 62, `${t('ui.chefPower')} ${sg} · ${t('ui.recommended')} ${rec}`, 15, sg >= rec ? '#8be07a' : '#ffb35a', { strokeThickness: 3 }));
-      add(button(this, W / 2, y0, 260, 92, T('SAVAŞ!', 'BATTLE!'), () => this.playLevel(sel.level), { size: 38, skin: 'red' }));
-      const cost = add(this.add.graphics());
-      cost.fillStyle(COLORS.panelEdge, 0.85);
-      cost.fillRoundedRect(W / 2 - 70, y0 + 52, 140, 30, 15);
       const free = hasFreeAttempt(save.energy, sel.level);
-      add(this.add.image(W / 2 - 46, y0 + 67, 'ic_energy').setScale(1.6));
-      add(text(this, W / 2 + 10, y0 + 67, free ? T('ÜCRETSİZ', 'FREE') : `${sel.energyCost}${stageState(save, sel.level).cleared ? T(' · tekrar', ' · replay') : ''}`, 15, free ? '#8be07a' : '#9ef0ff', { strokeThickness: 3 }));
+      const replay = stageState(save, sel.level).cleared;
+      title(
+        T('SEVİYE ', 'LEVEL ') + sel.level,
+        sel.name,
+        T('Önerilen güç  ', 'Recommended power  ') + rec,
+        chefPower(save) >= rec ? '#ade89a' : '#ffb879',
+      );
+      action(
+        T('SAVAŞ!', 'BATTLE!'),
+        () => this.playLevel(sel.level),
+        paint.red,
+        free ? T('ÜCRETSİZ', 'FREE') : sel.energyCost + T(' enerji', ' energy') + (replay ? T('  ·  Tekrar', '  ·  Replay') : ''),
+        true,
+      );
     } else {
       const need = (ep - 1) * 10;
-      add(text(this, W / 2, y0 - 20, T(`Bu bölüm kilitli.\nAçmak için L${need}'u geç.`, `This episode is locked.\nClear L${need} to open it.`), 18, '#ffb35a', { strokeThickness: 4 }));
-      add(button(this, W / 2, y0 + 50, 220, 50, T('GÜNCEL CHAPTER', 'CURRENT CHAPTER'), () => this.viewEpisode(episodeOf(cur), cur), { size: 16 }));
+      title(
+        T('KİLİTLİ', 'LOCKED'),
+        T('Bölüm ', 'Episode ') + ep,
+        T('Önce ' + need + '. seviyeyi bitir', 'Clear level ' + need + ' first'),
+      );
+      action(T('GERİ DÖN', 'GO BACK'), () => this.viewEpisode(episodeOf(cur), cur), paint.green, T('Seviye ', 'Level ') + cur, false);
     }
+    this.pilotNavigation(C, 2);
+  },
 
-    // ---- quick access (only working features; badges only for something really claimable)
-    // V1.5 Phase 03: three per column — gift / rewards / quests on the left, tip jar / modes / wardrobe on the right
-    const side = { iconScale: 2.3, size: 10, radius: 14 };
-    const chReady = readyChapterRewards(save).length;
-    const db = dailyBadges(save, Date.now());
-    const qy = [y0 - 70, y0 - 6, y0 + 58];
-    const qw = 68;
-    const qh = 56;
-    add(button(this, 46, qy[0], qw, qh, T('HEDİYE', 'GIFT'), () => this.openDailyGift(), { ...side, skin: giftUnlocked(save) ? 'orange' : 'grey', icon: 'ic_star', badge: db.gift }));
-    add(button(this, 46, qy[1], qw, qh, T('ÖDÜLLER', 'REWARDS'), () => this.openChapterRewards(), { ...side, skin: 'yellow', icon: 'coin', iconScale: 2.6, badge: chReady > 0 }));
-    add(button(this, 46, qy[2], qw, qh, t('menu.quests'), () => this.openQuests(), { ...side, skin: 'green', icon: 'ic_quests', badge: db.quests + db.achievements > 0 }));
-    add(button(this, W - 46, qy[0], qw, qh, T('KUMBARA', 'TIP JAR'), () => this.openTipJar(), { ...side, skin: jarUnlocked(save) ? 'orange' : 'grey', icon: 'pot', iconScale: 0.22, badge: db.jar }));
-    add(button(this, W - 46, qy[1], qw, qh, T('MODLAR', 'MODES'), () => this.openModes(), { ...side, skin: modesUnlocked(save) ? 'purple' : 'grey', icon: 'ic_tower', badge: modeRewardsReady(save) > 0 }));
-    add(button(this, W - 46, qy[2], qw, qh, T('GARDIROP', 'WARDROBE'), () => this.openWardrobe(), { ...side, skin: 'blue', icon: 'regular_wardrobe' }));
-
-    // ---- bottom navigation: Shop / Equipment / BATTLE / Upgrade / Events (no navigation inside battles)
-    const ev = this.eventInfo || {};
-    const evIcon = ev.cfg && this.textures.exists(ev.cfg.visualTheme?.eventButton) ? ev.cfg.visualTheme.eventButton : 'ic_star';
-    const nav = [
-      [t('menu.shop'), 'ic_shop', () => this.openShop(storeBadges(save) ? 'growth' : 'cosmetics'), storeBadges(save) > 0],
-      [t('menu.equipment'), 'ic_gear', () => this.openEquipment(), false],
-      [T('SAVAŞ', 'BATTLE'), 'ic_play', () => this.viewEpisode(episodeOf(cur), cur), false],
-      [t('menu.upgrade'), 'ic_upgrade', () => this.openUpgrades(), msReady > 0],
-      [T('ETKİNLİK', 'EVENTS'), evIcon, () => this.openEventsTab(), !!ev.dot],
-    ];
-    const tw = 96;
-    const gap = (W - 16 - 5 * tw) / 4;
-    nav.forEach(([label, icon, go, dot], i) => add(button(this, 8 + tw / 2 + i * (tw + gap), H - 74, tw, i === 2 ? 98 : 92, label, go, { skin: i === 2 ? 'yellow' : 'blue', icon, iconScale: 3.2, size: 15, radius: 18, badge: dot })));
+  pilotNavigation(parent, index) {
+    const save = app.save,
+      ev = this.eventInfo || {};
+    const eventArt = ev.cfg?.visualTheme?.eventButton;
+    const ready = storeBadges(save) > 0;
+    const goHome = () => {
+      if (this.overlay) this.closeOverlay();
+      else this.viewEpisode(episodeOf(currentLevel(save)), currentLevel(save));
+    };
+    navBar(this, parent, index, [
+      [t('menu.shop'), 'shop', () => this.openShop(ready ? 'growth' : 'cosmetics'), ready],
+      [
+        t('menu.equipment'),
+        'apron',
+        () => {
+          if (index !== 1) this.openEquipment();
+        },
+      ],
+      [T('SAVAŞ', 'BATTLE'), 'battle', goHome],
+      [t('menu.upgrade'), 'upgrade', () => this.openUpgrades(), readyMilestones(save).length > 0],
+      [
+        T('ETKİNLİK', 'EVENTS'),
+        'event',
+        () => this.openEventsTab(),
+        !!ev.dot,
+        eventArt && this.textures.exists(eventArt) ? eventArt : null,
+      ],
+    ]);
   },
 
   viewEpisode(ep, level = null) {

@@ -8,10 +8,11 @@ import { chefPower, currentLevel } from '../systems/Progression.js';
 import { stageByLevel } from '../data/stages.js';
 import {
   EQUIP, SLOT_LABEL, RARITY_LABEL, RARITY_COLOR, EFFECT_TEXT, ENHANCE_TEXT, MASTERY_TEXT, MASTERY, MASTERY_STEPS, ENHANCE_MAX,
-  craftInfo, craft, enhanceInfo, enhance, bagItems,
+  craftInfo, craft, enhanceInfo, enhance, panLevelCut, bagItems,
 } from '../systems/Equipment.js';
 import { audio } from '../platform/AudioService.js';
-import { text, panel, button, COLORS } from '../ui/widgets.js';
+import { paint, type, plate, icon, press, arrowButton, counter, caption, meter, shortcut } from '../ui/pilot.js';
+import { text, panel, button, blocker, COLORS } from '../ui/widgets.js';
 import { BRANCHES, bookEntries, bookProgress, rarityName, hex, ROMAN } from './SkillTreeUI.js';
 import { RARITY } from '../data/content.js';
 
@@ -19,54 +20,234 @@ const T = (tr, en) => (LM_EN ? en : tr);
 
 export const SkillMenus = {
   // ------------------------------------------------------------------------------------------ equipment
-  openEquipment() {
-    const { c, top } = this.openOverlay(t('menu.equipment'), 880);
-    const W = this.W;
-    const sg = chefPower(app.save);
-    const cur = currentLevel(app.save);
-    c.add(text(this, W / 2, top + 62, (LM_EN ? `${t('ui.chefPower')} ${sg} · L${cur} ${t('ui.recommended')} ${stageByLevel(cur).recommendedChefPower} · Power is advisory` : `${t('ui.chefPower')} ${sg} · L${cur} ${t('ui.recommended')} ${stageByLevel(cur).recommendedChefPower} · SG yalnız öneridir`), 14, '#9ef0ff'));
-    c.add(text(this, W / 2, top + 86, `${t('ui.parts')} ${app.save.currencyParts} · ${t('ui.tips')} ${app.save.tips} · ${t('ui.seals')} ${app.save.bossSeals || 0} · ${T('başarı %100', '100% success')}`, 14, '#d8c9b0'));
-    const reopen = (msg) => {
-      app.persist(); // atomic: cost + upgrade in one write
-      audio.play('coin');
-      this.refreshTips?.();
-      this.openEquipment();
-      if (msg) this.toast(msg);
-    };
-    EQUIP.slots.forEach((slot, i) => {
-      const y = top + 106 + i * 160;
-      const info = craftInfo(app.save, slot);
-      const en = enhanceInfo(app.save, slot);
-      c.add(panel(this, 30, y, W - 60, 152, { fill: 0x3d3447, light: 0x51465d }));
-      c.add(text(this, 46, y + 18, `${SLOT_LABEL[slot]} · ${RARITY_LABEL[info.cur]} · ${T('Sv', 'Lv')} ${en.level}/${ENHANCE_MAX}`, 18, RARITY_COLOR[info.cur], { ox: 0 }));
-      c.add(text(this, 46, y + 42, EFFECT_TEXT[slot][info.cur], 12, '#e9dcc4', { ox: 0, wrap: 300, align: 'left' }));
-      c.add(text(this, 46, y + 62, ENHANCE_TEXT[slot](en.level), 12, '#b7a9c4', { ox: 0, wrap: 300, align: 'left' }));
-      // mastery pips 5/10/15/20 + current effect / next step
-      MASTERY_STEPS.forEach((step, k) => {
-        const g = this.add.graphics();
-        g.fillStyle(en.level >= step ? 0xffd84a : 0x5a4f66, 1);
-        g.fillCircle(52 + k * 18, y + 84, 6);
-        c.add(g);
-      });
-      const m = MASTERY[slot][en.tier];
-      const mt = m ? `${en.tier}/4 ${MASTERY_TEXT[slot](m)}` : T(`Sv 5: ${MASTERY_TEXT[slot](MASTERY[slot][1])}`, `Lv 5: ${MASTERY_TEXT[slot](MASTERY[slot][1])}`);
-      c.add(text(this, 128, y + 84, mt, 11, m ? COLORS.gold : '#9a92a6', { ox: 0, wrap: 230, align: 'left' }));
-      if (info.next) {
-        c.add(text(this, 46, y + 118, `→ ${RARITY_LABEL[info.next]}: ${EFFECT_TEXT[slot][info.next]} · ${T('seviye korunur', 'level kept')}`, 11, '#b7a9c4', { ox: 0, oy: 0, wrap: 310, align: 'left' }));
-        const label = info.unlocked ? `${info.cost.parts}P${info.cost.seals ? `+${info.cost.seals}M` : ''}+${info.cost.tips}` : `L${info.gateLevel}`;
-        c.add(button(this, W - 104, y + 36, 136, 46, `${t('ui.craft')} ${label}`, () => {
-          if (craft(app.save, slot).ok) reopen();
-        }, { size: 12, enabled: info.unlocked && info.affordable, skin: 'green' }));
-      } else c.add(text(this, W - 104, y + 36, (LM_EN ? "MAX" : 'MAKS'), 16, COLORS.gold));
-      c.add(button(this, W - 104, y + 104, 136, 44, en.max ? `${T('MAKS', 'MAX')} ${ENHANCE_MAX}` : `${t('ui.enhance')} ${en.cost.tips}+${en.cost.parts}P`, () => {
-        const r = enhance(app.save, slot);
-        if (r.ok) reopen(r.mastery ? T(`${SLOT_LABEL[slot]} ustalığı ${r.mastery}. kademe!`, `${SLOT_LABEL[slot]} mastery tier ${r.mastery}!`) : null);
-      }, { size: 12, enabled: !en.max && en.affordable }));
+  openEquipment(selected = this.gearSlot, afterPurchase = false) {
+    const s = this,
+      save = app.save;
+    const { W, H } = s;
+    // Switching items refreshes only the rack and recipe slip, without recreating navigation,
+    // resource counters or the restaurant. A purchase also refreshes power and balances.
+    const switching = !!s.overlay?.gear;
+    if (!switching) {
+      s.closeOverlay();
+      if (!afterPurchase) audio.play('click');
+    }
+    const page = switching ? s.overlay : s.add.container(0, 0).setDepth(100);
+    s.overlay = page;
+    let c = page;
+    const add = (o) => (c.add(o), o);
+    const slot = EQUIP.slots.includes(selected) ? selected : EQUIP.slots.find((k) => !enhanceInfo(save, k).max) || EQUIP.slots[0];
+    s.gearSlot = slot;
+    const info = craftInfo(save, slot),
+      en = enhanceInfo(save, slot);
+    const cur = currentLevel(save);
+    const lv = T('Sv. ', 'Lv. ');
+    const extra = H - 960;
+    const y = (base, ratio) => Math.round(base + ratio * extra);
+    const accent = (r) => parseInt(RARITY_COLOR[r].slice(1), 16);
+    const label = (x, pos, str, size, w, opts) => add(type(s, x, pos, str, size, w, opts));
+    if (!switching) {
+      add(blocker(s, 1).setFillStyle(paint.night));
+      add(s.add.image(0, 0, 'pilot', 'wood').setOrigin(0).setDisplaySize(W, 75));
+      add(arrowButton(s, 43, 37, false, () => s.closeOverlay()));
+      add(plate(s, 270, 37, 274, 61, paint.dark, { depth: 4, r: 9 }));
+      label(270, 35, t('menu.equipment'), 29, 234, { outline: 3 });
+      for (const x of [148, 392]) add(s.add.rectangle(x, 35, 5, 5, 0xffbf61));
+      add(icon(s, 440, 35, 'fire', 36));
+      label(488, 37, chefPower(save), 22, 63, { color: paint.gold, outline: 3 });
+
+      const cy = y(107, 0.045);
+      add(counter(s, 104, cy, 174, 'coin', save.tips));
+      add(counter(s, 284, cy, 164, 'parts', save.currencyParts));
+      add(counter(s, 455, cy, 156, 'seal', save.bossSeals || 0));
+      page.gear = add(s.add.container(0, 0));
+    } else page.gear.removeAll(true);
+    c = page.gear;
+    const rackY = y(211, 0.155),
+      tileH = y(134, 0.15);
+    add(
+      s.add
+        .image(0, Math.round(rackY + tileH / 2 - 8), 'pilot', 'wood')
+        .setOrigin(0)
+        .setDisplaySize(W, 24),
+    );
+    EQUIP.slots.forEach((k, i) => {
+      const selected = k === slot,
+        x = 78 + 128 * i;
+      const item = craftInfo(save, k),
+        level = enhanceInfo(save, k);
+      const tab = add(
+        press(s, x, rackY, 124, tileH, () => {
+          if (k === slot) return;
+          audio.play('click');
+          s.openEquipment(k);
+        }),
+      );
+      const b = tab.faceGroup;
+      const rim = selected ? 0xffd574 : item.cur === 'common' ? 0x655878 : accent(item.cur);
+      b.add(
+        plate(s, 0, 0, 118, tileH, selected ? [0x634562, 0x43293e, 0x875965] : paint.quiet, {
+          depth: 5,
+          rim,
+          r: 10,
+          edge: selected ? 4 : 2,
+        }),
+      );
+      const itemArt = icon(s, 0, -1, k, y(66, 0.1));
+      b.add(itemArt);
+      if (selected && !save.settings.lowMotion) {
+        itemArt.y = 3;
+        s.tweens.add({ targets: itemArt, y: -1, duration: 145, ease: 'Quad.out' });
+        itemArt.once('destroy', () => s.tweens.killTweensOf(itemArt));
+      }
+      b.add(type(s, 0, 23 - tileH / 2, SLOT_LABEL[k], 17, 103, { color: selected ? paint.gold : paint.ivory }));
+      caption(tab, type(s, 0, tileH / 2 - 23, lv + level.level, 16, 106, { color: RARITY_COLOR[item.cur] }));
+      if (selected) b.add(s.add.triangle(0, tileH / 2 + 5, 0, 0, 24, 0, 12, 11, 0xffd574));
     });
-    const by = top + 106 + 4 * 160 + 26;
-    c.add(button(this, W / 2 - 130, by, 240, 46, T('MALZEME ÇANTASI', 'MATERIAL BAG'), () => this.openBag(), { size: 15, skin: 'blue' }));
-    c.add(button(this, W / 2 + 130, by, 240, 46, T('TARİF DEFTERİ', 'RECIPE BOOK'), () => this.openRecipeBook('savas'), { size: 15, skin: 'orange' }));
-    c.add(button(this, W / 2, by + 56, 260, 42, LM_EN ? 'WARDROBE (cosmetics)' : 'GARDIROP (kozmetik)', () => this.openWardrobe(), { size: 14, skin: 'purple' }));
+
+    // A recipe slip shows one slot in full. Values come from the original gameplay formatters.
+    const sheetY = y(299, 0.25),
+      sheetH = y(236, 0.265);
+    const rel = (a) => sheetY + Math.round((sheetH * a) / 236);
+    const dark = { color: paint.tea },
+      sub = { color: '#794535' };
+    add(plate(s, 270, sheetY + sheetH / 2, 510, sheetH, paint.paper, { r: 12, depth: 6, edge: 3 }));
+    label(40, rel(32), SLOT_LABEL[slot], 27, 279, { ...dark, left: true });
+    add(plate(s, 425, rel(32), 160, 38, paint.dark, { depth: 1, edge: 2, r: 6 }));
+    label(425, rel(31), RARITY_LABEL[info.cur], 18, 144, { color: RARITY_COLOR[info.cur] });
+    const lines = add(s.add.graphics());
+    for (const a of [57, 124]) {
+      for (let x = 39; x < 504; x += 11) lines.fillStyle(0xd69c67).fillRect(x, rel(a), 7, 2);
+    }
+    const effect = info.cur === 'common' ? T('Temel ekipman', 'Base equipment') : EFFECT_TEXT[slot][info.cur];
+    label(270, rel(77), effect, 19, 457, { ...dark, weight: '600' });
+    const bonus = ENHANCE_TEXT[slot](en.level);
+    label(
+      270,
+      rel(104),
+      slot === 'pan' && !panLevelCut(en.level) ? T('Bonus aralığında değişiklik yok', 'Bonus interval unchanged') : bonus,
+      18,
+      455,
+      sub,
+    );
+    label(40, rel(145), T('Ustalık', 'Mastery') + '  ' + en.tier + '/' + MASTERY_STEPS.length, 18, 230, { ...dark, left: true });
+    label(499, rel(145), lv + en.level + ' / ' + ENHANCE_MAX, 18, 188, { ...dark, right: true });
+    add(meter(s, 42, rel(173) - 6, 438, 13, en.level / ENHANCE_MAX, 0x60bf57, 0x684252));
+    MASTERY_STEPS.forEach((step) => {
+      const x = Math.round(42 + (438 * step) / ENHANCE_MAX),
+        got = en.level >= step;
+      add(plate(s, x, rel(173), 36, 30, got ? paint.honey : paint.quiet, { r: 6, edge: 2, depth: 2 }));
+      label(x, rel(173) - 1, step, 16, 29, got ? dark : {});
+    });
+    const m = MASTERY[slot][en.tier] || MASTERY[slot][1];
+    const mastery = (en.tier ? '' : lv + MASTERY_STEPS[0] + '  ·  ') + MASTERY_TEXT[slot](m);
+    label(270, rel(207), mastery, 18, 459, sub);
+
+    if (info.next) {
+      label(270, y(556, 0.54), T('Sonraki kalite', 'Next quality') + '  ·  ' + RARITY_LABEL[info.next], 20, 475, {
+        color: RARITY_COLOR[info.next],
+      });
+      label(270, y(583, 0.575), EFFECT_TEXT[slot][info.next], 18, 491, { color: paint.ivory });
+    } else {
+      add(icon(s, 270, y(552, 0.54), 'star', 29));
+      label(270, y(583, 0.575), T('En yüksek kaliteye ulaştın', 'Highest quality reached'), 20, 475, { color: paint.gold });
+    }
+    if (info.next || !en.max)
+      label(
+        270,
+        y(609, 0.61),
+        info.next
+          ? T('Başarı %100  ·  Üretimde seviye korunur', '100% success  ·  Crafting keeps your level')
+          : T('Güçlendirme başarısı %100', '100% enhancement success'),
+        16,
+        482,
+        { color: paint.dim },
+      );
+    const reopen = (msg) => {
+      app.persist();
+      audio.play('coin');
+      s.refreshTips();
+      page.destroy(true);
+      s.overlay = null;
+      s.openEquipment(slot, true);
+      if (msg) s.toast(msg);
+    };
+    const trade = (x, heading, skin, enabled, go, cost, gate, done) => {
+      const yy = y(676, 0.705),
+        h = y(99, 0.09);
+      const btn = add(press(s, x, yy, 249, h, go, { enabled }));
+      const b = btn.faceGroup;
+      b.add(plate(s, 0, 0, 248, h, enabled ? skin : paint.muted, { depth: 6, r: 11 }));
+      caption(btn, type(s, 0, -h * 0.21, heading, 22, 218, { color: enabled ? '#ffffff' : paint.ivory, outline: 3 }));
+      if (gate || done) {
+        const message = done ? T('MAKS', 'MAX') : T(gate + '. seviyeyi bitir', 'Clear level ' + gate);
+        if (gate) b.add(icon(s, -86, 15, 'lock', 25));
+        b.add(type(s, gate ? 12 : 0, 15, message, 17, 176, { color: done ? paint.gold : paint.ivory }));
+      } else {
+        const amounts = [
+          ['coin', cost.tips, save.tips],
+          ['parts', cost.parts, save.currencyParts],
+          ['seal', cost.seals, save.bossSeals || 0],
+        ].filter((a) => a[1]);
+        const space = amounts.length === 3 ? 74 : 92;
+        amounts.forEach(([art, n, available], i) => {
+          const cx = Math.round((i - (amounts.length - 1) / 2) * space);
+          b.add(icon(s, cx - space / 2 + 15, 16, art, 26));
+          b.add(type(s, cx + 13, 16, n, 19, space - 30, { color: available < n ? '#ffb9a5' : '#ffffff', outline: 2 }));
+        });
+      }
+    };
+    trade(
+      143,
+      t('ui.craft'),
+      paint.green,
+      !!(info.next && info.unlocked && info.affordable),
+      () => {
+        if (craft(save, slot).ok) reopen();
+      },
+      info.cost,
+      info.next && !info.unlocked ? info.gateLevel : null,
+      !info.next,
+    );
+    trade(
+      397,
+      t('ui.enhance'),
+      paint.red,
+      !en.max && en.affordable,
+      () => {
+        const r = enhance(save, slot);
+        if (r.ok)
+          reopen(
+            r.mastery
+              ? T(SLOT_LABEL[slot] + ' ustalığı ' + r.mastery + '. kademe!', SLOT_LABEL[slot] + ' mastery tier ' + r.mastery + '!')
+              : null,
+          );
+      },
+      en.cost,
+      null,
+      en.max,
+    );
+
+    if (switching) return;
+    c = page;
+    const rec = stageByLevel(cur).recommendedChefPower;
+    label(
+      270,
+      y(745, 0.805),
+      T('Şef Gücü ', 'Chef Power ') + chefPower(save) + '  ·  L' + cur + T(' için önerilen ', ' recommended ') + rec,
+      16,
+      477,
+      { color: paint.dim },
+    );
+    [
+      [T('MALZEME ÇANTASI', 'MATERIAL BAG'), 'bag', () => s.openBag()],
+      [T('TARİF DEFTERİ', 'RECIPE BOOK'), 'book', () => s.openRecipeBook('savas')],
+      [T('GARDIROP', 'WARDROBE'), 'wardrobe', () => s.openWardrobe()],
+    ].forEach(([name, art, go], i) => {
+      add(
+        shortcut(s, 99 + i * 171, y(797, 0.905), 168, y(81, 0.08), name, art, go, { font: 15, size: y(44, 0.05), skin: paint.panel }),
+      );
+    });
+    s.pilotNavigation(c, 1);
   },
 
   // ------------------------------------------------------------------------------------------ material bag

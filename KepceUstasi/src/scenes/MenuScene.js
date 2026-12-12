@@ -19,9 +19,10 @@ import { purchaseService } from '../platform/PurchaseService.js';
 import { syncPurchases, watchPurchases } from '../platform/StoreFlow.js';
 import { audio } from '../platform/AudioService.js';
 import { lifecycle } from '../platform/Lifecycle.js';
-import { text, panel, button, blocker, COLORS, pill, ribbon, closeButton, backdrop } from '../ui/widgets.js';
+import { text, panel, button, blocker, COLORS, ribbon, closeButton } from '../ui/widgets.js';
 import { installEventMenus } from './EventMenus.js';
 import { installCosmeticShop } from './CosmeticShop.js';
+import { lobbyHeader } from '../ui/pilot.js';
 import { installHomeMenu } from './HomeMenu.js';
 import { installDailyMenus } from './DailyMenus.js';
 import { installSkillMenus } from './SkillMenus.js';
@@ -43,16 +44,8 @@ export class MenuScene extends Phaser.Scene {
     this.W = W;
     this.H = H;
     this.overlay = null;
-    backdrop(this, 0x3b2160, 0xb4492f, 'oil_big');
-    this.addSeasonalMenu(); // seasonal event: light snowfall + snowy edge (only while an event is active)
-
-    // ---- top bar: currency capsules + settings
-    this.tipPill = pill(this, 10, 34, 124, 'coin', app.save.tips, { iconScale: 2.4 });
-    this.partsPill = pill(this, 140, 34, 92, 'ic_parts', app.save.currencyParts, { iconScale: 2 });
-    this.sealPill = pill(this, 238, 34, 78, 'ic_seal', app.save.bossSeals || 0, { iconScale: 2 });
-    this.energyPill = pill(this, 322, 34, 150, 'ic_energy', '', { iconScale: 2, size: 18, color: '#9ef0ff' });
-    this.energyTimer = text(this, 397, 64, '', 13, '#ffffff', { strokeThickness: 3 });
-    button(this, W - 33, 34, 50, 46, '', () => this.openSettings(), { skin: 'grey', icon: 'ic_settings', iconScale: 2.4, radius: 14 });
+    lobbyHeader(this, app.save);
+    this.addSeasonalMenu();
     // V1.5: a battle start that never reached the battle scene gives its energy / free attempt back (once)
     const back = settlePendingStart(app.save.energy);
     if (back && (back.refunded || back.freeRestored != null)) {
@@ -88,8 +81,6 @@ export class MenuScene extends Phaser.Scene {
       app.notice = (LM_EN ? "Old run could not be loaded; safely closed, 5 energy refunded." : 'Eski yarım koşu açılamadı: güvenle kapatıldı, 5 enerji iade edildi.');
       run = null;
     }
-    // V1.5 Phase 02: tapping the energy capsule opens the energy screen (regen info + rewarded +10)
-    this.energyPill.setInteractive(new Phaser.Geom.Rectangle(0, -20, 150, 40), Phaser.Geom.Rectangle.Contains).on('pointerup', () => this.openEnergy());
     this.eventInfo = this.addEventEntry(0, { buttonless: true }); // settles ended events; the entry lives in the EVENTS tab
     this.selLevel = app.ui?.selLevel ?? null; // the battle tab remembers the chosen chapter while the game runs
     this.viewEp = app.ui?.viewEp ?? null;

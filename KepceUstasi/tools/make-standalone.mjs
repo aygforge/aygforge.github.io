@@ -67,5 +67,10 @@ html = html
   .replace(/<link rel="icon"[^>]*>/, '')
   .replace(jsRef[0], () => `<script>${shim}</script>\n    <script type="module">${js}</script>`)
   .replace(cssRef ? cssRef[0] : '\u0000', () => `<style>${css}</style>`); // function replacers: no $-patterns
+// Browser preview label only. Keep the original Android and save version identifiers.
+if (process.argv.includes('--pilot')) {
+  html = html.replace(/<title>[^<]*<\/title>/, '<title>Kepçe Ustası — V1.6 UI Pilot</title>');
+  html = html.replace(/<\/body>(?=\s*<\/html>\s*$)/, `<script type="module">document.title = document.title.split(' — ')[0] + ' — V1.6 UI Pilot';</script></body>`);
+}
 writeFileSync(out, html);
 console.log(`standalone: ${out} (${(html.length / 1048576).toFixed(1)} MB, ${Object.keys(files).length} embedded assets)`);

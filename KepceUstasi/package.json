@@ -5,9 +5,11 @@
   "description": "Kepçe Ustası / Ladle Master V1.5.0 (VC19 release candidate) — Ayg Forge portrait HTML5 oyunu",
   "type": "module",
   "scripts": {
+    "assets:pilot": "node tools/gen-assets.mjs --pilot-only",
     "assets": "node tools/gen-assets.mjs",
     "dev": "vite",
     "build": "vite build",
+    "build:pilot": "node tools/make-standalone.mjs LadleMaster_V1.6_UI_Pilot_Standalone.html --pilot",
     "build:test": "VITE_TEST_HOOKS=1 vite build",
     "build:eventdebug": "VITE_EVENT_DEBUG=1 vite build --outDir dist-eventdebug",
     "assets:winter": "node tools/gen-winter-placeholders.mjs",

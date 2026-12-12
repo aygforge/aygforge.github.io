@@ -1,6 +1,7 @@
 // Kepçe Ustası — özgün pixel art (PNG) ve ses efekti (WAV) üretici.
 // Tüm varlıklar bu betikte prosedürel olarak çizilir/sentezlenir; dış kaynak kullanılmaz.
 // Çalıştırma: npm run assets  ->  public/assets/** dosyalarını yeniden yazar.
+import { pilotSheet } from './gen-pilot.mjs';
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -879,6 +880,10 @@ function backgrounds() {
   st.hline(42, 137, 12, '#4a515b');
   st.save('kitchen/stove.png');
 
+  restaurant().save('kitchen/restaurant_bg.png');
+}
+
+function restaurant() {
   // restaurant menu background (180 x 320)
   const r = new Px(180, 320);
   for (let y = 0; y < 320; y++)
@@ -921,7 +926,7 @@ function backgrounds() {
     r.rect(px - 4, 180, 10, 20, '#8a4a2a');
     r.ball(px + 1, 172, 7, 9, '#4caf3a', '#7cd16b', '#2e7d32');
   }
-  r.save('kitchen/restaurant_bg.png');
+  return r;
 }
 
 // Pot texture generated from the SAME floor profile as the physics (1 px = 3 logical units).
@@ -1043,6 +1048,11 @@ function audio() {
 }
 
 // ---------------------------------------------------------------- run
+pilotSheet(Px, restaurant(), ROOT);
+if (process.argv.includes('--pilot-only')) {
+  console.log('Pilot UI atlas generated');
+  process.exit(0);
+}
 chef();
 tomato('enemies/tomato.png');
 tomato('bosses/giant_tomato.png', 32, true);
