@@ -1,0 +1,38 @@
+{
+  "name": "kepce-ustasi",
+  "version": "1.8.0-rc.1",
+  "private": true,
+  "description": "Kepçe Ustası / Ladle Master V1.5.0 (VC19 release candidate) — Ayg Forge portrait HTML5 oyunu",
+  "type": "module",
+  "scripts": {
+    "assets:pilot": "node tools/gen-assets.mjs --pilot-only",
+    "assets": "node tools/gen-assets.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "build:pilot": "node tools/make-standalone.mjs LadleMaster_V1.6_UI_Pilot_Standalone.html --pilot",
+    "build:standalone": "node tools/make-standalone.mjs release/LadleMaster_V1.8_RC1_Standalone.html",
+    "assets:v17": "node tools/gen-assets.mjs --v17-only",
+    "assets:v18": "node tools/gen-assets.mjs --v18-only",
+    "build:test": "VITE_TEST_HOOKS=1 vite build",
+    "build:eventdebug": "VITE_EVENT_DEBUG=1 vite build --outDir dist-eventdebug",
+    "assets:winter": "node tools/gen-winter-placeholders.mjs",
+    "preview": "vite preview --port 4173",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:sim": "node tests/sim/run-sim.mjs",
+    "test:e2e": "node tests/e2e/e2e.mjs",
+    "build:artifact": "vite build -c vite.artifact.config.js && node -e \"require('fs').copyFileSync('tools/artifact-index.html','artifact-dist/index.html')\""
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/haptics": "8.0.2",
+    "@fontsource/fredoka": "5.3.1",
+    "matter-js": "0.20.0",
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "vite": "6.4.6"
+  }
+}

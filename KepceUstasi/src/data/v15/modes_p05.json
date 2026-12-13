@@ -1,0 +1,78 @@
+{
+  "note": "V1.5 Phase 05 alternative modes (candidate values, final balance Phase 07). Every stage is generated from these parametric templates and the existing campaign stages (no per-stage code). Challenges: 12 episodes x 5 families x 3 difficulties = 180, 1 star per first win. Dungeon / Boss Kitchen: daily entries, no energy. Cauldron Tower: 100 floors, 5 energy, sequential, no reset.",
+  "challenges": {
+    "unlockAfterLevel": 10,
+    "energyCost": 5,
+    "difficulties": [
+      { "id": "normal", "tr": "Normal", "en": "Normal", "hp": 1.25, "dmg": 1.15, "tips": 1.2 },
+      { "id": "hard", "tr": "Zor", "en": "Hard", "hp": 1.75, "dmg": 1.5, "tips": 1.5 },
+      { "id": "master", "tr": "Usta", "en": "Master", "hp": 2.5, "dmg": 2.0, "tips": 2.0 }
+    ],
+    "families": [
+      { "id": "last_stand", "tr": "Son Nefes", "en": "Last Stand", "chapter": 7, "ruleTr": "Yarım canla başla · iyileşme yarıya iner", "ruleEn": "Start at half HP · healing halved", "rules": { "startHpFrac": 0.5, "healMult": 0.5 } },
+      { "id": "tough_shell", "tr": "Sert Kabuk", "en": "Tough Shell", "chapter": 5, "ruleTr": "Düşmanlar ek kalkanla gelir", "ruleEn": "Enemies arrive with extra shields", "rules": { "shieldAdd": [1, 2, 2] } },
+      { "id": "kitchen_frenzy", "tr": "Kızgın Mutfak", "en": "Kitchen Frenzy", "chapter": 6, "ruleTr": "Kalabalık dalgalar · düşman canı biraz düşük", "ruleEn": "Crowded waves · slightly lower enemy HP", "rules": { "crowd": [1.34, 1.5, 1.67], "crowdHp": 0.8, "maxPerWave": 7 } },
+      { "id": "limited_ladle", "tr": "Kısıtlı Kepçe", "en": "Limited Ladle", "chapter": 8, "ruleTr": "Kepçe kapasitesi azalır", "ruleEn": "Ladle capacity reduced", "rules": { "capDelta": [-1, -2, -2], "capMin": 2 } },
+      { "id": "chefs_trial", "tr": "Şefin Sınavı", "en": "Chef's Trial", "chapter": 10, "ruleTr": "Kısa ön dalga · güçlü boss", "ruleEn": "Short warm-up · strong boss", "rules": { "keepWaves": 3 } }
+    ],
+    "starMilestones": [
+      { "stars": 5, "tips": 300, "parts": 4 },
+      { "stars": 10, "energy": 10, "parts": 8 },
+      { "stars": 15, "tips": 700, "seals": 1 },
+      { "stars": 20, "parts": 14, "energy": 10 },
+      { "stars": 30, "cosmetic": "regular_outfit_knight" },
+      { "stars": 50, "tips": 2500, "seals": 2 },
+      { "stars": 75, "parts": 30, "energy": 20 },
+      { "stars": 100, "tips": 6000, "seals": 3 },
+      { "stars": 125, "parts": 45, "energy": 20 },
+      { "stars": 150, "tips": 12000, "seals": 4 },
+      { "stars": 180, "set": "challenge_master_set", "tips": 5000 }
+    ]
+  },
+  "dungeons": {
+    "freePerDay": 2,
+    "adPerDay": 1,
+    "adPlacement": "rewarded_dungeon_entry",
+    "unlock": { "gold_kitchen": 5, "materials_depot": 15 },
+    "difficulties": [
+      { "id": "normal", "tr": "Normal", "en": "Normal", "hp": 1.0, "reward": 1.0 },
+      { "id": "hard", "tr": "Zor", "en": "Hard", "hp": 1.5, "reward": 1.6 },
+      { "id": "master", "tr": "Usta", "en": "Master", "hp": 2.2, "reward": 2.4 }
+    ],
+    "lossShare": 0.5,
+    "firstClear": { "normal": 1, "hard": 1.5, "master": 2 }
+  },
+  "bossKitchen": {
+    "unlockAfterLevel": 10,
+    "choices": 3,
+    "freePerDay": 3,
+    "adPerDay": 1,
+    "adPlacement": "rewarded_boss_entry",
+    "keepWaves": 4,
+    "tipsXBase": 1.5,
+    "partsBase": 4,
+    "partsPerEpisode": 1,
+    "seals": 1,
+    "firstWin": { "tipsXFirstClear": 1, "seals": 1 }
+  },
+  "tower": {
+    "unlockAfterLevel": 20,
+    "floors": 100,
+    "energyCost": 5,
+    "hpGrowthPerFloor": 0.03,
+    "firstClear": { "tipsBase": 40, "tipsPerFloor": 8, "partsBase": 2, "partsPer10Floors": 1 },
+    "replayTips": 20,
+    "milestones": {
+      "every": 5,
+      "partsBase": 5,
+      "partsPerMilestone": 1,
+      "sealsEvery10": 1,
+      "cosmetics": { "25": "regular_outfit_samurai", "50": "regular_pot_volcano", "75": "regular_shot_lightning" },
+      "set100": "tower_master_set"
+    }
+  },
+  "sets": {
+    "challenge_master_set": { "tr": "Mücadele Ustası Seti", "en": "Challenge Master Set", "pieces": ["regular_outfit_astronaut", "regular_ladle_plasma"] },
+    "tower_master_set": { "tr": "Kule Efendisi Seti", "en": "Tower Lord Set", "pieces": ["regular_outfit_robot", "regular_kitchen_future"] }
+  }
+}
