@@ -3,7 +3,7 @@ import { EPISODES as FORM_EPISODES } from '../../src/data/v18/formations_v18.js'
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENEMIES, FIELD } from '../../src/data/content.js';
-import { STAGES, stageByLevel, findChapter, V17_SCHEDULE } from '../../src/data/stages.js';
+import { STAGES, stageByLevel, findChapter, V17_SCHEDULE, maxSpecialFor } from '../../src/data/stages.js';
 import { V17_ENEMIES, V17_IDS, ATTACK_CLASS } from '../../src/data/v17_enemies.js';
 import { enemyAction, resolveContacts, makeEnemy, wavesFor, living } from '../../src/systems/EnemyDirector.js';
 import { resolveVolley, selectTarget, threatScore } from '../../src/systems/CombatResolver.js';
@@ -42,11 +42,13 @@ function turn(run, ch) {
 }
 
 test('V1.7 catalog: 8 new ids, TR/EN names, base recipe, class shares, no copied traits, base enemies unchanged', () => {
-  assert.equal(V17_ENEMIES.length, 8);
+  assert.equal(V17_ENEMIES.length, 14); // V1.7: 8, V1.8-D: +6 (episode 4 / 8 / 11)
   const expect = {
     salt_sniper: ['ranged', 'salt', 14], flying_mushroom: ['flying', 'mushroom', 24], charging_olive: ['charger', 'olive', 44],
     chili_artillery: ['ranged', 'chili', 54], charging_carrot: ['charger', 'carrot', 64], flying_sesame: ['flying', 'sesame', 84],
     sauce_bomber: ['ranged', 'sauce', 94], royal_flying_noodle: ['flying', 'royal_noodle', 114],
+    garlic_slinger: ['ranged', 'garlic', 32], charging_broccoli: ['charger', 'broccoli', 34], flying_tomato: ['flying', 'glazed_tomato', 72],
+    charging_potato: ['charger', 'armored_potato', 74], flying_rice: ['flying', 'rice', 102], spice_dart: ['ranged', 'spice', 104],
   };
   for (const v of V17_ENEMIES) {
     const d = ENEMIES[v.id];
@@ -307,7 +309,7 @@ test('(11) 120-level data validation: counts, finals, recipes, one special per w
     for (const [i, w] of waves.entries()) {
       const sp = Object.keys(w).filter((t) => ENEMIES[t]?.attack);
       // V1.8-C: late episodes allow more than one special of the restaurant's own variant per wave (EPISODES.maxSpecial)
-      const maxSp = FORM_EPISODES[Math.ceil(s.level / 10)].maxSpecial;
+      const maxSp = maxSpecialFor(s); // V1.8-D: + wall allowance
       assert.ok(sp.length <= 1 && (sp.length === 0 || (w[sp[0]] >= 1 && w[sp[0]] <= maxSp)), `L${s.level} wave ${i + 1}: max ${maxSp} special`);
       for (const t of sp) {
         const v = V17_ENEMIES.find((x) => x.id === t);
@@ -323,7 +325,7 @@ test('(11) 120-level data validation: counts, finals, recipes, one special per w
     assert.ok(s.finals.every((f) => !ENEMIES[f].attack), 'finals unchanged');
   }
   for (const v of V17_ENEMIES) assert.deepEqual(first[v.id], { level: v.level, waves: 1 }, `${v.id} first encounter: one enemy at L${v.level}`);
-  assert.equal(V17_SCHEDULE.length, 56);
+  assert.equal(V17_SCHEDULE.length, 56 + 47); // V1.8-D episode 4 / 8 / 11 pairs: 47 level entries
   // recipe stays reachable: every recipe key still has enough enemies (base + variant) in the waves
   for (const s of STAGES) {
     const have = {};

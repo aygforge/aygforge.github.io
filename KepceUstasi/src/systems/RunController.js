@@ -2,16 +2,17 @@
 // Sıra: kepçe → mermi kuyruğu → isabet → ölüm/tava/yetenek → boss zafer kapısı → düşman eylemi →
 //       sağdan sola hareket → temas → dalga/boss geçişi → hibrit tencere yenileme → sonraki kepçe.
 // Sahne (Phaser) yalnızca olayları oynatır ve token ile "bitti" bildirir; hiçbir oyun sonucu sahnede hesaplanmaz.
-import { CHEF, POT, SKILL_WAVES, NORMAL_WAVES, BIG_OIL_RATE_CAP, ENEMIES as ENEMIES_REF } from '../data/content.js';
+import { CHEF, POT, SKILL_WAVES, NORMAL_WAVES, BIG_OIL_RATE_CAP, ENEMIES as ENEMIES_REF, FIELD } from '../data/content.js';
 import { V18 } from '../data/v18/balance_v18.js';
 import { findChapter } from '../data/stages.js';
+import { placeWave, placeFinal } from '../data/v18/formations_v18.js';
 import { Rng } from '../core/rng.js';
 import { PotPhysics, STEP_MS } from './PotPhysics.js';
 import { LadleController } from './LadleController.js';
 import { spawnWave, enemyAction, resolveContacts, living, makeEnemy, wavesFor } from './EnemyDirector.js';
 import { resolveVolley, buildShots, resolveStatusTicks } from './CombatResolver.js';
 import { emptyRecipe, starsFor } from './RecipeTracker.js';
-import { initV18, ladleParams, openOffer, offerView, buyCard, skipOffer, collectCatch } from './SkillsV18.js';
+import { initV18, ladleParams, openOffer, offerView, buyCard, skipOffer, collectCatch, starPowerPct } from './SkillsV18.js';
 
 export const PHASE = {
   WAVE_PREP: 'WAVE_PREP',
@@ -229,7 +230,12 @@ export class RunController {
     this.run.counters.shuffleUsedThisWave = false;
     Object.assign(this.run.counters, { echoCount: 0, shuffleCount: 0, lastStandUses: 0, waveVolley: 0 });
     this.run.waveTurn = 0;
-    if (this.run.wave > this.normalWaves && this.run.stats.bossStartTurn == null) this.run.stats.bossStartTurn = this.run.turn;
+    if (this.run.wave > this.normalWaves && this.run.stats.bossStartTurn == null) {
+      this.run.stats.bossStartTurn = this.run.turn;
+      // V1.8-D: recycled ammo carried from the earlier waves into the final, and the stars held at that moment
+      this.run.stats.recycledAtBoss = (this.run.pendingAmmo || []).filter((a) => a.recycled).length;
+      this.run.stats.starsAtBoss = (this.run.yellowStars || 0) + (this.run.redStars || 0);
+    }
     const spawned = spawnWave(this.run, this.chapter, this.rng);
     if (this.run.santa && this.run.wave === this.run.santa.wave) {
       // secret Santa Potato: one extra enemy in this wave (stored in the snapshot, appears once per run)
@@ -346,6 +352,9 @@ export class RunController {
     this.setPhase(PHASE.VOLLEY);
     const ammoBefore = this.run.pendingAmmo.map((a) => a.oil);
     const shots = buildShots(this.run, [], this.run.pendingAmmo);
+    // V1.8-D balance probes (stats only): highest Star Power bonus that reached a volley
+    const sp = starPowerPct(this.run);
+    if (sp > (this.run.stats.starPowerPeak || 0)) this.run.stats.starPowerPeak = sp;
     const res = resolveVolley(this.run, this.chapter, shots);
     // only shots that really hit a live target use up ammo; the rest waits for the next wave
     this.run.pendingAmmo.splice(0, res.realFired);
@@ -424,14 +433,24 @@ export class RunController {
   previewWave(w) {
     if (w > this.normalWaves + (this.chapter.bossRush ? 0 : 1)) return null;
     // V1.8-C: the formation family of that wave is part of the preview (visible before the pick)
+    // V1.8-D: plus a mini map of the real line layout (same placement function, no jitter / mirror and no RNG draw,
+    // so the battle's seeded sequence is untouched): [type, x, y, role, final]
+    const fixed = { next: () => 0.5 };
+    const pack = (pl) => pl.map((p) => [p.type, +p.x.toFixed(3), +p.y.toFixed(3), p.role, p.final ? 1 : 0]);
     if (w > this.chapter.waves.length) {
-      const types = Object.fromEntries((this.chapter.finals || [this.chapter.boss]).filter(Boolean).map((t) => [t, 1]));
+      const finals = (this.chapter.finals || [this.chapter.boss]).filter(Boolean);
+      const types = Object.fromEntries(finals.map((t) => [t, 1]));
       for (const t of this.chapter.finalEscorts || []) types[t] = (types[t] || 0) + 1;
-      return { boss: true, types, ...(this.chapter.finalFormation ? { formation: this.chapter.finalFormation } : {}) };
+      const layout = this.chapter.finalFormation ? pack(placeFinal(this.chapter.finalFormation, finals, this.chapter.finalEscorts || [], this.chapter.balance?.bossX ?? 0.86, fixed)) : null;
+      return { boss: true, types, ...(this.chapter.finalFormation ? { formation: this.chapter.finalFormation } : {}), ...(layout ? { layout } : {}) };
     }
     const comp = wavesFor(this.chapter, this.run)[w - 1];
     const formation = this.chapter.formations?.[w - 1];
-    return comp ? { boss: false, types: { ...comp }, ...(formation ? { formation } : {}) } : null;
+    if (!comp) return null;
+    const list = [];
+    for (const [type, n] of Object.entries(comp)) for (let i = 0; i < n; i++) list.push(type);
+    const layout = formation ? pack(placeWave(formation, list, this.chapter.balance?.spawnXMin ?? FIELD.spawnXMin, fixed)) : null;
+    return { boss: false, types: { ...comp }, ...(formation ? { formation } : {}), ...(layout ? { layout } : {}) };
   }
 
   // V1.8-A card choice. kind 'start' (free first pick) | 'wave' (between waves). Battle, enemies and the ladle

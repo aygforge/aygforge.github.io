@@ -144,6 +144,7 @@ export const LEVEL_COUNT = STAGES.length; // 120
 // Never reads player power. base* fields keep the V1.4.9 values for the alternative modes (Boss Kitchen).
 import ECO15 from './v15/economy_v15.json' with { type: 'json' };
 import * as FORM from './v18/formations_v18.js';
+import { V18 } from './v18/balance_v18.js';
 const MENEMEN = ECO15.difficulty.menemen;
 export const menemenTuning = (level) => (level >= 1 && level <= 10 ? MENEMEN[level] : null);
 export function difficultyMult(level) {
@@ -212,7 +213,7 @@ for (const s of STAGES) {
 // scaled HP at that level × class share (ranged 80 %, flying 90 %, charger 100 %), min 1. legacyWaves keeps the V1.6
 // composition for half battles stored before V1.7 and for every alternative mode (modeStages uses it).
 export const V17_SCHEDULE = [];
-for (const v of V17_ENEMIES) {
+for (const v of V17_ENEMIES.filter((x) => !x.v18d)) {
   const end = Math.ceil(v.level / 10) * 10;
   for (let lv = v.level; lv <= end; lv++) {
     const s = STAGES[lv - 1];
@@ -236,6 +237,44 @@ for (const v of V17_ENEMIES) {
     V17_SCHEDULE.push({ level: lv, type: v.id, base: v.base, waves: picks.map((i) => i + 1), hp: s.balance.hp[v.id] });
   }
 }
+// V1.8-D: the episode 4 / 8 / 11 pairs use the same rule (1:1, one special per wave, first wave preferred last,
+// one more wave every two levels) but share the waves in turn, so the second behaviour is not crowded out by the
+// first one on the walls.
+{
+  const pairs = {};
+  for (const v of V17_ENEMIES.filter((x) => x.v18d)) (pairs[Math.ceil(v.level / 10)] ||= []).push(v);
+  for (const [ep, vs] of Object.entries(pairs)) {
+    for (let lv = Math.min(...vs.map((v) => v.level)); lv <= ep * 10; lv++) {
+      const s = STAGES[lv - 1];
+      const order = [...s.waves.keys()].sort((a, b) => (a === 0) - (b === 0) || a - b);
+      const left = new Map(vs.filter((v) => lv >= v.level).map((v) => [v, 1 + Math.floor((lv - v.level) / 2)]));
+      const used = new Map();
+      let progress = true;
+      while (progress) {
+        progress = false;
+        for (const [v, n] of left) {
+          if (n <= 0) continue;
+          const i = order.find((k) => (s.waves[k][v.base] || 0) > 0 && !V17_SPECIAL_IN(s.waves[k]));
+          if (i == null) { left.set(v, 0); continue; }
+          s.legacyWaves ||= s.waves.map((w) => ({ ...w }));
+          const w = s.waves[i];
+          w[v.base] -= 1;
+          if (w[v.base] <= 0) delete w[v.base];
+          w[v.id] = 1;
+          left.set(v, n - 1);
+          (used.get(v) || used.set(v, []).get(v)).push(i + 1);
+          progress = true;
+        }
+      }
+      for (const [v, waves] of used) {
+        const baseHp = s.balance.hp[v.base];
+        s.balance.hp[v.id] = Math.max(1, Math.round(baseHp * ATTACK_CLASS[ENEMIES[v.id].attack.kind].hpPct));
+        if (s.baseHp) s.baseHp[v.id] = Math.max(1, Math.round((s.baseHp[v.base] ?? baseHp) * ATTACK_CLASS[ENEMIES[v.id].attack.kind].hpPct));
+        V17_SCHEDULE.push({ level: lv, type: v.id, base: v.base, waves: waves.sort((a, b) => a - b), hp: s.balance.hp[v.id] });
+      }
+    }
+  }
+}
 function V17_SPECIAL_IN(w) {
   return Object.keys(w).some((t) => ENEMIES[t]?.attack);
 }
@@ -246,12 +285,21 @@ function V17_SPECIAL_IN(w) {
 // (powerWall 'hardwall') boss'u Boss Takviyesi ile gelir: eskortlar son normal dalganın sıradan türlerinden; buna
 // karşılık boss HP × bossHpMult (duvar yalnız büyük HP değil, baskı + hedef seçimi).
 export const V18C_EXTRA_SPECIALS = [];
+// V1.8-D: wall kind of a story level ('hard' = powerWall hardwall, 'soft' = the other wall levels), L11+ only
+export const wallKind = (s) => (s.level <= 10 ? null : s.powerWall === 'hardwall' ? 'hard' : s.difficulty?.wall ? 'soft' : null);
+// pressure applies from V18.walls.minLevel (Ep2 is already the first real wall for casual players)
+const wallCfg = (s) => (wallKind(s) && s.level >= V18.walls.minLevel ? V18.walls[wallKind(s)] : null);
+export const maxSpecialFor = (s) => {
+  const base = FORM.EPISODES[Math.ceil(s.level / 10)].maxSpecial;
+  const w = wallCfg(s);
+  return w ? Math.max(base, Math.min(base + w.extraSpecial, V18.walls.specialCap)) : base;
+};
 for (const v of V17_ENEMIES) {
   const ep = Math.ceil(v.level / 10);
-  const max = FORM.EPISODES[ep].maxSpecial;
-  if (max <= 1) continue;
   for (let lv = v.level + 2; lv <= ep * 10; lv++) {
     const s = STAGES[lv - 1];
+    const max = maxSpecialFor(s);
+    if (max <= 1) continue;
     s.waves.forEach((w, i) => {
       if (!w[v.id] || !(w[v.base] > 0)) return;
       const allowed = Math.min(max, 1 + Math.floor((lv - v.level) / 3));
@@ -280,6 +328,15 @@ for (const s of STAGES) {
       s.balance.bossHp = Math.max(1, Math.round(s.balance.bossHp * cfg.bossHpMult));
     }
   }
+}
+
+// V1.8-D duvar baskısı: saldırı değeri (rules.wallDmg; modeStages bunu modlara taşımaz)
+for (const s of STAGES) {
+  const k = wallKind(s);
+  if (!k) continue;
+  s.wallKind = k;
+  const d = V18.walls.dmgExempt.includes(s.level) ? 1 : wallCfg(s)?.dmg || 1;
+  if (d > 1) s.rules = { ...(s.rules || {}), wallDmg: d };
 }
 
 // ---------------------------------------------------------------- Alpha 0.4B dungeons (same engine)

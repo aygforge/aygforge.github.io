@@ -468,7 +468,8 @@ export function enemyAction(run, rng) {
 // Damage to the chef: salt shield charge (-1) -> starting shield points -> HP. Shield-prevented damage is not HP loss.
 export function damageChef(run, amount) {
   // V1.5 Phase 05 mode damage multiplier (e.g. ×1.15). V1.8-A: exact 2-decimal value (no carried fraction).
-  const dm = run.rules?.dmgMult;
+  // V1.8-D story wall pressure (rules.wallDmg) multiplies on top of the episode step
+  const dm = (run.rules?.dmgMult || 1) * (run.rules?.wallDmg || 1);
   if (dm > 1 && amount > 0) amount = q(amount * dm);
   const armor = armoredDamage(run, amount); // V1.5 main Armor (2-decimal absorb), before the shield
   let dmg = armor.dmg;

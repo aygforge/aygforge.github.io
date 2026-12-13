@@ -29,7 +29,16 @@ export const V17_ENEMIES = [
   { id: 'flying_sesame', tr: 'Uçan Susam', en: 'Flying Sesame', kind: 'flying', base: 'sesame', level: 84 },
   { id: 'sauce_bomber', tr: 'Sos Bombacısı', en: 'Sauce Bomber', kind: 'ranged', base: 'sauce', level: 94, projectile: 'sauce_ball' },
   { id: 'royal_flying_noodle', tr: 'Kraliyet Uçan Noodle', en: 'Royal Flying Noodle', kind: 'flying', base: 'royal_noodle', level: 114 },
+  // V1.8-D: Episode 4, 8 and 11 had no special variant. Two behaviours each, introduced on early normal levels
+  // (x2 / x4) and concentrated on the walls that follow; same V1.7 behaviour engine, same 1:1 replacement rule.
+  { id: 'garlic_slinger', tr: 'Sapanlı Sarımsak', en: 'Garlic Slinger', kind: 'ranged', base: 'garlic', level: 32, projectile: 'garlic_clove', v18d: true },
+  { id: 'charging_broccoli', tr: 'Hücumcu Brokoli', en: 'Charging Broccoli', kind: 'charger', base: 'broccoli', level: 34, v18d: true },
+  { id: 'flying_tomato', tr: 'Kanatlı Domates', en: 'Winged Tomato', kind: 'flying', base: 'glazed_tomato', level: 72, v18d: true },
+  { id: 'charging_potato', tr: 'Koçbaşı Patates', en: 'Ram Potato', kind: 'charger', base: 'armored_potato', level: 74, v18d: true },
+  { id: 'flying_rice', tr: 'Uçan Pilav Topu', en: 'Flying Rice Ball', kind: 'flying', base: 'rice', level: 102, v18d: true },
+  { id: 'spice_dart', tr: 'Baharat Okçusu', en: 'Spice Darter', kind: 'ranged', base: 'spice', level: 104, projectile: 'spice_dart', v18d: true },
 ];
+export const V18D_ENEMY_IDS = V17_ENEMIES.filter((v) => v.v18d).map((v) => v.id);
 export const V17_IDS = V17_ENEMIES.map((v) => v.id);
 export const isV17Enemy = (type) => V17_IDS.includes(type);
 

@@ -469,7 +469,7 @@ test('AC18 V1.7 save: persistent progress kept; a V1.7 half battle is closed onc
   l.activeRun = { v18: 1, run: {} };
   assert.equal(retireLegacyRun(l, () => ({})), null);
   assert.ok(l.activeRun);
-  assert.match(APP_VERSION, /1\.8\.0-[ABC]/);
+  assert.match(APP_VERSION, /1\.8\.0-(A|B|C|RC\d)/);
 });
 
 // ---------------------------------------------------------------------------------------------------- extra: V1.7 enemies + full battles

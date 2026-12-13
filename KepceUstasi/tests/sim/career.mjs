@@ -158,6 +158,7 @@ let now = T0;
 let day = 0;
 let lossStreak = 0;
 let lastProgressDay = 0;
+const lossesAt = {}; // V1.8-D: story losses per level (where a player is actually stopped)
 const highest = () => { let h = 0; for (let l = 1; l <= LEVEL_COUNT; l++) if (save.stageProgress.levels[l]?.cleared) h = l; else break; return h; };
 const t0real = Date.now();
 while (highest() < MAX_LEVEL && day < 400 && day - lastProgressDay < 30) {
@@ -177,9 +178,10 @@ while (highest() < MAX_LEVEL && day < 400 && day - lastProgressDay < 30) {
       const b = campaign(farm ? cur - 1 : cur, farm);
       if (!b) break; // no energy
       if (!farm) {
+        lossesAt[cur] = (lossesAt[cur] || 0) + (b.victory ? 0 : 1);
         if (b.victory) { lossStreak = 0; lastProgressDay = day; } else lossStreak++;
       } else lossStreak = 0;
-      if (b.victory && cur % 10 === 0 && !farm) Object.assign(epRow(ep(cur)), { endDay: day, endMain: mainTotal(save), endEquip: { ...save.equipLevels }, endRarity: { ...save.equipment } });
+      if (b.victory && cur % 10 === 0 && !farm) Object.assign(epRow(ep(cur)), { endDay: day, endMain: mainTotal(save), endEquip: { ...save.equipLevels }, endRarity: { ...save.equipment }, endSpec: { ...save.upgrades }, endMains: { ...save.mainUpgrades } });
       if (b.victory && cur % 10 === 0 && !farm) process.stderr.write(`ep${ep(cur)} day ${day} battles ${epRow(ep(cur)).battles}\n`);
       claims();
       spend();
@@ -192,7 +194,7 @@ const out = {
   profile: profileArg, maxLevel: MAX_LEVEL, reached: highest(), days: day, stuck: day - lastProgressDay >= 30, realSeconds: Math.round((Date.now() - t0real) / 1000),
   battles: Object.values(perEp).reduce((a, r) => a + r.battles, 0), mainTotal: mainTotal(save), chefPower: chefPower(save),
   income, incomeShare: Object.fromEntries(Object.entries(income).map(([k, v]) => [k, Math.round((v / totalIncome) * 100)])), parts, spend: spendLog,
-  episodes: perEp, firstWinPower,
+  episodes: perEp, firstWinPower, lossesAt,
 };
 console.log(JSON.stringify(out));
 if (outArg) writeFileSync(outArg, JSON.stringify(out, null, 2));

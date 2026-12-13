@@ -102,8 +102,10 @@ test('AC02/AC03 all 120 levels: valid family per wave + final, fits the real com
   assert.equal(stageByLevel(1).formations[0], 'basic_line');
   assert.ok(STAGES.filter((s) => s.level < 14).every((s) => !s.formations.includes('crossfire')));
   assert.ok(STAGES.filter((s) => s.formations.includes('air_assault')).every((s) => s.level >= 24));
-  // extra specials (several ranged / flying / chargers later) only from episode 6 on, own variant, 1:1 swap
-  assert.ok(V18C_EXTRA_SPECIALS.length > 0 && V18C_EXTRA_SPECIALS.every((x) => x.level > 50));
+  // extra specials (several ranged / flying / chargers later) only from episode 6 on, own variant, 1:1 swap;
+  // V1.8-D: wall levels from V18.walls.minLevel may get one more (behaviour combo pressure)
+  assert.ok(V18C_EXTRA_SPECIALS.length > 0 && V18C_EXTRA_SPECIALS.every((x) => x.level > 50 || (stageByLevel(x.level).wallKind && x.level >= V18.walls.minLevel)));
+  assert.ok(V18C_EXTRA_SPECIALS.every((x) => x.level > 20));
 });
 
 // ---------------------------------------------------------------------------------------------------- AC04 / AC05

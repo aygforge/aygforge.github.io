@@ -44,7 +44,7 @@ function fromStage(stage, hpMult, extra) {
     // V1.7: special enemies stay in story mode only (alternative modes use the V1.6 composition)
     balance: bal, waves: clone(stage.legacyWaves || stage.waves), skillWaves: [...(stage.skillWaves || [1, 2, 3, 4])],
     isMode: true, unlocksOnFirstClear: [], starMultipliers: { 1: 1, 2: 1, 3: 1 },
-    ...(stage.rules ? { rules: { ...stage.rules } } : {}), // V1.5 Phase 07: episode contact-damage step
+    ...(stage.rules ? { rules: Object.fromEntries(Object.entries(stage.rules).filter(([k]) => k !== 'wallDmg')) } : {}), // V1.5 Phase 07: episode contact-damage step (V1.8-D story wall pressure stays in story)
     ...extra,
   };
   return ch;

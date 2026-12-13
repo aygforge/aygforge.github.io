@@ -160,6 +160,104 @@ export function v17Sheet({ Px, eyes }) {
     p.save('enemies/charging_carrot.png');
   }
 
+  // ---------------------------------------------------------------- V1.8-D (episode 4 / 8 / 11 variants)
+  // Sapanlı Sarımsak: a garlic bulb holding a wooden slingshot out to the left
+  {
+    const p = new Px(20, 21);
+    p.ball(12, 13, 6.4, 6.2, '#f4eee0', '#ffffff', '#c8bca4', '#ffffff');
+    for (const x of [9, 12, 15]) p.vline(x, 9, 17, '#ddd2bc'); // cloves
+    p.rect(11, 3, 2, 4, '#b8c890'); // sprout
+    p.set(10, 2, '#8aa060');
+    p.set(13, 2, '#8aa060');
+    p.vline(3, 9, 16, '#8a5a2a'); // slingshot
+    p.set(2, 8, '#8a5a2a');
+    p.set(4, 8, '#8a5a2a');
+    p.set(1, 7, '#6a3a14');
+    p.set(5, 7, '#6a3a14');
+    p.hline(1, 5, 9, '#c84a3a'); // band
+    p.hline(4, 6, 13, '#f4eee0'); // arm
+    eyes(p, 10, 14, 12, { angry: true });
+    mouth(p, 11, 15, 3);
+    p.outline(OUT);
+    p.save('enemies/garlic_slinger.png');
+  }
+  // Hücumcu Brokoli: a broccoli floret leaning left with a wooden ram shield on its stalk
+  {
+    const p = new Px(22, 18);
+    for (const [cx, cy, r] of [[12, 6, 4.2], [8, 8, 3.6], [16, 8, 3.6], [12, 10, 3.8]]) p.ball(cx, cy, r, r * 0.9, '#3e8a3a', '#6abf56', '#22561e');
+    p.rect(10, 12, 5, 5, '#a8c878'); // stalk
+    p.vline(10, 12, 16, '#7a9a4e');
+    p.rect(2, 9, 3, 7, '#8a5a2a'); // ram shield
+    p.vline(2, 9, 15, '#b88050');
+    p.set(1, 12, '#9aa4b2');
+    p.set(0, 12, '#d0d8e2');
+    eyes(p, 9, 13, 8, { angry: true });
+    mouth(p, 10, 11, 3);
+    p.outline(OUT);
+    p.save('enemies/charging_broccoli.png');
+  }
+  // Koçbaşı Patates: a potato in an iron ram helmet with two horns pointing forward
+  {
+    const p = new Px(22, 16);
+    p.ball(12, 9, 7.6, 5.6, '#c89a5a', '#e8c48a', '#8a6230', '#fff0d0');
+    for (const [x, y] of [[15, 12], [9, 13], [17, 7]]) p.set(x, y, '#8a6230'); // eyes of the potato
+    p.rect(5, 3, 10, 3, '#6a707a'); // helmet
+    p.hline(5, 14, 3, '#a0a8b4');
+    p.rect(1, 5, 4, 2, '#d8d0c0'); // horn
+    p.set(0, 6, '#f4eee0');
+    p.rect(2, 8, 3, 2, '#d8d0c0');
+    p.set(1, 9, '#f4eee0');
+    eyes(p, 8, 12, 8, { angry: true });
+    mouth(p, 8, 11, 3);
+    p.outline(OUT);
+    p.save('enemies/charging_potato.png');
+  }
+  // Kanatlı Domates: a glazed tomato with leaf-green wings
+  for (const up of [true, false]) {
+    const p = new Px(26, 20);
+    wing(p, 6, 9, -1, up, ['#d8f0b0', '#9ad070', '#5a9a3a']);
+    wing(p, 19, 9, 1, up, ['#d8f0b0', '#9ad070', '#5a9a3a']);
+    p.ball(13, 12, 6.2, 5.6, '#e0402e', '#ff8068', '#9a1e14', '#ffffff');
+    for (const x of [11, 13, 15]) p.set(x, 6, '#3a8a2a'); // calyx
+    p.set(13, 5, '#3a8a2a');
+    p.set(10, 9, '#ffd0c0'); // glaze shine
+    eyes(p, 11, 15, 12, { angry: true });
+    mouth(p, 12, 15, 3);
+    p.outline(OUT);
+    p.save(`enemies/flying_tomato${up ? '' : '_f2'}.png`);
+  }
+  // Baharat Okçusu: a spice tin with a long blowpipe aimed left
+  {
+    const p = new Px(20, 20);
+    p.rect(7, 6, 10, 12, '#c8742a');
+    p.rect(7, 6, 2, 12, '#e8a050');
+    p.rect(15, 6, 2, 12, '#8a4a14');
+    p.rect(6, 4, 12, 3, '#7a808a'); // lid
+    p.hline(6, 17, 4, '#b0b8c4');
+    p.rect(8, 13, 8, 3, '#f4ead8'); // label
+    p.set(10, 14, '#c8302a');
+    p.set(13, 14, '#c8302a');
+    p.hline(0, 7, 11, '#6a4a2a'); // blowpipe
+    p.set(0, 11, '#2a1a10');
+    eyes(p, 9, 13, 9, { angry: true });
+    mouth(p, 10, 11, 3, '#5a2a10');
+    p.outline(OUT);
+    p.save('enemies/spice_dart.png');
+  }
+  // Uçan Pilav Topu: a round rice ball with a seaweed band and little white wings
+  for (const up of [true, false]) {
+    const p = new Px(26, 20);
+    wing(p, 6, 9, -1, up, ['#ffffff', '#eef2f6', '#c8d0dc']);
+    wing(p, 19, 9, 1, up, ['#ffffff', '#eef2f6', '#c8d0dc']);
+    p.ball(13, 11, 6, 6, '#f8f6ee', '#ffffff', '#cfc8b4', '#ffffff');
+    for (const [x, y] of [[10, 7], [15, 8], [12, 14], [16, 13]]) p.set(x, y, '#e0d8c4'); // grains
+    p.rect(8, 15, 11, 2, '#2e4a2a'); // nori
+    eyes(p, 11, 15, 10, { angry: true });
+    mouth(p, 12, 13, 3);
+    p.outline(OUT);
+    p.save(`enemies/flying_rice${up ? '' : '_f2'}.png`);
+  }
+
   // ---------------------------------------------------------------- projectiles
   {
     const p = new Px(9, 9); // salt crystals: small faceted cubes
@@ -187,6 +285,24 @@ export function v17Sheet({ Px, eyes }) {
     p.set(5, 9, '#7a1410');
     p.outline('#3a0a08');
     p.save('fx/proj_sauce_ball.png');
+  }
+  {
+    const p = new Px(8, 8); // garlic clove: pale teardrop with a dry tip
+    p.ball(4, 4, 2.8, 3, '#f4eee0', '#ffffff', '#c8bca4');
+    p.set(4, 0, '#c8b488');
+    p.outline('#6a5a3a');
+    p.save('fx/proj_garlic_clove.png');
+  }
+  {
+    const p = new Px(10, 5); // spice dart: thin dart with an orange fletch
+    p.hline(2, 8, 2, '#8a5a2a');
+    p.set(0, 2, '#d0d8e2');
+    p.set(1, 2, '#9aa4b2');
+    p.set(8, 1, '#ff9a3a');
+    p.set(8, 3, '#ff9a3a');
+    p.set(9, 2, '#c8742a');
+    p.outline('#3a1a10');
+    p.save('fx/proj_spice_dart.png');
   }
 
   // ---------------------------------------------------------------- class icons (12×12, status row)

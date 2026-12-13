@@ -33,6 +33,7 @@ import { LM_EN } from '../lang.js';
 
 const CAT_COLORS = { catch: 0x3a7de0, attack: 0xe8582f, defense: 0x4caf3a, pan: 0xf2b11c, control: 0x7fd8f0 };
 const ROMAN = ['', 'I', 'II', 'III'];
+const FT_MAX = 26; // V1.8-D: live floating-text cap (oldest recycled first)
 const FLY_H = 34; // V1.7 flying enemies: visual flight height in px (logical field position unchanged)
 export const UNLOCK_LABELS = {
   epic_crafting: (LM_EN ? "Epic crafting" : 'Epic üretim'), kazan_tower: (LM_EN ? "Cauldron Tower (DUNGEON)" : 'Kazan Kulesi (DUNGEON)'), legendary_crafting: (LM_EN ? "Legendary crafting" : 'Legendary üretim'), game_complete: (LM_EN ? "Game completed" : 'Oyun tamamlandı'), boss_kitchen_future_eligibility: (LM_EN ? "Boss Kitchen (DUNGEON)" : 'Boss Mutfağı (DUNGEON)'), chapter4_pasta_future_eligibility: (LM_EN ? "Veggie Pasta chapter" : 'Sebzeli Makarna bölümü'),
@@ -843,10 +844,16 @@ export class GameScene extends Phaser.Scene {
   // ======================================================== update loop
   update(time, delta) {
     if (!this.controller) return;
+    const t0 = performance.now();
     this.controller.update(delta);
     this.syncBalls();
     this.drawLadle(time);
     this.updateCoachHand(delta);
+    // V1.8-D perf probe: live tweens / display objects, frame delta and this scene's own update cost (ms)
+    this.perfPeak('tweens', this.tweens.tweens?.length || 0);
+    this.perfPeak('objects', this.children.length);
+    this.perfPeak('updateMs', +(performance.now() - t0).toFixed(2));
+    if (this.controller.phase === 'VOLLEY' || this.controller.phase === 'ENEMY_ACTION') this.perfPeak('frameMs', +delta.toFixed(1));
   }
 
   syncBalls() {
@@ -1042,8 +1049,14 @@ export class GameScene extends Phaser.Scene {
   playVolley(e) {
     this.dsShown = false;
     const sp = this.speed;
-    const shotGap = 150 / sp;
-    const travel = 230 / sp;
+    // V1.8-D tempo: a very dense volley (many hops / shards / blasts) compresses its gaps, and each root shot's
+    // bounce chain runs on its own clock (chains of different shots overlap). Every event is still shown.
+    const nAnim = e.events.filter((x) => x.type === 'shot' || x.type === 'multishot' || x.type === 'bounce' || x.type === 'area' || (x.type === 'fragment' && x.idx === 1)).length;
+    const dense = Math.min(1, Math.max(0.3, 36 / Math.max(1, nAnim)));
+    const shotGap = (150 * dense) / sp;
+    const travel = (230 * Math.max(0.6, dense)) / sp;
+    const hopDur = Math.max(0.55, dense) / sp;
+    const rootLand = new Map();
     let t = 0;
     let lastLand = 0;
     let fragKey = null;
@@ -1058,6 +1071,9 @@ export class GameScene extends Phaser.Scene {
       fragGroup.set(g, cur);
     }
     let fragAt = 0;
+    let areaKey = null;
+    let areaAt = 0;
+    this.volleyArcs = 0;
     const ammo = [...(e.ammoBefore || [])];
     this.renderAmmo(ammo);
     if (ammo.length && e.ammoBefore.length > 0 && this.controller.lastCatch?.load === 0 && !this.controller.lastCatch.caught.length) {
@@ -1073,33 +1089,41 @@ export class GameScene extends Phaser.Scene {
           }
           this.fireShot(ev, travel);
         });
-        lastLand = at + travel;
+        lastLand = Math.max(lastLand, at + travel);
+        rootLand.set(ev.rootShotId ?? ev.shotId, at + travel);
         t += shotGap;
       } else if (ev.type === 'multishot') {
         // V1.8-B Çoklu Atış: a visible extra projectile from the muzzle (no ammo used)
         const at = t;
         this.time.delayedCall(at, () => this.fireShot({ ...ev, bonusParts: [], extra: true }, travel * 0.9));
         lastLand = Math.max(lastLand, at + travel * 0.9);
+        if (ev.rootShotId != null) rootLand.set(ev.rootShotId, Math.max(rootLand.get(ev.rootShotId) || 0, at + travel * 0.9));
         t += shotGap * 0.55;
       } else if (ev.type === 'bounce' || ev.type === 'fragment') {
         // V1.8-B Sekme / Bölünme: a real projectile from the previous hit point (fragments of one burst fly together)
-        const dur = (ev.type === 'bounce' ? 190 : 170) / sp;
+        const dur = (ev.type === 'bounce' ? 190 : 170) * hopDur;
         const key = `${ev.type}:${ev.parentId}`;
-        const at = ev.type === 'fragment' && fragKey === key ? fragAt : Math.max(t, lastLand);
+        const prev = ev.rootShotId != null && rootLand.has(ev.rootShotId) ? rootLand.get(ev.rootShotId) : lastLand;
+        const at = ev.type === 'fragment' && fragKey === key ? fragAt : Math.max(dense < 1 ? 0 : t, prev);
         if (ev.type === 'fragment') {
           fragKey = key;
           fragAt = at;
         } else fragKey = null;
         this.time.delayedCall(at, () => this.fieldShot(ev, dur, fragGroup));
         lastLand = Math.max(lastLand, at + dur);
-        t = Math.max(t, at + (ev.type === 'fragment' ? 0 : 50 / sp));
+        if (ev.rootShotId != null) rootLand.set(ev.rootShotId, Math.max(rootLand.get(ev.rootShotId) || 0, at + dur));
+        if (dense === 1) t = Math.max(t, at + (ev.type === 'fragment' ? 0 : 50 / sp));
       } else if (ev.type === 'kill') {
         this.time.delayedCall(lastLand + 20, () => this.killView(ev));
       } else if (ev.type === 'area') {
-        const at = Math.max(t, lastLand + 30);
+        // V1.8-D: every enemy hit by the same blast / splash reacts at the same moment
+        const key = `${ev.source}:${ev.fromId}:${ev.fromX}:${ev.fromY}`;
+        const at = areaKey === key ? areaAt : Math.max(t, lastLand + 30);
+        areaKey = key;
+        areaAt = at;
         this.time.delayedCall(at, () => this.areaFx(ev, 160 / sp));
-        lastLand = at + 160 / sp;
-        t = at + 60 / sp;
+        lastLand = Math.max(lastLand, at + 160 / sp);
+        t = Math.max(t, at + 60 / sp);
       } else if (ev.type === 'knockback' || ev.type === 'freeze' || ev.type === 'freezeResisted' || ev.type === 'explosion' || ev.type === 'splash' || ev.type === 'heal' || ev.type === 'capReached' || ev.type === 'status' || FX18.has(ev.type)) {
         this.time.delayedCall(lastLand + 10, () => this.effectFx(ev));
       } else if (ev.type === 'bonusReady') {
@@ -1112,6 +1136,8 @@ export class GameScene extends Phaser.Scene {
         // queue closes safely: no living target
       }
     }
+    this.perfPeak('volleyMs', Math.round(Math.max(t, lastLand) + 420 / sp));
+    this.perfPeak('volleyEvents', e.events.length);
     this.time.delayedCall(Math.max(t, lastLand) + 420 / sp, () => {
       this.ammoText.setText('');
       this.renderAmmo(e.ammoAfter || []);
@@ -1128,7 +1154,12 @@ export class GameScene extends Phaser.Scene {
     audio.play('shoot', { detune: ev.oil === 'big' ? -400 : 0 });
     lifecycle.tap(ev.crit || ev.oil === 'big' ? 'medium' : 'light'); // V1.2: a haptic tick on every shot
     const sigFx = activeSignature(app.save, (k) => this.textures.exists(k)); // costume signature shot (visual only)
-    const proj = this.add.image(start.x, start.y, projectileKey(app.save, ev.oil, (k) => this.textures.exists(k))).setScale(ev.extra ? 1.6 : ev.oil === 'big' ? 2.6 : 2.2).setDepth(50);
+    if (ev.extra) {
+      // V1.8-D Çoklu Atış: each extra leaves the muzzle a little apart, with a small flash, so the shots separate
+      start.y += (ev.extra % 2 ? -1 : 1) * 8 * Math.ceil(ev.extra / 2);
+      if (!this.lowMotion) this.ringFx(this.muzzle.x, this.muzzle.y, 0x9fe6ff, 22, 150 / this.speed);
+    }
+    const proj = this.fxImage(start.x, start.y, projectileKey(app.save, ev.oil, (k) => this.textures.exists(k))).setScale(ev.extra ? 1.6 : ev.oil === 'big' ? 2.6 : 2.2).setDepth(50);
     if (ev.copy) proj.setTint(0xe0c0ff); // Çifte Güç copy
     if (ev.extra) proj.setTint(0x9fe6ff); // V1.8-B Çoklu Atış extra
     if (ev.recycled) proj.setTint(0x9be07a); // V1.8-B Geri Dönüşüm ammo
@@ -1159,7 +1190,7 @@ export class GameScene extends Phaser.Scene {
         }
       },
       onComplete: () => {
-        proj.destroy();
+        this.freeFx(proj);
         signatureImpact(this, end.x, end.y, sigFx, ev.oil === 'big');
         audio.play('hit');
         const tv = this.views.get(ev.targetId);
@@ -1176,16 +1207,17 @@ export class GameScene extends Phaser.Scene {
         const label = ev.shieldDmg && !ev.hpDmg ? (LM_EN ? `-${fmt(ev.shieldDmg)} shield` : `-${fmt(ev.shieldDmg)} kalkan`) : ev.shellDmg && !ev.hpDmg ? (LM_EN ? `-${fmt(ev.shellDmg)} shell` : `-${fmt(ev.shellDmg)} kabuk`) : `-${fmt(ev.damage)}`;
         if (ev.execution) {
           // V1.8-B İnfaz: distinct text, red flash, heavy tick
-          this.floatText(end.x + 10, end.y - 36, (LM_EN ? `EXECUTE ${label}` : `İNFAZ ${label}`), '#ff4a4a', 30);
+          this.floatText(end.x + 10, end.y - 44, (LM_EN ? `EXECUTE ×10 ${label}` : `İNFAZ ×10 ${label}`), '#ff4a4a', 30);
           if (tv && !tv.dead) {
             tv.spr.setTintFill(0xff3030);
-            if (!this.lowMotion) this.shake(tv.c, 7);
+            if (!this.lowMotion) this.shake(tv.c, 7); // the target only — no screen shake
+            this.ringFx(tv.c.x, tv.c.y, 0xff3030, 46, 240 / this.speed);
           }
-          audio.play('sizzle', { volume: 0.7, detune: -600 });
-          lifecycle.tap('heavy');
+          audio.play('execute', { volume: 0.9 });
+          lifecycle.tap('heavy'); // follows the vibration setting
         } else if (ev.crit) {
           // critical: bigger number + short flash on the target
-          this.floatText(end.x + 10, end.y - 30, (LM_EN ? `CRITICAL ${label}` : `KRİTİK ${label}`), '#ffef5a', 26);
+          this.floatText(end.x + 10, end.y - 38, (LM_EN ? `CRITICAL ${label}` : `KRİTİK ${label}`), '#ffef5a', 26);
           if (tv && !tv.dead) tv.spr.setTintFill(0xffef5a);
         } else {
           this.floatText(end.x + 10, end.y - 20, label, ev.mods?.includes('frostbite') ? '#9fdcff' : ev.extra ? '#bfefff' : ev.bonusParts?.length ? '#ffd84a' : '#ffffff', ev.extra ? 15 : 20);
@@ -1202,13 +1234,17 @@ export class GameScene extends Phaser.Scene {
     const to = v && !ev.miss ? { x: v.c.x, y: v.c.y } : fieldToScreen(L, ev.toX, ev.toY);
     const bounce = ev.type === 'bounce';
     const p = bounce
-      ? this.add.image(from.x, from.y, `oil_${ev.oil || 'normal'}`).setScale(1.5).setDepth(51).setTint(0x7fd0ff)
-      : this.add.image(from.x, from.y, 'spark').setScale(2).setDepth(51).setTint(0xffe08a);
-    const ctrl = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - (bounce ? 40 : 10) };
-    if (bounce && !this.lowMotion) {
+      ? this.fxImage(from.x, from.y, `oil_${ev.oil || 'normal'}`).setScale(1.5).setDepth(51).setTint(0x7fd0ff)
+      : this.fxImage(from.x, from.y, 'spark').setScale(2).setDepth(51).setTint(ev.homing ? 0xffb0ff : 0xffe08a);
+    // V1.8-D: homing fragments (Split Special) curve sideways into their target; plain fragments fly straight out
+    const side = ev.homing ? ((ev.idx || 1) % 2 ? 1 : -1) * 34 : 0;
+    const ctrl = { x: (from.x + to.x) / 2 + side * 0.4, y: Math.min(from.y, to.y) - (bounce ? 40 : 10) + side };
+    const backLine = bounce && this.controller?.run?.enemies.find((x) => x.id === ev.targetId)?.line === 'back';
+    this.volleyArcs = (this.volleyArcs || 0) + (bounce ? 1 : 0);
+    if (bounce && !this.lowMotion && this.volleyArcs <= 10) {
       // V1.8-C: a faint arc shows where the bounce goes (from the previous hit to the next target)
       const tr = this.add.graphics().setDepth(50);
-      tr.lineStyle(2, 0x7fd0ff, 0.45);
+      tr.lineStyle(backLine ? 3 : 2, backLine ? 0xffd36a : 0x7fd0ff, backLine ? 0.7 : 0.45);
       const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(from.x, from.y), new Phaser.Math.Vector2(ctrl.x, ctrl.y), new Phaser.Math.Vector2(to.x, to.y));
       curve.draw(tr, 16);
       this.tweens.add({ targets: tr, alpha: 0, duration: dur + 260, onComplete: () => tr.destroy() });
@@ -1225,19 +1261,22 @@ export class GameScene extends Phaser.Scene {
       },
       onComplete: () => {
         if (ev.miss) {
-          this.tweens.add({ targets: p, alpha: 0, scale: 0.5, duration: 120 / this.speed, onComplete: () => p.destroy() });
+          this.tweens.add({ targets: p, alpha: 0, scale: 0.5, duration: 120 / this.speed, onComplete: () => this.freeFx(p) });
           return;
         }
-        p.destroy();
+        this.freeFx(p);
         const tv = this.views.get(ev.targetId);
         if (tv && !tv.dead) {
           this.drawBar(tv, ev.hp, ev.shield);
           tv.spr.setTintFill(bounce ? 0x7fd0ff : 0xffe08a);
           this.time.delayedCall(60, () => tv.spr.active && tv.spr.clearTint());
         }
-        if (bounce) audio.play('hit', { volume: 0.5, detune: 300 });
+        if (bounce) {
+          audio.play('hit', { volume: 0.5, detune: 300 + 80 * Math.min(4, ev.hop || 1) });
+          if (!this.lowMotion && this.volleyArcs <= 10) this.ringFx(to.x, to.y, backLine ? 0xffd36a : 0x7fd0ff, backLine ? 30 : 22, 180 / this.speed);
+        }
         const col = ev.mods?.includes('frostbite') ? '#9fdcff' : bounce ? '#7fd0ff' : '#ffe08a';
-        if (bounce) this.floatText(to.x + 8, to.y - 26, `-${fmt(ev.damage)} ${T('Sekme', 'Bounce')}`, col, 15);
+        if (bounce) this.floatText(to.x + 8, to.y - 30, `-${fmt(ev.damage)} ${T('Sekme', 'Bounce')}${ev.hop > 1 ? ` ${ev.hop}` : ''}`, backLine ? '#ffd36a' : col, 15);
         else {
           const g = fragGroup?.get(`${ev.parentId}:${ev.targetId}`);
           if (!g) this.floatText(to.x + 14, to.y - 12, `-${fmt(ev.damage)}`, col, 12);
@@ -1285,7 +1324,12 @@ export class GameScene extends Phaser.Scene {
       this.floatText(v.c.x, v.c.y - v.half - 30, (LM_EN ? "Boss resisted freezing" : 'Boss donmaya direndi'), '#9fdcff', 13);
     } else if (ev.type === 'explosion') {
       const p = fieldToScreen(this.L, ev.x, ev.y);
-      const ring = this.add.circle(p.x, p.y, 10).setStrokeStyle(4, ev.source === 'bomb' ? 0xb45aff : 0xffa81f).setDepth(53);
+      const col = ev.source === 'bomb' ? 0xb45aff : 0xffa81f;
+      if (!this.lowMotion) {
+        const flash = this.add.circle(p.x, p.y, ev.source === 'bomb' ? 60 : 44, col, 0.35).setDepth(52);
+        this.tweens.add({ targets: flash, alpha: 0, scale: 1.25, duration: 200 / sp, onComplete: () => flash.destroy() });
+      }
+      const ring = this.add.circle(p.x, p.y, 10).setStrokeStyle(4, col).setDepth(53);
       this.tweens.add({ targets: ring, radius: ev.source === 'bomb' ? 96 : 70, alpha: 0, duration: 260 / sp, onUpdate: () => ring.setRadius(ring.radius), onComplete: () => ring.destroy() });
       audio.play('sizzle', { volume: 0.5 });
     } else if (ev.type === 'splash') {
@@ -1316,16 +1360,26 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: flame, y: flame.y - 26, alpha: 0, duration: 380 / sp, onComplete: () => flame.destroy() });
       this.floatText(v.c.x + 12, v.c.y - v.half - 18, `-${fmt(ev.damage)} ${T('Lav', 'Lava')}`, '#ff8a3a', 14);
     } else if (ev.type === 'lifesteal') {
-      this.floatText(this.chefPos.x - 10, this.chefPos.y - 112, T(`+${fmt(ev.amount)} can (Can Çalma)`, `+${fmt(ev.amount)} HP (Lifesteal)`), '#8be07a', 15);
+      // V1.8-D: heals of one volley are summed into one label (the HUD shows every heal at once)
+      const g = (this.lsGroup ||= { amount: 0, n: 0, timer: null });
+      g.amount = q(g.amount + ev.amount);
+      g.n++;
+      if (!g.timer) {
+        g.timer = this.time.delayedCall(160 / sp, () => {
+          this.floatText(this.chefPos.x - 10, this.chefPos.y - 112, T(`+${fmt(g.amount)} can (Can Çalma${g.n > 1 ? ` ×${g.n}` : ''})`, `+${fmt(g.amount)} HP (Lifesteal${g.n > 1 ? ` ×${g.n}` : ''})`), '#8be07a', 15);
+          if (!this.lowMotion) this.ringFx(this.chefPos.x, this.chefPos.y, 0x8be07a, 40, 220 / sp);
+          this.lsGroup = null;
+        });
+      }
       this.chef.setTintFill(0x8be07a);
       this.time.delayedCall(80, () => this.chef.active && this.chef.clearTint());
       this.refreshHud();
     } else if (ev.type === 'recycle') {
       // ammo visibly comes back from the kill to the chef's ammo row (fired in the NEXT volley)
       const from = fieldToScreen(this.L, ev.x, ev.y);
-      ev.oils.forEach((oil, i) => {
-        const b = this.add.image(from.x, from.y, `oil_${oil}`).setScale(1.4).setTint(0x9be07a).setDepth(52);
-        this.tweens.add({ targets: b, x: this.ammoRow.x + (i - (ev.oils.length - 1) / 2) * 12, y: this.ammoRow.y, duration: 420 / sp, delay: (i * 50) / sp, ease: 'Quad.in', onComplete: () => b.destroy() });
+      ev.oils.slice(0, 4).forEach((oil, i) => {
+        const b = this.fxImage(from.x, from.y, `oil_${oil}`).setScale(1.4).setTint(0x9be07a).setDepth(52);
+        this.tweens.add({ targets: b, x: this.ammoRow.x + (i - (Math.min(4, ev.oils.length) - 1) / 2) * 12, y: this.ammoRow.y, duration: 420 / sp, delay: (i * 50) / sp, ease: 'Quad.in', onComplete: () => this.freeFx(b) });
       });
       this.floatText(from.x, from.y - 36, T(`+${ev.oils.length} yağ (Geri Dönüşüm)`, `+${ev.oils.length} oil (Recycling)`), '#9be07a', 13);
       this.time.delayedCall(440 / sp, () => this.refreshRecycle(ev.pending));
@@ -1358,7 +1412,7 @@ export class GameScene extends Phaser.Scene {
     const from = fieldToScreen(L, ev.fromX, ev.fromY);
     const v = this.views.get(ev.targetId);
     const to = v ? { x: v.c.x, y: v.c.y } : from;
-    const s = this.add.image(from.x, from.y, 'spark').setScale(3).setDepth(52);
+    const s = this.fxImage(from.x, from.y, 'spark').setScale(3).setDepth(52);
     audio.play('sizzle', { volume: 0.4 });
     this.tweens.add({
       targets: s,
@@ -1366,7 +1420,7 @@ export class GameScene extends Phaser.Scene {
       y: to.y,
       duration: dur,
       onComplete: () => {
-        s.destroy();
+        this.freeFx(s);
         if (v && !v.dead) {
           this.drawBar(v, ev.hp, ev.shield);
           v.spr.setTintFill(0xffd84a);
@@ -1724,11 +1778,63 @@ export class GameScene extends Phaser.Scene {
     this.recentTexts = (this.recentTexts || []).filter((r) => now - r.at < 450);
     for (let k = 0; k < 5 && this.recentTexts.some((r) => Math.abs(r.x - x) < 46 && Math.abs(r.y - y) < size); k++) y -= size + 2;
     this.recentTexts.push({ x, y, at: now });
-    const t = text(this, x, y, msg, size, color).setDepth(58);
+    // V1.8-D: pooled texts (no new canvas texture per hit) and a live cap — the oldest text leaves first, the
+    // damage itself is never skipped (HP bars are redrawn by the hit, not by the text)
+    this.ftPool ||= [];
+    this.ftLive ||= [];
+    if (this.ftLive.length >= FT_MAX) this.releaseFt(this.ftLive[0]);
+    let t = this.ftPool.pop();
+    if (t?.scene) {
+      t.setText(msg).setFontSize(size).setColor(color === COLORS.cream ? '#ffffff' : color).setStroke(COLORS.ink, Math.max(2, Math.round(size / 5.5)));
+      if (size >= 18) t.setShadow(0, Math.max(2, Math.round(size / 10)), 'rgba(20,10,40,0.55)', 0, true, false);
+      else t.setShadow(0, 0, 'rgba(0,0,0,0)', 0, false, false);
+      t.setPosition(x, y).setAlpha(1).setVisible(true).setActive(true);
+    } else t = text(this, x, y, msg, size, color).setDepth(58);
     if (t.x + t.width / 2 > this.L.W - 6) t.x = this.L.W - 6 - t.width / 2;
     if (t.x - t.width / 2 < 6) t.x = 6 + t.width / 2;
-    this.tweens.add({ targets: t, y: y - 34, alpha: 0, delay: 500, duration: 700, onComplete: () => t.destroy() });
+    this.ftLive.push(t);
+    t.ftTween = this.tweens.add({ targets: t, y: y - 34, alpha: 0, delay: 500, duration: 700, onComplete: () => this.releaseFt(t) });
+    this.perfPeak('texts', this.ftLive.length);
     return t;
+  }
+
+  releaseFt(t) {
+    if (t.ftTween) {
+      t.ftTween.remove();
+      t.ftTween = null;
+    }
+    const i = this.ftLive.indexOf(t);
+    if (i >= 0) this.ftLive.splice(i, 1);
+    if (!t.scene) return;
+    t.setVisible(false).setActive(false);
+    if (this.ftPool.length < 40) this.ftPool.push(t);
+    else t.destroy();
+  }
+
+  // V1.8-D: pooled effect images (projectiles, sparks, recycled oil) — same look, fewer allocations
+  fxImage(x, y, key) {
+    this.fxPool ||= [];
+    let im = this.fxPool.pop();
+    if (im?.scene) im.setTexture(key).setPosition(x, y).setVisible(true).setActive(true).setAlpha(1).setRotation(0).setScale(1).clearTint();
+    else im = this.add.image(x, y, key);
+    this.fxLive = (this.fxLive || 0) + 1;
+    this.perfPeak('fx', this.fxLive);
+    return im;
+  }
+
+  freeFx(im) {
+    if (!im?.scene || !im.visible) return;
+    this.tweens.killTweensOf(im);
+    this.fxLive = Math.max(0, (this.fxLive || 1) - 1);
+    im.setVisible(false).setActive(false);
+    if (this.fxPool.length < 60) this.fxPool.push(im);
+    else im.destroy();
+  }
+
+  // V1.8-D performance probe (read by the perf smoke): peaks of live texts / fx images / tweens / display list
+  perfPeak(k, n) {
+    const p = (this.perf ||= { texts: 0, fx: 0, tweens: 0, objects: 0, updateMs: 0, frameMs: 0 });
+    if (n > p[k]) p[k] = n;
   }
 
   shake(target, amp) {
@@ -1759,7 +1865,7 @@ export class GameScene extends Phaser.Scene {
     const c = this.add.container(0, 0).setDepth(100);
     c.add(blocker(this, 0.74));
     const cardH = 176;
-    const prevH = e.preview ? 64 : 0;
+    const prevH = e.preview ? 88 : 0;
     const total = 150 + prevH + 3 * (cardH + 12) + 150;
     const top = Math.max(16, Math.round(L.H / 2 - total / 2));
     c.add(panel(this, 16, top, L.W - 32, total));
@@ -1773,22 +1879,72 @@ export class GameScene extends Phaser.Scene {
     c.add(text(this, L.W / 2, top + 98, T('Yıldızlar yalnız bu savaşta geçerlidir.', 'Stars are valid in this battle only.'), 13, '#d8c9b0'));
     let y = top + 118;
     if (e.preview) {
-      // next wave preview (enemy icons + counts)
-      c.add(panel(this, 32, y, L.W - 64, 56, { fill: 0x2a2431, light: 0x463b52, radius: 10 }));
-      const fy = e.preview.formation ? 19 : 28;
-      c.add(text(this, 46, y + fy, e.preview.boss ? T('Sıradaki: BOSS', 'Next: BOSS') : T('Sıradaki dalga', 'Next wave'), 14, e.preview.boss ? '#ff8a7a' : '#e9dcc4', { ox: 0 }));
-      // V1.8-C: next formation family, visible before the pick
-      if (e.preview.formation) c.add(text(this, 46, y + 38, familyName(e.preview.formation, LM_EN), 12, '#ffd36a', { ox: 0 }));
-      let x = 200;
-      for (const [type, n] of Object.entries(e.preview.types).slice(0, 6)) {
-        const key = this.textures.exists(type) ? type : ENEMIES[type]?.baseType && this.textures.exists(ENEMIES[type].baseType) ? ENEMIES[type].baseType : null;
-        if (key) {
-          const im = this.add.image(x, y + 28, key);
-          im.setScale(Math.min(2, 38 / Math.max(im.width, im.height)));
-          c.add(im);
+      // next wave preview: title + formation name + role counts on the left; V1.8-D mini map of the real line layout
+      // on the right (chef side = left edge, front line nearest to it). No hint about which card to pick.
+      const pv = e.preview;
+      c.add(panel(this, 32, y, L.W - 64, prevH - 8, { fill: 0x2a2431, light: 0x463b52, radius: 10 }));
+      c.add(text(this, 46, y + 16, pv.boss ? T('Sıradaki: BOSS', 'Next: BOSS') : T('Sıradaki dalga', 'Next wave'), 14, pv.boss ? '#ff8a7a' : '#e9dcc4', { ox: 0 }));
+      if (pv.formation) c.add(text(this, 46, y + 35, familyName(pv.formation, LM_EN), 12, '#ffd36a', { ox: 0 }));
+      const texKey = (type) => (this.textures.exists(type) ? type : ENEMIES[type]?.baseType && this.textures.exists(ENEMIES[type].baseType) ? ENEMIES[type].baseType : null);
+      const total = Object.values(pv.types).reduce((a, n) => a + n, 0);
+      const roles = { ranged: 0, flyer: 0, charger: 0 };
+      for (const [type, n] of Object.entries(pv.types)) {
+        const k = ENEMIES[type]?.attack?.kind;
+        if (k === 'ranged') roles.ranged += n;
+        else if (k === 'flying') roles.flyer += n;
+        else if (k === 'charger') roles.charger += n;
+      }
+      let rx = 46;
+      c.add(text(this, rx, y + 58, `${total} ${T('düşman', 'enemies')}`, 12, COLORS.cream, { ox: 0 }));
+      rx += 74;
+      for (const [role, ico] of [['ranged', 'ico_ranged'], ['flyer', 'ico_flying'], ['charger', 'ico_charger']]) {
+        if (!roles[role] || !this.textures.exists(ico)) continue;
+        c.add(this.add.image(rx, y + 58, ico).setScale(1.5));
+        c.add(text(this, rx + 11, y + 58, `${roles[role]}`, 12, '#ffd0a0', { ox: 0 }));
+        rx += 34;
+      }
+      const mx0 = 210;
+      const mx1 = L.W - 44;
+      const my0 = y + 6;
+      const my1 = y + prevH - 14;
+      const g = this.add.graphics();
+      g.fillStyle(0x1a1620, 1).fillRoundedRect(mx0, my0, mx1 - mx0, my1 - my0, 6);
+      g.fillStyle(0xc8302a, 0.35).fillRect(mx0 + 2, my0 + 2, 4, my1 - my0 - 4); // chef / pot side
+      g.lineStyle(1, 0x463b52, 1);
+      for (const fx of [0.4, 0.6, 0.8]) {
+        const lx = mx0 + 10 + ((fx - 0.2) / 0.8) * (mx1 - mx0 - 20);
+        g.lineBetween(lx, my0 + 4, lx, my1 - 4);
+      }
+      c.add(g);
+      if (pv.layout?.length) {
+        const sorted = [...pv.layout].sort((a, b) => b[1] - a[1]); // back line first, front line drawn on top
+        for (const [type, fx, fy, role, fin] of sorted) {
+          const px = mx0 + 10 + ((Math.max(0.2, Math.min(1, fx)) - 0.2) / 0.8) * (mx1 - mx0 - 20);
+          const py = my0 + 8 + fy * (my1 - my0 - 16);
+          const key = texKey(type);
+          const size = fin ? 30 : 20;
+          if (fin) c.add(this.add.circle(px, py, 15, 0xffc23a, 0.3).setStrokeStyle(2, 0xffc23a, 0.9));
+          if (key) {
+            const im = this.add.image(px, py, key);
+            im.setScale(size / Math.max(im.width, im.height));
+            c.add(im);
+          }
+          const ico = role === 'ranged' ? 'ico_ranged' : role === 'flyer' ? 'ico_flying' : role === 'charger' ? 'ico_charger' : null;
+          if (ico && this.textures.exists(ico)) c.add(this.add.image(px + 9, py - 9, ico).setScale(1));
         }
-        c.add(text(this, x + 20, y + 40, `x${n}`, 13, COLORS.cream, { ox: 0 }));
-        x += 52;
+      } else {
+        // modes without a formation: icon + count row inside the same box
+        let x = mx0 + 22;
+        for (const [type, n] of Object.entries(pv.types).slice(0, 5)) {
+          const key = texKey(type);
+          if (key) {
+            const im = this.add.image(x, (my0 + my1) / 2 - 4, key);
+            im.setScale(Math.min(2, 30 / Math.max(im.width, im.height)));
+            c.add(im);
+          }
+          c.add(text(this, x + 14, (my0 + my1) / 2 + 12, `x${n}`, 12, COLORS.cream, { ox: 0 }));
+          x += 52;
+        }
       }
       y += prevH;
     }

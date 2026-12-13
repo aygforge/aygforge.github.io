@@ -79,4 +79,15 @@ export const V18 = {
     // tek boss'u da eritiyordu (sürü avantajı boss'a kaydı). 24 sürüde tam verimi korur, boss öncesi stoğu sınırlar.
     recycling: { cap: 24 },
   },
+  // V1.8-D duvar baskısı (yalnız hikâye bölümleri, L11+; modlar etkilenmez). HP'den önce: davranış kombinasyonu
+  // (dalgada +1 özel düşman izni, 1:1 değişim → toplam düşman / tarif aynı) ve saldırı değeri (düşmanın şefe verdiği
+  // hasar ×dmg — Zırh / Can geliştirmesi bu duvarlarda belirgin avantaj sağlar). Ölçüm: tests/sim/v18d-walls.mjs.
+  // Önce (V1.8-C, kariyer profili): yumuşak duvarlar L35–L115 %64–96 can kalarak 3/3; sert L100/L120 %85–89.
+  walls: {
+    minLevel: 21,
+    dmgExempt: [80], // L80 zaten en sert duvar (V1.8-C %48 can); ×1.1 ile gündelik kariyerde 17 kayıp
+    specialCap: 2, // +1 yalnız Ep3–5 duvarlarına (Ep6+ zaten 2–3)
+    soft: { dmg: 1.15, extraSpecial: 1 },
+    hard: { dmg: 1.1, extraSpecial: 1 },
+  },
 };

@@ -7,8 +7,8 @@ android {
         applicationId "com.aygforge.ladlemaster" // V1.1 Play package (kept)
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20 // V1.7.0 (VC19 = V1.5.0 RC / V1.6 UI pilot, unpublished; published VC18 = V1.4.9)
-        versionName "1.7.0"
+        versionCode 21 // V1.8.0 RC1 (VC20 = V1.7.0, VC19 = V1.5.0 RC / V1.6 UI pilot, unpublished; published VC18 = V1.4.9)
+        versionName "1.8.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

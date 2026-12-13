@@ -1006,7 +1006,12 @@ const sq = (f, t) => (Math.sin(2 * Math.PI * f * t) >= 0 ? 1 : -1);
 const tri = (f, t) => 2 * Math.abs(2 * ((f * t) % 1) - 1) - 1;
 const sine = (f, t) => Math.sin(2 * Math.PI * f * t);
 
+// V1.8-D: Execution (×10) — a short cleaver chop: noise snap + metallic ring + low thump (distinct from 'hit')
+function v18dSfx() {
+  wav('execute.wav', 0.3, (t, nz) => (nz() * env(t, 0.001, 0.012) * 0.6 + tri(1480 - t * 900, t) * env(t, 0.002, 0.06) * 0.35 + sine(92 - t * 60, t) * env(t, 0.004, 0.11) * 0.7) * 0.8);
+}
 function audio() {
+  v18dSfx();
   wav('click.wav', 0.06, (t) => sq(880, t) * env(t, 0.002, 0.015) * 0.35);
   wav('swing.wav', 0.25, (t, nz) => nz() * env(t, 0.08, 0.06) * 0.22 * (0.5 + 0.5 * sine(9, t)));
   wav('drop.wav', 0.3, (t) => sine(320 - t * 700, t) * env(t, 0.005, 0.09) * 0.6);
@@ -1050,6 +1055,11 @@ function audio() {
 }
 
 // ---------------------------------------------------------------- run
+if (process.argv.includes('--v18d-sfx-only')) {
+  v18dSfx();
+  console.log(`V1.8-D sounds generated: ${count.wav} wav`);
+  process.exit(0);
+}
 if (process.argv.includes('--v18-only')) {
   v18Sheet({ Px }); // V1.8-A pot objects / HUD stars / ability icons only
   console.log(`V1.8-A sprites generated: ${count.png} png`);

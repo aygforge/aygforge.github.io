@@ -2,9 +2,9 @@
 // V1.4.9 (recovered from VC18): app background lifecycle — sound is muted and music paused while the page/app is
 // hidden (visibilitychange, pagehide/pageshow, web blur/focus, native App pause/resume/appStateChange) and resumed after.
 import { App } from '@capacitor/app';
-export const SFX = ['click', 'swing', 'drop', 'catch', 'shoot', 'hit', 'sizzle', 'hurt', 'shield', 'warn', 'coin', 'skill', 'victory', 'defeat', 'boss_warn'];
+export const SFX = ['click', 'swing', 'drop', 'catch', 'shoot', 'hit', 'sizzle', 'hurt', 'shield', 'warn', 'coin', 'skill', 'victory', 'defeat', 'boss_warn', 'execute'];
 
-const MIN_GAP = { shoot: 55, hit: 45, sizzle: 90, click: 30, coin: 60 };
+const MIN_GAP = { shoot: 55, hit: 45, sizzle: 90, click: 30, coin: 60, execute: 120 };
 const MAX_CONCURRENT = 6;
 
 export class AudioService {
