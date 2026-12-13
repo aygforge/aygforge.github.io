@@ -110,6 +110,9 @@ for (const [lang, vw, vh] of [['tr', 360, 640], ['en', 360, 640], ['tr', 412, 91
     c.ladle.resolveCatch = () => {
       c.ladle.resolveCatch = orig;
       const r = orig();
+      // stars the REAL physical catch picked up on its own (the pot may hold natural stars on the ladle path)
+      window.__natY = r.caught.filter((x) => x.type === 'yellow_star').length;
+      window.__natR = r.caught.filter((x) => x.type === 'red_star').length;
       r.caught.push({ id: 9001, type: 'yellow_star' }, { id: 9002, type: 'red_star' }, { id: 9003, type: 'health_pickup' }, { id: 9004, type: 'bomb' });
       return r;
     };
@@ -118,14 +121,14 @@ for (const [lang, vw, vh] of [['tr', 360, 640], ['en', 360, 640], ['tr', 412, 91
   await p.waitForFunction(() => window.__KEPCE__.controller.run.yellowStars >= 1, null, { timeout: 15000 });
   await p.waitForTimeout(500);
   await shot('02-collect');
-  await p.waitForFunction(() => window.__KEPCE__.scene.starY?.txt?.text === '1', null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => window.__KEPCE__.scene.starY?.txt?.text === String(window.__KEPCE__.controller.run.yellowStars), null, { timeout: 8000 }).catch(() => {});
   const hud = await S(() => {
     const sc = window.__KEPCE__.scene;
     const r = window.__KEPCE__.controller.run;
-    return { y: r.yellowStars, r: r.redStars, hp: r.chef.hp, ty: sc.starY?.txt?.text, tr: sc.starR?.txt?.text };
+    return { y: r.yellowStars, r: r.redStars, hp: r.chef.hp, ty: sc.starY?.txt?.text, tr: sc.starR?.txt?.text, ny: window.__natY || 0, nr: window.__natR || 0 };
   });
-  report(hud.y === 1 && hud.r === 1, `[${tag}] +1 yellow / +1 red from the catch`);
-  report(hud.ty === '1' && hud.tr === '1', `[${tag}] star HUD shows ${hud.ty}/${hud.tr}`);
+  report(hud.y === 1 + hud.ny && hud.r === 1 + hud.nr, `[${tag}] +1 yellow / +1 red from the catch (+${hud.ny}/${hud.nr} caught naturally)`);
+  report(hud.ty === String(hud.y) && hud.tr === String(hud.r), `[${tag}] star HUD shows ${hud.ty}/${hud.tr}`);
   report(hud.hp > before.hp, `[${tag}] health pack healed ${before.hp} → ${hud.hp}`);
   // 3) pause: cards + skills list
   await p.waitForFunction(() => ['SWING_WAIT', 'SKILL_CHOICE'].includes(window.__KEPCE__.controller.phase), null, { timeout: 30000 });
