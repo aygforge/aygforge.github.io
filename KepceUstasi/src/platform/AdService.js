@@ -7,7 +7,7 @@ const plugin = () => {
   if (!C?.isNativePlatform?.() || !C.isPluginAvailable?.('GameAds')) return null;
   return (nativePlugin ||= registerPlugin('GameAds'));
 };
-// Production units + the Phase 03 test-only placements (no production id until Phase 06; native side decides).
+// Configured placements; the native build decides test vs production IDs.
 export const isKnownKind = (kind) => Object.hasOwn(MONETIZATION.admob.units, kind) || Object.hasOwn(MONETIZATION.admob.testOnlyUnits, kind);
 export class AdService {
   constructor(getPlugin = plugin) {

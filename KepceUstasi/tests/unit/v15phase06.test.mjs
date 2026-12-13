@@ -195,7 +195,7 @@ test('Chef Growth Pack: retroactive, once per episode, final cosmetic', () => {
   assert.deepEqual([hasEntitlement(back, 'chef_growth_pack'), back.iap.growthClaimed.length], [true, 12]);
 });
 
-test('ads: 5 production units unchanged and mirrored natively, 5 new placements test-only, failures never reward', async () => {
+test('ads: 10 production units configured and mirrored natively, failures never reward', async () => {
   const java = read('android/app/src/main/java/com/aygforge/kepceustasi/GameAdsPlugin.java');
   const units = MONETIZATION.admob.units;
   assert.deepEqual(units, {
@@ -204,12 +204,16 @@ test('ads: 5 production units unchanged and mirrored natively, 5 new placements 
     rewarded_reroll: 'ca-app-pub-4335865220444326/3666603525',
     rewarded_energy_refill: 'ca-app-pub-4335865220444326/7414276849',
     interstitial: 'ca-app-pub-4335865220444326/8769263101',
+    rewarded_patrol_double: 'ca-app-pub-4335865220444326/9680295182',
+    rewarded_quick_patrol: 'ca-app-pub-4335865220444326/2508061375',
+    rewarded_daily_gift_double: 'ca-app-pub-4335865220444326/7054131844',
+    rewarded_dungeon_entry: 'ca-app-pub-4335865220444326/5741050171',
+    rewarded_boss_entry: 'ca-app-pub-4335865220444326/1558921721',
   });
   for (const [kind, id] of Object.entries(units)) assert.ok(java.includes(`case "${kind}": production = "${id}"`), kind);
-  const pending = Object.keys(MONETIZATION.admob.testOnlyUnits);
-  assert.deepEqual(pending.sort(), ['rewarded_boss_entry', 'rewarded_daily_gift_double', 'rewarded_dungeon_entry', 'rewarded_patrol_double', 'rewarded_quick_patrol']);
-  pending.forEach((k) => assert.ok(java.includes(`"${k}"`) && !Object.values(MONETIZATION.admob.testOnlyUnits).some((v) => /ca-app-pub/.test(v)), k));
-  assert.equal(Object.keys(units).length + pending.length, 10);
+  assert.deepEqual(MONETIZATION.admob.testOnlyUnits, {});
+  assert.equal(Object.keys(units).length, 10);
+  assert.equal(new Set(Object.values(units)).size, 10);
   // bridge results
   const mk = (r) => new AdService(() => ({ initialize: async () => ({ status: 'ready' }), show: async () => r }));
   assert.equal((await mk({ status: 'rewarded', rewarded: true, rewardId: 'x1' }).show('rewarded_dungeon_entry')).verified, true);

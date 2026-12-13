@@ -1,3 +1,5 @@
+> **CURRENT V1.8.0 VC21 production AdMob source update (2026-12-13):** See `V1.8_VC21_PRODUCTION_ADS_REPORT.md` for the authoritative current build commands, verification status and remaining release tasks. All 10 production IDs are configured in source. Earlier version-specific instructions below are historical.
+
 # Ladle Master / Kepçe Ustası V1.4 — AdMob integration (source delivery)
 
 Status: source integration only. The Android SDK / Gradle / npm dependencies were not available in the editing environment; no APK or AAB was built or signed here. Nine targeted JS tests passed using an injected mock native adapter. Full unit, native compilation, consent and Android device tests are required before release.

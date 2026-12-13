@@ -1,5 +1,5 @@
 // Kepçe Ustası offline cache (auto-generated)
-const CACHE = 'kepce-ustasi-mxlp30bi';
+const CACHE = 'kepce-ustasi-mxlrz5sl';
 const FILES = [
  "./",
  "./assets/audio/boss_warn.wav",
@@ -198,8 +198,8 @@ const FILES = [
  "./assets/fx/proj_salt.png",
  "./assets/fx/proj_sauce_ball.png",
  "./assets/fx/proj_spice_dart.png",
- "./assets/index-CpxjP9Xi.js",
  "./assets/index-DkjXgiN0.css",
+ "./assets/index-leWBipxJ.js",
  "./assets/kitchen/battle_bg.png",
  "./assets/kitchen/bubble.png",
  "./assets/kitchen/counter.png",
@@ -280,8 +280,8 @@ const FILES = [
  "./assets/ui/spark.png",
  "./assets/ui/star.png",
  "./assets/ui/star_empty.png",
- "./assets/web-BU2-l-JM.js",
- "./assets/web-u-kSvdbV.js",
+ "./assets/web-Czu-SpIV.js",
+ "./assets/web-TXM1Ux4f.js",
  "./index.html",
  "./manifest.webmanifest"
 ];

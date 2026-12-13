@@ -4,7 +4,7 @@ import { AdService } from '../../src/platform/AdService.js';
 import { MONETIZATION, needsConfiguration } from '../../src/platform/monetization.config.js';
 import { consumeAdReward, applyTipBonus, interstitialDue, noteRunCompleted, noteInterstitialShown } from '../../src/systems/Monetization.js';
 const mock = (show, initialize = async () => ({status:'ready',privacyRequired:true})) => new AdService(() => ({initialize,show,privacyOptions:async()=>({status:'closed',privacyRequired:true})}));
-test('all five placements configured',()=>{assert.equal(needsConfiguration(),false);assert.equal(Object.keys(MONETIZATION.admob.units).length,5);assert.equal(new Set(Object.values(MONETIZATION.admob.units)).size,5);});
+test('all ten placements configured',()=>{assert.equal(needsConfiguration(),false);assert.equal(Object.keys(MONETIZATION.admob.units).length,10);assert.equal(new Set(Object.values(MONETIZATION.admob.units)).size,10);});
 test('no plugin/web: no reward',async()=>{const s=new AdService(()=>null);assert.equal(s.isAvailable(),false);assert.equal((await s.show('rewarded_continue')).rewarded,false);});
 test('consent blocked: no ad request',async()=>{const s=mock(async()=>{throw Error('unexpected show')},async()=>({status:'unavailable'}));assert.equal((await s.show('rewarded_continue')).status,'unavailable');});
 test('valid callback only, replay denied, existing tip bonus preserved',async()=>{const s=mock(async({kind})=>{assert.equal(kind,'rewarded_tip_bonus');return {status:'rewarded',rewarded:true,rewardId:'r1'};});const r=await s.show('rewarded_tip_bonus');const save={tips:0};assert.equal(applyTipBonus(save,'run1',100,r),40);assert.equal(consumeAdReward(save,r),false);assert.equal(s.shouldShowInterstitial(),false);});

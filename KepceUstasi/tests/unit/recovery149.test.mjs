@@ -22,7 +22,7 @@ test('version is V1.8.0 RC1 / VC21 versionName 1.8.0 and the package id is uncha
   assert.match(g, /applicationId "com\.aygforge\.ladlemaster"/);
 });
 
-test('production AdMob ids are the VC18 ids (app + 5 units), test ids stay separate', () => {
+test('production AdMob ids: VC18 app + 5 units kept, V1.8.0 adds 5 production units (10 total), test ids stay separate', () => {
   const a = MONETIZATION.admob;
   assert.equal(a.appId, 'ca-app-pub-4335865220444326~1287852195');
   assert.deepEqual(a.units, {
@@ -31,6 +31,11 @@ test('production AdMob ids are the VC18 ids (app + 5 units), test ids stay separ
     rewarded_reroll: 'ca-app-pub-4335865220444326/3666603525',
     rewarded_energy_refill: 'ca-app-pub-4335865220444326/7414276849',
     interstitial: 'ca-app-pub-4335865220444326/8769263101',
+    rewarded_patrol_double: 'ca-app-pub-4335865220444326/9680295182',
+    rewarded_quick_patrol: 'ca-app-pub-4335865220444326/2508061375',
+    rewarded_daily_gift_double: 'ca-app-pub-4335865220444326/7054131844',
+    rewarded_dungeon_entry: 'ca-app-pub-4335865220444326/5741050171',
+    rewarded_boss_entry: 'ca-app-pub-4335865220444326/1558921721',
   });
   assert.match(read('android/app/src/main/AndroidManifest.xml'), /ca-app-pub-4335865220444326~1287852195/);
 });

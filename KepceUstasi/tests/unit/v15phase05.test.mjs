@@ -230,7 +230,8 @@ test('P05 dungeon entries: 2 free + 1 ad per dungeon per UTC day, ad fail uses n
   const loss = applyModeResult(s, findChapter('DG_gold_kitchen:1'), runOf({ completedWaves: 2 }), { victory: false });
   assert.ok(loss.reward.tips > 0 && loss.reward.tips < w2.reward.tips * 1.6);
   assert.ok(lifeCount(s, 'dungeonRuns') >= 3);
-  assert.ok(MONETIZATION.admob.testOnlyUnits.rewarded_dungeon_entry && !MONETIZATION.admob.units.rewarded_dungeon_entry, 'test-only placement');
+  assert.equal(MONETIZATION.admob.units.rewarded_dungeon_entry, 'ca-app-pub-4335865220444326/5741050171');
+  assert.ok(!MONETIZATION.admob.testOnlyUnits.rewarded_dungeon_entry, 'production placement');
 });
 
 test('P05 Boss Kitchen: only beaten bosses, 3 daily picks, 3 free + 1 ad entry, first win per boss once', () => {

@@ -1,3 +1,8 @@
+# V1.8.0 VC21 — Production AdMob source configuration (2026-12-13)
+
+- Five previously test-only rewarded placements now have user-supplied production IDs in JS and Android native configuration. Existing five production IDs and ad pacing preserved.
+- Updated tests and added dependency-free mapping verification. No gameplay or version changes. Android build/signing pending toolchain; see `V1.8_VC21_PRODUCTION_ADS_REPORT.md`.
+
 # CHANGELOG — Kepçe Ustası
 
 ## V1.5.0 Phase 07 — final denge, QA ve yayın adayı (VC19 RC1 · imzasız · yayınlanmadı · CONDITIONAL)
