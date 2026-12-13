@@ -24,14 +24,22 @@ export function initV18(run, seed = run.seed || 1) {
   if (!Array.isArray(run.purchases)) run.purchases = [];
   if (!Array.isArray(run.bonusIds)) run.bonusIds = []; // last collected bonus ball ids (double-reward guard)
   if (run.baseMaxHp == null) run.baseMaxHp = run.chef?.maxHp ?? 5;
+  // V1.8-B savaş durumu (kayıtla birlikte saklanır; V1.8-A kayıtları nötr değerlerle açılır)
+  if (run.critPrimaryId === undefined) run.critPrimaryId = null; // Kritik Hasar Özel: son ana hedef
+  if (run.lsReviveUsed == null) run.lsReviveUsed = false; // Can Çalma Özel: savaş başına bir dönüş
+  if (run.lifestealHealed == null) run.lifestealHealed = 0;
+  if (run.shotSeq == null) run.shotSeq = 0; // kök atış kimliği (rootShotId)
+  if (run.volleySeq == null) run.volleySeq = 0;
+  if (!run.combatRng) run.combatRng = ((seed ^ 0x27d4eb2f) >>> 0) || 11; // bölünme açıları (teklif akışını etkilemez)
   run.stats ||= {};
-  for (const k of ['yellowEarned', 'redEarned', 'yellowSpent', 'redSpent', 'healPickups', 'healPickupHp', 'converted', 'copies', 'bombs']) run.stats[k] ??= 0;
+  for (const k of ['yellowEarned', 'redEarned', 'yellowSpent', 'redSpent', 'healPickups', 'healPickupHp', 'converted', 'copies', 'bombs',
+    'executions', 'bounces', 'multishots', 'fragments', 'fragMisses', 'knockbacks', 'lavaDmg', 'lifestealHp', 'recycled', 'reflectDmg', 'spikeDmg', 'frostbursts']) run.stats[k] ??= 0;
   return run;
 }
 
 export const skillLv = (run, id) => run.skills?.[id]?.lv || 0;
 export const hasSpecial = (run, id) => !!run.skills?.[id]?.sp;
-const levelVal = (run, id) => {
+export const levelVal = (run, id) => {
   const l = skillLv(run, id);
   return l ? AB18_BY_ID[id].levels[l - 1] : null;
 };
@@ -60,9 +68,22 @@ export function maxHpPct(run) {
 export function clawPct(run) {
   return levelVal(run, 'claw_size') || 0;
 }
-// Attack multiplier for every attack damage (shots, explosions, special AoE)
+// V1.8-B Yıldız Gücü: harcanmamış (sarı + kırmızı) yıldız başına saldırı yüzdesi. Sınırsız; anında güncellenir.
+export function starPowerPct(run) {
+  const per = hasSpecial(run, 'star_power') ? AB18_BY_ID.star_power.special.perStar : levelVal(run, 'star_power') || 0;
+  return per * ((run.yellowStars || 0) + (run.redStars || 0));
+}
+// V1.8-B Kritik: toplam şans (ekipman + Kritik Şansı) en fazla %100; çarpan = 2 × (1 + Kritik Hasar)
+export function critChance(run) {
+  return Math.min(V18.combat.critChanceMax, (run.perm?.eqCrit || 0) + (levelVal(run, 'crit_chance') || 0));
+}
+export function critMult(run) {
+  return V18.combat.critBaseMult * (1 + (levelVal(run, 'crit_damage') || 0));
+}
+// Attack multiplier for every attack damage (shots, explosions, special AoE). Global % bonuses are additive and
+// applied ONCE per attack (derived hits — bounce, extra shot, fragment, AoE — reuse the root's computed damage).
 export function attackMult(run) {
-  let m = 1 + attackPct(run);
+  let m = 1 + attackPct(run) + starPowerPct(run);
   if (hasSpecial(run, 'health_boost')) {
     const s = AB18_BY_ID.health_boost.special;
     if (run.chef.hp < run.chef.maxHp * s.hpBelow) m *= s.dmgMult;
@@ -83,6 +104,19 @@ export function recomputeMaxHp(run) {
 // Battle heal limit. Mode rule healMult (Son Nefes) keeps its V1.5 meaning: a share of the classic 12-point cap.
 export function healLimit(run) {
   return run.rules?.healMult ? Math.floor(V18.limits.modeHealBase * run.rules.healMult) : V18.limits.healPerBattle;
+}
+// V1.8-B Can Çalma: öldürme başına maksimum canın yüzdesi; ayrı ayarlanabilir savaş sınırı (maks. can × katsayı)
+// + mod iyileşme kuralı (Son Nefes) healChef içinde ayrıca uygulanır.
+export function lifestealHeal(run) {
+  const pct = levelVal(run, 'lifesteal');
+  if (!pct) return 0;
+  const cap = q(run.chef.maxHp * V18.combat.lifesteal.battleCapMaxHp);
+  const room = Math.max(0, sub(cap, run.lifestealHealed || 0));
+  const want = Math.min(q(run.chef.maxHp * pct), room);
+  if (want <= 0) return 0;
+  const gain = healChef(run, want, 'lifesteal');
+  run.lifestealHealed = add(run.lifestealHealed || 0, gain);
+  return gain;
 }
 
 // One limited heal path (health pickup, future lifesteal…). 2-decimal precise, never above max HP.

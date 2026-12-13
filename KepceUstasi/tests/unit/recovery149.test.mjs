@@ -14,8 +14,8 @@ import { SaveService } from '../../src/systems/SaveService.js';
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
-test('version is V1.8.0-A internal dev build / still VC20 (final V1.8.0 = VC21) and the package id is unchanged', () => {
-  assert.equal(APP_VERSION, 'V1.8.0-A'); // V1.8-A Core Systems & Star Economy (internal; Android stays VC20 until V1.8.0)
+test('version is V1.8.0-B internal dev build / still VC20 (final V1.8.0 = VC21) and the package id is unchanged', () => {
+  assert.equal(APP_VERSION, 'V1.8.0-B'); // V1.8-A Core Systems & Star Economy (internal; Android stays VC20 until V1.8.0)
   const g = read('android/app/build.gradle');
   assert.match(g, /versionCode 20\b/);
   assert.match(g, /versionName "1\.7\.0"/);

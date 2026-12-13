@@ -205,9 +205,9 @@ test('(8) auto-targeting: ready shooters / divers / chargers count as threats; r
 
 // V1.8-A: the V1.5 Dikenli Önlük / Karşı Saldırı cards are gone. The V1.7 contact rule (reflect only on physical
 // hits) is kept behind the reflect hook run.reflectDamage that V1.8-B Spiked Armor will set.
-test('(9) reflect hook: no reflect on ranged shots, reflects on dive and charge; shield absorbs a shot', () => {
+test('(9) reflect hook: V1.8-B spikes reflect ranged shots, dives and charges; shield absorbs a shot', () => {
   const kinds = [
-    [14, 'salt_sniper', 0.5, 'aim', false],
+    [14, 'salt_sniper', 0.5, 'aim', true], // V1.8-B Dikenli Zırh: every attack kind that took HP is reflected
     [24, 'flying_mushroom', 0.4, 'aim', true],
   ];
   for (const [lv, type, x, st, reflects] of kinds) {

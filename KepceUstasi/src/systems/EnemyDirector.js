@@ -4,7 +4,9 @@ import { armoredDamage } from './MainUpgrades.js';
 import { ENEMIES, FIELD, CHAPTERS } from '../data/content.js';
 import { q, sub, add, min as qmin } from '../core/fixed.js';
 import { findChapter } from '../data/stages.js';
-import { resolveReflect } from './CombatResolver.js';
+import { resolveLava, spikedReaction } from './CombatResolver.js';
+import { hasSpecial } from './SkillsV18.js';
+import { AB18_BY_ID } from '../data/v18/abilities_v18.js';
 import { LM_EN } from '../lang.js';
 import { specialAction, strikesNow } from './EnemyBehaviors.js';
 
@@ -323,97 +325,113 @@ function supportPulses(run, actors, events) {
   }
 }
 
+// One living enemy's own action (phases, freeze skip, special attack state, contact loop, walk).
+function actorTurn(run, e, events) {
+  const def = ENEMIES[e.type];
+  let skipMove = false;
+  if (def.guardPulse || def.stepPulse || def.healPulse) e.actionCount++; // own actions (frozen ones included) drive pulses
+  if (def.phases?.length) {
+    e.actionCount++;
+    bossPhases(run, e, def, events);
+  } else if (e.phases?.length) bossPhases(run, e, def, events, e.phases); // V1.5 Phase 01.1: stage-level phases (Menemen L10 boss)
+  if (def.shieldRefresh && !e.refreshed && e.shield === 0 && (e.maxShield || 0) > 0) {
+    e.refreshed = true; // Havuç: refreshes its OWN broken shield once
+    e.shield = def.shieldRefresh;
+    events.push({ type: 'shieldGranted', id: e.id, targetId: e.id, amount: def.shieldRefresh, shield: e.shield });
+  }
+  if (e.type === 'giant_mushroom') {
+    e.actionCount++;
+    giantMushroomPhase(run, e, def, events);
+  }
+  if (e.type === 'giant_tomato') {
+    e.actionCount++;
+    if (!e.summoned && e.hp <= def.hp * def.summonAt) {
+      e.summoned = true;
+      skipMove = true; // the summon IS this turn's action
+      const cap = FIELD.activeEnemyCap - living(run).length;
+      const n = Math.max(0, Math.min(def.summonCount, cap));
+      const minions = [];
+      const offsets = [-0.27, 0.27];
+      for (let i = 0; i < n; i++) {
+        let y = e.y + offsets[i];
+        if (y < 0.12 || y > 0.88) y = e.y - offsets[i] * 1.6;
+        y = Math.max(0.1, Math.min(0.9, y));
+        const m = makeEnemy(run, 'tomato_minion', Math.min(0.93, e.x + 0.03), y);
+        minions.push({ ...m });
+      }
+      events.push({ type: 'summon', id: e.id, minions });
+    }
+    if (e.actionCount % def.guardEvery === def.guardEvery - 1) {
+      e.guardWarn = true;
+      events.push({ type: 'guardWarn', id: e.id });
+    } else if (e.actionCount % def.guardEvery === 0) {
+      e.guardWarn = false;
+      e.guard = true;
+      events.push({ type: 'guardUp', id: e.id });
+    }
+  }
+  if (e.type === 'potato_king' && !e.hasted && e.hp <= def.hp * def.hasteAt) {
+    e.hasted = true;
+    events.push({ type: 'haste', id: e.id });
+  }
+  if (e.frozen) {
+    // Buzlu Yağ: this move opportunity is skipped once (specials above still happen)
+    e.frozen = false;
+    events.push({ type: 'frozenSkip', id: e.id });
+    return;
+  }
+  e.moveOpp++;
+  if (skipMove) return;
+  // V1.7 ranged / flying / charger: explicit attack states (EnemyBehaviors); damage only in CONTACT_RESOLVE
+  if (def.attack && specialAction(run, e, events, stepsFor)) return;
+  // contact loop (frozen enemies never reach here, so a pending approach/strike simply waits)
+  if (e.contactState) e.bonusStep = 0; // the loop's own 1-step rhythm is never sped up
+  if (e.contactState === 'retreated') {
+    const fromX = e.x;
+    e.x = +(e.x - FIELD.step).toFixed(4); // exactly one step back in
+    e.contactState = e.x <= FIELD.contactX + 1e-6 ? 'approached' : null;
+    events.push({ type: 'move', id: e.id, fromX, toX: e.x, steps: 1, approach: true });
+    return;
+  }
+  if (e.contactState === 'approached') {
+    if (e.x <= FIELD.contactX + 1e-6) {
+      e.contactState = 'strike'; // holds at the chef; strikes in this action's contact phase
+      events.push({ type: 'rest', id: e.id, strike: true });
+      return;
+    }
+    e.contactState = null; // pushed away (knockback): walk normally again
+  }
+  let steps = stepsFor(e, e.moveOpp);
+  if (e.bonusStep) {
+    steps += e.bonusStep; // ally buff: one extra step on this move only
+    e.bonusStep = 0;
+  }
+  if (def.telegraph && stepsFor(e, e.moveOpp + 1) >= 2) events.push({ type: 'telegraph', id: e.id });
+  if (steps > 0) {
+    const fromX = e.x;
+    e.x = +(e.x - steps * FIELD.step).toFixed(4); // always to the LEFT
+    events.push({ type: 'move', id: e.id, fromX, toX: e.x, steps });
+  } else {
+    events.push({ type: 'rest', id: e.id });
+  }
+}
+
 export function enemyAction(run, rng) {
   const events = [];
   const actors = living(run).sort((a, b) => a.id - b.id);
   for (const e of actors) {
     if (e.dead || e.escaped) continue;
-    const def = ENEMIES[e.type];
-    let skipMove = false;
-    if (def.guardPulse || def.stepPulse || def.healPulse) e.actionCount++; // own actions (frozen ones included) drive pulses
-    if (def.phases?.length) {
-      e.actionCount++;
-      bossPhases(run, e, def, events);
-    } else if (e.phases?.length) bossPhases(run, e, def, events, e.phases); // V1.5 Phase 01.1: stage-level phases (Menemen L10 boss)
-    if (def.shieldRefresh && !e.refreshed && e.shield === 0 && (e.maxShield || 0) > 0) {
-      e.refreshed = true; // Havuç: refreshes its OWN broken shield once
-      e.shield = def.shieldRefresh;
-      events.push({ type: 'shieldGranted', id: e.id, targetId: e.id, amount: def.shieldRefresh, shield: e.shield });
-    }
-    if (e.type === 'giant_mushroom') {
-      e.actionCount++;
-      giantMushroomPhase(run, e, def, events);
-    }
-    if (e.type === 'giant_tomato') {
-      e.actionCount++;
-      if (!e.summoned && e.hp <= def.hp * def.summonAt) {
-        e.summoned = true;
-        skipMove = true; // the summon IS this turn's action
-        const cap = FIELD.activeEnemyCap - living(run).length;
-        const n = Math.max(0, Math.min(def.summonCount, cap));
-        const minions = [];
-        const offsets = [-0.27, 0.27];
-        for (let i = 0; i < n; i++) {
-          let y = e.y + offsets[i];
-          if (y < 0.12 || y > 0.88) y = e.y - offsets[i] * 1.6;
-          y = Math.max(0.1, Math.min(0.9, y));
-          const m = makeEnemy(run, 'tomato_minion', Math.min(0.93, e.x + 0.03), y);
-          minions.push({ ...m });
-        }
-        events.push({ type: 'summon', id: e.id, minions });
+    const x0 = e.x;
+    e.acts = (e.acts || 0) + 1; // V1.8-B: every own action (frozen ones included) — control-resistance clock
+    actorTurn(run, e, events);
+    // V1.8-B Yer Lav: a wounded ground enemy that really moved (own walk / charge / approach) takes lava damage
+    if (!e.dead && x0 - e.x > 1e-6) {
+      const lv = resolveLava(run, null, e, +(x0 - e.x).toFixed(4));
+      events.push(...lv.events);
+      if (lv.victory) {
+        events.push({ type: 'victory' });
+        return events; // boss burned down: nothing else happens this turn
       }
-      if (e.actionCount % def.guardEvery === def.guardEvery - 1) {
-        e.guardWarn = true;
-        events.push({ type: 'guardWarn', id: e.id });
-      } else if (e.actionCount % def.guardEvery === 0) {
-        e.guardWarn = false;
-        e.guard = true;
-        events.push({ type: 'guardUp', id: e.id });
-      }
-    }
-    if (e.type === 'potato_king' && !e.hasted && e.hp <= def.hp * def.hasteAt) {
-      e.hasted = true;
-      events.push({ type: 'haste', id: e.id });
-    }
-    if (e.frozen) {
-      // Buzlu Yağ: this move opportunity is skipped once (specials above still happen)
-      e.frozen = false;
-      events.push({ type: 'frozenSkip', id: e.id });
-      continue;
-    }
-    e.moveOpp++;
-    if (skipMove) continue;
-    // V1.7 ranged / flying / charger: explicit attack states (EnemyBehaviors); damage only in CONTACT_RESOLVE
-    if (def.attack && specialAction(run, e, events, stepsFor)) continue;
-    // contact loop (frozen enemies never reach here, so a pending approach/strike simply waits)
-    if (e.contactState) e.bonusStep = 0; // the loop's own 1-step rhythm is never sped up
-    if (e.contactState === 'retreated') {
-      const fromX = e.x;
-      e.x = +(e.x - FIELD.step).toFixed(4); // exactly one step back in
-      e.contactState = e.x <= FIELD.contactX + 1e-6 ? 'approached' : null;
-      events.push({ type: 'move', id: e.id, fromX, toX: e.x, steps: 1, approach: true });
-      continue;
-    }
-    if (e.contactState === 'approached') {
-      if (e.x <= FIELD.contactX + 1e-6) {
-        e.contactState = 'strike'; // holds at the chef; strikes in this action's contact phase
-        events.push({ type: 'rest', id: e.id, strike: true });
-        continue;
-      }
-      e.contactState = null; // pushed away (knockback): walk normally again
-    }
-    let steps = stepsFor(e, e.moveOpp);
-    if (e.bonusStep) {
-      steps += e.bonusStep; // ally buff: one extra step on this move only
-      e.bonusStep = 0;
-    }
-    if (def.telegraph && stepsFor(e, e.moveOpp + 1) >= 2) events.push({ type: 'telegraph', id: e.id });
-    if (steps > 0) {
-      const fromX = e.x;
-      e.x = +(e.x - steps * FIELD.step).toFixed(4); // always to the LEFT
-      events.push({ type: 'move', id: e.id, fromX, toX: e.x, steps });
-    } else {
-      events.push({ type: 'rest', id: e.id });
     }
   }
   supportPulses(run, actors, events);
@@ -450,8 +468,25 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
   const touching = living(run)
     .filter((e) => strikesNow(e) || (e.x <= FIELD.contactX + 1e-6 && (!usesContactLoop(e) || e.contactState == null || e.contactState === 'strike')))
     .sort((a, b) => a.id - b.id);
-  const spikes = run.reflectDamage || 0; // V1.8-B Dikenli Önlük hook (0 in V1.8-A: no reflect source)
   let lost = 0;
+  // V1.8-B: Dikenli Zırh reacts to every enemy attack kind that really took chef HP (melee, ranged shot, dive,
+  // charge, boss). Can Çalma Özel: once per battle, the chef comes back at 25 % max HP instead of going down.
+  const react = (e, hpLoss) => {
+    const rr = spikedReaction(run, chapter, e, hpLoss);
+    events.push(...rr.events);
+    return rr.victory;
+  };
+  const down = () => {
+    if (run.chef.hp > 0) return false;
+    if (hasSpecial(run, 'lifesteal') && !run.lsReviveUsed) {
+      run.lsReviveUsed = true;
+      run.chef.hp = Math.max(0.01, q(run.chef.maxHp * AB18_BY_ID.lifesteal.special.reviveHpPct));
+      run.stats.lsRevives = (run.stats.lsRevives || 0) + 1;
+      events.push({ type: 'lsRevive', hp: run.chef.hp, maxHp: run.chef.maxHp });
+      return false;
+    }
+    return true;
+  };
   for (const e of touching) {
     if (run.chef.hp <= 0) break;
     const def = ENEMIES[e.type];
@@ -463,15 +498,10 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
       const r = damageChef(run, dmg);
       lost += r.hpLoss;
       events.push({ type: 'contact', id: e.id, damage: dmg, ...r, boss: false, attack: kind, projectile: def.attack.projectile || null, homeX: e.x });
-      if (run.chef.hp <= 0) break;
-      if (kind === 'dive' && spikes > 0) {
-        // Dikenli Önlük works on the physical dive, never on a projectile
-        const rr = resolveReflect(run, chapter, e, spikes);
-        events.push(...rr.events);
-        if (rr.victory) {
-          events.push({ type: 'victory' });
-          return events;
-        }
+      if (down()) break;
+      if (react(e, r.hpLoss)) {
+        events.push({ type: 'victory' });
+        return events;
       }
       continue;
     }
@@ -484,17 +514,12 @@ export function resolveContacts(run, chapter = chapterOf(run)) {
       e.chargeHit = false;
     }
     events.push(ev);
-    if (run.chef.hp <= 0) break;
-    if (spikes > 0) {
-      // Dikenli Önlük: the reflect goes through the combat authority (single kill / recipe path)
-      const rr = resolveReflect(run, chapter, e, spikes);
-      events.push(...rr.events);
-      if (rr.victory) {
-        events.push({ type: 'victory' });
-        return events; // boss died on the spikes: nothing else happens this turn
-      }
-      if (e.dead) continue; // cooked in the pan (counted once)
+    if (down()) break;
+    if (react(e, r.hpLoss)) {
+      events.push({ type: 'victory' });
+      return events; // boss died on the spikes: nothing else happens this turn
     }
+    if (e.dead) continue; // cooked in the pan (counted once)
     if (usesContactLoop(e)) {
       // Alpha 0.5A.1: one hit, one step back; it stays alive/targetable with HP, shield, shell and speed kept
       e.x = +(e.x + FIELD.step).toFixed(4);

@@ -8,6 +8,15 @@
 // Hasar 2 ondalık hassasiyetle (src/core/fixed.js, yüzdelik tam sayı) hesaplanır; küçük hasar 1'e zorlanmaz,
 // pozitif hasar 0'a düşmez.
 //
+// V1.8-B: 16 yeteneğin tamamı. Her saldırı bir DamageContext taşır (rootShotId, sourceType, projectileType,
+// primaryTarget, parentAttackId, isPrimary, isSecondary, isCritical, isExecution, visitedTargets, procMask).
+// Hangi kaynağın neyi tetikleyebildiği src/data/v18/interactions_v18.js tablosundan okunur.
+// Hasar sırası (kök atış): mermi tabanı (+ gerçek Normal Yağ'da silah/ustalık) → İNFAZ (Büyük Yağ, Kritik Şansı
+// Özel; kritik çarpanı uygulanmaz) YA DA kritik (şans ≤ %100, çarpan 2×(1+Kritik Hasar)) → saldırı çarpanı (BİR
+// kez: Saldırı Gücü + Çifte Güç + Yıldız Gücü + Can Artışı Özel) → ana gelişim hasarı → güvenlik sınırı = ana hasar.
+// Hedefe özel çarpanlar her isabette ayrı: Buz Isırığı (isabetten ÖNCE donmuşsa), Çoklu Atış Özel (büyük hedef).
+// Türev hasarlar (sekme, ek atış, parça, alan) kök atışın ana hasarından oranla türetilir; yüzdeler tekrar eklenmez.
+//
 // Atış modeli: her merminin { id, source, isBonus, parentShotId, canProc } alanları vardır.
 //  - Gerçek mermi (tencereden fiziksel olarak yakalanan topçuk ya da onun Çifte Güç kopyası): canProc=true.
 //  - Bonus mermi (tava ustalığı, ekipman, güvence damlası): canProc=false → hiçbir şey tetiklemez.
@@ -16,12 +25,13 @@ import { boostedDamage } from './MainUpgrades.js';
 import { ENEMIES, FIELD, OILS, AREA_RADIUS, CHAPTERS } from '../data/content.js';
 import { V18 } from '../data/v18/balance_v18.js';
 import { AB18_BY_ID } from '../data/v18/abilities_v18.js';
-import { attackMult, hasSpecial } from './SkillsV18.js';
+import { attackMult, hasSpecial, critChance, critMult, levelVal, lifestealHeal } from './SkillsV18.js';
+import { SOURCE, INTERACTIONS, PROC, allowance } from '../data/v18/interactions_v18.js';
 import { findChapter } from '../data/stages.js';
 import { weaponEffect, panEvery } from './Equipment.js';
 import { living, nextSteps, BOSS_FREEZE_EVERY, summonNear } from './EnemyDirector.js';
 import { addRecipe } from './RecipeTracker.js';
-import { attackOf, attackReady } from './EnemyBehaviors.js';
+import { attackOf, attackReady, onDisplaced } from './EnemyBehaviors.js';
 import { Rng } from '../core/rng.js';
 import { toC, fromC, q, qpos, add } from '../core/fixed.js';
 
@@ -92,6 +102,17 @@ export function withinRadius(run, from, n, radius, excludeIds = []) {
     .slice(0, n);
 }
 
+// V1.8-B sınıflandırma (gerçek düşman verisinden)
+export function isBigEnemy(e) {
+  const d = ENEMIES[e.type] || {};
+  return !!(e.boss || d.boss || d.elite || d.miniBoss || d.heavy || (d.speed ?? 1) < 1);
+}
+export const isFlying = (e) => attackOf(e)?.kind === 'flying';
+const isRangedLike = (e) => {
+  const k = attackOf(e)?.kind;
+  return k === 'ranged' || k === 'flying';
+};
+
 // Applies damage to an enemy: guard (absorbs up to 1) -> shield -> shell (Alpha 0.5A onion) -> HP. HP never negative.
 // V1.8-A: every step works in integer hundredths (2-decimal precision), so 0.1 + 0.2 damage is exactly 0.3.
 // Shell break only flags the enemy: its faster 1,2 pattern starts at its NEXT move (EnemyDirector.stepsFor).
@@ -123,6 +144,7 @@ export function applyDamage(e, amount) {
   const hp = toC(e.hp);
   const hd = Math.min(hp, d);
   e.hp = fromC(hp - hd);
+  if (hd > 0) e.wounded = true; // V1.8-B Yer Lav: gerçek can hasarı almış düşman
   // Elit Şapka (L25): once, after surviving a hit at <= 50 % HP: +2 shield (cap 4)
   let halfShield = 0;
   const hs = ENEMIES[e.type]?.halfHpShield;
@@ -145,12 +167,21 @@ function rollCrit(run, chance) {
   run.critRng = r.state;
   return hit;
 }
+// Split-fragment angles: own stream (never shifts the crit or offer streams)
+function combatRoll(run) {
+  const r = new Rng(1);
+  r.state = run.combatRng >>> 0 || 11;
+  const v = r.next();
+  run.combatRng = r.state;
+  return v;
+}
 
 function chapterFor(run, chapter) {
   return chapter || findChapter(run.chapterId) || CHAPTERS[0];
 }
 
 // Shared death path: an enemy dies exactly once; the recipe counts exactly once (countedForRecipe).
+// V1.8-B: Can Çalma and Geri Dönüşüm rewards are paid HERE (once per enemy, whatever the kill source).
 export function killEnemy(run, chapter, e, cause, ctx) {
   if (e.dead) return;
   e.dead = true;
@@ -169,6 +200,7 @@ export function killEnemy(run, chapter, e, cause, ctx) {
     counted = def.recipe ? addRecipe(run, chapterFor(run, chapter), def.recipe) : false;
   }
   ctx.events.push({ type: 'kill', id: e.id, enemyType: e.type, recipeKey: def.recipe, counted, cause, recipe: { ...run.recipe } });
+  killRewards(run, e, ctx);
   if (def.gift && !e.giftDone) {
     // Surprise Box: opens once. Gives a gift snowflake (capped per run, paid only on victory) or, after the cap,
     // releases one small enemy. Bounded either way: no endless spawn, no farm.
@@ -211,12 +243,50 @@ export function killEnemy(run, chapter, e, cause, ctx) {
   }
 }
 
+// Can Çalma (heal) + Geri Dönüşüm (ammo for the NEXT volley). Guarded per enemy (e.rewarded) on top of e.dead.
+function killRewards(run, e, ctx) {
+  if (e.rewarded) return;
+  e.rewarded = true;
+  const heal = lifestealHeal(run);
+  if (heal > 0) {
+    run.stats.lifestealHp = add(run.stats.lifestealHp || 0, heal);
+    ctx.events.push({ type: 'lifesteal', id: e.id, amount: heal, hp: run.chef.hp, maxHp: run.chef.maxHp });
+    proc(run, 'lifesteal');
+  }
+  const n = levelVal(run, 'recycling') || 0;
+  if (n > 0) {
+    // appended AFTER this volley's shot list was built → fired in the next volley, never in the same one
+    const oils = [];
+    for (let i = 0; i < n; i++) oils.push('normal');
+    if (hasSpecial(run, 'recycling') && isBigEnemy(e)) for (let i = 0; i < AB18_BY_ID.recycling.special.bigOil; i++) oils.push('big');
+    const pend = (run.pendingAmmo ||= []);
+    const room = Math.max(0, V18.combat.recycling.cap - pend.filter((a) => a.recycled).length);
+    const got = oils.slice(0, room);
+    for (const oil of got) pend.push({ oil, ballId: null, recycled: true });
+    if (got.length) {
+      run.stats.recycled = (run.stats.recycled || 0) + got.length;
+      ctx.events.push({ type: 'recycle', id: e.id, x: e.x, y: e.y, oils: got, pending: pend.filter((a) => a.recycled).length });
+      proc(run, 'recycling');
+    }
+    if (got.length < oils.length) ctx.events.push({ type: 'recycleCap', dropped: oils.length - got.length });
+  }
+}
+
 function makeCtx(run, chains) {
   return { events: [], victory: false, pending: [], chains, hpDamage: 0, curReal: false };
 }
 
+// V1.8-B DamageContext — one per attack (root shot, extra shot, bounce hop, fragment, AoE hit …)
+export function makeDamageContext(fields) {
+  return {
+    rootShotId: null, sourceType: SOURCE.SHOT, projectileType: 'normal', primaryTarget: null, parentAttackId: null,
+    isPrimary: false, isSecondary: false, isCritical: false, isExecution: false, visitedTargets: new Set(), procMask: 0,
+    ...fields,
+  };
+}
+
 // V1.8-A: no in-battle status effects exist any more (burn / poison came only from the removed abilities).
-// Kept as the enemy-phase hook (V1.8-B statuses plug in here); any leftover status field is cleared.
+// Kept as the enemy-phase hook; any leftover status field is cleared.
 export function resolveStatusTicks(run) {
   run.turnKills = 0;
   run.turnSecondary = 0;
@@ -225,6 +295,24 @@ export function resolveStatusTicks(run) {
     if (e.poison) e.poison = 0;
   }
   return { events: [], victory: false };
+}
+
+// Per-hit target multiplier for the chef's attack damage (never for lava / reflect / spikes).
+// Buz Isırığı: target frozen BEFORE this hit. Çoklu Atış Özel: extra shots vs big enemies / bosses.
+function targetMult(run, target, sourceType, frozenBefore) {
+  let m = 1;
+  const parts = [];
+  if (sourceType === SOURCE.LAVA || sourceType === SOURCE.REFLECT || sourceType === SOURCE.SPIKE) return { m, parts };
+  const fb = levelVal(run, 'frostbite');
+  if (fb && frozenBefore) {
+    m *= 1 + fb;
+    parts.push('frostbite');
+  }
+  if (sourceType === SOURCE.MULTISHOT && hasSpecial(run, 'multishot') && isBigEnemy(target)) {
+    m *= 1 + AB18_BY_ID.multishot.special.bigBonus;
+    parts.push('multishot_big');
+  }
+  return { m, parts };
 }
 
 // A secondary damage event (explosion, area). Capped per turn; overflow is counted and reported.
@@ -236,10 +324,12 @@ function secondaryHit(run, chapter, ctx, source, from, target, dmg, extra = {}) 
     return false;
   }
   run.turnSecondary++;
-  const r = applyDamage(target, dmg);
+  const tm = targetMult(run, target, source, !!target.frozen);
+  const d = Math.min(V18.limits.shotDamageMax, tm.m !== 1 ? qpos(dmg * tm.m) : dmg);
+  const r = applyDamage(target, d);
   ctx.hpDamage = add(ctx.hpDamage, r.hpDmg);
   run.stats.damageDealt = add(run.stats.damageDealt, dealt(r));
-  ctx.events.push({ type: 'area', source, fromId: from.id, fromX: from.x, fromY: from.y, targetId: target.id, damage: dmg, ...r, hp: target.hp, shield: target.shield, ...extra });
+  ctx.events.push({ type: 'area', source, fromId: from.id, fromX: from.x, fromY: from.y, targetId: target.id, damage: d, ...r, hp: target.hp, shield: target.shield, ...(tm.parts.length ? { mods: tm.parts } : {}), ...extra });
   if (target.hp <= 0) killEnemy(run, chapter, target, source, ctx);
   proc(run, extra.owner || source);
   return true;
@@ -254,13 +344,233 @@ function drainPending(run, chapter, ctx) {
   }
 }
 
-// Area burst around a hit point (Explosive Oil, Attack Damage Special). Strict radius, bounded targets.
-function areaBurst(run, chapter, ctx, source, from, dmg, radius, maxTargets, shotId) {
+// Area burst around a hit point (Explosive Oil, Attack Damage Special, Frostbite Special). Strict radius, bounded
+// targets. `exclude` = ids never hit by this burst (e.g. the frozen enemy that triggered a frost burst).
+function areaBurst(run, chapter, ctx, source, from, dmg, radius, maxTargets, shotId, exclude = []) {
   if (!(dmg > 0)) return;
-  for (const t of withinRadius(run, from, maxTargets, radius)) {
+  for (const t of withinRadius(run, from, maxTargets, radius, exclude)) {
     if (ctx.victory) break;
     if (!secondaryHit(run, chapter, ctx, source, from, t, dmg, { shotId })) break;
   }
+}
+
+// One direct chef projectile hit (extra shot, bounce hop, fragment). Applies the per-hit target multipliers.
+function projectileHit(run, chapter, ctx, dc, target, baseDmg) {
+  const frozenBefore = !!target.frozen;
+  const tm = targetMult(run, target, dc.sourceType, frozenBefore);
+  const dmg = Math.min(V18.limits.shotDamageMax, qpos(baseDmg * tm.m));
+  const r = applyDamage(target, dmg);
+  ctx.hpDamage = add(ctx.hpDamage, r.hpDmg);
+  run.stats.damageDealt = add(run.stats.damageDealt, dealt(r));
+  return { r, dmg, frozenBefore, mods: tm.parts };
+}
+
+// Natural ammo effect on a hit (real root shot, or a Bounce-Special bounce hop): Frost freezes (boss rule),
+// Explosive explodes for aoeRatio × `hitDmg`, Frostbite Special bursts when Frost hits an already-frozen enemy.
+function naturalEffect(run, chapter, ctx, dc, oil, target, at, hitDmg, frozenBefore, dealtDmg = hitDmg) {
+  const events = ctx.events;
+  dc.procMask |= PROC.NATURAL;
+  if (oil === 'cold') {
+    if (frozenBefore && hasSpecial(run, 'frostbite') && !ctx.victory) {
+      const fs = V18.combat.frostburst;
+      run.stats.frostbursts = (run.stats.frostbursts || 0) + 1;
+      events.push({ type: 'frostburst', x: at.x, y: at.y, id: target.id, rootShotId: dc.rootShotId, source: SOURCE.FROSTBURST });
+      // burst hits are AoE: they never start another frost burst (secondaryHit has no natural effects)
+      areaBurst(run, chapter, ctx, SOURCE.FROSTBURST, at, qpos(dealtDmg * AB18_BY_ID.frostbite.special.aoeRatio), fs.radius, fs.maxTargets, dc.rootShotId, [target.id]);
+      proc(run, 'frostbite_special');
+    }
+    if (!target.dead) freezeEnemy(run, target, events, 'cold_ammo');
+  } else if (oil === 'bomb' && !ctx.victory) {
+    const b = V18.ammo.bomb;
+    run.stats.bombs = (run.stats.bombs || 0) + 1;
+    events.push({ type: 'explosion', x: at.x, y: at.y, shotId: dc.rootShotId, source: 'bomb', bounce: dc.sourceType === SOURCE.BOUNCE });
+    areaBurst(run, chapter, ctx, 'bomb', at, qpos(hitDmg * b.aoeRatio), b.aoeRadius, b.aoeMaxTargets, dc.rootShotId);
+    proc(run, 'bomb_ammo');
+  }
+}
+
+// Freeze with the boss resistance rule (Frost oil). Returns true when frozen now.
+function freezeEnemy(run, target, events, source) {
+  const every = target.freezeEvery ?? BOSS_FREEZE_EVERY; // V1 Köri Sultanı: 1 before 30 %, 3 after
+  const okBoss = !target.boss || target.lastFrozenAction == null || target.actionCount - target.lastFrozenAction >= every;
+  if (okBoss && !target.frozen) {
+    target.frozen = true;
+    if (target.boss) target.lastFrozenAction = target.actionCount;
+    events.push({ type: 'freeze', id: target.id, boss: !!target.boss, source });
+    proc(run, source);
+    return true;
+  }
+  if (!okBoss) events.push({ type: 'freezeResisted', id: target.id, source });
+  return false;
+}
+
+// ---- Bounce target: score every living, not-yet-visited enemy from the current point (real field coordinates).
+// Lower = better: distance, minus back-line depth, threat and ranged/flying bonus. Back-line enemies are reachable.
+export function pickBounceTarget(run, from, visited) {
+  const w = V18.combat.bounce;
+  const cands = living(run).filter((e) => !visited.has(e.id));
+  if (!cands.length) return null;
+  const score = (e) => w.wDist * Math.hypot(e.x - from.x, e.y - from.y) - w.wBack * e.x - w.wThreat * (e.frozen ? 0 : threatScore(e)) - w.wRanged * (isRangedLike(e) ? 1 : 0);
+  cands.sort((a, b) => score(a) - score(b) || a.id - b.id);
+  return cands[0];
+}
+
+function budgetOk(ctx, dc) {
+  ctx.budget[dc.rootShotId] = (ctx.budget[dc.rootShotId] || 0) + 1;
+  if (ctx.budget[dc.rootShotId] > V18.limits.bounceQueue) {
+    run_capped(ctx);
+    return false;
+  }
+  return true;
+}
+function run_capped(ctx) {
+  ctx.capped = (ctx.capped || 0) + 1;
+}
+
+// Bounce chain of one attack: n hops, each ratio × the parent attack's computed damage (not diminishing).
+function bounceChain(run, chapter, ctx, parent, start, oil, baseDmg, n, ratio, natural) {
+  let cur = start;
+  for (let k = 0; k < n && !ctx.victory; k++) {
+    const t = pickBounceTarget(run, cur, parent.visitedTargets);
+    if (!t) break; // nothing left that this root shot has not visited: no bounce, never the same enemy again
+    const dc = makeDamageContext({ rootShotId: parent.rootShotId, sourceType: SOURCE.BOUNCE, projectileType: oil, primaryTarget: parent.primaryTarget, parentAttackId: parent.attackId, isSecondary: true, visitedTargets: parent.visitedTargets, attackId: `${parent.attackId}b${k + 1}` });
+    if (!budgetOk(ctx, dc)) break;
+    parent.visitedTargets.add(t.id);
+    parent.procMask |= PROC.BOUNCE;
+    const hit = projectileHit(run, chapter, ctx, dc, t, qpos(baseDmg * ratio));
+    run.stats.bounces = (run.stats.bounces || 0) + 1;
+    ctx.events.push({ type: 'bounce', rootShotId: dc.rootShotId, parentId: dc.parentAttackId, hop: k + 1, oil, fromId: cur.id, fromX: cur.x, fromY: cur.y, targetId: t.id, toX: t.x, toY: t.y, damage: hit.dmg, ...hit.r, hp: t.hp, shield: t.shield, ...(hit.mods.length ? { mods: hit.mods } : {}) });
+    proc(run, 'bounce');
+    const at = { id: t.id, x: t.x, y: t.y };
+    if (t.hp <= 0) killEnemy(run, chapter, t, 'bounce', ctx);
+    if (ctx.victory) break;
+    if (natural && oil !== 'normal') naturalEffect(run, chapter, ctx, dc, oil, t, at, qpos(baseDmg * ratio), hit.frozenBefore, hit.dmg);
+    cur = at;
+  }
+}
+
+// Split Shot: n fragments from the hit point in evenly spread directions (+ seeded jitter). Each hits the FIRST
+// living enemy inside its corridor up to `range` (real coordinates) or misses. Special: fragments home onto the
+// chef's main target (re-targeted when it died). Fragments never split, bounce or multishot again.
+function splitShot(run, chapter, ctx, parent, at, hitId, baseDmg, n, ratio) {
+  const cfg = V18.combat.split;
+  const homing = hasSpecial(run, 'split_shot');
+  const dmg = qpos(baseDmg * ratio);
+  const base = combatRoll(run) * Math.PI * 2;
+  parent.procMask |= PROC.SPLIT;
+  for (let j = 0; j < n && !ctx.victory; j++) {
+    const ang = base + (j * Math.PI * 2) / n + (combatRoll(run) - 0.5) * cfg.jitter;
+    const dx = Math.cos(ang);
+    const dy = Math.sin(ang);
+    const dc = makeDamageContext({ rootShotId: parent.rootShotId, sourceType: SOURCE.SPLIT, projectileType: 'normal', primaryTarget: parent.primaryTarget, parentAttackId: parent.attackId, isSecondary: true, attackId: `${parent.attackId}s${j + 1}` });
+    if (!budgetOk(ctx, dc)) break;
+    let t = null;
+    if (homing) {
+      const p = parent.primaryTarget;
+      t = p && !p.dead && !p.escaped ? p : selectTarget(run);
+    } else {
+      let best = Infinity;
+      for (const e of living(run)) {
+        if (e.id === hitId) continue; // a fragment flies AWAY from the enemy it burst on
+        const vx = e.x - at.x;
+        const vy = e.y - at.y;
+        const along = vx * dx + vy * dy;
+        if (along <= 0 || along > cfg.range) continue;
+        const perp = Math.abs(vx * dy - vy * dx);
+        if (perp > cfg.corridor) continue;
+        if (along < best || (along === best && e.id < t.id)) {
+          best = along;
+          t = e;
+        }
+      }
+    }
+    run.stats.fragments = (run.stats.fragments || 0) + 1;
+    if (!t) {
+      run.stats.fragMisses = (run.stats.fragMisses || 0) + 1;
+      const toX = Math.max(0, Math.min(1, at.x + dx * cfg.range));
+      const toY = Math.max(0, Math.min(1, at.y + dy * cfg.range));
+      ctx.events.push({ type: 'fragment', rootShotId: dc.rootShotId, parentId: dc.parentAttackId, idx: j + 1, dir: +ang.toFixed(3), fromX: at.x, fromY: at.y, toX: +toX.toFixed(4), toY: +toY.toFixed(4), targetId: null, miss: true });
+      continue;
+    }
+    const hit = projectileHit(run, chapter, ctx, dc, t, dmg);
+    ctx.events.push({ type: 'fragment', rootShotId: dc.rootShotId, parentId: dc.parentAttackId, idx: j + 1, dir: +ang.toFixed(3), fromX: at.x, fromY: at.y, toX: t.x, toY: t.y, targetId: t.id, homing, damage: hit.dmg, ...hit.r, hp: t.hp, shield: t.shield, ...(hit.mods.length ? { mods: hit.mods } : {}) });
+    proc(run, 'split_shot');
+    if (t.hp <= 0) killEnemy(run, chapter, t, 'split', ctx);
+  }
+}
+
+// ---- Knockback: a REAL position change (force × step × stepMult), heavy / elite / boss resistance, field bound,
+// per-volley cap (no permanent lock). Lava Special doubles the force. Special: a really pushed enemy freezes once
+// (control resistance). A ranged / flying prep is cancelled only by a displacement ≥ interruptMin.
+function knockback(run, chapter, ctx, dc, e, force) {
+  if (e.dead || e.escaped || !(force > 0)) return;
+  const c = V18.combat.knockback;
+  const lavaMult = hasSpecial(run, 'floor_is_lava') ? AB18_BY_ID.floor_is_lava.special.knockMult : 1;
+  let d = force * FIELD.step * c.stepMult * lavaMult;
+  if (e.boss) {
+    if (e.lastKnockAction != null && (e.acts || 0) - e.lastKnockAction < c.bossEvery) {
+      ctx.events.push({ type: 'knockResisted', id: e.id, rootShotId: dc.rootShotId });
+      return;
+    }
+    d *= c.bossMult;
+  } else if (isBigEnemy(e)) d *= c.heavyMult;
+  if (e.kvSeq !== run.volleySeq) {
+    e.kvSeq = run.volleySeq;
+    e.kvDist = 0;
+  }
+  d = Math.min(d, c.volleyMaxSteps * FIELD.step * lavaMult - (e.kvDist || 0));
+  const toX = Math.min(FIELD.knockbackMaxX, e.x + Math.max(0, d));
+  const moved = +(toX - e.x).toFixed(4);
+  if (moved < c.minMove) return;
+  const fromX = e.x;
+  e.x = +toX.toFixed(4);
+  e.kvDist = (e.kvDist || 0) + moved;
+  if (e.boss) e.lastKnockAction = e.acts || 0;
+  if (e.contactState === 'strike' && e.x > FIELD.contactX + 1e-6) e.contactState = null;
+  dc.procMask |= PROC.KNOCKBACK;
+  run.stats.knockbacks = (run.stats.knockbacks || 0) + 1;
+  const cancelled = moved >= c.interruptMin ? onDisplaced(e) : false;
+  ctx.events.push({ type: 'knockback', id: e.id, fromX, toX: e.x, moved, rootShotId: dc.rootShotId, source: 'knockback', cancelled });
+  if (cancelled) ctx.events.push({ type: 'specialCancel', id: e.id, kind: attackOf(e)?.kind });
+  proc(run, 'knockback');
+  // Yer Lav: a forced displacement counts as movement
+  lavaHit(run, chapter, ctx, e, moved, true);
+  if (e.dead || ctx.victory) return;
+  if (hasSpecial(run, 'knockback')) {
+    // control resistance on the enemy's own action clock: normal at most every `freezeEvery` actions, a boss at
+    // most every BOSS_FREEZE_EVERY actions (independent of its phase counter)
+    const every = e.boss ? Math.max(BOSS_FREEZE_EVERY, e.freezeEvery || 0) : V18.combat.control.freezeEvery;
+    const ok = e.lastCtlFreeze == null || (e.acts || 0) - e.lastCtlFreeze >= every;
+    if (ok && !e.frozen) {
+      e.frozen = true;
+      e.lastCtlFreeze = e.acts || 0;
+      ctx.events.push({ type: 'freeze', id: e.id, boss: !!e.boss, source: 'knockback_special' });
+      proc(run, 'knockback_special');
+    }
+  }
+}
+
+// ---- Floor is Lava: a wounded GROUND enemy takes pct × the chef's base attack per standard step it moved.
+// Flying enemies are immune; stationary enemies take nothing; only real position changes count.
+export function chefBaseAttack(run) {
+  return boostedDamage(run, qpos(((OILS.normal?.damage ?? 1) + (run.perm?.weaponBase || 0)) * attackMult(run)));
+}
+function lavaHit(run, chapter, ctx, e, dist, forced = false) {
+  const pct = levelVal(run, 'floor_is_lava');
+  if (!pct || !(dist > 1e-6) || e.dead || e.escaped || isFlying(e) || !e.wounded) return;
+  const dmg = Math.min(V18.limits.shotDamageMax, qpos(pct * chefBaseAttack(run) * (dist / FIELD.step)));
+  const r = applyDamage(e, dmg);
+  run.stats.damageDealt = add(run.stats.damageDealt, dealt(r));
+  run.stats.lavaDmg = add(run.stats.lavaDmg || 0, dealt(r));
+  ctx.events.push({ type: 'lava', id: e.id, damage: dmg, dist: +dist.toFixed(4), forced, ...r, hp: e.hp, shield: e.shield });
+  proc(run, 'floor_is_lava');
+  if (e.hp <= 0) killEnemy(run, chapter, e, 'lava', ctx);
+}
+// Enemy-phase entry (EnemyDirector, after an actor's own movement). Returns { events, victory }.
+export function resolveLava(run, chapter, e, dist) {
+  const ctx = makeCtx(run, false);
+  lavaHit(run, chapterFor(run, chapter), ctx, e, dist, false);
+  return { events: ctx.events, victory: ctx.victory };
 }
 
 /**
@@ -270,12 +580,21 @@ function areaBurst(run, chapter, ctx, source, from, dmg, radius, maxTargets, sho
  */
 export function resolveVolley(run, chapter, shots) {
   const ctx = makeCtx(run, true);
+  ctx.budget = {};
   const events = ctx.events;
   let nextId = 1;
   const queue = shots.map((s) => ({ canProc: !s.isBonus, parentShotId: null, ...s, id: nextId++ }));
   run.turnKills = 0;
   run.turnSecondary = 0;
+  run.volleySeq = (run.volleySeq || 0) + 1;
   const adSpecial = hasSpecial(run, 'attack_damage') ? AB18_BY_ID.attack_damage.special : null;
+  const bounceLv = levelVal(run, 'bounce');
+  const bounceAll = hasSpecial(run, 'bounce');
+  const multiLv = levelVal(run, 'multishot');
+  const splitLv = levelVal(run, 'split_shot');
+  const knockLv = levelVal(run, 'knockback');
+  const ccSpecial = hasSpecial(run, 'crit_chance') ? AB18_BY_ID.crit_chance.special : null;
+  const cdSpecial = hasSpecial(run, 'crit_damage');
 
   for (let i = 0; i < queue.length && !ctx.victory; i++) {
     const shot = queue[i];
@@ -285,6 +604,10 @@ export function resolveVolley(run, chapter, shots) {
       break;
     }
     const real = !!shot.canProc;
+    const rules = INTERACTIONS[real ? SOURCE.SHOT : SOURCE.BONUS];
+    run.shotSeq = (run.shotSeq || 0) + 1;
+    const dc = makeDamageContext({ rootShotId: run.shotSeq, sourceType: real ? SOURCE.SHOT : SOURCE.BONUS, projectileType: shot.oil, primaryTarget: target, isPrimary: true, attackId: `r${run.shotSeq}` });
+    dc.visitedTargets.add(target.id);
     ctx.curReal = real;
     let dmg = (OILS[shot.oil]?.damage ?? 1) + (shot.bonusDmg || 0);
     const bonusParts = [];
@@ -313,19 +636,39 @@ export function resolveVolley(run, chapter, shots) {
         }
       }
     }
+    // ---- execution / crit (real root shots only)
     let crit = false;
-    const critChance = run.perm.eqCrit || 0; // equipment weapon mastery
-    if (real && critChance > 0 && rollCrit(run, critChance)) {
-      crit = true;
-      dmg = dmg * 2 + (run.perm.eqCritDmg || 0);
-      run.stats.crits = (run.stats.crits || 0) + 1;
-      proc(run, 'eq_weapon_mastery');
+    let execution = false;
+    let forcedCrit = false;
+    if (rules.crit) {
+      if (shot.oil === 'big' && ccSpecial && rollCrit(run, ccSpecial.executeChance)) {
+        execution = true; // Kritik Şansı Özel: 10× real damage, NO crit multiplier on top (bosses included)
+        dmg *= ccSpecial.executeMult;
+        run.stats.executions = (run.stats.executions || 0) + 1;
+        proc(run, 'execution');
+      } else {
+        // Kritik Hasar Özel: first direct attack after the chef's primary target changed is a guaranteed crit
+        forcedCrit = cdSpecial && run.critPrimaryId !== target.id;
+        const chance = critChance(run);
+        if (forcedCrit || (chance > 0 && rollCrit(run, chance))) {
+          crit = true;
+          dmg = dmg * critMult(run) + (run.perm.eqCritDmg || 0);
+          run.stats.crits = (run.stats.crits || 0) + 1;
+          proc(run, forcedCrit ? 'crit_damage_special' : run.perm.eqCrit ? 'eq_weapon_mastery' : 'crit');
+        }
+      }
+      run.critPrimaryId = target.id; // primary history: only real root shots change it (secondary hits never do)
     }
-    // V1.8 pilot abilities (Attack Damage, Power Duo, Health Boost Special) multiply ALL attack damage
+    dc.isCritical = crit;
+    dc.isExecution = execution;
+    // attack multiplier ONCE (Attack Damage, Power Duo, Star Power, Health Boost Special)
     const mult = attackMult(run);
     if (mult !== 1) bonusParts.push('ab18_attack');
     dmg = Math.min(V18.limits.shotDamageMax, boostedDamage(run, qpos(dmg * mult))); // V1.5 main Damage; numeric safety limit
-    const mainDmg = dmg; // area effects use the shot's main damage (before the target's own hit reductions)
+    const mainDmg = dmg; // derived hits / area effects use the shot's main damage (before per-target modifiers)
+    const frozenBefore = !!target.frozen;
+    const tm = targetMult(run, target, dc.sourceType, frozenBefore);
+    if (tm.m !== 1) dmg = Math.min(V18.limits.shotDamageMax, qpos(dmg * tm.m));
     const tdef = ENEMIES[target.type];
     let reduced = 0;
     if (real && tdef.firstHitGuard && !target.firstGuardUsed) {
@@ -347,39 +690,53 @@ export function resolveVolley(run, chapter, shots) {
     run.stats.shots++;
     run.stats.damageDealt = add(run.stats.damageDealt, dealt(r));
     events.push({
-      type: 'shot', index: i, shotId: shot.id, parentShotId: shot.parentShotId, oil: shot.oil, isBonus: !!shot.isBonus, copy: !!shot.copy,
-      canProc: real, source: shot.source, targetId: target.id, damage: dmg, crit, bonusParts, ...r, hp: target.hp, shield: target.shield,
+      type: 'shot', index: i, shotId: shot.id, rootShotId: dc.rootShotId, parentShotId: shot.parentShotId, oil: shot.oil, isBonus: !!shot.isBonus, copy: !!shot.copy,
+      canProc: real, source: shot.source, targetId: target.id, damage: dmg, crit, execution, forcedCrit, bonusParts, ...(tm.parts.length ? { mods: tm.parts } : {}), ...r, hp: target.hp, shield: target.shield,
+      ...(shot.recycled ? { recycled: true } : {}),
     });
     const at = { id: target.id, x: target.x, y: target.y };
     if (target.hp <= 0) killEnemy(run, chapter, target, 'shot', ctx);
     if (ctx.victory) break;
 
     if (real) {
-      // Buzlu Yağ: freeze the hit enemy for one action (boss: at most once per its own freeze window)
-      if (shot.oil === 'cold' && !target.dead) {
-        const every = target.freezeEvery ?? BOSS_FREEZE_EVERY; // V1 Köri Sultanı: 1 before 30 %, 3 after
-        const okBoss = !target.boss || target.lastFrozenAction == null || target.actionCount - target.lastFrozenAction >= every;
-        if (okBoss && !target.frozen) {
-          target.frozen = true;
-          if (target.boss) target.lastFrozenAction = target.actionCount;
-          events.push({ type: 'freeze', id: target.id, boss: !!target.boss });
-          proc(run, 'cold_ammo');
-        } else if (!okBoss) {
-          events.push({ type: 'freezeResisted', id: target.id });
-        }
-      }
-      // Patlayıcı Yağ: area damage = aoeRatio × the main damage, around the hit point (field coordinates)
-      if (shot.oil === 'bomb') {
-        const b = V18.ammo.bomb;
-        run.stats.bombs = (run.stats.bombs || 0) + 1;
-        events.push({ type: 'explosion', x: at.x, y: at.y, shotId: shot.id, source: 'bomb' });
-        areaBurst(run, chapter, ctx, 'bomb', at, qpos(mainDmg * b.aoeRatio), b.aoeRadius, b.aoeMaxTargets, shot.id);
-        proc(run, 'bomb_ammo');
-      }
-      // Saldırı Gücü Özel: every ammo hit splashes aoeRatio × the main damage nearby
-      if (adSpecial && !ctx.victory) {
+      // natural ammo effect (Frost freeze / Explosive area / Frostbite Special burst)
+      if (rules.natural) naturalEffect(run, chapter, ctx, dc, shot.oil, target, at, mainDmg, frozenBefore, dmg);
+      // Saldırı Gücü Özel: every real ammo hit splashes aoeRatio × the main damage nearby
+      if (adSpecial && rules.splash && !ctx.victory) {
+        dc.procMask |= PROC.SPLASH;
         events.push({ type: 'splash', x: at.x, y: at.y, shotId: shot.id, source: 'attack_damage' });
         areaBurst(run, chapter, ctx, 'attack_damage', at, qpos(mainDmg * adSpecial.aoeRatio), AREA_RADIUS, 4, shot.id);
+      }
+      // Geri İtme: real Normal Oil root shot only (force, not chance)
+      if (knockLv && rules.knockback && shot.oil === 'normal' && !ctx.victory) knockback(run, chapter, ctx, dc, target, knockLv);
+      // Bölünme: Normal Oil hit point → fragments
+      const splitN = shot.oil === 'normal' && splitLv ? allowance(dc.sourceType, 'split', splitLv.n) : 0;
+      if (splitN && !ctx.victory) splitShot(run, chapter, ctx, dc, at, target.id, mainDmg, splitN, splitLv.ratio);
+      // Sekme: Normal Oil (Special: every ammo) → hops to other enemies (own visitedTargets per root shot)
+      const bounceN = bounceLv && (shot.oil === 'normal' || bounceAll) ? allowance(dc.sourceType, 'bounce', bounceLv.n) : 0;
+      if (bounceN && !ctx.victory) bounceChain(run, chapter, ctx, dc, at, shot.oil, mainDmg, bounceN, bounceLv.ratio, bounceAll);
+      // Çoklu Atış: extra Normal Oil shots (no ammo used), each with LIMITED bounce / split of its own
+      const multiN = shot.oil === 'normal' && multiLv && rules.multishot ? multiLv.n : 0;
+      for (let m = 0; m < multiN && !ctx.victory; m++) {
+        const p = dc.primaryTarget;
+        const t = p && !p.dead && !p.escaped ? p : selectTarget(run); // re-targeted when the primary died
+        if (!t) break;
+        const ec = makeDamageContext({ rootShotId: dc.rootShotId, sourceType: SOURCE.MULTISHOT, projectileType: 'normal', primaryTarget: t, parentAttackId: dc.attackId, isSecondary: true, attackId: `${dc.attackId}m${m + 1}` });
+        if (!budgetOk(ctx, ec)) break;
+        ec.visitedTargets.add(t.id);
+        dc.procMask |= PROC.MULTISHOT;
+        const base = qpos(mainDmg * multiLv.ratio);
+        const hit = projectileHit(run, chapter, ctx, ec, t, base);
+        run.stats.multishots = (run.stats.multishots || 0) + 1;
+        events.push({ type: 'multishot', rootShotId: ec.rootShotId, extra: m + 1, oil: 'normal', targetId: t.id, retarget: t !== p, damage: hit.dmg, ...hit.r, hp: t.hp, shield: t.shield, ...(hit.mods.length ? { mods: hit.mods } : {}) });
+        proc(run, 'multishot');
+        const eat = { id: t.id, x: t.x, y: t.y };
+        if (t.hp <= 0) killEnemy(run, chapter, t, 'multishot', ctx);
+        if (ctx.victory) break;
+        const sN = splitLv ? allowance(SOURCE.MULTISHOT, 'split', splitLv.n) : 0;
+        if (sN) splitShot(run, chapter, ctx, ec, eat, t.id, hit.dmg, sN, splitLv.ratio);
+        const bN = bounceLv ? allowance(SOURCE.MULTISHOT, 'bounce', bounceLv.n) : 0;
+        if (bN && !ctx.victory) bounceChain(run, chapter, ctx, ec, eat, 'normal', hit.dmg, bN, bounceLv.ratio, false);
       }
     }
     drainPending(run, chapter, ctx);
@@ -407,16 +764,43 @@ export function resolveVolley(run, chapter, shots) {
   return { events, victory: ctx.victory, realFired: ctx.realFired };
 }
 
-// Reflect damage on the enemy that touched the chef (same damage/death authority). No V1.8-A source uses it
-// yet (Dikenli Önlük comes in V1.8-B); kept as the single reflect path.
-export function resolveReflect(run, chapter, e, dmg) {
+// Reflect damage on the enemy that hit the chef (same damage/death authority). Reflect / spikes are never
+// reflected again and never trigger abilities (no ctx.chains).
+export function resolveReflect(run, chapter, e, dmg, kind = 'reflect') {
   const ctx = makeCtx(run, false);
   const r = applyDamage(e, dmg);
   run.stats.damageDealt = add(run.stats.damageDealt, dealt(r));
-  ctx.events.push({ type: 'reflect', id: e.id, damage: dmg, ...r, hp: e.hp, shield: e.shield });
-  proc(run, 'reflect');
-  if (e.hp <= 0) killEnemy(run, chapter, e, 'reflect', ctx);
+  if (kind === 'spike') run.stats.spikeDmg = add(run.stats.spikeDmg || 0, dealt(r));
+  else run.stats.reflectDmg = add(run.stats.reflectDmg || 0, dealt(r));
+  ctx.events.push({ type: kind, id: e.id, damage: dmg, ...r, hp: e.hp, shield: e.shield, x: e.x, y: e.y });
+  proc(run, kind);
+  if (e.hp <= 0) killEnemy(run, chapter, e, kind, ctx);
   return { events: ctx.events, victory: ctx.victory };
+}
+
+// Dikenli Zırh reaction to one enemy attack that really took chef HP (never when fully blocked by a shield).
+// Reflect: pct × hpLoss to the attacker. Special: spikes (spikeRatio × hpLoss) to the nearest enemies near the chef.
+export function spikedReaction(run, chapter, attacker, hpLoss) {
+  const out = { events: [], victory: false };
+  if (!(hpLoss > 0)) return out;
+  const pct = levelVal(run, 'spiked_armor');
+  const legacy = run.reflectDamage || 0; // V1.7 test hook (flat reflect), only when the ability is not owned
+  const push = (rr) => {
+    out.events.push(...rr.events);
+    if (rr.victory) out.victory = true;
+  };
+  if (attacker && !attacker.dead && (pct || legacy)) push(resolveReflect(run, chapter, attacker, pct ? qpos(hpLoss * pct) : legacy));
+  if (!out.victory && hasSpecial(run, 'spiked_armor')) {
+    const s = AB18_BY_ID.spiked_armor.special;
+    const chef = { id: -1, x: FIELD.chefX, y: 0.5 };
+    const near = withinRadius(run, chef, s.maxTargets, V18.combat.spikes.radius, attacker ? [attacker.id] : []);
+    for (const t of near) {
+      if (out.victory) break;
+      out.events.push({ type: 'spikeThrow', fromX: chef.x, fromY: chef.y, targetId: t.id, toX: t.x, toY: t.y });
+      push(resolveReflect(run, chapter, t, qpos(hpLoss * s.spikeRatio), 'spike'));
+    }
+  }
+  return out;
 }
 
 // Builds the shot list for a volley: flagged permanent bonuses + one real shot per caught ball (or its Power Duo
@@ -430,7 +814,7 @@ export function buildShots(run, caught, ammo = null) {
   for (const k of Object.keys(run.pending)) run.pending[k] = 0;
   const real = (ammo || caught.map((b) => ({ oil: b.type, ballId: b.id }))).filter((b) => !OILS[b.oil]?.item);
   run.counters.waveVolley = (run.counters.waveVolley || 0) + 1;
-  for (const b of real) shots.push({ oil: b.oil, isBonus: false, canProc: true, source: 'pot', ballId: b.ballId, ...(b.copy ? { copy: true } : {}) });
+  for (const b of real) shots.push({ oil: b.oil, isBonus: false, canProc: true, source: 'pot', ballId: b.ballId, ...(b.copy ? { copy: true } : {}), ...(b.recycled ? { recycled: true } : {}) });
   if (real.length === 0) shots.push({ oil: 'normal', isBonus: true, canProc: false, source: 'guarantee' });
   return shots;
 }

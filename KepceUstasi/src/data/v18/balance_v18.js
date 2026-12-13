@@ -2,7 +2,7 @@
 // Mermi hasarları, patlama alanı, tencere dağılımı, yıldız sınırları, can paketi oranı, yetenek fiyatları ve
 // kart seçim zamanlaması TEK yerden okunur. Değerler V1.8-A başlangıç hedefleridir; V1.8-B/C/D'de ayarlanacak.
 export const V18 = {
-  version: 'v18a',
+  version: 'v18b',
   // ---- mermiler (tencereden kepçeyle yakalanıp ateşlenen fiziksel topçuklar)
   ammo: {
     normal: { damage: 1 },
@@ -45,5 +45,28 @@ export const V18 = {
     secondaryPerTurn: 60, // tur başına ikincil hasar olayı (patlama / alan)
     healPerBattle: 999, // can paketi/yetenek iyileşmesi savaş sınırı (pratikte maksimum can sınırlar)
     modeHealBase: 12, // Son Nefes (rules.healMult) sınırı = floor(12 × healMult), V1.5 ile aynı
+    bounceQueue: 24, // bir kök atışın en fazla sekme+parça+ek atış olayı (sonsuz kuyruk koruması)
+  },
+  // ---- V1.8-B yetenek mekaniği ayarları (GEÇİCİ başlangıç değerleri; V1.8-C/D'de dengelenecek)
+  combat: {
+    critBaseMult: 2, // kritik çarpanı = 2 × (1 + Kritik Hasar seviyesi) (+ ekipman düz kritik bonusu)
+    critChanceMax: 1, // toplam kritik şansı (ekipman + yetenek) en fazla %100
+    // Sekme hedefi: kalan düşmanlar arasında puanlama (yakınlık − / arka hat + / tehdit + / menzilli-uçan +)
+    bounce: { wDist: 1, wBack: 0.35, wThreat: 0.3, wRanged: 0.25 },
+    // Bölünme: parçalar isabet noktasından eşit açılarla (+ seeded sapma) saçılır; koridora giren ilk düşmana çarpar
+    split: { range: 0.42, corridor: 0.075, jitter: 0.35, homingRange: 2 },
+    // Geri itme: yer değişimi = kuvvet × FIELD.step × stepMult; ağır/elit ×heavyMult; boss en çok her bossEvery eylemde bir
+    // volleyMaxSteps: bir düşmanın bir yaylımda en fazla geri itilmesi (adım; Lav Özel ile ×2) → kalıcı kilit yok
+    knockback: { stepMult: 1.5, heavyMult: 0.5, bossMult: 0.5, bossEvery: 3, interruptMin: 0.04, minMove: 0.005, volleyMaxSteps: 0.6 },
+    // Kontrol direnci (Geri İtme Özel donması): normal düşman en çok her 2 eylemde bir, boss BOSS_FREEZE_EVERY kuralı
+    control: { freezeEvery: 2 },
+    // Buz Isırığı Özel patlaması (zincirlenmez)
+    frostburst: { radius: 0.22, maxTargets: 4 },
+    // Dikenli Zırh Özel: şefe yakın düşmanlar (alan, x yalnız sahada)
+    spikes: { radius: 0.32 },
+    // Can Çalma savaş sınırı: maksimum canın katı (999 sabiti yerine ayarlanabilir); mod iyileşme kuralı ayrıca geçerli
+    lifesteal: { battleCapMaxHp: 3 },
+    // Geri Dönüşüm: bekleyen geri dönüşüm mühimmatı güvenlik sınırı
+    recycling: { cap: 40 },
   },
 };

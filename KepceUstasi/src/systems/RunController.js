@@ -378,7 +378,13 @@ export class RunController {
       return;
     }
     const events = [...st.events, ...enemyAction(this.run, this.rng)];
-    this.onAck = () => this.enterContact();
+    // V1.8-B Yer Lav: enemies can die while moving (boss victory gate / wave clear before any contact)
+    const lavaWin = events.some((e) => e.type === 'victory');
+    this.onAck = () => {
+      if (lavaWin) return this.finish(true);
+      if (living(this.run).length === 0) return this.waveCleared();
+      this.enterContact();
+    };
     this.awaitAck({ kind: 'enemyAction', events });
   }
 

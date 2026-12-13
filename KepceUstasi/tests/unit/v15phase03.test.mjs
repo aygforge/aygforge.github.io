@@ -203,13 +203,21 @@ test('P03 period end: completed-unclaimed quests + earned activity delivered onc
   const s = defaultSave();
   upTo(s, 2);
   const v = questView(s, 'daily', T0);
-  for (const q of v.list.slice(0, 2)) track(s, q.metric, q.target, T0); // 2 done, not claimed (40 points)
-  track(s, v.list[2].metric, Math.max(0, v.list[2].target - 1), T0); // one unfinished
+  // V1.8-B flaky root cause: defaultSave() draws a random quest seed, and quests can share a counter (e.g. two
+  // `battles` quests). Tracking the "unfinished" quest's metric could then complete ANOTHER quest of the same
+  // metric (≈10 % of seeds), so 3 quests were really done and the expected sum was wrong. The quests used here
+  // now have counters no other listed quest uses, so exactly 2 are done and 1 stays unfinished for every seed.
+  const uses = (m) => v.list.filter((q) => q.metric === m).length;
+  const solo = v.list.filter((q) => uses(q.metric) === 1);
+  assert.ok(solo.length >= 3, 'enough quests with their own counter');
+  const [q0, q1, q2] = solo;
+  for (const q of [q0, q1]) track(s, q.metric, q.target, T0); // 2 done, not claimed (40 points)
+  track(s, q2.metric, Math.max(0, q2.target - 1), T0); // one unfinished
   const tips = s.tips;
   rollQuests(s, T0 + D);
   const got = takeCarryover(s).filter((c) => c.kind === 'daily');
   assert.equal(got.length, 1);
-  assert.equal(got[0].granted.tips, v.list[0].reward.tips + v.list[1].reward.tips + Math.round(DAILY03.quests.activity.daily[0].tipsX * tipUnit(s)), '2 quests + the 30-chest');
+  assert.equal(got[0].granted.tips, q0.reward.tips + q1.reward.tips + Math.round(DAILY03.quests.activity.daily[0].tipsX * tipUnit(s)), '2 quests + the 30-chest');
   assert.equal(s.tips - tips >= got[0].granted.tips, true);
   assert.equal(questView(s, 'daily', T0 + D).points, 0, 'new period');
   const again = s.tips;

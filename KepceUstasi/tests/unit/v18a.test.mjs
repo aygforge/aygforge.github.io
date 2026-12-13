@@ -343,15 +343,15 @@ test('AC14 Power Duo: dmg 10/15/25 % + HP 15/30/50 %; Special copies caught big/
 });
 
 // ---------------------------------------------------------------------------------------------------- AC15
-test('AC15 offers: ≤3 distinct pilots, free card when possible, maxed never offered, other 12 never offered; reroll free once and never spends; Get All infra off', () => {
+test('AC15 offers (V1.8-B: all 16 active): ≤3 distinct, free card when possible, maxed never offered; reroll free once and never spends; Get All infra off', () => {
   assert.equal(AB18.length, 16);
-  assert.deepEqual([...AB18_ACTIVE].sort(), ['attack_damage', 'claw_size', 'health_boost', 'power_duo']);
+  assert.equal(AB18_ACTIVE.length, 16); // V1.8-B: the 12 remaining abilities are active too
   for (const a of AB18) assert.ok(a.tr && a.en, a.id);
   for (const id of AB18_ACTIVE) for (const t of [1, 2, 3, 'special']) assert.ok(tierText(id, t), `${id} ${t}`);
   const run = makeRun();
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 100; i++) {
     const o = openOffer(run, 'wave');
-    if (!o) break; // all 4 pilots are fully upgraded (16 purchases)
+    if (!o) break; // all 16 abilities fully upgraded (64 purchases)
     const ids = o.cards.map((c) => c.id);
     assert.ok(ids.length <= 3 && new Set(ids).size === ids.length);
     assert.ok(ids.every((id) => AB18_BY_ID[id].active));
@@ -469,7 +469,7 @@ test('AC18 V1.7 save: persistent progress kept; a V1.7 half battle is closed onc
   l.activeRun = { v18: 1, run: {} };
   assert.equal(retireLegacyRun(l, () => ({})), null);
   assert.ok(l.activeRun);
-  assert.match(APP_VERSION, /1\.8\.0-A/);
+  assert.match(APP_VERSION, /1\.8\.0-[AB]/);
 });
 
 // ---------------------------------------------------------------------------------------------------- extra: V1.7 enemies + full battles
