@@ -1,4 +1,5 @@
 // V1.7 Enemy Diversity & Combat Expansion — targeted checks (no long simulations).
+import { EPISODES as FORM_EPISODES } from '../../src/data/v18/formations_v18.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENEMIES, FIELD } from '../../src/data/content.js';
@@ -305,12 +306,14 @@ test('(11) 120-level data validation: counts, finals, recipes, one special per w
     }
     for (const [i, w] of waves.entries()) {
       const sp = Object.keys(w).filter((t) => ENEMIES[t]?.attack);
-      assert.ok(sp.length <= 1 && (sp.length === 0 || w[sp[0]] === 1), `L${s.level} wave ${i + 1}: max one special`);
+      // V1.8-C: late episodes allow more than one special of the restaurant's own variant per wave (EPISODES.maxSpecial)
+      const maxSp = FORM_EPISODES[Math.ceil(s.level / 10)].maxSpecial;
+      assert.ok(sp.length <= 1 && (sp.length === 0 || (w[sp[0]] >= 1 && w[sp[0]] <= maxSp)), `L${s.level} wave ${i + 1}: max ${maxSp} special`);
       for (const t of sp) {
         const v = V17_ENEMIES.find((x) => x.id === t);
         assert.ok(s.level >= v.level && Math.ceil(s.level / 10) === Math.ceil(v.level / 10), `L${s.level} ${t} in its restaurant`);
         const lw = s.legacyWaves[i];
-        assert.equal((lw[v.base] || 0) - (w[v.base] || 0), 1, 'one-for-one replacement');
+        assert.equal((lw[v.base] || 0) - (w[v.base] || 0), w[t], 'one-for-one replacement');
         const share = ATTACK_CLASS[ENEMIES[t].attack.kind].hpPct;
         assert.equal(s.balance.hp[t], Math.max(1, Math.round(s.balance.hp[v.base] * share)), `L${s.level} ${t} hp`);
         first[t] ??= { level: s.level, waves: 0 };

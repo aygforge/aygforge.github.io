@@ -31,7 +31,10 @@ test('every level has its own identity; wave count 3–6 and one pick per normal
 
 test('L8 rush spawns nearer; staggered levels spread spawn depth; L7 pot bonus = big-oil rate x1.35 only', () => {
   const r8 = runFor(8);
-  for (const e of spawnWave(r8, stageByLevel(8), new Rng(1))) assert.ok(e.x >= 0.55 && e.x <= 0.61); // V1.5 Phase 01.1: still the nearest Menemen rush, 0.02 further back
+  // V1.8-C formations: front line at the stage's spawn edge (0.55, the nearest Menemen rush), mid/back one/two steps behind
+  const sp8 = spawnWave(r8, stageByLevel(8), new Rng(1));
+  for (const e of sp8) assert.ok(e.x >= 0.53 && e.x <= 0.77, String(e.x));
+  assert.ok(sp8.some((e) => e.line === 'front' && Math.abs(e.x - 0.55) <= 0.013));
   assert.ok(stageByLevel(8).balance.spawnXMax < stageByLevel(7).balance.spawnXMin);
   const r9 = runFor(9);
   r9.wave = 2;
@@ -48,14 +51,15 @@ test('L9 / L19 dual elite: both spawn, victory only when BOTH are down (once)', 
     const finals = spawnWave(run, stageByLevel(lvl), new Rng(1));
     assert.equal(finals.length, 2);
     assert.ok(finals.every((f) => f.boss && ENEMIES[f.type].elite));
-    // shots target the nearer final first (finals[1] spawns 0.04 closer)
-    finals[1].hp = 1;
-    finals[1].shield = 0;
-    let r = resolveVolley(run, stageByLevel(lvl), normal(1));
-    assert.ok(finals[1].dead && !finals[0].dead);
-    assert.equal(r.victory, false, 'one elite down is not a win');
+    // V1.8-C Elite Guard: finals[0] guards in front (bossX − 0.06), finals[1] stands one line behind -> hit first
+    assert.ok(finals[0].x < finals[1].x);
     finals[0].hp = 1;
     finals[0].shield = 0;
+    let r = resolveVolley(run, stageByLevel(lvl), normal(1));
+    assert.ok(finals[0].dead && !finals[1].dead);
+    assert.equal(r.victory, false, 'one elite down is not a win');
+    finals[1].hp = 1;
+    finals[1].shield = 0;
     r = resolveVolley(run, stageByLevel(lvl), normal(1));
     assert.equal(r.victory, true);
     assert.equal(r.events.filter((e) => e.type === 'victory').length, 1);

@@ -169,7 +169,7 @@ test('AC06/AC22 Bounce Special: every ammo bounces; large keeps its multiplier, 
   // boss resistance kept on bounce freezes
   const r3 = setup({ bounce: full });
   foe(r3, 'tomato', 0.3);
-  const boss = foe(r3, 'giant_tomato', 0.6, 0.5, 900, { boss: true, lastFrozenAction: 0, actionCount: 1 });
+  const boss = foe(r3, 'giant_tomato', 0.6, 0.5, 900, { boss: true, lastFreezeAct: 0, acts: 1 });
   const rb = resolveVolley(r3, CH1, shots('cold', 1));
   assert.ok(!boss.frozen && of(rb, 'freezeResisted').some((f) => f.id === boss.id));
 });

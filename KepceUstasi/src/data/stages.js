@@ -143,6 +143,7 @@ export const LEVEL_COUNT = STAGES.length; // 120
 // has its own table: per-type HP, final/boss HP + shield + contact damage, spawn distance and L10 boss phases.
 // Never reads player power. base* fields keep the V1.4.9 values for the alternative modes (Boss Kitchen).
 import ECO15 from './v15/economy_v15.json' with { type: 'json' };
+import * as FORM from './v18/formations_v18.js';
 const MENEMEN = ECO15.difficulty.menemen;
 export const menemenTuning = (level) => (level >= 1 && level <= 10 ? MENEMEN[level] : null);
 export function difficultyMult(level) {
@@ -237,6 +238,48 @@ for (const v of V17_ENEMIES) {
 }
 function V17_SPECIAL_IN(w) {
   return Object.keys(w).some((t) => ENEMIES[t]?.attack);
+}
+
+// V1.8-C Taktik formasyonlar (story stages). 1) Geç episode'larda (EPISODES[ep].maxSpecial > 1) zaten özel varyant
+// içeren dalgada aynı tabandan bir varyant daha (1:1, tarif anahtarı aynı → tarif / toplam düşman / dalga sayısı
+// değişmez), ilk görülmeden en az 2 level sonra. 2) Her dalgaya bir formasyon ailesi + final ailesi. 3) Sert duvar
+// (powerWall 'hardwall') boss'u Boss Takviyesi ile gelir: eskortlar son normal dalganın sıradan türlerinden; buna
+// karşılık boss HP × bossHpMult (duvar yalnız büyük HP değil, baskı + hedef seçimi).
+export const V18C_EXTRA_SPECIALS = [];
+for (const v of V17_ENEMIES) {
+  const ep = Math.ceil(v.level / 10);
+  const max = FORM.EPISODES[ep].maxSpecial;
+  if (max <= 1) continue;
+  for (let lv = v.level + 2; lv <= ep * 10; lv++) {
+    const s = STAGES[lv - 1];
+    s.waves.forEach((w, i) => {
+      if (!w[v.id] || !(w[v.base] > 0)) return;
+      const allowed = Math.min(max, 1 + Math.floor((lv - v.level) / 3));
+      while (w[v.id] < allowed && w[v.base] > 0) {
+        s.legacyWaves ||= s.waves.map((x) => ({ ...x }));
+        w[v.base] -= 1;
+        if (w[v.base] <= 0) delete w[v.base];
+        w[v.id] += 1;
+        V18C_EXTRA_SPECIALS.push({ level: lv, wave: i + 1, type: v.id });
+      }
+    });
+  }
+}
+for (const s of STAGES) {
+  const wall = !!s.difficulty?.wall;
+  s.formations = s.waves.map((w, i) => FORM.chooseFamily(s.level, i, w, wall, s.identity?.spawnStyle));
+  s.finalFormation = FORM.chooseFinalFamily(s);
+  if (s.finalFormation === 'boss_reinforcements') {
+    const cfg = FORM.EPISODES[Math.ceil(s.level / 10)];
+    const last = s.waves[s.waves.length - 1];
+    const plain = Object.keys(last).filter((t) => !FORM.isSpecialRole(FORM.roleOf(t)));
+    s.finalEscorts = Array.from({ length: cfg.escorts }, (_, i) => plain[i % plain.length]);
+    for (const t of s.finalEscorts) if (s.balance.hp[t] == null) throw new Error(`V1.8-C escort without HP: L${s.level} ${t}`);
+    if (s.balance.bossHp != null) {
+      s.preReinforceBossHp = s.balance.bossHp;
+      s.balance.bossHp = Math.max(1, Math.round(s.balance.bossHp * cfg.bossHpMult));
+    }
+  }
 }
 
 // ---------------------------------------------------------------- Alpha 0.4B dungeons (same engine)

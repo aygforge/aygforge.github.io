@@ -114,6 +114,7 @@ export function newRunState({ chapter, perm, seed, runId }) {
     lastOffer: null,
     rerollUsed: false,
     choiceCount: 0,
+    midPicks: 0, // V1.8-C: optional mid-wave picks used in this battle
     offer: null,
     turnKills: 0,
     turnSecondary: 0,
@@ -250,6 +251,7 @@ export class RunController {
     this.awaitAck({
       kind: 'wavePrep',
       wave: this.run.wave,
+      formation: this.run.formation?.wave === this.run.wave ? this.run.formation.family : null, // V1.8-C
       isBoss: this.run.wave > this.normalWaves,
       enemies: spawned.map((e) => ({ ...e })),
       startFx,
@@ -421,9 +423,15 @@ export class RunController {
   // Next wave preview for the card screen: { types: { type: n }, boss } from the chapter data (no RNG used).
   previewWave(w) {
     if (w > this.normalWaves + (this.chapter.bossRush ? 0 : 1)) return null;
-    if (w > this.chapter.waves.length) return { boss: true, types: Object.fromEntries((this.chapter.finals || [this.chapter.boss]).filter(Boolean).map((t) => [t, 1])) };
+    // V1.8-C: the formation family of that wave is part of the preview (visible before the pick)
+    if (w > this.chapter.waves.length) {
+      const types = Object.fromEntries((this.chapter.finals || [this.chapter.boss]).filter(Boolean).map((t) => [t, 1]));
+      for (const t of this.chapter.finalEscorts || []) types[t] = (types[t] || 0) + 1;
+      return { boss: true, types, ...(this.chapter.finalFormation ? { formation: this.chapter.finalFormation } : {}) };
+    }
     const comp = wavesFor(this.chapter, this.run)[w - 1];
-    return comp ? { boss: false, types: { ...comp } } : null;
+    const formation = this.chapter.formations?.[w - 1];
+    return comp ? { boss: false, types: { ...comp }, ...(formation ? { formation } : {}) } : null;
   }
 
   // V1.8-A card choice. kind 'start' (free first pick) | 'wave' (between waves). Battle, enemies and the ladle
@@ -450,7 +458,7 @@ export class RunController {
       offer: v.cards, offerSeq: v.seq, choiceKind: v.kind, preview: v.preview, anyAffordable: v.anyAffordable,
       yellow: this.run.yellowStars, red: this.run.redStars,
       rerollAvailable: this.rerollAvailable, rerollsLeft: this.rerollsLeft, adRerollAvailable: !this.run.adRerollUsed,
-      choice: this.run.choiceCount, total: this.skillWaves.length + (V18.cards.startPick ? 1 : 0),
+      choice: this.run.choiceCount, total: this.skillWaves.length + (V18.cards.startPick ? 1 : 0) + (this.run.midPicks || 0),
     };
   }
 
@@ -504,9 +512,19 @@ export class RunController {
     return true;
   }
 
+  // V1.8-C: long waves (boss waves above all) get an optional pick every `every` ladle turns, at most `max` per battle,
+  // only while the player holds stars to spend. Never after every turn; never mandatory ("keep stars" closes it).
+  midWavePickDue() {
+    const m = V18.cards.midWave;
+    if (!m || this.finished || (this.run.midPicks || 0) >= m.max) return false;
+    if (this.run.yellowStars < m.minYellow) return false;
+    return this.run.waveTurn > 0 && this.run.waveTurn % m.every === 0 && living(this.run).length > 0;
+  }
+
   continueAfterChoice() {
     const next = this.run.afterChoice;
     this.run.afterChoice = null;
+    if (next === 'turn') return this.enterSwing(false);
     if (next === 'swing') return this.waveGo(true);
     return this.nextWave();
   }
@@ -639,7 +657,16 @@ export class RunController {
       }
       case PHASE.POT_REFILL:
         this.ladle.step();
-        if (--this.refillSteps <= 0) this.enterSwing(this.refillWaveStart);
+        if (--this.refillSteps <= 0) {
+          if (!this.refillWaveStart && this.midWavePickDue()) {
+            // V1.8-C: optional extra pick at a safe turn transition (pot settled, enemies acted, nothing in flight)
+            this.run.midPicks = (this.run.midPicks || 0) + 1;
+            this.run.afterChoice = 'turn';
+            if (this.enterSkillChoice('mid')) break;
+            this.run.afterChoice = null;
+          }
+          this.enterSwing(this.refillWaveStart);
+        }
         break;
       default:
         break; // presentation phases: pot physics frozen so animation speed never changes outcomes

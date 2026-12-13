@@ -9,6 +9,7 @@ import { hasSpecial } from './SkillsV18.js';
 import { AB18_BY_ID } from '../data/v18/abilities_v18.js';
 import { LM_EN } from '../lang.js';
 import { specialAction, strikesNow } from './EnemyBehaviors.js';
+import { placeWave, placeFinal } from '../data/v18/formations_v18.js';
 
 export const BOSS_FREEZE_EVERY = 3; // a boss can be frozen at most once per 3 of its own actions
 
@@ -100,7 +101,8 @@ export function makeEnemy(run, type, x, y) {
     phasesDone: [], // V1: boss HP thresholds already fired (each once)
     freezeEvery: def.freezeEvery, // V1 Köri Sultanı: freeze cap changes at 30 %
     frozen: false, // Buzlu Yağ: skips its next move once
-    lastFrozenAction: null, // bosses: freeze limited to once per BOSS_FREEZE_EVERY actions
+    lastFrozenAction: null, // legacy (phase counter); V1.8-C resistance uses lastFreezeAct on e.acts
+    lastFreezeAct: null, // V1.8-C: boss Frost freeze limited to once per BOSS_FREEZE_EVERY real actions
     ...(def.attack ? { atk: null, chargeUsed: false, chargeHit: false } : {}), // V1.7 special attack state
     ...(def.boss && bal?.bossPhases ? { phases: bal.bossPhases } : {}), // V1.5 Phase 01.1: story-stage boss phases (data)
   };
@@ -142,6 +144,18 @@ export function spawnWave(run, chapter, rng) {
   if (run.wave > chapter.waves.length) {
     // final wave: one boss/elite, or two elites placed apart vertically (Alpha 0.4C)
     const finals = chapter.finals || [chapter.boss];
+    if (chapter.finalFormation) {
+      // V1.8-C: data-driven final formation (Boss Düellosu / Elit Muhafız / Boss Takviyesi + eskort)
+      const pl = placeFinal(chapter.finalFormation, finals, chapter.finalEscorts || [], chapter.balance?.bossX ?? 0.86, rng);
+      run.formation = { wave: run.wave, family: chapter.finalFormation };
+      for (const p of pl) {
+        const m = makeEnemy(run, p.type, p.x, p.y);
+        m.line = p.line;
+        if (p.escort) m.escort = true;
+        spawned.push(m);
+      }
+      return spawned;
+    }
     const ys = finals.length === 1 ? [0.5] : finals.length === 2 ? [0.32, 0.68] : [0.2, 0.5, 0.8]; // V1: triple elites
     finals.forEach((t, i) => spawned.push(makeEnemy(run, t, (chapter.balance?.bossX ?? 0.86) - i * 0.04, ys[i])));
     return spawned;
@@ -149,6 +163,18 @@ export function spawnWave(run, chapter, rng) {
   const comp = wavesFor(chapter, run)[run.wave - 1];
   const list = [];
   for (const [type, n] of Object.entries(comp)) for (let i = 0; i < n; i++) list.push(type);
+  const fam = chapter.formations?.[run.wave - 1];
+  if (fam) {
+    // V1.8-C: tactical formation — lines (front / mid / back) from the stage's spawn edge, seeded mirror + jitter
+    const base = chapter.balance?.spawnXMin ?? FIELD.spawnXMin;
+    run.formation = { wave: run.wave, family: fam };
+    for (const p of placeWave(fam, list, base, rng)) {
+      const m = makeEnemy(run, p.type, p.x, p.y);
+      m.line = p.line;
+      spawned.push(m);
+    }
+    return spawned;
+  }
   const staggered = chapter.identity?.spawnStyle === 'staggered';
   for (const [i, type] of rng.shuffle(list).entries()) {
     const b = chapter.balance || FIELD;

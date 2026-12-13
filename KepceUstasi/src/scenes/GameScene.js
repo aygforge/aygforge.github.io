@@ -1,5 +1,6 @@
 // GameScene — ÜST: Şef + düşmanlar (savaş), ALT: fiziksel tencere + kepçe.
 // Bu sahne oyun sonucu HESAPLAMAZ: RunController olaylarını oynatır ve token ile "bitti" bildirir.
+import { familyName } from '../data/v18/formations_v18.js';
 import Phaser from 'phaser';
 import { app } from '../game/AppState.js';
 import { computeLayout, fieldToScreen } from '../config/layout.js';
@@ -13,7 +14,7 @@ import { living, nextSteps } from '../systems/EnemyDirector.js';
 import { CHAPTERS, ENEMIES, RECIPE_LABELS, NORMAL_WAVES, FIELD, LADLE, OILS } from '../data/content.js';
 import { AB18_BY_ID, tierText } from '../data/v18/abilities_v18.js';
 import { killTips } from '../systems/Progression.js';
-import { fmt } from '../core/fixed.js';
+import { fmt, q } from '../core/fixed.js';
 import { openTreeOverlay, hex } from './SkillTreeUI.js';
 import { recordBook } from '../systems/Daily.js';
 import { recipeComplete, STAR2_MAX_HP_LOSS } from '../systems/RecipeTracker.js';
@@ -947,7 +948,7 @@ export class GameScene extends Phaser.Scene {
       const rule = [idn.label, `${this.chapter.waves.length} ${LM_EN ? 'waves' : 'dalga'}`].filter(Boolean).join(' · '); // L31+ have no rule label
       this.flash(`L${this.chapter.level} · ${idn.subtitle}\n${rule}\n${LM_EN ? 'Target' : 'Hedef'}: ${goal}`, 1600 / sp);
     } else {
-      this.flash(`${t('ui.wave')} ${e.wave}/${this.chapter.waves.length}`, 800 / sp);
+      this.flash(`${t('ui.wave')} ${e.wave}/${this.chapter.waves.length}${e.formation ? `\n${familyName(e.formation, LM_EN)}` : ''}`, 800 / sp);
     }
     for (const en of e.enemies) {
       const v = this.createView(en, true);
@@ -1046,6 +1047,16 @@ export class GameScene extends Phaser.Scene {
     let t = 0;
     let lastLand = 0;
     let fragKey = null;
+    // V1.8-C: fragment damage texts grouped per burst and target (one "-x ×n" instead of n overlapping numbers)
+    const fragGroup = new Map();
+    for (const ev of e.events) {
+      if (ev.type !== 'fragment' || ev.miss || ev.targetId == null) continue;
+      const g = `${ev.parentId}:${ev.targetId}`;
+      const cur = fragGroup.get(g) || { dmg: 0, n: 0, first: ev };
+      cur.dmg += ev.damage;
+      cur.n++;
+      fragGroup.set(g, cur);
+    }
     let fragAt = 0;
     const ammo = [...(e.ammoBefore || [])];
     this.renderAmmo(ammo);
@@ -1079,7 +1090,7 @@ export class GameScene extends Phaser.Scene {
           fragKey = key;
           fragAt = at;
         } else fragKey = null;
-        this.time.delayedCall(at, () => this.fieldShot(ev, dur));
+        this.time.delayedCall(at, () => this.fieldShot(ev, dur, fragGroup));
         lastLand = Math.max(lastLand, at + dur);
         t = Math.max(t, at + (ev.type === 'fragment' ? 0 : 50 / sp));
       } else if (ev.type === 'kill') {
@@ -1184,7 +1195,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   // V1.8-B: a projectile between two field points (bounce hop, split fragment). Misses fly to their end point.
-  fieldShot(ev, dur) {
+  fieldShot(ev, dur, fragGroup = null) {
     const L = this.L;
     const from = fieldToScreen(L, ev.fromX, ev.fromY);
     const v = ev.targetId != null ? this.views.get(ev.targetId) : null;
@@ -1194,6 +1205,14 @@ export class GameScene extends Phaser.Scene {
       ? this.add.image(from.x, from.y, `oil_${ev.oil || 'normal'}`).setScale(1.5).setDepth(51).setTint(0x7fd0ff)
       : this.add.image(from.x, from.y, 'spark').setScale(2).setDepth(51).setTint(0xffe08a);
     const ctrl = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - (bounce ? 40 : 10) };
+    if (bounce && !this.lowMotion) {
+      // V1.8-C: a faint arc shows where the bounce goes (from the previous hit to the next target)
+      const tr = this.add.graphics().setDepth(50);
+      tr.lineStyle(2, 0x7fd0ff, 0.45);
+      const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(from.x, from.y), new Phaser.Math.Vector2(ctrl.x, ctrl.y), new Phaser.Math.Vector2(to.x, to.y));
+      curve.draw(tr, 16);
+      this.tweens.add({ targets: tr, alpha: 0, duration: dur + 260, onComplete: () => tr.destroy() });
+    }
     const o = { t: 0 };
     this.tweens.add({
       targets: o,
@@ -1218,7 +1237,12 @@ export class GameScene extends Phaser.Scene {
         }
         if (bounce) audio.play('hit', { volume: 0.5, detune: 300 });
         const col = ev.mods?.includes('frostbite') ? '#9fdcff' : bounce ? '#7fd0ff' : '#ffe08a';
-        this.floatText(to.x + (bounce ? 8 : 14), to.y - (bounce ? 26 : 12), bounce ? `-${fmt(ev.damage)} ${T('Sekme', 'Bounce')}` : `-${fmt(ev.damage)}`, col, bounce ? 15 : 12);
+        if (bounce) this.floatText(to.x + 8, to.y - 26, `-${fmt(ev.damage)} ${T('Sekme', 'Bounce')}`, col, 15);
+        else {
+          const g = fragGroup?.get(`${ev.parentId}:${ev.targetId}`);
+          if (!g) this.floatText(to.x + 14, to.y - 12, `-${fmt(ev.damage)}`, col, 12);
+          else if (g.first === ev) this.floatText(to.x + 14, to.y - 12, `-${fmt(q(g.dmg))}${g.n > 1 ? ` ×${g.n}` : ''}`, col, 13);
+        }
       },
     });
   }
@@ -1695,6 +1719,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   floatText(x, y, msg, color = '#ffffff', size = 17) {
+    // V1.8-C readability: a text that would land on a fresh one (same spot, < 450 ms) is stacked above it
+    const now = this.time.now;
+    this.recentTexts = (this.recentTexts || []).filter((r) => now - r.at < 450);
+    for (let k = 0; k < 5 && this.recentTexts.some((r) => Math.abs(r.x - x) < 46 && Math.abs(r.y - y) < size); k++) y -= size + 2;
+    this.recentTexts.push({ x, y, at: now });
     const t = text(this, x, y, msg, size, color).setDepth(58);
     if (t.x + t.width / 2 > this.L.W - 6) t.x = this.L.W - 6 - t.width / 2;
     if (t.x - t.width / 2 < 6) t.x = 6 + t.width / 2;
@@ -1746,7 +1775,10 @@ export class GameScene extends Phaser.Scene {
     if (e.preview) {
       // next wave preview (enemy icons + counts)
       c.add(panel(this, 32, y, L.W - 64, 56, { fill: 0x2a2431, light: 0x463b52, radius: 10 }));
-      c.add(text(this, 46, y + 28, e.preview.boss ? T('Sıradaki: BOSS', 'Next: BOSS') : T('Sıradaki dalga', 'Next wave'), 14, e.preview.boss ? '#ff8a7a' : '#e9dcc4', { ox: 0 }));
+      const fy = e.preview.formation ? 19 : 28;
+      c.add(text(this, 46, y + fy, e.preview.boss ? T('Sıradaki: BOSS', 'Next: BOSS') : T('Sıradaki dalga', 'Next wave'), 14, e.preview.boss ? '#ff8a7a' : '#e9dcc4', { ox: 0 }));
+      // V1.8-C: next formation family, visible before the pick
+      if (e.preview.formation) c.add(text(this, 46, y + 38, familyName(e.preview.formation, LM_EN), 12, '#ffd36a', { ox: 0 }));
       let x = 200;
       for (const [type, n] of Object.entries(e.preview.types).slice(0, 6)) {
         const key = this.textures.exists(type) ? type : ENEMIES[type]?.baseType && this.textures.exists(ENEMIES[type].baseType) ? ENEMIES[type].baseType : null;

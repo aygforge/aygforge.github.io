@@ -175,7 +175,8 @@ test('AC06 difficulty: 120 levels valid; fixed Menemen walls 3/5/8/10; episodes 
   assert.equal(difficultyMult(53), +(1.2 * EPI_HP[6]).toFixed(4)); // episode 6 wall: half amplitude × Phase 07 episode step
   assert.equal(difficultyMult(120), +(1.3 * EPI_HP[12]).toFixed(4)); // episode 12 boss
   assert.equal(stageByLevel(10).balance.bossHp, Math.round(42 * menemenTuning(10).final.hpMult));
-  assert.equal(stageByLevel(120).balance.bossHp, Math.round(897 * finalDifficultyMult(120))); // Phase 07 final step
+  assert.equal(stageByLevel(120).preReinforceBossHp, Math.round(897 * finalDifficultyMult(120))); // Phase 07 final step
+  assert.equal(stageByLevel(120).balance.bossHp, Math.round(stageByLevel(120).preReinforceBossHp * 0.85)); // V1.8-C Boss Takviyesi
   const src = readFileSync(new URL('../../src/data/stages.js', import.meta.url), 'utf8');
   const block = src.slice(src.indexOf('export function difficultyMult'), src.indexOf('// ---------------------------------------------------------------- Alpha 0.4B dungeons'));
   assert.ok(!/save|mainUpgrades|chefPower|permStats/.test(block), 'profile is fixed data');

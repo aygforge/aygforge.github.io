@@ -13,6 +13,7 @@ import { Rng } from '../../src/core/rng.js';
 import { permStats } from '../../src/systems/Progression.js';
 import { defaultSave } from '../../src/systems/SaveService.js';
 import { STEP_MS } from '../../src/systems/PotPhysics.js';
+import { recomputeMaxHp, ladleParams } from '../../src/systems/SkillsV18.js';
 
 const SIGMA = { perfect: 0, good: 4, average: 8 };
 const LOAD = { normal: 1, big: 2, bomb: 1, cold: 1, yellow_star: 1, red_star: 1, health_pickup: 1 };
@@ -59,12 +60,15 @@ function pickCard(offer, pickPolicy, rng) {
   const ok = offer.filter((c) => c.affordable && c.valid);
   if (!ok.length) return null; // keep the stars
   if (pickPolicy === 'random') return rng.pick(ok).id;
+  // V1.8-C 'focus': a player who builds: Special > upgrade of an owned ability > new ability (first offered)
+  const focus = () => (ok.find((c) => c.tier === 'special') || ok.find((c) => c.tier !== 1) || ok[0]).id;
+  if (pickPolicy === 'focus') return focus();
   const list = Array.isArray(pickPolicy) ? pickPolicy : BUILDS[pickPolicy];
   if (list) for (const id of list) if (ok.some((c) => c.id === id)) return id;
-  return ok[0].id;
+  return list?.includes('focus') ? focus() : ok[0].id; // a build list ending in 'focus' falls back to the focus player
 }
 
-export function simulateRun({ chapterId = 'menemen', seed = 1, save = defaultSave(), policy = 'random', maxSteps = 200000, snapshotAt = null, pickPolicy = 'first' } = {}) {
+export function simulateRun({ chapterId = 'menemen', seed = 1, save = defaultSave(), policy = 'random', maxSteps = 200000, snapshotAt = null, pickPolicy = 'first', give = null } = {}) {
   const tapRng = new Rng(seed * 7919 + 13);
   const ctl = new RunController({ chapterId, perm: permStats(save), seed, runId: `sim-${seed}`, autoAck: true });
   const log = { results: 0, checkpoints: [], phases: {}, errors: [], swingSteps: 0 };
@@ -90,6 +94,14 @@ export function simulateRun({ chapterId = 'menemen', seed = 1, save = defaultSav
     }
   });
   ctl.start();
+  if (give) {
+    // V1.8-C test harness: abilities GIVEN at battle start (reported apart from the ones earned with stars)
+    for (const [id, lv] of Object.entries(give)) ctl.run.skills[id] = { lv: lv === 'special' ? 3 : lv, sp: lv === 'special' };
+    ctl.run.given = { ...give };
+    recomputeMaxHp(ctl.run);
+    ctl.run.chef.hp = ctl.run.chef.maxHp;
+    ctl.ladle.configure(ladleParams(ctl.run));
+  }
   let steps = 0;
   let swingSteps = 0;
   while (!ctl.finished && steps < maxSteps) {

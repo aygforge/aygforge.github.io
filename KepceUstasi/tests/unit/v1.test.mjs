@@ -127,7 +127,7 @@ test('new enemies: spiral splits once (2×2 HP, counted once), broccoli shields 
 test('bosses: Spagetti Kralı 60 % summons 2 spirals once, 30 % +3 shield; dead boss fires nothing; Hamur Devi shell + speed', () => {
   const run = runFor(40);
   const [b] = finalsOf(run, 40);
-  assert.deepEqual([b.hp, b.shield], [Math.round(106 * difficultyMult(40)), 4]); // V1.5 profile
+  assert.deepEqual([b.hp, b.shield], [Math.round(Math.round(106 * difficultyMult(40)) * 0.88), 4]); // V1.5 profile; V1.8-C hard wall: Boss Takviyesi → HP × 0.88
   b.hp = Math.round(b.maxHp * 0.59); // V1 thresholds were 63 / 30 of 106 HP (60 % summon, 30 % shield)
   let ev = enemyAction(run, new Rng(1));
   assert.equal(ev.find((e) => e.type === 'summon').minions.length, 2);
@@ -141,7 +141,7 @@ test('bosses: Spagetti Kralı 60 % summons 2 spirals once, 30 % +3 shield; dead 
   const [b2] = finalsOf(r2, 40);
   b2.hp = 0;
   b2.dead = true;
-  assert.equal(enemyAction(r2, new Rng(1)).length, 0);
+  assert.equal(enemyAction(r2, new Rng(1)).filter((e) => e.id === b2.id).length, 0); // V1.8-C: escorts still act
   const r3 = runFor(50);
   const [d] = finalsOf(r3, 50);
   d.hp = Math.round(d.maxHp * 0.49); // phases at 50 % (shell) and 25 % (speed) of the scaled HP

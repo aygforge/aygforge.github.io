@@ -48,3 +48,20 @@ export function allowance(sourceType, kind, levelValue) {
   if (v == null) return levelValue ?? 0;
   return Math.min(v, levelValue ?? v);
 }
+
+// V1.8-C mühimmat kökeni tablosu. Geri Dönüşüm ve Çifte Güç ile gelen mermiler GERÇEK mühimmattır (kök atış:
+// sourceType 'shot'): Çoklu Atış / Sekme / Bölünme / Geri İtme / doğal etki (Buz donma, Patlayıcı alan) aynen
+// çalışır. Türev saldırılar (sekme, parça, ek atış, alan) mühimmat değildir. Yalnız tencereden YAKALANAN mermi
+// kopyalanabilir: kopya ve geri dönüşüm mermisi asla tekrar kopyalanmaz.
+export const AMMO_ORIGIN = {
+  caught: { source: SOURCE.SHOT, copyable: true },
+  recycled: { source: SOURCE.SHOT, copyable: false },
+  copy: { source: SOURCE.SHOT, copyable: false },
+  bonus: { source: SOURCE.BONUS, copyable: false },
+};
+export function ammoOrigin(a) {
+  if (a.isBonus) return 'bonus';
+  if (a.copy) return 'copy';
+  if (a.recycled) return 'recycled';
+  return 'caught';
+}

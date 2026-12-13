@@ -11,6 +11,18 @@
 // Knockback / any push out of range cancels a pending aim (the enemy approaches again). A frozen enemy keeps its
 // state but does not act that turn. A dead enemy never acts (the director only iterates living enemies).
 import { ENEMIES, FIELD } from '../data/content.js';
+import { MAX_CONCURRENT_SPECIAL } from '../data/v18/formations_v18.js';
+
+// V1.8-C fairness: at most MAX_CONCURRENT_SPECIAL special attackers may be preparing / striking at once; others wait
+// their turn (no unavoidable simultaneous burst from several ranged / flying / charging enemies).
+function specialSlotFree(run, e) {
+  let busy = 0;
+  for (const o of run.enemies || []) {
+    if (o === e || o.dead || o.escaped || !attackOf(o)) continue;
+    if (o.atk === 'aim' || o.atk === 'fire' || o.atk === 'dive') busy++;
+  }
+  return busy < MAX_CONCURRENT_SPECIAL;
+}
 
 const EPS = 1e-6;
 export const attackOf = (e) => ENEMIES[e.type]?.attack || null;
@@ -65,7 +77,7 @@ export function specialAction(run, e, events, stepsFor) {
       }
     }
     if (e.contactState) return false; // already in the contact loop (should not happen before the charge)
-    if (inRange(e, a)) {
+    if (inRange(e, a) && specialSlotFree(run, e)) {
       e.atk = 'aim';
       e.bonusStep = 0;
       events.push({ type: 'specialPrep', id: e.id, kind: a.kind });
@@ -92,6 +104,10 @@ export function specialAction(run, e, events, stepsFor) {
     }
   }
   if (inRange(e, a)) {
+    if (!specialSlotFree(run, e)) {
+      events.push({ type: 'rest', id: e.id, special: a.kind, waiting: true }); // waits its turn (fairness cap)
+      return true;
+    }
     e.atk = 'aim';
     e.bonusStep = 0;
     events.push({ type: 'specialPrep', id: e.id, kind: a.kind });

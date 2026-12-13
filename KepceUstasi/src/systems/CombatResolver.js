@@ -61,7 +61,12 @@ function speedOf(e) {
   return ENEMIES[e.type].speed;
 }
 
-// Priority: (1) contact threat next move (2) speed (3) closer to the left (4) lower remaining HP (5) spawn id.
+// V1.8-C: the line an enemy stands on, counted in standard steps from the chef's contact line (0 = next to the chef).
+export const lineBucket = (e) => Math.max(0, Math.floor((e.x - FIELD.contactX) / FIELD.step + 1e-6));
+
+// Priority: (1) attack / contact threat next move (2) taunt (3) FRONT LINE first (step bucket from the chef) —
+// V1.8-C: a fast or ranged enemy in the back line is no longer sniped past the front line unless its attack is ready
+// (frozen enemies after unfrozen ones) (4) speed within the same line (5) closer to the left (6) lower HP (7) id.
 export function selectTarget(run) {
   const alive = living(run);
   if (!alive.length) return null;
@@ -69,6 +74,8 @@ export function selectTarget(run) {
     (a, b) =>
       (b.frozen ? 0 : threatScore(b)) - (a.frozen ? 0 : threatScore(a)) ||
       (ENEMIES[b.type].taunt ? 1 : 0) - (ENEMIES[a.type].taunt ? 1 : 0) || // V1 Lavaş: preferred among equal threats
+      (a.frozen ? 1 : 0) - (b.frozen ? 1 : 0) || // a frozen enemy will not move next phase: controlled, hit later
+      lineBucket(a) - lineBucket(b) ||
       speedOf(b) - speedOf(a) ||
       a.x - b.x ||
       a.hp + a.shield + (a.shell || 0) - (b.hp + b.shield + (b.shell || 0)) ||
@@ -318,7 +325,7 @@ function targetMult(run, target, sourceType, frozenBefore) {
 // A secondary damage event (explosion, area). Capped per turn; overflow is counted and reported.
 // Secondary hits NEVER start another explosion / area hit (no chains).
 function secondaryHit(run, chapter, ctx, source, from, target, dmg, extra = {}) {
-  if (run.turnSecondary >= V18.limits.secondaryPerTurn) {
+  if (run.turnSecondary >= (ctx.secondaryMax ?? V18.limits.secondaryPerTurn)) {
     run.stats.cappedEvents = (run.stats.cappedEvents || 0) + 1;
     ctx.capped = (ctx.capped || 0) + 1;
     return false;
@@ -391,11 +398,17 @@ function naturalEffect(run, chapter, ctx, dc, oil, target, at, hitDmg, frozenBef
 
 // Freeze with the boss resistance rule (Frost oil). Returns true when frozen now.
 function freezeEnemy(run, target, events, source) {
+  // V1.8-C: boss resistance runs on the boss's REAL action clock (e.acts, advanced for every boss every turn,
+  // frozen turns included). The old phase counter (actionCount) never advanced for phase-less bosses, so one
+  // Frost hit locked them out of freezing for the whole battle. Re-freezable, never permanently.
   const every = target.freezeEvery ?? BOSS_FREEZE_EVERY; // V1 Köri Sultanı: 1 before 30 %, 3 after
-  const okBoss = !target.boss || target.lastFrozenAction == null || target.actionCount - target.lastFrozenAction >= every;
+  const okBoss = !target.boss || target.lastFreezeAct == null || (target.acts || 0) - target.lastFreezeAct >= every;
   if (okBoss && !target.frozen) {
     target.frozen = true;
-    if (target.boss) target.lastFrozenAction = target.actionCount;
+    if (target.boss) {
+      target.lastFreezeAct = target.acts || 0;
+      target.lastFrozenAction = target.actionCount; // legacy field kept for old saves / tools
+    }
     events.push({ type: 'freeze', id: target.id, boss: !!target.boss, source });
     proc(run, source);
     return true;
@@ -415,9 +428,30 @@ export function pickBounceTarget(run, from, visited) {
   return cands[0];
 }
 
+// V1.8-C dynamic limits. The per-root budget is the exact number of derived events the owned abilities can
+// legally produce from ONE real ammo (split n + bounce n + multishot n × (1 + its limited split + bounce)), never
+// below the fixed floor (bounceQueue). A legal combo therefore never hits it; only a bug (a loop) would.
+export function rootBudget(run) {
+  const b = levelVal(run, 'bounce')?.n || 0;
+  const sp = levelVal(run, 'split_shot')?.n || 0;
+  const m = levelVal(run, 'multishot')?.n || 0;
+  const legal = sp + b + m * (1 + allowance(SOURCE.MULTISHOT, 'split', sp) + allowance(SOURCE.MULTISHOT, 'bounce', b));
+  return Math.min(V18.limits.rootHardMax, Math.max(V18.limits.bounceQueue, legal));
+}
+// Secondary (area) events per volley: the most the real ammo of THIS volley can legally cause (each real hit:
+// AD splash 4, natural burst bomb/frost targets; Bounce Special lets every hop carry the natural effect), never
+// below the fixed floor. Secondary hits never chain, so the cap is a safety net, not a gameplay limit.
+export function secondaryCap(run, shots) {
+  const real = shots.filter((s) => !s.isBonus && s.canProc !== false).length;
+  const hops = 1 + (hasSpecial(run, 'bounce') ? levelVal(run, 'bounce')?.n || 0 : 0);
+  const nat = Math.max(V18.ammo.bomb.aoeMaxTargets, hasSpecial(run, 'frostbite') ? V18.combat.frostburst.maxTargets : 0);
+  const perShot = (hasSpecial(run, 'attack_damage') ? 4 : 0) + hops * nat + 2; // +2: equipment pan area
+  return Math.min(V18.limits.secondaryHardMax, Math.max(V18.limits.secondaryPerTurn, real * perShot));
+}
+
 function budgetOk(ctx, dc) {
   ctx.budget[dc.rootShotId] = (ctx.budget[dc.rootShotId] || 0) + 1;
-  if (ctx.budget[dc.rootShotId] > V18.limits.bounceQueue) {
+  if (ctx.budget[dc.rootShotId] > (ctx.rootMax ?? V18.limits.bounceQueue)) {
     run_capped(ctx);
     return false;
   }
@@ -425,6 +459,7 @@ function budgetOk(ctx, dc) {
 }
 function run_capped(ctx) {
   ctx.capped = (ctx.capped || 0) + 1;
+  if (ctx.runRef) ctx.runRef.stats.cappedEvents = (ctx.runRef.stats.cappedEvents || 0) + 1; // V1.8-C: counted per battle
 }
 
 // Bounce chain of one attack: n hops, each ratio × the parent attack's computed damage (not diminishing).
@@ -584,6 +619,9 @@ export function resolveVolley(run, chapter, shots) {
   const events = ctx.events;
   let nextId = 1;
   const queue = shots.map((s) => ({ canProc: !s.isBonus, parentShotId: null, ...s, id: nextId++ }));
+  ctx.rootMax = rootBudget(run);
+  ctx.runRef = run;
+  ctx.secondaryMax = secondaryCap(run, queue);
   run.turnKills = 0;
   run.turnSecondary = 0;
   run.volleySeq = (run.volleySeq || 0) + 1;

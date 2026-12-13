@@ -13,6 +13,7 @@ import { LADLE } from '../data/content.js';
 import { ladleWidthBonus } from './Equipment.js';
 import { Rng } from '../core/rng.js';
 import { q, add, sub, mul } from '../core/fixed.js';
+import { AMMO_ORIGIN } from '../data/v18/interactions_v18.js';
 
 // ---------------------------------------------------------------- state
 export function initV18(run, seed = run.seed || 1) {
@@ -158,18 +159,85 @@ export const skillRoll = (run) => withRng(run, (r) => r.next());
 // ---------------------------------------------------------------- offers
 // Up to 3 DISTINCT abilities, each with its next tier. Specials only after L3. Fully upgraded abilities never
 // return. A free (L1) card is guaranteed when one exists. `avoid` = ids of the replaced offer (reroll).
+// V1.8-C offer algorithm: weighted draw without replacement (seeded, run.skillRng). Early offers are mostly free L1
+// cards; later ones favour upgrades of owned abilities, eligible Specials and new abilities that synergise with the
+// build, while unrelated new abilities stay possible (alternatives). An owned, upgradable ability that was not shown
+// gains weight every offer it missed (anti bad-RNG; never a guarantee of the same cards). Maxed abilities are never
+// offered; a card the stars cannot pay right now is down-weighted (it still shows up as a goal, purchase is blocked).
+// One free L1 card stays in every offer while any L1 exists (free option); "keep stars" stays available in the UI.
+export function offerWeight(run, id, early) {
+  const w = V18.cards.weights;
+  const tier = nextTier(run, id);
+  if (tier == null) return 0;
+  const owned = skillLv(run, id) > 0;
+  let x;
+  if (tier === 'special') x = w.special;
+  else if (owned) x = w.upgrade + (run.offerMiss?.[id] || 0) * w.missStep;
+  else {
+    x = early ? w.newEarly : w.newLate;
+    if (!early && (SYNERGY[id] || []).some((o) => skillLv(run, o) > 0)) x += w.synergy;
+  }
+  if (tier !== 1 && !canAfford(run, tier)) x *= w.unaffordable;
+  return x;
+}
+// Build synergies (real interactions, used only to weight offers)
+export const SYNERGY = {
+  bounce: ['split_shot', 'attack_damage', 'frostbite', 'multishot'],
+  split_shot: ['bounce', 'attack_damage', 'multishot'],
+  attack_damage: ['bounce', 'split_shot', 'star_power', 'claw_size'],
+  crit_chance: ['crit_damage', 'multishot'],
+  crit_damage: ['crit_chance', 'multishot'],
+  multishot: ['crit_chance', 'crit_damage', 'recycling', 'claw_size', 'bounce', 'split_shot'],
+  frostbite: ['bounce', 'knockback', 'power_duo'],
+  knockback: ['frostbite', 'floor_is_lava', 'bounce'],
+  floor_is_lava: ['knockback'],
+  recycling: ['claw_size', 'multishot', 'lifesteal'],
+  claw_size: ['recycling', 'multishot', 'star_power', 'power_duo'],
+  star_power: ['claw_size', 'attack_damage'],
+  power_duo: ['claw_size', 'frostbite'],
+  health_boost: ['lifesteal', 'spiked_armor'],
+  lifesteal: ['health_boost', 'spiked_armor', 'recycling'],
+  spiked_armor: ['health_boost', 'lifesteal'],
+};
+
 export function makeOffer18(run, { avoid = [] } = {}) {
   const pool = AB18_ACTIVE.filter((id) => nextTier(run, id) != null);
   if (!pool.length) return [];
   const n = Math.min(V18.cards.offerSize, pool.length);
+  const early = (run.choiceCount || 0) <= V18.cards.earlyOffers;
   return withRng(run, (r) => {
-    let order = r.shuffle(pool);
-    // reroll: prefer abilities that were not just shown (when enough remain)
-    if (avoid.length && pool.filter((id) => !avoid.includes(id)).length >= n) order = order.filter((id) => !avoid.includes(id)).concat(order.filter((id) => avoid.includes(id)));
-    let pick = order.slice(0, n);
-    const free = order.find((id) => nextTier(run, id) === 1);
-    if (free && !pick.some((id) => nextTier(run, id) === 1)) pick[pick.length - 1] = free;
-    pick = [...new Set(pick)];
+    // reroll: abilities that were just shown are left out while enough others remain
+    let cand = pool;
+    if (avoid.length && pool.filter((id) => !avoid.includes(id)).length >= n) cand = pool.filter((id) => !avoid.includes(id));
+    const weights = new Map(cand.map((id) => [id, offerWeight(run, id, early)]));
+    const pick = [];
+    while (pick.length < n && weights.size) {
+      let total = 0;
+      for (const v of weights.values()) total += v;
+      let roll = r.next() * total;
+      let chosen = null;
+      for (const [id, v] of weights) {
+        roll -= v;
+        if (roll < 0) {
+          chosen = id;
+          break;
+        }
+      }
+      chosen ??= [...weights.keys()].at(-1);
+      pick.push(chosen);
+      weights.delete(chosen);
+    }
+    // free option: one L1 card whenever an L1 exists
+    if (!pick.some((id) => nextTier(run, id) === 1)) {
+      const l1 = cand.filter((id) => nextTier(run, id) === 1 && !pick.includes(id));
+      if (l1.length) pick[pick.length - 1] = l1[Math.floor(r.next() * l1.length)];
+    }
+    // anti bad-RNG bookkeeping: owned upgradable abilities not shown this time gain weight next time
+    run.offerMiss ||= {};
+    for (const id of pool) {
+      if (skillLv(run, id) <= 0) continue;
+      run.offerMiss[id] = pick.includes(id) ? 0 : (run.offerMiss[id] || 0) + 1;
+    }
     return pick.map((id) => {
       const tier = nextTier(run, id);
       return { id, tier, price: { ...priceOf(tier) } };
@@ -275,7 +343,7 @@ export function collectCatch(run, caught) {
     }
     out.ammo.push({ oil, ballId: b.id });
     // Çifte Güç Özel: caught Large / Explosive / Frost oil gets ONE extra copy (a copy never copies)
-    if (hasSpecial(run, 'power_duo') && (oil === 'big' || oil === 'bomb' || oil === 'cold')) {
+    if (hasSpecial(run, 'power_duo') && AMMO_ORIGIN.caught.copyable && (oil === 'big' || oil === 'bomb' || oil === 'cold')) {
       out.ammo.push({ oil, ballId: null, copy: true });
       out.copies.push({ id: b.id, oil });
       run.stats.copies++;

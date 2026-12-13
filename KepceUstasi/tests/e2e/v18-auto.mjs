@@ -13,7 +13,8 @@ export const V18_AUTO = `(() => {
   };
   setInterval(() => {
     const c = window.__KEPCE__?.controller;
-    if (window.__V18_MANUAL || !c || c.phase !== 'SKILL_CHOICE' || c.run?.offer?.kind !== 'start') return;
+    // V1.8-C: the optional mid-wave pick is closed the same way (keep stars) for smokes that are not about cards
+    if (window.__V18_MANUAL || !c || c.phase !== 'SKILL_CHOICE' || !['start', 'mid'].includes(c.run?.offer?.kind)) return;
     window.__v18pick();
   }, 120);
 })();`;

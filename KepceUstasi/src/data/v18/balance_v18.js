@@ -2,7 +2,7 @@
 // Mermi hasarları, patlama alanı, tencere dağılımı, yıldız sınırları, can paketi oranı, yetenek fiyatları ve
 // kart seçim zamanlaması TEK yerden okunur. Değerler V1.8-A başlangıç hedefleridir; V1.8-B/C/D'de ayarlanacak.
 export const V18 = {
-  version: 'v18b',
+  version: 'v18c',
   // ---- mermiler (tencereden kepçeyle yakalanıp ateşlenen fiziksel topçuklar)
   ammo: {
     normal: { damage: 1 },
@@ -37,6 +37,12 @@ export const V18 = {
     waves: 'chapter', // dalga arası seçimler bölümün skillWaves listesinden
     freeRerolls: 1, // savaş başına 1 ücretsiz yenileme (+ ödüllü reklam yenilemesi)
     getAll: { enabled: false, price: null }, // altyapı: V1.8-A'da aktif özellik olarak sunulmaz
+    // V1.8-C teklif ağırlıkları (seeded ağırlıklı çekiliş). earlyOffers: ilk N seçim "erken" (çoğunlukla yeni L1).
+    earlyOffers: 1,
+    weights: { newEarly: 3, newLate: 1, synergy: 1, upgrade: 6, special: 8, missStep: 2, unaffordable: 0.35 },
+    // V1.8-C ek seçim: uzun dalgalarda güvenli tur geçişinde (tencere dolumu sonrası) her `every` kepçe turunda bir,
+    // savaş başına en fazla `max`; yalnız oyuncunun en az 1 sarı yıldızı varken. Her turdan sonra zorunlu seçim yok.
+    midWave: { every: 8, max: 2, minYellow: 1 },
   },
   // ---- hasar hassasiyeti ve güvenlik sınırları
   precision: { decimals: 2 }, // iç temsil: yüzdelik tam sayı (centi) aritmetiği
@@ -45,7 +51,9 @@ export const V18 = {
     secondaryPerTurn: 60, // tur başına ikincil hasar olayı (patlama / alan)
     healPerBattle: 999, // can paketi/yetenek iyileşmesi savaş sınırı (pratikte maksimum can sınırlar)
     modeHealBase: 12, // Son Nefes (rules.healMult) sınırı = floor(12 × healMult), V1.5 ile aynı
-    bounceQueue: 24, // bir kök atışın en fazla sekme+parça+ek atış olayı (sonsuz kuyruk koruması)
+    bounceQueue: 24, // kök atış türev olay TABANI; V1.8-C: gerçek sınır = sahip olunan yeteneklerin yasal üst sınırı (rootBudget)
+    rootHardMax: 64, // V1.8-C: kök atış türev olay mutlak tavanı (sonsuz kuyruk koruması)
+    secondaryHardMax: 400, // V1.8-C: tur başına ikincil olay mutlak tavanı (secondaryPerTurn = taban, gerçek = secondaryCap)
   },
   // ---- V1.8-B yetenek mekaniği ayarları (GEÇİCİ başlangıç değerleri; V1.8-C/D'de dengelenecek)
   combat: {
@@ -67,6 +75,8 @@ export const V18 = {
     // Can Çalma savaş sınırı: maksimum canın katı (999 sabiti yerine ayarlanabilir); mod iyileşme kuralı ayrıca geçerli
     lifesteal: { battleCapMaxHp: 3 },
     // Geri Dönüşüm: bekleyen geri dönüşüm mühimmatı güvenlik sınırı
-    recycling: { cap: 40 },
+    // V1.8-C: 40 → 24. Verilen L3 Geri Dönüşüm ile sınama: savaş başına 36–70 ek mermi, stok boss dalgasına taşınıp
+    // tek boss'u da eritiyordu (sürü avantajı boss'a kaydı). 24 sürüde tam verimi korur, boss öncesi stoğu sınırlar.
+    recycling: { cap: 24 },
   },
 };
