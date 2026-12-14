@@ -7,7 +7,7 @@
   "fr",
   "pt-BR"
  ],
- "ms": 57300,
+ "ms": 53784,
  "A_vs_B": {
   "cache": {
    "compared": 9071,
@@ -172,24 +172,24 @@
  },
  "B_vs_C": {
   "cache": {
-   "compared": 9083,
-   "identical": 9083,
+   "compared": 9625,
+   "identical": 9625,
    "different": 0,
    "missingInB": 0,
    "examples": [],
    "missing": []
   },
   "urls": {
-   "compared": 3000,
-   "identical": 3000,
+   "compared": 3162,
+   "identical": 3162,
    "different": 0,
    "missingInB": 0,
    "examples": [],
    "missing": []
   },
   "frames": {
-   "compared": 258,
-   "identical": 258,
+   "compared": 294,
+   "identical": 294,
    "different": 0,
    "missingInB": 0,
    "examples": [],
@@ -204,7 +204,7 @@
    "fallbacks": 0,
    "fallbackKeys": [],
    "pbHits": 384,
-   "loadMs": 68,
+   "loadMs": 64,
    "bytes": 3576896,
    "pages": 42,
    "errors": []
@@ -225,8 +225,8 @@
   "pt-BR|EndDay ERR Cannot read properties of undefined (reading 'endCash')"
  ],
  "driverMs": {
-  "A": 19535,
-  "B": 11053,
-  "C": 24338
+  "A": 18423,
+  "B": 11453,
+  "C": 22318
  }
 }

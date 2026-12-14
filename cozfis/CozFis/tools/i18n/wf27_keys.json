@@ -1,0 +1,1306 @@
+{
+"wf27.title": {
+"tr": "Yılbaşı Fenerleri 2027",
+"en": "Winter Fest 2027",
+"es": "Faroles de Año Nuevo 2027",
+"de": "Winterfest 2027",
+"fr": "Lanternes du Nouvel An 2027",
+"pt-BR": "Lanternas de Ano-Novo 2027"
+},
+"wf27.subtitle": {
+"tr": "AygForge Winter Fest · Yılbaşı Kasabası",
+"en": "AygForge Winter Fest · Holiday Town",
+"es": "AygForge Winter Fest · Pueblo Festivo",
+"de": "AygForge Winterfest · Festtagsdorf",
+"fr": "AygForge Winter Fest · Village des Fêtes",
+"pt-BR": "AygForge Winter Fest · Vila Festiva"
+},
+"wf27.hub": {
+"tr": "Etkinlik",
+"en": "Event",
+"es": "Evento",
+"de": "Event",
+"fr": "Événement",
+"pt-BR": "Evento"
+},
+"wf27.hub_note": {
+"tr": "Etkinlik ödülleri ve koleksiyon etkinlik bittikten sonra da sende kalır. Kar taneleri gerçek parayla satılmaz.",
+"en": "Event rewards and your collection stay with you after the event ends. Snowflakes are never sold for real money.",
+"es": "Las recompensas y tu colección se quedan contigo tras el evento. Los copos de nieve nunca se venden por dinero real.",
+"de": "Event-Belohnungen und deine Sammlung bleiben nach dem Event erhalten. Schneeflocken gibt es nie für echtes Geld.",
+"fr": "Les récompenses et ta collection restent après l’événement. Les flocons ne sont jamais vendus contre de l’argent réel.",
+"pt-BR": "As recompensas e sua coleção ficam com você após o evento. Flocos de neve nunca são vendidos por dinheiro real."
+},
+"wf27.bay": {
+"tr": "Kar Tanesi Koyu",
+"en": "Snowflake Bay",
+"es": "Bahía Copo de Nieve",
+"de": "Schneeflockenbucht",
+"fr": "Baie des Flocons",
+"pt-BR": "Baía Floco de Neve"
+},
+"wf27.gate": {
+"tr": "Yılbaşı Kasabası Yolu",
+"en": "Road to Holiday Town",
+"es": "Camino al Pueblo Festivo",
+"de": "Weg zum Festtagsdorf",
+"fr": "Route du Village des Fêtes",
+"pt-BR": "Caminho da Vila Festiva"
+},
+"wf27.town_hint": {
+"tr": "Binalara dokun ya da yürü",
+"en": "Tap a building or walk",
+"es": "Toca un edificio o camina",
+"de": "Tippe ein Gebäude an oder laufe",
+"fr": "Touche un bâtiment ou marche",
+"pt-BR": "Toque num prédio ou ande"
+},
+"wf27.cur.snowflake": {
+"tr": "Kar Tanesi",
+"en": "Snowflakes",
+"es": "Copos de nieve",
+"de": "Schneeflocken",
+"fr": "Flocons",
+"pt-BR": "Flocos de neve"
+},
+"wf27.tree": {
+"tr": "Yılbaşı Ağacı",
+"en": "Holiday Tree",
+"es": "Árbol Festivo",
+"de": "Festbaum",
+"fr": "Sapin des Fêtes",
+"pt-BR": "Árvore Festiva"
+},
+"wf27.tree_name": {
+"tr": "Büyük Yılbaşı Ağacı · süs puanı",
+"en": "Great Holiday Tree · ornament points",
+"es": "Gran Árbol Festivo · puntos de adorno",
+"de": "Großer Festbaum · Schmuckpunkte",
+"fr": "Grand Sapin · points de décoration",
+"pt-BR": "Grande Árvore Festiva · pontos de enfeite"
+},
+"wf27.tree_src": {
+"tr": "Süs puanı: etkinlik balıkları (türe göre 1–8), teslim edilen her hediye +{0}, tamamlanan her günlük görev +{1}. Ağaç günlük sıfırlanmaz.",
+"en": "Ornament points: event fish (1–8 by species), +{0} per delivered gift, +{1} per completed daily quest. The tree never resets.",
+"es": "Puntos de adorno: peces del evento (1–8 según especie), +{0} por regalo entregado, +{1} por misión diaria completada. El árbol no se reinicia.",
+"de": "Schmuckpunkte: Event-Fische (1–8 je Art), +{0} pro abgegebenem Geschenk, +{1} pro erledigter Tagesaufgabe. Der Baum wird nie zurückgesetzt.",
+"fr": "Points de décoration : poissons de l’événement (1–8 selon l’espèce), +{0} par cadeau remis, +{1} par quête quotidienne terminée. Le sapin ne se réinitialise pas.",
+"pt-BR": "Pontos de enfeite: peixes do evento (1–8 por espécie), +{0} por presente entregue, +{1} por missão diária concluída. A árvore não reinicia."
+},
+"wf27.tree_reward": {
+"tr": "100 süs puanında kalıcı ev dekorasyonu olarak bir kez verilir.",
+"en": "Given once at 100 ornament points as a permanent home decoration.",
+"es": "Se entrega una vez al llegar a 100 puntos como decoración permanente.",
+"de": "Wird einmalig bei 100 Punkten als dauerhafte Hausdeko vergeben.",
+"fr": "Offert une fois à 100 points comme décoration permanente.",
+"pt-BR": "Dado uma vez aos 100 pontos como decoração permanente."
+},
+"wf27.tree_stage": {
+"tr": "Yılbaşı Ağacı süslendi: {0} süs puanı!",
+"en": "The Holiday Tree is getting dressed: {0} ornament points!",
+"es": "¡El Árbol Festivo se adorna: {0} puntos!",
+"de": "Der Festbaum wird geschmückt: {0} Punkte!",
+"fr": "Le Sapin se pare : {0} points !",
+"pt-BR": "A Árvore Festiva está enfeitada: {0} pontos!"
+},
+"wf27.tree_done": {
+"tr": "Büyük Yılbaşı Ağacı tamamlandı! Yılbaşı Ağacı Hatırası evine eklendi.",
+"en": "The Great Holiday Tree is complete! The Holiday Tree Memento was added to your home.",
+"es": "¡El Gran Árbol está completo! El Recuerdo del Árbol se añadió a tu casa.",
+"de": "Der große Festbaum ist fertig! Das Festbaum-Andenken liegt nun bei dir zu Hause.",
+"fr": "Le Grand Sapin est terminé ! Le Souvenir du Sapin a été ajouté à ta maison.",
+"pt-BR": "A Grande Árvore está completa! A Lembrança da Árvore foi para sua casa."
+},
+"wf27.tourney": {
+"tr": "Kış Turnuvası",
+"en": "Winter Tournament",
+"es": "Torneo de Invierno",
+"de": "Winterturnier",
+"fr": "Tournoi d’Hiver",
+"pt-BR": "Torneio de Inverno"
+},
+"wf27.tourney_total": {
+"tr": "Turnuva puanı: {0} / {1}",
+"en": "Tournament points: {0} / {1}",
+"es": "Puntos de torneo: {0} / {1}",
+"de": "Turnierpunkte: {0} / {1}",
+"fr": "Points de tournoi : {0} / {1}",
+"pt-BR": "Pontos do torneio: {0} / {1}"
+},
+"wf27.tourney_note": {
+"tr": "Puanı etkinlik balıkları verir (nadirlik, zorluk ve boy). Puanlar harcanmaz ve balığı satınca düşmez. Her ödül bir kez alınır.",
+"en": "Points come from event fish (rarity, difficulty and size). Points are never spent and don’t drop when you sell fish. Each reward can be claimed once.",
+"es": "Los puntos vienen de los peces del evento (rareza, dificultad y tamaño). No se gastan ni bajan al vender. Cada recompensa se reclama una vez.",
+"de": "Punkte gibt es für Event-Fische (Seltenheit, Schwierigkeit, Größe). Sie werden nie ausgegeben und sinken beim Verkauf nicht. Jede Belohnung einmal.",
+"fr": "Les points viennent des poissons de l’événement (rareté, difficulté, taille). Ils ne se dépensent pas et ne baissent pas à la vente. Chaque récompense une fois.",
+"pt-BR": "Os pontos vêm dos peixes do evento (raridade, dificuldade e tamanho). Não são gastos nem caem ao vender. Cada recompensa uma vez."
+},
+"wf27.next_reward": {
+"tr": "Sonraki ödüle {0} puan: {1}",
+"en": "{0} points to next reward: {1}",
+"es": "{0} puntos para la siguiente: {1}",
+"de": "Noch {0} Punkte bis: {1}",
+"fr": "Encore {0} points : {1}",
+"pt-BR": "Faltam {0} pontos: {1}"
+},
+"wf27.all_milestones": {
+"tr": "Tüm turnuva hedefleri tamamlandı!",
+"en": "All tournament milestones reached!",
+"es": "¡Todas las metas del torneo logradas!",
+"de": "Alle Turnierziele erreicht!",
+"fr": "Tous les paliers atteints !",
+"pt-BR": "Todas as metas do torneio alcançadas!"
+},
+"wf27.quests": {
+"tr": "Günlük Görevler",
+"en": "Daily Quests",
+"es": "Misiones diarias",
+"de": "Tagesaufgaben",
+"fr": "Quêtes du jour",
+"pt-BR": "Missões diárias"
+},
+"wf27.daily": {
+"tr": "Bugün",
+"en": "Today",
+"es": "Hoy",
+"de": "Heute",
+"fr": "Aujourd’hui",
+"pt-BR": "Hoje"
+},
+"wf27.refresh_in": {
+"tr": "Yenilenme: {0}",
+"en": "Refresh in {0}",
+"es": "Se renuevan en {0}",
+"de": "Neu in {0}",
+"fr": "Renouvellement dans {0}",
+"pt-BR": "Renovam em {0}"
+},
+"wf27.makeup": {
+"tr": "telafi",
+"en": "catch-up",
+"es": "recuperación",
+"de": "Nachhol",
+"fr": "rattrapage",
+"pt-BR": "reposição"
+},
+"wf27.makeup_title": {
+"tr": "Telafi görevi",
+"en": "Catch-up quest",
+"es": "Misión de recuperación",
+"de": "Nachholaufgabe",
+"fr": "Quête de rattrapage",
+"pt-BR": "Missão de reposição"
+},
+"wf27.makeup_desc": {
+"tr": "Kaçırılan günler için hazır: {0} · etkinlik boyunca kalan hak: {1}",
+"en": "Ready for missed days: {0} · left for the event: {1}",
+"es": "Listas por días perdidos: {0} · restantes en el evento: {1}",
+"de": "Bereit für verpasste Tage: {0} · übrig im Event: {1}",
+"fr": "Prêtes pour jours manqués : {0} · restantes : {1}",
+"pt-BR": "Prontas por dias perdidos: {0} · restantes no evento: {1}"
+},
+"wf27.makeup_use": {
+"tr": "Ekle",
+"en": "Add",
+"es": "Añadir",
+"de": "Hinzufügen",
+"fr": "Ajouter",
+"pt-BR": "Adicionar"
+},
+"wf27.makeup_added": {
+"tr": "Telafi görevi eklendi.",
+"en": "Catch-up quest added.",
+"es": "Misión de recuperación añadida.",
+"de": "Nachholaufgabe hinzugefügt.",
+"fr": "Quête de rattrapage ajoutée.",
+"pt-BR": "Missão de reposição adicionada."
+},
+"wf27.no_makeup": {
+"tr": "Telafi görevi yok.",
+"en": "No catch-up quest available.",
+"es": "No hay misiones de recuperación.",
+"de": "Keine Nachholaufgabe verfügbar.",
+"fr": "Aucune quête de rattrapage.",
+"pt-BR": "Nenhuma missão de reposição."
+},
+"wf27.quest_done": {
+"tr": "Görev tamamlandı: {0}",
+"en": "Quest complete: {0}",
+"es": "Misión completada: {0}",
+"de": "Aufgabe erledigt: {0}",
+"fr": "Quête terminée : {0}",
+"pt-BR": "Missão concluída: {0}"
+},
+"wf27.claim": {
+"tr": "Al",
+"en": "Claim",
+"es": "Reclamar",
+"de": "Abholen",
+"fr": "Récupérer",
+"pt-BR": "Resgatar"
+},
+"wf27.claimed": {
+"tr": "Alındı",
+"en": "Claimed",
+"es": "Reclamado",
+"de": "Abgeholt",
+"fr": "Récupéré",
+"pt-BR": "Resgatado"
+},
+"wf27.got": {
+"tr": "Kazandın: {0}",
+"en": "You got: {0}",
+"es": "Obtienes: {0}",
+"de": "Erhalten: {0}",
+"fr": "Obtenu : {0}",
+"pt-BR": "Você ganhou: {0}"
+},
+"wf27.shop": {
+"tr": "Yılbaşı Mağazası",
+"en": "Holiday Shop",
+"es": "Tienda Festiva",
+"de": "Festladen",
+"fr": "Boutique des Fêtes",
+"pt-BR": "Loja Festiva"
+},
+"wf27.shop_note": {
+"tr": "Yalnız kar tanesiyle alınır. Ürünler görünüştür, oyun avantajı vermez.",
+"en": "Bought with snowflakes only. Items are cosmetic and give no gameplay advantage.",
+"es": "Solo con copos de nieve. Los objetos son estéticos y no dan ventaja.",
+"de": "Nur mit Schneeflocken. Gegenstände sind kosmetisch, ohne Spielvorteil.",
+"fr": "Uniquement avec des flocons. Objets cosmétiques, sans avantage de jeu.",
+"pt-BR": "Só com flocos de neve. Itens cosméticos, sem vantagem de jogo."
+},
+"wf27.shop_closed": {
+"tr": "Mağaza kapalı.",
+"en": "The shop is closed.",
+"es": "La tienda está cerrada.",
+"de": "Der Laden ist geschlossen.",
+"fr": "La boutique est fermée.",
+"pt-BR": "A loja está fechada."
+},
+"wf27.balance": {
+"tr": "Bakiye",
+"en": "Balance",
+"es": "Saldo",
+"de": "Guthaben",
+"fr": "Solde",
+"pt-BR": "Saldo"
+},
+"wf27.buy": {
+"tr": "Satın al",
+"en": "Buy",
+"es": "Comprar",
+"de": "Kaufen",
+"fr": "Acheter",
+"pt-BR": "Comprar"
+},
+"wf27.bought": {
+"tr": "{0} senin!",
+"en": "{0} is yours!",
+"es": "¡{0} es tuyo!",
+"de": "{0} gehört dir!",
+"fr": "{0} est à toi !",
+"pt-BR": "{0} é seu!"
+},
+"wf27.owned": {
+"tr": "Sahipsin",
+"en": "Owned",
+"es": "Tuyo",
+"de": "Im Besitz",
+"fr": "Possédé",
+"pt-BR": "Seu"
+},
+"wf27.not_enough": {
+"tr": "Kar tanesi yetmiyor",
+"en": "Not enough snowflakes",
+"es": "No tienes suficientes copos",
+"de": "Nicht genug Schneeflocken",
+"fr": "Pas assez de flocons",
+"pt-BR": "Flocos insuficientes"
+},
+"wf27.no_stats": {
+"tr": "Görünüş ürünüdür; olta gücü, şans veya hız vermez.",
+"en": "Cosmetic only; no rod power, luck or speed.",
+"es": "Solo estético; no da potencia, suerte ni velocidad.",
+"de": "Nur kosmetisch; keine Rutenkraft, kein Glück, kein Tempo.",
+"fr": "Purement cosmétique ; ni puissance, ni chance, ni vitesse.",
+"pt-BR": "Só visual; sem força, sorte ou velocidade."
+},
+"wf27.no_item": {
+"tr": "Ürün bulunamadı.",
+"en": "Item not found.",
+"es": "Objeto no encontrado.",
+"de": "Gegenstand nicht gefunden.",
+"fr": "Objet introuvable.",
+"pt-BR": "Item não encontrado."
+},
+"wf27.gifts": {
+"tr": "Kayıp Hediyeler",
+"en": "Lost Gifts",
+"es": "Regalos Perdidos",
+"de": "Verlorene Geschenke",
+"fr": "Cadeaux Perdus",
+"pt-BR": "Presentes Perdidos"
+},
+"wf27.gift": {
+"tr": "Kayıp hediye",
+"en": "Lost gift",
+"es": "Regalo perdido",
+"de": "Verlorenes Geschenk",
+"fr": "Cadeau perdu",
+"pt-BR": "Presente perdido"
+},
+"wf27.office": {
+"tr": "Kayıp Hediye Bürosu",
+"en": "Lost Gift Office",
+"es": "Oficina de Regalos Perdidos",
+"de": "Fundbüro für Geschenke",
+"fr": "Bureau des Cadeaux Perdus",
+"pt-BR": "Escritório de Presentes Perdidos"
+},
+"wf27.office_desc": {
+"tr": "Koyda bazen balık yerine kayıp hediye çıkar. Hediyeler açılmaz ve satılmaz; büroya teslim et, sahiplerine ulaşsın.",
+"en": "Sometimes a lost gift bites instead of a fish. Gifts can’t be opened or sold; deliver them here so they reach their owners.",
+"es": "A veces pica un regalo perdido en vez de un pez. No se abren ni se venden; entrégalos aquí.",
+"de": "Manchmal hängt statt eines Fisches ein Geschenk am Haken. Nicht öffnen oder verkaufen – hier abgeben.",
+"fr": "Parfois un cadeau perdu mord à la place d’un poisson. Ni ouvert ni vendu : remets-le ici.",
+"pt-BR": "Às vezes um presente perdido morde no lugar do peixe. Não abra nem venda; entregue aqui."
+},
+"wf27.gifts_held": {
+"tr": "Elindeki",
+"en": "Carrying",
+"es": "Contigo",
+"de": "Dabei",
+"fr": "Sur toi",
+"pt-BR": "Com você"
+},
+"wf27.gifts_delivered": {
+"tr": "Teslim edilen",
+"en": "Delivered",
+"es": "Entregados",
+"de": "Abgegeben",
+"fr": "Remis",
+"pt-BR": "Entregues"
+},
+"wf27.deliver_one": {
+"tr": "1 teslim et",
+"en": "Deliver 1",
+"es": "Entregar 1",
+"de": "1 abgeben",
+"fr": "Remettre 1",
+"pt-BR": "Entregar 1"
+},
+"wf27.deliver_all": {
+"tr": "Tümünü teslim et",
+"en": "Deliver all",
+"es": "Entregar todos",
+"de": "Alle abgeben",
+"fr": "Tout remettre",
+"pt-BR": "Entregar todos"
+},
+"wf27.delivered": {
+"tr": "{0} hediye teslim edildi.",
+"en": "{0} gifts delivered.",
+"es": "{0} regalos entregados.",
+"de": "{0} Geschenke abgegeben.",
+"fr": "{0} cadeaux remis.",
+"pt-BR": "{0} presentes entregues."
+},
+"wf27.gifts_none": {
+"tr": "Teslim edecek hediye yok.",
+"en": "No gifts to deliver.",
+"es": "No hay regalos que entregar.",
+"de": "Keine Geschenke zum Abgeben.",
+"fr": "Aucun cadeau à remettre.",
+"pt-BR": "Nenhum presente para entregar."
+},
+"wf27.office_reward": {
+"tr": "{0} hediye teslim edilince bir kez verilir; satılmaz.",
+"en": "Given once after {0} delivered gifts; never sold.",
+"es": "Se entrega una vez tras {0} regalos; no se vende.",
+"de": "Einmalig nach {0} Geschenken; nicht käuflich.",
+"fr": "Offert une fois après {0} cadeaux ; jamais vendu.",
+"pt-BR": "Dado uma vez após {0} presentes; nunca vendido."
+},
+"wf27.office_done": {
+"tr": "Bütün hediyeler sahiplerine ulaştı! Altın Hediye Süsü evine eklendi.",
+"en": "Every gift found its owner! The Golden Gift Decoration was added to your home.",
+"es": "¡Todos los regalos llegaron! La Decoración Regalo Dorado está en tu casa.",
+"de": "Alle Geschenke sind angekommen! Die Goldene Geschenkdeko ist bei dir zu Hause.",
+"fr": "Tous les cadeaux sont arrivés ! La Décoration Cadeau Doré est chez toi.",
+"pt-BR": "Todos os presentes chegaram! A Decoração Presente Dourado está na sua casa."
+},
+"wf27.gift_caught": {
+"tr": "Bir kayıp hediye yakaladın! Elindeki: {0}",
+"en": "You fished up a lost gift! Carrying: {0}",
+"es": "¡Pescaste un regalo perdido! Contigo: {0}",
+"de": "Du hast ein verlorenes Geschenk geangelt! Dabei: {0}",
+"fr": "Tu as pêché un cadeau perdu ! Sur toi : {0}",
+"pt-BR": "Você pescou um presente perdido! Com você: {0}"
+},
+"wf27.gift_pop": {
+"tr": "KAYIP HEDİYE!",
+"en": "LOST GIFT!",
+"es": "¡REGALO PERDIDO!",
+"de": "GESCHENK!",
+"fr": "CADEAU PERDU !",
+"pt-BR": "PRESENTE!"
+},
+"wf27.gain": {
+"tr": "+{0} puan · +{1} kar · +{2} süs",
+"en": "+{0} pts · +{1} snow · +{2} orn",
+"es": "+{0} pts · +{1} copos · +{2} adornos",
+"de": "+{0} Pkt · +{1} Flocken · +{2} Schmuck",
+"fr": "+{0} pts · +{1} flocons · +{2} déco",
+"pt-BR": "+{0} pts · +{1} flocos · +{2} enfeites"
+},
+"wf27.santa_found": {
+"tr": "Gizli tür keşfedildi: Noel Baba Balığı! Koleksiyonuna kalıcı olarak eklendi.",
+"en": "Secret species discovered: the Santa Fish! It’s now permanently in your collection.",
+"es": "¡Especie secreta descubierta: el Pez Papá Noel! Ya está en tu colección.",
+"de": "Geheime Art entdeckt: der Weihnachtsmann-Fisch! Jetzt dauerhaft in deiner Sammlung.",
+"fr": "Espèce secrète découverte : le Poisson Père Noël ! Il rejoint ta collection.",
+"pt-BR": "Espécie secreta descoberta: o Peixe Papai Noel! Agora está na sua coleção."
+},
+"wf27.collection": {
+"tr": "Kış Koleksiyonu",
+"en": "Winter Collection",
+"es": "Colección de Invierno",
+"de": "Wintersammlung",
+"fr": "Collection d’Hiver",
+"pt-BR": "Coleção de Inverno"
+},
+"wf27.coll_note": {
+"tr": "Etkinlik balıkları normal ansiklopediye ve tür sayısına girmez; bu koleksiyon kalıcıdır.",
+"en": "Event fish don’t count toward the normal encyclopedia; this collection is permanent.",
+"es": "Los peces del evento no cuentan en la enciclopedia normal; esta colección es permanente.",
+"de": "Event-Fische zählen nicht zum normalen Lexikon; diese Sammlung bleibt dauerhaft.",
+"fr": "Les poissons de l’événement ne comptent pas dans l’encyclopédie ; cette collection est permanente.",
+"pt-BR": "Peixes do evento não contam na enciclopédia normal; esta coleção é permanente."
+},
+"wf27.coll_stat": {
+"tr": "{0} kez · en büyük {1} cm",
+"en": "{0} caught · best {1} cm",
+"es": "{0} veces · récord {1} cm",
+"de": "{0}× · Rekord {1} cm",
+"fr": "{0} pris · record {1} cm",
+"pt-BR": "{0} vezes · recorde {1} cm"
+},
+"wf27.coll_unknown": {
+"tr": "Henüz yakalanmadı",
+"en": "Not caught yet",
+"es": "Aún sin pescar",
+"de": "Noch nicht gefangen",
+"fr": "Pas encore pêché",
+"pt-BR": "Ainda não pescado"
+},
+"wf27.coll_items": {
+"tr": "Kazanılan etkinlik eşyaları",
+"en": "Earned event items",
+"es": "Objetos del evento obtenidos",
+"de": "Erhaltene Event-Gegenstände",
+"fr": "Objets d’événement obtenus",
+"pt-BR": "Itens do evento obtidos"
+},
+"wf27.coll_none": {
+"tr": "Henüz etkinlik eşyası yok.",
+"en": "No event items yet.",
+"es": "Aún no hay objetos del evento.",
+"de": "Noch keine Event-Gegenstände.",
+"fr": "Aucun objet d’événement pour l’instant.",
+"pt-BR": "Ainda sem itens do evento."
+},
+"wf27.album_desc": {
+"tr": "Kış Albümü: 2027 kış koleksiyonunun hatıra sayfası.",
+"en": "Winter Album: a keepsake page of your 2027 winter collection.",
+"es": "Álbum de Invierno: recuerdo de tu colección 2027.",
+"de": "Winteralbum: eine Erinnerungsseite deiner Sammlung 2027.",
+"fr": "Album d’Hiver : une page souvenir de ta collection 2027.",
+"pt-BR": "Álbum de Inverno: lembrança da sua coleção 2027."
+},
+"wf27.go_town": {
+"tr": "Kasabaya git",
+"en": "Go to town",
+"es": "Ir al pueblo",
+"de": "Zum Dorf",
+"fr": "Aller au village",
+"pt-BR": "Ir à vila"
+},
+"wf27.go_back": {
+"tr": "Limana dön",
+"en": "Back to harbour",
+"es": "Volver al puerto",
+"de": "Zurück zum Hafen",
+"fr": "Retour au port",
+"pt-BR": "Voltar ao porto"
+},
+"wf27.go_bay": {
+"tr": "Koya git",
+"en": "Go to the bay",
+"es": "Ir a la bahía",
+"de": "Zur Bucht",
+"fr": "Aller à la baie",
+"pt-BR": "Ir à baía"
+},
+"wf27.st_active": {
+"tr": "Kalan süre: {0}",
+"en": "Time left: {0}",
+"es": "Tiempo restante: {0}",
+"de": "Restzeit: {0}",
+"fr": "Temps restant : {0}",
+"pt-BR": "Tempo restante: {0}"
+},
+"wf27.st_ended": {
+"tr": "Etkinlik bitti · mağaza ve ödüller {0} daha açık",
+"en": "Event over · shop and rewards open for {0} more",
+"es": "Evento terminado · tienda y premios {0} más",
+"de": "Event vorbei · Laden und Belohnungen noch {0}",
+"fr": "Événement fini · boutique et récompenses encore {0}",
+"pt-BR": "Evento encerrado · loja e prêmios por mais {0}"
+},
+"wf27.st_upcoming": {
+"tr": "Etkinlik yakında başlıyor",
+"en": "The event starts soon",
+"es": "El evento empieza pronto",
+"de": "Das Event beginnt bald",
+"fr": "L’événement commence bientôt",
+"pt-BR": "O evento começa em breve"
+},
+"wf27.st_closed": {
+"tr": "Etkinlik kapandı · kazandıkların sende",
+"en": "Event closed · your rewards are kept",
+"es": "Evento cerrado · conservas tus premios",
+"de": "Event geschlossen · Belohnungen bleiben",
+"fr": "Événement fermé · tes récompenses restent",
+"pt-BR": "Evento fechado · seus prêmios ficam"
+},
+"wf27.left_dh": {
+"tr": "{0} g {1} sa",
+"en": "{0}d {1}h",
+"es": "{0} d {1} h",
+"de": "{0} T {1} Std",
+"fr": "{0} j {1} h",
+"pt-BR": "{0} d {1} h"
+},
+"wf27.left_hm": {
+"tr": "{0} sa {1} dk",
+"en": "{0}h {1}m",
+"es": "{0} h {1} min",
+"de": "{0} Std {1} Min",
+"fr": "{0} h {1} min",
+"pt-BR": "{0} h {1} min"
+},
+"wf27.closed": {
+"tr": "Etkinlik şu an açık değil.",
+"en": "The event isn’t open right now.",
+"es": "El evento no está abierto ahora.",
+"de": "Das Event ist gerade nicht geöffnet.",
+"fr": "L’événement n’est pas ouvert.",
+"pt-BR": "O evento não está aberto agora."
+},
+"wf27.ended_return": {
+"tr": "Yılbaşı Kasabası kapandı; limana döndün. Kazandıkların korunuyor.",
+"en": "Holiday Town has closed; you’re back at the harbour. Your rewards are kept.",
+"es": "El Pueblo Festivo cerró; vuelves al puerto. Tus premios se conservan.",
+"de": "Das Festtagsdorf hat geschlossen; du bist zurück im Hafen. Belohnungen bleiben.",
+"fr": "Le Village des Fêtes a fermé ; retour au port. Tes récompenses restent.",
+"pt-BR": "A Vila Festiva fechou; você voltou ao porto. Seus prêmios ficam."
+},
+"wf27.not_yet": {
+"tr": "Henüz tamamlanmadı.",
+"en": "Not completed yet.",
+"es": "Aún no completado.",
+"de": "Noch nicht erreicht.",
+"fr": "Pas encore terminé.",
+"pt-BR": "Ainda não concluído."
+},
+"wf27.already": {
+"tr": "Zaten alındı.",
+"en": "Already claimed.",
+"es": "Ya reclamado.",
+"de": "Bereits abgeholt.",
+"fr": "Déjà récupéré.",
+"pt-BR": "Já resgatado."
+},
+"wf27.no_reward": {
+"tr": "Ödül bulunamadı.",
+"en": "Reward not found.",
+"es": "Recompensa no encontrada.",
+"de": "Belohnung nicht gefunden.",
+"fr": "Récompense introuvable.",
+"pt-BR": "Recompensa não encontrada."
+},
+"wf27.earned": {
+"tr": "Kazanıldı",
+"en": "Earned",
+"es": "Obtenido",
+"de": "Erhalten",
+"fr": "Obtenu",
+"pt-BR": "Obtido"
+},
+"wf27.rw_sf": {
+"tr": "{0} kar tanesi",
+"en": "{0} snowflakes",
+"es": "{0} copos",
+"de": "{0} Schneeflocken",
+"fr": "{0} flocons",
+"pt-BR": "{0} flocos"
+},
+"wf27.rw_cash": {
+"tr": "{0} para",
+"en": "{0} coins",
+"es": "{0} monedas",
+"de": "{0} Münzen",
+"fr": "{0} pièces",
+"pt-BR": "{0} moedas"
+},
+"wf27.rw_bait": {
+"tr": "{0} × {1}",
+"en": "{0} × {1}",
+"es": "{0} × {1}",
+"de": "{0} × {1}",
+"fr": "{0} × {1}",
+"pt-BR": "{0} × {1}"
+},
+"wf27.accessories": {
+"tr": "Kış aksesuarları",
+"en": "Winter accessories",
+"es": "Accesorios de invierno",
+"de": "Winter-Accessoires",
+"fr": "Accessoires d’hiver",
+"pt-BR": "Acessórios de inverno"
+},
+"wf27.wear": {
+"tr": "Kullan",
+"en": "Use",
+"es": "Usar",
+"de": "Benutzen",
+"fr": "Utiliser",
+"pt-BR": "Usar"
+},
+"wf27.worn": {
+"tr": "Kullanılıyor · kaldır",
+"en": "In use · remove",
+"es": "En uso · quitar",
+"de": "Aktiv · ablegen",
+"fr": "Utilisé · retirer",
+"pt-BR": "Em uso · remover"
+},
+"wf27.unlock_hint": {
+"tr": "Winter Fest 2027",
+"en": "Winter Fest 2027",
+"es": "Winter Fest 2027",
+"de": "Winterfest 2027",
+"fr": "Winter Fest 2027",
+"pt-BR": "Winter Fest 2027"
+},
+"wf27.slot_floor": {
+"tr": "Zemin",
+"en": "Floor",
+"es": "Suelo",
+"de": "Boden",
+"fr": "Sol",
+"pt-BR": "Piso"
+},
+"wf27.debug": {
+"tr": "Etkinlik (geliştirici)",
+"en": "Event (developer)",
+"es": "Evento (desarrollo)",
+"de": "Event (Entwickler)",
+"fr": "Événement (dév.)",
+"pt-BR": "Evento (desenvolvedor)"
+},
+"wf27.diff.easy": {
+"tr": "Kolay",
+"en": "Easy",
+"es": "Fácil",
+"de": "Leicht",
+"fr": "Facile",
+"pt-BR": "Fácil"
+},
+"wf27.diff.medium": {
+"tr": "Orta",
+"en": "Medium",
+"es": "Media",
+"de": "Mittel",
+"fr": "Moyen",
+"pt-BR": "Médio"
+},
+"wf27.diff.hard": {
+"tr": "Zor",
+"en": "Hard",
+"es": "Difícil",
+"de": "Schwer",
+"fr": "Difficile",
+"pt-BR": "Difícil"
+},
+"wf27.rar.common": {
+"tr": "Yaygın",
+"en": "Common",
+"es": "Común",
+"de": "Häufig",
+"fr": "Commun",
+"pt-BR": "Comum"
+},
+"wf27.rar.rare": {
+"tr": "Nadir",
+"en": "Rare",
+"es": "Raro",
+"de": "Selten",
+"fr": "Rare",
+"pt-BR": "Raro"
+},
+"wf27.rar.epic": {
+"tr": "Destansı",
+"en": "Epic",
+"es": "Épico",
+"de": "Episch",
+"fr": "Épique",
+"pt-BR": "Épico"
+},
+"wf27.rar.legendary": {
+"tr": "Efsanevi",
+"en": "Legendary",
+"es": "Legendario",
+"de": "Legendär",
+"fr": "Légendaire",
+"pt-BR": "Lendário"
+},
+"wf27.rar.secret": {
+"tr": "Gizli",
+"en": "Secret",
+"es": "Secreto",
+"de": "Geheim",
+"fr": "Secret",
+"pt-BR": "Secreto"
+},
+"wf27.cat.hat": {
+"tr": "Şapka",
+"en": "Hat",
+"es": "Sombrero",
+"de": "Hut",
+"fr": "Chapeau",
+"pt-BR": "Chapéu"
+},
+"wf27.cat.outfit": {
+"tr": "Kıyafet",
+"en": "Outfit",
+"es": "Atuendo",
+"de": "Outfit",
+"fr": "Tenue",
+"pt-BR": "Roupa"
+},
+"wf27.cat.accessory": {
+"tr": "Aksesuar",
+"en": "Accessory",
+"es": "Accesorio",
+"de": "Accessoire",
+"fr": "Accessoire",
+"pt-BR": "Acessório"
+},
+"wf27.cat.rod_skin": {
+"tr": "Olta görünümü",
+"en": "Rod skin",
+"es": "Aspecto de caña",
+"de": "Rutendesign",
+"fr": "Apparence de canne",
+"pt-BR": "Visual de vara"
+},
+"wf27.cat.boat_skin": {
+"tr": "Tekne boyası",
+"en": "Boat paint",
+"es": "Pintura de barco",
+"de": "Bootsfarbe",
+"fr": "Peinture de bateau",
+"pt-BR": "Pintura de barco"
+},
+"wf27.cat.decor": {
+"tr": "Ev dekoru",
+"en": "Home decor",
+"es": "Decoración",
+"de": "Hausdeko",
+"fr": "Décoration",
+"pt-BR": "Decoração"
+},
+"wf27.src.shop": {
+"tr": "Yılbaşı Mağazası",
+"en": "Holiday Shop",
+"es": "Tienda Festiva",
+"de": "Festladen",
+"fr": "Boutique des Fêtes",
+"pt-BR": "Loja Festiva"
+},
+"wf27.src.tournament": {
+"tr": "Kış Turnuvası ödülü",
+"en": "Winter Tournament reward",
+"es": "Premio del Torneo",
+"de": "Turnierbelohnung",
+"fr": "Récompense du tournoi",
+"pt-BR": "Prêmio do torneio"
+},
+"wf27.src.tree": {
+"tr": "Yılbaşı Ağacı ödülü",
+"en": "Holiday Tree reward",
+"es": "Premio del Árbol",
+"de": "Festbaum-Belohnung",
+"fr": "Récompense du sapin",
+"pt-BR": "Prêmio da árvore"
+},
+"wf27.src.lost_gifts": {
+"tr": "Kayıp Hediye Bürosu ödülü",
+"en": "Lost Gift Office reward",
+"es": "Premio de la Oficina",
+"de": "Fundbüro-Belohnung",
+"fr": "Récompense du bureau",
+"pt-BR": "Prêmio do escritório"
+},
+"wf27.spot.frozen_pier": {
+"tr": "Donmuş İskele",
+"en": "Frozen Pier",
+"es": "Muelle Helado",
+"de": "Gefrorener Steg",
+"fr": "Ponton Gelé",
+"pt-BR": "Píer Congelado"
+},
+"wf27.spot.lantern_shore": {
+"tr": "Fenerli Sahil",
+"en": "Lantern Shore",
+"es": "Costa de Faroles",
+"de": "Laternenufer",
+"fr": "Rivage des Lanternes",
+"pt-BR": "Praia das Lanternas"
+},
+"wf27.spot.north_star": {
+"tr": "Kuzey Yıldızı Suları",
+"en": "North Star Waters",
+"es": "Aguas de la Estrella Polar",
+"de": "Polarsternwasser",
+"fr": "Eaux de l’Étoile Polaire",
+"pt-BR": "Águas da Estrela do Norte"
+},
+"wf27.pt.winter_return_gate": {
+"tr": "Limana Dönüş",
+"en": "Back to Harbour",
+"es": "Volver al Puerto",
+"de": "Zurück zum Hafen",
+"fr": "Retour au Port",
+"pt-BR": "Voltar ao Porto"
+},
+"wf27.pt.winter_quest_board": {
+"tr": "Günlük Görev Panosu",
+"en": "Daily Quest Board",
+"es": "Tablón de Misiones",
+"de": "Aufgabentafel",
+"fr": "Tableau des Quêtes",
+"pt-BR": "Quadro de Missões"
+},
+"wf27.pt.winter_shop_2027": {
+"tr": "Yılbaşı Mağazası",
+"en": "Holiday Shop",
+"es": "Tienda Festiva",
+"de": "Festladen",
+"fr": "Boutique des Fêtes",
+"pt-BR": "Loja Festiva"
+},
+"wf27.pt.winter_square": {
+"tr": "Meydan · Yılbaşı Ağacı",
+"en": "Square · Holiday Tree",
+"es": "Plaza · Árbol",
+"de": "Platz · Festbaum",
+"fr": "Place · Sapin",
+"pt-BR": "Praça · Árvore"
+},
+"wf27.pt.winter_tournament_board": {
+"tr": "Turnuva Panosu",
+"en": "Tournament Board",
+"es": "Tablón del Torneo",
+"de": "Turniertafel",
+"fr": "Tableau du Tournoi",
+"pt-BR": "Quadro do Torneio"
+},
+"wf27.pt.winter_lost_gift_office": {
+"tr": "Kayıp Hediye Bürosu",
+"en": "Lost Gift Office",
+"es": "Oficina de Regalos",
+"de": "Geschenke-Fundbüro",
+"fr": "Bureau des Cadeaux",
+"pt-BR": "Escritório de Presentes"
+},
+"wf27.pt.winter_snowflake_bay": {
+"tr": "Kar Tanesi Koyu",
+"en": "Snowflake Bay",
+"es": "Bahía Copo de Nieve",
+"de": "Schneeflockenbucht",
+"fr": "Baie des Flocons",
+"pt-BR": "Baía Floco de Neve"
+},
+"wf27.fish.snowflake": {
+"tr": "Kar Tanesi Balığı",
+"en": "Snowflake Fish",
+"es": "Pez Copo de Nieve",
+"de": "Schneeflockenfisch",
+"fr": "Poisson Flocon",
+"pt-BR": "Peixe Floco de Neve"
+},
+"wf27.fish.candy_cane": {
+"tr": "Şeker Kamışı Balığı",
+"en": "Candy Cane Fish",
+"es": "Pez Bastón de Caramelo",
+"de": "Zuckerstangenfisch",
+"fr": "Poisson Sucre d’Orge",
+"pt-BR": "Peixe Bengala Doce"
+},
+"wf27.fish.ice_crystal": {
+"tr": "Buz Kristali Balığı",
+"en": "Ice Crystal Fish",
+"es": "Pez Cristal de Hielo",
+"de": "Eiskristallfisch",
+"fr": "Poisson Cristal de Glace",
+"pt-BR": "Peixe Cristal de Gelo"
+},
+"wf27.fish.lantern": {
+"tr": "Fener Balığı",
+"en": "Lantern Fish",
+"es": "Pez Farol",
+"de": "Laternenfisch",
+"fr": "Poisson Lanterne",
+"pt-BR": "Peixe Lanterna"
+},
+"wf27.fish.aurora": {
+"tr": "Kutup Işığı Balığı",
+"en": "Aurora Fish",
+"es": "Pez Aurora",
+"de": "Polarlichtfisch",
+"fr": "Poisson Aurore",
+"pt-BR": "Peixe Aurora"
+},
+"wf27.fish.dragon": {
+"tr": "Kış Ejderi Balığı",
+"en": "Winter Dragon Fish",
+"es": "Pez Dragón Invernal",
+"de": "Winterdrachenfisch",
+"fr": "Poisson Dragon d’Hiver",
+"pt-BR": "Peixe Dragão de Inverno"
+},
+"wf27.fish.secret_santa": {
+"tr": "Noel Baba Balığı",
+"en": "Santa Fish",
+"es": "Pez Papá Noel",
+"de": "Weihnachtsmann-Fisch",
+"fr": "Poisson Père Noël",
+"pt-BR": "Peixe Papai Noel"
+},
+"wf27.fishd.snowflake": {
+"tr": "Donmuş iskelenin dibinde kar taneleri gibi parıldayan küçük bir balık.",
+"en": "A tiny fish that sparkles like snowflakes under the frozen pier.",
+"es": "Un pececito que brilla como copos bajo el muelle helado.",
+"de": "Ein kleiner Fisch, der unter dem Steg wie Schneeflocken glitzert.",
+"fr": "Un petit poisson qui scintille comme des flocons sous le ponton.",
+"pt-BR": "Um peixinho que brilha como flocos sob o píer."
+},
+"wf27.fishd.candy_cane": {
+"tr": "Kırmızı-beyaz çizgileriyle tatlı görünümlü neşeli bir tür.",
+"en": "A cheerful species with sweet red-and-white stripes.",
+"es": "Una especie alegre con rayas rojas y blancas.",
+"de": "Eine fröhliche Art mit rot-weißen Streifen.",
+"fr": "Une espèce joyeuse aux rayures rouges et blanches.",
+"pt-BR": "Uma espécie alegre com listras vermelhas e brancas."
+},
+"wf27.fishd.ice_crystal": {
+"tr": "Pulları buz kristali gibi ışığı kıran çevik bir balık.",
+"en": "A nimble fish whose scales refract light like ice crystals.",
+"es": "Un pez ágil cuyas escamas refractan la luz como hielo.",
+"de": "Ein flinker Fisch, dessen Schuppen wie Eis funkeln.",
+"fr": "Un poisson agile aux écailles de cristal de glace.",
+"pt-BR": "Um peixe ágil com escamas que refletem como gelo."
+},
+"wf27.fishd.lantern": {
+"tr": "Fenerli sahilin sıcak ışıklarına yaklaşan, benekleri parlayan tür.",
+"en": "Drawn to the warm lights of Lantern Shore, its spots glow softly.",
+"es": "Atraído por las luces de la costa, sus manchas brillan.",
+"de": "Von den Lichtern des Ufers angelockt, seine Punkte leuchten.",
+"fr": "Attiré par les lumières du rivage, ses points brillent.",
+"pt-BR": "Atraído pelas luzes da praia, suas manchas brilham."
+},
+"wf27.fishd.aurora": {
+"tr": "Kutup ışıkları gökteyken yüzeye çıkan renkli ve hızlı bir balık.",
+"en": "A colourful, fast fish that surfaces when the aurora is out.",
+"es": "Un pez veloz y colorido que sube cuando hay aurora.",
+"de": "Ein bunter, schneller Fisch, der bei Polarlicht auftaucht.",
+"fr": "Un poisson coloré et rapide qui remonte sous l’aurore.",
+"pt-BR": "Um peixe colorido e veloz que surge sob a aurora."
+},
+"wf27.fishd.dragon": {
+"tr": "Kuzey Yıldızı Sularının derinlerinde yaşayan efsanevi kış balığı.",
+"en": "A legendary winter fish of the deep North Star Waters.",
+"es": "Un pez legendario de las profundas Aguas de la Estrella Polar.",
+"de": "Ein legendärer Winterfisch aus den Tiefen des Polarsternwassers.",
+"fr": "Un poisson légendaire des eaux profondes de l’Étoile Polaire.",
+"pt-BR": "Um peixe lendário das águas profundas da Estrela do Norte."
+},
+"wf27.fishd.secret_santa": {
+"tr": "Çok az balıkçının gördüğü, yılbaşı gecesinin gizli misafiri.",
+"en": "A secret holiday visitor that very few anglers have ever seen.",
+"es": "Un visitante secreto que muy pocos pescadores han visto.",
+"de": "Ein geheimer Festgast, den kaum jemand je gesehen hat.",
+"fr": "Un visiteur secret que très peu de pêcheurs ont vu.",
+"pt-BR": "Um visitante secreto que pouquíssimos pescadores viram."
+},
+"wf27.item.wf27_santa_hat": {
+"tr": "Noel Baba Şapkası",
+"en": "Santa Hat",
+"es": "Gorro de Papá Noel",
+"de": "Weihnachtsmütze",
+"fr": "Bonnet de Père Noël",
+"pt-BR": "Gorro de Papai Noel"
+},
+"wf27.item.wf27_reindeer_antlers": {
+"tr": "Ren Geyiği Boynuzu",
+"en": "Reindeer Antlers",
+"es": "Cuernos de Reno",
+"de": "Rentiergeweih",
+"fr": "Bois de Renne",
+"pt-BR": "Chifres de Rena"
+},
+"wf27.item.wf27_red_winter_coat": {
+"tr": "Kırmızı Kışlık Mont",
+"en": "Red Winter Coat",
+"es": "Abrigo Rojo de Invierno",
+"de": "Roter Wintermantel",
+"fr": "Manteau d’Hiver Rouge",
+"pt-BR": "Casaco Vermelho de Inverno"
+},
+"wf27.item.wf27_holiday_scarf": {
+"tr": "Yılbaşı Atkısı",
+"en": "Holiday Scarf",
+"es": "Bufanda Festiva",
+"de": "Festschal",
+"fr": "Écharpe des Fêtes",
+"pt-BR": "Cachecol Festivo"
+},
+"wf27.item.wf27_candy_cane_rod": {
+"tr": "Şeker Kamışı Oltası",
+"en": "Candy Cane Rod",
+"es": "Caña Bastón de Caramelo",
+"de": "Zuckerstangen-Rute",
+"fr": "Canne Sucre d’Orge",
+"pt-BR": "Vara Bengala Doce"
+},
+"wf27.item.wf27_holiday_boat": {
+"tr": "Yılbaşı Teknesi Boyası",
+"en": "Holiday Boat Paint",
+"es": "Pintura de Barco Festiva",
+"de": "Fest-Bootsfarbe",
+"fr": "Peinture de Bateau Festive",
+"pt-BR": "Pintura Festiva de Barco"
+},
+"wf27.item.wf27_wall_wreath": {
+"tr": "Yılbaşı Duvar Süsü",
+"en": "Holiday Wreath",
+"es": "Corona Festiva",
+"de": "Festkranz",
+"fr": "Couronne des Fêtes",
+"pt-BR": "Guirlanda Festiva"
+},
+"wf27.item.wf27_snowman": {
+"tr": "Kardan Adam",
+"en": "Snowman",
+"es": "Muñeco de Nieve",
+"de": "Schneemann",
+"fr": "Bonhomme de Neige",
+"pt-BR": "Boneco de Neve"
+},
+"wf27.item.wf27_holiday_lantern": {
+"tr": "Yılbaşı Feneri",
+"en": "Holiday Lantern",
+"es": "Farol Festivo",
+"de": "Festlaterne",
+"fr": "Lanterne des Fêtes",
+"pt-BR": "Lanterna Festiva"
+},
+"wf27.item.wf27_winter_rug": {
+"tr": "Kışlık Halı",
+"en": "Winter Rug",
+"es": "Alfombra de Invierno",
+"de": "Winterteppich",
+"fr": "Tapis d’Hiver",
+"pt-BR": "Tapete de Inverno"
+},
+"wf27.item.wf27_snowflake_beanie": {
+"tr": "Kar Tanesi Beresi",
+"en": "Snowflake Beanie",
+"es": "Gorro Copo de Nieve",
+"de": "Schneeflocken-Mütze",
+"fr": "Bonnet Flocon",
+"pt-BR": "Gorro Floco de Neve"
+},
+"wf27.item.wf27_ice_blue_sweater": {
+"tr": "Buz Mavisi Kazak",
+"en": "Ice-Blue Sweater",
+"es": "Suéter Azul Hielo",
+"de": "Eisblauer Pullover",
+"fr": "Pull Bleu Glace",
+"pt-BR": "Suéter Azul-Gelo"
+},
+"wf27.item.wf27_snow_globe": {
+"tr": "Kar Küresi",
+"en": "Snow Globe",
+"es": "Bola de Nieve",
+"de": "Schneekugel",
+"fr": "Boule à Neige",
+"pt-BR": "Globo de Neve"
+},
+"wf27.item.wf27_ice_lantern_figurine": {
+"tr": "Buz Feneri Biblosu",
+"en": "Ice Lantern Figurine",
+"es": "Figura Farol de Hielo",
+"de": "Eislaternen-Figur",
+"fr": "Figurine Lanterne de Glace",
+"pt-BR": "Estatueta Lanterna de Gelo"
+},
+"wf27.item.wf27_aurora_boat_paint": {
+"tr": "Kutup Işığı Tekne Boyası",
+"en": "Aurora Boat Paint",
+"es": "Pintura Aurora",
+"de": "Polarlicht-Bootsfarbe",
+"fr": "Peinture Aurore",
+"pt-BR": "Pintura Aurora"
+},
+"wf27.item.wf27_winter_album": {
+"tr": "Kış Albümü 2027",
+"en": "Winter Album 2027",
+"es": "Álbum de Invierno 2027",
+"de": "Winteralbum 2027",
+"fr": "Album d’Hiver 2027",
+"pt-BR": "Álbum de Inverno 2027"
+},
+"wf27.item.winter_2027_tournament_trophy": {
+"tr": "Kış Turnuvası Kupası 2027",
+"en": "Winter Tournament Trophy 2027",
+"es": "Trofeo del Torneo 2027",
+"de": "Winterturnier-Pokal 2027",
+"fr": "Trophée du Tournoi 2027",
+"pt-BR": "Troféu do Torneio 2027"
+},
+"wf27.item.winter_2027_tree_memento": {
+"tr": "Yılbaşı Ağacı Hatırası",
+"en": "Holiday Tree Memento",
+"es": "Recuerdo del Árbol Festivo",
+"de": "Festbaum-Andenken",
+"fr": "Souvenir du Sapin",
+"pt-BR": "Lembrança da Árvore Festiva"
+},
+"wf27.item.winter_2027_golden_gift_decoration": {
+"tr": "Altın Hediye Süsü",
+"en": "Golden Gift Decoration",
+"es": "Decoración Regalo Dorado",
+"de": "Goldene Geschenkdeko",
+"fr": "Décoration Cadeau Doré",
+"pt-BR": "Decoração Presente Dourado"
+},
+"wf27.q.catch_any": {
+"tr": "{0} etkinlik balığı yakala",
+"en": "Catch {0} event fish",
+"es": "Pesca {0} peces del evento",
+"de": "Fange {0} Event-Fische",
+"fr": "Pêche {0} poissons d’événement",
+"pt-BR": "Pesque {0} peixes do evento"
+},
+"wf27.q.catch_rarity": {
+"tr": "{0} adet {1} veya daha nadir balık yakala",
+"en": "Catch {0} fish of {1} rarity or better",
+"es": "Pesca {0} peces {1} o mejores",
+"de": "Fange {0} Fische ab {1}",
+"fr": "Pêche {0} poissons {1} ou mieux",
+"pt-BR": "Pesque {0} peixes {1} ou melhores"
+},
+"wf27.q.catch_species": {
+"tr": "{0} {1} yakala",
+"en": "Catch {0} {1}",
+"es": "Pesca {0} {1}",
+"de": "Fange {0}× {1}",
+"fr": "Pêche {0} {1}",
+"pt-BR": "Pesque {0} {1}"
+},
+"wf27.q.visit_spots": {
+"tr": "Koyda {0} farklı noktada olta at",
+"en": "Cast at {0} different bay spots",
+"es": "Lanza en {0} puntos distintos",
+"de": "Wirf an {0} Stellen der Bucht",
+"fr": "Lance à {0} spots de la baie",
+"pt-BR": "Lance em {0} pontos da baía"
+},
+"wf27.q.catch_at_spot": {
+"tr": "{1} noktasında {0} balık yakala",
+"en": "Catch {0} fish at {1}",
+"es": "Pesca {0} peces en {1}",
+"de": "Fange {0} Fische bei {1}",
+"fr": "Pêche {0} poissons à {1}",
+"pt-BR": "Pesque {0} peixes em {1}"
+},
+"wf27.q.earn_points": {
+"tr": "{0} turnuva puanı kazan",
+"en": "Earn {0} tournament points",
+"es": "Gana {0} puntos de torneo",
+"de": "Sammle {0} Turnierpunkte",
+"fr": "Gagne {0} points de tournoi",
+"pt-BR": "Ganhe {0} pontos de torneio"
+},
+"wf27.q.earn_snowflakes_fishing": {
+"tr": "Balıktan {0} kar tanesi kazan",
+"en": "Earn {0} snowflakes from fishing",
+"es": "Gana {0} copos pescando",
+"de": "Erangle {0} Schneeflocken",
+"fr": "Gagne {0} flocons en pêchant",
+"pt-BR": "Ganhe {0} flocos pescando"
+},
+"wf27.q.catch_gifts": {
+"tr": "{0} kayıp hediye bul",
+"en": "Find {0} lost gifts",
+"es": "Encuentra {0} regalos perdidos",
+"de": "Finde {0} verlorene Geschenke",
+"fr": "Trouve {0} cadeaux perdus",
+"pt-BR": "Encontre {0} presentes perdidos"
+},
+"wf27.q.deliver_gifts": {
+"tr": "Büroya {0} hediye teslim et",
+"en": "Deliver {0} gifts to the office",
+"es": "Entrega {0} regalos en la oficina",
+"de": "Gib {0} Geschenke im Fundbüro ab",
+"fr": "Remets {0} cadeaux au bureau",
+"pt-BR": "Entregue {0} presentes no escritório"
+},
+"wf27.q.earn_ornaments": {
+"tr": "Ağaca {0} süs puanı kazandır",
+"en": "Add {0} ornament points to the tree",
+"es": "Añade {0} puntos al árbol",
+"de": "Bringe {0} Schmuckpunkte an den Baum",
+"fr": "Ajoute {0} points au sapin",
+"pt-BR": "Adicione {0} pontos à árvore"
+},
+"wf27.q.catch_weight": {
+"tr": "{1} kg veya daha ağır {0} balık yakala",
+"en": "Catch {0} fish of {1} kg or more",
+"es": "Pesca {0} peces de {1} kg o más",
+"de": "Fange {0} Fische ab {1} kg",
+"fr": "Pêche {0} poissons de {1} kg ou plus",
+"pt-BR": "Pesque {0} peixes de {1} kg ou mais"
+},
+"wf27.q.catch_big": {
+"tr": "{0} iri veya olağanüstü iri balık yakala",
+"en": "Catch {0} large or exceptional fish",
+"es": "Pesca {0} peces grandes o excepcionales",
+"de": "Fange {0} große oder außergewöhnliche Fische",
+"fr": "Pêche {0} gros poissons ou exceptionnels",
+"pt-BR": "Pesque {0} peixes grandes ou excepcionais"
+},
+"wf27.q.claim_milestone": {
+"tr": "{0} turnuva ödülü al",
+"en": "Claim {0} tournament reward",
+"es": "Reclama {0} premio del torneo",
+"de": "Hole {0} Turnierbelohnung ab",
+"fr": "Récupère {0} récompense de tournoi",
+"pt-BR": "Resgate {0} prêmio do torneio"
+}
+}
