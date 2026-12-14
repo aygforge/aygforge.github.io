@@ -66,7 +66,7 @@ const FIGHT = () => {
       const loc = await p.evaluate(() => { go('PierFishing', { spot: 0 }); Game.scene.render(G, 0); V5.Loc.show(); const el = document.getElementById('v5loc'); const r = { text: el.textContent, vis: getComputedStyle(el).display, font: parseFloat(getComputedStyle(el).fontSize) }; go('Town', {}); V5.Loc.show(); r.town = getComputedStyle(el).display; return r; });
       const vt = await p.evaluate(async () => { go('Town', {}); UI.openPanel('Settings'); const btn = document.querySelector('#panel [data-a=v5VibTest]'); const r = { btn: !!btn, after: btn && !!btn.closest('label') === false && !!document.querySelector('#panel input[data-set=vibrate]').closest('label').nextElementSibling.querySelector('[data-a=v5VibTest]') }; window.__hap.length = 0; btn.click(); await new Promise(x => setTimeout(x, 450)); r.calls = window.__hap.slice(); r.info = document.getElementById('v5vibinfo').textContent; UI.closePanel(); return r; });
       ok('Ayarlar › "Titreşimi dene": anahtarın altında, eklentiye desen gönderir ve durum yazar', vt.btn && vt.after && vt.calls.some(x => /^pattern:/.test(x)) && /Titreşim gönderildi/.test(vt.info), vt);
-      ok('konum etiketi: iskelede okunaklı HTML (≥11 px), kasabada gizli', /Sakin Liman · Kumlu Kıyı · /.test(loc.text) && loc.vis !== 'none' && loc.font >= 11 && loc.town === 'none', loc);
+      ok('konum etiketi: iskelede okunaklı HTML (≥10.5 px; v0.4.7 liman temasında .9em), kasabada gizli', /Sakin Liman · Kumlu Kıyı · /.test(loc.text) && loc.vis !== 'none' && loc.font >= 10.5 && loc.town === 'none', loc);
     }
     ok(`[${mode}] sayfa hatası yok`, errs.length === 0, errs.slice(0, 3));
     await p.close();

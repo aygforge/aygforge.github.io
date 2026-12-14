@@ -29,7 +29,7 @@
    "ok": true,
    "info": {
     "step": 0,
-    "text": "Hoş geldin! Yürümek için sol alttaki ◀ ▶ düğmelerine basılı tut.",
+    "text": "Hoş geldin! Yürümek için sol alttaki   düğmelerine basılı tut.",
     "hl": [
      "-1",
      "1"
@@ -114,7 +114,7 @@
    "ok": true,
    "info": {
     "step": 5,
-    "text": "Tebrikler, ilk balığın! Alttaki ◀ ▶ düğmeleri seni yandaki avlanma noktalarına götürür. Balığı satmak için Kasabaya dön düğmesine dokun.",
+    "text": "Tebrikler, ilk balığın! Alttaki   düğmeleri seni yandaki avlanma noktalarına götürür. Balığı satmak için Kasabaya dön düğmesine dokun.",
     "hl": [
      "backTown"
     ]
@@ -145,7 +145,7 @@
    "ok": true,
    "info": {
     "step": 7,
-    "text": "Harika, temel döngüyü öğrendin: balık tut → sat → donanımını geliştir. Kazandıkça daha iyi olta ve yem al, sonra tekne atölyesinden tekne alıp denize açıl. Yardım her zaman sol üstteki ☰ menüsünde.",
+    "text": "Harika, temel döngüyü öğrendin: balık tut → sat → donanımını geliştir. Kazandıkça daha iyi olta ve yem al, sonra tekne atölyesinden tekne alıp denize açıl. Yardım her zaman sol üstteki  menüsünde.",
     "hl": []
    }
   },
@@ -161,7 +161,7 @@
    "ok": true,
    "info": {
     "step": 0,
-    "text": "Hoş geldin! Yürümek için sol alttaki ◀ ▶ düğmelerine basılı tut.",
+    "text": "Hoş geldin! Yürümek için sol alttaki   düğmelerine basılı tut.",
     "hl": [
      "-1",
      "1"
@@ -225,32 +225,32 @@
    "ok": true,
    "info": {
     "en": [
-     "Welcome! To walk, press and hold the ◀ ▶ buttons at the bottom left.",
+     "Welcome! To walk, press and hold the   buttons at the bottom left.",
      "Rosa",
      "Walk"
     ],
     "es": [
-     "¡Bienvenido! Para caminar, mantén pulsados los botones ◀ ▶ de abajo a la izquierda.",
+     "¡Bienvenido! Para caminar, mantén pulsados los botones   de abajo a la izquierda.",
      "Rosa",
      "Andar"
     ],
     "de": [
-     "Willkommen! Zum Gehen die Knöpfe ◀ ▶ unten links gedrückt halten.",
+     "Willkommen! Zum Gehen die Knöpfe   unten links gedrückt halten.",
      "Rosa",
      "Gehen"
     ],
     "fr": [
-     "Bienvenue ! Pour marcher, maintiens les boutons ◀ ▶ en bas à gauche.",
+     "Bienvenue ! Pour marcher, maintiens les boutons   en bas à gauche.",
      "Rosa",
      "Marcher"
     ],
     "pt-BR": [
-     "Bem-vindo! Para andar, segure os botões ◀ ▶ no canto inferior esquerdo.",
+     "Bem-vindo! Para andar, segure os botões   no canto inferior esquerdo.",
      "Rosa",
      "Andar"
     ],
     "tr": [
-     "Hoş geldin! Yürümek için sol alttaki ◀ ▶ düğmelerine basılı tut.",
+     "Hoş geldin! Yürümek için sol alttaki   düğmelerine basılı tut.",
      "Rosa",
      "Yürü"
     ]

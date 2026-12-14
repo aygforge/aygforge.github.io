@@ -24,14 +24,17 @@ const MOCK = () => {
   await p.waitForFunction(() => typeof Game !== 'undefined' && Game.scene && document.getElementById('boot').style.display === 'none');
   await p.evaluate(() => {
     beginNewGame({ name: 'R', body: 0, skin: 1, hair: 0, hairColor: 1, outfit: 'tisort', hat: 'klasik' }); S.tutorial.v5.skipped = true; go('Town', {});
-    /* ekrandaki "zemin rengi olmayan" piksel oranı: karanlık ekranda ≈0 */
+    /* v0.4.7: yeni liman çizimi su/gökyüzünü her karede doğrudan boyadığından "zemin rengi" ölçütü yetmez; önbellek kaybını
+       görünür kılmak için kare, kayıptan önceki kareyle karşılaştırılır (__diff: farklı piksel oranı). __lit de korunur. */
+    window.__frame = () => { Game.fade = 0; G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1; G.fillStyle = '#100c18'; G.fillRect(0, 0, LW, LH); Game.scene.render(G, 0); return G.getImageData(0, 0, LW, LH).data; };
+    window.__diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return +(n / (a.length / 4)).toFixed(3); };
     window.__lit = () => { Game.fade = 0; G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1; G.fillStyle = '#100c18'; G.fillRect(0, 0, LW, LH); Game.scene.render(G, 0); const d = G.getImageData(0, 0, LW, LH).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 16) + Math.abs(d[i + 1] - 12) + Math.abs(d[i + 2] - 24) > 30) n++; return +(n / (LW * LH)).toFixed(3); };
     /* Android'in GPU içeriğini atması: önbellekteki bütün canvas'ların içeriği silinir */
     window.__lose = () => { const wipe = c => { if (c instanceof HTMLCanvasElement) c.getContext('2d').clearRect(0, 0, c.width, c.height); else if (c && typeof c === 'object') for (const k in c) if (c[k] instanceof HTMLCanvasElement) wipe(c[k]); }; Atlas.cache.forEach(wipe); TXT.forEach(wipe); };
   });
   for (const [label, trigger] of [['Android resume', () => { window.__fire('App:resume'); window.__fire('App:appStateChange', { isActive: true }); }], ['tarayıcı visibilitychange', () => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); }]]) {
-    const r = await p.evaluate(async (src) => { const before = __lit(); __lose(); const lost = __lit(); (new Function(src))(); await new Promise(x => setTimeout(x, 50)); const after = __lit(); return { before, lost, after, refreshes: V5.Gfx.refreshes, why: V5.Gfx.last }; }, '(' + trigger.toString() + ')()');
-    ok(`karanlık ekran: içerik kaybolunca ekran kararır, ${label} sonrası geri gelir`, r.before > 0.5 && r.lost < 0.05 && r.after > 0.5 && Math.abs(r.after - r.before) < 0.05, r);
+    const r = await p.evaluate(async (src) => { const f0 = __frame(); __lose(); const lost = __diff(f0, __frame()); const r0 = V5.Gfx.refreshes; (new Function(src))(); await new Promise(x => setTimeout(x, 50)); const after = __diff(f0, __frame()); return { lost, after, refreshed: V5.Gfx.refreshes > r0, why: V5.Gfx.last }; }, '(' + trigger.toString() + ')()');
+    ok(`karanlık ekran: önbellekteki görseller kaybolunca ekran bozulur, ${label} sonrası birebir geri gelir`, r.lost > 0.2 && r.after < 0.01 && r.refreshed, r);
   }
   // yürüme: basılı tutarken çubuk yeniden çizilir, sonra parmak kalkar
   const walk = async (between) => {

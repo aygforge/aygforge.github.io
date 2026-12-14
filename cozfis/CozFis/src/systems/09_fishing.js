@@ -332,9 +332,16 @@ const Fishing = {
       drawText(g, _t('i18n.band_far_letter'), x + 18, y + 6, '#f2c230', 1, '#000'); drawText(g, _t('i18n.band_mid_letter'), x + 18, y + 46, '#5fc46a', 1, '#000'); drawText(g, _t('i18n.band_near_letter'), x + 18, y + 96, '#5fb8e8', 1, '#000');
       const lbl = this.power <= B.near[1] ? _t('fish.yakin') : this.power <= B.mid[1] ? _t('fish.orta') : _t('fish.uzak'); drawText(g, lbl + ' ' + Math.round(this.power) + '%', x - 30, y + h + 8, '#ffffff', 1, '#1a1426');
     }
+    const guiding=UI.objEl.classList.contains('fighting')&&UI.objEl.firstChild&&!Game.photo;
+    const compactGuide=guiding&&SCALE<1.3;
+    const meterLeft=guiding&&V5.view.y0>48&&!Comp.active()?208:146;
+    const meterTop=compactGuide?87:66;
     if (this.phase === 'REELING' || this.phase === 'QUICK_PULL') {
-      const x0 = 146, y0 = 66, w = 300;
-      g.fillStyle = 'rgba(20,14,26,0.75)'; g.fillRect(x0 - 6, y0 - 6, w + 12, this.phase === 'REELING' ? 44 : 24);
+      const x0=meterLeft, y0=meterTop, w=300;
+      const boxH=this.phase==='REELING'?61:24;
+      g.fillStyle='#142f3a';g.fillRect(x0-7,y0-7,w+28,boxH+2);
+      g.fillStyle='#21505b';g.fillRect(x0-5,y0-5,w+24,boxH-2);
+      g.fillStyle='#417a80';g.fillRect(x0-5,y0-6,w+24,1);
       // ilerleme
       g.fillStyle = '#3a3048'; g.fillRect(x0, y0, w, 6); g.fillStyle = '#5fc46a'; g.fillRect(x0, y0, Math.round(this.progress / 100 * w), 6);
       const sp = fishSil(S.pendingCast.fish); g.drawImage(Atlas.get('icon:fishI', () => iconPB('fishI')), x0 + w + 2, y0 - 5);
@@ -351,16 +358,16 @@ const Fishing = {
         drawText(g, lab, x0, ty + 13, col, 1);
         const dangerK = Math.max(this.overT / this.params.breakT, this.underT / this.params.slackT);
         if (dangerK > 0) { g.fillStyle = '#c4473f'; g.fillRect(x0 + w - 60, ty + 13, Math.round(60 * dangerK), 4); }
-        if (this.surge.st === 'warn') drawText(g, _t('fish.ani_cekis_geliyor'), x0 + 70, y0 - 16, (Math.floor(this.t * 10) % 2) ? '#ffd040' : '#ffffff', 1, '#1a1426');
-        if (this.surge.st === 'pull') drawText(g, _t('fish.balik_kaciyor_birak'), x0 + 74, y0 - 16, '#ff8a7a', 1, '#1a1426');
+        if (this.surge.st === 'warn') drawText(g, _t('fish.ani_cekis_geliyor'), x0 + 110, y0 + 9, (Math.floor(this.t * 10) % 2) ? '#ffd040' : '#ffffff', 1, '#1a1426');
+        if (this.surge.st === 'pull') drawText(g, _t('fish.balik_kaciyor_birak'), x0 + 110, y0 + 9, '#ff8a7a', 1, '#1a1426');
       }
     }
     if (this.phase === 'REELING') {
-      const x0 = 146, y0 = 66, w = 300, yy = y0 + 40;
-      g.fillStyle = 'rgba(20,14,26,0.75)'; g.fillRect(x0 - 6, yy - 2, w + 12, 16);
-      drawText(g, _t('fish.dayaniklilik'), x0, yy + 2, '#e8e0f0'); g.fillStyle = '#3a3048'; g.fillRect(x0 + 52, yy + 1, 90, 6); g.fillStyle = this.tired > 0 ? '#5fc46a' : '#e8a040'; g.fillRect(x0 + 52, yy + 1, Math.round(90 * clamp(this.stam, 0, 100) / 100), 6);
-      drawText(g, _t('fish.ustalik'), x0 + 156, yy + 2, '#e8e0f0'); for (let i = 0; i < 5; i++) { g.fillStyle = i < this.combo ? '#ffe070' : '#3a3048'; g.fillRect(x0 + 190 + i * 8, yy + 1, 6, 6); }
-      if (this.tired > 0) drawText(g, _t('fish.yorgun'), x0 + 238, yy + 2, '#c8ffb0');
+      const x0=meterLeft, y0=meterTop, w=300, yy=y0+40;
+      g.fillStyle = '#163842'; g.fillRect(x0 - 5, yy - 2, w + 24, 15);
+      drawText(g, _t('fish.dayaniklilik'), x0, yy + 2, '#e8e0f0'); g.fillStyle = '#3a3048'; g.fillRect(x0 + 58, yy + 1, 90, 6); g.fillStyle = this.tired > 0 ? '#5fc46a' : '#e8a040'; g.fillRect(x0 + 58, yy + 1, Math.round(90 * clamp(this.stam, 0, 100) / 100), 6);
+      drawText(g, _t('fish.ustalik'), x0 + 156, yy + 2, '#e8e0f0'); for (let i = 0; i < 5; i++) { g.fillStyle = i < this.combo ? '#ffe070' : '#3a3048'; g.fillRect(x0 + 202 + i * 8, yy + 1, 6, 6); }
+      if (this.tired > 0) drawText(g, _t('fish.yorgun'), x0 + 247, yy + 2, '#c8ffb0');
       if (this.dir && !(this.tired > 0)) {
         const cx = 320, cy = 140, d = this.dir, ok = this.tilt === -d; const col = ok ? '#5fc46a' : ((Math.floor(this.t * 6) % 2) ? '#ffe070' : '#ffffff');
         const lab = (d < 0 ? _t('fish.balik_sola_cekiyor') : _t('fish.balik_saga_cekiyor')) + ' · ' + (ok ? _t('fish.super') : (d < 0 ? _t('fish.oltayi_saga_yatir') : _t('fish.oltayi_sola_yatir')));
@@ -385,8 +392,14 @@ const Fishing = {
 function pxLine(g, x0, y0, x1, y1, c) { g.fillStyle = c; x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy; for (let n = 0; n < 1500; n++) { g.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
 function pxCurve(g, x0, y0, x1, y1, sag, c) { const n = Math.max(8, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4)); let px = x0, py = y0; for (let i = 1; i <= n; i++) { const t = i / n; const x = lerp(x0, x1, t), y = lerp(y0, y1, t) + Math.sin(t * Math.PI) * sag; pxLine(g, px, py, x, y, c); px = x; py = y; } }
 function pxEllipse(g, cx, cy, rx, ry, c) { g.fillStyle = c; const n = Math.max(12, Math.ceil(rx * 2.5)); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; g.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1); } }
-const bobberPB = () => { const p = new PB(5, 11); p.rect(2, 0, 1, 3, '#2a2226'); p.rect(1, 3, 3, 3, '#e8483a'); p.rect(0, 4, 5, 1, '#e8483a'); p.rect(1, 6, 3, 1, '#f4f4f0'); p.rect(0, 7, 5, 1, '#f4f4f0'); p.rect(1, 8, 3, 2, '#f4f4f0'); p.set(1, 3, '#ff8a7a'); p.rect(2, 10, 1, 1, '#2a2226'); return p; };
-function drawBobber(g, x, y, bite) { const b = Atlas.get('bobber', bobberPB); g.drawImage(b, x - 2, y - 7); }
+const bobberPB = () => {
+  const p=new PB(7,13);
+  p.rect(3,0,1,13,'#293849');p.rect(3,1,1,2,'#ffd459');
+  p.ellipse(3.5,6.5,2.55,3.8,'#fff0cb',(_,y)=>y<6?'#eb5337':y>7?'#227079':'#fff8de');
+  p.set(2,4,'#ffd096');p.rect(5,5,1,2,'#ae3c2c');p.outline('#273648');
+  return p;
+};
+function drawBobber(g, x, y, bite) { const b = Atlas.get('bobber', bobberPB); g.drawImage(b, Math.round(x)-3, Math.round(y)-8); }
 function drawBang(g, x, y, k) {
   const pulse = 1 + Math.sin(performance.now() / 60) * 0.15;
   g.fillStyle = '#1a1426'; g.fillRect(x - 6, y - 10, 13, 16); g.fillStyle = '#ffd040'; g.fillRect(x - 5, y - 9, 11, 14);
@@ -396,13 +409,15 @@ function drawBang(g, x, y, k) {
 }
 /* olta çizimi: el noktasından uca, gerilime göre bükülme */
 function drawRod(g, hx, hy, pose, tension, rodId, flip) {
-  const i = RODS.findIndex(r => r.id === rodId); const [c1, c2] = ROD_COL[Math.max(0, i)];
+  const i = RODS.findIndex(r => r.id === rodId); const [c1, c2, wrap, flash] = HARBOUR_RODS[Math.max(0, i)];
   let ang = -0.62, len = 30; if (pose === 'charge') ang = -2.3; if (pose === 'cast') ang = -0.25;
   if (!flip && Fishing.phase === 'REELING' && Fishing.tilt) ang += Fishing.tilt * 0.32;
   const bend = (tension || 0) / 100;
   const tipX = hx + Math.cos(ang) * len + bend * 6, tipY = hy + Math.sin(ang) * len + bend * 14;
   const n = 14; let px = hx, py = hy;
-  for (let k = 1; k <= n; k++) { const t = k / n; const x = lerp(hx, tipX, t), y = lerp(hy, tipY, t) - Math.sin(t * Math.PI) * (2 - bend * 6) + t * t * bend * 6; g.fillStyle = t < 0.3 ? c2 : c1; pxLine(g, px, py, x, y, t < 0.3 ? c2 : c1); px = x; py = y; }
+  for (let k = 1; k <= n; k++) { const t = k / n; const x = lerp(hx, tipX, t), y = lerp(hy, tipY, t) - Math.sin(t * Math.PI) * (2 - bend * 6) + t * t * bend * 6; if(k<=11)pxLine(g,px,py+1,x,y+1,c2);
+    pxLine(g,px,py,x,y,k===3||k===7||k===11?wrap:k<3?c2:c1);
+    if(k===4||k===9||k===13){g.fillStyle=flash;g.fillRect(Math.round(x),Math.round(y),1,1);} px = x; py = y; }
   const rc = REEL_COL[Math.max(0, REELS.findIndex(r => r.id === S.gear.reel))]; g.fillStyle = dark(rc, 0.3); g.fillRect(Math.round(hx), Math.round(hy) + 1, 5, 4); g.fillStyle = rc; g.fillRect(Math.round(hx) + 1, Math.round(hy) + 1, 3, 3); g.fillStyle = '#e8ecf0'; g.fillRect(Math.round(hx) + 2, Math.round(hy) + 2, 1, 1);
   return [Math.round(px), Math.round(py)];
 }

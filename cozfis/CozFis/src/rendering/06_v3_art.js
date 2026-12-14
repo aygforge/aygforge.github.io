@@ -106,13 +106,9 @@ function decorateTown(v, season, pm) {
     put(main, pb, x0, g - 44);
   }
   if (pm[1] === '1') { /* Balık Pazarı Düzenlemesi */
-    const x0 = 596, pb = new PB(300, 160);
-    for (let x = 34; x < 270; x++) { const yy = 14 + Math.round(Math.sin((x - 34) / 236 * Math.PI) * 6); pb.set(x, yy, '#5a3a1e'); if ((x - 34) % 10 === 0) { const c = ['#5fc46a', '#f2c230', '#4f86c6', '#f26a8a'][((x - 34) / 10) % 4]; for (let k = 0; k < 5; k++) pb.rect(x - 2 + Math.ceil(k / 2), yy + 1 + k, 5 - k, 1, c); } }
-    for (let x = 44; x < 260; x++) for (let y = 104; y < 112; y++) pb.set(x, y, Math.floor((x - 44) / 8) % 2 ? '#3f9a4a' : '#f4f0e4');
-    for (let x = 44; x < 260; x++) pb.set(x, 112 + Math.round(Math.abs(Math.sin((x - 44) * Math.PI / 8)) * 2), Math.floor((x - 44) / 8) % 2 ? '#2f7a3a' : '#d8d4c8');
-    for (const [fx, cols] of [[50, ['#f26a8a', '#f2d030']], [150, ['#c87af0', '#f4f0f8']], [236, ['#f2a030', '#f26a8a']]]) { pb.rect(fx, 148, 18, 8, '#a8643a'); pb.rect(fx, 148, 18, 1, '#c8844a'); for (let i = 0; i < 6; i++) { pb.set(fx + 2 + i * 3, 145, cols[i % 2]); pb.set(fx + 3 + i * 3, 144, cols[(i + 1) % 2]); pb.set(fx + 2 + i * 3, 146, '#3a8a3a'); pb.set(fx + 3 + i * 3, 147, '#3a8a3a'); } }
-    for (const [cx, cy] of [[4, 140], [16, 140], [10, 128], [272, 140], [284, 140]]) { pb.rect(cx, cy, 12, 12, '#a8743e'); pb.rect(cx, cy, 12, 1, '#c8925a'); pb.rect(cx, cy + 6, 12, 1, '#7a5228'); pb.rect(cx, cy, 1, 12, '#7a5228'); pb.rect(cx + 11, cy, 1, 12, '#7a5228'); pb.rect(cx + 2, cy - 2, 8, 2, '#c8e8f0'); pb.set(cx + 4, cy - 3, '#9ab8d0'); pb.set(cx + 7, cy - 3, '#c8d0d8'); }
-    put(main, pb, x0, g - 158);
+    const pb = new PB(300, 190);
+    Waterfront.marketUpgrade(pb, season);
+    put(main, pb, 596, g - 190);
   }
   if (pm[2] === '1') { /* Liman Feneri Yenilemesi (mevcut fener yerinde yenilenir) */
     const pb = new PB(40, 80); lighthouseV3(pb, 20, 74, 46, true); const lx = v.MW - 60; const c = mid.getContext('2d'); c.clearRect(lx - 7, 250 - 58, 14, 60); put(mid, pb, lx - 20, 250 - 74 + 4);

@@ -97,8 +97,47 @@ function finProf(p, s) {
   return Math.sin(Math.PI * s);
 }
 
+/* Pilot anatomy. Only art keys are overridden. L is the drawing grid, not catch length.
+   Both directions, shadows and all catalogue/award sizes pass through fishPB. */
+const HARBOUR_FISH={
+  sardalya:{L:39,D:.218,mx:.34,tl:.22,ped:.21,tail:'dfork',tailH:1.23,nose:.63,
+    back:'#24517c',side:'#67bdd0',belly:'#fff7d9',fin:'#4c85a9',tailTip:'#1d476b',ring:'#ffdc87',
+    dorsal:[[.39,.56,.41,'tri']],pect:{u:.22,v:.09,len:.15,h:.23},
+    pat:[{t:'dotsrow',n:6,u0:.27,u1:.79,v:-.28,r:.66,c:'#153d67'},{t:'lat',v:.18,curve:.12,c:'#eefef9',u0:.18,u1:.99}]},
+  istavrit:{L:42,D:.236,mx:.32,tl:.23,tailH:1.36,ped:.13,tail:'dfork',nose:.79,
+    back:'#21576b',side:'#83c5ba',belly:'#fff8db',tailC:'#df9d41',tailEdge:'#936239',fin:'#39837e',ring:'#ffe584',
+    dorsal:[[.25,.41,.49,'spiny'],[.47,.86,.23,'low']],eye:{u:.128,v:.26,big:1.6},
+    pect:{u:.24,v:.1,len:.18,h:.17,c:'#cb9747'},
+    pat:[{t:'scutes',c:'#2c6170',c2:'#fdf3b8',u0:.28,u1:.99,fn:u=>u<.58?-.5+(u-.28)*1.8:.02},{t:'blotch',u:.23,v:-.37,ru:1.5,rv:1.4,c:'#192e39'}]},
+  kefal:{L:49,D:.237,mx:.3,nose:.43,n0:.39,ped:.36,tl:.18,tailH:1.19,topR:.46,tail:'emarg',
+    back:'#374e57',side:'#91aaa7',belly:'#f5f2d8',fin:'#506779',tailEdge:'#2e474d',ring:'#efcb79',
+    dorsal:[[.35,.46,.46,'tri'],[.61,.76,.32,'tri']],pect:{u:.21,v:-.14,len:.17,h:.24},
+    pat:[-.61,-.24,.14,.48].map((v,i)=>({t:'lat',v,curve:.07,c:['#344f5b','#557879','#62827f','#b2b299'][i],u0:.18,u1:.93}))},
+  zargana:{L:55,D:.096,bill:14,beak:true,billC:'#206570',tail:'dfork',tl:.145,ped:.48,tailH:2.03,lowerLobe:1.22,
+    back:'#147474',side:'#59c7b5',belly:'#ecffde',fin:'#31887e',ring:'#ffdb70',tailTip:'#e0be61',eye:{u:.068,v:.21},gill:.12,
+    dorsal:[[.72,.90,.73,'tri']],anal:[[.72,.89,.52,'tri']],pat:[{t:'lat',v:.07,curve:.1,c:'#effff5',u0:.12,u1:.99}]},
+  sarpan:{L:39,D:.39,mx:.41,nose:.55,ped:.22,tailH:1.01,tail:'fork',tl:.22,topR:.56,
+    back:'#467772',side:'#c0d9c6',belly:'#fff5d9',fin:'#698f79',tailTip:'#d6a13c',ring:'#ffc65b',
+    dorsal:[[.25,.77,.255,'spiny']],anal:[[.6,.84,.24,'tri']],pect:{u:.24,v:.08,len:.18,h:.24,c:'#cc8236'},
+    pat:[-.62,-.31,.02,.32,.65].map((v,i)=>({t:'lat',v,curve:.14,c:i===0?'#fab944':'#efa336',u0:.22,u1:.94}))},
+  iskorpit:{L:44,D:.39,mx:.3,nose:.34,n0:.54,ped:.32,tl:.21,tailH:.83,hump:.13,humpU:.2,tail:'round',
+    dorsal:[[.16,.59,.59,'spiny','#d75135'],[.6,.87,.33,'round','#cc5437']],anal:[[.62,.81,.27,'round']],
+    pect:{u:.29,v:.02,len:.31,h:.54,c:'#d86738'},back:'#8c3740',side:'#ed8450',belly:'#ffce89',fin:'#b84534',tailEdge:'#f4a355',ring:'#ffe295',
+    mouthLen:.16,eye:{u:.14,v:.47,big:1.34},pat:[{t:'mottle',c:'#9f3731',scale:3,th:.61,seed:51},{t:'spots',n:15,c:'#ffdb93',r:1,u0:.12,u1:.92,v0:-.71,v1:.64,seed:12}]},
+  lufer:{L:54,D:.258,nose:.91,ped:.21,mx:.41,tail:'dfork',tl:.225,tailH:1.36,
+    dorsal:[[.29,.44,.29,'spiny'],[.46,.86,.37,'tri']],anal:[[.51,.82,.27,'tri']],
+    pect:{u:.27,v:.11,len:.15,h:.245},back:'#214a6e',side:'#68bbca',belly:'#f4f6dc',fin:'#326585',tailTip:'#1f385a',
+    eye:{u:.13,v:.29,big:1.42},mouthLen:.16,underbite:true,
+    pat:[{t:'lat',u0:.22,u1:.96,v:-.24,curve:.25,c:'#245277'},{t:'blotch',u:.28,v:.04,ru:1.75,rv:1.5,c:'#182e45'}]},
+  yelken_baligi:{L:76,D:.166,bill:21,mx:.34,tl:.2,tailH:1.98,tail:'lunate',lowerLobe:.87,
+    dorsal:[[.11,.78,1.65,'sail','#254087','spots'],[.82,.9,.24,'tri']],anal:[[.62,.76,.4,'sickle']],
+    back:'#16244f',side:'#5898cd',belly:'#fff4de',fin:'#26467a',tailTip:'#48d8db',ring:'#ffd76e',eye:{u:.08,v:.2,big:1.43},
+    pect:{u:.23,v:.21,len:.18,h:.21,c:'#165390'},pat:[{t:'oblique',slope:.48,per:4.1,w:1.25,u0:.22,u1:.81,v0:-.75,v1:.25,c:'#60eff2'},{t:'lat',v:.14,curve:.12,c:'#ffd67d',u0:.14,u1:.96}]}
+};
+
 function fishPB(id) {
-  const s = Object.assign({}, FISH_DEF, FISH_ART[id] || {});
+  const detail=HARBOUR_FISH[id];
+  const s = Object.assign({}, FISH_DEF, FISH_ART[id] || {},detail);
   const L = s.L, tl = Math.max(3, Math.round(L * s.tl)), bl = L - tl;
   const maxH = Math.max(3, s.D * L), topH = maxH * s.topR, botH = maxH - topH;
   const bill = s.bill || 0;
@@ -169,6 +208,12 @@ function fishPB(id) {
         if (fp === 'stripe') col = (k & 1) ? c : '#f2cc52';
         if (fp === 'spots' && ihash(x, y, 9) < 0.14) col = '#0e1a3a';
         if (k === n && n > 2) col = light(c, 0.2);
+        if(detail){
+          const ray=(x-xa+Math.round(k*.36))%4;
+          if(p==='sail')col=k===n?'#49d4de':ray===0?'#306bb0':(k%5===2&&ray===2?'#46c6e2':k<n*.35?'#1c306d':c);
+          else if(id==='iskorpit')col=k>=n-1?'#ffb260':ray===0?'#732935':k>n*.38?c:'#983732';
+          else if(k===n&&n>1)col=light(c,.44);
+        }
         if (!layer.has(x, y)) layer.set(x, y, col);
       }
     }
@@ -192,6 +237,11 @@ function fishPB(id) {
       const dy = y + 0.5 - pc; const lim = dy > 0 ? outer * s.lowerLobe : outer; const nl = dy > 0 ? notch * s.lowerLobe : notch;
       if (Math.abs(dy) <= lim && Math.abs(dy) >= nl) {
         let col = (Math.round(Math.abs(dy)) & 1) ? tailC : dark(tailC, 0.15);
+        if(detail){
+          const ray=Math.round(Math.abs(dy)/(outer||1)*5);
+          col=ray%3===0?light(tailC,.33):ray===4?dark(tailC,.25):tailC;
+          if(id==='iskorpit'&&sN>.45&&sN<.7)col='#943337';
+        }
         if (s.tailEdge && sN > 0.82) col = s.tailEdge;
         if (s.tailTip && sN > 0.75 && Math.abs(dy) > lim - 2) col = s.tailTip;
         pb.set(x, y, col);
@@ -207,6 +257,12 @@ function fishPB(id) {
       const bt = s.backTo, bf = s.bellyFrom;
       if (v < bt - 0.12) c = s.back; else if (v < bt + 0.12) c = dith(x, y, (v - bt + 0.12) / 0.24) ? s.side : s.back;
       else if (v < bf - 0.12) c = s.side; else if (v < bf + 0.12) c = dith(x, y, (v - bf + 0.12) / 0.24) ? s.belly : s.side; else c = s.belly;
+      if(detail){
+        const row=(y-t)/Math.max(1,b-t);
+        c=row<.15?s.back:row<.32?mix(s.back,s.side,.48):row<.55?s.side:row<.72?mix(s.side,s.belly,.43):s.belly;
+        if(u>.25&&u<.85&&row>.19&&row<.7&&((x+2*(y&1))%4===0))c=light(c,.31);
+        if(u<.19)c=mix(c,s.side,.26);
+      }
       const pcol = patColor(u, v, x, y); if (pcol) c = pcol;
       if (y === t + 1 && u > 0.1 && u < 0.72 && !s.flat) c = light(c, 0.28);
       if (y === b && b - t > 3) c = dark(c, 0.12);
@@ -225,6 +281,22 @@ function fishPB(id) {
     const pp = s.pect, xp = x0 + pp.u * bl, yp = cy + (pp.v < 0 ? pp.v * topH : pp.v * botH), len = pp.len * L, hh = Math.max(1.5, pp.h * maxH);
     const c = pp.c || dark(finC, 0.05);
     pb.poly([[xp, yp], [xp + len, yp + hh * 0.35], [xp + len * 0.75, yp + hh], [xp + 1, yp + hh * 0.7]], c, (x, y) => ((x - Math.round(xp)) & 1) ? c : light(c, 0.15));
+  }
+  if(detail){
+    if(id==='iskorpit'){
+      const fx=x0+bl*.32, fy=cy+1;
+      pb.ellipse(fx+6,fy+4,7,5,'#993437');
+      for(let k=0;k<6;k++){
+        const a=k*.36-.36,dx=fx+Math.cos(a)*13,dy=fy+Math.sin(a)*9;
+        pb.line(fx,fy,dx,dy,k%2?'#ffad58':'#ed6942');
+        pb.set(dx,dy,'#ffe3a1');
+      }
+      for(let j=0;j<5;j++){const x=x0+8+j*3,y=yT(uOf(x));pb.line(x,y,x-1,y-5-Math.round(Math.sin(j*.85)*4),'#ffb363');}
+    }else if(id!=='zargana'){
+      const x=x0+bl*s.pect.u,y=cy+s.pect.v*botH;
+      pb.line(x,y,x+s.pect.len*L,y+1,light(s.fin,.45));
+      pb.line(x,y+1,x+s.pect.len*L*.68,y+s.pect.h*maxH,dark(s.fin,.3));
+    }
   }
   /* --- yüzgeççikler --- */
   if (s.finlets) for (let i = 0; i < s.finlets; i++) {
@@ -259,7 +331,11 @@ function fishPB(id) {
   for (const e of eyes) {
     const ex = Math.round(x0 + e.u * bl), ey = Math.round(cy - topF(e.u) * e.v);
     const r = s.flat ? (maxH > 20 ? 2 : 1) : Math.max(1, Math.round(maxH * 0.1 * (e.big || 1)));
-    if (r <= 1) { pb.set(ex, ey, '#14101a'); pb.set(ex + 1, ey, s.ring); pb.set(ex, ey - 1, s.ring); pb.set(ex - 1, ey, s.ring); pb.set(ex, ey + 1, s.ring); }
+    if(detail&&maxH>=8){
+      pb.ellipse(ex+.5,ey+.5,2.42,2.42,dark(s.back,.5));
+      pb.ellipse(ex+.5,ey+.5,1.96,1.96,s.ring);
+      pb.rect(ex-1,ey-1,2,3,'#102232');pb.set(ex+1,ey,'#102232');pb.set(ex-1,ey-1,'#ffffed');
+    }else if (r <= 1) { pb.set(ex, ey, '#14101a'); pb.set(ex + 1, ey, s.ring); pb.set(ex, ey - 1, s.ring); pb.set(ex - 1, ey, s.ring); pb.set(ex, ey + 1, s.ring); }
     else { pb.ellipse(ex, ey, r + 0.5, r + 0.5, s.ring); pb.ellipse(ex, ey, r - 0.2, r - 0.2, '#14101a'); pb.set(ex - Math.max(1, r - 1), ey - Math.max(1, r - 1), '#ffffff'); }
   }
   pb.outline(null, 0.55);

@@ -163,10 +163,14 @@ function frameSkin(kind) {
     for (let i = 0; i < 24; i++) { pb.set(i, 0, '#8a6a42'); pb.set(i, 23, '#8a6a42'); pb.set(0, i, '#8a6a42'); pb.set(23, i, '#8a6a42'); pb.set(i, 1, '#fffaf0'); pb.set(1, i, '#fffaf0'); pb.set(i, 22, '#d8c49a'); pb.set(22, i, '#d8c49a'); }
     pb.set(0, 0, null); pb.d[0] = 0; pb.d[23] = 0; pb.d[23 * 24] = 0; pb.d[23 * 24 + 23] = 0;
   } else if (kind === 'btn' || kind === 'btnP' || kind === 'btnG' || kind === 'btnR' || kind === 'btnB') {
-    const base = { btn: '#c89a5e', btnP: '#a87a46', btnG: '#5aa86a', btnR: '#c8604a', btnB: '#4f86c6' }[kind];
-    for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) pb.set(x, y, y < 3 && kind !== 'btnP' ? light(base, 0.25) : (y > 19 ? dark(base, 0.25) : base));
-    for (let i = 0; i < 24; i++) { pb.set(i, 0, '#3a2414'); pb.set(i, 23, '#3a2414'); pb.set(0, i, '#3a2414'); pb.set(23, i, '#3a2414'); }
-    pb.d[0] = 0; pb.d[23] = 0; pb.d[23 * 24] = 0; pb.d[23 * 24 + 23] = 0;
+    const base = { btn: '#f3d298', btnP: '#d6a66a', btnG: '#388668', btnR: '#c75741', btnB: '#31728a' }[kind];
+    const rim=kind==='btn'?'#69432d':'#243c40';
+    for(let y=0;y<24;y++)for(let x=0;x<24;x++){
+      const d=Math.min(x,23-x,y,23-y), corner=Math.min(x,23-x)+Math.min(y,23-y);
+      if(corner<3)continue;
+      pb.set(x,y,d<2||corner<5?rim:y>19?dark(base,.36):y===19?dark(base,.12):
+        y<4?light(base,.47):x<4?light(base,.18):x>20?dark(base,.16):base);
+    }
   } else if (kind === 'slot') {
     for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) pb.set(x, y, '#e4d4ae');
     for (let i = 0; i < 24; i++) { pb.set(i, 0, '#8a6a42'); pb.set(0, i, '#8a6a42'); pb.set(i, 1, '#c8b48a'); pb.set(1, i, '#c8b48a'); pb.set(i, 23, '#fff6e0'); pb.set(23, i, '#fff6e0'); }
@@ -313,3 +317,81 @@ function boatSprite(id, cfg) {
   let v = Atlas.cache.get(key); if (v) return v;
   const p = boatParts(id, cfg); v = Object.assign({}, p, { back: p.back.canvas(), front: p.front.canvas() }); Atlas.cache.set(key, v); return v;
 }
+
+/* Sakin Liman icon stamps. Palettes are local to the material, edges use iconPB. */
+function harbourIcon(name,map,palette){
+  ic(name,p=>map.forEach((row,y)=>[...row].forEach((key,x)=>{
+    if(palette[key])p.set(x+1,y+1,palette[key]);
+  })));
+}
+{
+  const metal={d:'#55352d',a:'#ad5b31',b:'#e69335',c:'#ffd459',w:'#fff4ae',s:'#fff6dc'};
+  harbourIcon('coin',[
+    '....wwwww.....','..wwccccccb...','.wwcbbbbcccb..','.wcbbccbcbcb..','wcbccwwcccbcb.',
+    'wcbccwccccbcb.','wcbccwccwcbcb.','ccbcwwwwwcbca.','ccbccwccwcbca.','.ccbcwwccbccaa','.cccbbbbccbaa.',
+    '..bccccccbbaa.','...bbbbbbaaa..','.....aaaaa....'],metal);
+  harbourIcon('bag',[
+    '.....dddd.....','....d....d....','..daaaaaaad...','.abbbbbbbbbd..','.bccccccccba..',
+    '.bbbbbbbbbba..','daaaassaaaaadd','bcbbbwwbbbbaab','babbbaabbbbaab','baaddddddddaab',
+    'baabbccccbaaab','daabbbbbbaaadd','.aabaaaaaaad..','..ddddddddd...'],metal);
+  harbourIcon('book',[
+    '..dddddddddd..','.dwwwwwwwwwad.','.daaaaaaaaaad.','.bccccccccccd.','.baaaaaaaaaad.',
+    '.bacbbbbbbbbd.','.bacbbwbbwbcd.','.bacbwwwwwwcd.','.bacbbwbwwbcd.','.bacbbbbbbbcd.',
+    '.bacbbbbrrbcd.','.baaaaaarrbad.','.dddddddrrddd.','........r.r...'],
+    {d:'#253648',w:'#fff0bc',c:'#73bcb9',a:'#256378',b:'#378da1',r:'#dc5c36'});
+  harbourIcon('fishI',[
+    '..............','......bb......','....bbcc......','...bcccccbb..b','..bccwwccccbbc',
+    '.bwwwwwwwwbbcc','bwddwwwwwwwccc','wwddwawwwwwbcc','.swwwaaaassbbc','..ssssbbssb..b','....sssss.....',
+    '......aa......','..............'],{b:'#1b6573',c:'#40b6ac',w:'#fffae0',a:'#f2a449',d:'#142739',s:'#9bded4'});
+  harbourIcon('bait_shrimp',[
+    '..aaa.........','.a...a.a......','...aaaabbb....','..abbwbbwwba..','.abwwdbwbbwaa.',
+    '.abbbdabwwbba.','abaaaaabbbbwba','a..a.a..aabbba','..a.a....awwa.','....a..a.abba.','......a.abba..',
+    '...arbabba....','..bbrraa......','...aa.........'],{a:'#b54633',b:'#fc8862',w:'#ffdb98',r:'#ec5a40',d:'#2f2533'});
+  harbourIcon('bait_basic',[
+    '..............','......aaa.....','...aabbbba....','..abwwwwbba...','.abwwccccbba..',
+    '.bwccbcccbba..','abcccccbbabba.','abccbacccccba.','.abbccccbcbaa.','.baaccccbbaa..','..abaabbaaa...',
+    '....aaaaa..bb.','..b...........'],{a:'#a25a32',b:'#e1984c',w:'#fff4ca',c:'#ffd785'});
+  harbourIcon('bait_worm',[
+    '..............','........aaa...','.......bbwwa..','.......bwaba..','........abaa..','..abbba.bwa...',
+    '.abwawbabba...','.bwaabbabaa...','.bba.abbbba...','abwa..aaaa....','aba...........','ba............'],
+    {a:'#a54147',b:'#ef7460',w:'#ffbb8c'});
+  for(const [name,flip] of [['right',false],['left',true]])ic(name,p=>{
+    const point=(x,y,c)=>p.set(flip?15-x:x,y,c);
+    for(let y=2;y<=13;y++)for(let x=2;x<=13-Math.abs(y-7.5);x++)
+      if(x>=7||y>5&&y<10)point(x,y,y>=9?'#efbd78':'#fff6db');
+  });
+  ic('menu',p=>{for(let i=0;i<3;i++){p.rect(2,3+i*4,12,2,'#fff4d8');p.rect(2,3+i*4,2,2,'#ffc262');}});
+  ic('gear',p=>{
+    for(let i=0;i<8;i++)p.rect(7+Math.round(5.5*Math.cos(i*.785)),7+Math.round(5.5*Math.sin(i*.785)),3,3,'#476676');
+    p.ellipse(8,8,5.7,5.7,'#4a7684',(_,y)=>y<7?'#8bb7bc':'#537989');p.ellipse(8,8,3.5,3.5,'#273e4d');p.ellipse(8,8,2,2,'#f6d58c');
+  });
+  ic('help',p=>{
+    p.ellipse(8,8,6.8,6.8,'#317282');p.ellipse(8,7,6,5.5,'#498e9a');
+    for(const [x,y,w,h] of [[6,3,4,2],[5,4,2,2],[9,4,2,3],[7,7,3,1],[7,8,2,1],[7,10,2,2]])p.rect(x,y,w,h,'#fff4cf');
+  });
+}
+const HARBOUR_RODS = [
+  ['#e5b460','#9c5b33','#77412f','#fbd782',3],
+  ['#4ba374','#285c58','#8f492a','#f7d38b',4],
+  ['#d0edef','#5f8aa6','#cc5746','#ffad5b',4],
+  ['#4d5366','#2b3342','#317f91','#85e4df',5],
+  ['#326398','#192f51','#b37034','#ffd258',6]
+];
+RODS.forEach((rod,i)=>ic('rod_'+rod.id,p=>{
+  const [pole,shade,binding,trim,r]=HARBOUR_RODS[i];
+  const x=15+i*2,y=19-i, tip=[31,34,34,35,36][i],end=[3,6,3,2,3][i];
+  for(let j=0;j<3;j++)p.line(4,28-j,tip,end,j===2?pole:shade);
+  for(let k=0;k<(i===0?5:3);k++){
+    const t=.36+k*(i===0?.14:.25),u=Math.round(lerp(4,tip,t)),v=Math.round(lerp(27,end,t));
+    p.line(u-1,v-1,u+1,v+1,binding);p.set(u,v-1,trim);
+    if(i>0)p.set(u+2,v+2,'#bce3e5');
+  }
+  for(let j=0;j<4;j++)p.line(2,27+j,10+i,20-i+j,i>=3?(j===1?shade:'#242e37'):j===1?'#dc9760':'#995231');
+  p.line(2,27,5,30,trim);
+  if(i===0)return;
+  p.line(x-3,y-1,x,y+4,binding);
+  if(i===2||i===4){p.rect(x-r,y+2,r*2,5,shade);p.rect(x-r+1,y+2,r*2-2,2,trim);}
+  p.ellipse(x,y+4,r,r,shade);p.ellipse(x,y+3,r-1,r-1,trim);p.ellipse(x,y+4,r-2,r-2,binding);
+  p.set(x,y+3,'#fff4cd');p.line(x+1,y+5,x+6,y+6,shade);p.rect(x+5,y+5,3,3,binding);
+  if(i===4){p.line(tip,end,tip-2,13,trim);p.rect(tip-3,13,3,4,'#f55d41');p.rect(tip-3,16,3,2,'#fff3cd');}
+},40,32));

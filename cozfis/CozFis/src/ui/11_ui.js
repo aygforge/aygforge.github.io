@@ -102,7 +102,7 @@ const UI = {
     const fn = this.P[this.panel]; if (!fn) return;
     const body = this.panelEl.querySelector('.body'); const st = keep && body ? body.scrollTop : 0;
     const r = fn.call(this, this.args);
-    this.panelEl.innerHTML = `<div class="win ${r.cls || ''}"><div class="head">${r.icon ? img(r.icon, 2) : ''}<h2>${esc(r.title)}</h2>${r.tabs || ''}<span class="sp"></span><button class="x" data-a="closePanel">✕</button></div>${r.npc ? this.npcBubble(r.npc) : ''}<div class="body scroll">${r.html}</div>${r.foot ? `<div class="foot">${r.foot}</div>` : ''}</div>`;
+    this.panelEl.innerHTML = `<div data-panel="${this.panel}" class="win ${r.cls || ''}"><div class="head">${r.icon ? img(r.icon, 2) : ''}<h2>${esc(r.title)}</h2>${r.tabs || ''}<span class="sp"></span><button class="x" data-a="closePanel">✕</button></div>${r.npc ? this.npcBubble(r.npc) : ''}<div class="body scroll">${r.html}</div>${r.foot ? `<div class="foot">${r.foot}</div>` : ''}</div>`;
     this.panelEl.classList.add('on'); this.frame.classList.add('haspanel');
     const nb = this.panelEl.querySelector('.body'); if (nb && keep) nb.scrollTop = st;
   },
@@ -130,6 +130,17 @@ const UI = {
   mainMenu() {
     const has = !!this._hasSave;
     this.sceneui.innerHTML = _t('ui.n_yeni_oyun_n_ayarlar', [has ? _t('ui.devam_et') : '', has ? '' : 'g', img('gear', 1, 'ic'), img('help', 1, 'ic'), img('fullscreen', 1, 'ic'), has ? _t('ui.kaydi_disa_aktar') : '', this._saveErr ? _t('ui.n_yedekten_yukle_bozuk_kaydi', [esc(this._saveErr)]) : '']);
+    const menu=this.sceneui.querySelector('.menu');
+    const mark=document.createElement('div'); mark.className='harbourMark';
+    mark.innerHTML='<img class="pix" alt="CozFis" src="'+Atlas.url('harbourMark',harbourMark,2)+'"><span>'+esc(_t('scene.sakin_bir_balikcilik_hikayesi'))+'</span>';
+    this.sceneui.prepend(mark);
+    const actions=document.createElement('div'); actions.className='depart';
+    for(const btn of menu.querySelectorAll(':scope > .big')){
+      actions.append(btn);
+      if(btn.classList.contains('g'))btn.insertAdjacentHTML('afterbegin',img('fishI',2));
+    }
+    menu.prepend(actions);
+
   },
   charCreator(cc) {
     const L = cc.look; const opt = (k, arr, cur, lab) => `<div class="cc"><span>${lab}</span><div class="opts">${arr.map((n, i) => `<button class="${i === cur ? 'on' : ''}" data-a="cc" data-k="${k}" data-v="${i}">${esc(n)}</button>`).join('')}</div></div>`;
@@ -238,6 +249,8 @@ const UI = {
       foot = _t('ui.canta_n_dolu_baligi_serbest', [keys.length > 1 ? _t('ui.ve_tekne_deposu') : '', img('release', 1, 'ic'), img('swap', 1, 'ic'), stacks]);
     } else foot = _t('ui.n_devam', [esc(c.where === 'bag' ? _t('ui.sirt_cantasina_eklendi') : _t('ui.n_na_eklendi', [Inv.label(c.where)]))]);
     this.showModal(_t('ui.n_n_boy_n_cm', [sp.width * sc, sp.height * sc, fishUrl(c.fid, sc), esc(f.name_tr), badges, c.size.cm, fmtKg(c.size.kg), coin(f.base_price), powerStr(f.power), esc(REGION[f.home_region].name), foot]), 'catch');
+    const hero=this.modalEl.querySelector('.card>img');
+    if(hero)hero.style.backgroundImage='url('+Atlas.url('catchCove',catchCove,1)+')';
   },
   /* ================= PANELLER ================= */
   P: {
@@ -308,7 +321,7 @@ const UI = {
         if (kind === 'reel') stat = _t('ui.cekme_hizi_n', [it.reel_speed_bonus_pct]);
         if (kind === 'hook') stat = _t('ui.gevsek_misina_toleransi_n', [it.slack_resistance_bonus_pct]);
         const btn = st === 'equipped' ? _t('ui.kullaniliyor') : st === 'owned' ? _t('ui.kullan', [kind, it.id]) : st === 'locked' ? _t('ui.onceki_seviye_gerekli') : _t('ui.satin_al_n', [kind, it.id, st === 'poor' ? 'disabled' : '', coin(it.price)]);
-        return `<div class="row">${img(kind + '_' + it.id, 2)}<div class="grow"><b>${esc(it.name)}</b><div class="dim small">${stat}</div></div>${btn}</div>`;
+        return `<div class="row gearItem ${st}">${img(kind + '_' + it.id, 2)}<div class="grow"><b>${esc(it.name)}</b><div class="dim small">${stat}</div></div>${btn}</div>`;
       };
       if (['rod', 'line', 'reel', 'hook'].includes(tab)) html = GEAR[tab].map(it => gearRow(tab, it)).join('') + (tab === 'rod' ? _t('ui.olta_gucu_yakalanabilecek_baliklari_belirler') : '');
       if (tab === 'bait') {
@@ -371,7 +384,7 @@ const UI = {
       }
       const n = discovered();
       const html = REGIONS.map(r => `<h4>${esc(r.name)} <span class="dim">${r.fish_ids.filter(f => S.ency[f] && S.ency[f].caught).length}/${r.fish_ids.length}</span></h4><div class="ency">${r.fish_ids.map(f => { const k = S.ency[f] && S.ency[f].caught; return `<button class="ecard ${k ? '' : 'lock'}" data-a="ency" data-id="${f}">${fishImg(f, 1)}<span>${k ? esc(FISH[f].name_tr) : '???'}</span>${k ? `<i>×${S.ency[f].caught}</i>` : ''}</button>`; }).join('')}</div>`).join('');
-      return { title: _t('ui.balik_ansiklopedisi'), icon: 'book', html: _t('ui.kesif_n_n_tur_n', [n, FISH_LIST.length, html]), cls: 'wide' };
+      return { title: _t('ui.balik_ansiklopedisi'), icon: 'book', html: _t('ui.kesif_n_n_tur_n', [n, FISH_LIST.length, html]).replace('</div>', '<i class="discovery"><i style="width:'+n*100/FISH_LIST.length+'%"></i></i></div>'), cls: 'wide' };
     },
     Achievements() {
       const cats = [...new Set(ACHS.map(a => a.category))]; const n = Object.keys(S.ach).length;

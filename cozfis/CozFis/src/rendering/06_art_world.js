@@ -20,7 +20,8 @@ const tint = (c, wx) => { const t = WX_TINT[wx]; return t ? mix(c, t[0], t[1]) :
 function skyCanvas(key, pal, wx, h) {
   return Atlas.get('sky:' + key + ':' + wx + ':' + h, () => {
     const pb = new PB(LW, h);
-    bandGradient(pb, 0, 0, LW, h, [[0, tint(pal[0], wx)], [0.6, tint(pal[1], wx)], [1, tint(pal[2], wx)]]);
+    if (/^(pier|town|sakin_liman)(:|$)/.test(key)) Harbour.sky(pb,key,pal,wx);
+    else bandGradient(pb, 0, 0, LW, h, [[0, tint(pal[0], wx)], [0.6, tint(pal[1], wx)], [1, tint(pal[2], wx)]]);
     return pb;
   });
 }
@@ -47,7 +48,7 @@ function waveFrame(seaKey, sea, f) {
   });
 }
 function underwaterCanvas(key, sea, wx, h) {
-  return Atlas.get('uw:' + key + wx + h, () => { const pb = new PB(LW, h); bandGradient(pb, 0, 0, LW, h, [[0, tint(sea[0], wx)], [0.35, tint(sea[1], wx)], [1, tint(sea[2], wx)]]); return pb; });
+  return Atlas.get('uw:' + key + wx + h, () => { const pb = new PB(LW, h); if (/^(pier|sakin_liman)(:|$)/.test(key)) Harbour.water(pb,sea,wx); else bandGradient(pb, 0, 0, LW, h, [[0, tint(sea[0], wx)], [0.35, tint(sea[1], wx)], [1, tint(sea[2], wx)]]); return pb; });
 }
 /* ---------- doğa yardımcıları ---------- */
 function ridge(pb, x0, x1, base, top, amp, freq, seed, c, cTop, snowAt) {
@@ -144,6 +145,7 @@ function genRegion(rid, season) {
       for (let i = 0; i < 26; i++) house(mid, 40 + i * 30 + Math.round(r() * 10), SURF - 14 - Math.round(r() * 10), 10 + Math.round(r() * 6), 8 + Math.round(r() * 5), ['#f2ead8', '#e8d8b8', '#d8e4ec'][i % 3], ['#c8643a', '#a84a3a', '#d8784a'][i % 3]);
       for (let i = 0; i < 18; i++) cypress(mid, 30 + i * 56 + r() * 20, SURF - 8, 16 + r() * 10, '#3a6a3a', '#2a5030');
       lighthouse(mid, midX(1240, 520), SURF - 6, 40, '#f4f0e4', '#c4473f');
+      Harbour.coast(far,mid,season);
       // A: kumlu kıyı
       for (let x = 0; x < 380; x++) { const y = Math.round(SURF - 14 + x * 0.04 + Math.sin(x * 0.05) * 2); for (let yy = y; yy < SURF + 6; yy++) near.set(x, yy, yy < y + 2 ? '#f6e8c0' : (ihash(x, yy, 4) < 0.1 ? '#d8c088' : '#e8d4a0')); }
       for (let i = 0; i < 4; i++) treeRound(near, 40 + i * 70, SURF - 16, 9, leaf[0], leaf[1]);
@@ -307,69 +309,10 @@ function bHouse(pb, x0, g, season) {
   }
   pb.rect(x0 + 120, g - 30, 8, 6, '#c4473f'); pb.rect(x0 + 123, g - 24, 2, 10, '#5a3a1e');
 }
-function bShop(pb, x0, g) {
-  const W = 156; const wall = '#5f8fb8', wallD = '#4a7298';
-  pb.rect(x0, g - 112, W, 112, wall); for (let y = g - 112; y < g; y += 4) pb.hline(x0, x0 + W - 1, y, wallD); pb.rect(x0, g - 112, 3, 112, dark(wall, 0.2));
-  pb.rect(x0 - 4, g - 120, W + 8, 8, '#f2ead8'); pb.rect(x0 - 4, g - 112, W + 8, 2, '#c8c0a8');
-  // tente
-  for (let x = x0 - 6; x < x0 + W + 6; x++) { const st = Math.floor((x - x0 + 6) / 10) % 2; for (let y = g - 84; y < g - 72; y++) pb.set(x, y, st ? '#f4f0e4' : '#2f9a8a'); const sc = Math.round(2 * Math.abs(Math.sin((x - x0) * Math.PI / 10))); for (let y = g - 72; y < g - 70 + sc; y++) pb.set(x, y, st ? '#e4e0d4' : '#24786c'); }
-  // vitrin
-  pb.rect(x0 + 12, g - 64, 70, 46, '#e8dcc0'); pb.rect(x0 + 15, g - 61, 64, 40, '#9ac8e0'); pb.rect(x0 + 15, g - 30, 64, 9, '#8a5a2a');
-  for (let i = 0; i < 5; i++) { pb.line(x0 + 22 + i * 12, g - 30, x0 + 30 + i * 12, g - 58, ROD_COL[i][0]); pb.set(x0 + 30 + i * 12, g - 58, '#e8e8f0'); }
-  pb.ellipse(x0 + 70, g - 40, 3, 3, '#c4473f'); pb.rect(x0 + 18, g - 58, 3, 3, '#e8f8ff');
-  // kapı
-  pb.rect(x0 + 100, g - 60, 30, 60, '#3a5a7a'); pb.rect(x0 + 103, g - 57, 24, 26, '#9ac8e0'); pb.rect(x0 + 103, g - 28, 24, 26, '#2e4a66'); pb.set(x0 + 124, g - 30, '#e8c050');
-  // tabela
-  pb.rect(x0 + 96, g - 104, 52, 16, '#7a4a28'); pb.rect(x0 + 98, g - 102, 48, 12, '#f2e2b8'); drawText(pb, _t('world.olta'), x0 + 106, g - 99, '#3a2414'); pb.line(x0 + 136, g - 101, x0 + 136, g - 94, '#5a6470'); pb.line(x0 + 136, g - 94, x0 + 133, g - 92, '#5a6470');
-  // fıçılar
-  for (const bx of [x0 + 4, x0 + 136]) { pb.rect(bx, g - 18, 16, 18, '#9a6a36'); pb.hline(bx, bx + 15, g - 14, '#5a3a1a'); pb.hline(bx, bx + 15, g - 5, '#5a3a1a'); for (let i = 0; i < 3; i++) pb.line(bx + 4 + i * 4, g - 18, bx + 6 + i * 4, g - 40, ROD_COL[(i + 1) % 5][0]); }
-}
-function bMarket(pb, x0, g) {
-  const W = 216;
-  pb.rect(x0 + 6, g - 96, W - 12, 96, '#c8b89a'); for (let y = g - 96; y < g; y += 6) for (let x = x0 + 6 + ((y / 6) % 2) * 6; x < x0 + W - 6; x += 12) pb.rect(x, y, 11, 5, ihash(x, y, 2) < 0.5 ? '#b8a88a' : '#d0c0a2');
-  // çatı (tente çizgili)
-  for (let y = 0; y < 26; y++) for (let x = x0 - 8; x < x0 + W + 8; x++) { const st = Math.floor((x - x0) / 12) % 2; pb.set(x, g - 122 + y, y > 22 ? '#8a2e2a' : (st ? '#c4473f' : '#f4f0e4')); }
-  for (let x = x0 - 8; x < x0 + W + 8; x++) { const sc = Math.round(3 * Math.abs(Math.sin((x - x0) * Math.PI / 12))); for (let y = g - 96; y < g - 94 + sc; y++) pb.set(x, y, Math.floor((x - x0) / 12) % 2 ? '#a8382f' : '#d8d4c8'); }
-  for (const px of [x0 - 4, x0 + 68, x0 + 140, x0 + W]) pb.rect(px, g - 94, 5, 94, '#7a5228');
-  // tezgâhlar
-  for (let k = 0; k < 2; k++) {
-    const cx = x0 + 14 + k * 104; pb.rect(cx, g - 34, 88, 34, '#8a5e36'); pb.rect(cx, g - 34, 88, 3, '#a8743e'); pb.rect(cx + 2, g - 42, 84, 8, '#dff2f8'); for (let x = cx + 2; x < cx + 86; x += 3) pb.set(x, g - 41 + (x % 2), '#ffffff');
-    const fs = k ? ['#c45b56', '#56666a', '#e6c64a', '#2c6c90'] : ['#2d5d88', '#a6b0b5', '#d6707a', '#7a8894'];
-    for (let i = 0; i < 9; i++) { const fx = cx + 6 + i * 9, fy = g - 44; pb.ellipse(fx, fy, 4, 1.8, fs[i % 4]); pb.set(fx - 4, fy, fs[i % 4]); pb.set(fx + 5, fy - 1, dark(fs[i % 4], .2)); pb.set(fx + 5, fy + 1, dark(fs[i % 4], .2)); pb.set(fx - 2, fy, '#1a1426'); }
-  }
-  // kantar
-  pb.rect(x0 + 186, g - 70, 2, 26, '#5a6470'); pb.ellipse(x0 + 187, g - 74, 5, 5, '#e8e8e0'); pb.set(x0 + 187, g - 76, '#c4473f'); pb.rect(x0 + 180, g - 44, 14, 2, '#8a94a0');
-  // tabela
-  pb.rect(x0 + 56, g - 140, 104, 18, '#7a4a28'); pb.rect(x0 + 58, g - 138, 100, 14, '#f2e2b8'); drawText(pb, _t('world.balik_hali'), x0 + 70, g - 135, '#3a2414', 1);
-  for (const cx of [x0 + 196, x0 + 206]) { pb.rect(cx - 6, g - 14, 12, 14, '#4f86c6'); pb.rect(cx - 6, g - 14, 12, 2, '#3a6a9a'); }
-}
-function bYard(pb, x0, g) {
-  const W = 232; const wall = '#9a4a3a', wallD = '#7a3a2e';
-  pb.poly([[x0, g - 100], [x0 + 116, g - 142], [x0 + W, g - 100]], '#5a5a62', (x, y) => (y % 4 === 0) ? '#4a4a52' : '#6a6a72');
-  pb.rect(x0 + 4, g - 100, W - 8, 100, wall); for (let x = x0 + 4; x < x0 + W - 4; x += 6) pb.vline(x, g - 100, g - 1, wallD);
-  // açık büyük kapı + içerdeki tekne
-  pb.rect(x0 + 40, g - 84, 140, 84, '#2a2026'); pb.rect(x0 + 40, g - 84, 140, 4, '#5a3a2e');
-  pb.poly([[x0 + 60, g - 40], [x0 + 160, g - 44], [x0 + 172, g - 54], [x0 + 162, g - 28], [x0 + 70, g - 26]], '#3f9a86', (x, y) => y > g - 32 ? '#2c7466' : '#3f9a86');
-  pb.hline(x0 + 60, x0 + 166, g - 42, '#a8743e'); pb.rect(x0 + 80, g - 26, 6, 26, '#7a5228'); pb.rect(x0 + 140, g - 26, 6, 26, '#7a5228');
-  pb.rect(x0 + 34, g - 84, 6, 84, '#6a2e24'); pb.rect(x0 + 180, g - 84, 6, 84, '#6a2e24');
-  // vinç kirişi
-  pb.rect(x0 + W - 10, g - 130, 6, 130, '#5a6470'); pb.rect(x0 + W - 10, g - 130, 40, 5, '#5a6470'); for (let y = g - 125; y < g - 70; y += 3) pb.set(x0 + W + 24, y, '#3a3a42'); pb.line(x0 + W + 22, g - 70, x0 + W + 26, g - 66, '#8a94a0'); pb.line(x0 + W + 26, g - 66, x0 + W + 22, g - 62, '#8a94a0');
-  // tabela
-  pb.rect(x0 + 52, g - 120, 116, 16, '#3a2414'); pb.rect(x0 + 54, g - 118, 112, 12, '#f2e2b8'); drawText(pb, _t('world.tekne_atolyesi'), x0 + 60, g - 115, '#3a2414');
-  // kereste
-  for (let i = 0; i < 4; i++) pb.rect(x0 + 2, g - 8 - i * 4, 32, 3, i % 2 ? '#c8925a' : '#a8743e');
-  pb.rect(x0 + 196, g - 12, 8, 12, '#c4473f'); pb.rect(x0 + 206, g - 10, 8, 10, '#4f86c6');
-}
-function bLokanta(pb, x0, g) {
-  const W = 150; const wall = '#f0e2c8';
-  pb.rect(x0, g - 96, W, 96, wall); pb.rect(x0, g - 96, 3, 96, dark(wall, 0.12));
-  for (let y = 0; y < 22; y++) { const half = 82 * (y / 22); for (let x = Math.round(x0 + 75 - half); x <= Math.round(x0 + 75 + half); x++) pb.set(x, g - 118 + y, y % 4 === 3 ? '#8a3a2a' : '#b84a3a'); }
-  pb.rect(x0 + 14, g - 60, 26, 60, '#3a7a4a'); pb.rect(x0 + 17, g - 56, 20, 22, '#a8d8c8'); pb.set(x0 + 35, g - 30, '#e8c050');
-  for (const wx of [x0 + 54, x0 + 98]) { pb.rect(wx, g - 66, 34, 26, '#8a5a2a'); pb.rect(wx + 2, g - 64, 30, 22, '#f6d890'); pb.rect(wx + 16, g - 64, 2, 22, '#8a5a2a'); }
-  pb.rect(x0 + 30, g - 92, 90, 16, '#3a7a4a'); pb.rect(x0 + 32, g - 90, 86, 12, '#f2e2b8'); drawText(pb, _t('world.lokanta'), x0 + 62, g - 87, '#3a2414');
-  // teras masaları
-  for (const tx of [x0 + 60, x0 + 112]) { pb.rect(tx, g - 22, 22, 3, '#f4f0e4'); pb.rect(tx + 10, g - 19, 2, 19, '#7a5228'); pb.rect(tx + 10, g - 48, 2, 26, '#7a5228'); pb.poly([[tx - 8, g - 46], [tx + 11, g - 58], [tx + 30, g - 46]], '#c84a3a', (x) => (Math.floor((x - tx) / 6) % 2) ? '#f4f0e4' : '#c84a3a'); }
-}
+function bShop(pb, x0, g, season) { Waterfront.front(pb, x0, g, 156, season, Waterfront.outfitter); }
+function bMarket(pb, x0, g, season) { Waterfront.front(pb, x0, g, 216, season, Waterfront.market); }
+function bYard(pb, x0, g, season) { Waterfront.front(pb, x0, g, 232, season, Waterfront.yard); }
+function bLokanta(pb, x0, g, season) { Waterfront.front(pb, x0, g, 150, season, Waterfront.restaurant); }
 function bBoard(pb, x0, g) {
   pb.rect(x0 + 4, g - 84, 4, 84, '#6a4420'); pb.rect(x0 + 60, g - 84, 4, 84, '#6a4420');
   pb.rect(x0, g - 90, 68, 6, '#8a3a2a'); pb.rect(x0 + 2, g - 92, 64, 2, '#a84a3a');
@@ -387,34 +330,9 @@ function bPier(pb, g) {
 }
 
 function sign(pb, x, y, w, txt, wood, paper) { pb.rect(x, y, w, 14, wood || '#7a4a28'); pb.rect(x + 2, y + 2, w - 4, 10, paper || '#f2e2b8'); drawText(pb, txt, Math.round(x + w / 2 - textWidth(txt) / 2), y + 4, '#3a2414'); }
-function bBakery(pb, x0, g) {
-  const W = 130; for (let y = g - 92; y < g; y++) for (let x = x0; x < x0 + W; x++) pb.set(x, y, ((x + (Math.floor((y - g) / 4) % 2) * 4) % 8 === 0 || (y - g) % 4 === 0) ? '#8a4a32' : (ihash(x >> 3, y >> 2, 4) < 0.5 ? '#b8644a' : '#a8583e'));
-  pb.rect(x0 - 4, g - 98, W + 8, 6, '#5a3020');
-  for (let x = x0 - 6; x < x0 + W + 6; x++) { const st = Math.floor((x - x0) / 8) % 2; for (let y = g - 72; y < g - 62; y++) pb.set(x, y, st ? '#f4f0e4' : '#d87a3a'); }
-  pb.rect(x0 + 10, g - 56, 60, 40, '#e8dcc0'); pb.rect(x0 + 13, g - 53, 54, 34, '#f6d890'); pb.rect(x0 + 13, g - 26, 54, 7, '#8a5a2a');
-  for (let i = 0; i < 5; i++) { pb.ellipse(x0 + 20 + i * 10, g - 30, 4, 2.5, '#d8a050'); pb.set(x0 + 20 + i * 10, g - 30, '#f6d890'); } for (let i = 0; i < 4; i++) pb.ellipse(x0 + 24 + i * 11, g - 42, 4, 3, '#e8b860');
-  pb.rect(x0 + 84, g - 52, 30, 52, '#6a3a22'); pb.rect(x0 + 87, g - 49, 24, 20, '#f6d890'); pb.set(x0 + 107, g - 26, '#e8c050');
-  sign(pb, x0 + 20, g - 90, 90, _t('world.firin')); pb.ellipse(x0 + 102, g - 83, 4, 3, '#d8a050');
-  pb.rect(x0 + 96, g - 118, 10, 22, '#6a3020');
-}
-function bBoutique(pb, x0, g) {
-  const W = 140; pb.rect(x0, g - 104, W, 104, '#d8a8c8'); for (let x = x0; x < x0 + W; x += 6) pb.vline(x, g - 104, g - 1, '#c898b8');
-  pb.rect(x0 - 4, g - 112, W + 8, 8, '#f4f0e4'); pb.rect(x0, g - 104, 3, 104, '#b888a8');
-  pb.rect(x0 + 10, g - 70, 66, 56, '#f4f0e4'); pb.rect(x0 + 13, g - 67, 60, 50, '#bfe0f0');
-  for (const mx of [x0 + 26, x0 + 56]) { pb.ellipse(mx, g - 58, 3, 3, '#e8d0b8'); pb.poly([[mx - 7, g - 54], [mx + 7, g - 54], [mx + 9, g - 30], [mx - 9, g - 30]], mx < x0 + 40 ? '#4f86c6' : '#e86a8a'); pb.rect(mx - 1, g - 30, 2, 12, '#8a94a0'); }
-  pb.rect(x0 + 90, g - 62, 32, 62, '#7a3a6a'); pb.rect(x0 + 93, g - 59, 26, 24, '#bfe0f0'); pb.set(x0 + 116, g - 30, '#e8c050');
-  sign(pb, x0 + 22, g - 96, 96, _t('world.butik'), '#7a3a6a', '#fbeaf4'); pb.rect(x0 + 10, g - 14, 8, 14, '#c85a9a');
-}
-function bHomeGoods(pb, x0, g) {
-  const W = 150; for (let y = g - 100; y < g; y++) for (let x = x0; x < x0 + W; x++) pb.set(x, y, (y - g) % 5 === 0 ? '#7a5a38' : (x === x0 ? '#8a6640' : '#b08454'));
-  pb.poly([[x0 - 8, g - 100], [x0 + W / 2, g - 128], [x0 + W + 8, g - 100]], '#5a6a4a', (x, y) => y % 4 === 0 ? '#4a5a3a' : '#5a6a4a');
-  pb.rect(x0 + 10, g - 66, 70, 50, '#e8dcc0'); pb.rect(x0 + 13, g - 63, 64, 44, '#f6eed8');
-  pb.rect(x0 + 18, g - 40, 18, 3, '#8a5a2a'); pb.rect(x0 + 19, g - 37, 2, 14, '#6a4420'); pb.rect(x0 + 33, g - 37, 2, 14, '#6a4420'); pb.rect(x0 + 19, g - 55, 2, 15, '#6a4420'); pb.rect(x0 + 19, g - 55, 12, 3, '#8a5a2a');
-  pb.rect(x0 + 50, g - 58, 2, 34, '#3a3a42'); pb.poly([[x0 + 44, g - 58], [x0 + 58, g - 58], [x0 + 55, g - 66], [x0 + 47, g - 66]], '#f2d468'); pb.rect(x0 + 46, g - 24, 10, 3, '#3a3a42');
-  pb.ellipse(x0 + 68, g - 30, 5, 6, '#5a8a4a'); pb.rect(x0 + 65, g - 26, 6, 7, '#c8643a');
-  pb.rect(x0 + 96, g - 60, 32, 60, '#5a3a22'); pb.rect(x0 + 99, g - 57, 26, 24, '#f6eed8'); pb.set(x0 + 122, g - 30, '#e8c050');
-  sign(pb, x0 + 24, g - 94, 102, _t('world.ev_esyasi'));
-}
+function bBakery(pb, x0, g, season) { Waterfront.front(pb, x0, g, 130, season, Waterfront.bakery); }
+function bBoutique(pb, x0, g, season) { Waterfront.front(pb, x0, g, 140, season, Waterfront.boutique); }
+function bHomeGoods(pb, x0, g, season) { Waterfront.front(pb, x0, g, 150, season, Waterfront.goods); }
 function bSquare(pb, x0, g) {
   const W = 240;
   for (let y = g - 4; y < g + 20; y++) for (let x = x0; x < x0 + W; x++) if (((x - x0) + (y - g)) % 10 < 5 && y > g) pb.set(x, y, '#c8bca8');
@@ -427,16 +345,7 @@ function bSquare(pb, x0, g) {
   sign(pb, x0 + 20, g - 130, 82, _t('world.meydan'), '#4a3a5a', '#f6ecd2'); pb.rect(x0 + 30, g - 116, 2, 16, '#4a3a5a'); pb.rect(x0 + 90, g - 116, 2, 16, '#4a3a5a');
   for (const bx of [x0 + 124, x0 + 196]) { pb.rect(bx, g - 10, 18, 3, '#7a5228'); pb.rect(bx + 1, g - 7, 2, 7, '#5a3a1e'); pb.rect(bx + 15, g - 7, 2, 7, '#5a3a1e'); }
 }
-function bTeahouse(pb, x0, g) {
-  const W = 156; pb.rect(x0 + 6, g - 84, 70, 84, '#e8d8b0'); pb.rect(x0 + 6, g - 84, 3, 84, '#c8b890'); pb.poly([[x0, g - 84], [x0 + 41, g - 104], [x0 + 82, g - 84]], '#a84a3a');
-  pb.rect(x0 + 24, g - 50, 26, 50, '#5a7a4a'); pb.rect(x0 + 27, g - 47, 20, 20, '#f6d890');
-  for (let x = x0 + 82; x < x0 + W; x += 22) pb.rect(x, g - 70, 3, 70, '#6a4420'); pb.rect(x0 + 80, g - 74, W - 80, 4, '#7a5228');
-  for (let x = x0 + 80; x < x0 + W; x++) for (let y = g - 84; y < g - 72; y++) if (ihash(x, y, 9) < 0.55) pb.set(x, y, ihash(x, y, 3) < 0.5 ? '#4a8a3a' : '#5fa84a');
-  for (let i = 0; i < 6; i++) pb.set(x0 + 86 + i * 11, g - 72 + (i % 2) * 2, '#7a3a8a');
-  for (const tx of [x0 + 92, x0 + 126]) { pb.rect(tx, g - 18, 20, 3, '#c8925a'); pb.rect(tx + 9, g - 15, 2, 15, '#7a5228'); pb.rect(tx + 4, g - 23, 3, 5, '#f4f0e4'); pb.rect(tx + 4, g - 22, 3, 3, '#c8402a'); pb.rect(tx + 13, g - 23, 3, 5, '#f4f0e4'); pb.rect(tx + 13, g - 22, 3, 3, '#c8402a'); }
-  pb.rect(x0 + 60, g - 30, 10, 14, '#c8c0b0'); pb.rect(x0 + 62, g - 36, 6, 6, '#a8a090'); pb.rect(x0 + 58, g - 16, 14, 3, '#8a94a0');
-  sign(pb, x0 + 2, g - 122, 112, _t('world.cay_bahcesi'), '#5a3a1e');
-}
+function bTeahouse(pb, x0, g, season) { Waterfront.front(pb, x0, g, 156, season, Waterfront.cafe); }
 function genTown(season) {
   const winter = season === 'winter', autumn = season === 'autumn', summer = season === 'summer';
   const FW = 640 + Math.round((TOWN_W - 640) * 0.15), MW = 640 + Math.round((TOWN_W - 640) * 0.45);
@@ -457,10 +366,11 @@ function genTown(season) {
     main.set(x, y, c);
   }
   if (!winter) for (let x = 6; x < TOWN_WATER_X - 70; x += 7 + Math.round(r() * 9)) { const y = g + 26 + Math.round(r() * 30); main.set(x, y, season === 'spring' ? ['#f2a0c0', '#f2f2f2', '#f2d030'][x % 3] : summer ? '#f2d030' : '#c8643a'); main.set(x, y + 1, '#3a6a2a'); }
-  bHouse(main, 58, g, season); bShop(main, 262, g); bBakery(main, 456, g); bMarket(main, 640, g); bBoutique(main, 900, g); bYard(main, 1088, g); bHomeGoods(main, 1400, g); bSquare(main, 1600, g); bTeahouse(main, 1876, g); bLokanta(main, 2080, g); bBoard(main, 2258, g); bPier(main, g);
+  harbourGarden(main,season);
+  bHouse(main, 58, g, season); bShop(main, 262, g, season); bBakery(main, 456, g, season); bMarket(main, 640, g, season); bBoutique(main, 900, g, season); bYard(main, 1088, g, season); bHomeGoods(main, 1400, g, season); bSquare(main, 1600, g); bTeahouse(main, 1876, g, season); bLokanta(main, 2080, g, season); bBoard(main, 2258, g); bPier(main, g);
   // sokak lambaları & çit
-  for (const lx of [230, 436, 620, 880, 1062, 1380, 1580, 1858, 2058, 2236]) { main.rect(lx, g - 64, 2, 64, '#3a3a42'); main.rect(lx - 3, g - 70, 8, 6, '#f6e27a'); main.rect(lx - 4, g - 72, 10, 2, '#3a3a42'); }
   for (let x = 2; x < 50; x += 6) { main.rect(x, g - 14, 2, 14, '#f4f0e4'); } main.rect(0, g - 10, 52, 2, '#f4f0e4');
+  harbourStreet(main,season);
   if (winter) for (const [bx, bw] of [[262, 156], [456, 130], [640, 216], [900, 140], [1088, 232], [1400, 150], [1876, 156], [2080, 150]]) for (let x = bx - 4; x < bx + bw + 4; x++) { const top = (() => { for (let y = 120; y < g; y++) if (main.has(x, y)) return y; return null; })(); if (top != null) { main.set(x, top - 1, '#f4f8fb'); main.set(x, top, '#f4f8fb'); } }
   far.outline(null, 0.15); mid.outline(null, 0.25);
   return { far: far.canvas(), mid: mid.canvas(), main: main.canvas(), FW, MW };
@@ -482,6 +392,7 @@ function genPier(spotIdx, season) {
     for (let x = 0; x < 190; x++) { pb.set(x, S0 - 33, '#5a3a1e'); for (let y = S0 - 32; y < S0 - 24; y++) pb.set(x, y, (x % 14 === 0) ? '#6a4628' : (y === S0 - 32 ? '#c8925a' : '#a8743e')); pb.set(x, S0 - 24, '#5a3a1e'); }
     for (let x = 4; x < 190; x += 30) { pb.rect(x, S0 - 24, 6, LH - S0 + 24, '#5a3a1e'); pb.rect(x + 1, S0 - 24, 2, LH - S0 + 24, '#7a5228'); }
     pb.rect(170, S0 - 42, 8, 9, '#3a3a42'); pb.rect(169, S0 - 44, 10, 2, '#5a5a62'); pb.rect(60, S0 - 92, 2, 60, '#3a3a42'); pb.rect(57, S0 - 98, 8, 6, '#f6e27a'); pb.rect(56, S0 - 100, 10, 2, '#3a3a42');
+    Harbour.dock(pb,S0);
     for (let y = S0 - 41; y < S0 - 33; y++) pb.set(176 + (y % 2), y + 6, '#c8b090');
   } else {
     for (let i = 0; i < 7; i++) rocks(pb, -20 + i * 34, S0 + 18, 46, 40 + (i % 3) * 12, '#9a948a', 500 + i);
@@ -499,41 +410,9 @@ const HOME_SPOTS = {
   bed: { x: 520, w: 110, get name() { return _t('world.yatak_uyu'); }, set name(v) { _sv(this, "name", v); }, icon: 'sleep' }, wardrobe: { x: 60, w: 60, get name() { return _t('world.gardirop'); }, set name(v) { _sv(this, "name", v); }, icon: 'wardrobe' }, chest: { x: 150, w: 50, get name() { return _t('world.balik_sandigi'); }, set name(v) { _sv(this, "name", v); }, icon: 'chest' },
   door: { x: 240, w: 40, get name() { return _t('world.kasabaya_cik'); }, set name(v) { _sv(this, "name", v); }, icon: 'exit' }, trophy: { x: 330, w: 50, get name() { return _t('world.kupa_dolabi'); }, set name(v) { _sv(this, "name", v); }, icon: 'cup_1' }, desk: { x: 420, w: 60, get name() { return _t('world.istatistikler_ansiklopedi'); }, set name(v) { _sv(this, "name", v); }, icon: 'book' }
 };
-const DECOR_POS = { wall: [300, 120], shelf: [350, 170], table: [440, 238], window: [460, 150], board: [170, 120] };
+const DECOR_POS = { wall: [298, 97], shelf: [350, 125], table: [435, 190], window: [457, 130], board: [138, 113] };
 const HOME_W = 960;
-function genHome(season) {
-  const pb = new PB(HOME_W, LH);
-  for (let y = 40; y < 280; y++) for (let x = 0; x < HOME_W; x++) pb.set(x, y, (x % 32 < 1) ? '#c8a878' : ((y + Math.floor(x / 32) * 7) % 40 === 0 ? '#d8b888' : '#e8d0a0'));
-  for (let x = 0; x < HOME_W; x++) { pb.set(x, 40, '#8a6a42'); for (let y = 30; y < 40; y++) pb.set(x, y, '#7a5228'); for (let y = 0; y < 30; y++) pb.set(x, y, y % 10 === 9 ? '#5a3a1e' : '#6a4628'); }
-  for (let y = 280; y < LH; y++) for (let x = 0; x < HOME_W; x++) pb.set(x, y, (y - 280) % 10 === 0 ? '#6a4628' : (((x + Math.floor((y - 280) / 10) * 37) % 60) === 0 ? '#7a5228' : '#a8743e'));
-  pb.rect(0, 272, HOME_W, 8, '#8a5a2a'); pb.rect(0, 272, HOME_W, 2, '#c8925a');
-  homeCorner(pb, season);
-  // pencere
-  pb.rect(440, 90, 80, 64, '#8a5a2a'); pb.rect(444, 94, 72, 56, season === 'winter' ? '#c8dcea' : '#9ad0f0'); pb.rect(478, 94, 4, 56, '#8a5a2a'); pb.rect(444, 120, 72, 3, '#8a5a2a');
-  pb.ellipse(500, 108, 8, 5, '#ffffff'); pb.ellipse(460, 136, 12, 4, season === 'winter' ? '#f4f8fb' : '#6ab05a'); pb.rect(436, 154, 88, 6, '#7a4a28');
-  for (let y = 88; y < 156; y++) { pb.set(430 + (y % 3 === 0 ? 1 : 0), y, '#c84a4a'); pb.rect(432, y, 6, 1, '#d85a5a'); pb.rect(522, y, 6, 1, '#d85a5a'); }
-  // kapı
-  pb.rect(222, 176, 40, 96, '#7a4a28'); pb.rect(226, 180, 32, 40, '#8a5a32'); pb.rect(226, 226, 32, 42, '#8a5a32'); pb.set(254, 226, '#e8c050'); pb.set(254, 227, '#e8c050');
-  // gardırop
-  pb.rect(30, 140, 64, 132, '#8a5a2a'); pb.rect(34, 146, 27, 120, '#a8743e'); pb.rect(63, 146, 27, 120, '#a8743e'); pb.set(58, 206, '#e8c050'); pb.set(66, 206, '#e8c050'); pb.rect(26, 134, 72, 6, '#6a4420');
-  // sandık
-  pb.rect(124, 236, 56, 36, '#9a6a36'); pb.rect(124, 228, 56, 10, '#b07a40'); pb.rect(124, 238, 56, 2, '#5a3a1a'); pb.rect(148, 238, 8, 10, '#e8c050'); pb.rect(124, 228, 3, 44, '#6a4420'); pb.rect(177, 228, 3, 44, '#6a4420');
-  // kupa rafı
-  pb.rect(300, 200, 70, 6, '#7a4a28'); pb.rect(300, 236, 70, 6, '#7a4a28'); pb.rect(302, 206, 4, 66, '#6a4420'); pb.rect(364, 206, 4, 66, '#6a4420');
-  // masa
-  pb.rect(396, 240, 92, 8, '#8a5a2a'); pb.rect(400, 248, 6, 24, '#6a4420'); pb.rect(478, 248, 6, 24, '#6a4420'); pb.rect(410, 230, 20, 10, '#3a6a9a'); pb.rect(412, 228, 16, 2, '#f2e8c8');
-  // raf (dekor)
-  pb.rect(320, 186, 80, 4, '#7a4a28');
-  // yatak
-  pb.rect(510, 226, 124, 30, '#c4473f'); pb.rect(510, 226, 124, 4, '#e86a5a'); pb.rect(510, 256, 124, 16, '#8a5a2a'); pb.rect(600, 200, 34, 72, '#8a5a2a'); pb.rect(512, 214, 30, 14, '#f4f0e4'); pb.rect(508, 240, 4, 32, '#6a4420');
-  for (let x = 546; x < 600; x += 8) pb.rect(x, 230, 4, 4, '#f2d468');
-  // halı
-  pb.ellipse(320, 300, 110, 18, '#3a6a9a', (x, y) => ((x + y) % 8 < 2) ? '#4f86c6' : '#3a6a9a'); pb.ellipse(320, 300, 90, 12, '#c8a050', (x, y) => ((x - y) % 6 < 2) ? '#e8c050' : '#3a6a9a');
-  // pano çerçevesi (koleksiyon panosu yeri)
-  pb.rect(150, 90, 50, 44, '#8a5a2a'); pb.rect(153, 93, 44, 38, '#c8a878');
-  pb.outline(null, 0.3);
-  return pb;
-}
+function genHome(season) { return Waterfront.home(season); }
 const homeArt = season => Atlas.get('home:' + season, () => genHome(season));
 
 /* ---------- DENİZ HARİTASI ---------- */

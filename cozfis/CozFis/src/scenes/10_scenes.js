@@ -29,6 +29,7 @@ function drawWater(g, key, pal, wx, surf, cam) {
 function drawSurface(g, key, pal, surf, cam) {
   const f = Math.floor(Game.t * 6) % 8; const wf = waveFrame(key, pal.sea, f); const off = Math.floor(cam) % 128;
   for (let x = -off; x < LW; x += 128) g.drawImage(wf, x, surf - 4);
+  if (/^(pier|sakin_liman)(:|$)/.test(key)) Harbour.ripple(g,surf,cam);
 }
 function drawUnderTint(g, pal, surf) { g.globalAlpha = 0.32; g.fillStyle = pal.sea[1]; g.fillRect(0, surf + 2, LW, LH - surf); g.globalAlpha = 1; }
 function drawWeatherFx(g, wx, surf, dt) {
@@ -76,19 +77,19 @@ Game.scenes.MainMenu = {
   enter() { Sound.setScene('menu', 'sunny'); },
   update() { },
   render(g) {
-    const pal = REGION_PAL.sakin_liman; const cam = (Game.t * 14) % (RW - 640); const art = regionArt('sakin_liman', 'spring');
+    const pal = REGION_PAL.sakin_liman; const cam = SETTINGS.reduced ? 24 : 24 + 23 * Math.sin(Game.t * .065); const art = regionArt('sakin_liman', 'spring');
     drawSky(g, 'sakin_liman', pal.sky, 'sunny', SURF, cam);
     g.drawImage(art.far, -Math.round(cam * 0.15), 0); g.drawImage(art.mid, -Math.round(cam * 0.45), 0);
     drawWater(g, 'sakin_liman', pal, 'sunny', SURF, cam);
     const bs = boatSprite('coastal_skiff', { color: 'coral', name: '', motor: 1, hull: 1, nav: 0, storage: 6 }); const by = Math.round(SURF - bs.water + Math.sin(Game.t * 1.3) * 1.5);
-    g.drawImage(bs.back, 120, by); drawPerson(g, { skin: 1, hair: 0, hairColor: 1, body: 0, outfit: 'tisort', hat: 'klasik' }, 'hold', 120 + bs.stand[0], by + bs.stand[1]); g.drawImage(bs.front, 120, by);
+    g.drawImage(bs.back, 64, by); drawPerson(g, { skin: 1, hair: 0, hairColor: 1, body: 0, outfit: 'tisort', hat: 'klasik' }, 'hold', 64 + bs.stand[0], by + bs.stand[1]); g.drawImage(bs.front, 64, by);
+    const rx=64+bs.stand[0]+7, ry=by+bs.stand[1]-14;
+    pxLine(g,rx,ry,rx+27,ry-17,'#604437');
+    pxLine(g,rx+27,ry-17,rx+46,SURF-3,'#fff5cf');
+    drawBobber(g,rx+46,SURF-2,false);
     drawUnderTint(g, pal, SURF); drawSurface(g, 'sakin_liman', pal, SURF, cam);
     for (let i = 0; i < 3; i++) { const gx = ((Game.t * (24 + i * 7) + i * 200) % 760) - 60; g.drawImage(Atlas.get('gull' + (Math.floor(Game.t * 4 + i) % 3), () => gullPB(Math.floor(Game.t * 4 + i) % 3)), Math.round(gx), 40 + i * 18 + Math.round(Math.sin(Game.t + i) * 4)); }
-    const title = 'COZFIS'; const sc = 5; const tw = textWidth(title, sc); const tx = Math.round(320 - tw / 2), ty = 34;
-    for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 3], [2, 3], [-2, 3]]) drawText(g, title, tx + dx, ty + dy, '#2a1a3a', sc);
-    drawText(g, title, tx, ty, '#ffe08a', sc); drawText(g, title, tx, ty, '#ffe08a', sc);
-    g.globalAlpha = 0.55; g.fillStyle = '#ffffff'; for (let x = tx; x < tx + tw; x += 1) if (((x + Math.floor(Game.t * 40)) % 90) < 4) g.fillRect(x, ty, 1, 25); g.globalAlpha = 1;
-    drawText(g, _t('scene.sakin_bir_balikcilik_hikayesi'), 320 - textWidth(_t('scene.sakin_bir_balikcilik_hikayesi')) / 2, ty + 34, '#ffffff', 1, '#2a1a3a');
+
   }
 };
 /* ================= CharacterCreator ================= */
@@ -96,10 +97,16 @@ Game.scenes.CharacterCreator = {
   look: null, enter(p) { this.look = Object.assign({ name: 'Deniz', body: 0, skin: 1, hair: 0, hairColor: 1, outfit: 'tisort', hat: 'klasik' }, p.look || {}); Sound.setScene('home'); UI.charCreator(this); },
   update() { },
   render(g) {
-    g.drawImage(homeArt('spring'), 0, 0); g.fillStyle = 'rgba(20,14,26,0.35)'; g.fillRect(0, 0, LW, LH);
+    g.drawImage(homeArt('spring'), 0, 0); g.fillStyle = 'rgba(20,14,26,0.46)'; g.fillRect(0, 0, LW, LH);
     const poses = ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3', 'hold', 'catch']; const pose = poses[Math.floor(Game.t * 2.5) % poses.length];
-    const sp = personSprite(this.look, pose); g.imageSmoothingEnabled = false; g.drawImage(sp, 50, 70, sp.width * 7, sp.height * 7);
-    const pt = portraitPB(this.look); g.drawImage(Atlas.get('pp:' + lookKey(this.look), () => pt), 178, 24, 80, 80);
+    const edge=Math.round(V5.view.x0), px=50+edge, cx=218+Math.min(edge,64);
+    const sp=personSprite(this.look,pose);
+    g.imageSmoothingEnabled=false;
+    g.fillStyle='#30202868';g.beginPath();g.ellipse(px+61,280,46,7,0,0,2*Math.PI);g.fill();
+    g.drawImage(sp,px,70,sp.width*7,sp.height*7);
+    g.drawImage(Atlas.get('porthole',portraitFrame),cx-50,22);
+    g.save();g.beginPath();g.arc(cx,72,40,0,Math.PI*2);g.clip();
+    g.drawImage(Atlas.get('pp:' + lookKey(this.look), () => portraitPB(this.look)), cx-40,32,80,80);g.restore();
   }
 };
 /* ================= Town ================= */
@@ -185,12 +192,13 @@ Game.scenes.Town = {
     clipW(() => { drawUnderTint(g, pal, 306); drawSurface(g, 'town', pal, 306, cam); });
     // panodaki ilanlar
     const nOrd = Orders.active().length; for (let i = 0; i < nOrd; i++) { const px = 2268 + (i % 3) * 16 - cam, py = TOWN_GROUND - 78 + Math.floor(i / 3) * 18; g.fillStyle = ['#f6eed8', '#f2e2c0', '#fffaf0'][i % 3]; g.fillRect(px, py, 12, 14); g.fillStyle = '#c4473f'; g.fillRect(px + 5, py, 2, 2); g.fillStyle = '#a89878'; g.fillRect(px + 2, py + 5, 8, 1); g.fillRect(px + 2, py + 8, 6, 1); }
+    Waterfront.embers(g,557-cam,Game.t);
     // baca dumanı
-    for (const [chx, chy] of [[164, 130], [557, 120]]) for (let i = 0; i < 5; i++) { const k = ((Game.t * 0.35 + i / 5 + chx) % 1); g.globalAlpha = 0.5 * (1 - k); g.fillStyle = '#e8e8f0'; const r = 2 + k * 5; g.fillRect(Math.round(chx - cam + Math.sin(k * 6 + i) * 4 - r / 2), Math.round(TOWN_GROUND - chy - k * 40), Math.round(r), Math.round(r)); } g.globalAlpha = 1;
+    for (const [chx, chy] of [[164, 130], [557, 171]]) for (let i = 0; i < 5; i++) { const k = ((Game.t * 0.35 + i / 5 + chx) % 1); g.globalAlpha = 0.5 * (1 - k); g.fillStyle = '#e8e8f0'; const r = 2 + k * 5; g.fillRect(Math.round(chx - cam + Math.sin(k * 6 + i) * 4 - r / 2), Math.round(TOWN_GROUND - chy - k * 40), Math.round(r), Math.round(r)); } g.globalAlpha = 1;
     // şenlik süsleri
     const fest = World.festival();
     if (fest) {
-      festBunting(g, cam, 230, 2300, TOWN_GROUND - 150, fest);
+      festBunting(g, cam, 230, 2300, TOWN_GROUND - 190, fest);
       for (let i = 0; i < 3; i++) { const sx2 = 1610 + i * 76 - cam; if (sx2 < -80 || sx2 > LW) continue; g.fillStyle = '#7a5228'; g.fillRect(sx2, TOWN_GROUND - 40, 2, 40); g.fillRect(sx2 + 44, TOWN_GROUND - 40, 2, 40); for (let x = 0; x < 50; x++) { g.fillStyle = Math.floor(x / 6) % 2 ? '#f4f0e4' : ['#e8483a', '#4f86c6', '#5fc46a'][i]; g.fillRect(sx2 - 2 + x, TOWN_GROUND - 46, 1, 7); } g.fillStyle = '#a8743e'; g.fillRect(sx2, TOWN_GROUND - 18, 46, 4); }
       const tw = textWidth(upTR(fest.name), 2) + 10; const bx = Math.round(1715 - tw / 2 - cam); if (bx > -tw && bx < LW) { g.fillStyle = '#c4473f'; g.fillRect(bx, TOWN_GROUND - 176, tw, 18); g.fillStyle = '#8a2e2a'; g.fillRect(bx, TOWN_GROUND - 160, tw, 2); drawText(g, fest.name, bx + 5, TOWN_GROUND - 172, '#fff6e0', 2); }
       { const se = fest.season; for (let i = 0; i < 8; i++) { const dx = 1606 + i * 30 - cam; if (dx < -20 || dx > LW + 20) continue; const gy = TOWN_GROUND + 14;
@@ -216,7 +224,8 @@ Game.scenes.Town = {
     // oyuncu
     const p = this.p; const pose = p.moving ? 'walk' + (Math.floor(p.walkT * 8) % 4) : (Math.floor(Game.t * 1.2) % 2 ? 'idle0' : 'idle1');
     drawPerson(g, S.player, pose, p.x - cam, p.x > TOWN_WATER_X - 40 ? TOWN_GROUND - 2 : TOWN_GROUND + 2, p.dir < 0);
-    if (this.near) { const dx = (this.near.id === 'efe' ? this.efeX : this.near.x) - cam; const bob = Math.round(Math.sin(Game.t * 5) * 2); g.drawImage(iconCanvas(this.near.icon), Math.round(dx - 8), TOWN_GROUND - 100 + bob); }
+    if (this.near) { const dx = (this.near.id === 'efe' ? this.efeX : this.near.x) - cam; const bob = Math.round(Math.sin(Game.t * 5) * 2); if (['shop','bakery','market','boutique','yard','homegoods','teahouse'].includes(this.near.id)) Waterfront.badge(g,Math.round(dx),TOWN_GROUND-86+bob,this.near.icon);
+      else g.drawImage(iconCanvas(this.near.icon), Math.round(dx - 8), TOWN_GROUND - 100 + bob); }
     drawWeatherFx(g, wx, 300, dt); seasonFx(g, season, dt, LH);
   }
 };
@@ -383,6 +392,8 @@ Game.scenes.BoatFishing = {
   }
 };
 /* ================= Home ================= */
+const HOME_BADGE_Y = { wardrobe:110, chest:193, door:112, trophy:149, desk:186, bed:196,
+  records:89, aq_small:200, aq_medium:179, aq_large:174 };
 Game.scenes.Home = {
   p: null, target: null, onArrive: null, near: null,
   enter(prm) { this.p = { x: prm.morning ? 470 : 242, dir: -1, walkT: 0, moving: false }; this.target = null; Sound.setScene('home'); this.near = null; UI.homeBar(this); if (prm.morning) UI.morning(); },
@@ -421,15 +432,39 @@ Game.scenes.Home = {
   render(g, dt) {
     g.save(); g.translate(-this.cam, 0);
     g.drawImage(homeArt(World.season()), 0, 0);
-    g.globalAlpha = 0.12; g.fillStyle = '#fff2c0'; g.beginPath(); g.moveTo(444, 94); g.lineTo(516, 94); g.lineTo(420, 280); g.lineTo(300, 280); g.fill(); g.globalAlpha = 1;
-    for (const k in DECOR_POS) { const id = S.home.decor[k]; const [x, y] = DECOR_POS[k]; if (id) g.drawImage(iconCanvas('decor_' + id), x, y, 32, 32); else { g.globalAlpha = 0.35 + Math.sin(Game.t * 3) * 0.1; g.strokeStyle = '#fff6e0'; g.setLineDash([2, 2]); g.strokeRect(x + 0.5, y + 0.5, 31, 31); g.setLineDash([]); g.globalAlpha = 1; } }
-    const cups = S.trophies.slice().sort((a, b) => a.place - b.place).slice(0, 12); cups.forEach((t, i) => g.drawImage(iconCanvas('cup_' + t.place), 304 + (i % 6) * 10, i < 6 ? 186 : 222, 12, 14));
-    if (!cups.length) drawText(g, _t('scene.kupa_yok'), 314, 222, '#8a6a42');
+    for (const k in DECOR_POS) {
+      const id = S.home.decor[k];
+      const [x, y] = DECOR_POS[k];
+      if (!id) { Waterfront.mount(g,k,x,y); continue; }
+      if (id === 'ruzgar_cani') {
+        g.fillStyle='#65392b'; g.fillRect(x+15,122,2,y-122);
+      }
+      g.drawImage(iconCanvas('decor_' + id), x, Waterfront.decorY(k,id,y), 32, 32);
+    }
+    const cups = S.trophies.slice().sort((a, b) => a.place - b.place).slice(0, 12);
+    cups.forEach((t, i) => g.drawImage(iconCanvas('cup_' + t.place), 296 + (i % 6) * 12, i < 6 ? 188 : 224, 12, 12));
+    if (!cups.length) {
+      const label = _t('scene.kupa_yok');
+      drawText(g,label,332-Math.round(textWidth(label)/2),215,'#ffe0a9');
+    }
+    for (const tid in AQ_POS) {
+      const P = AQ_POS[tid];
+      if (Aq.owns(tid)) drawTank(g, 'home_' + tid, P.x, P.y, P.w, P.h, Aq.tank(tid), Game.t, 1, dt);
+      else {
+        g.globalAlpha = .65;
+        g.drawImage(iconCanvas('aquarium'), P.x + P.w/2 - 8, P.y + P.h - 15);
+        g.globalAlpha = 1;
+      }
+    }
+    REC_FRAMES.forEach(([fx, fy], i) => drawRecordFrame(g, fx, fy, S.records.find(r => r.id === S.recWall[i])));
+    const foot = Math.round(this.p.x);
+    g.fillStyle='rgba(48,21,30,.32)';g.fillRect(foot-12,271,24,4);g.fillRect(foot-8,275,16,1);
     const p = this.p; const pose = p.moving ? 'walk' + (Math.floor(p.walkT * 8) % 4) : (Math.floor(Game.t * 1.2) % 2 ? 'idle0' : 'idle1');
     const sp = personSprite(S.player, pose, p.dir < 0); g.drawImage(sp, Math.round(p.x - CH_W), 272 - 60, CH_W * 2, CH_H * 2);
-    for (const tid in AQ_POS) { const P = AQ_POS[tid]; if (Aq.owns(tid)) drawTank(g, 'home_' + tid, P.x, P.y, P.w, P.h, Aq.tank(tid), Game.t, 1, dt); else { g.globalAlpha = 0.35; g.strokeStyle = '#fff6e0'; g.setLineDash([2, 2]); g.strokeRect(P.x + 0.5, P.y + 0.5, P.w, P.h); g.setLineDash([]); g.globalAlpha = 1; drawText(g, '?', P.x + P.w / 2 - 1, P.y + P.h / 2 - 2, '#fff6e0'); } }
-    REC_FRAMES.forEach(([fx, fy], i) => drawRecordFrame(g, fx, fy, S.records.find(r => r.id === S.recWall[i])));
-    if (this.near) { const s = HOME_SPOTS[this.near]; g.drawImage(iconCanvas(s.icon), s.x - 8, 120 + Math.round(Math.sin(Game.t * 5) * 2)); }
+    if (this.near) {
+      const s = HOME_SPOTS[this.near];
+      Waterfront.badge(g,s.x,HOME_BADGE_Y[this.near] + Math.round(Math.sin(Game.t * 3) * 2),s.icon);
+    }
     g.restore();
   }
 };

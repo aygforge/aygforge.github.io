@@ -82,9 +82,10 @@ const V5 = (() => {
       b.innerHTML = d < 0 ? `${img('left', 2)}<span class="wl">${esc(_t('v5.walk'))}</span>` : `${img('right', 2)}<span class="wl">${esc(_t('v5.walk'))}</span>`;
     });
   };
+  const arrowIcons = html => html.replace(/◀/g,img('left',1,'ic')).replace(/▶/g,img('right',1,'ic')).replace(/☰/g,img('menu',1,'ic'));
   for (const bar of ['townBar', 'homeBar']) {
     const f = UI[bar].bind(UI);
-    UI[bar] = function (sc) { f(sc); walkButtons(this.bottom); const h = this.bottom.querySelector('.bc .hint'); if (h) h.textContent = _t('v5.town_hint'); };
+    UI[bar] = function (sc) { f(sc); walkButtons(this.bottom); const h = this.bottom.querySelector('.bc .hint'); if (h) h.innerHTML = arrowIcons(esc(_t('v5.town_hint'))); };
   }
 
   /* ---------------- 5. av noktası geçişleri ve çıkış ---------------- */
@@ -103,6 +104,8 @@ const V5 = (() => {
     });
     /* balık tutulduktan sonra çıkış düğmesi birkaç saniye parlar (ilk 6 avda) */
     if (ex && ready && ['CATCH_RESULT', 'STORAGE_DECISION', 'OUTCOME'].includes(prevPhase) && totalCatches() <= 6) { ex.classList.add('v5pulse'); clearTimeout(pulseTm); pulseTm = setTimeout(() => { const e = UI.bottom.querySelector('.v5exit'); if (e) e.classList.remove('v5pulse'); }, 4500); }
+    const busy=ph==='REELING'||ph==='QUICK_PULL';
+    if(UI.objEl.classList.contains('fighting')!==busy)UI.objEl.classList.toggle('fighting',busy);
     prevPhase = ph;
   }
   { const _fb = UI.fishBar.bind(UI); UI.fishBar = function (sc) { _fb(sc); fishNav(); }; const _fu = UI.fishBarUpdate.bind(UI); UI.fishBarUpdate = function () { _fu(); fishNav(); }; }
@@ -348,10 +351,11 @@ const V5 = (() => {
       let html = '', targets = [];
       const s = S && Game.scene && this.cur();
       const scenes = ['Town', 'PierFishing', 'BoatFishing', 'Home'];
+      if(!inFishing())el.classList.remove('fighting');
       const show = s && scenes.includes(Game.sceneName) && !Game.photo && !UI.modal && (!UI.panel || UI.panel === s.panelOk) && !(s.hideIn && s.hideIn.includes(Fishing.phase)) && el.style.display !== 'none';
       if (show) {
         const t = this.st(), n = STEPS.length;
-        html = `<div class="v5tut"><div class="v5h"><span>${esc(_t('v5.tut.title'))} · ${esc(_t('v5.tut.step', [Math.min(t.step + 1, n), n]))}</span><span class="v5dots">${STEPS.map((x, i) => `<i class="${i <= t.step ? 'on' : ''}"></i>`).join('')}</span><button data-a="v5TutSkip" title="${esc(_t('v5.tut.skip'))}">✕</button></div><div class="v5t">${s.text()}</div>${s.ok ? `<button class="btn g sm" data-a="v5TutOk">${esc(_t('v5.tut.ok'))}</button>` : ''}</div>`;
+        html = `<div class="v5tut"><div class="v5h"><span>${esc(_t('v5.tut.title'))} · ${esc(_t('v5.tut.step', [Math.min(t.step + 1, n), n]))}</span><span class="v5dots">${STEPS.map((x, i) => `<i class="${i <= t.step ? 'on' : ''}"></i>`).join('')}</span><button data-a="v5TutSkip" title="${esc(_t('v5.tut.skip'))}">✕</button></div><div class="v5t">${arrowIcons(s.text())}</div>${s.ok ? `<button class="btn g sm" data-a="v5TutOk">${esc(_t('v5.tut.ok'))}</button>` : ''}</div>`;
         const sel = s.target && s.target(); if (sel) targets = [...document.querySelectorAll(sel)];
       }
       if (force || html !== this._html) { this._html = html; el.innerHTML = html; }

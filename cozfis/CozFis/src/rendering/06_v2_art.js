@@ -11,22 +11,8 @@ Object.assign(HOME_SPOTS, {
   aq_large: { x: 900, w: 90, get name() { return _t('world.buyuk_akvaryum'); }, set name(v) { _sv(this, "name", v); }, icon: 'aquarium' }
 });
 const AQ_POS = { small: { x: 686, y: 222, w: 40, h: 26 }, medium: { x: 762, y: 196, w: 76, h: 40 }, large: { x: 852, y: 188, w: 98, h: 76 } };
-const REC_FRAMES = [[668, 62], [722, 62], [776, 62], [830, 62], [884, 62]];
-function homeCorner(pb, season) {
-  pb.rect(644, 40, 4, 232, '#8a6a42'); pb.rect(646, 40, 1, 232, '#c8a878');
-  // rekor duvarı
-  pb.rect(660, 54, 284, 60, '#7a5228'); pb.rect(662, 56, 280, 56, '#9a6a36'); for (let x = 662; x < 942; x += 14) pb.vline(x, 56, 111, '#8a5e30');
-  drawText(pb, _t('world.rekor_duvari'), 760, 46, '#5a3a1e');
-  // küçük masa
-  pb.rect(678, 248, 56, 4, '#8a5a2a'); pb.rect(682, 252, 4, 20, '#6a4420'); pb.rect(726, 252, 4, 20, '#6a4420');
-  // dolap
-  pb.rect(752, 236, 96, 36, '#8a5a2a'); pb.rect(756, 240, 42, 28, '#a8743e'); pb.rect(802, 240, 42, 28, '#a8743e'); pb.set(796, 254, '#e8c050'); pb.set(804, 254, '#e8c050');
-  // büyük akvaryum ayağı
-  pb.rect(846, 264, 110, 8, '#5a3a1e'); pb.rect(850, 266, 102, 2, '#7a5228');
-  // köşe halısı ve saksı
-  pb.ellipse(800, 300, 120, 14, '#4a7a5a', (x, y) => ((x + y) % 8 < 2) ? '#5a8a6a' : '#4a7a5a');
-  pb.rect(940, 250, 12, 22, '#c8643a'); pb.ellipse(946, 244, 8, 8, '#4a8a3a');
-}
+const REC_FRAMES = [[668, 108], [722, 108], [776, 108], [830, 108], [884, 108]];
+function homeCorner(pb, season) { Waterfront.corner(pb, season); }
 /* akvaryum çizimi — ev görünümü (küçük ölçek) ya da panel (büyük ölçek) */
 const AQ_SWIM = {};
 function aqSwimmers(tid, tank, w, h, sc) {
@@ -62,9 +48,9 @@ function drawTank(g, tid, x, y, w, h, tank, t, sc, dt) {
   g.fillStyle = '#2a3a4a'; g.fillRect(x - 2, y - 4, w + 4, 2);
 }
 function drawRecordFrame(g, x, y, rec) {
-  g.fillStyle = '#c8922a'; g.fillRect(x, y, 48, 44); g.fillStyle = '#f2c230'; g.fillRect(x + 1, y + 1, 46, 1); g.fillStyle = '#2a3a4a'; g.fillRect(x + 3, y + 3, 42, 30);
+  g.fillStyle = '#dea058'; g.fillRect(x, y, 48, 44); g.fillStyle = '#ffdc93'; g.fillRect(x + 1, y + 1, 46, 1); g.fillStyle = '#203f47'; g.fillRect(x + 3, y + 3, 42, 30);
   if (rec) { const sp = fishSprite(rec.fid); const k = Math.min(1, 38 / sp.width, 26 / sp.height); const w = Math.max(4, Math.round(sp.width * k)), h = Math.max(3, Math.round(sp.height * k)); g.drawImage(sp, Math.round(x + 24 - w / 2), Math.round(y + 18 - h / 2), w, h); const lab = fmtKg(rec.kg) + 'KG'; drawText(g, lab, Math.round(x + 24 - textWidth(lab) / 2), y + 36, '#3a2414'); }
-  else { drawText(g, _t('world.bos'), x + 17, y + 16, '#8a94a0'); }
+  else { const label = _t('world.bos'); drawText(g, label, x + 24 - Math.round(textWidth(label)/2), y + 16, '#c3d3cf'); }
 }
 /* ikonlar */
 const BADGE_COL = { b: ['#d8864a', '#a85a2a'], s: ['#c8d0d8', '#8a94a0'], g: ['#f2c230', '#c8922a'] };

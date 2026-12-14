@@ -36,6 +36,15 @@ function drawHat(pb, id, ox, oy) {
     case 'fener_beresi': { const c = '#6a3a8a', d = '#4a2a6a'; for (let y = 1; y <= 4; y++) for (let x = 4; x <= 12; x++) { if (y === 1 && (x < 6 || x > 10)) continue; P(x, y, y === 4 ? d : ((x + y) % 2 ? c : light(c, .15))); } P(8, -0, '#f6d838'); P(8, 0, '#ffe870'); P(7, 0, '#f2a830'); P(9, 0, '#f2a830'); break; }
     case 'bandana': { const c = '#c8423a', d = '#9a2e28'; for (let y = 2; y <= 4; y++) for (let x = 4; x <= 12; x++) { if (y === 2 && (x < 5 || x > 11)) continue; P(x, y, (x + y) % 3 === 0 ? '#f0e0d0' : c); } P(3, 4, d); P(2, 5, d); P(2, 4, c); P(3, 6, d); break; }
   }
+  if(id==='klasik'){
+    for(let x=5;x<=11;x++)P(x,3,x<8?'#9d5028':'#70402e');
+    P(5,1,'#e9a548');P(6,2,'#ffd57b');P(7,3,'#ffcb68');P(8,1,'#94ad64');
+    for(let x=4;x<12;x++)P(x,4,x<7?'#b7c17c':'#758b4b');
+  }
+  if(id==='bere'){
+    for(let x=4;x<=12;x++)P(x,4,x%2?'#27637b':'#2e7594');
+    P(10,3,'#f7d08c');P(11,3,'#b7623e');P(10,4,'#b7623e');P(11,4,'#e7a54d');
+  }
 }
 /* pose: {frame name} -> el noktası döndürür */
 function personPB(look, pose) {
@@ -80,6 +89,25 @@ function personPB(look, pose) {
     P(8, ty0, ac); P(8, ty0 + 1, ac); P(11, ty0, ac); P(11, ty0 + 1, ac);
     if (of.pat === 'overalls') { P(9, ty0 + 3, '#e8c050'); for (let y = 22; y <= 26; y++) { P(lA, y, dark(ac, .25)); P(lA + 1, y, dark(ac, .25)); P(lB, y, ac); P(lB + 1, y, ac); } }
   }
+  if(of.id==='tisort'||of.id==='yelek'){
+    const vest=of.id==='yelek', c=vest?sh2:'#315d8e';
+    for(const x of [lA,lB]){
+      P(x,26,dark(pants,.34));P(x+1,26,light(pants,.15));P(x+1,28,'#a76441');P(x+2,28,'#c38757');
+    }
+    for(let x=tx0;x<=tx1;x++){P(x,21,'#69452e');P(x,20,dark(c,.25));}
+    P(tx1-1,21,'#e7b765');
+    for(let x=tx0+1;x<tx1;x++)P(x,ty0,c);
+    P(9,ty0,'#ffedbe');P(10,ty0,'#f4cb86');
+    if(vest){
+      for(let x=tx0;x<9;x++)for(let y=ty0+1;y<20;y++)P(x,y,x===tx0?'#405336':'#7b914a');
+      pb.rect(tx0,17,4,3,'#4e6136');pb.rect(tx0,17,4,1,'#b49b59');P(tx0+2,18,'#ffdd92');
+      P(tx1,16,'#e0ad55');
+    }else{
+      P(tx0+1,16,'#579ad5');P(tx0+1,17,'#579ad5');
+      pb.rect(tx0,19,tx1-tx0+1,1,'#92c2dc');P(tx0,19,c);
+      P(11,ty0+2,'#fff6c7');
+    }
+  }
   if (look.scarf) { for (let x = 6; x <= 11; x++) P(x, ty0, look.scarf); P(6, ty0 + 1, look.scarf); P(5, ty0 + 2, dark(look.scarf, .2)); }
   /* kafa */
   const hy = oy - 1; // kafa üst ofseti
@@ -97,6 +125,11 @@ function personPB(look, pose) {
   P(12, 8 + hy, mix(SK, '#e86a6a', 0.35));
   if (look.beard) { const bc = look.beardColor || (HAIR_COLORS[look.hairColor] || HAIR_COLORS[0])[0]; for (let y = 9; y <= 12; y++) for (let x = 6; x <= 12; x++) { if (y === 12 && (x < 8 || x > 11)) continue; if (y === 9 && x < 9) continue; P(x, y + hy, (x + y) % 3 ? bc : dark(bc, 0.15)); } P(10, 9 + hy, dark(bc, 0.2)); }
   if (look.mustache) { const bc = (HAIR_COLORS[look.hairColor] || HAIR_COLORS[0])[0]; for (let x = 9; x <= 12; x++) P(x, 9 + hy, bc); }
+  if((of.id==='tisort'||of.id==='yelek')&&!look.beard&&!look.mustache){
+    P(7,8+hy,mix(SK,'#f36f58',.42));P(8,8+hy,mix(SK,'#f36f58',.35));
+    P(6,7+hy,light(SK,.28));P(8,11+hy,SD);P(9,11+hy,SD);
+    if(!sad&&pose!=='catch'){P(10,9+hy,SK);P(11,9+hy,SK);P(11,10+hy,'#864536');P(12,9+hy,'#954b3c');}
+  }
   /* saç + şapka */
   const tmp = new PB(CH_W, CH_H);
   drawHair(tmp, look, 0, hy, look.hat);
@@ -122,6 +155,10 @@ function personPB(look, pose) {
       for (let k = 0; k < 5; k++) { P(9 + (k > 2 ? sw : 0), ay + k, armC(k + 1)); P(10 + (k > 2 ? sw : 0), ay + k, dark(armC(k + 1), 0.1)); }
       P(9 + sw, ay + 5, SK); P(10 + sw, ay + 5, SD); hand = [10 + sw, ay + 5];
     }
+  }
+  if(of.id==='tisort'||of.id==='yelek'){
+    P(9,ay,light(sh,.24));P(10,ay+1,of.id==='tisort'?'#264e7a':dark(sh,.2));
+    if(pose==='reel1')P(12,ay+5,SD);
   }
   pb.outline(null, 0.6);
   pb._hand = hand;
@@ -187,6 +224,24 @@ function portraitPB(look) {
   if (hat === 'kasket') { pb.ellipse(20, 8, 11, 5, '#6a6258'); pb.rect(18, 10, 16, 2, '#4e4840'); }
   if (hat === 'flat') { pb.ellipse(20, 8, 11, 5, '#6a6258'); pb.rect(18, 10, 16, 2, '#4e4840'); }
   if (hat === 'bandana') { pb.ellipse(20, 9, 11, 5.5, '#c8423a', (x, y) => (x + y) % 4 === 0 ? '#f0e0d0' : '#c8423a'); pb.rect(5, 11, 5, 3, '#9a2e28'); }
+  if(hat==='klasik'){
+    pb.rect(10,7,20,3,'#77412e');pb.rect(10,7,20,1,'#ab5932');
+    pb.rect(6,10,28,1,'#9eab68');pb.line(9,3,13,8,'#f1ad4d');
+    pb.rect(8,3,3,2,'#ffdb72');pb.rect(13,7,3,3,'#edaf53');pb.set(14,8,'#ffe4a6');
+  }
+  if(hat==='bere'){
+    for(let x=8;x<32;x+=2)pb.rect(x,9,1,3,'#3d7094');
+    pb.rect(24,8,5,4,'#a85e34');pb.rect(25,9,3,2,'#eeb96a');
+  }
+  if(of.id==='tisort'||of.id==='yelek'){
+    const c=of.id==='tisort'?'#305c8f':of.shirt2;
+    pb.line(13,32,19,35,c);pb.line(19,35,26,32,c);pb.rect(18,35,5,1,c);
+    for(let x=5;x<35;x++)if(pb.has(x,38))pb.set(x,38,of.id==='tisort'?'#98cce3':'#a0945a');
+    for(const x of [12,26])pb.rect(x,21,3,2,mix(SK,'#ed7356',.36));
+    for(const x of [15,24]){pb.rect(x,17,3,4,E);pb.set(x,17,'#fff9d9');pb.set(x+1,20,'#744c3c');}
+    if(of.id==='yelek'){pb.rect(9,35,6,4,'#576a39');pb.rect(9,35,6,1,'#b3ac6a');pb.set(12,37,'#f7cc7b');}
+    else {pb.rect(26,35,4,1,'#eaf5e7');pb.set(27,34,'#eaf5e7');pb.set(27,36,'#eaf5e7');}
+  }
   pb.outline(null, 0.55);
   return pb;
 }
