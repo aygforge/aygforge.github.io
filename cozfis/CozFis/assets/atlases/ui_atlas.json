@@ -2,14 +2,238 @@
  "atlas": "ui_atlas",
  "image": "ui_atlas.png",
  "size": [
-  1024,
-  93
+  1020,
+  101
  ],
  "frames": {
+  "icon_rod_carbon": {
+   "file": "assets/ui/icon_rod_carbon.png",
+   "rect": [
+    0,
+    0,
+    40,
+    32
+   ],
+   "w": 40,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:rod_carbon"
+  },
+  "icon_rod_fiberglass": {
+   "file": "assets/ui/icon_rod_fiberglass.png",
+   "rect": [
+    41,
+    0,
+    40,
+    32
+   ],
+   "w": 40,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:rod_fiberglass"
+  },
+  "icon_rod_light": {
+   "file": "assets/ui/icon_rod_light.png",
+   "rect": [
+    82,
+    0,
+    40,
+    32
+   ],
+   "w": 40,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:rod_light"
+  },
+  "icon_rod_old_bamboo": {
+   "file": "assets/ui/icon_rod_old_bamboo.png",
+   "rect": [
+    123,
+    0,
+    40,
+    32
+   ],
+   "w": 40,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:rod_old_bamboo"
+  },
+  "icon_rod_professional": {
+   "file": "assets/ui/icon_rod_professional.png",
+   "rect": [
+    164,
+    0,
+    40,
+    32
+   ],
+   "w": 40,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:rod_professional"
+  },
+  "icon_decor_wf27_holiday_lantern": {
+   "file": "assets/ui/icon_decor_wf27_holiday_lantern.png",
+   "rect": [
+    205,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_wf27_holiday_lantern"
+  },
+  "icon_decor_wf27_ice_lantern_figurine": {
+   "file": "assets/ui/icon_decor_wf27_ice_lantern_figurine.png",
+   "rect": [
+    238,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_wf27_ice_lantern_figurine"
+  },
+  "icon_decor_wf27_snow_globe": {
+   "file": "assets/ui/icon_decor_wf27_snow_globe.png",
+   "rect": [
+    271,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_wf27_snow_globe"
+  },
+  "icon_decor_wf27_snowman": {
+   "file": "assets/ui/icon_decor_wf27_snowman.png",
+   "rect": [
+    304,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_wf27_snowman"
+  },
+  "icon_decor_wf27_wall_wreath": {
+   "file": "assets/ui/icon_decor_wf27_wall_wreath.png",
+   "rect": [
+    337,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_wf27_wall_wreath"
+  },
+  "icon_decor_wf27_winter_rug": {
+   "file": "assets/ui/icon_decor_wf27_winter_rug.png",
+   "rect": [
+    370,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_wf27_winter_rug"
+  },
+  "icon_decor_winter_2027_golden_gift_decoration": {
+   "file": "assets/ui/icon_decor_winter_2027_golden_gift_decoration.png",
+   "rect": [
+    403,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_winter_2027_golden_gift_decoration"
+  },
+  "icon_decor_winter_2027_tournament_trophy": {
+   "file": "assets/ui/icon_decor_winter_2027_tournament_trophy.png",
+   "rect": [
+    436,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_winter_2027_tournament_trophy"
+  },
+  "icon_decor_winter_2027_tree_memento": {
+   "file": "assets/ui/icon_decor_winter_2027_tree_memento.png",
+   "rect": [
+    469,
+    0,
+    32,
+    32
+   ],
+   "w": 32,
+   "h": 32,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:decor_winter_2027_tree_memento"
+  },
   "skin_btn": {
    "file": "assets/ui/skin_btn.png",
    "rect": [
-    0,
+    502,
     0,
     24,
     24
@@ -25,7 +249,7 @@
   "skin_btnB": {
    "file": "assets/ui/skin_btnB.png",
    "rect": [
-    25,
+    527,
     0,
     24,
     24
@@ -41,7 +265,7 @@
   "skin_btnG": {
    "file": "assets/ui/skin_btnG.png",
    "rect": [
-    50,
+    552,
     0,
     24,
     24
@@ -57,7 +281,7 @@
   "skin_btnP": {
    "file": "assets/ui/skin_btnP.png",
    "rect": [
-    75,
+    577,
     0,
     24,
     24
@@ -73,7 +297,7 @@
   "skin_btnR": {
    "file": "assets/ui/skin_btnR.png",
    "rect": [
-    100,
+    602,
     0,
     24,
     24
@@ -89,7 +313,7 @@
   "skin_dark": {
    "file": "assets/ui/skin_dark.png",
    "rect": [
-    125,
+    627,
     0,
     24,
     24
@@ -105,7 +329,7 @@
   "skin_paper": {
    "file": "assets/ui/skin_paper.png",
    "rect": [
-    150,
+    652,
     0,
     24,
     24
@@ -121,7 +345,7 @@
   "skin_slot": {
    "file": "assets/ui/skin_slot.png",
    "rect": [
-    175,
+    677,
     0,
     24,
     24
@@ -137,7 +361,7 @@
   "skin_wood": {
    "file": "assets/ui/skin_wood.png",
    "rect": [
-    200,
+    702,
     0,
     24,
     24
@@ -153,7 +377,7 @@
   "icon_al_bora_plate": {
    "file": "assets/ui/icon_al_bora_plate.png",
    "rect": [
-    225,
+    727,
     0,
     16,
     16
@@ -169,7 +393,7 @@
   "icon_al_efe_photo": {
    "file": "assets/ui/icon_al_efe_photo.png",
    "rect": [
-    242,
+    744,
     0,
     16,
     16
@@ -185,7 +409,7 @@
   "icon_al_elif_drawings": {
    "file": "assets/ui/icon_al_elif_drawings.png",
    "rect": [
-    259,
+    761,
     0,
     16,
     16
@@ -201,7 +425,7 @@
   "icon_al_kerem_exhibit": {
    "file": "assets/ui/icon_al_kerem_exhibit.png",
    "rect": [
-    276,
+    778,
     0,
     16,
     16
@@ -217,7 +441,7 @@
   "icon_al_mert_trip": {
    "file": "assets/ui/icon_al_mert_trip.png",
    "rect": [
-    293,
+    795,
     0,
     16,
     16
@@ -233,7 +457,7 @@
   "icon_album": {
    "file": "assets/ui/icon_album.png",
    "rect": [
-    310,
+    812,
     0,
     16,
     16
@@ -249,7 +473,7 @@
   "icon_anchor": {
    "file": "assets/ui/icon_anchor.png",
    "rect": [
-    327,
+    829,
     0,
     16,
     16
@@ -265,7 +489,7 @@
   "icon_aquarium": {
    "file": "assets/ui/icon_aquarium.png",
    "rect": [
-    344,
+    846,
     0,
     16,
     16
@@ -281,7 +505,7 @@
   "icon_auto1": {
    "file": "assets/ui/icon_auto1.png",
    "rect": [
-    361,
+    863,
     0,
     16,
     16
@@ -297,7 +521,7 @@
   "icon_auto2": {
    "file": "assets/ui/icon_auto2.png",
    "rect": [
-    378,
+    880,
     0,
     16,
     16
@@ -313,7 +537,7 @@
   "icon_auto3": {
    "file": "assets/ui/icon_auto3.png",
    "rect": [
-    395,
+    897,
     0,
     16,
     16
@@ -329,7 +553,7 @@
   "icon_auto_reel": {
    "file": "assets/ui/icon_auto_reel.png",
    "rect": [
-    412,
+    914,
     0,
     16,
     16
@@ -345,7 +569,7 @@
   "icon_autumn": {
    "file": "assets/ui/icon_autumn.png",
    "rect": [
-    429,
+    931,
     0,
     16,
     16
@@ -361,7 +585,7 @@
   "icon_badge_b": {
    "file": "assets/ui/icon_badge_b.png",
    "rect": [
-    446,
+    948,
     0,
     16,
     16
@@ -377,7 +601,7 @@
   "icon_badge_g": {
    "file": "assets/ui/icon_badge_g.png",
    "rect": [
-    463,
+    965,
     0,
     16,
     16
@@ -393,7 +617,7 @@
   "icon_badge_s": {
    "file": "assets/ui/icon_badge_s.png",
    "rect": [
-    480,
+    982,
     0,
     16,
     16
@@ -409,7 +633,7 @@
   "icon_bag": {
    "file": "assets/ui/icon_bag.png",
    "rect": [
-    497,
+    999,
     0,
     16,
     16
@@ -425,8 +649,8 @@
   "icon_bagUp": {
    "file": "assets/ui/icon_bagUp.png",
    "rect": [
-    514,
     0,
+    33,
     16,
     16
    ],
@@ -441,8 +665,8 @@
   "icon_bait_basic": {
    "file": "assets/ui/icon_bait_basic.png",
    "rect": [
-    531,
-    0,
+    17,
+    33,
     16,
     16
    ],
@@ -457,8 +681,8 @@
   "icon_bait_deep": {
    "file": "assets/ui/icon_bait_deep.png",
    "rect": [
-    548,
-    0,
+    34,
+    33,
     16,
     16
    ],
@@ -473,8 +697,8 @@
   "icon_bait_fish": {
    "file": "assets/ui/icon_bait_fish.png",
    "rect": [
-    565,
-    0,
+    51,
+    33,
     16,
     16
    ],
@@ -489,8 +713,8 @@
   "icon_bait_lure": {
    "file": "assets/ui/icon_bait_lure.png",
    "rect": [
-    582,
-    0,
+    68,
+    33,
     16,
     16
    ],
@@ -505,8 +729,8 @@
   "icon_bait_shrimp": {
    "file": "assets/ui/icon_bait_shrimp.png",
    "rect": [
-    599,
-    0,
+    85,
+    33,
     16,
     16
    ],
@@ -521,8 +745,8 @@
   "icon_bait_worm": {
    "file": "assets/ui/icon_bait_worm.png",
    "rect": [
-    616,
-    0,
+    102,
+    33,
     16,
     16
    ],
@@ -537,8 +761,8 @@
   "icon_bakery": {
    "file": "assets/ui/icon_bakery.png",
    "rect": [
-    633,
-    0,
+    119,
+    33,
     16,
     16
    ],
@@ -553,8 +777,8 @@
   "icon_bc_akinti": {
    "file": "assets/ui/icon_bc_akinti.png",
    "rect": [
-    650,
-    0,
+    136,
+    33,
     16,
     16
    ],
@@ -569,8 +793,8 @@
   "icon_bc_coral": {
    "file": "assets/ui/icon_bc_coral.png",
    "rect": [
-    667,
-    0,
+    153,
+    33,
     16,
     16
    ],
@@ -585,8 +809,8 @@
   "icon_bc_navy": {
    "file": "assets/ui/icon_bc_navy.png",
    "rect": [
-    684,
-    0,
+    170,
+    33,
     16,
     16
    ],
@@ -601,8 +825,8 @@
   "icon_bc_sand": {
    "file": "assets/ui/icon_bc_sand.png",
    "rect": [
-    701,
-    0,
+    187,
+    33,
     16,
     16
    ],
@@ -617,8 +841,8 @@
   "icon_bc_sea_green": {
    "file": "assets/ui/icon_bc_sea_green.png",
    "rect": [
-    718,
-    0,
+    204,
+    33,
     16,
     16
    ],
@@ -630,11 +854,43 @@
    ],
    "key": "icon:bc_sea_green"
   },
+  "icon_bc_wf27_aurora_boat_paint": {
+   "file": "assets/ui/icon_bc_wf27_aurora_boat_paint.png",
+   "rect": [
+    221,
+    33,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:bc_wf27_aurora_boat_paint"
+  },
+  "icon_bc_wf27_holiday_boat": {
+   "file": "assets/ui/icon_bc_wf27_holiday_boat.png",
+   "rect": [
+    238,
+    33,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:bc_wf27_holiday_boat"
+  },
   "icon_binoc": {
    "file": "assets/ui/icon_binoc.png",
    "rect": [
-    735,
-    0,
+    255,
+    33,
     16,
     16
    ],
@@ -649,8 +905,8 @@
   "icon_boat": {
    "file": "assets/ui/icon_boat.png",
    "rect": [
-    752,
-    0,
+    272,
+    33,
     16,
     16
    ],
@@ -665,8 +921,8 @@
   "icon_book": {
    "file": "assets/ui/icon_book.png",
    "rect": [
-    769,
-    0,
+    289,
+    33,
     16,
     16
    ],
@@ -681,8 +937,8 @@
   "icon_boutique": {
    "file": "assets/ui/icon_boutique.png",
    "rect": [
-    786,
-    0,
+    306,
+    33,
     16,
     16
    ],
@@ -697,8 +953,8 @@
   "icon_camera": {
    "file": "assets/ui/icon_camera.png",
    "rect": [
-    803,
-    0,
+    323,
+    33,
     16,
     16
    ],
@@ -713,8 +969,8 @@
   "icon_cast": {
    "file": "assets/ui/icon_cast.png",
    "rect": [
-    820,
-    0,
+    340,
+    33,
     16,
     16
    ],
@@ -729,8 +985,8 @@
   "icon_charm_sinarit": {
    "file": "assets/ui/icon_charm_sinarit.png",
    "rect": [
-    837,
-    0,
+    357,
+    33,
     16,
     16
    ],
@@ -745,8 +1001,8 @@
   "icon_chart": {
    "file": "assets/ui/icon_chart.png",
    "rect": [
-    854,
-    0,
+    374,
+    33,
     16,
     16
    ],
@@ -761,8 +1017,8 @@
   "icon_check": {
    "file": "assets/ui/icon_check.png",
    "rect": [
-    871,
-    0,
+    391,
+    33,
     16,
     16
    ],
@@ -777,8 +1033,8 @@
   "icon_chest": {
    "file": "assets/ui/icon_chest.png",
    "rect": [
-    888,
-    0,
+    408,
+    33,
     16,
     16
    ],
@@ -793,8 +1049,8 @@
   "icon_chestUp": {
    "file": "assets/ui/icon_chestUp.png",
    "rect": [
-    905,
-    0,
+    425,
+    33,
     16,
     16
    ],
@@ -809,8 +1065,8 @@
   "icon_cloudy": {
    "file": "assets/ui/icon_cloudy.png",
    "rect": [
-    922,
-    0,
+    442,
+    33,
     16,
     16
    ],
@@ -825,8 +1081,8 @@
   "icon_coin": {
    "file": "assets/ui/icon_coin.png",
    "rect": [
-    939,
-    0,
+    459,
+    33,
     16,
     16
    ],
@@ -841,8 +1097,8 @@
   "icon_crate": {
    "file": "assets/ui/icon_crate.png",
    "rect": [
-    956,
-    0,
+    476,
+    33,
     16,
     16
    ],
@@ -857,8 +1113,8 @@
   "icon_cross": {
    "file": "assets/ui/icon_cross.png",
    "rect": [
-    973,
-    0,
+    493,
+    33,
     16,
     16
    ],
@@ -873,8 +1129,8 @@
   "icon_cup_1": {
    "file": "assets/ui/icon_cup_1.png",
    "rect": [
-    990,
-    0,
+    510,
+    33,
     16,
     16
    ],
@@ -889,8 +1145,8 @@
   "icon_cup_2": {
    "file": "assets/ui/icon_cup_2.png",
    "rect": [
-    1007,
-    0,
+    527,
+    33,
     16,
     16
    ],
@@ -905,8 +1161,8 @@
   "icon_cup_3": {
    "file": "assets/ui/icon_cup_3.png",
    "rect": [
-    0,
-    25,
+    544,
+    33,
     16,
     16
    ],
@@ -921,8 +1177,8 @@
   "icon_cust_bahar": {
    "file": "assets/ui/icon_cust_bahar.png",
    "rect": [
-    17,
-    25,
+    561,
+    33,
     16,
     16
    ],
@@ -937,8 +1193,8 @@
   "icon_cust_cooperative": {
    "file": "assets/ui/icon_cust_cooperative.png",
    "rect": [
-    34,
-    25,
+    578,
+    33,
     16,
     16
    ],
@@ -953,8 +1209,8 @@
   "icon_cust_island_cuisine": {
    "file": "assets/ui/icon_cust_island_cuisine.png",
    "rect": [
-    51,
-    25,
+    595,
+    33,
     16,
     16
    ],
@@ -969,8 +1225,8 @@
   "icon_cust_nihat": {
    "file": "assets/ui/icon_cust_nihat.png",
    "rect": [
-    68,
-    25,
+    612,
+    33,
     16,
     16
    ],
@@ -985,8 +1241,8 @@
   "icon_cust_north_fishery": {
    "file": "assets/ui/icon_cust_north_fishery.png",
    "rect": [
-    85,
-    25,
+    629,
+    33,
     16,
     16
    ],
@@ -1001,8 +1257,8 @@
   "icon_cust_seafood_restaurant": {
    "file": "assets/ui/icon_cust_seafood_restaurant.png",
    "rect": [
-    102,
-    25,
+    646,
+    33,
     16,
     16
    ],
@@ -1017,8 +1273,8 @@
   "icon_cust_sunset_hotel": {
    "file": "assets/ui/icon_cust_sunset_hotel.png",
    "rect": [
-    119,
-    25,
+    663,
+    33,
     16,
     16
    ],
@@ -1033,8 +1289,8 @@
   "icon_decor": {
    "file": "assets/ui/icon_decor.png",
    "rect": [
-    136,
-    25,
+    680,
+    33,
     16,
     16
    ],
@@ -1049,8 +1305,8 @@
   "icon_decor_ahsap_saat": {
    "file": "assets/ui/icon_decor_ahsap_saat.png",
    "rect": [
-    153,
-    25,
+    697,
+    33,
     16,
     16
    ],
@@ -1065,8 +1321,8 @@
   "icon_decor_altin_olta": {
    "file": "assets/ui/icon_decor_altin_olta.png",
    "rect": [
-    170,
-    25,
+    714,
+    33,
     16,
     16
    ],
@@ -1081,8 +1337,8 @@
   "icon_decor_balik_posteri": {
    "file": "assets/ui/icon_decor_balik_posteri.png",
    "rect": [
-    187,
-    25,
+    731,
+    33,
     16,
     16
    ],
@@ -1097,8 +1353,8 @@
   "icon_decor_bora_levha": {
    "file": "assets/ui/icon_decor_bora_levha.png",
    "rect": [
-    204,
-    25,
+    748,
+    33,
     16,
     16
    ],
@@ -1113,8 +1369,8 @@
   "icon_decor_cay_seti": {
    "file": "assets/ui/icon_decor_cay_seti.png",
    "rect": [
-    221,
-    25,
+    765,
+    33,
     16,
     16
    ],
@@ -1129,8 +1385,8 @@
   "icon_decor_cerceve_balik": {
    "file": "assets/ui/icon_decor_cerceve_balik.png",
    "rect": [
-    238,
-    25,
+    782,
+    33,
     16,
     16
    ],
@@ -1145,8 +1401,8 @@
   "icon_decor_cicek": {
    "file": "assets/ui/icon_decor_cicek.png",
    "rect": [
-    255,
-    25,
+    799,
+    33,
     16,
     16
    ],
@@ -1161,8 +1417,8 @@
   "icon_decor_deniz_sergisi": {
    "file": "assets/ui/icon_decor_deniz_sergisi.png",
    "rect": [
-    272,
-    25,
+    816,
+    33,
     16,
     16
    ],
@@ -1177,8 +1433,8 @@
   "icon_decor_dumen": {
    "file": "assets/ui/icon_decor_dumen.png",
    "rect": [
-    289,
-    25,
+    833,
+    33,
     16,
     16
    ],
@@ -1193,8 +1449,8 @@
   "icon_decor_efe_foto": {
    "file": "assets/ui/icon_decor_efe_foto.png",
    "rect": [
-    306,
-    25,
+    850,
+    33,
     16,
     16
    ],
@@ -1209,8 +1465,8 @@
   "icon_decor_elif_pano": {
    "file": "assets/ui/icon_decor_elif_pano.png",
    "rect": [
-    323,
-    25,
+    867,
+    33,
     16,
     16
    ],
@@ -1225,8 +1481,8 @@
   "icon_decor_fener_maket": {
    "file": "assets/ui/icon_decor_fener_maket.png",
    "rect": [
-    340,
-    25,
+    884,
+    33,
     16,
     16
    ],
@@ -1241,8 +1497,8 @@
   "icon_decor_gaz_lambasi": {
    "file": "assets/ui/icon_decor_gaz_lambasi.png",
    "rect": [
-    357,
-    25,
+    901,
+    33,
     16,
     16
    ],
@@ -1257,8 +1513,8 @@
   "icon_decor_gemi_maketi": {
    "file": "assets/ui/icon_decor_gemi_maketi.png",
    "rect": [
-    374,
-    25,
+    918,
+    33,
     16,
     16
    ],
@@ -1273,8 +1529,8 @@
   "icon_decor_harita_pano": {
    "file": "assets/ui/icon_decor_harita_pano.png",
    "rect": [
-    391,
-    25,
+    935,
+    33,
     16,
     16
    ],
@@ -1289,8 +1545,8 @@
   "icon_decor_kabuk_sergisi": {
    "file": "assets/ui/icon_decor_kabuk_sergisi.png",
    "rect": [
-    408,
-    25,
+    952,
+    33,
     16,
     16
    ],
@@ -1305,8 +1561,8 @@
   "icon_decor_kabuklar": {
    "file": "assets/ui/icon_decor_kabuklar.png",
    "rect": [
-    425,
-    25,
+    969,
+    33,
     16,
     16
    ],
@@ -1321,8 +1577,8 @@
   "icon_decor_kartpostal": {
    "file": "assets/ui/icon_decor_kartpostal.png",
    "rect": [
-    442,
-    25,
+    986,
+    33,
     16,
     16
    ],
@@ -1337,8 +1593,8 @@
   "icon_decor_kitaplar": {
    "file": "assets/ui/icon_decor_kitaplar.png",
    "rect": [
-    459,
-    25,
+    1003,
+    33,
     16,
     16
    ],
@@ -1353,8 +1609,8 @@
   "icon_decor_mercan_parca": {
    "file": "assets/ui/icon_decor_mercan_parca.png",
    "rect": [
-    476,
-    25,
+    0,
+    50,
     16,
     16
    ],
@@ -1369,8 +1625,8 @@
   "icon_decor_poster_derin_mavi": {
    "file": "assets/ui/icon_decor_poster_derin_mavi.png",
    "rect": [
-    493,
-    25,
+    17,
+    50,
     16,
     16
    ],
@@ -1385,8 +1641,8 @@
   "icon_decor_poster_gunes_adalari": {
    "file": "assets/ui/icon_decor_poster_gunes_adalari.png",
    "rect": [
-    510,
-    25,
+    34,
+    50,
     16,
     16
    ],
@@ -1401,8 +1657,8 @@
   "icon_decor_poster_kayalik_adalar": {
    "file": "assets/ui/icon_decor_poster_kayalik_adalar.png",
    "rect": [
-    527,
-    25,
+    51,
+    50,
     16,
     16
    ],
@@ -1417,8 +1673,8 @@
   "icon_decor_poster_sakin_liman": {
    "file": "assets/ui/icon_decor_poster_sakin_liman.png",
    "rect": [
-    544,
-    25,
+    68,
+    50,
     16,
     16
    ],
@@ -1433,8 +1689,8 @@
   "icon_decor_poster_serin_akintilar": {
    "file": "assets/ui/icon_decor_poster_serin_akintilar.png",
    "rect": [
-    561,
-    25,
+    85,
+    50,
     16,
     16
    ],
@@ -1449,8 +1705,8 @@
   "icon_decor_poster_shore": {
    "file": "assets/ui/icon_decor_poster_shore.png",
    "rect": [
-    578,
-    25,
+    102,
+    50,
     16,
     16
    ],
@@ -1465,8 +1721,8 @@
   "icon_decor_poster_sisli_kuzey": {
    "file": "assets/ui/icon_decor_poster_sisli_kuzey.png",
    "rect": [
-    595,
-    25,
+    119,
+    50,
     16,
     16
    ],
@@ -1481,8 +1737,8 @@
   "icon_decor_poster_wild": {
    "file": "assets/ui/icon_decor_poster_wild.png",
    "rect": [
-    612,
-    25,
+    136,
+    50,
     16,
     16
    ],
@@ -1497,8 +1753,8 @@
   "icon_decor_poster_yesil_koy": {
    "file": "assets/ui/icon_decor_poster_yesil_koy.png",
    "rect": [
-    629,
-    25,
+    153,
+    50,
     16,
     16
    ],
@@ -1513,8 +1769,8 @@
   "icon_decor_pusula": {
    "file": "assets/ui/icon_decor_pusula.png",
    "rect": [
-    646,
-    25,
+    170,
+    50,
     16,
     16
    ],
@@ -1529,8 +1785,8 @@
   "icon_decor_rekor_pano": {
    "file": "assets/ui/icon_decor_rekor_pano.png",
    "rect": [
-    663,
-    25,
+    187,
+    50,
     16,
     16
    ],
@@ -1545,8 +1801,8 @@
   "icon_decor_ruzgar_cani": {
    "file": "assets/ui/icon_decor_ruzgar_cani.png",
    "rect": [
-    680,
-    25,
+    204,
+    50,
     16,
     16
    ],
@@ -1561,8 +1817,8 @@
   "icon_decor_saksi": {
    "file": "assets/ui/icon_decor_saksi.png",
    "rect": [
-    697,
-    25,
+    221,
+    50,
     16,
     16
    ],
@@ -1577,8 +1833,8 @@
   "icon_decor_sampiyon_flama": {
    "file": "assets/ui/icon_decor_sampiyon_flama.png",
    "rect": [
-    714,
-    25,
+    238,
+    50,
     16,
     16
    ],
@@ -1593,8 +1849,8 @@
   "icon_decor_sise_gemi": {
    "file": "assets/ui/icon_decor_sise_gemi.png",
    "rect": [
-    731,
-    25,
+    255,
+    50,
     16,
     16
    ],
@@ -1609,8 +1865,8 @@
   "icon_decor_tablo_deniz": {
    "file": "assets/ui/icon_decor_tablo_deniz.png",
    "rect": [
-    748,
-    25,
+    272,
+    50,
     16,
     16
    ],
@@ -1625,8 +1881,8 @@
   "icon_decor_takvim": {
    "file": "assets/ui/icon_decor_takvim.png",
    "rect": [
-    765,
-    25,
+    289,
+    50,
     16,
     16
    ],
@@ -1641,8 +1897,8 @@
   "icon_decor_tr_halibut": {
    "file": "assets/ui/icon_decor_tr_halibut.png",
    "rect": [
-    782,
-    25,
+    306,
+    50,
     16,
     16
    ],
@@ -1657,8 +1913,8 @@
   "icon_decor_tr_yelken": {
    "file": "assets/ui/icon_decor_tr_yelken.png",
    "rect": [
-    799,
-    25,
+    323,
+    50,
     16,
     16
    ],
@@ -1673,8 +1929,8 @@
   "icon_decor_tr_zargana": {
    "file": "assets/ui/icon_decor_tr_zargana.png",
    "rect": [
-    816,
-    25,
+    340,
+    50,
     16,
     16
    ],
@@ -1689,8 +1945,8 @@
   "icon_deep_sea_gear": {
    "file": "assets/ui/icon_deep_sea_gear.png",
    "rect": [
-    833,
-    25,
+    357,
+    50,
     16,
     16
    ],
@@ -1705,8 +1961,8 @@
   "icon_dp_day": {
    "file": "assets/ui/icon_dp_day.png",
    "rect": [
-    850,
-    25,
+    374,
+    50,
     16,
     16
    ],
@@ -1721,8 +1977,8 @@
   "icon_dp_evening": {
    "file": "assets/ui/icon_dp_evening.png",
    "rect": [
-    867,
-    25,
+    391,
+    50,
     16,
     16
    ],
@@ -1737,8 +1993,8 @@
   "icon_dp_morning": {
    "file": "assets/ui/icon_dp_morning.png",
    "rect": [
-    884,
-    25,
+    408,
+    50,
     16,
     16
    ],
@@ -1753,8 +2009,8 @@
   "icon_energy": {
    "file": "assets/ui/icon_energy.png",
    "rect": [
-    901,
-    25,
+    425,
+    50,
     16,
     16
    ],
@@ -1769,8 +2025,8 @@
   "icon_ev_bait_discount": {
    "file": "assets/ui/icon_ev_bait_discount.png",
    "rect": [
-    918,
-    25,
+    442,
+    50,
     16,
     16
    ],
@@ -1785,8 +2041,8 @@
   "icon_ev_bay_activity": {
    "file": "assets/ui/icon_ev_bay_activity.png",
    "rect": [
-    935,
-    25,
+    459,
+    50,
     16,
     16
    ],
@@ -1801,8 +2057,8 @@
   "icon_ev_calm_north": {
    "file": "assets/ui/icon_ev_calm_north.png",
    "rect": [
-    952,
-    25,
+    476,
+    50,
     16,
     16
    ],
@@ -1817,8 +2073,8 @@
   "icon_ev_currents_day": {
    "file": "assets/ui/icon_ev_currents_day.png",
    "rect": [
-    969,
-    25,
+    493,
+    50,
     16,
     16
    ],
@@ -1833,8 +2089,8 @@
   "icon_ev_harbor_market": {
    "file": "assets/ui/icon_ev_harbor_market.png",
    "rect": [
-    986,
-    25,
+    510,
+    50,
     16,
     16
    ],
@@ -1849,8 +2105,8 @@
   "icon_ev_open_sea_current": {
    "file": "assets/ui/icon_ev_open_sea_current.png",
    "rect": [
-    1003,
-    25,
+    527,
+    50,
     16,
     16
    ],
@@ -1865,8 +2121,8 @@
   "icon_ev_rocky_bounty": {
    "file": "assets/ui/icon_ev_rocky_bounty.png",
    "rect": [
-    0,
-    42,
+    544,
+    50,
     16,
     16
    ],
@@ -1881,8 +2137,8 @@
   "icon_ev_sardine_school": {
    "file": "assets/ui/icon_ev_sardine_school.png",
    "rect": [
-    17,
-    42,
+    561,
+    50,
     16,
     16
    ],
@@ -1897,8 +2153,8 @@
   "icon_ev_special_restaurant": {
    "file": "assets/ui/icon_ev_special_restaurant.png",
    "rect": [
-    34,
-    42,
+    578,
+    50,
     16,
     16
    ],
@@ -1913,8 +2169,8 @@
   "icon_ev_tropical_activity": {
    "file": "assets/ui/icon_ev_tropical_activity.png",
    "rect": [
-    51,
-    42,
+    595,
+    50,
     16,
     16
    ],
@@ -1929,8 +2185,8 @@
   "icon_event": {
    "file": "assets/ui/icon_event.png",
    "rect": [
-    68,
-    42,
+    612,
+    50,
     16,
     16
    ],
@@ -1945,8 +2201,8 @@
   "icon_exit": {
    "file": "assets/ui/icon_exit.png",
    "rect": [
-    85,
-    42,
+    629,
+    50,
     16,
     16
    ],
@@ -1961,8 +2217,8 @@
   "icon_festival": {
    "file": "assets/ui/icon_festival.png",
    "rect": [
-    102,
-    42,
+    646,
+    50,
     16,
     16
    ],
@@ -1977,8 +2233,8 @@
   "icon_finance": {
    "file": "assets/ui/icon_finance.png",
    "rect": [
-    119,
-    42,
+    663,
+    50,
     16,
     16
    ],
@@ -1993,8 +2249,8 @@
   "icon_fishI": {
    "file": "assets/ui/icon_fishI.png",
    "rect": [
-    136,
-    42,
+    680,
+    50,
     16,
     16
    ],
@@ -2009,8 +2265,8 @@
   "icon_fleet": {
    "file": "assets/ui/icon_fleet.png",
    "rect": [
-    153,
-    42,
+    697,
+    50,
     16,
     16
    ],
@@ -2025,8 +2281,8 @@
   "icon_fleet_back": {
    "file": "assets/ui/icon_fleet_back.png",
    "rect": [
-    170,
-    42,
+    714,
+    50,
     16,
     16
    ],
@@ -2041,8 +2297,8 @@
   "icon_fleet_idle": {
    "file": "assets/ui/icon_fleet_idle.png",
    "rect": [
-    187,
-    42,
+    731,
+    50,
     16,
     16
    ],
@@ -2057,8 +2313,8 @@
   "icon_fleet_out": {
    "file": "assets/ui/icon_fleet_out.png",
    "rect": [
-    204,
-    42,
+    748,
+    50,
     16,
     16
    ],
@@ -2073,8 +2329,8 @@
   "icon_fog": {
    "file": "assets/ui/icon_fog.png",
    "rect": [
-    221,
-    42,
+    765,
+    50,
     16,
     16
    ],
@@ -2089,8 +2345,8 @@
   "icon_fullscreen": {
    "file": "assets/ui/icon_fullscreen.png",
    "rect": [
-    238,
-    42,
+    782,
+    50,
     16,
     16
    ],
@@ -2105,8 +2361,8 @@
   "icon_gear": {
    "file": "assets/ui/icon_gear.png",
    "rect": [
-    255,
-    42,
+    799,
+    50,
     16,
     16
    ],
@@ -2121,8 +2377,8 @@
   "icon_gearset": {
    "file": "assets/ui/icon_gearset.png",
    "rect": [
-    272,
-    42,
+    816,
+    50,
     16,
     16
    ],
@@ -2137,8 +2393,8 @@
   "icon_guest": {
    "file": "assets/ui/icon_guest.png",
    "rect": [
-    289,
-    42,
+    833,
+    50,
     16,
     16
    ],
@@ -2153,8 +2409,8 @@
   "icon_guild": {
    "file": "assets/ui/icon_guild.png",
    "rect": [
-    306,
-    42,
+    850,
+    50,
     16,
     16
    ],
@@ -2169,8 +2425,8 @@
   "icon_help": {
    "file": "assets/ui/icon_help.png",
    "rect": [
-    323,
-    42,
+    867,
+    50,
     16,
     16
    ],
@@ -2185,8 +2441,8 @@
   "icon_home": {
    "file": "assets/ui/icon_home.png",
    "rect": [
-    340,
-    42,
+    884,
+    50,
     16,
     16
    ],
@@ -2201,8 +2457,8 @@
   "icon_homegoods": {
    "file": "assets/ui/icon_homegoods.png",
    "rect": [
-    357,
-    42,
+    901,
+    50,
     16,
     16
    ],
@@ -2217,8 +2473,8 @@
   "icon_hook_pro": {
    "file": "assets/ui/icon_hook_pro.png",
    "rect": [
-    374,
-    42,
+    918,
+    50,
     16,
     16
    ],
@@ -2233,8 +2489,8 @@
   "icon_hook_reinforced": {
    "file": "assets/ui/icon_hook_reinforced.png",
    "rect": [
-    391,
-    42,
+    935,
+    50,
     16,
     16
    ],
@@ -2249,8 +2505,8 @@
   "icon_hook_sharp": {
    "file": "assets/ui/icon_hook_sharp.png",
    "rect": [
-    408,
-    42,
+    952,
+    50,
     16,
     16
    ],
@@ -2265,8 +2521,8 @@
   "icon_hook_standard": {
    "file": "assets/ui/icon_hook_standard.png",
    "rect": [
-    425,
-    42,
+    969,
+    50,
     16,
     16
    ],
@@ -2281,8 +2537,8 @@
   "icon_inspect": {
    "file": "assets/ui/icon_inspect.png",
    "rect": [
-    442,
-    42,
+    986,
+    50,
     16,
     16
    ],
@@ -2297,8 +2553,8 @@
   "icon_jobs": {
    "file": "assets/ui/icon_jobs.png",
    "rect": [
-    459,
-    42,
+    1003,
+    50,
     16,
     16
    ],
@@ -2313,8 +2569,8 @@
   "icon_journal": {
    "file": "assets/ui/icon_journal.png",
    "rect": [
-    476,
-    42,
+    0,
+    67,
     16,
     16
    ],
@@ -2329,8 +2585,8 @@
   "icon_left": {
    "file": "assets/ui/icon_left.png",
    "rect": [
-    493,
-    42,
+    17,
+    67,
     16,
     16
    ],
@@ -2345,8 +2601,8 @@
   "icon_line_braided": {
    "file": "assets/ui/icon_line_braided.png",
    "rect": [
-    510,
-    42,
+    34,
+    67,
     16,
     16
    ],
@@ -2361,8 +2617,8 @@
   "icon_line_durable": {
    "file": "assets/ui/icon_line_durable.png",
    "rect": [
-    527,
-    42,
+    51,
+    67,
     16,
     16
    ],
@@ -2377,8 +2633,8 @@
   "icon_line_marine": {
    "file": "assets/ui/icon_line_marine.png",
    "rect": [
-    544,
-    42,
+    68,
+    67,
     16,
     16
    ],
@@ -2393,8 +2649,8 @@
   "icon_line_pro": {
    "file": "assets/ui/icon_line_pro.png",
    "rect": [
-    561,
-    42,
+    85,
+    67,
     16,
     16
    ],
@@ -2409,8 +2665,8 @@
   "icon_line_thin": {
    "file": "assets/ui/icon_line_thin.png",
    "rect": [
-    578,
-    42,
+    102,
+    67,
     16,
     16
    ],
@@ -2425,8 +2681,8 @@
   "icon_lock": {
    "file": "assets/ui/icon_lock.png",
    "rect": [
-    595,
-    42,
+    119,
+    67,
     16,
     16
    ],
@@ -2441,8 +2697,8 @@
   "icon_m_bottom": {
    "file": "assets/ui/icon_m_bottom.png",
    "rect": [
-    612,
-    42,
+    136,
+    67,
     16,
     16
    ],
@@ -2457,8 +2713,8 @@
   "icon_m_float": {
    "file": "assets/ui/icon_m_float.png",
    "rect": [
-    629,
-    42,
+    153,
+    67,
     16,
     16
    ],
@@ -2473,8 +2729,8 @@
   "icon_m_spin": {
    "file": "assets/ui/icon_m_spin.png",
    "rect": [
-    646,
-    42,
+    170,
+    67,
     16,
     16
    ],
@@ -2489,8 +2745,8 @@
   "icon_map": {
    "file": "assets/ui/icon_map.png",
    "rect": [
-    663,
-    42,
+    187,
+    67,
     16,
     16
    ],
@@ -2505,8 +2761,8 @@
   "icon_market": {
    "file": "assets/ui/icon_market.png",
    "rect": [
-    680,
-    42,
+    204,
+    67,
     16,
     16
    ],
@@ -2521,8 +2777,8 @@
   "icon_menu": {
    "file": "assets/ui/icon_menu.png",
    "rect": [
-    697,
-    42,
+    221,
+    67,
     16,
     16
    ],
@@ -2537,8 +2793,8 @@
   "icon_nameplate": {
    "file": "assets/ui/icon_nameplate.png",
    "rect": [
-    714,
-    42,
+    238,
+    67,
     16,
     16
    ],
@@ -2553,8 +2809,8 @@
   "icon_op_big": {
    "file": "assets/ui/icon_op_big.png",
    "rect": [
-    731,
-    42,
+    255,
+    67,
     16,
     16
    ],
@@ -2569,8 +2825,8 @@
   "icon_op_bottom": {
    "file": "assets/ui/icon_op_bottom.png",
    "rect": [
-    748,
-    42,
+    272,
+    67,
     16,
     16
    ],
@@ -2585,8 +2841,8 @@
   "icon_op_predator": {
    "file": "assets/ui/icon_op_predator.png",
    "rect": [
-    765,
-    42,
+    289,
+    67,
     16,
     16
    ],
@@ -2601,8 +2857,8 @@
   "icon_op_school": {
    "file": "assets/ui/icon_op_school.png",
    "rect": [
-    782,
-    42,
+    306,
+    67,
     16,
     16
    ],
@@ -2617,8 +2873,8 @@
   "icon_order": {
    "file": "assets/ui/icon_order.png",
    "rect": [
-    799,
-    42,
+    323,
+    67,
     16,
     16
    ],
@@ -2633,8 +2889,8 @@
   "icon_orn_derin_mavi": {
    "file": "assets/ui/icon_orn_derin_mavi.png",
    "rect": [
-    816,
-    42,
+    340,
+    67,
     16,
     16
    ],
@@ -2649,8 +2905,8 @@
   "icon_orn_gunes_adalari": {
    "file": "assets/ui/icon_orn_gunes_adalari.png",
    "rect": [
-    833,
-    42,
+    357,
+    67,
     16,
     16
    ],
@@ -2665,8 +2921,8 @@
   "icon_orn_kayalik_adalar": {
    "file": "assets/ui/icon_orn_kayalik_adalar.png",
    "rect": [
-    850,
-    42,
+    374,
+    67,
     16,
     16
    ],
@@ -2681,8 +2937,8 @@
   "icon_orn_sakin_liman": {
    "file": "assets/ui/icon_orn_sakin_liman.png",
    "rect": [
-    867,
-    42,
+    391,
+    67,
     16,
     16
    ],
@@ -2697,8 +2953,8 @@
   "icon_orn_serin_akintilar": {
    "file": "assets/ui/icon_orn_serin_akintilar.png",
    "rect": [
-    884,
-    42,
+    408,
+    67,
     16,
     16
    ],
@@ -2713,8 +2969,8 @@
   "icon_orn_sisli_kuzey": {
    "file": "assets/ui/icon_orn_sisli_kuzey.png",
    "rect": [
-    901,
-    42,
+    425,
+    67,
     16,
     16
    ],
@@ -2729,8 +2985,8 @@
   "icon_orn_tr_barrakuda": {
    "file": "assets/ui/icon_orn_tr_barrakuda.png",
    "rect": [
-    918,
-    42,
+    442,
+    67,
     16,
     16
    ],
@@ -2745,8 +3001,8 @@
   "icon_orn_tr_levrek": {
    "file": "assets/ui/icon_orn_tr_levrek.png",
    "rect": [
-    935,
-    42,
+    459,
+    67,
     16,
     16
    ],
@@ -2761,8 +3017,8 @@
   "icon_orn_yesil_koy": {
    "file": "assets/ui/icon_orn_yesil_koy.png",
    "rect": [
-    952,
-    42,
+    476,
+    67,
     16,
     16
    ],
@@ -2777,8 +3033,8 @@
   "icon_paint": {
    "file": "assets/ui/icon_paint.png",
    "rect": [
-    969,
-    42,
+    493,
+    67,
     16,
     16
    ],
@@ -2793,8 +3049,8 @@
   "icon_people": {
    "file": "assets/ui/icon_people.png",
    "rect": [
-    986,
-    42,
+    510,
+    67,
     16,
     16
    ],
@@ -2809,8 +3065,8 @@
   "icon_plan": {
    "file": "assets/ui/icon_plan.png",
    "rect": [
-    1003,
-    42,
+    527,
+    67,
     16,
     16
    ],
@@ -2825,8 +3081,8 @@
   "icon_proj_lighthouse": {
    "file": "assets/ui/icon_proj_lighthouse.png",
    "rect": [
-    0,
-    59,
+    544,
+    67,
     16,
     16
    ],
@@ -2841,8 +3097,8 @@
   "icon_proj_market": {
    "file": "assets/ui/icon_proj_market.png",
    "rect": [
-    17,
-    59,
+    561,
+    67,
     16,
     16
    ],
@@ -2857,8 +3113,8 @@
   "icon_proj_pier": {
    "file": "assets/ui/icon_proj_pier.png",
    "rect": [
-    34,
-    59,
+    578,
+    67,
     16,
     16
    ],
@@ -2873,8 +3129,8 @@
   "icon_proj_terrace": {
    "file": "assets/ui/icon_proj_terrace.png",
    "rect": [
-    51,
-    59,
+    595,
+    67,
     16,
     16
    ],
@@ -2889,8 +3145,8 @@
   "icon_quick": {
    "file": "assets/ui/icon_quick.png",
    "rect": [
-    68,
-    59,
+    612,
+    67,
     16,
     16
    ],
@@ -2905,8 +3161,8 @@
   "icon_rain": {
    "file": "assets/ui/icon_rain.png",
    "rect": [
-    85,
-    59,
+    629,
+    67,
     16,
     16
    ],
@@ -2921,8 +3177,8 @@
   "icon_records": {
    "file": "assets/ui/icon_records.png",
    "rect": [
-    102,
-    59,
+    646,
+    67,
     16,
     16
    ],
@@ -2937,8 +3193,8 @@
   "icon_reel_balanced": {
    "file": "assets/ui/icon_reel_balanced.png",
    "rect": [
-    119,
-    59,
+    663,
+    67,
     16,
     16
    ],
@@ -2953,8 +3209,8 @@
   "icon_reel_basic": {
    "file": "assets/ui/icon_reel_basic.png",
    "rect": [
-    136,
-    59,
+    680,
+    67,
     16,
     16
    ],
@@ -2969,8 +3225,8 @@
   "icon_reel_light": {
    "file": "assets/ui/icon_reel_light.png",
    "rect": [
-    153,
-    59,
+    697,
+    67,
     16,
     16
    ],
@@ -2985,8 +3241,8 @@
   "icon_reel_professional": {
    "file": "assets/ui/icon_reel_professional.png",
    "rect": [
-    170,
-    59,
+    714,
+    67,
     16,
     16
    ],
@@ -3001,8 +3257,8 @@
   "icon_reel_strong": {
    "file": "assets/ui/icon_reel_strong.png",
    "rect": [
-    187,
-    59,
+    731,
+    67,
     16,
     16
    ],
@@ -3017,8 +3273,8 @@
   "icon_release": {
    "file": "assets/ui/icon_release.png",
    "rect": [
-    204,
-    59,
+    748,
+    67,
     16,
     16
    ],
@@ -3033,8 +3289,8 @@
   "icon_report": {
    "file": "assets/ui/icon_report.png",
    "rect": [
-    221,
-    59,
+    765,
+    67,
     16,
     16
    ],
@@ -3049,8 +3305,8 @@
   "icon_right": {
    "file": "assets/ui/icon_right.png",
    "rect": [
-    238,
-    59,
+    782,
+    67,
     16,
     16
    ],
@@ -3062,91 +3318,11 @@
    ],
    "key": "icon:right"
   },
-  "icon_rod_carbon": {
-   "file": "assets/ui/icon_rod_carbon.png",
-   "rect": [
-    255,
-    59,
-    16,
-    16
-   ],
-   "w": 16,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "icon:rod_carbon"
-  },
-  "icon_rod_fiberglass": {
-   "file": "assets/ui/icon_rod_fiberglass.png",
-   "rect": [
-    272,
-    59,
-    16,
-    16
-   ],
-   "w": 16,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "icon:rod_fiberglass"
-  },
-  "icon_rod_light": {
-   "file": "assets/ui/icon_rod_light.png",
-   "rect": [
-    289,
-    59,
-    16,
-    16
-   ],
-   "w": 16,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "icon:rod_light"
-  },
-  "icon_rod_old_bamboo": {
-   "file": "assets/ui/icon_rod_old_bamboo.png",
-   "rect": [
-    306,
-    59,
-    16,
-    16
-   ],
-   "w": 16,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "icon:rod_old_bamboo"
-  },
-  "icon_rod_professional": {
-   "file": "assets/ui/icon_rod_professional.png",
-   "rect": [
-    323,
-    59,
-    16,
-    16
-   ],
-   "w": 16,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "icon:rod_professional"
-  },
   "icon_route": {
    "file": "assets/ui/icon_route.png",
    "rect": [
-    340,
-    59,
+    799,
+    67,
     16,
     16
    ],
@@ -3161,8 +3337,8 @@
   "icon_sensing": {
    "file": "assets/ui/icon_sensing.png",
    "rect": [
-    357,
-    59,
+    816,
+    67,
     16,
     16
    ],
@@ -3177,8 +3353,8 @@
   "icon_shop": {
    "file": "assets/ui/icon_shop.png",
    "rect": [
-    374,
-    59,
+    833,
+    67,
     16,
     16
    ],
@@ -3193,8 +3369,8 @@
   "icon_shore": {
    "file": "assets/ui/icon_shore.png",
    "rect": [
-    391,
-    59,
+    850,
+    67,
     16,
     16
    ],
@@ -3209,8 +3385,8 @@
   "icon_sleep": {
    "file": "assets/ui/icon_sleep.png",
    "rect": [
-    408,
-    59,
+    867,
+    67,
     16,
     16
    ],
@@ -3225,8 +3401,8 @@
   "icon_snack_borek": {
    "file": "assets/ui/icon_snack_borek.png",
    "rect": [
-    425,
-    59,
+    884,
+    67,
     16,
     16
    ],
@@ -3241,8 +3417,8 @@
   "icon_snack_pogaca": {
    "file": "assets/ui/icon_snack_pogaca.png",
    "rect": [
-    442,
-    59,
+    901,
+    67,
     16,
     16
    ],
@@ -3257,8 +3433,8 @@
   "icon_snack_simit": {
    "file": "assets/ui/icon_snack_simit.png",
    "rect": [
-    459,
-    59,
+    918,
+    67,
     16,
     16
    ],
@@ -3273,8 +3449,8 @@
   "icon_sound": {
    "file": "assets/ui/icon_sound.png",
    "rect": [
-    476,
-    59,
+    935,
+    67,
     16,
     16
    ],
@@ -3289,8 +3465,8 @@
   "icon_spring": {
    "file": "assets/ui/icon_spring.png",
    "rect": [
-    493,
-    59,
+    952,
+    67,
     16,
     16
    ],
@@ -3305,8 +3481,8 @@
   "icon_square": {
    "file": "assets/ui/icon_square.png",
    "rect": [
-    510,
-    59,
+    969,
+    67,
     16,
     16
    ],
@@ -3321,8 +3497,8 @@
   "icon_star": {
    "file": "assets/ui/icon_star.png",
    "rect": [
-    527,
-    59,
+    986,
+    67,
     16,
     16
    ],
@@ -3337,8 +3513,8 @@
   "icon_starOff": {
    "file": "assets/ui/icon_starOff.png",
    "rect": [
-    544,
-    59,
+    1003,
+    67,
     16,
     16
    ],
@@ -3353,8 +3529,8 @@
   "icon_story": {
    "file": "assets/ui/icon_story.png",
    "rect": [
-    561,
-    59,
+    0,
+    84,
     16,
     16
    ],
@@ -3369,8 +3545,8 @@
   "icon_summer": {
    "file": "assets/ui/icon_summer.png",
    "rect": [
-    578,
-    59,
+    17,
+    84,
     16,
     16
    ],
@@ -3385,8 +3561,8 @@
   "icon_sunny": {
    "file": "assets/ui/icon_sunny.png",
    "rect": [
-    595,
-    59,
+    34,
+    84,
     16,
     16
    ],
@@ -3401,8 +3577,8 @@
   "icon_swap": {
    "file": "assets/ui/icon_swap.png",
    "rect": [
-    612,
-    59,
+    51,
+    84,
     16,
     16
    ],
@@ -3417,8 +3593,8 @@
   "icon_swatch": {
    "file": "assets/ui/icon_swatch.png",
    "rect": [
-    629,
-    59,
+    68,
+    84,
     16,
     16
    ],
@@ -3433,8 +3609,8 @@
   "icon_teahouse": {
    "file": "assets/ui/icon_teahouse.png",
    "rect": [
-    646,
-    59,
+    85,
+    84,
     16,
     16
    ],
@@ -3449,8 +3625,8 @@
   "icon_tempo": {
    "file": "assets/ui/icon_tempo.png",
    "rect": [
-    663,
-    59,
+    102,
+    84,
     16,
     16
    ],
@@ -3465,8 +3641,8 @@
   "icon_tilt": {
    "file": "assets/ui/icon_tilt.png",
    "rect": [
-    680,
-    59,
+    119,
+    84,
     16,
     16
    ],
@@ -3481,8 +3657,8 @@
   "icon_title": {
    "file": "assets/ui/icon_title.png",
    "rect": [
-    697,
-    59,
+    136,
+    84,
     16,
     16
    ],
@@ -3497,8 +3673,8 @@
   "icon_tr_t_akya": {
    "file": "assets/ui/icon_tr_t_akya.png",
    "rect": [
-    714,
-    59,
+    153,
+    84,
     16,
     16
    ],
@@ -3513,8 +3689,8 @@
   "icon_tr_t_barrakuda": {
    "file": "assets/ui/icon_tr_t_barrakuda.png",
    "rect": [
-    731,
-    59,
+    170,
+    84,
     16,
     16
    ],
@@ -3529,8 +3705,8 @@
   "icon_tr_t_halibut": {
    "file": "assets/ui/icon_tr_t_halibut.png",
    "rect": [
-    748,
-    59,
+    187,
+    84,
     16,
     16
    ],
@@ -3545,8 +3721,8 @@
   "icon_tr_t_levrek": {
    "file": "assets/ui/icon_tr_t_levrek.png",
    "rect": [
-    765,
-    59,
+    204,
+    84,
     16,
     16
    ],
@@ -3561,8 +3737,8 @@
   "icon_tr_t_sinarit": {
    "file": "assets/ui/icon_tr_t_sinarit.png",
    "rect": [
-    782,
-    59,
+    221,
+    84,
     16,
     16
    ],
@@ -3577,8 +3753,8 @@
   "icon_tr_t_yelken": {
    "file": "assets/ui/icon_tr_t_yelken.png",
    "rect": [
-    799,
-    59,
+    238,
+    84,
     16,
     16
    ],
@@ -3593,8 +3769,8 @@
   "icon_tr_t_zargana": {
    "file": "assets/ui/icon_tr_t_zargana.png",
    "rect": [
-    816,
-    59,
+    255,
+    84,
     16,
     16
    ],
@@ -3609,8 +3785,8 @@
   "icon_trade": {
    "file": "assets/ui/icon_trade.png",
    "rect": [
-    833,
-    59,
+    272,
+    84,
     16,
     16
    ],
@@ -3625,8 +3801,8 @@
   "icon_transfer": {
    "file": "assets/ui/icon_transfer.png",
    "rect": [
-    850,
-    59,
+    289,
+    84,
     16,
     16
    ],
@@ -3641,8 +3817,8 @@
   "icon_trash": {
    "file": "assets/ui/icon_trash.png",
    "rect": [
-    867,
-    59,
+    306,
+    84,
     16,
     16
    ],
@@ -3657,8 +3833,8 @@
   "icon_trophy": {
    "file": "assets/ui/icon_trophy.png",
    "rect": [
-    884,
-    59,
+    323,
+    84,
     16,
     16
    ],
@@ -3673,8 +3849,8 @@
   "icon_trophy_t": {
    "file": "assets/ui/icon_trophy_t.png",
    "rect": [
-    901,
-    59,
+    340,
+    84,
     16,
     16
    ],
@@ -3689,8 +3865,8 @@
   "icon_upg_hull": {
    "file": "assets/ui/icon_upg_hull.png",
    "rect": [
-    918,
-    59,
+    357,
+    84,
     16,
     16
    ],
@@ -3705,8 +3881,8 @@
   "icon_upg_motor": {
    "file": "assets/ui/icon_upg_motor.png",
    "rect": [
-    935,
-    59,
+    374,
+    84,
     16,
     16
    ],
@@ -3721,8 +3897,8 @@
   "icon_upg_navigation": {
    "file": "assets/ui/icon_upg_navigation.png",
    "rect": [
-    952,
-    59,
+    391,
+    84,
     16,
     16
    ],
@@ -3737,8 +3913,8 @@
   "icon_upg_storage": {
    "file": "assets/ui/icon_upg_storage.png",
    "rect": [
-    969,
-    59,
+    408,
+    84,
     16,
     16
    ],
@@ -3753,8 +3929,8 @@
   "icon_wardrobe": {
    "file": "assets/ui/icon_wardrobe.png",
    "rect": [
-    986,
-    59,
+    425,
+    84,
     16,
     16
    ],
@@ -3766,11 +3942,347 @@
    ],
    "key": "icon:wardrobe"
   },
+  "icon_wear_wf27_ice_blue_sweater": {
+   "file": "assets/ui/icon_wear_wf27_ice_blue_sweater.png",
+   "rect": [
+    442,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wear_wf27_ice_blue_sweater"
+  },
+  "icon_wear_wf27_red_winter_coat": {
+   "file": "assets/ui/icon_wear_wf27_red_winter_coat.png",
+   "rect": [
+    459,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wear_wf27_red_winter_coat"
+  },
+  "icon_wear_wf27_reindeer_antlers": {
+   "file": "assets/ui/icon_wear_wf27_reindeer_antlers.png",
+   "rect": [
+    476,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wear_wf27_reindeer_antlers"
+  },
+  "icon_wear_wf27_santa_hat": {
+   "file": "assets/ui/icon_wear_wf27_santa_hat.png",
+   "rect": [
+    493,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wear_wf27_santa_hat"
+  },
+  "icon_wear_wf27_snowflake_beanie": {
+   "file": "assets/ui/icon_wear_wf27_snowflake_beanie.png",
+   "rect": [
+    510,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wear_wf27_snowflake_beanie"
+  },
+  "icon_wf27_bay": {
+   "file": "assets/ui/icon_wf27_bay.png",
+   "rect": [
+    527,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_bay"
+  },
+  "icon_wf27_board": {
+   "file": "assets/ui/icon_wf27_board.png",
+   "rect": [
+    544,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_board"
+  },
+  "icon_wf27_collection": {
+   "file": "assets/ui/icon_wf27_collection.png",
+   "rect": [
+    561,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_collection"
+  },
+  "icon_wf27_gate": {
+   "file": "assets/ui/icon_wf27_gate.png",
+   "rect": [
+    578,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_gate"
+  },
+  "icon_wf27_gift": {
+   "file": "assets/ui/icon_wf27_gift.png",
+   "rect": [
+    595,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_gift"
+  },
+  "icon_wf27_hub": {
+   "file": "assets/ui/icon_wf27_hub.png",
+   "rect": [
+    612,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_hub"
+  },
+  "icon_wf27_lock": {
+   "file": "assets/ui/icon_wf27_lock.png",
+   "rect": [
+    629,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_lock"
+  },
+  "icon_wf27_ornament": {
+   "file": "assets/ui/icon_wf27_ornament.png",
+   "rect": [
+    646,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_ornament"
+  },
+  "icon_wf27_quest": {
+   "file": "assets/ui/icon_wf27_quest.png",
+   "rect": [
+    663,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_quest"
+  },
+  "icon_wf27_rod_candy": {
+   "file": "assets/ui/icon_wf27_rod_candy.png",
+   "rect": [
+    680,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_rod_candy"
+  },
+  "icon_wf27_scarf": {
+   "file": "assets/ui/icon_wf27_scarf.png",
+   "rect": [
+    697,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_scarf"
+  },
+  "icon_wf27_shop": {
+   "file": "assets/ui/icon_wf27_shop.png",
+   "rect": [
+    714,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_shop"
+  },
+  "icon_wf27_snowflake": {
+   "file": "assets/ui/icon_wf27_snowflake.png",
+   "rect": [
+    731,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_snowflake"
+  },
+  "icon_wf27_star": {
+   "file": "assets/ui/icon_wf27_star.png",
+   "rect": [
+    748,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_star"
+  },
+  "icon_wf27_tree": {
+   "file": "assets/ui/icon_wf27_tree.png",
+   "rect": [
+    765,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_tree"
+  },
+  "icon_wf27_trophy": {
+   "file": "assets/ui/icon_wf27_trophy.png",
+   "rect": [
+    782,
+    84,
+    16,
+    16
+   ],
+   "w": 16,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "icon:wf27_trophy"
+  },
   "icon_wild_badge": {
    "file": "assets/ui/icon_wild_badge.png",
    "rect": [
-    1003,
-    59,
+    799,
+    84,
     16,
     16
    ],
@@ -3785,8 +4297,8 @@
   "icon_wild_book": {
    "file": "assets/ui/icon_wild_book.png",
    "rect": [
-    0,
-    76,
+    816,
+    84,
     16,
     16
    ],
@@ -3801,8 +4313,8 @@
   "icon_wind": {
    "file": "assets/ui/icon_wind.png",
    "rect": [
-    17,
-    76,
+    833,
+    84,
     16,
     16
    ],
@@ -3817,8 +4329,8 @@
   "icon_winter": {
    "file": "assets/ui/icon_winter.png",
    "rect": [
-    34,
-    76,
+    850,
+    84,
     16,
     16
    ],
@@ -3833,8 +4345,8 @@
   "icon_yard": {
    "file": "assets/ui/icon_yard.png",
    "rect": [
-    51,
-    76,
+    867,
+    84,
     16,
     16
    ],

@@ -101,10 +101,8 @@ const rockPB = v => { const p = new PB(42, 26); p.ellipse(21, 15, 19, 10, '#8a84
   const _dt = decorateTown;
   decorateTown = function (v, season, pm) {
     _dt(v, season, pm); const g = TOWN_GROUND; const c = v.main.getContext('2d');
-    const gb = new PB(46, 64); gb.rect(4, 24, 3, 40, '#6a4420'); gb.rect(39, 24, 3, 40, '#6a4420'); gb.rect(0, 2, 46, 36, '#7a4a28'); gb.rect(2, 4, 42, 32, '#d8c090');
-    gb.rect(0, 0, 46, 4, '#5a3a1e'); for (const [x, y, w, h, col] of [[5, 13, 10, 12, '#f6eed8'], [18, 11, 10, 14, '#fffaf0'], [31, 13, 10, 12, '#f2e2c0']]) { gb.rect(x, y, w, h, col); gb.rect(x + 2, y + 4, w - 4, 1, '#a89878'); gb.rect(x + 2, y + 7, w - 5, 1, '#a89878'); gb.set(x + w / 2, y, '#c4473f'); }
-    drawText(gb, _t('world.birlik'), 8, 5, '#3a2414');
-    c.drawImage(gb.canvas(), 1603, g - 64);
+    const gb=new PB(72,136);Quay.notices(gb,3,136,62,'birlik',season);
+    c.drawImage(gb.canvas(),1584,g-136);
     const bp = new PB(70, 90); for (let i = 0; i < 6; i++) { bp.rect(8 + i * 8, 52 + i * 6, 14, 3, '#a8743e'); bp.rect(8 + i * 8, 55 + i * 6, 14, 1, '#7a5228'); }
     bp.rect(6, 20, 2, 46, '#6a4420'); bp.rect(0, 12, 40, 12, '#5a3a1e'); bp.rect(1, 13, 38, 10, '#e8d8a8'); drawText(bp, _t('world.sahil'), 4, 15, '#2e5a8a'); bp.poly([[40, 12], [46, 18], [40, 24]], '#5a3a1e');
     c.drawImage(bp.canvas(), 2344, g - 66);

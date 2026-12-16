@@ -160,3 +160,15 @@ html:lang(de) #castBtn.ready>span{font-size:.86em}
   #hud:has(.chip.fest) .ebar{width:3em}
   #hud .chip.fest span{white-space:normal;line-height:1.02;font-size:.93em}
 }
+
+/* Terzi tezgâhı */
+.win:is([data-panel="Wardrobe"],[data-panel="Boutique"]) .optgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,8.3em),1fr));gap:.42em}
+.win:is([data-panel="Wardrobe"],[data-panel="Boutique"]) .opt{min-width:0;overflow-wrap:anywhere;gap:.26em;line-height:1.13;color:#4b3023;background:#fff6dc;border-color:#bc8a50;box-shadow:inset 0 -2px #edd1a4;padding:.34em .34em .44em}
+.win .opt img.fit {height:4.55em;width:100%;image-rendering:pixelated;object-fit:contain;background:linear-gradient(#c4ded3 0 88%,#cfa676 88%);border-bottom:2px solid #92633d}
+.win[data-panel="Wardrobe"] .opt.lock{opacity:1;background:#f5e4c4;color:#614939;border-color:#d2b486}
+.win[data-panel="Wardrobe"] .opt.lock img.fit{background:linear-gradient(#e1dfc9 0 88%,#cda97e 88%)}
+.win[data-panel="Wardrobe"] .opt small{opacity:1;font-size:.84em}
+.win:is([data-panel="Wardrobe"],[data-panel="Boutique"]) .opt.on{background:#e0f1cf;border-color:#277162;box-shadow:inset 0 -2px #87ad86}
+.win[data-panel="Wardrobe"] .wardrobe>img{position:sticky;top:.25em;background:#b8d5be;max-width:21%;border-color:#72442e}
+.win[data-panel="Wardrobe"] .wardrobe>div{min-width:0;flex:1}
+.win[data-panel="Boutique"] .opt .btn{margin-top:auto}

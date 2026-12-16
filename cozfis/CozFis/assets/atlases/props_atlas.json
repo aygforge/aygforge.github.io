@@ -2,15 +2,303 @@
  "atlas": "props_atlas",
  "image": "props_atlas.png",
  "size": [
-  1023,
-  73
+  2048,
+  1077
  ],
  "frames": {
-  "sun_evening": {
-   "file": "assets/environments/props/sun_evening.png",
+  "wf27_layer_sky360": {
+   "file": "assets/environments/props/wf27_layer_sky360.png",
    "rect": [
     0,
     0,
+    640,
+    360
+   ],
+   "w": 640,
+   "h": 360,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:layer:sky360"
+  },
+  "wf27_layer_street": {
+   "file": "assets/environments/props/wf27_layer_street.png",
+   "rect": [
+    641,
+    0,
+    1400,
+    288
+   ],
+   "w": 1400,
+   "h": 288,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:layer:street"
+  },
+  "wf27_wf27_bay_spot0": {
+   "file": "assets/environments/props/wf27_wf27_bay_spot0.png",
+   "rect": [
+    0,
+    361,
+    282,
+    278
+   ],
+   "w": 282,
+   "h": 278,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_bay_spot0"
+  },
+  "wf27_layer_sky236": {
+   "file": "assets/environments/props/wf27_layer_sky236.png",
+   "rect": [
+    283,
+    361,
+    640,
+    236
+   ],
+   "w": 640,
+   "h": 236,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:layer:sky236"
+  },
+  "wf27_wf27_tree_s0": {
+   "file": "assets/environments/props/wf27_wf27_tree_s0.png",
+   "rect": [
+    924,
+    361,
+    176,
+    222
+   ],
+   "w": 176,
+   "h": 222,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_tree_s0"
+  },
+  "wf27_wf27_town_far": {
+   "file": "assets/environments/props/wf27_wf27_town_far.png",
+   "rect": [
+    1101,
+    361,
+    800,
+    210
+   ],
+   "w": 800,
+   "h": 210,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_town_far"
+  },
+  "wf27_wf27_bld_shop": {
+   "file": "assets/environments/props/wf27_wf27_bld_shop.png",
+   "rect": [
+    0,
+    640,
+    166,
+    174
+   ],
+   "w": 166,
+   "h": 174,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_bld_shop"
+  },
+  "wf27_layer_coast0": {
+   "file": "assets/environments/props/wf27_layer_coast0.png",
+   "rect": [
+    167,
+    640,
+    640,
+    162
+   ],
+   "w": 640,
+   "h": 162,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:layer:coast0"
+  },
+  "wf27_wf27_bld_gate": {
+   "file": "assets/environments/props/wf27_wf27_bld_gate.png",
+   "rect": [
+    1902,
+    361,
+    120,
+    152
+   ],
+   "w": 120,
+   "h": 152,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_bld_gate"
+  },
+  "wf27_wf27_bld_board": {
+   "file": "assets/environments/props/wf27_wf27_bld_board.png",
+   "rect": [
+    808,
+    640,
+    120,
+    142
+   ],
+   "w": 120,
+   "h": 142,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_bld_board"
+  },
+  "wf27_wf27_bay_far": {
+   "file": "assets/environments/props/wf27_wf27_bay_far.png",
+   "rect": [
+    929,
+    640,
+    760,
+    140
+   ],
+   "w": 760,
+   "h": 140,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_bay_far"
+  },
+  "wf27_layer_water0": {
+   "file": "assets/environments/props/wf27_layer_water0.png",
+   "rect": [
+    0,
+    815,
+    640,
+    124
+   ],
+   "w": 640,
+   "h": 124,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:layer:water0"
+  },
+  "wf27_layer_veil0": {
+   "file": "assets/environments/props/wf27_layer_veil0.png",
+   "rect": [
+    641,
+    815,
+    710,
+    106
+   ],
+   "w": 710,
+   "h": 106,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:layer:veil0"
+  },
+  "wf27_layer_veil1": {
+   "file": "assets/environments/props/wf27_layer_veil1.png",
+   "rect": [
+    0,
+    940,
+    710,
+    106
+   ],
+   "w": 710,
+   "h": 106,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:layer:veil1"
+  },
+  "porthole": {
+   "file": "assets/environments/props/porthole.png",
+   "rect": [
+    1690,
+    640,
+    100,
+    100
+   ],
+   "w": 100,
+   "h": 100,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "porthole"
+  },
+  "wf27_wf27_lamp": {
+   "file": "assets/environments/props/wf27_wf27_lamp.png",
+   "rect": [
+    2023,
+    361,
+    20,
+    85
+   ],
+   "w": 20,
+   "h": 85,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_lamp"
+  },
+  "harbourMark": {
+   "file": "assets/environments/props/harbourMark.png",
+   "rect": [
+    1791,
+    640,
+    232,
+    62
+   ],
+   "w": 232,
+   "h": 62,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "harbourMark"
+  },
+  "wf27_wf27_snowman_big": {
+   "file": "assets/environments/props/wf27_wf27_snowman_big.png",
+   "rect": [
+    1352,
+    815,
+    43,
+    56
+   ],
+   "w": 43,
+   "h": 56,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:wf27_snowman_big"
+  },
+  "sun_evening": {
+   "file": "assets/environments/props/sun_evening.png",
+   "rect": [
+    1396,
+    815,
     34,
     34
    ],
@@ -25,8 +313,8 @@
   "sun_morning": {
    "file": "assets/environments/props/sun_morning.png",
    "rect": [
-    35,
-    0,
+    1431,
+    815,
     34,
     34
    ],
@@ -41,8 +329,8 @@
   "sun_day": {
    "file": "assets/environments/props/sun_day.png",
    "rect": [
-    70,
-    0,
+    1466,
+    815,
     30,
     30
    ],
@@ -57,8 +345,8 @@
   "shrock0": {
    "file": "assets/environments/props/shrock0.png",
    "rect": [
-    101,
-    0,
+    1497,
+    815,
     42,
     26
    ],
@@ -73,8 +361,8 @@
   "shrock1": {
    "file": "assets/environments/props/shrock1.png",
    "rect": [
-    144,
-    0,
+    1540,
+    815,
     42,
     26
    ],
@@ -89,8 +377,8 @@
   "shrock2": {
    "file": "assets/environments/props/shrock2.png",
    "rect": [
-    187,
-    0,
+    1583,
+    815,
     42,
     26
    ],
@@ -105,8 +393,8 @@
   "shrock3": {
    "file": "assets/environments/props/shrock3.png",
    "rect": [
-    230,
-    0,
+    1626,
+    815,
     42,
     26
    ],
@@ -118,11 +406,209 @@
    ],
    "key": "shrock3"
   },
+  "wf27_board_winter_shop_2027_tr": {
+   "file": "assets/environments/props/wf27_board_winter_shop_2027_tr.png",
+   "rect": [
+    1669,
+    815,
+    153,
+    22
+   ],
+   "w": 153,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:board:winter_shop_2027:tr"
+  },
+  "wf27_board_winter_shop_2027_tr__en_0": {
+   "file": "assets/l10n/wf27_board_winter_shop_2027_tr__en_0.png",
+   "rect": [
+    1823,
+    815,
+    136,
+    22
+   ],
+   "w": 136,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_shop_2027_tr__de_0": {
+   "file": "assets/l10n/wf27_board_winter_shop_2027_tr__de_0.png",
+   "rect": [
+    711,
+    940,
+    136,
+    22
+   ],
+   "w": 136,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_shop_2027_tr__fr_0": {
+   "file": "assets/l10n/wf27_board_winter_shop_2027_tr__fr_0.png",
+   "rect": [
+    848,
+    940,
+    136,
+    22
+   ],
+   "w": 136,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_shop_2027_tr__ptBR_0": {
+   "file": "assets/l10n/wf27_board_winter_shop_2027_tr__ptBR_0.png",
+   "rect": [
+    985,
+    940,
+    136,
+    22
+   ],
+   "w": 136,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_quest_board_tr": {
+   "file": "assets/environments/props/wf27_board_winter_quest_board_tr.png",
+   "rect": [
+    1122,
+    940,
+    112,
+    22
+   ],
+   "w": 112,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:board:winter_quest_board:tr"
+  },
+  "wf27_board_winter_return_gate_tr": {
+   "file": "assets/environments/props/wf27_board_winter_return_gate_tr.png",
+   "rect": [
+    1235,
+    940,
+    108,
+    22
+   ],
+   "w": 108,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "wf27:board:winter_return_gate:tr"
+  },
+  "wf27_board_winter_return_gate_tr__en_0": {
+   "file": "assets/l10n/wf27_board_winter_return_gate_tr__en_0.png",
+   "rect": [
+    1344,
+    940,
+    104,
+    22
+   ],
+   "w": 104,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_return_gate_tr__es_0": {
+   "file": "assets/l10n/wf27_board_winter_return_gate_tr__es_0.png",
+   "rect": [
+    1449,
+    940,
+    104,
+    22
+   ],
+   "w": 104,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_return_gate_tr__de_0": {
+   "file": "assets/l10n/wf27_board_winter_return_gate_tr__de_0.png",
+   "rect": [
+    1554,
+    940,
+    104,
+    22
+   ],
+   "w": 104,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_return_gate_tr__fr_0": {
+   "file": "assets/l10n/wf27_board_winter_return_gate_tr__fr_0.png",
+   "rect": [
+    1659,
+    940,
+    104,
+    22
+   ],
+   "w": 104,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_return_gate_tr__ptBR_0": {
+   "file": "assets/l10n/wf27_board_winter_return_gate_tr__ptBR_0.png",
+   "rect": [
+    1764,
+    940,
+    104,
+    22
+   ],
+   "w": 104,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_shop_2027_tr__es_0": {
+   "file": "assets/l10n/wf27_board_winter_shop_2027_tr__es_0.png",
+   "rect": [
+    1960,
+    815,
+    64,
+    22
+   ],
+   "w": 64,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ]
+  },
   "wild_gri_balikcil_left_f0": {
    "file": "assets/environments/props/wild_gri_balikcil_left_f0.png",
    "rect": [
-    273,
-    0,
+    2024,
+    640,
     12,
     22
    ],
@@ -137,8 +623,8 @@
   "wild_gri_balikcil_left_f1": {
    "file": "assets/environments/props/wild_gri_balikcil_left_f1.png",
    "rect": [
-    286,
-    0,
+    2025,
+    815,
     12,
     22
    ],
@@ -153,8 +639,8 @@
   "wild_gri_balikcil_right_f0": {
    "file": "assets/environments/props/wild_gri_balikcil_right_f0.png",
    "rect": [
-    299,
-    0,
+    1869,
+    940,
     12,
     22
    ],
@@ -169,8 +655,8 @@
   "wild_gri_balikcil_right_f1": {
    "file": "assets/environments/props/wild_gri_balikcil_right_f1.png",
    "rect": [
-    312,
-    0,
+    1882,
+    940,
     12,
     22
    ],
@@ -185,8 +671,8 @@
   "wild_gri_balikcil_ui": {
    "file": "assets/environments/props/wild_gri_balikcil_ui.png",
    "rect": [
-    325,
-    0,
+    1895,
+    940,
     12,
     22
    ],
@@ -201,8 +687,8 @@
   "wild_gri_balikcil_ui_sil": {
    "file": "assets/environments/props/wild_gri_balikcil_ui_sil.png",
    "rect": [
-    338,
-    0,
+    1908,
+    940,
     12,
     22
    ],
@@ -217,8 +703,8 @@
   "wild_ay_baligi_left_f0": {
    "file": "assets/environments/props/wild_ay_baligi_left_f0.png",
    "rect": [
-    351,
-    0,
+    1921,
+    940,
     18,
     18
    ],
@@ -233,8 +719,8 @@
   "wild_ay_baligi_left_f1": {
    "file": "assets/environments/props/wild_ay_baligi_left_f1.png",
    "rect": [
-    370,
-    0,
+    1940,
+    940,
     18,
     18
    ],
@@ -249,8 +735,8 @@
   "wild_ay_baligi_right_f0": {
    "file": "assets/environments/props/wild_ay_baligi_right_f0.png",
    "rect": [
-    389,
-    0,
+    1959,
+    940,
     18,
     18
    ],
@@ -265,8 +751,8 @@
   "wild_ay_baligi_right_f1": {
    "file": "assets/environments/props/wild_ay_baligi_right_f1.png",
    "rect": [
-    408,
-    0,
+    1978,
+    940,
     18,
     18
    ],
@@ -281,8 +767,8 @@
   "wild_ay_baligi_ui": {
    "file": "assets/environments/props/wild_ay_baligi_ui.png",
    "rect": [
-    427,
-    0,
+    1997,
+    940,
     18,
     18
    ],
@@ -297,8 +783,8 @@
   "wild_ay_baligi_ui_sil": {
    "file": "assets/environments/props/wild_ay_baligi_ui_sil.png",
    "rect": [
-    446,
-    0,
+    2016,
+    940,
     18,
     18
    ],
@@ -310,11 +796,101 @@
    ],
    "key": "wildu:ay_baligi:sil"
   },
+  "wf27_board_winter_quest_board_tr__en_0": {
+   "file": "assets/l10n/wf27_board_winter_quest_board_tr__en_0.png",
+   "rect": [
+    0,
+    1047,
+    80,
+    16
+   ],
+   "w": 80,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_quest_board_tr__es_0": {
+   "file": "assets/l10n/wf27_board_winter_quest_board_tr__es_0.png",
+   "rect": [
+    81,
+    1047,
+    80,
+    16
+   ],
+   "w": 80,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_quest_board_tr__de_0": {
+   "file": "assets/l10n/wf27_board_winter_quest_board_tr__de_0.png",
+   "rect": [
+    162,
+    1047,
+    80,
+    16
+   ],
+   "w": 80,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_quest_board_tr__fr_0": {
+   "file": "assets/l10n/wf27_board_winter_quest_board_tr__fr_0.png",
+   "rect": [
+    243,
+    1047,
+    80,
+    16
+   ],
+   "w": 80,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_quest_board_tr__ptBR_0": {
+   "file": "assets/l10n/wf27_board_winter_quest_board_tr__ptBR_0.png",
+   "rect": [
+    324,
+    1047,
+    80,
+    16
+   ],
+   "w": 80,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "wf27_board_winter_shop_2027_tr__es_1": {
+   "file": "assets/l10n/wf27_board_winter_shop_2027_tr__es_1.png",
+   "rect": [
+    405,
+    1047,
+    64,
+    16
+   ],
+   "w": 64,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
   "wild_kambur_balina_left_f0": {
    "file": "assets/environments/props/wild_kambur_balina_left_f0.png",
    "rect": [
-    465,
-    0,
+    470,
+    1047,
     30,
     16
    ],
@@ -329,8 +905,8 @@
   "wild_kambur_balina_left_f1": {
    "file": "assets/environments/props/wild_kambur_balina_left_f1.png",
    "rect": [
-    496,
-    0,
+    501,
+    1047,
     30,
     16
    ],
@@ -345,8 +921,8 @@
   "wild_kambur_balina_right_f0": {
    "file": "assets/environments/props/wild_kambur_balina_right_f0.png",
    "rect": [
-    527,
-    0,
+    532,
+    1047,
     30,
     16
    ],
@@ -361,8 +937,8 @@
   "wild_kambur_balina_right_f1": {
    "file": "assets/environments/props/wild_kambur_balina_right_f1.png",
    "rect": [
-    558,
-    0,
+    563,
+    1047,
     30,
     16
    ],
@@ -377,8 +953,8 @@
   "wild_kambur_balina_ui": {
    "file": "assets/environments/props/wild_kambur_balina_ui.png",
    "rect": [
-    589,
-    0,
+    594,
+    1047,
     30,
     16
    ],
@@ -393,8 +969,8 @@
   "wild_kambur_balina_ui_sil": {
    "file": "assets/environments/props/wild_kambur_balina_ui_sil.png",
    "rect": [
-    620,
-    0,
+    625,
+    1047,
     30,
     16
    ],
@@ -409,8 +985,8 @@
   "wild_deniz_ati_left_f0": {
    "file": "assets/environments/props/wild_deniz_ati_left_f0.png",
    "rect": [
-    651,
-    0,
+    2037,
+    640,
     9,
     16
    ],
@@ -425,8 +1001,8 @@
   "wild_deniz_ati_left_f1": {
    "file": "assets/environments/props/wild_deniz_ati_left_f1.png",
    "rect": [
-    661,
-    0,
+    2038,
+    815,
     9,
     16
    ],
@@ -441,8 +1017,8 @@
   "wild_deniz_ati_right_f0": {
    "file": "assets/environments/props/wild_deniz_ati_right_f0.png",
    "rect": [
-    671,
-    0,
+    2035,
+    940,
     9,
     16
    ],
@@ -457,8 +1033,8 @@
   "wild_deniz_ati_right_f1": {
    "file": "assets/environments/props/wild_deniz_ati_right_f1.png",
    "rect": [
-    681,
-    0,
+    656,
+    1047,
     9,
     16
    ],
@@ -473,8 +1049,8 @@
   "wild_deniz_ati_ui": {
    "file": "assets/environments/props/wild_deniz_ati_ui.png",
    "rect": [
-    691,
-    0,
+    666,
+    1047,
     9,
     16
    ],
@@ -489,8 +1065,8 @@
   "wild_deniz_ati_ui_sil": {
    "file": "assets/environments/props/wild_deniz_ati_ui_sil.png",
    "rect": [
-    701,
-    0,
+    676,
+    1047,
     9,
     16
    ],
@@ -505,8 +1081,8 @@
   "wild_pusula_denizanasi_left_f0": {
    "file": "assets/environments/props/wild_pusula_denizanasi_left_f0.png",
    "rect": [
-    711,
-    0,
+    686,
+    1047,
     14,
     15
    ],
@@ -521,8 +1097,8 @@
   "wild_pusula_denizanasi_left_f1": {
    "file": "assets/environments/props/wild_pusula_denizanasi_left_f1.png",
    "rect": [
-    726,
-    0,
+    701,
+    1047,
     14,
     15
    ],
@@ -537,8 +1113,8 @@
   "wild_pusula_denizanasi_right_f0": {
    "file": "assets/environments/props/wild_pusula_denizanasi_right_f0.png",
    "rect": [
-    741,
-    0,
+    716,
+    1047,
     14,
     15
    ],
@@ -553,8 +1129,8 @@
   "wild_pusula_denizanasi_right_f1": {
    "file": "assets/environments/props/wild_pusula_denizanasi_right_f1.png",
    "rect": [
-    756,
-    0,
+    731,
+    1047,
     14,
     15
    ],
@@ -569,8 +1145,8 @@
   "wild_pusula_denizanasi_ui": {
    "file": "assets/environments/props/wild_pusula_denizanasi_ui.png",
    "rect": [
-    771,
-    0,
+    746,
+    1047,
     14,
     15
    ],
@@ -585,8 +1161,8 @@
   "wild_pusula_denizanasi_ui_sil": {
    "file": "assets/environments/props/wild_pusula_denizanasi_ui_sil.png",
    "rect": [
-    786,
-    0,
+    761,
+    1047,
     14,
     15
    ],
@@ -601,8 +1177,8 @@
   "wild_orka_left_f0": {
    "file": "assets/environments/props/wild_orka_left_f0.png",
    "rect": [
-    801,
-    0,
+    776,
+    1047,
     26,
     14
    ],
@@ -617,8 +1193,8 @@
   "wild_orka_left_f1": {
    "file": "assets/environments/props/wild_orka_left_f1.png",
    "rect": [
-    828,
-    0,
+    803,
+    1047,
     26,
     14
    ],
@@ -633,8 +1209,8 @@
   "wild_orka_right_f0": {
    "file": "assets/environments/props/wild_orka_right_f0.png",
    "rect": [
-    855,
-    0,
+    830,
+    1047,
     26,
     14
    ],
@@ -649,8 +1225,8 @@
   "wild_orka_right_f1": {
    "file": "assets/environments/props/wild_orka_right_f1.png",
    "rect": [
-    882,
-    0,
+    857,
+    1047,
     26,
     14
    ],
@@ -665,8 +1241,8 @@
   "wild_orka_ui": {
    "file": "assets/environments/props/wild_orka_ui.png",
    "rect": [
-    909,
-    0,
+    884,
+    1047,
     26,
     14
    ],
@@ -681,8 +1257,8 @@
   "wild_orka_ui_sil": {
    "file": "assets/environments/props/wild_orka_ui_sil.png",
    "rect": [
-    936,
-    0,
+    911,
+    1047,
     26,
     14
    ],
@@ -697,8 +1273,8 @@
   "wild_ahtapot_left_f0": {
    "file": "assets/environments/props/wild_ahtapot_left_f0.png",
    "rect": [
-    963,
-    0,
+    938,
+    1047,
     16,
     14
    ],
@@ -713,8 +1289,8 @@
   "wild_ahtapot_left_f1": {
    "file": "assets/environments/props/wild_ahtapot_left_f1.png",
    "rect": [
-    980,
-    0,
+    955,
+    1047,
     16,
     14
    ],
@@ -729,8 +1305,8 @@
   "wild_ahtapot_right_f0": {
    "file": "assets/environments/props/wild_ahtapot_right_f0.png",
    "rect": [
-    997,
-    0,
+    972,
+    1047,
     16,
     14
    ],
@@ -745,8 +1321,8 @@
   "wild_ahtapot_right_f1": {
    "file": "assets/environments/props/wild_ahtapot_right_f1.png",
    "rect": [
-    0,
-    35,
+    989,
+    1047,
     16,
     14
    ],
@@ -761,8 +1337,8 @@
   "wild_ahtapot_ui": {
    "file": "assets/environments/props/wild_ahtapot_ui.png",
    "rect": [
-    17,
-    35,
+    1006,
+    1047,
     16,
     14
    ],
@@ -777,8 +1353,8 @@
   "wild_ahtapot_ui_sil": {
    "file": "assets/environments/props/wild_ahtapot_ui_sil.png",
    "rect": [
-    34,
-    35,
+    1023,
+    1047,
     16,
     14
    ],
@@ -793,8 +1369,8 @@
   "wild_ay_denizanasi_left_f0": {
    "file": "assets/environments/props/wild_ay_denizanasi_left_f0.png",
    "rect": [
-    51,
-    35,
+    1040,
+    1047,
     14,
     14
    ],
@@ -809,8 +1385,8 @@
   "wild_ay_denizanasi_left_f1": {
    "file": "assets/environments/props/wild_ay_denizanasi_left_f1.png",
    "rect": [
-    66,
-    35,
+    1055,
+    1047,
     14,
     14
    ],
@@ -825,8 +1401,8 @@
   "wild_ay_denizanasi_right_f0": {
    "file": "assets/environments/props/wild_ay_denizanasi_right_f0.png",
    "rect": [
-    81,
-    35,
+    1070,
+    1047,
     14,
     14
    ],
@@ -841,8 +1417,8 @@
   "wild_ay_denizanasi_right_f1": {
    "file": "assets/environments/props/wild_ay_denizanasi_right_f1.png",
    "rect": [
-    96,
-    35,
+    1085,
+    1047,
     14,
     14
    ],
@@ -857,8 +1433,8 @@
   "wild_ay_denizanasi_ui": {
    "file": "assets/environments/props/wild_ay_denizanasi_ui.png",
    "rect": [
-    111,
-    35,
+    1100,
+    1047,
     14,
     14
    ],
@@ -873,8 +1449,8 @@
   "wild_ay_denizanasi_ui_sil": {
    "file": "assets/environments/props/wild_ay_denizanasi_ui_sil.png",
    "rect": [
-    126,
-    35,
+    1115,
+    1047,
     14,
     14
    ],
@@ -889,8 +1465,8 @@
   "wild_deniz_yildizi_left_f0": {
    "file": "assets/environments/props/wild_deniz_yildizi_left_f0.png",
    "rect": [
-    141,
-    35,
+    1130,
+    1047,
     13,
     13
    ],
@@ -905,8 +1481,8 @@
   "wild_deniz_yildizi_left_f1": {
    "file": "assets/environments/props/wild_deniz_yildizi_left_f1.png",
    "rect": [
-    155,
-    35,
+    1144,
+    1047,
     13,
     13
    ],
@@ -921,8 +1497,8 @@
   "wild_deniz_yildizi_right_f0": {
    "file": "assets/environments/props/wild_deniz_yildizi_right_f0.png",
    "rect": [
-    169,
-    35,
+    1158,
+    1047,
     13,
     13
    ],
@@ -937,8 +1513,8 @@
   "wild_deniz_yildizi_right_f1": {
    "file": "assets/environments/props/wild_deniz_yildizi_right_f1.png",
    "rect": [
-    183,
-    35,
+    1172,
+    1047,
     13,
     13
    ],
@@ -953,8 +1529,8 @@
   "wild_deniz_yildizi_ui": {
    "file": "assets/environments/props/wild_deniz_yildizi_ui.png",
    "rect": [
-    197,
-    35,
+    1186,
+    1047,
     13,
     13
    ],
@@ -969,8 +1545,8 @@
   "wild_deniz_yildizi_ui_sil": {
    "file": "assets/environments/props/wild_deniz_yildizi_ui_sil.png",
    "rect": [
-    211,
-    35,
+    1200,
+    1047,
     13,
     13
    ],
@@ -982,11 +1558,27 @@
    ],
    "key": "wildu:deniz_yildizi:sil"
   },
+  "bobber": {
+   "file": "assets/environments/props/bobber.png",
+   "rect": [
+    1214,
+    1047,
+    7,
+    13
+   ],
+   "w": 7,
+   "h": 13,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "bobber"
+  },
   "wild_manta_left_f0": {
    "file": "assets/environments/props/wild_manta_left_f0.png",
    "rect": [
-    225,
-    35,
+    1222,
+    1047,
     24,
     12
    ],
@@ -1001,8 +1593,8 @@
   "wild_manta_left_f1": {
    "file": "assets/environments/props/wild_manta_left_f1.png",
    "rect": [
-    250,
-    35,
+    1247,
+    1047,
     24,
     12
    ],
@@ -1017,8 +1609,8 @@
   "wild_manta_right_f0": {
    "file": "assets/environments/props/wild_manta_right_f0.png",
    "rect": [
-    275,
-    35,
+    1272,
+    1047,
     24,
     12
    ],
@@ -1033,8 +1625,8 @@
   "wild_manta_right_f1": {
    "file": "assets/environments/props/wild_manta_right_f1.png",
    "rect": [
-    300,
-    35,
+    1297,
+    1047,
     24,
     12
    ],
@@ -1049,8 +1641,8 @@
   "wild_manta_ui": {
    "file": "assets/environments/props/wild_manta_ui.png",
    "rect": [
-    325,
-    35,
+    1322,
+    1047,
     24,
     12
    ],
@@ -1065,8 +1657,8 @@
   "wild_manta_ui_sil": {
    "file": "assets/environments/props/wild_manta_ui_sil.png",
    "rect": [
-    350,
-    35,
+    1347,
+    1047,
     24,
     12
    ],
@@ -1081,8 +1673,8 @@
   "shore_ahsap": {
    "file": "assets/environments/props/shore_ahsap.png",
    "rect": [
-    375,
-    35,
+    1372,
+    1047,
     12,
     12
    ],
@@ -1097,8 +1689,8 @@
   "shore_ahsap_ui": {
    "file": "assets/environments/props/shore_ahsap_ui.png",
    "rect": [
-    388,
-    35,
+    1385,
+    1047,
     12,
     12
    ],
@@ -1113,8 +1705,8 @@
   "shore_ahsap_ui_sil": {
    "file": "assets/environments/props/shore_ahsap_ui_sil.png",
    "rect": [
-    401,
-    35,
+    1398,
+    1047,
     12,
     12
    ],
@@ -1129,8 +1721,8 @@
   "shore_bazalt": {
    "file": "assets/environments/props/shore_bazalt.png",
    "rect": [
-    414,
-    35,
+    1411,
+    1047,
     12,
     12
    ],
@@ -1145,8 +1737,8 @@
   "shore_bazalt_ui": {
    "file": "assets/environments/props/shore_bazalt_ui.png",
    "rect": [
-    427,
-    35,
+    1424,
+    1047,
     12,
     12
    ],
@@ -1161,8 +1753,8 @@
   "shore_bazalt_ui_sil": {
    "file": "assets/environments/props/shore_bazalt_ui_sil.png",
    "rect": [
-    440,
-    35,
+    1437,
+    1047,
     12,
     12
    ],
@@ -1177,8 +1769,8 @@
   "shore_benekli": {
    "file": "assets/environments/props/shore_benekli.png",
    "rect": [
-    453,
-    35,
+    1450,
+    1047,
     12,
     12
    ],
@@ -1193,8 +1785,8 @@
   "shore_benekli_ui": {
    "file": "assets/environments/props/shore_benekli_ui.png",
    "rect": [
-    466,
-    35,
+    1463,
+    1047,
     12,
     12
    ],
@@ -1209,8 +1801,8 @@
   "shore_benekli_ui_sil": {
    "file": "assets/environments/props/shore_benekli_ui_sil.png",
    "rect": [
-    479,
-    35,
+    1476,
+    1047,
     12,
     12
    ],
@@ -1225,8 +1817,8 @@
   "shore_cakil": {
    "file": "assets/environments/props/shore_cakil.png",
    "rect": [
-    492,
-    35,
+    1489,
+    1047,
     12,
     12
    ],
@@ -1241,8 +1833,8 @@
   "shore_cakil_ui": {
    "file": "assets/environments/props/shore_cakil_ui.png",
    "rect": [
-    505,
-    35,
+    1502,
+    1047,
     12,
     12
    ],
@@ -1257,8 +1849,8 @@
   "shore_cakil_ui_sil": {
    "file": "assets/environments/props/shore_cakil_ui_sil.png",
    "rect": [
-    518,
-    35,
+    1515,
+    1047,
     12,
     12
    ],
@@ -1273,8 +1865,8 @@
   "shore_cam_amber": {
    "file": "assets/environments/props/shore_cam_amber.png",
    "rect": [
-    531,
-    35,
+    1528,
+    1047,
     12,
     12
    ],
@@ -1289,8 +1881,8 @@
   "shore_cam_amber_ui": {
    "file": "assets/environments/props/shore_cam_amber_ui.png",
    "rect": [
-    544,
-    35,
+    1541,
+    1047,
     12,
     12
    ],
@@ -1305,8 +1897,8 @@
   "shore_cam_amber_ui_sil": {
    "file": "assets/environments/props/shore_cam_amber_ui_sil.png",
    "rect": [
-    557,
-    35,
+    1554,
+    1047,
     12,
     12
    ],
@@ -1321,8 +1913,8 @@
   "shore_cam_beyaz": {
    "file": "assets/environments/props/shore_cam_beyaz.png",
    "rect": [
-    570,
-    35,
+    1567,
+    1047,
     12,
     12
    ],
@@ -1337,8 +1929,8 @@
   "shore_cam_beyaz_ui": {
    "file": "assets/environments/props/shore_cam_beyaz_ui.png",
    "rect": [
-    583,
-    35,
+    1580,
+    1047,
     12,
     12
    ],
@@ -1353,8 +1945,8 @@
   "shore_cam_beyaz_ui_sil": {
    "file": "assets/environments/props/shore_cam_beyaz_ui_sil.png",
    "rect": [
-    596,
-    35,
+    1593,
+    1047,
     12,
     12
    ],
@@ -1369,8 +1961,8 @@
   "shore_cam_mavi": {
    "file": "assets/environments/props/shore_cam_mavi.png",
    "rect": [
-    609,
-    35,
+    1606,
+    1047,
     12,
     12
    ],
@@ -1385,8 +1977,8 @@
   "shore_cam_mavi_ui": {
    "file": "assets/environments/props/shore_cam_mavi_ui.png",
    "rect": [
-    622,
-    35,
+    1619,
+    1047,
     12,
     12
    ],
@@ -1401,8 +1993,8 @@
   "shore_cam_mavi_ui_sil": {
    "file": "assets/environments/props/shore_cam_mavi_ui_sil.png",
    "rect": [
-    635,
-    35,
+    1632,
+    1047,
     12,
     12
    ],
@@ -1417,8 +2009,8 @@
   "shore_cam_mor": {
    "file": "assets/environments/props/shore_cam_mor.png",
    "rect": [
-    648,
-    35,
+    1645,
+    1047,
     12,
     12
    ],
@@ -1433,8 +2025,8 @@
   "shore_cam_mor_ui": {
    "file": "assets/environments/props/shore_cam_mor_ui.png",
    "rect": [
-    661,
-    35,
+    1658,
+    1047,
     12,
     12
    ],
@@ -1449,8 +2041,8 @@
   "shore_cam_mor_ui_sil": {
    "file": "assets/environments/props/shore_cam_mor_ui_sil.png",
    "rect": [
-    674,
-    35,
+    1671,
+    1047,
     12,
     12
    ],
@@ -1465,8 +2057,8 @@
   "shore_cam_turkuaz": {
    "file": "assets/environments/props/shore_cam_turkuaz.png",
    "rect": [
-    687,
-    35,
+    1684,
+    1047,
     12,
     12
    ],
@@ -1481,8 +2073,8 @@
   "shore_cam_turkuaz_ui": {
    "file": "assets/environments/props/shore_cam_turkuaz_ui.png",
    "rect": [
-    700,
-    35,
+    1697,
+    1047,
     12,
     12
    ],
@@ -1497,8 +2089,8 @@
   "shore_cam_turkuaz_ui_sil": {
    "file": "assets/environments/props/shore_cam_turkuaz_ui_sil.png",
    "rect": [
-    713,
-    35,
+    1710,
+    1047,
     12,
     12
    ],
@@ -1513,8 +2105,8 @@
   "shore_cam_yesil": {
    "file": "assets/environments/props/shore_cam_yesil.png",
    "rect": [
-    726,
-    35,
+    1723,
+    1047,
     12,
     12
    ],
@@ -1529,8 +2121,8 @@
   "shore_cam_yesil_ui": {
    "file": "assets/environments/props/shore_cam_yesil_ui.png",
    "rect": [
-    739,
-    35,
+    1736,
+    1047,
     12,
     12
    ],
@@ -1545,8 +2137,8 @@
   "shore_cam_yesil_ui_sil": {
    "file": "assets/environments/props/shore_cam_yesil_ui_sil.png",
    "rect": [
-    752,
-    35,
+    1749,
+    1047,
     12,
     12
    ],
@@ -1561,8 +2153,8 @@
   "shore_capa_sus": {
    "file": "assets/environments/props/shore_capa_sus.png",
    "rect": [
-    765,
-    35,
+    1762,
+    1047,
     12,
     12
    ],
@@ -1577,8 +2169,8 @@
   "shore_capa_sus_ui": {
    "file": "assets/environments/props/shore_capa_sus_ui.png",
    "rect": [
-    778,
-    35,
+    1775,
+    1047,
     12,
     12
    ],
@@ -1593,8 +2185,8 @@
   "shore_capa_sus_ui_sil": {
    "file": "assets/environments/props/shore_capa_sus_ui_sil.png",
    "rect": [
-    791,
-    35,
+    1788,
+    1047,
     12,
     12
    ],
@@ -1609,8 +2201,8 @@
   "shore_cizgili_tas": {
    "file": "assets/environments/props/shore_cizgili_tas.png",
    "rect": [
-    804,
-    35,
+    1801,
+    1047,
     12,
     12
    ],
@@ -1625,8 +2217,8 @@
   "shore_cizgili_tas_ui": {
    "file": "assets/environments/props/shore_cizgili_tas_ui.png",
    "rect": [
-    817,
-    35,
+    1814,
+    1047,
     12,
     12
    ],
@@ -1641,8 +2233,8 @@
   "shore_cizgili_tas_ui_sil": {
    "file": "assets/environments/props/shore_cizgili_tas_ui_sil.png",
    "rect": [
-    830,
-    35,
+    1827,
+    1047,
     12,
     12
    ],
@@ -1657,8 +2249,8 @@
   "shore_delikli": {
    "file": "assets/environments/props/shore_delikli.png",
    "rect": [
-    843,
-    35,
+    1840,
+    1047,
     12,
     12
    ],
@@ -1673,8 +2265,8 @@
   "shore_delikli_ui": {
    "file": "assets/environments/props/shore_delikli_ui.png",
    "rect": [
-    856,
-    35,
+    1853,
+    1047,
     12,
     12
    ],
@@ -1689,8 +2281,8 @@
   "shore_delikli_ui_sil": {
    "file": "assets/environments/props/shore_delikli_ui_sil.png",
    "rect": [
-    869,
-    35,
+    1866,
+    1047,
     12,
     12
    ],
@@ -1705,8 +2297,8 @@
   "shore_duduk": {
    "file": "assets/environments/props/shore_duduk.png",
    "rect": [
-    882,
-    35,
+    1879,
+    1047,
     12,
     12
    ],
@@ -1721,8 +2313,8 @@
   "shore_duduk_ui": {
    "file": "assets/environments/props/shore_duduk_ui.png",
    "rect": [
-    895,
-    35,
+    1892,
+    1047,
     12,
     12
    ],
@@ -1737,8 +2329,8 @@
   "shore_duduk_ui_sil": {
    "file": "assets/environments/props/shore_duduk_ui_sil.png",
    "rect": [
-    908,
-    35,
+    1905,
+    1047,
     12,
     12
    ],
@@ -1753,8 +2345,8 @@
   "shore_dugme": {
    "file": "assets/environments/props/shore_dugme.png",
    "rect": [
-    921,
-    35,
+    1918,
+    1047,
     12,
     12
    ],
@@ -1769,8 +2361,8 @@
   "shore_dugme_ui": {
    "file": "assets/environments/props/shore_dugme_ui.png",
    "rect": [
-    934,
-    35,
+    1931,
+    1047,
     12,
     12
    ],
@@ -1785,8 +2377,8 @@
   "shore_dugme_ui_sil": {
    "file": "assets/environments/props/shore_dugme_ui_sil.png",
    "rect": [
-    947,
-    35,
+    1944,
+    1047,
     12,
     12
    ],
@@ -1801,8 +2393,8 @@
   "shore_istiridye": {
    "file": "assets/environments/props/shore_istiridye.png",
    "rect": [
-    960,
-    35,
+    1957,
+    1047,
     12,
     12
    ],
@@ -1817,8 +2409,8 @@
   "shore_istiridye_ui": {
    "file": "assets/environments/props/shore_istiridye_ui.png",
    "rect": [
-    973,
-    35,
+    1970,
+    1047,
     12,
     12
    ],
@@ -1833,8 +2425,8 @@
   "shore_istiridye_ui_sil": {
    "file": "assets/environments/props/shore_istiridye_ui_sil.png",
    "rect": [
-    986,
-    35,
+    1983,
+    1047,
     12,
     12
    ],
@@ -1849,8 +2441,8 @@
   "shore_jeton": {
    "file": "assets/environments/props/shore_jeton.png",
    "rect": [
-    999,
-    35,
+    1996,
+    1047,
     12,
     12
    ],
@@ -1865,8 +2457,8 @@
   "shore_jeton_ui": {
    "file": "assets/environments/props/shore_jeton_ui.png",
    "rect": [
-    0,
-    50,
+    2009,
+    1047,
     12,
     12
    ],
@@ -1881,8 +2473,8 @@
   "shore_jeton_ui_sil": {
    "file": "assets/environments/props/shore_jeton_ui_sil.png",
    "rect": [
-    13,
-    50,
+    2022,
+    1047,
     12,
     12
    ],
@@ -1897,8 +2489,8 @@
   "shore_kuvars": {
    "file": "assets/environments/props/shore_kuvars.png",
    "rect": [
-    26,
-    50,
+    2035,
+    1047,
     12,
     12
    ],
@@ -1913,8 +2505,8 @@
   "shore_kuvars_ui": {
    "file": "assets/environments/props/shore_kuvars_ui.png",
    "rect": [
-    39,
-    50,
+    0,
+    1064,
     12,
     12
    ],
@@ -1929,8 +2521,8 @@
   "shore_kuvars_ui_sil": {
    "file": "assets/environments/props/shore_kuvars_ui_sil.png",
    "rect": [
-    52,
-    50,
+    13,
+    1064,
     12,
     12
    ],
@@ -1945,8 +2537,8 @@
   "shore_midye": {
    "file": "assets/environments/props/shore_midye.png",
    "rect": [
-    65,
-    50,
+    26,
+    1064,
     12,
     12
    ],
@@ -1961,8 +2553,8 @@
   "shore_midye_ui": {
    "file": "assets/environments/props/shore_midye_ui.png",
    "rect": [
-    78,
-    50,
+    39,
+    1064,
     12,
     12
    ],
@@ -1977,8 +2569,8 @@
   "shore_midye_ui_sil": {
    "file": "assets/environments/props/shore_midye_ui_sil.png",
    "rect": [
-    91,
-    50,
+    52,
+    1064,
     12,
     12
    ],
@@ -1993,8 +2585,8 @@
   "shore_minare": {
    "file": "assets/environments/props/shore_minare.png",
    "rect": [
-    104,
-    50,
+    65,
+    1064,
     12,
     12
    ],
@@ -2009,8 +2601,8 @@
   "shore_minare_ui": {
    "file": "assets/environments/props/shore_minare_ui.png",
    "rect": [
-    117,
-    50,
+    78,
+    1064,
     12,
     12
    ],
@@ -2025,8 +2617,8 @@
   "shore_minare_ui_sil": {
    "file": "assets/environments/props/shore_minare_ui_sil.png",
    "rect": [
-    130,
-    50,
+    91,
+    1064,
     12,
     12
    ],
@@ -2041,8 +2633,8 @@
   "shore_sedef": {
    "file": "assets/environments/props/shore_sedef.png",
    "rect": [
-    143,
-    50,
+    104,
+    1064,
     12,
     12
    ],
@@ -2057,8 +2649,8 @@
   "shore_sedef_ui": {
    "file": "assets/environments/props/shore_sedef_ui.png",
    "rect": [
-    156,
-    50,
+    117,
+    1064,
     12,
     12
    ],
@@ -2073,8 +2665,8 @@
   "shore_sedef_ui_sil": {
    "file": "assets/environments/props/shore_sedef_ui_sil.png",
    "rect": [
-    169,
-    50,
+    130,
+    1064,
     12,
     12
    ],
@@ -2089,8 +2681,8 @@
   "shore_seramik": {
    "file": "assets/environments/props/shore_seramik.png",
    "rect": [
-    182,
-    50,
+    143,
+    1064,
     12,
     12
    ],
@@ -2105,8 +2697,8 @@
   "shore_seramik_ui": {
    "file": "assets/environments/props/shore_seramik_ui.png",
    "rect": [
-    195,
-    50,
+    156,
+    1064,
     12,
     12
    ],
@@ -2121,8 +2713,8 @@
   "shore_seramik_ui_sil": {
    "file": "assets/environments/props/shore_seramik_ui_sil.png",
    "rect": [
-    208,
-    50,
+    169,
+    1064,
     12,
     12
    ],
@@ -2137,8 +2729,8 @@
   "shore_spiral": {
    "file": "assets/environments/props/shore_spiral.png",
    "rect": [
-    221,
-    50,
+    182,
+    1064,
     12,
     12
    ],
@@ -2153,8 +2745,8 @@
   "shore_spiral_ui": {
    "file": "assets/environments/props/shore_spiral_ui.png",
    "rect": [
-    234,
-    50,
+    195,
+    1064,
     12,
     12
    ],
@@ -2169,8 +2761,8 @@
   "shore_spiral_ui_sil": {
    "file": "assets/environments/props/shore_spiral_ui_sil.png",
    "rect": [
-    247,
-    50,
+    208,
+    1064,
     12,
     12
    ],
@@ -2185,8 +2777,8 @@
   "shore_tarak": {
    "file": "assets/environments/props/shore_tarak.png",
    "rect": [
-    260,
-    50,
+    221,
+    1064,
     12,
     12
    ],
@@ -2201,8 +2793,8 @@
   "shore_tarak_ui": {
    "file": "assets/environments/props/shore_tarak_ui.png",
    "rect": [
-    273,
-    50,
+    234,
+    1064,
     12,
     12
    ],
@@ -2217,8 +2809,8 @@
   "shore_tarak_ui_sil": {
    "file": "assets/environments/props/shore_tarak_ui_sil.png",
    "rect": [
-    286,
-    50,
+    247,
+    1064,
     12,
     12
    ],
@@ -2233,8 +2825,8 @@
   "wild_akdeniz_foku_left_f0": {
    "file": "assets/environments/props/wild_akdeniz_foku_left_f0.png",
    "rect": [
-    299,
-    50,
+    260,
+    1064,
     14,
     11
    ],
@@ -2249,8 +2841,8 @@
   "wild_akdeniz_foku_left_f1": {
    "file": "assets/environments/props/wild_akdeniz_foku_left_f1.png",
    "rect": [
-    314,
-    50,
+    275,
+    1064,
     14,
     11
    ],
@@ -2265,8 +2857,8 @@
   "wild_akdeniz_foku_right_f0": {
    "file": "assets/environments/props/wild_akdeniz_foku_right_f0.png",
    "rect": [
-    329,
-    50,
+    290,
+    1064,
     14,
     11
    ],
@@ -2281,8 +2873,8 @@
   "wild_akdeniz_foku_right_f1": {
    "file": "assets/environments/props/wild_akdeniz_foku_right_f1.png",
    "rect": [
-    344,
-    50,
+    305,
+    1064,
     14,
     11
    ],
@@ -2297,8 +2889,8 @@
   "wild_akdeniz_foku_ui": {
    "file": "assets/environments/props/wild_akdeniz_foku_ui.png",
    "rect": [
-    359,
-    50,
+    320,
+    1064,
     14,
     11
    ],
@@ -2313,8 +2905,8 @@
   "wild_akdeniz_foku_ui_sil": {
    "file": "assets/environments/props/wild_akdeniz_foku_ui_sil.png",
    "rect": [
-    374,
-    50,
+    335,
+    1064,
     14,
     11
    ],
@@ -2329,8 +2921,8 @@
   "wild_liman_foku_left_f0": {
    "file": "assets/environments/props/wild_liman_foku_left_f0.png",
    "rect": [
-    389,
-    50,
+    350,
+    1064,
     14,
     11
    ],
@@ -2345,8 +2937,8 @@
   "wild_liman_foku_left_f1": {
    "file": "assets/environments/props/wild_liman_foku_left_f1.png",
    "rect": [
-    404,
-    50,
+    365,
+    1064,
     14,
     11
    ],
@@ -2361,8 +2953,8 @@
   "wild_liman_foku_right_f0": {
    "file": "assets/environments/props/wild_liman_foku_right_f0.png",
    "rect": [
-    419,
-    50,
+    380,
+    1064,
     14,
     11
    ],
@@ -2377,8 +2969,8 @@
   "wild_liman_foku_right_f1": {
    "file": "assets/environments/props/wild_liman_foku_right_f1.png",
    "rect": [
-    434,
-    50,
+    395,
+    1064,
     14,
     11
    ],
@@ -2393,8 +2985,8 @@
   "wild_liman_foku_ui": {
    "file": "assets/environments/props/wild_liman_foku_ui.png",
    "rect": [
-    449,
-    50,
+    410,
+    1064,
     14,
     11
    ],
@@ -2409,8 +3001,8 @@
   "wild_liman_foku_ui_sil": {
    "file": "assets/environments/props/wild_liman_foku_ui_sil.png",
    "rect": [
-    464,
-    50,
+    425,
+    1064,
     14,
     11
    ],
@@ -2422,27 +3014,11 @@
    ],
    "key": "wildu:liman_foku:sil"
   },
-  "bobber": {
-   "file": "assets/environments/props/bobber.png",
-   "rect": [
-    1014,
-    0,
-    5,
-    11
-   ],
-   "w": 5,
-   "h": 11,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "bobber"
-  },
   "wild_caretta_left_f0": {
    "file": "assets/environments/props/wild_caretta_left_f0.png",
    "rect": [
-    479,
-    50,
+    440,
+    1064,
     20,
     10
    ],
@@ -2457,8 +3033,8 @@
   "wild_caretta_left_f1": {
    "file": "assets/environments/props/wild_caretta_left_f1.png",
    "rect": [
-    500,
-    50,
+    461,
+    1064,
     20,
     10
    ],
@@ -2473,8 +3049,8 @@
   "wild_caretta_right_f0": {
    "file": "assets/environments/props/wild_caretta_right_f0.png",
    "rect": [
-    521,
-    50,
+    482,
+    1064,
     20,
     10
    ],
@@ -2489,8 +3065,8 @@
   "wild_caretta_right_f1": {
    "file": "assets/environments/props/wild_caretta_right_f1.png",
    "rect": [
-    542,
-    50,
+    503,
+    1064,
     20,
     10
    ],
@@ -2505,8 +3081,8 @@
   "wild_caretta_ui": {
    "file": "assets/environments/props/wild_caretta_ui.png",
    "rect": [
-    563,
-    50,
+    524,
+    1064,
     20,
     10
    ],
@@ -2521,8 +3097,8 @@
   "wild_caretta_ui_sil": {
    "file": "assets/environments/props/wild_caretta_ui_sil.png",
    "rect": [
-    584,
-    50,
+    545,
+    1064,
     20,
     10
    ],
@@ -2537,8 +3113,8 @@
   "wild_yesil_kaplumbaga_left_f0": {
    "file": "assets/environments/props/wild_yesil_kaplumbaga_left_f0.png",
    "rect": [
-    605,
-    50,
+    566,
+    1064,
     20,
     10
    ],
@@ -2553,8 +3129,8 @@
   "wild_yesil_kaplumbaga_left_f1": {
    "file": "assets/environments/props/wild_yesil_kaplumbaga_left_f1.png",
    "rect": [
-    626,
-    50,
+    587,
+    1064,
     20,
     10
    ],
@@ -2569,8 +3145,8 @@
   "wild_yesil_kaplumbaga_right_f0": {
    "file": "assets/environments/props/wild_yesil_kaplumbaga_right_f0.png",
    "rect": [
-    647,
-    50,
+    608,
+    1064,
     20,
     10
    ],
@@ -2585,8 +3161,8 @@
   "wild_yesil_kaplumbaga_right_f1": {
    "file": "assets/environments/props/wild_yesil_kaplumbaga_right_f1.png",
    "rect": [
-    668,
-    50,
+    629,
+    1064,
     20,
     10
    ],
@@ -2601,8 +3177,8 @@
   "wild_yesil_kaplumbaga_ui": {
    "file": "assets/environments/props/wild_yesil_kaplumbaga_ui.png",
    "rect": [
-    689,
-    50,
+    650,
+    1064,
     20,
     10
    ],
@@ -2617,8 +3193,8 @@
   "wild_yesil_kaplumbaga_ui_sil": {
    "file": "assets/environments/props/wild_yesil_kaplumbaga_ui_sil.png",
    "rect": [
-    710,
-    50,
+    671,
+    1064,
     20,
     10
    ],
@@ -2633,8 +3209,8 @@
   "cat0": {
    "file": "assets/environments/props/cat0.png",
    "rect": [
-    731,
-    50,
+    692,
+    1064,
     14,
     10
    ],
@@ -2649,8 +3225,8 @@
   "cat1": {
    "file": "assets/environments/props/cat1.png",
    "rect": [
-    746,
-    50,
+    707,
+    1064,
     14,
     10
    ],
@@ -2665,8 +3241,8 @@
   "wild_afalina_left_f0": {
    "file": "assets/environments/props/wild_afalina_left_f0.png",
    "rect": [
-    761,
-    50,
+    722,
+    1064,
     22,
     9
    ],
@@ -2681,8 +3257,8 @@
   "wild_afalina_left_f1": {
    "file": "assets/environments/props/wild_afalina_left_f1.png",
    "rect": [
-    784,
-    50,
+    745,
+    1064,
     22,
     9
    ],
@@ -2697,8 +3273,8 @@
   "wild_afalina_right_f0": {
    "file": "assets/environments/props/wild_afalina_right_f0.png",
    "rect": [
-    807,
-    50,
+    768,
+    1064,
     22,
     9
    ],
@@ -2713,8 +3289,8 @@
   "wild_afalina_right_f1": {
    "file": "assets/environments/props/wild_afalina_right_f1.png",
    "rect": [
-    830,
-    50,
+    791,
+    1064,
     22,
     9
    ],
@@ -2729,8 +3305,8 @@
   "wild_afalina_ui": {
    "file": "assets/environments/props/wild_afalina_ui.png",
    "rect": [
-    853,
-    50,
+    814,
+    1064,
     22,
     9
    ],
@@ -2745,8 +3321,8 @@
   "wild_afalina_ui_sil": {
    "file": "assets/environments/props/wild_afalina_ui_sil.png",
    "rect": [
-    876,
-    50,
+    837,
+    1064,
     22,
     9
    ],
@@ -2761,8 +3337,8 @@
   "wild_firkateyn_left_f0": {
    "file": "assets/environments/props/wild_firkateyn_left_f0.png",
    "rect": [
-    899,
-    50,
+    860,
+    1064,
     22,
     9
    ],
@@ -2777,8 +3353,8 @@
   "wild_firkateyn_left_f1": {
    "file": "assets/environments/props/wild_firkateyn_left_f1.png",
    "rect": [
-    922,
-    50,
+    883,
+    1064,
     22,
     9
    ],
@@ -2793,8 +3369,8 @@
   "wild_firkateyn_right_f0": {
    "file": "assets/environments/props/wild_firkateyn_right_f0.png",
    "rect": [
-    945,
-    50,
+    906,
+    1064,
     22,
     9
    ],
@@ -2809,8 +3385,8 @@
   "wild_firkateyn_right_f1": {
    "file": "assets/environments/props/wild_firkateyn_right_f1.png",
    "rect": [
-    968,
-    50,
+    929,
+    1064,
     22,
     9
    ],
@@ -2825,8 +3401,8 @@
   "wild_firkateyn_ui": {
    "file": "assets/environments/props/wild_firkateyn_ui.png",
    "rect": [
-    991,
-    50,
+    952,
+    1064,
     22,
     9
    ],
@@ -2841,8 +3417,8 @@
   "wild_firkateyn_ui_sil": {
    "file": "assets/environments/props/wild_firkateyn_ui_sil.png",
    "rect": [
-    0,
-    63,
+    975,
+    1064,
     22,
     9
    ],
@@ -2857,8 +3433,8 @@
   "wild_sumsuk_left_f0": {
    "file": "assets/environments/props/wild_sumsuk_left_f0.png",
    "rect": [
-    23,
-    63,
+    998,
+    1064,
     18,
     9
    ],
@@ -2873,8 +3449,8 @@
   "wild_sumsuk_left_f1": {
    "file": "assets/environments/props/wild_sumsuk_left_f1.png",
    "rect": [
-    42,
-    63,
+    1017,
+    1064,
     18,
     9
    ],
@@ -2889,8 +3465,8 @@
   "wild_sumsuk_right_f0": {
    "file": "assets/environments/props/wild_sumsuk_right_f0.png",
    "rect": [
-    61,
-    63,
+    1036,
+    1064,
     18,
     9
    ],
@@ -2905,8 +3481,8 @@
   "wild_sumsuk_right_f1": {
    "file": "assets/environments/props/wild_sumsuk_right_f1.png",
    "rect": [
-    80,
-    63,
+    1055,
+    1064,
     18,
     9
    ],
@@ -2921,8 +3497,8 @@
   "wild_sumsuk_ui": {
    "file": "assets/environments/props/wild_sumsuk_ui.png",
    "rect": [
-    99,
-    63,
+    1074,
+    1064,
     18,
     9
    ],
@@ -2937,8 +3513,8 @@
   "wild_sumsuk_ui_sil": {
    "file": "assets/environments/props/wild_sumsuk_ui_sil.png",
    "rect": [
-    118,
-    63,
+    1093,
+    1064,
     18,
     9
    ],
@@ -2953,8 +3529,8 @@
   "wild_karabatak_left_f0": {
    "file": "assets/environments/props/wild_karabatak_left_f0.png",
    "rect": [
-    137,
-    63,
+    1112,
+    1064,
     16,
     9
    ],
@@ -2969,8 +3545,8 @@
   "wild_karabatak_left_f1": {
    "file": "assets/environments/props/wild_karabatak_left_f1.png",
    "rect": [
-    154,
-    63,
+    1129,
+    1064,
     16,
     9
    ],
@@ -2985,8 +3561,8 @@
   "wild_karabatak_right_f0": {
    "file": "assets/environments/props/wild_karabatak_right_f0.png",
    "rect": [
-    171,
-    63,
+    1146,
+    1064,
     16,
     9
    ],
@@ -3001,8 +3577,8 @@
   "wild_karabatak_right_f1": {
    "file": "assets/environments/props/wild_karabatak_right_f1.png",
    "rect": [
-    188,
-    63,
+    1163,
+    1064,
     16,
     9
    ],
@@ -3017,8 +3593,8 @@
   "wild_karabatak_ui": {
    "file": "assets/environments/props/wild_karabatak_ui.png",
    "rect": [
-    205,
-    63,
+    1180,
+    1064,
     16,
     9
    ],
@@ -3033,8 +3609,8 @@
   "wild_karabatak_ui_sil": {
    "file": "assets/environments/props/wild_karabatak_ui_sil.png",
    "rect": [
-    222,
-    63,
+    1197,
+    1064,
     16,
     9
    ],
@@ -3049,8 +3625,8 @@
   "wild_puffin_left_f0": {
    "file": "assets/environments/props/wild_puffin_left_f0.png",
    "rect": [
-    239,
-    63,
+    1214,
+    1064,
     12,
     9
    ],
@@ -3065,8 +3641,8 @@
   "wild_puffin_left_f1": {
    "file": "assets/environments/props/wild_puffin_left_f1.png",
    "rect": [
-    252,
-    63,
+    1227,
+    1064,
     12,
     9
    ],
@@ -3081,8 +3657,8 @@
   "wild_puffin_right_f0": {
    "file": "assets/environments/props/wild_puffin_right_f0.png",
    "rect": [
-    265,
-    63,
+    1240,
+    1064,
     12,
     9
    ],
@@ -3097,8 +3673,8 @@
   "wild_puffin_right_f1": {
    "file": "assets/environments/props/wild_puffin_right_f1.png",
    "rect": [
-    278,
-    63,
+    1253,
+    1064,
     12,
     9
    ],
@@ -3113,8 +3689,8 @@
   "wild_puffin_ui": {
    "file": "assets/environments/props/wild_puffin_ui.png",
    "rect": [
-    291,
-    63,
+    1266,
+    1064,
     12,
     9
    ],
@@ -3129,8 +3705,8 @@
   "wild_puffin_ui_sil": {
    "file": "assets/environments/props/wild_puffin_ui_sil.png",
    "rect": [
-    304,
-    63,
+    1279,
+    1064,
     12,
     9
    ],
@@ -3145,8 +3721,8 @@
   "gullS": {
    "file": "assets/environments/props/gullS.png",
    "rect": [
-    1012,
-    35,
+    1292,
+    1064,
     10,
     9
    ],
@@ -3161,8 +3737,8 @@
   "wild_donen_yunus_left_f0": {
    "file": "assets/environments/props/wild_donen_yunus_left_f0.png",
    "rect": [
-    317,
-    63,
+    1303,
+    1064,
     20,
     8
    ],
@@ -3177,8 +3753,8 @@
   "wild_donen_yunus_left_f1": {
    "file": "assets/environments/props/wild_donen_yunus_left_f1.png",
    "rect": [
-    338,
-    63,
+    1324,
+    1064,
     20,
     8
    ],
@@ -3193,8 +3769,8 @@
   "wild_donen_yunus_right_f0": {
    "file": "assets/environments/props/wild_donen_yunus_right_f0.png",
    "rect": [
-    359,
-    63,
+    1345,
+    1064,
     20,
     8
    ],
@@ -3209,8 +3785,8 @@
   "wild_donen_yunus_right_f1": {
    "file": "assets/environments/props/wild_donen_yunus_right_f1.png",
    "rect": [
-    380,
-    63,
+    1366,
+    1064,
     20,
     8
    ],
@@ -3225,8 +3801,8 @@
   "wild_donen_yunus_ui": {
    "file": "assets/environments/props/wild_donen_yunus_ui.png",
    "rect": [
-    401,
-    63,
+    1387,
+    1064,
     20,
     8
    ],
@@ -3241,8 +3817,8 @@
   "wild_donen_yunus_ui_sil": {
    "file": "assets/environments/props/wild_donen_yunus_ui_sil.png",
    "rect": [
-    422,
-    63,
+    1408,
+    1064,
     20,
     8
    ],
@@ -3257,8 +3833,8 @@
   "dolphin": {
    "file": "assets/environments/props/dolphin.png",
    "rect": [
-    443,
-    63,
+    1429,
+    1064,
     18,
     8
    ],
@@ -3273,8 +3849,8 @@
   "wild_fulmar_left_f0": {
    "file": "assets/environments/props/wild_fulmar_left_f0.png",
    "rect": [
-    462,
-    63,
+    1448,
+    1064,
     16,
     8
    ],
@@ -3289,8 +3865,8 @@
   "wild_fulmar_left_f1": {
    "file": "assets/environments/props/wild_fulmar_left_f1.png",
    "rect": [
-    479,
-    63,
+    1465,
+    1064,
     16,
     8
    ],
@@ -3305,8 +3881,8 @@
   "wild_fulmar_right_f0": {
    "file": "assets/environments/props/wild_fulmar_right_f0.png",
    "rect": [
-    496,
-    63,
+    1482,
+    1064,
     16,
     8
    ],
@@ -3321,8 +3897,8 @@
   "wild_fulmar_right_f1": {
    "file": "assets/environments/props/wild_fulmar_right_f1.png",
    "rect": [
-    513,
-    63,
+    1499,
+    1064,
     16,
     8
    ],
@@ -3337,8 +3913,8 @@
   "wild_fulmar_ui": {
    "file": "assets/environments/props/wild_fulmar_ui.png",
    "rect": [
-    530,
-    63,
+    1516,
+    1064,
     16,
     8
    ],
@@ -3353,8 +3929,8 @@
   "wild_fulmar_ui_sil": {
    "file": "assets/environments/props/wild_fulmar_ui_sil.png",
    "rect": [
-    547,
-    63,
+    1533,
+    1064,
     16,
     8
    ],
@@ -3369,8 +3945,8 @@
   "wild_gumus_marti_left_f0": {
    "file": "assets/environments/props/wild_gumus_marti_left_f0.png",
    "rect": [
-    564,
-    63,
+    1550,
+    1064,
     15,
     8
    ],
@@ -3385,8 +3961,8 @@
   "wild_gumus_marti_left_f1": {
    "file": "assets/environments/props/wild_gumus_marti_left_f1.png",
    "rect": [
-    580,
-    63,
+    1566,
+    1064,
     15,
     8
    ],
@@ -3401,8 +3977,8 @@
   "wild_gumus_marti_right_f0": {
    "file": "assets/environments/props/wild_gumus_marti_right_f0.png",
    "rect": [
-    596,
-    63,
+    1582,
+    1064,
     15,
     8
    ],
@@ -3417,8 +3993,8 @@
   "wild_gumus_marti_right_f1": {
    "file": "assets/environments/props/wild_gumus_marti_right_f1.png",
    "rect": [
-    612,
-    63,
+    1598,
+    1064,
     15,
     8
    ],
@@ -3433,8 +4009,8 @@
   "wild_gumus_marti_ui": {
    "file": "assets/environments/props/wild_gumus_marti_ui.png",
    "rect": [
-    628,
-    63,
+    1614,
+    1064,
     15,
     8
    ],
@@ -3449,8 +4025,8 @@
   "wild_gumus_marti_ui_sil": {
    "file": "assets/environments/props/wild_gumus_marti_ui_sil.png",
    "rect": [
-    644,
-    63,
+    1630,
+    1064,
     15,
     8
    ],
@@ -3465,8 +4041,8 @@
   "wild_kiyi_yengeci_left_f0": {
    "file": "assets/environments/props/wild_kiyi_yengeci_left_f0.png",
    "rect": [
-    660,
-    63,
+    1646,
+    1064,
     12,
     8
    ],
@@ -3481,8 +4057,8 @@
   "wild_kiyi_yengeci_left_f1": {
    "file": "assets/environments/props/wild_kiyi_yengeci_left_f1.png",
    "rect": [
-    673,
-    63,
+    1659,
+    1064,
     12,
     8
    ],
@@ -3497,8 +4073,8 @@
   "wild_kiyi_yengeci_right_f0": {
    "file": "assets/environments/props/wild_kiyi_yengeci_right_f0.png",
    "rect": [
-    686,
-    63,
+    1672,
+    1064,
     12,
     8
    ],
@@ -3513,8 +4089,8 @@
   "wild_kiyi_yengeci_right_f1": {
    "file": "assets/environments/props/wild_kiyi_yengeci_right_f1.png",
    "rect": [
-    699,
-    63,
+    1685,
+    1064,
     12,
     8
    ],
@@ -3529,8 +4105,8 @@
   "wild_kiyi_yengeci_ui": {
    "file": "assets/environments/props/wild_kiyi_yengeci_ui.png",
    "rect": [
-    712,
-    63,
+    1698,
+    1064,
     12,
     8
    ],
@@ -3545,8 +4121,8 @@
   "wild_kiyi_yengeci_ui_sil": {
    "file": "assets/environments/props/wild_kiyi_yengeci_ui_sil.png",
    "rect": [
-    725,
-    63,
+    1711,
+    1064,
     12,
     8
    ],
@@ -3561,8 +4137,8 @@
   "wild_ucan_balik_suru_left_f0": {
    "file": "assets/environments/props/wild_ucan_balik_suru_left_f0.png",
    "rect": [
-    738,
-    63,
+    1724,
+    1064,
     16,
     7
    ],
@@ -3577,8 +4153,8 @@
   "wild_ucan_balik_suru_left_f1": {
    "file": "assets/environments/props/wild_ucan_balik_suru_left_f1.png",
    "rect": [
-    755,
-    63,
+    1741,
+    1064,
     16,
     7
    ],
@@ -3593,8 +4169,8 @@
   "wild_ucan_balik_suru_right_f0": {
    "file": "assets/environments/props/wild_ucan_balik_suru_right_f0.png",
    "rect": [
-    772,
-    63,
+    1758,
+    1064,
     16,
     7
    ],
@@ -3609,8 +4185,8 @@
   "wild_ucan_balik_suru_right_f1": {
    "file": "assets/environments/props/wild_ucan_balik_suru_right_f1.png",
    "rect": [
-    789,
-    63,
+    1775,
+    1064,
     16,
     7
    ],
@@ -3625,8 +4201,8 @@
   "wild_ucan_balik_suru_ui": {
    "file": "assets/environments/props/wild_ucan_balik_suru_ui.png",
    "rect": [
-    806,
-    63,
+    1792,
+    1064,
     16,
     7
    ],
@@ -3641,8 +4217,8 @@
   "wild_ucan_balik_suru_ui_sil": {
    "file": "assets/environments/props/wild_ucan_balik_suru_ui_sil.png",
    "rect": [
-    823,
-    63,
+    1809,
+    1064,
     16,
     7
    ],
@@ -3657,8 +4233,8 @@
   "gull0": {
    "file": "assets/environments/props/gull0.png",
    "rect": [
-    840,
-    63,
+    1826,
+    1064,
     13,
     7
    ],
@@ -3673,8 +4249,8 @@
   "gull1": {
    "file": "assets/environments/props/gull1.png",
    "rect": [
-    854,
-    63,
+    1840,
+    1064,
     13,
     7
    ],
@@ -3689,8 +4265,8 @@
   "gull2": {
    "file": "assets/environments/props/gull2.png",
    "rect": [
-    868,
-    63,
+    1854,
+    1064,
     13,
     7
    ],
@@ -3705,8 +4281,8 @@
   "follower": {
    "file": "assets/environments/props/follower.png",
    "rect": [
-    882,
-    63,
+    1868,
+    1064,
     16,
     6
    ],
@@ -3721,8 +4297,8 @@
   "sinker": {
    "file": "assets/environments/props/sinker.png",
    "rect": [
-    1014,
-    50,
+    2042,
+    0,
     5,
     6
    ],
@@ -3737,8 +4313,8 @@
   "lure0": {
    "file": "assets/environments/props/lure0.png",
    "rect": [
-    899,
-    63,
+    1885,
+    1064,
     9,
     5
    ],
@@ -3753,8 +4329,8 @@
   "lure1": {
    "file": "assets/environments/props/lure1.png",
    "rect": [
-    909,
-    63,
+    1895,
+    1064,
     9,
     5
    ],

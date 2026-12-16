@@ -136,7 +136,7 @@ const HARBOUR_FISH={
 };
 
 function fishPB(id) {
-  const detail=HARBOUR_FISH[id];
+  const detail=HARBOUR_FISH[id] || (FISH_ART[id]?.winterDetail ? FISH_ART[id] : null);
   const s = Object.assign({}, FISH_DEF, FISH_ART[id] || {},detail);
   const L = s.L, tl = Math.max(3, Math.round(L * s.tl)), bl = L - tl;
   const maxH = Math.max(3, s.D * L), topH = maxH * s.topR, botH = maxH - topH;
@@ -338,6 +338,7 @@ function fishPB(id) {
     }else if (r <= 1) { pb.set(ex, ey, '#14101a'); pb.set(ex + 1, ey, s.ring); pb.set(ex, ey - 1, s.ring); pb.set(ex - 1, ey, s.ring); pb.set(ex, ey + 1, s.ring); }
     else { pb.ellipse(ex, ey, r + 0.5, r + 0.5, s.ring); pb.ellipse(ex, ey, r - 0.2, r - 0.2, '#14101a'); pb.set(ex - Math.max(1, r - 1), ey - Math.max(1, r - 1), '#ffffff'); }
   }
+  if(s.crest)s.crest(pb,x0,cy,bl,yT,yB);
   pb.outline(null, 0.55);
   return pb;
 }

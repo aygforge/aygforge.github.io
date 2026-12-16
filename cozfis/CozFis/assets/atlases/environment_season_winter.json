@@ -2,8 +2,8 @@
  "atlas": "environment_season_winter",
  "image": "environment_season_winter.png",
  "size": [
-  2045,
-  1625
+  2046,
+  1659
  ],
  "frames": {
   "env_home_winter": {
@@ -145,15 +145,255 @@
     0
    ]
   },
-  "env_home_winter__ptBR_0": {
-   "file": "assets/l10n/env_home_winter__ptBR_0.png",
+  "env_town_winter_main__fr_0": {
+   "file": "assets/l10n/env_town_winter_main__fr_0.png",
    "rect": [
     1602,
     0,
+    136,
+    24
+   ],
+   "w": 136,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__es_0": {
+   "file": "assets/l10n/env_town_winter_main__es_0.png",
+   "rect": [
+    1739,
+    0,
+    120,
+    24
+   ],
+   "w": 120,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__en_0": {
+   "file": "assets/l10n/env_town_winter_main__en_0.png",
+   "rect": [
+    1860,
+    0,
+    104,
+    24
+   ],
+   "w": 104,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__de_0": {
+   "file": "assets/l10n/env_town_winter_main__de_0.png",
+   "rect": [
+    1923,
+    361,
+    104,
+    24
+   ],
+   "w": 104,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__ptBR_0": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_0.png",
+   "rect": [
+    1282,
+    722,
+    104,
+    24
+   ],
+   "w": 104,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__en_4": {
+   "file": "assets/l10n/env_town_winter_main__en_4.png",
+   "rect": [
+    1387,
+    722,
+    88,
+    24
+   ],
+   "w": 88,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__de_4": {
+   "file": "assets/l10n/env_town_winter_main__de_4.png",
+   "rect": [
+    1476,
+    722,
+    88,
+    24
+   ],
+   "w": 88,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__ptBR_4": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_4.png",
+   "rect": [
+    1565,
+    722,
+    88,
+    24
+   ],
+   "w": 88,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__en_2": {
+   "file": "assets/l10n/env_town_winter_main__en_2.png",
+   "rect": [
+    1965,
+    0,
     72,
-    16
+    24
    ],
    "w": 72,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__es_2": {
+   "file": "assets/l10n/env_town_winter_main__es_2.png",
+   "rect": [
+    1654,
+    722,
+    72,
+    24
+   ],
+   "w": 72,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__es_4": {
+   "file": "assets/l10n/env_town_winter_main__es_4.png",
+   "rect": [
+    1727,
+    722,
+    72,
+    24
+   ],
+   "w": 72,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__de_2": {
+   "file": "assets/l10n/env_town_winter_main__de_2.png",
+   "rect": [
+    1800,
+    722,
+    72,
+    24
+   ],
+   "w": 72,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__fr_2": {
+   "file": "assets/l10n/env_town_winter_main__fr_2.png",
+   "rect": [
+    1873,
+    722,
+    72,
+    24
+   ],
+   "w": 72,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__fr_4": {
+   "file": "assets/l10n/env_town_winter_main__fr_4.png",
+   "rect": [
+    1946,
+    722,
+    72,
+    24
+   ],
+   "w": 72,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__ptBR_2": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_2.png",
+   "rect": [
+    1685,
+    1083,
+    72,
+    24
+   ],
+   "w": 72,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_home_winter__ptBR_0": {
+   "file": "assets/l10n/env_home_winter__ptBR_0.png",
+   "rect": [
+    1758,
+    1083,
+    144,
+    16
+   ],
+   "w": 144,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__ptBR_1": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_1.png",
+   "rect": [
+    1903,
+    1083,
+    136,
+    16
+   ],
+   "w": 136,
    "h": 16,
    "pivot": [
     0,
@@ -163,12 +403,12 @@
   "env_home_winter__es_0": {
    "file": "assets/l10n/env_home_winter__es_0.png",
    "rect": [
-    1675,
-    0,
-    64,
+    989,
+    1364,
+    128,
     16
    ],
-   "w": 64,
+   "w": 128,
    "h": 16,
    "pivot": [
     0,
@@ -178,252 +418,87 @@
   "env_home_winter__fr_0": {
    "file": "assets/l10n/env_home_winter__fr_0.png",
    "rect": [
-    1740,
-    0,
-    64,
+    1118,
+    1364,
+    128,
     16
    ],
-   "w": 64,
+   "w": 128,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__en_2": {
-   "file": "assets/l10n/env_town_winter_main__en_2.png",
+  "env_town_winter_main__en_3": {
+   "file": "assets/l10n/env_town_winter_main__en_3.png",
    "rect": [
-    1805,
-    0,
-    64,
+    1247,
+    1364,
+    120,
     16
    ],
-   "w": 64,
+   "w": 120,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__es_2": {
-   "file": "assets/l10n/env_town_winter_main__es_2.png",
+  "env_town_winter_main__es_3": {
+   "file": "assets/l10n/env_town_winter_main__es_3.png",
    "rect": [
-    1870,
-    0,
-    64,
+    1368,
+    1364,
+    120,
     16
    ],
-   "w": 64,
+   "w": 120,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__de_2": {
-   "file": "assets/l10n/env_town_winter_main__de_2.png",
+  "env_town_winter_main__de_3": {
+   "file": "assets/l10n/env_town_winter_main__de_3.png",
    "rect": [
-    1935,
-    0,
-    64,
+    1489,
+    1364,
+    120,
     16
    ],
-   "w": 64,
+   "w": 120,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__fr_2": {
-   "file": "assets/l10n/env_town_winter_main__fr_2.png",
+  "env_town_winter_main__fr_3": {
+   "file": "assets/l10n/env_town_winter_main__fr_3.png",
    "rect": [
-    1923,
-    361,
-    64,
+    1610,
+    1364,
+    120,
     16
    ],
-   "w": 64,
+   "w": 120,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__ptBR_2": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_2.png",
+  "env_town_winter_main__ptBR_3": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_3.png",
    "rect": [
-    1282,
-    722,
-    64,
+    1731,
+    1364,
+    120,
     16
    ],
-   "w": 64,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__fr_9": {
-   "file": "assets/l10n/env_town_winter_main__fr_9.png",
-   "rect": [
-    1988,
-    361,
-    56,
-    16
-   ],
-   "w": 56,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_home_winter__en_0": {
-   "file": "assets/l10n/env_home_winter__en_0.png",
-   "rect": [
-    2000,
-    0,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__en_5": {
-   "file": "assets/l10n/env_town_winter_main__en_5.png",
-   "rect": [
-    1347,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__en_6": {
-   "file": "assets/l10n/env_town_winter_main__en_6.png",
-   "rect": [
-    1388,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__es_5": {
-   "file": "assets/l10n/env_town_winter_main__es_5.png",
-   "rect": [
-    1429,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__es_6": {
-   "file": "assets/l10n/env_town_winter_main__es_6.png",
-   "rect": [
-    1470,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__es_9": {
-   "file": "assets/l10n/env_town_winter_main__es_9.png",
-   "rect": [
-    1511,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__de_5": {
-   "file": "assets/l10n/env_town_winter_main__de_5.png",
-   "rect": [
-    1552,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__de_6": {
-   "file": "assets/l10n/env_town_winter_main__de_6.png",
-   "rect": [
-    1593,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__de_9": {
-   "file": "assets/l10n/env_town_winter_main__de_9.png",
-   "rect": [
-    1634,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__fr_5": {
-   "file": "assets/l10n/env_town_winter_main__fr_5.png",
-   "rect": [
-    1675,
-    722,
-    40,
-    16
-   ],
-   "w": 40,
+   "w": 120,
    "h": 16,
    "pivot": [
     0,
@@ -433,27 +508,192 @@
   "env_town_winter_main__fr_6": {
    "file": "assets/l10n/env_town_winter_main__fr_6.png",
    "rect": [
-    1716,
-    722,
-    40,
+    1852,
+    1364,
+    112,
     16
    ],
-   "w": 40,
+   "w": 112,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__ptBR_5": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_5.png",
+  "env_town_winter_main__es_6": {
+   "file": "assets/l10n/env_town_winter_main__es_6.png",
    "rect": [
-    1757,
-    722,
-    40,
+    0,
+    1625,
+    104,
     16
    ],
-   "w": 40,
+   "w": 104,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_home_winter__en_0": {
+   "file": "assets/l10n/env_home_winter__en_0.png",
+   "rect": [
+    105,
+    1625,
+    96,
+    16
+   ],
+   "w": 96,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__en_6": {
+   "file": "assets/l10n/env_town_winter_main__en_6.png",
+   "rect": [
+    202,
+    1625,
+    96,
+    16
+   ],
+   "w": 96,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__fr_5": {
+   "file": "assets/l10n/env_town_winter_main__fr_5.png",
+   "rect": [
+    299,
+    1625,
+    96,
+    16
+   ],
+   "w": 96,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__en_1": {
+   "file": "assets/l10n/env_town_winter_main__en_1.png",
+   "rect": [
+    396,
+    1625,
+    88,
+    16
+   ],
+   "w": 88,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__en_7": {
+   "file": "assets/l10n/env_town_winter_main__en_7.png",
+   "rect": [
+    485,
+    1625,
+    88,
+    16
+   ],
+   "w": 88,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__es_1": {
+   "file": "assets/l10n/env_town_winter_main__es_1.png",
+   "rect": [
+    574,
+    1625,
+    88,
+    16
+   ],
+   "w": 88,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__es_7": {
+   "file": "assets/l10n/env_town_winter_main__es_7.png",
+   "rect": [
+    663,
+    1625,
+    88,
+    16
+   ],
+   "w": 88,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__de_1": {
+   "file": "assets/l10n/env_town_winter_main__de_1.png",
+   "rect": [
+    752,
+    1625,
+    88,
+    16
+   ],
+   "w": 88,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__de_8": {
+   "file": "assets/l10n/env_town_winter_main__de_8.png",
+   "rect": [
+    841,
+    1625,
+    88,
+    16
+   ],
+   "w": 88,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__fr_1": {
+   "file": "assets/l10n/env_town_winter_main__fr_1.png",
+   "rect": [
+    930,
+    1625,
+    88,
+    16
+   ],
+   "w": 88,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__fr_7": {
+   "file": "assets/l10n/env_town_winter_main__fr_7.png",
+   "rect": [
+    1019,
+    1625,
+    88,
+    16
+   ],
+   "w": 88,
    "h": 16,
    "pivot": [
     0,
@@ -463,57 +703,87 @@
   "env_town_winter_main__ptBR_6": {
    "file": "assets/l10n/env_town_winter_main__ptBR_6.png",
    "rect": [
-    1798,
-    722,
-    40,
+    1108,
+    1625,
+    88,
     16
    ],
-   "w": 40,
+   "w": 88,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__ptBR_9": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_9.png",
+  "env_town_winter_main__ptBR_7": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_7.png",
    "rect": [
-    1839,
-    722,
-    40,
+    1197,
+    1625,
+    88,
     16
    ],
-   "w": 40,
+   "w": 88,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_home_winter__de_0": {
-   "file": "assets/l10n/env_home_winter__de_0.png",
+  "env_town_winter_main__es_5": {
+   "file": "assets/l10n/env_town_winter_main__es_5.png",
    "rect": [
-    1880,
-    722,
-    32,
+    1965,
+    1364,
+    80,
     16
    ],
-   "w": 32,
+   "w": 80,
    "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__en_4": {
-   "file": "assets/l10n/env_town_winter_main__en_4.png",
+  "env_town_winter_main__de_5": {
+   "file": "assets/l10n/env_town_winter_main__de_5.png",
    "rect": [
-    1913,
-    722,
-    24,
+    1286,
+    1625,
+    64,
     16
    ],
-   "w": 24,
+   "w": 64,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__ptBR_5": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_5.png",
+   "rect": [
+    1351,
+    1625,
+    64,
+    16
+   ],
+   "w": 64,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__en_8": {
+   "file": "assets/l10n/env_town_winter_main__en_8.png",
+   "rect": [
+    1416,
+    1625,
+    56,
+    16
+   ],
+   "w": 56,
    "h": 16,
    "pivot": [
     0,
@@ -523,133 +793,13 @@
   "env_town_winter_main__en_9": {
    "file": "assets/l10n/env_town_winter_main__en_9.png",
    "rect": [
-    1938,
-    722,
-    24,
-    16
-   ],
-   "w": 24,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__es_4": {
-   "file": "assets/l10n/env_town_winter_main__es_4.png",
-   "rect": [
-    1963,
-    722,
-    24,
-    16
-   ],
-   "w": 24,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__de_4": {
-   "file": "assets/l10n/env_town_winter_main__de_4.png",
-   "rect": [
-    1988,
-    722,
-    24,
-    16
-   ],
-   "w": 24,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__fr_4": {
-   "file": "assets/l10n/env_town_winter_main__fr_4.png",
-   "rect": [
-    2013,
-    722,
-    24,
-    16
-   ],
-   "w": 24,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__ptBR_4": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_4.png",
-   "rect": [
-    1685,
-    1083,
-    24,
-    16
-   ],
-   "w": 24,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__fr_0": {
-   "file": "assets/l10n/env_town_winter_main__fr_0.png",
-   "rect": [
-    1710,
-    1083,
-    80,
-    8
-   ],
-   "w": 80,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__ptBR_0": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_0.png",
-   "rect": [
-    1791,
-    1083,
-    72,
-    8
-   ],
-   "w": 72,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__en_0": {
-   "file": "assets/l10n/env_town_winter_main__en_0.png",
-   "rect": [
-    1864,
-    1083,
+    1473,
+    1625,
     56,
-    8
+    16
    ],
    "w": 56,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__es_3": {
-   "file": "assets/l10n/env_town_winter_main__es_3.png",
-   "rect": [
-    1921,
-    1083,
-    56,
-    8
-   ],
-   "w": 56,
-   "h": 8,
+   "h": 16,
    "pivot": [
     0,
     0
@@ -658,148 +808,43 @@
   "env_town_winter_main__es_8": {
    "file": "assets/l10n/env_town_winter_main__es_8.png",
    "rect": [
-    1978,
-    1083,
+    1530,
+    1625,
     56,
-    8
+    16
    ],
    "w": 56,
-   "h": 8,
+   "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__fr_3": {
-   "file": "assets/l10n/env_town_winter_main__fr_3.png",
+  "env_town_winter_main__es_9": {
+   "file": "assets/l10n/env_town_winter_main__es_9.png",
    "rect": [
-    989,
-    1364,
+    1587,
+    1625,
     56,
-    8
+    16
    ],
    "w": 56,
-   "h": 8,
+   "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__ptBR_8": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_8.png",
+  "env_town_winter_main__de_9": {
+   "file": "assets/l10n/env_town_winter_main__de_9.png",
    "rect": [
-    1046,
-    1364,
+    1644,
+    1625,
     56,
-    8
+    16
    ],
    "w": 56,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__en_3": {
-   "file": "assets/l10n/env_town_winter_main__en_3.png",
-   "rect": [
-    1103,
-    1364,
-    48,
-    8
-   ],
-   "w": 48,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__en_8": {
-   "file": "assets/l10n/env_town_winter_main__en_8.png",
-   "rect": [
-    1152,
-    1364,
-    48,
-    8
-   ],
-   "w": 48,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__es_0": {
-   "file": "assets/l10n/env_town_winter_main__es_0.png",
-   "rect": [
-    1201,
-    1364,
-    48,
-    8
-   ],
-   "w": 48,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__de_0": {
-   "file": "assets/l10n/env_town_winter_main__de_0.png",
-   "rect": [
-    1250,
-    1364,
-    48,
-    8
-   ],
-   "w": 48,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__de_3": {
-   "file": "assets/l10n/env_town_winter_main__de_3.png",
-   "rect": [
-    1299,
-    1364,
-    48,
-    8
-   ],
-   "w": 48,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__de_8": {
-   "file": "assets/l10n/env_town_winter_main__de_8.png",
-   "rect": [
-    1348,
-    1364,
-    48,
-    8
-   ],
-   "w": 48,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__fr_7": {
-   "file": "assets/l10n/env_town_winter_main__fr_7.png",
-   "rect": [
-    1397,
-    1364,
-    48,
-    8
-   ],
-   "w": 48,
-   "h": 8,
+   "h": 16,
    "pivot": [
     0,
     0
@@ -808,43 +853,103 @@
   "env_town_winter_main__fr_8": {
    "file": "assets/l10n/env_town_winter_main__fr_8.png",
    "rect": [
-    1446,
-    1364,
-    48,
-    8
+    1701,
+    1625,
+    56,
+    16
    ],
-   "w": 48,
-   "h": 8,
+   "w": 56,
+   "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__ptBR_3": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_3.png",
+  "env_town_winter_main__ptBR_8": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_8.png",
    "rect": [
-    1495,
-    1364,
-    48,
-    8
+    1758,
+    1625,
+    56,
+    16
    ],
-   "w": 48,
-   "h": 8,
+   "w": 56,
+   "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__es_7": {
-   "file": "assets/l10n/env_town_winter_main__es_7.png",
+  "env_town_winter_main__ptBR_9": {
+   "file": "assets/l10n/env_town_winter_main__ptBR_9.png",
    "rect": [
-    1544,
-    1364,
+    1815,
+    1625,
+    56,
+    16
+   ],
+   "w": 56,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_home_winter__de_0": {
+   "file": "assets/l10n/env_home_winter__de_0.png",
+   "rect": [
+    1872,
+    1625,
+    48,
+    16
+   ],
+   "w": 48,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__en_5": {
+   "file": "assets/l10n/env_town_winter_main__en_5.png",
+   "rect": [
+    1921,
+    1625,
+    48,
+    16
+   ],
+   "w": 48,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_town_winter_main__de_6": {
+   "file": "assets/l10n/env_town_winter_main__de_6.png",
+   "rect": [
+    1970,
+    1625,
+    48,
+    16
+   ],
+   "w": 48,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ]
+  },
+  "env_home_winter__de_1": {
+   "file": "assets/l10n/env_home_winter__de_1.png",
+   "rect": [
+    0,
+    1642,
     40,
-    8
+    16
    ],
    "w": 40,
-   "h": 8,
+   "h": 16,
    "pivot": [
     0,
     0
@@ -853,118 +958,43 @@
   "env_town_winter_main__de_7": {
    "file": "assets/l10n/env_town_winter_main__de_7.png",
    "rect": [
-    1585,
-    1364,
+    41,
+    1642,
     40,
-    8
+    16
    ],
    "w": 40,
-   "h": 8,
+   "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__en_1": {
-   "file": "assets/l10n/env_town_winter_main__en_1.png",
+  "env_town_winter_main__de_10": {
+   "file": "assets/l10n/env_town_winter_main__de_10.png",
    "rect": [
-    1626,
-    1364,
-    32,
-    8
+    82,
+    1642,
+    40,
+    16
    ],
-   "w": 32,
-   "h": 8,
+   "w": 40,
+   "h": 16,
    "pivot": [
     0,
     0
    ]
   },
-  "env_town_winter_main__en_7": {
-   "file": "assets/l10n/env_town_winter_main__en_7.png",
+  "env_town_winter_main__fr_9": {
+   "file": "assets/l10n/env_town_winter_main__fr_9.png",
    "rect": [
-    1659,
-    1364,
-    32,
-    8
+    123,
+    1642,
+    40,
+    16
    ],
-   "w": 32,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__es_1": {
-   "file": "assets/l10n/env_town_winter_main__es_1.png",
-   "rect": [
-    1692,
-    1364,
-    32,
-    8
-   ],
-   "w": 32,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__de_1": {
-   "file": "assets/l10n/env_town_winter_main__de_1.png",
-   "rect": [
-    1725,
-    1364,
-    32,
-    8
-   ],
-   "w": 32,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__fr_1": {
-   "file": "assets/l10n/env_town_winter_main__fr_1.png",
-   "rect": [
-    1758,
-    1364,
-    32,
-    8
-   ],
-   "w": 32,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__ptBR_1": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_1.png",
-   "rect": [
-    1791,
-    1364,
-    32,
-    8
-   ],
-   "w": 32,
-   "h": 8,
-   "pivot": [
-    0,
-    0
-   ]
-  },
-  "env_town_winter_main__ptBR_7": {
-   "file": "assets/l10n/env_town_winter_main__ptBR_7.png",
-   "rect": [
-    1824,
-    1364,
-    32,
-    8
-   ],
-   "w": 32,
-   "h": 8,
+   "w": 40,
+   "h": 16,
    "pivot": [
     0,
     0

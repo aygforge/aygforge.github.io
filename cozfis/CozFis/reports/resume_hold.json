@@ -1,20 +1,22 @@
 {
  "checks": {
-  "karanlık ekran: önbellekteki görseller kaybolunca ekran bozulur, Android resume sonrası birebir geri gelir": {
+  "karanlık ekran: içerik kaybolunca ekran kararır, Android resume sonrası geri gelir": {
    "ok": true,
    "info": {
-    "lost": 1,
-    "after": 0.008,
-    "refreshed": true,
+    "before": 1,
+    "lost": 0.001,
+    "after": 1,
+    "refreshes": 2,
     "why": "active"
    }
   },
-  "karanlık ekran: önbellekteki görseller kaybolunca ekran bozulur, tarayıcı visibilitychange sonrası birebir geri gelir": {
+  "karanlık ekran: içerik kaybolunca ekran kararır, tarayıcı visibilitychange sonrası geri gelir": {
    "ok": true,
    "info": {
-    "lost": 1,
-    "after": 0.006,
-    "refreshed": true,
+    "before": 1,
+    "lost": 0.001,
+    "after": 1,
+    "refreshes": 3,
     "why": "visible"
    }
   },

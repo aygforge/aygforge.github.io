@@ -10,6 +10,10 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${cozfisAdmobAppId}" />
+        <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
+            android:value="true" />
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"
@@ -38,7 +42,7 @@
         </provider>
     </application>
 
-    <!-- İzinler: CozFis tamamen çevrimdışıdır; web dosyaları paketten (WebViewAssetLoader) okunur.
-         İnternet izni gerekmez ve olası bir eklenti tarafından eklenirse kaldırılır. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Only native ads/UMP require network; game assets and saves remain offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 </manifest>

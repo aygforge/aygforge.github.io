@@ -1,3 +1,30 @@
+# CozFis 0.5.0 · VC12 · Karakterler, meydan ve kıyılar
+
+Güncel sürüm ayrıntıları için [değişiklik kaydına](CHANGELOG.md) bakın. Aşağıdaki eski faz notları tarihsel bilgi içerir.
+
+Mevcut atlaslardan web sürümü ve tek dosyalık oyunu üretmek için proje kökünde `node tools/build/build.js` çalıştırın. Çizimler değiştiğinde önce projenin Playwright ve Chromium ortamında `node tools/export-assets/export.js` çalıştırın. Sonra derlemeyi yenileyin. Görsel kontroller için `node tests/coast-art.js` çalıştırılabilir. İsteğe bağlı olarak önceki standalone dosyasının yolunu ilk argüman olarak verin.
+
+# Yılbaşı Fenerleri · görsel revizyon
+
+Güncel değişiklikler ve test kapsamı [CHANGELOG.md](CHANGELOG.md) içinde. Önceki fazlara ait teknik notlar aşağıdadır. Önceki raporlar tarihsel referanstır. Bu teslimin raporları `reports/qa_langs.json` ve `reports/winter-art.json` dosyalarıdır.
+
+Ana klasörde aşağıdaki iki komut, sırasıyla standart web paketini ve yalnızca deneme için kullanılan yalıtılmış önizlemeyi üretir.
+
+```sh
+node tools/build/build.js
+node tools/build/winter-preview.js
+```
+
+`dist/CozFis_Standalone.html` normal oyundur. `dist/CozFis_WinterArt_Preview.html` örnek kayıtla açılır. Android için standart `dist/web` yolu korunur. Önizleme bu klasörün dışındadır.
+
+Playwright ve Chromium bulunan geliştirme ortamında envanteri üretmek ve hedefli testleri çalıştırmak için aşağıdaki komutlar kullanılabilir.
+
+```sh
+node tools/events/wf27-manifest.js
+node tests/winter-art.js
+node tests/qa-langs.js
+```
+
 # CozFis — Modüler Proje ve Hibrit Varlık Hattı (Faz 2)
 
 CozFis, 640×360 mantıksal çözünürlükte çalışan 2D piksel sanat balıkçılık oyunudur. Bu klasör, Faz 1'in tek dosyalık

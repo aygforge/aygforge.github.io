@@ -116,12 +116,12 @@
     "info": "Titreşim gönderildi. Hissetmediysen telefonun titreşim ayarlarını (medya/dokunma titreşimi) kontrol et."
    }
   },
-  "konum etiketi: iskelede okunaklı HTML (≥10.5 px; v0.4.7 liman temasında .9em), kasabada gizli": {
+  "konum etiketi: iskelede okunaklı HTML (≥11 px), kasabada gizli": {
    "ok": true,
    "info": {
     "text": "Sakin Liman · Kumlu Kıyı · Gündüz · Şamandıra",
     "vis": "block",
-    "font": 10.8146,
+    "font": 11.0549,
     "town": "none"
    }
   },

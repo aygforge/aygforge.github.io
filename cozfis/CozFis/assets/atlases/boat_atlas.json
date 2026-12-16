@@ -2,8 +2,8 @@
  "atlas": "boat_atlas",
  "image": "boat_atlas.png",
  "size": [
-  1024,
-  710
+  2048,
+  530
  ],
  "frames": {
   "boat_offshore_akinti_base_back": {
@@ -89,8 +89,8 @@
   "boat_offshore_navy_base_front": {
    "file": "assets/boats/boat_offshore_navy_base_front.png",
    "rect": [
+    885,
     0,
-    127,
     176,
     126
    ],
@@ -105,8 +105,8 @@
   "boat_offshore_sand_base_back": {
    "file": "assets/boats/boat_offshore_sand_base_back.png",
    "rect": [
-    177,
-    127,
+    1062,
+    0,
     176,
     126
    ],
@@ -121,8 +121,8 @@
   "boat_offshore_sand_base_front": {
    "file": "assets/boats/boat_offshore_sand_base_front.png",
    "rect": [
-    354,
-    127,
+    1239,
+    0,
     176,
     126
    ],
@@ -137,8 +137,8 @@
   "boat_offshore_sea_green_base_back": {
    "file": "assets/boats/boat_offshore_sea_green_base_back.png",
    "rect": [
-    531,
-    127,
+    1416,
+    0,
     176,
     126
    ],
@@ -153,7 +153,71 @@
   "boat_offshore_sea_green_base_front": {
    "file": "assets/boats/boat_offshore_sea_green_base_front.png",
    "rect": [
-    708,
+    1593,
+    0,
+    176,
+    126
+   ],
+   "w": 176,
+   "h": 126,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_offshore_wf27_aurora_boat_paint_base_back": {
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_base_back.png",
+   "rect": [
+    1770,
+    0,
+    176,
+    126
+   ],
+   "w": 176,
+   "h": 126,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_aurora_boat_paint_base_front": {
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_base_front.png",
+   "rect": [
+    0,
+    127,
+    176,
+    126
+   ],
+   "w": 176,
+   "h": 126,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_offshore_wf27_holiday_boat_base_back": {
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_base_back.png",
+   "rect": [
+    177,
+    127,
+    176,
+    126
+   ],
+   "w": 176,
+   "h": 126,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_holiday_boat_base_front": {
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_base_front.png",
+   "rect": [
+    354,
     127,
     176,
     126
@@ -169,8 +233,8 @@
   "boat_cabin_akinti_base_back": {
    "file": "assets/boats/boat_cabin_akinti_base_back.png",
    "rect": [
-    0,
-    254,
+    531,
+    127,
     140,
     98
    ],
@@ -185,8 +249,8 @@
   "boat_cabin_akinti_base_front": {
    "file": "assets/boats/boat_cabin_akinti_base_front.png",
    "rect": [
-    141,
-    254,
+    672,
+    127,
     140,
     98
    ],
@@ -201,8 +265,8 @@
   "boat_cabin_coral_base_back": {
    "file": "assets/boats/boat_cabin_coral_base_back.png",
    "rect": [
-    282,
-    254,
+    813,
+    127,
     140,
     98
    ],
@@ -217,8 +281,8 @@
   "boat_cabin_coral_base_front": {
    "file": "assets/boats/boat_cabin_coral_base_front.png",
    "rect": [
-    423,
-    254,
+    954,
+    127,
     140,
     98
    ],
@@ -233,8 +297,8 @@
   "boat_cabin_navy_base_back": {
    "file": "assets/boats/boat_cabin_navy_base_back.png",
    "rect": [
-    564,
-    254,
+    1095,
+    127,
     140,
     98
    ],
@@ -249,8 +313,8 @@
   "boat_cabin_navy_base_front": {
    "file": "assets/boats/boat_cabin_navy_base_front.png",
    "rect": [
-    705,
-    254,
+    1236,
+    127,
     140,
     98
    ],
@@ -265,8 +329,8 @@
   "boat_cabin_sand_base_back": {
    "file": "assets/boats/boat_cabin_sand_base_back.png",
    "rect": [
-    846,
-    254,
+    1377,
+    127,
     140,
     98
    ],
@@ -281,8 +345,8 @@
   "boat_cabin_sand_base_front": {
    "file": "assets/boats/boat_cabin_sand_base_front.png",
    "rect": [
-    0,
-    353,
+    1518,
+    127,
     140,
     98
    ],
@@ -297,8 +361,8 @@
   "boat_cabin_sea_green_base_back": {
    "file": "assets/boats/boat_cabin_sea_green_base_back.png",
    "rect": [
-    141,
-    353,
+    1659,
+    127,
     140,
     98
    ],
@@ -313,8 +377,72 @@
   "boat_cabin_sea_green_base_front": {
    "file": "assets/boats/boat_cabin_sea_green_base_front.png",
    "rect": [
+    1800,
+    127,
+    140,
+    98
+   ],
+   "w": 140,
+   "h": 98,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_cabin_wf27_aurora_boat_paint_base_back": {
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_base_back.png",
+   "rect": [
+    0,
+    254,
+    140,
+    98
+   ],
+   "w": 140,
+   "h": 98,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_aurora_boat_paint_base_front": {
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_base_front.png",
+   "rect": [
+    141,
+    254,
+    140,
+    98
+   ],
+   "w": 140,
+   "h": 98,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_cabin_wf27_holiday_boat_base_back": {
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_base_back.png",
+   "rect": [
     282,
-    353,
+    254,
+    140,
+    98
+   ],
+   "w": 140,
+   "h": 98,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_holiday_boat_base_front": {
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_base_front.png",
+   "rect": [
+    423,
+    254,
     140,
     98
    ],
@@ -329,8 +457,8 @@
   "boat_motorboat_akinti_base_back": {
    "file": "assets/boats/boat_motorboat_akinti_base_back.png",
    "rect": [
-    885,
-    0,
+    564,
+    254,
     116,
     74
    ],
@@ -345,8 +473,8 @@
   "boat_motorboat_akinti_base_front": {
    "file": "assets/boats/boat_motorboat_akinti_base_front.png",
    "rect": [
-    885,
-    127,
+    681,
+    254,
     116,
     74
    ],
@@ -361,8 +489,8 @@
   "boat_motorboat_coral_base_back": {
    "file": "assets/boats/boat_motorboat_coral_base_back.png",
    "rect": [
-    423,
-    353,
+    798,
+    254,
     116,
     74
    ],
@@ -377,8 +505,8 @@
   "boat_motorboat_coral_base_front": {
    "file": "assets/boats/boat_motorboat_coral_base_front.png",
    "rect": [
-    540,
-    353,
+    915,
+    254,
     116,
     74
    ],
@@ -393,8 +521,8 @@
   "boat_motorboat_navy_base_back": {
    "file": "assets/boats/boat_motorboat_navy_base_back.png",
    "rect": [
-    657,
-    353,
+    1032,
+    254,
     116,
     74
    ],
@@ -409,8 +537,8 @@
   "boat_motorboat_navy_base_front": {
    "file": "assets/boats/boat_motorboat_navy_base_front.png",
    "rect": [
-    774,
-    353,
+    1149,
+    254,
     116,
     74
    ],
@@ -425,8 +553,8 @@
   "boat_motorboat_sand_base_back": {
    "file": "assets/boats/boat_motorboat_sand_base_back.png",
    "rect": [
-    891,
-    353,
+    1266,
+    254,
     116,
     74
    ],
@@ -441,8 +569,8 @@
   "boat_motorboat_sand_base_front": {
    "file": "assets/boats/boat_motorboat_sand_base_front.png",
    "rect": [
-    0,
-    452,
+    1383,
+    254,
     116,
     74
    ],
@@ -457,8 +585,8 @@
   "boat_motorboat_sea_green_base_back": {
    "file": "assets/boats/boat_motorboat_sea_green_base_back.png",
    "rect": [
-    117,
-    452,
+    1500,
+    254,
     116,
     74
    ],
@@ -473,8 +601,72 @@
   "boat_motorboat_sea_green_base_front": {
    "file": "assets/boats/boat_motorboat_sea_green_base_front.png",
    "rect": [
-    234,
-    452,
+    1617,
+    254,
+    116,
+    74
+   ],
+   "w": 116,
+   "h": 74,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_motorboat_wf27_aurora_boat_paint_base_back": {
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_base_back.png",
+   "rect": [
+    1734,
+    254,
+    116,
+    74
+   ],
+   "w": 116,
+   "h": 74,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_aurora_boat_paint_base_front": {
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_base_front.png",
+   "rect": [
+    1851,
+    254,
+    116,
+    74
+   ],
+   "w": 116,
+   "h": 74,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_motorboat_wf27_holiday_boat_base_back": {
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_base_back.png",
+   "rect": [
+    0,
+    353,
+    116,
+    74
+   ],
+   "w": 116,
+   "h": 74,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_holiday_boat_base_front": {
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_base_front.png",
+   "rect": [
+    117,
+    353,
     116,
     74
    ],
@@ -489,8 +681,8 @@
   "boat_cabin_akinti_motor4_back": {
    "file": "assets/boats/boat_cabin_akinti_motor4_back.png",
    "rect": [
-    351,
-    452,
+    1947,
+    0,
     79,
     68
    ],
@@ -505,8 +697,8 @@
   "boat_cabin_coral_motor4_back": {
    "file": "assets/boats/boat_cabin_coral_motor4_back.png",
    "rect": [
-    431,
-    452,
+    1941,
+    127,
     79,
     68
    ],
@@ -521,8 +713,8 @@
   "boat_cabin_navy_motor4_back": {
    "file": "assets/boats/boat_cabin_navy_motor4_back.png",
    "rect": [
-    511,
-    452,
+    1968,
+    254,
     79,
     68
    ],
@@ -537,8 +729,8 @@
   "boat_cabin_sand_motor4_back": {
    "file": "assets/boats/boat_cabin_sand_motor4_back.png",
    "rect": [
-    591,
-    452,
+    234,
+    353,
     79,
     68
    ],
@@ -553,8 +745,40 @@
   "boat_cabin_sea_green_motor4_back": {
    "file": "assets/boats/boat_cabin_sea_green_motor4_back.png",
    "rect": [
-    671,
-    452,
+    314,
+    353,
+    79,
+    68
+   ],
+   "w": 79,
+   "h": 68,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_aurora_boat_paint_motor4_back": {
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_motor4_back.png",
+   "rect": [
+    394,
+    353,
+    79,
+    68
+   ],
+   "w": 79,
+   "h": 68,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_holiday_boat_motor4_back": {
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_motor4_back.png",
+   "rect": [
+    474,
+    353,
     79,
     68
    ],
@@ -569,8 +793,8 @@
   "boat_coastal_skiff_akinti_base_back": {
    "file": "assets/boats/boat_coastal_skiff_akinti_base_back.png",
    "rect": [
-    751,
-    452,
+    554,
+    353,
     84,
     52
    ],
@@ -585,8 +809,8 @@
   "boat_coastal_skiff_akinti_base_front": {
    "file": "assets/boats/boat_coastal_skiff_akinti_base_front.png",
    "rect": [
-    836,
-    452,
+    639,
+    353,
     84,
     52
    ],
@@ -601,8 +825,8 @@
   "boat_coastal_skiff_coral_base_back": {
    "file": "assets/boats/boat_coastal_skiff_coral_base_back.png",
    "rect": [
-    921,
-    452,
+    724,
+    353,
     84,
     52
    ],
@@ -617,8 +841,8 @@
   "boat_coastal_skiff_coral_base_front": {
    "file": "assets/boats/boat_coastal_skiff_coral_base_front.png",
    "rect": [
-    0,
-    527,
+    809,
+    353,
     84,
     52
    ],
@@ -633,8 +857,8 @@
   "boat_coastal_skiff_navy_base_back": {
    "file": "assets/boats/boat_coastal_skiff_navy_base_back.png",
    "rect": [
-    85,
-    527,
+    894,
+    353,
     84,
     52
    ],
@@ -649,8 +873,8 @@
   "boat_coastal_skiff_navy_base_front": {
    "file": "assets/boats/boat_coastal_skiff_navy_base_front.png",
    "rect": [
-    170,
-    527,
+    979,
+    353,
     84,
     52
    ],
@@ -665,8 +889,8 @@
   "boat_coastal_skiff_sand_base_back": {
    "file": "assets/boats/boat_coastal_skiff_sand_base_back.png",
    "rect": [
-    255,
-    527,
+    1064,
+    353,
     84,
     52
    ],
@@ -681,8 +905,8 @@
   "boat_coastal_skiff_sand_base_front": {
    "file": "assets/boats/boat_coastal_skiff_sand_base_front.png",
    "rect": [
-    340,
-    527,
+    1149,
+    353,
     84,
     52
    ],
@@ -697,8 +921,8 @@
   "boat_coastal_skiff_sea_green_base_back": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_base_back.png",
    "rect": [
-    425,
-    527,
+    1234,
+    353,
     84,
     52
    ],
@@ -713,8 +937,72 @@
   "boat_coastal_skiff_sea_green_base_front": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_base_front.png",
    "rect": [
-    510,
-    527,
+    1319,
+    353,
+    84,
+    52
+   ],
+   "w": 84,
+   "h": 52,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_base_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_base_back.png",
+   "rect": [
+    1404,
+    353,
+    84,
+    52
+   ],
+   "w": 84,
+   "h": 52,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_base_front": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_base_front.png",
+   "rect": [
+    1489,
+    353,
+    84,
+    52
+   ],
+   "w": 84,
+   "h": 52,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_base_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_base_back.png",
+   "rect": [
+    1574,
+    353,
+    84,
+    52
+   ],
+   "w": 84,
+   "h": 52,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_base_front": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_base_front.png",
+   "rect": [
+    1659,
+    353,
     84,
     52
    ],
@@ -729,8 +1017,8 @@
   "boat_offshore_akinti_hull2_front": {
    "file": "assets/boats/boat_offshore_akinti_hull2_front.png",
    "rect": [
-    595,
-    527,
+    1744,
+    353,
     163,
     42
    ],
@@ -745,8 +1033,8 @@
   "boat_offshore_coral_hull2_front": {
    "file": "assets/boats/boat_offshore_coral_hull2_front.png",
    "rect": [
-    759,
-    527,
+    0,
+    428,
     163,
     42
    ],
@@ -761,8 +1049,8 @@
   "boat_offshore_navy_hull2_front": {
    "file": "assets/boats/boat_offshore_navy_hull2_front.png",
    "rect": [
-    0,
-    580,
+    164,
+    428,
     163,
     42
    ],
@@ -777,8 +1065,8 @@
   "boat_offshore_sand_hull2_front": {
    "file": "assets/boats/boat_offshore_sand_hull2_front.png",
    "rect": [
-    164,
-    580,
+    328,
+    428,
     163,
     42
    ],
@@ -793,8 +1081,40 @@
   "boat_offshore_sea_green_hull2_front": {
    "file": "assets/boats/boat_offshore_sea_green_hull2_front.png",
    "rect": [
-    328,
-    580,
+    492,
+    428,
+    163,
+    42
+   ],
+   "w": 163,
+   "h": 42,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_offshore_wf27_aurora_boat_paint_hull2_front": {
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_hull2_front.png",
+   "rect": [
+    656,
+    428,
+    163,
+    42
+   ],
+   "w": 163,
+   "h": 42,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_offshore_wf27_holiday_boat_hull2_front": {
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_hull2_front.png",
+   "rect": [
+    820,
+    428,
     163,
     42
    ],
@@ -809,8 +1129,8 @@
   "boat_cabin_akinti_hull2_front": {
    "file": "assets/boats/boat_cabin_akinti_hull2_front.png",
    "rect": [
-    492,
-    580,
+    1908,
+    353,
     129,
     34
    ],
@@ -825,8 +1145,8 @@
   "boat_cabin_coral_hull2_front": {
    "file": "assets/boats/boat_cabin_coral_hull2_front.png",
    "rect": [
-    622,
-    580,
+    984,
+    428,
     129,
     34
    ],
@@ -841,8 +1161,8 @@
   "boat_cabin_navy_hull2_front": {
    "file": "assets/boats/boat_cabin_navy_hull2_front.png",
    "rect": [
-    752,
-    580,
+    1114,
+    428,
     129,
     34
    ],
@@ -857,8 +1177,8 @@
   "boat_cabin_sand_hull2_front": {
    "file": "assets/boats/boat_cabin_sand_hull2_front.png",
    "rect": [
-    882,
-    580,
+    1244,
+    428,
     129,
     34
    ],
@@ -873,8 +1193,40 @@
   "boat_cabin_sea_green_hull2_front": {
    "file": "assets/boats/boat_cabin_sea_green_hull2_front.png",
    "rect": [
+    1374,
+    428,
+    129,
+    34
+   ],
+   "w": 129,
+   "h": 34,
+   "pivot": [
     0,
-    623,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_cabin_wf27_aurora_boat_paint_hull2_front": {
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_hull2_front.png",
+   "rect": [
+    1504,
+    428,
+    129,
+    34
+   ],
+   "w": 129,
+   "h": 34,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_cabin_wf27_holiday_boat_hull2_front": {
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_hull2_front.png",
+   "rect": [
+    1634,
+    428,
     129,
     34
    ],
@@ -889,8 +1241,8 @@
   "boat_motorboat_akinti_hull2_front": {
    "file": "assets/boats/boat_motorboat_akinti_hull2_front.png",
    "rect": [
-    130,
-    623,
+    1764,
+    428,
     105,
     27
    ],
@@ -905,8 +1257,8 @@
   "boat_motorboat_coral_hull2_front": {
    "file": "assets/boats/boat_motorboat_coral_hull2_front.png",
    "rect": [
-    236,
-    623,
+    1870,
+    428,
     105,
     27
    ],
@@ -921,8 +1273,8 @@
   "boat_motorboat_navy_hull2_front": {
    "file": "assets/boats/boat_motorboat_navy_hull2_front.png",
    "rect": [
-    342,
-    623,
+    0,
+    471,
     105,
     27
    ],
@@ -937,8 +1289,8 @@
   "boat_motorboat_sand_hull2_front": {
    "file": "assets/boats/boat_motorboat_sand_hull2_front.png",
    "rect": [
-    448,
-    623,
+    106,
+    471,
     105,
     27
    ],
@@ -953,8 +1305,40 @@
   "boat_motorboat_sea_green_hull2_front": {
    "file": "assets/boats/boat_motorboat_sea_green_hull2_front.png",
    "rect": [
-    554,
-    623,
+    212,
+    471,
+    105,
+    27
+   ],
+   "w": 105,
+   "h": 27,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_motorboat_wf27_aurora_boat_paint_hull2_front": {
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_hull2_front.png",
+   "rect": [
+    318,
+    471,
+    105,
+    27
+   ],
+   "w": 105,
+   "h": 27,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_motorboat_wf27_holiday_boat_hull2_front": {
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_hull2_front.png",
+   "rect": [
+    424,
+    471,
     105,
     27
    ],
@@ -969,7 +1353,7 @@
   "boat_coastal_skiff_akinti_nav2_back": {
    "file": "assets/boats/boat_coastal_skiff_akinti_nav2_back.png",
    "rect": [
-    1002,
+    2027,
     0,
     7,
     25
@@ -985,7 +1369,7 @@
   "boat_coastal_skiff_coral_nav2_back": {
    "file": "assets/boats/boat_coastal_skiff_coral_nav2_back.png",
    "rect": [
-    1010,
+    2035,
     0,
     7,
     25
@@ -1001,7 +1385,7 @@
   "boat_coastal_skiff_navy_nav2_back": {
    "file": "assets/boats/boat_coastal_skiff_navy_nav2_back.png",
    "rect": [
-    1002,
+    2021,
     127,
     7,
     25
@@ -1017,7 +1401,7 @@
   "boat_coastal_skiff_sand_nav2_back": {
    "file": "assets/boats/boat_coastal_skiff_sand_nav2_back.png",
    "rect": [
-    1010,
+    2029,
     127,
     7,
     25
@@ -1033,8 +1417,40 @@
   "boat_coastal_skiff_sea_green_nav2_back": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_nav2_back.png",
    "rect": [
-    987,
-    254,
+    2037,
+    127,
+    7,
+    25
+   ],
+   "w": 7,
+   "h": 25,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_nav2_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_nav2_back.png",
+   "rect": [
+    2038,
+    353,
+    7,
+    25
+   ],
+   "w": 7,
+   "h": 25,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_nav2_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_nav2_back.png",
+   "rect": [
+    1976,
+    428,
     7,
     25
    ],
@@ -1049,8 +1465,8 @@
   "boat_coastal_skiff_akinti_motor2_back": {
    "file": "assets/boats/boat_coastal_skiff_akinti_motor2_back.png",
    "rect": [
-    995,
-    254,
+    1984,
+    428,
     9,
     24
    ],
@@ -1065,8 +1481,8 @@
   "boat_coastal_skiff_coral_motor2_back": {
    "file": "assets/boats/boat_coastal_skiff_coral_motor2_back.png",
    "rect": [
-    1005,
-    254,
+    1994,
+    428,
     9,
     24
    ],
@@ -1081,8 +1497,8 @@
   "boat_coastal_skiff_navy_motor2_back": {
    "file": "assets/boats/boat_coastal_skiff_navy_motor2_back.png",
    "rect": [
-    1008,
-    353,
+    2004,
+    428,
     9,
     24
    ],
@@ -1097,8 +1513,8 @@
   "boat_coastal_skiff_sand_motor2_back": {
    "file": "assets/boats/boat_coastal_skiff_sand_motor2_back.png",
    "rect": [
-    1006,
-    452,
+    2014,
+    428,
     9,
     24
    ],
@@ -1113,8 +1529,40 @@
   "boat_coastal_skiff_sea_green_motor2_back": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_motor2_back.png",
    "rect": [
-    923,
-    527,
+    2024,
+    428,
+    9,
+    24
+   ],
+   "w": 9,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_motor2_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_motor2_back.png",
+   "rect": [
+    2034,
+    428,
+    9,
+    24
+   ],
+   "w": 9,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_motor2_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_motor2_back.png",
+   "rect": [
+    530,
+    471,
     9,
     24
    ],
@@ -1129,8 +1577,8 @@
   "boat_offshore_akinti_motor5_back": {
    "file": "assets/boats/boat_offshore_akinti_motor5_back.png",
    "rect": [
-    1018,
-    0,
+    540,
+    471,
     5,
     24
    ],
@@ -1145,8 +1593,8 @@
   "boat_offshore_coral_motor5_back": {
    "file": "assets/boats/boat_offshore_coral_motor5_back.png",
    "rect": [
-    1018,
-    127,
+    546,
+    471,
     5,
     24
    ],
@@ -1161,8 +1609,8 @@
   "boat_offshore_navy_motor5_back": {
    "file": "assets/boats/boat_offshore_navy_motor5_back.png",
    "rect": [
-    1015,
-    254,
+    552,
+    471,
     5,
     24
    ],
@@ -1177,8 +1625,8 @@
   "boat_offshore_sand_motor5_back": {
    "file": "assets/boats/boat_offshore_sand_motor5_back.png",
    "rect": [
-    1018,
-    353,
+    558,
+    471,
     5,
     24
    ],
@@ -1193,8 +1641,40 @@
   "boat_offshore_sea_green_motor5_back": {
    "file": "assets/boats/boat_offshore_sea_green_motor5_back.png",
    "rect": [
-    1016,
-    452,
+    564,
+    471,
+    5,
+    24
+   ],
+   "w": 5,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_aurora_boat_paint_motor5_back": {
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_motor5_back.png",
+   "rect": [
+    570,
+    471,
+    5,
+    24
+   ],
+   "w": 5,
+   "h": 24,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_holiday_boat_motor5_back": {
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_motor5_back.png",
+   "rect": [
+    576,
+    471,
     5,
     24
    ],
@@ -1209,8 +1689,8 @@
   "boat_offshore_akinti_hull1_front": {
    "file": "assets/boats/boat_offshore_akinti_hull1_front.png",
    "rect": [
-    660,
-    623,
+    582,
+    471,
     133,
     21
    ],
@@ -1225,8 +1705,8 @@
   "boat_offshore_coral_hull1_front": {
    "file": "assets/boats/boat_offshore_coral_hull1_front.png",
    "rect": [
-    794,
-    623,
+    716,
+    471,
     133,
     21
    ],
@@ -1241,8 +1721,8 @@
   "boat_offshore_navy_hull1_front": {
    "file": "assets/boats/boat_offshore_navy_hull1_front.png",
    "rect": [
-    0,
-    658,
+    850,
+    471,
     133,
     21
    ],
@@ -1257,8 +1737,8 @@
   "boat_offshore_sand_hull1_front": {
    "file": "assets/boats/boat_offshore_sand_hull1_front.png",
    "rect": [
-    134,
-    658,
+    984,
+    471,
     133,
     21
    ],
@@ -1273,8 +1753,40 @@
   "boat_offshore_sea_green_hull1_front": {
    "file": "assets/boats/boat_offshore_sea_green_hull1_front.png",
    "rect": [
-    268,
-    658,
+    1118,
+    471,
+    133,
+    21
+   ],
+   "w": 133,
+   "h": 21,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_offshore_wf27_aurora_boat_paint_hull1_front": {
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_hull1_front.png",
+   "rect": [
+    1252,
+    471,
+    133,
+    21
+   ],
+   "w": 133,
+   "h": 21,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_offshore_wf27_holiday_boat_hull1_front": {
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_hull1_front.png",
+   "rect": [
+    1386,
+    471,
     133,
     21
    ],
@@ -1289,8 +1801,8 @@
   "boat_cabin_akinti_hull1_front": {
    "file": "assets/boats/boat_cabin_akinti_hull1_front.png",
    "rect": [
-    402,
-    658,
+    1520,
+    471,
     104,
     20
    ],
@@ -1305,8 +1817,8 @@
   "boat_cabin_coral_hull1_front": {
    "file": "assets/boats/boat_cabin_coral_hull1_front.png",
    "rect": [
-    507,
-    658,
+    1625,
+    471,
     104,
     20
    ],
@@ -1321,8 +1833,8 @@
   "boat_cabin_navy_hull1_front": {
    "file": "assets/boats/boat_cabin_navy_hull1_front.png",
    "rect": [
-    612,
-    658,
+    1730,
+    471,
     104,
     20
    ],
@@ -1337,8 +1849,8 @@
   "boat_cabin_sand_hull1_front": {
    "file": "assets/boats/boat_cabin_sand_hull1_front.png",
    "rect": [
-    717,
-    658,
+    1835,
+    471,
     104,
     20
    ],
@@ -1353,8 +1865,40 @@
   "boat_cabin_sea_green_hull1_front": {
    "file": "assets/boats/boat_cabin_sea_green_hull1_front.png",
    "rect": [
-    822,
-    658,
+    1940,
+    471,
+    104,
+    20
+   ],
+   "w": 104,
+   "h": 20,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_cabin_wf27_aurora_boat_paint_hull1_front": {
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_hull1_front.png",
+   "rect": [
+    0,
+    499,
+    104,
+    20
+   ],
+   "w": 104,
+   "h": 20,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_cabin_wf27_holiday_boat_hull1_front": {
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_hull1_front.png",
+   "rect": [
+    105,
+    499,
     104,
     20
    ],
@@ -1369,8 +1913,8 @@
   "boat_coastal_skiff_akinti_hull2_front": {
    "file": "assets/boats/boat_coastal_skiff_akinti_hull2_front.png",
    "rect": [
-    933,
-    527,
+    210,
+    499,
     71,
     19
    ],
@@ -1385,8 +1929,8 @@
   "boat_coastal_skiff_coral_hull2_front": {
    "file": "assets/boats/boat_coastal_skiff_coral_hull2_front.png",
    "rect": [
-    928,
-    623,
+    282,
+    499,
     71,
     19
    ],
@@ -1401,8 +1945,8 @@
   "boat_coastal_skiff_navy_hull2_front": {
    "file": "assets/boats/boat_coastal_skiff_navy_hull2_front.png",
    "rect": [
-    927,
-    658,
+    354,
+    499,
     71,
     19
    ],
@@ -1417,8 +1961,8 @@
   "boat_coastal_skiff_sand_hull2_front": {
    "file": "assets/boats/boat_coastal_skiff_sand_hull2_front.png",
    "rect": [
-    0,
-    680,
+    426,
+    499,
     71,
     19
    ],
@@ -1433,8 +1977,40 @@
   "boat_coastal_skiff_sea_green_hull2_front": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_hull2_front.png",
    "rect": [
-    72,
-    680,
+    498,
+    499,
+    71,
+    19
+   ],
+   "w": 71,
+   "h": 19,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_hull2_front": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_hull2_front.png",
+   "rect": [
+    570,
+    499,
+    71,
+    19
+   ],
+   "w": 71,
+   "h": 19,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_hull2_front": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_hull2_front.png",
+   "rect": [
+    642,
+    499,
     71,
     19
    ],
@@ -1449,8 +2025,8 @@
   "boat_motorboat_akinti_hull1_front": {
    "file": "assets/boats/boat_motorboat_akinti_hull1_front.png",
    "rect": [
-    144,
-    680,
+    714,
+    499,
     86,
     16
    ],
@@ -1465,8 +2041,8 @@
   "boat_motorboat_coral_hull1_front": {
    "file": "assets/boats/boat_motorboat_coral_hull1_front.png",
    "rect": [
-    231,
-    680,
+    801,
+    499,
     86,
     16
    ],
@@ -1481,8 +2057,8 @@
   "boat_motorboat_navy_hull1_front": {
    "file": "assets/boats/boat_motorboat_navy_hull1_front.png",
    "rect": [
-    318,
-    680,
+    888,
+    499,
     86,
     16
    ],
@@ -1497,8 +2073,8 @@
   "boat_motorboat_sand_hull1_front": {
    "file": "assets/boats/boat_motorboat_sand_hull1_front.png",
    "rect": [
-    405,
-    680,
+    975,
+    499,
     86,
     16
    ],
@@ -1513,8 +2089,40 @@
   "boat_motorboat_sea_green_hull1_front": {
    "file": "assets/boats/boat_motorboat_sea_green_hull1_front.png",
    "rect": [
-    492,
-    680,
+    1062,
+    499,
+    86,
+    16
+   ],
+   "w": 86,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_motorboat_wf27_aurora_boat_paint_hull1_front": {
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_hull1_front.png",
+   "rect": [
+    1149,
+    499,
+    86,
+    16
+   ],
+   "w": 86,
+   "h": 16,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_motorboat_wf27_holiday_boat_hull1_front": {
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_hull1_front.png",
+   "rect": [
+    1236,
+    499,
     86,
     16
    ],
@@ -1529,8 +2137,8 @@
   "boat_coastal_skiff_akinti_nav1_back": {
    "file": "assets/boats/boat_coastal_skiff_akinti_nav1_back.png",
    "rect": [
-    1005,
-    527,
+    1323,
+    499,
     5,
     13
    ],
@@ -1545,8 +2153,8 @@
   "boat_coastal_skiff_coral_nav1_back": {
    "file": "assets/boats/boat_coastal_skiff_coral_nav1_back.png",
    "rect": [
-    1011,
-    527,
+    1329,
+    499,
     5,
     13
    ],
@@ -1561,8 +2169,8 @@
   "boat_coastal_skiff_navy_nav1_back": {
    "file": "assets/boats/boat_coastal_skiff_navy_nav1_back.png",
    "rect": [
-    1017,
-    527,
+    1335,
+    499,
     5,
     13
    ],
@@ -1577,8 +2185,8 @@
   "boat_coastal_skiff_sand_nav1_back": {
    "file": "assets/boats/boat_coastal_skiff_sand_nav1_back.png",
    "rect": [
-    1012,
-    580,
+    1341,
+    499,
     5,
     13
    ],
@@ -1593,8 +2201,40 @@
   "boat_coastal_skiff_sea_green_nav1_back": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_nav1_back.png",
    "rect": [
-    1018,
-    580,
+    1347,
+    499,
+    5,
+    13
+   ],
+   "w": 5,
+   "h": 13,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_nav1_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_nav1_back.png",
+   "rect": [
+    1353,
+    499,
+    5,
+    13
+   ],
+   "w": 5,
+   "h": 13,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_nav1_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_nav1_back.png",
+   "rect": [
+    1359,
+    499,
     5,
     13
    ],
@@ -1609,8 +2249,8 @@
   "boat_coastal_skiff_akinti_hull1_front": {
    "file": "assets/boats/boat_coastal_skiff_akinti_hull1_front.png",
    "rect": [
-    579,
-    680,
+    1365,
+    499,
     55,
     12
    ],
@@ -1625,8 +2265,8 @@
   "boat_coastal_skiff_coral_hull1_front": {
    "file": "assets/boats/boat_coastal_skiff_coral_hull1_front.png",
    "rect": [
-    635,
-    680,
+    1421,
+    499,
     55,
     12
    ],
@@ -1641,8 +2281,8 @@
   "boat_coastal_skiff_navy_hull1_front": {
    "file": "assets/boats/boat_coastal_skiff_navy_hull1_front.png",
    "rect": [
-    691,
-    680,
+    1477,
+    499,
     55,
     12
    ],
@@ -1657,8 +2297,8 @@
   "boat_coastal_skiff_sand_hull1_front": {
    "file": "assets/boats/boat_coastal_skiff_sand_hull1_front.png",
    "rect": [
-    747,
-    680,
+    1533,
+    499,
     55,
     12
    ],
@@ -1673,8 +2313,40 @@
   "boat_coastal_skiff_sea_green_hull1_front": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_hull1_front.png",
    "rect": [
-    803,
-    680,
+    1589,
+    499,
+    55,
+    12
+   ],
+   "w": 55,
+   "h": 12,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_hull1_front": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_hull1_front.png",
+   "rect": [
+    1645,
+    499,
+    55,
+    12
+   ],
+   "w": 55,
+   "h": 12,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "front"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_hull1_front": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_hull1_front.png",
+   "rect": [
+    1701,
+    499,
     55,
     12
    ],
@@ -1689,8 +2361,8 @@
   "boat_offshore_akinti_storage36_back": {
    "file": "assets/boats/boat_offshore_akinti_storage36_back.png",
    "rect": [
-    859,
-    680,
+    1757,
+    499,
     30,
     9
    ],
@@ -1705,8 +2377,8 @@
   "boat_offshore_coral_storage36_back": {
    "file": "assets/boats/boat_offshore_coral_storage36_back.png",
    "rect": [
-    890,
-    680,
+    1788,
+    499,
     30,
     9
    ],
@@ -1721,8 +2393,8 @@
   "boat_offshore_navy_storage36_back": {
    "file": "assets/boats/boat_offshore_navy_storage36_back.png",
    "rect": [
-    921,
-    680,
+    1819,
+    499,
     30,
     9
    ],
@@ -1737,8 +2409,8 @@
   "boat_offshore_sand_storage36_back": {
    "file": "assets/boats/boat_offshore_sand_storage36_back.png",
    "rect": [
-    952,
-    680,
+    1850,
+    499,
     30,
     9
    ],
@@ -1753,8 +2425,40 @@
   "boat_offshore_sea_green_storage36_back": {
    "file": "assets/boats/boat_offshore_sea_green_storage36_back.png",
    "rect": [
-    983,
-    680,
+    1881,
+    499,
+    30,
+    9
+   ],
+   "w": 30,
+   "h": 9,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_aurora_boat_paint_storage36_back": {
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_storage36_back.png",
+   "rect": [
+    1912,
+    499,
+    30,
+    9
+   ],
+   "w": 30,
+   "h": 9,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_holiday_boat_storage36_back": {
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_storage36_back.png",
+   "rect": [
+    1943,
+    499,
     30,
     9
    ],
@@ -1769,8 +2473,8 @@
   "boat_cabin_akinti_storage28_back": {
    "file": "assets/boats/boat_cabin_akinti_storage28_back.png",
    "rect": [
-    0,
-    700,
+    1974,
+    499,
     25,
     9
    ],
@@ -1785,8 +2489,8 @@
   "boat_cabin_coral_storage28_back": {
    "file": "assets/boats/boat_cabin_coral_storage28_back.png",
    "rect": [
-    26,
-    700,
+    2000,
+    499,
     25,
     9
    ],
@@ -1801,8 +2505,8 @@
   "boat_cabin_navy_storage28_back": {
    "file": "assets/boats/boat_cabin_navy_storage28_back.png",
    "rect": [
-    52,
-    700,
+    0,
+    520,
     25,
     9
    ],
@@ -1817,8 +2521,8 @@
   "boat_cabin_sand_storage28_back": {
    "file": "assets/boats/boat_cabin_sand_storage28_back.png",
    "rect": [
-    78,
-    700,
+    26,
+    520,
     25,
     9
    ],
@@ -1833,8 +2537,40 @@
   "boat_cabin_sea_green_storage28_back": {
    "file": "assets/boats/boat_cabin_sea_green_storage28_back.png",
    "rect": [
+    52,
+    520,
+    25,
+    9
+   ],
+   "w": 25,
+   "h": 9,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_aurora_boat_paint_storage28_back": {
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_storage28_back.png",
+   "rect": [
+    78,
+    520,
+    25,
+    9
+   ],
+   "w": 25,
+   "h": 9,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_holiday_boat_storage28_back": {
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_storage28_back.png",
+   "rect": [
     104,
-    700,
+    520,
     25,
     9
    ],
@@ -1849,8 +2585,8 @@
   "boat_motorboat_akinti_storage20_back": {
    "file": "assets/boats/boat_motorboat_akinti_storage20_back.png",
    "rect": [
-    1000,
-    623,
+    130,
+    520,
     22,
     9
    ],
@@ -1865,8 +2601,8 @@
   "boat_motorboat_coral_storage20_back": {
    "file": "assets/boats/boat_motorboat_coral_storage20_back.png",
    "rect": [
-    999,
-    658,
+    153,
+    520,
     22,
     9
    ],
@@ -1881,8 +2617,8 @@
   "boat_motorboat_navy_storage20_back": {
    "file": "assets/boats/boat_motorboat_navy_storage20_back.png",
    "rect": [
-    130,
-    700,
+    176,
+    520,
     22,
     9
    ],
@@ -1897,8 +2633,8 @@
   "boat_motorboat_sand_storage20_back": {
    "file": "assets/boats/boat_motorboat_sand_storage20_back.png",
    "rect": [
-    153,
-    700,
+    199,
+    520,
     22,
     9
    ],
@@ -1913,8 +2649,40 @@
   "boat_motorboat_sea_green_storage20_back": {
    "file": "assets/boats/boat_motorboat_sea_green_storage20_back.png",
    "rect": [
-    176,
-    700,
+    222,
+    520,
+    22,
+    9
+   ],
+   "w": 22,
+   "h": 9,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_aurora_boat_paint_storage20_back": {
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_storage20_back.png",
+   "rect": [
+    245,
+    520,
+    22,
+    9
+   ],
+   "w": 22,
+   "h": 9,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_holiday_boat_storage20_back": {
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_storage20_back.png",
+   "rect": [
+    268,
+    520,
     22,
     9
    ],
@@ -1929,8 +2697,8 @@
   "boat_offshore_akinti_nav2_back": {
    "file": "assets/boats/boat_offshore_akinti_nav2_back.png",
    "rect": [
-    199,
-    700,
+    2026,
+    499,
     10,
     9
    ],
@@ -1945,8 +2713,8 @@
   "boat_offshore_coral_nav2_back": {
    "file": "assets/boats/boat_offshore_coral_nav2_back.png",
    "rect": [
-    210,
-    700,
+    2037,
+    499,
     10,
     9
    ],
@@ -1961,8 +2729,8 @@
   "boat_offshore_navy_nav2_back": {
    "file": "assets/boats/boat_offshore_navy_nav2_back.png",
    "rect": [
-    221,
-    700,
+    291,
+    520,
     10,
     9
    ],
@@ -1977,8 +2745,8 @@
   "boat_offshore_sand_nav2_back": {
    "file": "assets/boats/boat_offshore_sand_nav2_back.png",
    "rect": [
-    232,
-    700,
+    302,
+    520,
     10,
     9
    ],
@@ -1993,8 +2761,40 @@
   "boat_offshore_sea_green_nav2_back": {
    "file": "assets/boats/boat_offshore_sea_green_nav2_back.png",
    "rect": [
-    243,
-    700,
+    313,
+    520,
+    10,
+    9
+   ],
+   "w": 10,
+   "h": 9,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_aurora_boat_paint_nav2_back": {
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_nav2_back.png",
+   "rect": [
+    324,
+    520,
+    10,
+    9
+   ],
+   "w": 10,
+   "h": 9,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_holiday_boat_nav2_back": {
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_nav2_back.png",
+   "rect": [
+    335,
+    520,
     10,
     9
    ],
@@ -2009,8 +2809,8 @@
   "boat_cabin_akinti_nav2_back": {
    "file": "assets/boats/boat_cabin_akinti_nav2_back.png",
    "rect": [
-    254,
-    700,
+    346,
+    520,
     11,
     8
    ],
@@ -2025,8 +2825,8 @@
   "boat_cabin_coral_nav2_back": {
    "file": "assets/boats/boat_cabin_coral_nav2_back.png",
    "rect": [
-    266,
-    700,
+    358,
+    520,
     11,
     8
    ],
@@ -2041,8 +2841,8 @@
   "boat_cabin_navy_nav2_back": {
    "file": "assets/boats/boat_cabin_navy_nav2_back.png",
    "rect": [
-    278,
-    700,
+    370,
+    520,
     11,
     8
    ],
@@ -2057,8 +2857,8 @@
   "boat_cabin_sand_nav2_back": {
    "file": "assets/boats/boat_cabin_sand_nav2_back.png",
    "rect": [
-    290,
-    700,
+    382,
+    520,
     11,
     8
    ],
@@ -2073,8 +2873,40 @@
   "boat_cabin_sea_green_nav2_back": {
    "file": "assets/boats/boat_cabin_sea_green_nav2_back.png",
    "rect": [
-    302,
-    700,
+    394,
+    520,
+    11,
+    8
+   ],
+   "w": 11,
+   "h": 8,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_aurora_boat_paint_nav2_back": {
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_nav2_back.png",
+   "rect": [
+    406,
+    520,
+    11,
+    8
+   ],
+   "w": 11,
+   "h": 8,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_holiday_boat_nav2_back": {
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_nav2_back.png",
+   "rect": [
+    418,
+    520,
     11,
     8
    ],
@@ -2089,8 +2921,8 @@
   "boat_motorboat_akinti_motor3_back": {
    "file": "assets/boats/boat_motorboat_akinti_motor3_back.png",
    "rect": [
-    1014,
-    680,
+    430,
+    520,
     7,
     8
    ],
@@ -2105,8 +2937,8 @@
   "boat_motorboat_coral_motor3_back": {
    "file": "assets/boats/boat_motorboat_coral_motor3_back.png",
    "rect": [
-    314,
-    700,
+    438,
+    520,
     7,
     8
    ],
@@ -2121,8 +2953,8 @@
   "boat_motorboat_navy_motor3_back": {
    "file": "assets/boats/boat_motorboat_navy_motor3_back.png",
    "rect": [
-    322,
-    700,
+    446,
+    520,
     7,
     8
    ],
@@ -2137,8 +2969,8 @@
   "boat_motorboat_sand_motor3_back": {
    "file": "assets/boats/boat_motorboat_sand_motor3_back.png",
    "rect": [
-    330,
-    700,
+    454,
+    520,
     7,
     8
    ],
@@ -2153,8 +2985,40 @@
   "boat_motorboat_sea_green_motor3_back": {
    "file": "assets/boats/boat_motorboat_sea_green_motor3_back.png",
    "rect": [
-    338,
-    700,
+    462,
+    520,
+    7,
+    8
+   ],
+   "w": 7,
+   "h": 8,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_aurora_boat_paint_motor3_back": {
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_motor3_back.png",
+   "rect": [
+    470,
+    520,
+    7,
+    8
+   ],
+   "w": 7,
+   "h": 8,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_holiday_boat_motor3_back": {
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_motor3_back.png",
+   "rect": [
+    478,
+    520,
     7,
     8
    ],
@@ -2169,8 +3033,8 @@
   "boat_coastal_skiff_akinti_storage12_back": {
    "file": "assets/boats/boat_coastal_skiff_akinti_storage12_back.png",
    "rect": [
-    346,
-    700,
+    486,
+    520,
     16,
     6
    ],
@@ -2185,8 +3049,8 @@
   "boat_coastal_skiff_coral_storage12_back": {
    "file": "assets/boats/boat_coastal_skiff_coral_storage12_back.png",
    "rect": [
-    363,
-    700,
+    503,
+    520,
     16,
     6
    ],
@@ -2201,8 +3065,8 @@
   "boat_coastal_skiff_navy_storage12_back": {
    "file": "assets/boats/boat_coastal_skiff_navy_storage12_back.png",
    "rect": [
-    380,
-    700,
+    520,
+    520,
     16,
     6
    ],
@@ -2217,8 +3081,8 @@
   "boat_coastal_skiff_sand_storage12_back": {
    "file": "assets/boats/boat_coastal_skiff_sand_storage12_back.png",
    "rect": [
-    397,
-    700,
+    537,
+    520,
     16,
     6
    ],
@@ -2233,8 +3097,40 @@
   "boat_coastal_skiff_sea_green_storage12_back": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_storage12_back.png",
    "rect": [
-    414,
-    700,
+    554,
+    520,
+    16,
+    6
+   ],
+   "w": 16,
+   "h": 6,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_storage12_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_storage12_back.png",
+   "rect": [
+    571,
+    520,
+    16,
+    6
+   ],
+   "w": 16,
+   "h": 6,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_storage12_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_storage12_back.png",
+   "rect": [
+    588,
+    520,
     16,
     6
    ],
@@ -2249,8 +3145,8 @@
   "boat_motorboat_akinti_nav1_back": {
    "file": "assets/boats/boat_motorboat_akinti_nav1_back.png",
    "rect": [
-    431,
-    700,
+    605,
+    520,
     12,
     6
    ],
@@ -2265,8 +3161,8 @@
   "boat_motorboat_coral_nav1_back": {
    "file": "assets/boats/boat_motorboat_coral_nav1_back.png",
    "rect": [
-    444,
-    700,
+    618,
+    520,
     12,
     6
    ],
@@ -2281,8 +3177,8 @@
   "boat_motorboat_navy_nav1_back": {
    "file": "assets/boats/boat_motorboat_navy_nav1_back.png",
    "rect": [
-    457,
-    700,
+    631,
+    520,
     12,
     6
    ],
@@ -2297,8 +3193,8 @@
   "boat_motorboat_sand_nav1_back": {
    "file": "assets/boats/boat_motorboat_sand_nav1_back.png",
    "rect": [
-    470,
-    700,
+    644,
+    520,
     12,
     6
    ],
@@ -2313,8 +3209,40 @@
   "boat_motorboat_sea_green_nav1_back": {
    "file": "assets/boats/boat_motorboat_sea_green_nav1_back.png",
    "rect": [
-    483,
-    700,
+    657,
+    520,
+    12,
+    6
+   ],
+   "w": 12,
+   "h": 6,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_aurora_boat_paint_nav1_back": {
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_nav1_back.png",
+   "rect": [
+    670,
+    520,
+    12,
+    6
+   ],
+   "w": 12,
+   "h": 6,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_holiday_boat_nav1_back": {
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_nav1_back.png",
+   "rect": [
+    683,
+    520,
     12,
     6
    ],
@@ -2329,8 +3257,8 @@
   "boat_coastal_skiff_akinti_storage9_back": {
    "file": "assets/boats/boat_coastal_skiff_akinti_storage9_back.png",
    "rect": [
-    496,
-    700,
+    696,
+    520,
     8,
     6
    ],
@@ -2345,8 +3273,8 @@
   "boat_coastal_skiff_coral_storage9_back": {
    "file": "assets/boats/boat_coastal_skiff_coral_storage9_back.png",
    "rect": [
-    505,
-    700,
+    705,
+    520,
     8,
     6
    ],
@@ -2361,8 +3289,8 @@
   "boat_coastal_skiff_navy_storage9_back": {
    "file": "assets/boats/boat_coastal_skiff_navy_storage9_back.png",
    "rect": [
-    514,
-    700,
+    714,
+    520,
     8,
     6
    ],
@@ -2377,8 +3305,8 @@
   "boat_coastal_skiff_sand_storage9_back": {
    "file": "assets/boats/boat_coastal_skiff_sand_storage9_back.png",
    "rect": [
-    523,
-    700,
+    723,
+    520,
     8,
     6
    ],
@@ -2393,8 +3321,40 @@
   "boat_coastal_skiff_sea_green_storage9_back": {
    "file": "assets/boats/boat_coastal_skiff_sea_green_storage9_back.png",
    "rect": [
-    532,
-    700,
+    732,
+    520,
+    8,
+    6
+   ],
+   "w": 8,
+   "h": 6,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_aurora_boat_paint_storage9_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_storage9_back.png",
+   "rect": [
+    741,
+    520,
+    8,
+    6
+   ],
+   "w": 8,
+   "h": 6,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_coastal_skiff_wf27_holiday_boat_storage9_back": {
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_storage9_back.png",
+   "rect": [
+    750,
+    520,
     8,
     6
    ],
@@ -2409,8 +3369,8 @@
   "boat_motorboat_akinti_storage16_back": {
    "file": "assets/boats/boat_motorboat_akinti_storage16_back.png",
    "rect": [
-    541,
-    700,
+    759,
+    520,
     10,
     5
    ],
@@ -2425,8 +3385,8 @@
   "boat_motorboat_coral_storage16_back": {
    "file": "assets/boats/boat_motorboat_coral_storage16_back.png",
    "rect": [
-    552,
-    700,
+    770,
+    520,
     10,
     5
    ],
@@ -2441,8 +3401,8 @@
   "boat_motorboat_navy_storage16_back": {
    "file": "assets/boats/boat_motorboat_navy_storage16_back.png",
    "rect": [
-    563,
-    700,
+    781,
+    520,
     10,
     5
    ],
@@ -2457,8 +3417,8 @@
   "boat_motorboat_sand_storage16_back": {
    "file": "assets/boats/boat_motorboat_sand_storage16_back.png",
    "rect": [
-    574,
-    700,
+    792,
+    520,
     10,
     5
    ],
@@ -2473,8 +3433,40 @@
   "boat_motorboat_sea_green_storage16_back": {
    "file": "assets/boats/boat_motorboat_sea_green_storage16_back.png",
    "rect": [
-    585,
-    700,
+    803,
+    520,
+    10,
+    5
+   ],
+   "w": 10,
+   "h": 5,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_aurora_boat_paint_storage16_back": {
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_storage16_back.png",
+   "rect": [
+    814,
+    520,
+    10,
+    5
+   ],
+   "w": 10,
+   "h": 5,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_motorboat_wf27_holiday_boat_storage16_back": {
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_storage16_back.png",
+   "rect": [
+    825,
+    520,
     10,
     5
    ],
@@ -2489,8 +3481,8 @@
   "boat_offshore_akinti_storage30_back": {
    "file": "assets/boats/boat_offshore_akinti_storage30_back.png",
    "rect": [
-    596,
-    700,
+    836,
+    520,
     14,
     4
    ],
@@ -2505,8 +3497,8 @@
   "boat_offshore_coral_storage30_back": {
    "file": "assets/boats/boat_offshore_coral_storage30_back.png",
    "rect": [
-    611,
-    700,
+    851,
+    520,
     14,
     4
    ],
@@ -2521,8 +3513,8 @@
   "boat_offshore_navy_storage30_back": {
    "file": "assets/boats/boat_offshore_navy_storage30_back.png",
    "rect": [
-    626,
-    700,
+    866,
+    520,
     14,
     4
    ],
@@ -2537,8 +3529,8 @@
   "boat_offshore_sand_storage30_back": {
    "file": "assets/boats/boat_offshore_sand_storage30_back.png",
    "rect": [
-    641,
-    700,
+    881,
+    520,
     14,
     4
    ],
@@ -2553,8 +3545,40 @@
   "boat_offshore_sea_green_storage30_back": {
    "file": "assets/boats/boat_offshore_sea_green_storage30_back.png",
    "rect": [
-    656,
-    700,
+    896,
+    520,
+    14,
+    4
+   ],
+   "w": 14,
+   "h": 4,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_aurora_boat_paint_storage30_back": {
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_storage30_back.png",
+   "rect": [
+    911,
+    520,
+    14,
+    4
+   ],
+   "w": 14,
+   "h": 4,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_offshore_wf27_holiday_boat_storage30_back": {
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_storage30_back.png",
+   "rect": [
+    926,
+    520,
     14,
     4
    ],
@@ -2569,8 +3593,8 @@
   "boat_cabin_akinti_storage23_back": {
    "file": "assets/boats/boat_cabin_akinti_storage23_back.png",
    "rect": [
-    671,
-    700,
+    941,
+    520,
     11,
     4
    ],
@@ -2585,8 +3609,8 @@
   "boat_cabin_coral_storage23_back": {
    "file": "assets/boats/boat_cabin_coral_storage23_back.png",
    "rect": [
-    683,
-    700,
+    953,
+    520,
     11,
     4
    ],
@@ -2601,8 +3625,8 @@
   "boat_cabin_navy_storage23_back": {
    "file": "assets/boats/boat_cabin_navy_storage23_back.png",
    "rect": [
-    695,
-    700,
+    965,
+    520,
     11,
     4
    ],
@@ -2617,8 +3641,8 @@
   "boat_cabin_sand_storage23_back": {
    "file": "assets/boats/boat_cabin_sand_storage23_back.png",
    "rect": [
-    707,
-    700,
+    977,
+    520,
     11,
     4
    ],
@@ -2633,8 +3657,40 @@
   "boat_cabin_sea_green_storage23_back": {
    "file": "assets/boats/boat_cabin_sea_green_storage23_back.png",
    "rect": [
-    719,
-    700,
+    989,
+    520,
+    11,
+    4
+   ],
+   "w": 11,
+   "h": 4,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_aurora_boat_paint_storage23_back": {
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_storage23_back.png",
+   "rect": [
+    1001,
+    520,
+    11,
+    4
+   ],
+   "w": 11,
+   "h": 4,
+   "pivot": [
+    0,
+    0
+   ],
+   "layer": "back"
+  },
+  "boat_cabin_wf27_holiday_boat_storage23_back": {
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_storage23_back.png",
+   "rect": [
+    1013,
+    520,
     11,
     4
    ],

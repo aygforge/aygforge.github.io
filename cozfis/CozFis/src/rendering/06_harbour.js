@@ -14,7 +14,7 @@ const Harbour = (() => {
     }
   }
   function sky(p,key,pal,wx) {
-    const day=!key.includes(':');
+    const day=!key.includes(':')&&!REGION_PAL[key]||key==='sakin_liman';
     const cols=(day?['#62b7dc','#acdff0','#ffebc9']:pal).map(c=>tint(c,wx));
     bands(p,cols,.55);
     const lit=mix(cols[2],cream,.42), shade=mix(cols[1],cols[2],.6);
@@ -29,7 +29,7 @@ const Harbour = (() => {
     }
   }
   function water(p,sea,wx){
-    const cols=sea.map((c,i)=>mix(tint(c,wx),['#51ceb9','#158a98','#174061'][i],.46));
+    const cols=sea.map((c,i)=>mix(tint(c,wx),['#51ceb9','#158a98','#174061'][i],sea===REGION_PAL.sakin_liman.sea?.46:.1));
     bands(p,cols,.44);
     for(let i=0;i<85;i++){
       const y=7+Math.floor(ihash(i,4,7)**2*50), x=ihash(i,1,6)*640|0;

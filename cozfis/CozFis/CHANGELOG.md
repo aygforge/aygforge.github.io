@@ -1,0 +1,39 @@
+# v0.5.1 (VC13) — Production preparation · 16.12.2026
+
+- Launcher and store icon replaced using supplied fish artwork (5 legacy, 5 round, 5 adaptive foreground PNGs).
+- Winter Fest 2027 enabled, start moved to December 16, 2026; original January 7 earning / January 14 shop end days retained. Event ID, contents, progression, normal-town sign/gate and saved data unchanged.
+- Native Android AdMob bridge, Mobile Ads SDK 25.6.0 and UMP 4.0.0. Optional 25 energy reward (2/day), sparse interstitial at explicit Wake after every third completed day with native session/cooldown/real-day caps.
+- Privacy options when required; no remote web dependencies; offline/no-fill skips ads. Debug demo IDs; release disabled unless configured with valid live ad IDs.
+- Six-language ads UI, persisted native reward receipt, exact-once grant on successful native callback, save compatibility.
+- Tests: 23 Node VM assertions passed; static web offline check and icon dimensions/XML passed. Real Android build and device validation pending (SDK/toolchain unavailable here).
+- Intentionally NOT implemented: party ship/gate redesign (Astra), Play Billing / cosmetic products. No signed AAB produced yet.
+
+--- Previous changes ---
+
+# CozFis 0.5.0 · VC12 · 15 Aralık 2026
+
+Son imzalı WinterArt VC11 paketinin oyun dosyaları ve bunlarla eşleşen kaynak proje temel alındı. Yılbaşı Fenerleri kapalı kaldı. Bu derlemede başlangıç tarihi geldiğinde de kendiliğinden açılmaz.
+
+## Görseller
+
+- Balıkçı ve 14 NPC için yüz, saç, giysi, ayakkabı, el ve portre ayrıntıları yenilendi. Meslekleri ayırt etmek için önlük cepleri, gözlükler, fularlar ve rozetler kullanıldı.
+- 13 ana kıyafet, 9 giyilebilir ana şapka, şapkasız görünüm ve 8 saç modeli işlendi. Önceki kış kozmetiklerinin özel katmanları korundu. Gardırop ve butik, kıyafetleri oyuncunun üzerinde, şapkaları portrede gösteriyor.
+- Meydan, saat kulesi, fıskiyeli havuz, ilan ve birlik panoları, liman ve arka planlar yenilendi. Meydan, butik ve gardırop ikonları yeniden çizildi. Düşük hareket ayarı fıskiye animasyonunu durdurur.
+- 7 ana bölgede 21 av noktasının kıyıları ve sualtı ayrıntıları işlendi. Sakin Liman'da ahşap iskele, Yeşil Koy'da şelale, Kayalık Adalar'da kemer ve değirmenler, Serin Akıntılar'da fener ve yelkenliler, Sisli Kuzey'de kazıklı evler, Güneş Adaları'nda bungalovlar, Derin Mavi'de açık deniz trafiği öne çıkıyor.
+- Çizimler mevcut PB, Canvas ve atlas sistemiyle üretildi. Yeni görsel bağımlılığı, eşya, oyun bölgesi veya kayıt anahtarı eklenmedi.
+
+## Doğrulama
+
+- 1.337 görsel, 249 dil yaması ve 42 atlas sayfası. Çevrimdışı taramada sorun bulunmadı.
+- TR, EN, ES, DE, FR ve PT-BR için ayrı ayrı 139/139 yerleşik test geçti. Gardırop ve butik için 640×360, 844×390 ve 1024×768 çözünürlüklerde toplam 36 kontrolde önizlemeler yüklendi, ölçülen kartlarda yatay taşma saptanmadı.
+- 124 çevre katmanı ve 50 görünüm için atlas ve kod çizimlerinin piksel özetleri eşleşti. 13 pozda toplam 650 el bağlantı noktası VC11 ile aynıydı.
+- İzole tarayıcıda VC11 test kaydı VC12'de korundu, VC12'de kaydedilen ilerleme de VC11'de açıldı. Üretim sürümünde kapalı etkinlik ve ayrı test önizlemesinin senaryoları geçti.
+- Karşılaştırma arşivindeki 50 çift, iki AAB'den çıkartılan oyunların Chromium'da eş koşullarla çalıştırılmasından alındı. 36 ekranda yeni standalone ile paket içindeki oyun aynı PNG çıktısını verdi. Şampiyon Selçuk, her iki sürümde de genel konuşma paneli yerine Kasabalılar içindeki rakipler listesinden görüntülendi. Genel konuşma panelini bu karakter için test koduyla zorla açmak iki sürümde de hata verdi. Diyalog mantığına müdahale edilmedi.
+
+## Android
+
+Paket com.aygforge.cozfis, versionName 0.5.0, versionCode 12. Android SDK ile sıfırdan Gradle derlemesi yapılmadı. Kaynak projeden yeniden üretilen web içeriği VC11'in native katmanıyla paketlendi. Manifestin sürüm kodu güncellendi. Mevcut yükleme anahtarıyla imzalandı. 445 native ve paket dosyası aynı kaldı. 94 web çıktısı ve 2 Cordova dosyası doğrulandı. Bundletool doğrulaması ve JAR imza kontrolü geçti. Sertifika parmak izi VC11 ile aynı. Jarsigner güven zinciri, kendinden imzalı sertifika, zaman damgası ve POSIX üstverisi uyarıları verdi.
+
+AAB SHA-256 `31d2752ef62d83b2b6a6322944691a4c39f39ad0c060d25ed2c8d408a4b9e6fe`
+
+Play Console kabulü, fiziksel cihaz performansı, pil, ısınma ve canlı reklam gösterimi test edilmedi. İmzalama anahtarı ve parolası kaynak arşivine dahil edilmedi.

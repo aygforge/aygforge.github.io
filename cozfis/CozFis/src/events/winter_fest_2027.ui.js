@@ -27,7 +27,7 @@ const WF27UI = (() => {
     const it = W.Cosmetics.ITEMS[id]; const L = S.player;
     if (it && (it.category === 'hat' || it.category === 'outfit' || it.category === 'accessory')) {
       const look = Object.assign({}, L, it.category === 'hat' ? { hat: id } : it.category === 'outfit' ? { outfit: id } : { scarf: '#c8323a' });
-      return `<img class="pix" src="${Atlas.url('p:' + lookKey(look) + ':idle0', () => personPB(look, 'idle0'), sc || 2)}" alt="">`;
+      return `<img class="pix" src="${Atlas.url('wf27:preview:' + lookKey(look) + ':idle0', () => personPB(look, 'idle0'), sc || 2)}" alt="">`;
     }
     return img(itemIcon(id), (sc || 2) + 1);
   }
@@ -84,7 +84,7 @@ const WF27UI = (() => {
     WinterFest() {
       const s = W.summary(); const on = W.earning();
       const chip = (ic, lab, v) => `<div class="wf27chip">${img(ic, 2)}<div><small>${esc(lab)}</small><b>${v}</b></div></div>`;
-      const tile = (act, p, ic, lab, dis, badge) => `<button class="btn tile wf27tile" ${dis ? 'disabled' : ''} data-a="${act}" ${p}>${img(ic, 3)}<span>${esc(lab)}</span>${badge ? `<i class="wf27badge">${badge}</i>` : ''}</button>`;
+      const tile = (act, p, ic, lab, dis, badge) => `<button class="btn tile wf27tile" ${dis ? 'disabled' : ''} data-a="${act}" ${p}><img class="pix" src="${A.postcard(ic,W.Tree.stage())}" alt=""><span>${esc(lab)}</span>${badge ? `<i class="wf27badge">${badge}</i>` : ''}</button>`;
       let html = `<div class="wf27head"><b>${esc(_t('wf27.subtitle'))}</b><span>${esc(statusLine())}</span></div>`;
       html += `<div class="wf27chips">${chip('wf27_snowflake', _t('wf27.cur.snowflake'), fmt(s.snowflakes))}${chip('wf27_tree', _t('wf27.tree'), s.tree + '/' + s.treeGoal)}${chip('wf27_trophy', _t('wf27.tourney'), fmt(s.pts) + '/' + fmt(s.ptsGoal))}${chip('wf27_gift', _t('wf27.gifts'), s.gifts + '/' + s.giftsGoal)}${chip('wf27_quest', _t('wf27.daily'), on ? s.qDone + '/' + s.qN : '—')}</div>`;
       html += `<div class="tiles wf27tiles">${[
@@ -128,7 +128,7 @@ const WF27UI = (() => {
       const bal = W.Currency.balance(); const open = SE.shopOpen(W.ID);
       let html = back() + `<div class="wf27head"><b>${esc(_t('wf27.balance'))} ${sf(bal)}</b><span>${esc(open ? statusLine() : _t('wf27.shop_closed'))}</span></div><p class="dim small">${esc(_t('wf27.shop_note'))}</p>`;
       html += `<div class="optgrid wf27shop">${W.Shop.items.map(it => { const own = W.Shop.owned(it.id); const can = bal >= it.price;
-        return `<div class="opt ${own ? 'on' : ''}">${preview(it.id, 2)}<b>${esc(W.Cosmetics.name(it.id))}</b>${rar(it.rarity)}<small>${esc(_t('wf27.cat.' + it.category))}</small>${own ? `<span class="good">✓ ${esc(_t('wf27.owned'))}</span>` : `<button class="btn ${can ? 'g' : ''} sm" data-a="wf27Buy" data-id="${it.id}" ${open ? '' : 'disabled'}>${sf(it.price)}</button>${can ? '' : `<small class="bad">${esc(_t('wf27.not_enough'))}</small>`}`}</div>`; }).join('')}</div>`;
+        return `<div class="opt ${own ? 'on' : ''}"><div class="wf27art">${preview(it.id, 3)}${['hat','outfit','accessory'].includes(it.category)?img(itemIcon(it.id),2,'wf27sample'):''}</div><b>${esc(W.Cosmetics.name(it.id))}</b>${rar(it.rarity)}<small>${esc(_t('wf27.cat.' + it.category))}</small>${own ? `<span class="good">✓ ${esc(_t('wf27.owned'))}</span>` : `<button class="btn ${can ? 'g' : ''} sm" data-a="wf27Buy" data-id="${it.id}" ${open ? '' : 'disabled'}>${sf(it.price)}</button>${can ? '' : `<small class="bad">${esc(_t('wf27.not_enough'))}</small>`}`}</div>`; }).join('')}</div>`;
       return { title: _t('wf27.shop'), icon: 'wf27_shop', cls: 'wide wf27', html };
     },
     WF27Gifts() {
@@ -141,8 +141,8 @@ const WF27UI = (() => {
     },
     WF27Collection() {
       const s = W.st(); const list = CFG.eventFish.map(f => f.id).concat(s.santaFound ? [CFG.secretFish.id] : []);
-      let html = back() + `<p class="small">${esc(_t('wf27.coll_note'))}</p><div class="optgrid">${list.map(id => { const c = s.collection[id]; const f = W.FC[id];
-        return `<div class="opt ${c ? 'on' : ''}"><img class="pix" src="${c ? fishUrl(id, 1) : fishSilUrl(id, 1)}" alt=""><b>${c ? esc(FISH[id].name_tr) : '???'}</b>${rar(f.rarity)}<small>${c ? esc(_t('wf27.coll_stat', [c.caught, c.maxCm])) : esc(_t('wf27.coll_unknown'))}</small></div>`; }).join('')}</div>`;
+      let html = back() + `<p class="small">${esc(_t('wf27.coll_note'))}</p><div class="optgrid wf27fish">${list.map(id => { const c = s.collection[id]; const f = W.FC[id];
+        return `<div class="opt ${c ? 'on' : ''}"><div class="wf27art"><img class="pix" src="${c ? fishUrl(id, 3) : fishSilUrl(id, 3)}" alt=""></div><b>${c ? esc(FISH[id].name_tr) : '???'}</b>${rar(f.rarity)}<small>${c ? esc(_t('wf27.coll_stat', [c.caught, c.maxCm])) : esc(_t('wf27.coll_unknown'))}</small></div>`; }).join('')}</div>`;
       const earned = Object.keys(s.earned);
       html += `<h4>${esc(_t('wf27.coll_items'))}</h4>` + (earned.length ? earned.map(id => { const e = s.earned[id]; const it = W.Cosmetics.ITEMS[id] || {}; return `<div class="row">${img(itemIcon(id), 2)}<div class="grow"><b>${esc(W.Cosmetics.name(id))}</b> ${rar(it.rarity || 'common')}<div class="dim small">${esc(_t('wf27.src.' + e.source))} · ${e.year}</div></div></div>`; }).join('') : `<p class="dim">${esc(_t('wf27.coll_none'))}</p>`);
       if (s.earned.wf27_winter_album) html += `<p class="evbox">${img('wf27_collection', 1, 'ic')} ${esc(_t('wf27.album_desc'))}</p>`;

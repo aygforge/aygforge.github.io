@@ -1,0 +1,29 @@
+{
+  "tests": [
+    "launch active",
+    "six regular event fish and three spots retained",
+    "event goal remains 100 gifts",
+    "event entry unchanged for Astra",
+    "event ends on Jan 8, shop open",
+    "event shop closure",
+    "browser has no ads or simulated reward",
+    "normal town menu links optional bonus",
+    "eligible reward button available",
+    "completed ad grants exactly 25 energy",
+    "reward recorded in durable game save",
+    "receipt replay not double granted",
+    "cancelled ad grants no reward",
+    "no-fill button disabled",
+    "unavailable button cannot request ad",
+    "persisted receipt recovered after interruption",
+    "privacy entry exposed when required",
+    "privacy choice bridge",
+    "natural wake transition day 1",
+    "natural wake transition day 2",
+    "natural wake transition day 3",
+    "no reward menu in event",
+    "14 localized ad keys in all 6 languages"
+  ],
+  "pasSED": 23,
+  "method": "Node VM; native ad bridge mocked"
+}

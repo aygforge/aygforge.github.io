@@ -2,7 +2,7 @@
  "atlas": "character_atlas",
  "image": "character_atlas.png",
  "size": [
-  864,
+  869,
   15
  ],
  "frames": {
@@ -780,13 +780,13 @@
     576,
     0,
     9,
-    7
+    8
    ],
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hair"
   },
@@ -796,13 +796,13 @@
     586,
     0,
     9,
-    7
+    8
    ],
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hair"
   },
@@ -812,13 +812,13 @@
     596,
     0,
     9,
-    7
+    8
    ],
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hair"
   },
@@ -828,13 +828,13 @@
     606,
     0,
     9,
-    7
+    8
    ],
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hair"
   },
@@ -844,13 +844,13 @@
     616,
     0,
     9,
-    7
+    8
    ],
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hair"
   },
@@ -860,13 +860,13 @@
     626,
     0,
     9,
-    7
+    8
    ],
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hair"
   },
@@ -876,13 +876,13 @@
     636,
     0,
     9,
-    7
+    8
    ],
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hair"
   },
@@ -892,13 +892,13 @@
     646,
     0,
     9,
-    7
+    8
    ],
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hair"
   },
@@ -1051,11 +1051,27 @@
    "rect": [
     752,
     0,
-    11,
+    13,
     6
    ],
-   "w": 11,
+   "w": 13,
    "h": 6,
+   "pivot": [
+    -2,
+    0
+   ],
+   "layer": "hat"
+  },
+  "char_hat_usta": {
+   "file": "assets/characters/char_hat_usta.png",
+   "rect": [
+    766,
+    0,
+    12,
+    5
+   ],
+   "w": 12,
+   "h": 5,
    "pivot": [
     -3,
     0
@@ -1065,7 +1081,7 @@
   "char_hat_bandana": {
    "file": "assets/characters/char_hat_bandana.png",
    "rect": [
-    764,
+    779,
     0,
     11,
     5
@@ -1081,7 +1097,7 @@
   "char_hat_kaptan": {
    "file": "assets/characters/char_hat_kaptan.png",
    "rect": [
-    776,
+    791,
     0,
     11,
     5
@@ -1094,26 +1110,10 @@
    ],
    "layer": "hat"
   },
-  "char_hat_usta": {
-   "file": "assets/characters/char_hat_usta.png",
-   "rect": [
-    788,
-    0,
-    11,
-    5
-   ],
-   "w": 11,
-   "h": 5,
-   "pivot": [
-    -3,
-    0
-   ],
-   "layer": "hat"
-  },
   "char_hat_bere": {
    "file": "assets/characters/char_hat_bere.png",
    "rect": [
-    800,
+    803,
     0,
     9,
     5
@@ -1129,7 +1129,7 @@
   "char_hat_denizci_bere": {
    "file": "assets/characters/char_hat_denizci_bere.png",
    "rect": [
-    810,
+    813,
     0,
     9,
     5
@@ -1145,7 +1145,7 @@
   "char_hat_fener_beresi": {
    "file": "assets/characters/char_hat_fener_beresi.png",
    "rect": [
-    820,
+    823,
     0,
     9,
     5
@@ -1158,48 +1158,48 @@
    ],
    "layer": "hat"
   },
+  "char_hat_cicek_taci": {
+   "file": "assets/characters/char_hat_cicek_taci.png",
+   "rect": [
+    833,
+    0,
+    11,
+    4
+   ],
+   "w": 11,
+   "h": 4,
+   "pivot": [
+    -3,
+    -1
+   ],
+   "layer": "hat"
+  },
   "char_hat_flat": {
    "file": "assets/characters/char_hat_flat.png",
    "rect": [
-    830,
+    845,
     0,
     11,
-    3
+    4
    ],
    "w": 11,
-   "h": 3,
+   "h": 4,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "layer": "hat"
   },
   "char_hat_kasket": {
    "file": "assets/characters/char_hat_kasket.png",
    "rect": [
-    842,
+    857,
     0,
     11,
-    3
+    4
    ],
    "w": 11,
-   "h": 3,
-   "pivot": [
-    -4,
-    -2
-   ],
-   "layer": "hat"
-  },
-  "char_hat_cicek_taci": {
-   "file": "assets/characters/char_hat_cicek_taci.png",
-   "rect": [
-    854,
-    0,
-    9,
-    3
-   ],
-   "w": 9,
-   "h": 3,
+   "h": 4,
    "pivot": [
     -4,
     -1

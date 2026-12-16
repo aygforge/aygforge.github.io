@@ -513,6 +513,7 @@
    "m84c3j": "gull2"
   },
   "gullS": "gullS",
+  "harbourMark": "harbourMark",
   "home:autumn": "env_home_autumn",
   "home:spring": "env_home_spring",
   "home:summer": "env_home_summer",
@@ -547,6 +548,8 @@
   "icon:bc_navy": "icon_bc_navy",
   "icon:bc_sand": "icon_bc_sand",
   "icon:bc_sea_green": "icon_bc_sea_green",
+  "icon:bc_wf27_aurora_boat_paint": "icon_bc_wf27_aurora_boat_paint",
+  "icon:bc_wf27_holiday_boat": "icon_bc_wf27_holiday_boat",
   "icon:binoc": "icon_binoc",
   "icon:boat": "icon_boat",
   "icon:book": "icon_book",
@@ -613,6 +616,15 @@
   "icon:decor_tr_halibut": "icon_decor_tr_halibut",
   "icon:decor_tr_yelken": "icon_decor_tr_yelken",
   "icon:decor_tr_zargana": "icon_decor_tr_zargana",
+  "icon:decor_wf27_holiday_lantern": "icon_decor_wf27_holiday_lantern",
+  "icon:decor_wf27_ice_lantern_figurine": "icon_decor_wf27_ice_lantern_figurine",
+  "icon:decor_wf27_snow_globe": "icon_decor_wf27_snow_globe",
+  "icon:decor_wf27_snowman": "icon_decor_wf27_snowman",
+  "icon:decor_wf27_wall_wreath": "icon_decor_wf27_wall_wreath",
+  "icon:decor_wf27_winter_rug": "icon_decor_wf27_winter_rug",
+  "icon:decor_winter_2027_golden_gift_decoration": "icon_decor_winter_2027_golden_gift_decoration",
+  "icon:decor_winter_2027_tournament_trophy": "icon_decor_winter_2027_tournament_trophy",
+  "icon:decor_winter_2027_tree_memento": "icon_decor_winter_2027_tree_memento",
   "icon:deep_sea_gear": "icon_deep_sea_gear",
   "icon:dp_day": "icon_dp_day",
   "icon:dp_evening": "icon_dp_evening",
@@ -746,6 +758,27 @@
   "icon:upg_navigation": "icon_upg_navigation",
   "icon:upg_storage": "icon_upg_storage",
   "icon:wardrobe": "icon_wardrobe",
+  "icon:wear_wf27_ice_blue_sweater": "icon_wear_wf27_ice_blue_sweater",
+  "icon:wear_wf27_red_winter_coat": "icon_wear_wf27_red_winter_coat",
+  "icon:wear_wf27_reindeer_antlers": "icon_wear_wf27_reindeer_antlers",
+  "icon:wear_wf27_santa_hat": "icon_wear_wf27_santa_hat",
+  "icon:wear_wf27_snowflake_beanie": "icon_wear_wf27_snowflake_beanie",
+  "icon:wf27_bay": "icon_wf27_bay",
+  "icon:wf27_board": "icon_wf27_board",
+  "icon:wf27_collection": "icon_wf27_collection",
+  "icon:wf27_gate": "icon_wf27_gate",
+  "icon:wf27_gift": "icon_wf27_gift",
+  "icon:wf27_hub": "icon_wf27_hub",
+  "icon:wf27_lock": "icon_wf27_lock",
+  "icon:wf27_ornament": "icon_wf27_ornament",
+  "icon:wf27_quest": "icon_wf27_quest",
+  "icon:wf27_rod_candy": "icon_wf27_rod_candy",
+  "icon:wf27_scarf": "icon_wf27_scarf",
+  "icon:wf27_shop": "icon_wf27_shop",
+  "icon:wf27_snowflake": "icon_wf27_snowflake",
+  "icon:wf27_star": "icon_wf27_star",
+  "icon:wf27_tree": "icon_wf27_tree",
+  "icon:wf27_trophy": "icon_wf27_trophy",
   "icon:wild_badge": "icon_wild_badge",
   "icon:wild_book": "icon_wild_book",
   "icon:wind": "icon_wind",
@@ -753,6 +786,7 @@
   "icon:yard": "icon_yard",
   "lure0": "lure0",
   "lure1": "lure1",
+  "porthole": "porthole",
   "seamap": "env_seamap",
   "sh:ahsap": "shore_ahsap",
   "sh:bazalt": "shore_bazalt",
@@ -853,6 +887,25 @@
   "skin:slot": "skin_slot",
   "skin:wood": "skin_wood",
   "sun": "sun_day",
+  "wf27:board:winter_quest_board:tr": "wf27_board_winter_quest_board_tr",
+  "wf27:board:winter_return_gate:tr": "wf27_board_winter_return_gate_tr",
+  "wf27:board:winter_shop_2027:tr": "wf27_board_winter_shop_2027_tr",
+  "wf27:layer:coast0": "wf27_layer_coast0",
+  "wf27:layer:sky236": "wf27_layer_sky236",
+  "wf27:layer:sky360": "wf27_layer_sky360",
+  "wf27:layer:street": "wf27_layer_street",
+  "wf27:layer:veil0": "wf27_layer_veil0",
+  "wf27:layer:veil1": "wf27_layer_veil1",
+  "wf27:layer:water0": "wf27_layer_water0",
+  "wf27:wf27_bay_far": "wf27_wf27_bay_far",
+  "wf27:wf27_bay_spot0": "wf27_wf27_bay_spot0",
+  "wf27:wf27_bld_board": "wf27_wf27_bld_board",
+  "wf27:wf27_bld_gate": "wf27_wf27_bld_gate",
+  "wf27:wf27_bld_shop": "wf27_wf27_bld_shop",
+  "wf27:wf27_lamp": "wf27_wf27_lamp",
+  "wf27:wf27_snowman_big": "wf27_wf27_snowman_big",
+  "wf27:wf27_town_far": "wf27_wf27_town_far",
+  "wf27:wf27_tree_s0": "wf27_wf27_tree_s0",
   "wild:afalina:0": "wild_afalina_left_f0",
   "wild:afalina:1": "wild_afalina_left_f1",
   "wild:ahtapot:0": "wild_ahtapot_left_f0",
@@ -1790,6 +1843,322 @@
    }
   },
   {
+   "id": "boat_cabin_wf27_aurora_boat_paint_base_back",
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_base_back.png",
+   "cat": "boats",
+   "w": 140,
+   "h": 98,
+   "meta": {
+    "res": {
+     "deck": 68,
+     "stand": [
+      34,
+      71
+     ],
+     "mounts": [
+      [
+       12,
+       66
+      ],
+      [
+       50,
+       66
+      ]
+     ],
+     "motor": [
+      3,
+      88
+     ],
+     "water": 86,
+     "w": 140,
+     "h": 98
+    },
+    "base": {
+     "motor": 3,
+     "hull": 0,
+     "nav": 1,
+     "storage": 18
+    },
+    "levels": {
+     "motor": [
+      4
+     ],
+     "hull": [
+      1,
+      2
+     ],
+     "nav": [
+      2
+     ],
+     "storage": [
+      23,
+      28
+     ]
+    },
+    "exclude": [],
+    "tuples": 36,
+    "layer": "back"
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_aurora_boat_paint_base_front",
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_base_front.png",
+   "cat": "boats",
+   "w": 140,
+   "h": 98,
+   "meta": {
+    "layer": "front"
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_aurora_boat_paint_hull1_front",
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_hull1_front.png",
+   "cat": "boats",
+   "w": 104,
+   "h": 20,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     13,
+     76
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_aurora_boat_paint_hull2_front",
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_hull2_front.png",
+   "cat": "boats",
+   "w": 129,
+   "h": 34,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     4,
+     62
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_aurora_boat_paint_motor4_back",
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_motor4_back.png",
+   "cat": "boats",
+   "w": 79,
+   "h": 68,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     0,
+     12
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_aurora_boat_paint_nav2_back",
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_nav2_back.png",
+   "cat": "boats",
+   "w": 11,
+   "h": 8,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     94,
+     12
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_aurora_boat_paint_storage23_back",
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_storage23_back.png",
+   "cat": "boats",
+   "w": 11,
+   "h": 4,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     25,
+     63
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_aurora_boat_paint_storage28_back",
+   "file": "assets/boats/boat_cabin_wf27_aurora_boat_paint_storage28_back.png",
+   "cat": "boats",
+   "w": 25,
+   "h": 9,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     25,
+     58
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_holiday_boat_base_back",
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_base_back.png",
+   "cat": "boats",
+   "w": 140,
+   "h": 98,
+   "meta": {
+    "res": {
+     "deck": 68,
+     "stand": [
+      34,
+      71
+     ],
+     "mounts": [
+      [
+       12,
+       66
+      ],
+      [
+       50,
+       66
+      ]
+     ],
+     "motor": [
+      3,
+      88
+     ],
+     "water": 86,
+     "w": 140,
+     "h": 98
+    },
+    "base": {
+     "motor": 3,
+     "hull": 0,
+     "nav": 1,
+     "storage": 18
+    },
+    "levels": {
+     "motor": [
+      4
+     ],
+     "hull": [
+      1,
+      2
+     ],
+     "nav": [
+      2
+     ],
+     "storage": [
+      23,
+      28
+     ]
+    },
+    "exclude": [],
+    "tuples": 36,
+    "layer": "back"
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_holiday_boat_base_front",
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_base_front.png",
+   "cat": "boats",
+   "w": 140,
+   "h": 98,
+   "meta": {
+    "layer": "front"
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_holiday_boat_hull1_front",
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_hull1_front.png",
+   "cat": "boats",
+   "w": 104,
+   "h": 20,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     13,
+     76
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_holiday_boat_hull2_front",
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_hull2_front.png",
+   "cat": "boats",
+   "w": 129,
+   "h": 34,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     4,
+     62
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_holiday_boat_motor4_back",
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_motor4_back.png",
+   "cat": "boats",
+   "w": 79,
+   "h": 68,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     0,
+     12
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_holiday_boat_nav2_back",
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_nav2_back.png",
+   "cat": "boats",
+   "w": 11,
+   "h": 8,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     94,
+     12
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_holiday_boat_storage23_back",
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_storage23_back.png",
+   "cat": "boats",
+   "w": 11,
+   "h": 4,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     25,
+     63
+    ]
+   }
+  },
+  {
+   "id": "boat_cabin_wf27_holiday_boat_storage28_back",
+   "file": "assets/boats/boat_cabin_wf27_holiday_boat_storage28_back.png",
+   "cat": "boats",
+   "w": 25,
+   "h": 9,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     25,
+     58
+    ]
+   }
+  },
+  {
    "id": "boat_coastal_skiff_akinti_base_back",
    "file": "assets/boats/boat_coastal_skiff_akinti_base_back.png",
    "cat": "boats",
@@ -2640,6 +3009,346 @@
    }
   },
   {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_base_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_base_back.png",
+   "cat": "boats",
+   "w": 84,
+   "h": 52,
+   "meta": {
+    "res": {
+     "deck": 32,
+     "stand": [
+      26,
+      35
+     ],
+     "mounts": [
+      [
+       14,
+       30
+      ]
+     ],
+     "motor": [
+      4,
+      44
+     ],
+     "water": 41,
+     "w": 84,
+     "h": 52
+    },
+    "base": {
+     "motor": 1,
+     "hull": 0,
+     "nav": 0,
+     "storage": 6
+    },
+    "levels": {
+     "motor": [
+      2
+     ],
+     "hull": [
+      1,
+      2
+     ],
+     "nav": [
+      1,
+      2
+     ],
+     "storage": [
+      9,
+      12
+     ]
+    },
+    "exclude": [],
+    "tuples": 54,
+    "layer": "back"
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_base_front",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_base_front.png",
+   "cat": "boats",
+   "w": 84,
+   "h": 52,
+   "meta": {
+    "layer": "front"
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_hull1_front",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_hull1_front.png",
+   "cat": "boats",
+   "w": 55,
+   "h": 12,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     13,
+     35
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_hull2_front",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_hull2_front.png",
+   "cat": "boats",
+   "w": 71,
+   "h": 19,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     6,
+     28
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_motor2_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_motor2_back.png",
+   "cat": "boats",
+   "w": 9,
+   "h": 24,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     1,
+     19
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_nav1_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_nav1_back.png",
+   "cat": "boats",
+   "w": 5,
+   "h": 13,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     60,
+     17
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_nav2_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_nav2_back.png",
+   "cat": "boats",
+   "w": 7,
+   "h": 25,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     60,
+     5
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_storage12_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_storage12_back.png",
+   "cat": "boats",
+   "w": 16,
+   "h": 6,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     44,
+     25
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_aurora_boat_paint_storage9_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_aurora_boat_paint_storage9_back.png",
+   "cat": "boats",
+   "w": 8,
+   "h": 6,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     44,
+     25
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_base_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_base_back.png",
+   "cat": "boats",
+   "w": 84,
+   "h": 52,
+   "meta": {
+    "res": {
+     "deck": 32,
+     "stand": [
+      26,
+      35
+     ],
+     "mounts": [
+      [
+       14,
+       30
+      ]
+     ],
+     "motor": [
+      4,
+      44
+     ],
+     "water": 41,
+     "w": 84,
+     "h": 52
+    },
+    "base": {
+     "motor": 1,
+     "hull": 0,
+     "nav": 0,
+     "storage": 6
+    },
+    "levels": {
+     "motor": [
+      2
+     ],
+     "hull": [
+      1,
+      2
+     ],
+     "nav": [
+      1,
+      2
+     ],
+     "storage": [
+      9,
+      12
+     ]
+    },
+    "exclude": [],
+    "tuples": 54,
+    "layer": "back"
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_base_front",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_base_front.png",
+   "cat": "boats",
+   "w": 84,
+   "h": 52,
+   "meta": {
+    "layer": "front"
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_hull1_front",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_hull1_front.png",
+   "cat": "boats",
+   "w": 55,
+   "h": 12,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     13,
+     35
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_hull2_front",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_hull2_front.png",
+   "cat": "boats",
+   "w": 71,
+   "h": 19,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     6,
+     28
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_motor2_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_motor2_back.png",
+   "cat": "boats",
+   "w": 9,
+   "h": 24,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     1,
+     19
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_nav1_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_nav1_back.png",
+   "cat": "boats",
+   "w": 5,
+   "h": 13,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     60,
+     17
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_nav2_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_nav2_back.png",
+   "cat": "boats",
+   "w": 7,
+   "h": 25,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     60,
+     5
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_storage12_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_storage12_back.png",
+   "cat": "boats",
+   "w": 16,
+   "h": 6,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     44,
+     25
+    ]
+   }
+  },
+  {
+   "id": "boat_coastal_skiff_wf27_holiday_boat_storage9_back",
+   "file": "assets/boats/boat_coastal_skiff_wf27_holiday_boat_storage9_back.png",
+   "cat": "boats",
+   "w": 8,
+   "h": 6,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     44,
+     25
+    ]
+   }
+  },
+  {
    "id": "boat_motorboat_akinti_base_back",
    "file": "assets/boats/boat_motorboat_akinti_base_back.png",
    "cat": "boats",
@@ -3417,6 +4126,322 @@
   {
    "id": "boat_motorboat_sea_green_storage20_back",
    "file": "assets/boats/boat_motorboat_sea_green_storage20_back.png",
+   "cat": "boats",
+   "w": 22,
+   "h": 9,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     24,
+     38
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_aurora_boat_paint_base_back",
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_base_back.png",
+   "cat": "boats",
+   "w": 116,
+   "h": 74,
+   "meta": {
+    "res": {
+     "deck": 48,
+     "stand": [
+      30,
+      51
+     ],
+     "mounts": [
+      [
+       10,
+       46
+      ],
+      [
+       46,
+       46
+      ]
+     ],
+     "motor": [
+      3,
+      64
+     ],
+     "water": 62,
+     "w": 116,
+     "h": 74
+    },
+    "base": {
+     "motor": 2,
+     "hull": 0,
+     "nav": 0,
+     "storage": 12
+    },
+    "levels": {
+     "motor": [
+      3
+     ],
+     "hull": [
+      1,
+      2
+     ],
+     "nav": [
+      1
+     ],
+     "storage": [
+      16,
+      20
+     ]
+    },
+    "exclude": [],
+    "tuples": 36,
+    "layer": "back"
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_aurora_boat_paint_base_front",
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_base_front.png",
+   "cat": "boats",
+   "w": 116,
+   "h": 74,
+   "meta": {
+    "layer": "front"
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_aurora_boat_paint_hull1_front",
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_hull1_front.png",
+   "cat": "boats",
+   "w": 86,
+   "h": 16,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     12,
+     54
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_aurora_boat_paint_hull2_front",
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_hull2_front.png",
+   "cat": "boats",
+   "w": 105,
+   "h": 27,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     4,
+     43
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_aurora_boat_paint_motor3_back",
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_motor3_back.png",
+   "cat": "boats",
+   "w": 7,
+   "h": 8,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     57,
+     12
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_aurora_boat_paint_nav1_back",
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_nav1_back.png",
+   "cat": "boats",
+   "w": 12,
+   "h": 6,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     74,
+     11
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_aurora_boat_paint_storage16_back",
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_storage16_back.png",
+   "cat": "boats",
+   "w": 10,
+   "h": 5,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     24,
+     42
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_aurora_boat_paint_storage20_back",
+   "file": "assets/boats/boat_motorboat_wf27_aurora_boat_paint_storage20_back.png",
+   "cat": "boats",
+   "w": 22,
+   "h": 9,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     24,
+     38
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_holiday_boat_base_back",
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_base_back.png",
+   "cat": "boats",
+   "w": 116,
+   "h": 74,
+   "meta": {
+    "res": {
+     "deck": 48,
+     "stand": [
+      30,
+      51
+     ],
+     "mounts": [
+      [
+       10,
+       46
+      ],
+      [
+       46,
+       46
+      ]
+     ],
+     "motor": [
+      3,
+      64
+     ],
+     "water": 62,
+     "w": 116,
+     "h": 74
+    },
+    "base": {
+     "motor": 2,
+     "hull": 0,
+     "nav": 0,
+     "storage": 12
+    },
+    "levels": {
+     "motor": [
+      3
+     ],
+     "hull": [
+      1,
+      2
+     ],
+     "nav": [
+      1
+     ],
+     "storage": [
+      16,
+      20
+     ]
+    },
+    "exclude": [],
+    "tuples": 36,
+    "layer": "back"
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_holiday_boat_base_front",
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_base_front.png",
+   "cat": "boats",
+   "w": 116,
+   "h": 74,
+   "meta": {
+    "layer": "front"
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_holiday_boat_hull1_front",
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_hull1_front.png",
+   "cat": "boats",
+   "w": 86,
+   "h": 16,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     12,
+     54
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_holiday_boat_hull2_front",
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_hull2_front.png",
+   "cat": "boats",
+   "w": 105,
+   "h": 27,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     4,
+     43
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_holiday_boat_motor3_back",
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_motor3_back.png",
+   "cat": "boats",
+   "w": 7,
+   "h": 8,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     57,
+     12
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_holiday_boat_nav1_back",
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_nav1_back.png",
+   "cat": "boats",
+   "w": 12,
+   "h": 6,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     74,
+     11
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_holiday_boat_storage16_back",
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_storage16_back.png",
+   "cat": "boats",
+   "w": 10,
+   "h": 5,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     24,
+     42
+    ]
+   }
+  },
+  {
+   "id": "boat_motorboat_wf27_holiday_boat_storage20_back",
+   "file": "assets/boats/boat_motorboat_wf27_holiday_boat_storage20_back.png",
    "cat": "boats",
    "w": 22,
    "h": 9,
@@ -4240,11 +5265,335 @@
    }
   },
   {
+   "id": "boat_offshore_wf27_aurora_boat_paint_base_back",
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_base_back.png",
+   "cat": "boats",
+   "w": 176,
+   "h": 126,
+   "meta": {
+    "res": {
+     "deck": 93,
+     "stand": [
+      44,
+      96
+     ],
+     "mounts": [
+      [
+       14,
+       91
+      ],
+      [
+       36,
+       91
+      ],
+      [
+       58,
+       91
+      ]
+     ],
+     "motor": [
+      2,
+      117
+     ],
+     "water": 115,
+     "w": 176,
+     "h": 126
+    },
+    "base": {
+     "motor": 4,
+     "hull": 0,
+     "nav": 1,
+     "storage": 24
+    },
+    "levels": {
+     "motor": [
+      5
+     ],
+     "hull": [
+      1,
+      2
+     ],
+     "nav": [
+      2
+     ],
+     "storage": [
+      30,
+      36
+     ]
+    },
+    "exclude": [],
+    "tuples": 36,
+    "layer": "back"
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_aurora_boat_paint_base_front",
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_base_front.png",
+   "cat": "boats",
+   "w": 176,
+   "h": 126,
+   "meta": {
+    "layer": "front"
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_aurora_boat_paint_hull1_front",
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_hull1_front.png",
+   "cat": "boats",
+   "w": 133,
+   "h": 21,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     14,
+     104
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_aurora_boat_paint_hull2_front",
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_hull2_front.png",
+   "cat": "boats",
+   "w": 163,
+   "h": 42,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     6,
+     83
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_aurora_boat_paint_motor5_back",
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_motor5_back.png",
+   "cat": "boats",
+   "w": 5,
+   "h": 24,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     0,
+     81
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_aurora_boat_paint_nav2_back",
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_nav2_back.png",
+   "cat": "boats",
+   "w": 10,
+   "h": 9,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     113,
+     38
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_aurora_boat_paint_storage30_back",
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_storage30_back.png",
+   "cat": "boats",
+   "w": 14,
+   "h": 4,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     30,
+     88
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_aurora_boat_paint_storage36_back",
+   "file": "assets/boats/boat_offshore_wf27_aurora_boat_paint_storage36_back.png",
+   "cat": "boats",
+   "w": 30,
+   "h": 9,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     30,
+     83
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_holiday_boat_base_back",
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_base_back.png",
+   "cat": "boats",
+   "w": 176,
+   "h": 126,
+   "meta": {
+    "res": {
+     "deck": 93,
+     "stand": [
+      44,
+      96
+     ],
+     "mounts": [
+      [
+       14,
+       91
+      ],
+      [
+       36,
+       91
+      ],
+      [
+       58,
+       91
+      ]
+     ],
+     "motor": [
+      2,
+      117
+     ],
+     "water": 115,
+     "w": 176,
+     "h": 126
+    },
+    "base": {
+     "motor": 4,
+     "hull": 0,
+     "nav": 1,
+     "storage": 24
+    },
+    "levels": {
+     "motor": [
+      5
+     ],
+     "hull": [
+      1,
+      2
+     ],
+     "nav": [
+      2
+     ],
+     "storage": [
+      30,
+      36
+     ]
+    },
+    "exclude": [],
+    "tuples": 36,
+    "layer": "back"
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_holiday_boat_base_front",
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_base_front.png",
+   "cat": "boats",
+   "w": 176,
+   "h": 126,
+   "meta": {
+    "layer": "front"
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_holiday_boat_hull1_front",
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_hull1_front.png",
+   "cat": "boats",
+   "w": 133,
+   "h": 21,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     14,
+     104
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_holiday_boat_hull2_front",
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_hull2_front.png",
+   "cat": "boats",
+   "w": 163,
+   "h": 42,
+   "meta": {
+    "layer": "front",
+    "stamp": true,
+    "off": [
+     6,
+     83
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_holiday_boat_motor5_back",
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_motor5_back.png",
+   "cat": "boats",
+   "w": 5,
+   "h": 24,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     0,
+     81
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_holiday_boat_nav2_back",
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_nav2_back.png",
+   "cat": "boats",
+   "w": 10,
+   "h": 9,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     113,
+     38
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_holiday_boat_storage30_back",
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_storage30_back.png",
+   "cat": "boats",
+   "w": 14,
+   "h": 4,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     30,
+     88
+    ]
+   }
+  },
+  {
+   "id": "boat_offshore_wf27_holiday_boat_storage36_back",
+   "file": "assets/boats/boat_offshore_wf27_holiday_boat_storage36_back.png",
+   "cat": "boats",
+   "w": 30,
+   "h": 9,
+   "meta": {
+    "layer": "back",
+    "stamp": true,
+    "off": [
+     30,
+     83
+    ]
+   }
+  },
+  {
    "id": "bobber",
    "file": "assets/environments/props/bobber.png",
    "cat": "props",
-   "w": 5,
-   "h": 11,
+   "w": 7,
+   "h": 13,
    "key": "bobber"
   },
   {
@@ -4268,15 +5617,15 @@
    "file": "assets/characters/char_hair_0_c0.png",
    "cat": "characters",
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hair",
     "style": 0,
@@ -4288,15 +5637,15 @@
    "file": "assets/characters/char_hair_0_c1.png",
    "cat": "characters",
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hair",
     "style": 0,
@@ -4308,15 +5657,15 @@
    "file": "assets/characters/char_hair_0_c2.png",
    "cat": "characters",
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hair",
     "style": 0,
@@ -4328,15 +5677,15 @@
    "file": "assets/characters/char_hair_0_c3.png",
    "cat": "characters",
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hair",
     "style": 0,
@@ -4348,15 +5697,15 @@
    "file": "assets/characters/char_hair_0_c4.png",
    "cat": "characters",
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hair",
     "style": 0,
@@ -4368,15 +5717,15 @@
    "file": "assets/characters/char_hair_0_c5.png",
    "cat": "characters",
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hair",
     "style": 0,
@@ -4388,15 +5737,15 @@
    "file": "assets/characters/char_hair_0_c6.png",
    "cat": "characters",
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hair",
     "style": 0,
@@ -4408,15 +5757,15 @@
    "file": "assets/characters/char_hair_0_c7.png",
    "cat": "characters",
    "w": 9,
-   "h": 7,
+   "h": 8,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hair",
     "style": 0,
@@ -5583,15 +6932,15 @@
    "id": "char_hat_cicek_taci",
    "file": "assets/characters/char_hat_cicek_taci.png",
    "cat": "characters",
-   "w": 9,
-   "h": 3,
+   "w": 11,
+   "h": 4,
    "pivot": [
-    -4,
+    -3,
     -1
    ],
    "meta": {
     "off": [
-     4,
+     3,
      1
     ],
     "layer": "hat"
@@ -5638,15 +6987,15 @@
    "file": "assets/characters/char_hat_flat.png",
    "cat": "characters",
    "w": 11,
-   "h": 3,
+   "h": 4,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hat"
    }
@@ -5692,15 +7041,15 @@
    "file": "assets/characters/char_hat_kasket.png",
    "cat": "characters",
    "w": 11,
-   "h": 3,
+   "h": 4,
    "pivot": [
     -4,
-    -2
+    -1
    ],
    "meta": {
     "off": [
      4,
-     2
+     1
     ],
     "layer": "hat"
    }
@@ -5709,15 +7058,15 @@
    "id": "char_hat_klasik",
    "file": "assets/characters/char_hat_klasik.png",
    "cat": "characters",
-   "w": 11,
+   "w": 13,
    "h": 6,
    "pivot": [
-    -3,
+    -2,
     0
    ],
    "meta": {
     "off": [
-     3,
+     2,
      0
     ],
     "layer": "hat"
@@ -5727,7 +7076,7 @@
    "id": "char_hat_usta",
    "file": "assets/characters/char_hat_usta.png",
    "cat": "characters",
-   "w": 11,
+   "w": 12,
    "h": 5,
    "pivot": [
     -3,
@@ -5760,45 +7109,52 @@
     "en": [
      {
       "file": "assets/l10n/env_home_autumn__en_0.png",
-      "dx": 768,
-      "dy": 40,
-      "w": 40,
+      "dx": 752,
+      "dy": 80,
+      "w": 96,
       "h": 16
      }
     ],
     "es": [
      {
       "file": "assets/l10n/env_home_autumn__es_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 64,
+      "dx": 736,
+      "dy": 80,
+      "w": 128,
       "h": 16
      }
     ],
     "de": [
      {
       "file": "assets/l10n/env_home_autumn__de_0.png",
-      "dx": 776,
-      "dy": 40,
-      "w": 32,
+      "dx": 752,
+      "dy": 80,
+      "w": 48,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_home_autumn__de_1.png",
+      "dx": 808,
+      "dy": 80,
+      "w": 40,
       "h": 16
      }
     ],
     "fr": [
      {
       "file": "assets/l10n/env_home_autumn__fr_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 64,
+      "dx": 736,
+      "dy": 80,
+      "w": 128,
       "h": 16
      }
     ],
     "pt-BR": [
      {
       "file": "assets/l10n/env_home_autumn__ptBR_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 72,
+      "dx": 728,
+      "dy": 80,
+      "w": 144,
       "h": 16
      }
     ]
@@ -5815,45 +7171,52 @@
     "en": [
      {
       "file": "assets/l10n/env_home_spring__en_0.png",
-      "dx": 768,
-      "dy": 40,
-      "w": 40,
+      "dx": 752,
+      "dy": 80,
+      "w": 96,
       "h": 16
      }
     ],
     "es": [
      {
       "file": "assets/l10n/env_home_spring__es_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 64,
+      "dx": 736,
+      "dy": 80,
+      "w": 128,
       "h": 16
      }
     ],
     "de": [
      {
       "file": "assets/l10n/env_home_spring__de_0.png",
-      "dx": 776,
-      "dy": 40,
-      "w": 32,
+      "dx": 752,
+      "dy": 80,
+      "w": 48,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_home_spring__de_1.png",
+      "dx": 808,
+      "dy": 80,
+      "w": 40,
       "h": 16
      }
     ],
     "fr": [
      {
       "file": "assets/l10n/env_home_spring__fr_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 64,
+      "dx": 736,
+      "dy": 80,
+      "w": 128,
       "h": 16
      }
     ],
     "pt-BR": [
      {
       "file": "assets/l10n/env_home_spring__ptBR_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 72,
+      "dx": 728,
+      "dy": 80,
+      "w": 144,
       "h": 16
      }
     ]
@@ -5870,45 +7233,52 @@
     "en": [
      {
       "file": "assets/l10n/env_home_summer__en_0.png",
-      "dx": 768,
-      "dy": 40,
-      "w": 40,
+      "dx": 752,
+      "dy": 80,
+      "w": 96,
       "h": 16
      }
     ],
     "es": [
      {
       "file": "assets/l10n/env_home_summer__es_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 64,
+      "dx": 736,
+      "dy": 80,
+      "w": 128,
       "h": 16
      }
     ],
     "de": [
      {
       "file": "assets/l10n/env_home_summer__de_0.png",
-      "dx": 776,
-      "dy": 40,
-      "w": 32,
+      "dx": 752,
+      "dy": 80,
+      "w": 48,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_home_summer__de_1.png",
+      "dx": 808,
+      "dy": 80,
+      "w": 40,
       "h": 16
      }
     ],
     "fr": [
      {
       "file": "assets/l10n/env_home_summer__fr_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 64,
+      "dx": 736,
+      "dy": 80,
+      "w": 128,
       "h": 16
      }
     ],
     "pt-BR": [
      {
       "file": "assets/l10n/env_home_summer__ptBR_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 72,
+      "dx": 728,
+      "dy": 80,
+      "w": 144,
       "h": 16
      }
     ]
@@ -5925,45 +7295,52 @@
     "en": [
      {
       "file": "assets/l10n/env_home_winter__en_0.png",
-      "dx": 768,
-      "dy": 40,
-      "w": 40,
+      "dx": 752,
+      "dy": 80,
+      "w": 96,
       "h": 16
      }
     ],
     "es": [
      {
       "file": "assets/l10n/env_home_winter__es_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 64,
+      "dx": 736,
+      "dy": 80,
+      "w": 128,
       "h": 16
      }
     ],
     "de": [
      {
       "file": "assets/l10n/env_home_winter__de_0.png",
-      "dx": 776,
-      "dy": 40,
-      "w": 32,
+      "dx": 752,
+      "dy": 80,
+      "w": 48,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_home_winter__de_1.png",
+      "dx": 808,
+      "dy": 80,
+      "w": 40,
       "h": 16
      }
     ],
     "fr": [
      {
       "file": "assets/l10n/env_home_winter__fr_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 64,
+      "dx": 736,
+      "dy": 80,
+      "w": 128,
       "h": 16
      }
     ],
     "pt-BR": [
      {
       "file": "assets/l10n/env_home_winter__ptBR_0.png",
-      "dx": 760,
-      "dy": 40,
-      "w": 72,
+      "dx": 728,
+      "dy": 80,
+      "w": 144,
       "h": 16
      }
     ]
@@ -7121,215 +8498,222 @@
     "en": [
      {
       "file": "assets/l10n/env_town_autumn_main__en_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 56,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_autumn_main__en_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__en_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_autumn_main__en_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_autumn_main__en_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_autumn_main__en_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_autumn_main__en_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 496,
+      "dy": 168,
+      "w": 48,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__en_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 96,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__en_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 32,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__en_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__en_9.png",
-      "dx": 2280,
-      "dy": 256,
-      "w": 24,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ],
     "es": [
      {
       "file": "assets/l10n/env_town_autumn_main__es_0.png",
-      "dx": 704,
+      "dx": 280,
       "dy": 160,
-      "w": 48,
-      "h": 8
+      "w": 120,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_autumn_main__es_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__es_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_autumn_main__es_3.png",
-      "dx": 1904,
-      "dy": 176,
-      "w": 56,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_autumn_main__es_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_autumn_main__es_4.png",
+      "dx": 1440,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_autumn_main__es_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 480,
+      "dy": 168,
+      "w": 80,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__es_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 104,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__es_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 40,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__es_8.png",
-      "dx": 2136,
-      "dy": 208,
+      "dx": 1664,
+      "dy": 184,
       "w": 56,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__es_9.png",
-      "dx": 2272,
-      "dy": 256,
-      "w": 40,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ],
     "de": [
      {
       "file": "assets/l10n/env_town_autumn_main__de_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 48,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_autumn_main__de_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__de_2.png",
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_autumn_main__de_3.png",
       "dx": 1144,
-      "dy": 176,
+      "dy": 160,
+      "w": 120,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_autumn_main__de_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_autumn_main__de_5.png",
+      "dx": 488,
+      "dy": 168,
       "w": 64,
       "h": 16
      },
      {
-      "file": "assets/l10n/env_town_autumn_main__de_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_autumn_main__de_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
-      "h": 16
-     },
-     {
-      "file": "assets/l10n/env_town_autumn_main__de_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
-      "h": 16
-     },
-     {
       "file": "assets/l10n/env_town_autumn_main__de_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 48,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__de_7.png",
-      "dx": 504,
-      "dy": 208,
+      "dx": 1960,
+      "dy": 168,
       "w": 40,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__de_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__de_9.png",
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_autumn_main__de_10.png",
       "dx": 2272,
-      "dy": 256,
+      "dy": 192,
       "w": 40,
       "h": 16
      }
@@ -7337,144 +8721,144 @@
     "fr": [
      {
       "file": "assets/l10n/env_town_autumn_main__fr_0.png",
-      "dx": 704,
+      "dx": 272,
       "dy": 160,
-      "w": 80,
-      "h": 8
+      "w": 136,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_autumn_main__fr_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__fr_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_autumn_main__fr_3.png",
-      "dx": 1904,
-      "dy": 176,
-      "w": 56,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_autumn_main__fr_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_autumn_main__fr_4.png",
+      "dx": 1440,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_autumn_main__fr_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 472,
+      "dy": 168,
+      "w": 96,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__fr_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1896,
+      "dy": 168,
+      "w": 112,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__fr_7.png",
-      "dx": 496,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__fr_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__fr_9.png",
-      "dx": 2264,
-      "dy": 256,
-      "w": 56,
+      "dx": 2272,
+      "dy": 192,
+      "w": 40,
       "h": 16
      }
     ],
     "pt-BR": [
      {
       "file": "assets/l10n/env_town_autumn_main__ptBR_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 72,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_autumn_main__ptBR_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 680,
+      "dy": 160,
+      "w": 136,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__ptBR_2.png",
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_autumn_main__ptBR_3.png",
       "dx": 1144,
-      "dy": 176,
+      "dy": 160,
+      "w": 120,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_autumn_main__ptBR_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_autumn_main__ptBR_5.png",
+      "dx": 488,
+      "dy": 168,
       "w": 64,
       "h": 16
      },
      {
-      "file": "assets/l10n/env_town_autumn_main__ptBR_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_autumn_main__ptBR_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
-      "h": 16
-     },
-     {
-      "file": "assets/l10n/env_town_autumn_main__ptBR_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
-      "h": 16
-     },
-     {
       "file": "assets/l10n/env_town_autumn_main__ptBR_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1912,
+      "dy": 168,
+      "w": 88,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__ptBR_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 32,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__ptBR_8.png",
-      "dx": 2136,
-      "dy": 208,
+      "dx": 1664,
+      "dy": 184,
       "w": 56,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_autumn_main__ptBR_9.png",
-      "dx": 2272,
-      "dy": 256,
-      "w": 40,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ]
@@ -7508,215 +8892,222 @@
     "en": [
      {
       "file": "assets/l10n/env_town_spring_main__en_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 56,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_spring_main__en_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__en_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_spring_main__en_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_spring_main__en_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_spring_main__en_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_spring_main__en_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 496,
+      "dy": 168,
+      "w": 48,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__en_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 96,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__en_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 32,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__en_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__en_9.png",
-      "dx": 2280,
-      "dy": 256,
-      "w": 24,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ],
     "es": [
      {
       "file": "assets/l10n/env_town_spring_main__es_0.png",
-      "dx": 704,
+      "dx": 280,
       "dy": 160,
-      "w": 48,
-      "h": 8
+      "w": 120,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_spring_main__es_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__es_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_spring_main__es_3.png",
-      "dx": 1904,
-      "dy": 176,
-      "w": 56,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_spring_main__es_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_spring_main__es_4.png",
+      "dx": 1440,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_spring_main__es_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 480,
+      "dy": 168,
+      "w": 80,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__es_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 104,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__es_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 40,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__es_8.png",
-      "dx": 2136,
-      "dy": 208,
+      "dx": 1664,
+      "dy": 184,
       "w": 56,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__es_9.png",
-      "dx": 2272,
-      "dy": 256,
-      "w": 40,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ],
     "de": [
      {
       "file": "assets/l10n/env_town_spring_main__de_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 48,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_spring_main__de_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__de_2.png",
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_spring_main__de_3.png",
       "dx": 1144,
-      "dy": 176,
+      "dy": 160,
+      "w": 120,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_spring_main__de_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_spring_main__de_5.png",
+      "dx": 488,
+      "dy": 168,
       "w": 64,
       "h": 16
      },
      {
-      "file": "assets/l10n/env_town_spring_main__de_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_spring_main__de_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
-      "h": 16
-     },
-     {
-      "file": "assets/l10n/env_town_spring_main__de_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
-      "h": 16
-     },
-     {
       "file": "assets/l10n/env_town_spring_main__de_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 48,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__de_7.png",
-      "dx": 504,
-      "dy": 208,
+      "dx": 1960,
+      "dy": 168,
       "w": 40,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__de_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__de_9.png",
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_spring_main__de_10.png",
       "dx": 2272,
-      "dy": 256,
+      "dy": 192,
       "w": 40,
       "h": 16
      }
@@ -7724,144 +9115,144 @@
     "fr": [
      {
       "file": "assets/l10n/env_town_spring_main__fr_0.png",
-      "dx": 704,
+      "dx": 272,
       "dy": 160,
-      "w": 80,
-      "h": 8
+      "w": 136,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_spring_main__fr_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__fr_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_spring_main__fr_3.png",
-      "dx": 1904,
-      "dy": 176,
-      "w": 56,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_spring_main__fr_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_spring_main__fr_4.png",
+      "dx": 1440,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_spring_main__fr_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 472,
+      "dy": 168,
+      "w": 96,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__fr_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1896,
+      "dy": 168,
+      "w": 112,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__fr_7.png",
-      "dx": 496,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__fr_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__fr_9.png",
-      "dx": 2264,
-      "dy": 256,
-      "w": 56,
+      "dx": 2272,
+      "dy": 192,
+      "w": 40,
       "h": 16
      }
     ],
     "pt-BR": [
      {
       "file": "assets/l10n/env_town_spring_main__ptBR_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 72,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_spring_main__ptBR_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 680,
+      "dy": 160,
+      "w": 136,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__ptBR_2.png",
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_spring_main__ptBR_3.png",
       "dx": 1144,
-      "dy": 176,
+      "dy": 160,
+      "w": 120,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_spring_main__ptBR_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_spring_main__ptBR_5.png",
+      "dx": 488,
+      "dy": 168,
       "w": 64,
       "h": 16
      },
      {
-      "file": "assets/l10n/env_town_spring_main__ptBR_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_spring_main__ptBR_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
-      "h": 16
-     },
-     {
-      "file": "assets/l10n/env_town_spring_main__ptBR_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
-      "h": 16
-     },
-     {
       "file": "assets/l10n/env_town_spring_main__ptBR_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1912,
+      "dy": 168,
+      "w": 88,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__ptBR_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 32,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__ptBR_8.png",
-      "dx": 2136,
-      "dy": 208,
+      "dx": 1664,
+      "dy": 184,
       "w": 56,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_spring_main__ptBR_9.png",
-      "dx": 2272,
-      "dy": 256,
-      "w": 40,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ]
@@ -7895,215 +9286,222 @@
     "en": [
      {
       "file": "assets/l10n/env_town_summer_main__en_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 56,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_summer_main__en_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__en_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_summer_main__en_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_summer_main__en_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_summer_main__en_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_summer_main__en_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 496,
+      "dy": 168,
+      "w": 48,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__en_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 96,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__en_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 32,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__en_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__en_9.png",
-      "dx": 2280,
-      "dy": 256,
-      "w": 24,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ],
     "es": [
      {
       "file": "assets/l10n/env_town_summer_main__es_0.png",
-      "dx": 704,
+      "dx": 280,
       "dy": 160,
-      "w": 48,
-      "h": 8
+      "w": 120,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_summer_main__es_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__es_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_summer_main__es_3.png",
-      "dx": 1904,
-      "dy": 176,
-      "w": 56,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_summer_main__es_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_summer_main__es_4.png",
+      "dx": 1440,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_summer_main__es_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 480,
+      "dy": 168,
+      "w": 80,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__es_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 104,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__es_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 40,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__es_8.png",
-      "dx": 2136,
-      "dy": 208,
+      "dx": 1664,
+      "dy": 184,
       "w": 56,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__es_9.png",
-      "dx": 2272,
-      "dy": 256,
-      "w": 40,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ],
     "de": [
      {
       "file": "assets/l10n/env_town_summer_main__de_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 48,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_summer_main__de_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__de_2.png",
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_summer_main__de_3.png",
       "dx": 1144,
-      "dy": 176,
+      "dy": 160,
+      "w": 120,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_summer_main__de_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_summer_main__de_5.png",
+      "dx": 488,
+      "dy": 168,
       "w": 64,
       "h": 16
      },
      {
-      "file": "assets/l10n/env_town_summer_main__de_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_summer_main__de_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
-      "h": 16
-     },
-     {
-      "file": "assets/l10n/env_town_summer_main__de_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
-      "h": 16
-     },
-     {
       "file": "assets/l10n/env_town_summer_main__de_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 48,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__de_7.png",
-      "dx": 504,
-      "dy": 208,
+      "dx": 1960,
+      "dy": 168,
       "w": 40,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__de_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__de_9.png",
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_summer_main__de_10.png",
       "dx": 2272,
-      "dy": 256,
+      "dy": 192,
       "w": 40,
       "h": 16
      }
@@ -8111,144 +9509,144 @@
     "fr": [
      {
       "file": "assets/l10n/env_town_summer_main__fr_0.png",
-      "dx": 704,
+      "dx": 272,
       "dy": 160,
-      "w": 80,
-      "h": 8
+      "w": 136,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_summer_main__fr_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__fr_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_summer_main__fr_3.png",
-      "dx": 1904,
-      "dy": 176,
-      "w": 56,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_summer_main__fr_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_summer_main__fr_4.png",
+      "dx": 1440,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_summer_main__fr_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 472,
+      "dy": 168,
+      "w": 96,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__fr_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1896,
+      "dy": 168,
+      "w": 112,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__fr_7.png",
-      "dx": 496,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__fr_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__fr_9.png",
-      "dx": 2264,
-      "dy": 256,
-      "w": 56,
+      "dx": 2272,
+      "dy": 192,
+      "w": 40,
       "h": 16
      }
     ],
     "pt-BR": [
      {
       "file": "assets/l10n/env_town_summer_main__ptBR_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 72,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_summer_main__ptBR_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 680,
+      "dy": 160,
+      "w": 136,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__ptBR_2.png",
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_summer_main__ptBR_3.png",
       "dx": 1144,
-      "dy": 176,
+      "dy": 160,
+      "w": 120,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_summer_main__ptBR_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_summer_main__ptBR_5.png",
+      "dx": 488,
+      "dy": 168,
       "w": 64,
       "h": 16
      },
      {
-      "file": "assets/l10n/env_town_summer_main__ptBR_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_summer_main__ptBR_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
-      "h": 16
-     },
-     {
-      "file": "assets/l10n/env_town_summer_main__ptBR_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
-      "h": 16
-     },
-     {
       "file": "assets/l10n/env_town_summer_main__ptBR_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1912,
+      "dy": 168,
+      "w": 88,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__ptBR_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 32,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__ptBR_8.png",
-      "dx": 2136,
-      "dy": 208,
+      "dx": 1664,
+      "dy": 184,
       "w": 56,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_summer_main__ptBR_9.png",
-      "dx": 2272,
-      "dy": 256,
-      "w": 40,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ]
@@ -8282,215 +9680,222 @@
     "en": [
      {
       "file": "assets/l10n/env_town_winter_main__en_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 56,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_winter_main__en_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__en_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_winter_main__en_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_winter_main__en_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_winter_main__en_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_winter_main__en_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 496,
+      "dy": 168,
+      "w": 48,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__en_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 96,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__en_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 32,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__en_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__en_9.png",
-      "dx": 2280,
-      "dy": 256,
-      "w": 24,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ],
     "es": [
      {
       "file": "assets/l10n/env_town_winter_main__es_0.png",
-      "dx": 704,
+      "dx": 280,
       "dy": 160,
-      "w": 48,
-      "h": 8
+      "w": 120,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_winter_main__es_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__es_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_winter_main__es_3.png",
-      "dx": 1904,
-      "dy": 176,
-      "w": 56,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_winter_main__es_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_winter_main__es_4.png",
+      "dx": 1440,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_winter_main__es_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 480,
+      "dy": 168,
+      "w": 80,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__es_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 104,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__es_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 40,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__es_8.png",
-      "dx": 2136,
-      "dy": 208,
+      "dx": 1664,
+      "dy": 184,
       "w": 56,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__es_9.png",
-      "dx": 2272,
-      "dy": 256,
-      "w": 40,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ],
     "de": [
      {
       "file": "assets/l10n/env_town_winter_main__de_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 48,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_winter_main__de_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__de_2.png",
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_winter_main__de_3.png",
       "dx": 1144,
-      "dy": 176,
+      "dy": 160,
+      "w": 120,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_winter_main__de_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_winter_main__de_5.png",
+      "dx": 488,
+      "dy": 168,
       "w": 64,
       "h": 16
      },
      {
-      "file": "assets/l10n/env_town_winter_main__de_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_winter_main__de_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
-      "h": 16
-     },
-     {
-      "file": "assets/l10n/env_town_winter_main__de_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
-      "h": 16
-     },
-     {
       "file": "assets/l10n/env_town_winter_main__de_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1904,
+      "dy": 168,
+      "w": 48,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__de_7.png",
-      "dx": 504,
-      "dy": 208,
+      "dx": 1960,
+      "dy": 168,
       "w": 40,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__de_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__de_9.png",
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_winter_main__de_10.png",
       "dx": 2272,
-      "dy": 256,
+      "dy": 192,
       "w": 40,
       "h": 16
      }
@@ -8498,144 +9903,144 @@
     "fr": [
      {
       "file": "assets/l10n/env_town_winter_main__fr_0.png",
-      "dx": 704,
+      "dx": 272,
       "dy": 160,
-      "w": 80,
-      "h": 8
+      "w": 136,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_winter_main__fr_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 704,
+      "dy": 160,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__fr_2.png",
-      "dx": 1144,
-      "dy": 176,
-      "w": 64,
-      "h": 16
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_winter_main__fr_3.png",
-      "dx": 1904,
-      "dy": 176,
-      "w": 56,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_winter_main__fr_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
+      "dx": 1144,
+      "dy": 160,
+      "w": 120,
       "h": 16
      },
      {
+      "file": "assets/l10n/env_town_winter_main__fr_4.png",
+      "dx": 1440,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
       "file": "assets/l10n/env_town_winter_main__fr_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
+      "dx": 472,
+      "dy": 168,
+      "w": 96,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__fr_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1896,
+      "dy": 168,
+      "w": 112,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__fr_7.png",
-      "dx": 496,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__fr_8.png",
-      "dx": 2136,
-      "dy": 208,
-      "w": 48,
-      "h": 8
+      "dx": 1664,
+      "dy": 184,
+      "w": 56,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__fr_9.png",
-      "dx": 2264,
-      "dy": 256,
-      "w": 56,
+      "dx": 2272,
+      "dy": 192,
+      "w": 40,
       "h": 16
      }
     ],
     "pt-BR": [
      {
       "file": "assets/l10n/env_town_winter_main__ptBR_0.png",
-      "dx": 704,
+      "dx": 288,
       "dy": 160,
-      "w": 72,
-      "h": 8
+      "w": 104,
+      "h": 24
      },
      {
       "file": "assets/l10n/env_town_winter_main__ptBR_1.png",
-      "dx": 1648,
-      "dy": 168,
-      "w": 32,
-      "h": 8
+      "dx": 680,
+      "dy": 160,
+      "w": 136,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__ptBR_2.png",
+      "dx": 936,
+      "dy": 160,
+      "w": 72,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_winter_main__ptBR_3.png",
       "dx": 1144,
-      "dy": 176,
+      "dy": 160,
+      "w": 120,
+      "h": 16
+     },
+     {
+      "file": "assets/l10n/env_town_winter_main__ptBR_4.png",
+      "dx": 1432,
+      "dy": 160,
+      "w": 88,
+      "h": 24
+     },
+     {
+      "file": "assets/l10n/env_town_winter_main__ptBR_5.png",
+      "dx": 488,
+      "dy": 168,
       "w": 64,
       "h": 16
      },
      {
-      "file": "assets/l10n/env_town_winter_main__ptBR_3.png",
-      "dx": 1912,
-      "dy": 176,
-      "w": 48,
-      "h": 8
-     },
-     {
-      "file": "assets/l10n/env_town_winter_main__ptBR_4.png",
-      "dx": 368,
-      "dy": 192,
-      "w": 24,
-      "h": 16
-     },
-     {
-      "file": "assets/l10n/env_town_winter_main__ptBR_5.png",
-      "dx": 952,
-      "dy": 200,
-      "w": 40,
-      "h": 16
-     },
-     {
       "file": "assets/l10n/env_town_winter_main__ptBR_6.png",
-      "dx": 1456,
-      "dy": 200,
-      "w": 40,
+      "dx": 1912,
+      "dy": 168,
+      "w": 88,
       "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__ptBR_7.png",
-      "dx": 504,
-      "dy": 208,
-      "w": 32,
-      "h": 8
+      "dx": 2112,
+      "dy": 168,
+      "w": 88,
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__ptBR_8.png",
-      "dx": 2136,
-      "dy": 208,
+      "dx": 1664,
+      "dy": 184,
       "w": 56,
-      "h": 8
+      "h": 16
      },
      {
       "file": "assets/l10n/env_town_winter_main__ptBR_9.png",
-      "dx": 2272,
-      "dy": 256,
-      "w": 40,
+      "dx": 2264,
+      "dy": 192,
+      "w": 56,
       "h": 16
      }
     ]
@@ -9324,24 +10729,24 @@
    "id": "fish_iskorpit_left",
    "file": "assets/fish/fish_iskorpit_left.png",
    "cat": "fish",
-   "w": 33,
-   "h": 24,
+   "w": 47,
+   "h": 39,
    "key": "fish:iskorpit"
   },
   {
    "id": "fish_iskorpit_right",
    "file": "assets/fish/fish_iskorpit_right.png",
    "cat": "fish",
-   "w": 33,
-   "h": 24,
+   "w": 47,
+   "h": 39,
    "key": "fishR:iskorpit"
   },
   {
    "id": "fish_iskorpit_sil_left",
    "file": "assets/fish/fish_iskorpit_sil_left.png",
    "cat": "fish",
-   "w": 33,
-   "h": 24,
+   "w": 47,
+   "h": 39,
    "key": "fishsil:iskorpit",
    "sig": "1vl9pr5"
   },
@@ -9349,8 +10754,8 @@
    "id": "fish_iskorpit_sil_left_ui",
    "file": "assets/fish/fish_iskorpit_sil_left_ui.png",
    "cat": "fish",
-   "w": 33,
-   "h": 24,
+   "w": 47,
+   "h": 39,
    "key": "fishsil:iskorpit",
    "sig": "1pdyu62"
   },
@@ -9358,8 +10763,8 @@
    "id": "fish_iskorpit_sil_right",
    "file": "assets/fish/fish_iskorpit_sil_right.png",
    "cat": "fish",
-   "w": 33,
-   "h": 24,
+   "w": 47,
+   "h": 39,
    "key": "fishsilR:iskorpit"
   },
   {
@@ -9408,24 +10813,24 @@
    "id": "fish_istavrit_left",
    "file": "assets/fish/fish_istavrit_left.png",
    "cat": "fish",
-   "w": 35,
-   "h": 17,
+   "w": 45,
+   "h": 22,
    "key": "fish:istavrit"
   },
   {
    "id": "fish_istavrit_right",
    "file": "assets/fish/fish_istavrit_right.png",
    "cat": "fish",
-   "w": 35,
-   "h": 17,
+   "w": 45,
+   "h": 22,
    "key": "fishR:istavrit"
   },
   {
    "id": "fish_istavrit_sil_left",
    "file": "assets/fish/fish_istavrit_sil_left.png",
    "cat": "fish",
-   "w": 35,
-   "h": 17,
+   "w": 45,
+   "h": 22,
    "key": "fishsil:istavrit",
    "sig": "1vl9pr5"
   },
@@ -9433,8 +10838,8 @@
    "id": "fish_istavrit_sil_left_ui",
    "file": "assets/fish/fish_istavrit_sil_left_ui.png",
    "cat": "fish",
-   "w": 35,
-   "h": 17,
+   "w": 45,
+   "h": 22,
    "key": "fishsil:istavrit",
    "sig": "1pdyu62"
   },
@@ -9442,8 +10847,8 @@
    "id": "fish_istavrit_sil_right",
    "file": "assets/fish/fish_istavrit_sil_right.png",
    "cat": "fish",
-   "w": 35,
-   "h": 17,
+   "w": 45,
+   "h": 22,
    "key": "fishsilR:istavrit"
   },
   {
@@ -9660,24 +11065,24 @@
    "id": "fish_kefal_left",
    "file": "assets/fish/fish_kefal_left.png",
    "cat": "fish",
-   "w": 43,
-   "h": 18,
+   "w": 52,
+   "h": 26,
    "key": "fish:kefal"
   },
   {
    "id": "fish_kefal_right",
    "file": "assets/fish/fish_kefal_right.png",
    "cat": "fish",
-   "w": 43,
-   "h": 18,
+   "w": 52,
+   "h": 26,
    "key": "fishR:kefal"
   },
   {
    "id": "fish_kefal_sil_left",
    "file": "assets/fish/fish_kefal_sil_left.png",
    "cat": "fish",
-   "w": 43,
-   "h": 18,
+   "w": 52,
+   "h": 26,
    "key": "fishsil:kefal",
    "sig": "1vl9pr5"
   },
@@ -9685,8 +11090,8 @@
    "id": "fish_kefal_sil_left_ui",
    "file": "assets/fish/fish_kefal_sil_left_ui.png",
    "cat": "fish",
-   "w": 43,
-   "h": 18,
+   "w": 52,
+   "h": 26,
    "key": "fishsil:kefal",
    "sig": "1pdyu62"
   },
@@ -9694,8 +11099,8 @@
    "id": "fish_kefal_sil_right",
    "file": "assets/fish/fish_kefal_sil_right.png",
    "cat": "fish",
-   "w": 43,
-   "h": 18,
+   "w": 52,
+   "h": 26,
    "key": "fishsilR:kefal"
   },
   {
@@ -10164,24 +11569,24 @@
    "id": "fish_lufer_left",
    "file": "assets/fish/fish_lufer_left.png",
    "cat": "fish",
-   "w": 47,
-   "h": 20,
+   "w": 57,
+   "h": 29,
    "key": "fish:lufer"
   },
   {
    "id": "fish_lufer_right",
    "file": "assets/fish/fish_lufer_right.png",
    "cat": "fish",
-   "w": 47,
-   "h": 20,
+   "w": 57,
+   "h": 29,
    "key": "fishR:lufer"
   },
   {
    "id": "fish_lufer_sil_left",
    "file": "assets/fish/fish_lufer_sil_left.png",
    "cat": "fish",
-   "w": 47,
-   "h": 20,
+   "w": 57,
+   "h": 29,
    "key": "fishsil:lufer",
    "sig": "1vl9pr5"
   },
@@ -10189,8 +11594,8 @@
    "id": "fish_lufer_sil_left_ui",
    "file": "assets/fish/fish_lufer_sil_left_ui.png",
    "cat": "fish",
-   "w": 47,
-   "h": 20,
+   "w": 57,
+   "h": 29,
    "key": "fishsil:lufer",
    "sig": "1pdyu62"
   },
@@ -10198,8 +11603,8 @@
    "id": "fish_lufer_sil_right",
    "file": "assets/fish/fish_lufer_sil_right.png",
    "cat": "fish",
-   "w": 47,
-   "h": 20,
+   "w": 57,
+   "h": 29,
    "key": "fishsilR:lufer"
   },
   {
@@ -10920,24 +12325,24 @@
    "id": "fish_sardalya_left",
    "file": "assets/fish/fish_sardalya_left.png",
    "cat": "fish",
-   "w": 33,
-   "h": 16,
+   "w": 42,
+   "h": 20,
    "key": "fish:sardalya"
   },
   {
    "id": "fish_sardalya_right",
    "file": "assets/fish/fish_sardalya_right.png",
    "cat": "fish",
-   "w": 33,
-   "h": 16,
+   "w": 42,
+   "h": 20,
    "key": "fishR:sardalya"
   },
   {
    "id": "fish_sardalya_sil_left",
    "file": "assets/fish/fish_sardalya_sil_left.png",
    "cat": "fish",
-   "w": 33,
-   "h": 16,
+   "w": 42,
+   "h": 20,
    "key": "fishsil:sardalya",
    "sig": "1vl9pr5"
   },
@@ -10945,8 +12350,8 @@
    "id": "fish_sardalya_sil_left_ui",
    "file": "assets/fish/fish_sardalya_sil_left_ui.png",
    "cat": "fish",
-   "w": 33,
-   "h": 16,
+   "w": 42,
+   "h": 20,
    "key": "fishsil:sardalya",
    "sig": "1pdyu62"
   },
@@ -10954,8 +12359,8 @@
    "id": "fish_sardalya_sil_right",
    "file": "assets/fish/fish_sardalya_sil_right.png",
    "cat": "fish",
-   "w": 33,
-   "h": 16,
+   "w": 42,
+   "h": 20,
    "key": "fishsilR:sardalya"
   },
   {
@@ -11130,24 +12535,24 @@
    "id": "fish_sarpan_left",
    "file": "assets/fish/fish_sarpan_left.png",
    "cat": "fish",
-   "w": 35,
-   "h": 19,
+   "w": 42,
+   "h": 29,
    "key": "fish:sarpan"
   },
   {
    "id": "fish_sarpan_right",
    "file": "assets/fish/fish_sarpan_right.png",
    "cat": "fish",
-   "w": 35,
-   "h": 19,
+   "w": 42,
+   "h": 29,
    "key": "fishR:sarpan"
   },
   {
    "id": "fish_sarpan_sil_left",
    "file": "assets/fish/fish_sarpan_sil_left.png",
    "cat": "fish",
-   "w": 35,
-   "h": 19,
+   "w": 42,
+   "h": 29,
    "key": "fishsil:sarpan",
    "sig": "1vl9pr5"
   },
@@ -11155,8 +12560,8 @@
    "id": "fish_sarpan_sil_left_ui",
    "file": "assets/fish/fish_sarpan_sil_left_ui.png",
    "cat": "fish",
-   "w": 35,
-   "h": 19,
+   "w": 42,
+   "h": 29,
    "key": "fishsil:sarpan",
    "sig": "1pdyu62"
   },
@@ -11164,8 +12569,8 @@
    "id": "fish_sarpan_sil_right",
    "file": "assets/fish/fish_sarpan_sil_right.png",
    "cat": "fish",
-   "w": 35,
-   "h": 19,
+   "w": 42,
+   "h": 29,
    "key": "fishsilR:sarpan"
   },
   {
@@ -11508,24 +12913,24 @@
    "id": "fish_yelken_baligi_left",
    "file": "assets/fish/fish_yelken_baligi_left.png",
    "cat": "fish",
-   "w": 79,
-   "h": 39,
+   "w": 100,
+   "h": 51,
    "key": "fish:yelken_baligi"
   },
   {
    "id": "fish_yelken_baligi_right",
    "file": "assets/fish/fish_yelken_baligi_right.png",
    "cat": "fish",
-   "w": 79,
-   "h": 39,
+   "w": 100,
+   "h": 51,
    "key": "fishR:yelken_baligi"
   },
   {
    "id": "fish_yelken_baligi_sil_left",
    "file": "assets/fish/fish_yelken_baligi_sil_left.png",
    "cat": "fish",
-   "w": 79,
-   "h": 39,
+   "w": 100,
+   "h": 51,
    "key": "fishsil:yelken_baligi",
    "sig": "1vl9pr5"
   },
@@ -11533,8 +12938,8 @@
    "id": "fish_yelken_baligi_sil_left_ui",
    "file": "assets/fish/fish_yelken_baligi_sil_left_ui.png",
    "cat": "fish",
-   "w": 79,
-   "h": 39,
+   "w": 100,
+   "h": 51,
    "key": "fishsil:yelken_baligi",
    "sig": "1pdyu62"
   },
@@ -11542,32 +12947,32 @@
    "id": "fish_yelken_baligi_sil_right",
    "file": "assets/fish/fish_yelken_baligi_sil_right.png",
    "cat": "fish",
-   "w": 79,
-   "h": 39,
+   "w": 100,
+   "h": 51,
    "key": "fishsilR:yelken_baligi"
   },
   {
    "id": "fish_zargana_left",
    "file": "assets/fish/fish_zargana_left.png",
    "cat": "fish",
-   "w": 63,
-   "h": 15,
+   "w": 72,
+   "h": 20,
    "key": "fish:zargana"
   },
   {
    "id": "fish_zargana_right",
    "file": "assets/fish/fish_zargana_right.png",
    "cat": "fish",
-   "w": 63,
-   "h": 15,
+   "w": 72,
+   "h": 20,
    "key": "fishR:zargana"
   },
   {
    "id": "fish_zargana_sil_left",
    "file": "assets/fish/fish_zargana_sil_left.png",
    "cat": "fish",
-   "w": 63,
-   "h": 15,
+   "w": 72,
+   "h": 20,
    "key": "fishsil:zargana",
    "sig": "1vl9pr5"
   },
@@ -11575,8 +12980,8 @@
    "id": "fish_zargana_sil_left_ui",
    "file": "assets/fish/fish_zargana_sil_left_ui.png",
    "cat": "fish",
-   "w": 63,
-   "h": 15,
+   "w": 72,
+   "h": 20,
    "key": "fishsil:zargana",
    "sig": "1pdyu62"
   },
@@ -11584,8 +12989,8 @@
    "id": "fish_zargana_sil_right",
    "file": "assets/fish/fish_zargana_sil_right.png",
    "cat": "fish",
-   "w": 63,
-   "h": 15,
+   "w": 72,
+   "h": 20,
    "key": "fishsilR:zargana"
   },
   {
@@ -11630,6 +13035,14 @@
    "w": 10,
    "h": 9,
    "key": "gullS"
+  },
+  {
+   "id": "harbourMark",
+   "file": "assets/environments/props/harbourMark.png",
+   "cat": "props",
+   "w": 232,
+   "h": 62,
+   "key": "harbourMark"
   },
   {
    "id": "icon_al_bora_plate",
@@ -11870,6 +13283,22 @@
    "w": 16,
    "h": 16,
    "key": "icon:bc_sea_green"
+  },
+  {
+   "id": "icon_bc_wf27_aurora_boat_paint",
+   "file": "assets/ui/icon_bc_wf27_aurora_boat_paint.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:bc_wf27_aurora_boat_paint"
+  },
+  {
+   "id": "icon_bc_wf27_holiday_boat",
+   "file": "assets/ui/icon_bc_wf27_holiday_boat.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:bc_wf27_holiday_boat"
   },
   {
    "id": "icon_binoc",
@@ -12398,6 +13827,78 @@
    "w": 16,
    "h": 16,
    "key": "icon:decor_tr_zargana"
+  },
+  {
+   "id": "icon_decor_wf27_holiday_lantern",
+   "file": "assets/ui/icon_decor_wf27_holiday_lantern.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_wf27_holiday_lantern"
+  },
+  {
+   "id": "icon_decor_wf27_ice_lantern_figurine",
+   "file": "assets/ui/icon_decor_wf27_ice_lantern_figurine.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_wf27_ice_lantern_figurine"
+  },
+  {
+   "id": "icon_decor_wf27_snow_globe",
+   "file": "assets/ui/icon_decor_wf27_snow_globe.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_wf27_snow_globe"
+  },
+  {
+   "id": "icon_decor_wf27_snowman",
+   "file": "assets/ui/icon_decor_wf27_snowman.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_wf27_snowman"
+  },
+  {
+   "id": "icon_decor_wf27_wall_wreath",
+   "file": "assets/ui/icon_decor_wf27_wall_wreath.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_wf27_wall_wreath"
+  },
+  {
+   "id": "icon_decor_wf27_winter_rug",
+   "file": "assets/ui/icon_decor_wf27_winter_rug.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_wf27_winter_rug"
+  },
+  {
+   "id": "icon_decor_winter_2027_golden_gift_decoration",
+   "file": "assets/ui/icon_decor_winter_2027_golden_gift_decoration.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_winter_2027_golden_gift_decoration"
+  },
+  {
+   "id": "icon_decor_winter_2027_tournament_trophy",
+   "file": "assets/ui/icon_decor_winter_2027_tournament_trophy.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_winter_2027_tournament_trophy"
+  },
+  {
+   "id": "icon_decor_winter_2027_tree_memento",
+   "file": "assets/ui/icon_decor_winter_2027_tree_memento.png",
+   "cat": "ui",
+   "w": 32,
+   "h": 32,
+   "key": "icon:decor_winter_2027_tree_memento"
   },
   {
    "id": "icon_deep_sea_gear",
@@ -13092,40 +14593,40 @@
    "id": "icon_rod_carbon",
    "file": "assets/ui/icon_rod_carbon.png",
    "cat": "ui",
-   "w": 16,
-   "h": 16,
+   "w": 40,
+   "h": 32,
    "key": "icon:rod_carbon"
   },
   {
    "id": "icon_rod_fiberglass",
    "file": "assets/ui/icon_rod_fiberglass.png",
    "cat": "ui",
-   "w": 16,
-   "h": 16,
+   "w": 40,
+   "h": 32,
    "key": "icon:rod_fiberglass"
   },
   {
    "id": "icon_rod_light",
    "file": "assets/ui/icon_rod_light.png",
    "cat": "ui",
-   "w": 16,
-   "h": 16,
+   "w": 40,
+   "h": 32,
    "key": "icon:rod_light"
   },
   {
    "id": "icon_rod_old_bamboo",
    "file": "assets/ui/icon_rod_old_bamboo.png",
    "cat": "ui",
-   "w": 16,
-   "h": 16,
+   "w": 40,
+   "h": 32,
    "key": "icon:rod_old_bamboo"
   },
   {
    "id": "icon_rod_professional",
    "file": "assets/ui/icon_rod_professional.png",
    "cat": "ui",
-   "w": 16,
-   "h": 16,
+   "w": 40,
+   "h": 32,
    "key": "icon:rod_professional"
   },
   {
@@ -13441,6 +14942,174 @@
    "key": "icon:wardrobe"
   },
   {
+   "id": "icon_wear_wf27_ice_blue_sweater",
+   "file": "assets/ui/icon_wear_wf27_ice_blue_sweater.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wear_wf27_ice_blue_sweater"
+  },
+  {
+   "id": "icon_wear_wf27_red_winter_coat",
+   "file": "assets/ui/icon_wear_wf27_red_winter_coat.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wear_wf27_red_winter_coat"
+  },
+  {
+   "id": "icon_wear_wf27_reindeer_antlers",
+   "file": "assets/ui/icon_wear_wf27_reindeer_antlers.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wear_wf27_reindeer_antlers"
+  },
+  {
+   "id": "icon_wear_wf27_santa_hat",
+   "file": "assets/ui/icon_wear_wf27_santa_hat.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wear_wf27_santa_hat"
+  },
+  {
+   "id": "icon_wear_wf27_snowflake_beanie",
+   "file": "assets/ui/icon_wear_wf27_snowflake_beanie.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wear_wf27_snowflake_beanie"
+  },
+  {
+   "id": "icon_wf27_bay",
+   "file": "assets/ui/icon_wf27_bay.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_bay"
+  },
+  {
+   "id": "icon_wf27_board",
+   "file": "assets/ui/icon_wf27_board.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_board"
+  },
+  {
+   "id": "icon_wf27_collection",
+   "file": "assets/ui/icon_wf27_collection.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_collection"
+  },
+  {
+   "id": "icon_wf27_gate",
+   "file": "assets/ui/icon_wf27_gate.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_gate"
+  },
+  {
+   "id": "icon_wf27_gift",
+   "file": "assets/ui/icon_wf27_gift.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_gift"
+  },
+  {
+   "id": "icon_wf27_hub",
+   "file": "assets/ui/icon_wf27_hub.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_hub"
+  },
+  {
+   "id": "icon_wf27_lock",
+   "file": "assets/ui/icon_wf27_lock.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_lock"
+  },
+  {
+   "id": "icon_wf27_ornament",
+   "file": "assets/ui/icon_wf27_ornament.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_ornament"
+  },
+  {
+   "id": "icon_wf27_quest",
+   "file": "assets/ui/icon_wf27_quest.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_quest"
+  },
+  {
+   "id": "icon_wf27_rod_candy",
+   "file": "assets/ui/icon_wf27_rod_candy.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_rod_candy"
+  },
+  {
+   "id": "icon_wf27_scarf",
+   "file": "assets/ui/icon_wf27_scarf.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_scarf"
+  },
+  {
+   "id": "icon_wf27_shop",
+   "file": "assets/ui/icon_wf27_shop.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_shop"
+  },
+  {
+   "id": "icon_wf27_snowflake",
+   "file": "assets/ui/icon_wf27_snowflake.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_snowflake"
+  },
+  {
+   "id": "icon_wf27_star",
+   "file": "assets/ui/icon_wf27_star.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_star"
+  },
+  {
+   "id": "icon_wf27_tree",
+   "file": "assets/ui/icon_wf27_tree.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_tree"
+  },
+  {
+   "id": "icon_wf27_trophy",
+   "file": "assets/ui/icon_wf27_trophy.png",
+   "cat": "ui",
+   "w": 16,
+   "h": 16,
+   "key": "icon:wf27_trophy"
+  },
+  {
    "id": "icon_wild_badge",
    "file": "assets/ui/icon_wild_badge.png",
    "cat": "ui",
@@ -13495,6 +15164,14 @@
    "w": 9,
    "h": 5,
    "key": "lure1"
+  },
+  {
+   "id": "porthole",
+   "file": "assets/environments/props/porthole.png",
+   "cat": "props",
+   "w": 100,
+   "h": 100,
+   "key": "porthole"
   },
   {
    "id": "shore_ahsap",
@@ -14207,6 +15884,306 @@
    "w": 34,
    "h": 34,
    "key": "dpsun:morning"
+  },
+  {
+   "id": "wf27_board_winter_quest_board_tr",
+   "file": "assets/environments/props/wf27_board_winter_quest_board_tr.png",
+   "cat": "props",
+   "w": 112,
+   "h": 22,
+   "key": "wf27:board:winter_quest_board:tr",
+   "l10n": {
+    "en": [
+     {
+      "file": "assets/l10n/wf27_board_winter_quest_board_tr__en_0.png",
+      "dx": 16,
+      "dy": 0,
+      "w": 80,
+      "h": 16
+     }
+    ],
+    "es": [
+     {
+      "file": "assets/l10n/wf27_board_winter_quest_board_tr__es_0.png",
+      "dx": 16,
+      "dy": 0,
+      "w": 80,
+      "h": 16
+     }
+    ],
+    "de": [
+     {
+      "file": "assets/l10n/wf27_board_winter_quest_board_tr__de_0.png",
+      "dx": 16,
+      "dy": 0,
+      "w": 80,
+      "h": 16
+     }
+    ],
+    "fr": [
+     {
+      "file": "assets/l10n/wf27_board_winter_quest_board_tr__fr_0.png",
+      "dx": 16,
+      "dy": 0,
+      "w": 80,
+      "h": 16
+     }
+    ],
+    "pt-BR": [
+     {
+      "file": "assets/l10n/wf27_board_winter_quest_board_tr__ptBR_0.png",
+      "dx": 16,
+      "dy": 0,
+      "w": 80,
+      "h": 16
+     }
+    ]
+   }
+  },
+  {
+   "id": "wf27_board_winter_return_gate_tr",
+   "file": "assets/environments/props/wf27_board_winter_return_gate_tr.png",
+   "cat": "props",
+   "w": 108,
+   "h": 22,
+   "key": "wf27:board:winter_return_gate:tr",
+   "l10n": {
+    "en": [
+     {
+      "file": "assets/l10n/wf27_board_winter_return_gate_tr__en_0.png",
+      "dx": 0,
+      "dy": 0,
+      "w": 104,
+      "h": 22
+     }
+    ],
+    "es": [
+     {
+      "file": "assets/l10n/wf27_board_winter_return_gate_tr__es_0.png",
+      "dx": 0,
+      "dy": 0,
+      "w": 104,
+      "h": 22
+     }
+    ],
+    "de": [
+     {
+      "file": "assets/l10n/wf27_board_winter_return_gate_tr__de_0.png",
+      "dx": 0,
+      "dy": 0,
+      "w": 104,
+      "h": 22
+     }
+    ],
+    "fr": [
+     {
+      "file": "assets/l10n/wf27_board_winter_return_gate_tr__fr_0.png",
+      "dx": 0,
+      "dy": 0,
+      "w": 104,
+      "h": 22
+     }
+    ],
+    "pt-BR": [
+     {
+      "file": "assets/l10n/wf27_board_winter_return_gate_tr__ptBR_0.png",
+      "dx": 0,
+      "dy": 0,
+      "w": 104,
+      "h": 22
+     }
+    ]
+   }
+  },
+  {
+   "id": "wf27_board_winter_shop_2027_tr",
+   "file": "assets/environments/props/wf27_board_winter_shop_2027_tr.png",
+   "cat": "props",
+   "w": 153,
+   "h": 22,
+   "key": "wf27:board:winter_shop_2027:tr",
+   "l10n": {
+    "en": [
+     {
+      "file": "assets/l10n/wf27_board_winter_shop_2027_tr__en_0.png",
+      "dx": 8,
+      "dy": 0,
+      "w": 136,
+      "h": 22
+     }
+    ],
+    "es": [
+     {
+      "file": "assets/l10n/wf27_board_winter_shop_2027_tr__es_0.png",
+      "dx": 8,
+      "dy": 0,
+      "w": 64,
+      "h": 22
+     },
+     {
+      "file": "assets/l10n/wf27_board_winter_shop_2027_tr__es_1.png",
+      "dx": 80,
+      "dy": 0,
+      "w": 64,
+      "h": 16
+     }
+    ],
+    "de": [
+     {
+      "file": "assets/l10n/wf27_board_winter_shop_2027_tr__de_0.png",
+      "dx": 8,
+      "dy": 0,
+      "w": 136,
+      "h": 22
+     }
+    ],
+    "fr": [
+     {
+      "file": "assets/l10n/wf27_board_winter_shop_2027_tr__fr_0.png",
+      "dx": 8,
+      "dy": 0,
+      "w": 136,
+      "h": 22
+     }
+    ],
+    "pt-BR": [
+     {
+      "file": "assets/l10n/wf27_board_winter_shop_2027_tr__ptBR_0.png",
+      "dx": 8,
+      "dy": 0,
+      "w": 136,
+      "h": 22
+     }
+    ]
+   }
+  },
+  {
+   "id": "wf27_layer_coast0",
+   "file": "assets/environments/props/wf27_layer_coast0.png",
+   "cat": "props",
+   "w": 640,
+   "h": 162,
+   "key": "wf27:layer:coast0"
+  },
+  {
+   "id": "wf27_layer_sky236",
+   "file": "assets/environments/props/wf27_layer_sky236.png",
+   "cat": "props",
+   "w": 640,
+   "h": 236,
+   "key": "wf27:layer:sky236"
+  },
+  {
+   "id": "wf27_layer_sky360",
+   "file": "assets/environments/props/wf27_layer_sky360.png",
+   "cat": "props",
+   "w": 640,
+   "h": 360,
+   "key": "wf27:layer:sky360"
+  },
+  {
+   "id": "wf27_layer_street",
+   "file": "assets/environments/props/wf27_layer_street.png",
+   "cat": "props",
+   "w": 1400,
+   "h": 288,
+   "key": "wf27:layer:street"
+  },
+  {
+   "id": "wf27_layer_veil0",
+   "file": "assets/environments/props/wf27_layer_veil0.png",
+   "cat": "props",
+   "w": 710,
+   "h": 106,
+   "key": "wf27:layer:veil0"
+  },
+  {
+   "id": "wf27_layer_veil1",
+   "file": "assets/environments/props/wf27_layer_veil1.png",
+   "cat": "props",
+   "w": 710,
+   "h": 106,
+   "key": "wf27:layer:veil1"
+  },
+  {
+   "id": "wf27_layer_water0",
+   "file": "assets/environments/props/wf27_layer_water0.png",
+   "cat": "props",
+   "w": 640,
+   "h": 124,
+   "key": "wf27:layer:water0"
+  },
+  {
+   "id": "wf27_wf27_bay_far",
+   "file": "assets/environments/props/wf27_wf27_bay_far.png",
+   "cat": "props",
+   "w": 760,
+   "h": 140,
+   "key": "wf27:wf27_bay_far"
+  },
+  {
+   "id": "wf27_wf27_bay_spot0",
+   "file": "assets/environments/props/wf27_wf27_bay_spot0.png",
+   "cat": "props",
+   "w": 282,
+   "h": 278,
+   "key": "wf27:wf27_bay_spot0"
+  },
+  {
+   "id": "wf27_wf27_bld_board",
+   "file": "assets/environments/props/wf27_wf27_bld_board.png",
+   "cat": "props",
+   "w": 120,
+   "h": 142,
+   "key": "wf27:wf27_bld_board"
+  },
+  {
+   "id": "wf27_wf27_bld_gate",
+   "file": "assets/environments/props/wf27_wf27_bld_gate.png",
+   "cat": "props",
+   "w": 120,
+   "h": 152,
+   "key": "wf27:wf27_bld_gate"
+  },
+  {
+   "id": "wf27_wf27_bld_shop",
+   "file": "assets/environments/props/wf27_wf27_bld_shop.png",
+   "cat": "props",
+   "w": 166,
+   "h": 174,
+   "key": "wf27:wf27_bld_shop"
+  },
+  {
+   "id": "wf27_wf27_lamp",
+   "file": "assets/environments/props/wf27_wf27_lamp.png",
+   "cat": "props",
+   "w": 20,
+   "h": 85,
+   "key": "wf27:wf27_lamp"
+  },
+  {
+   "id": "wf27_wf27_snowman_big",
+   "file": "assets/environments/props/wf27_wf27_snowman_big.png",
+   "cat": "props",
+   "w": 43,
+   "h": 56,
+   "key": "wf27:wf27_snowman_big"
+  },
+  {
+   "id": "wf27_wf27_town_far",
+   "file": "assets/environments/props/wf27_wf27_town_far.png",
+   "cat": "props",
+   "w": 800,
+   "h": 210,
+   "key": "wf27:wf27_town_far"
+  },
+  {
+   "id": "wf27_wf27_tree_s0",
+   "file": "assets/environments/props/wf27_wf27_tree_s0.png",
+   "cat": "props",
+   "w": 176,
+   "h": 222,
+   "key": "wf27:wf27_tree_s0"
   },
   {
    "id": "wild_afalina_left_f0",

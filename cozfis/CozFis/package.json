@@ -22,7 +22,9 @@
     "android:apk": "node tools/android/build.js debug",
     "android:release": "node tools/android/build.js release",
     "android:aab": "node tools/android/build.js bundle",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "test:production": "node tests/production-vc13-unit.js",
+    "test:production:browser": "node tests/production-vc13.js"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2",

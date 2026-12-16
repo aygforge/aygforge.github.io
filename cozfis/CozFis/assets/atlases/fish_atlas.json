@@ -3,7 +3,7 @@
  "image": "fish_atlas.png",
  "size": [
   1024,
-  469
+  509
  ],
  "frames": {
   "fish_pervane_baligi_left": {
@@ -86,10 +86,90 @@
    ],
    "key": "fishsilR:pervane_baligi"
   },
+  "fish_yelken_baligi_left": {
+   "file": "assets/fish/fish_yelken_baligi_left.png",
+   "rect": [
+    250,
+    0,
+    100,
+    51
+   ],
+   "w": 100,
+   "h": 51,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fish:yelken_baligi"
+  },
+  "fish_yelken_baligi_right": {
+   "file": "assets/fish/fish_yelken_baligi_right.png",
+   "rect": [
+    351,
+    0,
+    100,
+    51
+   ],
+   "w": 100,
+   "h": 51,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishR:yelken_baligi"
+  },
+  "fish_yelken_baligi_sil_left": {
+   "file": "assets/fish/fish_yelken_baligi_sil_left.png",
+   "rect": [
+    452,
+    0,
+    100,
+    51
+   ],
+   "w": 100,
+   "h": 51,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:yelken_baligi"
+  },
+  "fish_yelken_baligi_sil_left_ui": {
+   "file": "assets/fish/fish_yelken_baligi_sil_left_ui.png",
+   "rect": [
+    553,
+    0,
+    100,
+    51
+   ],
+   "w": 100,
+   "h": 51,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:yelken_baligi"
+  },
+  "fish_yelken_baligi_sil_right": {
+   "file": "assets/fish/fish_yelken_baligi_sil_right.png",
+   "rect": [
+    654,
+    0,
+    100,
+    51
+   ],
+   "w": 100,
+   "h": 51,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsilR:yelken_baligi"
+  },
   "fish_opah_left": {
    "file": "assets/fish/fish_opah_left.png",
    "rect": [
-    250,
+    755,
     0,
     49,
     50
@@ -105,7 +185,7 @@
   "fish_opah_right": {
    "file": "assets/fish/fish_opah_right.png",
    "rect": [
-    300,
+    805,
     0,
     49,
     50
@@ -121,7 +201,7 @@
   "fish_opah_sil_left": {
    "file": "assets/fish/fish_opah_sil_left.png",
    "rect": [
-    350,
+    855,
     0,
     49,
     50
@@ -137,7 +217,7 @@
   "fish_opah_sil_left_ui": {
    "file": "assets/fish/fish_opah_sil_left_ui.png",
    "rect": [
-    400,
+    905,
     0,
     49,
     50
@@ -153,7 +233,7 @@
   "fish_opah_sil_right": {
    "file": "assets/fish/fish_opah_sil_right.png",
    "rect": [
-    450,
+    955,
     0,
     49,
     50
@@ -169,8 +249,8 @@
   "fish_dulger_left": {
    "file": "assets/fish/fish_dulger_left.png",
    "rect": [
-    500,
     0,
+    81,
     41,
     47
    ],
@@ -185,8 +265,8 @@
   "fish_dulger_right": {
    "file": "assets/fish/fish_dulger_right.png",
    "rect": [
-    542,
-    0,
+    42,
+    81,
     41,
     47
    ],
@@ -201,8 +281,8 @@
   "fish_dulger_sil_left": {
    "file": "assets/fish/fish_dulger_sil_left.png",
    "rect": [
-    584,
-    0,
+    84,
+    81,
     41,
     47
    ],
@@ -217,8 +297,8 @@
   "fish_dulger_sil_left_ui": {
    "file": "assets/fish/fish_dulger_sil_left_ui.png",
    "rect": [
-    626,
-    0,
+    126,
+    81,
     41,
     47
    ],
@@ -233,8 +313,8 @@
   "fish_dulger_sil_right": {
    "file": "assets/fish/fish_dulger_sil_right.png",
    "rect": [
-    668,
-    0,
+    168,
+    81,
     41,
     47
    ],
@@ -249,8 +329,8 @@
   "fish_kalkan_left": {
    "file": "assets/fish/fish_kalkan_left.png",
    "rect": [
-    710,
-    0,
+    210,
+    81,
     43,
     40
    ],
@@ -265,8 +345,8 @@
   "fish_kalkan_right": {
    "file": "assets/fish/fish_kalkan_right.png",
    "rect": [
-    754,
-    0,
+    254,
+    81,
     43,
     40
    ],
@@ -281,8 +361,8 @@
   "fish_kalkan_sil_left": {
    "file": "assets/fish/fish_kalkan_sil_left.png",
    "rect": [
-    798,
-    0,
+    298,
+    81,
     43,
     40
    ],
@@ -297,8 +377,8 @@
   "fish_kalkan_sil_left_ui": {
    "file": "assets/fish/fish_kalkan_sil_left_ui.png",
    "rect": [
-    842,
-    0,
+    342,
+    81,
     43,
     40
    ],
@@ -313,8 +393,8 @@
   "fish_kalkan_sil_right": {
    "file": "assets/fish/fish_kalkan_sil_right.png",
    "rect": [
-    886,
-    0,
+    386,
+    81,
     43,
     40
    ],
@@ -326,90 +406,90 @@
    ],
    "key": "fishsilR:kalkan"
   },
-  "fish_yelken_baligi_left": {
-   "file": "assets/fish/fish_yelken_baligi_left.png",
+  "fish_iskorpit_left": {
+   "file": "assets/fish/fish_iskorpit_left.png",
    "rect": [
-    930,
-    0,
-    79,
-    39
-   ],
-   "w": 79,
-   "h": 39,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fish:yelken_baligi"
-  },
-  "fish_yelken_baligi_right": {
-   "file": "assets/fish/fish_yelken_baligi_right.png",
-   "rect": [
-    0,
+    430,
     81,
-    79,
+    47,
     39
    ],
-   "w": 79,
+   "w": 47,
    "h": 39,
    "pivot": [
     0,
     0
    ],
-   "key": "fishR:yelken_baligi"
+   "key": "fish:iskorpit"
   },
-  "fish_yelken_baligi_sil_left": {
-   "file": "assets/fish/fish_yelken_baligi_sil_left.png",
+  "fish_iskorpit_right": {
+   "file": "assets/fish/fish_iskorpit_right.png",
    "rect": [
-    80,
+    478,
     81,
-    79,
+    47,
     39
    ],
-   "w": 79,
+   "w": 47,
    "h": 39,
    "pivot": [
     0,
     0
    ],
-   "key": "fishsil:yelken_baligi"
+   "key": "fishR:iskorpit"
   },
-  "fish_yelken_baligi_sil_left_ui": {
-   "file": "assets/fish/fish_yelken_baligi_sil_left_ui.png",
+  "fish_iskorpit_sil_left": {
+   "file": "assets/fish/fish_iskorpit_sil_left.png",
    "rect": [
-    160,
+    526,
     81,
-    79,
+    47,
     39
    ],
-   "w": 79,
+   "w": 47,
    "h": 39,
    "pivot": [
     0,
     0
    ],
-   "key": "fishsil:yelken_baligi"
+   "key": "fishsil:iskorpit"
   },
-  "fish_yelken_baligi_sil_right": {
-   "file": "assets/fish/fish_yelken_baligi_sil_right.png",
+  "fish_iskorpit_sil_left_ui": {
+   "file": "assets/fish/fish_iskorpit_sil_left_ui.png",
    "rect": [
-    240,
+    574,
     81,
-    79,
+    47,
     39
    ],
-   "w": 79,
+   "w": 47,
    "h": 39,
    "pivot": [
     0,
     0
    ],
-   "key": "fishsilR:yelken_baligi"
+   "key": "fishsil:iskorpit"
+  },
+  "fish_iskorpit_sil_right": {
+   "file": "assets/fish/fish_iskorpit_sil_right.png",
+   "rect": [
+    622,
+    81,
+    47,
+    39
+   ],
+   "w": 47,
+   "h": 39,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsilR:iskorpit"
   },
   "fish_sari_yuzgecli_orkinos_left": {
    "file": "assets/fish/fish_sari_yuzgecli_orkinos_left.png",
    "rect": [
-    320,
+    670,
     81,
     63,
     38
@@ -425,7 +505,7 @@
   "fish_sari_yuzgecli_orkinos_right": {
    "file": "assets/fish/fish_sari_yuzgecli_orkinos_right.png",
    "rect": [
-    384,
+    734,
     81,
     63,
     38
@@ -441,7 +521,7 @@
   "fish_sari_yuzgecli_orkinos_sil_left": {
    "file": "assets/fish/fish_sari_yuzgecli_orkinos_sil_left.png",
    "rect": [
-    448,
+    798,
     81,
     63,
     38
@@ -457,7 +537,7 @@
   "fish_sari_yuzgecli_orkinos_sil_left_ui": {
    "file": "assets/fish/fish_sari_yuzgecli_orkinos_sil_left_ui.png",
    "rect": [
-    512,
+    862,
     81,
     63,
     38
@@ -473,7 +553,7 @@
   "fish_sari_yuzgecli_orkinos_sil_right": {
    "file": "assets/fish/fish_sari_yuzgecli_orkinos_sil_right.png",
    "rect": [
-    576,
+    926,
     81,
     63,
     38
@@ -489,8 +569,8 @@
   "fish_dev_trevally_left": {
    "file": "assets/fish/fish_dev_trevally_left.png",
    "rect": [
-    640,
-    81,
+    0,
+    129,
     57,
     37
    ],
@@ -505,8 +585,8 @@
   "fish_dev_trevally_right": {
    "file": "assets/fish/fish_dev_trevally_right.png",
    "rect": [
-    698,
-    81,
+    58,
+    129,
     57,
     37
    ],
@@ -521,8 +601,8 @@
   "fish_dev_trevally_sil_left": {
    "file": "assets/fish/fish_dev_trevally_sil_left.png",
    "rect": [
-    756,
-    81,
+    116,
+    129,
     57,
     37
    ],
@@ -537,8 +617,8 @@
   "fish_dev_trevally_sil_left_ui": {
    "file": "assets/fish/fish_dev_trevally_sil_left_ui.png",
    "rect": [
-    814,
-    81,
+    174,
+    129,
     57,
     37
    ],
@@ -553,8 +633,8 @@
   "fish_dev_trevally_sil_right": {
    "file": "assets/fish/fish_dev_trevally_sil_right.png",
    "rect": [
-    872,
-    81,
+    232,
+    129,
     57,
     37
    ],
@@ -569,8 +649,8 @@
   "fish_mavi_marlin_left": {
    "file": "assets/fish/fish_mavi_marlin_left.png",
    "rect": [
-    930,
-    81,
+    290,
+    129,
     87,
     36
    ],
@@ -585,8 +665,8 @@
   "fish_mavi_marlin_right": {
    "file": "assets/fish/fish_mavi_marlin_right.png",
    "rect": [
-    0,
-    121,
+    378,
+    129,
     87,
     36
    ],
@@ -601,8 +681,8 @@
   "fish_mavi_marlin_sil_left": {
    "file": "assets/fish/fish_mavi_marlin_sil_left.png",
    "rect": [
-    88,
-    121,
+    466,
+    129,
     87,
     36
    ],
@@ -617,8 +697,8 @@
   "fish_mavi_marlin_sil_left_ui": {
    "file": "assets/fish/fish_mavi_marlin_sil_left_ui.png",
    "rect": [
-    176,
-    121,
+    554,
+    129,
     87,
     36
    ],
@@ -633,8 +713,8 @@
   "fish_mavi_marlin_sil_right": {
    "file": "assets/fish/fish_mavi_marlin_sil_right.png",
    "rect": [
-    264,
-    121,
+    642,
+    129,
     87,
     36
    ],
@@ -649,8 +729,8 @@
   "fish_halibut_left": {
    "file": "assets/fish/fish_halibut_left.png",
    "rect": [
-    352,
-    121,
+    730,
+    129,
     59,
     36
    ],
@@ -665,8 +745,8 @@
   "fish_halibut_right": {
    "file": "assets/fish/fish_halibut_right.png",
    "rect": [
-    412,
-    121,
+    790,
+    129,
     59,
     36
    ],
@@ -681,8 +761,8 @@
   "fish_halibut_sil_left": {
    "file": "assets/fish/fish_halibut_sil_left.png",
    "rect": [
-    472,
-    121,
+    850,
+    129,
     59,
     36
    ],
@@ -697,8 +777,8 @@
   "fish_halibut_sil_left_ui": {
    "file": "assets/fish/fish_halibut_sil_left_ui.png",
    "rect": [
-    532,
-    121,
+    910,
+    129,
     59,
     36
    ],
@@ -713,8 +793,8 @@
   "fish_halibut_sil_right": {
    "file": "assets/fish/fish_halibut_sil_right.png",
    "rect": [
-    592,
-    121,
+    0,
+    167,
     59,
     36
    ],
@@ -729,8 +809,8 @@
   "fish_buyuk_gozlu_orkinos_left": {
    "file": "assets/fish/fish_buyuk_gozlu_orkinos_left.png",
    "rect": [
-    652,
-    121,
+    60,
+    167,
     61,
     34
    ],
@@ -745,8 +825,8 @@
   "fish_buyuk_gozlu_orkinos_right": {
    "file": "assets/fish/fish_buyuk_gozlu_orkinos_right.png",
    "rect": [
-    714,
-    121,
+    122,
+    167,
     61,
     34
    ],
@@ -761,8 +841,8 @@
   "fish_buyuk_gozlu_orkinos_sil_left": {
    "file": "assets/fish/fish_buyuk_gozlu_orkinos_sil_left.png",
    "rect": [
-    776,
-    121,
+    184,
+    167,
     61,
     34
    ],
@@ -777,8 +857,8 @@
   "fish_buyuk_gozlu_orkinos_sil_left_ui": {
    "file": "assets/fish/fish_buyuk_gozlu_orkinos_sil_left_ui.png",
    "rect": [
-    838,
-    121,
+    246,
+    167,
     61,
     34
    ],
@@ -793,8 +873,8 @@
   "fish_buyuk_gozlu_orkinos_sil_right": {
    "file": "assets/fish/fish_buyuk_gozlu_orkinos_sil_right.png",
    "rect": [
-    900,
-    121,
+    308,
+    167,
     61,
     34
    ],
@@ -809,8 +889,8 @@
   "fish_kilic_baligi_left": {
    "file": "assets/fish/fish_kilic_baligi_left.png",
    "rect": [
-    0,
-    158,
+    370,
+    167,
     91,
     31
    ],
@@ -825,8 +905,8 @@
   "fish_kilic_baligi_right": {
    "file": "assets/fish/fish_kilic_baligi_right.png",
    "rect": [
-    92,
-    158,
+    462,
+    167,
     91,
     31
    ],
@@ -841,8 +921,8 @@
   "fish_kilic_baligi_sil_left": {
    "file": "assets/fish/fish_kilic_baligi_sil_left.png",
    "rect": [
-    184,
-    158,
+    554,
+    167,
     91,
     31
    ],
@@ -857,8 +937,8 @@
   "fish_kilic_baligi_sil_left_ui": {
    "file": "assets/fish/fish_kilic_baligi_sil_left_ui.png",
    "rect": [
-    276,
-    158,
+    646,
+    167,
     91,
     31
    ],
@@ -873,8 +953,8 @@
   "fish_kilic_baligi_sil_right": {
    "file": "assets/fish/fish_kilic_baligi_sil_right.png",
    "rect": [
-    368,
-    158,
+    738,
+    167,
     91,
     31
    ],
@@ -889,8 +969,8 @@
   "fish_topak_baligi_left": {
    "file": "assets/fish/fish_topak_baligi_left.png",
    "rect": [
-    962,
-    121,
+    990,
+    81,
     33,
     31
    ],
@@ -905,8 +985,8 @@
   "fish_topak_baligi_right": {
    "file": "assets/fish/fish_topak_baligi_right.png",
    "rect": [
-    460,
-    158,
+    970,
+    129,
     33,
     31
    ],
@@ -921,8 +1001,8 @@
   "fish_topak_baligi_sil_left": {
    "file": "assets/fish/fish_topak_baligi_sil_left.png",
    "rect": [
-    494,
-    158,
+    830,
+    167,
     33,
     31
    ],
@@ -937,8 +1017,8 @@
   "fish_topak_baligi_sil_left_ui": {
    "file": "assets/fish/fish_topak_baligi_sil_left_ui.png",
    "rect": [
-    528,
-    158,
+    864,
+    167,
     33,
     31
    ],
@@ -953,8 +1033,8 @@
   "fish_topak_baligi_sil_right": {
    "file": "assets/fish/fish_topak_baligi_sil_right.png",
    "rect": [
-    562,
-    158,
+    898,
+    167,
     33,
     31
    ],
@@ -969,8 +1049,8 @@
   "fish_orfoz_left": {
    "file": "assets/fish/fish_orfoz_left.png",
    "rect": [
-    596,
-    158,
+    932,
+    167,
     55,
     30
    ],
@@ -985,8 +1065,8 @@
   "fish_orfoz_right": {
    "file": "assets/fish/fish_orfoz_right.png",
    "rect": [
-    652,
-    158,
+    0,
+    204,
     55,
     30
    ],
@@ -1001,8 +1081,8 @@
   "fish_orfoz_sil_left": {
    "file": "assets/fish/fish_orfoz_sil_left.png",
    "rect": [
-    708,
-    158,
+    56,
+    204,
     55,
     30
    ],
@@ -1017,8 +1097,8 @@
   "fish_orfoz_sil_left_ui": {
    "file": "assets/fish/fish_orfoz_sil_left_ui.png",
    "rect": [
-    764,
-    158,
+    112,
+    204,
     55,
     30
    ],
@@ -1033,8 +1113,8 @@
   "fish_orfoz_sil_right": {
    "file": "assets/fish/fish_orfoz_sil_right.png",
    "rect": [
-    820,
-    158,
+    168,
+    204,
     55,
     30
    ],
@@ -1046,11 +1126,91 @@
    ],
    "key": "fishsilR:orfoz"
   },
+  "fish_lufer_left": {
+   "file": "assets/fish/fish_lufer_left.png",
+   "rect": [
+    224,
+    204,
+    57,
+    29
+   ],
+   "w": 57,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fish:lufer"
+  },
+  "fish_lufer_right": {
+   "file": "assets/fish/fish_lufer_right.png",
+   "rect": [
+    282,
+    204,
+    57,
+    29
+   ],
+   "w": 57,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishR:lufer"
+  },
+  "fish_lufer_sil_left": {
+   "file": "assets/fish/fish_lufer_sil_left.png",
+   "rect": [
+    340,
+    204,
+    57,
+    29
+   ],
+   "w": 57,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:lufer"
+  },
+  "fish_lufer_sil_left_ui": {
+   "file": "assets/fish/fish_lufer_sil_left_ui.png",
+   "rect": [
+    398,
+    204,
+    57,
+    29
+   ],
+   "w": 57,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:lufer"
+  },
+  "fish_lufer_sil_right": {
+   "file": "assets/fish/fish_lufer_sil_right.png",
+   "rect": [
+    456,
+    204,
+    57,
+    29
+   ],
+   "w": 57,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsilR:lufer"
+  },
   "fish_kirmizi_snapper_left": {
    "file": "assets/fish/fish_kirmizi_snapper_left.png",
    "rect": [
-    876,
-    158,
+    514,
+    204,
     47,
     29
    ],
@@ -1065,8 +1225,8 @@
   "fish_kirmizi_snapper_right": {
    "file": "assets/fish/fish_kirmizi_snapper_right.png",
    "rect": [
-    924,
-    158,
+    562,
+    204,
     47,
     29
    ],
@@ -1081,8 +1241,8 @@
   "fish_kirmizi_snapper_sil_left": {
    "file": "assets/fish/fish_kirmizi_snapper_sil_left.png",
    "rect": [
-    972,
-    158,
+    610,
+    204,
     47,
     29
    ],
@@ -1097,8 +1257,8 @@
   "fish_kirmizi_snapper_sil_left_ui": {
    "file": "assets/fish/fish_kirmizi_snapper_sil_left_ui.png",
    "rect": [
-    0,
-    190,
+    658,
+    204,
     47,
     29
    ],
@@ -1113,8 +1273,8 @@
   "fish_kirmizi_snapper_sil_right": {
    "file": "assets/fish/fish_kirmizi_snapper_sil_right.png",
    "rect": [
-    48,
-    190,
+    706,
+    204,
     47,
     29
    ],
@@ -1126,11 +1286,91 @@
    ],
    "key": "fishsilR:kirmizi_snapper"
   },
+  "fish_sarpan_left": {
+   "file": "assets/fish/fish_sarpan_left.png",
+   "rect": [
+    754,
+    204,
+    42,
+    29
+   ],
+   "w": 42,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fish:sarpan"
+  },
+  "fish_sarpan_right": {
+   "file": "assets/fish/fish_sarpan_right.png",
+   "rect": [
+    797,
+    204,
+    42,
+    29
+   ],
+   "w": 42,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishR:sarpan"
+  },
+  "fish_sarpan_sil_left": {
+   "file": "assets/fish/fish_sarpan_sil_left.png",
+   "rect": [
+    840,
+    204,
+    42,
+    29
+   ],
+   "w": 42,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:sarpan"
+  },
+  "fish_sarpan_sil_left_ui": {
+   "file": "assets/fish/fish_sarpan_sil_left_ui.png",
+   "rect": [
+    883,
+    204,
+    42,
+    29
+   ],
+   "w": 42,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:sarpan"
+  },
+  "fish_sarpan_sil_right": {
+   "file": "assets/fish/fish_sarpan_sil_right.png",
+   "rect": [
+    926,
+    204,
+    42,
+    29
+   ],
+   "w": 42,
+   "h": 29,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsilR:sarpan"
+  },
   "fish_cipura_left": {
    "file": "assets/fish/fish_cipura_left.png",
    "rect": [
-    96,
-    190,
+    969,
+    204,
     39,
     29
    ],
@@ -1145,8 +1385,8 @@
   "fish_cipura_right": {
    "file": "assets/fish/fish_cipura_right.png",
    "rect": [
-    136,
-    190,
+    0,
+    235,
     39,
     29
    ],
@@ -1161,8 +1401,8 @@
   "fish_cipura_sil_left": {
    "file": "assets/fish/fish_cipura_sil_left.png",
    "rect": [
-    176,
-    190,
+    40,
+    235,
     39,
     29
    ],
@@ -1177,8 +1417,8 @@
   "fish_cipura_sil_left_ui": {
    "file": "assets/fish/fish_cipura_sil_left_ui.png",
    "rect": [
-    216,
-    190,
+    80,
+    235,
     39,
     29
    ],
@@ -1193,8 +1433,8 @@
   "fish_cipura_sil_right": {
    "file": "assets/fish/fish_cipura_sil_right.png",
    "rect": [
-    256,
-    190,
+    120,
+    235,
     39,
     29
    ],
@@ -1209,8 +1449,8 @@
   "fish_pisi_baligi_left": {
    "file": "assets/fish/fish_pisi_baligi_left.png",
    "rect": [
-    296,
-    190,
+    160,
+    235,
     39,
     29
    ],
@@ -1225,8 +1465,8 @@
   "fish_pisi_baligi_right": {
    "file": "assets/fish/fish_pisi_baligi_right.png",
    "rect": [
-    336,
-    190,
+    200,
+    235,
     39,
     29
    ],
@@ -1241,8 +1481,8 @@
   "fish_pisi_baligi_sil_left": {
    "file": "assets/fish/fish_pisi_baligi_sil_left.png",
    "rect": [
-    376,
-    190,
+    240,
+    235,
     39,
     29
    ],
@@ -1257,8 +1497,8 @@
   "fish_pisi_baligi_sil_left_ui": {
    "file": "assets/fish/fish_pisi_baligi_sil_left_ui.png",
    "rect": [
-    416,
-    190,
+    280,
+    235,
     39,
     29
    ],
@@ -1273,8 +1513,8 @@
   "fish_pisi_baligi_sil_right": {
    "file": "assets/fish/fish_pisi_baligi_sil_right.png",
    "rect": [
-    456,
-    190,
+    320,
+    235,
     39,
     29
    ],
@@ -1289,8 +1529,8 @@
   "fish_akya_left": {
    "file": "assets/fish/fish_akya_left.png",
    "rect": [
-    496,
-    190,
+    360,
+    235,
     55,
     28
    ],
@@ -1305,8 +1545,8 @@
   "fish_akya_right": {
    "file": "assets/fish/fish_akya_right.png",
    "rect": [
-    552,
-    190,
+    416,
+    235,
     55,
     28
    ],
@@ -1321,8 +1561,8 @@
   "fish_akya_sil_left": {
    "file": "assets/fish/fish_akya_sil_left.png",
    "rect": [
-    608,
-    190,
+    472,
+    235,
     55,
     28
    ],
@@ -1337,8 +1577,8 @@
   "fish_akya_sil_left_ui": {
    "file": "assets/fish/fish_akya_sil_left_ui.png",
    "rect": [
-    664,
-    190,
+    528,
+    235,
     55,
     28
    ],
@@ -1353,8 +1593,8 @@
   "fish_akya_sil_right": {
    "file": "assets/fish/fish_akya_sil_right.png",
    "rect": [
-    720,
-    190,
+    584,
+    235,
     55,
     28
    ],
@@ -1369,8 +1609,8 @@
   "fish_lambuka_left": {
    "file": "assets/fish/fish_lambuka_left.png",
    "rect": [
-    776,
-    190,
+    640,
+    235,
     55,
     28
    ],
@@ -1385,8 +1625,8 @@
   "fish_lambuka_right": {
    "file": "assets/fish/fish_lambuka_right.png",
    "rect": [
-    832,
-    190,
+    696,
+    235,
     55,
     28
    ],
@@ -1401,8 +1641,8 @@
   "fish_lambuka_sil_left": {
    "file": "assets/fish/fish_lambuka_sil_left.png",
    "rect": [
-    888,
-    190,
+    752,
+    235,
     55,
     28
    ],
@@ -1417,8 +1657,8 @@
   "fish_lambuka_sil_left_ui": {
    "file": "assets/fish/fish_lambuka_sil_left_ui.png",
    "rect": [
-    944,
-    190,
+    808,
+    235,
     55,
     28
    ],
@@ -1433,8 +1673,8 @@
   "fish_lambuka_sil_right": {
    "file": "assets/fish/fish_lambuka_sil_right.png",
    "rect": [
-    0,
-    220,
+    864,
+    235,
     55,
     28
    ],
@@ -1449,8 +1689,8 @@
   "fish_mavi_yuzgecli_trevally_left": {
    "file": "assets/fish/fish_mavi_yuzgecli_trevally_left.png",
    "rect": [
-    56,
-    220,
+    920,
+    235,
     45,
     28
    ],
@@ -1465,8 +1705,8 @@
   "fish_mavi_yuzgecli_trevally_right": {
    "file": "assets/fish/fish_mavi_yuzgecli_trevally_right.png",
    "rect": [
-    102,
-    220,
+    966,
+    235,
     45,
     28
    ],
@@ -1481,8 +1721,8 @@
   "fish_mavi_yuzgecli_trevally_sil_left": {
    "file": "assets/fish/fish_mavi_yuzgecli_trevally_sil_left.png",
    "rect": [
-    148,
-    220,
+    0,
+    265,
     45,
     28
    ],
@@ -1497,8 +1737,8 @@
   "fish_mavi_yuzgecli_trevally_sil_left_ui": {
    "file": "assets/fish/fish_mavi_yuzgecli_trevally_sil_left_ui.png",
    "rect": [
-    194,
-    220,
+    46,
+    265,
     45,
     28
    ],
@@ -1513,8 +1753,8 @@
   "fish_mavi_yuzgecli_trevally_sil_right": {
    "file": "assets/fish/fish_mavi_yuzgecli_trevally_sil_right.png",
    "rect": [
-    240,
-    220,
+    92,
+    265,
     45,
     28
    ],
@@ -1529,8 +1769,8 @@
   "fish_sarikuyruk_left": {
    "file": "assets/fish/fish_sarikuyruk_left.png",
    "rect": [
-    286,
-    220,
+    138,
+    265,
     59,
     26
    ],
@@ -1545,8 +1785,8 @@
   "fish_sarikuyruk_right": {
    "file": "assets/fish/fish_sarikuyruk_right.png",
    "rect": [
-    346,
-    220,
+    198,
+    265,
     59,
     26
    ],
@@ -1561,8 +1801,8 @@
   "fish_sarikuyruk_sil_left": {
    "file": "assets/fish/fish_sarikuyruk_sil_left.png",
    "rect": [
-    406,
-    220,
+    258,
+    265,
     59,
     26
    ],
@@ -1577,8 +1817,8 @@
   "fish_sarikuyruk_sil_left_ui": {
    "file": "assets/fish/fish_sarikuyruk_sil_left_ui.png",
    "rect": [
-    466,
-    220,
+    318,
+    265,
     59,
     26
    ],
@@ -1593,8 +1833,8 @@
   "fish_sarikuyruk_sil_right": {
    "file": "assets/fish/fish_sarikuyruk_sil_right.png",
    "rect": [
-    526,
-    220,
+    378,
+    265,
     59,
     26
    ],
@@ -1606,11 +1846,91 @@
    ],
    "key": "fishsilR:sarikuyruk"
   },
+  "fish_kefal_left": {
+   "file": "assets/fish/fish_kefal_left.png",
+   "rect": [
+    438,
+    265,
+    52,
+    26
+   ],
+   "w": 52,
+   "h": 26,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fish:kefal"
+  },
+  "fish_kefal_right": {
+   "file": "assets/fish/fish_kefal_right.png",
+   "rect": [
+    491,
+    265,
+    52,
+    26
+   ],
+   "w": 52,
+   "h": 26,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishR:kefal"
+  },
+  "fish_kefal_sil_left": {
+   "file": "assets/fish/fish_kefal_sil_left.png",
+   "rect": [
+    544,
+    265,
+    52,
+    26
+   ],
+   "w": 52,
+   "h": 26,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:kefal"
+  },
+  "fish_kefal_sil_left_ui": {
+   "file": "assets/fish/fish_kefal_sil_left_ui.png",
+   "rect": [
+    597,
+    265,
+    52,
+    26
+   ],
+   "w": 52,
+   "h": 26,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:kefal"
+  },
+  "fish_kefal_sil_right": {
+   "file": "assets/fish/fish_kefal_sil_right.png",
+   "rect": [
+    650,
+    265,
+    52,
+    26
+   ],
+   "w": 52,
+   "h": 26,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsilR:kefal"
+  },
   "fish_sinarit_left": {
    "file": "assets/fish/fish_sinarit_left.png",
    "rect": [
-    586,
-    220,
+    703,
+    265,
     49,
     26
    ],
@@ -1625,8 +1945,8 @@
   "fish_sinarit_right": {
    "file": "assets/fish/fish_sinarit_right.png",
    "rect": [
-    636,
-    220,
+    753,
+    265,
     49,
     26
    ],
@@ -1641,8 +1961,8 @@
   "fish_sinarit_sil_left": {
    "file": "assets/fish/fish_sinarit_sil_left.png",
    "rect": [
-    686,
-    220,
+    803,
+    265,
     49,
     26
    ],
@@ -1657,8 +1977,8 @@
   "fish_sinarit_sil_left_ui": {
    "file": "assets/fish/fish_sinarit_sil_left_ui.png",
    "rect": [
-    736,
-    220,
+    853,
+    265,
     49,
     26
    ],
@@ -1673,8 +1993,8 @@
   "fish_sinarit_sil_right": {
    "file": "assets/fish/fish_sinarit_sil_right.png",
    "rect": [
-    786,
-    220,
+    903,
+    265,
     49,
     26
    ],
@@ -1689,8 +2009,8 @@
   "fish_fangri_left": {
    "file": "assets/fish/fish_fangri_left.png",
    "rect": [
-    836,
-    220,
+    953,
+    265,
     43,
     26
    ],
@@ -1705,8 +2025,8 @@
   "fish_fangri_right": {
    "file": "assets/fish/fish_fangri_right.png",
    "rect": [
-    880,
-    220,
+    0,
+    294,
     43,
     26
    ],
@@ -1721,8 +2041,8 @@
   "fish_fangri_sil_left": {
    "file": "assets/fish/fish_fangri_sil_left.png",
    "rect": [
-    924,
-    220,
+    44,
+    294,
     43,
     26
    ],
@@ -1737,8 +2057,8 @@
   "fish_fangri_sil_left_ui": {
    "file": "assets/fish/fish_fangri_sil_left_ui.png",
    "rect": [
-    968,
-    220,
+    88,
+    294,
     43,
     26
    ],
@@ -1753,8 +2073,8 @@
   "fish_fangri_sil_right": {
    "file": "assets/fish/fish_fangri_sil_right.png",
    "rect": [
-    0,
-    249,
+    132,
+    294,
     43,
     26
    ],
@@ -1769,8 +2089,8 @@
   "fish_kirlangic_left": {
    "file": "assets/fish/fish_kirlangic_left.png",
    "rect": [
-    44,
-    249,
+    176,
+    294,
     43,
     26
    ],
@@ -1785,8 +2105,8 @@
   "fish_kirlangic_right": {
    "file": "assets/fish/fish_kirlangic_right.png",
    "rect": [
-    88,
-    249,
+    220,
+    294,
     43,
     26
    ],
@@ -1801,8 +2121,8 @@
   "fish_kirlangic_sil_left": {
    "file": "assets/fish/fish_kirlangic_sil_left.png",
    "rect": [
-    132,
-    249,
+    264,
+    294,
     43,
     26
    ],
@@ -1817,8 +2137,8 @@
   "fish_kirlangic_sil_left_ui": {
    "file": "assets/fish/fish_kirlangic_sil_left_ui.png",
    "rect": [
-    176,
-    249,
+    308,
+    294,
     43,
     26
    ],
@@ -1833,8 +2153,8 @@
   "fish_kirlangic_sil_right": {
    "file": "assets/fish/fish_kirlangic_sil_right.png",
    "rect": [
-    220,
-    249,
+    352,
+    294,
     43,
     26
    ],
@@ -1849,8 +2169,8 @@
   "fish_mavi_cerrah_left": {
    "file": "assets/fish/fish_mavi_cerrah_left.png",
    "rect": [
-    264,
-    249,
+    988,
+    167,
     33,
     26
    ],
@@ -1865,8 +2185,8 @@
   "fish_mavi_cerrah_right": {
    "file": "assets/fish/fish_mavi_cerrah_right.png",
    "rect": [
-    298,
-    249,
+    396,
+    294,
     33,
     26
    ],
@@ -1881,8 +2201,8 @@
   "fish_mavi_cerrah_sil_left": {
    "file": "assets/fish/fish_mavi_cerrah_sil_left.png",
    "rect": [
-    332,
-    249,
+    430,
+    294,
     33,
     26
    ],
@@ -1897,8 +2217,8 @@
   "fish_mavi_cerrah_sil_left_ui": {
    "file": "assets/fish/fish_mavi_cerrah_sil_left_ui.png",
    "rect": [
-    366,
-    249,
+    464,
+    294,
     33,
     26
    ],
@@ -1913,8 +2233,8 @@
   "fish_mavi_cerrah_sil_right": {
    "file": "assets/fish/fish_mavi_cerrah_sil_right.png",
    "rect": [
-    400,
-    249,
+    498,
+    294,
     33,
     26
    ],
@@ -1929,8 +2249,8 @@
   "fish_albakor_left": {
    "file": "assets/fish/fish_albakor_left.png",
    "rect": [
-    434,
-    249,
+    532,
+    294,
     57,
     25
    ],
@@ -1945,8 +2265,8 @@
   "fish_albakor_right": {
    "file": "assets/fish/fish_albakor_right.png",
    "rect": [
-    492,
-    249,
+    590,
+    294,
     57,
     25
    ],
@@ -1961,8 +2281,8 @@
   "fish_albakor_sil_left": {
    "file": "assets/fish/fish_albakor_sil_left.png",
    "rect": [
-    550,
-    249,
+    648,
+    294,
     57,
     25
    ],
@@ -1977,8 +2297,8 @@
   "fish_albakor_sil_left_ui": {
    "file": "assets/fish/fish_albakor_sil_left_ui.png",
    "rect": [
-    608,
-    249,
+    706,
+    294,
     57,
     25
    ],
@@ -1993,8 +2313,8 @@
   "fish_albakor_sil_right": {
    "file": "assets/fish/fish_albakor_sil_right.png",
    "rect": [
-    666,
-    249,
+    764,
+    294,
     57,
     25
    ],
@@ -2009,8 +2329,8 @@
   "fish_lahoz_left": {
    "file": "assets/fish/fish_lahoz_left.png",
    "rect": [
-    724,
-    249,
+    822,
+    294,
     45,
     25
    ],
@@ -2025,8 +2345,8 @@
   "fish_lahoz_right": {
    "file": "assets/fish/fish_lahoz_right.png",
    "rect": [
-    770,
-    249,
+    868,
+    294,
     45,
     25
    ],
@@ -2041,8 +2361,8 @@
   "fish_lahoz_sil_left": {
    "file": "assets/fish/fish_lahoz_sil_left.png",
    "rect": [
-    816,
-    249,
+    914,
+    294,
     45,
     25
    ],
@@ -2057,8 +2377,8 @@
   "fish_lahoz_sil_left_ui": {
    "file": "assets/fish/fish_lahoz_sil_left_ui.png",
    "rect": [
-    862,
-    249,
+    960,
+    294,
     45,
     25
    ],
@@ -2073,8 +2393,8 @@
   "fish_lahoz_sil_right": {
    "file": "assets/fish/fish_lahoz_sil_right.png",
    "rect": [
-    908,
-    249,
+    0,
+    321,
     45,
     25
    ],
@@ -2089,8 +2409,8 @@
   "fish_eskina_left": {
    "file": "assets/fish/fish_eskina_left.png",
    "rect": [
-    954,
-    249,
+    46,
+    321,
     41,
     25
    ],
@@ -2105,8 +2425,8 @@
   "fish_eskina_right": {
    "file": "assets/fish/fish_eskina_right.png",
    "rect": [
-    0,
-    276,
+    88,
+    321,
     41,
     25
    ],
@@ -2121,8 +2441,8 @@
   "fish_eskina_sil_left": {
    "file": "assets/fish/fish_eskina_sil_left.png",
    "rect": [
-    42,
-    276,
+    130,
+    321,
     41,
     25
    ],
@@ -2137,8 +2457,8 @@
   "fish_eskina_sil_left_ui": {
    "file": "assets/fish/fish_eskina_sil_left_ui.png",
    "rect": [
-    84,
-    276,
+    172,
+    321,
     41,
     25
    ],
@@ -2153,8 +2473,8 @@
   "fish_eskina_sil_right": {
    "file": "assets/fish/fish_eskina_sil_right.png",
    "rect": [
-    126,
-    276,
+    214,
+    321,
     41,
     25
    ],
@@ -2169,8 +2489,8 @@
   "fish_sargoz_left": {
    "file": "assets/fish/fish_sargoz_left.png",
    "rect": [
-    168,
-    276,
+    256,
+    321,
     37,
     25
    ],
@@ -2185,8 +2505,8 @@
   "fish_sargoz_right": {
    "file": "assets/fish/fish_sargoz_right.png",
    "rect": [
-    206,
-    276,
+    294,
+    321,
     37,
     25
    ],
@@ -2201,8 +2521,8 @@
   "fish_sargoz_sil_left": {
    "file": "assets/fish/fish_sargoz_sil_left.png",
    "rect": [
-    244,
-    276,
+    332,
+    321,
     37,
     25
    ],
@@ -2217,8 +2537,8 @@
   "fish_sargoz_sil_left_ui": {
    "file": "assets/fish/fish_sargoz_sil_left_ui.png",
    "rect": [
-    282,
-    276,
+    370,
+    321,
     37,
     25
    ],
@@ -2233,8 +2553,8 @@
   "fish_sargoz_sil_right": {
    "file": "assets/fish/fish_sargoz_sil_right.png",
    "rect": [
-    320,
-    276,
+    408,
+    321,
     37,
     25
    ],
@@ -2249,8 +2569,8 @@
   "fish_minakop_left": {
    "file": "assets/fish/fish_minakop_left.png",
    "rect": [
-    358,
-    276,
+    446,
+    321,
     47,
     24
    ],
@@ -2265,8 +2585,8 @@
   "fish_minakop_right": {
    "file": "assets/fish/fish_minakop_right.png",
    "rect": [
-    406,
-    276,
+    494,
+    321,
     47,
     24
    ],
@@ -2281,8 +2601,8 @@
   "fish_minakop_sil_left": {
    "file": "assets/fish/fish_minakop_sil_left.png",
    "rect": [
-    454,
-    276,
+    542,
+    321,
     47,
     24
    ],
@@ -2297,8 +2617,8 @@
   "fish_minakop_sil_left_ui": {
    "file": "assets/fish/fish_minakop_sil_left_ui.png",
    "rect": [
-    502,
-    276,
+    590,
+    321,
     47,
     24
    ],
@@ -2313,8 +2633,8 @@
   "fish_minakop_sil_right": {
    "file": "assets/fish/fish_minakop_sil_right.png",
    "rect": [
-    550,
-    276,
+    638,
+    321,
     47,
     24
    ],
@@ -2329,8 +2649,8 @@
   "fish_kizil_levrek_left": {
    "file": "assets/fish/fish_kizil_levrek_left.png",
    "rect": [
-    598,
-    276,
+    686,
+    321,
     43,
     24
    ],
@@ -2345,8 +2665,8 @@
   "fish_kizil_levrek_right": {
    "file": "assets/fish/fish_kizil_levrek_right.png",
    "rect": [
-    642,
-    276,
+    730,
+    321,
     43,
     24
    ],
@@ -2361,8 +2681,8 @@
   "fish_kizil_levrek_sil_left": {
    "file": "assets/fish/fish_kizil_levrek_sil_left.png",
    "rect": [
-    686,
-    276,
+    774,
+    321,
     43,
     24
    ],
@@ -2377,8 +2697,8 @@
   "fish_kizil_levrek_sil_left_ui": {
    "file": "assets/fish/fish_kizil_levrek_sil_left_ui.png",
    "rect": [
-    730,
-    276,
+    818,
+    321,
     43,
     24
    ],
@@ -2393,8 +2713,8 @@
   "fish_kizil_levrek_sil_right": {
    "file": "assets/fish/fish_kizil_levrek_sil_right.png",
    "rect": [
-    774,
-    276,
+    862,
+    321,
     43,
     24
    ],
@@ -2409,8 +2729,8 @@
   "fish_karagoz_left": {
    "file": "assets/fish/fish_karagoz_left.png",
    "rect": [
-    818,
-    276,
+    906,
+    321,
     35,
     24
    ],
@@ -2425,8 +2745,8 @@
   "fish_karagoz_right": {
    "file": "assets/fish/fish_karagoz_right.png",
    "rect": [
-    854,
-    276,
+    942,
+    321,
     35,
     24
    ],
@@ -2441,8 +2761,8 @@
   "fish_karagoz_sil_left": {
    "file": "assets/fish/fish_karagoz_sil_left.png",
    "rect": [
-    890,
-    276,
+    978,
+    321,
     35,
     24
    ],
@@ -2457,8 +2777,8 @@
   "fish_karagoz_sil_left_ui": {
    "file": "assets/fish/fish_karagoz_sil_left_ui.png",
    "rect": [
-    926,
-    276,
+    0,
+    347,
     35,
     24
    ],
@@ -2473,8 +2793,8 @@
   "fish_karagoz_sil_right": {
    "file": "assets/fish/fish_karagoz_sil_right.png",
    "rect": [
-    962,
-    276,
+    36,
+    347,
     35,
     24
    ],
@@ -2486,91 +2806,11 @@
    ],
    "key": "fishsilR:karagoz"
   },
-  "fish_iskorpit_left": {
-   "file": "assets/fish/fish_iskorpit_left.png",
-   "rect": [
-    0,
-    302,
-    33,
-    24
-   ],
-   "w": 33,
-   "h": 24,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fish:iskorpit"
-  },
-  "fish_iskorpit_right": {
-   "file": "assets/fish/fish_iskorpit_right.png",
-   "rect": [
-    34,
-    302,
-    33,
-    24
-   ],
-   "w": 33,
-   "h": 24,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishR:iskorpit"
-  },
-  "fish_iskorpit_sil_left": {
-   "file": "assets/fish/fish_iskorpit_sil_left.png",
-   "rect": [
-    68,
-    302,
-    33,
-    24
-   ],
-   "w": 33,
-   "h": 24,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:iskorpit"
-  },
-  "fish_iskorpit_sil_left_ui": {
-   "file": "assets/fish/fish_iskorpit_sil_left_ui.png",
-   "rect": [
-    102,
-    302,
-    33,
-    24
-   ],
-   "w": 33,
-   "h": 24,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:iskorpit"
-  },
-  "fish_iskorpit_sil_right": {
-   "file": "assets/fish/fish_iskorpit_sil_right.png",
-   "rect": [
-    136,
-    302,
-    33,
-    24
-   ],
-   "w": 33,
-   "h": 24,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsilR:iskorpit"
-  },
   "fish_morina_left": {
    "file": "assets/fish/fish_morina_left.png",
    "rect": [
-    170,
-    302,
+    72,
+    347,
     51,
     23
    ],
@@ -2585,8 +2825,8 @@
   "fish_morina_right": {
    "file": "assets/fish/fish_morina_right.png",
    "rect": [
-    222,
-    302,
+    124,
+    347,
     51,
     23
    ],
@@ -2601,8 +2841,8 @@
   "fish_morina_sil_left": {
    "file": "assets/fish/fish_morina_sil_left.png",
    "rect": [
-    274,
-    302,
+    176,
+    347,
     51,
     23
    ],
@@ -2617,8 +2857,8 @@
   "fish_morina_sil_left_ui": {
    "file": "assets/fish/fish_morina_sil_left_ui.png",
    "rect": [
-    326,
-    302,
+    228,
+    347,
     51,
     23
    ],
@@ -2633,8 +2873,8 @@
   "fish_morina_sil_right": {
    "file": "assets/fish/fish_morina_sil_right.png",
    "rect": [
-    378,
-    302,
+    280,
+    347,
     51,
     23
    ],
@@ -2649,8 +2889,8 @@
   "fish_cizgili_orkinos_left": {
    "file": "assets/fish/fish_cizgili_orkinos_left.png",
    "rect": [
-    430,
-    302,
+    332,
+    347,
     49,
     23
    ],
@@ -2665,8 +2905,8 @@
   "fish_cizgili_orkinos_right": {
    "file": "assets/fish/fish_cizgili_orkinos_right.png",
    "rect": [
-    480,
-    302,
+    382,
+    347,
     49,
     23
    ],
@@ -2681,8 +2921,8 @@
   "fish_cizgili_orkinos_sil_left": {
    "file": "assets/fish/fish_cizgili_orkinos_sil_left.png",
    "rect": [
-    530,
-    302,
+    432,
+    347,
     49,
     23
    ],
@@ -2697,8 +2937,8 @@
   "fish_cizgili_orkinos_sil_left_ui": {
    "file": "assets/fish/fish_cizgili_orkinos_sil_left_ui.png",
    "rect": [
-    580,
-    302,
+    482,
+    347,
     49,
     23
    ],
@@ -2713,8 +2953,8 @@
   "fish_cizgili_orkinos_sil_right": {
    "file": "assets/fish/fish_cizgili_orkinos_sil_right.png",
    "rect": [
-    630,
-    302,
+    532,
+    347,
     49,
     23
    ],
@@ -2729,8 +2969,8 @@
   "fish_ucan_balik_left": {
    "file": "assets/fish/fish_ucan_balik_left.png",
    "rect": [
-    680,
-    302,
+    582,
+    347,
     37,
     23
    ],
@@ -2745,8 +2985,8 @@
   "fish_ucan_balik_right": {
    "file": "assets/fish/fish_ucan_balik_right.png",
    "rect": [
-    718,
-    302,
+    620,
+    347,
     37,
     23
    ],
@@ -2761,8 +3001,8 @@
   "fish_ucan_balik_sil_left": {
    "file": "assets/fish/fish_ucan_balik_sil_left.png",
    "rect": [
-    756,
-    302,
+    658,
+    347,
     37,
     23
    ],
@@ -2777,8 +3017,8 @@
   "fish_ucan_balik_sil_left_ui": {
    "file": "assets/fish/fish_ucan_balik_sil_left_ui.png",
    "rect": [
-    794,
-    302,
+    696,
+    347,
     37,
     23
    ],
@@ -2793,8 +3033,8 @@
   "fish_ucan_balik_sil_right": {
    "file": "assets/fish/fish_ucan_balik_sil_right.png",
    "rect": [
-    832,
-    302,
+    734,
+    347,
     37,
     23
    ],
@@ -2809,8 +3049,8 @@
   "fish_isparoz_left": {
    "file": "assets/fish/fish_isparoz_left.png",
    "rect": [
-    870,
-    302,
+    772,
+    347,
     31,
     23
    ],
@@ -2825,8 +3065,8 @@
   "fish_isparoz_right": {
    "file": "assets/fish/fish_isparoz_right.png",
    "rect": [
-    902,
-    302,
+    804,
+    347,
     31,
     23
    ],
@@ -2841,8 +3081,8 @@
   "fish_isparoz_sil_left": {
    "file": "assets/fish/fish_isparoz_sil_left.png",
    "rect": [
-    934,
-    302,
+    836,
+    347,
     31,
     23
    ],
@@ -2857,8 +3097,8 @@
   "fish_isparoz_sil_left_ui": {
    "file": "assets/fish/fish_isparoz_sil_left_ui.png",
    "rect": [
-    966,
-    302,
+    868,
+    347,
     31,
     23
    ],
@@ -2873,8 +3113,8 @@
   "fish_isparoz_sil_right": {
    "file": "assets/fish/fish_isparoz_sil_right.png",
    "rect": [
-    0,
-    327,
+    900,
+    347,
     31,
     23
    ],
@@ -2889,8 +3129,8 @@
   "fish_yazili_orkinos_left": {
    "file": "assets/fish/fish_yazili_orkinos_left.png",
    "rect": [
-    32,
-    327,
+    932,
+    347,
     51,
     22
    ],
@@ -2905,8 +3145,8 @@
   "fish_yazili_orkinos_right": {
    "file": "assets/fish/fish_yazili_orkinos_right.png",
    "rect": [
-    84,
-    327,
+    0,
+    372,
     51,
     22
    ],
@@ -2921,8 +3161,8 @@
   "fish_yazili_orkinos_sil_left": {
    "file": "assets/fish/fish_yazili_orkinos_sil_left.png",
    "rect": [
-    136,
-    327,
+    52,
+    372,
     51,
     22
    ],
@@ -2937,8 +3177,8 @@
   "fish_yazili_orkinos_sil_left_ui": {
    "file": "assets/fish/fish_yazili_orkinos_sil_left_ui.png",
    "rect": [
-    188,
-    327,
+    104,
+    372,
     51,
     22
    ],
@@ -2953,8 +3193,8 @@
   "fish_yazili_orkinos_sil_right": {
    "file": "assets/fish/fish_yazili_orkinos_sil_right.png",
    "rect": [
-    240,
-    327,
+    156,
+    372,
     51,
     22
    ],
@@ -2966,11 +3206,91 @@
    ],
    "key": "fishsilR:yazili_orkinos"
   },
+  "fish_istavrit_left": {
+   "file": "assets/fish/fish_istavrit_left.png",
+   "rect": [
+    208,
+    372,
+    45,
+    22
+   ],
+   "w": 45,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fish:istavrit"
+  },
+  "fish_istavrit_right": {
+   "file": "assets/fish/fish_istavrit_right.png",
+   "rect": [
+    254,
+    372,
+    45,
+    22
+   ],
+   "w": 45,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishR:istavrit"
+  },
+  "fish_istavrit_sil_left": {
+   "file": "assets/fish/fish_istavrit_sil_left.png",
+   "rect": [
+    300,
+    372,
+    45,
+    22
+   ],
+   "w": 45,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:istavrit"
+  },
+  "fish_istavrit_sil_left_ui": {
+   "file": "assets/fish/fish_istavrit_sil_left_ui.png",
+   "rect": [
+    346,
+    372,
+    45,
+    22
+   ],
+   "w": 45,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:istavrit"
+  },
+  "fish_istavrit_sil_right": {
+   "file": "assets/fish/fish_istavrit_sil_right.png",
+   "rect": [
+    392,
+    372,
+    45,
+    22
+   ],
+   "w": 45,
+   "h": 22,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsilR:istavrit"
+  },
   "fish_papagan_baligi_left": {
    "file": "assets/fish/fish_papagan_baligi_left.png",
    "rect": [
-    292,
-    327,
+    438,
+    372,
     43,
     22
    ],
@@ -2985,8 +3305,8 @@
   "fish_papagan_baligi_right": {
    "file": "assets/fish/fish_papagan_baligi_right.png",
    "rect": [
-    336,
-    327,
+    482,
+    372,
     43,
     22
    ],
@@ -3001,8 +3321,8 @@
   "fish_papagan_baligi_sil_left": {
    "file": "assets/fish/fish_papagan_baligi_sil_left.png",
    "rect": [
-    380,
-    327,
+    526,
+    372,
     43,
     22
    ],
@@ -3017,8 +3337,8 @@
   "fish_papagan_baligi_sil_left_ui": {
    "file": "assets/fish/fish_papagan_baligi_sil_left_ui.png",
    "rect": [
-    424,
-    327,
+    570,
+    372,
     43,
     22
    ],
@@ -3033,8 +3353,8 @@
   "fish_papagan_baligi_sil_right": {
    "file": "assets/fish/fish_papagan_baligi_sil_right.png",
    "rect": [
-    468,
-    327,
+    614,
+    372,
     43,
     22
    ],
@@ -3049,8 +3369,8 @@
   "fish_dil_baligi_left": {
    "file": "assets/fish/fish_dil_baligi_left.png",
    "rect": [
-    512,
-    327,
+    658,
+    372,
     41,
     22
    ],
@@ -3065,8 +3385,8 @@
   "fish_dil_baligi_right": {
    "file": "assets/fish/fish_dil_baligi_right.png",
    "rect": [
-    554,
-    327,
+    700,
+    372,
     41,
     22
    ],
@@ -3081,8 +3401,8 @@
   "fish_dil_baligi_sil_left": {
    "file": "assets/fish/fish_dil_baligi_sil_left.png",
    "rect": [
-    596,
-    327,
+    742,
+    372,
     41,
     22
    ],
@@ -3097,8 +3417,8 @@
   "fish_dil_baligi_sil_left_ui": {
    "file": "assets/fish/fish_dil_baligi_sil_left_ui.png",
    "rect": [
-    638,
-    327,
+    784,
+    372,
     41,
     22
    ],
@@ -3113,8 +3433,8 @@
   "fish_dil_baligi_sil_right": {
    "file": "assets/fish/fish_dil_baligi_sil_right.png",
    "rect": [
-    680,
-    327,
+    826,
+    372,
     41,
     22
    ],
@@ -3129,8 +3449,8 @@
   "fish_mercan_hanisi_left": {
    "file": "assets/fish/fish_mercan_hanisi_left.png",
    "rect": [
-    722,
-    327,
+    984,
+    347,
     37,
     22
    ],
@@ -3145,8 +3465,8 @@
   "fish_mercan_hanisi_right": {
    "file": "assets/fish/fish_mercan_hanisi_right.png",
    "rect": [
-    760,
-    327,
+    868,
+    372,
     37,
     22
    ],
@@ -3161,8 +3481,8 @@
   "fish_mercan_hanisi_sil_left": {
    "file": "assets/fish/fish_mercan_hanisi_sil_left.png",
    "rect": [
-    798,
-    327,
+    906,
+    372,
     37,
     22
    ],
@@ -3177,8 +3497,8 @@
   "fish_mercan_hanisi_sil_left_ui": {
    "file": "assets/fish/fish_mercan_hanisi_sil_left_ui.png",
    "rect": [
-    836,
-    327,
+    944,
+    372,
     37,
     22
    ],
@@ -3193,8 +3513,8 @@
   "fish_mercan_hanisi_sil_right": {
    "file": "assets/fish/fish_mercan_hanisi_sil_right.png",
    "rect": [
-    874,
-    327,
+    982,
+    372,
     37,
     22
    ],
@@ -3209,8 +3529,8 @@
   "fish_mirmir_left": {
    "file": "assets/fish/fish_mirmir_left.png",
    "rect": [
-    912,
-    327,
+    0,
+    395,
     37,
     22
    ],
@@ -3225,8 +3545,8 @@
   "fish_mirmir_right": {
    "file": "assets/fish/fish_mirmir_right.png",
    "rect": [
-    950,
-    327,
+    38,
+    395,
     37,
     22
    ],
@@ -3241,8 +3561,8 @@
   "fish_mirmir_sil_left": {
    "file": "assets/fish/fish_mirmir_sil_left.png",
    "rect": [
-    0,
-    351,
+    76,
+    395,
     37,
     22
    ],
@@ -3257,8 +3577,8 @@
   "fish_mirmir_sil_left_ui": {
    "file": "assets/fish/fish_mirmir_sil_left_ui.png",
    "rect": [
-    38,
-    351,
+    114,
+    395,
     37,
     22
    ],
@@ -3273,8 +3593,8 @@
   "fish_mirmir_sil_right": {
    "file": "assets/fish/fish_mirmir_sil_right.png",
    "rect": [
-    76,
-    351,
+    152,
+    395,
     37,
     22
    ],
@@ -3289,8 +3609,8 @@
   "fish_levrek_left": {
    "file": "assets/fish/fish_levrek_left.png",
    "rect": [
-    114,
-    351,
+    190,
+    395,
     45,
     21
    ],
@@ -3305,8 +3625,8 @@
   "fish_levrek_right": {
    "file": "assets/fish/fish_levrek_right.png",
    "rect": [
-    160,
-    351,
+    236,
+    395,
     45,
     21
    ],
@@ -3321,8 +3641,8 @@
   "fish_levrek_sil_left": {
    "file": "assets/fish/fish_levrek_sil_left.png",
    "rect": [
-    206,
-    351,
+    282,
+    395,
     45,
     21
    ],
@@ -3337,8 +3657,8 @@
   "fish_levrek_sil_left_ui": {
    "file": "assets/fish/fish_levrek_sil_left_ui.png",
    "rect": [
-    252,
-    351,
+    328,
+    395,
     45,
     21
    ],
@@ -3353,8 +3673,8 @@
   "fish_levrek_sil_right": {
    "file": "assets/fish/fish_levrek_sil_right.png",
    "rect": [
-    298,
-    351,
+    374,
+    395,
     45,
     21
    ],
@@ -3369,8 +3689,8 @@
   "fish_mercan_left": {
    "file": "assets/fish/fish_mercan_left.png",
    "rect": [
-    344,
-    351,
+    420,
+    395,
     39,
     21
    ],
@@ -3385,8 +3705,8 @@
   "fish_mercan_right": {
    "file": "assets/fish/fish_mercan_right.png",
    "rect": [
-    384,
-    351,
+    460,
+    395,
     39,
     21
    ],
@@ -3401,8 +3721,8 @@
   "fish_mercan_sil_left": {
    "file": "assets/fish/fish_mercan_sil_left.png",
    "rect": [
-    424,
-    351,
+    500,
+    395,
     39,
     21
    ],
@@ -3417,8 +3737,8 @@
   "fish_mercan_sil_left_ui": {
    "file": "assets/fish/fish_mercan_sil_left_ui.png",
    "rect": [
-    464,
-    351,
+    540,
+    395,
     39,
     21
    ],
@@ -3433,8 +3753,8 @@
   "fish_mercan_sil_right": {
    "file": "assets/fish/fish_mercan_sil_right.png",
    "rect": [
-    504,
-    351,
+    580,
+    395,
     39,
     21
    ],
@@ -3446,11 +3766,91 @@
    ],
    "key": "fishsilR:mercan"
   },
+  "fish_zargana_left": {
+   "file": "assets/fish/fish_zargana_left.png",
+   "rect": [
+    620,
+    395,
+    72,
+    20
+   ],
+   "w": 72,
+   "h": 20,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fish:zargana"
+  },
+  "fish_zargana_right": {
+   "file": "assets/fish/fish_zargana_right.png",
+   "rect": [
+    693,
+    395,
+    72,
+    20
+   ],
+   "w": 72,
+   "h": 20,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishR:zargana"
+  },
+  "fish_zargana_sil_left": {
+   "file": "assets/fish/fish_zargana_sil_left.png",
+   "rect": [
+    766,
+    395,
+    72,
+    20
+   ],
+   "w": 72,
+   "h": 20,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:zargana"
+  },
+  "fish_zargana_sil_left_ui": {
+   "file": "assets/fish/fish_zargana_sil_left_ui.png",
+   "rect": [
+    839,
+    395,
+    72,
+    20
+   ],
+   "w": 72,
+   "h": 20,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsil:zargana"
+  },
+  "fish_zargana_sil_right": {
+   "file": "assets/fish/fish_zargana_sil_right.png",
+   "rect": [
+    912,
+    395,
+    72,
+    20
+   ],
+   "w": 72,
+   "h": 20,
+   "pivot": [
+    0,
+    0
+   ],
+   "key": "fishsilR:zargana"
+  },
   "fish_komur_baligi_left": {
    "file": "assets/fish/fish_komur_baligi_left.png",
    "rect": [
-    544,
-    351,
+    0,
+    418,
     49,
     20
    ],
@@ -3465,8 +3865,8 @@
   "fish_komur_baligi_right": {
    "file": "assets/fish/fish_komur_baligi_right.png",
    "rect": [
-    594,
-    351,
+    50,
+    418,
     49,
     20
    ],
@@ -3481,8 +3881,8 @@
   "fish_komur_baligi_sil_left": {
    "file": "assets/fish/fish_komur_baligi_sil_left.png",
    "rect": [
-    644,
-    351,
+    100,
+    418,
     49,
     20
    ],
@@ -3497,8 +3897,8 @@
   "fish_komur_baligi_sil_left_ui": {
    "file": "assets/fish/fish_komur_baligi_sil_left_ui.png",
    "rect": [
-    694,
-    351,
+    150,
+    418,
     49,
     20
    ],
@@ -3513,8 +3913,8 @@
   "fish_komur_baligi_sil_right": {
    "file": "assets/fish/fish_komur_baligi_sil_right.png",
    "rect": [
-    744,
-    351,
+    200,
+    418,
     49,
     20
    ],
@@ -3529,8 +3929,8 @@
   "fish_palamut_left": {
    "file": "assets/fish/fish_palamut_left.png",
    "rect": [
-    794,
-    351,
+    250,
+    418,
     49,
     20
    ],
@@ -3545,8 +3945,8 @@
   "fish_palamut_right": {
    "file": "assets/fish/fish_palamut_right.png",
    "rect": [
-    844,
-    351,
+    300,
+    418,
     49,
     20
    ],
@@ -3561,8 +3961,8 @@
   "fish_palamut_sil_left": {
    "file": "assets/fish/fish_palamut_sil_left.png",
    "rect": [
-    894,
-    351,
+    350,
+    418,
     49,
     20
    ],
@@ -3577,8 +3977,8 @@
   "fish_palamut_sil_left_ui": {
    "file": "assets/fish/fish_palamut_sil_left_ui.png",
    "rect": [
-    944,
-    351,
+    400,
+    418,
     49,
     20
    ],
@@ -3593,8 +3993,8 @@
   "fish_palamut_sil_right": {
    "file": "assets/fish/fish_palamut_sil_right.png",
    "rect": [
-    0,
-    374,
+    450,
+    418,
     49,
     20
    ],
@@ -3606,91 +4006,91 @@
    ],
    "key": "fishsilR:palamut"
   },
-  "fish_lufer_left": {
-   "file": "assets/fish/fish_lufer_left.png",
+  "fish_sardalya_left": {
+   "file": "assets/fish/fish_sardalya_left.png",
    "rect": [
-    50,
-    374,
-    47,
+    500,
+    418,
+    42,
     20
    ],
-   "w": 47,
+   "w": 42,
    "h": 20,
    "pivot": [
     0,
     0
    ],
-   "key": "fish:lufer"
+   "key": "fish:sardalya"
   },
-  "fish_lufer_right": {
-   "file": "assets/fish/fish_lufer_right.png",
+  "fish_sardalya_right": {
+   "file": "assets/fish/fish_sardalya_right.png",
    "rect": [
-    98,
-    374,
-    47,
+    543,
+    418,
+    42,
     20
    ],
-   "w": 47,
+   "w": 42,
    "h": 20,
    "pivot": [
     0,
     0
    ],
-   "key": "fishR:lufer"
+   "key": "fishR:sardalya"
   },
-  "fish_lufer_sil_left": {
-   "file": "assets/fish/fish_lufer_sil_left.png",
+  "fish_sardalya_sil_left": {
+   "file": "assets/fish/fish_sardalya_sil_left.png",
    "rect": [
-    146,
-    374,
-    47,
+    586,
+    418,
+    42,
     20
    ],
-   "w": 47,
+   "w": 42,
    "h": 20,
    "pivot": [
     0,
     0
    ],
-   "key": "fishsil:lufer"
+   "key": "fishsil:sardalya"
   },
-  "fish_lufer_sil_left_ui": {
-   "file": "assets/fish/fish_lufer_sil_left_ui.png",
+  "fish_sardalya_sil_left_ui": {
+   "file": "assets/fish/fish_sardalya_sil_left_ui.png",
    "rect": [
-    194,
-    374,
-    47,
+    629,
+    418,
+    42,
     20
    ],
-   "w": 47,
+   "w": 42,
    "h": 20,
    "pivot": [
     0,
     0
    ],
-   "key": "fishsil:lufer"
+   "key": "fishsil:sardalya"
   },
-  "fish_lufer_sil_right": {
-   "file": "assets/fish/fish_lufer_sil_right.png",
+  "fish_sardalya_sil_right": {
+   "file": "assets/fish/fish_sardalya_sil_right.png",
    "rect": [
-    242,
-    374,
-    47,
+    672,
+    418,
+    42,
     20
    ],
-   "w": 47,
+   "w": 42,
    "h": 20,
    "pivot": [
     0,
     0
    ],
-   "key": "fishsilR:lufer"
+   "key": "fishsilR:sardalya"
   },
   "fish_tirsi_left": {
    "file": "assets/fish/fish_tirsi_left.png",
    "rect": [
-    290,
-    374,
+    715,
+    418,
     41,
     20
    ],
@@ -3705,8 +4105,8 @@
   "fish_tirsi_right": {
    "file": "assets/fish/fish_tirsi_right.png",
    "rect": [
-    332,
-    374,
+    757,
+    418,
     41,
     20
    ],
@@ -3721,8 +4121,8 @@
   "fish_tirsi_sil_left": {
    "file": "assets/fish/fish_tirsi_sil_left.png",
    "rect": [
-    374,
-    374,
+    799,
+    418,
     41,
     20
    ],
@@ -3737,8 +4137,8 @@
   "fish_tirsi_sil_left_ui": {
    "file": "assets/fish/fish_tirsi_sil_left_ui.png",
    "rect": [
-    416,
-    374,
+    841,
+    418,
     41,
     20
    ],
@@ -3753,8 +4153,8 @@
   "fish_tirsi_sil_right": {
    "file": "assets/fish/fish_tirsi_sil_right.png",
    "rect": [
-    458,
-    374,
+    883,
+    418,
     41,
     20
    ],
@@ -3769,8 +4169,8 @@
   "fish_barbun_left": {
    "file": "assets/fish/fish_barbun_left.png",
    "rect": [
-    988,
-    327,
+    985,
+    395,
     35,
     20
    ],
@@ -3785,8 +4185,8 @@
   "fish_barbun_right": {
    "file": "assets/fish/fish_barbun_right.png",
    "rect": [
-    500,
-    374,
+    925,
+    418,
     35,
     20
    ],
@@ -3801,8 +4201,8 @@
   "fish_barbun_sil_left": {
    "file": "assets/fish/fish_barbun_sil_left.png",
    "rect": [
-    536,
-    374,
+    961,
+    418,
     35,
     20
    ],
@@ -3817,8 +4217,8 @@
   "fish_barbun_sil_left_ui": {
    "file": "assets/fish/fish_barbun_sil_left_ui.png",
    "rect": [
-    572,
-    374,
+    0,
+    439,
     35,
     20
    ],
@@ -3833,8 +4233,8 @@
   "fish_barbun_sil_right": {
    "file": "assets/fish/fish_barbun_sil_right.png",
    "rect": [
-    608,
-    374,
+    36,
+    439,
     35,
     20
    ],
@@ -3849,8 +4249,8 @@
   "fish_melanur_left": {
    "file": "assets/fish/fish_melanur_left.png",
    "rect": [
-    644,
-    374,
+    72,
+    439,
     35,
     19
    ],
@@ -3865,8 +4265,8 @@
   "fish_melanur_right": {
    "file": "assets/fish/fish_melanur_right.png",
    "rect": [
-    680,
-    374,
+    108,
+    439,
     35,
     19
    ],
@@ -3881,8 +4281,8 @@
   "fish_melanur_sil_left": {
    "file": "assets/fish/fish_melanur_sil_left.png",
    "rect": [
-    716,
-    374,
+    144,
+    439,
     35,
     19
    ],
@@ -3897,8 +4297,8 @@
   "fish_melanur_sil_left_ui": {
    "file": "assets/fish/fish_melanur_sil_left_ui.png",
    "rect": [
-    752,
-    374,
+    180,
+    439,
     35,
     19
    ],
@@ -3913,8 +4313,8 @@
   "fish_melanur_sil_right": {
    "file": "assets/fish/fish_melanur_sil_right.png",
    "rect": [
-    788,
-    374,
+    216,
+    439,
     35,
     19
    ],
@@ -3926,91 +4326,11 @@
    ],
    "key": "fishsilR:melanur"
   },
-  "fish_sarpan_left": {
-   "file": "assets/fish/fish_sarpan_left.png",
-   "rect": [
-    824,
-    374,
-    35,
-    19
-   ],
-   "w": 35,
-   "h": 19,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fish:sarpan"
-  },
-  "fish_sarpan_right": {
-   "file": "assets/fish/fish_sarpan_right.png",
-   "rect": [
-    860,
-    374,
-    35,
-    19
-   ],
-   "w": 35,
-   "h": 19,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishR:sarpan"
-  },
-  "fish_sarpan_sil_left": {
-   "file": "assets/fish/fish_sarpan_sil_left.png",
-   "rect": [
-    896,
-    374,
-    35,
-    19
-   ],
-   "w": 35,
-   "h": 19,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:sarpan"
-  },
-  "fish_sarpan_sil_left_ui": {
-   "file": "assets/fish/fish_sarpan_sil_left_ui.png",
-   "rect": [
-    932,
-    374,
-    35,
-    19
-   ],
-   "w": 35,
-   "h": 19,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:sarpan"
-  },
-  "fish_sarpan_sil_right": {
-   "file": "assets/fish/fish_sarpan_sil_right.png",
-   "rect": [
-    968,
-    374,
-    35,
-    19
-   ],
-   "w": 35,
-   "h": 19,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsilR:sarpan"
-  },
   "fish_hanos_left": {
    "file": "assets/fish/fish_hanos_left.png",
    "rect": [
-    0,
-    395,
+    252,
+    439,
     33,
     19
    ],
@@ -4025,8 +4345,8 @@
   "fish_hanos_right": {
    "file": "assets/fish/fish_hanos_right.png",
    "rect": [
-    34,
-    395,
+    286,
+    439,
     33,
     19
    ],
@@ -4041,8 +4361,8 @@
   "fish_hanos_sil_left": {
    "file": "assets/fish/fish_hanos_sil_left.png",
    "rect": [
-    68,
-    395,
+    320,
+    439,
     33,
     19
    ],
@@ -4057,8 +4377,8 @@
   "fish_hanos_sil_left_ui": {
    "file": "assets/fish/fish_hanos_sil_left_ui.png",
    "rect": [
-    102,
-    395,
+    354,
+    439,
     33,
     19
    ],
@@ -4073,8 +4393,8 @@
   "fish_hanos_sil_right": {
    "file": "assets/fish/fish_hanos_sil_right.png",
    "rect": [
-    136,
-    395,
+    388,
+    439,
     33,
     19
    ],
@@ -4089,8 +4409,8 @@
   "fish_tekir_left": {
    "file": "assets/fish/fish_tekir_left.png",
    "rect": [
-    170,
-    395,
+    422,
+    439,
     33,
     19
    ],
@@ -4105,8 +4425,8 @@
   "fish_tekir_right": {
    "file": "assets/fish/fish_tekir_right.png",
    "rect": [
-    204,
-    395,
+    456,
+    439,
     33,
     19
    ],
@@ -4121,8 +4441,8 @@
   "fish_tekir_sil_left": {
    "file": "assets/fish/fish_tekir_sil_left.png",
    "rect": [
-    238,
-    395,
+    490,
+    439,
     33,
     19
    ],
@@ -4137,8 +4457,8 @@
   "fish_tekir_sil_left_ui": {
    "file": "assets/fish/fish_tekir_sil_left_ui.png",
    "rect": [
-    272,
-    395,
+    524,
+    439,
     33,
     19
    ],
@@ -4153,8 +4473,8 @@
   "fish_tekir_sil_right": {
    "file": "assets/fish/fish_tekir_sil_right.png",
    "rect": [
-    306,
-    395,
+    558,
+    439,
     33,
     19
    ],
@@ -4169,8 +4489,8 @@
   "fish_wahoo_left": {
    "file": "assets/fish/fish_wahoo_left.png",
    "rect": [
-    340,
-    395,
+    592,
+    439,
     65,
     18
    ],
@@ -4185,8 +4505,8 @@
   "fish_wahoo_right": {
    "file": "assets/fish/fish_wahoo_right.png",
    "rect": [
-    406,
-    395,
+    658,
+    439,
     65,
     18
    ],
@@ -4201,8 +4521,8 @@
   "fish_wahoo_sil_left": {
    "file": "assets/fish/fish_wahoo_sil_left.png",
    "rect": [
-    472,
-    395,
+    724,
+    439,
     65,
     18
    ],
@@ -4217,8 +4537,8 @@
   "fish_wahoo_sil_left_ui": {
    "file": "assets/fish/fish_wahoo_sil_left_ui.png",
    "rect": [
-    538,
-    395,
+    790,
+    439,
     65,
     18
    ],
@@ -4233,8 +4553,8 @@
   "fish_wahoo_sil_right": {
    "file": "assets/fish/fish_wahoo_sil_right.png",
    "rect": [
-    604,
-    395,
+    856,
+    439,
     65,
     18
    ],
@@ -4249,8 +4569,8 @@
   "fish_kurt_baligi_left": {
    "file": "assets/fish/fish_kurt_baligi_left.png",
    "rect": [
-    670,
-    395,
+    922,
+    439,
     59,
     18
    ],
@@ -4265,8 +4585,8 @@
   "fish_kurt_baligi_right": {
    "file": "assets/fish/fish_kurt_baligi_right.png",
    "rect": [
-    730,
-    395,
+    0,
+    460,
     59,
     18
    ],
@@ -4281,8 +4601,8 @@
   "fish_kurt_baligi_sil_left": {
    "file": "assets/fish/fish_kurt_baligi_sil_left.png",
    "rect": [
-    790,
-    395,
+    60,
+    460,
     59,
     18
    ],
@@ -4297,8 +4617,8 @@
   "fish_kurt_baligi_sil_left_ui": {
    "file": "assets/fish/fish_kurt_baligi_sil_left_ui.png",
    "rect": [
-    850,
-    395,
+    120,
+    460,
     59,
     18
    ],
@@ -4313,8 +4633,8 @@
   "fish_kurt_baligi_sil_right": {
    "file": "assets/fish/fish_kurt_baligi_sil_right.png",
    "rect": [
-    910,
-    395,
+    180,
+    460,
     59,
     18
    ],
@@ -4326,91 +4646,11 @@
    ],
    "key": "fishsilR:kurt_baligi"
   },
-  "fish_kefal_left": {
-   "file": "assets/fish/fish_kefal_left.png",
-   "rect": [
-    970,
-    395,
-    43,
-    18
-   ],
-   "w": 43,
-   "h": 18,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fish:kefal"
-  },
-  "fish_kefal_right": {
-   "file": "assets/fish/fish_kefal_right.png",
-   "rect": [
-    0,
-    415,
-    43,
-    18
-   ],
-   "w": 43,
-   "h": 18,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishR:kefal"
-  },
-  "fish_kefal_sil_left": {
-   "file": "assets/fish/fish_kefal_sil_left.png",
-   "rect": [
-    44,
-    415,
-    43,
-    18
-   ],
-   "w": 43,
-   "h": 18,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:kefal"
-  },
-  "fish_kefal_sil_left_ui": {
-   "file": "assets/fish/fish_kefal_sil_left_ui.png",
-   "rect": [
-    88,
-    415,
-    43,
-    18
-   ],
-   "w": 43,
-   "h": 18,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:kefal"
-  },
-  "fish_kefal_sil_right": {
-   "file": "assets/fish/fish_kefal_sil_right.png",
-   "rect": [
-    132,
-    415,
-    43,
-    18
-   ],
-   "w": 43,
-   "h": 18,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsilR:kefal"
-  },
   "fish_sari_kuyruklu_fusilier_left": {
    "file": "assets/fish/fish_sari_kuyruklu_fusilier_left.png",
    "rect": [
-    176,
-    415,
+    982,
+    439,
     35,
     18
    ],
@@ -4425,8 +4665,8 @@
   "fish_sari_kuyruklu_fusilier_right": {
    "file": "assets/fish/fish_sari_kuyruklu_fusilier_right.png",
    "rect": [
-    212,
-    415,
+    240,
+    460,
     35,
     18
    ],
@@ -4441,8 +4681,8 @@
   "fish_sari_kuyruklu_fusilier_sil_left": {
    "file": "assets/fish/fish_sari_kuyruklu_fusilier_sil_left.png",
    "rect": [
-    248,
-    415,
+    276,
+    460,
     35,
     18
    ],
@@ -4457,8 +4697,8 @@
   "fish_sari_kuyruklu_fusilier_sil_left_ui": {
    "file": "assets/fish/fish_sari_kuyruklu_fusilier_sil_left_ui.png",
    "rect": [
-    284,
-    415,
+    312,
+    460,
     35,
     18
    ],
@@ -4473,8 +4713,8 @@
   "fish_sari_kuyruklu_fusilier_sil_right": {
    "file": "assets/fish/fish_sari_kuyruklu_fusilier_sil_right.png",
    "rect": [
-    320,
-    415,
+    348,
+    460,
     35,
     18
    ],
@@ -4489,8 +4729,8 @@
   "fish_barrakuda_left": {
    "file": "assets/fish/fish_barrakuda_left.png",
    "rect": [
-    356,
-    415,
+    384,
+    460,
     59,
     17
    ],
@@ -4505,8 +4745,8 @@
   "fish_barrakuda_right": {
    "file": "assets/fish/fish_barrakuda_right.png",
    "rect": [
-    416,
-    415,
+    444,
+    460,
     59,
     17
    ],
@@ -4521,8 +4761,8 @@
   "fish_barrakuda_sil_left": {
    "file": "assets/fish/fish_barrakuda_sil_left.png",
    "rect": [
-    476,
-    415,
+    504,
+    460,
     59,
     17
    ],
@@ -4537,8 +4777,8 @@
   "fish_barrakuda_sil_left_ui": {
    "file": "assets/fish/fish_barrakuda_sil_left_ui.png",
    "rect": [
-    536,
-    415,
+    564,
+    460,
     59,
     17
    ],
@@ -4553,8 +4793,8 @@
   "fish_barrakuda_sil_right": {
    "file": "assets/fish/fish_barrakuda_sil_right.png",
    "rect": [
-    596,
-    415,
+    624,
+    460,
     59,
     17
    ],
@@ -4569,8 +4809,8 @@
   "fish_ringa_left": {
    "file": "assets/fish/fish_ringa_left.png",
    "rect": [
-    656,
-    415,
+    684,
+    460,
     37,
     17
    ],
@@ -4585,8 +4825,8 @@
   "fish_ringa_right": {
    "file": "assets/fish/fish_ringa_right.png",
    "rect": [
-    694,
-    415,
+    722,
+    460,
     37,
     17
    ],
@@ -4601,8 +4841,8 @@
   "fish_ringa_sil_left": {
    "file": "assets/fish/fish_ringa_sil_left.png",
    "rect": [
-    732,
-    415,
+    760,
+    460,
     37,
     17
    ],
@@ -4617,8 +4857,8 @@
   "fish_ringa_sil_left_ui": {
    "file": "assets/fish/fish_ringa_sil_left_ui.png",
    "rect": [
-    770,
-    415,
+    798,
+    460,
     37,
     17
    ],
@@ -4633,8 +4873,8 @@
   "fish_ringa_sil_right": {
    "file": "assets/fish/fish_ringa_sil_right.png",
    "rect": [
-    808,
-    415,
+    836,
+    460,
     37,
     17
    ],
@@ -4646,91 +4886,11 @@
    ],
    "key": "fishsilR:ringa"
   },
-  "fish_istavrit_left": {
-   "file": "assets/fish/fish_istavrit_left.png",
-   "rect": [
-    846,
-    415,
-    35,
-    17
-   ],
-   "w": 35,
-   "h": 17,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fish:istavrit"
-  },
-  "fish_istavrit_right": {
-   "file": "assets/fish/fish_istavrit_right.png",
-   "rect": [
-    882,
-    415,
-    35,
-    17
-   ],
-   "w": 35,
-   "h": 17,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishR:istavrit"
-  },
-  "fish_istavrit_sil_left": {
-   "file": "assets/fish/fish_istavrit_sil_left.png",
-   "rect": [
-    918,
-    415,
-    35,
-    17
-   ],
-   "w": 35,
-   "h": 17,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:istavrit"
-  },
-  "fish_istavrit_sil_left_ui": {
-   "file": "assets/fish/fish_istavrit_sil_left_ui.png",
-   "rect": [
-    954,
-    415,
-    35,
-    17
-   ],
-   "w": 35,
-   "h": 17,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:istavrit"
-  },
-  "fish_istavrit_sil_right": {
-   "file": "assets/fish/fish_istavrit_sil_right.png",
-   "rect": [
-    0,
-    434,
-    35,
-    17
-   ],
-   "w": 35,
-   "h": 17,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsilR:istavrit"
-  },
   "fish_uskumru_left": {
    "file": "assets/fish/fish_uskumru_left.png",
    "rect": [
-    36,
-    434,
+    874,
+    460,
     43,
     16
    ],
@@ -4745,8 +4905,8 @@
   "fish_uskumru_right": {
    "file": "assets/fish/fish_uskumru_right.png",
    "rect": [
-    80,
-    434,
+    918,
+    460,
     43,
     16
    ],
@@ -4761,8 +4921,8 @@
   "fish_uskumru_sil_left": {
    "file": "assets/fish/fish_uskumru_sil_left.png",
    "rect": [
-    124,
-    434,
+    962,
+    460,
     43,
     16
    ],
@@ -4777,8 +4937,8 @@
   "fish_uskumru_sil_left_ui": {
    "file": "assets/fish/fish_uskumru_sil_left_ui.png",
    "rect": [
-    168,
-    434,
+    0,
+    479,
     43,
     16
    ],
@@ -4793,8 +4953,8 @@
   "fish_uskumru_sil_right": {
    "file": "assets/fish/fish_uskumru_sil_right.png",
    "rect": [
-    212,
-    434,
+    44,
+    479,
     43,
     16
    ],
@@ -4809,8 +4969,8 @@
   "fish_kolyoz_left": {
    "file": "assets/fish/fish_kolyoz_left.png",
    "rect": [
-    256,
-    434,
+    88,
+    479,
     41,
     16
    ],
@@ -4825,8 +4985,8 @@
   "fish_kolyoz_right": {
    "file": "assets/fish/fish_kolyoz_right.png",
    "rect": [
-    298,
-    434,
+    130,
+    479,
     41,
     16
    ],
@@ -4841,8 +5001,8 @@
   "fish_kolyoz_sil_left": {
    "file": "assets/fish/fish_kolyoz_sil_left.png",
    "rect": [
-    340,
-    434,
+    172,
+    479,
     41,
     16
    ],
@@ -4857,8 +5017,8 @@
   "fish_kolyoz_sil_left_ui": {
    "file": "assets/fish/fish_kolyoz_sil_left_ui.png",
    "rect": [
-    382,
-    434,
+    214,
+    479,
     41,
     16
    ],
@@ -4873,8 +5033,8 @@
   "fish_kolyoz_sil_right": {
    "file": "assets/fish/fish_kolyoz_sil_right.png",
    "rect": [
-    424,
-    434,
+    256,
+    479,
     41,
     16
    ],
@@ -4889,8 +5049,8 @@
   "fish_mezgit_left": {
    "file": "assets/fish/fish_mezgit_left.png",
    "rect": [
-    466,
-    434,
+    298,
+    479,
     41,
     16
    ],
@@ -4905,8 +5065,8 @@
   "fish_mezgit_right": {
    "file": "assets/fish/fish_mezgit_right.png",
    "rect": [
-    508,
-    434,
+    340,
+    479,
     41,
     16
    ],
@@ -4921,8 +5081,8 @@
   "fish_mezgit_sil_left": {
    "file": "assets/fish/fish_mezgit_sil_left.png",
    "rect": [
-    550,
-    434,
+    382,
+    479,
     41,
     16
    ],
@@ -4937,8 +5097,8 @@
   "fish_mezgit_sil_left_ui": {
    "file": "assets/fish/fish_mezgit_sil_left_ui.png",
    "rect": [
-    592,
-    434,
+    424,
+    479,
     41,
     16
    ],
@@ -4953,8 +5113,8 @@
   "fish_mezgit_sil_right": {
    "file": "assets/fish/fish_mezgit_sil_right.png",
    "rect": [
-    634,
-    434,
+    466,
+    479,
     41,
     16
    ],
@@ -4969,8 +5129,8 @@
   "fish_izmarit_left": {
    "file": "assets/fish/fish_izmarit_left.png",
    "rect": [
-    990,
-    415,
+    508,
+    479,
     33,
     16
    ],
@@ -4985,8 +5145,8 @@
   "fish_izmarit_right": {
    "file": "assets/fish/fish_izmarit_right.png",
    "rect": [
-    676,
-    434,
+    542,
+    479,
     33,
     16
    ],
@@ -5001,8 +5161,8 @@
   "fish_izmarit_sil_left": {
    "file": "assets/fish/fish_izmarit_sil_left.png",
    "rect": [
-    710,
-    434,
+    576,
+    479,
     33,
     16
    ],
@@ -5017,8 +5177,8 @@
   "fish_izmarit_sil_left_ui": {
    "file": "assets/fish/fish_izmarit_sil_left_ui.png",
    "rect": [
-    744,
-    434,
+    610,
+    479,
     33,
     16
    ],
@@ -5033,8 +5193,8 @@
   "fish_izmarit_sil_right": {
    "file": "assets/fish/fish_izmarit_sil_right.png",
    "rect": [
-    778,
-    434,
+    644,
+    479,
     33,
     16
    ],
@@ -5046,91 +5206,11 @@
    ],
    "key": "fishsilR:izmarit"
   },
-  "fish_sardalya_left": {
-   "file": "assets/fish/fish_sardalya_left.png",
-   "rect": [
-    812,
-    434,
-    33,
-    16
-   ],
-   "w": 33,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fish:sardalya"
-  },
-  "fish_sardalya_right": {
-   "file": "assets/fish/fish_sardalya_right.png",
-   "rect": [
-    846,
-    434,
-    33,
-    16
-   ],
-   "w": 33,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishR:sardalya"
-  },
-  "fish_sardalya_sil_left": {
-   "file": "assets/fish/fish_sardalya_sil_left.png",
-   "rect": [
-    880,
-    434,
-    33,
-    16
-   ],
-   "w": 33,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:sardalya"
-  },
-  "fish_sardalya_sil_left_ui": {
-   "file": "assets/fish/fish_sardalya_sil_left_ui.png",
-   "rect": [
-    914,
-    434,
-    33,
-    16
-   ],
-   "w": 33,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:sardalya"
-  },
-  "fish_sardalya_sil_right": {
-   "file": "assets/fish/fish_sardalya_sil_right.png",
-   "rect": [
-    948,
-    434,
-    33,
-    16
-   ],
-   "w": 33,
-   "h": 16,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsilR:sardalya"
-  },
   "fish_kaya_baligi_left": {
    "file": "assets/fish/fish_kaya_baligi_left.png",
    "rect": [
-    994,
-    351,
+    678,
+    479,
     29,
     16
    ],
@@ -5145,8 +5225,8 @@
   "fish_kaya_baligi_right": {
    "file": "assets/fish/fish_kaya_baligi_right.png",
    "rect": [
-    982,
-    434,
+    708,
+    479,
     29,
     16
    ],
@@ -5161,8 +5241,8 @@
   "fish_kaya_baligi_sil_left": {
    "file": "assets/fish/fish_kaya_baligi_sil_left.png",
    "rect": [
-    0,
-    452,
+    738,
+    479,
     29,
     16
    ],
@@ -5177,8 +5257,8 @@
   "fish_kaya_baligi_sil_left_ui": {
    "file": "assets/fish/fish_kaya_baligi_sil_left_ui.png",
    "rect": [
-    30,
-    452,
+    768,
+    479,
     29,
     16
    ],
@@ -5193,8 +5273,8 @@
   "fish_kaya_baligi_sil_right": {
    "file": "assets/fish/fish_kaya_baligi_sil_right.png",
    "rect": [
-    60,
-    452,
+    798,
+    479,
     29,
     16
    ],
@@ -5206,91 +5286,11 @@
    ],
    "key": "fishsilR:kaya_baligi"
   },
-  "fish_zargana_left": {
-   "file": "assets/fish/fish_zargana_left.png",
-   "rect": [
-    90,
-    452,
-    63,
-    15
-   ],
-   "w": 63,
-   "h": 15,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fish:zargana"
-  },
-  "fish_zargana_right": {
-   "file": "assets/fish/fish_zargana_right.png",
-   "rect": [
-    154,
-    452,
-    63,
-    15
-   ],
-   "w": 63,
-   "h": 15,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishR:zargana"
-  },
-  "fish_zargana_sil_left": {
-   "file": "assets/fish/fish_zargana_sil_left.png",
-   "rect": [
-    218,
-    452,
-    63,
-    15
-   ],
-   "w": 63,
-   "h": 15,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:zargana"
-  },
-  "fish_zargana_sil_left_ui": {
-   "file": "assets/fish/fish_zargana_sil_left_ui.png",
-   "rect": [
-    282,
-    452,
-    63,
-    15
-   ],
-   "w": 63,
-   "h": 15,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsil:zargana"
-  },
-  "fish_zargana_sil_right": {
-   "file": "assets/fish/fish_zargana_sil_right.png",
-   "rect": [
-    346,
-    452,
-    63,
-    15
-   ],
-   "w": 63,
-   "h": 15,
-   "pivot": [
-    0,
-    0
-   ],
-   "key": "fishsilR:zargana"
-  },
   "fish_kupes_left": {
    "file": "assets/fish/fish_kupes_left.png",
    "rect": [
-    410,
-    452,
+    828,
+    479,
     31,
     15
    ],
@@ -5305,8 +5305,8 @@
   "fish_kupes_right": {
    "file": "assets/fish/fish_kupes_right.png",
    "rect": [
-    442,
-    452,
+    860,
+    479,
     31,
     15
    ],
@@ -5321,8 +5321,8 @@
   "fish_kupes_sil_left": {
    "file": "assets/fish/fish_kupes_sil_left.png",
    "rect": [
-    474,
-    452,
+    892,
+    479,
     31,
     15
    ],
@@ -5337,8 +5337,8 @@
   "fish_kupes_sil_left_ui": {
    "file": "assets/fish/fish_kupes_sil_left_ui.png",
    "rect": [
-    506,
-    452,
+    924,
+    479,
     31,
     15
    ],
@@ -5353,8 +5353,8 @@
   "fish_kupes_sil_right": {
    "file": "assets/fish/fish_kupes_sil_right.png",
    "rect": [
-    538,
-    452,
+    956,
+    479,
     31,
     15
    ],
@@ -5369,8 +5369,8 @@
   "fish_gumus_baligi_left": {
    "file": "assets/fish/fish_gumus_baligi_left.png",
    "rect": [
-    570,
-    452,
+    988,
+    479,
     29,
     12
    ],
@@ -5385,8 +5385,8 @@
   "fish_gumus_baligi_right": {
    "file": "assets/fish/fish_gumus_baligi_right.png",
    "rect": [
-    600,
-    452,
+    0,
+    496,
     29,
     12
    ],
@@ -5401,8 +5401,8 @@
   "fish_gumus_baligi_sil_left": {
    "file": "assets/fish/fish_gumus_baligi_sil_left.png",
    "rect": [
-    630,
-    452,
+    30,
+    496,
     29,
     12
    ],
@@ -5417,8 +5417,8 @@
   "fish_gumus_baligi_sil_left_ui": {
    "file": "assets/fish/fish_gumus_baligi_sil_left_ui.png",
    "rect": [
-    660,
-    452,
+    60,
+    496,
     29,
     12
    ],
@@ -5433,8 +5433,8 @@
   "fish_gumus_baligi_sil_right": {
    "file": "assets/fish/fish_gumus_baligi_sil_right.png",
    "rect": [
-    690,
-    452,
+    90,
+    496,
     29,
     12
    ],
@@ -5449,8 +5449,8 @@
   "fish_hamsi_left": {
    "file": "assets/fish/fish_hamsi_left.png",
    "rect": [
-    996,
-    121,
+    120,
+    496,
     27,
     12
    ],
@@ -5465,8 +5465,8 @@
   "fish_hamsi_right": {
    "file": "assets/fish/fish_hamsi_right.png",
    "rect": [
-    996,
-    249,
+    148,
+    496,
     27,
     12
    ],
@@ -5481,8 +5481,8 @@
   "fish_hamsi_sil_left": {
    "file": "assets/fish/fish_hamsi_sil_left.png",
    "rect": [
-    720,
-    452,
+    176,
+    496,
     27,
     12
    ],
@@ -5497,8 +5497,8 @@
   "fish_hamsi_sil_left_ui": {
    "file": "assets/fish/fish_hamsi_sil_left_ui.png",
    "rect": [
-    748,
-    452,
+    204,
+    496,
     27,
     12
    ],
@@ -5513,8 +5513,8 @@
   "fish_hamsi_sil_right": {
    "file": "assets/fish/fish_hamsi_sil_right.png",
    "rect": [
-    776,
-    452,
+    232,
+    496,
     27,
     12
    ],
@@ -5529,8 +5529,8 @@
   "fish_kapelin_left": {
    "file": "assets/fish/fish_kapelin_left.png",
    "rect": [
-    804,
-    452,
+    260,
+    496,
     27,
     12
    ],
@@ -5545,8 +5545,8 @@
   "fish_kapelin_right": {
    "file": "assets/fish/fish_kapelin_right.png",
    "rect": [
-    832,
-    452,
+    288,
+    496,
     27,
     12
    ],
@@ -5561,8 +5561,8 @@
   "fish_kapelin_sil_left": {
    "file": "assets/fish/fish_kapelin_sil_left.png",
    "rect": [
-    860,
-    452,
+    316,
+    496,
     27,
     12
    ],
@@ -5577,8 +5577,8 @@
   "fish_kapelin_sil_left_ui": {
    "file": "assets/fish/fish_kapelin_sil_left_ui.png",
    "rect": [
-    888,
-    452,
+    344,
+    496,
     27,
     12
    ],
@@ -5593,8 +5593,8 @@
   "fish_kapelin_sil_right": {
    "file": "assets/fish/fish_kapelin_sil_right.png",
    "rect": [
-    916,
-    452,
+    372,
+    496,
     27,
     12
    ],

@@ -1,916 +1,853 @@
-{
- "event": "winter_fest_2027",
- "generated": "2026-12-14",
- "note": "Tüm görseller prosedürel PLACEHOLDER. Etkileşim alanları ve kimlikler görsel değişince değişmez.",
- "count": 57,
- "assets": [
+[
   {
-   "assetId": "wf27_snowflake",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_snowflake",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_tree_s0",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_tree_s0.draw()",
+    "size": [
+      176,
+      222
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_gate",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_gate",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_tree_s1",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_tree_s1.draw()",
+    "size": [
+      176,
+      222
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_board",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_board",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_tree_s2",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_tree_s2.draw()",
+    "size": [
+      176,
+      222
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_shop",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_shop",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_tree_s3",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_tree_s3.draw()",
+    "size": [
+      176,
+      222
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_tree",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_tree",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_tree_s4",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_tree_s4.draw()",
+    "size": [
+      176,
+      222
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_trophy",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_trophy",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bld_gate",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bld_gate.draw()",
+    "size": [
+      120,
+      152
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_gift",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_gift",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bld_board",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bld_board.draw()",
+    "size": [
+      120,
+      142
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bay",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_bay",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bld_shop",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bld_shop.draw()",
+    "size": [
+      166,
+      174
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_ornament",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_ornament",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bld_tournament",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bld_tournament.draw()",
+    "size": [
+      134,
+      148
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_star",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_star",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bld_office",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bld_office.draw()",
+    "size": [
+      166,
+      174
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_quest",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_quest",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bld_dock",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bld_dock.draw()",
+    "size": [
+      210,
+      150
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_collection",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_collection",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_lamp",
+    "category": "town_decor",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_lamp.draw()",
+    "size": [
+      20,
+      85
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_hub",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_hub",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_snowman_big",
+    "category": "town_decor",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_snowman_big.draw()",
+    "size": [
+      43,
+      56
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_lock",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_lock",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_signpost",
+    "category": "town_decor",
+    "screens": [
+      "town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_signpost.draw()",
+    "size": [
+      44,
+      72
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_rod_candy",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_rod_candy",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_town_far",
+    "category": "background",
+    "screens": [
+      "winter_town"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_town_far.draw()",
+    "size": [
+      800,
+      210
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_scarf",
-   "category": "icon",
-   "screens": [
-    "ui"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "ICON_FN.wf27_scarf",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bay_far",
+    "category": "background",
+    "screens": [
+      "winter_bay"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bay_far.draw()",
+    "size": [
+      760,
+      140
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_wf27_wall_wreath",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.wf27_wall_wreath",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bay_spot0",
+    "category": "fishing_spot",
+    "screens": [
+      "winter_bay"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bay_spot0.draw()",
+    "size": [
+      282,
+      278
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_wf27_snowman",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.wf27_snowman",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bay_spot1",
+    "category": "fishing_spot",
+    "screens": [
+      "winter_bay"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bay_spot1.draw()",
+    "size": [
+      282,
+      278
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_wf27_holiday_lantern",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.wf27_holiday_lantern",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bay_spot2",
+    "category": "fishing_spot",
+    "screens": [
+      "winter_bay"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bay_spot2.draw()",
+    "size": [
+      282,
+      278
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_wf27_winter_rug",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.wf27_winter_rug",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_snowflake",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_snowflake.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_wf27_snow_globe",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.wf27_snow_globe",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_gate",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_gate.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_wf27_ice_lantern_figurine",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.wf27_ice_lantern_figurine",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_board",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_board.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_winter_2027_tournament_trophy",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.winter_2027_tournament_trophy",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_shop",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_shop.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_winter_2027_tree_memento",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.winter_2027_tree_memento",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_tree",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_tree.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "decor_winter_2027_golden_gift_decoration",
-   "category": "decor",
-   "screens": [
-    "home",
-    "shop",
-    "collection"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "DECOR_FN.winter_2027_golden_gift_decoration",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_trophy",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_trophy.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "hat_wf27_santa_hat",
-   "category": "cosmetic_hat",
-   "screens": [
-    "character",
-    "wardrobe",
-    "shop"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "HAT_FN.wf27_santa_hat (+ HAT_PORTRAIT_FN)",
-   "sizePx": [
-    16,
-    6
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_gift",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_gift.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "hat_wf27_reindeer_antlers",
-   "category": "cosmetic_hat",
-   "screens": [
-    "character",
-    "wardrobe",
-    "shop"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "HAT_FN.wf27_reindeer_antlers (+ HAT_PORTRAIT_FN)",
-   "sizePx": [
-    16,
-    6
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_bay",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_bay.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "hat_wf27_snowflake_beanie",
-   "category": "cosmetic_hat",
-   "screens": [
-    "character",
-    "wardrobe",
-    "shop"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "HAT_FN.wf27_snowflake_beanie (+ HAT_PORTRAIT_FN)",
-   "sizePx": [
-    16,
-    6
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_ornament",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_ornament.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "fish_winter_snowflake_fish",
-   "category": "fish",
-   "screens": [
-    "fishing",
-    "catch",
-    "collection",
-    "inventory"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "FISH_ART spec → fishPB(\"winter_snowflake_fish\")",
-   "sizePx": [
-    25,
-    15
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_star",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_star.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "fish_winter_candy_cane_fish",
-   "category": "fish",
-   "screens": [
-    "fishing",
-    "catch",
-    "collection",
-    "inventory"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "FISH_ART spec → fishPB(\"winter_candy_cane_fish\")",
-   "sizePx": [
-    29,
-    14
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_quest",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_quest.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "fish_winter_ice_crystal_fish",
-   "category": "fish",
-   "screens": [
-    "fishing",
-    "catch",
-    "collection",
-    "inventory"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "FISH_ART spec → fishPB(\"winter_ice_crystal_fish\")",
-   "sizePx": [
-    35,
-    22
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_collection",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_collection.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "fish_winter_lantern_fish",
-   "category": "fish",
-   "screens": [
-    "fishing",
-    "catch",
-    "collection",
-    "inventory"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "FISH_ART spec → fishPB(\"winter_lantern_fish\")",
-   "sizePx": [
-    37,
-    22
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_hub",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_hub.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "fish_winter_aurora_fish",
-   "category": "fish",
-   "screens": [
-    "fishing",
-    "catch",
-    "collection",
-    "inventory"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "FISH_ART spec → fishPB(\"winter_aurora_fish\")",
-   "sizePx": [
-    47,
-    26
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_lock",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_lock.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "fish_winter_dragon_fish",
-   "category": "fish",
-   "screens": [
-    "fishing",
-    "catch",
-    "collection",
-    "inventory"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "FISH_ART spec → fishPB(\"winter_dragon_fish\")",
-   "sizePx": [
-    63,
-    25
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_rod_candy",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_rod_candy.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "fish_winter_secret_santa_fish",
-   "category": "fish",
-   "screens": [
-    "fishing",
-    "catch",
-    "collection",
-    "inventory"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "FISH_ART spec → fishPB(\"winter_secret_santa_fish\")",
-   "sizePx": [
-    37,
-    27
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_scarf",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_scarf.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_lost_gift",
-   "category": "gift",
-   "screens": [
-    "fishing",
-    "office"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_lost_gift\"].draw",
-   "sizePx": [
-    18,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_wf27_wall_wreath",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_wf27_wall_wreath.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_tree_s0",
-   "category": "tree",
-   "screens": [
-    "winter_town",
-    "tree_panel"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "TREE_STAGE[0]",
-   "sizePx": [
-    68,
-    104
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_wf27_snowman",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_wf27_snowman.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_tree_s1",
-   "category": "tree",
-   "screens": [
-    "winter_town",
-    "tree_panel"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "TREE_STAGE[1]",
-   "sizePx": [
-    68,
-    104
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_wf27_holiday_lantern",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_wf27_holiday_lantern.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_tree_s2",
-   "category": "tree",
-   "screens": [
-    "winter_town",
-    "tree_panel"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "TREE_STAGE[2]",
-   "sizePx": [
-    68,
-    104
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_wf27_winter_rug",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_wf27_winter_rug.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_tree_s3",
-   "category": "tree",
-   "screens": [
-    "winter_town",
-    "tree_panel"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "TREE_STAGE[3]",
-   "sizePx": [
-    68,
-    104
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_wf27_snow_globe",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_wf27_snow_globe.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_tree_s4",
-   "category": "tree",
-   "screens": [
-    "winter_town",
-    "tree_panel"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "TREE_STAGE[4]",
-   "sizePx": [
-    68,
-    104
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_wf27_ice_lantern_figurine",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_wf27_ice_lantern_figurine.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bld_gate",
-   "category": "town_building",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bld_gate\"].draw",
-   "sizePx": [
-    64,
-    70
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_winter_2027_tournament_trophy",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_winter_2027_tournament_trophy.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bld_board",
-   "category": "town_building",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bld_board\"].draw",
-   "sizePx": [
-    48,
-    60
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_winter_2027_tree_memento",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_winter_2027_tree_memento.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bld_shop",
-   "category": "town_building",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bld_shop\"].draw",
-   "sizePx": [
-    96,
-    90
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "decor_winter_2027_golden_gift_decoration",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.decor_winter_2027_golden_gift_decoration.draw()",
+    "size": [
+      32,
+      32
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bld_tournament",
-   "category": "town_building",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bld_tournament\"].draw",
-   "sizePx": [
-    60,
-    72
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "wf27_lost_gift",
+    "category": "gift",
+    "screens": [
+      "fishing",
+      "office"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.wf27_lost_gift.draw()",
+    "size": [
+      24,
+      22
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bld_office",
-   "category": "town_building",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bld_office\"].draw",
-   "sizePx": [
-    96,
-    90
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "hat_wf27_santa_hat",
+    "category": "cosmetic_hat",
+    "screens": [
+      "character",
+      "wardrobe",
+      "shop"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.hat_wf27_santa_hat.draw()",
+    "size": [
+      16,
+      6
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bld_dock",
-   "category": "town_building",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bld_dock\"].draw",
-   "sizePx": [
-    120,
-    50
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "hat_wf27_reindeer_antlers",
+    "category": "cosmetic_hat",
+    "screens": [
+      "character",
+      "wardrobe",
+      "shop"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.hat_wf27_reindeer_antlers.draw()",
+    "size": [
+      16,
+      6
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_lamp",
-   "category": "town_decor",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_lamp\"].draw",
-   "sizePx": [
-    10,
-    40
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "hat_wf27_snowflake_beanie",
+    "category": "cosmetic_hat",
+    "screens": [
+      "character",
+      "wardrobe",
+      "shop"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.hat_wf27_snowflake_beanie.draw()",
+    "size": [
+      16,
+      6
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_snowman_big",
-   "category": "town_decor",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_snowman_big\"].draw",
-   "sizePx": [
-    24,
-    34
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "fish_winter_snowflake_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.fish_winter_snowflake_fish.draw()",
+    "size": [
+      39,
+      28
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_signpost",
-   "category": "town_decor",
-   "screens": [
-    "town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_signpost\"].draw",
-   "sizePx": [
-    44,
-    60
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "fish_winter_candy_cane_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.fish_winter_candy_cane_fish.draw()",
+    "size": [
+      46,
+      22
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_town_far",
-   "category": "background",
-   "screens": [
-    "winter_town"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_town_far\"].draw",
-   "sizePx": [
-    800,
-    200
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "fish_winter_ice_crystal_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.fish_winter_ice_crystal_fish.draw()",
+    "size": [
+      48,
+      38
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bay_far",
-   "category": "background",
-   "screens": [
-    "winter_bay"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bay_far\"].draw",
-   "sizePx": [
-    640,
-    120
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "fish_winter_lantern_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.fish_winter_lantern_fish.draw()",
+    "size": [
+      45,
+      36
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bay_spot0",
-   "category": "fishing_spot",
-   "screens": [
-    "winter_bay"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bay_spot0\"].draw",
-   "sizePx": [
-    340,
-    100
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "fish_winter_aurora_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.fish_winter_aurora_fish.draw()",
+    "size": [
+      60,
+      33
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bay_spot1",
-   "category": "fishing_spot",
-   "screens": [
-    "winter_bay"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bay_spot1\"].draw",
-   "sizePx": [
-    340,
-    100
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "fish_winter_dragon_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.fish_winter_dragon_fish.draw()",
+    "size": [
+      68,
+      33
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "wf27_bay_spot2",
-   "category": "fishing_spot",
-   "screens": [
-    "winter_bay"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"wf27_bay_spot2\"].draw",
-   "sizePx": [
-    340,
-    100
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "fish_winter_secret_santa_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.fish_winter_secret_santa_fish.draw()",
+    "size": [
+      46,
+      38
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "bc_wf27_holiday_boat",
-   "category": "boat_skin",
-   "screens": [
-    "boatyard",
-    "shop"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"bc_wf27_holiday_boat\"].draw",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "bc_wf27_holiday_boat",
+    "category": "boat_skin",
+    "screens": [
+      "boatyard",
+      "shop"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.bc_wf27_holiday_boat.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   },
   {
-   "assetId": "bc_wf27_aurora_boat_paint",
-   "category": "boat_skin",
-   "screens": [
-    "boatyard",
-    "shop"
-   ],
-   "sourceFile": "src/events/winter_fest_2027.assets.js",
-   "proceduralDrawFunction": "REG[\"bc_wf27_aurora_boat_paint\"].draw",
-   "sizePx": [
-    16,
-    16
-   ],
-   "status": "placeholder",
-   "finalArt": "Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek"
+    "assetId": "bc_wf27_aurora_boat_paint",
+    "category": "boat_skin",
+    "screens": [
+      "boatyard",
+      "shop"
+    ],
+    "source": "src/events/winter_fest_2027.assets.js",
+    "draw": "WF27_ASSETS.REG.bc_wf27_aurora_boat_paint.draw()",
+    "size": [
+      16,
+      16
+    ],
+    "status": "procedural"
   }
- ]
-}
+]

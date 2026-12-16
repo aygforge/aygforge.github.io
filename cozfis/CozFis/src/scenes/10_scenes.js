@@ -192,6 +192,7 @@ Game.scenes.Town = {
     clipW(() => { drawUnderTint(g, pal, 306); drawSurface(g, 'town', pal, 306, cam); });
     // panodaki ilanlar
     const nOrd = Orders.active().length; for (let i = 0; i < nOrd; i++) { const px = 2268 + (i % 3) * 16 - cam, py = TOWN_GROUND - 78 + Math.floor(i / 3) * 18; g.fillStyle = ['#f6eed8', '#f2e2c0', '#fffaf0'][i % 3]; g.fillRect(px, py, 12, 14); g.fillStyle = '#c4473f'; g.fillRect(px + 5, py, 2, 2); g.fillStyle = '#a89878'; g.fillRect(px + 2, py + 5, 8, 1); g.fillRect(px + 2, py + 8, 6, 1); }
+    Quay.spray(g,cam,Game.t);
     Waterfront.embers(g,557-cam,Game.t);
     // baca dumanı
     for (const [chx, chy] of [[164, 130], [557, 171]]) for (let i = 0; i < 5; i++) { const k = ((Game.t * 0.35 + i / 5 + chx) % 1); g.globalAlpha = 0.5 * (1 - k); g.fillStyle = '#e8e8f0'; const r = 2 + k * 5; g.fillRect(Math.round(chx - cam + Math.sin(k * 6 + i) * 4 - r / 2), Math.round(TOWN_GROUND - chy - k * 40), Math.round(r), Math.round(r)); } g.globalAlpha = 1;
@@ -436,6 +437,8 @@ Game.scenes.Home = {
       const id = S.home.decor[k];
       const [x, y] = DECOR_POS[k];
       if (!id) { Waterfront.mount(g,k,x,y); continue; }
+      if(k==='floor' && id==='wf27_winter_rug'){g.drawImage(WF27_ASSETS.rug(),109,282);continue;}
+      if(k==='floor' && id==='winter_2027_golden_gift_decoration'){g.drawImage(iconCanvas('decor_'+id),286,246);continue;}
       if (id === 'ruzgar_cani') {
         g.fillStyle='#65392b'; g.fillRect(x+15,122,2,y-122);
       }

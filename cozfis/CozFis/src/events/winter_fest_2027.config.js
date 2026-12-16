@@ -6,15 +6,15 @@
    Görseller (placeholder): winter_fest_2027.assets.js · Görünen metinler: locale_data.js içindeki "wf27.*" anahtarları (6 dil).
 
    Tarihler Türkiye saatiyle (UTC+03:00, yaz saati yok) yazılır. Günlük sıfırlama da Türkiye saatiyle 00.00'dır.
-   ÜRETİM: enabled:false. Yayın tarihi kesinleşince enabled:true yapılması ve tarihlerin kontrol edilmesi yeterlidir.
+   ÜRETİM VC13: enabled:true; yayın tarihinden itibaren oynanabilir.
    Geliştirme: tarih beklemeden açmak için ?wfdebug=1 adresi, debug APK'daki Ayarlar › Etkinlik (geliştirici) bölümü ya da
    konsoldan WinterFest.debug.enable() — ayrıntı: CozFis_WinterFest2027_Report.md
    ===================================================================== */
 window.WINTER_FEST_2027_CONFIG = {
   eventId: 'winter_fest_2027',
   campaign: 'aygforge_winter_fest_2027',
-  enabled: false,
-  startAt: '2026-12-24T00:00:00+03:00',
+  enabled: true,
+  startAt: '2026-12-16T00:00:00+03:00',
   endAt: '2027-01-08T00:00:00+03:00',          // son etkinlik günü 7 Ocak 2027; 8 Ocak 00.00'da biter
   shopCloseAt: '2027-01-15T00:00:00+03:00',     // mağaza ve alınmamış ödüller bu tarihe kadar açık (alınmamış ödüller sonra da korunur)
   dailyResetUtcOffsetMinutes: 180,              // Türkiye saati 00.00

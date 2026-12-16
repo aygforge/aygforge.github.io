@@ -28,7 +28,7 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', resi
 let lastTs = performance.now(), lastPhase = null;
 function frame(ts) {
   let dt = (ts - lastTs) / 1000; lastTs = ts; if (!(dt > 0)) dt = 0; dt = Math.min(dt, 0.05);
-  const paused = Game.paused || Game.portrait || document.hidden;
+  const paused = Game.paused || Game.portrait || document.hidden || (window.CozFisMonetization && window.CozFisMonetization.busy);
   try {
     if (!paused && Game.scene) { Game.t += dt; Game.scene.update(dt); }
     G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1; G.imageSmoothingEnabled = false; G.fillStyle = '#100c18'; G.fillRect(0, 0, LW, LH);

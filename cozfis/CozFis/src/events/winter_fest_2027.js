@@ -209,7 +209,7 @@ const WinterFest = (() => {
     },
     rewardIcon(r) { if (r.snowflakes) return 'wf27_snowflake'; if (r.cash) return 'coin'; if (r.bait) return 'bait_' + Object.keys(r.bait)[0]; return Cosmetics_icon(r.cosmetic || r.collection); }
   };
-  function Cosmetics_icon(id) { const it = ITEMS[id]; if (!it) return 'wf27_star'; if (it.category === 'decor') return 'decor_' + id; if (it.category === 'boat_skin') return 'bc_' + id; if (it.category === 'rod_skin') return 'wf27_rod_candy'; if (it.category === 'accessory') return 'wf27_scarf'; if (it.category === 'collection') return 'wf27_collection'; return 'wardrobe'; }
+  function Cosmetics_icon(id) { const it = ITEMS[id]; if (!it) return 'wf27_star'; if (it.category === 'decor') return 'decor_' + id; if (it.category === 'boat_skin') return 'bc_' + id; if (it.category === 'rod_skin') return 'wf27_rod_candy'; if (it.category === 'accessory') return 'wf27_scarf'; if (it.category === 'collection') return 'wf27_collection'; return ICONS['wear_'+id]?'wear_'+id:'wardrobe'; }
 
   /* ---------------- Günlük görevler ---------------- */
   const POOL = {}; DQ.pool.forEach(q => POOL[q.id] = q);

@@ -1,16 +1,23 @@
-#!/usr/bin/env node
-/* tools/events/wf27-manifest.js — WF27_ASSETS kayıt defterinden placeholder varlık manifestini üretir
-   → assets/events/winter_fest_2027/asset_manifest.json  (Astra 6.3 nihai görselleri için iş listesi) */
 'use strict';
-const path = require('path'), fs = require('fs'); const { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '../..');
-(async () => {
-  const server = require('../serve-lib.js').start(ROOT, 0); const port = await server.ready; const b = await chromium.launch(); const p = await b.newPage();
-  await p.goto(`http://localhost:${port}/index.html`); await p.waitForFunction(() => typeof WF27_ASSETS !== 'undefined' && typeof Game !== 'undefined' && Game.scene);
-  const list = await p.evaluate(() => Object.values(WF27_ASSETS.REG).map(a => { let size = a.size; try { const c = a.draw(); const cv = c.canvas ? c : null; if (c && c.w) size = [c.w, c.h]; } catch (e) { }
-    const fn = a.category === 'fish' ? 'FISH_ART spec → fishPB("' + a.id.replace(/^fish_/, '') + '")' : a.category === 'icon' ? 'ICON_FN.' + a.id : a.category === 'decor' ? 'DECOR_FN.' + a.id.replace(/^decor_/, '') : a.category === 'tree' ? 'TREE_STAGE[' + a.id.slice(-1) + ']' : a.category === 'cosmetic_hat' ? 'HAT_FN.' + a.id.replace(/^hat_/, '') + ' (+ HAT_PORTRAIT_FN)' : 'REG["' + a.id + '"].draw';
-    return { assetId: a.id, category: a.category, screens: a.screens, sourceFile: 'src/events/winter_fest_2027.assets.js', proceduralDrawFunction: fn, sizePx: size, status: a.status, finalArt: 'Astra 6.3 (bekleniyor) — aynı assetId ile değiştirilecek' }; }));
-  const out = { event: 'winter_fest_2027', generated: new Date().toISOString().slice(0, 10), note: 'Tüm görseller prosedürel PLACEHOLDER. Etkileşim alanları ve kimlikler görsel değişince değişmez.', count: list.length, assets: list };
-  const f = path.join(ROOT, 'assets/events/winter_fest_2027/asset_manifest.json'); fs.writeFileSync(f, JSON.stringify(out, null, 1)); console.log('manifest:', list.length, 'varlık →', path.relative(ROOT, f));
-  await b.close(); server.close && server.close(); process.exit(0);
-})();
+// node tools/build/build.js && node tools/events/wf27-manifest.js
+const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../..');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  const page=await browser.newPage({offline:true});
+  await page.goto(pathToFileURL(path.join(root,'dist/CozFis_Standalone.html')).href);
+  await page.waitForFunction(()=>typeof Game!=='undefined' && Game.scene);
+  const manifest=await page.evaluate(()=>Object.values(WF27_ASSETS.REG).map(r=>{
+    const pb=r.draw(),other=r.draw();
+    if(!pb.d.some(n=>n>>>24)||!pb.d.every((n,i)=>other.d[i]===n))throw Error(r.id);
+    return {assetId:r.id,category:r.category,screens:r.screens,source:'src/events/winter_fest_2027.assets.js',
+      draw:'WF27_ASSETS.REG.'+r.id+'.draw()',size:[pb.w,pb.h],status:r.status};
+  }));
+  const dir=path.join(root,'assets/events/winter_fest_2027');
+  fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,'asset_manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+  console.log(manifest.length);
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

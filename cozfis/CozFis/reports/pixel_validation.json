@@ -7,54 +7,22 @@
   "fr",
   "pt-BR"
  ],
- "ms": 53784,
+ "ms": 40681,
  "A_vs_B": {
   "cache": {
    "compared": 9071,
-   "identical": 5751,
-   "different": 3320,
+   "identical": 9071,
+   "different": 0,
    "missingInB": 0,
-   "examples": [
-    "tr|fish:sardalya",
-    "tr|fishR:sardalya",
-    "tr|fishsilR:sardalya",
-    "tr|fish:istavrit",
-    "tr|fishR:istavrit",
-    "tr|fishsilR:istavrit",
-    "tr|fish:kefal",
-    "tr|fishR:kefal",
-    "tr|fishsilR:kefal",
-    "tr|fish:zargana",
-    "tr|fishR:zargana",
-    "tr|fishsilR:zargana",
-    "tr|fish:lufer",
-    "tr|fishR:lufer",
-    "tr|fishsilR:lufer"
-   ],
+   "examples": [],
    "missing": []
   },
   "urls": {
    "compared": 2982,
-   "identical": 2742,
-   "different": 234,
+   "identical": 2976,
+   "different": 0,
    "missingInB": 6,
-   "examples": [
-    "tr|fish:sardalya@2",
-    "tr|fish:istavrit@2",
-    "tr|fish:kefal@2",
-    "tr|fish:zargana@2",
-    "tr|fish:lufer@2",
-    "tr|fish:yelken_baligi@2",
-    "tr|fish:sarpan@2",
-    "tr|fish:iskorpit@2",
-    "tr|fishsil:sardalya@2",
-    "tr|fishsil:istavrit@2",
-    "tr|fishsil:kefal@2",
-    "tr|fishsil:zargana@2",
-    "tr|fishsil:lufer@2",
-    "tr|fishsil:yelken_baligi@2",
-    "tr|fishsil:sarpan@2"
-   ],
+   "examples": [],
    "missing": [
     "tr|icon:star@1",
     "en|icon:star@1",
@@ -66,25 +34,25 @@
   },
   "frames": {
    "compared": 258,
-   "identical": 24,
-   "different": 234,
+   "identical": 240,
+   "different": 18,
    "missingInB": 0,
    "examples": [
-    "tr|MainMenu@0.5",
-    "tr|MainMenu@1.7",
-    "tr|MainMenu@3.3",
-    "tr|CharacterCreator@0.5",
-    "tr|CharacterCreator@1.7",
-    "tr|CharacterCreator@3.3",
-    "tr|Town@0.5",
-    "tr|Town@1.7",
-    "tr|Town@3.3",
     "tr|PierFishing@0.5",
     "tr|PierFishing@1.7",
     "tr|PierFishing@3.3",
-    "tr|BoatFishing:sakin_liman@0.5",
-    "tr|BoatFishing:sakin_liman@1.7",
-    "tr|BoatFishing:sakin_liman@3.3"
+    "en|PierFishing@0.5",
+    "en|PierFishing@1.7",
+    "en|PierFishing@3.3",
+    "es|PierFishing@0.5",
+    "es|PierFishing@1.7",
+    "es|PierFishing@3.3",
+    "de|PierFishing@0.5",
+    "de|PierFishing@1.7",
+    "de|PierFishing@3.3",
+    "fr|PierFishing@0.5",
+    "fr|PierFishing@1.7",
+    "fr|PierFishing@3.3"
    ],
    "missing": []
   }
@@ -92,50 +60,18 @@
  "A_vs_C": {
   "cache": {
    "compared": 9071,
-   "identical": 5751,
-   "different": 3320,
+   "identical": 9071,
+   "different": 0,
    "missingInB": 0,
-   "examples": [
-    "tr|fish:sardalya",
-    "tr|fishR:sardalya",
-    "tr|fishsilR:sardalya",
-    "tr|fish:istavrit",
-    "tr|fishR:istavrit",
-    "tr|fishsilR:istavrit",
-    "tr|fish:kefal",
-    "tr|fishR:kefal",
-    "tr|fishsilR:kefal",
-    "tr|fish:zargana",
-    "tr|fishR:zargana",
-    "tr|fishsilR:zargana",
-    "tr|fish:lufer",
-    "tr|fishR:lufer",
-    "tr|fishsilR:lufer"
-   ],
+   "examples": [],
    "missing": []
   },
   "urls": {
    "compared": 2982,
-   "identical": 2742,
-   "different": 234,
+   "identical": 2976,
+   "different": 0,
    "missingInB": 6,
-   "examples": [
-    "tr|fish:sardalya@2",
-    "tr|fish:istavrit@2",
-    "tr|fish:kefal@2",
-    "tr|fish:zargana@2",
-    "tr|fish:lufer@2",
-    "tr|fish:yelken_baligi@2",
-    "tr|fish:sarpan@2",
-    "tr|fish:iskorpit@2",
-    "tr|fishsil:sardalya@2",
-    "tr|fishsil:istavrit@2",
-    "tr|fishsil:kefal@2",
-    "tr|fishsil:zargana@2",
-    "tr|fishsil:lufer@2",
-    "tr|fishsil:yelken_baligi@2",
-    "tr|fishsil:sarpan@2"
-   ],
+   "examples": [],
    "missing": [
     "tr|icon:star@1",
     "en|icon:star@1",
@@ -147,49 +83,49 @@
   },
   "frames": {
    "compared": 258,
-   "identical": 24,
-   "different": 234,
+   "identical": 240,
+   "different": 18,
    "missingInB": 0,
    "examples": [
-    "tr|MainMenu@0.5",
-    "tr|MainMenu@1.7",
-    "tr|MainMenu@3.3",
-    "tr|CharacterCreator@0.5",
-    "tr|CharacterCreator@1.7",
-    "tr|CharacterCreator@3.3",
-    "tr|Town@0.5",
-    "tr|Town@1.7",
-    "tr|Town@3.3",
     "tr|PierFishing@0.5",
     "tr|PierFishing@1.7",
     "tr|PierFishing@3.3",
-    "tr|BoatFishing:sakin_liman@0.5",
-    "tr|BoatFishing:sakin_liman@1.7",
-    "tr|BoatFishing:sakin_liman@3.3"
+    "en|PierFishing@0.5",
+    "en|PierFishing@1.7",
+    "en|PierFishing@3.3",
+    "es|PierFishing@0.5",
+    "es|PierFishing@1.7",
+    "es|PierFishing@3.3",
+    "de|PierFishing@0.5",
+    "de|PierFishing@1.7",
+    "de|PierFishing@3.3",
+    "fr|PierFishing@0.5",
+    "fr|PierFishing@1.7",
+    "fr|PierFishing@3.3"
    ],
    "missing": []
   }
  },
  "B_vs_C": {
   "cache": {
-   "compared": 9625,
-   "identical": 9625,
+   "compared": 9071,
+   "identical": 9071,
    "different": 0,
    "missingInB": 0,
    "examples": [],
    "missing": []
   },
   "urls": {
-   "compared": 3162,
-   "identical": 3162,
+   "compared": 2976,
+   "identical": 2976,
    "different": 0,
    "missingInB": 0,
    "examples": [],
    "missing": []
   },
   "frames": {
-   "compared": 294,
-   "identical": 294,
+   "compared": 258,
+   "identical": 258,
    "different": 0,
    "missingInB": 0,
    "examples": [],
@@ -200,12 +136,12 @@
  "B_assetStats": {
   "enabled": true,
   "stats": {
-   "hits": 6227,
+   "hits": 6212,
    "fallbacks": 0,
    "fallbackKeys": [],
    "pbHits": 384,
-   "loadMs": 64,
-   "bytes": 3576896,
+   "loadMs": 55,
+   "bytes": 3938828,
    "pages": 42,
    "errors": []
   },
@@ -225,8 +161,8 @@
   "pt-BR|EndDay ERR Cannot read properties of undefined (reading 'endCash')"
  ],
  "driverMs": {
-  "A": 18423,
-  "B": 11453,
-  "C": 22318
+  "A": 14608,
+  "B": 8727,
+  "C": 15877
  }
 }

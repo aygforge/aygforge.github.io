@@ -15,6 +15,6 @@ step "titreşim + konum etiketi"     node tests/haptics.js
 step "arka plan dönüşü + yürüme bırakma" node tests/resume-hold.js
 step "pencere ✕ + ekran klavyesi" node tests/kb-modal.js
 step "Devam et (kayıttan açılış)" node tests/continue-save.js
-step "Winter Fest 2027"         node tests/winter-fest.js
+step "VC13 event + monetization logic" node tests/production-vc13-unit.js
 step "performans"                node tests/perf.js --runs 3
 exit $rc

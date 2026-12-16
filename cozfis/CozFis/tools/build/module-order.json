@@ -1,4 +1,6 @@
 [
+ "src/data/game_data.js",
+ "src/localization/locale_data.js",
  "src/localization/00_i18n.js",
  "src/core/01_core.js",
  "src/rendering/02_art_base.js",
@@ -10,6 +12,10 @@
  "src/rendering/06_v2_art.js",
  "src/rendering/06_v3_art.js",
  "src/rendering/06_v4_art.js",
+ "src/rendering/06_harbour.js",
+ "src/rendering/06_waterfront.js",
+ "src/rendering/06_quay.js",
+ "src/rendering/06_islets.js",
  "src/rendering/asset_hooks.js",
  "src/systems/07_systems.js",
  "src/systems/07_town_festivals.js",
@@ -29,5 +35,13 @@
  "src/ui/11_ui_v4.js",
  "src/core/12_main.js",
  "src/core/12_v4_tests.js",
+ "src/core/13_v5_polish.js",
+ "src/events/seasonal_event_manager.js",
+ "src/events/winter_fest_2027.config.js",
+ "src/events/winter_fest_2027.assets.js",
+ "src/events/winter_fest_2027.js",
+ "src/events/winter_fest_2027.scenes.js",
+ "src/events/winter_fest_2027.ui.js",
+ "src/platform/android.js",
  "src/core/start.js"
 ]

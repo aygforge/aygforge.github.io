@@ -35,7 +35,14 @@ ic('check', p => { p.line(2, 8, 6, 12, '#3f9a4a'); p.line(3, 8, 6, 11, '#3f9a4a'
 ic('cross', p => { p.line(3, 3, 12, 12, '#c4473f'); p.line(4, 3, 13, 12, '#c4473f'); p.line(12, 3, 3, 12, '#c4473f'); p.line(13, 3, 4, 12, '#c4473f'); });
 ic('sleep', p => { p.ellipse(7, 9, 6, 6, '#f2d468'); p.ellipse(10, 7, 5, 5.5, null); p.ellipse(10, 7, 5, 5.5, '#1a1426'); drawText(p, 'Z', 11, 2, '#e8e8ff'); }, 16, 16);
 ICONS.sleep.fn = p => { p.ellipse(7, 9, 6, 6, '#f2d468'); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const dx = x - 10, dy = y - 6; if (dx * dx + dy * dy < 22) p.d[y * 16 + x] = 0; } drawText(p, 'Z', 11, 2, '#c8d8ff'); };
-ic('wardrobe', p => { p.rect(2, 1, 12, 14, '#9a6a36'); p.rect(3, 2, 5, 12, '#b07a40'); p.rect(8, 2, 5, 12, '#b07a40'); p.set(7, 8, '#e8c050'); p.set(9, 8, '#e8c050'); p.rect(2, 15, 2, 1, '#5a3a1a'); p.rect(12, 15, 2, 1, '#5a3a1a'); });
+ic('wardrobe', p => {
+  p.rect(2,3,12,11,'#623a2b');p.rect(1,2,14,2,'#a05934');p.rect(2,2,12,1,'#ffca78');
+  for(const x of [3,9]){
+    p.rect(x,4,4,9,'#cb8147');p.rect(x+1,5,2,7,'#91482f');p.rect(x+1,5,2,1,'#713325');
+    p.rect(x,14,2,1,'#743922');p.rect(x===3?6:9,8,1,2,'#ffe585');
+  }
+  p.rect(6,1,4,2,'#ac6736');p.rect(7,1,2,2,'#ffe69e');
+});
 ic('decor', p => { p.rect(5, 9, 6, 6, '#c8643a'); p.rect(4, 8, 8, 2, '#a84a2a'); p.ellipse(6, 5, 3, 3, '#5fa84a'); p.ellipse(10, 4, 3, 3, '#4a8a3a'); p.set(6, 4, '#e86a8a'); p.set(10, 3, '#f2d030'); p.rect(8, 6, 1, 3, '#3a6a2a'); });
 ic('fullscreen', p => { const c = '#f2ead8'; p.rect(1, 1, 5, 2, c); p.rect(1, 1, 2, 5, c); p.rect(10, 1, 5, 2, c); p.rect(13, 1, 2, 5, c); p.rect(1, 13, 5, 2, c); p.rect(1, 10, 2, 5, c); p.rect(10, 13, 5, 2, c); p.rect(13, 10, 2, 5, c); });
 ic('sound', p => { p.rect(2, 6, 3, 4, '#f2ead8'); p.poly([[5, 6], [9, 2], [9, 14], [5, 10]], '#f2ead8'); p.line(11, 5, 12, 8, '#f2ead8'); p.line(12, 8, 11, 11, '#f2ead8'); p.line(13, 3, 15, 8, '#f2ead8'); p.line(15, 8, 13, 13, '#f2ead8'); });
@@ -142,14 +149,22 @@ const CUP_COL = { 1: ['#f2c230', '#fff0a0', '#c8922a'], 2: ['#c8d0d8', '#ffffff'
 [1, 2, 3].forEach(k => ic('cup_' + k, p => { const [a, b, c] = CUP_COL[k]; p.poly([[3, 2], [13, 2], [12, 7], [9, 9], [7, 9], [4, 7]], a); p.rect(5, 3, 2, 4, b); p.rect(1, 3, 2, 3, c); p.rect(13, 3, 2, 3, c); p.rect(7, 9, 2, 3, c); p.rect(5, 12, 6, 1, c); p.rect(4, 13, 8, 2, '#5a3a1e'); drawText(p, String(k), 7, 4, dark(a, .5)); }));
 /* yeni dükkânlar */
 ic('bakery', p => { p.ellipse(8, 9, 6.5, 4.5, '#d8a050'); p.ellipse(8, 9, 2.6, 1.8, null); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const dx = (x - 8) / 2.4, dy = (y - 9) / 1.6; if (dx * dx + dy * dy < 1) p.d[y * 16 + x] = 0; } for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; p.set(8 + Math.round(Math.cos(a) * 5), 9 + Math.round(Math.sin(a) * 3.4), '#f6eed8'); } });
-ic('boutique', p => { p.rect(7, 1, 2, 2, '#8a94a0'); p.line(8, 3, 2, 8, '#8a94a0'); p.line(8, 3, 14, 8, '#8a94a0'); p.rect(2, 8, 12, 1, '#8a94a0'); p.poly([[4, 9], [12, 9], [13, 15], [3, 15]], '#c85a9a'); p.rect(4, 10, 8, 1, '#e88aba'); });
+ic('boutique', p => {
+  p.rect(7,1,2,3,'#9a583e');p.rect(5,3,6,4,'#a7444b');p.rect(4,3,3,2,'#ef9976');p.rect(9,3,3,2,'#ef9976');
+  p.poly([[6,7],[10,7],[14,14],[2,14]],'#b93c48');p.poly([[6,8],[9,8],[9,14],[3,14]],'#ea6c57');
+  p.rect(5,7,6,1,'#176e71');p.rect(8,7,2,2,'#ffdc83');p.rect(3,13,10,1,'#ffddb0');p.rect(7,3,2,2,'#fff1cd');
+});
 ic('homegoods', p => { p.rect(3, 7, 10, 2, '#a8743e'); p.rect(3, 9, 2, 6, '#7a5228'); p.rect(11, 9, 2, 6, '#7a5228'); p.rect(3, 2, 2, 6, '#7a5228'); p.rect(3, 2, 7, 2, '#a8743e'); });
-ic('square', p => { p.line(1, 3, 15, 3, '#5a3a1e'); ['#e8483a', '#f2c230', '#4f86c6', '#5fc46a', '#c87af0'].forEach((c, i) => p.poly([[2 + i * 3, 3], [4 + i * 3, 3], [3 + i * 3, 6]], c)); p.rect(4, 9, 8, 6, '#c8b89a'); p.rect(5, 8, 6, 1, '#a89878'); p.rect(7, 6, 2, 3, '#7ab0d8'); p.set(8, 5, '#c8e8ff'); });
+ic('square', p => {
+  p.rect(4,6,8,9,'#915136');p.rect(5,6,6,8,'#d99550');p.rect(7,1,2,4,'#e18c45');
+  p.poly([[2,6],[8,1],[14,6]],'#235466');p.line(5,5,8,2,'#568884');p.rect(2,6,12,1,'#542f2d');
+  p.ellipse(8,10,3.5,3.5,'#663739');p.ellipse(8,10,3,3,'#fff0bf');p.rect(8,8,1,3,'#433033');p.set(9,10,'#433033');p.rect(3,14,10,1,'#60382d');
+});
 ic('teahouse', p => { p.poly([[5, 5], [11, 5], [10, 13], [6, 13]], '#f4f0e4'); p.poly([[6, 7], [10, 7], [9.6, 12], [6.4, 12]], '#c8402a'); p.rect(4, 13, 8, 2, '#c8922a'); p.rect(6, 4, 4, 1, '#e8e0d0'); p.set(7, 2, '#d8d8e0'); p.set(9, 1, '#d8d8e0'); p.set(8, 3, '#d8d8e0'); });
 ic('snack_simit', p => { ICONS.bakery.fn(p); });
 ic('snack_pogaca', p => { p.ellipse(8, 9, 6, 4.5, '#e8b860', (x, y) => y < 7 ? '#f6d890' : '#e8b860'); p.set(6, 7, '#5a3a1e'); p.set(9, 6, '#5a3a1e'); p.set(11, 8, '#5a3a1e'); });
 ic('snack_borek', p => { p.poly([[2, 12], [8, 3], [14, 12]], '#e8b860'); p.line(5, 9, 11, 9, '#c8902a'); p.line(6, 7, 10, 7, '#c8902a'); p.rect(4, 10, 8, 1, '#4a8a3a'); });
-ic('festival', p => { ICONS.square.fn(p); });
+ic('festival', p => { p.line(1, 3, 15, 3, '#5a3a1e'); ['#e8483a', '#f2c230', '#4f86c6', '#5fc46a', '#c87af0'].forEach((c, i) => p.poly([[2 + i * 3, 3], [4 + i * 3, 3], [3 + i * 3, 6]], c)); p.rect(4, 9, 8, 6, '#c8b89a'); p.rect(5, 8, 6, 1, '#a89878'); p.rect(7, 6, 2, 3, '#7ab0d8'); p.set(8, 5, '#c8e8ff'); });
 ic('tilt', p => { p.line(2, 14, 13, 2, '#a8743e'); p.poly([[10, 1], [15, 1], [15, 6]], '#f2c230'); });
 /* ---------- UI kenarlık (9-dilim) görselleri ---------- */
 function frameSkin(kind) {
@@ -204,6 +219,14 @@ function boatParts(id, cfg) {
       if ((y - minY) % 4 === 3 && t > 0.15 && t < 0.78) c = mix(c, HD, 0.5);
       if (t > 0.86) c = cfg.hull >= 1 ? '#8a2e2a' : '#a8463a';
       if (dith(x, y, (t - 0.7) / 0.1) && t > 0.7 && t < 0.8) c = HD;
+      if(cfg.color==='wf27_holiday_boat'){
+        if(t>.48&&t<.64)c='#1b5551';
+        if(t>.38&&t<=.48)c=x%10===2?'#fff8da':'#ffc35a';
+      }else if(cfg.color==='wf27_aurora_boat_paint'){
+        const a=t-.44-Math.sin(x*.16)*.106;
+        if(Math.abs(a)<.08)c=a<0?'#8f92e6':'#87f5ce';
+        if(x%13===4&&t>.19&&t<.28)c='#fff7d7';
+      }
       return c;
     });
     return { minY, maxY };

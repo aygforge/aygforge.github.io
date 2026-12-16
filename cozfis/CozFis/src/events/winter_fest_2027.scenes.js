@@ -92,13 +92,27 @@
     T.interact = function (d) { d = d || this.near; if (d && d.id === GATE.id) { Sound.sfx('door'); if (W.earning()) go('WinterTown', {}); else UI.toastNow(_t('wf27.closed'), 'warn'); return; } return _ti(d); }; }
   /* tabela: kasaba ana katmanından sonra, NPC'lerden önce çizilir (Waterfront.embers kasaba çiziminde tam o sırada çağrılır) */
   { const _emb = Waterfront.embers;
-    Waterfront.embers = function (g, x, t) { const r = _emb.apply(this, arguments); if (Game.sceneName === 'Town' && TOWN_DOORS.includes(GATE)) { const cam = 557 - x; const sx = GATE.x - cam - 22; if (sx > -50 && sx < LW + 10) g.drawImage(A.get('wf27_signpost'), Math.round(sx), TOWN_GROUND - 58); } return r; }; }
+    Waterfront.embers = function (g, x, t) { const r = _emb.apply(this, arguments); if (Game.sceneName === 'Town' && TOWN_DOORS.includes(GATE)) { const cam = 557 - x; const sx = GATE.x - cam - 22; if (sx > -50 && sx < LW + 10) g.drawImage(A.get('wf27_signpost'), Math.round(sx), TOWN_GROUND - 72); } return r; }; }
 
   /* ================= Yılbaşı Kasabası ================= */
   const PTS = ET.points;
-  const BLD = { winter_return_gate: ['wf27_bld_gate', 64, 70], winter_quest_board: ['wf27_bld_board', 48, 60], winter_shop_2027: ['wf27_bld_shop', 96, 90], winter_tournament_board: ['wf27_bld_tournament', 60, 72], winter_lost_gift_office: ['wf27_bld_office', 96, 90], winter_snowflake_bay: ['wf27_bld_dock', 120, 50] };
-  const ptName = pt => _t('wf27.pt.' + pt.id);
-  const labelH = q => q.id === 'winter_square' ? 112 : (BLD[q.id] ? BLD[q.id][2] - (q.id === 'winter_snowflake_bay' ? 18 : 2) : 60) + 10;
+  const BLD={winter_return_gate:'gate',winter_quest_board:'board',winter_shop_2027:'shop',
+    winter_tournament_board:'tournament',winter_lost_gift_office:'office',winter_snowflake_bay:'dock'};
+  const signs={
+    gate:[44,108,'#753345'],board:[33,112,'#235750'],shop:[41,153,'#753345'],
+    tournament:[33,130,'#253955'],office:[41,156,'#225552'],dock:[22,134,'#20465b']
+  };
+  function plaque(g,id,kind,x,top){
+    const [dy,w,c]=signs[kind];
+    const plate=Atlas.get('wf27:board:'+id+':'+I18N.lang,()=>{
+      const p=new PB(w,22),str=_t('wf27.pt.'+id),sc=textWidth(str,2)<=w-12?2:1;
+      Waterfront.box(p,0,0,w,21,c,'#272238',2);
+      p.rect(3,2,w-6,1,light(c,.43));p.rect(3,18,w-6,1,dark(c,.34));
+      for(const u of [3,w-5])p.rect(u,9,2,2,'#ffc667');
+      drawText(p,str,Math.round((w-textWidth(str,sc))/2),sc===2?5:8,'#fff3ce',sc);return p;
+    });
+    g.drawImage(plate,Math.round(x-w/2),top+dy);
+  }
   Game.scenes.WinterTown = {
     p: null, cam: 0, target: null, onArrive: null, near: null, move: 0, W: ET.width, G: ET.ground, PTS,
     enter(prm) {
@@ -122,23 +136,37 @@
     interact(pt) { pt = pt || this.near; if (!pt) return; Sound.sfx('door'); WF27UI.action(pt.action); },
     tap(x, y) { const wx = x + this.cam; const pt = this.nearPt(wx); if (pt) this.walkTo(pt.x, () => this.interact(pt)); else this.walkTo(wx); },
     render(g, dt) {
-      const cam = this.cam, G = this.G, t = Game.t;
+      // V5 yanlardan taşmadan ekranı kaplarken alttaki eylem alanını boş bırak.
+      const frame=V5.view,cam=this.cam,G=Math.min(this.G,Math.floor(frame.y1-54)),t=Game.t;
       A.nightSky(g, LW, LH, t); A.aurora(g, LW, 40, t);
-      g.drawImage(A.get('wf27_town_far'), -Math.round(cam * 0.2), G - 200 + 10);
-      g.fillStyle = '#dde9f6'; g.fillRect(0, G, LW, LH - G); g.fillStyle = '#c4d6ea'; g.fillRect(0, G, LW, 3); g.fillStyle = '#b8cce2'; for (let x = -cam % 24; x < LW; x += 24) g.fillRect(x, G + 14 + ((x + cam) % 48 ? 0 : 6), 10, 2);
-      /* binalar (etkileşim noktalarının x değerine hizalı) */
-      for (const q of PTS) { const b = BLD[q.id]; if (!b) continue; const sx = Math.round(q.x - b[1] / 2 - cam); if (sx < -b[1] || sx > LW) continue; g.drawImage(A.get(b[0]), sx, G - b[2] + (q.id === 'winter_snowflake_bay' ? 18 : 2)); }
-      /* meydan: Büyük Yılbaşı Ağacı — aşama görseli ağaç puanına göre */
-      { const sq = PTS.find(q => q.id === 'winter_square'); const sx = Math.round(sq.x - 34 - cam); g.drawImage(A.get('wf27_tree_s' + W.Tree.stage()), sx, G - 102);
-        const s = W.st(); if (s.tree.celebrate) { for (let i = 0; i < 14; i++) { const a = t * 2 + i; g.fillStyle = ['#f2c230', '#c8323a', '#9fd8f2', '#5ef0b8'][i % 4]; g.fillRect(Math.round(sx + 34 + Math.cos(a) * (20 + i * 3)), Math.round(G - 60 + Math.sin(a * 1.3) * 30 - i), 2, 2); } } }
-      for (const lx of [160, 340, 540, 740, 940, 1140]) { const sx = lx - cam; if (sx > -10 && sx < LW) g.drawImage(A.get('wf27_lamp'), Math.round(sx), G - 38); }
-      { const sx = 1180 - cam; if (sx > -30 && sx < LW) g.drawImage(A.get('wf27_snowman_big'), Math.round(sx), G - 32); }
-      /* tabela yazıları (placeholder) */
-      for (const q of PTS) { const sx = q.x - cam; if (sx < -60 || sx > LW + 60) continue; const nm = ptName(q); const tw = textWidth(nm); drawText(g, nm, Math.round(sx - tw / 2), G - labelH(q), '#fff6e0', 1, '#1a1426'); }
+      g.drawImage(A.get('wf27_town_far'),-Math.round(cam*.2),G-210);
+      A.street(g,cam,G);
+      for(const pt of PTS){
+        const x=pt.x-cam;
+        if(x < -120 || x > LW+120)continue;
+        const kind=BLD[pt.id],tree=pt.id==='winter_square';
+        const spr=A.get(tree?'wf27_tree_s'+W.Tree.stage():'wf27_bld_'+kind);
+        const h=tree?Math.min(spr.height,Math.floor(G-frame.y0-32)):spr.height;
+        const w=tree?Math.round(h*spr.width/spr.height/2)*2:spr.width;
+        const y=G-h+(kind==='dock'?26:2);
+        g.drawImage(spr,x-w/2,y,w,h);
+        if(!tree)plaque(g,pt.id,kind,x-(kind==='dock'?32:0),y);
+        else {
+          if(W.Tree.stage()===4){
+            g.globalAlpha=.18+.12*Math.sin(t*2);g.fillStyle='#fffbc9';
+            const sy=y+Math.round(17*h/spr.height);g.fillRect(x-1,sy-14,2,30);g.fillRect(x-15,sy,30,2);g.globalAlpha=1;
+          }
+          if(W.st().tree.celebrate)for(let i=0;i<14;i++){
+            g.fillStyle=i%2?'#ffc65a':'#8effe1';g.fillRect(Math.round(x+Math.cos(t+i)*79),Math.round(y+120+Math.sin(t*1.3+i)*51),2,2);
+          }
+        }
+      }
+      for(const lx of [157,329,525,754,927,1134,1384])if(lx-cam>-14&&lx-cam<LW+14)g.drawImage(A.get('wf27_lamp'),lx-cam-10,G-84);
+      for(const lx of [567,1169])if(lx-cam>-25&&lx-cam<LW+25)g.drawImage(A.get('wf27_snowman_big'),lx-cam-21,G-55);
       /* oyuncu */
       const p = this.p; const pose = p.moving ? 'walk' + (Math.floor(p.walkT * 8) % 4) : (Math.floor(t * 1.2) % 2 ? 'idle0' : 'idle1');
       drawPerson(g, S.player, pose, p.x - cam, G + 4, p.dir < 0);
-      if (this.near) { const bob = Math.round(Math.sin(t * 5) * 2); g.drawImage(iconCanvas(this.near.icon), Math.round(this.near.x - cam - 8), G - labelH(this.near) - 22 + bob); }
+      if(this.near) Waterfront.badge(g,this.near.x-cam,G-80+Math.round(Math.sin(t*3)*2),this.near.icon);
       A.snowfall(g, LW, LH, t);
     }
   };
@@ -162,14 +190,27 @@
     },
     render(g, dt) {
       const t = Game.t; A.nightSky(g, LW, BAY_SURF, t); A.aurora(g, LW, 30 + this.idx * 6, t);
-      g.drawImage(A.get('wf27_bay_far'), -this.idx * 60, BAY_SURF - 120);
-      A.iceWater(g, LW, BAY_SURF, LH, t);
-      g.drawImage(A.get('wf27_bay_spot' + this.idx), 0, BAY_SURF - 44);
-      let sx = STAND_X; if (this.trans > 0) { const k = this.trans < 1.4 ? this.trans / 1.4 : 0; sx += this.transDir * k * 300; }
+      g.drawImage(A.get('wf27_bay_far'), -this.idx * 60, BAY_SURF - 140);
+      A.bayLand(g,this.idx,t);
+      A.iceWater(g, LW, BAY_SURF, LH, t,this.idx);
+      g.drawImage(A.get('wf27_bay_spot' + this.idx), 0, STAND_Y - 140);
+      // Aynı geçiş süresi ve konum değişimi. Karakter kıyı sınırında kalır.
+      let sx=STAND_X;
+      if(this.trans>0){
+        const step=this.trans<1.4?(this.trans-1)/.4:(2.2-this.trans)/.8;
+        sx+=Math.round(this.transDir*34*clamp(step,0,1));
+      }
       const pose = this.trans > 0 ? 'walk' + (Math.floor(t * 8) % 4) : fishingPose(Fishing.phase, Fishing.t);
-      drawPerson(g, S.player, pose, sx, STAND_Y, this.trans > 0 && this.transDir < 0);
+      drawPerson(g, S.player, pose, sx, STAND_Y, this.trans > 0 && (this.trans<1.4 ? this.transDir<0 : this.transDir>0));
       if (this.trans === 0) { const h = handPt(S.player, pose, sx, STAND_Y); this.tipPt = drawRod(g, h[0], h[1], pose, Fishing.rodBend(), S.gear.rod); }
       Fishing.render(g, 0);
+      // Yalnızca hediye doğrudan OUTCOME'a geçer. Mevcut süre içinde suyun üstünde belirir.
+      if(Fishing.phase==='OUTCOME'&&Fishing.lastOutcome==='catch'){
+        const u=clamp(Fishing.t,0,1),x=Math.round(Fishing.bob?.tx??340);
+        g.globalAlpha=Math.min(1,(1-u)*4);
+        g.drawImage(A.get('wf27_lost_gift'),x-12,BAY_SURF-24-Math.round(28*Math.sin(u*2.15)));
+        g.globalAlpha=1;
+      }
       A.snowfall(g, LW, LH, t);
       if (this.trans > 0) { const a = this.trans < 1.4 ? clamp((this.trans - 0.9) / 0.5, 0, 1) : clamp(1 - (this.trans - 1.4) / 0.8, 0, 1); g.globalAlpha = a; g.fillStyle = '#0c1430'; g.fillRect(0, 0, LW, LH); g.globalAlpha = 1; }
       const sp = SPOTS[this.spotId()]; if (typeof V5 !== 'undefined' && V5.Loc) V5.Loc.set([REGION[CFG.fishingRegion.id].name, sp.name, _t('wf27.diff.' + sp.difficulty)].join(' · '));

@@ -152,43 +152,47 @@
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,4,2,0,\"#4a8a6aapron\",\"none\",null,null,null]:idle1:f",
+    "key": "p:[0,5,3,0,{\"shirt\":\"#f0eadc\",\"shirt2\":\"#d8cfb8\",\"pants\":\"#5a3a4a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#c8423a\"},\"none\",null,null,\"#c8423a\",null,null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,5,6,1,\"#c86a5aapron\",\"none\",null,null,\"#e8b830\"]:idle0:f",
+    "key": "p:[1,4,2,0,{\"shirt\":\"#4a8a6a\",\"shirt2\":\"#2f6a4e\",\"pants\":\"#3a3a4a\",\"shoes\":\"#4a3428\",\"pat\":\"apron\",\"apron\":\"#e8d8b0\"},\"none\",null,null,null,null,null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,0,6,1,\"#6a8aa8apron\",\"flat\",null,true,null]:idle0:f",
+    "key": "p:[1,5,6,1,{\"shirt\":\"#c86a5a\",\"shirt2\":\"#a84a3a\",\"pants\":\"#4a3a4a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#f4f0e4\"},\"none\",null,null,\"#e8b830\",null,null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[0,7,0,0,\"#c85a9aplain\",\"none\",null,null,null]:idle0:f",
+    "key": "p:[2,0,6,1,{\"shirt\":\"#6a8aa8\",\"shirt2\":\"#4a6a88\",\"pants\":\"#2f3a4a\",\"shoes\":\"#2a2226\",\"pat\":\"apron\",\"apron\":\"#f0f0ea\"},\"flat\",null,true,null,null,null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[3,1,0,1,\"#c8643aoveralls\",\"bandana\",true,null,null]:idle1:f",
+    "key": "p:[0,7,0,0,{\"shirt\":\"#c85a9a\",\"shirt2\":\"#a83a7a\",\"pants\":\"#2a2a3a\",\"shoes\":\"#1a1a22\",\"pat\":\"plain\"},\"none\",null,null,null,null,null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,2,2,1,\"#6a8a4aapron\",\"none\",null,true,null]:idle0:f",
+    "key": "p:[3,1,0,1,{\"shirt\":\"#c8643a\",\"shirt2\":\"#9a4a2a\",\"pants\":\"#3a5a8a\",\"shoes\":\"#3a2a22\",\"pat\":\"overalls\",\"apron\":\"#3a5a8a\"},\"bandana\",true,null,null,null,null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[4,0,0,1,\"#f0eadcvest\",\"none\",null,true,null]:idle0:f",
+    "key": "p:[2,2,2,1,{\"shirt\":\"#6a8a4a\",\"shirt2\":\"#4a6a32\",\"pants\":\"#4a3a2a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#a8743e\"},\"none\",null,true,null,null,null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,0,6,0,\"#3a4e6abuttons\",\"klasik\",true,null,null]:idle1:f",
+    "key": "p:[4,0,0,1,{\"shirt\":\"#f0eadc\",\"shirt2\":\"#d8cfb8\",\"pants\":\"#3a3a3a\",\"shoes\":\"#2a2226\",\"pat\":\"vest\"},\"none\",null,true,null,null,null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[4,7,0,0,\"#d87a4aplain\",\"none\",null,null,null]:walk0",
+    "key": "p:[2,0,6,0,{\"shirt\":\"#3a4e6a\",\"shirt2\":\"#26364e\",\"pants\":\"#4a4a3a\",\"shoes\":\"#2a2226\",\"pat\":\"buttons\"},\"klasik\",true,null,null,\"#e8e8e8\",null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:idle1",
+    "key": "p:[4,7,0,0,{\"shirt\":\"#d87a4a\",\"shirt2\":\"#a85a32\",\"pants\":\"#3a4a5a\",\"shoes\":\"#3a2a22\",\"pat\":\"plain\"},\"none\",null,null,null,null,null]:walk1",
+    "why": "prosedürel aile"
+   },
+   {
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
@@ -212,7 +216,7 @@
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:hold",
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:hold",
     "why": "prosedürel aile"
    },
    {
@@ -256,31 +260,35 @@
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:idle0",
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "pp:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]",
+    "key": "pp:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:walk0",
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:walk0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:walk1",
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:walk1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:walk2",
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:walk2",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:walk3",
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:walk3",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:catch",
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:catch",
+    "why": "prosedürel aile"
+   },
+   {
+    "key": "p:[4,7,0,0,{\"shirt\":\"#d87a4a\",\"shirt2\":\"#a85a32\",\"pants\":\"#3a4a5a\",\"shoes\":\"#3a2a22\",\"pat\":\"plain\"},\"none\",null,null,null,null,null]:walk0",
     "why": "prosedürel aile"
    },
    {
@@ -288,47 +296,47 @@
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[4,7,0,0,\"#d87a4aplain\",\"none\",null,null,null]:walk1",
+    "key": "p:[4,7,0,0,{\"shirt\":\"#d87a4a\",\"shirt2\":\"#a85a32\",\"pants\":\"#3a4a5a\",\"shoes\":\"#3a2a22\",\"pat\":\"plain\"},\"none\",null,null,null,null,null]:walk2",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[4,7,0,0,\"#d87a4aplain\",\"none\",null,null,null]:walk2",
+    "key": "p:[4,7,0,0,{\"shirt\":\"#d87a4a\",\"shirt2\":\"#a85a32\",\"pants\":\"#3a4a5a\",\"shoes\":\"#3a2a22\",\"pat\":\"plain\"},\"none\",null,null,null,null,null]:walk3",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[4,7,0,0,\"#d87a4aplain\",\"none\",null,null,null]:walk3",
+    "key": "p:[0,5,3,0,{\"shirt\":\"#f0eadc\",\"shirt2\":\"#d8cfb8\",\"pants\":\"#5a3a4a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#c8423a\"},\"none\",null,null,\"#c8423a\",null,null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,4,2,0,\"#4a8a6aapron\",\"none\",null,null,null]:idle0:f",
+    "key": "p:[1,4,2,0,{\"shirt\":\"#4a8a6a\",\"shirt2\":\"#2f6a4e\",\"pants\":\"#3a3a4a\",\"shoes\":\"#4a3428\",\"pat\":\"apron\",\"apron\":\"#e8d8b0\"},\"none\",null,null,null,null,null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,5,6,1,\"#c86a5aapron\",\"none\",null,null,\"#e8b830\"]:idle1:f",
+    "key": "p:[1,5,6,1,{\"shirt\":\"#c86a5a\",\"shirt2\":\"#a84a3a\",\"pants\":\"#4a3a4a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#f4f0e4\"},\"none\",null,null,\"#e8b830\",null,null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,0,6,1,\"#6a8aa8apron\",\"flat\",null,true,null]:idle1:f",
+    "key": "p:[2,0,6,1,{\"shirt\":\"#6a8aa8\",\"shirt2\":\"#4a6a88\",\"pants\":\"#2f3a4a\",\"shoes\":\"#2a2226\",\"pat\":\"apron\",\"apron\":\"#f0f0ea\"},\"flat\",null,true,null,null,null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[0,7,0,0,\"#c85a9aplain\",\"none\",null,null,null]:idle1:f",
+    "key": "p:[0,7,0,0,{\"shirt\":\"#c85a9a\",\"shirt2\":\"#a83a7a\",\"pants\":\"#2a2a3a\",\"shoes\":\"#1a1a22\",\"pat\":\"plain\"},\"none\",null,null,null,null,null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[3,1,0,1,\"#c8643aoveralls\",\"bandana\",true,null,null]:idle0:f",
+    "key": "p:[3,1,0,1,{\"shirt\":\"#c8643a\",\"shirt2\":\"#9a4a2a\",\"pants\":\"#3a5a8a\",\"shoes\":\"#3a2a22\",\"pat\":\"overalls\",\"apron\":\"#3a5a8a\"},\"bandana\",true,null,null,null,null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,2,2,1,\"#6a8a4aapron\",\"none\",null,true,null]:idle1:f",
+    "key": "p:[2,2,2,1,{\"shirt\":\"#6a8a4a\",\"shirt2\":\"#4a6a32\",\"pants\":\"#4a3a2a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#a8743e\"},\"none\",null,true,null,null,null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[4,0,0,1,\"#f0eadcvest\",\"none\",null,true,null]:idle1:f",
+    "key": "p:[4,0,0,1,{\"shirt\":\"#f0eadc\",\"shirt2\":\"#d8cfb8\",\"pants\":\"#3a3a3a\",\"shoes\":\"#2a2226\",\"pat\":\"vest\"},\"none\",null,true,null,null,null]:idle1:f",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,0,6,0,\"#3a4e6abuttons\",\"klasik\",true,null,null]:idle0:f",
+    "key": "p:[2,0,6,0,{\"shirt\":\"#3a4e6a\",\"shirt2\":\"#26364e\",\"pants\":\"#4a4a3a\",\"shoes\":\"#2a2226\",\"pat\":\"buttons\"},\"klasik\",true,null,null,\"#e8e8e8\",null]:idle0:f",
     "why": "prosedürel aile"
    },
    {
@@ -344,7 +352,7 @@
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[3,0,6,0,\"#5a6a4avest\",\"klasik\",true,null,null]:hold",
+    "key": "p:[3,0,6,0,{\"shirt\":\"#5a6a4a\",\"shirt2\":\"#3e4a32\",\"pants\":\"#3a3a44\",\"shoes\":\"#2a2226\",\"pat\":\"vest\"},\"klasik\",true,null,null,\"#c8c8c8\",null]:hold",
     "why": "prosedürel aile"
    },
    {
@@ -380,93 +388,101 @@
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[3,0,6,0,\"#5a6a4avest\",\"klasik\",true,null,null]:reel0",
+    "key": "p:[3,0,6,0,{\"shirt\":\"#5a6a4a\",\"shirt2\":\"#3e4a32\",\"pants\":\"#3a3a44\",\"shoes\":\"#2a2226\",\"pat\":\"vest\"},\"klasik\",true,null,null,\"#c8c8c8\",null]:reel0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[3,0,6,0,\"#5a6a4avest\",\"klasik\",true,null,null]:reel1",
+    "key": "p:[3,0,6,0,{\"shirt\":\"#5a6a4a\",\"shirt2\":\"#3e4a32\",\"pants\":\"#3a3a44\",\"shoes\":\"#2a2226\",\"pat\":\"vest\"},\"klasik\",true,null,null,\"#c8c8c8\",null]:reel1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,4,2,0,\"#4a8a6aapron\",\"none\",null,null,null]:idle1",
+    "key": "p:[0,5,3,0,{\"shirt\":\"#f0eadc\",\"shirt2\":\"#d8cfb8\",\"pants\":\"#5a3a4a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#c8423a\"},\"none\",null,null,\"#c8423a\",null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,5,6,1,\"#c86a5aapron\",\"none\",null,null,\"#e8b830\"]:idle0",
+    "key": "p:[1,4,2,0,{\"shirt\":\"#4a8a6a\",\"shirt2\":\"#2f6a4e\",\"pants\":\"#3a3a4a\",\"shoes\":\"#4a3428\",\"pat\":\"apron\",\"apron\":\"#e8d8b0\"},\"none\",null,null,null,null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,0,6,1,\"#6a8aa8apron\",\"flat\",null,true,null]:idle0",
+    "key": "p:[1,5,6,1,{\"shirt\":\"#c86a5a\",\"shirt2\":\"#a84a3a\",\"pants\":\"#4a3a4a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#f4f0e4\"},\"none\",null,null,\"#e8b830\",null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[0,7,0,0,\"#c85a9aplain\",\"none\",null,null,null]:idle0",
+    "key": "p:[2,0,6,1,{\"shirt\":\"#6a8aa8\",\"shirt2\":\"#4a6a88\",\"pants\":\"#2f3a4a\",\"shoes\":\"#2a2226\",\"pat\":\"apron\",\"apron\":\"#f0f0ea\"},\"flat\",null,true,null,null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[3,1,0,1,\"#c8643aoveralls\",\"bandana\",true,null,null]:idle1",
+    "key": "p:[0,7,0,0,{\"shirt\":\"#c85a9a\",\"shirt2\":\"#a83a7a\",\"pants\":\"#2a2a3a\",\"shoes\":\"#1a1a22\",\"pat\":\"plain\"},\"none\",null,null,null,null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,2,2,1,\"#6a8a4aapron\",\"none\",null,true,null]:idle0",
+    "key": "p:[3,1,0,1,{\"shirt\":\"#c8643a\",\"shirt2\":\"#9a4a2a\",\"pants\":\"#3a5a8a\",\"shoes\":\"#3a2a22\",\"pat\":\"overalls\",\"apron\":\"#3a5a8a\"},\"bandana\",true,null,null,null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[4,0,0,1,\"#f0eadcvest\",\"none\",null,true,null]:idle0",
+    "key": "p:[2,2,2,1,{\"shirt\":\"#6a8a4a\",\"shirt2\":\"#4a6a32\",\"pants\":\"#4a3a2a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#a8743e\"},\"none\",null,true,null,null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,0,6,0,\"#3a4e6abuttons\",\"klasik\",true,null,null]:idle1",
+    "key": "p:[4,0,0,1,{\"shirt\":\"#f0eadc\",\"shirt2\":\"#d8cfb8\",\"pants\":\"#3a3a3a\",\"shoes\":\"#2a2226\",\"pat\":\"vest\"},\"none\",null,true,null,null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,4,2,0,\"#4a8a6aapron\",\"none\",null,null,null]:idle0",
+    "key": "p:[2,0,6,0,{\"shirt\":\"#3a4e6a\",\"shirt2\":\"#26364e\",\"pants\":\"#4a4a3a\",\"shoes\":\"#2a2226\",\"pat\":\"buttons\"},\"klasik\",true,null,null,\"#e8e8e8\",null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,5,6,1,\"#c86a5aapron\",\"none\",null,null,\"#e8b830\"]:idle1",
+    "key": "p:[0,5,3,0,{\"shirt\":\"#f0eadc\",\"shirt2\":\"#d8cfb8\",\"pants\":\"#5a3a4a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#c8423a\"},\"none\",null,null,\"#c8423a\",null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,0,6,1,\"#6a8aa8apron\",\"flat\",null,true,null]:idle1",
+    "key": "p:[1,4,2,0,{\"shirt\":\"#4a8a6a\",\"shirt2\":\"#2f6a4e\",\"pants\":\"#3a3a4a\",\"shoes\":\"#4a3428\",\"pat\":\"apron\",\"apron\":\"#e8d8b0\"},\"none\",null,null,null,null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[0,7,0,0,\"#c85a9aplain\",\"none\",null,null,null]:idle1",
+    "key": "p:[1,5,6,1,{\"shirt\":\"#c86a5a\",\"shirt2\":\"#a84a3a\",\"pants\":\"#4a3a4a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#f4f0e4\"},\"none\",null,null,\"#e8b830\",null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[3,1,0,1,\"#c8643aoveralls\",\"bandana\",true,null,null]:idle0",
+    "key": "p:[2,0,6,1,{\"shirt\":\"#6a8aa8\",\"shirt2\":\"#4a6a88\",\"pants\":\"#2f3a4a\",\"shoes\":\"#2a2226\",\"pat\":\"apron\",\"apron\":\"#f0f0ea\"},\"flat\",null,true,null,null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,2,2,1,\"#6a8a4aapron\",\"none\",null,true,null]:idle1",
+    "key": "p:[0,7,0,0,{\"shirt\":\"#c85a9a\",\"shirt2\":\"#a83a7a\",\"pants\":\"#2a2a3a\",\"shoes\":\"#1a1a22\",\"pat\":\"plain\"},\"none\",null,null,null,null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[4,0,0,1,\"#f0eadcvest\",\"none\",null,true,null]:idle1",
+    "key": "p:[3,1,0,1,{\"shirt\":\"#c8643a\",\"shirt2\":\"#9a4a2a\",\"pants\":\"#3a5a8a\",\"shoes\":\"#3a2a22\",\"pat\":\"overalls\",\"apron\":\"#3a5a8a\"},\"bandana\",true,null,null,null,null]:idle0",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[2,0,6,0,\"#3a4e6abuttons\",\"klasik\",true,null,null]:idle0",
+    "key": "p:[2,2,2,1,{\"shirt\":\"#6a8a4a\",\"shirt2\":\"#4a6a32\",\"pants\":\"#4a3a2a\",\"shoes\":\"#3a2a22\",\"pat\":\"apron\",\"apron\":\"#a8743e\"},\"none\",null,true,null,null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:idle1:f",
+    "key": "p:[4,0,0,1,{\"shirt\":\"#f0eadc\",\"shirt2\":\"#d8cfb8\",\"pants\":\"#3a3a3a\",\"shoes\":\"#2a2226\",\"pat\":\"vest\"},\"none\",null,true,null,null,null]:idle1",
     "why": "prosedürel aile"
    },
    {
-    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null]:idle0:f",
+    "key": "p:[2,0,6,0,{\"shirt\":\"#3a4e6a\",\"shirt2\":\"#26364e\",\"pants\":\"#4a4a3a\",\"shoes\":\"#2a2226\",\"pat\":\"buttons\"},\"klasik\",true,null,null,\"#e8e8e8\",null]:idle0",
+    "why": "prosedürel aile"
+   },
+   {
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:idle1:f",
+    "why": "prosedürel aile"
+   },
+   {
+    "key": "p:[1,0,1,0,\"tisort\",\"klasik\",null,null,null,null,null]:idle0:f",
     "why": "prosedürel aile"
    }
   ],
   "collisions": [
    {
-    "key": "gull0",
+    "key": "gull1",
     "sigs": 2
    },
    {
-    "key": "gull1",
+    "key": "gull2",
     "sigs": 2
    },
    {
@@ -754,21 +770,21 @@
     "sigs": 2
    },
    {
-    "key": "gull2",
+    "key": "gull0",
     "sigs": 2
    }
   ],
   "langSized": [],
   "boatsExcluded": {},
-  "keysSeen": 853,
+  "keysSeen": 910,
   "timeDependent": [
    "lure0"
   ]
  },
- "n": 1218,
- "patches": 225,
- "ms": 12631,
- "files": 1443,
- "bytes": 3957491,
+ "n": 1337,
+ "patches": 249,
+ "ms": 16309,
+ "files": 1586,
+ "bytes": 4488293,
  "errs": []
 }

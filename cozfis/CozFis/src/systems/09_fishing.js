@@ -416,7 +416,7 @@ function drawRod(g, hx, hy, pose, tension, rodId, flip) {
   const tipX = hx + Math.cos(ang) * len + bend * 6, tipY = hy + Math.sin(ang) * len + bend * 14;
   const n = 14; let px = hx, py = hy;
   for (let k = 1; k <= n; k++) { const t = k / n; const x = lerp(hx, tipX, t), y = lerp(hy, tipY, t) - Math.sin(t * Math.PI) * (2 - bend * 6) + t * t * bend * 6; if(k<=11)pxLine(g,px,py+1,x,y+1,c2);
-    pxLine(g,px,py,x,y,k===3||k===7||k===11?wrap:k<3?c2:c1);
+    pxLine(g,px,py,x,y,HARBOUR_RODS[Math.max(0,i)][5]==='candy'?(k<=2?wrap:k%4<2?c2:c1):k===3||k===7||k===11?wrap:k<3?c2:c1);
     if(k===4||k===9||k===13){g.fillStyle=flash;g.fillRect(Math.round(x),Math.round(y),1,1);} px = x; py = y; }
   const rc = REEL_COL[Math.max(0, REELS.findIndex(r => r.id === S.gear.reel))]; g.fillStyle = dark(rc, 0.3); g.fillRect(Math.round(hx), Math.round(hy) + 1, 5, 4); g.fillStyle = rc; g.fillRect(Math.round(hx) + 1, Math.round(hy) + 1, 3, 3); g.fillStyle = '#e8ecf0'; g.fillRect(Math.round(hx) + 2, Math.round(hy) + 2, 1, 1);
   return [Math.round(px), Math.round(py)];

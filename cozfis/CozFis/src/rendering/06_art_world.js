@@ -20,7 +20,7 @@ const tint = (c, wx) => { const t = WX_TINT[wx]; return t ? mix(c, t[0], t[1]) :
 function skyCanvas(key, pal, wx, h) {
   return Atlas.get('sky:' + key + ':' + wx + ':' + h, () => {
     const pb = new PB(LW, h);
-    if (/^(pier|town|sakin_liman)(:|$)/.test(key)) Harbour.sky(pb,key,pal,wx);
+    if (REGION_PAL[key.split(":")[0]] || /^(pier|town)(:|$)/.test(key)) Harbour.sky(pb,key,pal,wx);
     else bandGradient(pb, 0, 0, LW, h, [[0, tint(pal[0], wx)], [0.6, tint(pal[1], wx)], [1, tint(pal[2], wx)]]);
     return pb;
   });
@@ -48,7 +48,7 @@ function waveFrame(seaKey, sea, f) {
   });
 }
 function underwaterCanvas(key, sea, wx, h) {
-  return Atlas.get('uw:' + key + wx + h, () => { const pb = new PB(LW, h); if (/^(pier|sakin_liman)(:|$)/.test(key)) Harbour.water(pb,sea,wx); else bandGradient(pb, 0, 0, LW, h, [[0, tint(sea[0], wx)], [0.35, tint(sea[1], wx)], [1, tint(sea[2], wx)]]); return pb; });
+  return Atlas.get('uw:' + key + wx + h, () => { const pb = new PB(LW, h); if (REGION_PAL[key.split(":")[0]] || /^pier(:|$)/.test(key)) Harbour.water(pb,sea,wx); else bandGradient(pb, 0, 0, LW, h, [[0, tint(sea[0], wx)], [0.35, tint(sea[1], wx)], [1, tint(sea[2], wx)]]); return pb; });
 }
 /* ---------- doğa yardımcıları ---------- */
 function ridge(pb, x0, x1, base, top, amp, freq, seed, c, cTop, snowAt) {
@@ -146,16 +146,6 @@ function genRegion(rid, season) {
       for (let i = 0; i < 18; i++) cypress(mid, 30 + i * 56 + r() * 20, SURF - 8, 16 + r() * 10, '#3a6a3a', '#2a5030');
       lighthouse(mid, midX(1240, 520), SURF - 6, 40, '#f4f0e4', '#c4473f');
       Harbour.coast(far,mid,season);
-      // A: kumlu kıyı
-      for (let x = 0; x < 380; x++) { const y = Math.round(SURF - 14 + x * 0.04 + Math.sin(x * 0.05) * 2); for (let yy = y; yy < SURF + 6; yy++) near.set(x, yy, yy < y + 2 ? '#f6e8c0' : (ihash(x, yy, 4) < 0.1 ? '#d8c088' : '#e8d4a0')); }
-      for (let i = 0; i < 4; i++) treeRound(near, 40 + i * 70, SURF - 16, 9, leaf[0], leaf[1]);
-      near.rect(150, SURF - 34, 2, 22, '#8a6a4a'); near.poly([[140, SURF - 34], [151, SURF - 44], [163, SURF - 34]], '#c4473f'); // şemsiye
-      // B: iskele
-      for (let x = 600; x < 790; x++) { near.set(x, SURF - 12, '#7a5228'); near.set(x, SURF - 11, '#a8743e'); near.set(x, SURF - 10, '#8a5e30'); }
-      for (let x = 604; x < 790; x += 18) near.rect(x, SURF - 9, 3, 49, '#5a3a1e');
-      // C: dalgakıran
-      for (let i = 0; i < 10; i++) rocks(near, 1150 + i * 26, SURF + 10, 34, 26 + (i % 3) * 6, '#9a948a', 300 + i);
-      lighthouse(near, 1380, SURF - 14, 30, '#f4f0e4', '#c4473f');
       const T = seabed(bed, 0, RW, YB, '#d8c890', '#c4b078', 1, 10);
       for (let x = 20; x < RW; x += 34 + Math.round(r() * 30)) seagrass(bed, x, T[x], 10 + Math.round(r() * 10), '#4a8a5a');
       for (let i = 0; i < 12; i++) { const rx = Math.round(100 + i * 120 + r() * 40); rocks(bed, rx, T[Math.min(RW - 1, rx + 9)] + 4, 18, 10, '#8a8a7a', 50 + i); }
@@ -163,31 +153,12 @@ function genRegion(rid, season) {
       break;
     }
     case 'yesil_koy': {
-      ridge(far, 0, FW, SURF, 40, 30, 0.01, 21, '#6a9aa0', '#86b4b8');
-      ridge(mid, 0, MW, SURF, 22, 40, 0.015, 22, leaf[1], leaf[0]);
-      for (let i = 0; i < 40; i++) treeRound(mid, 10 + i * 26 + r() * 10, SURF - 20 - r() * 26, 5 + r() * 3, leaf[0], leaf[1]);
-      // A: koy girişi – iki burun
-      cliff(near, -40, 140, SURF - 76, SURF + 6, '#9a8a6a', 5, leaf[0]); for (let i = 0; i < 4; i++) treeRound(near, 20 + i * 22, SURF - 70 + (i === 0 ? 10 : 0), 7, leaf[0], leaf[1]);
-      cliff(near, 400, 540, SURF - 56, SURF + 6, '#9a8a6a', 6, leaf[0]); for (let i = 0; i < 3; i++) treeRound(near, 446 + i * 22, SURF - 50, 6, leaf[0], leaf[1]);
-      // B: kayalık kıyı (çamlar)
-      for (let i = 0; i < 6; i++) rocks(near, 640 + i * 40, SURF + 14, 44, 34 + (i % 2) * 14, '#a89e86', 70 + i);
-      for (let i = 0; i < 6; i++) pine(near, 650 + i * 38, SURF - 26 - (i % 2) * 10, 26, '#2f6a3a', '#24502e', winter);
-      // C: derin koy – dik yeşil yamaç
-      cliff(near, 1290, RW + 60, SURF - 126, SURF + 6, '#7a8a5a', 9, leaf[0]); for (let i = 0; i < 6; i++) treeRound(near, 1360 + i * 24, SURF - 118 + (i % 3) * 6, 8, leaf[0], leaf[1]);
       const T = seabed(bed, 0, RW, YB, '#c8c898', '#a8b080', 2, 12);
       for (let x = 10; x < RW; x += 10 + Math.round(r() * 12)) seagrass(bed, x, T[x], 14 + Math.round(r() * 14), r() < 0.5 ? '#3a8a4a' : '#2f7a42');
       for (let i = 0; i < 10; i++) { const rx = Math.round(80 + i * 140); rocks(bed, rx, T[rx + 13] + 6, 26, 16, '#8a8a7a', 90 + i); }
       break;
     }
     case 'kayalik_adalar': {
-      for (let i = 0; i < 6; i++) island(far, 60 + i * 130, SURF, 90 + r() * 40, 18 + r() * 14, '#7a8a7a', '#c8c0a0', 0);
-      for (let i = 0; i < 8; i++) { const cx = 40 + i * 130 + r() * 40, hh = 26 + r() * 24; mid.ellipse(cx, SURF, 40 + r() * 14, hh, '#9a8a7a', (x, y) => y < SURF - hh * 0.75 ? '#b8a890' : (x < cx - 20 ? '#86786a' : (ihash(x, y, 4) < 0.07 ? '#7a6e60' : '#9a8a7a'))); for (let k = 0; k < 3; k++) treeRound(mid, cx - 14 + k * 14, SURF - hh * 0.85 - r() * 6, 4, leaf[0], leaf[1]); }
-      // A: sığ kayalıklar – sudan çıkan taşlar
-      for (let i = 0; i < 9; i++) rocks(near, 40 + i * 50, SURF + 12, 30, 16 + (i % 3) * 8, '#9a8a7a', 100 + i);
-      // B: resif kenarı – kemer kaya
-      cliff(near, 630, 712, SURF - 66, SURF + 6, '#a89070', 41, leaf[0]); cliff(near, 770, 852, SURF - 60, SURF + 6, '#a89070', 42, leaf[0]); for (let x = 690; x < 790; x++) { const y = Math.round(SURF - 60 + Math.pow((x - 740) / 50, 2) * 14); for (let yy = y; yy < y + 10; yy++) near.set(x, yy, yy === y ? '#c8b090' : '#a89070'); }
-      // C: derin ada suyu – büyük ada
-      cliff(near, 1310, RW + 60, SURF - 96, SURF + 6, '#8a7a6a', 43, leaf[0]); for (let i = 0; i < 5; i++) treeRound(near, 1370 + i * 24, SURF - 90 + (i % 2) * 6, 6, leaf[0], leaf[1]);
       const T = seabed(bed, 0, RW, YB, '#a89a88', '#8a7e70', 3, 16);
       for (let i = 0; i < 26; i++) { const rx = Math.round(i * 60 + r() * 30); rocks(bed, rx, T[Math.min(RW - 1, rx + 15)] + 8, 30, 22, '#7a7068', 120 + i); }
       for (let i = 0; i < 40; i++) { const x = Math.round(r() * RW), y = T[x] - 2 - Math.round(r() * 6); bed.set(x, y, '#2a1e2e'); bed.set(x + 1, y - 1, '#2a1e2e'); bed.set(x - 1, y - 1, '#2a1e2e'); bed.set(x, y - 2, '#3a2e3e'); }
@@ -195,48 +166,18 @@ function genRegion(rid, season) {
       break;
     }
     case 'serin_akintilar': {
-      ridge(far, 0, FW, SURF, 26, 22, 0.012, 31, '#7a8ea0', '#94a8b8');
-      for (let i = 0; i < 5; i++) island(mid, 80 + i * 220, SURF, 120, 22 + r() * 10, '#5a7a6a', '#8a9a88', 0);
-      // A: akıntı kenarı – feneri olan burun
-      cliff(near, -30, 220, SURF - 80, SURF + 6, '#7a8088', 51, '#6a8a5a'); lighthouse(near, 96, SURF - 78, 42, '#f4f0e4', '#2e4a7a');
-      // B: kanal – iki ada arası
-      cliff(near, 550, 660, SURF - 48, SURF + 6, '#6a7078', 52, '#5a7a5a'); cliff(near, 850, 960, SURF - 54, SURF + 6, '#6a7078', 53, '#5a7a5a');
-      for (let i = 0; i < 3; i++) pine(near, 584 + i * 20, SURF - 44, 18, '#2f5a42', '#244a36', winter); for (let i = 0; i < 3; i++) pine(near, 884 + i * 20, SURF - 50, 18, '#2f5a42', '#244a36', winter);
-      // C: açık akıntı – uzak gemi
-      far.rect(farX(1240, 470), SURF - 8, 40, 6, '#4a4a52'); far.rect(farX(1240, 476), SURF - 14, 14, 6, '#e8e8e8'); far.rect(farX(1240, 480), SURF - 20, 3, 6, '#c4473f');
       const T = seabed(bed, 0, RW, YB, '#b8b8a8', '#9a9a8c', 4, 8);
       for (let x = 0; x < RW; x += 3) { if (x % 12 < 6) bed.set(x, T[x] + 2, '#d8d8c8'); }
       for (let x = 20; x < RW; x += 28 + Math.round(r() * 20)) kelp(bed, x, T[x], 20 + Math.round(r() * 30), '#5a6a3a');
       break;
     }
     case 'sisli_kuzey': {
-      ridge(far, 0, FW, SURF, 70, 60, 0.008, 61, '#6a7a8a', '#8a9aaa', 92);
-      ridge(mid, 0, MW, SURF, 40, 50, 0.012, 62, '#3a4a4a', '#4e5e5e', winter ? 60 : 78);
-      for (let i = 0; i < 50; i++) pine(mid, 10 + i * 20 + r() * 8, SURF - 4 - r() * 14, 14 + r() * 8, '#2a4238', '#1e342c', winter);
-      // A: fiyort ağzı – iki yanda dik yamaç
-      cliff(near, -40, 200, SURF - 146, SURF + 6, '#4a525a', 71, '#eef4f8'); cliff(near, 400, 560, SURF - 124, SURF + 6, '#4a525a', 72, '#eef4f8');
-      // B: soğuk kıyı – kırmızı balıkçı kulübeleri
-      for (let x = 600; x < 900; x++) for (let y = SURF - 10 + Math.round(Math.sin(x * 0.03) * 3); y < SURF + 6; y++) near.set(x, y, '#5a626a');
-      for (let i = 0; i < 4; i++) { const hx = 620 + i * 64; near.rect(hx, SURF - 32, 34, 22, '#9a2e2e'); near.rect(hx, SURF - 32, 2, 22, '#7a2222'); near.poly([[hx - 3, SURF - 32], [hx + 17, SURF - 46], [hx + 37, SURF - 32]], winter ? '#f4f8fb' : '#3a3a42'); near.rect(hx + 6, SURF - 26, 5, 5, '#f6e2a0'); near.rect(hx + 22, SURF - 22, 6, 12, '#5a2020'); for (let px = hx; px < hx + 34; px += 6) near.rect(px, SURF - 10, 2, 14, '#4a3020'); }
-      // C: kuzey derinliği – buz parçaları
-      for (let i = 0; i < 5; i++) { const ix = 1150 + i * 70 + r() * 20; near.poly([[ix, SURF + 2], [ix + 6, SURF - 8 - r() * 8], [ix + 18, SURF - 12 - r() * 6], [ix + 26, SURF + 2]], '#e8f4fa', (x, y) => x > ix + 14 ? '#c8dcea' : '#f4fbff'); }
       const T = seabed(bed, 0, RW, YB, '#4a5258', '#3a4248', 5, 14);
       for (let x = 10; x < RW; x += 16 + Math.round(r() * 14)) kelp(bed, x, T[x], 30 + Math.round(r() * 50), '#4a5a2a');
       for (let i = 0; i < 18; i++) { const rx = Math.round(i * 84 + r() * 30); rocks(bed, rx, T[Math.min(RW - 1, rx + 14)] + 6, 28, 18, '#3a4048', 160 + i); }
       break;
     }
     case 'gunes_adalari': {
-      far.rect(0, SURF - 2, FW, 2, '#a8e8f0');
-      ridge(far, farX(1240, 380), farX(1240, 620), SURF, 20, 70, 0.02, 81, '#5a7a6a', '#7a9a8a');
-      for (let i = 0; i < 4; i++) island(mid, 100 + i * 260, SURF, 140, 14, '#5ab84a', '#f6e8c0', 3);
-      // A: lagün – kumsal ve palmiyeler
-      for (let x = 0; x < 420; x++) { const y = Math.round(SURF - 10 + Math.sin(x * 0.02) * 4); for (let yy = y; yy < SURF + 4; yy++) near.set(x, yy, yy < y + 2 ? '#fff6dc' : '#f6e8c0'); }
-      for (let i = 0; i < 7; i++) palm(near, 30 + i * 55, SURF - 10, 34 + (i % 3) * 8, i % 2 ? 1.2 : -1);
-      // B: mercan resifi – küçük ada
-      island(near, 750, SURF + 2, 120, 12, '#5ab84a', '#fff6dc', 2);
-      // C: ada açıkları
-      for (let i = 0; i < 3; i++) palm(near, 1380 + i * 36, SURF - 4, 26, 1);
-      for (let x = 1340; x < RW; x++) for (let y = SURF - 6 + Math.round(Math.sin(x * 0.05) * 2); y < SURF + 4; y++) near.set(x, y, '#f6e8c0');
       const T = seabed(bed, 0, RW, x => BH - 6 - (x > 500 && x < 1000 ? 54 : DP(x)), '#f2e2b8', '#e2cfa0', 6, 10);
       const cc = ['#f26a8a', '#f2a030', '#8a5ad8', '#e8483a', '#f2d030', '#3ac8c8'];
       for (let i = 0; i < 70; i++) { const cx = Math.round(10 + i * 21 + r() * 10); coral(bed, cx, T[Math.min(RW - 1, cx)] + 1, 5 + r() * (cx > 500 && cx < 1000 ? 12 : 7), cc[i % cc.length]); }
@@ -244,12 +185,6 @@ function genRegion(rid, season) {
       break;
     }
     case 'derin_mavi': {
-      far.rect(farX(260, 520), SURF - 6, 30, 6, '#6a8aa0'); far.ellipse(farX(260, 534), SURF - 4, 14, 5, '#7a9ab0');
-      // A: kıta sahanlığı – şamandıra, uzak kayalık
-      rocks(near, 120, SURF + 8, 60, 20, '#6a7480', 401);
-      near.rect(380, SURF - 26, 3, 26, '#c4473f'); near.rect(376, SURF - 8, 11, 8, '#c4473f'); near.rect(378, SURF - 30, 7, 4, '#f2d030');
-      // B: mavi su hattı – renk değişimi (gün ışığı bantları near katmanında)
-      // C: derin okyanus
       const T = seabed(bed, 0, 520, x => BH - 50, '#7a8a9a', '#5a6a7a', 7, 10);
       for (let x = 520; x < 820; x++) { const top = Math.round(BH - 50 + (x - 520) * 0.2); for (let y = top; y < BH; y++) bed.set(x, y, y < top + 1 ? '#8a9aaa' : (dith(x, y, (y - top) / 30) ? '#3a4a5a' : '#4a5a6a')); }
       for (let x = 20; x < 520; x += 22) kelp(bed, x, T[x], 14 + Math.round(r() * 10), '#3a5a4a');
@@ -257,8 +192,7 @@ function genRegion(rid, season) {
       break;
     }
   }
-  /* dalga çizgisine bitişik köpük (near katmanında karaya değen yerler) */
-  for (let x = 0; x < RW; x++) { if (near.has(x, SURF) && !near.has(x, SURF - 3)) { /* yok */ } }
+  Islets.render(far,mid,near,bed,season,rid);
   near.outline(null, 0.4); mid.outline(null, 0.25);
   const out = { far: far.canvas(), mid: mid.canvas(), near: near.canvas(), bed: bed.canvas(), FW, MW };
   return out;
@@ -313,18 +247,9 @@ function bShop(pb, x0, g, season) { Waterfront.front(pb, x0, g, 156, season, Wat
 function bMarket(pb, x0, g, season) { Waterfront.front(pb, x0, g, 216, season, Waterfront.market); }
 function bYard(pb, x0, g, season) { Waterfront.front(pb, x0, g, 232, season, Waterfront.yard); }
 function bLokanta(pb, x0, g, season) { Waterfront.front(pb, x0, g, 150, season, Waterfront.restaurant); }
-function bBoard(pb, x0, g) {
-  pb.rect(x0 + 4, g - 84, 4, 84, '#6a4420'); pb.rect(x0 + 60, g - 84, 4, 84, '#6a4420');
-  pb.rect(x0, g - 90, 68, 6, '#8a3a2a'); pb.rect(x0 + 2, g - 92, 64, 2, '#a84a3a');
-  pb.rect(x0 + 8, g - 82, 52, 46, '#a8743e'); pb.rect(x0 + 10, g - 80, 48, 42, '#c8925a'); for (let y = g - 80; y < g - 38; y += 5) pb.hline(x0 + 10, x0 + 57, y, '#b8824a');
-  { const lt = _t('world.ilan'), lw = Math.max(32, textWidth(lt) + 8); pb.rect(Math.round(x0 + 34 - lw / 2), g - 34, lw, 8, '#7a4a28'); drawText(pb, lt, Math.round(x0 + 34 - textWidth(lt) / 2), g - 33, '#f2e2b8'); }
-}
-function bPier(pb, g) {
-  // iskele zemini
-  for (let x = TOWN_WATER_X - 40; x < TOWN_W - 30; x++) { pb.set(x, g - 4, '#5a3a1e'); for (let y = g - 3; y < g + 4; y++) pb.set(x, y, ((x - TOWN_WATER_X) % 14 === 0) ? '#6a4628' : (y === g - 3 ? '#c8925a' : '#a8743e')); pb.set(x, g + 4, '#5a3a1e'); }
-  for (let x = TOWN_WATER_X - 20; x < TOWN_W - 30; x += 30) { pb.rect(x, g + 4, 5, 64, '#5a3a1e'); pb.rect(x + 1, g + 4, 1, 64, '#7a5228'); }
-  for (let x = TOWN_WATER_X + 30; x < TOWN_W - 40; x += 120) { pb.rect(x, g - 10, 6, 6, '#3a3a42'); pb.rect(x - 1, g - 12, 8, 2, '#5a5a62'); }
-  for (let x = TOWN_WATER_X + 90; x < TOWN_W - 40; x += 160) { pb.rect(x, g - 56, 2, 52, '#3a3a42'); pb.rect(x - 3, g - 62, 8, 6, '#f6e27a'); pb.rect(x - 4, g - 64, 10, 2, '#3a3a42'); }
+function bBoard(pb,x0,g,s){Quay.notices(pb,x0,g,68,'ilan',s);}
+function bPier(pb,g,s){
+  Quay.jetty(pb,g,s);
   // kıyı taş duvar
   for (let y = g - 2; y < LH; y++) for (let x = TOWN_WATER_X - 60; x < TOWN_WATER_X; x++) pb.set(x, y, ((x + Math.floor(y / 6) * 5) % 10 < 1 || y % 6 === 0) ? '#7a7268' : '#a8a090');
 }
@@ -333,30 +258,22 @@ function sign(pb, x, y, w, txt, wood, paper) { pb.rect(x, y, w, 14, wood || '#7a
 function bBakery(pb, x0, g, season) { Waterfront.front(pb, x0, g, 130, season, Waterfront.bakery); }
 function bBoutique(pb, x0, g, season) { Waterfront.front(pb, x0, g, 140, season, Waterfront.boutique); }
 function bHomeGoods(pb, x0, g, season) { Waterfront.front(pb, x0, g, 150, season, Waterfront.goods); }
-function bSquare(pb, x0, g) {
-  const W = 240;
-  for (let y = g - 4; y < g + 20; y++) for (let x = x0; x < x0 + W; x++) if (((x - x0) + (y - g)) % 10 < 5 && y > g) pb.set(x, y, '#c8bca8');
-  pb.rect(x0 + 10, g - 34, 100, 34, '#a8743e'); pb.rect(x0 + 10, g - 34, 100, 4, '#c8925a'); for (let x = x0 + 12; x < x0 + 110; x += 12) pb.vline(x, g - 30, g - 1, '#8a5a2a');
-  pb.rect(x0 + 12, g - 96, 4, 62, '#6a4420'); pb.rect(x0 + 104, g - 96, 4, 62, '#6a4420'); pb.rect(x0 + 6, g - 102, 108, 8, '#c4473f'); pb.rect(x0 + 6, g - 94, 108, 2, '#8a2e2a');
-  for (let x = x0 + 8; x < x0 + 112; x += 8) pb.poly([[x, g - 94], [x + 8, g - 94], [x + 4, g - 88]], ['#f2c230', '#4f86c6', '#5fc46a', '#f4f0e4'][((x - x0) / 8) % 4]);
-  pb.ellipse(x0 + 170, g - 6, 34, 8, '#a8a090'); pb.ellipse(x0 + 170, g - 8, 30, 6, '#5ab0d8'); pb.rect(x0 + 166, g - 44, 8, 36, '#c8c0b0'); pb.ellipse(x0 + 170, g - 46, 12, 4, '#a8a090'); pb.ellipse(x0 + 170, g - 47, 9, 2.5, '#7ac8e8');
-  for (let i = 0; i < 6; i++) { pb.set(x0 + 168 + (i % 3), g - 54 - i, '#c8eefa'); }
-  pb.rect(x0 + 212, g - 110, 18, 110, '#e8dcc0'); pb.rect(x0 + 208, g - 116, 26, 8, '#8a3a2a'); pb.ellipse(x0 + 221, g - 90, 6, 6, '#f6eed8'); pb.line(x0 + 221, g - 90, x0 + 221, g - 94, '#2a2226'); pb.line(x0 + 221, g - 90, x0 + 224, g - 88, '#2a2226');
-  sign(pb, x0 + 20, g - 130, 82, _t('world.meydan'), '#4a3a5a', '#f6ecd2'); pb.rect(x0 + 30, g - 116, 2, 16, '#4a3a5a'); pb.rect(x0 + 90, g - 116, 2, 16, '#4a3a5a');
-  for (const bx of [x0 + 124, x0 + 196]) { pb.rect(bx, g - 10, 18, 3, '#7a5228'); pb.rect(bx + 1, g - 7, 2, 7, '#5a3a1e'); pb.rect(bx + 15, g - 7, 2, 7, '#5a3a1e'); }
-}
 function bTeahouse(pb, x0, g, season) { Waterfront.front(pb, x0, g, 156, season, Waterfront.cafe); }
 function genTown(season) {
   const winter = season === 'winter', autumn = season === 'autumn', summer = season === 'summer';
   const FW = 640 + Math.round((TOWN_W - 640) * 0.15), MW = 640 + Math.round((TOWN_W - 640) * 0.45);
   const far = new PB(FW, 260), mid = new PB(MW, 280), main = new PB(TOWN_W, LH);
   const leaf = autumn ? ['#d8843a', '#b0602a'] : winter ? ['#8a9a8a', '#6a7a6e'] : summer ? ['#7ab84a', '#5a983a'] : ['#6ab05a', '#4a8a48'];
-  ridge(far, 0, FW, 250, 70, 50, 0.007, 3, '#8aa4b8', '#a8bfd0', winter ? 85 : 110);
-  ridge(mid, 0, MW, 280, 46, 30, 0.012, 4, leaf[1], leaf[0]);
-  const r = mulberry(99);
-  for (let i = 0; i < 52; i++) house(mid, 20 + i * 32 + r() * 8, 250 - r() * 24, 12 + r() * 8, 9 + r() * 6, ['#f2ead8', '#e8d8b8', '#d8e4ec', '#f0d8c8'][i % 4], winter ? '#f4f8fb' : ['#c8643a', '#a84a3a', '#d8784a'][i % 3]);
-  for (let i = 0; i < 46; i++) (i % 3 ? treeRound(mid, 10 + i * 36 + r() * 10, 262 - r() * 14, 7, leaf[0], leaf[1]) : cypress(mid, 10 + i * 36, 262, 22, winter ? '#4a6a5a' : '#3a6a3a', '#2a5030'));
-  lighthouse(mid, MW - 60, 250, 46, '#f4f0e4', '#c4473f');
+  Islets.mountains(far,250,118,'#80aaba',32,winter);
+  ridge(mid,0,MW,280,46,30,.012,4,leaf[1],leaf[0]);
+  const r=mulberry(99);
+  for(let i=0;i<56;i++){
+    const x=13+i*30,y=248-Math.round(r()*22);
+    if(i%3!==0)Islets.pine(mid,x-11,y+2,32+i%5*6,season,true);
+    if(i%4!==0)Islets.cottage(mid,x,y,28,i%2?'#e5b076':'#ffe7c0',winter);
+    Harbour.leaves(mid,x,253,17,season,x);
+  }
+  Harbour.beacon(mid,MW-60,252,56);
   // ana katman: yol & zemin
   const g = TOWN_GROUND;
   for (let y = g; y < LH; y++) for (let x = 0; x < TOWN_WATER_X - 60; x++) {
@@ -367,7 +284,7 @@ function genTown(season) {
   }
   if (!winter) for (let x = 6; x < TOWN_WATER_X - 70; x += 7 + Math.round(r() * 9)) { const y = g + 26 + Math.round(r() * 30); main.set(x, y, season === 'spring' ? ['#f2a0c0', '#f2f2f2', '#f2d030'][x % 3] : summer ? '#f2d030' : '#c8643a'); main.set(x, y + 1, '#3a6a2a'); }
   harbourGarden(main,season);
-  bHouse(main, 58, g, season); bShop(main, 262, g, season); bBakery(main, 456, g, season); bMarket(main, 640, g, season); bBoutique(main, 900, g, season); bYard(main, 1088, g, season); bHomeGoods(main, 1400, g, season); bSquare(main, 1600, g); bTeahouse(main, 1876, g, season); bLokanta(main, 2080, g, season); bBoard(main, 2258, g); bPier(main, g);
+  bHouse(main, 58, g, season); bShop(main, 262, g, season); bBakery(main, 456, g, season); bMarket(main, 640, g, season); bBoutique(main, 900, g, season); bYard(main, 1088, g, season); bHomeGoods(main, 1400, g, season); Quay.square(main,season); bTeahouse(main, 1876, g, season); bLokanta(main, 2080, g, season); bBoard(main, 2258, g, season); bPier(main, g, season);
   // sokak lambaları & çit
   for (let x = 2; x < 50; x += 6) { main.rect(x, g - 14, 2, 14, '#f4f0e4'); } main.rect(0, g - 10, 52, 2, '#f4f0e4');
   harbourStreet(main,season);

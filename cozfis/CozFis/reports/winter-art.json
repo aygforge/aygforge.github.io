@@ -1,0 +1,739 @@
+[
+  {
+    "id": "wf27_tree_s0",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "size": [
+      176,
+      222
+    ],
+    "hash": 3426160967
+  },
+  {
+    "id": "wf27_tree_s1",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "size": [
+      176,
+      222
+    ],
+    "hash": 181481568
+  },
+  {
+    "id": "wf27_tree_s2",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "size": [
+      176,
+      222
+    ],
+    "hash": 3173398518
+  },
+  {
+    "id": "wf27_tree_s3",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "size": [
+      176,
+      222
+    ],
+    "hash": 836352899
+  },
+  {
+    "id": "wf27_tree_s4",
+    "category": "tree",
+    "screens": [
+      "winter_town",
+      "tree_panel"
+    ],
+    "size": [
+      176,
+      222
+    ],
+    "hash": 638707106
+  },
+  {
+    "id": "wf27_bld_gate",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      120,
+      152
+    ],
+    "hash": 4280182344
+  },
+  {
+    "id": "wf27_bld_board",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      120,
+      142
+    ],
+    "hash": 1523174884
+  },
+  {
+    "id": "wf27_bld_shop",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      166,
+      174
+    ],
+    "hash": 2653688704
+  },
+  {
+    "id": "wf27_bld_tournament",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      134,
+      148
+    ],
+    "hash": 926649513
+  },
+  {
+    "id": "wf27_bld_office",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      166,
+      174
+    ],
+    "hash": 3789479208
+  },
+  {
+    "id": "wf27_bld_dock",
+    "category": "town_building",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      210,
+      150
+    ],
+    "hash": 2390995953
+  },
+  {
+    "id": "wf27_lamp",
+    "category": "town_decor",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      20,
+      85
+    ],
+    "hash": 1590522113
+  },
+  {
+    "id": "wf27_snowman_big",
+    "category": "town_decor",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      43,
+      56
+    ],
+    "hash": 4253263938
+  },
+  {
+    "id": "wf27_signpost",
+    "category": "town_decor",
+    "screens": [
+      "town"
+    ],
+    "size": [
+      44,
+      72
+    ],
+    "hash": 1379426280
+  },
+  {
+    "id": "wf27_town_far",
+    "category": "background",
+    "screens": [
+      "winter_town"
+    ],
+    "size": [
+      800,
+      210
+    ],
+    "hash": 2189920030
+  },
+  {
+    "id": "wf27_bay_far",
+    "category": "background",
+    "screens": [
+      "winter_bay"
+    ],
+    "size": [
+      760,
+      140
+    ],
+    "hash": 3028439765
+  },
+  {
+    "id": "wf27_bay_spot0",
+    "category": "fishing_spot",
+    "screens": [
+      "winter_bay"
+    ],
+    "size": [
+      282,
+      278
+    ],
+    "hash": 422981346
+  },
+  {
+    "id": "wf27_bay_spot1",
+    "category": "fishing_spot",
+    "screens": [
+      "winter_bay"
+    ],
+    "size": [
+      282,
+      278
+    ],
+    "hash": 1135629578
+  },
+  {
+    "id": "wf27_bay_spot2",
+    "category": "fishing_spot",
+    "screens": [
+      "winter_bay"
+    ],
+    "size": [
+      282,
+      278
+    ],
+    "hash": 2016392023
+  },
+  {
+    "id": "wf27_snowflake",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 2454343064
+  },
+  {
+    "id": "wf27_gate",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 4038966852
+  },
+  {
+    "id": "wf27_board",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 3009317543
+  },
+  {
+    "id": "wf27_shop",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 821934614
+  },
+  {
+    "id": "wf27_tree",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 2427036072
+  },
+  {
+    "id": "wf27_trophy",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 3721227803
+  },
+  {
+    "id": "wf27_gift",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 2290995435
+  },
+  {
+    "id": "wf27_bay",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 4032966534
+  },
+  {
+    "id": "wf27_ornament",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 26250961
+  },
+  {
+    "id": "wf27_star",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 1974882271
+  },
+  {
+    "id": "wf27_quest",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 2812573965
+  },
+  {
+    "id": "wf27_collection",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 61004770
+  },
+  {
+    "id": "wf27_hub",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 261274735
+  },
+  {
+    "id": "wf27_lock",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 2979359797
+  },
+  {
+    "id": "wf27_rod_candy",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 2782397057
+  },
+  {
+    "id": "wf27_scarf",
+    "category": "icon",
+    "screens": [
+      "ui"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 1778206215
+  },
+  {
+    "id": "decor_wf27_wall_wreath",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 3005430968
+  },
+  {
+    "id": "decor_wf27_snowman",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 1744976264
+  },
+  {
+    "id": "decor_wf27_holiday_lantern",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 375512030
+  },
+  {
+    "id": "decor_wf27_winter_rug",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 2232677238
+  },
+  {
+    "id": "decor_wf27_snow_globe",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 199389421
+  },
+  {
+    "id": "decor_wf27_ice_lantern_figurine",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 496867255
+  },
+  {
+    "id": "decor_winter_2027_tournament_trophy",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 3465611235
+  },
+  {
+    "id": "decor_winter_2027_tree_memento",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 3746025538
+  },
+  {
+    "id": "decor_winter_2027_golden_gift_decoration",
+    "category": "decor",
+    "screens": [
+      "home",
+      "shop",
+      "collection"
+    ],
+    "size": [
+      32,
+      32
+    ],
+    "hash": 1673273043
+  },
+  {
+    "id": "wf27_lost_gift",
+    "category": "gift",
+    "screens": [
+      "fishing",
+      "office"
+    ],
+    "size": [
+      24,
+      22
+    ],
+    "hash": 2248848153
+  },
+  {
+    "id": "hat_wf27_santa_hat",
+    "category": "cosmetic_hat",
+    "screens": [
+      "character",
+      "wardrobe",
+      "shop"
+    ],
+    "size": [
+      16,
+      6
+    ],
+    "hash": 1101978712
+  },
+  {
+    "id": "hat_wf27_reindeer_antlers",
+    "category": "cosmetic_hat",
+    "screens": [
+      "character",
+      "wardrobe",
+      "shop"
+    ],
+    "size": [
+      16,
+      6
+    ],
+    "hash": 3733342494
+  },
+  {
+    "id": "hat_wf27_snowflake_beanie",
+    "category": "cosmetic_hat",
+    "screens": [
+      "character",
+      "wardrobe",
+      "shop"
+    ],
+    "size": [
+      16,
+      6
+    ],
+    "hash": 4226231344
+  },
+  {
+    "id": "fish_winter_snowflake_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "size": [
+      39,
+      28
+    ],
+    "hash": 1519759003
+  },
+  {
+    "id": "fish_winter_candy_cane_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "size": [
+      46,
+      22
+    ],
+    "hash": 371744242
+  },
+  {
+    "id": "fish_winter_ice_crystal_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "size": [
+      48,
+      38
+    ],
+    "hash": 4265214170
+  },
+  {
+    "id": "fish_winter_lantern_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "size": [
+      45,
+      36
+    ],
+    "hash": 2381821669
+  },
+  {
+    "id": "fish_winter_aurora_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "size": [
+      60,
+      33
+    ],
+    "hash": 2831572297
+  },
+  {
+    "id": "fish_winter_dragon_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "size": [
+      68,
+      33
+    ],
+    "hash": 1310273639
+  },
+  {
+    "id": "fish_winter_secret_santa_fish",
+    "category": "fish",
+    "screens": [
+      "fishing",
+      "catch",
+      "collection",
+      "inventory"
+    ],
+    "size": [
+      46,
+      38
+    ],
+    "hash": 1516049075
+  },
+  {
+    "id": "bc_wf27_holiday_boat",
+    "category": "boat_skin",
+    "screens": [
+      "boatyard",
+      "shop"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 1887523918
+  },
+  {
+    "id": "bc_wf27_aurora_boat_paint",
+    "category": "boat_skin",
+    "screens": [
+      "boatyard",
+      "shop"
+    ],
+    "size": [
+      16,
+      16
+    ],
+    "hash": 2906880375
+  }
+]

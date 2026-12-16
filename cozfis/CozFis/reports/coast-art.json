@@ -1,0 +1,263 @@
+{
+  "eventEnabled": false,
+  "layers": 124,
+  "poses": 13,
+  "appearances": 50,
+  "ui": [
+    {
+      "lang": "tr",
+      "width": 640,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "tr",
+      "width": 640,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "tr",
+      "width": 844,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "tr",
+      "width": 844,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "tr",
+      "width": 1024,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "tr",
+      "width": 1024,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "en",
+      "width": 640,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "en",
+      "width": 640,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "en",
+      "width": 844,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "en",
+      "width": 844,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "en",
+      "width": 1024,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "en",
+      "width": 1024,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "de",
+      "width": 640,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "de",
+      "width": 640,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "de",
+      "width": 844,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "de",
+      "width": 844,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "de",
+      "width": 1024,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "de",
+      "width": 1024,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "es",
+      "width": 640,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "es",
+      "width": 640,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "es",
+      "width": 844,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "es",
+      "width": 844,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "es",
+      "width": 1024,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "es",
+      "width": 1024,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "fr",
+      "width": 640,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "fr",
+      "width": 640,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "fr",
+      "width": 844,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "fr",
+      "width": 844,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "fr",
+      "width": 1024,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "fr",
+      "width": 1024,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "pt-BR",
+      "width": 640,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "pt-BR",
+      "width": 640,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "pt-BR",
+      "width": 844,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "pt-BR",
+      "width": 844,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    },
+    {
+      "lang": "pt-BR",
+      "width": 1024,
+      "panel": "Wardrobe",
+      "count": 23,
+      "overflow": []
+    },
+    {
+      "lang": "pt-BR",
+      "width": 1024,
+      "panel": "Boutique",
+      "count": 8,
+      "overflow": []
+    }
+  ],
+  "handAnchorsCompared": 650,
+  "unchanged": [],
+  "errors": []
+}

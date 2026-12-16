@@ -1,0 +1,7 @@
+# Copy this file to admob.properties; use live only after configuring consent & testing.
+# Debug APK uses demo ad units regardless of this file.
+releaseMode=off
+# releaseMode=live
+appId=
+rewardedId=
+interstitialId=
