@@ -1,0 +1,640 @@
+{
+ "date": "2026-12-17T11:54:33.119Z",
+ "runs": [
+  {
+   "name": "1920x1080",
+   "checks": [
+    {
+     "label": "menu renders, boot overlay removed",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "New Career button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "morning newspaper shown automatically",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 1 starting values",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+    },
+    {
+     "label": "negotiation controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day ended via Close shop",
+     "ok": true,
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":79,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "at least one sale on day 1",
+     "ok": true,
+     "note": "sold 3"
+    },
+    {
+     "label": "night prep phase",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "Open rift button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "rift opened and charged 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":84,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "GRAB button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "clicking a target extends the claw",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "hidden tab does not consume rift time",
+     "ok": true,
+     "note": "elapsed 0.87 -> 0.87"
+    },
+    {
+     "label": "rift ended into night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":94,\"crystal\":2,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "summary modal shown",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "captured loot recorded",
+     "ok": true,
+     "note": "loot 10"
+    },
+    {
+     "label": "day 2 starts only after explicit click",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":94,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "day 2 free crystal granted",
+     "ok": true,
+     "note": "crystals 3"
+    },
+    {
+     "label": "Continue offered after reload",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "state restored after reload",
+     "ok": true,
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":94,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":94,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}]"
+    },
+    {
+     "label": "language toggle EN/TR updates UI",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no missing translation lookups during play",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no console errors",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no network requests",
+     "ok": true,
+     "note": ""
+    }
+   ],
+   "errors": [],
+   "external": []
+  },
+  {
+   "name": "1280x720",
+   "checks": [
+    {
+     "label": "menu renders, boot overlay removed",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "New Career button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "morning newspaper shown automatically",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 1 starting values",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+    },
+    {
+     "label": "negotiation controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day ended via Close shop",
+     "ok": true,
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":83,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "at least one sale on day 1",
+     "ok": true,
+     "note": "sold 3"
+    },
+    {
+     "label": "night prep phase",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "Open rift button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "rift opened and charged 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":88,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "GRAB button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "clicking a target extends the claw",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "hidden tab does not consume rift time",
+     "ok": true,
+     "note": "elapsed 0.87 -> 0.87"
+    },
+    {
+     "label": "rift ended into night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":98,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "summary modal shown",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "captured loot recorded",
+     "ok": true,
+     "note": "loot 9"
+    },
+    {
+     "label": "day 2 starts only after explicit click",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":4,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "day 2 free crystal granted",
+     "ok": true,
+     "note": "crystals 4"
+    },
+    {
+     "label": "Continue offered after reload",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "state restored after reload",
+     "ok": true,
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":4,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":4,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}]"
+    },
+    {
+     "label": "language toggle EN/TR updates UI",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no missing translation lookups during play",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no console errors",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no network requests",
+     "ok": true,
+     "note": ""
+    }
+   ],
+   "errors": [],
+   "external": []
+  },
+  {
+   "name": "960x540",
+   "checks": [
+    {
+     "label": "menu renders, boot overlay removed",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "New Career button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "morning newspaper shown automatically",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 1 starting values",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+    },
+    {
+     "label": "negotiation controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day ended via Close shop",
+     "ok": true,
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":83,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "at least one sale on day 1",
+     "ok": true,
+     "note": "sold 3"
+    },
+    {
+     "label": "night prep phase",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "Open rift button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "rift opened and charged 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":88,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "GRAB button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "clicking a target extends the claw",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "hidden tab does not consume rift time",
+     "ok": true,
+     "note": "elapsed 0.87 -> 0.87"
+    },
+    {
+     "label": "rift ended into night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":98,\"crystal\":2,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "summary modal shown",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "captured loot recorded",
+     "ok": true,
+     "note": "loot 9"
+    },
+    {
+     "label": "day 2 starts only after explicit click",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "day 2 free crystal granted",
+     "ok": true,
+     "note": "crystals 3"
+    },
+    {
+     "label": "Continue offered after reload",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "state restored after reload",
+     "ok": true,
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}]"
+    },
+    {
+     "label": "language toggle EN/TR updates UI",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no missing translation lookups during play",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no console errors",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no network requests",
+     "ok": true,
+     "note": ""
+    }
+   ],
+   "errors": [],
+   "external": []
+  },
+  {
+   "name": "800x450",
+   "checks": [
+    {
+     "label": "menu renders, boot overlay removed",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "New Career button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "morning newspaper shown automatically",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 1 starting values",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+    },
+    {
+     "label": "negotiation controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day ended via Close shop",
+     "ok": true,
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":80,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "at least one sale on day 1",
+     "ok": true,
+     "note": "sold 3"
+    },
+    {
+     "label": "night prep phase",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "Open rift button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "rift opened and charged 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":85,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "GRAB button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "clicking a target extends the claw",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "hidden tab does not consume rift time",
+     "ok": true,
+     "note": "elapsed 0.85 -> 0.85"
+    },
+    {
+     "label": "rift ended into night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":95,\"crystal\":2,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "summary modal shown",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "captured loot recorded",
+     "ok": true,
+     "note": "loot 10"
+    },
+    {
+     "label": "day 2 starts only after explicit click",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":95,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "day 2 free crystal granted",
+     "ok": true,
+     "note": "crystals 3"
+    },
+    {
+     "label": "Continue offered after reload",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "state restored after reload",
+     "ok": true,
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":95,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":95,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}]"
+    },
+    {
+     "label": "language toggle EN/TR updates UI",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no missing translation lookups during play",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no console errors",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no network requests",
+     "ok": true,
+     "note": ""
+    }
+   ],
+   "errors": [],
+   "external": []
+  },
+  {
+   "name": "mobile-landscape (iPhone 13)",
+   "checks": [
+    {
+     "label": "menu renders, boot overlay removed",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "New Career button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "morning newspaper shown automatically",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 1 starting values",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+    },
+    {
+     "label": "negotiation controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day ended via Close shop",
+     "ok": true,
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":84,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "at least one sale on day 1",
+     "ok": true,
+     "note": "sold 3"
+    },
+    {
+     "label": "night prep phase",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "Open rift button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "rift opened and charged 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":89,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "GRAB button inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "clicking a target extends the claw",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "hidden tab does not consume rift time",
+     "ok": true,
+     "note": "elapsed 0.87 -> 0.87"
+    },
+    {
+     "label": "rift ended into night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":109,\"crystal\":2,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "summary modal shown",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "captured loot recorded",
+     "ok": true,
+     "note": "loot 9"
+    },
+    {
+     "label": "day 2 starts only after explicit click",
+     "ok": true,
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":114,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "day 2 free crystal granted",
+     "ok": true,
+     "note": "crystals 3"
+    },
+    {
+     "label": "Continue offered after reload",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "state restored after reload",
+     "ok": true,
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":114,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":114,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}]"
+    },
+    {
+     "label": "language toggle EN/TR updates UI",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no missing translation lookups during play",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no console errors",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "no network requests",
+     "ok": true,
+     "note": ""
+    }
+   ],
+   "errors": [],
+   "external": []
+  }
+ ]
+}

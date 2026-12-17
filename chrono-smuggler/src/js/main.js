@@ -107,6 +107,7 @@
     });
     if (best) select(best.p.x, best.p.y);
   }
+  Main._claw = () => rc; // read-only peek for automated tests
   Main.grab = function () {
     const S = Game.S, R = S && S.rift; if (!R) return;
     if (rc.mode === 'idle') { autoSelect(R); return; }
@@ -409,6 +410,7 @@
     UI.bind(); bindInput(); bindEvents(); UI.fit();
     const r = Game.loadSlots();
     if (r.corrupt && r.state) UI.toast(t('ui.recovered'), 'big');
+    if (Game.storage.volatile) setTimeout(() => UI.toast(t('ui.noStorage'), 'bad'), 600);
     UI.screen = 'menu';
     UI.mark();
     const bootEl = UI.$('boot'); if (bootEl) bootEl.remove();
