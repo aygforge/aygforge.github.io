@@ -4,14 +4,14 @@
   'use strict';
   const CS = G.CS;
   CS.Archetypes = {
-    collector: { budget: [1.15, 1.6], patience: [3, 4], tol: 1.05, open: [0.72, 0.85], gen: 0.6, know: 0.8, haggle: 0.4, trust: 0.6, rarity: { C: 0.5, U: 1.4, R: 2.2, A: 3, E: 2.5 }, impulsive: 0.25 },
-    historian: { budget: [0.95, 1.3], patience: [3, 4], tol: 1.0, open: [0.7, 0.82], gen: 0.5, know: 0.95, haggle: 0.5, trust: 0.7, rarity: { C: 1, U: 1.3, R: 1.5, A: 2, E: 0.6 }, impulsive: 0.15 },
-    haggler: { budget: [0.75, 1.05], patience: [4, 5], tol: 0.92, open: [0.55, 0.68], gen: 0.2, know: 0.6, haggle: 0.95, trust: 0.4, rarity: { C: 1.6, U: 1.2, R: 0.7, A: 0.4, E: 0.8 }, impulsive: 0.3 },
-    wealthy: { budget: [1.45, 2.2], patience: [2, 3], tol: 1.15, open: [0.8, 0.92], gen: 0.9, know: 0.5, haggle: 0.2, trust: 0.6, rarity: { C: 0.4, U: 1, R: 2, A: 3, E: 1.5 }, impulsive: 0.5 },
-    techie: { budget: [1.0, 1.4], patience: [3, 4], tol: 1.02, open: [0.7, 0.82], gen: 0.5, know: 0.8, haggle: 0.5, trust: 0.5, rarity: { C: 1, U: 1.2, R: 1.4, A: 1.6, E: 2 }, impulsive: 0.35, era: 'future' },
-    mystery: { budget: [0.8, 1.8], patience: [2, 4], tol: 1.0, open: [0.6, 0.9], gen: 0.5, know: 0.9, haggle: 0.6, trust: 0.3, rarity: { C: 0.8, U: 1, R: 1.4, A: 2, E: 3 }, impulsive: 0.6 },
-    hasty: { budget: [0.95, 1.3], patience: [1, 2], tol: 1.08, open: [0.8, 0.92], gen: 0.6, know: 0.3, haggle: 0.3, trust: 0.5, rarity: { C: 1.4, U: 1.1, R: 0.9, A: 0.7, E: 0.8 }, impulsive: 0.8 },
-    nostalgic: { budget: [0.9, 1.3], patience: [3, 5], tol: 1.04, open: [0.7, 0.85], gen: 0.8, know: 0.6, haggle: 0.4, trust: 0.8, rarity: { C: 1.6, U: 1.2, R: 0.8, A: 0.6, E: 1.2 }, impulsive: 0.4 },
+    collector: { budget: [1.15, 1.6], cap: 28, patience: [3, 4], tol: 1.05, open: [0.72, 0.85], gen: 0.6, know: 0.8, haggle: 0.4, trust: 0.6, rarity: { C: 0.5, U: 1.4, R: 2.2, A: 3, E: 2.5 }, impulsive: 0.25 },
+    historian: { budget: [0.95, 1.3], cap: 20, patience: [3, 4], tol: 1.0, open: [0.7, 0.82], gen: 0.5, know: 0.95, haggle: 0.5, trust: 0.7, rarity: { C: 1, U: 1.3, R: 1.5, A: 2, E: 0.6 }, impulsive: 0.15 },
+    haggler: { budget: [0.75, 1.05], cap: 11, patience: [4, 5], tol: 0.92, open: [0.55, 0.68], gen: 0.2, know: 0.6, haggle: 0.95, trust: 0.4, rarity: { C: 1.6, U: 1.2, R: 0.7, A: 0.4, E: 0.8 }, impulsive: 0.3 },
+    wealthy: { budget: [1.45, 2.2], cap: 50, patience: [2, 3], tol: 1.15, open: [0.8, 0.92], gen: 0.9, know: 0.5, haggle: 0.2, trust: 0.6, rarity: { C: 0.4, U: 1, R: 2, A: 3, E: 1.5 }, impulsive: 0.5 },
+    techie: { budget: [1.0, 1.4], cap: 22, patience: [3, 4], tol: 1.02, open: [0.7, 0.82], gen: 0.5, know: 0.8, haggle: 0.5, trust: 0.5, rarity: { C: 1, U: 1.2, R: 1.4, A: 1.6, E: 2 }, impulsive: 0.35, era: 'future' },
+    mystery: { budget: [0.8, 1.8], cap: 25, patience: [2, 4], tol: 1.0, open: [0.6, 0.9], gen: 0.5, know: 0.9, haggle: 0.6, trust: 0.3, rarity: { C: 0.8, U: 1, R: 1.4, A: 2, E: 3 }, impulsive: 0.6 },
+    hasty: { budget: [0.95, 1.3], cap: 14, patience: [1, 2], tol: 1.08, open: [0.8, 0.92], gen: 0.6, know: 0.3, haggle: 0.3, trust: 0.5, rarity: { C: 1.4, U: 1.1, R: 0.9, A: 0.7, E: 0.8 }, impulsive: 0.8 },
+    nostalgic: { budget: [0.9, 1.3], cap: 14, patience: [3, 5], tol: 1.04, open: [0.7, 0.85], gen: 0.8, know: 0.6, haggle: 0.4, trust: 0.8, rarity: { C: 1.6, U: 1.2, R: 0.8, A: 0.6, E: 1.2 }, impulsive: 0.4 },
   };
   CS.ARCH_LIST = Object.keys(CS.Archetypes);
 

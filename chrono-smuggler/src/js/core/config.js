@@ -47,27 +47,28 @@
       { id: 'future', shop: 6, claw: 6, disc: 16, cost: 1500, cr: [3, 6] },
     ],
     crystalExchange: { base: 25, step: 5 },
-    clearance: { ratio: 0.35, perDay: 6 },
+    clearance: { ratio: 0.30, perDay: 5 },
     restoreFactor: 0.65,
 
     neg: {
       tolMin: 0.78, tolMax: 1.45, repTol: 0.08, trustTolStep: 0.02, trustTolMax: 0.08,
       interestMatch: 0.08, interestRarity: 0.05, raiseFactor: 0.5,
-      greedyRatio: 1.3, finalRatio: 0.97, fairBand: 1.0, overpriceBand: 1.2,
+      greedyRatio: 1.3, walletShop: 0.25, walletRep: 250, finalRatio: 0.97, fairBand: 1.0, overpriceBand: 1.2,
     },
-    rep: { fair: 1, angry: -1, order: 2, story: 4, rivalWin: 2, max: 100 },
+    rep: { fair: 1, fairEvery: 8, angry: -1, order: 1, story: 1, storyFinal: 3, rivalWin: 2, max: 100 },
     market: { min: 0.70, max: 1.30, eventMin: -0.30, eventMax: 0.30, rivalMaxNeg: 0.10 },
     orders: { daysEasy: 3, daysMid: 5, daysHard: 7, bonus: [0.15, 0.40], newChance: 0.6 },
     milestones: {
-      era: [8, 16, 24, 32, 40], eraCoin: [40, 60, 90, 140, 250], eraCr: [1, 2, 2, 3, 5],
-      art: [3, 6, 12, 18], artCoin: [60, 120, 200, 400], artCr: [2, 3, 4, 6],
-      egg: [5, 10, 20, 30], eggCoin: [50, 100, 200, 400], eggCr: [1, 2, 3, 5],
-      events: [10, 25, 40, 60], eventCoin: [50, 100, 150, 300], eventCr: [1, 2, 3, 4],
+      era: [8, 16, 24, 32, 40], eraCoin: [10, 15, 25, 40, 75], eraCr: [0, 1, 1, 1, 2],
+      art: [3, 6, 12, 18], artCoin: [25, 50, 90, 160], artCr: [1, 1, 2, 2],
+      egg: [5, 10, 20, 30], eggCoin: [20, 40, 80, 160], eggCr: [0, 1, 1, 2],
+      events: [10, 25, 40, 60], eventCoin: [20, 40, 70, 140], eventCr: [0, 1, 1, 2],
     },
     repTitles: [0, 20, 40, 60, 80, 100],
     rival: { week: 7, winCoin: 50, winCrystal: 1 },
     newsMarketEventChance: 0.30,
     specialCooldownDays: 2,
+    storyCoinMul: 0.3,
   };
 
   CS.Config.riftColor = { stable: '#4aa8ff', standard: '#b07cff', unstable: '#ff7a3a', emergency: '#7fd3a8' };

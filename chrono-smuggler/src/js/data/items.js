@@ -25,23 +25,23 @@ c17|C|12|1|2|1|bob|flask|gglass,parchment|Snake-Oil Flask|Yılanyağı Şişesi|
 c18|C|9|1|0|1|zig|dice|bone,ink|Bone Dice|Kemik Zar|Rolls a six whenever nobody is watching.|Kimse bakmadığında hep altı gelir.
 c19|C|17|3|0|0|drift|pickaxe|iron,wood|Prospector's Pickaxe|Maden Arayıcı Kazması|Struck gold once. Struck a foot twice.|Bir kez altına, iki kez ayağa vurdu.
 c20|C|11|2|0|0|sway|bell|brass|Cattle Bell|Sığır Çanı|Belonged to a cow named Duchess.|Düşes adlı bir ineğe aitti.
-u01|U|28|1|0|0|bob|buckle|silver,turq|Silver Belt Buckle|Gümüş Kemer Tokası|Big enough to signal passing trains.|Geçen trenlere sinyal verecek kadar büyük.
-u02|U|40|2|0|1|dash|nugget|gold|Gold Nugget|Altın Külçesi|Real gold. Possibly someone's tooth once.|Gerçek altın. Belki bir zamanlar birinin dişiydi.
-u03|U|38|1|2|0|orbit|pocketwatch|brass,parchment|Engraved Pocket Watch|Oymalı Cep Saati|Always five minutes late, on principle.|Prensip gereği hep beş dakika geç kalır.
-u04|U|30|1|0|0|bob|badge|silver,gold|Marshal's Star|Polis Şefi Yıldızı|Polished nightly by its proud owner.|Gururlu sahibi her gece parlatırdı.
-u05|U|24|1|0|1|zig|coin|gold,ink|Gambler's Lucky Coin|Kumarbazın Uğurlu Parası|Two heads. Explains a lot.|İki tarafı da tura. Çok şeyi açıklıyor.
-u06|U|33|2|2|0|sway|lantern|brass,amber|Stagecoach Lamp|Posta Arabası Lambası|Guided coaches through bandit country.|Arabaları haydut topraklarından geçirdi.
-u07|U|22|1|1|0|drift|map|parchment,red|Railroad Pocket Map|Demiryolu Cep Haritası|The X marks a very good diner.|X işareti çok iyi bir lokantayı gösterir.
-u08|U|35|1|0|0|orbit|bracelet|silver,turq|Turquoise Cuff|Turkuaz Bilezik|Handmade, heavy, and wonderfully blue.|El yapımı, ağır ve harika mavi.
-u09|U|36|2|0|1|sway|horn|brass|Cavalry Bugle|Süvari Borazanı|Its "charge!" note is slightly flat.|"Hücum!" notası biraz pes.
-u10|U|42|2|1|0|drift|spyglass|brass,leather|Marshal's Spyglass|Şerifin Dürbünü|Spotted trouble twelve miles off.|Belayı on iki mil öteden gördü.
-r01|R|80|2|0|1|dash|revolver|gold,ivory|Golden Revolver|Altın Tabanca|Too pretty to fire. Never fired.|Ateşlenemeyecek kadar güzel. Hiç ateşlenmedi.
-r02|R|55|2|0|0|bob|key|iron,brass|Bank Vault Key|Banka Kasası Anahtarı|The bank is gone. The key remains hopeful.|Banka yok oldu. Anahtar hâlâ umutlu.
-r03|R|60|1|2|0|drift|scroll|parchment,gold|Gold Rush Deed|Altına Hücum Tapusu|Grants ownership of "the shiny hill".|"Parlak tepe"nin sahipliğini verir.
-r04|R|70|2|0|1|orbit|spur|silver,steel|Silver Spurs|Gümüş Mahmuz|Jingle in perfect harmony.|Kusursuz bir uyumla şıngırdar.
-r05|R|48|1|2|1|bob|bottle|purple,gold|Medicine Show Elixir|Gezici Şov İksiri|Glows faintly. Do not drink. Seriously.|Hafifçe parlıyor. İçme. Cidden.
-r06|R|52|1|0|0|zig|bandana|red,ink|Train Robber's Bandana|Tren Soyguncusu Bandanası|Its owner robbed trains but returned the tickets.|Sahibi trenleri soydu ama biletleri iade etti.
-r07|R|65|2|0|0|sway|pouch|leather,brass|Pony Express Satchel|Atlı Posta Çantası|Still holds one undelivered love letter.|Hâlâ teslim edilmemiş bir aşk mektubu taşıyor.
+u01|U|20|1|0|0|bob|buckle|silver,turq|Silver Belt Buckle|Gümüş Kemer Tokası|Big enough to signal passing trains.|Geçen trenlere sinyal verecek kadar büyük.
+u02|U|29|2|0|1|dash|nugget|gold|Gold Nugget|Altın Külçesi|Real gold. Possibly someone's tooth once.|Gerçek altın. Belki bir zamanlar birinin dişiydi.
+u03|U|27|1|2|0|orbit|pocketwatch|brass,parchment|Engraved Pocket Watch|Oymalı Cep Saati|Always five minutes late, on principle.|Prensip gereği hep beş dakika geç kalır.
+u04|U|22|1|0|0|bob|badge|silver,gold|Marshal's Star|Polis Şefi Yıldızı|Polished nightly by its proud owner.|Gururlu sahibi her gece parlatırdı.
+u05|U|17|1|0|1|zig|coin|gold,ink|Gambler's Lucky Coin|Kumarbazın Uğurlu Parası|Two heads. Explains a lot.|İki tarafı da tura. Çok şeyi açıklıyor.
+u06|U|24|2|2|0|sway|lantern|brass,amber|Stagecoach Lamp|Posta Arabası Lambası|Guided coaches through bandit country.|Arabaları haydut topraklarından geçirdi.
+u07|U|16|1|1|0|drift|map|parchment,red|Railroad Pocket Map|Demiryolu Cep Haritası|The X marks a very good diner.|X işareti çok iyi bir lokantayı gösterir.
+u08|U|25|1|0|0|orbit|bracelet|silver,turq|Turquoise Cuff|Turkuaz Bilezik|Handmade, heavy, and wonderfully blue.|El yapımı, ağır ve harika mavi.
+u09|U|26|2|0|1|sway|horn|brass|Cavalry Bugle|Süvari Borazanı|Its "charge!" note is slightly flat.|"Hücum!" notası biraz pes.
+u10|U|30|2|1|0|drift|spyglass|brass,leather|Marshal's Spyglass|Şerifin Dürbünü|Spotted trouble twelve miles off.|Belayı on iki mil öteden gördü.
+r01|R|60|2|0|1|dash|revolver|gold,ivory|Golden Revolver|Altın Tabanca|Too pretty to fire. Never fired.|Ateşlenemeyecek kadar güzel. Hiç ateşlenmedi.
+r02|R|41|2|0|0|bob|key|iron,brass|Bank Vault Key|Banka Kasası Anahtarı|The bank is gone. The key remains hopeful.|Banka yok oldu. Anahtar hâlâ umutlu.
+r03|R|45|1|2|0|drift|scroll|parchment,gold|Gold Rush Deed|Altına Hücum Tapusu|Grants ownership of "the shiny hill".|"Parlak tepe"nin sahipliğini verir.
+r04|R|52|2|0|1|orbit|spur|silver,steel|Silver Spurs|Gümüş Mahmuz|Jingle in perfect harmony.|Kusursuz bir uyumla şıngırdar.
+r05|R|36|1|2|1|bob|bottle|purple,gold|Medicine Show Elixir|Gezici Şov İksiri|Glows faintly. Do not drink. Seriously.|Hafifçe parlıyor. İçme. Cidden.
+r06|R|39|1|0|0|zig|bandana|red,ink|Train Robber's Bandana|Tren Soyguncusu Bandanası|Its owner robbed trains but returned the tickets.|Sahibi trenleri soydu ama biletleri iade etti.
+r07|R|49|2|0|0|sway|pouch|leather,brass|Pony Express Satchel|Atlı Posta Çantası|Still holds one undelivered love letter.|Hâlâ teslim edilmemiş bir aşk mektubu taşıyor.
 a01|A|95|2|0|2|dash|spur|crimson,gold|Demon's Spur|Şeytanın Mahmuzu|Leaves glowing hoofprints on any road.|Her yolda parlayan toynak izleri bırakır.
 a02|A|125|1|2|2|orbit|pocketwatch|gold,ink|Outlaw's Last Hour|Kanun Kaçağının Son Saati|Stopped at high noon. Forever.|Tam öğle vaktinde durdu. Sonsuza dek.
 a03|A|150|1|1|2|zig|card|ivory,ink|Deadman's Ace|Ölü Adamın Ası|Wins any hand, but loses your hat.|Her eli kazandırır ama şapkanı kaybettirir.`;
@@ -67,23 +67,23 @@ c17|C|9|1|1|0|drift|comb|ivory|Bath-House Comb|Hamam Tarağı|Missing three teet
 c18|C|10|2|0|0|drift|seal|clay,ink|Roof Tile Stamp|Kiremit Mührü|Marked tiles for the emperor's leaky roof.|İmparatorun akan çatısının kiremitlerini mühürledi.
 c19|C|10|1|0|0|zig|pouch|leather,iron|Hobnail Pouch|Nal Çivisi Kesesi|Spare grip for marching on marble.|Mermerde yürümek için yedek tutunma.
 c20|C|15|2|0|0|bob|helmet|iron|Dented Practice Helmet|Ezik Talim Miğferi|Took a hit for a clumsy recruit.|Sakar bir acemi için darbe aldı.
-u01|U|26|1|0|0|zig|coin|silver,ink|Silver Denarius|Gümüş Dinar|A day's wage, and a tiny emperor's frown.|Bir günlük ücret ve minik bir imparator kaşı.
-u02|U|38|1|0|0|orbit|ring|gold,ruby|Senator's Signet Ring|Senatör Mühür Yüzüğü|Sealed laws and lunch orders alike.|Kanunları da öğle yemeği siparişlerini de mühürledi.
-u03|U|32|2|0|0|drift|sword|wood,bronze|Training Gladius|Talim Gladyusu|Wooden. Still hurts.|Tahtadan. Yine de acıtır.
-u04|U|28|1|1|0|bob|laurel|bronze|Bronze Laurel Clasp|Bronz Defne Tokası|For people who almost won.|Neredeyse kazananlar için.
-u05|U|30|2|2|0|sway|tile|marble,amber|Mosaic Cat Fragment|Mozaik Kedi Parçası|The cat's face survived. Of course it did.|Kedinin yüzü kurtuldu. Elbette.
-u06|U|36|3|0|0|drift|shield|crimson,brass|Legion Shield Boss|Lejyon Kalkan Göbeği|Bounced off a thousand arrows.|Bin oku sektirdi.
-u07|U|34|1|1|1|zig|mask|white,ink|Comedy Theatre Mask|Komedi Tiyatro Maskesi|Smiles at every joke, even bad ones.|Her şakaya güler, kötüsüne bile.
-u08|U|22|1|2|0|bob|oillamp|bronze,amber|Votive Lamp|Adak Kandili|Lit for a lost sandal.|Kaybolmuş bir sandalet için yakıldı.
-u09|U|25|1|2|1|orbit|flask|bglass,gold|Perfume Flask|Parfüm Şişesi|Eau de Forum, very fashionable.|Eau de Forum, çok moda.
-u10|U|42|1|0|0|sway|medal|gold,green|Charioteer's Medal|Arabacı Madalyası|Won by a horse who refused to retire.|Emekli olmayı reddeden bir at kazandı.
-r01|R|85|3|0|1|drift|helmet|bronze,crimson|Centurion Helmet|Yüzbaşı Miğferi|Its plume still salutes.|Tüyü hâlâ selam veriyor.
-r02|R|70|3|2|0|sway|bust|marble|Bust of Nobody|Kimsenin Büstü|Nobody knows who this is. Very dignified.|Kim olduğunu kimse bilmiyor. Çok vakur.
-r03|R|90|2|0|1|dash|eagle|gold|Aquila Finial|Aquila Sancak Başı|The legion's golden pride.|Lejyonun altın gururu.
-r04|R|60|1|2|1|bob|scroll|parchment,purple|Sibyl's Scroll|Kâhin Parşömeni|Predicts rain. Accurately. Every Tuesday.|Yağmuru tahmin eder. İsabetle. Her salı.
-r05|R|75|1|0|0|zig|coin|gold,crimson|Gold Aureus|Altın Aureus|So shiny the emperor checked his teeth in it.|O kadar parlak ki imparator dişlerine bakardı.
-r06|R|55|3|2|0|sway|amphora|ink,amber|Painted Amphora|Boyalı Amfora|Depicts a hero arguing with a goat.|Bir keçiyle tartışan bir kahramanı tasvir eder.
-r07|R|65|2|1|0|orbit|lyre|gold,wood|Lyre of the Muse|İlham Perisinin Lirı|Plays in tune even when you don't.|Sen detone olsan bile akortlu çalar.
+u01|U|19|1|0|0|zig|coin|silver,ink|Silver Denarius|Gümüş Dinar|A day's wage, and a tiny emperor's frown.|Bir günlük ücret ve minik bir imparator kaşı.
+u02|U|27|1|0|0|orbit|ring|gold,ruby|Senator's Signet Ring|Senatör Mühür Yüzüğü|Sealed laws and lunch orders alike.|Kanunları da öğle yemeği siparişlerini de mühürledi.
+u03|U|23|2|0|0|drift|sword|wood,bronze|Training Gladius|Talim Gladyusu|Wooden. Still hurts.|Tahtadan. Yine de acıtır.
+u04|U|20|1|1|0|bob|laurel|bronze|Bronze Laurel Clasp|Bronz Defne Tokası|For people who almost won.|Neredeyse kazananlar için.
+u05|U|22|2|2|0|sway|tile|marble,amber|Mosaic Cat Fragment|Mozaik Kedi Parçası|The cat's face survived. Of course it did.|Kedinin yüzü kurtuldu. Elbette.
+u06|U|26|3|0|0|drift|shield|crimson,brass|Legion Shield Boss|Lejyon Kalkan Göbeği|Bounced off a thousand arrows.|Bin oku sektirdi.
+u07|U|24|1|1|1|zig|mask|white,ink|Comedy Theatre Mask|Komedi Tiyatro Maskesi|Smiles at every joke, even bad ones.|Her şakaya güler, kötüsüne bile.
+u08|U|16|1|2|0|bob|oillamp|bronze,amber|Votive Lamp|Adak Kandili|Lit for a lost sandal.|Kaybolmuş bir sandalet için yakıldı.
+u09|U|18|1|2|1|orbit|flask|bglass,gold|Perfume Flask|Parfüm Şişesi|Eau de Forum, very fashionable.|Eau de Forum, çok moda.
+u10|U|30|1|0|0|sway|medal|gold,green|Charioteer's Medal|Arabacı Madalyası|Won by a horse who refused to retire.|Emekli olmayı reddeden bir at kazandı.
+r01|R|64|3|0|1|drift|helmet|bronze,crimson|Centurion Helmet|Yüzbaşı Miğferi|Its plume still salutes.|Tüyü hâlâ selam veriyor.
+r02|R|52|3|2|0|sway|bust|marble|Bust of Nobody|Kimsenin Büstü|Nobody knows who this is. Very dignified.|Kim olduğunu kimse bilmiyor. Çok vakur.
+r03|R|68|2|0|1|dash|eagle|gold|Aquila Finial|Aquila Sancak Başı|The legion's golden pride.|Lejyonun altın gururu.
+r04|R|45|1|2|1|bob|scroll|parchment,purple|Sibyl's Scroll|Kâhin Parşömeni|Predicts rain. Accurately. Every Tuesday.|Yağmuru tahmin eder. İsabetle. Her salı.
+r05|R|56|1|0|0|zig|coin|gold,crimson|Gold Aureus|Altın Aureus|So shiny the emperor checked his teeth in it.|O kadar parlak ki imparator dişlerine bakardı.
+r06|R|41|3|2|0|sway|amphora|ink,amber|Painted Amphora|Boyalı Amfora|Depicts a hero arguing with a goat.|Bir keçiyle tartışan bir kahramanı tasvir eder.
+r07|R|49|2|1|0|orbit|lyre|gold,wood|Lyre of the Muse|İlham Perisinin Lirı|Plays in tune even when you don't.|Sen detone olsan bile akortlu çalar.
 a01|A|100|2|1|2|orbit|orb|gold,sapphire|Eye of Jupiter|Jüpiter'in Gözü|Watches the weather. And you.|Havayı izler. Seni de.
 a02|A|135|1|1|2|bob|laurel|gold,green|Eternal Laurel|Ebedi Defne|Never wilts, never stops looking smug.|Hiç solmaz, kendini beğenmişlikten de vazgeçmez.
 a03|A|165|1|2|2|zig|scroll|parchment,crimson,gold|Caesar's Lost Decree|Sezar'ın Kayıp Fermanı|Its first line: "Effective immediately…"|İlk satırı: "Derhal yürürlüğe girmek üzere…"`;
@@ -109,23 +109,23 @@ c17|C|12|1|0|0|zig|brooch|bronze,amber|Bronze Cloak Pin|Bronz Pelerin İğnesi|S
 c18|C|6|1|1|0|sway|stylus|bone|Fishbone Needle|Balık Kılçığı İğne|Mended sails and broken hearts.|Yelkenleri ve kırık kalpleri onardı.
 c19|C|10|3|0|0|drift|shield|wood,red|Shield Fragment|Kalkan Parçası|The rest of it is at the bottom of a fjord.|Geri kalanı bir fiyordun dibinde.
 c20|C|8|2|0|1|zig|fish|stone|Petrified Herring|Taşlaşmış Ringa|Best before: the Bronze Age.|Son tüketim: Tunç Çağı.
-u01|U|30|1|0|0|orbit|bracelet|silver|Silver Arm Ring|Gümüş Kol Halkası|Payment, jewellery and bragging rights.|Ödeme, takı ve hava atma hakkı.
-u02|U|28|1|0|1|bob|hammer|silver,ink|Hammer Amulet|Çekiç Muskası|Wards off thunder and bad poetry.|Gök gürültüsünü ve kötü şiiri uzak tutar.
-u03|U|25|3|1|0|drift|runestone|stone,red|Runestone Shard|Run Taşı Parçası|"…and then he fell in the lake."|"…ve sonra göle düştü."
-u04|U|32|1|1|0|sway|pawn|amber,gold|Board-Game King|Oyun Tahtası Kralı|Hides in the corner and wins anyway.|Köşeye saklanır ve yine kazanır.
-u05|U|40|3|0|0|drift|helmet|iron,leather|Iron Helm|Demir Miğfer|No horns. Historians insist.|Boynuz yok. Tarihçiler ısrarcı.
-u06|U|36|3|0|1|dash|axe|iron,wood|Bearded Axe|Sakallı Balta|Its beard is better kept than its owner's.|Sakalı, sahibininkinden daha bakımlı.
-u07|U|22|1|0|0|zig|coin|silver,ink|Silver Hack-Coin|Kesik Gümüş Sikke|Cut to exact change. Very fair.|Tam para üstü için kesilmiş. Çok adil.
-u08|U|34|2|1|0|bob|scale|bronze|Folding Trade Scale|Katlanır Ticaret Terazisi|Weighed silver, never lied. Mostly.|Gümüş tarttı, hiç yalan söylemedi. Çoğunlukla.
-u09|U|38|2|1|0|sway|tablet|bone,ink|Whalebone Plaque|Balina Kemiği Levha|Used for ironing linen, oddly enough.|Garip ama keten ütülemek için kullanılmış.
-u10|U|44|1|2|1|orbit|gem|ice|Navigator's Sunstone|Denizci Güneş Taşı|Finds the sun through any fog.|Her siste güneşi bulur.
-r01|R|75|2|0|1|dash|sword|silver,gold|Gilded Sword Hilt|Yaldızlı Kılıç Kabzası|Sang in battle, napped in peace.|Savaşta şarkı söyledi, barışta kestirdi.
-r02|R|80|3|1|1|sway|dragonhead|wood,red|Dragon Prow Carving|Ejder Pruva Oyması|Scared sea monsters and seagulls.|Deniz canavarlarını ve martıları korkuttu.
-r03|R|55|1|2|0|bob|flute|bone|Skald's Bone Flute|Ozanın Kemik Flütü|Tells sagas in three notes.|Destanları üç notada anlatır.
-r04|R|65|1|0|0|orbit|brooch|gold,ruby|Jarl's Brooch|Jarl'ın Broşu|Too heavy for a cloak, perfect for ego.|Pelerin için ağır, ego için ideal.
-r05|R|60|1|2|1|zig|feather|ice,silver|Storm-Raven Feather|Fırtına Kuzgunu Tüyü|Crackles before every storm.|Her fırtınadan önce çıtırdar.
-r06|R|50|2|0|0|drift|tooth|ivory,ice|Frost Giant's Tooth|Buz Devinin Dişi|Needs a very big dentist.|Çok büyük bir dişçiye ihtiyacı var.
-r07|R|70|3|0|0|sway|shield|crimson,steel|Shield-Maiden's Shield|Kalkan Kızının Kalkanı|Not a scratch, plenty of stories.|Tek çizik yok, bolca hikâye var.
+u01|U|22|1|0|0|orbit|bracelet|silver|Silver Arm Ring|Gümüş Kol Halkası|Payment, jewellery and bragging rights.|Ödeme, takı ve hava atma hakkı.
+u02|U|20|1|0|1|bob|hammer|silver,ink|Hammer Amulet|Çekiç Muskası|Wards off thunder and bad poetry.|Gök gürültüsünü ve kötü şiiri uzak tutar.
+u03|U|18|3|1|0|drift|runestone|stone,red|Runestone Shard|Run Taşı Parçası|"…and then he fell in the lake."|"…ve sonra göle düştü."
+u04|U|23|1|1|0|sway|pawn|amber,gold|Board-Game King|Oyun Tahtası Kralı|Hides in the corner and wins anyway.|Köşeye saklanır ve yine kazanır.
+u05|U|29|3|0|0|drift|helmet|iron,leather|Iron Helm|Demir Miğfer|No horns. Historians insist.|Boynuz yok. Tarihçiler ısrarcı.
+u06|U|26|3|0|1|dash|axe|iron,wood|Bearded Axe|Sakallı Balta|Its beard is better kept than its owner's.|Sakalı, sahibininkinden daha bakımlı.
+u07|U|16|1|0|0|zig|coin|silver,ink|Silver Hack-Coin|Kesik Gümüş Sikke|Cut to exact change. Very fair.|Tam para üstü için kesilmiş. Çok adil.
+u08|U|24|2|1|0|bob|scale|bronze|Folding Trade Scale|Katlanır Ticaret Terazisi|Weighed silver, never lied. Mostly.|Gümüş tarttı, hiç yalan söylemedi. Çoğunlukla.
+u09|U|27|2|1|0|sway|tablet|bone,ink|Whalebone Plaque|Balina Kemiği Levha|Used for ironing linen, oddly enough.|Garip ama keten ütülemek için kullanılmış.
+u10|U|32|1|2|1|orbit|gem|ice|Navigator's Sunstone|Denizci Güneş Taşı|Finds the sun through any fog.|Her siste güneşi bulur.
+r01|R|56|2|0|1|dash|sword|silver,gold|Gilded Sword Hilt|Yaldızlı Kılıç Kabzası|Sang in battle, napped in peace.|Savaşta şarkı söyledi, barışta kestirdi.
+r02|R|60|3|1|1|sway|dragonhead|wood,red|Dragon Prow Carving|Ejder Pruva Oyması|Scared sea monsters and seagulls.|Deniz canavarlarını ve martıları korkuttu.
+r03|R|41|1|2|0|bob|flute|bone|Skald's Bone Flute|Ozanın Kemik Flütü|Tells sagas in three notes.|Destanları üç notada anlatır.
+r04|R|49|1|0|0|orbit|brooch|gold,ruby|Jarl's Brooch|Jarl'ın Broşu|Too heavy for a cloak, perfect for ego.|Pelerin için ağır, ego için ideal.
+r05|R|45|1|2|1|zig|feather|ice,silver|Storm-Raven Feather|Fırtına Kuzgunu Tüyü|Crackles before every storm.|Her fırtınadan önce çıtırdar.
+r06|R|38|2|0|0|drift|tooth|ivory,ice|Frost Giant's Tooth|Buz Devinin Dişi|Needs a very big dentist.|Çok büyük bir dişçiye ihtiyacı var.
+r07|R|52|3|0|0|sway|shield|crimson,steel|Shield-Maiden's Shield|Kalkan Kızının Kalkanı|Not a scratch, plenty of stories.|Tek çizik yok, bolca hikâye var.
 a01|A|105|2|1|2|orbit|heartwood|green,wood|Heart of Yggdrasil|Yggdrasil'in Kalbi|Beats once per season.|Her mevsim bir kez atar.
 a02|A|150|2|1|2|sway|horn|ice,silver|Horn of Winter|Kışın Boynuzu|One blow and the lake freezes.|Bir üfleyişte göl donar.
 a03|A|180|1|1|2|dash|eagle|ink,silver|Odin's Echo|Odin'in Yankısı|A raven of shadow that repeats secrets.|Sırları tekrarlayan gölgeden bir kuzgun.`;
@@ -151,23 +151,23 @@ c17|C|7|1|1|0|orbit|beads|wood,red|Date-Pit Necklace|Hurma Çekirdeği Kolye|Fas
 c18|C|8|2|1|0|drift|tablet|clay,ink|Grumpy Ostracon|Huysuz Ostrakon|A pottery shard complaining about a boss.|Patronundan şikâyet eden bir çömlek kırığı.
 c19|C|11|1|1|0|sway|sandal|straw|Woven Sandal|Hasır Sandalet|Walked around a pyramid. Twice.|Bir piramidin etrafında dolaştı. İki kez.
 c20|C|18|3|1|0|bob|obelisk|stone,gold|Obelisk Paperweight|Dikilitaş Kâğıt Ağırlığı|Holds down papyrus in desert winds.|Çöl rüzgârında papirüsleri tutar.
-u01|U|30|1|2|0|orbit|eye|turq,gold|Watchful Eye Amulet|Gözcü Göz Muskası|Sees bad luck coming and sidesteps.|Kötü şansı görür ve yana çekilir.
-u02|U|40|2|2|0|bob|canopic|stone,gold|Canopic Jar|Kanopik Kavanoz|Contents: classified. Lid: jackal.|İçeriği: gizli. Kapağı: çakal.
-u03|U|35|1|1|0|zig|ankh|gold|Golden Ankh|Altın Ankh|Life, in a very shiny shape.|Çok parlak bir biçimde hayat.
-u04|U|38|2|1|0|drift|cat|bronze,gold|Bronze Temple Cat|Bronz Tapınak Kedisi|Wears a gold earring. Deserves it.|Altın küpe takıyor. Hak ediyor.
-u05|U|32|1|2|0|sway|goblet|turq|Lotus Chalice|Nilüfer Kadehi|Shaped like a blooming lotus.|Açan bir nilüfer şeklinde.
-u06|U|25|1|1|0|drift|tablet|wood,red|Scribe's Palette|Katip Paleti|Red for headlines, black for the rest.|Kırmızı başlık için, siyah gerisi için.
-u07|U|42|2|1|1|dash|scepter|gold,turq|Was Scepter Head|Was Asası Başlığı|Symbol of power, and good for reaching shelves.|Güç simgesi, raflara uzanmak için de iyi.
-u08|U|28|2|2|0|bob|tile|gold,sapphire|Royal Cartouche Tile|Kraliyet Kartuş Çinisi|Spells a name. Nobody agrees whose.|Bir isim yazar. Kimin olduğunda anlaşılamıyor.
-u09|U|20|1|0|0|zig|hook|bronze|Embalmer's Hook|Mumyacı Kancası|Let's not ask.|Sormayalım.
-u10|U|44|1|2|1|sway|mask|gold,sapphire|Painted Funerary Mask|Boyalı Cenaze Maskesi|A calm face for a long journey.|Uzun bir yolculuk için sakin bir yüz.
-r01|R|85|1|2|1|orbit|scarab|gold,turq|Scarab Pectoral|Bok Böceği Göğüslüğü|Pushes the sun across your chest.|Güneşi göğsünün üstünde yuvarlar.
-r02|R|70|2|1|0|sway|crook|gold,sapphire|Pharaoh's Crook|Firavunun Çobanasası|Shepherds people. And snacks.|İnsanları güder. Atıştırmalıkları da.
-r03|R|55|1|2|0|drift|papyrus|parchment,red|Afterlife Snack List|Öbür Dünya Atıştırma Listesi|Item 1: honey cakes. Item 2: more.|1. madde: ballı kek. 2. madde: daha fazlası.
-r04|R|75|3|2|0|bob|sphinx|marble,gold|Alabaster Sphinx|Kaymaktaşı Sfenks|Asks riddles. Answers are always "cat".|Bilmece sorar. Cevap hep "kedi".
-r05|R|65|1|2|1|orbit|collar|sapphire,gold|Lapis Broad Collar|Lapis Geniş Gerdanlık|Heavy with blue and confidence.|Mavilik ve özgüvenle ağır.
-r06|R|90|2|1|1|dash|crown|gold,red|Sun-Disk Crown|Güneş Diskli Taç|Comes with a built-in halo.|Dahili bir haleyle gelir.
-r07|R|60|2|1|0|drift|box|wood,ivory|Senet Game Box|Senet Oyun Kutusu|Board game of the afterlife. Cheating discouraged.|Öbür dünyanın masa oyunu. Hile hoş karşılanmaz.
+u01|U|22|1|2|0|orbit|eye|turq,gold|Watchful Eye Amulet|Gözcü Göz Muskası|Sees bad luck coming and sidesteps.|Kötü şansı görür ve yana çekilir.
+u02|U|29|2|2|0|bob|canopic|stone,gold|Canopic Jar|Kanopik Kavanoz|Contents: classified. Lid: jackal.|İçeriği: gizli. Kapağı: çakal.
+u03|U|25|1|1|0|zig|ankh|gold|Golden Ankh|Altın Ankh|Life, in a very shiny shape.|Çok parlak bir biçimde hayat.
+u04|U|27|2|1|0|drift|cat|bronze,gold|Bronze Temple Cat|Bronz Tapınak Kedisi|Wears a gold earring. Deserves it.|Altın küpe takıyor. Hak ediyor.
+u05|U|23|1|2|0|sway|goblet|turq|Lotus Chalice|Nilüfer Kadehi|Shaped like a blooming lotus.|Açan bir nilüfer şeklinde.
+u06|U|18|1|1|0|drift|tablet|wood,red|Scribe's Palette|Katip Paleti|Red for headlines, black for the rest.|Kırmızı başlık için, siyah gerisi için.
+u07|U|30|2|1|1|dash|scepter|gold,turq|Was Scepter Head|Was Asası Başlığı|Symbol of power, and good for reaching shelves.|Güç simgesi, raflara uzanmak için de iyi.
+u08|U|20|2|2|0|bob|tile|gold,sapphire|Royal Cartouche Tile|Kraliyet Kartuş Çinisi|Spells a name. Nobody agrees whose.|Bir isim yazar. Kimin olduğunda anlaşılamıyor.
+u09|U|14|1|0|0|zig|hook|bronze|Embalmer's Hook|Mumyacı Kancası|Let's not ask.|Sormayalım.
+u10|U|32|1|2|1|sway|mask|gold,sapphire|Painted Funerary Mask|Boyalı Cenaze Maskesi|A calm face for a long journey.|Uzun bir yolculuk için sakin bir yüz.
+r01|R|64|1|2|1|orbit|scarab|gold,turq|Scarab Pectoral|Bok Böceği Göğüslüğü|Pushes the sun across your chest.|Güneşi göğsünün üstünde yuvarlar.
+r02|R|52|2|1|0|sway|crook|gold,sapphire|Pharaoh's Crook|Firavunun Çobanasası|Shepherds people. And snacks.|İnsanları güder. Atıştırmalıkları da.
+r03|R|41|1|2|0|drift|papyrus|parchment,red|Afterlife Snack List|Öbür Dünya Atıştırma Listesi|Item 1: honey cakes. Item 2: more.|1. madde: ballı kek. 2. madde: daha fazlası.
+r04|R|56|3|2|0|bob|sphinx|marble,gold|Alabaster Sphinx|Kaymaktaşı Sfenks|Asks riddles. Answers are always "cat".|Bilmece sorar. Cevap hep "kedi".
+r05|R|49|1|2|1|orbit|collar|sapphire,gold|Lapis Broad Collar|Lapis Geniş Gerdanlık|Heavy with blue and confidence.|Mavilik ve özgüvenle ağır.
+r06|R|68|2|1|1|dash|crown|gold,red|Sun-Disk Crown|Güneş Diskli Taç|Comes with a built-in halo.|Dahili bir haleyle gelir.
+r07|R|45|2|1|0|drift|box|wood,ivory|Senet Game Box|Senet Oyun Kutusu|Board game of the afterlife. Cheating discouraged.|Öbür dünyanın masa oyunu. Hile hoş karşılanmaz.
 a01|A|110|2|1|2|orbit|orb|gold,amber|Sun Core|Güneş Çekirdeği|Warm to the touch, always noon inside.|Dokununca sıcak, içinde hep öğle.
 a02|A|165|1|2|2|zig|scarab|emerald,gold|Scarab of Eternity|Sonsuzluk Bok Böceği|Rolls time itself, very slowly.|Zamanın kendisini, çok yavaşça yuvarlar.
 a03|A|200|2|2|2|sway|hourglass|gold,sand|Pharaoh's Last Sand|Firavunun Son Kumu|The final grains never quite fall.|Son taneler bir türlü düşmez.`;
@@ -193,23 +193,23 @@ c17|C|10|1|0|1|zig|fish|amber,white|Koi Charm|Koi Tılsımı|Swims upstream on p
 c18|C|14|2|0|0|sway|bell|bronze|Small Temple Bell|Küçük Tapınak Çanı|Rings once, echoes thoughtfully.|Bir kez çalar, düşünceli yankılanır.
 c19|C|6|1|2|1|zig|crane|parchment|Paper Crane|Kâğıt Turna|One of a thousand. Its friends miss it.|Binde biri. Arkadaşları onu özlüyor.
 c20|C|11|1|1|0|drift|stylus|lacquer,gold|Lacquered Hairpin|Cilalı Saç Tokası|Held up an elegant, gravity-defying bun.|Zarif, yerçekimine meydan okuyan bir topuzu tuttu.
-u01|U|30|1|1|0|bob|rabbit|ivory|Rabbit Netsuke|Tavşan Netsuke|Tiny rabbit staring at a tiny moon.|Minik bir aya bakan minik tavşan.
-u02|U|34|1|1|1|zig|mask|white,red|Kabuki Mask|Kabuki Maskesi|Its eyebrows do all the acting.|Bütün oyunculuğu kaşları yapıyor.
-u03|U|28|2|0|0|orbit|tsuba|iron,gold|Sword Guard|Kılıç Siperliği|Engraved with waves that never break.|Hiç kırılmayan dalgalarla oyulmuş.
-u04|U|36|2|1|0|drift|box|lacquer,gold|Lacquer Box|Cilalı Kutu|Holds letters too lovely to send.|Gönderilemeyecek kadar güzel mektupları saklar.
-u05|U|20|1|0|0|zig|shogi|wood,ink|Shogi Piece|Shogi Taşı|A general who has seen things.|Çok şey görmüş bir general.
-u06|U|38|2|1|0|orbit|mirror|bronze,ink|Bronze Mirror|Bronz Ayna|Shows your face and your posture problems.|Yüzünü ve duruş bozukluğunu gösterir.
-u07|U|25|1|1|0|bob|jar|lacquer,ink|Tea Caddy|Çay Kutusu|Smells of a spring morning in Uji.|Uji'de bir bahar sabahı gibi kokar.
-u08|U|22|1|0|1|dash|shuriken|steel|Blunt Throwing Star|Körelmiş Fırlatma Yıldızı|A training prop. Probably.|Bir eğitim aksesuarı. Muhtemelen.
-u09|U|42|1|2|0|sway|scroll|parchment,ink|Ink-Wash Scroll|Mürekkep Resim Rulosu|A mountain painted in eleven strokes.|On bir fırça darbesiyle çizilmiş bir dağ.
-u10|U|32|1|2|0|drift|teacup|silver,ink|Moon-Viewing Cup|Ay Seyri Kâsesi|Holds a full moon if you tilt it right.|Doğru eğersen dolunayı tutar.
-r01|R|95|2|0|1|dash|katana|steel,ink|Ancestral Katana|Atadan Kalma Katana|Folded a thousand times, sheathed with respect.|Bin kez katlanmış, saygıyla kınlanmış.
-r02|R|85|3|1|0|drift|helmet|ink,gold|Lacquered Kabuto|Cilalı Kabuto|Its crest shines like a crescent moon.|Arması hilal gibi parlar.
-r03|R|60|2|2|0|sway|bowl|clay,amber|Tea Master's Bowl|Çay Ustasının Kâsesi|Imperfect on purpose. Perfectly.|Bilerek kusurlu. Kusursuzca.
-r04|R|75|2|1|1|orbit|dragonhead|jade,gold|Jade Dragon Okimono|Yeşim Ejder Okimono|Coils around a pearl it refuses to share.|Paylaşmayı reddettiği bir incinin etrafına dolanır.
-r05|R|55|1|1|1|zig|fish|gold,red|Golden Koi|Altın Koi|Became a dragon, then changed its mind.|Ejder oldu, sonra fikrini değiştirdi.
-r06|R|48|1|1|0|bob|plectrum|ivory,gold|Biwa Plectrum|Biwa Mızrabı|Plucked ballads of fallen clans.|Düşmüş klanların baladlarını çaldı.
-r07|R|65|1|2|1|sway|paperlantern|gold,amber|Firefly Lantern|Ateşböceği Feneri|Fireflies moved in and never left.|Ateşböcekleri yerleşti ve hiç gitmedi.
+u01|U|22|1|1|0|bob|rabbit|ivory|Rabbit Netsuke|Tavşan Netsuke|Tiny rabbit staring at a tiny moon.|Minik bir aya bakan minik tavşan.
+u02|U|24|1|1|1|zig|mask|white,red|Kabuki Mask|Kabuki Maskesi|Its eyebrows do all the acting.|Bütün oyunculuğu kaşları yapıyor.
+u03|U|20|2|0|0|orbit|tsuba|iron,gold|Sword Guard|Kılıç Siperliği|Engraved with waves that never break.|Hiç kırılmayan dalgalarla oyulmuş.
+u04|U|26|2|1|0|drift|box|lacquer,gold|Lacquer Box|Cilalı Kutu|Holds letters too lovely to send.|Gönderilemeyecek kadar güzel mektupları saklar.
+u05|U|14|1|0|0|zig|shogi|wood,ink|Shogi Piece|Shogi Taşı|A general who has seen things.|Çok şey görmüş bir general.
+u06|U|27|2|1|0|orbit|mirror|bronze,ink|Bronze Mirror|Bronz Ayna|Shows your face and your posture problems.|Yüzünü ve duruş bozukluğunu gösterir.
+u07|U|18|1|1|0|bob|jar|lacquer,ink|Tea Caddy|Çay Kutusu|Smells of a spring morning in Uji.|Uji'de bir bahar sabahı gibi kokar.
+u08|U|16|1|0|1|dash|shuriken|steel|Blunt Throwing Star|Körelmiş Fırlatma Yıldızı|A training prop. Probably.|Bir eğitim aksesuarı. Muhtemelen.
+u09|U|30|1|2|0|sway|scroll|parchment,ink|Ink-Wash Scroll|Mürekkep Resim Rulosu|A mountain painted in eleven strokes.|On bir fırça darbesiyle çizilmiş bir dağ.
+u10|U|23|1|2|0|drift|teacup|silver,ink|Moon-Viewing Cup|Ay Seyri Kâsesi|Holds a full moon if you tilt it right.|Doğru eğersen dolunayı tutar.
+r01|R|71|2|0|1|dash|katana|steel,ink|Ancestral Katana|Atadan Kalma Katana|Folded a thousand times, sheathed with respect.|Bin kez katlanmış, saygıyla kınlanmış.
+r02|R|64|3|1|0|drift|helmet|ink,gold|Lacquered Kabuto|Cilalı Kabuto|Its crest shines like a crescent moon.|Arması hilal gibi parlar.
+r03|R|45|2|2|0|sway|bowl|clay,amber|Tea Master's Bowl|Çay Ustasının Kâsesi|Imperfect on purpose. Perfectly.|Bilerek kusurlu. Kusursuzca.
+r04|R|56|2|1|1|orbit|dragonhead|jade,gold|Jade Dragon Okimono|Yeşim Ejder Okimono|Coils around a pearl it refuses to share.|Paylaşmayı reddettiği bir incinin etrafına dolanır.
+r05|R|41|1|1|1|zig|fish|gold,red|Golden Koi|Altın Koi|Became a dragon, then changed its mind.|Ejder oldu, sonra fikrini değiştirdi.
+r06|R|36|1|1|0|bob|plectrum|ivory,gold|Biwa Plectrum|Biwa Mızrabı|Plucked ballads of fallen clans.|Düşmüş klanların baladlarını çaldı.
+r07|R|49|1|2|1|sway|paperlantern|gold,amber|Firefly Lantern|Ateşböceği Feneri|Fireflies moved in and never left.|Ateşböcekleri yerleşti ve hiç gitmedi.
 a01|A|115|1|1|2|dash|shard|silver,ice|Moonblade Shard|Ay Kılıcı Parçası|A sliver of a blade forged under moonlight.|Ay ışığında dövülmüş bir kılıcın kıymığı.
 a02|A|180|1|2|2|zig|mask|white,purple|Mask of Nine Whispers|Dokuz Fısıltı Maskesi|Speaks in nine voices, all polite.|Dokuz sesle konuşur, hepsi kibar.
 a03|A|220|2|2|2|orbit|bell|pink,gold|Eternal Sakura Bell|Ebedi Sakura Çanı|Every ring brings one petal down.|Her çalışta bir yaprak düşer.`;
@@ -235,23 +235,23 @@ c17|C|18|2|0|1|dash|boot|chrome,cyan|Hover Shoe|Havada Süzülen Ayakkabı|Hover
 c18|C|9|1|1|1|bob|jar|white,red|Calorie Pill Jar|Kalori Hapı Kavanozu|Contains one full Sunday roast.|İçinde koca bir pazar rostosu var.
 c19|C|14|1|1|1|sway|visor|magenta,chrome|Retro-Future Visor|Retro-Fütür Vizör|Shows the weather in three timelines.|Havayı üç zaman çizgisinde gösterir.
 c20|C|15|1|0|1|dash|rocket|white,red|Mini Rocket Toy|Mini Roket Oyuncağı|Went to the moon. Came back bored.|Aya gitti. Sıkılarak döndü.
-u01|U|30|1|0|2|zig|dice|neon,ink|Quantum Dice|Kuantum Zar|All numbers until you look.|Bakana dek bütün sayılar.
-u02|U|26|1|0|1|orbit|bracelet|cyan,chrome|AI Pet Collar|Yapay Zekâ Evcil Tasması|Translates barks into haiku.|Havlamaları haikuya çevirir.
-u03|U|35|1|1|1|bob|pocketwatch|chrome,cyan|Holo Pocketwatch|Holo Cep Saati|Shows the time in every timezone at once.|Bütün saat dilimlerini aynı anda gösterir.
-u04|U|40|2|0|1|dash|raygun|chrome,magenta|Plasma Cutter|Plazma Kesici|For cutting metal and dramatic entrances.|Metal kesmek ve dramatik girişler için.
-u05|U|38|1|2|1|orbit|gem|cyan,white|Memory Crystal|Hafıza Kristali|Holds one perfect afternoon.|Tek bir kusursuz öğleden sonrayı saklar.
-u06|U|42|2|1|1|bob|robothead|chrome,red|Tiny Robot Head|Minik Robot Kafası|Still whispers "hello, friend".|Hâlâ "merhaba dostum" diye fısıldıyor.
-u07|U|22|1|0|0|zig|buckle|chrome,neon|Gravity-Boot Buckle|Yerçekimi Botu Tokası|Click twice to stick to ceilings.|Tavana yapışmak için iki kez tıkla.
-u08|U|20|2|0|0|drift|can|white,navy|Moon-Base Ration Tin|Ay Üssü Erzak Kutusu|Flavour: "Generic Stew 7".|Aroma: "Genel Güveç 7".
-u09|U|32|1|1|1|sway|flute|neon,navy|Synth Flute|Sentez Flüt|Plays chords. Somehow.|Akor çalar. Bir şekilde.
-u10|U|36|2|1|1|dash|drone|chrome,red|Drone Eye|Drone Gözü|Still curious. Still blinking.|Hâlâ meraklı. Hâlâ kırpışıyor.
-r01|R|60|1|2|1|zig|ticket|neon,gold|Time-Traveller's Ticket Stub|Zaman Yolcusu Bilet Koçanı|Round trip, departure: tomorrow, 1903.|Gidiş-dönüş, kalkış: yarın, 1903.
-r02|R|85|2|1|1|bob|mechheart|chrome,red|Android Heart|Android Kalbi|Beats at 72 BPM, with feeling.|Dakikada 72 atar, hissederek.
-r03|R|75|1|1|1|orbit|cube|sapphire,cyan|Star Map Cube|Yıldız Haritası Küpü|Contains every star, alphabetised.|Bütün yıldızları alfabetik sırayla içerir.
-r04|R|90|1|1|2|dash|crown|chrome,cyan|Neural Crown|Sinir Tacı|Think it, and it's done. Mostly.|Düşün, olsun. Çoğunlukla.
-r05|R|70|2|1|2|zig|battery|neon,navy|Fusion Battery|Füzyon Bataryası|Powers a city or one very bright toaster.|Bir şehre ya da çok parlak bir tost makinesine yeter.
-r06|R|95|1|2|2|orbit|orb|ink,purple|Pocket Black Hole|Cep Kara Deliği|Contained. Please don't shake.|Kontrol altında. Lütfen sallamayın.
-r07|R|80|2|0|1|dash|katana|cyan,navy|Cyber Katana|Siber Katana|Hums a little tune when drawn.|Çekildiğinde küçük bir melodi mırıldanır.
+u01|U|22|1|0|2|zig|dice|neon,ink|Quantum Dice|Kuantum Zar|All numbers until you look.|Bakana dek bütün sayılar.
+u02|U|19|1|0|1|orbit|bracelet|cyan,chrome|AI Pet Collar|Yapay Zekâ Evcil Tasması|Translates barks into haiku.|Havlamaları haikuya çevirir.
+u03|U|25|1|1|1|bob|pocketwatch|chrome,cyan|Holo Pocketwatch|Holo Cep Saati|Shows the time in every timezone at once.|Bütün saat dilimlerini aynı anda gösterir.
+u04|U|29|2|0|1|dash|raygun|chrome,magenta|Plasma Cutter|Plazma Kesici|For cutting metal and dramatic entrances.|Metal kesmek ve dramatik girişler için.
+u05|U|27|1|2|1|orbit|gem|cyan,white|Memory Crystal|Hafıza Kristali|Holds one perfect afternoon.|Tek bir kusursuz öğleden sonrayı saklar.
+u06|U|30|2|1|1|bob|robothead|chrome,red|Tiny Robot Head|Minik Robot Kafası|Still whispers "hello, friend".|Hâlâ "merhaba dostum" diye fısıldıyor.
+u07|U|16|1|0|0|zig|buckle|chrome,neon|Gravity-Boot Buckle|Yerçekimi Botu Tokası|Click twice to stick to ceilings.|Tavana yapışmak için iki kez tıkla.
+u08|U|14|2|0|0|drift|can|white,navy|Moon-Base Ration Tin|Ay Üssü Erzak Kutusu|Flavour: "Generic Stew 7".|Aroma: "Genel Güveç 7".
+u09|U|23|1|1|1|sway|flute|neon,navy|Synth Flute|Sentez Flüt|Plays chords. Somehow.|Akor çalar. Bir şekilde.
+u10|U|26|2|1|1|dash|drone|chrome,red|Drone Eye|Drone Gözü|Still curious. Still blinking.|Hâlâ meraklı. Hâlâ kırpışıyor.
+r01|R|45|1|2|1|zig|ticket|neon,gold|Time-Traveller's Ticket Stub|Zaman Yolcusu Bilet Koçanı|Round trip, departure: tomorrow, 1903.|Gidiş-dönüş, kalkış: yarın, 1903.
+r02|R|64|2|1|1|bob|mechheart|chrome,red|Android Heart|Android Kalbi|Beats at 72 BPM, with feeling.|Dakikada 72 atar, hissederek.
+r03|R|56|1|1|1|orbit|cube|sapphire,cyan|Star Map Cube|Yıldız Haritası Küpü|Contains every star, alphabetised.|Bütün yıldızları alfabetik sırayla içerir.
+r04|R|68|1|1|2|dash|crown|chrome,cyan|Neural Crown|Sinir Tacı|Think it, and it's done. Mostly.|Düşün, olsun. Çoğunlukla.
+r05|R|52|2|1|2|zig|battery|neon,navy|Fusion Battery|Füzyon Bataryası|Powers a city or one very bright toaster.|Bir şehre ya da çok parlak bir tost makinesine yeter.
+r06|R|71|1|2|2|orbit|orb|ink,purple|Pocket Black Hole|Cep Kara Deliği|Contained. Please don't shake.|Kontrol altında. Lütfen sallamayın.
+r07|R|60|2|0|1|dash|katana|cyan,navy|Cyber Katana|Siber Katana|Hums a little tune when drawn.|Çekildiğinde küçük bir melodi mırıldanır.
 a01|A|130|2|1|2|orbit|coil|copper,cyan|Chrono Coil|Krono Bobini|The spring that winds tomorrow.|Yarını kuran yay.
 a02|A|200|1|2|2|zig|chip|gold,cyan|Quantum Memory|Kuantum Hafıza|Remembers things that haven't happened yet.|Henüz olmamış şeyleri hatırlar.
 a03|A|250|1|2|2|dash|datapad|ink,red|Zero Hour Protocol|Sıfır Saat Protokolü|A single button labelled "Don't".|Üzerinde "Basma" yazan tek bir düğme.`;
