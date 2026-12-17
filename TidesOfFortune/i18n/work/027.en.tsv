@@ -1,0 +1,180 @@
+4681	Holding the rope for the master
+4682	Marking the weak spots
+4683	Ready for the next blow
+4684	Handing over the tools
+4685	Diving with the master
+4686	The Captains' Council is waiting for you.
+4687	Welcome!
+4688	Raise your cups!
+4689	Asking about the terms
+4690	We'll write the rules of these waters together.
+4691	Let the council meet without me.
+4692	Which one will you choose?
+4693	The wind is behind us!
+4694	A heavy ship, a steady course.
+4695	Your share, fair and square.
+4696	A false signal! I'm being drawn onto the rocks!
+4697	Tracing the source of the flares
+4698	Evidence: the false flare-maker
+4699	The source vanished
+4700	Throwing the rope
+4701	You saved us!
+4702	We can't take the risk.
+4703	Who will write the rules of these waters?
+4704	Signing the shared map
+4705	Alliance!
+4706	Alliance.
+4707	I'm not bound by anyone's rules.
+4708	We respect that.
+4709	The sails are full, but it isn't moving.
+4710	Answering with the lantern
+4711	Another light came on
+4712	A peaceful wait
+4713	Watching for hours
+4714	Everything is frozen… except the clock.
+4715	Thank you…
+4716	The rhythm slipped
+4717	Pouring oil into the lanterns
+4718	Copying the logbook
+4719	Lining up the gears
+4720	The fleet's fate is in our hands.
+4721	Holding the evidence up to the lanterns
+4722	Farewell, traveler!
+4723	Pledging to keep watch
+4724	The water is writing a location!
+4725	Writing the location in the logbook
+4726	A stone tablet on the seabed
+4727	There are two horizons!
+4728	Measuring the sun's line
+4729	The true horizon
+4730	Taking the cartographer's chest
+4731	Describing what they saw
+4732	Drawing their own route
+4733	The cartographers are amazed
+4734	The Atlas is complete, captain.
+4735	Sealing the pages
+4736	The Atlas has been published
+4737	Locking the Atlas in the strongbox
+4738	Releasing the pages to the waves
+4739	The false flag is their doing!
+4740	No, theirs!
+4741	Hah!
+4742	Listening to the three messengers
+4743	We're grateful.
+4744	The Guild doesn't forget.
+4745	Let's talk about this later.
+4746	Comparing the ledgers
+4747	Two names, one ship
+4748	I saw the man who raised that flag.
+4749	Laying the evidence on the table
+4750	Peace.
+4751	Hmph. Peace.
+4752	Revealing the culprit
+4753	This is slander!
+4754	Silence has a price.
+4755	The council remembers you, captain!
+4756	A letter from the cartographers!
+4757	Greetings from the three flags!
+4758	A familiar sail behind us!
+4759	Our score isn't settled!
+4760	Fine… just this once.
+4761	Your story got here before you, captain.
+4762	Mrreow!
+4763	Let's do it together, friend!
+4764	Reminiscing about the old days
+4765	Hah! I haven't forgotten those days.
+4766	Today's not the day.
+4767	Holding the prism to the light
+4768	Run XP
+4769	Common
+4770	Uncommon
+4771	Durability:
+4772	 uses. Each time its effect triggers, 1 use is spent; when uses run out, the item breaks.
+4773	Useful in events:
+4774	Note: This item came from the GDD open questions; its values are a provisional design decision.
+4775	Event bonus:
+4776	Has worked on the ship before.
+4777	Special:
+4778	⚠ Contraband (military harbor)
+4779	Base buy {0} · Base sell {1} · Spoilage risk {2}%
+4780	Region {0}: {1}
+4781	Type unknown
+4782	This harbor's type isn't known yet. (The permanent "Harbor Foresight" upgrade shows types on the map from the start.)
+4783	The peak of the run: double XP and the full item pool unlocked.
+4784	Pirate reputation +{0}
+4785	★ Lucky
+4786	Suspicious sails on the horizon…
+4787	Something is stirring in the fog…
+4788	The sea suddenly changed…
+4789	A giant shadow under the water!
+4790	The lookout saw something…
+4791	Something is happening…
+4792	 (consumed)
+4793	 free cargo
+4794	 gold
+4795	Sure
+4796	✦ Automatic solution
+4797	✔ Success
+4798	✖ Failure
+4799	 The hull couldn't hold. The ship is sinking…
+4800	Run summary
+4801	 {0} joined the ship.
+4802	Declined.
+4803	Done.
+4804	Which item should be left behind for {0}?
+4805	Swap
+4806	Your crew slots are full: who should {0} replace?
+4807	 Someone can join your ship:
+4808	 Wants to join your ship:
+4809	Let them join
+4810	Take no one
+4811	 {0} wants to join your ship.
+4812	Take
+4813	{0} will leave the ship and {1} will join. Are you sure?
+4814	Leave them on the pier
+4815	Let them go
+4816	Stock
+4817	Price
+4818	Cost
+4819	Sell
+4820	 Friendly trade
+4821	 Small market
+4822	Finish trading
+4823	Sold.
+4824	Not enough gold.
+4825	Bought
+4826	 Traveling merchant (20% discount)
+4827	a rival captain's ship
+4828	Set out on a new route
+4829	If you finish the voyage at this safe harbor, the XP you earned is transferred to your permanent account and your Endless Sea score is recorded with a 15% bonus. The ship, cargo and gold reset in the new run.
+4830	Finish the voyage
+4831	 Finish the voyage
+4832	There are still unsold goods in your hold. If you sell them at the Grand Harbor, you earn double XP. Finish the run anyway?
+4833	Do you want to finish the run and transfer your XP to your permanent account?
+4834	 End the Voyage
+4835	Your Grand Harbor achievement and reward are granted once now, but the run doesn't end. Your ship, crew, pets, cargo, items and contracts come with you. Every four extra harbors the sea grows deeper and harder; you can finish the voyage at any safe harbor you like.
+4836	Sail into the Endless Sea
+4837	Set Sail
+4838	 Sail into the Endless Sea
+4839	Final ·
+4840	 Harbor
+4841	Hide panel
+4842	 Pier rumors:
+4843	 Captain Red remembers the prices of the previous harbor ({0}): the "Previous" column.
+4844	 Selene's intel: the "Next" column shows the next harbor's selling prices.
+4845	Out of stock
+4846	Cargo full
+4847	Not enough gold
+4848	 · ⚠ contraband
+4849	Buy
+4850	Here
+4851	Previous
+4852	Next
+4853	Stock
+4854	Must be able to buy at least 2 units
+4855	Spoiled (40% price)
+4856	Bought at this harbor (return)
+4857	Quest chest
+4858	Cost {0}
+4859	Return
+4860	Profit/unit

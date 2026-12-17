@@ -27,7 +27,9 @@ for (const f of fs.readdirSync(work).filter((f) => f.endsWith('.en.tsv')).sort()
     const s = byId.get(id);
     if (!s) { errs.push(`${f}: bilinmeyen id ${id}`); continue; }
     seen.add(id);
-    const out = val === '=' ? s.key : unesc(val);
+    // Kaynağın baş/son boşlukları korunur (birleştirilen parçalar için önemli).
+    const ws = s.key.match(/^(\s*)[\s\S]*?(\s*)$/);
+    const out = val === '=' ? s.key : ws[1] + unesc(val).trim() + ws[2];
     if (s.kind === 't' && ph(out) !== ph(s.key)) { errs.push(`${f}: ${id} yer tutucu uyuşmuyor: "${s.key}" → "${out}"`); continue; }
     if (en[s.key] !== out) added++;
     en[s.key] = out;
