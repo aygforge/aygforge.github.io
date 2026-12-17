@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{background:#3a3344;margin:0}canvas{image-rendering:pixelated}</style></head><body>
+<script src="../src/js/core/core.js"></script><script src="../src/js/core/config.js"></script><script src="../src/js/core/i18n.js"></script>
+<script src="../src/js/data/customers.js"></script><script src="../src/js/art/pixel.js"></script><script src="../src/js/art/characters.js"></script>
+<script>
+const q=new URLSearchParams(location.search);const mode=q.get('m')||'all';
+let list=CS.Customers.normal.concat(CS.Customers.special).map(c=>[c.id,c.look]);
+CS.Customers.basilLooks.forEach((l,i)=>list.push(['basil'+i,l]));
+let frames=null;
+if(mode==='expr'){const c=list[+(q.get('i')||0)];frames=['neutral','happy','doubt','surprise','angry','think'].map(e=>[c[0],c[1],{expr:e}]);frames.push([c[0],c[1],{expr:'neutral',blink:1}]);frames.push([c[0],c[1],{expr:'neutral',mouth:2}]);}
+else frames=list.map(c=>[c[0],c[1],{expr:'neutral'}]);
+const cols=11,sc=2,cell=112*sc;const cv=document.createElement('canvas');cv.width=cols*cell;cv.height=Math.ceil(frames.length/cols)*cell;document.body.appendChild(cv);
+const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+frames.forEach((f,i)=>{const im=CS.Art.drawCharacter(f[0],f[1],f[2]);const x=(i%cols)*cell,y=Math.floor(i/cols)*cell;g.fillStyle=(i%2)?'#4a4058':'#40384c';g.fillRect(x,y,cell,cell);g.drawImage(im,x,y,cell,cell);});
+</script></body></html>

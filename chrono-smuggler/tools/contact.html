@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Contact sheet</title>
+<style>body{background:#2a2433;margin:0;color:#ddd;font:10px sans-serif}canvas{image-rendering:pixelated}</style></head><body>
+<script src="../src/js/core/core.js"></script><script src="../src/js/core/config.js"></script><script src="../src/js/core/i18n.js"></script>
+<script src="../src/js/data/items.js"></script><script src="../src/js/art/pixel.js"></script><script src="../src/js/art/icons.js"></script>
+<script>
+const size = +(new URLSearchParams(location.search).get('s')||64), era=new URLSearchParams(location.search).get('era');
+const list = CS.Items.all.filter(i=>!era||i.era===era);
+const cols=10, sc= size===32?3:2, cell=size*sc+6;
+const c=document.createElement('canvas');c.width=cols*cell;c.height=Math.ceil(list.length/cols)*cell;document.body.appendChild(c);
+const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+list.forEach((it,i)=>{const r=CS.Art.drawItem(it,size);const cv=CS.Art.toCanvas(r.rgba,size);
+ const x=(i%cols)*cell+3,y=Math.floor(i/cols)*cell+3; g.fillStyle=['#3a3344','#443c50'][(i+Math.floor(i/cols))%2];g.fillRect(x-3,y-3,cell,cell);
+ g.drawImage(cv,x,y,size*sc,size*sc);});
+document.title='done';
+</script></body></html>
