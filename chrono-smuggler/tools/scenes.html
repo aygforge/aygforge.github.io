@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Scenes</title>
+<style>body{background:#111;margin:0}canvas{image-rendering:pixelated;display:block}</style></head><body>
+<script src="../src/js/core/core.js"></script><script src="../src/js/core/config.js"></script><script src="../src/js/core/i18n.js"></script>
+<script src="../src/js/data/items.js"></script><script src="../src/js/art/pixel.js"></script><script src="../src/js/art/icons.js"></script>
+<script src="../src/js/art/characters.js"></script><script src="../src/js/data/customers.js"></script>
+<script src="../src/js/art/paint.js"></script><script src="../src/js/art/scenes.js"></script>
+<script>
+const q=new URLSearchParams(location.search), set=q.get('set')||'shop', sc=+(q.get('sc')||2);
+const Sc=CS.Art.Scenes; const list=[];
+const vis=(q.get('vis')||'').split(',').filter(Boolean);
+if(set==='shop') for(let lv=0;lv<6;lv++) list.push(g=>{Sc.drawStreet(g,12+lv*3,lv/5,vis);g.drawImage(Sc.shopBack(lv),0,0);
+  const inv=CS.Items.ofEra('ww').slice(lv*3,lv*3+19); inv.forEach((it,i)=>{const s=Sc.SLOTS[i]; if(s) g.drawImage(Sc.icon(it.id,24),s[0],s[1]-24);});
+  Sc.drawShopAnim(g,lv,5); const c=CS.Customers.normal[lv*6]; g.drawImage(CS.Art.drawCharacter(c.id,c.look,{expr:'happy'}),184,88);
+  g.drawImage(Sc.shopFront(lv),0,0); g.drawImage(Sc.icon(CS.Items.ofEra('ww')[30+lv].id,64),208,140);});
+if(set==='lab') for(let lv=1;lv<=6;lv++) list.push(g=>{g.drawImage(Sc.lab(lv-1),0,0);Sc.drawClaw(g,lv,240,8,240,44,0.5,1);});
+if(set==='rift') CS.ERAS.forEach((e,ei)=>list.push(g=>{g.drawImage(Sc.rift(e),0,0);Sc.drawRiftFx(g,e,3);
+  CS.Items.ofEra(e).slice(0,10).forEach((it,i)=>g.drawImage(Sc.icon(it.id,32),60+(i%4)*100,80+Math.floor(i/4)*45));Sc.drawClaw(g,ei+1,240,4,250,120,0.6,1);}));
+if(set==='menu') list.push(g=>g.drawImage(Sc.menu(),0,0));
+const cols=+(q.get('cols')||2);
+const C=document.createElement('canvas');C.width=480*sc*cols;C.height=270*sc*Math.ceil(list.length/cols);document.body.appendChild(C);
+const G=C.getContext('2d');G.imageSmoothingEnabled=false;
+list.forEach((f,i)=>{const c=document.createElement('canvas');c.width=480;c.height=270;const g=c.getContext('2d');g.imageSmoothingEnabled=false;f(g);G.drawImage(c,(i%cols)*480*sc,Math.floor(i/cols)*270*sc,480*sc,270*sc);});
+document.title='done';
+</script></body></html>

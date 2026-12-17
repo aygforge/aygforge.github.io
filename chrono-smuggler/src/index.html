@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#120c18">
+<title>Chrono Smuggler</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene" width="480" height="270"></canvas>
+  <div id="hud" class="hud"></div>
+  <div id="panel" class="panel"></div>
+  <div id="modal" class="modal-root"></div>
+  <div id="tut" class="tut"></div>
+  <div id="toasts" class="toasts"></div>
+  <div id="boot" class="boot">Chrono Smuggler…</div>
+</div>
+<div id="rotate" class="rotate"><div>⟳</div></div>
+<!--SCRIPTS-->
+<script src="js/core/core.js"></script>
+<script src="js/core/config.js"></script>
+<script src="js/core/i18n.js"></script>
+<script src="js/data/items.js"></script>
+<script src="js/data/customers.js"></script>
+<script src="js/data/riftdata.js"></script>
+<script src="js/data/events.js"></script>
+<script src="js/data/stories.js"></script>
+<script src="js/data/progress.js"></script>
+<script src="js/data/dialogue.js"></script>
+<script src="js/data/strings.js"></script>
+<script src="js/systems/state.js"></script>
+<script src="js/systems/shop.js"></script>
+<script src="js/systems/rift.js"></script>
+<script src="js/systems/world.js"></script>
+<script src="js/art/pixel.js"></script>
+<script src="js/art/icons.js"></script>
+<script src="js/art/characters.js"></script>
+<script src="js/art/paint.js"></script>
+<script src="js/art/scenes.js"></script>
+<script src="js/art/uiart.js"></script>
+<script src="js/audio/audio.js"></script>
+<script src="js/ui/ui.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/main.js"></script>
+<!--/SCRIPTS-->
+<script>window.addEventListener('load', function () { CS.Main.boot(); });</script>
+</body>
+</html>

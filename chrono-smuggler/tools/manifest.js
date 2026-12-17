@@ -5,6 +5,7 @@ const LOGIC = [
   'systems/state.js', 'systems/shop.js', 'systems/rift.js', 'systems/world.js',
 ];
 const VIEW = [
-  'art/pixel.js', 'art/icons.js', 'art/characters.js',
+  'art/pixel.js', 'art/icons.js', 'art/characters.js', 'art/paint.js', 'art/scenes.js', 'art/uiart.js',
+  'audio/audio.js', 'ui/ui.js', 'ui/screens.js', 'main.js',
 ];
 module.exports = { LOGIC, VIEW, ALL: LOGIC.concat(VIEW) };
