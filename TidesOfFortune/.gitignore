@@ -1,2 +1,5 @@
 node_modules/
 dist/i18nscan.txt
+
+# İmzalı Android paketleri repoya girmez (doğrudan teslim edilir)
+*.aab
