@@ -1,0 +1,180 @@
+4861	There's only one unit; use Sell.
+4862	All
+4863	 {0} gold
+4864	Profit: every 10 gold = 1 XP
+4865	Harbor goods
+4866	Your hold
+4867	Your hold is empty. Buy cheap, sell high at another harbor.
+4868	Your slots are full: which item should {0} replace?{1}
+4869	 (swap fee {0} gold)
+4870	This offer has already been taken.
+4871	Not enough gold ({0})
+4872	Choose for free
+4873	FREE
+4874	Choose
+4875	 Start: you can choose {0} free items. Items cost gold at later harbors.
+4876	Slot full: swap fee {0} gold
+4877	Tap items to see which events they help in
+4878	 Cargo {0}
+4879	 Items {0}
+4880	 Crew {0}
+4881	 Hull {0}
+4882	Damaged: escape −5% · Critical: escape −15%, cargo −1 · Sinking: escape −25%, cargo −2, −3 HP leak per route.
+4883	No damage to repair.
+4884	Repair
+4885	Fee
+4886	Repair
+4887	This harbor has no shipyard. (Fog harbors don't do repairs.)
+4888	Use Repair Kit
+4889	Repair with an item: +30 HP, single use
+4890	Use
+4891	Your ship is the greatest on the seas: the Trade Galleon.
+4892	This harbor's shipyard can't upgrade ships (a full shipyard is required).
+4893	Cargo {0}
+4894	Items {0}
+4895	Crew {0}
+4896	Hull {0}
+4897	Switch to the {1} for {0} gold? (Current damage is kept, the new capacity is added.)
+4898	Ship upgrade
+4899	Upgrade
+4900	Your new ship: {0}!
+4901	{0} joined the ship!
+4902	Your crew slots are full: who should {0} replace? (A dismissed crew member won't return this run.)
+4903	Aboard
+4904	Hire
+4905	Already aboard.
+4906	Let {0} leave the ship? They won't return this run and their passive effects will be lost.
+4907	Tap a card: details and synergies
+4908	Looking for work at the harbor
+4909	No one is looking for work at this harbor.
+4910	Your crew
+4911	You don't have any crew yet.
+4912	Pita boosts all crew skills aboard by 10%
+4913	 (15% with Cinnamon)
+4914	Synergy: an extra +15 HP on arrival with Doc Vargas
+4915	Synergy: an extra +15 HP on arrival with Esperanza
+4916	Synergy: smuggling events succeed automatically with Captain Shorty
+4917	Zippy loves to sleep next to Groot
+4918	Bjorn throws a bone, Cinnamon fetches it
+4919	Captain Red perches on Diego's shoulder
+4920	They sit together in a corner of the deck with Midnight
+4921	If hired, the secret "Solara's Legacy" branch opens in permanent upgrades
+4922	Pet at the harbor
+4923	Buy
+4924	Your pet slot is full. {0} will stay at the harbor and {1} will come aboard. Are you sure?
+4925	There are no pets for sale at this harbor. (Pet offers are a matter of chance: 30%, 40% in fishing villages, 50% on mystery islands.)
+4926	Set free
+4927	 It will never come back.
+4928	Leave {0} at the harbor?{1}
+4929	No pets aboard.
+4930	 Old Friends: Zippy and Cinnamon together. Zippy's luck bonus is 15%; Cinnamon warns two events ahead.
+4931	Biscuit for Cinnamon
+4932	All crew skills +8% on the next route. If there's a Biscuit Crate in the cargo, Cinnamon's skills +15%.
+4933	Cinnamon already got his biscuit. His tail is still wagging.
+4934	Cinnamon snapped up the biscuit! His tail won't stop.
+4935	Low
+4936	Medium
+4937	High
+4938	Grand Harbor Route
+4939	Distance
+4940	Danger
+4941	Pirates
+4942	None
+4943	Few
+4944	Some
+4945	Heavy
+4946	Uncertainty
+4947	 Rumor:
+4948	 Lighthouse Network:
+4949	 Current Log:
+4950	 Intel: pirate activity confirmed
+4951	The destination harbor's name is revealed on arrival. Reliability of hints: type
+4952	, trade
+4953	 (raised by the cartographer, first mate, merchants and parrots).
+4954	Choose a sea lane
+4955	The voyage begins
+4956	Harbor discovered
+4957	Grand Harbor · Final
+4958	There's something on the pier…
+4959	Last stop
+4960	Logbook
+4961	{0} harbors visited · Unknown waters beyond
+4962	 The route is shaped by the sea lane you choose at each harbor. Harbor names are revealed only on arrival.
+4963	New run
+4964	Start a new run
+4965	Harbor {0}: {1} · {2} gold · {3} XP
+4966	Fullscreen
+4967	 Run Summary
+4968	 Spendable XP: {0}
+4969	 · Total XP: {0}
+4970	 · Run: {0}
+4971	v1.0 · HTML5
+4972	Leave empty: random seed
+4973	Every run is generated from a seed: the route, harbors, prices and events. The same seed and the same decisions give the same results.
+4974	Seed (optional)
+4975	Set sail
+4976	Back to the game
+4977	Prerequisite: {0}
+4978	Solara hired at least once ✓
+4979	Branch requirement: {0} mystery events in the Codex ({1}/{2})
+4980	Requirement: complete a mysterious chain ({0})
+4981	✔ Unlocked
+4982	{0} — spend {1} XP?
+4983	Permanent upgrade
+4984	spendable · total {0} · spent {1}
+4985	One branch is still hidden… Those who find the priestess of the sun temple can see it.
+4986	Harbors
+4987	Events
+4988	Pets
+4989	Goods
+4990	Achievements
+4991	Statistics
+4992	Sailor's Log
+4993	Endless Sea
+4994	Known from the map
+4995	Not discovered
+4996	Discovered: {0}/45 · Harbor types: {1}/8
+4997	{0} ({1} steps)
+4998	Secret Sea Tales ({0}/{1})
+4999	Chains
+5000	Flying Fish: silver-winged fish leapt over the sails.
+5001	The Ghost Captain: the locket reached its owner; the green light went out forever.
+5002	The Lost Princess: Isadora was Queen Elena's daughter.
+5003	Collection pages
+5004	Met: {0}/30 · Hired: {1}/30
+5005	Not seen yet
+5006	Secret achievement
+5007	Total runs
+5008	Completed
+5009	Sunk
+5010	Most harbors
+5011	Total gold earned
+5012	Most gold in one run
+5013	Events resolved
+5014	Total XP
+5015	XP spent
+5016	Upgrades unlocked
+5017	Cinnamon is black, loves biscuits, and his tail never stops.
+5018	Zippy is grey and blind in both eyes, but never bumps into anything on deck; maybe she feels the sea.
+5019	Some things are inseparable.
+5020	On
+5021	Off
+5022	Copy this text somewhere safe. Paste the same text when importing.
+5023	Copied
+5024	Copy to clipboard
+5025	Download as file
+5026	Export save
+5027	Paste the exported save text. It will overwrite your current progress.
+5028	Import save
+5029	Import
+5030	Save loaded.
+5031	Reset all progress
+5032	Final confirmation
+5033	Delete everything
+5034	All progress has been deleted.
+5035	Abandon the active run? The XP earned so far will be transferred to your permanent account.
+5036	Abandon
+5037	Sound
+5038	Master volume
+5039	Music
+5040	Sound effects

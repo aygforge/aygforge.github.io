@@ -1,0 +1,180 @@
+5401	King Kalani: island lore
+5402	Magda: Sea God
+5403	Event resolved: +{0} XP
+5404	Automatic solution
+5405	This event has already been resolved.
+5406	Invalid option.
+5407	Paid: −{0} gold
+5408	{0} was used up.
+5409	The Sea God Amulet glowed: a bad outcome turned good!
+5410	Event resolved successfully: +{0} XP
+5411	Captain Shorty found a hidden compartment: +{0} gold
+5412	A secret sea tale was discovered ({0}/23)
+5413	=
+5414	Hull damage: {0} HP{1}
+5415	The transport ship you're escorting was damaged too.
+5416	Repair: +{0} HP
+5417	The ship was already in full health.
+5418	Lena had secured the powder kegs in advance: no risk of explosion.
+5419	The deck cannon's powder exploded: {0} HP
+5420	The ship was fully repaired (+{0} HP)
+5421	Nakamura's fish sense: gold ×2
+5422	−{0} gold{1}
+5423	 (the Hidden Strongbox halved the loss)
+5424	Exploration: +{0} XP
+5425	Ropes and Chains prevented the loss
+5426	Merchant Insurance protected 1 unit
+5427	Cargo lost: {0}{1}
+5428	The hold was empty; there was no cargo to lose.
+5429	The Quality Seal kept your goods from spoiling.
+5430	{0} unit(s) of goods spoiled.
+5431	Contraband confiscated: {0}
+5432	No contraband was found in your hold to confiscate.
+5433	Removed from cargo: {0} {1}
+5434	1 {0} was eaten.
+5435	Added to cargo: {0} {1}
+5436	There was no room in the hold: {0} {1} was left at sea.
+5437	{0} unit(s) of spoiled goods were salvaged.
+5438	You had no spoiled goods.
+5439	Item lost: {0}
+5440	Crew offer: {0}
+5441	There were no suitable crew members left to join.
+5442	{0} left the ship.
+5443	{0} landed on the deck and had no intention of leaving!
+5444	{0} event(s) skipped.
+5445	There were no events left to skip.
+5446	A new danger is approaching!
+5447	The voyage got longer: +{0} event(s)
+5448	While you lingered on the island, a danger approached!
+5449	New destination: {0}
+5450	There was no other harbor; you continued on a long detour (+1 event).
+5451	The next event will be lucky.
+5452	+{1}% success chance on the next {0} event(s)
+5453	The next {0} event(s) are visible on the map.
+5454	Number of events on the next route: {0}
+5455	Cinnamon's Early Warning won't work on this route.
+5456	Fortune event weight −{0}% on this route
+5457	Next harbor: {0}
+5458	Chain started: {0}
+5459	The {0} chain has already happened this run.
+5460	will continue right away
+5461	will continue on the next route
+5462	will continue on arrival at the harbor
+5463	Someone may be on your trail...
+5464	Codex: information about {0} harbor added.
+5465	Codex: an old drawing of a harbor you know.
+5466	A new page was added to the Codex.
+5467	New item: {0}
+5468	Item found: {0} (your slots are full — decide below)
+5469	{0} joined your ship!
+5470	{0} wants to join (your crew slots are full).
+5471	{0} wants to join your ship, but your pet slot is full.
+5472	Your item slots are full.
+5473	This item isn't available at this harbor.
+5474	Your item slots are full; choose an item to swap.
+5475	This item can't be used.
+5476	The ship is already in full health.
+5477	{0} wore out and broke.
+5478	{0}: {1} use(s) left.
+5479	This pet is already aboard.
+5480	Your pet slot is full.
+5481	There are no pet offers at this harbor.
+5482	This pet has already been bought.
+5483	The biscuit is for Cinnamon; he's not aboard.
+5484	Cinnamon already got his biscuit for this route.
+5485	New harbor type discovered: {0} (+{1} XP)
+5486	Unknown upgrade.
+5487	Already unlocked.
+5488	The secret branch is locked.
+5489	Solara must have been hired at least once.
+5490	You must discover {0} different mystery events in the Codex ({1}/{2}).
+5491	You must complete at least one mysterious story chain.
+5492	You can't unlock new upgrades during an Endless Sea voyage; unlock them when the voyage ends.
+5493	Partial repair
+5494	Raises the hull to the lower limit of the "{0}" category ({1}).
+5495	Sturdy
+5496	Damaged
+5497	Critical
+5498	The ship is already in the Sturdy category.
+5499	Full repair
+5500	Missing HP × {0} gold.
+5501	Emergency patch
+5502	 The only option at this harbor.
+5503	This repair can't be done at this harbor.
+5504	Groot repaired the hull during the route: +{0} HP
+5505	The sinking ship took on water (leak): {0} HP
+5506	Doc Vargas dressed the wounds: +{0} HP
+5507	Esperanza's prayer strengthened Doc Vargas's hand: +{0} HP
+5508	Coastal Route
+5509	Shallow, sheltered waters close to the shore.
+5510	Trade Current
+5511	The main current often used by merchant ships.
+5512	Open Sea
+5513	Long but fast, windy deep waters.
+5514	Foggy Passage
+5515	A fog-covered passage left half-drawn on the maps.
+5516	Smuggler's Route
+5517	Secluded lanes loved by pirates and smugglers.
+5518	Fishing boats have been seen along the coast
+5519	The smoke of a busy trading harbor on the horizon
+5520	Royal patrols roam these waters
+5521	Black-flagged ships are coming from this direction
+5522	These waters are often covered in fog
+5523	Sailors have seen strange lights in this direction
+5524	The wind carries the smell of sulfur and ash
+5525	The waters are getting colder, chunks of ice are floating
+5526	The lights of the Grand Harbor
+5527	Toward {0}
+5528	The towers of the Grand Harbor on the horizon
+5529	High demand for {0}
+5530	Short
+5531	Long
+5532	=
+5533	Seasoned Route −1
+5534	=
+5535	Star Chart {0}
+5536	Fog harbor +1
+5537	Sinking
+5538	Sunk
+5539	Your ship is already at the highest level.
+5540	This chest can't be sold; it belongs to a chain quest.
+5541	Contraband can't be sold at a military harbor.
+5542	These goods aren't sold at this harbor.
+5543	Not enough stock at the harbor.
+5544	There's no such lot in your cargo.
+5545	Not enough quantity.
+5546	I — Open Sea
+5547	II — Dangerous Currents
+5548	III — Dark Waters
+5549	IV — Forgotten Seas
+5550	V — Endless Horizon
+5551	Age of Fog
+5552	The fog is thick; mysterious encounters increase and route information blurs.
+5553	Rise of the Pirates
+5554	Pirate ships are everywhere; both danger and opportunity grow.
+5555	Great Storms
+5556	Storms and natural disasters increase; repair opportunities matter more.
+5557	Golden Age of Trade
+5558	Convoys, auctions and floating markets are common.
+5559	Forgotten Waters
+5560	Mysteries and rare discoveries come to the fore.
+5561	Open Sea Voyager
+5562	Captain of Dangerous Waters
+5563	Mariner of the Dark
+5564	Conqueror of the Forgotten Seas
+5565	Captain of the Endless Horizon
+5566	Golden Compass Guild
+5567	Guild
+5568	Royal Sea Wardens
+5569	Wardens
+5570	Red Sail Brotherhood
+5571	Red Sail
+5572	Wanted Enemy
+5573	Enemy
+5574	Distrusted
+5575	Neutral
+5576	Recognized
+5577	Friend
+5578	Ally
+5579	Deliver the Guild's sealed spice crate to a trading or military harbor.
+5580	Escort the Royal Convoy
