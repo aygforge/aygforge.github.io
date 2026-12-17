@@ -1,0 +1,180 @@
+2701	Lower the sails and wait
+2702	You waited until the flock passed. The deck was buried in feathers, but no one was hurt.
+2703	Hold your course
+2704	You sailed starless through the dark and came out safe on the far side of the flock.
+2705	You struck a buoy in the dark.
+2706	Clear a way with a lantern
+2707	Signal flare or signal lanterns
+2708	The light opened a tunnel through the middle of the flock; the birds circled around the light and made way. An unforgettable sight.
+2709	The Stone Road on the Sea
+2710	Hard stone road
+2711	At this depth the pillars rise faster; the passage is narrowing.
+2712	The prism's light touched the drawings on the stone road; the drawings glowed and the pillars lined up to make way for you.
+2713	The sea split open: stone pillars are rising from the bottom, their tops joining to form a road in the middle of the sea. Glowing drawings cover the stones' faces.
+2714	Pass slowly
+2715	You glided slowly between the pillars; behind you the stone road sank back into the sea.
+2716	A rising pillar grazed the keel.
+2717	The drawings are pieces of a map: the stone road has drawn a page of an old atlas onto the sea. The pillars opened a safe way for you.
+2718	Examine the markings
+2719	You copied some of the drawings; they look like a map.
+2720	The stone road shook; as you pulled back, the hull struck a pillar.
+2721	Return to deep water
+2722	You moved away from the stone road. As the pillars sank behind you, the drawings glowed one last time.
+2723	The Under-Hull Master
+2724	An old master diver in a small rowboat knocked on your hull: "Nobody's checked under these planks. Want me to?"
+2725	Repair for 50 gold
+2726	The master dove in and out and renewed the caulking; the hull got sturdier.
+2727	Inspection for 20 gold
+2728	The master marked the weak spots; you're prepared for the next blow.
+2729	Help the master
+2730	You held the ropes and handed over the tools; the master told you the secrets of the trade.
+2731	Rival Pursuit
+2732	You spotted {cap}'s ship on the horizon; it's coming straight at you. Your feud has followed you all the way to these waters.
+2733	You put the wind behind you; the rival sail shrank on the horizon.
+2734	The rival caught you; the gunwales scraped together.
+2735	Settle for 60 gold
+2736	A purse and an apology eased the tension. The rival captain nodded.
+2737	Fight back
+2738	Your firm stance forced the rival to retreat; fleeing, they dropped a crate.
+2739	The clash cost you dearly.
+2740	The Mariners' Legacy
+2741	A crowd is waiting for you at the harbor: the tale of the captain who saw the Undying Armada, the Stone Road and the Sleeping Isle arrived before you. Liora's, Boran's and Neris's ships are side by side at the pier.
+2742	Join the celebration
+2743	The lanterns were lit and songs were sung. Tonight, the mariners' legacy was your story.
+2744	Danger
+2745	Fortune
+2746	Mystery
+2747	Disaster
+2748	Repair
+2749	Chain
+2750	Special
+2751	Animal
+2752	Basic
+2753	Valuable
+2754	Grain
+2755	Salt
+2756	Fish
+2757	Perishable
+2758	Timber
+2759	Sandstone
+2760	Spices
+2761	Silk
+2762	Olive Oil
+2763	Wine
+2764	Porcelain
+2765	Fragile
+2766	Gold Bullion
+2767	Counted as contraband in military harbors
+2768	Antiques
+2769	Exotic Animal
+2770	Charm Dust
+2771	Biscuit Crate
+2772	While in cargo, all of Cinnamon's skills +15%
+2773	Locked Pirate Chest
+2774	The Pirate's Offer chain. Cannot be sold.
+2775	Sealed Spice Crate
+2776	Guild contract. Cannot be sold.
+2777	Aid Crate
+2778	Warden aid contract. Cannot be sold.
+2779	Black Sail Crate
+2780	Contraband contract cargo. May be confiscated on inspection.
+2781	Lost Records Chest
+2782	Guild salvage contract. Cannot be sold.
+2783	Familiar Waters
+2784	Fishing villages, small piers, basic item pool, cheap goods.
+2785	Trade Routes
+2786	Trading cities, the first military harbors, medium item pool.
+2787	Uncertain Seas
+2788	Mixed types, the first pirate dens and fog harbors; better odds of rare items.
+2789	Dangerous Waters
+2790	Volcanic islands, thick fog, mysterious coves, warlords.
+2791	Edge of the Unknown
+2792	Glacier harbors, ghost islands, the rarest items, the full event pool.
+2793	Fishing Village
+2794	Cheap basic goods, low XP, no full shipyard (emergency patch only), 40% pet chance.
+2795	Trading City
+2796	Expensive goods, high profit, full shipyard, wide item pool.
+2797	Military Harbor
+2798	Safe trade, full shipyard, defensive items. No Military Inspection events.
+2799	Pirate Den
+2800	Hidden goods, high risk and reward, no full shipyard, Black Flag for sale, Diego guaranteed here.
+2801	Fog Harbor
+2802	Cheap but frequent events, no shipyard, mysterious item pool.
+2803	Mystery Island
+2804	Rare items, dangerous route, 50% pet chance.
+2805	Volcanic Island
+2806	Rare mineral goods, Heat Shield for sale.
+2807	Glacier Harbor
+2808	Late game, tough route, no full shipyard, Icebreaker Bow for sale.
+2809	Gull Cove
+2810	Salted Fish Pier
+2811	Amber Wharf
+2812	Green Cape
+2813	Twin Mill Harbor
+2814	Copper Cove
+2815	Old Pier
+2816	Sunrise Harbor
+2817	Grand Bazaar
+2818	Iron Gate
+2819	Silk Harbor
+2820	Silver Shore
+2821	Royal Wharf
+2822	Spice Pier
+2823	Twin Tower Harbor
+2824	Merchant's Cove
+2825	Black Reef
+2826	Broken Anchor
+2827	Skull Harbor
+2828	Fog Mouth
+2829	Pale Haven
+2830	Whisper Cove
+2831	Mossy Ruins
+2832	Driftwood Pier
+2833	Crimson Lagoon
+2834	Ember Isle
+2835	Ash Harbor
+2836	Deep Fog
+2837	Ghost Anchorage
+2838	Ancient Cove
+2839	Warlord's Pier
+2840	Cursed Cove
+2841	Serpent Harbor
+2842	Storm Haven
+2843	Titan Reef
+2844	Frozen Pier
+2845	Ice Cathedral
+2846	Northern Lights Harbor
+2847	Obsidian Wharf
+2848	World's End
+2849	Ghost Island
+2850	Storm Harbor
+2851	Titan Bazaar
+2852	Oracle Cove
+2853	Defense
+2854	Travel
+2855	Passive
+2856	Active
+2857	Single use
+2858	Ropes and Chains
+2859	Prevents cargo loss in pirate attacks.
+2860	+30 HP repair. Single use; can be used any time during a voyage.
+2861	Deck Cannon
+2862	Unlocks the fight option (40 damage).
+2863	Compass
+2864	+30% success chance on navigation options.
+2865	Light Sails
+2866	+40% escape chance (+30% in Pirate Raid).
+2867	Sea Chart
+2868	Reveals the next 2 events in advance.
+2869	Merchant's Seal
+2870	+15% selling price.
+2871	Hidden Strongbox
+2872	Gold lost in events is halved.
+2873	Quality Seal
+2874	Prevents cargo spoilage.
+2875	Smuggler's Compartment
+2876	Confiscation risk −50%, contraband profit +30%.
+2877	Sea God Amulet
+2878	25% of negative outcomes turn positive.
+2879	Guaranteed rare item at the next harbor (spent on arrival).
+2880	Fishing Net
