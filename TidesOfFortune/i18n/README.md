@@ -29,8 +29,8 @@ oyuncuya görünen her metni (düz dizgi ve şablon dizgi) `i18n/en.json` karş�
 1. Metni koda Türkçe yazın.
 2. `npm run build` çevirisi olmayan metni listeler ve durur.
 3. Karşılığını `i18n/manual.tsv` dosyasına ekleyin, `node tools/i18n-compile.mjs` çalıştırın, yeniden derleyin.
+4. Şablonlarda `${…}` ifadeleri anahtarda `{0}`, `{1}` olarak görünür; çeviride aynı yer tutucular kalmalıdır.
 
 **Aynı kelime farklı yerde farklı anlamdaysa:** anahtarı dosya yoluyla yazın: `src/data/crew.js::Savaş<TAB>Combat`. Bu çeviri yalnızca o dosyada geçerli olur, diğer yerlerde genel çeviri (`Savaş` → Fight) kullanılır.
-4. Şablonlarda `${…}` ifadeleri anahtarda `{0}`, `{1}` olarak görünür; çeviride aynı yer tutucular kalmalıdır.
 
 `node tools/i18nscan.cjs` İngilizce sürümü arayüzden oynatıp ekrana gelen metinlerde Türkçe kalıntı arar.
