@@ -1,7 +1,7 @@
 {
- "date": "2026-12-17T11:55:07.837Z",
- "pass": 25,
- "total": 25,
+ "date": "2026-12-17T14:08:17.833Z",
+ "pass": 41,
+ "total": 41,
  "results": [
   {
    "name": "270 items: 6 eras x 40 + 30 Easter eggs, unique ids",
@@ -25,7 +25,7 @@
    "name": "40 normal customers across 8 archetypes, 20 special customers",
    "ok": true,
    "note": "",
-   "ms": 0
+   "ms": 1
   },
   {
    "name": "20 stories x 3 stages, 300+ story lines per language",
@@ -37,7 +37,7 @@
    "name": "Basil Crowe has 100+ lines per language",
    "ok": true,
    "note": "EN 104 / TR 104",
-   "ms": 1
+   "ms": 2
   },
   {
    "name": "60 world events, 17 rift modifiers, 8 in-rift events",
@@ -54,286 +54,542 @@
   {
    "name": "EN and TR tables have identical key sets, no empty strings",
    "ok": true,
-   "note": "1569 keys",
-   "ms": 1
+   "note": "1673 keys",
+   "ms": 2
   },
   {
    "name": "placeholders match between EN and TR",
    "ok": true,
    "note": "",
-   "ms": 2
+   "ms": 4
   },
   {
    "name": "every CS.t key referenced in source exists",
    "ok": true,
-   "note": "241 literal keys",
-   "ms": 4
+   "note": "307 literal keys",
+   "ms": 6
   },
   {
-   "name": "start state: 50 coin, 3 crystals, Rusty Horseshoe 12 / Whisky Bottle 10 / Bar Chit 7",
+   "name": "V2 start state: 40 coin, 2 crystals, Rusty Horseshoe 12 / Whisky Bottle 10 / Bar Chit 7",
+   "ok": true,
+   "note": "",
+   "ms": 1
+  },
+  {
+   "name": "V2 costs: research 180/500/850/1300/1900, upgrades + research total 11890",
    "ok": true,
    "note": "",
    "ms": 0
   },
   {
-   "name": "research costs 100/250/500/900/1500, upgrades + research total 6550",
+   "name": "crystal exchange and emergency rift are gone; rift types have no timer",
    "ok": true,
    "note": "",
    "ms": 0
   },
   {
-   "name": "rift crystal costs per era (normal/unstable) 1/2,1/2,2/4,2/4,3/6,3/6",
+   "name": "opening a rift is free; each pull costs exactly 1 crystal, misses included; no timer",
+   "ok": true,
+   "note": "5 objects, 3 pulls",
+   "ms": 16
+  },
+  {
+   "name": "cannot open a rift with 0 crystals; one rift per night",
    "ok": true,
    "note": "",
-   "ms": 0
+   "ms": 11
   },
   {
-   "name": "crystal exchange 25 +5 per purchase that day",
+   "name": "crystal fragments are free to grab; Second Chance refunds the first miss",
    "ok": true,
    "note": "",
-   "ms": 9
+   "ms": 12
   },
   {
-   "name": "paradox chances 5/12/25%",
+   "name": "rift types: Stable widens green, Unstable narrows it; claw reduces slips",
+   "ok": true,
+   "note": "R green stable 35 / unstable 23, slip 0.25→0.06",
+   "ms": 10
+  },
+  {
+   "name": "in-rift events fire after the k-th pull, not on a clock",
    "ok": true,
    "note": "",
-   "ms": 0
+   "ms": 23
   },
   {
-   "name": "\"suggest another item\": costs 1 patience, swaps the item when compatible, never repeats",
-   "ok": true,
-   "note": "7 swaps, 1 refusals seen",
-   "ms": 29
-  },
-  {
-   "name": "same seed gives identical 15-day run",
+   "name": "2 free crystals each morning, only below the cap of 10",
    "ok": true,
    "note": "",
-   "ms": 1739
+   "ms": 12
   },
   {
-   "name": "60-day economy run: no negative balances, progression reached",
-   "ok": true,
-   "note": "first upgrade day 3, Rome day 5, Future day 27, endgame 26",
-   "ms": 9785
-  },
-  {
-   "name": "economy holds across seeds and skill levels",
-   "ok": true,
-   "note": "s101/k0.2: Rome d5, Future d25; s202/k0.8: Rome d5, Future d24; s303/k0.5: Rome d5, Future d25",
-   "ms": 17698
-  },
-  {
-   "name": "save round-trip preserves state exactly",
+   "name": "Gold Pass adds +2 per morning on top of the cap while active",
    "ok": true,
    "note": "",
-   "ms": 5
+   "ms": 6
   },
   {
-   "name": "A/B slots: corrupt newest slot falls back to previous save",
+   "name": "reward ads: at most 3 crystals per in-game day, counter resets next morning",
    "ok": true,
    "note": "",
    "ms": 7
   },
   {
+   "name": "end-of-day interstitial: every 3rd day, once, never with Remove Ads",
+   "ok": true,
+   "note": "",
+   "ms": 7
+  },
+  {
+   "name": "purchases: crystals credited once per receipt; entitlements survive a save wipe",
+   "ok": true,
+   "note": "",
+   "ms": 7
+  },
+  {
+   "name": "about half of ordinary visitors are sellers",
+   "ok": true,
+   "note": "92/172 sellers",
+   "ms": 230
+  },
+  {
+   "name": "day 1 always opens with a buyer and always includes a seller (200 seeds)",
+   "ok": true,
+   "note": "",
+   "ms": 1107
+  },
+  {
+   "name": "seller haggling: low offers cost patience and lower the ask; a deal pays coin and stocks the item",
+   "ok": true,
+   "note": "",
+   "ms": 11
+  },
+  {
+   "name": "seller: insulting lowball costs 2 patience; cannot offer more coin than you have",
+   "ok": true,
+   "note": "",
+   "ms": 9
+  },
+  {
+   "name": "inspection reveals layers in order, limited by shop level, and exposes exaggerated condition",
+   "ok": true,
+   "note": "",
+   "ms": 16
+  },
+  {
+   "name": "replicas: worth little, look genuine until a buyer notices, never discovered/restored/delivered",
+   "ok": true,
+   "note": "revealed by a buyer",
+   "ms": 40
+  },
+  {
+   "name": "doubtful goods: reporting +1 rep; buying knowingly -1 rep; may be confiscated in the morning",
+   "ok": true,
+   "note": "",
+   "ms": 54
+  },
+  {
+   "name": "migration: a schema-3 save in the middle of a timed rift loads into V2",
+   "ok": true,
+   "note": "",
+   "ms": 9
+  },
+  {
+   "name": "\"suggest another item\": costs 1 patience, swaps the item when compatible, never repeats",
+   "ok": true,
+   "note": "4 swaps, 2 refusals seen",
+   "ms": 37
+  },
+  {
+   "name": "same seed gives identical 15-day run",
+   "ok": true,
+   "note": "",
+   "ms": 1081
+  },
+  {
+   "name": "100-day economy run (no ads): no negative balances, V2 pacing targets",
+   "ok": true,
+   "note": "first upgrade day 3, Rome day 9, Future day 81, bought 106, flips 350",
+   "ms": 12725
+  },
+  {
+   "name": "economy holds across seeds, skills and ad habits",
+   "ok": true,
+   "note": "s101/k0.2/ads0: Rome d10, Viking d24; s202/k0.8/ads1: Rome d7, Viking d22; s303/k0.5/ads3: Rome d7, Viking d19",
+   "ms": 9243
+  },
+  {
+   "name": "save round-trip preserves state exactly",
+   "ok": true,
+   "note": "",
+   "ms": 8
+  },
+  {
+   "name": "A/B slots: corrupt newest slot falls back to previous save",
+   "ok": true,
+   "note": "",
+   "ms": 9
+  },
+  {
    "name": "checksum tamper is rejected; migration fills old schema",
    "ok": true,
    "note": "",
-   "ms": 5
+   "ms": 6
   },
   {
    "name": "export/import code round-trips",
    "ok": true,
    "note": "",
-   "ms": 4
+   "ms": 7
   },
   {
    "name": "failed action rolls back state (no charge without success)",
    "ok": true,
    "note": "",
-   "ms": 4
+   "ms": 6
   }
  ],
  "econ": [
   {
    "day": 6,
-   "coin": 195,
-   "cr": 7,
-   "rep": 18,
-   "shop": 3,
+   "coin": 213,
+   "cr": 2,
+   "rep": 16,
+   "shop": 1,
    "claw": 2,
-   "eras": 2,
-   "inv": 29,
-   "disc": 39,
-   "dayRev": 69,
-   "lootVal": 174,
-   "grabs": 10,
+   "eras": 1,
+   "inv": 6,
+   "disc": 17,
+   "dayRev": 38,
+   "daySpent": 8,
+   "lootVal": 79,
+   "grabs": 3,
+   "ads": 0,
    "type": "standard"
   },
   {
    "day": 11,
-   "coin": 139,
-   "cr": 17,
-   "rep": 35,
-   "shop": 5,
-   "claw": 3,
-   "eras": 3,
-   "inv": 47,
-   "disc": 74,
-   "dayRev": 59,
-   "lootVal": 334,
-   "grabs": 11,
+   "coin": 116,
+   "cr": 2,
+   "rep": 27,
+   "shop": 2,
+   "claw": 2,
+   "eras": 2,
+   "inv": 14,
+   "disc": 31,
+   "dayRev": 26,
+   "daySpent": 58,
+   "lootVal": 69,
+   "grabs": 3,
+   "ads": 0,
    "type": "standard"
   },
   {
    "day": 16,
-   "coin": 164,
-   "cr": 20,
-   "rep": 51,
-   "shop": 6,
-   "claw": 5,
-   "eras": 4,
-   "inv": 51,
-   "disc": 105,
-   "dayRev": 177,
-   "lootVal": 501,
-   "grabs": 12,
-   "type": "unstable"
+   "coin": 240,
+   "cr": 2,
+   "rep": 30,
+   "shop": 3,
+   "claw": 2,
+   "eras": 2,
+   "inv": 15,
+   "disc": 43,
+   "dayRev": 78,
+   "daySpent": 0,
+   "lootVal": 192,
+   "grabs": 2,
+   "ads": 0,
+   "type": "standard"
   },
   {
    "day": 21,
-   "coin": 304,
-   "cr": 18,
-   "rep": 71,
-   "shop": 6,
-   "claw": 6,
-   "eras": 5,
-   "inv": 49,
-   "disc": 130,
-   "dayRev": 217,
-   "lootVal": 421,
-   "grabs": 12,
-   "type": "unstable"
+   "coin": 377,
+   "cr": 2,
+   "rep": 43,
+   "shop": 3,
+   "claw": 2,
+   "eras": 3,
+   "inv": 17,
+   "disc": 58,
+   "dayRev": 54,
+   "daySpent": 0,
+   "lootVal": 55,
+   "grabs": 3,
+   "ads": 0,
+   "type": "standard"
   },
   {
    "day": 26,
-   "coin": 1982,
-   "cr": 5,
-   "rep": 83,
-   "shop": 6,
-   "claw": 6,
-   "eras": 5,
-   "inv": 49,
-   "disc": 156,
-   "dayRev": 121,
-   "lootVal": 252,
-   "grabs": 12,
+   "coin": 182,
+   "cr": 2,
+   "rep": 54,
+   "shop": 4,
+   "claw": 3,
+   "eras": 3,
+   "inv": 21,
+   "disc": 72,
+   "dayRev": 21,
+   "daySpent": 15,
+   "lootVal": 261,
+   "grabs": 3,
+   "ads": 0,
    "type": "unstable"
   },
   {
    "day": 31,
-   "coin": 2443,
-   "cr": 4,
-   "rep": 92,
-   "shop": 6,
-   "claw": 6,
-   "eras": 6,
-   "inv": 50,
-   "disc": 188,
-   "dayRev": 341,
-   "lootVal": 232,
-   "grabs": 10,
-   "type": "standard"
+   "coin": 280,
+   "cr": 2,
+   "rep": 59,
+   "shop": 4,
+   "claw": 4,
+   "eras": 3,
+   "inv": 22,
+   "disc": 78,
+   "dayRev": 60,
+   "daySpent": 0,
+   "lootVal": 150,
+   "grabs": 3,
+   "ads": 0,
+   "type": "unstable"
   },
   {
    "day": 36,
-   "coin": 3984,
-   "cr": 5,
-   "rep": 98,
-   "shop": 6,
-   "claw": 6,
-   "eras": 6,
-   "inv": 48,
-   "disc": 202,
-   "dayRev": 354,
-   "lootVal": 196,
-   "grabs": 10,
-   "type": "standard"
+   "coin": 304,
+   "cr": 2,
+   "rep": 73,
+   "shop": 4,
+   "claw": 4,
+   "eras": 4,
+   "inv": 27,
+   "disc": 93,
+   "dayRev": 148,
+   "daySpent": 4,
+   "lootVal": 149,
+   "grabs": 5,
+   "ads": 0,
+   "type": "unstable"
   },
   {
    "day": 41,
-   "coin": 5422,
-   "cr": 4,
-   "rep": 100,
-   "shop": 6,
-   "claw": 6,
-   "eras": 6,
-   "inv": 51,
-   "disc": 210,
-   "dayRev": 332,
-   "lootVal": 300,
-   "grabs": 11,
-   "type": "standard"
+   "coin": 190,
+   "cr": 2,
+   "rep": 85,
+   "shop": 5,
+   "claw": 4,
+   "eras": 4,
+   "inv": 28,
+   "disc": 107,
+   "dayRev": 158,
+   "daySpent": 14,
+   "lootVal": 107,
+   "grabs": 3,
+   "ads": 0,
+   "type": "unstable"
   },
   {
    "day": 46,
-   "coin": 6957,
-   "cr": 5,
-   "rep": 100,
-   "shop": 6,
-   "claw": 6,
-   "eras": 6,
-   "inv": 48,
-   "disc": 214,
-   "dayRev": 354,
-   "lootVal": 219,
-   "grabs": 13,
-   "type": "standard"
+   "coin": 130,
+   "cr": 2,
+   "rep": 91,
+   "shop": 5,
+   "claw": 5,
+   "eras": 4,
+   "inv": 28,
+   "disc": 117,
+   "dayRev": 105,
+   "daySpent": 13,
+   "lootVal": 210,
+   "grabs": 2,
+   "ads": 0,
+   "type": "unstable"
   },
   {
    "day": 51,
-   "coin": 8745,
-   "cr": 4,
+   "coin": 1205,
+   "cr": 2,
    "rep": 100,
-   "shop": 6,
-   "claw": 6,
-   "eras": 6,
-   "inv": 47,
-   "disc": 215,
-   "dayRev": 261,
-   "lootVal": 178,
-   "grabs": 10,
-   "type": "standard"
+   "shop": 5,
+   "claw": 5,
+   "eras": 4,
+   "inv": 27,
+   "disc": 121,
+   "dayRev": 119,
+   "daySpent": 0,
+   "lootVal": 316,
+   "grabs": 6,
+   "ads": 0,
+   "type": "unstable"
   },
   {
    "day": 56,
-   "coin": 9946,
-   "cr": 4,
+   "coin": 516,
+   "cr": 2,
    "rep": 100,
-   "shop": 6,
-   "claw": 6,
-   "eras": 6,
-   "inv": 48,
-   "disc": 215,
-   "dayRev": 116,
-   "lootVal": 323,
-   "grabs": 11,
-   "type": "standard"
+   "shop": 5,
+   "claw": 5,
+   "eras": 5,
+   "inv": 25,
+   "disc": 132,
+   "dayRev": 62,
+   "daySpent": 21,
+   "lootVal": 127,
+   "grabs": 2,
+   "ads": 0,
+   "type": "unstable"
   },
   {
    "day": 61,
-   "coin": 11166,
-   "cr": 4,
+   "coin": 103,
+   "cr": 2,
+   "rep": 100,
+   "shop": 5,
+   "claw": 6,
+   "eras": 5,
+   "inv": 25,
+   "disc": 143,
+   "dayRev": 129,
+   "daySpent": 0,
+   "lootVal": 314,
+   "grabs": 6,
+   "ads": 0,
+   "type": "unstable"
+  },
+  {
+   "day": 66,
+   "coin": 919,
+   "cr": 5,
+   "rep": 99,
+   "shop": 5,
+   "claw": 6,
+   "eras": 5,
+   "inv": 21,
+   "disc": 149,
+   "dayRev": 88,
+   "daySpent": 0,
+   "lootVal": 159,
+   "grabs": 4,
+   "ads": 0,
+   "type": "unstable"
+  },
+  {
+   "day": 71,
+   "coin": 787,
+   "cr": 2,
+   "rep": 100,
+   "shop": 6,
+   "claw": 6,
+   "eras": 5,
+   "inv": 16,
+   "disc": 152,
+   "dayRev": 85,
+   "daySpent": 0,
+   "lootVal": 104,
+   "grabs": 2,
+   "ads": 0,
+   "type": "unstable"
+  },
+  {
+   "day": 76,
+   "coin": 1142,
+   "cr": 2,
+   "rep": 100,
+   "shop": 6,
+   "claw": 6,
+   "eras": 5,
+   "inv": 30,
+   "disc": 158,
+   "dayRev": 49,
+   "daySpent": 18,
+   "lootVal": 101,
+   "grabs": 3,
+   "ads": 0,
+   "type": "unstable"
+  },
+  {
+   "day": 81,
+   "coin": 1775,
+   "cr": 2,
+   "rep": 100,
+   "shop": 6,
+   "claw": 6,
+   "eras": 5,
+   "inv": 33,
+   "disc": 163,
+   "dayRev": 57,
+   "daySpent": 28,
+   "lootVal": 153,
+   "grabs": 4,
+   "ads": 0,
+   "type": "unstable"
+  },
+  {
+   "day": 86,
+   "coin": 793,
+   "cr": 2,
    "rep": 100,
    "shop": 6,
    "claw": 6,
    "eras": 6,
-   "inv": 48,
-   "disc": 215,
-   "dayRev": 167,
-   "lootVal": 238,
-   "grabs": 11,
-   "type": "standard"
+   "inv": 34,
+   "disc": 185,
+   "dayRev": 0,
+   "daySpent": 17,
+   "lootVal": 182,
+   "grabs": 8,
+   "ads": 0,
+   "type": "unstable"
+  },
+  {
+   "day": 91,
+   "coin": 1676,
+   "cr": 2,
+   "rep": 100,
+   "shop": 6,
+   "claw": 6,
+   "eras": 6,
+   "inv": 29,
+   "disc": 195,
+   "dayRev": 135,
+   "daySpent": 3,
+   "lootVal": 71,
+   "grabs": 2,
+   "ads": 0,
+   "type": "unstable"
+  },
+  {
+   "day": 96,
+   "coin": 2715,
+   "cr": 2,
+   "rep": 100,
+   "shop": 6,
+   "claw": 6,
+   "eras": 6,
+   "inv": 24,
+   "disc": 199,
+   "dayRev": 210,
+   "daySpent": 18,
+   "lootVal": 213,
+   "grabs": 3,
+   "ads": 0,
+   "type": "unstable"
+  },
+  {
+   "day": 101,
+   "coin": 3534,
+   "cr": 3,
+   "rep": 100,
+   "shop": 6,
+   "claw": 6,
+   "eras": 6,
+   "inv": 34,
+   "disc": 206,
+   "dayRev": 7,
+   "daySpent": 27,
+   "lootVal": 240,
+   "grabs": 6,
+   "ads": 0,
+   "type": "unstable"
   }
  ]
 }

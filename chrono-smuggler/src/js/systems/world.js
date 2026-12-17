@@ -214,7 +214,7 @@
     return true;
   };
   W.orderPick = function (S, o) {
-    const cands = S.inv.filter((x) => W.orderMatches(o, x)).sort((a, b) => a.val - b.val);
+    const cands = S.inv.filter((x) => !x.fake && W.orderMatches(o, x)).sort((a, b) => a.val - b.val);
     if (o.type === 'collection') {
       const seen = new Set(), pick = [];
       for (const c of cands) if (!seen.has(c.itemId)) { seen.add(c.itemId); pick.push(c); if (pick.length >= o.n) break; }
@@ -263,6 +263,7 @@
     if (!req || req.type === 'none') return [];
     const cands = S.inv.filter((x) => {
       const it = CS.Items.get(x.itemId);
+      if (x.fake) return false;
       if (req.type === 'item') return x.itemId === req.item;
       if (req.type === 'era') return it.era === req.era && RANK[it.rarity] >= RANK[req.min || 'C'];
       if (req.type === 'rarity') return it.rarity === req.rarity;
@@ -289,7 +290,7 @@
     if (!match) return { ok: false, err: 'items' };
     const uids = new Set(match.map((x) => x.uid));
     let coin = Math.round((stage.reward.coin || 0) * C.storyCoinMul);
-    match.forEach((x) => { coin += Math.round(x.val * W.marketMult(S, CS.Items.get(x.itemId).era)); });
+    match.forEach((x) => { coin += Math.round(x.val * W.marketMult(S, CS.Items.get(x.itemId).era) * C.storyItemMul); });
     S.inv = S.inv.filter((x) => !uids.has(x.uid));
     const crys = Math.ceil((stage.reward.crystal || 0) / 2);
     Game.earn(S, coin, crys); W.addRep(S, ss.stage === 2 ? C.rep.storyFinal : C.rep.story);
@@ -379,5 +380,5 @@
     const r = Game.act('progress', (S) => { const u = W.checkProgress(S); return u.length ? { ok: true, unlocked: u } : { ok: false }; });
     if (r.ok) CS.emit('unlocks', r.unlocked);
   });
-  ['sale', 'capture', 'restore', 'order', 'riftOpen', 'discover', 'story', 'serve', 'rep', 'crystalBuy', 'upgrade', 'riftEnd'].forEach(hook);
+  ['sale', 'capture', 'restore', 'order', 'riftOpen', 'discover', 'story', 'serve', 'rep', 'purchase', 'upgrade', 'riftEnd'].forEach(hook);
 })(typeof window !== 'undefined' ? window : globalThis);

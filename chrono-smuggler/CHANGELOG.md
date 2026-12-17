@@ -1,5 +1,88 @@
 # Changelog
 
+## 2.0.0 — buy/sell loop, crystal pulls, mobile monetization
+
+Reworks the core loop after playtest feedback on 1.0.0: coin came in too fast, rifts were too
+long (every object could be taken), and the intended style is closer to a trading game where
+people also come in to sell. The decisions behind each change are in `DESIGN_V2.md`.
+
+### Day: buyers and sellers
+- 5–6 customers a day (up to 8 with shop level), about half sellers. Low stock brings more
+  sellers, a full shelf more buyers. Day 1 opens with a buyer and always includes a seller.
+- **Sellers** bring an item and an asking price. Pay, make an offer, inspect, or pass.
+  - Offers below the seller's floor lower the ask and cost patience; insulting lowballs cost 2.
+  - Prices and floors depend on the archetype (hagglers ask high, people in a hurry sell cheap).
+- **Hidden value:**
+  - Sellers overstate condition by 5–30 %.
+  - About 10 % of non-common items are replicas (more for Rare and up). A replica is worth 15 %
+    of the real thing, looks genuine on your shelf, cannot be restored or delivered for orders,
+    and is exposed when a buyer picks it up.
+  - About 9 % of items are of doubtful origin ("kaynağı şüpheli mal"), 25 % from the mysterious
+    archetype. They come cheap. Reporting one gives +1 reputation; buying one knowingly costs 1;
+    each doubtful item on the shelf may be confiscated in the morning (−2 reputation).
+  - Higher reputation brings more honest sellers.
+- **Inspection** (1 patience each) reveals condition, then authenticity, then provenance. Shop
+  level 1 allows one check, level 2 two, level 3+ all three.
+- Inventory and item cards show what you paid, and a sale shows the profit or loss on that item.
+  New stats: items bought, spent, replicas bought and spotted, doubtful goods reported, flip profit.
+- Day-close report shows bought / spent / net.
+
+### Night: one crystal per pull
+- No timer. Opening a rift is free; each pull costs 1 crystal, misses included. 6–8 objects per
+  rift, always more than you can afford.
+- Rift types are a free difficulty choice:
+
+  | Type | Objects | Green zone | Mix C/U/R | Artifact | Paradox |
+  |---|---|---|---|---|---|
+  | Stable | 6–7 | +6 | 80/18/2 % | 2 % | 3 % |
+  | Standard | 7–8 | ±0 | 62/30/8 % | 6 % | 10 % |
+  | Unstable (claw 2, 5 rifts) | 7–8 | −6 | 50/40/10 % + 1 Rare | 12 % | 22 % |
+
+- Yellow-zone grabs on Uncommon+ items can slip (8 / 25 / 40 % for U / R / A).
+- Claw levels now give a wider green zone (+2 per level), fewer slips (down to 25 % of base) and a
+  chance of a bonus Common from the same era (up to 20 %). Motor speed is kept.
+- Modifiers reinterpreted for pulls: *Extended* is now **Second Chance** (first miss refunded),
+  *Compression* removes an object, *Light*/*Gravity* change the green zone on heavy items,
+  *Resonance* gives a crystal back after 3 clean grabs. In-rift events trigger after the k-th pull.
+- Crystal fragments in a rift are free to grab. Aiming can be cancelled for free (Esc, right-click
+  or the Cancel button).
+- Out of crystals: a panel offers a reward ad (+1) or Leave. Leaving early asks for confirmation.
+- Removed: the Emergency rift, rift timers and the coin → crystal exchange.
+
+### Crystals and monetization
+- 2 free crystals every morning, only while the balance is below 10. Reward ads +1 (max 3 a day).
+- Interstitial at the end of every 3rd day; Remove Ads turns it off.
+- Store (HUD crystal button): Remove Ads $2.99, Gold Pass 30 days $3.99 (one-time, +2 a morning,
+  ignores the cap), crystal packs 10 / 35 / 80 for $0.99 / $2.99 / $5.99.
+- New `src/js/systems/monet.js` (logic: limits, entitlements, receipts deduplicated, pending
+  crystals credited on next load) and `src/js/platform/ads.js` (AdMob + UMP consent, CdvPurchase,
+  web placeholders). Entitlements live outside the save, under `chronoSmuggler.ent`.
+
+### Economy
+- Start: 40 coin, 2 crystals, the same three items.
+- Research 180 / 500 / 850 / 1,300 / 1,900; upgrades and research total 11,890 (was 6,550).
+- Shop customers [5,6] → [7,8] across levels; customer wallets grow more slowly (15 % per shop
+  level, reputation divisor 400). Story deliveries pay 85 % of the item's market value.
+- Daily goals and achievements adjusted: "buy a crystal" became "buy from a seller", the
+  alternative-item goal became "resell at a profit", and *Crystal hoarder* became *Picker* (25
+  items bought from sellers).
+- `tools/sim.js` rewritten as a trading bot (inspects, reports doubtful goods, haggles sellers,
+  pulls the best target). 100-day run, no ads: first upgrade day 3, Rome day 9, Far Future day 81.
+
+### Saves
+- Schema 4. Older saves migrate, including a save made in the middle of a timed 1.0.0 rift.
+
+### Fixes during V2 integration
+- Day 1 could have no seller when the only seller was the first visitor (the "first visitor is a
+  buyer" rule overrode it).
+- Test purchases in the web store resolved as cancelled (close handler ran before the confirm).
+- The end-of-day interstitial could open under the closing report.
+- Space with no crystals repeated the "not enough crystals" toast.
+- The seller's item was not drawn on the counter.
+- Seller panel: the "Mysterious Buyer" archetype label read oddly for sellers (now *Mysterious
+  Stranger* / *Gizemli Yabancı*); a 0 % market tag was shown; with the Report button the row was
+  too wide in Turkish and the item card slid under the speech bubble.
+
 ## 1.0.0 — first complete build
 
 The first playable release of Chrono Smuggler: a complete day/night loop, all content systems, and

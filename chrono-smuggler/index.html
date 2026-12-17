@@ -171,10 +171,8 @@ em { font-style: normal; }
 /* rift HUD */
 .rift-top { position: absolute; left: 18px; top: 14px; max-width: 1240px; display: flex; align-items: center; gap: 18px; padding: 10px 20px; border-radius: 10px; background: rgba(10,8,22,.8); border: 3px solid #4a5aa0; pointer-events: auto; }
 .rift-era { display: flex; align-items: center; gap: 8px; } .rift-era b { font-size: 26px; } .rift-era small { display: inline; font-size: 18px; max-width: 320px; }
-.timebar { position: relative; width: 380px; height: 36px; border-radius: 6px; background: #0008; overflow: hidden; border: 2px solid #6a7ac0; }
-.timebar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5ad0ff, #9a7aff); transition: width .1s linear; }
-.timebar i.low { background: linear-gradient(90deg, #ff6050, #ffb050); }
-.timebar span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 22px; text-shadow: 0 2px 0 #000; }
+.rift-cr { display: flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 8px; background: rgba(60,160,220,.18); border: 2px solid var(--cyan); font-size: 30px; color: var(--cyan); }
+.rift-cr img.ico { width: 34px; height: 34px; } .rift-cr.empty { border-color: var(--bad); color: var(--bad); background: rgba(200,60,60,.15); }
 .rift-loot { display: flex; align-items: center; gap: 10px; font-size: 26px; } .rift-loot span { display: inline-flex; align-items: center; gap: 4px; }
 .rift-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 150px; padding: 8px 18px; border-radius: 8px; background: rgba(10,8,22,.7); font-size: 24px; pointer-events: none; }
 .rift-hint:empty { display: none; }
@@ -339,6 +337,48 @@ body.readable small { font-size: 23px; color: #d8cbb0; }
 body.readable .tab.sm { font-size: 24px; }
 body.readable .mod, body.readable .note, body.readable .erafx { font-size: 24px; }
 
+/* ---------- V2: rift without timer ---------- */
+.rift-top .btn.mini { margin-left: 6px; }
+.rift-out { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 640px; padding: 26px 34px; border-radius: 12px; text-align: center;
+  background: rgba(14,10,30,.94); border: 4px solid var(--cyan); box-shadow: 0 10px 0 rgba(0,0,0,.4); pointer-events: auto; }
+.rift-out b { font-size: 34px; color: var(--cyan); } .rift-out p { margin: 10px 0 16px; font-size: 24px; }
+.rift-out .row, .adstub .row { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cancel-aim { position: absolute; right: 290px; bottom: 80px; display: none; padding: 10px 22px; border-radius: 8px; font: inherit; font-size: 22px; font-weight: 700;
+  background: rgba(40,30,60,.9); color: var(--txt); border: 3px solid #6a5580; cursor: pointer; pointer-events: auto; }
+.cancel-aim.on { display: block; }
+
+/* ---------- V2: sellers ---------- */
+.qdot.seller { background: #7fc0ff; } .qdot.buyer { background: #e8c88a; }
+.speaker.seller b { color: #9fd0ff; }
+.icard.seller .kv b { display: inline-flex; align-items: center; gap: 8px; }
+.vb { font-style: normal; font-size: 18px !important; padding: 1px 8px; border-radius: 4px; background: rgba(255,255,255,.1); color: var(--mut); }
+.vb.ok { background: rgba(79,191,106,.2); color: var(--ok); } .vb.bad { background: rgba(216,80,74,.25); color: #ff8a80; font-weight: 800; }
+.vb.warn { background: rgba(232,154,58,.25); color: var(--warn); } .vb.q { color: #c8b8ff; }
+.tag { display: inline-block; font-size: 17px; padding: 1px 8px; margin-left: 4px; border-radius: 4px; background: rgba(255,255,255,.1); color: var(--mut); }
+.tag.bad { background: rgba(216,80,74,.3); color: #ffb0a8; font-weight: 800; } .tag.warn { background: rgba(232,154,58,.3); color: #ffd09a; }
+.offer .wallet { display: inline; margin-left: auto; font-size: 20px; }
+.note.warn { color: var(--warn); }
+.slot.fake { outline: 3px dashed var(--bad); outline-offset: -6px; } .slot.hot { box-shadow: inset 0 0 0 3px var(--warn); }
+.result small { display: inline; font-size: 24px; margin-left: 8px; }
+.dlg.sell { grid-template-columns: minmax(300px, 1fr) auto auto; } .dlg.sell .speaker small { display: block; margin: 2px 0 0; font-size: 19px; } .dlg.sell .bubble { font-size: 24px; }
+.btn .two { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.05; } .btn .two small { font-size: 17px; opacity: .8; font-weight: 600; }
+
+/* ---------- V2: store & ads ---------- */
+.btn.ib.store { border-color: var(--cyan); }
+.btn.ib .plus { position: absolute; right: 6px; bottom: 2px; font-style: normal; font-weight: 900; font-size: 26px; color: var(--cyan); text-shadow: 0 2px 0 #000; }
+.prods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 14px 0; }
+.prod { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px; border-radius: 10px; text-align: center;
+  background: #221c3e; border: 3px solid #3a3260; }
+.prod small { font-size: 18px; min-height: 72px; } .prod b { font-size: 24px; }
+.prod.k-gold { border-color: var(--gold); } .prod.k-noads { border-color: #8a7ab0; } .prod.tagged { border-color: var(--cyan); }
+.prod .pico { display: flex; align-items: center; gap: 6px; font-size: 34px; color: var(--cyan); } .prod .pico img.ico { width: 56px; height: 56px; }
+.prod .ok { color: var(--ok); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.ptag { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 17px; font-weight: 800; padding: 2px 10px; border-radius: 6px; background: var(--cyan); color: #10202a; white-space: nowrap; }
+.adstub { text-align: center; padding: 10px 20px; } .adstub p { font-size: 24px; max-width: 760px; margin: 14px auto 20px; }
+.adlabel { display: inline-block; font-style: normal; font-weight: 900; letter-spacing: 2px; padding: 4px 14px; border-radius: 6px; background: var(--warn); color: #201008; }
+img.ico.bigico { display: block; width: 128px; height: 128px; margin: 16px auto 0; }
+.modal.m-store { width: 1500px; }
+
 </style>
 </head>
 <body>
@@ -359,8 +399,8 @@ body.readable .mod, body.readable .note, body.readable .erafx { font-size: 24px;
 (function (G) {
   'use strict';
   const CS = G.CS = G.CS || {};
-  CS.VERSION = '1.0.0';
-  CS.SCHEMA = 3;
+  CS.VERSION = '2.0.0';
+  CS.SCHEMA = 4;
 
   const U = CS.U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -429,57 +469,73 @@ body.readable .mod, body.readable .note, body.readable .erafx { font-size: 24px;
   'use strict';
   const CS = G.CS;
   CS.Config = {
-    start: { coin: 50, crystal: 3, items: [['ww_c01', 1], ['ww_c02', 1], ['ww_c03', 1]] },
-    dailyFreeCrystalFromDay: 2,
+    start: { coin: 40, crystal: 2, items: [['ww_c01', 1], ['ww_c02', 1], ['ww_c03', 1]] },
+    /* V2: crystals are pulls. Free crystals each morning only while the balance is under the cap. */
+    crystals: { daily: 2, cap: 10, adPerDay: 3, goldPassDaily: 2, interstitialEvery: 3 },
 
     shopLevels: [
-      { lv: 1, cost: 0,   cust: [4, 5],  tol: 0,  restore: { cap: 0,    n: 0 }, orders: 1, special: 0.10 },
-      { lv: 2, cost: 100, cust: [5, 6],  tol: 5,  restore: { cap: 0.80, n: 1 }, orders: 1, special: 0.12 },
-      { lv: 3, cost: 200, cust: [6, 7],  tol: 10, restore: { cap: 0.90, n: 2 }, orders: 2, special: 0.15 },
-      { lv: 4, cost: 300, cust: [7, 8],  tol: 15, restore: { cap: 0.95, n: 3 }, orders: 2, special: 0.18 },
-      { lv: 5, cost: 400, cust: [8, 9],  tol: 20, restore: { cap: 0.95, n: 3 }, orders: 3, special: 0.22 },
-      { lv: 6, cost: 500, cust: [9, 10], tol: 25, restore: { cap: 1.00, n: 4 }, orders: 3, special: 0.25 },
+      { lv: 1, cost: 0,   cust: [5, 6], tol: 0,  restore: { cap: 0,    n: 0 }, orders: 1, special: 0.10, inspect: 1 },
+      { lv: 2, cost: 200, cust: [5, 6], tol: 4,  restore: { cap: 0.80, n: 1 }, orders: 1, special: 0.12, inspect: 2 },
+      { lv: 3, cost: 400, cust: [6, 7], tol: 8,  restore: { cap: 0.90, n: 2 }, orders: 2, special: 0.15, inspect: 3 },
+      { lv: 4, cost: 700, cust: [6, 7], tol: 12, restore: { cap: 0.95, n: 2 }, orders: 2, special: 0.18, inspect: 3 },
+      { lv: 5, cost: 1000, cust: [7, 8], tol: 16, restore: { cap: 0.95, n: 3 }, orders: 3, special: 0.22, inspect: 3 },
+      { lv: 6, cost: 1400, cust: [7, 8], tol: 20, restore: { cap: 1.00, n: 3 }, orders: 3, special: 0.25, inspect: 3 },
     ],
+    /* claw: green zone bonus, slip multiplier (yellow grabs on Rare+), chance of a bonus Common on a clean grab */
     clawLevels: [
-      { lv: 1, cost: 0,   time: 0,  green: 0,  motor: 0 },
-      { lv: 2, cost: 120, time: 3,  green: 2,  motor: 0.05 },
-      { lv: 3, cost: 240, time: 6,  green: 4,  motor: 0.10 },
-      { lv: 4, cost: 360, time: 9,  green: 6,  motor: 0.15 },
-      { lv: 5, cost: 480, time: 12, green: 8,  motor: 0.20 },
-      { lv: 6, cost: 600, time: 15, green: 10, motor: 0.25 },
+      { lv: 1, cost: 0,   green: 0,  slip: 1.00, extra: 0,    motor: 0 },
+      { lv: 2, cost: 180, green: 2,  slip: 0.85, extra: 0.05, motor: 0.05 },
+      { lv: 3, cost: 380, green: 4,  slip: 0.70, extra: 0.08, motor: 0.10 },
+      { lv: 4, cost: 650, green: 6,  slip: 0.55, extra: 0.12, motor: 0.15 },
+      { lv: 5, cost: 950, green: 8,  slip: 0.40, extra: 0.16, motor: 0.20 },
+      { lv: 6, cost: 1300, green: 10, slip: 0.25, extra: 0.20, motor: 0.25 },
     ],
+    /* slip: chance that a YELLOW grab on this rarity slips away entirely (before the claw's multiplier) */
+    slip: { C: 0, U: 0.08, R: 0.25, A: 0.40, E: 0.40 },
+    /* V2 rift types are a free difficulty choice: no timer, every pull costs 1 crystal */
     rifts: {
-      stable:    { time: 50, costMul: 1, gauge: 0.80, count: [9, 10],  art: 0.08, egg: 0.01, mods: [0, 1], paradox: 0.05 },
-      standard:  { time: 45, costMul: 1, gauge: 1.00, count: [10, 12], art: 0.20, egg: 0.02, mods: [0, 1], paradox: 0.12 },
-      unstable:  { time: 40, costMul: 2, gauge: 1.25, count: [11, 12], art: 0.45, egg: 0.04, mods: [1, 2], paradox: 0.25 },
-      emergency: { time: 30, costMul: 0, gauge: 0.80, count: [6, 6],   art: 0,    egg: 0,    mods: [0, 0], paradox: 0 },
+      stable:   { count: [6, 7], greenAdd: 6,  gauge: 0.85, base: ['U'],           mix: [0.80, 0.18, 0.02], art: 0.02, egg: 0.01, mods: [0, 1], paradox: 0.03 },
+      standard: { count: [7, 8], greenAdd: 0,  gauge: 1.00, base: ['U'],           mix: [0.62, 0.30, 0.08], art: 0.06, egg: 0.02, mods: [0, 1], paradox: 0.10 },
+      unstable: { count: [7, 8], greenAdd: -6, gauge: 1.20, base: ['U', 'R'],      mix: [0.50, 0.40, 0.10], art: 0.12, egg: 0.04, mods: [1, 2], paradox: 0.22 },
     },
+    pullCost: 1,
     modChance: { stable: 0.45, standard: 0.55 },
-    unstableUnlock: { claw: 3, normalRifts: 10 },
+    unstableUnlock: { claw: 2, normalRifts: 5 },
+    riftEventAfter: [1, 3],
     /* sync bands: green / yellow / red, % of bar */
     bands: { C: [40, 40, 20], U: [32, 40, 28], R: [24, 36, 40], A: [14, 30, 56], E: [10, 26, 64] },
     greenMax: 65, redMin: 8,
     yellowCond: [0.85, 0.70, 0.55],
     /* indicator sweep: full bar traversals per second, before multipliers */
     sweepBase: 0.62, sweepInstab: [0, 0.10, 0.22],
-    clawExtend: 0.55, clawRetract: [0.55, 0.75, 1.0], failRecover: 2.2,
+    clawExtend: 0.55, clawRetract: [0.55, 0.75, 1.0], failRecover: 1.2,
 
     eras: [
-      { id: 'ww',     shop: 1, claw: 1, disc: 0,  cost: 0,    cr: [1, 2] },
-      { id: 'rome',   shop: 2, claw: 2, disc: 8,  cost: 100,  cr: [1, 2] },
-      { id: 'viking', shop: 3, claw: 3, disc: 10, cost: 250,  cr: [2, 4] },
-      { id: 'egypt',  shop: 4, claw: 4, disc: 12, cost: 500,  cr: [2, 4] },
-      { id: 'japan',  shop: 5, claw: 5, disc: 14, cost: 900,  cr: [3, 6] },
-      { id: 'future', shop: 6, claw: 6, disc: 16, cost: 1500, cr: [3, 6] },
+      { id: 'ww',     shop: 1, claw: 1, disc: 0,  cost: 0 },
+      { id: 'rome',   shop: 2, claw: 1, disc: 8,  cost: 180 },
+      { id: 'viking', shop: 3, claw: 2, disc: 10, cost: 500 },
+      { id: 'egypt',  shop: 4, claw: 3, disc: 12, cost: 850 },
+      { id: 'japan',  shop: 5, claw: 4, disc: 14, cost: 1300 },
+      { id: 'future', shop: 6, claw: 5, disc: 16, cost: 1900 },
     ],
-    crystalExchange: { base: 25, step: 5 },
+    /* V2 sellers: customers who bring items. Hidden truth: real condition, replicas (fake) and goods of doubtful origin (hot). */
+    sell: {
+      chance: 0.5, lowInv: 4, lowInvChance: 0.62, highInv: 24, highInvChance: 0.38,
+      rarity: { C: 0.56, U: 0.31, R: 0.11, A: 0.015, E: 0.005 }, rarityA: 3, rarityE: 4,
+      cond: [0.38, 1], overstate: [0.05, 0.3],
+      fake: 0.10, fakeRare: 0.12, fakeVal: 0.15, hot: 0.09, hotMystery: 0.25, hotAsk: [0.45, 0.6],
+      repHonesty: 0.5, confiscate: 0.2,
+      ask: { collector: [1.05, 1.3], historian: [0.95, 1.15], haggler: [1.0, 1.25], wealthy: [1.1, 1.35], techie: [1.0, 1.2], mystery: [0.85, 1.2], hasty: [0.8, 1.0], nostalgic: [0.9, 1.1] },
+      floor: { collector: [0.62, 0.8], historian: [0.6, 0.78], haggler: [0.55, 0.72], wealthy: [0.72, 0.88], techie: [0.6, 0.78], mystery: [0.5, 0.8], hasty: [0.48, 0.66], nostalgic: [0.6, 0.8] },
+      lowball: 0.6, lowerFactor: 0.45, reportRep: 1, knowingHotRep: -1, confiscateRep: -2, inspectMinPatience: 2,
+    },
     clearance: { ratio: 0.30, perDay: 5 },
     restoreFactor: 0.65,
 
     neg: {
       tolMin: 0.78, tolMax: 1.45, repTol: 0.08, trustTolStep: 0.02, trustTolMax: 0.08,
       interestMatch: 0.08, interestRarity: 0.05, raiseFactor: 0.5,
-      greedyRatio: 1.3, walletShop: 0.25, walletRep: 250, finalRatio: 0.97, fairBand: 1.0, overpriceBand: 1.2,
+      greedyRatio: 1.3, walletShop: 0.15, walletRep: 400, finalRatio: 0.97, fairBand: 1.0, overpriceBand: 1.2,
     },
     rep: { fair: 1, fairEvery: 8, angry: -1, order: 1, story: 1, storyFinal: 3, rivalWin: 2, max: 100 },
     market: { min: 0.70, max: 1.30, eventMin: -0.30, eventMax: 0.30, rivalMaxNeg: 0.10 },
@@ -494,10 +550,10 @@ body.readable .mod, body.readable .note, body.readable .erafx { font-size: 24px;
     rival: { week: 7, winCoin: 50, winCrystal: 1 },
     newsMarketEventChance: 0.30,
     specialCooldownDays: 2,
-    storyCoinMul: 0.3,
+    storyCoinMul: 0.2, storyItemMul: 0.85,
   };
 
-  CS.Config.riftColor = { stable: '#4aa8ff', standard: '#b07cff', unstable: '#ff7a3a', emergency: '#7fd3a8' };
+  CS.Config.riftColor = { stable: '#4aa8ff', standard: '#b07cff', unstable: '#ff7a3a' };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -995,30 +1051,30 @@ s20|*|Lady Continuum|Leydi Süreklilik|slim,5,wavy,e8e8f0,halo,ffffff,-,-,dress,
   /* kind: good / hard / risk. fx fields are bounded in CS.Rift.applyMods */
   CS.Mods = [
     { id: 'harmony', kind: 'good', fx: { sweepMul: 0.85 }, x: 'storm', n: ['Temporal Harmony', 'Zamansal Uyum'], d: ['Sync indicator moves 15% slower.', 'Senkron göstergesi %15 daha yavaş.'] },
-    { id: 'extended', kind: 'good', fx: { timeAdd: 8 }, x: 'compression', n: ['Extended Window', 'Uzatılmış Pencere'], d: ['+8 seconds of rift time.', 'Yarık süresi +8 saniye.'] },
+    { id: 'extended', kind: 'good', fx: { refundRed: 1 }, x: 'compression', n: ['Second Chance', 'İkinci Şans'], d: ['Your first slipped grab refunds its crystal.', 'İlk kaçan yakalamanın kristali iade edilir.'] },
     { id: 'gentle', kind: 'good', fx: { yellowBonus: 0.08 }, x: 'fragile', n: ['Gentle Extraction', 'Nazik Çıkarım'], d: ['Yellow grabs keep +8% condition.', 'Sarı yakalamalar +%8 kondisyon korur.'] },
     { id: 'echo', kind: 'good', fx: { extraU: 1 }, n: ['Treasure Echo', 'Hazine Yankısı'], d: ['One Common is replaced by an Uncommon.', 'Bir Common yerine Uncommon gelir.'] },
-    { id: 'light', kind: 'good', fx: { retractMul: 0.7 }, x: 'gravity', n: ['Lightweight Field', 'Hafif Alan'], d: ['Claw retracts 30% faster.', 'Pençe %30 daha hızlı geri çekilir.'] },
-    { id: 'resonance', kind: 'good', fx: { crystalEnd: 1 }, x: 'interference', n: ['Crystal Resonance', 'Kristal Rezonansı'], d: ['+1 crystal if you grab 3+ items.', '3+ eşya yakalarsan +1 kristal.'] },
+    { id: 'light', kind: 'good', fx: { heavyGreen: 5, retractMul: 0.8 }, x: 'gravity', n: ['Lightweight Field', 'Hafif Alan'], d: ['Heavy objects get a wider green zone (+5).', 'Ağır nesnelerde yeşil alan genişler (+5).'] },
+    { id: 'resonance', kind: 'good', fx: { crystalEnd: 1 }, x: 'interference', n: ['Crystal Resonance', 'Kristal Rezonansı'], d: ['+1 crystal back if you land 3 green grabs.', '3 yeşil yakalama yaparsan +1 kristal geri.'] },
     { id: 'storm', kind: 'hard', fx: { sweepMul: 1.2 }, x: 'harmony', n: ['Temporal Storm', 'Zaman Fırtınası'], d: ['Sync indicator moves 20% faster.', 'Senkron göstergesi %20 daha hızlı.'] },
-    { id: 'compression', kind: 'hard', fx: { timeAdd: -8 }, x: 'extended', n: ['Time Compression', 'Zaman Sıkışması'], d: ['-8 seconds of rift time.', 'Yarık süresi -8 saniye.'] },
-    { id: 'gravity', kind: 'hard', fx: { retractMul: 1.35 }, x: 'light', n: ['Gravity Surge', 'Yerçekimi Dalgası'], d: ['Claw retracts 35% slower.', 'Pençe %35 daha yavaş geri çekilir.'] },
+    { id: 'compression', kind: 'hard', fx: { countAdd: -1 }, x: 'extended', n: ['Time Compression', 'Zaman Sıkışması'], d: ['One fewer object comes through.', 'Yarıktan bir nesne eksik geçer.'] },
+    { id: 'gravity', kind: 'hard', fx: { heavyGreen: -5, retractMul: 1.25 }, x: 'light', n: ['Gravity Surge', 'Yerçekimi Dalgası'], d: ['Heavy objects get a narrower green zone (-5).', 'Ağır nesnelerde yeşil alan daralır (-5).'] },
     { id: 'fragile', kind: 'hard', fx: { yellowBonus: -0.08 }, x: 'gentle', n: ['Fragile Timeline', 'Kırılgan Zaman Çizgisi'], d: ['Yellow grabs lose 8% more condition.', 'Sarı yakalamalar %8 fazla kondisyon kaybeder.'] },
     { id: 'interference', kind: 'hard', fx: { greenAdd: -4 }, x: 'resonance', n: ['Energy Interference', 'Enerji Paraziti'], d: ['Green zone 4 points narrower.', 'Yeşil alan 4 puan dar.'] },
     { id: 'instability', kind: 'hard', fx: { moveMul: 1.3 }, n: ['Rift Instability', 'Yarık Dengesizliği'], d: ['Objects drift 30% faster.', 'Nesneler %30 daha hızlı sürüklenir.'] },
     { id: 'overload', kind: 'risk', fx: { artMul: 2, sweepMul: 1.1 }, n: ['Artifact Overload', 'Eser Yüklemesi'], d: ['Double Artifact chance, indicator +10% speed.', 'Artifact şansı iki kat, gösterge +%10 hızlı.'] },
     { id: 'golden', kind: 'risk', fx: { valueBonus: 0.15, greenAdd: -3 }, n: ['Golden Timeline', 'Altın Zaman Çizgisi'], d: ['+15% coin bonus on loot value, green -3.', 'Ganimet değerine +%15 coin bonusu, yeşil -3.'] },
-    { id: 'forbidden', kind: 'risk', fx: { extraR: 1, timeAdd: -5 }, n: ['Forbidden Passage', 'Yasak Geçit'], d: ['One Common becomes a Rare, -5 seconds.', 'Bir Common, Rare olur; -5 saniye.'] },
+    { id: 'forbidden', kind: 'risk', fx: { extraR: 1, countAdd: -1, greenAdd: -2 }, n: ['Forbidden Passage', 'Yasak Geçit'], d: ['An extra Rare, one fewer object, green -2.', 'Fazladan bir Rare, bir nesne eksik, yeşil -2.'] },
     { id: 'blackmarket', kind: 'risk', fx: { valueBonus: 0.25, paradoxAdd: 0.10 }, n: ['Temporal Black Market', 'Zamansal Karaborsa'], d: ['+25% coin bonus, higher paradox chance.', '+%25 coin bonusu, daha yüksek paradoks şansı.'] },
     { id: 'chronoparadox', kind: 'risk', fx: { paradoxAdd: 0.25, eggMul: 3 }, n: ['Chrono Paradox', 'Krono Paradoks'], d: ['Triple Easter Egg chance, big paradox chance.', 'Easter Egg şansı üç kat, yüksek paradoks şansı.'] },
   ];
   CS.RiftEvents = [
     { id: 'relic', n: ['Hidden Relic', 'Gizli Kalıntı'], d: ['A Rare relic surfaces!', 'Nadir bir kalıntı belirdi!'] },
-    { id: 'freeze', n: ['Time Freeze', 'Zaman Donması'], d: ['Objects freeze for 5 seconds.', 'Nesneler 5 saniye donuyor.'] },
-    { id: 'fragment', n: ['Crystal Fragment', 'Kristal Parçası'], d: ['A crystal fragment drifts in. Grab it!', 'Bir kristal parçası süzülüyor. Yakala!'] },
+    { id: 'freeze', n: ['Time Freeze', 'Zaman Donması'], d: ['Objects freeze for 6 seconds.', 'Nesneler 6 saniye donuyor.'] },
+    { id: 'fragment', n: ['Crystal Fragment', 'Kristal Parçası'], d: ['A crystal fragment drifts in. Grabbing it is free!', 'Bir kristal parçası süzülüyor. Yakalamak bedava!'] },
     { id: 'echo', n: ['Temporal Echo', 'Zamansal Yankı'], d: ['An object echoes into a twin.', 'Bir nesne ikizine yankılandı.'] },
-    { id: 'reverse', n: ['Reverse Gravity', 'Ters Yerçekimi'], d: ['Everything floats upward for 6 seconds.', 'Her şey 6 saniye yukarı süzülüyor.'] },
-    { id: 'police', n: ['Time Police Signal', 'Zaman Polisi Sinyali'], d: ['Sirens! Indicator +25% speed for 6 seconds.', 'Siren! Gösterge 6 saniye +%25 hızlı.'] },
+    { id: 'reverse', n: ['Reverse Gravity', 'Ters Yerçekimi'], d: ['Everything floats upward for a moment.', 'Her şey bir süre yukarı süzülüyor.'] },
+    { id: 'police', n: ['Time Police Signal', 'Zaman Polisi Sinyali'], d: ['Sirens! The indicator runs 25% faster on your next pull.', 'Siren! Sonraki çekişte gösterge %25 hızlı.'] },
     { id: 'glitch', n: ['Glitched Object', 'Bozuk Nesne'], d: ['A glitching object is worth +30% bonus coins.', 'Bozulan nesne +%30 bonus coin değerinde.'] },
     { id: 'goldenop', n: ['Golden Opportunity', 'Altın Fırsat'], d: ['Your next green grab pays a 50% bonus.', 'Bir sonraki yeşil yakalaman %50 bonus verir.'] },
   ];
@@ -1246,16 +1302,16 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   const CS = G.CS;
   const nonRed = (d) => (d.zone && d.zone !== 'red' ? 1 : 0);
   CS.Goals = [
-    { id: 'sell_n', ev: 'sale', n: [2, 4], coin: 10, per: 5, t: ['Sell {n} items', '{n} eşya sat'] },
-    { id: 'earn', ev: 'sale', n: [60, 160], coin: 20, inc: (d) => d.price, t: ['Earn {n} coins from sales', 'Satışlardan {n} coin kazan'] },
+    { id: 'sell_n', ev: 'sale', n: [2, 3], coin: 10, per: 5, t: ['Sell {n} items', '{n} eşya sat'] },
+    { id: 'earn', ev: 'sale', n: [40, 100], coin: 15, inc: (d) => d.price, t: ['Earn {n} coins from sales', 'Satışlardan {n} coin kazan'] },
     { id: 'counter', ev: 'sale', n: [1, 2], coin: 15, per: 5, inc: (d) => (d.how === 'counter' ? 1 : 0), t: ['Close {n} deals with a counter-offer', '{n} anlaşmayı karşı teklifle kapat'] },
-    { id: 'alt', ev: 'sale', n: [1, 1], coin: 25, inc: (d) => (d.how === 'alt' ? 1 : 0), t: ['Sell an item you suggested instead', 'Önerdiğin alternatif bir eşyayı sat'] },
+    { id: 'flip', ev: 'sale', n: [1, 1], coin: 20, inc: (d) => (d.profit !== null && d.profit !== undefined && d.profit > 0 ? 1 : 0), t: ['Resell a bought item at a profit', 'Satın aldığın bir eşyayı kârla sat'] },
     { id: 'sell_unc', ev: 'sale', n: [1, 2], coin: 15, per: 8, inc: (d) => (d.rarity !== 'C' ? 1 : 0), t: ['Sell {n} Uncommon-or-better items', '{n} Uncommon veya daha iyi eşya sat'] },
     { id: 'sell_era', ev: 'sale', n: [1, 3], coin: 12, per: 6, era: true, inc: (d, g) => (d.era === g.era ? 1 : 0), t: ['Sell {n} items from {era}', '{era} döneminden {n} eşya sat'] },
     { id: 'fair', ev: 'sale', n: [1, 3], coin: 10, per: 6, inc: (d) => (d.price >= d.fair ? 1 : 0), t: ['Sell {n} items at or above market value', '{n} eşyayı piyasa değerinde veya üstünde sat'] },
     { id: 'serve', ev: 'serve', n: [3, 5], coin: 10, per: 4, t: ['Serve {n} customers', '{n} müşteriye hizmet ver'] },
-    { id: 'capture', ev: 'capture', n: [4, 7], coin: 10, per: 4, inc: nonRed, t: ['Grab {n} objects in a rift', 'Yarıkta {n} nesne yakala'] },
-    { id: 'green', ev: 'capture', n: [2, 5], coin: 10, per: 6, inc: (d) => (d.zone === 'green' ? 1 : 0), t: ['Make {n} perfect (green) grabs', '{n} kusursuz (yeşil) yakalama yap'] },
+    { id: 'capture', ev: 'capture', n: [2, 3], coin: 10, per: 4, inc: nonRed, t: ['Grab {n} objects in a rift', 'Yarıkta {n} nesne yakala'] },
+    { id: 'green', ev: 'capture', n: [1, 2], coin: 10, per: 6, inc: (d) => (d.zone === 'green' ? 1 : 0), t: ['Make {n} perfect (green) grabs', '{n} kusursuz (yeşil) yakalama yap'] },
     { id: 'rare', ev: 'capture', n: [1, 1], coin: 30, inc: (d) => (nonRed(d) && ['R', 'A', 'E'].includes(d.rarity) ? 1 : 0), t: ['Grab a Rare-or-better object', 'Rare veya daha iyi bir nesne yakala'] },
     { id: 'newdisc', ev: 'capture', n: [1, 2], coin: 15, per: 8, inc: (d) => (d.isNew ? 1 : 0), t: ['Discover {n} new items', '{n} yeni eşya keşfet'] },
     { id: 'rift', ev: 'riftOpen', n: [1, 1], coin: 10, t: ['Open a rift tonight', 'Bu gece bir yarık aç'] },
@@ -1266,8 +1322,8 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     { id: 'rep', ev: 'rep', n: [2, 4], coin: 12, per: 4, inc: (d) => Math.max(0, d.n), t: ['Gain {n} reputation', '{n} itibar kazan'] },
     { id: 'discover', ev: 'discover', n: [1, 2], coin: 12, per: 8, t: ['Add {n} new entries to the Chronopedia', 'Chronopedia\'ya {n} yeni kayıt ekle'] },
     { id: 'story', ev: 'story', n: [1, 1], coin: 25, t: ['Advance a special customer\'s story', 'Bir özel müşterinin hikâyesini ilerlet'] },
-    { id: 'crystal', ev: 'crystalBuy', n: [1, 1], coin: 10, t: ['Buy a crystal at the exchange', 'Borsadan bir kristal al'] },
-    { id: 'loot', ev: 'riftEnd', n: [60, 160], coin: 20, inc: (d) => d.value, t: ['Haul {n} coins of loot in one night', 'Bir gecede {n} coinlik ganimet topla'] },
+    { id: 'buy', ev: 'purchase', n: [1, 2], coin: 10, per: 5, t: ['Buy {n} items from sellers', 'Satıcılardan {n} eşya al'] },
+    { id: 'loot', ev: 'riftEnd', n: [25, 60], coin: 15, inc: (d) => d.value, t: ['Haul {n} coins of loot in one night', 'Bir gecede {n} coinlik ganimet topla'] },
     { id: 'perfect', ev: 'riftEnd', n: [1, 1], coin: 35, crystal: 1, inc: (d) => (d.perfect ? 1 : 0), t: ['Finish a rift with 3+ grabs, all green', '3+ yakalamalı, hepsi yeşil bir yarık bitir'] },
     { id: 'upgrade', ev: 'upgrade', n: [1, 1], coin: 20, req: (S) => S.shopLv < 6 || S.clawLv < 6, t: ['Buy an upgrade', 'Bir geliştirme satın al'] },
   ];
@@ -1282,7 +1338,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     ['earn_1k', 'eco', (S) => S.stats.coinEarned >= 1000, 30, 1, 'Thousandaire', 'Binlik', 'Earn 1,000 coins in total.', 'Toplam 1.000 coin kazan.'],
     ['earn_10k', 'eco', (S) => S.stats.coinEarned >= 10000, 150, 3, 'Ten Thousand Ticks', 'On Bin Tik', 'Earn 10,000 coins in total.', 'Toplam 10.000 coin kazan.'],
     ['best_100', 'eco', (S) => S.stats.bestSale >= 100, 40, 1, 'Big Ticket', 'Büyük Bilet', 'Make a single sale of 100+ coins.', 'Tek seferde 100+ coinlik satış yap.'],
-    ['crystal_10', 'eco', (S) => S.stats.crystalsBought >= 10, 30, 1, 'Crystal Broker', 'Kristal Simsarı', 'Buy 10 crystals at the exchange.', 'Borsadan 10 kristal al.'],
+    ['buy_25', 'eco', (S) => S.stats.bought >= 25, 30, 1, 'Picker', 'Toplayıcı', 'Buy 25 items from sellers.', 'Satıcılardan 25 eşya al.'],
     ['restore_10', 'eco', (S) => S.stats.restored >= 10, 40, 1, 'Good as New', 'Yepyeni Gibi', 'Restore 10 items.', '10 eşya restore et.'],
     // claw
     ['first_rift', 'claw', (S) => S.stats.rifts >= 1, 10, 0, 'Through the Rift', 'Yarıktan Geçiş', 'Open your first rift.', 'İlk yarığını aç.'],
@@ -1556,6 +1612,73 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+/* ==== data/sellers.js ==== */
+/* V2 seller dialogue: customers who bring things to sell. Plain, original lines.
+ * Keys hold arrays; CS.tl picks one deterministically. {item} {price} placeholders. */
+(function (G) {
+  'use strict';
+  const CS = G.CS;
+  const en = {}, tr = {};
+  const L = (key, e, t) => { en[key] = e; tr[key] = t; };
+
+  L('sdlg.greet', [
+    'I cleared out my attic. You buy old things, yes?', 'My aunt left me this. I need the money more than the memories.',
+    'Before you ask: no, it is not haunted. Probably.', 'I heard you pay fair. Let us test that.',
+    'Found this at a flea market. I think it is worth more than I paid.', 'I am moving house and this will not fit in the van.',
+    'My grandfather swore this was valuable. Let us find out.', 'Quick question: do you buy as well as sell?',
+  ], [
+    'Tavan arasını boşalttım. Eski eşya alıyorsunuz, değil mi?', 'Teyzemden kaldı. Paraya anılardan çok ihtiyacım var.',
+    'Sormadan söyleyeyim: hayır, perili değil. Muhtemelen.', 'Adil ödediğinizi duydum. Bir deneyelim.',
+    'Bit pazarında buldum. Ödediğimden fazla ettiğini düşünüyorum.', 'Taşınıyorum, bu da kamyonete sığmıyor.',
+    'Dedem bunun değerli olduğuna yemin ederdi. Bakalım.', 'Kısa bir soru: satmanın yanında alıyor musunuz da?',
+  ]);
+  L('sdlg.pitch', [
+    'This {item}. I want {price} coins for it.', 'I am asking {price} for the {item}. It is in good shape, I promise.',
+    'The {item}: {price} coins and it is yours.', '{price} coins for this {item}. That is a fair price.',
+    'Look at this {item}! {price} coins. You will not find another.',
+  ], [
+    'Bu {item}. Bunun için {price} coin istiyorum.', '{item} için {price} istiyorum. Durumu iyi, söz.',
+    '{item}: {price} coin ve sizindir.', 'Bu {item} için {price} coin. Adil bir fiyat.',
+    'Şu {item}\'e bakın! {price} coin. Bir benzerini bulamazsınız.',
+  ]);
+  L('sdlg.lower', [
+    'Hmm. Fine. {price}, and that is me being generous.', 'You drive a hard bargain. {price}?', 'I could do {price}. Maybe.',
+    'All right, all right. {price} coins.', 'Let us meet somewhere sensible. {price}.',
+  ], [
+    'Hmm. Peki. {price}, bu da cömertliğimden.', 'Sıkı pazarlık ediyorsunuz. {price}?', '{price} olabilir. Belki.',
+    'Tamam, tamam. {price} coin.', 'Mantıklı bir yerde buluşalım. {price}.',
+  ]);
+  L('sdlg.firm', [
+    '{price}. I will not go lower.', 'That is my last word: {price}.', 'No lower than {price}. I have bills too.',
+  ], [
+    '{price}. Daha aşağı inmem.', 'Son sözüm: {price}.', '{price}\'nin altına inmem. Benim de faturalarım var.',
+  ]);
+  L('sdlg.insult', [
+    'Is that a joke? That would not buy a sandwich.', 'I did not come here to be laughed at.', 'Please. Do not insult the {item}.',
+  ], [
+    'Şaka mı bu? O parayla sandviç bile alınmaz.', 'Buraya alay edilmeye gelmedim.', 'Lütfen. {item}\'e hakaret etmeyin.',
+  ]);
+  L('sdlg.deal', ['Pleasure doing business.', 'Done! Take good care of it.', 'Deal. I hope it brings you luck.', 'Sold. Do not tell my aunt.'],
+    ['Sizinle iş yapmak güzeldi.', 'Anlaştık! Ona iyi bakın.', 'Tamamdır. Umarım size şans getirir.', 'Satıldı. Teyzeme söylemeyin.']);
+  L('sdlg.leave', ['Forget it. I will try the shop across town.', 'I am wasting my time here. Goodbye.', 'Basil Crowe will pay more, I bet.'],
+    ['Boş verin. Şehrin öbür ucundaki dükkânı denerim.', 'Burada vaktimi harcıyorum. Hoşça kalın.', 'Basil Crowe daha fazla öder, eminim.']);
+  L('sdlg.pass', ['Your loss. Good day.', 'Fine. Someone else will want it.', 'All right. Maybe next time.'],
+    ['Siz kaybedersiniz. İyi günler.', 'Peki. Başkası ister.', 'Tamam. Belki bir dahaki sefere.']);
+  L('sdlg.inspect', ['Go ahead, take a closer look.', 'Careful with it! Fine, look all you want.', 'Inspect away. You will see I am honest.'],
+    ['Buyurun, yakından bakın.', 'Dikkatli olun! Peki, istediğiniz kadar bakın.', 'İnceleyin. Dürüst olduğumu göreceksiniz.']);
+  L('sdlg.nervous', ['Why are you looking at it like that?', 'It is real. Of course it is real. Why?', 'Can we hurry this up, please?'],
+    ['Neden ona öyle bakıyorsunuz?', 'Gerçek. Elbette gerçek. Neden sordunuz?', 'Biraz acele edebilir miyiz, lütfen?']);
+  L('sdlg.annoyed', ['You are poking it more than buying it.', 'Enough looking. Are you buying or not?'],
+    ['Almaktan çok kurcalıyorsunuz.', 'Bakmak yeter. Alacak mısınız, almayacak mısınız?']);
+  L('sdlg.reported', ['You called the constable on me? Unbelievable!', 'I was only holding it for a friend!'],
+    ['Polisi mi çağırdınız? İnanılmaz!', 'Sadece bir arkadaşım için tutuyordum!']);
+  L('dlg.fakeReveal', ['Wait. This {item} is a replica. I can offer {price}, no more.', 'A cheap copy! I will give you {price} for the novelty.'],
+    ['Bir dakika. Bu {item} bir kopya. En fazla {price} veririm.', 'Ucuz bir taklit! Hatırına {price} veririm.']);
+
+  CS.i18n.add('en', en); CS.i18n.add('tr', tr);
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* ==== data/strings.js ==== */
 /* UI strings, EN / TR. Every visible interface string lives here. */
 (function (G) {
@@ -1619,7 +1742,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
 
     // archetypes
     'arch.collector': ['Collector', 'Koleksiyoncu'], 'arch.historian': ['Historian', 'Tarihçi'], 'arch.haggler': ['Haggler', 'Pazarlıkçı'], 'arch.wealthy': ['Wealthy Patron', 'Varlıklı Müşteri'],
-    'arch.techie': ['Tech Enthusiast', 'Teknoloji Meraklısı'], 'arch.mystery': ['Mysterious Buyer', 'Gizemli Alıcı'], 'arch.hasty': ['In a Hurry', 'Aceleci'], 'arch.nostalgic': ['Nostalgic', 'Nostaljik'],
+    'arch.techie': ['Tech Enthusiast', 'Teknoloji Meraklısı'], 'arch.mystery': ['Mysterious Stranger', 'Gizemli Yabancı'], 'arch.hasty': ['In a Hurry', 'Aceleci'], 'arch.nostalgic': ['Nostalgic', 'Nostaljik'],
     'arch.special': ['Special Customer', 'Özel Müşteri'], 'arch.rival': ['Rival', 'Rakip'],
 
     // day / negotiation
@@ -1643,7 +1766,6 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     'svc.title': ['Services', 'Hizmetler'], 'svc.restore': ['Restore', 'Restore et'], 'svc.restoreDesc': ['Restore to {c}% for {p} coins ({n} left today)', '{p} coine %{c}e restore et (bugün {n} hak)'],
     'svc.restoreNone': ['Restoration unlocks at shop level 2.', 'Restorasyon dükkân seviyesi 2\'de açılır.'], 'svc.restoreCap': ['Already at your workshop\'s limit ({c}%).', 'Zaten atölyenin sınırında (%{c}).'],
     'svc.restoreLimit': ['No restorations left today.', 'Bugünlük restorasyon hakkı bitti.'],
-    'svc.crystal': ['Crystal exchange', 'Kristal borsası'], 'svc.crystalBuy': ['Buy 1 crystal · {p}', '1 kristal al · {p}'], 'svc.crystalDesc': ['Price rises by 5 with each purchase today.', 'Fiyat bugünkü her alımda 5 artar.'],
     'svc.clearance': ['Clearance dealer', 'Toptancı'], 'svc.clearanceDesc': ['Sell instantly for {p} ({n} left today).', 'Anında {p} coine sat (bugün {n} hak).'], 'svc.clearanceBtn': ['Sell to dealer · {p}', 'Toptancıya sat · {p}'],
     'inv.title': ['Inventory', 'Envanter'], 'inv.empty': ['Your shelves are empty. Open a rift tonight!', 'Rafların boş. Bu gece bir yarık aç!'], 'inv.value': ['Stock value: {v}', 'Stok değeri: {v}'],
     'inv.count': ['{n} items', '{n} eşya'], 'inv.sort': ['Sort', 'Sırala'], 'inv.sort.val': ['Value', 'Değer'], 'inv.sort.era': ['Era', 'Dönem'], 'inv.sort.new': ['Newest', 'En yeni'],
@@ -1660,29 +1782,25 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     'night.tab.inv': ['Stock', 'Stok'], 'night.chooseEra': ['Destination era', 'Hedef dönem'], 'night.chooseType': ['Rift type', 'Yarık türü'],
     'night.open': ['Open rift · {c}', 'Yarığı aç · {c}'], 'night.skip': ['Skip tonight', 'Bu geceyi atla'], 'night.skipConfirm': ['Skip tonight\'s rift and start the next day?', 'Bu gecenin yarığını atlayıp yeni güne başlansın mı?'],
     'night.forecast': ['Rift forecast', 'Yarık tahmini'], 'night.mods': ['Anomalies', 'Anomaliler'], 'night.noMods': ['Calm timeline — no anomalies.', 'Sakin zaman çizgisi — anomali yok.'],
-    'night.time': ['{s}s', '{s}sn'], 'night.targets': ['{a}–{b} objects', '{a}–{b} nesne'], 'night.artChance': ['Artifact {p}%', 'Artifact %{p}'], 'night.paradox': ['Paradox {p}%', 'Paradoks %{p}'],
-    'night.speed': ['Sync speed ×{m}', 'Senkron hızı ×{m}'], 'night.emergency': ['Emergency rift (free)', 'Acil yarık (ücretsiz)'],
-    'night.emergencyDesc': ['Out of crystals? A short, free Wild West rift: 5 Commons and 1 Uncommon.', 'Kristal kalmadı mı? Kısa, ücretsiz bir Vahşi Batı yarığı: 5 Common ve 1 Uncommon.'],
+    'night.targets': ['{a}–{b} objects', '{a}–{b} nesne'], 'night.artChance': ['Artifact {p}%', 'Artifact %{p}'], 'night.paradox': ['Paradox {p}%', 'Paradoks %{p}'],
     'night.lockedType.standard': ['Unlocks after your first rift.', 'İlk yarığından sonra açılır.'], 'night.lockedType.unstable': ['Needs claw level 3 and 10 rifts ({n}/10).', 'Pençe seviyesi 3 ve 10 yarık gerekir ({n}/10).'],
     'night.eraLocked': ['Research this era first.', 'Önce bu dönemi araştır.'], 'night.discovered': ['{n}/40 discovered', '{n}/40 keşfedildi'],
     'night.done': ['The rift is closed for tonight.', 'Yarık bu gece için kapandı.'], 'night.startDay': ['Start next day', 'Yeni güne başla'],
-    'type.stable': ['Stable', 'Stable'], 'type.standard': ['Standard', 'Standard'], 'type.unstable': ['Unstable', 'Unstable'], 'type.emergency': ['Emergency', 'Acil'],
+    'type.stable': ['Stable', 'Stable'], 'type.standard': ['Standard', 'Standard'], 'type.unstable': ['Unstable', 'Unstable'], 
     'type.stable.d': ['Calm and forgiving. Long window, slow sync.', 'Sakin ve affedici. Uzun süre, yavaş senkron.'],
     'type.standard.d': ['A balanced run with better odds of treasures.', 'Daha iyi hazine şansıyla dengeli bir sefer.'],
     'type.unstable.d': ['Double cost, fast sync, 1–2 anomalies — and the best loot.', 'Çift maliyet, hızlı senkron, 1–2 anomali — ve en iyi ganimet.'],
-    'type.emergency.d': ['Free lifeline when you are out of crystals.', 'Kristalin bittiğinde ücretsiz can simidi.'],
     'mod.kind.good': ['Boon', 'Lütuf'], 'mod.kind.hard': ['Hazard', 'Tehlike'], 'mod.kind.risk': ['Gamble', 'Kumar'],
     'res.title': ['Temporal Research Terminal', 'Zamansal Araştırma Terminali'], 'res.btn': ['Research · {c}', 'Araştır · {c}'], 'res.done': ['Unlocked', 'Açıldı'],
     'res.prev': ['Previous era unlocked', 'Önceki dönem açık'], 'res.shop': ['Shop level {n}', 'Dükkân seviyesi {n}'], 'res.claw': ['Claw level {n}', 'Pençe seviyesi {n}'],
     'res.disc': ['{n}/{m} {era} items discovered', '{n}/{m} {era} eşyası keşfedildi'], 'res.coin': ['{c} coins', '{c} coin'], 'res.unlocked': ['{era} is now reachable!', '{era} artık erişilebilir!'],
-    'res.costRift': ['Rift cost: {a} / {b} crystals', 'Yarık maliyeti: {a} / {b} kristal'],
 
     // rift
-    'rift.time': ['Time', 'Süre'], 'rift.loot': ['Loot', 'Ganimet'], 'rift.grab': ['GRAB', 'YAKALA'],
+    'rift.loot': ['Loot', 'Ganimet'], 'rift.grab': ['GRAB', 'YAKALA'],
     'rift.hintSelect': ['Click / tap an object to aim the claw.', 'Pençeyi yöneltmek için bir nesneye tıkla / dokun.'],
     'rift.hintSync': ['Press Space or GRAB when the marker is in the green!', 'İşaret yeşildeyken Boşluk ya da YAKALA\'ya bas!'],
     'rift.perfect': ['Perfect!', 'Kusursuz!'], 'rift.damaged': ['Damaged ({c}%)', 'Hasarlı (%{c})'], 'rift.failed': ['Slipped!', 'Kaçtı!'], 'rift.new': ['NEW', 'YENİ'],
-    'rift.crystal': ['+1 crystal', '+1 kristal'], 'rift.event': ['Rift event: {n}', 'Yarık olayı: {n}'], 'rift.ending': ['Rift collapsing…', 'Yarık kapanıyor…'],
+    'rift.crystal': ['+1 crystal', '+1 kristal'], 'rift.event': ['Rift event: {n}', 'Yarık olayı: {n}'], 
     'rift.recover': ['Recovering…', 'Toparlanıyor…'], 'rift.abort': ['End rift now', 'Yarığı şimdi bitir'], 'rift.abortConfirm': ['Close the rift early? You keep everything you grabbed.', 'Yarık erken kapansın mı? Yakaladığın her şey sende kalır.'],
 
     // rift summary
@@ -1744,7 +1862,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     // toasts
     't.discover': ['New discovery: {n}', 'Yeni keşif: {n}'], 't.ach': ['Achievement: {n}', 'Başarım: {n}'], 't.goal': ['Goal complete: {n}', 'Hedef tamamlandı: {n}'],
     't.endgame': ['Career milestone! Your shop is now known as The Chrono Exchange. The career continues — endlessly.', 'Kariyer dönüm noktası! Dükkânın artık Krono Borsası olarak biliniyor. Kariyer sonsuza dek sürüyor.'],
-    't.crystal': ['+1 crystal (daily delivery)', '+1 kristal (günlük teslimat)'], 't.saved': ['Saved', 'Kaydedildi'], 't.rep': ['Reputation {d}', 'İtibar {d}'],
+    't.saved': ['Saved', 'Kaydedildi'], 't.rep': ['Reputation {d}', 'İtibar {d}'],
 
     // settings
     'set.title': ['Settings', 'Ayarlar'], 'set.lang': ['Language', 'Dil'], 'set.master': ['Master volume', 'Ana ses'], 'set.music': ['Music', 'Müzik'], 'set.sfx': ['Sound effects', 'Ses efektleri'],
@@ -1773,6 +1891,114 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+/* ==== data/strings_v2.js ==== */
+/* V2 UI strings: sellers, crystal-per-pull rifts, ads and the store. Loaded after strings.js;
+ * keys defined here replace the 1.x wording where the mechanic changed. */
+(function (G) {
+  'use strict';
+  const CS = G.CS;
+  CS.i18n.pairs({
+    // HUD / tags
+    'day.sellerTag': ['Selling to you', 'Sana satıyor'], 'day.buyerTag': ['Buying', 'Alıcı'],
+    'inv.empty': ['Your shelves are empty. Buy from sellers or open a rift tonight!', 'Rafların boş. Satıcılardan al ya da bu gece bir yarık aç!'],
+
+    // seller panel
+    'sell.ask': ['Asking', 'İstenen'], 'sell.yourOffer': ['Your offer', 'Senin teklifin'], 'sell.accept': ['Pay {p}', '{p} öde'],
+    'sell.offer': ['Make offer', 'Teklif ver'], 'sell.pass': ['Pass', 'Geç'], 'sell.report': ['Report', 'Bildir'],
+    'sell.inspect.cond': ['Check condition', 'Kondisyona bak'], 'sell.inspect.fake': ['Check authenticity', 'Orijinalliğe bak'], 'sell.inspect.hot': ['Check provenance', 'Menşeye bak'],
+    'sell.inspectCost': ['−1 patience', '−1 sabır'], 'sell.inspectLocked': ['Better tools at shop level {n}', 'Daha iyi aletler dükkân seviyesi {n}\'de'],
+    'sell.inspectDone': ['All checks done', 'Tüm kontroller yapıldı'], 'sell.noPatience': ['Too impatient for more checks', 'Daha fazla kontrole sabrı yok'],
+    'sell.claimed': ['claimed', 'iddia'], 'sell.verified': ['verified', 'doğrulandı'], 'sell.unknown': ['?', '?'],
+    'sell.genuine': ['Genuine', 'Orijinal'], 'sell.replica': ['REPLICA', 'KOPYA'], 'sell.clean': ['Clean history', 'Temiz geçmiş'], 'sell.hotTag': ['Doubtful origin', 'Kaynağı şüpheli'],
+    'sell.authenticity': ['Authenticity', 'Orijinallik'], 'sell.provenance': ['Provenance', 'Menşe'],
+    'sell.est': ['Est. resale', 'Tahmini satış'], 'sell.bought': ['Bought for {p}', '{p} coine alındı'], 'sell.passed': ['You passed on the offer.', 'Teklifi geçtin.'],
+    'sell.reported': ['Reported to the constable. (+1 reputation)', 'Zabıtaya bildirildi. (+1 itibar)'], 'sell.left': ['The seller walked out.', 'Satıcı çekip gitti.'],
+    'sell.help': ['Offers far below their price cost 2 patience. Inspecting reveals the truth — and lowers their price if they exaggerated.', 'Fiyatlarının çok altındaki teklifler 2 sabır yer. İncelemek gerçeği gösterir — abartmışlarsa fiyatları düşer.'],
+    'sell.hotWarn': ['Buying it knowingly costs 1 reputation, and it may be confiscated.', 'Bilerek almak 1 itibar kaybettirir ve el konulabilir.'],
+    'sell.wallet': ['You have {c}', 'Kasanda {c} var'],
+    'sell.hint.firm': ['This is their lowest price.', 'Bu en düşük fiyatı.'], 'sell.hint.room': ['They might come down a bit.', 'Biraz inebilirler.'],
+    'sell.hint.start': ['Opening price. Sellers usually leave room.', 'Açılış fiyatı. Satıcılar genelde pay bırakır.'],
+
+    // buyer side of replicas / profits
+    'day.profit': ['Profit {p}', 'Kâr {p}'], 'day.loss': ['Loss {p}', 'Zarar {p}'],
+    'inv.paid': ['Paid {p}', '{p} ödendi'], 'inv.replica': ['Replica — worth little', 'Kopya — değeri düşük'], 'inv.hot': ['Doubtful origin: may be confiscated', 'Kaynağı şüpheli: el konulabilir'],
+    'svc.restoreFake': ['Replicas cannot be restored.', 'Kopyalar restore edilemez.'],
+    'svc.desc': ['Restore and clear out stock from the inventory.', 'Envanterden restorasyon ve toptancıya satış yapabilirsin.'],
+
+    // day close
+    'close.bought': ['Bought', 'Alınan'], 'close.spent': ['Spent on stock', 'Stoka harcanan'], 'close.net': ['Net today', 'Bugün net'],
+
+    // shop / claw upgrades
+    'up.shop.fx': ['{a}–{b} visitors/day · tolerance +{t} · restore up to {r}% ({n}/day) · orders {o} · {i} inspection checks', 'Günde {a}–{b} ziyaretçi · tolerans +{t} · %{r}e kadar restorasyon (günde {n}) · {o} sipariş · {i} inceleme'],
+    'up.shop.fx0': ['{a}–{b} visitors/day · tolerance +{t} · no restoration · orders {o} · {i} inspection check', 'Günde {a}–{b} ziyaretçi · tolerans +{t} · restorasyon yok · {o} sipariş · {i} inceleme'],
+    'up.claw.fx': ['Green zone +{g} · slip risk ×{s} · bonus find {e}%', 'Yeşil alan +{g} · kayma riski ×{s} · bonus buluntu %{e}'],
+
+    // night prep
+    'night.open': ['Open rift', 'Yarığı aç'],
+    'night.pullInfo': ['Opening is free. Every pull costs 1 crystal — even a miss. You have {n}.', 'Açmak bedava. Her çekiş 1 kristal — kaçsa bile. Sende {n} var.'],
+    'night.green': ['Green {g}', 'Yeşil {g}'],
+    'night.lockedType.unstable': ['Needs claw level 2 and 5 rifts ({n}/5).', 'Pençe seviyesi 2 ve 5 yarık gerekir ({n}/5).'],
+    'type.stable.d': ['Wide green zone, mostly everyday finds.', 'Geniş yeşil alan, çoğunlukla sıradan buluntular.'],
+    'type.standard.d': ['Balanced odds; Rares and Artifacts turn up more often.', 'Dengeli şans; Rare ve Artifact daha sık çıkar.'],
+    'type.unstable.d': ['Narrow green, 1–2 anomalies, Artifacts likely — and paradox risk.', 'Dar yeşil, 1–2 anomali, Artifact ihtimali yüksek — ve paradoks riski.'],
+    'night.noCrystal': ['No crystals left. Free crystals arrive every morning while you hold fewer than {c}.', 'Kristalin kalmadı. {c}\'dan az kristalin varken her sabah ücretsiz kristal gelir.'],
+    'night.forecastV2': ['Rift forecast · sync speed ×{m}', 'Yarık tahmini · senkron hızı ×{m}'],
+
+    // rift
+    'rift.abort': ['Leave rift', 'Yarıktan çık'],
+    'rift.abortConfirm': ['Close the rift? You keep everything you grabbed, and unused crystals stay with you.', 'Yarık kapansın mı? Yakaladıkların sende kalır, kullanmadığın kristaller de.'],
+    'rift.leave': ['Leave', 'Çık'], 'rift.out': ['Out of crystals', 'Kristal bitti'],
+    'rift.outBody': ['Watch an ad for one more pull, or close the rift and keep your loot.', 'Bir çekiş daha için reklam izle ya da yarığı kapatıp ganimetini al.'],
+    'rift.allDone': ['Nothing left to grab.', 'Yakalanacak bir şey kalmadı.'], 'rift.free': ['FREE', 'BEDAVA'],
+    'rift.slip': ['Slipped from the claw!', 'Pençeden kaydı!'], 'rift.refund': ['Crystal refunded', 'Kristal iade'], 'rift.bonus': ['Bonus find!', 'Bonus buluntu!'],
+    'rift.hintSelect': ['Pick an object worth a crystal. Click / tap to aim.', 'Bir kristale değecek nesneyi seç. Nişan için tıkla / dokun.'],
+    'rift.hintSync': ['Press Space or GRAB in the green! (1 crystal) · Esc to cancel', 'Yeşildeyken Boşluk ya da YAKALA! (1 kristal) · Vazgeçmek için Esc'],
+    'rift.cancel': ['Cancel', 'Vazgeç'],
+
+    // night summary
+    'sum.pulls': ['Pulls', 'Çekiş'], 'sum.pullsV': ['{n} · {c} crystals', '{n} · {c} kristal'],
+    'sum.stats': ['{g} perfect · {y} damaged · {r} missed', '{g} kusursuz · {y} hasarlı · {r} kaçan'],
+    'sum.extra': ['Bonus finds: {n}', 'Bonus buluntu: {n}'],
+
+    // morning toasts
+    't.gift': ['+{n} free crystals this morning', 'Bu sabah +{n} ücretsiz kristal'], 't.giftGold': ['+{n} Gold Pass crystals', '+{n} Gold Pass kristali'],
+    't.capped': ['You hold {c}+ crystals: no free crystals today.', '{c}+ kristalin var: bugün ücretsiz kristal yok.'],
+    't.confiscated': ['The constable took {n} item(s) of doubtful origin. (−2 reputation)', 'Zabıta kaynağı şüpheli {n} eşyaya el koydu. (−2 itibar)'],
+    't.purchase': ['Bought {item} for {p}', '{item} {p} coine alındı'],
+
+    // ads
+    'ad.watch': ['Watch ad · +1 crystal ({n} left today)', 'Reklam izle · +1 kristal (bugün {n} hak)'], 'ad.none': ['No more ad crystals today.', 'Bugünlük reklam kristali bitti.'],
+    'ad.fail': ['The ad could not be shown. Try again later.', 'Reklam gösterilemedi. Daha sonra tekrar dene.'], 'ad.cancel': ['Ad closed early — no reward.', 'Reklam erken kapandı — ödül yok.'],
+    'ad.ok': ['+1 crystal!', '+1 kristal!'], 'ad.test': ['TEST AD', 'TEST REKLAMI'],
+    'ad.testBody': ['Placeholder for a rewarded video. In the mobile app a real ad plays here.', 'Ödüllü video yer tutucusu. Mobil uygulamada burada gerçek bir reklam oynar.'],
+    'ad.wait': ['Reward in {s}s', 'Ödül {s} sn sonra'], 'ad.claim': ['Claim +1 crystal', '+1 kristali al'], 'ad.close': ['Close (no reward)', 'Kapat (ödülsüz)'],
+    'ad.inter': ['Advertisement', 'Reklam'], 'ad.interBody': ['Placeholder for the end-of-day ad (every {n} days). "Remove Ads" in the store turns these off.', 'Gün sonu reklamının yer tutucusu ({n} günde bir). Mağazadaki "Reklamları Kaldır" bunları kapatır.'],
+    'ad.continue': ['Continue', 'Devam'],
+
+    // store
+    'store.title': ['Store', 'Mağaza'], 'store.btn': ['Store', 'Mağaza'],
+    'store.cs_remove_ads': ['Remove Ads', 'Reklamları Kaldır'], 'store.cs_remove_ads.d': ['Removes end-of-day ads for good. Optional reward ads stay available.', 'Gün sonu reklamlarını kalıcı olarak kaldırır. İsteğe bağlı ödüllü reklamlar kalır.'],
+    'store.cs_gold_pass_30': ['Gold Pass · 30 days', 'Gold Pass · 30 gün'], 'store.cs_gold_pass_30.d': ['+2 crystals every in-game morning for 30 days. One-time purchase, does not renew.', '30 gün boyunca her oyun sabahı +2 kristal. Tek seferlik, yenilenmez.'],
+    'store.cs_crystals_10': ['Pouch of crystals', 'Kristal kesesi'], 'store.cs_crystals_35': ['Box of crystals', 'Kristal kutusu'], 'store.cs_crystals_80': ['Chest of crystals', 'Kristal sandığı'],
+    'store.crystals.d': ['{n} crystals = {n} rift pulls.', '{n} kristal = {n} yarık çekişi.'],
+    'store.goldActive': ['Active · {n} days left', 'Aktif · {n} gün kaldı'], 'store.tag.popular': ['Popular', 'Popüler'], 'store.tag.best': ['Best value', 'En avantajlı'],
+    'store.owned': ['Owned', 'Sahipsin'], 'store.buy': ['Buy · {p}', 'Satın al · {p}'],
+    'store.webNote': ['Purchases are available in the mobile app.', 'Satın almalar mobil uygulamada kullanılabilir.'], 'store.testNote': ['Test mode: no real payment is taken.', 'Test modu: gerçek ödeme alınmaz.'],
+    'store.ok': ['Purchase complete!', 'Satın alma tamamlandı!'], 'store.fail': ['Purchase cancelled or failed.', 'Satın alma iptal edildi veya başarısız oldu.'],
+    'store.restore': ['Restore purchases', 'Satın almaları geri yükle'], 'store.restored': ['Purchases restored.', 'Satın almalar geri yüklendi.'],
+    'store.free': ['Every morning: +{d} free crystals while you hold fewer than {c}.', 'Her sabah: {c}\'dan az kristalin varken +{d} ücretsiz kristal.'],
+    'store.ads': ['Reward ads: up to {n} extra crystals per day.', 'Ödüllü reklam: günde {n} ek kristale kadar.'],
+    'store.confirm': ['Test purchase: "{n}". No money is charged.', 'Test satın alma: "{n}". Para çekilmez.'],
+
+    // tutorial
+    'tut.night': ['This is your lab. Pick an era and a rift type. Opening is free; every pull of the claw costs 1 crystal.', 'Burası laboratuvarın. Bir dönem ve yarık türü seç. Açmak bedava; pençenin her çekişi 1 kristal.'],
+    'tut.rift': ['Choose wisely: you cannot afford everything. Click an object, then press Space or GRAB in the GREEN zone. Yellow damages, red misses — and the crystal is spent either way.', 'Akıllı seç: hepsine kristalin yetmez. Bir nesneye tıkla, sonra YEŞİL alanda Boşluk ya da YAKALA\'ya bas. Sarı hasar verir, kırmızı kaçırır — kristal her durumda harcanır.'],
+    'tut.seller': ['This visitor wants to SELL. Inspect the item, haggle the price down and resell it for a profit. Watch out for replicas and goods of doubtful origin!', 'Bu ziyaretçi SATMAK istiyor. Eşyayı incele, fiyatı pazarlıkla indir ve kârla geri sat. Kopyalara ve kaynağı şüpheli mallara dikkat!'],
+    'tut.summary': ['Your loot is in stock now. Tomorrow you get 2 free crystals — buy cheap, sell dear, and grow the shop.', 'Ganimetin artık stokta. Yarın 2 ücretsiz kristal gelir — ucuza al, pahalıya sat ve dükkânı büyüt.'],
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* ==== systems/state.js ==== */
 /* GameState — the single authority. UI never writes economy fields directly:
  * every change goes through an action in CS.Game, which validates, mutates and commits a save. */
@@ -1787,6 +2013,11 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     saveError: null,
   };
 
+  Game.freshStats = () => ({ sold: 0, revenue: 0, rifts: 0, normalRifts: 0, emergency: 0, captures: 0, green: 0, yellow: 0, red: 0, bestSale: 0, counterSales: 0, altSales: 0,
+        ordersDone: 0, storyStages: 0, storiesDone: 0, paradoxes: 0, restored: 0, crystalsBought: 0, crystalsSpent: 0, coinEarned: 0, coinSpent: 0, angry: 0,
+        served: 0, rejected: 0, clearance: 0, unstable: 0, perfectRifts: 0, artifacts: 0, eggs: 0, greenStreak: 0, bestGreenStreak: 0, rivalWins: 0, daysPlayed: 0, lootValue: 0, fairSales: 0,
+        bought: 0, buySpent: 0, inspected: 0, fakesBought: 0, fakesSpotted: 0, hotBought: 0, hotReported: 0, confiscated: 0, flipProfit: 0, bestFlip: 0, adCrystals: 0, freeCrystals: 0, pulls: 0 });
+
   Game.newState = function (seed) {
     seed = (seed >>> 0) || (Math.floor(Math.random() * 0xffffffff) >>> 0) || 1;
     const S = {
@@ -1796,9 +2027,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       shopLv: 1, clawLv: 1, research: { ww: true },
       uidSeq: 1, inv: [], disc: {},
       day_: null,
-      stats: { sold: 0, revenue: 0, rifts: 0, normalRifts: 0, emergency: 0, captures: 0, green: 0, yellow: 0, red: 0, bestSale: 0, counterSales: 0, altSales: 0,
-        ordersDone: 0, storyStages: 0, storiesDone: 0, paradoxes: 0, restored: 0, crystalsBought: 0, crystalsSpent: 0, coinEarned: 0, coinSpent: 0, angry: 0,
-        served: 0, rejected: 0, clearance: 0, unstable: 0, perfectRifts: 0, artifacts: 0, eggs: 0, greenStreak: 0, bestGreenStreak: 0, rivalWins: 0, daysPlayed: 0, lootValue: 0, fairSales: 0 },
+      stats: Game.freshStats(),
       custMem: {},
       orders: { active: [], seq: 1, done: [] },
       stories: {},
@@ -1816,15 +2045,28 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     return S;
   };
 
-  Game.addItem = function (S, itemId, cond, src) {
+  /* opts (V2): paid (purchase price), fake {showCond, known}, hot */
+  Game.addItem = function (S, itemId, cond, src, opts) {
     const it = CS.Items.get(itemId);
     if (!it) throw new Error('unknown item ' + itemId);
     cond = U.clamp(cond, 0.05, 1);
     const inst = { uid: 'u' + (S.uidSeq++), itemId, cond: Math.round(cond * 100) / 100, val: Math.max(1, Math.round(it.base * cond)), day: S.day, src: src || '' };
+    opts = opts || {};
+    if (opts.paid !== undefined) inst.paid = opts.paid;
+    if (opts.hot) inst.hot = true;
+    if (opts.fake) {
+      // a replica: worth little; until someone notices, it looks like the real thing
+      inst.fake = true; inst.known = !!opts.fake.known;
+      inst.showCond = Math.round(U.clamp(opts.fake.showCond, 0.05, 1) * 100) / 100;
+      inst.showVal = Math.max(1, Math.round(it.base * inst.showCond));
+      inst.val = Math.max(1, Math.round(it.base * C.sell.fakeVal * cond));
+    }
     S.inv.push(inst);
-    Game.discover(S, itemId, cond >= 0.999);
+    if (!inst.fake) Game.discover(S, itemId, cond >= 0.999);
     return inst;
   };
+  /* what the player believes about an item (replicas look genuine until revealed) */
+  Game.view = (inst) => (inst.fake && !inst.known ? { cond: inst.showCond, val: inst.showVal, fake: false } : { cond: inst.cond, val: inst.val, fake: !!inst.fake });
   Game.discover = function (S, itemId, perfect) {
     let d = S.disc[itemId];
     const isNew = !d;
@@ -1843,8 +2085,8 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   Game.eraDiscovered = (S, era) => Object.keys(S.disc).filter((id) => CS.Items.get(id) && CS.Items.get(id).era === era).length;
   Game.riftTypeUnlocked = (S, type) => {
     if (type === 'stable') return true;
-    if (type === 'standard') return S.stats.normalRifts >= 1 || S.stats.rifts >= 1;
-    if (type === 'unstable') return S.clawLv >= C.unstableUnlock.claw && S.stats.normalRifts >= C.unstableUnlock.normalRifts;
+    if (type === 'standard') return S.stats.rifts >= 1;
+    if (type === 'unstable') return S.clawLv >= C.unstableUnlock.claw && S.stats.rifts >= C.unstableUnlock.normalRifts;
     return false;
   };
   Game.repTitle = (rep) => { let t = 0; C.repTitles.forEach((v, i) => { if (rep >= v) t = i; }); return t; };
@@ -1870,6 +2112,16 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (!S.schemaVersion) S.schemaVersion = 1;
     if (S.schemaVersion < 2) { S.week = S.week || { start: 1, revenue: 0, orders: 0, n: 1, claimed: {} }; S.schemaVersion = 2; }
     if (S.schemaVersion < 3) { S.flags = Object.assign({ tut: {}, endgame: false }, S.flags); S.schemaVersion = 3; }
+    if (S.schemaVersion < 4) {
+      // V2: crystal-per-pull rifts, sellers, hidden value. Timed rifts in flight are closed with what was grabbed.
+      const fresh = Game.freshStats();
+      S.stats = Object.assign(fresh, S.stats);
+      if (S.rift) Object.assign(S.rift, { pulls: 0, spent: 0, refunds: 0, slips: 0, bonusLoot: 0, police: 0 }, { pending: null });
+      if (S.rift && C.rifts[S.rift.type] === undefined) S.rift.type = 'stable';
+      if (S.rift) { S.rift.plan.event = null; S.rift.plan.greenAdd = S.rift.plan.greenAdd || 0; }
+      if (S.day_) { S.day_.adCrystals = S.day_.adCrystals || 0; }
+      S.schemaVersion = 4;
+    }
     // sanity: never negative / NaN
     S.coin = U.safeInt(S.coin); S.crystal = U.safeInt(S.crystal); S.rep = U.clamp(U.safeInt(S.rep), 0, 100);
     S.inv = S.inv.filter((x) => x && CS.Items.get(x.itemId));
@@ -1936,8 +2188,8 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
 
 ;
 /* ==== systems/shop.js ==== */
-/* Day phase: customer queue, visits, deterministic negotiation, restoration,
- * crystal exchange, clearance, upgrades & research, day/night transitions. */
+/* Day phase: customer queue, buyer and seller visits, deterministic negotiation, hidden value
+ * and inspection, restoration, clearance, upgrades & research, day/night transitions. */
 (function (G) {
   'use strict';
   const CS = G.CS, U = CS.U, C = CS.Config, Game = CS.Game;
@@ -1968,9 +2220,19 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       usedN.add(c.id);
       queue.push({ kind: 'normal', id: c.id });
     }
+    // V2: roughly half of the ordinary visitors come to SELL. Stock level nudges the mix.
+    const SC = C.sell;
+    const pSell = S.inv.length < SC.lowInv ? SC.lowInvChance : S.inv.length > SC.highInv ? SC.highInvChance : SC.chance;
+    const normals = queue.filter((q) => q.kind === 'normal');
+    normals.forEach((q) => { q.role = rng.chance(pSell) ? 'seller' : 'buyer'; });
+    if (S.day === 1 && normals.length) normals[0].role = 'buyer'; // the tutorial starts with a sale
+    if (normals.length >= 3 || (S.day === 1 && normals.length >= 2)) {
+      if (!normals.some((q) => q.role === 'buyer')) normals[0].role = 'buyer';
+      if (!normals.some((q) => q.role === 'seller')) normals[normals.length - 1].role = 'seller';
+    }
     if (S.day > 2 && S.day % 7 === 4) queue.splice(Math.min(2, queue.length), 0, { kind: 'basil', id: 'basil' });
-    S.day_ = { queue, qi: 0, visit: null, revenue: 0, sales: 0, restored: 0, crystalsBought: 0, clearance: 0, closed: false,
-      riftDone: false, newsSeen: false, rejectedServe: 0, served: 0, repStart: S.rep, log: [] };
+    S.day_ = { queue, qi: 0, visit: null, revenue: 0, sales: 0, bought: 0, spent: 0, restored: 0, clearance: 0, closed: false,
+      riftDone: false, newsSeen: false, rejectedServe: 0, served: 0, repStart: S.rep, log: [], adCrystals: 0, gift: null, confiscated: [] };
   };
 
   Shop.newCareer = function (seed) {
@@ -2029,6 +2291,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       const rng = CS.rngFor(S.seed, 'visit', S.day, D.qi);
       if (q.kind === 'basil') { D.visit = { kind: 'basil', id: 'basil', line: rng.int(0, 99), state: 'talk' }; return { ok: true }; }
       if (q.kind === 'special') { D.visit = CS.World.storyVisit(S, q.id, rng); return { ok: true }; }
+      if (q.role === 'seller') { D.visit = sellerVisit(S, q, rng); return { ok: true }; }
       const cust = CS.Customers.get(q.id);
       const A = CS.Archetypes[cust.arch];
       const mem = S.custMem[q.id] || { visits: 0, good: 0, bad: 0 };
@@ -2044,6 +2307,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       const inst = pickItem(S, v, rng);
       if (!inst) { v.state = 'browse'; v.mood = 'doubt'; D.visit = v; return { ok: true }; }
       const mkt0 = CS.World.marketMult(S, CS.Items.get(inst.itemId).era);
+      if (inst.fake && !inst.known) { inst.known = true; v.fakeReveal = true; S.stats.fakesSpotted++; }
       v.uid = inst.uid;
       v.budget = Math.max(1, Math.round(Math.min(inst.val * mkt0 * v.budgetF, v.wallet)));
       const ev2 = evaluate(S, v, inst);
@@ -2067,10 +2331,10 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   function finishVisit(S, result) {
     const D = S.day_, v = D.visit;
     v.state = 'done'; v.result = result;
-    if (v.kind === 'normal') {
+    if (v.kind === 'normal' || v.kind === 'seller') {
       const mem = S.custMem[v.id] = S.custMem[v.id] || { visits: 0, good: 0, bad: 0 };
       mem.visits++;
-      if (result === 'sold') mem.good++; else if (result === 'angry') mem.bad++;
+      if (result === 'sold' || result === 'bought') mem.good++; else if (result === 'angry' || result === 'reported') mem.bad++;
     }
     D.served++; S.stats.served++;
     CS.emit('serve', { result });
@@ -2096,9 +2360,14 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       if (S.stats.fairSales % C.rep.fairEvery === 0) CS.World.addRep(S, C.rep.fair);
     }
     v.soldPrice = price; v.soldItem = inst.itemId;
-    D.log.push({ t: 'sale', itemId: inst.itemId, price, cust: v.id });
+    let profit = null;
+    if (inst.paid !== undefined) {
+      profit = price - inst.paid; v.profit = profit;
+      S.stats.flipProfit += profit; S.stats.bestFlip = Math.max(S.stats.bestFlip, profit);
+    }
+    D.log.push({ t: 'sale', itemId: inst.itemId, price, cust: v.id, profit });
     finishVisit(S, 'sold');
-    CS.emit('sale', { price, fair, how, itemId: inst.itemId, rarity: CS.Items.get(inst.itemId).rarity, era: CS.Items.get(inst.itemId).era, cond: inst.cond });
+    CS.emit('sale', { price, fair, how, profit, itemId: inst.itemId, rarity: CS.Items.get(inst.itemId).rarity, era: CS.Items.get(inst.itemId).era, cond: inst.cond });
   }
 
   Shop.accept = () => Game.act('accept', (S) => {
@@ -2137,8 +2406,8 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   Shop.reject = () => Game.act('reject', (S) => {
     const v = S.day_ && S.day_.visit;
     if (!v || v.state === 'done') return { ok: false, err: 'state' };
-    S.stats.rejected++; v.mood = 'doubt';
-    finishVisit(S, v.state === 'browse' ? 'browse' : 'rejected');
+    S.stats.rejected++; v.mood = v.kind === 'seller' ? 'neutral' : 'doubt';
+    finishVisit(S, v.kind === 'seller' ? 'passed' : v.state === 'browse' ? 'browse' : 'rejected');
     return { ok: true };
   });
 
@@ -2181,7 +2450,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (D.visit && D.visit.state !== 'done') finishVisit(S, 'closed');
     D.visit = null; D.closed = true;
     S.phase = 'dayClose';
-    S.daySummary = { day: S.day, revenue: D.revenue, sales: D.sales, served: D.served, rep: S.rep - D.repStart, queueLeft: D.queue.length - D.qi };
+    S.daySummary = { day: S.day, revenue: D.revenue, sales: D.sales, bought: D.bought, spent: D.spent, served: D.served, rep: S.rep - D.repStart, queueLeft: D.queue.length - D.qi };
     CS.emit('dayClose', S.daySummary);
     return { ok: true };
   });
@@ -2196,17 +2465,164 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     S.day++;
     S.stats.daysPlayed++;
     S.phase = 'day'; S.summary = null; S.daySummary = null;
-    if (S.day >= C.dailyFreeCrystalFromDay) Game.earn(S, 0, 1);
+    const gift = CS.Monet.morningCrystals(S);
     CS.World.morning(S, false);
+    const conf = confiscate(S);
     Shop.initDay(S);
+    S.day_.gift = gift; S.day_.confiscated = conf;
+    return { ok: true, gift, confiscated: conf };
+  });
+
+
+  /* ---------------- V2 sellers ---------------- */
+  Shop.INSPECT = ['cond', 'fake', 'hot'];
+  function sellerItem(S, v, rng) {
+    const SC = C.sell, lv = S.shopLv;
+    const rar = rng.weighted(Object.keys(SC.rarity).filter((r) => (r !== 'A' || lv >= SC.rarityA) && (r !== 'E' || lv >= SC.rarityE)), (r) => SC.rarity[r]);
+    if (rar === 'E') return rng.pick(CS.Items.eggs());
+    const eras = CS.ERAS.filter((e) => S.research[e]);
+    const era = rng.weighted(eras, (e) => (v.eras && v.eras.includes(e) ? 3 : 1));
+    return rng.pick(CS.Items.ofEra(era).filter((x) => x.rarity === rar));
+  }
+  function sellerVisit(S, q, rng) {
+    const SC = C.sell, cust = CS.Customers.get(q.id), A = CS.Archetypes[cust.arch];
+    const mem = S.custMem[q.id] || { visits: 0, good: 0, bad: 0 };
+    const v = {
+      kind: 'seller', id: q.id, arch: cust.arch, eras: cust.eras || (A.era ? [A.era] : null),
+      patienceMax: rng.int(A.patience[0], A.patience[1]) + 1, line: rng.int(0, 999), state: 'offer', mood: 'neutral',
+      returning: mem.visits > 0, trust: mem.good - mem.bad, offers: 0, insp: 0, revealed: {},
+    };
+    v.patience = v.patienceMax;
+    const it = sellerItem(S, v, rng);
+    v.itemId = it.id;
+    v.cond = Math.round(rng.range(SC.cond[0], SC.cond[1]) * 100) / 100;
+    // sellers describe their goods generously; better reputation attracts more honest sellers
+    const honesty = 1 - SC.repHonesty * S.rep / 100;
+    v.fake = it.rarity !== 'C' && rng.chance((SC.fake + (['R', 'A', 'E'].includes(it.rarity) ? SC.fakeRare : 0)) * honesty);
+    v.hot = !v.fake && rng.chance((cust.arch === 'mystery' ? SC.hotMystery : SC.hot) * honesty);
+    v.showCond = Math.min(1, Math.round((v.cond + rng.range(SC.overstate[0], SC.overstate[1])) * 100) / 100);
+    if (v.hot) v.showCond = v.cond; // they want it gone, no need to embellish
+    const mkt = CS.World.marketMult(S, it.era);
+    const askF = rng.range(SC.ask[cust.arch][0], SC.ask[cust.arch][1]), floorF = rng.range(SC.floor[cust.arch][0], SC.floor[cust.arch][1]);
+    const believed = it.base * v.showCond * mkt;
+    v.ask = Math.max(2, Math.round(v.hot ? it.base * v.cond * mkt * rng.range(SC.hotAsk[0], SC.hotAsk[1]) : believed * askF));
+    v.minAccept = Math.max(1, Math.round(v.ask * floorF));
+    v.firstAsk = v.ask;
+    return v;
+  }
+  /* what the player can see of the seller's item right now */
+  Shop.sellerView = function (S, v) {
+    const it = CS.Items.get(v.itemId), mkt = CS.World.marketMult(S, it.era);
+    const condKnown = !!v.revealed.cond, fakeKnown = !!v.revealed.fake;
+    const cond = condKnown ? v.cond : v.showCond;
+    const real = !(fakeKnown && v.fake);
+    const val = Math.max(1, Math.round(real ? it.base * cond : it.base * C.sell.fakeVal * v.cond));
+    return { itemId: v.itemId, cond, condKnown, val, fair: Math.round(val * mkt), mkt, fakeKnown, isFake: fakeKnown && v.fake, hotKnown: !!v.revealed.hot, isHot: !!v.revealed.hot && v.hot,
+      layers: Game.shopCfg(S).inspect, nextLayer: Shop.INSPECT[v.insp] };
+  };
+  Shop.canInspect = (S, v) => !!v && v.kind === 'seller' && v.state === 'offer' && v.insp < Game.shopCfg(S).inspect && v.patience >= C.sell.inspectMinPatience;
+
+  function sellerLeave(S, v, mood) {
+    v.mood = mood || 'angry'; v.patience = 0;
+    finishVisit(S, 'angry');
+    return { ok: true, left: true };
+  }
+  function buyFrom(S, v, price) {
+    const D = S.day_;
+    price = U.safeInt(price);
+    if (price < 1) throw new Error('buy: bad price');
+    if (!Game.spend(S, price, 0)) return { ok: false, err: 'coin' };
+    const opts = { paid: price };
+    if (v.fake) opts.fake = { showCond: v.showCond, known: !!v.revealed.fake };
+    if (v.hot) opts.hot = true;
+    const isNew = !v.fake && !S.disc[v.itemId];
+    const inst = Game.addItem(S, v.itemId, v.cond, 'buy:' + v.id, opts);
+    D.bought++; D.spent += price;
+    S.stats.bought++; S.stats.buySpent += price;
+    if (v.fake) S.stats.fakesBought++;
+    if (v.hot) { S.stats.hotBought++; if (v.revealed.hot) CS.World.addRep(S, C.sell.knowingHotRep); }
+    v.boughtPrice = price; v.boughtUid = inst.uid; v.mood = 'happy';
+    D.log.push({ t: 'buy', itemId: v.itemId, price, cust: v.id });
+    finishVisit(S, 'bought');
+    const it = CS.Items.get(v.itemId);
+    CS.emit('purchase', { price, itemId: v.itemId, rarity: it.rarity, era: it.era, fake: !!v.fake, hot: !!v.hot, isNew, under: price < Math.round(it.base * v.cond * CS.World.marketMult(S, it.era)) });
+    return { ok: true, bought: true, price, uid: inst.uid };
+  }
+  Shop.sellerAccept = () => Game.act('sellerAccept', (S) => {
+    const v = S.day_ && S.day_.visit;
+    if (!v || v.kind !== 'seller' || v.state !== 'offer') return { ok: false, err: 'state' };
+    return buyFrom(S, v, v.ask);
+  });
+  Shop.sellerOffer = (price) => Game.act('sellerOffer', (S) => {
+    const v = S.day_ && S.day_.visit;
+    if (!v || v.kind !== 'seller' || v.state !== 'offer') return { ok: false, err: 'state' };
+    price = Math.round(+price);
+    if (!U.isNum(price) || price < 1) return { ok: false, err: 'price' };
+    if (price > S.coin) return { ok: false, err: 'coin' };
+    v.offers++;
+    if (price >= v.ask) return buyFrom(S, v, v.ask);
+    if (price >= v.minAccept) return buyFrom(S, v, price);
+    const SC = C.sell, insult = price < v.minAccept * SC.lowball;
+    v.patience -= insult ? 2 : 1;
+    v.lastOffer = price;
+    if (v.patience <= 0) return sellerLeave(S, v, 'angry');
+    const before = v.ask;
+    v.ask = Math.max(v.minAccept, Math.round(v.ask - (v.ask - v.minAccept) * SC.lowerFactor));
+    v.mood = insult ? 'angry' : v.ask === before ? 'doubt' : 'think';
+    return { ok: true, lowered: v.ask < before, firm: v.ask === v.minAccept, insult, ask: v.ask };
+  });
+  /* inspect: costs patience, reveals the next layer the shop can check (condition → authenticity → provenance) */
+  Shop.inspect = () => Game.act('inspect', (S) => {
+    const v = S.day_ && S.day_.visit;
+    if (!Shop.canInspect(S, v)) return { ok: false, err: 'inspect' };
+    const layer = Shop.INSPECT[v.insp];
+    v.insp++; v.patience--; S.stats.inspected++;
+    v.revealed[layer] = true;
+    let found = false;
+    if (layer === 'cond' && v.showCond > v.cond + 0.001) {
+      // caught exaggerating: the seller's expectations fall with the truth
+      found = true;
+      const f = v.cond / v.showCond;
+      v.ask = Math.max(1, Math.round(v.ask * f)); v.minAccept = Math.max(1, Math.round(v.minAccept * f));
+    }
+    if (layer === 'fake' && v.fake) {
+      found = true; S.stats.fakesSpotted++;
+      const it = CS.Items.get(v.itemId);
+      v.ask = Math.max(1, Math.round(it.base * C.sell.fakeVal * v.cond * 1.3)); v.minAccept = Math.max(1, Math.round(v.ask * 0.6));
+    }
+    if (layer === 'hot' && v.hot) found = true;
+    v.mood = found ? 'doubt' : 'neutral';
+    CS.emit('inspect', { layer, found });
+    return { ok: true, layer, found };
+  });
+  Shop.report = () => Game.act('report', (S) => {
+    const v = S.day_ && S.day_.visit;
+    if (!v || v.kind !== 'seller' || v.state !== 'offer' || !v.revealed.hot || !v.hot) return { ok: false, err: 'state' };
+    S.stats.hotReported++;
+    CS.World.addRep(S, C.sell.reportRep);
+    v.mood = 'angry';
+    finishVisit(S, 'reported');
     return { ok: true };
   });
+  /* morning: goods of doubtful origin may be traced back to the shop */
+  function confiscate(S) {
+    const rng = CS.rngFor(S.seed, 'confiscate', S.day);
+    const out = [];
+    S.inv.slice().sort((a, b) => (a.uid < b.uid ? -1 : 1)).forEach((x) => { if (x.hot && rng.chance(C.sell.confiscate)) out.push(x); });
+    if (!out.length) return [];
+    const ids = new Set(out.map((x) => x.uid));
+    S.inv = S.inv.filter((x) => !ids.has(x.uid));
+    S.stats.confiscated += out.length;
+    CS.World.addRep(S, C.sell.confiscateRep);
+    return out.map((x) => x.itemId);
+  }
 
   /* ---------------- services ---------------- */
   Shop.restoreQuote = function (S, uid) {
     const lv = Game.shopCfg(S);
     const inst = Game.inst(S, uid);
     if (!inst || !lv.restore.n) return null;
+    if (inst.fake && inst.known) return { blocked: 'fake' };
     const it = CS.Items.get(inst.itemId);
     if (inst.cond >= lv.restore.cap - 1e-6) return { blocked: 'cap', cap: lv.restore.cap };
     const newVal = Math.min(it.base, Math.round(it.base * lv.restore.cap));
@@ -2225,15 +2641,6 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (q.newCond >= 0.999) { const d = S.disc[inst.itemId]; if (d) d.perfect++; }
     CS.emit('restore', { uid });
     return { ok: true };
-  });
-
-  Shop.crystalPrice = (S) => C.crystalExchange.base + C.crystalExchange.step * (S.day_ ? S.day_.crystalsBought : 0);
-  Shop.buyCrystal = () => Game.act('buyCrystal', (S) => {
-    const p = Shop.crystalPrice(S);
-    if (!Game.spend(S, p, 0)) return { ok: false, err: 'coin' };
-    S.crystal++; S.day_.crystalsBought++; S.stats.crystalsBought++;
-    CS.emit('crystalBuy', {});
-    return { ok: true, price: p };
   });
 
   Shop.clearanceValue = (inst) => Math.max(1, Math.floor(inst.val * C.clearance.ratio));
@@ -2301,15 +2708,16 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     egypt: { moveMul: 0.95, condPenalty: 0.05, label: 'fragile' }, japan: { moveMul: 1, label: 'waves' }, future: { moveMul: 1.1, label: 'glitch' },
   };
 
-  Rift.cost = function (S, era, type) {
-    if (type === 'emergency') return 0;
-    const e = Game.eraCfg(era);
-    return type === 'unstable' ? e.cr[1] : e.cr[0];
+  /* V2: a rift is free to open; every pull costs one crystal (crystal fragments are free to grab). */
+  Rift.pullCost = (R, tid) => {
+    const t = R && Rift.allTargets(R).find((x) => x.tid === tid);
+    return t && t.itemId === 'crystal' ? 0 : C.pullCost;
   };
-  Rift.emergencyAvailable = (S) => S.crystal === 0 && S.phase === 'night' && !(S.day_ && S.day_.riftDone);
+  Rift.canPull = (S) => !!S.rift && (S.crystal >= C.pullCost || Rift.activeTargets(S.rift).some((x) => x.itemId === 'crystal'));
 
   function combineMods(mods) {
-    const fx = { sweepMul: 1, timeAdd: 0, yellowBonus: 0, extraU: 0, retractMul: 1, crystalEnd: 0, greenAdd: 0, moveMul: 1, artMul: 1, valueBonus: 0, extraR: 0, paradoxAdd: 0, eggMul: 1 };
+    const fx = { sweepMul: 1, yellowBonus: 0, extraU: 0, retractMul: 1, crystalEnd: 0, greenAdd: 0, moveMul: 1, artMul: 1, valueBonus: 0, extraR: 0,
+      paradoxAdd: 0, eggMul: 1, refundRed: 0, countAdd: 0, heavyGreen: 0 };
     mods.forEach((id) => {
       const m = CS.Mods.find((x) => x.id === id); if (!m) return;
       for (const k in m.fx) { if (k.endsWith('Mul')) fx[k] *= m.fx[k]; else fx[k] += m.fx[k]; }
@@ -2328,7 +2736,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     const mods = [];
     let nMods = 0;
     if (type === 'unstable') nMods = rng.int(cfg.mods[0], cfg.mods[1]);
-    else if (type !== 'emergency') nMods = rng.chance(C.modChance[type]) ? 1 : 0;
+    else nMods = rng.chance(C.modChance[type]) ? 1 : 0;
     const pool = CS.Mods.slice();
     for (let i = 0; i < nMods; i++) {
       const cand = pool.filter((m) => !mods.includes(m.id) && !mods.some((o) => CS.Mods.find((x) => x.id === o).x === m.id || m.x === o) &&
@@ -2337,34 +2745,34 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       mods.push(rng.pick(cand).id);
     }
     const fx = combineMods(mods);
-    // composition
-    const count = rng.int(cfg.count[0], cfg.count[1]);
+    // composition: a handful of objects, you will never afford them all
+    const count = U.clamp(rng.int(cfg.count[0], cfg.count[1]) + fx.countAdd, 5, 9);
     const slots = [];
-    if (type === 'emergency') { for (let i = 0; i < 5; i++) slots.push('C'); slots.push('U'); }
-    else {
-      const artRoll = rng.next(), eggRoll = rng.next();
-      if (artRoll < cfg.art * fx.artMul) slots.push('A');
-      if (eggRoll < cfg.egg * fx.eggMul) slots.push('E');
-      slots.push('U', 'U', 'R');
-      for (let i = 0; i < fx.extraU; i++) slots.push('U');
-      for (let i = 0; i < fx.extraR; i++) slots.push('R');
-      while (slots.length < count) {
-        const r = rng.next();
-        slots.push(type === 'unstable' ? (r < 0.62 ? 'C' : r < 0.9 ? 'U' : 'R') : (r < 0.76 ? 'C' : r < 0.95 ? 'U' : 'R'));
-      }
-      // never exceed capacity: specials eat Common slots first
-      while (slots.length > count) { const i = slots.lastIndexOf('C'); if (i < 0) break; slots.splice(i, 1); }
-      while (slots.length > count) slots.pop();
+    const artRoll = rng.next(), eggRoll = rng.next();
+    if (artRoll < cfg.art * fx.artMul) slots.push('A');
+    if (eggRoll < cfg.egg * fx.eggMul) slots.push('E');
+    cfg.base.forEach((r) => slots.push(r));
+    for (let i = 0; i < fx.extraU; i++) slots.push('U');
+    for (let i = 0; i < fx.extraR; i++) slots.push('R');
+    while (slots.length < count) {
+      const r = rng.next(), m = cfg.mix;
+      slots.push(r < m[0] ? 'C' : r < m[0] + m[1] ? 'U' : 'R');
     }
+    // never exceed capacity: specials eat Common slots first
+    while (slots.length > count) { const i = slots.lastIndexOf('C'); if (i < 0) break; slots.splice(i, 1); }
+    while (slots.length > count) slots.pop();
     const eraItems = CS.Items.ofEra(era), eggs = CS.Items.eggs();
     const targets = [];
-    const n = slots.length, cols = n > 9 ? 4 : 3, rows = Math.ceil(n / cols);
+    const n = slots.length, cols = 3, rows = Math.ceil(n / cols);
     const cellW = (Rift.AREA.x1 - Rift.AREA.x0) / cols, cellH = (Rift.AREA.y1 - Rift.AREA.y0) / rows;
     const cells = []; for (let i = 0; i < cols * rows; i++) cells.push(i);
     rng.shuffle(cells);
+    const used = new Set();
     slots.forEach((rar, i) => {
-      const pool = rar === 'E' ? eggs : eraItems.filter((x) => x.rarity === rar);
+      let pool = rar === 'E' ? eggs : eraItems.filter((x) => x.rarity === rar);
+      if (pool.some((x) => !used.has(x.id))) pool = pool.filter((x) => !used.has(x.id));
       const it = rng.weighted(pool, (x) => (S.disc[x.id] ? 1 : (rar === 'A' || rar === 'E' ? 3 : 1.6)));
+      used.add(it.id);
       const cell = cells[i], cx = cell % cols, cy = Math.floor(cell / cols);
       targets.push({
         tid: 't' + i, itemId: it.id,
@@ -2373,32 +2781,29 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
         ph: rng.range(0, 6.28), sp: rng.range(0.7, 1.2), amp: rng.range(0.7, 1),
       });
     });
-    // optional in-rift event (low frequency)
-    const evChance = { stable: 0.14, standard: 0.2, unstable: 0.28, emergency: 0 }[type];
+    // optional in-rift event, fired after the k-th pull
+    const evChance = { stable: 0.18, standard: 0.24, unstable: 0.32 }[type];
     let event = null;
-    if (rng.chance(evChance)) event = { id: rng.pick(CS.RiftEvents).id, t: rng.range(10, Math.max(12, cfg.time - 12)) };
+    if (rng.chance(evChance)) event = { id: rng.pick(CS.RiftEvents).id, after: rng.int(C.riftEventAfter[0], C.riftEventAfter[1]) };
     return {
       era, type, mods, fx, targets, event, paradoxRoll: rng.next(), seedTag: S.day + ':' + era + ':' + type,
-      time: Math.max(20, cfg.time + Game.clawCfg(S).time + fx.timeAdd), gauge: cfg.gauge,
+      gauge: cfg.gauge, greenAdd: cfg.greenAdd,
     };
   };
 
   Rift.open = (era, type) => Game.act('openRift', (S) => {
     if (S.phase !== 'night' || (S.day_ && S.day_.riftDone)) return { ok: false, err: 'phase' };
-    if (type === 'emergency') { if (!Rift.emergencyAvailable(S)) return { ok: false, err: 'emergency' }; era = 'ww'; }
-    else {
-      if (!S.research[era]) return { ok: false, err: 'era' };
-      if (!Game.riftTypeUnlocked(S, type)) return { ok: false, err: 'type' };
-      const cost = Rift.cost(S, era, type);
-      if (!Game.spend(S, 0, cost)) return { ok: false, err: 'crystal' };
-    }
+    if (!C.rifts[type]) return { ok: false, err: 'type' };
+    if (!S.research[era]) return { ok: false, err: 'era' };
+    if (!Game.riftTypeUnlocked(S, type)) return { ok: false, err: 'type' };
+    if (S.crystal < C.pullCost) return { ok: false, err: 'crystal' };
     const plan = Rift.plan(S, era, type);
     S.rift = { era, type, plan, elapsed: 0, captured: [], fails: {}, pending: null, loot: [], bonusCoin: 0, crystals: 0,
-      eventFired: false, golden: false, frozenUntil: -1, gravUntil: -1, policeUntil: -1, extra: [], glitchTid: null, attempts: 0, greens: 0, yellows: 0, reds: 0 };
+      eventFired: false, golden: false, frozenUntil: -1, gravUntil: -1, police: 0, extra: [], glitchTid: null, attempts: 0, greens: 0, yellows: 0, reds: 0,
+      pulls: 0, spent: 0, refunds: 0, slips: 0, bonusLoot: 0 };
     S.day_.riftDone = true;
     S.phase = 'rift';
-    S.stats.rifts++;
-    if (type === 'emergency') S.stats.emergency++; else S.stats.normalRifts++;
+    S.stats.rifts++; S.stats.normalRifts++;
     if (type === 'unstable') S.stats.unstable++;
     CS.emit('riftOpen', { era, type });
     return { ok: true };
@@ -2406,7 +2811,6 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
 
   Rift.allTargets = (R) => R.plan.targets.concat(R.extra);
   Rift.activeTargets = (R) => Rift.allTargets(R).filter((t) => !R.captured.includes(t.tid));
-  Rift.timeLeft = (R) => Math.max(0, R.plan.time - R.elapsed);
 
   Rift.targetPos = function (R, t, time) {
     const fxm = R.plan.fx.moveMul * Rift.ERA_FX[R.era].moveMul;
@@ -2436,7 +2840,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (itemId === 'crystal') return [40, 40, 20];
     const it = CS.Items.get(itemId);
     let [g, y, r] = C.bands[it.rarity];
-    let add = Game.clawCfg(S).green + R.plan.fx.greenAdd;
+    let add = Game.clawCfg(S).green + R.plan.fx.greenAdd + (R.plan.greenAdd || 0) + (it.weight >= 2 ? R.plan.fx.heavyGreen : 0);
     if (add > 0) { const fromR = Math.min(add, r - C.redMin); r -= fromR; add -= fromR; y -= add; g += fromR + add; }
     else if (add < 0) { g += add; r -= add; }
     if (g > C.greenMax) { const over = g - C.greenMax; g = C.greenMax; y += over; }
@@ -2453,7 +2857,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   Rift.sweepSpeed = function (S, R, itemId, time) {
     const ins = itemId === 'crystal' ? 0 : CS.Items.get(itemId).instability;
     let sp = C.sweepBase * R.plan.gauge * (1 + C.sweepInstab[ins]) * R.plan.fx.sweepMul;
-    if (R.policeUntil > time) sp *= 1.25;
+    if (R.police) sp *= 1.25;
     return sp;
   };
   /* indicator position 0..1 (ping-pong), purely a function of time since lock */
@@ -2473,20 +2877,39 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     return U.clamp(Math.round(c * 100) / 100, 0.35, 0.95);
   };
 
-  /* press: decide outcome instantly and persist as pending (recovery-safe) */
+  /* slip chance of a yellow grab on a valuable object, after the claw's grip */
+  Rift.slipChance = (S, itemId) => (itemId === 'crystal' ? 0 : (C.slip[CS.Items.get(itemId).rarity] || 0) * Game.clawCfg(S).slip);
+
+  /* press: spend the pull, decide the outcome instantly and persist it as pending (recovery-safe) */
   Rift.press = (tid, pos) => Game.act('press', (S) => {
     const R = S.rift;
     if (!R || S.phase !== 'rift' || R.pending) return { ok: false, err: 'busy' };
-    if (Rift.timeLeft(R) <= 0) return { ok: false, err: 'time' };
     const t = Rift.activeTargets(R).find((x) => x.tid === tid);
     if (!t) return { ok: false, err: 'target' };
-    if (R.fails[tid] && R.elapsed - R.fails[tid] < C.failRecover) return { ok: false, err: 'recover' };
+    if (R.fails[tid] !== undefined && R.elapsed - R.fails[tid] < C.failRecover) return { ok: false, err: 'recover' };
+    const cost = Rift.pullCost(R, tid);
+    if (cost && !Game.spend(S, 0, cost)) return { ok: false, err: 'crystal' };
+    R.spent += cost;
     pos = U.clamp(+pos, 0, 1);
-    const zone = Rift.zoneAt(pos, Rift.bands(S, R, t.itemId));
+    let zone = Rift.zoneAt(pos, Rift.bands(S, R, t.itemId));
+    const rng = CS.rngFor(S.seed, 'pull', S.day, R.attempts);
+    let slipped = false, extra = null;
+    if (zone === 'yellow' && rng.next() < Rift.slipChance(S, t.itemId)) { zone = 'red'; slipped = true; }
     const cond = t.itemId === 'crystal' ? (zone === 'red' ? 0 : 1) : Rift.condFor(R, t.itemId, zone);
-    R.pending = { tid, zone, cond, at: R.elapsed, token: (R.attempts++) };
-    return { ok: true, zone, cond };
+    if (zone !== 'red' && t.itemId !== 'crystal' && rng.next() < Game.clawCfg(S).extra) extra = rng.pick(CS.Items.ofEra(R.era).filter((x) => x.rarity === 'C')).id;
+    R.police = 0;
+    R.pending = { tid, zone, cond, slipped, extra, cost, at: R.elapsed, token: (R.attempts++) };
+    return { ok: true, zone, cond, slipped };
   });
+
+  function afterPull(S, R, res) {
+    if (R.plan.event && !R.eventFired && R.pulls >= R.plan.event.after) {
+      R.eventFired = true;
+      Rift.applyEvent(S, R, R.plan.event.id);
+      res.event = R.plan.event.id;
+    }
+    return res;
+  }
 
   Rift.commit = () => Game.act('commit', (S) => {
     const R = S.rift;
@@ -2494,17 +2917,30 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     const p = R.pending; R.pending = null;
     const t = Rift.allTargets(R).find((x) => x.tid === p.tid);
     if (!t || R.captured.includes(p.tid)) return { ok: true, dup: true };
+    if (p.cost) R.pulls++;
     if (p.zone === 'red') {
       R.fails[p.tid] = R.elapsed; R.reds++; S.stats.red++; S.stats.greenStreak = 0;
+      if (p.slipped) R.slips++;
+      let refund = false;
+      if (p.cost && R.plan.fx.refundRed && R.refunds < R.plan.fx.refundRed) { R.refunds++; Game.earn(S, 0, p.cost); R.spent -= p.cost; refund = true; }
       CS.emit('capture', { zone: 'red' });
-      return { ok: true, zone: 'red' };
+      return afterPull(S, R, { ok: true, zone: 'red', slipped: p.slipped, refund });
     }
     R.captured.push(p.tid);
-    if (t.itemId === 'crystal') { R.crystals++; Game.earn(S, 0, 1); CS.emit('capture', { zone: p.zone, crystal: true }); return { ok: true, crystal: true }; }
+    if (t.itemId === 'crystal') { R.crystals++; Game.earn(S, 0, 1); CS.emit('capture', { zone: p.zone, crystal: true }); return afterPull(S, R, { ok: true, crystal: true }); }
     const isNew = !S.disc[t.itemId];
-    const inst = Game.addItem(S, t.itemId, p.cond, 'rift:' + R.era + ':' + R.type);
+    const src = 'rift:' + R.era + ':' + R.type;
+    const inst = Game.addItem(S, t.itemId, p.cond, src);
     R.loot.push({ uid: inst.uid, itemId: inst.itemId, cond: inst.cond, val: inst.val, isNew, zone: p.zone });
     S.stats.captures++; S.stats.lootValue += inst.val;
+    let bonus = null;
+    if (p.extra) {
+      const bNew = !S.disc[p.extra];
+      const b = Game.addItem(S, p.extra, 1, src);
+      R.loot.push({ uid: b.uid, itemId: b.itemId, cond: b.cond, val: b.val, isNew: bNew, zone: 'bonus' });
+      R.bonusLoot++; S.stats.lootValue += b.val;
+      bonus = b.itemId;
+    }
     if (p.zone === 'green') {
       R.greens++; S.stats.green++; S.stats.greenStreak++; S.stats.bestGreenStreak = Math.max(S.stats.bestGreenStreak, S.stats.greenStreak);
       if (R.golden) { R.bonusCoin += Math.round(inst.val * 0.5); R.golden = false; }
@@ -2514,19 +2950,13 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (it.rarity === 'A') S.stats.artifacts++;
     if (it.rarity === 'E') S.stats.eggs++;
     CS.emit('capture', { zone: p.zone, itemId: t.itemId, rarity: it.rarity, isNew, era: R.era });
-    return { ok: true, zone: p.zone, uid: inst.uid, isNew };
+    return afterPull(S, R, { ok: true, zone: p.zone, uid: inst.uid, isNew, bonus });
   });
 
-  /* time advance: not an act (no save per frame). Returns fired event id if any. */
+  /* time advance: not an act (no save per frame). Only animation clocks; there is no rift timer in V2. */
   Rift.tick = function (S, dt) {
     const R = S.rift; if (!R) return null;
-    R.elapsed = Math.min(R.plan.time + 30, R.elapsed + Math.min(dt, 0.25));
-    const ev = R.plan.event;
-    if (ev && !R.eventFired && R.elapsed >= ev.t && Rift.timeLeft(R) > 3) {
-      R.eventFired = true;
-      Rift.applyEvent(S, R, ev.id);
-      return ev.id;
-    }
+    R.elapsed += Math.min(dt, 0.25);
     return null;
   };
   Rift.applyEvent = function (S, R, id) {
@@ -2534,11 +2964,11 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     const spot = () => ({ bx: rng.range(Rift.AREA.x0 + 30, Rift.AREA.x1 - 30), by: rng.range(Rift.AREA.y0 + 20, Rift.AREA.y1 - 20), ph: rng.range(0, 6), sp: 1, amp: 0.8 });
     const t0 = R.elapsed;
     if (id === 'relic') { const it = rng.pick(CS.Items.ofEra(R.era).filter((x) => x.rarity === 'R')); R.extra.push(Object.assign({ tid: 'x' + R.extra.length, itemId: it.id }, spot())); }
-    if (id === 'freeze') { R.frozenUntil = t0 + 5; R.freezeAt = t0; }
+    if (id === 'freeze') { R.frozenUntil = t0 + 6; R.freezeAt = t0; }
     if (id === 'fragment') R.extra.push(Object.assign({ tid: 'x' + R.extra.length, itemId: 'crystal' }, spot()));
     if (id === 'echo') { const act = Rift.activeTargets(R).filter((x) => x.itemId !== 'crystal'); if (act.length) { const src = rng.pick(act); R.extra.push(Object.assign({ tid: 'x' + R.extra.length, itemId: src.itemId }, spot())); } }
     if (id === 'reverse') R.gravUntil = t0 + 6;
-    if (id === 'police') R.policeUntil = t0 + 6;
+    if (id === 'police') R.police = 1;
     if (id === 'glitch') { const act = Rift.activeTargets(R).filter((x) => x.itemId !== 'crystal'); if (act.length) R.glitchTid = rng.pick(act).tid; }
     if (id === 'goldenop') R.golden = true;
     CS.emit('riftEvent', { id });
@@ -2552,9 +2982,9 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     const value = U.sum(R.loot, (l) => l.val);
     let bonus = R.bonusCoin + Math.round(value * fx.valueBonus);
     let crystals = 0;
-    if (fx.crystalEnd && R.loot.length >= 3) crystals += fx.crystalEnd;
+    if (fx.crystalEnd && R.greens >= 3) crystals += fx.crystalEnd;
     Game.earn(S, bonus, crystals);
-    const greens = R.greens, perfect = R.loot.length >= 3 && R.reds === 0 && R.yellows === 0;
+    const greens = R.greens, perfect = R.greens >= 3 && R.reds === 0 && R.yellows === 0;
     if (perfect) S.stats.perfectRifts++;
     // paradox chances: artifact first discoveries are guaranteed & separate
     const newArtifacts = R.loot.filter((l) => l.isNew && CS.Items.get(l.itemId).rarity === 'A').map((l) => l.itemId);
@@ -2565,6 +2995,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     S.summary = {
       day: S.day, era: R.era, type: R.type, loot: R.loot, value, bonus, crystals: crystals + R.crystals, greens, yellows: R.yellows, reds: R.reds,
       newDisc: R.loot.filter((l) => l.isNew).map((l) => l.itemId), paradox, firstEvents, perfect, mods: R.plan.mods,
+      pulls: R.pulls, spent: R.spent, slips: R.slips, refunds: R.refunds, bonusLoot: R.bonusLoot,
     };
     S.rift = null;
     S.phase = 'riftSummary';
@@ -2791,7 +3222,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     return true;
   };
   W.orderPick = function (S, o) {
-    const cands = S.inv.filter((x) => W.orderMatches(o, x)).sort((a, b) => a.val - b.val);
+    const cands = S.inv.filter((x) => !x.fake && W.orderMatches(o, x)).sort((a, b) => a.val - b.val);
     if (o.type === 'collection') {
       const seen = new Set(), pick = [];
       for (const c of cands) if (!seen.has(c.itemId)) { seen.add(c.itemId); pick.push(c); if (pick.length >= o.n) break; }
@@ -2840,6 +3271,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (!req || req.type === 'none') return [];
     const cands = S.inv.filter((x) => {
       const it = CS.Items.get(x.itemId);
+      if (x.fake) return false;
       if (req.type === 'item') return x.itemId === req.item;
       if (req.type === 'era') return it.era === req.era && RANK[it.rarity] >= RANK[req.min || 'C'];
       if (req.type === 'rarity') return it.rarity === req.rarity;
@@ -2866,7 +3298,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (!match) return { ok: false, err: 'items' };
     const uids = new Set(match.map((x) => x.uid));
     let coin = Math.round((stage.reward.coin || 0) * C.storyCoinMul);
-    match.forEach((x) => { coin += Math.round(x.val * W.marketMult(S, CS.Items.get(x.itemId).era)); });
+    match.forEach((x) => { coin += Math.round(x.val * W.marketMult(S, CS.Items.get(x.itemId).era) * C.storyItemMul); });
     S.inv = S.inv.filter((x) => !uids.has(x.uid));
     const crys = Math.ceil((stage.reward.crystal || 0) / 2);
     Game.earn(S, coin, crys); W.addRep(S, ss.stage === 2 ? C.rep.storyFinal : C.rep.story);
@@ -2956,7 +3388,89 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     const r = Game.act('progress', (S) => { const u = W.checkProgress(S); return u.length ? { ok: true, unlocked: u } : { ok: false }; });
     if (r.ok) CS.emit('unlocks', r.unlocked);
   });
-  ['sale', 'capture', 'restore', 'order', 'riftOpen', 'discover', 'story', 'serve', 'rep', 'crystalBuy', 'upgrade', 'riftEnd'].forEach(hook);
+  ['sale', 'capture', 'restore', 'order', 'riftOpen', 'discover', 'story', 'serve', 'rep', 'purchase', 'upgrade', 'riftEnd'].forEach(hook);
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* ==== systems/monet.js ==== */
+/* Monetization logic (no DOM): daily crystals, rewarded-ad crystal limits, interstitial pacing,
+ * store catalogue and entitlements. Entitlements (Remove Ads, Gold Pass, unclaimed purchased crystals)
+ * live OUTSIDE the career save so that wiping or importing a save never removes what the player paid for. */
+(function (G) {
+  'use strict';
+  const CS = G.CS, C = CS.Config, Game = CS.Game, U = CS.U;
+  const M = CS.Monet = {};
+  const EKEY = 'chronoSmuggler.ent';
+  const DAY_MS = 24 * 3600 * 1000;
+
+  /* product ids are the store SKUs; prices shown here are only a fallback until the store reports localized prices */
+  M.PRODUCTS = [
+    { id: 'cs_remove_ads', kind: 'noads', type: 'nonconsumable', price: '$2.99' },
+    { id: 'cs_gold_pass_30', kind: 'gold', type: 'nonconsumable_timed', days: 30, price: '$3.99' },
+    { id: 'cs_crystals_10', kind: 'crystals', type: 'consumable', crystals: 10, price: '$0.99' },
+    { id: 'cs_crystals_35', kind: 'crystals', type: 'consumable', crystals: 35, price: '$2.99', tag: 'popular' },
+    { id: 'cs_crystals_80', kind: 'crystals', type: 'consumable', crystals: 80, price: '$5.99', tag: 'best' },
+  ];
+  M.product = (id) => M.PRODUCTS.find((p) => p.id === id);
+
+  M.ent = { noAds: false, goldUntil: 0, pendingCrystals: 0, receipts: [] };
+  M.now = () => Date.now();
+  M.loadEnt = function () {
+    try { const raw = Game.storage && Game.storage.get(EKEY); if (raw) Object.assign(M.ent, JSON.parse(raw)); } catch (e) { /* keep defaults */ }
+    M.ent.pendingCrystals = U.safeInt(M.ent.pendingCrystals);
+    return M.ent;
+  };
+  M.saveEnt = function () { try { Game.storage && Game.storage.set(EKEY, JSON.stringify(M.ent)); } catch (e) { /* ignore */ } };
+  M.goldActive = () => M.ent.goldUntil > M.now();
+  M.goldDaysLeft = () => Math.max(0, Math.ceil((M.ent.goldUntil - M.now()) / DAY_MS));
+
+  /* ---------- daily crystals (called inside the next-day action) ---------- */
+  M.morningCrystals = function (S) {
+    const cfg = C.crystals;
+    const free = Math.max(0, Math.min(cfg.daily, cfg.cap - S.crystal));
+    const gold = M.goldActive() ? cfg.goldPassDaily : 0;
+    if (free + gold) Game.earn(S, 0, free + gold);
+    S.stats.freeCrystals += free;
+    return { free, gold, capped: free < cfg.daily };
+  };
+
+  /* ---------- rewarded ads ---------- */
+  M.adLeft = (S) => (S && S.day_ ? Math.max(0, C.crystals.adPerDay - (S.day_.adCrystals || 0)) : 0);
+  /* call ONLY after the ad SDK reported a completed reward */
+  M.grantAdCrystal = () => Game.act('adCrystal', (S) => {
+    if (M.adLeft(S) <= 0) return { ok: false, err: 'adLimit' };
+    S.day_.adCrystals = (S.day_.adCrystals || 0) + 1;
+    S.stats.adCrystals++;
+    Game.earn(S, 0, 1);
+    CS.emit('adReward', { n: 1 });
+    return { ok: true };
+  });
+
+  /* ---------- interstitial pacing: at the end of every Nth day, never during a rift or a deal ---------- */
+  M.interstitialDue = (S) => !M.ent.noAds && !!S && S.day % C.crystals.interstitialEvery === 0 && !(S.day_ && S.day_.interShown);
+  M.markInterstitial = () => Game.act('inter', (S) => { S.day_.interShown = true; return { ok: true }; });
+
+  /* ---------- purchases ---------- */
+  /* apply a verified purchase. Consumable crystals go to the career if one is loaded, else wait in pendingCrystals. */
+  M.applyPurchase = function (id, receipt) {
+    const p = M.product(id); if (!p) return { ok: false, err: 'product' };
+    if (receipt && M.ent.receipts.includes(receipt)) return { ok: true, dup: true };
+    if (receipt) { M.ent.receipts.push(receipt); if (M.ent.receipts.length > 200) M.ent.receipts.shift(); }
+    if (p.kind === 'noads') M.ent.noAds = true;
+    if (p.kind === 'gold') M.ent.goldUntil = Math.max(M.now(), M.ent.goldUntil) + p.days * DAY_MS;
+    if (p.kind === 'crystals') M.ent.pendingCrystals += p.crystals;
+    M.saveEnt();
+    if (p.kind === 'crystals') M.claimPending();
+    CS.emit('purchase', { id });
+    return { ok: true };
+  };
+  M.claimPending = function () {
+    const n = M.ent.pendingCrystals;
+    if (!n || !Game.S) return 0;
+    const r = Game.act('iapCrystals', (S) => { Game.earn(S, 0, n); S.stats.crystalsBought += n; return { ok: true }; });
+    if (r.ok) { M.ent.pendingCrystals = 0; M.saveEnt(); return n; }
+    return 0;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -5025,6 +5539,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     door: ['....kkkkkkkk....', '...knnnnnnnnk...', '...knNNNNNNnk...', '...knNnnnnNnk...', '...knNnnnnNnk...', '...knNNNNNNnk...', '...knnnnnnnnk...', '...knNNNNNNnk...', '...knNnnnyNnk...', '...knNnnnnNnk...', '...knNnnnnNnk...', '...knNNNNNNnk...', '...knnnnnnnnk...', '..kkkkkkkkkkkk..', '................', '................'],
     star: ['.......kk.......', '......kyyk......', '......kyyk......', '.....kyyyyk.....', 'kkkkkkyyyykkkkkk', 'kyyyyyywyyyyyyyk', '.kyyyyywyyyyyyk.', '...kyyyyyyyyk...', '....kyyyyyyk....', '...kyyyyyyyyk...', '...kyyykkyyyk...', '..kyyk....kyyk..', '..kkk......kkk..', '................', '................', '................'],
     globe: ['.....kkkkkk.....', '...kkbbbbbbkk...', '..kbbggbbbbbbk..', '.kbbgggbbggbbbk.', '.kbgggggbgggbbk.', 'kbbbgggbbbggbbbk', 'kbbbbgbbbbbbbbbk', 'kbbbbbbbbggbbbbk', 'kbbbbbbbgggbbbbk', 'kbbbggbbbggbbbbk', '.kbgggbbbbbbbbk.', '.kbbggbbbbbbbbk.', '..kbbbbbbbbbbk..', '...kkbbbbbbkk...', '.....kkkkkk.....', '................'],
+    search: ['................', '....kkkkk.......', '...kccccck......', '..kcwwccccck....', '..kcwcccccck....', '..kcccccccck....', '..kcccccccck....', '..kcccccccck....', '...kcccccck.....', '....kkkkkkNk....', '..........kNNk..', '...........kNNk.', '............kNNk', '.............kk.', '................', '................'],
   };
   Art.UI_ICONS = Object.keys(ICONS);
   const urlCache = {};
@@ -5211,6 +5726,127 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+/* ==== platform/ads.js ==== */
+/* Platform adapters for ads and in-app purchases.
+ * The game only talks to CS.Ads and CS.IAP. Two back ends:
+ *  - native (Capacitor app): @capacitor-community/admob for ads (with Google UMP consent)
+ *    and cordova-plugin-purchase (CdvPurchase) for store purchases;
+ *  - web: a clearly labelled test placeholder for ads; purchases only in test mode (?test=1).
+ * Rewards are granted ONLY after the provider reports a finished rewarded ad or a verified purchase. */
+(function (G) {
+  'use strict';
+  const CS = G.CS;
+  const loc = G.location || { search: '' };
+  const cap = G.Capacitor;
+  const P = CS.Platform = {
+    native: !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()),
+    os: cap && typeof cap.getPlatform === 'function' ? cap.getPlatform() : 'web',
+    test: /[?&]test=1\b/.test(loc.search || ''),
+  };
+
+  /* Ad unit ids. The publisher account is the one listed in /app-ads.txt (pub-4335865220444326).
+   * Until real units are created in AdMob, Google's public TEST units are used: they never pay out. */
+  CS.AdConfig = {
+    testing: true,
+    rewarded: { android: 'ca-app-pub-3940256099942544/5224354917', ios: 'ca-app-pub-3940256099942544/1712485313' },
+    interstitial: { android: 'ca-app-pub-3940256099942544/1033173712', ios: 'ca-app-pub-3940256099942544/4411468910' },
+  };
+  const unit = (kind) => CS.AdConfig[kind][P.os === 'ios' ? 'ios' : 'android'];
+  const plugin = (name) => (cap && cap.Plugins && cap.Plugins[name]) || null;
+
+  /* ---------------- ads ---------------- */
+  const Ads = CS.Ads = { ready: false, busy: false };
+  Ads.init = async function () {
+    const AdMob = P.native && plugin('AdMob');
+    if (!AdMob) { Ads.ready = true; return; }
+    try {
+      await AdMob.initialize({ initializeForTesting: CS.AdConfig.testing });
+      // GDPR / UMP consent: ask only where required, then load ads accordingly
+      const info = await AdMob.requestConsentInfo();
+      if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') await AdMob.showConsentForm();
+      Ads.ready = true;
+    } catch (e) { Ads.ready = false; }
+  };
+  /* resolves { rewarded: boolean, error?: string } */
+  Ads.rewarded = async function () {
+    if (Ads.busy) return { rewarded: false, error: 'busy' };
+    Ads.busy = true;
+    try {
+      const AdMob = P.native && plugin('AdMob');
+      if (!AdMob) return await stubRewarded();
+      let got = false;
+      const h = await AdMob.addListener('onRewardedVideoAdReward', () => { got = true; });
+      try {
+        await AdMob.prepareRewardVideoAd({ adId: unit('rewarded'), isTesting: CS.AdConfig.testing });
+        const item = await AdMob.showRewardVideoAd();
+        return { rewarded: got || !!(item && item.amount !== undefined) };
+      } finally { if (h && h.remove) h.remove(); }
+    } catch (e) {
+      return { rewarded: false, error: String(e && e.message || e) };
+    } finally { Ads.busy = false; }
+  };
+  Ads.interstitial = async function () {
+    if (Ads.busy || CS.Monet.ent.noAds) return;
+    Ads.busy = true;
+    try {
+      const AdMob = P.native && plugin('AdMob');
+      if (!AdMob) { await stubInterstitial(); return; }
+      await AdMob.prepareInterstitial({ adId: unit('interstitial'), isTesting: CS.AdConfig.testing });
+      await AdMob.showInterstitial();
+    } catch (e) { /* an ad that fails to load never blocks play */ } finally { Ads.busy = false; }
+  };
+  /* web placeholder: a labelled panel with a short countdown, so the full flow can be tested */
+  function stubRewarded() {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (r) => { if (!done) { done = true; clearInterval(tk); resolve({ rewarded: r }); } };
+      const tk = setInterval(() => CS.UI.mark(), 250);
+      CS.UI.open('adStub', { t0: Date.now(), secs: 3, finish, onClose: () => finish(false) });
+    });
+  }
+  function stubInterstitial() {
+    return new Promise((resolve) => { CS.UI.open('adInter', { onClose: resolve }); });
+  }
+
+  /* ---------------- in-app purchases ---------------- */
+  const IAP = CS.IAP = { ready: false, prices: {} };
+  const store = () => (P.native && G.CdvPurchase ? G.CdvPurchase.store : null);
+  IAP.available = () => !!store() || P.test;
+  IAP.price = (id) => IAP.prices[id] || CS.Monet.product(id).price;
+  IAP.init = function () {
+    const st = store();
+    if (!st) { IAP.ready = P.test; return; }
+    const CP = G.CdvPurchase, platform = P.os === 'ios' ? CP.Platform.APPLE_APPSTORE : CP.Platform.GOOGLE_PLAY;
+    st.register(CS.Monet.PRODUCTS.map((p) => ({ id: p.id, platform, type: p.type === 'consumable' ? CP.ProductType.CONSUMABLE : CP.ProductType.NON_CONSUMABLE })));
+    st.when()
+      .productUpdated((p) => { if (p.pricing) IAP.prices[p.id] = p.pricing.price; CS.UI.mark(); })
+      .approved((tr) => tr.verify())
+      // NOTE: production builds should verify receipts on a server (validator URL) before granting.
+      .verified((receipt) => {
+        (receipt.collection || []).forEach((v) => (v.products || []).forEach((p) => CS.Monet.applyPurchase(p.id, v.id || receipt.id)));
+        receipt.finish();
+      });
+    st.initialize([platform]).then(() => { IAP.ready = true; CS.UI.mark(); });
+  };
+  /* resolves { ok } once the purchase is applied (native: after verification) */
+  IAP.buy = async function (id) {
+    const st = store();
+    if (st) {
+      const p = st.get(id); const offer = p && p.getOffer();
+      if (!offer) return { ok: false };
+      const err = await st.order(offer);
+      return { ok: !err, pending: true };
+    }
+    if (!P.test) return { ok: false };
+    return new Promise((resolve) => {
+      CS.UI.confirm(CS.t('store.confirm', { n: CS.t('store.' + id) }), () => resolve(CS.Monet.applyPurchase(id, 'test-' + Date.now())));
+      const top = CS.UI.top(); if (top) top.args.onClose = () => setTimeout(() => resolve({ ok: false }), 0); // onYes runs first
+    });
+  };
+  IAP.restore = async function () { const st = store(); if (st) await st.restorePurchases(); return { ok: true }; };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* ==== ui/ui.js ==== */
 /* DOM UI core: 1920x1080 stage scaled to the viewport, HUD, contextual panels,
  * modal stack, toasts, tutorial coach marks, settings persistence. */
@@ -5255,6 +5891,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   UI.custName = (id) => t('cust.' + id);
   UI.condPct = (c) => Math.round(c * 100);
   UI.mark = () => { UI.dirty = true; };
+  UI.adBtn = (S, cls) => { const n = CS.Monet.adLeft(S); return n > 0 ? UI.btn('watchAd', UI.icon('crystal') + esc(t('ad.watch', { n })), cls || 'ok', null, CS.Ads.busy) : `<span class="note">${esc(t('ad.none'))}</span>`; };
   CS.on('state', () => { UI.dirty = true; });
 
   /* ---------------- stage scaling ---------------- */
@@ -5318,7 +5955,8 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       ${UI.btn('news', UI.icon('news'), 'ib', null)}
       ${UI.btn('ledger', UI.icon('scroll') + (claimable ? '<i class="badge"></i>' : ''), 'ib', null)}
       ${UI.btn('chrono', UI.icon('book'), 'ib', null)}
-      ${UI.btn('inv', UI.icon('bag'), 'ib', null)}`}
+      ${UI.btn('inv', UI.icon('bag'), 'ib', null)}
+      ${UI.btn('store', UI.icon('crystal') + '<i class="plus">+</i>', 'ib store', null)}`}
       ${UI.btn('pause', UI.icon(S.phase === 'rift' ? 'pause' : 'gear'), 'ib', null)}
     </div>`;
   }
@@ -5334,6 +5972,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       const lines = CS.i18n.tables[CS.i18n.lang][k + '.intro'] || CS.i18n.tables.en[k + '.intro'] || [];
       return ss.met && !v.canDeliver ? CS.t(k + '.wait') : lines.join(' ');
     }
+    if (v.kind === 'seller') return sellerSpeech(S, v);
     const it = v.uid && Game.inst(S, v.uid) ? CS.Items.get(Game.inst(S, v.uid).itemId) : null;
     const name = it ? t(it.nameKey) : '';
     if (v.state === 'done') {
@@ -5350,8 +5989,29 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       if (L.neg === 'altYes') return CS.tl('dlg.altYes', v.line + v.alts.length, p);
       if (L.neg === 'altNo') return CS.tl('dlg.altNo', v.line + v.alts.length);
     }
+    if (v.fakeReveal) return CS.tl('dlg.fakeReveal', v.line, p);
     const greet = v.returning ? CS.tl('dlg.returning', v.line) : CS.tl('dlg.' + v.arch + '.greet', v.line);
     return greet + ' ' + CS.tl('dlg.' + v.arch + '.offer', v.line >> 2, p);
+  }
+  function sellerSpeech(S, v) {
+    const L = UI.local;
+    const p = { item: t(CS.Items.get(v.itemId).nameKey), price: v.ask };
+    if (v.state === 'done') {
+      if (v.result === 'bought') return CS.tl('sdlg.deal', v.line);
+      if (v.result === 'reported') return CS.tl('sdlg.reported', v.line);
+      if (v.result === 'angry') return CS.tl('sdlg.leave', v.line);
+      if (v.result === 'closed') return CS.tl('dlg.closed', v.line);
+      return CS.tl('sdlg.pass', v.line);
+    }
+    if (L.negFor === v.id + ':' + S.day_.qi && L.neg) {
+      const k = v.line + v.offers + v.insp;
+      if (L.neg === 'lower') return CS.tl(v.ask <= v.minAccept ? 'sdlg.firm' : 'sdlg.lower', k, p);
+      if (L.neg === 'insult') return CS.tl('sdlg.insult', k, p) + ' ' + CS.tl(v.ask <= v.minAccept ? 'sdlg.firm' : 'sdlg.lower', k, p);
+      if (L.neg === 'found') return CS.tl('sdlg.nervous', k) + ' ' + CS.tl('sdlg.lower', k, p);
+      if (L.neg === 'clear') return CS.tl('sdlg.inspect', k) + (v.patience <= 2 ? ' ' + CS.tl('sdlg.annoyed', k) : '');
+    }
+    const greet = v.returning ? CS.tl('dlg.returning', v.line) : CS.tl('sdlg.greet', v.line);
+    return greet + ' ' + CS.tl('sdlg.pitch', v.line >> 2, p);
   }
   const Shop = () => CS.Shop;
   UI.speechFor = speechFor;
@@ -5374,19 +6034,37 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   }
 
   function itemCard(S, inst) {
-    const it = CS.Items.get(inst.itemId);
-    const mk = CS.World.marketMult(S, it.era), fair = CS.Shop.fairPrice(S, inst);
+    const it = CS.Items.get(inst.itemId), vw = Game.view(inst);
+    const mk = CS.World.marketMult(S, it.era), fair = Math.round(vw.val * mk);
     const md = Math.round((mk - 1) * 100);
+    const tags = (vw.fake ? `<span class="tag bad">${esc(t('sell.replica'))}</span>` : '') + (inst.hot ? `<span class="tag warn">${esc(t('sell.hotTag'))}</span>` : '')
+      + (inst.paid !== undefined ? `<span class="tag">${esc(t('inv.paid', { p: inst.paid }))}</span>` : '');
     return `<div class="icard">
       <div class="icard-img r${it.rarity}">${UI.item(it.id, 64, 'big')}</div>
       <div class="icard-t"><b>${esc(t(it.nameKey))}</b>
-      <div>${UI.rarTag(it.rarity)} <span class="era">${esc(t('era.' + it.era))}</span></div>
-      <div class="kv"><span>${esc(t('day.cond'))}</span><b>${UI.condPct(inst.cond)}%</b><i class="cbar"><i style="width:${UI.condPct(inst.cond)}%"></i></i></div>
-      <div class="kv"><span>${esc(t('day.catalog'))}</span><b>${UI.money(inst.val)}</b></div>
+      <div>${UI.rarTag(it.rarity)} <span class="era">${esc(t('era.' + it.era))}</span> ${tags}</div>
+      <div class="kv"><span>${esc(t('day.cond'))}</span><b>${UI.condPct(vw.cond)}%</b><i class="cbar"><i style="width:${UI.condPct(vw.cond)}%"></i></i></div>
+      <div class="kv"><span>${esc(t('day.catalog'))}</span><b>${UI.money(vw.val)}</b></div>
       <div class="kv"><span>${esc(t('day.market'))}</span><b>${UI.money(fair)} <em class="${md > 0 ? 'up' : md < 0 ? 'down' : ''}">${md > 0 ? '+' : ''}${md}%</em></b></div>
       </div></div>`;
   }
   UI.itemCard = itemCard;
+  function sellerCard(S, v, sv) {
+    const it = CS.Items.get(v.itemId);
+    const md = Math.round((sv.mkt - 1) * 100);
+    const badge = (ok, txt, cls) => `<em class="vb ${cls || (ok ? 'ok' : '')}">${esc(txt)}</em>`;
+    const auth = sv.fakeKnown ? (sv.isFake ? badge(false, t('sell.replica'), 'bad') : badge(true, t('sell.genuine'))) : badge(false, t('sell.unknown'), 'q');
+    const prov = sv.hotKnown ? (sv.isHot ? badge(false, t('sell.hotTag'), 'warn') : badge(true, t('sell.clean'))) : badge(false, t('sell.unknown'), 'q');
+    return `<div class="icard seller">
+      <div class="icard-img r${it.rarity}">${UI.item(it.id, 64, 'big')}</div>
+      <div class="icard-t"><b>${esc(t(it.nameKey))}</b>
+      <div>${UI.rarTag(it.rarity)} <span class="era">${esc(t('era.' + it.era))}</span></div>
+      <div class="kv"><span>${esc(t('day.cond'))}</span><b>${UI.condPct(sv.cond)}% ${badge(sv.condKnown, sv.condKnown ? t('sell.verified') : t('sell.claimed'), sv.condKnown ? 'ok' : 'q')}</b><i class="cbar"><i style="width:${UI.condPct(sv.cond)}%"></i></i></div>
+      <div class="kv"><span>${esc(t('sell.authenticity'))}</span><b>${auth}</b></div>
+      <div class="kv"><span>${esc(t('sell.provenance'))}</span><b>${prov}</b></div>
+      <div class="kv"><span>${esc(t('sell.est'))}</span><b>${UI.money(sv.fair)}${md ? ` <em class="${md > 0 ? 'up' : 'down'}">${md > 0 ? '+' : ''}${md}%</em>` : ''}</b></div>
+      </div></div>`;
+  }
 
   /* ---------------- day panel ---------------- */
   function dayPanel(S) {
@@ -5396,15 +6074,15 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       if (left > 0) UI.tut(S.stats.served === 0 ? 'next_cust' : null); else UI.tut('close');
       return `<div class="bar">
         <div class="queue">${UI.icon('door')}<span>${esc(left > 0 ? t('day.waiting', { n: left }) : t('day.noneLeft'))}</span>
-          ${D.queue.slice(D.qi).map((q) => `<i class="qdot ${q.kind}"></i>`).join('')}</div>
+          ${D.queue.slice(D.qi).map((q) => `<i class="qdot ${q.kind} ${q.role || ''}"></i>`).join('')}</div>
         <div class="grow"></div>
         ${UI.btn('services', UI.icon('wrench') + esc(t('svc.title')), 'sec')}
         ${UI.btn('inv', UI.icon('bag') + esc(t('inv.title')), 'sec')}
         ${left > 0 ? UI.btn('closeShop', esc(t('day.closeEarly')), 'warn') + UI.btn('arrive', UI.icon('door') + esc(t('day.next')), 'pri big') : UI.btn('closeShop', UI.icon('moon') + esc(t('day.close')), 'pri big')}
       </div>`;
     }
-    const nameCls = v.kind === 'special' ? 'special' : v.kind === 'basil' ? 'rival' : '';
-    const arch = v.kind === 'normal' ? t('arch.' + v.arch) : v.kind === 'special' ? t('arch.special') : t('arch.rival');
+    const nameCls = v.kind === 'special' ? 'special' : v.kind === 'basil' ? 'rival' : v.kind === 'seller' ? 'seller' : '';
+    const arch = v.kind === 'normal' || v.kind === 'seller' ? t('arch.' + v.arch) + ' · ' + t(v.kind === 'seller' ? 'day.sellerTag' : 'day.buyerTag') : v.kind === 'special' ? t('arch.special') : t('arch.rival');
     const speech = speechFor(S, v);
     const head = `<div class="speaker ${nameCls}"><b>${esc(UI.custName(v.id))}</b><small>${esc(arch)}${v.returning ? ' · ' + esc(t('day.returning')) : ''}${v.kind === 'special' ? ' · ' + esc(t('day.story.stage', { n: Math.min(3, v.stage + 1) })) : ''}</small></div>`;
     let mid = '', right = '';
@@ -5431,6 +6109,34 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
           ${UI.btn('suggest', UI.icon('arrow') + esc(t('day.suggest')), 'sec', null, CS.Shop.altCandidates(S).length === 0)}
           ${UI.btn('reject', UI.icon('cross') + esc(t('day.reject')), 'bad')}
         </div></div>`;
+    } else if (v.kind === 'seller' && v.state === 'offer') {
+      UI.tut('seller');
+      const sv = CS.Shop.sellerView(S, v);
+      mid = sellerCard(S, v, sv);
+      const key = 's:' + v.id + ':' + D.qi + ':' + v.offers + ':' + v.insp;
+      if (L.cpKey !== key) { L.cpKey = key; L.cp = Math.max(1, Math.min(v.ask - 1, Math.round(v.ask * 0.6))); }
+      const hint = v.ask <= v.minAccept ? 'firm' : v.offers || v.insp ? 'room' : 'start';
+      const layer = sv.nextLayer, can = CS.Shop.canInspect(S, v);
+      const insLbl = !layer ? t('sell.inspectDone') : v.insp >= sv.layers ? t('sell.inspectLocked', { n: v.insp + 1 }) : v.patience < C.sell.inspectMinPatience ? t('sell.noPatience') : null;
+      const pct = (m) => UI.btn('cpa', Math.round(m * 100) + '%', 'mini q', { m });
+      right = `<div class="neg">
+        <div class="offer">${esc(t('sell.ask'))}<b>${UI.money(v.ask)}</b><small class="wallet">${esc(t('sell.wallet', { c: S.coin }))}</small></div>
+        <div class="pat">${esc(t('day.patience'))} ${Array.from({ length: v.patienceMax }, (_, i) => `<i class="pip ${i < v.patience ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="hint h-${hint === 'firm' ? 'final' : hint === 'room' ? 'open' : 'keen'}">${esc(t('sell.hint.' + hint))}</div>
+        <div class="cp"><span>${esc(t('sell.yourOffer'))}</span>
+          ${UI.btn('cp', '−5', 'mini', { d: -5 })}${UI.btn('cp', '−1', 'mini', { d: -1 })}
+          <input id="cpIn" type="number" min="1" max="99999" value="${L.cp}" inputmode="numeric">
+          ${UI.btn('cp', '+1', 'mini', { d: 1 })}${UI.btn('cp', '+5', 'mini', { d: 5 })}
+          ${pct(0.5)}${pct(0.7)}${pct(0.9)}
+        </div>
+        <div class="acts">
+          ${UI.btn('sAccept', UI.icon('check') + esc(t('sell.accept', { p: v.ask })), 'ok', null, S.coin < v.ask)}
+          ${UI.btn('sOffer', UI.icon('coin') + esc(t('sell.offer')), 'pri')}
+          ${!layer ? '' : UI.btn('inspect', UI.icon('search') + (insLbl ? esc(insLbl) : `<span class="two">${esc(t('sell.inspect.' + layer))}<small>${esc(t('sell.inspectCost'))}</small></span>`), 'sec', null, !can)}
+          ${sv.isHot ? UI.btn('report', UI.icon('scroll') + esc(t('sell.report')), 'warn') : ''}
+          ${UI.btn('reject', UI.icon('cross') + esc(t('sell.pass')), 'bad')}
+        </div>
+        ${sv.isHot ? `<p class="note warn">${esc(t('sell.hotWarn'))}</p>` : ''}</div>`;
     } else if (v.kind === 'normal' && v.state === 'browse') {
       right = `<div class="neg end">${UI.btn('reject', esc(t('day.done')), 'pri big')}</div>`;
     } else if (v.kind === 'special' && v.state === 'talk') {
@@ -5447,14 +6153,18 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     } else {
       // visit resolved
       let res = '';
-      if (v.result === 'sold') res = `<div class="result ok">${UI.icon('coin')}${esc(t('day.sold', { p: v.soldPrice }))}</div>`;
+      if (v.result === 'sold') res = `<div class="result ok">${UI.icon('coin')}${esc(t('day.sold', { p: v.soldPrice }))}${v.profit !== undefined ? ` <small class="${v.profit >= 0 ? 'up' : 'down'}">${esc(t(v.profit >= 0 ? 'day.profit' : 'day.loss', { p: Math.abs(v.profit) }))}</small>` : ''}</div>`;
+      else if (v.result === 'bought') res = `<div class="result ok">${UI.item(v.itemId, 32)}${esc(t('sell.bought', { p: v.boughtPrice }))}</div>`;
+      else if (v.result === 'passed') res = `<div class="result">${esc(t('sell.passed'))}</div>`;
+      else if (v.result === 'reported') res = `<div class="result ok">${esc(t('sell.reported'))}</div>`;
+      else if (v.kind === 'seller' && v.result === 'angry') res = `<div class="result bad">${esc(t('sell.left'))}</div>`;
       else if (v.result === 'angry') res = `<div class="result bad">${esc(t('day.leftAngry'))}</div>`;
       else if (v.result === 'story') res = `<div class="result ok">${UI.icon('trophy')}${esc(t('day.story.done'))} +${v.reward.coin}${v.reward.crystal ? ' · +' + v.reward.crystal + ' ' + esc(t('ui.crystal')) : ''}</div>`;
       else if (v.kind === 'normal') res = `<div class="result">${esc(t('day.left'))}</div>`;
       mid = res;
       right = `<div class="neg end">${UI.btn('dismiss', esc(t('day.done')) + UI.icon('arrow'), 'pri big')}</div>`;
     }
-    return `<div class="dlg">
+    return `<div class="dlg ${v.kind === 'seller' && v.state === 'offer' ? 'sell' : ''}">
       <div class="say">${head}<p class="bubble" data-k="${esc(speech.length)}">${esc(speech)}</p></div>
       <div class="mid">${mid}</div>
       <div class="right">${right}</div>
@@ -5486,34 +6196,35 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
         <i class="swatch" style="background:${Art.Scenes.ERA_TINT[e]}"></i><b>${esc(t('era.' + e))}</b>
         <small>${open ? esc(t('night.discovered', { n: Game.eraDiscovered(S, e) })) : UI.icon('lock') + esc(t('night.eraLocked'))}</small></button>`;
     }).join('');
+    const greenTxt = (g) => (g > 0 ? '+' : '') + g;
     const tps = types.map((ty) => {
-      const un = Game.riftTypeUnlocked(S, ty), cfg = C.rifts[ty], cost = CS.Rift.cost(S, L.era, ty);
-      const lockTxt = ty === 'standard' ? t('night.lockedType.standard') : t('night.lockedType.unstable', { n: S.stats.normalRifts });
+      const un = Game.riftTypeUnlocked(S, ty), cfg = C.rifts[ty];
+      const lockTxt = ty === 'standard' ? t('night.lockedType.standard') : t('night.lockedType.unstable', { n: S.stats.rifts });
       return `<button class="type-card t-${ty} ${L.rtype === ty ? 'on' : ''} ${un ? '' : 'locked'}" data-a="pickType" data-t="${ty}" ${un ? '' : 'disabled'}>
-        <b>${esc(t('type.' + ty))}</b><span class="cost">${UI.cry(cost)}</span>
+        <b>${esc(t('type.' + ty))}</b>
         <small>${esc(un ? t('type.' + ty + '.d') : lockTxt)}</small>
-        <div class="tstats"><span>${UI.icon('clock')}${esc(t('night.time', { s: cfg.time + Game.clawCfg(S).time }))}</span><span>${esc(t('night.targets', { a: cfg.count[0], b: cfg.count[1] }))}</span>
+        <div class="tstats"><span>${esc(t('night.targets', { a: cfg.count[0], b: cfg.count[1] }))}</span><span>${esc(t('night.green', { g: greenTxt(cfg.greenAdd + Game.clawCfg(S).green) }))}</span>
         <span>${esc(t('night.artChance', { p: Math.round(cfg.art * 100) }))}</span><span>${esc(t('night.paradox', { p: Math.round(cfg.paradox * 100) }))}</span></div></button>`;
     }).join('');
     const plan = CS.Rift.plan(S, L.era, L.rtype);
     const mods = plan.mods.length ? plan.mods.map((id) => { const m = CS.Mods.find((x) => x.id === id); return `<div class="mod k-${m.kind}"><b>${esc(t('mod.' + id))}</b><em>${esc(t('mod.kind.' + m.kind))}</em><small>${esc(t('mod.' + id + '.d'))}</small></div>`; }).join('') : `<div class="mod calm">${esc(t('night.noMods'))}</div>`;
-    const cost = CS.Rift.cost(S, L.era, L.rtype), can = S.crystal >= cost;
-    const emerg = CS.Rift.emergencyAvailable(S);
+    const can = S.crystal >= C.pullCost;
     return `<h4>${esc(t('night.chooseEra'))}</h4><div class="eras">${eras}</div>
       <p class="erafx">${esc(t('era.' + L.era + '.fx'))}</p>
       <h4>${esc(t('night.chooseType'))}</h4><div class="types">${tps}</div>
-      <h4>${esc(t('night.forecast'))} · ${esc(t('night.time', { s: plan.time }))} · ${esc(t('night.speed', { m: (plan.gauge * plan.fx.sweepMul).toFixed(2) }))}</h4><div class="mods">${mods}</div>
+      <h4>${esc(t('night.forecastV2', { m: (plan.gauge * plan.fx.sweepMul).toFixed(2) }))}</h4><div class="mods">${mods}</div>
+      <p class="note">${UI.icon('crystal')}${esc(t('night.pullInfo', { n: S.crystal }))}</p>
       <div class="go">${UI.btn('skipNight', esc(t('night.skip')), 'sec')}
-        ${emerg ? UI.btn('emergency', esc(t('night.emergency')), 'warn', null) : ''}
-        ${UI.btn('openRift', UI.icon('claw') + esc(t('night.open', { c: t(cost === 1 ? 'ui.crystal1' : 'ui.crystals', { n: cost }) })), 'pri big', null, !can)}</div>
-      ${emerg ? `<p class="note">${esc(t('night.emergencyDesc'))}</p>` : !can ? `<p class="note bad">${esc(t('ui.notEnoughCrystal'))} ${esc(t('svc.crystalDesc'))} ${UI.btn('buyCrystal', esc(t('svc.crystalBuy', { p: CS.Shop.crystalPrice(S) })), 'mini')}</p>` : ''}`;
+        ${!can ? UI.adBtn(S) : ''}
+        ${UI.btn('openRift', UI.icon('claw') + esc(t('night.open')), 'pri big', null, !can)}</div>
+      ${!can ? `<p class="note bad">${esc(t('night.noCrystal', { c: C.crystals.cap }))}</p>` : ''}`;
   }
   function upTab(S) {
     const card = (kind) => {
       const lv = kind === 'shop' ? S.shopLv : S.clawLv;
       const tbl = kind === 'shop' ? C.shopLevels : C.clawLevels;
-      const fx = (L) => kind === 'shop' ? t(L.restore.n ? 'up.shop.fx' : 'up.shop.fx0', { a: L.cust[0], b: L.cust[1], t: L.tol, r: Math.round(L.restore.cap * 100), n: L.restore.n, o: L.orders })
-        : t('up.claw.fx', { s: L.time, g: L.green, m: Math.round(L.motor * 100) });
+      const fx = (L) => kind === 'shop' ? t(L.restore.n ? 'up.shop.fx' : 'up.shop.fx0', { a: L.cust[0], b: L.cust[1], t: L.tol, r: Math.round(L.restore.cap * 100), n: L.restore.n, o: L.orders, i: L.inspect })
+        : t('up.claw.fx', { g: L.green, s: L.slip.toFixed(2), e: Math.round(L.extra * 100) });
       const cur = tbl[lv - 1], nx = tbl[lv];
       return `<div class="up-card"><div class="up-h">${UI.icon(kind === 'shop' ? 'shop' : 'claw')}<b>${esc(t('up.' + kind))}</b><span>${esc(t('ui.lv', { n: lv }))} · ${esc(t((kind === 'shop' ? 'shopLv.' : 'clawLv.') + lv))}</span></div>
         <div class="lvbar">${tbl.map((x, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>
@@ -5526,7 +6237,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   function researchTab(S) {
     const rows = CS.ERAS.map((e) => {
       const r = CS.Shop.researchStatus(S, e), ec = Game.eraCfg(e);
-      if (r.done) return `<div class="res done"><i class="swatch" style="background:${Art.Scenes.ERA_TINT[e]}"></i><b>${esc(t('era.' + e))}</b><span class="ok">${UI.icon('check')}${esc(t('res.done'))}</span><small>${esc(t('res.costRift', { a: ec.cr[0], b: ec.cr[1] }))}</small></div>`;
+      if (r.done) return `<div class="res done"><i class="swatch" style="background:${Art.Scenes.ERA_TINT[e]}"></i><b>${esc(t('era.' + e))}</b><span class="ok">${UI.icon('check')}${esc(t('res.done'))}</span></div>`;
       const chk = (ok, txt) => `<li class="${ok ? 'ok' : ''}">${UI.icon(ok ? 'check' : 'lock')}${esc(txt)}</li>`;
       return `<div class="res"><i class="swatch" style="background:${Art.Scenes.ERA_TINT[e]}"></i><b>${esc(t('era.' + e))}</b>
         <ul>${chk(r.prevOk, t('res.prev'))}${chk(r.shopOk, t('res.shop', { n: ec.shop }))}${chk(r.clawOk, t('res.claw', { n: ec.claw }))}
@@ -5540,10 +6251,16 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   function riftPanel(S) {
     const R = S.rift;
     UI.tut('rift');
+    const left = CS.Rift.activeTargets(R).length;
+    const out = !R.pending && (left === 0 || !CS.Rift.canPull(S));
     return `<div class="rift-top"><div class="rift-era"><i class="swatch" style="background:${Art.Scenes.ERA_TINT[R.era]}"></i><b>${esc(t('era.' + R.era))}</b><small>${esc(t('type.' + R.type))}${R.plan.mods.length ? ' · ' + R.plan.mods.map((m) => esc(t('mod.' + m))).join(', ') : ''}</small></div>
-      <div class="timebar"><i id="rt-bar"></i><span id="rt-txt"></span></div>
-      <div class="rift-loot">${UI.icon('bag')}<b id="rt-loot">${R.loot.length}</b><span>${UI.icon('coin')}<b id="rt-val">${U.sum(R.loot, (l) => l.val)}</b></span>${R.crystals ? `<span>${UI.icon('crystal')}<b>${R.crystals}</b></span>` : ''}</div></div>
+      <div class="rift-cr ${S.crystal ? '' : 'empty'}">${UI.icon('crystal')}<b id="rt-cr">${S.crystal}</b></div>
+      <div class="rift-loot">${UI.icon('bag')}<b id="rt-loot">${R.loot.length}</b><span>${UI.icon('coin')}<b id="rt-val">${U.sum(R.loot, (l) => l.val)}</b></span>${R.crystals ? `<span>${UI.icon('crystal')}<b>+${R.crystals}</b></span>` : ''}</div>
+      ${UI.btn('leaveRift', esc(t('rift.leave')), 'warn mini')}</div>
       <div class="rift-hint" id="rt-hint"></div>
+      ${out ? `<div class="rift-out"><b>${esc(left === 0 ? t('rift.allDone') : t('rift.out'))}</b>${left === 0 ? '' : `<p>${esc(t('rift.outBody'))}</p>`}
+        <div class="row">${left === 0 ? '' : UI.adBtn(S)}${UI.btn('endRift', esc(t('rift.abort')), 'pri')}</div></div>` : ''}
+      <button class="cancel-aim" id="cancelBtn" data-a="cancelAim">${esc(t('rift.cancel'))}</button>
       <button class="grab" id="grabBtn" data-a="grab">${esc(t('rift.grab'))}<small>${esc(t('ui.space'))}</small></button>`;
   }
 
@@ -5658,6 +6375,8 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     const d = S.daySummary || {};
     return `<h2>${UI.ptext(t('close.title'), '#ffd76a')}</h2>
       <div class="sumgrid"><div><span>${esc(t('close.revenue'))}</span><b>${UI.money(d.revenue || 0)}</b></div><div><span>${esc(t('close.sales'))}</span><b>${d.sales || 0}</b></div>
+      <div><span>${esc(t('close.bought'))}</span><b>${d.bought || 0}</b></div><div><span>${esc(t('close.spent'))}</span><b>${UI.money(d.spent || 0)}</b></div>
+      <div><span>${esc(t('close.net'))}</span><b class="${(d.revenue || 0) - (d.spent || 0) >= 0 ? 'up' : 'down'}">${UI.money((d.revenue || 0) - (d.spent || 0))}</b></div>
       <div><span>${esc(t('close.served'))}</span><b>${d.served || 0}</b></div><div><span>${esc(t('close.rep'))}</span><b>${(d.rep >= 0 ? '+' : '') + (d.rep || 0)}</b></div></div>
       <div class="row">${UI.btn('toNight', UI.icon('moon') + esc(t('close.toNight')), 'pri big')}</div>`;
   };
@@ -5667,7 +6386,8 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     return `<h2>${UI.ptext(t('sum.title'), '#cfe6ff')}</h2><p class="sub">${esc(t('era.' + s.era))} · ${esc(t('type.' + s.type))}</p>
       <div class="lootl">${loot || `<p>${esc(t('sum.nothing'))}</p>`}</div>
       <div class="sumgrid"><div><span>${esc(t('sum.value'))}</span><b>${UI.money(s.value)}</b></div><div><span>${esc(t('sum.bonus'))}</span><b>${UI.money(s.bonus)}</b></div>
-      <div><span>${esc(t('sum.crystals'))}</span><b>${UI.cry(s.crystals)}</b></div><div><span>${esc(t('sum.new', { n: s.newDisc.length }))}</span><b>${esc(t('sum.stats', { g: s.greens, y: s.yellows, r: s.reds }))}</b></div></div>
+      <div><span>${esc(t('sum.pulls'))}</span><b>${esc(t('sum.pullsV', { n: s.pulls || 0, c: s.spent || 0 }))}</b></div><div><span>${esc(t('sum.crystals'))}</span><b>${UI.cry(s.crystals)}</b></div>
+      <div><span>${esc(t('sum.new', { n: s.newDisc.length }))}</span><b>${esc(t('sum.stats', { g: s.greens, y: s.yellows, r: s.reds }))}</b></div>${s.bonusLoot ? `<div><span>${esc(t('sum.extra', { n: s.bonusLoot }))}</span><b>+${s.bonusLoot}</b></div>` : ''}</div>
       ${s.perfect ? `<p class="flag ok">${esc(t('sum.perfect'))}</p>` : ''}
       ${s.firstEvents && s.firstEvents.length ? `<p class="flag">${esc(t('sum.artifactEvent'))}</p>` : ''}
       ${s.paradox ? `<p class="flag">${esc(t('sum.paradox'))}</p>` : ''}
@@ -5688,7 +6408,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     const list = sortInv(S);
     if (!L.isel || !Game.inst(S, L.isel)) L.isel = list[0] && list[0].uid;
     const sel = L.isel && Game.inst(S, L.isel);
-    const grid = list.map((x) => `<button class="slot ${x.uid === L.isel ? 'on' : ''} r${CS.Items.get(x.itemId).rarity}" data-a="isel" data-u="${x.uid}">${UI.item(x.itemId, 32)}<i class="cbar"><i style="width:${UI.condPct(x.cond)}%"></i></i></button>`).join('');
+    const grid = list.map((x) => { const vw = Game.view(x); return `<button class="slot ${x.uid === L.isel ? 'on' : ''} r${CS.Items.get(x.itemId).rarity} ${vw.fake ? 'fake' : ''} ${x.hot ? 'hot' : ''}" data-a="isel" data-u="${x.uid}">${UI.item(x.itemId, 32)}<i class="cbar"><i style="width:${UI.condPct(vw.cond)}%"></i></i></button>`; }).join('');
     let det = '';
     if (sel) {
       const it = CS.Items.get(sel.itemId);
@@ -5696,6 +6416,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       const lv = Game.shopCfg(S);
       let rs;
       if (!lv.restore.n) rs = `<p class="note">${esc(t('svc.restoreNone'))}</p>`;
+      else if (q && q.blocked === 'fake') rs = `<p class="note">${esc(t('svc.restoreFake'))}</p>`;
       else if (!q || q.blocked) rs = `<p class="note">${esc(t('svc.restoreCap', { c: Math.round(lv.restore.cap * 100) }))}</p>`;
       else if (q.left <= 0) rs = `<p class="note">${esc(t('svc.restoreLimit'))}</p>`;
       else rs = `<p>${esc(t('svc.restoreDesc', { c: Math.round(q.newCond * 100), p: q.cost, n: q.left }))}</p>${UI.btn('restore', UI.icon('wrench') + esc(t('svc.restore')) + ' · ' + q.cost, 'pri', { u: sel.uid }, S.coin < q.cost)}`;
@@ -5703,18 +6424,17 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       det = `${UI.itemCard(S, sel)}<p class="lore">${esc(t(it.loreKey))}</p>
         <div class="stats3"><span>${esc(t('item.weight'))}: ${esc(t('lvl.' + (it.weight - 1)))}</span><span>${esc(t('item.fragility'))}: ${esc(t('lvl.' + it.fragility))}</span><span>${esc(t('item.instability'))}: ${esc(t('lvl.' + it.instability))}</span></div>
         <small>${esc(t('inv.acquired', { d: sel.day }))}</small>
+        ${Game.view(sel).fake ? `<p class="note bad">${esc(t('inv.replica'))}</p>` : ''}${sel.hot ? `<p class="note warn">${esc(t('inv.hot'))}</p>` : ''}
         ${S.phase !== 'rift' ? `<div class="svc"><h5>${UI.icon('wrench')}${esc(t('svc.restore'))}</h5>${rs}</div>
         <div class="svc"><h5>${UI.icon('coin')}${esc(t('svc.clearance'))}</h5><p>${esc(t('svc.clearanceDesc', { p: cl, n: left }))}</p>${UI.btn('clearance', esc(t('svc.clearanceBtn', { p: cl })), 'warn', { u: sel.uid }, left <= 0)}</div>` : ''}`;
     }
     const sorts = ['val', 'era', 'new'].map((k) => `<button class="tab sm ${(L.isort || 'val') === k ? 'on' : ''}" data-a="isort" data-k="${k}">${esc(t('inv.sort.' + k))}</button>`).join('');
-    return `${close()}<h2>${UI.ptext(t('inv.title'))}</h2><p class="sub">${esc(t('inv.count', { n: S.inv.length }))} · ${esc(t('inv.value', { v: Game.inventoryValue(S) }))}</p>
+    return `${close()}<h2>${UI.ptext(t('inv.title'))}</h2><p class="sub">${esc(t('inv.count', { n: S.inv.length }))} · ${esc(t('inv.value', { v: U.sum(S.inv, (x) => Game.view(x).val) }))}</p>
       <div class="tabs">${sorts}</div>
       <div class="split"><div class="grid inv-grid">${grid || `<p>${esc(t('inv.empty'))}</p>`}</div><div class="detail">${det}</div></div>`;
   };
   M.services = function (a, S) {
-    const p = CS.Shop.crystalPrice(S);
-    return `${close()}<h2>${UI.ptext(t('svc.title'))}</h2>
-      <div class="svc"><h5>${UI.icon('crystal')}${esc(t('svc.crystal'))}</h5><p>${esc(t('svc.crystalDesc'))}</p>${UI.btn('buyCrystal', esc(t('svc.crystalBuy', { p })), 'pri', null, S.coin < p)}</div>
+    return `${close()}<h2>${UI.ptext(t('svc.title'))}</h2><p class="sub">${esc(t('svc.desc'))}</p>
       <div class="svc"><h5>${UI.icon('wrench')}${esc(t('svc.restore'))}</h5><p>${esc(Game.shopCfg(S).restore.n ? t('svc.restoreDesc', { c: Math.round(Game.shopCfg(S).restore.cap * 100), p: '…', n: Game.shopCfg(S).restore.n - S.day_.restored }) : t('svc.restoreNone'))}</p>${UI.btn('inv', UI.icon('bag') + esc(t('inv.title')), 'sec')}</div>
       <div class="svc"><h5>${UI.icon('coin')}${esc(t('svc.clearance'))}</h5><p>${esc(t('svc.clearanceDesc', { p: '…', n: C.clearance.perDay - S.day_.clearance }))}</p>${UI.btn('inv', UI.icon('bag') + esc(t('inv.title')), 'sec')}</div>`;
   };
@@ -5723,6 +6443,35 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     return `${close()}<h2>${UI.ptext(t('day.suggest'))}</h2><p class="sub">${esc(t('day.pickAlt'))}</p>
       <div class="altl">${list.map((x) => { const it = CS.Items.get(x.itemId); return `<button class="altb r${it.rarity}" data-a="suggestPick" data-u="${x.uid}">${UI.item(x.itemId, 32)}<b>${esc(t(it.nameKey))}</b><small>${UI.rarTag(it.rarity)} ${esc(t('era.' + it.era))} · ${UI.condPct(x.cond)}%</small>${UI.money(CS.Shop.fairPrice(S, x))}</button>`; }).join('') || esc(t('day.noAlt'))}</div>`;
   };
+
+  /* ---------------- store & ads ---------------- */
+  M.store = function (a, S) {
+    const Mo = CS.Monet, can = CS.IAP.available();
+    const card = (p) => {
+      const owned = p.kind === 'noads' && Mo.ent.noAds;
+      const gold = p.kind === 'gold' && Mo.goldActive();
+      const desc = p.kind === 'crystals' ? t('store.crystals.d', { n: p.crystals }) : t('store.' + p.id + '.d');
+      return `<div class="prod k-${p.kind} ${p.tag ? 'tagged' : ''}">${p.tag ? `<em class="ptag">${esc(t('store.tag.' + p.tag))}</em>` : ''}
+        <div class="pico">${UI.icon(p.kind === 'noads' ? 'cross' : p.kind === 'gold' ? 'star' : 'crystal')}${p.kind === 'crystals' ? `<b>${p.crystals}</b>` : ''}</div>
+        <b>${esc(t('store.' + p.id))}</b><small>${esc(desc)}</small>
+        ${gold ? `<span class="ok">${esc(t('store.goldActive', { n: Mo.goldDaysLeft() }))}</span>` : ''}
+        ${owned ? `<span class="ok">${UI.icon('check')}${esc(t('store.owned'))}</span>` : UI.btn('buyProduct', esc(t('store.buy', { p: CS.IAP.price(p.id) })), 'pri', { id: p.id }, !can)}</div>`;
+    };
+    return `${close()}<h2>${UI.ptext(t('store.title'), '#9ff6ff')}</h2>
+      <p class="sub">${UI.icon('crystal')} ${esc(t('store.free', { d: C.crystals.daily, c: C.crystals.cap }))} · ${esc(t('store.ads', { n: C.crystals.adPerDay }))}</p>
+      ${S && S.day_ ? `<div class="row">${UI.adBtn(S)}</div>` : ''}
+      <div class="prods">${Mo.PRODUCTS.map(card).join('')}</div>
+      <p class="note">${esc(CS.Platform.native ? '' : CS.Platform.test ? t('store.testNote') : t('store.webNote'))}</p>
+      ${CS.Platform.native ? `<div class="row">${UI.btn('restorePurchases', esc(t('store.restore')), 'sec mini')}</div>` : ''}`;
+  };
+  M.adStub = function (a) {
+    const left = Math.max(0, a.secs - Math.floor((Date.now() - a.t0) / 1000));
+    return `<div class="adstub"><em class="adlabel">${esc(t('ad.test'))}</em>${UI.icon('crystal', 'bigico')}<p>${esc(t('ad.testBody'))}</p>
+      <div class="row">${left > 0 ? `<span class="note">${esc(t('ad.wait', { s: left }))}</span>` : UI.btn('adClaim', esc(t('ad.claim')), 'ok big')}
+      ${UI.btn('closeModal', esc(t('ad.close')), 'sec mini')}</div></div>`;
+  };
+  M.adInter = () => `<div class="adstub"><em class="adlabel">${esc(t('ad.inter'))}</em><p>${esc(t('ad.interBody', { n: C.crystals.interstitialEvery }))}</p>
+      <div class="row">${UI.btn('closeModal', esc(t('ad.continue')), 'pri')}</div></div>`;
 
   /* ---------------- ledger ---------------- */
   function orderText(o) {
@@ -5845,7 +6594,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
 
   /* ---------------- actions ---------------- */
   const A = UI.actions = {};
-  const fail = (r) => { if (r && !r.ok) { CS.Audio.sfx('reject'); UI.toast(r.err === 'coin' ? t('ui.notEnoughCoin') : r.err === 'crystal' ? t('ui.notEnoughCrystal') : t('ui.cantNow'), 'bad'); } return r; };
+  const fail = (r) => { if (r && !r.ok) { CS.Audio.sfx('reject'); UI.toast(r.err === 'coin' ? t('ui.notEnoughCoin') : r.err === 'crystal' ? t('ui.notEnoughCrystal') : r.err === 'price' ? t('ui.cantNow') : t('ui.cantNow'), 'bad'); } return r; };
   A.closeModal = () => UI.closeTop();
   A.confirmYes = () => { const m = UI.closeTop(); if (m && m.args.onYes) m.args.onYes(); };
   A.continue = () => CS.Main.continueGame();
@@ -5866,6 +6615,25 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   A.pause = () => { if (!UI.has('pause')) UI.open('pause'); };
   A.toMenu = () => { Game.save(); UI.closeAll(); CS.Main.toMenu(); };
   A.abortRift = () => UI.confirm(t('rift.abortConfirm'), () => { UI.closeAll(); CS.Main.endRift(); });
+  A.leaveRift = () => (Game.S.rift && CS.Rift.canPull(Game.S) && CS.Rift.activeTargets(Game.S.rift).length ? A.abortRift() : CS.Main.endRift());
+  A.endRift = () => CS.Main.endRift();
+  A.cancelAim = () => CS.Main.cancelAim();
+  A.store = () => UI.open('store');
+  A.watchAd = async () => {
+    if (CS.Monet.adLeft(Game.S) <= 0) { UI.toast(t('ad.none'), 'bad'); return; }
+    const r = await CS.Ads.rewarded();
+    if (r.rewarded) { const g = CS.Monet.grantAdCrystal(); if (g.ok) { CS.Audio.sfx('crystal'); UI.toast(t('ad.ok'), 'good', 'crystal'); } }
+    else UI.toast(t(r.error ? 'ad.fail' : 'ad.cancel'), 'bad');
+    UI.mark();
+  };
+  A.adClaim = () => { const m = UI.top(); if (m && m.name === 'adStub') { const f = m.args.finish; m.args.onClose = null; UI.closeTop(); f(true); } };
+  A.buyProduct = async (d) => {
+    const r = await CS.IAP.buy(d.id);
+    if (r.ok && !r.pending && !r.dup) { CS.Audio.sfx('result'); UI.toast(t('store.ok'), 'big', 'crystal'); }
+    else if (!r.ok) UI.toast(t('store.fail'), 'bad');
+    UI.mark();
+  };
+  A.restorePurchases = async () => { await CS.IAP.restore(); UI.toast(t('store.restored')); UI.mark(); };
   A.news = () => UI.open('news');
   A.oldNews = (d) => UI.open('news', { edition: Game.S.news.archive[+d.i] });
   A.newsRead = () => { Game.act('newsSeen', (S) => { S.day_.newsSeen = true; return { ok: true }; }); UI.closeTop(); };
@@ -5890,6 +6658,26 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (D.qi < D.queue.length) UI.confirm(t('day.closeConfirm'), go); else go();
   };
   const negKey = () => { const S = Game.S; return S.day_.visit.id + ':' + S.day_.qi; };
+  A.sAccept = () => { const r = fail(CS.Shop.sellerAccept()); if (r.ok) { CS.Audio.sfx('coin'); CS.Main.talk(); } };
+  A.sOffer = () => {
+    const i = UI.$('cpIn'); if (i) UI.local.cp = Math.max(1, Math.round(+i.value || 1));
+    const k = negKey();
+    const r = fail(CS.Shop.sellerOffer(UI.local.cp));
+    if (!r.ok) return;
+    UI.local.negFor = k;
+    if (r.bought) { CS.Audio.sfx('coin'); UI.local.neg = 'deal'; }
+    else if (r.left) { UI.local.neg = 'left'; CS.Audio.sfx('angry'); }
+    else { UI.local.neg = r.insult ? 'insult' : 'lower'; CS.Audio.sfx(r.lowered ? 'offer' : 'reject'); }
+    CS.Main.talk();
+  };
+  A.cpa = (d) => { const v = Game.S.day_.visit; UI.local.cp = Math.max(1, Math.round(v.ask * +d.m)); const i = UI.$('cpIn'); if (i) i.value = UI.local.cp; };
+  A.inspect = () => {
+    const k = negKey(); const r = fail(CS.Shop.inspect());
+    if (!r.ok) return;
+    UI.local.negFor = k; UI.local.neg = r.found ? 'found' : 'clear';
+    CS.Audio.sfx(r.found ? 'alarm' : 'page'); CS.Main.talk();
+  };
+  A.report = () => { const r = fail(CS.Shop.report()); if (r.ok) { CS.Audio.sfx('result'); CS.Main.talk(); } };
   A.accept = () => { const r = fail(CS.Shop.accept()); if (r.ok) { CS.Audio.sfx('coin'); UI.local.neg = 'accept'; CS.Main.fx('sale', r.price); } };
   A.cp = (d) => { UI.local.cp = Math.max(1, (UI.local.cp || 1) + (+d.d)); const i = UI.$('cpIn'); if (i) i.value = UI.local.cp; };
   A.cpq = (d) => { const v = Game.S.day_.visit; UI.local.cp = Math.max(v.offer + 1, Math.round(v.offer * +d.m)); const i = UI.$('cpIn'); if (i) i.value = UI.local.cp; };
@@ -5918,17 +6706,19 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   A.basilDone = () => { fail(CS.World.basilDone()); CS.Main.talk(); };
   A.restore = (d) => { const r = fail(CS.Shop.restore(d.u)); if (r.ok) CS.Audio.sfx('upgrade'); };
   A.clearance = (d) => { const r = fail(CS.Shop.clearance(d.u)); if (r.ok) { CS.Audio.sfx('coin'); UI.local.isel = null; } };
-  A.buyCrystal = () => { const r = fail(CS.Shop.buyCrystal()); if (r.ok) CS.Audio.sfx('crystal'); };
-  A.toNight = () => { UI.closeAll(); fail(CS.Shop.toNight()); };
+  A.toNight = async () => {
+    // the end-of-day ad (every few days, never with Remove Ads) plays over the closing report, never mid-deal or mid-rift
+    if (CS.Monet.interstitialDue(Game.S)) { CS.Monet.markInterstitial(); await CS.Ads.interstitial(); }
+    UI.closeAll(); fail(CS.Shop.toNight()); UI.mark();
+  };
   A.pickEra = (d) => { UI.local.era = d.e; CS.Audio.sfx('click'); UI.mark(); };
   A.pickType = (d) => { UI.local.rtype = d.t; CS.Audio.sfx('click'); UI.mark(); };
   A.upShop = () => { const r = fail(CS.Shop.upgradeShop()); if (r.ok) { CS.Audio.sfx('upgrade'); UI.toast(t('up.done', { name: t('up.shop'), n: Game.S.shopLv }), 'good', 'shop'); } };
   A.upClaw = () => { const r = fail(CS.Shop.upgradeClaw()); if (r.ok) { CS.Audio.sfx('upgrade'); UI.toast(t('up.done', { name: t('up.claw'), n: Game.S.clawLv }), 'good', 'claw'); } };
   A.research = (d) => { const r = fail(CS.Shop.research(d.e)); if (r.ok) { CS.Audio.sfx('result'); UI.toast(t('res.unlocked', { era: t('era.' + d.e) }), 'big', 'globe'); UI.local.era = d.e; } };
   A.openRift = () => { const L = UI.local; const r = fail(CS.Rift.open(L.era, L.rtype)); if (r.ok) CS.Main.onRiftOpen(); };
-  A.emergency = () => { const r = fail(CS.Rift.open('ww', 'emergency')); if (r.ok) CS.Main.onRiftOpen(); };
   A.skipNight = () => UI.confirm(t('night.skipConfirm'), () => A.nextDay());
-  A.nextDay = () => { UI.closeAll(); const r = fail(CS.Shop.startNextDay()); if (r.ok) CS.Main.onNewDay(); };
+  A.nextDay = () => { UI.closeAll(); const r = fail(CS.Shop.startNextDay()); if (r.ok) CS.Main.onNewDay(r); };
   A.grab = () => CS.Main.grab();
   A.claimGoal = (d) => { const r = fail(CS.World.claimGoal(+d.i)); if (r.ok) CS.Audio.sfx('coin'); };
   A.deliver = (d) => { const r = fail(CS.World.deliverOrder(d.o)); if (r.ok) { CS.Audio.sfx('result'); UI.toast(t('ord.done', { c: r.coin }), 'good', 'scroll'); } };
@@ -5997,6 +6787,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     Game.S = r.state;
     recover();
     Main.enterGame();
+    const n = CS.Monet.claimPending(); if (n) UI.toast(t('store.ok') + ' +' + n, 'good', 'crystal');
   };
   Main.newGame = function () {
     Game.wipe();
@@ -6011,7 +6802,15 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   }
   Main.onArrive = () => { anim.visitT = anim.t; Main.talk(); };
   Main.talk = () => { anim.talkT = anim.t; };
-  Main.onNewDay = () => { CS.Audio.play('shop'); CS.Audio.sfx('bell'); if (Game.S.day >= C.dailyFreeCrystalFromDay) UI.toast(t('t.crystal'), '', 'crystal'); UI.local.cpKey = null; };
+  Main.onNewDay = (r) => {
+    CS.Audio.play('shop'); CS.Audio.sfx('bell'); UI.local.cpKey = null;
+    const gift = r && r.gift;
+    if (gift && gift.free) UI.toast(t('t.gift', { n: gift.free }), 'good', 'crystal');
+    else if (gift && gift.capped) UI.toast(t('t.capped', { c: C.crystals.cap }), '', 'crystal');
+    if (gift && gift.gold) UI.toast(t('t.giftGold', { n: gift.gold }), 'good', 'star');
+    if (r && r.confiscated && r.confiscated.length) UI.toast(t('t.confiscated', { n: r.confiscated.length }), 'bad', 'scroll');
+  };
+  Main.cancelAim = () => { if (rc.mode === 'extend' || rc.mode === 'sync') { resetClaw(); CS.Audio.sfx('retract'); } };
   Main.onRiftOpen = () => { resetClaw(); CS.Audio.sfx('portal'); CS.Audio.play(musicFor(Game.S)); anim.flash = UI.settings.flash ? 0.6 : 0; };
   Main.fx = function (kind, v) {
     if (kind === 'sale') { addFloat('+' + v, '#ffd76a', 240, 120); burst(240, 140, '#ffd76a', 14); }
@@ -6049,8 +6848,9 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   function select(x, y) {
     const S = Game.S, R = S.rift; if (!R) return;
     if (rc.mode === 'sync') { Main.grab(); return; }
-    if (rc.mode !== 'idle' || Rift.timeLeft(R) <= 0) return;
+    if (rc.mode !== 'idle' || R.pending) return;
     const tg = pickTarget(R, x, y); if (!tg) return;
+    if (!S.crystal && tg.itemId !== 'crystal') { if (Rift.canPull(S)) UI.toast(t('ui.notEnoughCrystal'), 'bad'); return; }
     rc.mode = 'extend'; rc.tid = tg.tid; rc.t0 = R.elapsed; rc.zone = null;
     CS.Audio.sfx('extend');
   }
@@ -6071,7 +6871,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     const tg = targetById(R, rc.tid); if (!tg) { resetClaw(); return; }
     const pos = indicatorPos(S, R, tg);
     const r = Rift.press(rc.tid, pos);
-    if (!r.ok) { resetClaw(); return; }
+    if (!r.ok) { resetClaw(); if (r.err === 'crystal') UI.toast(t('ui.notEnoughCrystal'), 'bad'); return; }
     rc.zone = r.zone; rc.mode = 'grab'; rc.t0 = Game.S.rift.elapsed;
     rc.grabPos = Rift.targetPos(R, tg, R.elapsed);
     CS.Audio.sfx('grab');
@@ -6079,15 +6879,11 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   function indicatorPos(S, R, tg) { return Rift.indicator(Rift.sweepSpeed(S, R, tg.itemId, R.elapsed), R.elapsed - rc.lock); }
   function riftUpdate(dt) {
     const S = Game.S, R = S.rift; if (!R) return;
-    const ev = Rift.tick(S, dt);
-    if (ev) { const e = CS.RiftEvents.find((x) => x.id === ev); anim.banner = { text: t('rev.' + ev), sub: t('rev.' + ev + '.d'), t0: anim.t }; CS.Audio.sfx('alarm'); }
-    const left = Rift.timeLeft(R);
+    Rift.tick(S, dt);
     if (rc.mode === 'extend') {
       const tg = targetById(R, rc.tid);
-      if (!tg || R.captured.includes(rc.tid) || left <= 0) resetClaw();
+      if (!tg || R.captured.includes(rc.tid)) resetClaw();
       else if (R.elapsed - rc.t0 >= Rift.extendTime(S)) { rc.mode = 'sync'; rc.lock = R.elapsed; }
-    } else if (rc.mode === 'sync') {
-      if (left <= 0) resetClaw();
     } else if (rc.mode === 'grab') {
       if (R.elapsed - rc.t0 >= 0.22) { rc.mode = 'retract'; rc.t0 = R.elapsed; CS.Audio.sfx('retract'); }
     } else if (rc.mode === 'retract') {
@@ -6097,19 +6893,20 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
         const itemId = tg && tg.itemId;
         const r = Rift.commit();
         if (r.ok && !r.dup) onCaptured(r, itemId);
+        if (r.event) { anim.banner = { text: t('rev.' + r.event), sub: t('rev.' + r.event + '.d'), t0: anim.t }; CS.Audio.sfx('alarm'); UI.toast(t('rev.' + r.event + '.d'), 'big', 'star'); }
         resetClaw();
       }
-    }
-    if (left <= 0 && (rc.mode === 'idle')) {
-      if (anim.endT === null) { anim.endT = anim.t; addFloat(t('rift.ending'), '#ffffff', 240, 120); }
-      else if (anim.t - anim.endT > 1.1) Main.endRift();
     }
     saveTimer += dt;
     if (saveTimer > 2) { saveTimer = 0; Game.save(); }
   }
   function onCaptured(r, itemId) {
     const x = REST.x, y = REST.y + 20;
-    if (r.zone === 'red') { addFloat(t('rift.failed'), '#ff6a5a', x, y); CS.Audio.sfx('fail'); if (UI.settings.shake) anim.shake = 0.35; return; }
+    if (r.zone === 'red') {
+      addFloat(t(r.slipped ? 'rift.slip' : 'rift.failed'), '#ff6a5a', x, y); CS.Audio.sfx('fail'); if (UI.settings.shake) anim.shake = 0.35;
+      if (r.refund) addFloat(t('rift.refund'), '#9ff6ff', x, y + 14);
+      return;
+    }
     if (r.crystal) { addFloat(t('rift.crystal'), '#9ff6ff', x, y); CS.Audio.sfx('crystal'); burst(x, y, '#9ff6ff', 16); return; }
     const it = CS.Items.get(itemId);
     const inst = Game.inst(Game.S, r.uid);
@@ -6119,6 +6916,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
     if (it.rarity === 'A' || it.rarity === 'E') { if (UI.settings.flash) anim.flash = 0.8; burst(x, y, '#ffe27a', 40); }
     else burst(x, y, RCOL[it.rarity], 12);
     if (r.isNew) addFloat(t('rift.new') + ' ' + t(it.nameKey), '#ffffff', x, y + 14);
+    if (r.bonus) { addFloat(t('rift.bonus'), '#ffd76a', x, y + 28); burst(x, y + 10, '#ffd76a', 10); }
   }
   const RCOL = { C: '#d8d8d8', U: '#6ad86a', R: '#5aa8ff', A: '#ffcf3a', E: '#ff70d8' };
 
@@ -6163,10 +6961,11 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       let iid = null;
       if (v.kind === 'normal' && v.uid && v.state !== 'done') { const inst = Game.inst(S, v.uid); iid = inst && inst.itemId; }
       if (v.kind === 'normal' && v.state === 'done' && v.result === 'sold') iid = v.soldItem;
+      if (v.kind === 'seller' && (v.state !== 'done' || v.result === 'bought')) iid = v.itemId;
       if (iid) {
-        const bob = v.state === 'done' ? -Math.min(30, (anim.t - anim.talkT) * 40) : 0;
+        const bob = v.state === 'done' && v.kind !== 'seller' ? -Math.min(30, (anim.t - anim.talkT) * 40) : 0;
         g.fillStyle = 'rgba(20,10,10,0.35)'; g.fillRect(312, 196, 40, 3);
-        g.globalAlpha = v.state === 'done' ? Math.max(0, 1 - (anim.t - anim.talkT)) : 1;
+        g.globalAlpha = v.state === 'done' && v.kind !== 'seller' ? Math.max(0, 1 - (anim.t - anim.talkT)) : 1;
         g.drawImage(Sc.icon(iid, 32), 316, 164 + bob);
         g.globalAlpha = 1;
       }
@@ -6204,6 +7003,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       g.drawImage(Sc.icon(tg.itemId, 32), Math.round(p.x - 16), Math.round(p.y - 16));
       g.globalAlpha = 1;
       if (UI.settings.cb) g.drawImage(Art.pixelText({ C: '●', U: 'U', R: 'R', A: 'A', E: 'E' }[rar] === '●' ? 'C' : rar, RCOL[rar], '#000'), Math.round(p.x + 10), Math.round(p.y + 9));
+      if (tg.itemId === 'crystal') { const c = Art.pixelText(t('rift.free'), '#9ff6ff', '#1a1020'); g.drawImage(c, Math.round(p.x - c.width / 2), Math.round(p.y + 14)); }
       if (rc.hover === tg.tid && rc.mode === 'idle') bracket(p.x, p.y, 19, '#ffffff');
       if (rc.tid === tg.tid && (rc.mode === 'extend' || rc.mode === 'sync')) bracket(p.x, p.y, 19 - Math.sin(anim.t * 10), '#8aff8a');
     });
@@ -6263,13 +7063,13 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   function hudTick() {
     const S = Game.S;
     if (!S || S.phase !== 'rift' || UI.screen !== 'game') return;
-    const R = S.rift, left = Rift.timeLeft(R);
-    const bar = UI.$('rt-bar'), txt = UI.$('rt-txt'), hint = UI.$('rt-hint'), gb = UI.$('grabBtn');
-    if (bar) { bar.style.width = (left / R.plan.time * 100).toFixed(1) + '%'; bar.className = left < 8 ? 'low' : ''; }
-    if (txt) txt.textContent = Math.ceil(left) + 's';
-    if (hint) hint.textContent = rc.mode === 'sync' ? t('rift.hintSync') : rc.mode === 'idle' && left > 0 ? t('rift.hintSelect') : '';
+    const R = S.rift;
+    const hint = UI.$('rt-hint'), gb = UI.$('grabBtn'), cb = UI.$('cancelBtn');
+    if (hint) hint.textContent = rc.mode === 'sync' ? t('rift.hintSync') : rc.mode === 'idle' && Rift.canPull(S) ? t('rift.hintSelect') : '';
     if (gb) gb.classList.toggle('ready', rc.mode === 'sync');
+    if (cb) cb.classList.toggle('on', rc.mode === 'sync' || rc.mode === 'extend');
     const lootEl = UI.$('rt-loot'); if (lootEl && +lootEl.textContent !== R.loot.length) UI.mark();
+    const crEl = UI.$('rt-cr'); if (crEl && +crEl.textContent !== S.crystal) UI.mark();
   }
 
   /* ---------------- loop ---------------- */
@@ -6303,6 +7103,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       if (!S || UI.screen !== 'game' || S.phase !== 'rift' || UI.modals.length) return;
       const p = toLogical(e); select(p.x, p.y);
     });
+    cvs.addEventListener('contextmenu', (e) => { const S = Game.S; if (S && S.phase === 'rift') { e.preventDefault(); Main.cancelAim(); } });
     cvs.addEventListener('pointermove', (e) => {
       const S = Game.S; if (!S || S.phase !== 'rift' || UI.screen !== 'game') { cvs.style.cursor = ''; return; }
       const p = toLogical(e), tg = pickTarget(S.rift, p.x, p.y);
@@ -6320,6 +7121,7 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
       if (e.key === 'Escape') {
         e.preventDefault();
         if (UI.local.tut) { UI.tutDone(false); return; }
+        if (S && S.phase === 'rift' && !UI.modals.length && (rc.mode === 'sync' || rc.mode === 'extend')) { Main.cancelAim(); return; }
         const top = UI.top();
         if (top) { if (!(top.name === 'news' && top.args.auto) && top.name !== 'dayClose' && top.name !== 'summary') UI.closeTop(); return; }
         if (S && UI.screen === 'game') UI.open('pause');
@@ -6361,7 +7163,9 @@ s20|day=20;shop=4|A serene guardian who watches over the flow of time and, it se
   /* ---------------- boot ---------------- */
   Main.boot = function () {
     Game.storage = storage();
+    CS.Monet.loadEnt();
     UI.loadSettings();
+    CS.Ads.init(); CS.IAP.init();
     cvs = UI.$('scene'); g = cvs.getContext('2d'); g.imageSmoothingEnabled = false;
     UI.bind(); bindInput(); bindEvents(); UI.fit();
     const r = Game.loadSlots();

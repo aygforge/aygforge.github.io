@@ -76,6 +76,8 @@
     const d = S.daySummary || {};
     return `<h2>${UI.ptext(t('close.title'), '#ffd76a')}</h2>
       <div class="sumgrid"><div><span>${esc(t('close.revenue'))}</span><b>${UI.money(d.revenue || 0)}</b></div><div><span>${esc(t('close.sales'))}</span><b>${d.sales || 0}</b></div>
+      <div><span>${esc(t('close.bought'))}</span><b>${d.bought || 0}</b></div><div><span>${esc(t('close.spent'))}</span><b>${UI.money(d.spent || 0)}</b></div>
+      <div><span>${esc(t('close.net'))}</span><b class="${(d.revenue || 0) - (d.spent || 0) >= 0 ? 'up' : 'down'}">${UI.money((d.revenue || 0) - (d.spent || 0))}</b></div>
       <div><span>${esc(t('close.served'))}</span><b>${d.served || 0}</b></div><div><span>${esc(t('close.rep'))}</span><b>${(d.rep >= 0 ? '+' : '') + (d.rep || 0)}</b></div></div>
       <div class="row">${UI.btn('toNight', UI.icon('moon') + esc(t('close.toNight')), 'pri big')}</div>`;
   };
@@ -85,7 +87,8 @@
     return `<h2>${UI.ptext(t('sum.title'), '#cfe6ff')}</h2><p class="sub">${esc(t('era.' + s.era))} · ${esc(t('type.' + s.type))}</p>
       <div class="lootl">${loot || `<p>${esc(t('sum.nothing'))}</p>`}</div>
       <div class="sumgrid"><div><span>${esc(t('sum.value'))}</span><b>${UI.money(s.value)}</b></div><div><span>${esc(t('sum.bonus'))}</span><b>${UI.money(s.bonus)}</b></div>
-      <div><span>${esc(t('sum.crystals'))}</span><b>${UI.cry(s.crystals)}</b></div><div><span>${esc(t('sum.new', { n: s.newDisc.length }))}</span><b>${esc(t('sum.stats', { g: s.greens, y: s.yellows, r: s.reds }))}</b></div></div>
+      <div><span>${esc(t('sum.pulls'))}</span><b>${esc(t('sum.pullsV', { n: s.pulls || 0, c: s.spent || 0 }))}</b></div><div><span>${esc(t('sum.crystals'))}</span><b>${UI.cry(s.crystals)}</b></div>
+      <div><span>${esc(t('sum.new', { n: s.newDisc.length }))}</span><b>${esc(t('sum.stats', { g: s.greens, y: s.yellows, r: s.reds }))}</b></div>${s.bonusLoot ? `<div><span>${esc(t('sum.extra', { n: s.bonusLoot }))}</span><b>+${s.bonusLoot}</b></div>` : ''}</div>
       ${s.perfect ? `<p class="flag ok">${esc(t('sum.perfect'))}</p>` : ''}
       ${s.firstEvents && s.firstEvents.length ? `<p class="flag">${esc(t('sum.artifactEvent'))}</p>` : ''}
       ${s.paradox ? `<p class="flag">${esc(t('sum.paradox'))}</p>` : ''}
@@ -106,7 +109,7 @@
     const list = sortInv(S);
     if (!L.isel || !Game.inst(S, L.isel)) L.isel = list[0] && list[0].uid;
     const sel = L.isel && Game.inst(S, L.isel);
-    const grid = list.map((x) => `<button class="slot ${x.uid === L.isel ? 'on' : ''} r${CS.Items.get(x.itemId).rarity}" data-a="isel" data-u="${x.uid}">${UI.item(x.itemId, 32)}<i class="cbar"><i style="width:${UI.condPct(x.cond)}%"></i></i></button>`).join('');
+    const grid = list.map((x) => { const vw = Game.view(x); return `<button class="slot ${x.uid === L.isel ? 'on' : ''} r${CS.Items.get(x.itemId).rarity} ${vw.fake ? 'fake' : ''} ${x.hot ? 'hot' : ''}" data-a="isel" data-u="${x.uid}">${UI.item(x.itemId, 32)}<i class="cbar"><i style="width:${UI.condPct(vw.cond)}%"></i></i></button>`; }).join('');
     let det = '';
     if (sel) {
       const it = CS.Items.get(sel.itemId);
@@ -114,6 +117,7 @@
       const lv = Game.shopCfg(S);
       let rs;
       if (!lv.restore.n) rs = `<p class="note">${esc(t('svc.restoreNone'))}</p>`;
+      else if (q && q.blocked === 'fake') rs = `<p class="note">${esc(t('svc.restoreFake'))}</p>`;
       else if (!q || q.blocked) rs = `<p class="note">${esc(t('svc.restoreCap', { c: Math.round(lv.restore.cap * 100) }))}</p>`;
       else if (q.left <= 0) rs = `<p class="note">${esc(t('svc.restoreLimit'))}</p>`;
       else rs = `<p>${esc(t('svc.restoreDesc', { c: Math.round(q.newCond * 100), p: q.cost, n: q.left }))}</p>${UI.btn('restore', UI.icon('wrench') + esc(t('svc.restore')) + ' · ' + q.cost, 'pri', { u: sel.uid }, S.coin < q.cost)}`;
@@ -121,18 +125,17 @@
       det = `${UI.itemCard(S, sel)}<p class="lore">${esc(t(it.loreKey))}</p>
         <div class="stats3"><span>${esc(t('item.weight'))}: ${esc(t('lvl.' + (it.weight - 1)))}</span><span>${esc(t('item.fragility'))}: ${esc(t('lvl.' + it.fragility))}</span><span>${esc(t('item.instability'))}: ${esc(t('lvl.' + it.instability))}</span></div>
         <small>${esc(t('inv.acquired', { d: sel.day }))}</small>
+        ${Game.view(sel).fake ? `<p class="note bad">${esc(t('inv.replica'))}</p>` : ''}${sel.hot ? `<p class="note warn">${esc(t('inv.hot'))}</p>` : ''}
         ${S.phase !== 'rift' ? `<div class="svc"><h5>${UI.icon('wrench')}${esc(t('svc.restore'))}</h5>${rs}</div>
         <div class="svc"><h5>${UI.icon('coin')}${esc(t('svc.clearance'))}</h5><p>${esc(t('svc.clearanceDesc', { p: cl, n: left }))}</p>${UI.btn('clearance', esc(t('svc.clearanceBtn', { p: cl })), 'warn', { u: sel.uid }, left <= 0)}</div>` : ''}`;
     }
     const sorts = ['val', 'era', 'new'].map((k) => `<button class="tab sm ${(L.isort || 'val') === k ? 'on' : ''}" data-a="isort" data-k="${k}">${esc(t('inv.sort.' + k))}</button>`).join('');
-    return `${close()}<h2>${UI.ptext(t('inv.title'))}</h2><p class="sub">${esc(t('inv.count', { n: S.inv.length }))} · ${esc(t('inv.value', { v: Game.inventoryValue(S) }))}</p>
+    return `${close()}<h2>${UI.ptext(t('inv.title'))}</h2><p class="sub">${esc(t('inv.count', { n: S.inv.length }))} · ${esc(t('inv.value', { v: U.sum(S.inv, (x) => Game.view(x).val) }))}</p>
       <div class="tabs">${sorts}</div>
       <div class="split"><div class="grid inv-grid">${grid || `<p>${esc(t('inv.empty'))}</p>`}</div><div class="detail">${det}</div></div>`;
   };
   M.services = function (a, S) {
-    const p = CS.Shop.crystalPrice(S);
-    return `${close()}<h2>${UI.ptext(t('svc.title'))}</h2>
-      <div class="svc"><h5>${UI.icon('crystal')}${esc(t('svc.crystal'))}</h5><p>${esc(t('svc.crystalDesc'))}</p>${UI.btn('buyCrystal', esc(t('svc.crystalBuy', { p })), 'pri', null, S.coin < p)}</div>
+    return `${close()}<h2>${UI.ptext(t('svc.title'))}</h2><p class="sub">${esc(t('svc.desc'))}</p>
       <div class="svc"><h5>${UI.icon('wrench')}${esc(t('svc.restore'))}</h5><p>${esc(Game.shopCfg(S).restore.n ? t('svc.restoreDesc', { c: Math.round(Game.shopCfg(S).restore.cap * 100), p: '…', n: Game.shopCfg(S).restore.n - S.day_.restored }) : t('svc.restoreNone'))}</p>${UI.btn('inv', UI.icon('bag') + esc(t('inv.title')), 'sec')}</div>
       <div class="svc"><h5>${UI.icon('coin')}${esc(t('svc.clearance'))}</h5><p>${esc(t('svc.clearanceDesc', { p: '…', n: C.clearance.perDay - S.day_.clearance }))}</p>${UI.btn('inv', UI.icon('bag') + esc(t('inv.title')), 'sec')}</div>`;
   };
@@ -141,6 +144,35 @@
     return `${close()}<h2>${UI.ptext(t('day.suggest'))}</h2><p class="sub">${esc(t('day.pickAlt'))}</p>
       <div class="altl">${list.map((x) => { const it = CS.Items.get(x.itemId); return `<button class="altb r${it.rarity}" data-a="suggestPick" data-u="${x.uid}">${UI.item(x.itemId, 32)}<b>${esc(t(it.nameKey))}</b><small>${UI.rarTag(it.rarity)} ${esc(t('era.' + it.era))} · ${UI.condPct(x.cond)}%</small>${UI.money(CS.Shop.fairPrice(S, x))}</button>`; }).join('') || esc(t('day.noAlt'))}</div>`;
   };
+
+  /* ---------------- store & ads ---------------- */
+  M.store = function (a, S) {
+    const Mo = CS.Monet, can = CS.IAP.available();
+    const card = (p) => {
+      const owned = p.kind === 'noads' && Mo.ent.noAds;
+      const gold = p.kind === 'gold' && Mo.goldActive();
+      const desc = p.kind === 'crystals' ? t('store.crystals.d', { n: p.crystals }) : t('store.' + p.id + '.d');
+      return `<div class="prod k-${p.kind} ${p.tag ? 'tagged' : ''}">${p.tag ? `<em class="ptag">${esc(t('store.tag.' + p.tag))}</em>` : ''}
+        <div class="pico">${UI.icon(p.kind === 'noads' ? 'cross' : p.kind === 'gold' ? 'star' : 'crystal')}${p.kind === 'crystals' ? `<b>${p.crystals}</b>` : ''}</div>
+        <b>${esc(t('store.' + p.id))}</b><small>${esc(desc)}</small>
+        ${gold ? `<span class="ok">${esc(t('store.goldActive', { n: Mo.goldDaysLeft() }))}</span>` : ''}
+        ${owned ? `<span class="ok">${UI.icon('check')}${esc(t('store.owned'))}</span>` : UI.btn('buyProduct', esc(t('store.buy', { p: CS.IAP.price(p.id) })), 'pri', { id: p.id }, !can)}</div>`;
+    };
+    return `${close()}<h2>${UI.ptext(t('store.title'), '#9ff6ff')}</h2>
+      <p class="sub">${UI.icon('crystal')} ${esc(t('store.free', { d: C.crystals.daily, c: C.crystals.cap }))} · ${esc(t('store.ads', { n: C.crystals.adPerDay }))}</p>
+      ${S && S.day_ ? `<div class="row">${UI.adBtn(S)}</div>` : ''}
+      <div class="prods">${Mo.PRODUCTS.map(card).join('')}</div>
+      <p class="note">${esc(CS.Platform.native ? '' : CS.Platform.test ? t('store.testNote') : t('store.webNote'))}</p>
+      ${CS.Platform.native ? `<div class="row">${UI.btn('restorePurchases', esc(t('store.restore')), 'sec mini')}</div>` : ''}`;
+  };
+  M.adStub = function (a) {
+    const left = Math.max(0, a.secs - Math.floor((Date.now() - a.t0) / 1000));
+    return `<div class="adstub"><em class="adlabel">${esc(t('ad.test'))}</em>${UI.icon('crystal', 'bigico')}<p>${esc(t('ad.testBody'))}</p>
+      <div class="row">${left > 0 ? `<span class="note">${esc(t('ad.wait', { s: left }))}</span>` : UI.btn('adClaim', esc(t('ad.claim')), 'ok big')}
+      ${UI.btn('closeModal', esc(t('ad.close')), 'sec mini')}</div></div>`;
+  };
+  M.adInter = () => `<div class="adstub"><em class="adlabel">${esc(t('ad.inter'))}</em><p>${esc(t('ad.interBody', { n: C.crystals.interstitialEvery }))}</p>
+      <div class="row">${UI.btn('closeModal', esc(t('ad.continue')), 'pri')}</div></div>`;
 
   /* ---------------- ledger ---------------- */
   function orderText(o) {
@@ -263,7 +295,7 @@
 
   /* ---------------- actions ---------------- */
   const A = UI.actions = {};
-  const fail = (r) => { if (r && !r.ok) { CS.Audio.sfx('reject'); UI.toast(r.err === 'coin' ? t('ui.notEnoughCoin') : r.err === 'crystal' ? t('ui.notEnoughCrystal') : t('ui.cantNow'), 'bad'); } return r; };
+  const fail = (r) => { if (r && !r.ok) { CS.Audio.sfx('reject'); UI.toast(r.err === 'coin' ? t('ui.notEnoughCoin') : r.err === 'crystal' ? t('ui.notEnoughCrystal') : r.err === 'price' ? t('ui.cantNow') : t('ui.cantNow'), 'bad'); } return r; };
   A.closeModal = () => UI.closeTop();
   A.confirmYes = () => { const m = UI.closeTop(); if (m && m.args.onYes) m.args.onYes(); };
   A.continue = () => CS.Main.continueGame();
@@ -284,6 +316,25 @@
   A.pause = () => { if (!UI.has('pause')) UI.open('pause'); };
   A.toMenu = () => { Game.save(); UI.closeAll(); CS.Main.toMenu(); };
   A.abortRift = () => UI.confirm(t('rift.abortConfirm'), () => { UI.closeAll(); CS.Main.endRift(); });
+  A.leaveRift = () => (Game.S.rift && CS.Rift.canPull(Game.S) && CS.Rift.activeTargets(Game.S.rift).length ? A.abortRift() : CS.Main.endRift());
+  A.endRift = () => CS.Main.endRift();
+  A.cancelAim = () => CS.Main.cancelAim();
+  A.store = () => UI.open('store');
+  A.watchAd = async () => {
+    if (CS.Monet.adLeft(Game.S) <= 0) { UI.toast(t('ad.none'), 'bad'); return; }
+    const r = await CS.Ads.rewarded();
+    if (r.rewarded) { const g = CS.Monet.grantAdCrystal(); if (g.ok) { CS.Audio.sfx('crystal'); UI.toast(t('ad.ok'), 'good', 'crystal'); } }
+    else UI.toast(t(r.error ? 'ad.fail' : 'ad.cancel'), 'bad');
+    UI.mark();
+  };
+  A.adClaim = () => { const m = UI.top(); if (m && m.name === 'adStub') { const f = m.args.finish; m.args.onClose = null; UI.closeTop(); f(true); } };
+  A.buyProduct = async (d) => {
+    const r = await CS.IAP.buy(d.id);
+    if (r.ok && !r.pending && !r.dup) { CS.Audio.sfx('result'); UI.toast(t('store.ok'), 'big', 'crystal'); }
+    else if (!r.ok) UI.toast(t('store.fail'), 'bad');
+    UI.mark();
+  };
+  A.restorePurchases = async () => { await CS.IAP.restore(); UI.toast(t('store.restored')); UI.mark(); };
   A.news = () => UI.open('news');
   A.oldNews = (d) => UI.open('news', { edition: Game.S.news.archive[+d.i] });
   A.newsRead = () => { Game.act('newsSeen', (S) => { S.day_.newsSeen = true; return { ok: true }; }); UI.closeTop(); };
@@ -308,6 +359,26 @@
     if (D.qi < D.queue.length) UI.confirm(t('day.closeConfirm'), go); else go();
   };
   const negKey = () => { const S = Game.S; return S.day_.visit.id + ':' + S.day_.qi; };
+  A.sAccept = () => { const r = fail(CS.Shop.sellerAccept()); if (r.ok) { CS.Audio.sfx('coin'); CS.Main.talk(); } };
+  A.sOffer = () => {
+    const i = UI.$('cpIn'); if (i) UI.local.cp = Math.max(1, Math.round(+i.value || 1));
+    const k = negKey();
+    const r = fail(CS.Shop.sellerOffer(UI.local.cp));
+    if (!r.ok) return;
+    UI.local.negFor = k;
+    if (r.bought) { CS.Audio.sfx('coin'); UI.local.neg = 'deal'; }
+    else if (r.left) { UI.local.neg = 'left'; CS.Audio.sfx('angry'); }
+    else { UI.local.neg = r.insult ? 'insult' : 'lower'; CS.Audio.sfx(r.lowered ? 'offer' : 'reject'); }
+    CS.Main.talk();
+  };
+  A.cpa = (d) => { const v = Game.S.day_.visit; UI.local.cp = Math.max(1, Math.round(v.ask * +d.m)); const i = UI.$('cpIn'); if (i) i.value = UI.local.cp; };
+  A.inspect = () => {
+    const k = negKey(); const r = fail(CS.Shop.inspect());
+    if (!r.ok) return;
+    UI.local.negFor = k; UI.local.neg = r.found ? 'found' : 'clear';
+    CS.Audio.sfx(r.found ? 'alarm' : 'page'); CS.Main.talk();
+  };
+  A.report = () => { const r = fail(CS.Shop.report()); if (r.ok) { CS.Audio.sfx('result'); CS.Main.talk(); } };
   A.accept = () => { const r = fail(CS.Shop.accept()); if (r.ok) { CS.Audio.sfx('coin'); UI.local.neg = 'accept'; CS.Main.fx('sale', r.price); } };
   A.cp = (d) => { UI.local.cp = Math.max(1, (UI.local.cp || 1) + (+d.d)); const i = UI.$('cpIn'); if (i) i.value = UI.local.cp; };
   A.cpq = (d) => { const v = Game.S.day_.visit; UI.local.cp = Math.max(v.offer + 1, Math.round(v.offer * +d.m)); const i = UI.$('cpIn'); if (i) i.value = UI.local.cp; };
@@ -336,17 +407,19 @@
   A.basilDone = () => { fail(CS.World.basilDone()); CS.Main.talk(); };
   A.restore = (d) => { const r = fail(CS.Shop.restore(d.u)); if (r.ok) CS.Audio.sfx('upgrade'); };
   A.clearance = (d) => { const r = fail(CS.Shop.clearance(d.u)); if (r.ok) { CS.Audio.sfx('coin'); UI.local.isel = null; } };
-  A.buyCrystal = () => { const r = fail(CS.Shop.buyCrystal()); if (r.ok) CS.Audio.sfx('crystal'); };
-  A.toNight = () => { UI.closeAll(); fail(CS.Shop.toNight()); };
+  A.toNight = async () => {
+    // the end-of-day ad (every few days, never with Remove Ads) plays over the closing report, never mid-deal or mid-rift
+    if (CS.Monet.interstitialDue(Game.S)) { CS.Monet.markInterstitial(); await CS.Ads.interstitial(); }
+    UI.closeAll(); fail(CS.Shop.toNight()); UI.mark();
+  };
   A.pickEra = (d) => { UI.local.era = d.e; CS.Audio.sfx('click'); UI.mark(); };
   A.pickType = (d) => { UI.local.rtype = d.t; CS.Audio.sfx('click'); UI.mark(); };
   A.upShop = () => { const r = fail(CS.Shop.upgradeShop()); if (r.ok) { CS.Audio.sfx('upgrade'); UI.toast(t('up.done', { name: t('up.shop'), n: Game.S.shopLv }), 'good', 'shop'); } };
   A.upClaw = () => { const r = fail(CS.Shop.upgradeClaw()); if (r.ok) { CS.Audio.sfx('upgrade'); UI.toast(t('up.done', { name: t('up.claw'), n: Game.S.clawLv }), 'good', 'claw'); } };
   A.research = (d) => { const r = fail(CS.Shop.research(d.e)); if (r.ok) { CS.Audio.sfx('result'); UI.toast(t('res.unlocked', { era: t('era.' + d.e) }), 'big', 'globe'); UI.local.era = d.e; } };
   A.openRift = () => { const L = UI.local; const r = fail(CS.Rift.open(L.era, L.rtype)); if (r.ok) CS.Main.onRiftOpen(); };
-  A.emergency = () => { const r = fail(CS.Rift.open('ww', 'emergency')); if (r.ok) CS.Main.onRiftOpen(); };
   A.skipNight = () => UI.confirm(t('night.skipConfirm'), () => A.nextDay());
-  A.nextDay = () => { UI.closeAll(); const r = fail(CS.Shop.startNextDay()); if (r.ok) CS.Main.onNewDay(); };
+  A.nextDay = () => { UI.closeAll(); const r = fail(CS.Shop.startNextDay()); if (r.ok) CS.Main.onNewDay(r); };
   A.grab = () => CS.Main.grab();
   A.claimGoal = (d) => { const r = fail(CS.World.claimGoal(+d.i)); if (r.ok) CS.Audio.sfx('coin'); };
   A.deliver = (d) => { const r = fail(CS.World.deliverOrder(d.o)); if (r.ok) { CS.Audio.sfx('result'); UI.toast(t('ord.done', { c: r.coin }), 'good', 'scroll'); } };

@@ -163,10 +163,8 @@ em { font-style: normal; }
 /* rift HUD */
 .rift-top { position: absolute; left: 18px; top: 14px; max-width: 1240px; display: flex; align-items: center; gap: 18px; padding: 10px 20px; border-radius: 10px; background: rgba(10,8,22,.8); border: 3px solid #4a5aa0; pointer-events: auto; }
 .rift-era { display: flex; align-items: center; gap: 8px; } .rift-era b { font-size: 26px; } .rift-era small { display: inline; font-size: 18px; max-width: 320px; }
-.timebar { position: relative; width: 380px; height: 36px; border-radius: 6px; background: #0008; overflow: hidden; border: 2px solid #6a7ac0; }
-.timebar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5ad0ff, #9a7aff); transition: width .1s linear; }
-.timebar i.low { background: linear-gradient(90deg, #ff6050, #ffb050); }
-.timebar span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 22px; text-shadow: 0 2px 0 #000; }
+.rift-cr { display: flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 8px; background: rgba(60,160,220,.18); border: 2px solid var(--cyan); font-size: 30px; color: var(--cyan); }
+.rift-cr img.ico { width: 34px; height: 34px; } .rift-cr.empty { border-color: var(--bad); color: var(--bad); background: rgba(200,60,60,.15); }
 .rift-loot { display: flex; align-items: center; gap: 10px; font-size: 26px; } .rift-loot span { display: inline-flex; align-items: center; gap: 4px; }
 .rift-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 150px; padding: 8px 18px; border-radius: 8px; background: rgba(10,8,22,.7); font-size: 24px; pointer-events: none; }
 .rift-hint:empty { display: none; }
@@ -330,3 +328,45 @@ body.readable .bubble { font-size: 31px; background: #fffaf0; }
 body.readable small { font-size: 23px; color: #d8cbb0; }
 body.readable .tab.sm { font-size: 24px; }
 body.readable .mod, body.readable .note, body.readable .erafx { font-size: 24px; }
+
+/* ---------- V2: rift without timer ---------- */
+.rift-top .btn.mini { margin-left: 6px; }
+.rift-out { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 640px; padding: 26px 34px; border-radius: 12px; text-align: center;
+  background: rgba(14,10,30,.94); border: 4px solid var(--cyan); box-shadow: 0 10px 0 rgba(0,0,0,.4); pointer-events: auto; }
+.rift-out b { font-size: 34px; color: var(--cyan); } .rift-out p { margin: 10px 0 16px; font-size: 24px; }
+.rift-out .row, .adstub .row { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cancel-aim { position: absolute; right: 290px; bottom: 80px; display: none; padding: 10px 22px; border-radius: 8px; font: inherit; font-size: 22px; font-weight: 700;
+  background: rgba(40,30,60,.9); color: var(--txt); border: 3px solid #6a5580; cursor: pointer; pointer-events: auto; }
+.cancel-aim.on { display: block; }
+
+/* ---------- V2: sellers ---------- */
+.qdot.seller { background: #7fc0ff; } .qdot.buyer { background: #e8c88a; }
+.speaker.seller b { color: #9fd0ff; }
+.icard.seller .kv b { display: inline-flex; align-items: center; gap: 8px; }
+.vb { font-style: normal; font-size: 18px !important; padding: 1px 8px; border-radius: 4px; background: rgba(255,255,255,.1); color: var(--mut); }
+.vb.ok { background: rgba(79,191,106,.2); color: var(--ok); } .vb.bad { background: rgba(216,80,74,.25); color: #ff8a80; font-weight: 800; }
+.vb.warn { background: rgba(232,154,58,.25); color: var(--warn); } .vb.q { color: #c8b8ff; }
+.tag { display: inline-block; font-size: 17px; padding: 1px 8px; margin-left: 4px; border-radius: 4px; background: rgba(255,255,255,.1); color: var(--mut); }
+.tag.bad { background: rgba(216,80,74,.3); color: #ffb0a8; font-weight: 800; } .tag.warn { background: rgba(232,154,58,.3); color: #ffd09a; }
+.offer .wallet { display: inline; margin-left: auto; font-size: 20px; }
+.note.warn { color: var(--warn); }
+.slot.fake { outline: 3px dashed var(--bad); outline-offset: -6px; } .slot.hot { box-shadow: inset 0 0 0 3px var(--warn); }
+.result small { display: inline; font-size: 24px; margin-left: 8px; }
+.dlg.sell { grid-template-columns: minmax(300px, 1fr) auto auto; } .dlg.sell .speaker small { display: block; margin: 2px 0 0; font-size: 19px; } .dlg.sell .bubble { font-size: 24px; }
+.btn .two { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.05; } .btn .two small { font-size: 17px; opacity: .8; font-weight: 600; }
+
+/* ---------- V2: store & ads ---------- */
+.btn.ib.store { border-color: var(--cyan); }
+.btn.ib .plus { position: absolute; right: 6px; bottom: 2px; font-style: normal; font-weight: 900; font-size: 26px; color: var(--cyan); text-shadow: 0 2px 0 #000; }
+.prods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 14px 0; }
+.prod { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px; border-radius: 10px; text-align: center;
+  background: #221c3e; border: 3px solid #3a3260; }
+.prod small { font-size: 18px; min-height: 72px; } .prod b { font-size: 24px; }
+.prod.k-gold { border-color: var(--gold); } .prod.k-noads { border-color: #8a7ab0; } .prod.tagged { border-color: var(--cyan); }
+.prod .pico { display: flex; align-items: center; gap: 6px; font-size: 34px; color: var(--cyan); } .prod .pico img.ico { width: 56px; height: 56px; }
+.prod .ok { color: var(--ok); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.ptag { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 17px; font-weight: 800; padding: 2px 10px; border-radius: 6px; background: var(--cyan); color: #10202a; white-space: nowrap; }
+.adstub { text-align: center; padding: 10px 20px; } .adstub p { font-size: 24px; max-width: 760px; margin: 14px auto 20px; }
+.adlabel { display: inline-block; font-style: normal; font-weight: 900; letter-spacing: 2px; padding: 4px 14px; border-radius: 6px; background: var(--warn); color: #201008; }
+img.ico.bigico { display: block; width: 128px; height: 128px; margin: 16px auto 0; }
+.modal.m-store { width: 1500px; }

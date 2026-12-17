@@ -1,5 +1,5 @@
 {
- "date": "2026-12-17T11:54:33.119Z",
+ "date": "2026-12-17T14:04:18.264Z",
  "runs": [
   {
    "name": "1920x1080",
@@ -20,9 +20,9 @@
      "note": ""
     },
     {
-     "label": "day 1 starting values",
+     "label": "day 1 starting values (40 coin, 2 crystals)",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":40,\"crystal\":2,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
     },
     {
      "label": "negotiation controls inside viewport",
@@ -30,14 +30,24 @@
      "note": ""
     },
     {
+     "label": "seller controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
      "label": "day ended via Close shop",
      "ok": true,
-     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":79,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":49,\"crystal\":2,\"inv\":4,\"visit\":null,\"kind\":null,\"sold\":2}"
     },
     {
      "label": "at least one sale on day 1",
      "ok": true,
-     "note": "sold 3"
+     "note": "sold 2"
+    },
+    {
+     "label": "sellers visited and were handled through the buttons",
+     "ok": true,
+     "note": "sellers 3, bought 3"
     },
     {
      "label": "night prep phase",
@@ -50,9 +60,9 @@
      "note": ""
     },
     {
-     "label": "rift opened and charged 1 crystal",
+     "label": "rift opened for free",
      "ok": true,
-     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":84,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":54,\"crystal\":2,\"inv\":4,\"visit\":null,\"kind\":null,\"sold\":2}"
     },
     {
      "label": "GRAB button inside viewport",
@@ -67,12 +77,37 @@
     {
      "label": "hidden tab does not consume rift time",
      "ok": true,
-     "note": "elapsed 0.87 -> 0.87"
+     "note": "elapsed 0.88 -> 0.88"
     },
     {
-     "label": "rift ended into night summary",
+     "label": "one pull spends exactly one crystal",
      "ok": true,
-     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":94,\"crystal\":2,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "2 -> 1"
+    },
+    {
+     "label": "out-of-crystals panel shown at 0 crystals, no timer ended the rift",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":54,\"crystal\":0,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":2}"
+    },
+    {
+     "label": "out panel offers a reward ad and Leave",
+     "ok": true,
+     "note": "Out of crystals Watch an ad for one more pull, or close the rift and keep your loot. Watch ad · +1 crystal (3 left today) Leave rift | left 5 | adLeft 3 | busy false"
+    },
+    {
+     "label": "reward ad placeholder is labelled as a test ad",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "finished reward ad grants exactly 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":54,\"crystal\":1,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":2}"
+    },
+    {
+     "label": "leaving the rift opens the night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":54,\"crystal\":0,\"inv\":7,\"visit\":null,\"kind\":null,\"sold\":2}"
     },
     {
      "label": "summary modal shown",
@@ -82,17 +117,22 @@
     {
      "label": "captured loot recorded",
      "ok": true,
-     "note": "loot 10"
+     "note": "loot 3"
     },
     {
      "label": "day 2 starts only after explicit click",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":94,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":54,\"crystal\":2,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":2}"
     },
     {
-     "label": "day 2 free crystal granted",
+     "label": "day 2: +2 free crystals",
      "ok": true,
-     "note": "crystals 3"
+     "note": "crystals 0 -> 2"
+    },
+    {
+     "label": "store lists 5 products; web build cannot charge",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "Continue offered after reload",
@@ -102,7 +142,22 @@
     {
      "label": "state restored after reload",
      "ok": true,
-     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":94,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":94,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}]"
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":54,\"crystal\":2,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":2},{\"phase\":\"day\",\"day\":2,\"coin\":54,\"crystal\":2,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":2}]"
+    },
+    {
+     "label": "day 3 reached the closing report",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 3 close shows the interstitial placeholder",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "after the interstitial the night begins",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "language toggle EN/TR updates UI",
@@ -147,9 +202,9 @@
      "note": ""
     },
     {
-     "label": "day 1 starting values",
+     "label": "day 1 starting values (40 coin, 2 crystals)",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":40,\"crystal\":2,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
     },
     {
      "label": "negotiation controls inside viewport",
@@ -157,14 +212,24 @@
      "note": ""
     },
     {
+     "label": "seller controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
      "label": "day ended via Close shop",
      "ok": true,
-     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":83,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":10,\"crystal\":2,\"inv\":5,\"visit\":null,\"kind\":null,\"sold\":1}"
     },
     {
      "label": "at least one sale on day 1",
      "ok": true,
-     "note": "sold 3"
+     "note": "sold 1"
+    },
+    {
+     "label": "sellers visited and were handled through the buttons",
+     "ok": true,
+     "note": "sellers 5, bought 3"
     },
     {
      "label": "night prep phase",
@@ -177,9 +242,9 @@
      "note": ""
     },
     {
-     "label": "rift opened and charged 1 crystal",
+     "label": "rift opened for free",
      "ok": true,
-     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":88,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":15,\"crystal\":2,\"inv\":5,\"visit\":null,\"kind\":null,\"sold\":1}"
     },
     {
      "label": "GRAB button inside viewport",
@@ -194,12 +259,37 @@
     {
      "label": "hidden tab does not consume rift time",
      "ok": true,
-     "note": "elapsed 0.87 -> 0.87"
+     "note": "elapsed 0.88 -> 0.88"
     },
     {
-     "label": "rift ended into night summary",
+     "label": "one pull spends exactly one crystal",
      "ok": true,
-     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":98,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "2 -> 1"
+    },
+    {
+     "label": "out-of-crystals panel shown at 0 crystals, no timer ended the rift",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":15,\"crystal\":0,\"inv\":7,\"visit\":null,\"kind\":null,\"sold\":1}"
+    },
+    {
+     "label": "out panel offers a reward ad and Leave",
+     "ok": true,
+     "note": "Out of crystals Watch an ad for one more pull, or close the rift and keep your loot. Watch ad · +1 crystal (3 left today) Leave rift | left 4 | adLeft 3 | busy false"
+    },
+    {
+     "label": "reward ad placeholder is labelled as a test ad",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "finished reward ad grants exactly 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":15,\"crystal\":1,\"inv\":7,\"visit\":null,\"kind\":null,\"sold\":1}"
+    },
+    {
+     "label": "leaving the rift opens the night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":25,\"crystal\":0,\"inv\":8,\"visit\":null,\"kind\":null,\"sold\":1}"
     },
     {
      "label": "summary modal shown",
@@ -209,17 +299,22 @@
     {
      "label": "captured loot recorded",
      "ok": true,
-     "note": "loot 9"
+     "note": "loot 3"
     },
     {
      "label": "day 2 starts only after explicit click",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":4,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":30,\"crystal\":2,\"inv\":8,\"visit\":null,\"kind\":null,\"sold\":1}"
     },
     {
-     "label": "day 2 free crystal granted",
+     "label": "day 2: +2 free crystals",
      "ok": true,
-     "note": "crystals 4"
+     "note": "crystals 0 -> 2"
+    },
+    {
+     "label": "store lists 5 products; web build cannot charge",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "Continue offered after reload",
@@ -229,7 +324,22 @@
     {
      "label": "state restored after reload",
      "ok": true,
-     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":4,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":4,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}]"
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":30,\"crystal\":2,\"inv\":8,\"visit\":null,\"kind\":null,\"sold\":1},{\"phase\":\"day\",\"day\":2,\"coin\":30,\"crystal\":2,\"inv\":8,\"visit\":null,\"kind\":null,\"sold\":1}]"
+    },
+    {
+     "label": "day 3 reached the closing report",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 3 close shows the interstitial placeholder",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "after the interstitial the night begins",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "language toggle EN/TR updates UI",
@@ -274,9 +384,9 @@
      "note": ""
     },
     {
-     "label": "day 1 starting values",
+     "label": "day 1 starting values (40 coin, 2 crystals)",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":40,\"crystal\":2,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
     },
     {
      "label": "negotiation controls inside viewport",
@@ -284,14 +394,24 @@
      "note": ""
     },
     {
+     "label": "seller controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
      "label": "day ended via Close shop",
      "ok": true,
-     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":83,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":61,\"crystal\":2,\"inv\":1,\"visit\":null,\"kind\":null,\"sold\":3}"
     },
     {
      "label": "at least one sale on day 1",
      "ok": true,
      "note": "sold 3"
+    },
+    {
+     "label": "sellers visited and were handled through the buttons",
+     "ok": true,
+     "note": "sellers 1, bought 1"
     },
     {
      "label": "night prep phase",
@@ -304,9 +424,9 @@
      "note": ""
     },
     {
-     "label": "rift opened and charged 1 crystal",
+     "label": "rift opened for free",
      "ok": true,
-     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":88,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":66,\"crystal\":2,\"inv\":1,\"visit\":null,\"kind\":null,\"sold\":3}"
     },
     {
      "label": "GRAB button inside viewport",
@@ -324,9 +444,34 @@
      "note": "elapsed 0.87 -> 0.87"
     },
     {
-     "label": "rift ended into night summary",
+     "label": "one pull spends exactly one crystal",
      "ok": true,
-     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":98,\"crystal\":2,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "2 -> 1"
+    },
+    {
+     "label": "out-of-crystals panel shown at 0 crystals, no timer ended the rift",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":66,\"crystal\":0,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "out panel offers a reward ad and Leave",
+     "ok": true,
+     "note": "Out of crystals Watch an ad for one more pull, or close the rift and keep your loot. Watch ad · +1 crystal (3 left today) Leave rift | left 4 | adLeft 3 | busy false"
+    },
+    {
+     "label": "reward ad placeholder is labelled as a test ad",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "finished reward ad grants exactly 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":66,\"crystal\":1,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "leaving the rift opens the night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":66,\"crystal\":0,\"inv\":4,\"visit\":null,\"kind\":null,\"sold\":3}"
     },
     {
      "label": "summary modal shown",
@@ -336,17 +481,22 @@
     {
      "label": "captured loot recorded",
      "ok": true,
-     "note": "loot 9"
+     "note": "loot 3"
     },
     {
      "label": "day 2 starts only after explicit click",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":66,\"crystal\":2,\"inv\":4,\"visit\":null,\"kind\":null,\"sold\":3}"
     },
     {
-     "label": "day 2 free crystal granted",
+     "label": "day 2: +2 free crystals",
      "ok": true,
-     "note": "crystals 3"
+     "note": "crystals 0 -> 2"
+    },
+    {
+     "label": "store lists 5 products; web build cannot charge",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "Continue offered after reload",
@@ -356,7 +506,22 @@
     {
      "label": "state restored after reload",
      "ok": true,
-     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":103,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}]"
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":66,\"crystal\":2,\"inv\":4,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":66,\"crystal\":2,\"inv\":4,\"visit\":null,\"kind\":null,\"sold\":3}]"
+    },
+    {
+     "label": "day 3 reached the closing report",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 3 close shows the interstitial placeholder",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "after the interstitial the night begins",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "language toggle EN/TR updates UI",
@@ -401,9 +566,9 @@
      "note": ""
     },
     {
-     "label": "day 1 starting values",
+     "label": "day 1 starting values (40 coin, 2 crystals)",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":40,\"crystal\":2,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
     },
     {
      "label": "negotiation controls inside viewport",
@@ -411,14 +576,24 @@
      "note": ""
     },
     {
+     "label": "seller controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
      "label": "day ended via Close shop",
      "ok": true,
-     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":80,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":40,\"crystal\":2,\"inv\":4,\"visit\":null,\"kind\":null,\"sold\":2}"
     },
     {
      "label": "at least one sale on day 1",
      "ok": true,
-     "note": "sold 3"
+     "note": "sold 2"
+    },
+    {
+     "label": "sellers visited and were handled through the buttons",
+     "ok": true,
+     "note": "sellers 3, bought 3"
     },
     {
      "label": "night prep phase",
@@ -431,9 +606,9 @@
      "note": ""
     },
     {
-     "label": "rift opened and charged 1 crystal",
+     "label": "rift opened for free",
      "ok": true,
-     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":85,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":45,\"crystal\":2,\"inv\":4,\"visit\":null,\"kind\":null,\"sold\":2}"
     },
     {
      "label": "GRAB button inside viewport",
@@ -448,12 +623,37 @@
     {
      "label": "hidden tab does not consume rift time",
      "ok": true,
-     "note": "elapsed 0.85 -> 0.85"
+     "note": "elapsed 0.87 -> 0.87"
     },
     {
-     "label": "rift ended into night summary",
+     "label": "one pull spends exactly one crystal",
      "ok": true,
-     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":95,\"crystal\":2,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "2 -> 1"
+    },
+    {
+     "label": "out-of-crystals panel shown at 0 crystals, no timer ended the rift",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":55,\"crystal\":0,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":2}"
+    },
+    {
+     "label": "out panel offers a reward ad and Leave",
+     "ok": true,
+     "note": "Out of crystals Watch an ad for one more pull, or close the rift and keep your loot. Watch ad · +1 crystal (3 left today) Leave rift | left 5 | adLeft 3 | busy false"
+    },
+    {
+     "label": "reward ad placeholder is labelled as a test ad",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "finished reward ad grants exactly 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":55,\"crystal\":1,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":2}"
+    },
+    {
+     "label": "leaving the rift opens the night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":55,\"crystal\":0,\"inv\":7,\"visit\":null,\"kind\":null,\"sold\":2}"
     },
     {
      "label": "summary modal shown",
@@ -463,17 +663,22 @@
     {
      "label": "captured loot recorded",
      "ok": true,
-     "note": "loot 10"
+     "note": "loot 3"
     },
     {
      "label": "day 2 starts only after explicit click",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":95,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":55,\"crystal\":2,\"inv\":7,\"visit\":null,\"kind\":null,\"sold\":2}"
     },
     {
-     "label": "day 2 free crystal granted",
+     "label": "day 2: +2 free crystals",
      "ok": true,
-     "note": "crystals 3"
+     "note": "crystals 0 -> 2"
+    },
+    {
+     "label": "store lists 5 products; web build cannot charge",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "Continue offered after reload",
@@ -483,7 +688,22 @@
     {
      "label": "state restored after reload",
      "ok": true,
-     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":95,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":95,\"crystal\":3,\"inv\":10,\"visit\":null,\"kind\":null,\"sold\":3}]"
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":55,\"crystal\":2,\"inv\":7,\"visit\":null,\"kind\":null,\"sold\":2},{\"phase\":\"day\",\"day\":2,\"coin\":55,\"crystal\":2,\"inv\":7,\"visit\":null,\"kind\":null,\"sold\":2}]"
+    },
+    {
+     "label": "day 3 reached the closing report",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 3 close shows the interstitial placeholder",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "after the interstitial the night begins",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "language toggle EN/TR updates UI",
@@ -528,9 +748,9 @@
      "note": ""
     },
     {
-     "label": "day 1 starting values",
+     "label": "day 1 starting values (40 coin, 2 crystals)",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":50,\"crystal\":3,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
+     "note": "{\"phase\":\"day\",\"day\":1,\"coin\":40,\"crystal\":2,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":0}"
     },
     {
      "label": "negotiation controls inside viewport",
@@ -538,14 +758,24 @@
      "note": ""
     },
     {
+     "label": "seller controls inside viewport",
+     "ok": true,
+     "note": ""
+    },
+    {
      "label": "day ended via Close shop",
      "ok": true,
-     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":84,\"crystal\":3,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"dayClose\",\"day\":1,\"coin\":32,\"crystal\":2,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":3}"
     },
     {
      "label": "at least one sale on day 1",
      "ok": true,
      "note": "sold 3"
+    },
+    {
+     "label": "sellers visited and were handled through the buttons",
+     "ok": true,
+     "note": "sellers 3, bought 3"
     },
     {
      "label": "night prep phase",
@@ -558,9 +788,9 @@
      "note": ""
     },
     {
-     "label": "rift opened and charged 1 crystal",
+     "label": "rift opened for free",
      "ok": true,
-     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":89,\"crystal\":2,\"inv\":0,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":37,\"crystal\":2,\"inv\":3,\"visit\":null,\"kind\":null,\"sold\":3}"
     },
     {
      "label": "GRAB button inside viewport",
@@ -578,9 +808,34 @@
      "note": "elapsed 0.87 -> 0.87"
     },
     {
-     "label": "rift ended into night summary",
+     "label": "one pull spends exactly one crystal",
      "ok": true,
-     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":109,\"crystal\":2,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "2 -> 1"
+    },
+    {
+     "label": "out-of-crystals panel shown at 0 crystals, no timer ended the rift",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":37,\"crystal\":0,\"inv\":5,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "out panel offers a reward ad and Leave",
+     "ok": true,
+     "note": "Out of crystals Watch an ad for one more pull, or close the rift and keep your loot. Watch ad · +1 crystal (3 left today) Leave rift | left 4 | adLeft 3 | busy false"
+    },
+    {
+     "label": "reward ad placeholder is labelled as a test ad",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "finished reward ad grants exactly 1 crystal",
+     "ok": true,
+     "note": "{\"phase\":\"rift\",\"day\":1,\"coin\":37,\"crystal\":1,\"inv\":5,\"visit\":null,\"kind\":null,\"sold\":3}"
+    },
+    {
+     "label": "leaving the rift opens the night summary",
+     "ok": true,
+     "note": "{\"phase\":\"riftSummary\",\"day\":1,\"coin\":47,\"crystal\":0,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":3}"
     },
     {
      "label": "summary modal shown",
@@ -590,17 +845,22 @@
     {
      "label": "captured loot recorded",
      "ok": true,
-     "note": "loot 9"
+     "note": "loot 3"
     },
     {
      "label": "day 2 starts only after explicit click",
      "ok": true,
-     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":114,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}"
+     "note": "{\"phase\":\"day\",\"day\":2,\"coin\":47,\"crystal\":2,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":3}"
     },
     {
-     "label": "day 2 free crystal granted",
+     "label": "day 2: +2 free crystals",
      "ok": true,
-     "note": "crystals 3"
+     "note": "crystals 0 -> 2"
+    },
+    {
+     "label": "store lists 5 products; web build cannot charge",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "Continue offered after reload",
@@ -610,7 +870,22 @@
     {
      "label": "state restored after reload",
      "ok": true,
-     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":114,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":114,\"crystal\":3,\"inv\":9,\"visit\":null,\"kind\":null,\"sold\":3}]"
+     "note": "[{\"phase\":\"day\",\"day\":2,\"coin\":47,\"crystal\":2,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":3},{\"phase\":\"day\",\"day\":2,\"coin\":47,\"crystal\":2,\"inv\":6,\"visit\":null,\"kind\":null,\"sold\":3}]"
+    },
+    {
+     "label": "day 3 reached the closing report",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "day 3 close shows the interstitial placeholder",
+     "ok": true,
+     "note": ""
+    },
+    {
+     "label": "after the interstitial the night begins",
+     "ok": true,
+     "note": ""
     },
     {
      "label": "language toggle EN/TR updates UI",

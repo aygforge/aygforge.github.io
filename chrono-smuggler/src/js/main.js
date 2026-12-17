@@ -41,6 +41,7 @@
     Game.S = r.state;
     recover();
     Main.enterGame();
+    const n = CS.Monet.claimPending(); if (n) UI.toast(t('store.ok') + ' +' + n, 'good', 'crystal');
   };
   Main.newGame = function () {
     Game.wipe();
@@ -55,7 +56,15 @@
   }
   Main.onArrive = () => { anim.visitT = anim.t; Main.talk(); };
   Main.talk = () => { anim.talkT = anim.t; };
-  Main.onNewDay = () => { CS.Audio.play('shop'); CS.Audio.sfx('bell'); if (Game.S.day >= C.dailyFreeCrystalFromDay) UI.toast(t('t.crystal'), '', 'crystal'); UI.local.cpKey = null; };
+  Main.onNewDay = (r) => {
+    CS.Audio.play('shop'); CS.Audio.sfx('bell'); UI.local.cpKey = null;
+    const gift = r && r.gift;
+    if (gift && gift.free) UI.toast(t('t.gift', { n: gift.free }), 'good', 'crystal');
+    else if (gift && gift.capped) UI.toast(t('t.capped', { c: C.crystals.cap }), '', 'crystal');
+    if (gift && gift.gold) UI.toast(t('t.giftGold', { n: gift.gold }), 'good', 'star');
+    if (r && r.confiscated && r.confiscated.length) UI.toast(t('t.confiscated', { n: r.confiscated.length }), 'bad', 'scroll');
+  };
+  Main.cancelAim = () => { if (rc.mode === 'extend' || rc.mode === 'sync') { resetClaw(); CS.Audio.sfx('retract'); } };
   Main.onRiftOpen = () => { resetClaw(); CS.Audio.sfx('portal'); CS.Audio.play(musicFor(Game.S)); anim.flash = UI.settings.flash ? 0.6 : 0; };
   Main.fx = function (kind, v) {
     if (kind === 'sale') { addFloat('+' + v, '#ffd76a', 240, 120); burst(240, 140, '#ffd76a', 14); }
@@ -93,8 +102,9 @@
   function select(x, y) {
     const S = Game.S, R = S.rift; if (!R) return;
     if (rc.mode === 'sync') { Main.grab(); return; }
-    if (rc.mode !== 'idle' || Rift.timeLeft(R) <= 0) return;
+    if (rc.mode !== 'idle' || R.pending) return;
     const tg = pickTarget(R, x, y); if (!tg) return;
+    if (!S.crystal && tg.itemId !== 'crystal') { if (Rift.canPull(S)) UI.toast(t('ui.notEnoughCrystal'), 'bad'); return; }
     rc.mode = 'extend'; rc.tid = tg.tid; rc.t0 = R.elapsed; rc.zone = null;
     CS.Audio.sfx('extend');
   }
@@ -115,7 +125,7 @@
     const tg = targetById(R, rc.tid); if (!tg) { resetClaw(); return; }
     const pos = indicatorPos(S, R, tg);
     const r = Rift.press(rc.tid, pos);
-    if (!r.ok) { resetClaw(); return; }
+    if (!r.ok) { resetClaw(); if (r.err === 'crystal') UI.toast(t('ui.notEnoughCrystal'), 'bad'); return; }
     rc.zone = r.zone; rc.mode = 'grab'; rc.t0 = Game.S.rift.elapsed;
     rc.grabPos = Rift.targetPos(R, tg, R.elapsed);
     CS.Audio.sfx('grab');
@@ -123,15 +133,11 @@
   function indicatorPos(S, R, tg) { return Rift.indicator(Rift.sweepSpeed(S, R, tg.itemId, R.elapsed), R.elapsed - rc.lock); }
   function riftUpdate(dt) {
     const S = Game.S, R = S.rift; if (!R) return;
-    const ev = Rift.tick(S, dt);
-    if (ev) { const e = CS.RiftEvents.find((x) => x.id === ev); anim.banner = { text: t('rev.' + ev), sub: t('rev.' + ev + '.d'), t0: anim.t }; CS.Audio.sfx('alarm'); }
-    const left = Rift.timeLeft(R);
+    Rift.tick(S, dt);
     if (rc.mode === 'extend') {
       const tg = targetById(R, rc.tid);
-      if (!tg || R.captured.includes(rc.tid) || left <= 0) resetClaw();
+      if (!tg || R.captured.includes(rc.tid)) resetClaw();
       else if (R.elapsed - rc.t0 >= Rift.extendTime(S)) { rc.mode = 'sync'; rc.lock = R.elapsed; }
-    } else if (rc.mode === 'sync') {
-      if (left <= 0) resetClaw();
     } else if (rc.mode === 'grab') {
       if (R.elapsed - rc.t0 >= 0.22) { rc.mode = 'retract'; rc.t0 = R.elapsed; CS.Audio.sfx('retract'); }
     } else if (rc.mode === 'retract') {
@@ -141,19 +147,20 @@
         const itemId = tg && tg.itemId;
         const r = Rift.commit();
         if (r.ok && !r.dup) onCaptured(r, itemId);
+        if (r.event) { anim.banner = { text: t('rev.' + r.event), sub: t('rev.' + r.event + '.d'), t0: anim.t }; CS.Audio.sfx('alarm'); UI.toast(t('rev.' + r.event + '.d'), 'big', 'star'); }
         resetClaw();
       }
-    }
-    if (left <= 0 && (rc.mode === 'idle')) {
-      if (anim.endT === null) { anim.endT = anim.t; addFloat(t('rift.ending'), '#ffffff', 240, 120); }
-      else if (anim.t - anim.endT > 1.1) Main.endRift();
     }
     saveTimer += dt;
     if (saveTimer > 2) { saveTimer = 0; Game.save(); }
   }
   function onCaptured(r, itemId) {
     const x = REST.x, y = REST.y + 20;
-    if (r.zone === 'red') { addFloat(t('rift.failed'), '#ff6a5a', x, y); CS.Audio.sfx('fail'); if (UI.settings.shake) anim.shake = 0.35; return; }
+    if (r.zone === 'red') {
+      addFloat(t(r.slipped ? 'rift.slip' : 'rift.failed'), '#ff6a5a', x, y); CS.Audio.sfx('fail'); if (UI.settings.shake) anim.shake = 0.35;
+      if (r.refund) addFloat(t('rift.refund'), '#9ff6ff', x, y + 14);
+      return;
+    }
     if (r.crystal) { addFloat(t('rift.crystal'), '#9ff6ff', x, y); CS.Audio.sfx('crystal'); burst(x, y, '#9ff6ff', 16); return; }
     const it = CS.Items.get(itemId);
     const inst = Game.inst(Game.S, r.uid);
@@ -163,6 +170,7 @@
     if (it.rarity === 'A' || it.rarity === 'E') { if (UI.settings.flash) anim.flash = 0.8; burst(x, y, '#ffe27a', 40); }
     else burst(x, y, RCOL[it.rarity], 12);
     if (r.isNew) addFloat(t('rift.new') + ' ' + t(it.nameKey), '#ffffff', x, y + 14);
+    if (r.bonus) { addFloat(t('rift.bonus'), '#ffd76a', x, y + 28); burst(x, y + 10, '#ffd76a', 10); }
   }
   const RCOL = { C: '#d8d8d8', U: '#6ad86a', R: '#5aa8ff', A: '#ffcf3a', E: '#ff70d8' };
 
@@ -207,10 +215,11 @@
       let iid = null;
       if (v.kind === 'normal' && v.uid && v.state !== 'done') { const inst = Game.inst(S, v.uid); iid = inst && inst.itemId; }
       if (v.kind === 'normal' && v.state === 'done' && v.result === 'sold') iid = v.soldItem;
+      if (v.kind === 'seller' && (v.state !== 'done' || v.result === 'bought')) iid = v.itemId;
       if (iid) {
-        const bob = v.state === 'done' ? -Math.min(30, (anim.t - anim.talkT) * 40) : 0;
+        const bob = v.state === 'done' && v.kind !== 'seller' ? -Math.min(30, (anim.t - anim.talkT) * 40) : 0;
         g.fillStyle = 'rgba(20,10,10,0.35)'; g.fillRect(312, 196, 40, 3);
-        g.globalAlpha = v.state === 'done' ? Math.max(0, 1 - (anim.t - anim.talkT)) : 1;
+        g.globalAlpha = v.state === 'done' && v.kind !== 'seller' ? Math.max(0, 1 - (anim.t - anim.talkT)) : 1;
         g.drawImage(Sc.icon(iid, 32), 316, 164 + bob);
         g.globalAlpha = 1;
       }
@@ -248,6 +257,7 @@
       g.drawImage(Sc.icon(tg.itemId, 32), Math.round(p.x - 16), Math.round(p.y - 16));
       g.globalAlpha = 1;
       if (UI.settings.cb) g.drawImage(Art.pixelText({ C: '●', U: 'U', R: 'R', A: 'A', E: 'E' }[rar] === '●' ? 'C' : rar, RCOL[rar], '#000'), Math.round(p.x + 10), Math.round(p.y + 9));
+      if (tg.itemId === 'crystal') { const c = Art.pixelText(t('rift.free'), '#9ff6ff', '#1a1020'); g.drawImage(c, Math.round(p.x - c.width / 2), Math.round(p.y + 14)); }
       if (rc.hover === tg.tid && rc.mode === 'idle') bracket(p.x, p.y, 19, '#ffffff');
       if (rc.tid === tg.tid && (rc.mode === 'extend' || rc.mode === 'sync')) bracket(p.x, p.y, 19 - Math.sin(anim.t * 10), '#8aff8a');
     });
@@ -307,13 +317,13 @@
   function hudTick() {
     const S = Game.S;
     if (!S || S.phase !== 'rift' || UI.screen !== 'game') return;
-    const R = S.rift, left = Rift.timeLeft(R);
-    const bar = UI.$('rt-bar'), txt = UI.$('rt-txt'), hint = UI.$('rt-hint'), gb = UI.$('grabBtn');
-    if (bar) { bar.style.width = (left / R.plan.time * 100).toFixed(1) + '%'; bar.className = left < 8 ? 'low' : ''; }
-    if (txt) txt.textContent = Math.ceil(left) + 's';
-    if (hint) hint.textContent = rc.mode === 'sync' ? t('rift.hintSync') : rc.mode === 'idle' && left > 0 ? t('rift.hintSelect') : '';
+    const R = S.rift;
+    const hint = UI.$('rt-hint'), gb = UI.$('grabBtn'), cb = UI.$('cancelBtn');
+    if (hint) hint.textContent = rc.mode === 'sync' ? t('rift.hintSync') : rc.mode === 'idle' && Rift.canPull(S) ? t('rift.hintSelect') : '';
     if (gb) gb.classList.toggle('ready', rc.mode === 'sync');
+    if (cb) cb.classList.toggle('on', rc.mode === 'sync' || rc.mode === 'extend');
     const lootEl = UI.$('rt-loot'); if (lootEl && +lootEl.textContent !== R.loot.length) UI.mark();
+    const crEl = UI.$('rt-cr'); if (crEl && +crEl.textContent !== S.crystal) UI.mark();
   }
 
   /* ---------------- loop ---------------- */
@@ -347,6 +357,7 @@
       if (!S || UI.screen !== 'game' || S.phase !== 'rift' || UI.modals.length) return;
       const p = toLogical(e); select(p.x, p.y);
     });
+    cvs.addEventListener('contextmenu', (e) => { const S = Game.S; if (S && S.phase === 'rift') { e.preventDefault(); Main.cancelAim(); } });
     cvs.addEventListener('pointermove', (e) => {
       const S = Game.S; if (!S || S.phase !== 'rift' || UI.screen !== 'game') { cvs.style.cursor = ''; return; }
       const p = toLogical(e), tg = pickTarget(S.rift, p.x, p.y);
@@ -364,6 +375,7 @@
       if (e.key === 'Escape') {
         e.preventDefault();
         if (UI.local.tut) { UI.tutDone(false); return; }
+        if (S && S.phase === 'rift' && !UI.modals.length && (rc.mode === 'sync' || rc.mode === 'extend')) { Main.cancelAim(); return; }
         const top = UI.top();
         if (top) { if (!(top.name === 'news' && top.args.auto) && top.name !== 'dayClose' && top.name !== 'summary') UI.closeTop(); return; }
         if (S && UI.screen === 'game') UI.open('pause');
@@ -405,7 +417,9 @@
   /* ---------------- boot ---------------- */
   Main.boot = function () {
     Game.storage = storage();
+    CS.Monet.loadEnt();
     UI.loadSettings();
+    CS.Ads.init(); CS.IAP.init();
     cvs = UI.$('scene'); g = cvs.getContext('2d'); g.imageSmoothingEnabled = false;
     UI.bind(); bindInput(); bindEvents(); UI.fit();
     const r = Game.loadSlots();

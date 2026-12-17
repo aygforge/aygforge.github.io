@@ -1,5 +1,5 @@
-/* Day phase: customer queue, visits, deterministic negotiation, restoration,
- * crystal exchange, clearance, upgrades & research, day/night transitions. */
+/* Day phase: customer queue, buyer and seller visits, deterministic negotiation, hidden value
+ * and inspection, restoration, clearance, upgrades & research, day/night transitions. */
 (function (G) {
   'use strict';
   const CS = G.CS, U = CS.U, C = CS.Config, Game = CS.Game;
@@ -30,9 +30,19 @@
       usedN.add(c.id);
       queue.push({ kind: 'normal', id: c.id });
     }
+    // V2: roughly half of the ordinary visitors come to SELL. Stock level nudges the mix.
+    const SC = C.sell;
+    const pSell = S.inv.length < SC.lowInv ? SC.lowInvChance : S.inv.length > SC.highInv ? SC.highInvChance : SC.chance;
+    const normals = queue.filter((q) => q.kind === 'normal');
+    normals.forEach((q) => { q.role = rng.chance(pSell) ? 'seller' : 'buyer'; });
+    if (S.day === 1 && normals.length) normals[0].role = 'buyer'; // the tutorial starts with a sale
+    if (normals.length >= 3 || (S.day === 1 && normals.length >= 2)) {
+      if (!normals.some((q) => q.role === 'buyer')) normals[0].role = 'buyer';
+      if (!normals.some((q) => q.role === 'seller')) normals[normals.length - 1].role = 'seller';
+    }
     if (S.day > 2 && S.day % 7 === 4) queue.splice(Math.min(2, queue.length), 0, { kind: 'basil', id: 'basil' });
-    S.day_ = { queue, qi: 0, visit: null, revenue: 0, sales: 0, restored: 0, crystalsBought: 0, clearance: 0, closed: false,
-      riftDone: false, newsSeen: false, rejectedServe: 0, served: 0, repStart: S.rep, log: [] };
+    S.day_ = { queue, qi: 0, visit: null, revenue: 0, sales: 0, bought: 0, spent: 0, restored: 0, clearance: 0, closed: false,
+      riftDone: false, newsSeen: false, rejectedServe: 0, served: 0, repStart: S.rep, log: [], adCrystals: 0, gift: null, confiscated: [] };
   };
 
   Shop.newCareer = function (seed) {
@@ -91,6 +101,7 @@
       const rng = CS.rngFor(S.seed, 'visit', S.day, D.qi);
       if (q.kind === 'basil') { D.visit = { kind: 'basil', id: 'basil', line: rng.int(0, 99), state: 'talk' }; return { ok: true }; }
       if (q.kind === 'special') { D.visit = CS.World.storyVisit(S, q.id, rng); return { ok: true }; }
+      if (q.role === 'seller') { D.visit = sellerVisit(S, q, rng); return { ok: true }; }
       const cust = CS.Customers.get(q.id);
       const A = CS.Archetypes[cust.arch];
       const mem = S.custMem[q.id] || { visits: 0, good: 0, bad: 0 };
@@ -106,6 +117,7 @@
       const inst = pickItem(S, v, rng);
       if (!inst) { v.state = 'browse'; v.mood = 'doubt'; D.visit = v; return { ok: true }; }
       const mkt0 = CS.World.marketMult(S, CS.Items.get(inst.itemId).era);
+      if (inst.fake && !inst.known) { inst.known = true; v.fakeReveal = true; S.stats.fakesSpotted++; }
       v.uid = inst.uid;
       v.budget = Math.max(1, Math.round(Math.min(inst.val * mkt0 * v.budgetF, v.wallet)));
       const ev2 = evaluate(S, v, inst);
@@ -129,10 +141,10 @@
   function finishVisit(S, result) {
     const D = S.day_, v = D.visit;
     v.state = 'done'; v.result = result;
-    if (v.kind === 'normal') {
+    if (v.kind === 'normal' || v.kind === 'seller') {
       const mem = S.custMem[v.id] = S.custMem[v.id] || { visits: 0, good: 0, bad: 0 };
       mem.visits++;
-      if (result === 'sold') mem.good++; else if (result === 'angry') mem.bad++;
+      if (result === 'sold' || result === 'bought') mem.good++; else if (result === 'angry' || result === 'reported') mem.bad++;
     }
     D.served++; S.stats.served++;
     CS.emit('serve', { result });
@@ -158,9 +170,14 @@
       if (S.stats.fairSales % C.rep.fairEvery === 0) CS.World.addRep(S, C.rep.fair);
     }
     v.soldPrice = price; v.soldItem = inst.itemId;
-    D.log.push({ t: 'sale', itemId: inst.itemId, price, cust: v.id });
+    let profit = null;
+    if (inst.paid !== undefined) {
+      profit = price - inst.paid; v.profit = profit;
+      S.stats.flipProfit += profit; S.stats.bestFlip = Math.max(S.stats.bestFlip, profit);
+    }
+    D.log.push({ t: 'sale', itemId: inst.itemId, price, cust: v.id, profit });
     finishVisit(S, 'sold');
-    CS.emit('sale', { price, fair, how, itemId: inst.itemId, rarity: CS.Items.get(inst.itemId).rarity, era: CS.Items.get(inst.itemId).era, cond: inst.cond });
+    CS.emit('sale', { price, fair, how, profit, itemId: inst.itemId, rarity: CS.Items.get(inst.itemId).rarity, era: CS.Items.get(inst.itemId).era, cond: inst.cond });
   }
 
   Shop.accept = () => Game.act('accept', (S) => {
@@ -199,8 +216,8 @@
   Shop.reject = () => Game.act('reject', (S) => {
     const v = S.day_ && S.day_.visit;
     if (!v || v.state === 'done') return { ok: false, err: 'state' };
-    S.stats.rejected++; v.mood = 'doubt';
-    finishVisit(S, v.state === 'browse' ? 'browse' : 'rejected');
+    S.stats.rejected++; v.mood = v.kind === 'seller' ? 'neutral' : 'doubt';
+    finishVisit(S, v.kind === 'seller' ? 'passed' : v.state === 'browse' ? 'browse' : 'rejected');
     return { ok: true };
   });
 
@@ -243,7 +260,7 @@
     if (D.visit && D.visit.state !== 'done') finishVisit(S, 'closed');
     D.visit = null; D.closed = true;
     S.phase = 'dayClose';
-    S.daySummary = { day: S.day, revenue: D.revenue, sales: D.sales, served: D.served, rep: S.rep - D.repStart, queueLeft: D.queue.length - D.qi };
+    S.daySummary = { day: S.day, revenue: D.revenue, sales: D.sales, bought: D.bought, spent: D.spent, served: D.served, rep: S.rep - D.repStart, queueLeft: D.queue.length - D.qi };
     CS.emit('dayClose', S.daySummary);
     return { ok: true };
   });
@@ -258,17 +275,164 @@
     S.day++;
     S.stats.daysPlayed++;
     S.phase = 'day'; S.summary = null; S.daySummary = null;
-    if (S.day >= C.dailyFreeCrystalFromDay) Game.earn(S, 0, 1);
+    const gift = CS.Monet.morningCrystals(S);
     CS.World.morning(S, false);
+    const conf = confiscate(S);
     Shop.initDay(S);
+    S.day_.gift = gift; S.day_.confiscated = conf;
+    return { ok: true, gift, confiscated: conf };
+  });
+
+
+  /* ---------------- V2 sellers ---------------- */
+  Shop.INSPECT = ['cond', 'fake', 'hot'];
+  function sellerItem(S, v, rng) {
+    const SC = C.sell, lv = S.shopLv;
+    const rar = rng.weighted(Object.keys(SC.rarity).filter((r) => (r !== 'A' || lv >= SC.rarityA) && (r !== 'E' || lv >= SC.rarityE)), (r) => SC.rarity[r]);
+    if (rar === 'E') return rng.pick(CS.Items.eggs());
+    const eras = CS.ERAS.filter((e) => S.research[e]);
+    const era = rng.weighted(eras, (e) => (v.eras && v.eras.includes(e) ? 3 : 1));
+    return rng.pick(CS.Items.ofEra(era).filter((x) => x.rarity === rar));
+  }
+  function sellerVisit(S, q, rng) {
+    const SC = C.sell, cust = CS.Customers.get(q.id), A = CS.Archetypes[cust.arch];
+    const mem = S.custMem[q.id] || { visits: 0, good: 0, bad: 0 };
+    const v = {
+      kind: 'seller', id: q.id, arch: cust.arch, eras: cust.eras || (A.era ? [A.era] : null),
+      patienceMax: rng.int(A.patience[0], A.patience[1]) + 1, line: rng.int(0, 999), state: 'offer', mood: 'neutral',
+      returning: mem.visits > 0, trust: mem.good - mem.bad, offers: 0, insp: 0, revealed: {},
+    };
+    v.patience = v.patienceMax;
+    const it = sellerItem(S, v, rng);
+    v.itemId = it.id;
+    v.cond = Math.round(rng.range(SC.cond[0], SC.cond[1]) * 100) / 100;
+    // sellers describe their goods generously; better reputation attracts more honest sellers
+    const honesty = 1 - SC.repHonesty * S.rep / 100;
+    v.fake = it.rarity !== 'C' && rng.chance((SC.fake + (['R', 'A', 'E'].includes(it.rarity) ? SC.fakeRare : 0)) * honesty);
+    v.hot = !v.fake && rng.chance((cust.arch === 'mystery' ? SC.hotMystery : SC.hot) * honesty);
+    v.showCond = Math.min(1, Math.round((v.cond + rng.range(SC.overstate[0], SC.overstate[1])) * 100) / 100);
+    if (v.hot) v.showCond = v.cond; // they want it gone, no need to embellish
+    const mkt = CS.World.marketMult(S, it.era);
+    const askF = rng.range(SC.ask[cust.arch][0], SC.ask[cust.arch][1]), floorF = rng.range(SC.floor[cust.arch][0], SC.floor[cust.arch][1]);
+    const believed = it.base * v.showCond * mkt;
+    v.ask = Math.max(2, Math.round(v.hot ? it.base * v.cond * mkt * rng.range(SC.hotAsk[0], SC.hotAsk[1]) : believed * askF));
+    v.minAccept = Math.max(1, Math.round(v.ask * floorF));
+    v.firstAsk = v.ask;
+    return v;
+  }
+  /* what the player can see of the seller's item right now */
+  Shop.sellerView = function (S, v) {
+    const it = CS.Items.get(v.itemId), mkt = CS.World.marketMult(S, it.era);
+    const condKnown = !!v.revealed.cond, fakeKnown = !!v.revealed.fake;
+    const cond = condKnown ? v.cond : v.showCond;
+    const real = !(fakeKnown && v.fake);
+    const val = Math.max(1, Math.round(real ? it.base * cond : it.base * C.sell.fakeVal * v.cond));
+    return { itemId: v.itemId, cond, condKnown, val, fair: Math.round(val * mkt), mkt, fakeKnown, isFake: fakeKnown && v.fake, hotKnown: !!v.revealed.hot, isHot: !!v.revealed.hot && v.hot,
+      layers: Game.shopCfg(S).inspect, nextLayer: Shop.INSPECT[v.insp] };
+  };
+  Shop.canInspect = (S, v) => !!v && v.kind === 'seller' && v.state === 'offer' && v.insp < Game.shopCfg(S).inspect && v.patience >= C.sell.inspectMinPatience;
+
+  function sellerLeave(S, v, mood) {
+    v.mood = mood || 'angry'; v.patience = 0;
+    finishVisit(S, 'angry');
+    return { ok: true, left: true };
+  }
+  function buyFrom(S, v, price) {
+    const D = S.day_;
+    price = U.safeInt(price);
+    if (price < 1) throw new Error('buy: bad price');
+    if (!Game.spend(S, price, 0)) return { ok: false, err: 'coin' };
+    const opts = { paid: price };
+    if (v.fake) opts.fake = { showCond: v.showCond, known: !!v.revealed.fake };
+    if (v.hot) opts.hot = true;
+    const isNew = !v.fake && !S.disc[v.itemId];
+    const inst = Game.addItem(S, v.itemId, v.cond, 'buy:' + v.id, opts);
+    D.bought++; D.spent += price;
+    S.stats.bought++; S.stats.buySpent += price;
+    if (v.fake) S.stats.fakesBought++;
+    if (v.hot) { S.stats.hotBought++; if (v.revealed.hot) CS.World.addRep(S, C.sell.knowingHotRep); }
+    v.boughtPrice = price; v.boughtUid = inst.uid; v.mood = 'happy';
+    D.log.push({ t: 'buy', itemId: v.itemId, price, cust: v.id });
+    finishVisit(S, 'bought');
+    const it = CS.Items.get(v.itemId);
+    CS.emit('purchase', { price, itemId: v.itemId, rarity: it.rarity, era: it.era, fake: !!v.fake, hot: !!v.hot, isNew, under: price < Math.round(it.base * v.cond * CS.World.marketMult(S, it.era)) });
+    return { ok: true, bought: true, price, uid: inst.uid };
+  }
+  Shop.sellerAccept = () => Game.act('sellerAccept', (S) => {
+    const v = S.day_ && S.day_.visit;
+    if (!v || v.kind !== 'seller' || v.state !== 'offer') return { ok: false, err: 'state' };
+    return buyFrom(S, v, v.ask);
+  });
+  Shop.sellerOffer = (price) => Game.act('sellerOffer', (S) => {
+    const v = S.day_ && S.day_.visit;
+    if (!v || v.kind !== 'seller' || v.state !== 'offer') return { ok: false, err: 'state' };
+    price = Math.round(+price);
+    if (!U.isNum(price) || price < 1) return { ok: false, err: 'price' };
+    if (price > S.coin) return { ok: false, err: 'coin' };
+    v.offers++;
+    if (price >= v.ask) return buyFrom(S, v, v.ask);
+    if (price >= v.minAccept) return buyFrom(S, v, price);
+    const SC = C.sell, insult = price < v.minAccept * SC.lowball;
+    v.patience -= insult ? 2 : 1;
+    v.lastOffer = price;
+    if (v.patience <= 0) return sellerLeave(S, v, 'angry');
+    const before = v.ask;
+    v.ask = Math.max(v.minAccept, Math.round(v.ask - (v.ask - v.minAccept) * SC.lowerFactor));
+    v.mood = insult ? 'angry' : v.ask === before ? 'doubt' : 'think';
+    return { ok: true, lowered: v.ask < before, firm: v.ask === v.minAccept, insult, ask: v.ask };
+  });
+  /* inspect: costs patience, reveals the next layer the shop can check (condition → authenticity → provenance) */
+  Shop.inspect = () => Game.act('inspect', (S) => {
+    const v = S.day_ && S.day_.visit;
+    if (!Shop.canInspect(S, v)) return { ok: false, err: 'inspect' };
+    const layer = Shop.INSPECT[v.insp];
+    v.insp++; v.patience--; S.stats.inspected++;
+    v.revealed[layer] = true;
+    let found = false;
+    if (layer === 'cond' && v.showCond > v.cond + 0.001) {
+      // caught exaggerating: the seller's expectations fall with the truth
+      found = true;
+      const f = v.cond / v.showCond;
+      v.ask = Math.max(1, Math.round(v.ask * f)); v.minAccept = Math.max(1, Math.round(v.minAccept * f));
+    }
+    if (layer === 'fake' && v.fake) {
+      found = true; S.stats.fakesSpotted++;
+      const it = CS.Items.get(v.itemId);
+      v.ask = Math.max(1, Math.round(it.base * C.sell.fakeVal * v.cond * 1.3)); v.minAccept = Math.max(1, Math.round(v.ask * 0.6));
+    }
+    if (layer === 'hot' && v.hot) found = true;
+    v.mood = found ? 'doubt' : 'neutral';
+    CS.emit('inspect', { layer, found });
+    return { ok: true, layer, found };
+  });
+  Shop.report = () => Game.act('report', (S) => {
+    const v = S.day_ && S.day_.visit;
+    if (!v || v.kind !== 'seller' || v.state !== 'offer' || !v.revealed.hot || !v.hot) return { ok: false, err: 'state' };
+    S.stats.hotReported++;
+    CS.World.addRep(S, C.sell.reportRep);
+    v.mood = 'angry';
+    finishVisit(S, 'reported');
     return { ok: true };
   });
+  /* morning: goods of doubtful origin may be traced back to the shop */
+  function confiscate(S) {
+    const rng = CS.rngFor(S.seed, 'confiscate', S.day);
+    const out = [];
+    S.inv.slice().sort((a, b) => (a.uid < b.uid ? -1 : 1)).forEach((x) => { if (x.hot && rng.chance(C.sell.confiscate)) out.push(x); });
+    if (!out.length) return [];
+    const ids = new Set(out.map((x) => x.uid));
+    S.inv = S.inv.filter((x) => !ids.has(x.uid));
+    S.stats.confiscated += out.length;
+    CS.World.addRep(S, C.sell.confiscateRep);
+    return out.map((x) => x.itemId);
+  }
 
   /* ---------------- services ---------------- */
   Shop.restoreQuote = function (S, uid) {
     const lv = Game.shopCfg(S);
     const inst = Game.inst(S, uid);
     if (!inst || !lv.restore.n) return null;
+    if (inst.fake && inst.known) return { blocked: 'fake' };
     const it = CS.Items.get(inst.itemId);
     if (inst.cond >= lv.restore.cap - 1e-6) return { blocked: 'cap', cap: lv.restore.cap };
     const newVal = Math.min(it.base, Math.round(it.base * lv.restore.cap));
@@ -287,15 +451,6 @@
     if (q.newCond >= 0.999) { const d = S.disc[inst.itemId]; if (d) d.perfect++; }
     CS.emit('restore', { uid });
     return { ok: true };
-  });
-
-  Shop.crystalPrice = (S) => C.crystalExchange.base + C.crystalExchange.step * (S.day_ ? S.day_.crystalsBought : 0);
-  Shop.buyCrystal = () => Game.act('buyCrystal', (S) => {
-    const p = Shop.crystalPrice(S);
-    if (!Game.spend(S, p, 0)) return { ok: false, err: 'coin' };
-    S.crystal++; S.day_.crystalsBought++; S.stats.crystalsBought++;
-    CS.emit('crystalBuy', {});
-    return { ok: true, price: p };
   });
 
   Shop.clearanceValue = (inst) => Math.max(1, Math.floor(inst.val * C.clearance.ratio));

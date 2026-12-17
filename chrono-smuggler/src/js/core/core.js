@@ -3,8 +3,8 @@
 (function (G) {
   'use strict';
   const CS = G.CS = G.CS || {};
-  CS.VERSION = '1.0.0';
-  CS.SCHEMA = 3;
+  CS.VERSION = '2.0.0';
+  CS.SCHEMA = 4;
 
   const U = CS.U = {};
   U.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

@@ -4,16 +4,16 @@
   const CS = G.CS;
   const nonRed = (d) => (d.zone && d.zone !== 'red' ? 1 : 0);
   CS.Goals = [
-    { id: 'sell_n', ev: 'sale', n: [2, 4], coin: 10, per: 5, t: ['Sell {n} items', '{n} eşya sat'] },
-    { id: 'earn', ev: 'sale', n: [60, 160], coin: 20, inc: (d) => d.price, t: ['Earn {n} coins from sales', 'Satışlardan {n} coin kazan'] },
+    { id: 'sell_n', ev: 'sale', n: [2, 3], coin: 10, per: 5, t: ['Sell {n} items', '{n} eşya sat'] },
+    { id: 'earn', ev: 'sale', n: [40, 100], coin: 15, inc: (d) => d.price, t: ['Earn {n} coins from sales', 'Satışlardan {n} coin kazan'] },
     { id: 'counter', ev: 'sale', n: [1, 2], coin: 15, per: 5, inc: (d) => (d.how === 'counter' ? 1 : 0), t: ['Close {n} deals with a counter-offer', '{n} anlaşmayı karşı teklifle kapat'] },
-    { id: 'alt', ev: 'sale', n: [1, 1], coin: 25, inc: (d) => (d.how === 'alt' ? 1 : 0), t: ['Sell an item you suggested instead', 'Önerdiğin alternatif bir eşyayı sat'] },
+    { id: 'flip', ev: 'sale', n: [1, 1], coin: 20, inc: (d) => (d.profit !== null && d.profit !== undefined && d.profit > 0 ? 1 : 0), t: ['Resell a bought item at a profit', 'Satın aldığın bir eşyayı kârla sat'] },
     { id: 'sell_unc', ev: 'sale', n: [1, 2], coin: 15, per: 8, inc: (d) => (d.rarity !== 'C' ? 1 : 0), t: ['Sell {n} Uncommon-or-better items', '{n} Uncommon veya daha iyi eşya sat'] },
     { id: 'sell_era', ev: 'sale', n: [1, 3], coin: 12, per: 6, era: true, inc: (d, g) => (d.era === g.era ? 1 : 0), t: ['Sell {n} items from {era}', '{era} döneminden {n} eşya sat'] },
     { id: 'fair', ev: 'sale', n: [1, 3], coin: 10, per: 6, inc: (d) => (d.price >= d.fair ? 1 : 0), t: ['Sell {n} items at or above market value', '{n} eşyayı piyasa değerinde veya üstünde sat'] },
     { id: 'serve', ev: 'serve', n: [3, 5], coin: 10, per: 4, t: ['Serve {n} customers', '{n} müşteriye hizmet ver'] },
-    { id: 'capture', ev: 'capture', n: [4, 7], coin: 10, per: 4, inc: nonRed, t: ['Grab {n} objects in a rift', 'Yarıkta {n} nesne yakala'] },
-    { id: 'green', ev: 'capture', n: [2, 5], coin: 10, per: 6, inc: (d) => (d.zone === 'green' ? 1 : 0), t: ['Make {n} perfect (green) grabs', '{n} kusursuz (yeşil) yakalama yap'] },
+    { id: 'capture', ev: 'capture', n: [2, 3], coin: 10, per: 4, inc: nonRed, t: ['Grab {n} objects in a rift', 'Yarıkta {n} nesne yakala'] },
+    { id: 'green', ev: 'capture', n: [1, 2], coin: 10, per: 6, inc: (d) => (d.zone === 'green' ? 1 : 0), t: ['Make {n} perfect (green) grabs', '{n} kusursuz (yeşil) yakalama yap'] },
     { id: 'rare', ev: 'capture', n: [1, 1], coin: 30, inc: (d) => (nonRed(d) && ['R', 'A', 'E'].includes(d.rarity) ? 1 : 0), t: ['Grab a Rare-or-better object', 'Rare veya daha iyi bir nesne yakala'] },
     { id: 'newdisc', ev: 'capture', n: [1, 2], coin: 15, per: 8, inc: (d) => (d.isNew ? 1 : 0), t: ['Discover {n} new items', '{n} yeni eşya keşfet'] },
     { id: 'rift', ev: 'riftOpen', n: [1, 1], coin: 10, t: ['Open a rift tonight', 'Bu gece bir yarık aç'] },
@@ -24,8 +24,8 @@
     { id: 'rep', ev: 'rep', n: [2, 4], coin: 12, per: 4, inc: (d) => Math.max(0, d.n), t: ['Gain {n} reputation', '{n} itibar kazan'] },
     { id: 'discover', ev: 'discover', n: [1, 2], coin: 12, per: 8, t: ['Add {n} new entries to the Chronopedia', 'Chronopedia\'ya {n} yeni kayıt ekle'] },
     { id: 'story', ev: 'story', n: [1, 1], coin: 25, t: ['Advance a special customer\'s story', 'Bir özel müşterinin hikâyesini ilerlet'] },
-    { id: 'crystal', ev: 'crystalBuy', n: [1, 1], coin: 10, t: ['Buy a crystal at the exchange', 'Borsadan bir kristal al'] },
-    { id: 'loot', ev: 'riftEnd', n: [60, 160], coin: 20, inc: (d) => d.value, t: ['Haul {n} coins of loot in one night', 'Bir gecede {n} coinlik ganimet topla'] },
+    { id: 'buy', ev: 'purchase', n: [1, 2], coin: 10, per: 5, t: ['Buy {n} items from sellers', 'Satıcılardan {n} eşya al'] },
+    { id: 'loot', ev: 'riftEnd', n: [25, 60], coin: 15, inc: (d) => d.value, t: ['Haul {n} coins of loot in one night', 'Bir gecede {n} coinlik ganimet topla'] },
     { id: 'perfect', ev: 'riftEnd', n: [1, 1], coin: 35, crystal: 1, inc: (d) => (d.perfect ? 1 : 0), t: ['Finish a rift with 3+ grabs, all green', '3+ yakalamalı, hepsi yeşil bir yarık bitir'] },
     { id: 'upgrade', ev: 'upgrade', n: [1, 1], coin: 20, req: (S) => S.shopLv < 6 || S.clawLv < 6, t: ['Buy an upgrade', 'Bir geliştirme satın al'] },
   ];
@@ -40,7 +40,7 @@
     ['earn_1k', 'eco', (S) => S.stats.coinEarned >= 1000, 30, 1, 'Thousandaire', 'Binlik', 'Earn 1,000 coins in total.', 'Toplam 1.000 coin kazan.'],
     ['earn_10k', 'eco', (S) => S.stats.coinEarned >= 10000, 150, 3, 'Ten Thousand Ticks', 'On Bin Tik', 'Earn 10,000 coins in total.', 'Toplam 10.000 coin kazan.'],
     ['best_100', 'eco', (S) => S.stats.bestSale >= 100, 40, 1, 'Big Ticket', 'Büyük Bilet', 'Make a single sale of 100+ coins.', 'Tek seferde 100+ coinlik satış yap.'],
-    ['crystal_10', 'eco', (S) => S.stats.crystalsBought >= 10, 30, 1, 'Crystal Broker', 'Kristal Simsarı', 'Buy 10 crystals at the exchange.', 'Borsadan 10 kristal al.'],
+    ['buy_25', 'eco', (S) => S.stats.bought >= 25, 30, 1, 'Picker', 'Toplayıcı', 'Buy 25 items from sellers.', 'Satıcılardan 25 eşya al.'],
     ['restore_10', 'eco', (S) => S.stats.restored >= 10, 40, 1, 'Good as New', 'Yepyeni Gibi', 'Restore 10 items.', '10 eşya restore et.'],
     // claw
     ['first_rift', 'claw', (S) => S.stats.rifts >= 1, 10, 0, 'Through the Rift', 'Yarıktan Geçiş', 'Open your first rift.', 'İlk yarığını aç.'],

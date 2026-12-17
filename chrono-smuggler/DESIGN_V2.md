@@ -1,7 +1,7 @@
 # Chrono Smuggler — V2 Tasarım Kararları
 
-Durum: 1.0.0 test edildi ve oyuncu geri bildirimi geldi. Bu belge V2 için alınan kararları, önerilen
-ama henüz onaylanmamış noktaları ve uygulama planını içerir. Kod henüz değiştirilmedi.
+Durum: **2.0.0 olarak uygulandı.** Bu belge V2 için alınan kararları ve planı içerir. Ne yapıldığı ve
+ne yapılmadığı bölüm 8'de, ayrıntılar `CHANGELOG.md` ve `QA_REPORT.md` içinde.
 
 ## 1. Neden V2?
 
@@ -44,7 +44,15 @@ ama henüz onaylanmamış noktaları ve uygulama planını içerir. Kod henüz d
   - **Coin ile kristal bozdurma kalkar.**
   - Satın alma: **"Reklamları kaldır"** (tek seferlik), **kristal paketleri**, **"Gold Pass"** (günde +2 kristal).
 
-## 3. ÖNERİLEN ama henüz onaylanmayan noktalar
+## 2b. İkinci tur kararlar (onaylandı)
+
+- **Kristal tavanı:** günlük ücretsiz kristal, bakiye 10 veya üstündeyse verilmez. Reklam ve satın alma kristali tavansız.
+- **Yarık tipleri:** bedelsiz zorluk seçimi. Stable = geniş yeşil, sıradan nesne. Unstable = dar yeşil, yüksek nadir/artefakt şansı, paradoks riski.
+- **Hedef yaş:** 13+. Kişiselleştirilmiş reklam onay penceresiyle. Tema dili yumuşak: "kaynağı şüpheli mal".
+- **Gold Pass:** 30 günlük, yenilenmeyen tek seferlik paket.
+- **Varsayılanlar (itiraz gelmedi):** gece başına çekme sınırı yok (yalnızca kristal sınırlar). Kristal bitince "reklam izle +1" teklifi, günü bitirmek serbest. "Reklamları kaldır" yalnızca geçiş reklamını kaldırır, ödüllü reklam isteğe bağlı kalır.
+
+## 3. (Tarihsel) İlk turda açık kalan noktalar
 
 Bunlar Opus oturumunda ilk işlerden biri olarak sorulup netleştirilmeli.
 
@@ -107,3 +115,28 @@ Gün 3–5 dakika olduğu için ilk brief'teki hedefler artık gerçekçi:
 - **Zorunlu geçiş reklamı** ve dengeli olmayan kristal kıtlığı, mağaza puanını düşürür. Geçiş reklamı yalnızca gün sonunda ve seyrek olmalı.
 - Gold Pass ve kristal paketleri, **"para verene avantaj"** algısı yaratabilir. Yarık yalnızca bonus kaynak olduğu için bu risk düşük, ama takip edilmeli.
 - Bu ortamda gerçek reklam SDK'sı, mağaza satın alması ve cihaz testi **yapılamaz**. Mobil paketleme ve reklam testi geliştiricinin kendi makinesinde veya cihazında gerekir.
+
+## 8. Uygulama durumu (2.0.0)
+
+| Adım | Durum |
+|---|---|
+| 1. Kararlar | Tamam (bölüm 2 ve 2b) |
+| 2. Yarık: sayaçsız, kristal başına çekme, günlük 2 kristal | Tamam, test edildi |
+| 3. Al-sat: satıcılar, pazarlık, gizli değer, inceleme, şüpheli mal | Tamam, test edildi |
+| 4. Ekonomi ayarı | Tamam (bot ile). Reklamsız: ilk yükseltme 3. gün, Roma 9, Gelecek 81. Günde 3 reklamla Gelecek 70 |
+| 5. Monetizasyon katmanı (mantık + web yer tutucuları + AdMob / mağaza adaptörleri) | Mantık ve web tarafı test edildi. **Cihazda denenmedi** |
+| 6. Mobil paketleme (Capacitor, gerçek reklam birimleri, mağaza ürünleri, sunucuda makbuz doğrulama, iOS ATT) | **Yapılmadı**: yerel derleme ortamı ve geliştirici hesapları gerekiyor |
+| 7. QA ve belgeler | Tamam |
+
+### Uygulamada netleşen ayrıntılar
+- Satıcılar durumu %5–30 abartır. Sahte oranı nadir olmayan eşyada ~%10, Nadir ve üstünde ~%22. Şüpheli mal ~%9 (gizemli müşteride %25). İtibar yükseldikçe dürüst satıcı artar.
+- İnceleme 3 katman: kondisyon → orijinallik → menşe. Dükkân seviyesi 1'de 1, 2'de 2, 3+ seviyede 3 katman.
+- Şüpheli malı bildirmek +1 itibar, bilerek almak −1. Raftaki şüpheli mala sabah el konabilir (−2 itibar).
+- Sahte eşya rafta gerçek görünür, bir alıcı fark edince ortaya çıkar. Restore edilemez, siparişe verilemez.
+- Gold Pass kristali 10 tavanını aşabilir. Reklam ve satın alma kristali de tavansız.
+- Yarıkta nişan almak ücretsiz iptal edilebilir (Esc, sağ tık, İptal). Kristal yalnızca GRAB'de düşer.
+
+### Açık konular
+- **Rakip çok güçlü:** botta Basil haftalık yarışmaların neredeyse hepsini kazanıyor (reklamsız 0/17, günde 3 reklamla 3/17). V2'de oyuncu geliri düştüğü için rakibin satış hedefi yeniden ayarlanmalı.
+- **Telefon yerleşimi:** 1920×1080 sahne küçültülüyor, telefonda düğmeler 44 px kılavuzunun altında. Mağaza yayını öncesi düzeltilmeli.
+- **Toplam 20–30 saat** hedefi gerçek oyuncu verisi olmadan ölçülemiyor.

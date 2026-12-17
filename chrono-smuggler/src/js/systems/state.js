@@ -11,6 +11,11 @@
     saveError: null,
   };
 
+  Game.freshStats = () => ({ sold: 0, revenue: 0, rifts: 0, normalRifts: 0, emergency: 0, captures: 0, green: 0, yellow: 0, red: 0, bestSale: 0, counterSales: 0, altSales: 0,
+        ordersDone: 0, storyStages: 0, storiesDone: 0, paradoxes: 0, restored: 0, crystalsBought: 0, crystalsSpent: 0, coinEarned: 0, coinSpent: 0, angry: 0,
+        served: 0, rejected: 0, clearance: 0, unstable: 0, perfectRifts: 0, artifacts: 0, eggs: 0, greenStreak: 0, bestGreenStreak: 0, rivalWins: 0, daysPlayed: 0, lootValue: 0, fairSales: 0,
+        bought: 0, buySpent: 0, inspected: 0, fakesBought: 0, fakesSpotted: 0, hotBought: 0, hotReported: 0, confiscated: 0, flipProfit: 0, bestFlip: 0, adCrystals: 0, freeCrystals: 0, pulls: 0 });
+
   Game.newState = function (seed) {
     seed = (seed >>> 0) || (Math.floor(Math.random() * 0xffffffff) >>> 0) || 1;
     const S = {
@@ -20,9 +25,7 @@
       shopLv: 1, clawLv: 1, research: { ww: true },
       uidSeq: 1, inv: [], disc: {},
       day_: null,
-      stats: { sold: 0, revenue: 0, rifts: 0, normalRifts: 0, emergency: 0, captures: 0, green: 0, yellow: 0, red: 0, bestSale: 0, counterSales: 0, altSales: 0,
-        ordersDone: 0, storyStages: 0, storiesDone: 0, paradoxes: 0, restored: 0, crystalsBought: 0, crystalsSpent: 0, coinEarned: 0, coinSpent: 0, angry: 0,
-        served: 0, rejected: 0, clearance: 0, unstable: 0, perfectRifts: 0, artifacts: 0, eggs: 0, greenStreak: 0, bestGreenStreak: 0, rivalWins: 0, daysPlayed: 0, lootValue: 0, fairSales: 0 },
+      stats: Game.freshStats(),
       custMem: {},
       orders: { active: [], seq: 1, done: [] },
       stories: {},
@@ -40,15 +43,28 @@
     return S;
   };
 
-  Game.addItem = function (S, itemId, cond, src) {
+  /* opts (V2): paid (purchase price), fake {showCond, known}, hot */
+  Game.addItem = function (S, itemId, cond, src, opts) {
     const it = CS.Items.get(itemId);
     if (!it) throw new Error('unknown item ' + itemId);
     cond = U.clamp(cond, 0.05, 1);
     const inst = { uid: 'u' + (S.uidSeq++), itemId, cond: Math.round(cond * 100) / 100, val: Math.max(1, Math.round(it.base * cond)), day: S.day, src: src || '' };
+    opts = opts || {};
+    if (opts.paid !== undefined) inst.paid = opts.paid;
+    if (opts.hot) inst.hot = true;
+    if (opts.fake) {
+      // a replica: worth little; until someone notices, it looks like the real thing
+      inst.fake = true; inst.known = !!opts.fake.known;
+      inst.showCond = Math.round(U.clamp(opts.fake.showCond, 0.05, 1) * 100) / 100;
+      inst.showVal = Math.max(1, Math.round(it.base * inst.showCond));
+      inst.val = Math.max(1, Math.round(it.base * C.sell.fakeVal * cond));
+    }
     S.inv.push(inst);
-    Game.discover(S, itemId, cond >= 0.999);
+    if (!inst.fake) Game.discover(S, itemId, cond >= 0.999);
     return inst;
   };
+  /* what the player believes about an item (replicas look genuine until revealed) */
+  Game.view = (inst) => (inst.fake && !inst.known ? { cond: inst.showCond, val: inst.showVal, fake: false } : { cond: inst.cond, val: inst.val, fake: !!inst.fake });
   Game.discover = function (S, itemId, perfect) {
     let d = S.disc[itemId];
     const isNew = !d;
@@ -67,8 +83,8 @@
   Game.eraDiscovered = (S, era) => Object.keys(S.disc).filter((id) => CS.Items.get(id) && CS.Items.get(id).era === era).length;
   Game.riftTypeUnlocked = (S, type) => {
     if (type === 'stable') return true;
-    if (type === 'standard') return S.stats.normalRifts >= 1 || S.stats.rifts >= 1;
-    if (type === 'unstable') return S.clawLv >= C.unstableUnlock.claw && S.stats.normalRifts >= C.unstableUnlock.normalRifts;
+    if (type === 'standard') return S.stats.rifts >= 1;
+    if (type === 'unstable') return S.clawLv >= C.unstableUnlock.claw && S.stats.rifts >= C.unstableUnlock.normalRifts;
     return false;
   };
   Game.repTitle = (rep) => { let t = 0; C.repTitles.forEach((v, i) => { if (rep >= v) t = i; }); return t; };
@@ -94,6 +110,16 @@
     if (!S.schemaVersion) S.schemaVersion = 1;
     if (S.schemaVersion < 2) { S.week = S.week || { start: 1, revenue: 0, orders: 0, n: 1, claimed: {} }; S.schemaVersion = 2; }
     if (S.schemaVersion < 3) { S.flags = Object.assign({ tut: {}, endgame: false }, S.flags); S.schemaVersion = 3; }
+    if (S.schemaVersion < 4) {
+      // V2: crystal-per-pull rifts, sellers, hidden value. Timed rifts in flight are closed with what was grabbed.
+      const fresh = Game.freshStats();
+      S.stats = Object.assign(fresh, S.stats);
+      if (S.rift) Object.assign(S.rift, { pulls: 0, spent: 0, refunds: 0, slips: 0, bonusLoot: 0, police: 0 }, { pending: null });
+      if (S.rift && C.rifts[S.rift.type] === undefined) S.rift.type = 'stable';
+      if (S.rift) { S.rift.plan.event = null; S.rift.plan.greenAdd = S.rift.plan.greenAdd || 0; }
+      if (S.day_) { S.day_.adCrystals = S.day_.adCrystals || 0; }
+      S.schemaVersion = 4;
+    }
     // sanity: never negative / NaN
     S.coin = U.safeInt(S.coin); S.crystal = U.safeInt(S.crystal); S.rep = U.clamp(U.safeInt(S.rep), 0, 100);
     S.inv = S.inv.filter((x) => x && CS.Items.get(x.itemId));

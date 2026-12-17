@@ -41,6 +41,7 @@
   UI.custName = (id) => t('cust.' + id);
   UI.condPct = (c) => Math.round(c * 100);
   UI.mark = () => { UI.dirty = true; };
+  UI.adBtn = (S, cls) => { const n = CS.Monet.adLeft(S); return n > 0 ? UI.btn('watchAd', UI.icon('crystal') + esc(t('ad.watch', { n })), cls || 'ok', null, CS.Ads.busy) : `<span class="note">${esc(t('ad.none'))}</span>`; };
   CS.on('state', () => { UI.dirty = true; });
 
   /* ---------------- stage scaling ---------------- */
@@ -104,7 +105,8 @@
       ${UI.btn('news', UI.icon('news'), 'ib', null)}
       ${UI.btn('ledger', UI.icon('scroll') + (claimable ? '<i class="badge"></i>' : ''), 'ib', null)}
       ${UI.btn('chrono', UI.icon('book'), 'ib', null)}
-      ${UI.btn('inv', UI.icon('bag'), 'ib', null)}`}
+      ${UI.btn('inv', UI.icon('bag'), 'ib', null)}
+      ${UI.btn('store', UI.icon('crystal') + '<i class="plus">+</i>', 'ib store', null)}`}
       ${UI.btn('pause', UI.icon(S.phase === 'rift' ? 'pause' : 'gear'), 'ib', null)}
     </div>`;
   }
@@ -120,6 +122,7 @@
       const lines = CS.i18n.tables[CS.i18n.lang][k + '.intro'] || CS.i18n.tables.en[k + '.intro'] || [];
       return ss.met && !v.canDeliver ? CS.t(k + '.wait') : lines.join(' ');
     }
+    if (v.kind === 'seller') return sellerSpeech(S, v);
     const it = v.uid && Game.inst(S, v.uid) ? CS.Items.get(Game.inst(S, v.uid).itemId) : null;
     const name = it ? t(it.nameKey) : '';
     if (v.state === 'done') {
@@ -136,8 +139,29 @@
       if (L.neg === 'altYes') return CS.tl('dlg.altYes', v.line + v.alts.length, p);
       if (L.neg === 'altNo') return CS.tl('dlg.altNo', v.line + v.alts.length);
     }
+    if (v.fakeReveal) return CS.tl('dlg.fakeReveal', v.line, p);
     const greet = v.returning ? CS.tl('dlg.returning', v.line) : CS.tl('dlg.' + v.arch + '.greet', v.line);
     return greet + ' ' + CS.tl('dlg.' + v.arch + '.offer', v.line >> 2, p);
+  }
+  function sellerSpeech(S, v) {
+    const L = UI.local;
+    const p = { item: t(CS.Items.get(v.itemId).nameKey), price: v.ask };
+    if (v.state === 'done') {
+      if (v.result === 'bought') return CS.tl('sdlg.deal', v.line);
+      if (v.result === 'reported') return CS.tl('sdlg.reported', v.line);
+      if (v.result === 'angry') return CS.tl('sdlg.leave', v.line);
+      if (v.result === 'closed') return CS.tl('dlg.closed', v.line);
+      return CS.tl('sdlg.pass', v.line);
+    }
+    if (L.negFor === v.id + ':' + S.day_.qi && L.neg) {
+      const k = v.line + v.offers + v.insp;
+      if (L.neg === 'lower') return CS.tl(v.ask <= v.minAccept ? 'sdlg.firm' : 'sdlg.lower', k, p);
+      if (L.neg === 'insult') return CS.tl('sdlg.insult', k, p) + ' ' + CS.tl(v.ask <= v.minAccept ? 'sdlg.firm' : 'sdlg.lower', k, p);
+      if (L.neg === 'found') return CS.tl('sdlg.nervous', k) + ' ' + CS.tl('sdlg.lower', k, p);
+      if (L.neg === 'clear') return CS.tl('sdlg.inspect', k) + (v.patience <= 2 ? ' ' + CS.tl('sdlg.annoyed', k) : '');
+    }
+    const greet = v.returning ? CS.tl('dlg.returning', v.line) : CS.tl('sdlg.greet', v.line);
+    return greet + ' ' + CS.tl('sdlg.pitch', v.line >> 2, p);
   }
   const Shop = () => CS.Shop;
   UI.speechFor = speechFor;
@@ -160,19 +184,37 @@
   }
 
   function itemCard(S, inst) {
-    const it = CS.Items.get(inst.itemId);
-    const mk = CS.World.marketMult(S, it.era), fair = CS.Shop.fairPrice(S, inst);
+    const it = CS.Items.get(inst.itemId), vw = Game.view(inst);
+    const mk = CS.World.marketMult(S, it.era), fair = Math.round(vw.val * mk);
     const md = Math.round((mk - 1) * 100);
+    const tags = (vw.fake ? `<span class="tag bad">${esc(t('sell.replica'))}</span>` : '') + (inst.hot ? `<span class="tag warn">${esc(t('sell.hotTag'))}</span>` : '')
+      + (inst.paid !== undefined ? `<span class="tag">${esc(t('inv.paid', { p: inst.paid }))}</span>` : '');
     return `<div class="icard">
       <div class="icard-img r${it.rarity}">${UI.item(it.id, 64, 'big')}</div>
       <div class="icard-t"><b>${esc(t(it.nameKey))}</b>
-      <div>${UI.rarTag(it.rarity)} <span class="era">${esc(t('era.' + it.era))}</span></div>
-      <div class="kv"><span>${esc(t('day.cond'))}</span><b>${UI.condPct(inst.cond)}%</b><i class="cbar"><i style="width:${UI.condPct(inst.cond)}%"></i></i></div>
-      <div class="kv"><span>${esc(t('day.catalog'))}</span><b>${UI.money(inst.val)}</b></div>
+      <div>${UI.rarTag(it.rarity)} <span class="era">${esc(t('era.' + it.era))}</span> ${tags}</div>
+      <div class="kv"><span>${esc(t('day.cond'))}</span><b>${UI.condPct(vw.cond)}%</b><i class="cbar"><i style="width:${UI.condPct(vw.cond)}%"></i></i></div>
+      <div class="kv"><span>${esc(t('day.catalog'))}</span><b>${UI.money(vw.val)}</b></div>
       <div class="kv"><span>${esc(t('day.market'))}</span><b>${UI.money(fair)} <em class="${md > 0 ? 'up' : md < 0 ? 'down' : ''}">${md > 0 ? '+' : ''}${md}%</em></b></div>
       </div></div>`;
   }
   UI.itemCard = itemCard;
+  function sellerCard(S, v, sv) {
+    const it = CS.Items.get(v.itemId);
+    const md = Math.round((sv.mkt - 1) * 100);
+    const badge = (ok, txt, cls) => `<em class="vb ${cls || (ok ? 'ok' : '')}">${esc(txt)}</em>`;
+    const auth = sv.fakeKnown ? (sv.isFake ? badge(false, t('sell.replica'), 'bad') : badge(true, t('sell.genuine'))) : badge(false, t('sell.unknown'), 'q');
+    const prov = sv.hotKnown ? (sv.isHot ? badge(false, t('sell.hotTag'), 'warn') : badge(true, t('sell.clean'))) : badge(false, t('sell.unknown'), 'q');
+    return `<div class="icard seller">
+      <div class="icard-img r${it.rarity}">${UI.item(it.id, 64, 'big')}</div>
+      <div class="icard-t"><b>${esc(t(it.nameKey))}</b>
+      <div>${UI.rarTag(it.rarity)} <span class="era">${esc(t('era.' + it.era))}</span></div>
+      <div class="kv"><span>${esc(t('day.cond'))}</span><b>${UI.condPct(sv.cond)}% ${badge(sv.condKnown, sv.condKnown ? t('sell.verified') : t('sell.claimed'), sv.condKnown ? 'ok' : 'q')}</b><i class="cbar"><i style="width:${UI.condPct(sv.cond)}%"></i></i></div>
+      <div class="kv"><span>${esc(t('sell.authenticity'))}</span><b>${auth}</b></div>
+      <div class="kv"><span>${esc(t('sell.provenance'))}</span><b>${prov}</b></div>
+      <div class="kv"><span>${esc(t('sell.est'))}</span><b>${UI.money(sv.fair)}${md ? ` <em class="${md > 0 ? 'up' : 'down'}">${md > 0 ? '+' : ''}${md}%</em>` : ''}</b></div>
+      </div></div>`;
+  }
 
   /* ---------------- day panel ---------------- */
   function dayPanel(S) {
@@ -182,15 +224,15 @@
       if (left > 0) UI.tut(S.stats.served === 0 ? 'next_cust' : null); else UI.tut('close');
       return `<div class="bar">
         <div class="queue">${UI.icon('door')}<span>${esc(left > 0 ? t('day.waiting', { n: left }) : t('day.noneLeft'))}</span>
-          ${D.queue.slice(D.qi).map((q) => `<i class="qdot ${q.kind}"></i>`).join('')}</div>
+          ${D.queue.slice(D.qi).map((q) => `<i class="qdot ${q.kind} ${q.role || ''}"></i>`).join('')}</div>
         <div class="grow"></div>
         ${UI.btn('services', UI.icon('wrench') + esc(t('svc.title')), 'sec')}
         ${UI.btn('inv', UI.icon('bag') + esc(t('inv.title')), 'sec')}
         ${left > 0 ? UI.btn('closeShop', esc(t('day.closeEarly')), 'warn') + UI.btn('arrive', UI.icon('door') + esc(t('day.next')), 'pri big') : UI.btn('closeShop', UI.icon('moon') + esc(t('day.close')), 'pri big')}
       </div>`;
     }
-    const nameCls = v.kind === 'special' ? 'special' : v.kind === 'basil' ? 'rival' : '';
-    const arch = v.kind === 'normal' ? t('arch.' + v.arch) : v.kind === 'special' ? t('arch.special') : t('arch.rival');
+    const nameCls = v.kind === 'special' ? 'special' : v.kind === 'basil' ? 'rival' : v.kind === 'seller' ? 'seller' : '';
+    const arch = v.kind === 'normal' || v.kind === 'seller' ? t('arch.' + v.arch) + ' · ' + t(v.kind === 'seller' ? 'day.sellerTag' : 'day.buyerTag') : v.kind === 'special' ? t('arch.special') : t('arch.rival');
     const speech = speechFor(S, v);
     const head = `<div class="speaker ${nameCls}"><b>${esc(UI.custName(v.id))}</b><small>${esc(arch)}${v.returning ? ' · ' + esc(t('day.returning')) : ''}${v.kind === 'special' ? ' · ' + esc(t('day.story.stage', { n: Math.min(3, v.stage + 1) })) : ''}</small></div>`;
     let mid = '', right = '';
@@ -217,6 +259,34 @@
           ${UI.btn('suggest', UI.icon('arrow') + esc(t('day.suggest')), 'sec', null, CS.Shop.altCandidates(S).length === 0)}
           ${UI.btn('reject', UI.icon('cross') + esc(t('day.reject')), 'bad')}
         </div></div>`;
+    } else if (v.kind === 'seller' && v.state === 'offer') {
+      UI.tut('seller');
+      const sv = CS.Shop.sellerView(S, v);
+      mid = sellerCard(S, v, sv);
+      const key = 's:' + v.id + ':' + D.qi + ':' + v.offers + ':' + v.insp;
+      if (L.cpKey !== key) { L.cpKey = key; L.cp = Math.max(1, Math.min(v.ask - 1, Math.round(v.ask * 0.6))); }
+      const hint = v.ask <= v.minAccept ? 'firm' : v.offers || v.insp ? 'room' : 'start';
+      const layer = sv.nextLayer, can = CS.Shop.canInspect(S, v);
+      const insLbl = !layer ? t('sell.inspectDone') : v.insp >= sv.layers ? t('sell.inspectLocked', { n: v.insp + 1 }) : v.patience < C.sell.inspectMinPatience ? t('sell.noPatience') : null;
+      const pct = (m) => UI.btn('cpa', Math.round(m * 100) + '%', 'mini q', { m });
+      right = `<div class="neg">
+        <div class="offer">${esc(t('sell.ask'))}<b>${UI.money(v.ask)}</b><small class="wallet">${esc(t('sell.wallet', { c: S.coin }))}</small></div>
+        <div class="pat">${esc(t('day.patience'))} ${Array.from({ length: v.patienceMax }, (_, i) => `<i class="pip ${i < v.patience ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="hint h-${hint === 'firm' ? 'final' : hint === 'room' ? 'open' : 'keen'}">${esc(t('sell.hint.' + hint))}</div>
+        <div class="cp"><span>${esc(t('sell.yourOffer'))}</span>
+          ${UI.btn('cp', '−5', 'mini', { d: -5 })}${UI.btn('cp', '−1', 'mini', { d: -1 })}
+          <input id="cpIn" type="number" min="1" max="99999" value="${L.cp}" inputmode="numeric">
+          ${UI.btn('cp', '+1', 'mini', { d: 1 })}${UI.btn('cp', '+5', 'mini', { d: 5 })}
+          ${pct(0.5)}${pct(0.7)}${pct(0.9)}
+        </div>
+        <div class="acts">
+          ${UI.btn('sAccept', UI.icon('check') + esc(t('sell.accept', { p: v.ask })), 'ok', null, S.coin < v.ask)}
+          ${UI.btn('sOffer', UI.icon('coin') + esc(t('sell.offer')), 'pri')}
+          ${!layer ? '' : UI.btn('inspect', UI.icon('search') + (insLbl ? esc(insLbl) : `<span class="two">${esc(t('sell.inspect.' + layer))}<small>${esc(t('sell.inspectCost'))}</small></span>`), 'sec', null, !can)}
+          ${sv.isHot ? UI.btn('report', UI.icon('scroll') + esc(t('sell.report')), 'warn') : ''}
+          ${UI.btn('reject', UI.icon('cross') + esc(t('sell.pass')), 'bad')}
+        </div>
+        ${sv.isHot ? `<p class="note warn">${esc(t('sell.hotWarn'))}</p>` : ''}</div>`;
     } else if (v.kind === 'normal' && v.state === 'browse') {
       right = `<div class="neg end">${UI.btn('reject', esc(t('day.done')), 'pri big')}</div>`;
     } else if (v.kind === 'special' && v.state === 'talk') {
@@ -233,14 +303,18 @@
     } else {
       // visit resolved
       let res = '';
-      if (v.result === 'sold') res = `<div class="result ok">${UI.icon('coin')}${esc(t('day.sold', { p: v.soldPrice }))}</div>`;
+      if (v.result === 'sold') res = `<div class="result ok">${UI.icon('coin')}${esc(t('day.sold', { p: v.soldPrice }))}${v.profit !== undefined ? ` <small class="${v.profit >= 0 ? 'up' : 'down'}">${esc(t(v.profit >= 0 ? 'day.profit' : 'day.loss', { p: Math.abs(v.profit) }))}</small>` : ''}</div>`;
+      else if (v.result === 'bought') res = `<div class="result ok">${UI.item(v.itemId, 32)}${esc(t('sell.bought', { p: v.boughtPrice }))}</div>`;
+      else if (v.result === 'passed') res = `<div class="result">${esc(t('sell.passed'))}</div>`;
+      else if (v.result === 'reported') res = `<div class="result ok">${esc(t('sell.reported'))}</div>`;
+      else if (v.kind === 'seller' && v.result === 'angry') res = `<div class="result bad">${esc(t('sell.left'))}</div>`;
       else if (v.result === 'angry') res = `<div class="result bad">${esc(t('day.leftAngry'))}</div>`;
       else if (v.result === 'story') res = `<div class="result ok">${UI.icon('trophy')}${esc(t('day.story.done'))} +${v.reward.coin}${v.reward.crystal ? ' · +' + v.reward.crystal + ' ' + esc(t('ui.crystal')) : ''}</div>`;
       else if (v.kind === 'normal') res = `<div class="result">${esc(t('day.left'))}</div>`;
       mid = res;
       right = `<div class="neg end">${UI.btn('dismiss', esc(t('day.done')) + UI.icon('arrow'), 'pri big')}</div>`;
     }
-    return `<div class="dlg">
+    return `<div class="dlg ${v.kind === 'seller' && v.state === 'offer' ? 'sell' : ''}">
       <div class="say">${head}<p class="bubble" data-k="${esc(speech.length)}">${esc(speech)}</p></div>
       <div class="mid">${mid}</div>
       <div class="right">${right}</div>
@@ -272,34 +346,35 @@
         <i class="swatch" style="background:${Art.Scenes.ERA_TINT[e]}"></i><b>${esc(t('era.' + e))}</b>
         <small>${open ? esc(t('night.discovered', { n: Game.eraDiscovered(S, e) })) : UI.icon('lock') + esc(t('night.eraLocked'))}</small></button>`;
     }).join('');
+    const greenTxt = (g) => (g > 0 ? '+' : '') + g;
     const tps = types.map((ty) => {
-      const un = Game.riftTypeUnlocked(S, ty), cfg = C.rifts[ty], cost = CS.Rift.cost(S, L.era, ty);
-      const lockTxt = ty === 'standard' ? t('night.lockedType.standard') : t('night.lockedType.unstable', { n: S.stats.normalRifts });
+      const un = Game.riftTypeUnlocked(S, ty), cfg = C.rifts[ty];
+      const lockTxt = ty === 'standard' ? t('night.lockedType.standard') : t('night.lockedType.unstable', { n: S.stats.rifts });
       return `<button class="type-card t-${ty} ${L.rtype === ty ? 'on' : ''} ${un ? '' : 'locked'}" data-a="pickType" data-t="${ty}" ${un ? '' : 'disabled'}>
-        <b>${esc(t('type.' + ty))}</b><span class="cost">${UI.cry(cost)}</span>
+        <b>${esc(t('type.' + ty))}</b>
         <small>${esc(un ? t('type.' + ty + '.d') : lockTxt)}</small>
-        <div class="tstats"><span>${UI.icon('clock')}${esc(t('night.time', { s: cfg.time + Game.clawCfg(S).time }))}</span><span>${esc(t('night.targets', { a: cfg.count[0], b: cfg.count[1] }))}</span>
+        <div class="tstats"><span>${esc(t('night.targets', { a: cfg.count[0], b: cfg.count[1] }))}</span><span>${esc(t('night.green', { g: greenTxt(cfg.greenAdd + Game.clawCfg(S).green) }))}</span>
         <span>${esc(t('night.artChance', { p: Math.round(cfg.art * 100) }))}</span><span>${esc(t('night.paradox', { p: Math.round(cfg.paradox * 100) }))}</span></div></button>`;
     }).join('');
     const plan = CS.Rift.plan(S, L.era, L.rtype);
     const mods = plan.mods.length ? plan.mods.map((id) => { const m = CS.Mods.find((x) => x.id === id); return `<div class="mod k-${m.kind}"><b>${esc(t('mod.' + id))}</b><em>${esc(t('mod.kind.' + m.kind))}</em><small>${esc(t('mod.' + id + '.d'))}</small></div>`; }).join('') : `<div class="mod calm">${esc(t('night.noMods'))}</div>`;
-    const cost = CS.Rift.cost(S, L.era, L.rtype), can = S.crystal >= cost;
-    const emerg = CS.Rift.emergencyAvailable(S);
+    const can = S.crystal >= C.pullCost;
     return `<h4>${esc(t('night.chooseEra'))}</h4><div class="eras">${eras}</div>
       <p class="erafx">${esc(t('era.' + L.era + '.fx'))}</p>
       <h4>${esc(t('night.chooseType'))}</h4><div class="types">${tps}</div>
-      <h4>${esc(t('night.forecast'))} · ${esc(t('night.time', { s: plan.time }))} · ${esc(t('night.speed', { m: (plan.gauge * plan.fx.sweepMul).toFixed(2) }))}</h4><div class="mods">${mods}</div>
+      <h4>${esc(t('night.forecastV2', { m: (plan.gauge * plan.fx.sweepMul).toFixed(2) }))}</h4><div class="mods">${mods}</div>
+      <p class="note">${UI.icon('crystal')}${esc(t('night.pullInfo', { n: S.crystal }))}</p>
       <div class="go">${UI.btn('skipNight', esc(t('night.skip')), 'sec')}
-        ${emerg ? UI.btn('emergency', esc(t('night.emergency')), 'warn', null) : ''}
-        ${UI.btn('openRift', UI.icon('claw') + esc(t('night.open', { c: t(cost === 1 ? 'ui.crystal1' : 'ui.crystals', { n: cost }) })), 'pri big', null, !can)}</div>
-      ${emerg ? `<p class="note">${esc(t('night.emergencyDesc'))}</p>` : !can ? `<p class="note bad">${esc(t('ui.notEnoughCrystal'))} ${esc(t('svc.crystalDesc'))} ${UI.btn('buyCrystal', esc(t('svc.crystalBuy', { p: CS.Shop.crystalPrice(S) })), 'mini')}</p>` : ''}`;
+        ${!can ? UI.adBtn(S) : ''}
+        ${UI.btn('openRift', UI.icon('claw') + esc(t('night.open')), 'pri big', null, !can)}</div>
+      ${!can ? `<p class="note bad">${esc(t('night.noCrystal', { c: C.crystals.cap }))}</p>` : ''}`;
   }
   function upTab(S) {
     const card = (kind) => {
       const lv = kind === 'shop' ? S.shopLv : S.clawLv;
       const tbl = kind === 'shop' ? C.shopLevels : C.clawLevels;
-      const fx = (L) => kind === 'shop' ? t(L.restore.n ? 'up.shop.fx' : 'up.shop.fx0', { a: L.cust[0], b: L.cust[1], t: L.tol, r: Math.round(L.restore.cap * 100), n: L.restore.n, o: L.orders })
-        : t('up.claw.fx', { s: L.time, g: L.green, m: Math.round(L.motor * 100) });
+      const fx = (L) => kind === 'shop' ? t(L.restore.n ? 'up.shop.fx' : 'up.shop.fx0', { a: L.cust[0], b: L.cust[1], t: L.tol, r: Math.round(L.restore.cap * 100), n: L.restore.n, o: L.orders, i: L.inspect })
+        : t('up.claw.fx', { g: L.green, s: L.slip.toFixed(2), e: Math.round(L.extra * 100) });
       const cur = tbl[lv - 1], nx = tbl[lv];
       return `<div class="up-card"><div class="up-h">${UI.icon(kind === 'shop' ? 'shop' : 'claw')}<b>${esc(t('up.' + kind))}</b><span>${esc(t('ui.lv', { n: lv }))} · ${esc(t((kind === 'shop' ? 'shopLv.' : 'clawLv.') + lv))}</span></div>
         <div class="lvbar">${tbl.map((x, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>
@@ -312,7 +387,7 @@
   function researchTab(S) {
     const rows = CS.ERAS.map((e) => {
       const r = CS.Shop.researchStatus(S, e), ec = Game.eraCfg(e);
-      if (r.done) return `<div class="res done"><i class="swatch" style="background:${Art.Scenes.ERA_TINT[e]}"></i><b>${esc(t('era.' + e))}</b><span class="ok">${UI.icon('check')}${esc(t('res.done'))}</span><small>${esc(t('res.costRift', { a: ec.cr[0], b: ec.cr[1] }))}</small></div>`;
+      if (r.done) return `<div class="res done"><i class="swatch" style="background:${Art.Scenes.ERA_TINT[e]}"></i><b>${esc(t('era.' + e))}</b><span class="ok">${UI.icon('check')}${esc(t('res.done'))}</span></div>`;
       const chk = (ok, txt) => `<li class="${ok ? 'ok' : ''}">${UI.icon(ok ? 'check' : 'lock')}${esc(txt)}</li>`;
       return `<div class="res"><i class="swatch" style="background:${Art.Scenes.ERA_TINT[e]}"></i><b>${esc(t('era.' + e))}</b>
         <ul>${chk(r.prevOk, t('res.prev'))}${chk(r.shopOk, t('res.shop', { n: ec.shop }))}${chk(r.clawOk, t('res.claw', { n: ec.claw }))}
@@ -326,10 +401,16 @@
   function riftPanel(S) {
     const R = S.rift;
     UI.tut('rift');
+    const left = CS.Rift.activeTargets(R).length;
+    const out = !R.pending && (left === 0 || !CS.Rift.canPull(S));
     return `<div class="rift-top"><div class="rift-era"><i class="swatch" style="background:${Art.Scenes.ERA_TINT[R.era]}"></i><b>${esc(t('era.' + R.era))}</b><small>${esc(t('type.' + R.type))}${R.plan.mods.length ? ' · ' + R.plan.mods.map((m) => esc(t('mod.' + m))).join(', ') : ''}</small></div>
-      <div class="timebar"><i id="rt-bar"></i><span id="rt-txt"></span></div>
-      <div class="rift-loot">${UI.icon('bag')}<b id="rt-loot">${R.loot.length}</b><span>${UI.icon('coin')}<b id="rt-val">${U.sum(R.loot, (l) => l.val)}</b></span>${R.crystals ? `<span>${UI.icon('crystal')}<b>${R.crystals}</b></span>` : ''}</div></div>
+      <div class="rift-cr ${S.crystal ? '' : 'empty'}">${UI.icon('crystal')}<b id="rt-cr">${S.crystal}</b></div>
+      <div class="rift-loot">${UI.icon('bag')}<b id="rt-loot">${R.loot.length}</b><span>${UI.icon('coin')}<b id="rt-val">${U.sum(R.loot, (l) => l.val)}</b></span>${R.crystals ? `<span>${UI.icon('crystal')}<b>+${R.crystals}</b></span>` : ''}</div>
+      ${UI.btn('leaveRift', esc(t('rift.leave')), 'warn mini')}</div>
       <div class="rift-hint" id="rt-hint"></div>
+      ${out ? `<div class="rift-out"><b>${esc(left === 0 ? t('rift.allDone') : t('rift.out'))}</b>${left === 0 ? '' : `<p>${esc(t('rift.outBody'))}</p>`}
+        <div class="row">${left === 0 ? '' : UI.adBtn(S)}${UI.btn('endRift', esc(t('rift.abort')), 'pri')}</div></div>` : ''}
+      <button class="cancel-aim" id="cancelBtn" data-a="cancelAim">${esc(t('rift.cancel'))}</button>
       <button class="grab" id="grabBtn" data-a="grab">${esc(t('rift.grab'))}<small>${esc(t('ui.space'))}</small></button>`;
   }
 

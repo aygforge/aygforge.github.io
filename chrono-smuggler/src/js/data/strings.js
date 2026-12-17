@@ -60,7 +60,7 @@
 
     // archetypes
     'arch.collector': ['Collector', 'Koleksiyoncu'], 'arch.historian': ['Historian', 'Tarihçi'], 'arch.haggler': ['Haggler', 'Pazarlıkçı'], 'arch.wealthy': ['Wealthy Patron', 'Varlıklı Müşteri'],
-    'arch.techie': ['Tech Enthusiast', 'Teknoloji Meraklısı'], 'arch.mystery': ['Mysterious Buyer', 'Gizemli Alıcı'], 'arch.hasty': ['In a Hurry', 'Aceleci'], 'arch.nostalgic': ['Nostalgic', 'Nostaljik'],
+    'arch.techie': ['Tech Enthusiast', 'Teknoloji Meraklısı'], 'arch.mystery': ['Mysterious Stranger', 'Gizemli Yabancı'], 'arch.hasty': ['In a Hurry', 'Aceleci'], 'arch.nostalgic': ['Nostalgic', 'Nostaljik'],
     'arch.special': ['Special Customer', 'Özel Müşteri'], 'arch.rival': ['Rival', 'Rakip'],
 
     // day / negotiation
@@ -84,7 +84,6 @@
     'svc.title': ['Services', 'Hizmetler'], 'svc.restore': ['Restore', 'Restore et'], 'svc.restoreDesc': ['Restore to {c}% for {p} coins ({n} left today)', '{p} coine %{c}e restore et (bugün {n} hak)'],
     'svc.restoreNone': ['Restoration unlocks at shop level 2.', 'Restorasyon dükkân seviyesi 2\'de açılır.'], 'svc.restoreCap': ['Already at your workshop\'s limit ({c}%).', 'Zaten atölyenin sınırında (%{c}).'],
     'svc.restoreLimit': ['No restorations left today.', 'Bugünlük restorasyon hakkı bitti.'],
-    'svc.crystal': ['Crystal exchange', 'Kristal borsası'], 'svc.crystalBuy': ['Buy 1 crystal · {p}', '1 kristal al · {p}'], 'svc.crystalDesc': ['Price rises by 5 with each purchase today.', 'Fiyat bugünkü her alımda 5 artar.'],
     'svc.clearance': ['Clearance dealer', 'Toptancı'], 'svc.clearanceDesc': ['Sell instantly for {p} ({n} left today).', 'Anında {p} coine sat (bugün {n} hak).'], 'svc.clearanceBtn': ['Sell to dealer · {p}', 'Toptancıya sat · {p}'],
     'inv.title': ['Inventory', 'Envanter'], 'inv.empty': ['Your shelves are empty. Open a rift tonight!', 'Rafların boş. Bu gece bir yarık aç!'], 'inv.value': ['Stock value: {v}', 'Stok değeri: {v}'],
     'inv.count': ['{n} items', '{n} eşya'], 'inv.sort': ['Sort', 'Sırala'], 'inv.sort.val': ['Value', 'Değer'], 'inv.sort.era': ['Era', 'Dönem'], 'inv.sort.new': ['Newest', 'En yeni'],
@@ -101,29 +100,25 @@
     'night.tab.inv': ['Stock', 'Stok'], 'night.chooseEra': ['Destination era', 'Hedef dönem'], 'night.chooseType': ['Rift type', 'Yarık türü'],
     'night.open': ['Open rift · {c}', 'Yarığı aç · {c}'], 'night.skip': ['Skip tonight', 'Bu geceyi atla'], 'night.skipConfirm': ['Skip tonight\'s rift and start the next day?', 'Bu gecenin yarığını atlayıp yeni güne başlansın mı?'],
     'night.forecast': ['Rift forecast', 'Yarık tahmini'], 'night.mods': ['Anomalies', 'Anomaliler'], 'night.noMods': ['Calm timeline — no anomalies.', 'Sakin zaman çizgisi — anomali yok.'],
-    'night.time': ['{s}s', '{s}sn'], 'night.targets': ['{a}–{b} objects', '{a}–{b} nesne'], 'night.artChance': ['Artifact {p}%', 'Artifact %{p}'], 'night.paradox': ['Paradox {p}%', 'Paradoks %{p}'],
-    'night.speed': ['Sync speed ×{m}', 'Senkron hızı ×{m}'], 'night.emergency': ['Emergency rift (free)', 'Acil yarık (ücretsiz)'],
-    'night.emergencyDesc': ['Out of crystals? A short, free Wild West rift: 5 Commons and 1 Uncommon.', 'Kristal kalmadı mı? Kısa, ücretsiz bir Vahşi Batı yarığı: 5 Common ve 1 Uncommon.'],
+    'night.targets': ['{a}–{b} objects', '{a}–{b} nesne'], 'night.artChance': ['Artifact {p}%', 'Artifact %{p}'], 'night.paradox': ['Paradox {p}%', 'Paradoks %{p}'],
     'night.lockedType.standard': ['Unlocks after your first rift.', 'İlk yarığından sonra açılır.'], 'night.lockedType.unstable': ['Needs claw level 3 and 10 rifts ({n}/10).', 'Pençe seviyesi 3 ve 10 yarık gerekir ({n}/10).'],
     'night.eraLocked': ['Research this era first.', 'Önce bu dönemi araştır.'], 'night.discovered': ['{n}/40 discovered', '{n}/40 keşfedildi'],
     'night.done': ['The rift is closed for tonight.', 'Yarık bu gece için kapandı.'], 'night.startDay': ['Start next day', 'Yeni güne başla'],
-    'type.stable': ['Stable', 'Stable'], 'type.standard': ['Standard', 'Standard'], 'type.unstable': ['Unstable', 'Unstable'], 'type.emergency': ['Emergency', 'Acil'],
+    'type.stable': ['Stable', 'Stable'], 'type.standard': ['Standard', 'Standard'], 'type.unstable': ['Unstable', 'Unstable'], 
     'type.stable.d': ['Calm and forgiving. Long window, slow sync.', 'Sakin ve affedici. Uzun süre, yavaş senkron.'],
     'type.standard.d': ['A balanced run with better odds of treasures.', 'Daha iyi hazine şansıyla dengeli bir sefer.'],
     'type.unstable.d': ['Double cost, fast sync, 1–2 anomalies — and the best loot.', 'Çift maliyet, hızlı senkron, 1–2 anomali — ve en iyi ganimet.'],
-    'type.emergency.d': ['Free lifeline when you are out of crystals.', 'Kristalin bittiğinde ücretsiz can simidi.'],
     'mod.kind.good': ['Boon', 'Lütuf'], 'mod.kind.hard': ['Hazard', 'Tehlike'], 'mod.kind.risk': ['Gamble', 'Kumar'],
     'res.title': ['Temporal Research Terminal', 'Zamansal Araştırma Terminali'], 'res.btn': ['Research · {c}', 'Araştır · {c}'], 'res.done': ['Unlocked', 'Açıldı'],
     'res.prev': ['Previous era unlocked', 'Önceki dönem açık'], 'res.shop': ['Shop level {n}', 'Dükkân seviyesi {n}'], 'res.claw': ['Claw level {n}', 'Pençe seviyesi {n}'],
     'res.disc': ['{n}/{m} {era} items discovered', '{n}/{m} {era} eşyası keşfedildi'], 'res.coin': ['{c} coins', '{c} coin'], 'res.unlocked': ['{era} is now reachable!', '{era} artık erişilebilir!'],
-    'res.costRift': ['Rift cost: {a} / {b} crystals', 'Yarık maliyeti: {a} / {b} kristal'],
 
     // rift
-    'rift.time': ['Time', 'Süre'], 'rift.loot': ['Loot', 'Ganimet'], 'rift.grab': ['GRAB', 'YAKALA'],
+    'rift.loot': ['Loot', 'Ganimet'], 'rift.grab': ['GRAB', 'YAKALA'],
     'rift.hintSelect': ['Click / tap an object to aim the claw.', 'Pençeyi yöneltmek için bir nesneye tıkla / dokun.'],
     'rift.hintSync': ['Press Space or GRAB when the marker is in the green!', 'İşaret yeşildeyken Boşluk ya da YAKALA\'ya bas!'],
     'rift.perfect': ['Perfect!', 'Kusursuz!'], 'rift.damaged': ['Damaged ({c}%)', 'Hasarlı (%{c})'], 'rift.failed': ['Slipped!', 'Kaçtı!'], 'rift.new': ['NEW', 'YENİ'],
-    'rift.crystal': ['+1 crystal', '+1 kristal'], 'rift.event': ['Rift event: {n}', 'Yarık olayı: {n}'], 'rift.ending': ['Rift collapsing…', 'Yarık kapanıyor…'],
+    'rift.crystal': ['+1 crystal', '+1 kristal'], 'rift.event': ['Rift event: {n}', 'Yarık olayı: {n}'], 
     'rift.recover': ['Recovering…', 'Toparlanıyor…'], 'rift.abort': ['End rift now', 'Yarığı şimdi bitir'], 'rift.abortConfirm': ['Close the rift early? You keep everything you grabbed.', 'Yarık erken kapansın mı? Yakaladığın her şey sende kalır.'],
 
     // rift summary
@@ -185,7 +180,7 @@
     // toasts
     't.discover': ['New discovery: {n}', 'Yeni keşif: {n}'], 't.ach': ['Achievement: {n}', 'Başarım: {n}'], 't.goal': ['Goal complete: {n}', 'Hedef tamamlandı: {n}'],
     't.endgame': ['Career milestone! Your shop is now known as The Chrono Exchange. The career continues — endlessly.', 'Kariyer dönüm noktası! Dükkânın artık Krono Borsası olarak biliniyor. Kariyer sonsuza dek sürüyor.'],
-    't.crystal': ['+1 crystal (daily delivery)', '+1 kristal (günlük teslimat)'], 't.saved': ['Saved', 'Kaydedildi'], 't.rep': ['Reputation {d}', 'İtibar {d}'],
+    't.saved': ['Saved', 'Kaydedildi'], 't.rep': ['Reputation {d}', 'İtibar {d}'],
 
     // settings
     'set.title': ['Settings', 'Ayarlar'], 'set.lang': ['Language', 'Dil'], 'set.master': ['Master volume', 'Ana ses'], 'set.music': ['Music', 'Müzik'], 'set.sfx': ['Sound effects', 'Ses efektleri'],

@@ -97,6 +97,7 @@
     door: ['....kkkkkkkk....', '...knnnnnnnnk...', '...knNNNNNNnk...', '...knNnnnnNnk...', '...knNnnnnNnk...', '...knNNNNNNnk...', '...knnnnnnnnk...', '...knNNNNNNnk...', '...knNnnnyNnk...', '...knNnnnnNnk...', '...knNnnnnNnk...', '...knNNNNNNnk...', '...knnnnnnnnk...', '..kkkkkkkkkkkk..', '................', '................'],
     star: ['.......kk.......', '......kyyk......', '......kyyk......', '.....kyyyyk.....', 'kkkkkkyyyykkkkkk', 'kyyyyyywyyyyyyyk', '.kyyyyywyyyyyyk.', '...kyyyyyyyyk...', '....kyyyyyyk....', '...kyyyyyyyyk...', '...kyyykkyyyk...', '..kyyk....kyyk..', '..kkk......kkk..', '................', '................', '................'],
     globe: ['.....kkkkkk.....', '...kkbbbbbbkk...', '..kbbggbbbbbbk..', '.kbbgggbbggbbbk.', '.kbgggggbgggbbk.', 'kbbbgggbbbggbbbk', 'kbbbbgbbbbbbbbbk', 'kbbbbbbbbggbbbbk', 'kbbbbbbbgggbbbbk', 'kbbbggbbbggbbbbk', '.kbgggbbbbbbbbk.', '.kbbggbbbbbbbbk.', '..kbbbbbbbbbbk..', '...kkbbbbbbkk...', '.....kkkkkk.....', '................'],
+    search: ['................', '....kkkkk.......', '...kccccck......', '..kcwwccccck....', '..kcwcccccck....', '..kcccccccck....', '..kcccccccck....', '..kcccccccck....', '...kcccccck.....', '....kkkkkkNk....', '..........kNNk..', '...........kNNk.', '............kNNk', '.............kk.', '................', '................'],
   };
   Art.UI_ICONS = Object.keys(ICONS);
   const urlCache = {};

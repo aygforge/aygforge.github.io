@@ -42,12 +42,21 @@ async function runViewport(browser, vp) {
   await click('newsRead');
   if (await has('tutSkip')) await click('tutSkip');
   let st = await S();
-  check('day 1 starting values', st.coin === 50 && st.crystal === 3 && st.inv === 3, JSON.stringify(st));
+  check('day 1 starting values (40 coin, 2 crystals)', st.coin === 40 && st.crystal === 2 && st.inv === 3, JSON.stringify(st));
 
   // ---- day: serve every customer through the real buttons
-  let guard = 0, negotiated = 0;
+  let guard = 0, negotiated = 0, sellers = 0, bought = 0;
   while ((st = await S()).phase === 'day' && guard++ < 40) {
     if (!st.visit) { if (await has('arrive')) { await click('arrive'); await p.waitForTimeout(600); continue; } await click('closeShop'); break; }
+    if (st.visit === 'offer' && st.kind === 'seller') {
+      if (!sellers) check('seller controls inside viewport', (await inView('[data-a="sAccept"]')) && (await inView('[data-a="sOffer"]')) && (await inView('[data-a="inspect"]')) && (await inView('[data-a="reject"]')) && (await inView('#cpIn')));
+      sellers++;
+      if (await has('inspect')) await click('inspect');
+      if ((await S()).visit === 'offer') { await p.fill('#cpIn', String(await p.evaluate(() => Math.max(1, Math.round(CS.Game.S.day_.visit.ask * 0.7))))); await click('sOffer'); }
+      if ((await S()).visit === 'offer') { if (await has('sAccept') && sellers % 2) await click('sAccept'); else await click('reject'); }
+      if (await p.evaluate(() => CS.Game.S.day_.visit && CS.Game.S.day_.visit.result === 'bought')) bought++;
+      continue;
+    }
     if (st.visit === 'offer') {
       if (!negotiated) { check('negotiation controls inside viewport', (await inView('[data-a="accept"]')) && (await inView('[data-a="counter"]')) && (await inView('[data-a="reject"]')) && (await inView('#cpIn'))); }
       negotiated++;
@@ -63,6 +72,7 @@ async function runViewport(browser, vp) {
   st = await S();
   check('day ended via Close shop', st.phase === 'dayClose', JSON.stringify(st));
   check('at least one sale on day 1', st.sold >= 1, 'sold ' + st.sold);
+  check('sellers visited and were handled through the buttons', sellers >= 1, `sellers ${sellers}, bought ${bought}`);
   await click('toNight');
   st = await S();
   check('night prep phase', st.phase === 'night');
@@ -70,7 +80,7 @@ async function runViewport(browser, vp) {
   const crBefore = st.crystal;
   await click('openRift'); await p.waitForTimeout(500);
   st = await S();
-  check('rift opened and charged 1 crystal', st.phase === 'rift' && st.crystal === crBefore - 1, JSON.stringify(st));
+  check('rift opened for free', st.phase === 'rift' && st.crystal === crBefore, JSON.stringify(st));
   check('GRAB button inside viewport', await inView('#grabBtn'));
 
   // pointer path: click a target on the canvas
@@ -86,19 +96,42 @@ async function runViewport(browser, vp) {
   await p.waitForTimeout(200);
   while (await has('closeModal')) await click('closeModal'); // resume from auto-pause
 
-  // grab until the rift ends (alternating Space presses with varied delays)
+  await p.waitForTimeout(900);
+  if (await p.evaluate(() => CS.Main._claw().mode === 'sync')) await p.keyboard.press('Space');
+  await p.waitForTimeout(2500);
+  const crMid = (await S()).crystal;
+  check('one pull spends exactly one crystal', crMid === crBefore - 1 || (crMid === crBefore && (await p.evaluate(() => CS.Game.S.rift.refunds > 0))), `${crBefore} -> ${crMid}`);
+
+  // pull until the crystals run out (Space selects the nearest object, Space again grabs)
   const t0 = Date.now(); let k = 0;
-  while ((await S()).phase === 'rift' && Date.now() - t0 < 90000) { await p.keyboard.press('Space'); await p.waitForTimeout(300 + ((k++ * 337) % 900)); while (await has('closeModal')) await click('closeModal'); }
+  while (!(await p.$('.rift-out')) && Date.now() - t0 < 60000) { await p.keyboard.press('Space'); await p.waitForTimeout(500 + ((k++ * 337) % 700)); while (await has('closeModal')) await click('closeModal'); }
+  await p.waitForTimeout(1200);
+  st = await S();
+  check('out-of-crystals panel shown at 0 crystals, no timer ended the rift', st.phase === 'rift' && st.crystal === 0 && !!(await p.$('.rift-out')), JSON.stringify(st));
+  const outInfo = await p.evaluate(() => { const o = document.querySelector('.rift-out'), R = CS.Game.S.rift; return (o ? o.innerText.replace(/\s+/g, ' ') : 'no panel') + ' | left ' + (R ? CS.Rift.activeTargets(R).length : '-') + ' | adLeft ' + CS.Monet.adLeft(CS.Game.S) + ' | busy ' + CS.Ads.busy; });
+  check('out panel offers a reward ad and Leave', (await has('watchAd')) && (await has('endRift')), outInfo);
+  if (await has('watchAd')) await click('watchAd'); await p.waitForTimeout(300);
+  check('reward ad placeholder is labelled as a test ad', !!(await p.$('.m-adStub .adlabel')));
+  await p.waitForTimeout(3300); if (await has('adClaim')) await click('adClaim'); await p.waitForTimeout(400);
+  st = await S();
+  check('finished reward ad grants exactly 1 crystal', st.crystal === 1, JSON.stringify(st));
+  await p.keyboard.press('Space'); await p.waitForTimeout(900); await p.keyboard.press('Space'); await p.waitForTimeout(2500);
+  if (await has('endRift')) await click('endRift'); else { await click('leaveRift'); if (await has('confirmYes')) await click('confirmYes'); }
   await p.waitForTimeout(600);
   st = await S();
-  check('rift ended into night summary', st.phase === 'riftSummary', JSON.stringify(st));
+  check('leaving the rift opens the night summary', st.phase === 'riftSummary', JSON.stringify(st));
   check('summary modal shown', await p.$('.m-summary'));
   const loot = await p.evaluate(() => CS.Game.S.summary && CS.Game.S.summary.loot.length);
   check('captured loot recorded', loot >= 1, 'loot ' + loot);
+  const crEnd = (await S()).crystal;
   await click('nextDay'); await p.waitForTimeout(400);
   st = await S();
   check('day 2 starts only after explicit click', st.phase === 'day' && st.day === 2, JSON.stringify(st));
-  check('day 2 free crystal granted', st.crystal >= crBefore, `crystals ${st.crystal}`);
+  check('day 2: +2 free crystals', st.crystal === Math.max(crEnd, Math.min(10, crEnd + 2)), `crystals ${crEnd} -> ${st.crystal}`);
+  while (await has('newsRead') || await has('closeModal')) await click((await has('newsRead')) ? 'newsRead' : 'closeModal');
+  await click('store'); await p.waitForTimeout(300);
+  check('store lists 5 products; web build cannot charge', (await p.$$('.m-store .prod')).length === 5 && !(await has('buyProduct')));
+  await click('closeModal');
 
   // persistence: reload and continue
   const before = await S();
@@ -107,6 +140,19 @@ async function runViewport(browser, vp) {
   await click('continue'); await p.waitForTimeout(300);
   const after = await S();
   check('state restored after reload', after.day === before.day && after.coin === before.coin && after.inv === before.inv, JSON.stringify([before, after]));
+
+  // end-of-day ad every 3rd day, shown over the closing report
+  await p.evaluate(() => CS.Game.act('t', (S) => { S.day = 3; return { ok: true }; }));
+  for (let i = 0; i < 30 && (await S()).phase === 'day'; i++) {
+    if (await has('closeShop')) await click('closeShop');
+    else for (const a of ['dismiss', 'reject', 'storyLater', 'basilDone']) if (await has(a)) { await click(a); break; }
+    if (await has('confirmYes')) await click('confirmYes');
+  }
+  check('day 3 reached the closing report', (await S()).phase === 'dayClose');
+  await click('toNight'); await p.waitForTimeout(300);
+  check('day 3 close shows the interstitial placeholder', !!(await p.$('.m-adInter')));
+  await click('closeModal'); await p.waitForTimeout(300);
+  check('after the interstitial the night begins', (await S()).phase === 'night');
 
   // language switch
   await p.evaluate(() => { CS.UI.settings.lang = 'en'; CS.UI.applySettings(); CS.UI.mark(); }); await p.waitForTimeout(150);
@@ -130,7 +176,7 @@ async function screenshots(p) {
   await ev(() => { CS.UI.settings.tut = false; CS.UI.settings.lang = 'en'; CS.UI.applySettings(); CS.UI.closeAll(); });
   // a richer save: give the shop some stock and discoveries
   await ev(() => CS.Game.act('demo', (S) => {
-    S.coin = 1240; S.crystal = 14; S.rep = 46;
+    S.coin = 1240; S.crystal = 14; S.rep = 46; S.day = 12; S.phase = 'day'; CS.Shop.initDay(S);
     CS.ERAS.forEach((e) => { S.research[e] = S.research[e] || 1; CS.Items.ofEra(e).slice(0, 14).forEach((it, i) => { CS.Game.discover(S, it.id, i % 3 === 0); if (i % 2 === 0) CS.Game.addItem(S, it.id, 0.7 + (i % 4) * 0.1, 'demo'); }); });
     CS.Customers.special.slice(0, 7).forEach((c, i) => { S.stories[c.id].met = true; S.stories[c.id].stage = i % 3; });
     CS.Customers.normal.slice(0, 18).forEach((c, i) => { S.custMem[c.id] = Object.assign({ visits: 2 + i % 4, good: 1 + i % 3 }, S.custMem[c.id]); });
@@ -156,12 +202,18 @@ async function screenshots(p) {
     await p.waitForTimeout(700);
   }
   await p.waitForTimeout(600); await shot('03_negotiation');
+  // a seller at the counter, after one inspection
+  await ev(() => { CS.Game.act('demo', (S) => { const D = S.day_; D.visit = null; D.queue.splice(D.qi, 0, { kind: 'normal', id: 'n07', role: 'seller' }); return { ok: true }; }); CS.UI.closeAll(); CS.UI.mark(); });
+  await p.waitForTimeout(300); await p.click('[data-a="arrive"]'); await p.waitForTimeout(1200);
+  if (await p.$('[data-a="inspect"]:not([disabled])')) await p.click('[data-a="inspect"]');
+  await p.waitForTimeout(900); await shot('03b_seller');
   await ev(() => CS.UI.open('news')); await p.waitForTimeout(300); await shot('04_newspaper');
   await ev(() => { CS.UI.closeAll(); CS.UI.local.ltab = 'rival'; CS.UI.open('ledger'); }); await p.waitForTimeout(300); await shot('05_rival_ledger');
   await ev(() => { CS.UI.closeAll(); CS.UI.local.ctab = 'items'; CS.UI.local.cera = 'egypt'; CS.UI.local.citem = CS.Items.ofEra('egypt')[2].id; CS.UI.open('chrono'); }); await p.waitForTimeout(300); await shot('06_chronopedia');
   await ev(() => { CS.UI.closeAll(); CS.UI.local.ctab = 'customers'; CS.UI.open('chrono'); }); await p.waitForTimeout(300); await shot('06_chronopedia_customers');
   await ev(() => { CS.UI.closeAll(); CS.UI.open('inv'); }); await p.waitForTimeout(300); await shot('07_inventory');
   await ev(() => { CS.UI.closeAll(); CS.UI.open('settings'); }); await p.waitForTimeout(300); await shot('08_settings');
+  await ev(() => { CS.UI.closeAll(); CS.UI.open('store'); }); await p.waitForTimeout(300); await shot('12_store');
   // rifts in every era
   for (const era of ['ww', 'rome', 'viking', 'egypt', 'japan', 'future']) {
     await ev(() => CS.UI.closeAll());
@@ -169,7 +221,7 @@ async function screenshots(p) {
     await ev((era) => { CS.UI.local.era = era; CS.UI.local.rtype = 'standard'; CS.UI.local.ntab = 'rift'; CS.UI.mark(); }, era);
     await p.waitForTimeout(300);
     if (era === 'ww') await shot('09_night_prep');
-    await p.click('[data-a="openRift"]'); await p.waitForTimeout(1500);
+    await ev(() => CS.UI.closeAll()); await p.waitForTimeout(150); await p.click('[data-a="openRift"]'); await p.waitForTimeout(1500);
     await p.keyboard.press('Space'); await p.waitForTimeout(700);
     await shot('10_rift_' + era);
     await p.keyboard.press('Space'); await p.waitForTimeout(2600);
@@ -180,6 +232,15 @@ async function screenshots(p) {
     }, era);
     await p.waitForTimeout(500);
     if (era === 'future') await shot('11_night_summary');
+    if (era === 'japan') {
+      // the out-of-crystals panel inside a rift
+      await ev(() => { CS.Game.act('demo', (S) => { S.phase = 'night'; S.day_.riftDone = false; S.crystal = 1; return { ok: true }; }); CS.UI.closeAll(); CS.UI.mark(); });
+      await p.waitForTimeout(300); await ev(() => CS.UI.closeAll()); await p.waitForTimeout(150); await p.click('[data-a="openRift"]'); await p.waitForTimeout(900);
+      await ev(() => { const R = CS.Game.S.rift, tg = CS.Rift.activeTargets(R)[0]; if (CS.Rift.press(tg.tid, 0.5).ok) CS.Rift.commit(); });
+      await p.waitForTimeout(900); await shot('10b_rift_out_of_crystals');
+      await ev(() => { if (CS.Game.S.phase === 'rift') CS.Rift.finish(); });
+      await p.waitForTimeout(300);
+    }
   }
 }
 
