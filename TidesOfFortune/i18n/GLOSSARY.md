@@ -54,8 +54,15 @@ Ton: sıcak, hafif mizahlı denizci dili; kısa ve okunaklı (mobil ekran). Yer 
 ## Adlar
 | Türkçe | English |
 |---|---|
-| Tarçın (kedi) | Cinnamon |
-| Zıpır (köpek) | Zippy |
+| Tarçın (köpek, siyah-beyaz çoban köpeği; erkek: he/his) | Cinnamon |
+| Zıpır (kedi, gri, gözleri görmüyor; dişi: she/her) | Zippy |
+| Kaptan Kırmızı (papağan) | Captain Red |
+| Gece Yarısı (baykuş/kuş) | Midnight |
+| Cüce Kaptan (maymun) | Captain Shorty |
+| Kaşif | Scout |
+| Bilge (kaplumbağa) | Sage |
+| Fındık | Hazel |
+| Mürekkep (ahtapot) | Inky |
 | Paslı Martı (gemi) | Rusty Gull |
 | Pusula (eşya) | Compass |
 | Güverte Topu | Deck Cannon |
