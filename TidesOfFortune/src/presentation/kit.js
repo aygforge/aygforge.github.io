@@ -6,6 +6,7 @@ import { ITEM_BY_ID } from '../data/items.js';
 import { CREW_BY_ID } from '../data/crew.js';
 import { PET_BY_ID } from '../data/pets.js';
 import { topShip } from '../rendering/td/TopShip.js';
+import { srcLabel } from '../i18n/lang.js';
 
 export const S = (type, o = {}) => ({ type, ...o });
 /** Eşzamanlı adım grubu. İşaretlidir: içindeki alt gruplar (ör. slow()/stop()/go()) da AYNI anda çalışır,
@@ -64,7 +65,7 @@ export function optKind(c, info) {
   const ev = c.ev;
   const opt = ev.options.find((o, i) => `o${i}` === info.key) || {};
   const tags = opt.tags || [];
-  const label = (info.label || '').toLowerCase();
+  const label = srcLabel(info.label).toLowerCase();
   if (info.key === '__tarcin') return 'tarcin';
   if (info.key === '__parrot') return 'parrot';
   if (info.key === '__midnight') return 'midnight';

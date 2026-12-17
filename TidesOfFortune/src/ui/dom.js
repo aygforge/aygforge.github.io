@@ -1,4 +1,5 @@
 // Küçük DOM yardımcıları: element oluşturma, dokunma (çift tetiklemeye karşı korumalı), uzun basma.
+import { LOCALE } from '../i18n/lang.js';
 
 export function h(tag, attrs = {}, ...children) {
   const [name, ...classes] = tag.split('.');
@@ -82,5 +83,5 @@ export function clear(el) {
 }
 
 export function fmt(n) {
-  return Math.round(n).toLocaleString('tr-TR');
+  return Math.round(n).toLocaleString(LOCALE);
 }

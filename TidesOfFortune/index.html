@@ -24,8 +24,53 @@
     </div>
     <div id="rotate"><div class="rotIcon"></div><h2>Lütfen telefonunu yatay çevir</h2><p>Tides of Fortune yatay ekranda oynanır.</p></div>
     <div id="loading">Tides of Fortune<small>Yükleniyor…</small></div>
+    <div id="langPick" class="hide" role="dialog" aria-label="Dil seç / Choose language">
+      <div class="lpTitle">Tides of Fortune</div>
+      <div class="lpSub">Dil seç · Choose language</div>
+      <div class="lpBtns"><button type="button" class="lpBtn" data-lang="tr">Türkçe</button><button type="button" class="lpBtn" data-lang="en">English</button></div>
+      <div class="lpNote">Ayarlar'dan değiştirebilirsin · You can change it in Settings</div>
+    </div>
   </div>
-  <noscript>Bu oyun için JavaScript gereklidir.</noscript>
-  <script type="module" src="src/main.js"></script>
+  <noscript>Bu oyun için JavaScript gereklidir. / This game requires JavaScript.</noscript>
+  <script>window.__TOF_DEV__ = true;</script>
+  <script>
+  // Dil yükleyici: ilk açılışta dil seçtirir (tof.lang), sonra o dilin oyun paketini yükler.
+  // ?lang=tr|en seçimi atlar (testler). Tek dosya sürümde paketler sayfaya gömülüdür.
+  (function () {
+    var D = document;
+    var TX = {
+      tr: ['Lütfen telefonunu yatay çevir', 'Tides of Fortune yatay ekranda oynanır.', 'Yükleniyor…'],
+      en: ['Please rotate your phone to landscape', 'Tides of Fortune is played in landscape.', 'Loading…'],
+    };
+    function saved() { try { var v = localStorage.getItem('tof.lang'); return v === 'tr' || v === 'en' ? v : null; } catch (e) { return null; } }
+    function load(l) {
+      var s = D.createElement('script');
+      var packed = D.getElementById('tof-js-' + l);
+      if (packed) s.text = packed.textContent;
+      else if (window.__TOF_DEV__) { s.type = 'module'; s.src = 'src/main.js'; }
+      else s.src = l === 'en' ? 'game.en.js' : 'game.js';
+      D.body.appendChild(s);
+    }
+    function start(l) {
+      try { localStorage.setItem('tof.lang', l); } catch (e) { /* depolama kapalı */ }
+      D.documentElement.lang = l;
+      var t = TX[l], r = D.getElementById('rotate'), ld = D.getElementById('loading');
+      r.querySelector('h2').textContent = t[0];
+      r.querySelector('p').textContent = t[1];
+      ld.querySelector('small').textContent = t[2];
+      ld.classList.remove('hide');
+      D.getElementById('langPick').classList.add('hide');
+      load(l);
+    }
+    var q = (location.search.match(/[?&]lang=(tr|en)(?:&|$)/) || [])[1];
+    var l = q || saved();
+    if (l) { start(l); return; }
+    var pick = D.getElementById('langPick');
+    D.getElementById('loading').classList.add('hide');
+    pick.classList.remove('hide');
+    var bs = pick.querySelectorAll('[data-lang]');
+    for (var i = 0; i < bs.length; i++) bs[i].addEventListener('click', function (e) { start(e.currentTarget.getAttribute('data-lang')); });
+  })();
+  </script>
 </body>
 </html>

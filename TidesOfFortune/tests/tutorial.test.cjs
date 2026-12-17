@@ -16,7 +16,7 @@ const FILE = 'file://' + path.resolve(__dirname, '../dist/TidesOfFortune.html');
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(FILE + '?hiz=3');
+  await page.goto(FILE + '?lang=' + (process.env.TOF_LANG || 'tr') + '&hiz=3');
   await page.waitForTimeout(1200);
   const checks = [];
   const ok = (name, cond) => { checks.push([name, !!cond]); console.log(`${cond ? 'GEÇTİ' : 'KALDI'}  ${name}`); };

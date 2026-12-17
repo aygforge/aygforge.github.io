@@ -19,6 +19,7 @@ import { statusBar, itemBar, crewCard, petCard, statusChips, hullBar } from '../
 import { crewPortraitURL, petPortraitURL } from '../../rendering/Characters.js';
 import * as X1 from '../../systems/X1System.js';
 import { contractsPanel, endlessChips } from './x1ui.js';
+import { LANG } from '../../i18n/lang.js';
 
 const TABS = [
   ['trade', 'scale'],
@@ -82,7 +83,7 @@ export function renderHarbor(ui) {
 
   return h('div.screen.world.harbor', {},
     h('div.topRow', {},
-      h('div.harborName', {}, icon(type.icon, 'big'), h('div', {}, h('b', {}, harbor.name), h('small', {}, `${harbor.final && !endless ? 'Final · ' : ''}${type.name} · ${REGIONS[harbor.region].name} · `, h('span.n', {}, `${run.idx + 1}.`), ' liman'))),
+      h('div.harborName', {}, icon(type.icon, 'big'), h('div', {}, h('b', {}, harbor.name), h('small', {}, `${harbor.final && !endless ? 'Final · ' : ''}${type.name} · ${REGIONS[harbor.region].name} · `, ...(LANG === 'en' ? ['Harbor ', h('span.n', {}, `${run.idx + 1}`)] : [h('span.n', {}, `${run.idx + 1}.`), ' liman'])))),
       statusBar(ui, { compact: true }),
       h('button.iconBtn.sm', { onTap: () => { ui.sub.mapOpen = true; ui.render(); }, title: T.map }, icon('map', 'big')),
       h('button.iconBtn', { onTap: () => ui.go('menu'), title: T.mainMenu }, icon('home', 'big')),

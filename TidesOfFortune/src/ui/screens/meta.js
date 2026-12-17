@@ -12,6 +12,7 @@ import { ACHIEVEMENTS } from '../../data/achievements.js';
 import { canBuyUpgrade, upgradeVisible, legendStatus } from '../../systems/ProgressionSystem.js';
 import { crewPortraitURL, petPortraitURL } from '../../rendering/Characters.js';
 import { toggleFullscreen } from '../Stage.js';
+import { LANG, switchLang } from '../../i18n/lang.js';
 
 function header(ui, title, extra = null) {
   return h('div.metaHead', {}, h('button.btn', { onTap: () => ui.go(ui.core.run && !ui.core.run.ended ? 'game' : 'menu') }, '◂ ', ui.core.run && !ui.core.run.ended ? 'Oyuna dön' : T.back), h('h1', {}, title), extra);
@@ -182,6 +183,10 @@ export function renderSettings(ui) {
   return h('div.screen.meta', {},
     header(ui, T.settings),
     h('div.setBody.panel', { 'data-scroll': 'set' },
+      h('h3', {}, 'Dil / Language'),
+      h('div.setBtns.langBtns', {},
+        h('button.btn' + (LANG === 'tr' ? '.primary' : ''), { onTap: () => { if (LANG !== 'tr') switchLang('tr'); } }, 'Türkçe'),
+        h('button.btn' + (LANG === 'en' ? '.primary' : ''), { onTap: () => { if (LANG !== 'en') switchLang('en'); } }, 'English')),
       h('h3', {}, 'Ses'),
       slider('master', 'Genel ses'), slider('music', 'Müzik'), slider('sfx', 'Ses efektleri'),
       h('h3', {}, 'Görüntü ve performans'),

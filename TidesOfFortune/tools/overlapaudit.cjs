@@ -16,7 +16,7 @@ const MIN = Number(process.env.MIN || 0.12); // raporlanacak en küçük kesişi
   const page = await browser.newPage({ viewport: { width: 915, height: 412 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const URL = 'file://' + path.resolve(process.env.HTML || path.join(__dirname, '../dist/TidesOfFortune.html')) + `?hiz=${SPEED}`;
+  const URL = 'file://' + path.resolve(process.env.HTML || path.join(__dirname, '../dist/TidesOfFortune.html')) + `?lang=${process.env.TOF_LANG || 'tr'}&hiz=${SPEED}`;
   await page.goto(URL); await page.waitForTimeout(900);
   let all = onlyId ? [onlyId] : await page.evaluate(() => window.__tofAllEvents());
   if (process.env.PREFIX) all = all.filter((id) => process.env.PREFIX.split(',').some((p) => id.startsWith(p)));

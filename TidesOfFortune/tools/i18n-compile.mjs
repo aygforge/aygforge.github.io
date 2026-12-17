@@ -37,6 +37,18 @@ for (const f of fs.readdirSync(work).filter((f) => f.endsWith('.en.tsv')).sort()
   const miss = trIds.filter((id) => !seen.has(id));
   if (miss.length) errs.push(`${f}: çevrilmemiş ${miss.length} satır (ilk: ${miss.slice(0, 5).join(', ')})`);
 }
+// Elle eklenen ya da aracın kaçırdığı metinler: "Türkçe<TAB>English" ("=" aynen bırakır)
+const manualPath = path.join(dir, 'manual.tsv');
+if (fs.existsSync(manualPath)) {
+  for (const line of fs.readFileSync(manualPath, 'utf8').split('\n')) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const [k, v] = line.split('\t');
+    if (v == null) { errs.push(`manual.tsv: sekme yok: ${line}`); continue; }
+    const key = unesc(k), val = v === '=' ? key : unesc(v);
+    if (en[key] !== val) added++;
+    en[key] = val;
+  }
+}
 fs.writeFileSync(enPath, JSON.stringify(en, null, 1) + '\n');
 const total = src.length, done = src.filter((x) => en[x.key] != null).length;
 console.log(`en.json: ${Object.keys(en).length} kayıt (+${added}); kaynak kapsamı ${done}/${total}`);

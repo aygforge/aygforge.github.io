@@ -9,8 +9,13 @@ const CODE_LIKE = /[;{}<>]|^\s*[.#][\w-]|\bpx\b|rgba?\(|var\(--|url\(|^\s*[a-z]+
 // Tek kelime ama kod/özel ad olan büyük harfle başlayanlar
 const KEEP_WORDS = new Set(['Escape', 'Enter', 'Arial', 'Roboto', 'Rubik', 'Jersey', 'HTML5', 'XP', 'HP', 'OK', 'Tides', 'Fortune']);
 
+// Araç kuralına uymasa da çevrilmesi gereken metinler (i18n/manual.tsv anahtarları)
+const FORCED = new Set();
+export function addForced(keys) { for (const k of keys) FORCED.add(k); }
+
 /** Bu metin oyuncuya görünen doğal dil mi? */
 export function isNatural(text) {
+  if (FORCED.has(text)) return true;
   const t = text.trim();
   if (!t || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t)) return false;
   if (CODE_LIKE.test(t) && !TR_CHARS.test(t)) return false;
@@ -51,11 +56,11 @@ export function findTexts(src) {
   const visit = (node, parent) => {
     if (!node || typeof node.type !== 'string') return;
     if (node.type === 'Literal' && typeof node.value === 'string' && !node.regex) {
-      if (!isSkippable(node, parent) && isNatural(node.value)) out.push({ node, key: node.value, kind: 's' });
+      if (!isSkippable(node, parent) && isNatural(node.value)) out.push({ node, key: node.value, kind: 's', parent });
     } else if (node.type === 'TemplateLiteral' && !(parent && parent.type === 'TaggedTemplateExpression')) {
       const key = templateKey(node);
       const text = node.quasis.map((q) => q.value.cooked ?? '').join(' ');
-      if (isNatural(text)) out.push({ node, key, kind: 't' });
+      if (isNatural(text) || FORCED.has(key)) out.push({ node, key, kind: 't', parent });
     }
     for (const k of Object.keys(node)) {
       if (k === 'type' || k === 'start' || k === 'end' || k === 'loc' || k === 'range') continue;

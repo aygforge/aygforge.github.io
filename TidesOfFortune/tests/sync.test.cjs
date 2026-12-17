@@ -9,7 +9,7 @@ const file = process.argv[2] || path.resolve(__dirname, '../dist/TidesOfFortune.
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const out = { encounters: 0, mismatch: [], errs };
   for (let i = 0; i < N; i++) {
-    await p.goto('file://' + path.resolve(file) + '?hiz=6'); await p.waitForTimeout(500);
+    await p.goto('file://' + path.resolve(file) + '?lang=' + (process.env.TOF_LANG || 'tr') + '&hiz=6'); await p.waitForTimeout(500);
     await p.evaluate((i) => {
       const { core, ui } = window.__tof; core.meta.tutorialDone = true;
       core.newRun('MISM' + i);

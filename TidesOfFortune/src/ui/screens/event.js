@@ -164,7 +164,7 @@ function pendingWidget(ui, p, i) {
     const special = p.special === 'tookTarcin' || p.special === 'tookZipir';
     return h('div.pend', {}, h('div.pendTitle', {}, icon('paw', 'big'), ` ${pet.name} gemine katılmak istiyor.`),
       petCard(ui, p.id, {
-        actionLabel: run.pets.length ? 'Değiştir' : 'Al',
+        actionLabel: run.pets.length ? 'Değiştir' : 'Sahiplen',
         action: async () => {
           prepJoin(ui);
           if (run.pets.length) {

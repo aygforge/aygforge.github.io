@@ -1,0 +1,69 @@
+# Elle eklenen çeviriler: Türkçe kaynak<TAB>İngilizce ("=" aynen kalır)
+Türkçe	=
+30 FPS modu	30 FPS mode
+English	=
+Mal Al/Sat	Buy/Sell
+ticaret	trading
+korsan	pirate
+sisli	foggy
+gizemli ada	mystery island
+ 1 yer	 1 space
+ (azaltan: {0})	 (reduced by: {0})
+ Kargo {0}/{1}	 Cargo {0}/{1}
+ Pazar: 	 Market: 
+ {0} (slot dolu)	 {0} (slots full)
+ · Derinlik 	 · Depth 
+ · Seviye {0}	 · Level {0}
+ · Skor 	 · Score 
+%50 nadir item, %50 hasar	50% rare item, 50% damage
+(aktif 	(active 
++2 olay	+2 events
++25 HP, bir olay gecikir	+25 HP, one event delayed
++35 HP, gecikme yok	+35 HP, no delay
++40 HP, ekstra tehlike riski	+40 HP, extra danger risk
++50 HP, tehlikesiz	+50 HP, no danger
++{0} mal	+{0} goods
+1 birim erzak	1 unit of provisions
+1 birim ipek	1 unit of silk
+25 hasar	25 damage
+40 HP hasar	40 HP damage
+??? (alternatif son)	??? (alternate ending)
+Ada eventlerinde nadir item +%40.	Rare item +40% in island events.
+Al ({0})	Buy ({0})
+Baharat/erzak sun	Offer spices/provisions
+Diego + Kara Bayrak	Diego + Black Flag
+Edinme: 	Obtained: 
+En uzun sefer (liman)	Longest voyage (harbors)
+Erzak/kereste ile destek ol	Help with provisions/timber
+Eski harita (item) ya da antika gerekli	Requires an old map (item) or antiques
+Gelincik (kahve-krem, maskeli)	Ferret (brown-cream, masked)
+Gemideki hayvanlar {0}/{1}	Pets aboard {0}/{1}
+K-kaplan!	A t-tiger!
+Kaptan (sen)	Captain (you)
+Kilitli ({0})	Locked ({0})
+Konsey: {0}	Council: {0}
+Kullan (+30 HP)	Use (+30 HP)
+Liman ticaret kapasitesi %50	Harbor trade capacity 50%
+Limanda olmayan item, %20 ucuz	An item not sold at the harbor, 20% cheaper
+Mini ticaret (2 mal)	Mini trade (2 goods)
+Neris'in	Neris's
+Oksana (takip)	Oksana (tracking)
+Pasif: 	Passive: 
+Seyir gecikti (+{0} sn)	Voyage delayed (+{0} s)
+Tayfa {0}/{1}	Crew {0}/{1}
+Top + Bjorn avantaj	Cannon + Bjorn advantage
+Top + Bjorn ≈ %40	Cannon + Bjorn ≈ 40%
+Yetersiz XP ({0} gerekli).	Not enough XP ({0} needed).
+tides-of-fortune-kayit.txt	tides-of-fortune-save.txt
+{0} gemide!	{0} is aboard!
+{0}/12 son	{0}/12 endings
+{0}: {1}{2} itibar ({3})	{0}: {1}{2} reputation ({3})
+…Kaptaaan…	…Captaaain…
+…Kaptan…	…Captain…
+…selam.	…greetings.
+Harbor 	=
+# Dosyaya özel: src/yol.js::Türkçe<TAB>English
+src/data/crew.js::Savaş	Combat
+src/data/strings.js::Hayvan	Pets
+Al	Buy
+Sahiplen	Adopt

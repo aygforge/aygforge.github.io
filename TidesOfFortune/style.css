@@ -37,6 +37,15 @@ body { font-family: 'Jersey 10', 'Trebuchet MS', system-ui, sans-serif; color: v
 #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #120c18; color: var(--gold); font-size: 32px; z-index: 100; transition: opacity .5s; text-align: center; }
 #loading small { color: var(--light); font-size: 18px; }
 #loading.hide { opacity: 0; pointer-events: none; }
+/* İlk açılış dil seçimi */
+#langPick { position: fixed; inset: 0; z-index: 150; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 40%, #24426b, #0b1022 70%); color: var(--light); }
+#langPick.hide { display: none; }
+#langPick .lpTitle { font-size: 52px; line-height: 1; color: var(--gold); text-shadow: 3px 3px 0 rgba(0, 0, 0, .5); }
+#langPick .lpSub { font-size: 22px; opacity: .9; }
+#langPick .lpBtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 8px; }
+#langPick .lpBtn { font-family: inherit; font-size: 30px; min-width: 190px; min-height: 64px; padding: 6px 22px; cursor: pointer; color: #2a1406; border: 3px solid var(--wood0); background: linear-gradient(180deg, #e8a63a, #b8742a); box-shadow: inset -3px -4px 0 rgba(0, 0, 0, .3), inset 3px 3px 0 rgba(255, 230, 180, .35), 0 4px 0 rgba(0, 0, 0, .4); }
+#langPick .lpBtn:active { transform: translateY(2px); }
+#langPick .lpNote { font-size: 16px; opacity: .6; margin-top: 6px; }
 
 /* Döndürme ekranı */
 #rotate { position: fixed; inset: 0; z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 40%, #24426b, #0b1022 70%); color: var(--light); }

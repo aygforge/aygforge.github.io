@@ -5,7 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const [, , html, out] = process.argv;
 fs.mkdirSync(out, { recursive: true });
-const URL = 'file://' + path.resolve(html) + '?hiz=1';
+const URL = 'file://' + path.resolve(html) + '?lang=' + (process.env.TOF_LANG || 'tr') + '&hiz=1';
 const SHOTS = [
   ['01_menu', null],
   ['02_tutorial', 'tutorial'],

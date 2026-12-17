@@ -12,6 +12,7 @@ import { PET2_SCENES } from './scenes/pets2.js';
 import { X2_SCENES } from './scenes/x2.js';
 import { X3_SCENES } from './scenes/x3.js';
 import { EGG_SCENES } from './scenes/egg.js';
+import { srcLabel } from '../i18n/lang.js';
 
 // ───────── Özel sahneler (önemli eventler) ─────────
 export const SCENES = {
@@ -39,7 +40,7 @@ export const SCENES = {
       par(S('react', { kind: 'danger', side }), S('speed', { v: 4 }), S('say', { actor: 'CAPTAIN', text: 'Dalga geliyor! Tutunun!', dur: 2.4, hold: 0.6 })),
     ];
     sc.action = (c, info) => {
-      const k = /demir/i.test(info.label) ? 'anchor' : /hafiflet/i.test(info.label) ? 'lighten' : 'brave';
+      const k = /demir/i.test(srcLabel(info.label)) ? 'anchor' : /hafiflet/i.test(srcLabel(info.label)) ? 'lighten' : 'brave';
       const out = [];
       if (k === 'anchor') out.push(par(S('sails', { state: 'furled' }), S('speed', { v: 0 }), S('sound', { name: 'anchor' }), S('say', { actor: 'CAPTAIN', text: 'Demiri at!', dur: 1.8 })), S('wait', { dur: 0.8 }));
       if (k === 'lighten') out.push(S('cargoOverboard', { goods: info.lost, side }), S('wait', { dur: 0.4 }));
@@ -48,7 +49,7 @@ export const SCENES = {
       out.push(par(S('shake', { amount: info.success || k !== 'brave' ? 5 : 11 }), S('particles', { kind: 'splash', at: 'ship', n: 50 }), S('sound', { name: 'splash' })));
       return out;
     };
-    sc.outcome = (c, info) => genericOutcome(c, { ...info, lost: /hafiflet/i.test(info.label) ? [] : info.lost }, { ...sc, mainId: null });
+    sc.outcome = (c, info) => genericOutcome(c, { ...info, lost: /hafiflet/i.test(srcLabel(info.label)) ? [] : info.lost }, { ...sc, mainId: null });
     sc.exit = () => [par(S('weather', { restore: true }), S('remove', { id: 'enc' })), S('wait', { dur: 1 })];
     return sc;
   },
@@ -61,7 +62,7 @@ export const SCENES = {
       par(S('speed', { v: 2 }), S('sails', { state: 'furled' }), S('react', { kind: 'fortune', side }), S('say', { actor: 'CAPTAIN', text: 'Sancak tarafında sandık var!', dur: 2.2 })),
     ];
     sc.action = (c, info) => {
-      if (/bırak/i.test(info.label)) return [par(S('sails', { state: 'full' }), S('speed', { v: 26 })), S('wait', { dur: 1.2 })];
+      if (/bırak/i.test(srcLabel(info.label))) return [par(S('sails', { state: 'full' }), S('speed', { v: 26 })), S('wait', { dur: 1.2 })];
       return [S('pickup', { id: 'enc', prefer: ['CREW_GROOT', 'CREW_NAKAMURA'], task: 'Sandığı halatla çekiyor' }), par(S('crewWork', { prefer: ['CREW_HAMID', 'CREW_DONNA'], at: 'cargo', task: 'Sandığı açıyor', dur: 2 }), S('particles', { kind: 'gold', at: 'ship', n: 20 }), S('sound', { name: 'chest' })), S('wait', { dur: 0.8 })];
     };
     sc.outcome = (c, info) => genericOutcome(c, info, { ...sc, mainId: null });
@@ -72,7 +73,7 @@ export const SCENES = {
     const sc = generic(ev, side);
     sc.setup = (c) => [S('spawn', { e: { id: 'enc', kind: 'timber', x: side * (c.beam / 2 + 34), y: -280, drift: false, encounter: true, opts: { n: 6 } } })];
     sc.approach = SCENES.EVT_F_01(ev, side).approach;
-    sc.action = (c, info) => (/geç/i.test(info.label)
+    sc.action = (c, info) => (/geç/i.test(srcLabel(info.label))
       ? [par(S('sails', { state: 'full' }), S('speed', { v: 26 })), S('wait', { dur: 1.2 })]
       : [S('pickup', { id: 'enc', prefer: ['CREW_GROOT'], task: 'Keresteleri topluyor' }), S('crewWork', { prefer: ['CREW_GROOT'], at: side < 0 ? 'railL' : 'railR', task: 'Gövdeyi yamıyor', dur: 3, hold: 1.5 })]);
     sc.outcome = (c, info) => genericOutcome(c, info, { ...sc, mainId: null });
@@ -88,9 +89,9 @@ export const SCENES = {
       par(S('speed', { v: 2 }), S('sails', { state: 'furled' }), S('say', { actor: 'CAPTAIN', text: 'Güvertesinde… kimse yok.', dur: 2.6 })),
     ];
     sc.action = (c, info) => {
-      if (/uzaklaş/i.test(info.label)) return [par(S('move', { id: 'enc', to: { alpha: 0 }, dur: 2.5 }), S('sails', { state: 'full' }), S('speed', { v: 24 }))];
+      if (/uzaklaş/i.test(srcLabel(info.label))) return [par(S('move', { id: 'enc', to: { alpha: 0 }, dur: 2.5 }), S('sails', { state: 'full' }), S('speed', { v: 24 }))];
       const out = [S('move', { id: 'enc', to: { x: side * (c.beam / 2 + 38) }, dur: 1.5 })];
-      if (/magda/i.test(info.label)) out.push(par(S('crewWork', { prefer: ['CREW_MAGDA'], at: side < 0 ? 'railL' : 'railR', task: 'Hayaletlere fısıldıyor', dur: 3 }), S('particles', { kind: 'spark', at: 'enc', n: 30 })));
+      if (/magda/i.test(srcLabel(info.label))) out.push(par(S('crewWork', { prefer: ['CREW_MAGDA'], at: side < 0 ? 'railL' : 'railR', task: 'Hayaletlere fısıldıyor', dur: 3 }), S('particles', { kind: 'spark', at: 'enc', n: 30 })));
       else out.push(S('crewWork', { prefer: [], at: side < 0 ? 'railL' : 'railR', task: 'Hayalet gemiye uzanıyor', dur: 2.5, hold: 1.5 }));
       return out;
     };
@@ -106,7 +107,7 @@ export const SCENES = {
       par(S('move', { id: 'enc', to: { y: -20 }, dur: 4.2 }), S('speed', { v: 10 }), S('camera', { focus: { x: side * 80, y: 0 }, k: 0.35 })),
       par(S('call', { fn: (d) => { d.world.shipTargetX = side * 22; } }), S('sails', { state: 'furled' }), S('speed', { v: 0 }), S('sound', { name: 'anchor' }), S('say', { actor: 'CAPTAIN', text: 'Demir atın, burada dinleneceğiz.', dur: 2.6, hold: 1 })),
     ];
-    sc.action = (c, info) => (/keşfet/i.test(info.label)
+    sc.action = (c, info) => (/keşfet/i.test(srcLabel(info.label))
       ? [S('crewWork', { prefer: [], at: side < 0 ? 'railL' : 'railR', task: 'Koyu keşfe çıkıyor', dur: 3, hold: 2.5 })]
       : [S('crewWork', { prefer: ['CREW_GROOT'], at: side < 0 ? 'railL' : 'railR', task: 'Gövdeyi yamıyor', dur: 3, hold: 1.5 })]);
     sc.exit = () => [par(S('call', { fn: (d) => { d.world.shipTargetX = 0; const e = d.world.get('enc'); if (e) e.drift = true; } }), S('sails', { state: 'full' }), S('speed', { v: 30 })), S('wait', { dur: 1 })];
@@ -118,7 +119,7 @@ export const SCENES = {
     sc.setup = () => [S('deckFire', { on: true, dx: 6, dy: 14 })];
     sc.approach = () => [par(S('speed', { v: 10 }), S('react', { kind: 'danger', side }), S('say', { actor: 'CAPTAIN', text: 'Yangın var! Kovaları getirin!', dur: 2.6 })), S('wait', { dur: 1.4 })];
     sc.action = (c, info) => {
-      const who = /groot/i.test(info.label) ? ['CREW_GROOT'] : ['CREW_GROOT', 'CREW_LENA', 'CREW_PITA'];
+      const who = /groot/i.test(srcLabel(info.label)) ? ['CREW_GROOT'] : ['CREW_GROOT', 'CREW_LENA', 'CREW_PITA'];
       const L = c.L;
       return [S('crewWork', { prefer: who, at: { x: L.cx + 10, y: L.center.y + 14 }, task: 'Yangını söndürüyor', dur: 3, hold: 1.5 }), par(S('particles', { kind: 'splash', at: 'ship', n: 20, dy: 14 }), S('sound', { name: 'splash' })), S('wait', { dur: 0.8 })];
     };
@@ -131,8 +132,8 @@ export const SCENES = {
     const sc = generic(ev, side);
     const base = sc.action;
     sc.action = (c, info) => {
-      if (/kalani/i.test(info.label)) return [S('crewWork', { prefer: ['CREW_KALANI'], at: 'bow', task: 'Canavara eski bir şarkı söylüyor', dur: 3, hold: 2 }), S('particles', { kind: 'spark', at: 'enc', n: 30 })];
-      if (/muska/i.test(info.label)) return [S('particles', { kind: 'spark', at: 'ship', n: 40 }), S('wait', { dur: 1 })];
+      if (/kalani/i.test(srcLabel(info.label))) return [S('crewWork', { prefer: ['CREW_KALANI'], at: 'bow', task: 'Canavara eski bir şarkı söylüyor', dur: 3, hold: 2 }), S('particles', { kind: 'spark', at: 'enc', n: 30 })];
+      if (/muska/i.test(srcLabel(info.label))) return [S('particles', { kind: 'spark', at: 'ship', n: 40 }), S('wait', { dur: 1 })];
       return base(c, info);
     };
     return sc;
@@ -145,8 +146,8 @@ export const SCENES = {
     sc.approach = () => [S('wait', { dur: 0.5 })];
     sc.intro = () => [S('say', { actor: 'CAPTAIN', text: 'Rıhtımda… bir köpekle bir kedi?', dur: 2.8, hold: 1.2 })];
     sc.action = (c, info) => {
-      if (/geç/i.test(info.label)) return [S('wait', { dur: 1.6 })];
-      return [S('call', { fn: (d) => { const L = d.world.layout(); const st = L.stations.find((s) => s.type === 'railR'); d.world.deck.spawnAt = st; d.hooks.sfx?.(/tarçın/i.test(info.label) ? 'bark' : 'meow'); } }), S('wait', { dur: 0.3 })];
+      if (/geç/i.test(srcLabel(info.label))) return [S('wait', { dur: 1.6 })];
+      return [S('call', { fn: (d) => { const L = d.world.layout(); const st = L.stations.find((s) => s.type === 'railR'); d.world.deck.spawnAt = st; d.hooks.sfx?.(/tarçın/i.test(srcLabel(info.label)) ? 'bark' : 'meow'); } }), S('wait', { dur: 0.3 })];
     };
     sc.outcome = (c, info) => {
       const taken = info.petsJoined;
@@ -162,7 +163,7 @@ export const SCENES = {
       par(S('move', { id: 'enc', to: { y: -30 }, dur: 4.5 }), S('speed', { v: 6 }), S('camera', { focus: { x: side * 60, y: -40 }, k: 0.3 })),
       par(S('say', { actor: 'PET_TARCIN', text: 'Hav! Hav!', dur: 2.5 }), S('sound', { name: 'bark' }), S('sails', { state: 'furled' }), S('speed', { v: 0 })),
     ];
-    sc.action = (c, info) => (/geç/i.test(info.label)
+    sc.action = (c, info) => (/geç/i.test(srcLabel(info.label))
       ? [par(S('move', { id: 'enc', to: { y: 260, alpha: 0.4 }, dur: 4 }), S('say', { actor: 'PET_TARCIN', text: '…', dur: 2 }))]
       : [S('call', { fn: (d) => { const L = d.world.layout(); d.world.deck.spawnAt = L.stations.find((s) => s.type === (side < 0 ? 'railL' : 'railR')); } }), S('pickup', { id: 'enc', prefer: ['CAPTAIN'], task: 'Sandala uzanıyor' }), S('sound', { name: 'meow' })]);
     sc.outcome = (c, info) => genericOutcome(c, info, { ...sc, mainId: null });
@@ -176,7 +177,7 @@ export const SCENES = {
       par(S('move', { id: 'enc', to: { y: -20 }, dur: 4.5 }), S('speed', { v: 6 }), S('camera', { focus: { x: side * 70, y: -20 }, k: 0.3 })),
       par(S('sails', { state: 'furled' }), S('speed', { v: 0 })),
     ];
-    sc.action = (c, info) => (/geç/i.test(info.label)
+    sc.action = (c, info) => (/geç/i.test(srcLabel(info.label))
       ? [par(S('call', { fn: (d) => { const e = d.world.get('enc'); if (e) e.drift = true; } }), S('sails', { state: 'full' }), S('speed', { v: 12 })), S('wait', { dur: 2.5 })]
       : [S('call', { fn: (d) => { const L = d.world.layout(); d.world.deck.spawnAt = L.stations.find((s) => s.type === (side < 0 ? 'railL' : 'railR')); d.world.get('enc').kind = 'rocksOnly'; d.world.burst(d.world.get('enc').x, d.world.get('enc').y, 'splash', 24); d.hooks.sfx?.('bark'); }, dur: 1.2 })]);
     sc.outcome = (c, info) => genericOutcome(c, info, { ...sc, mainId: null });

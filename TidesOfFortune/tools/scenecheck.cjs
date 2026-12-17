@@ -20,7 +20,7 @@ if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('file://' + path.resolve(__dirname, '../dist/TidesOfFortune.html') + `?hiz=${SPEED}`);
+  await page.goto('file://' + path.resolve(__dirname, '../dist/TidesOfFortune.html') + `?lang=${process.env.TOF_LANG || 'tr'}&hiz=${SPEED}`);
   await page.waitForTimeout(1200);
   const ids = await page.evaluate((only) => {
     const ev = window.__tof.core.constructor && window.__tofEvents;
@@ -37,7 +37,7 @@ if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
     for (const k of list) {
       if (DONE.has(`${id} ${k === 'auto' ? 'auto' : 'o' + k}`)) continue;
       errors.length = 0;
-      await page.goto('file://' + path.resolve(__dirname, '../dist/TidesOfFortune.html') + `?hiz=${SPEED}`);
+      await page.goto('file://' + path.resolve(__dirname, '../dist/TidesOfFortune.html') + `?lang=${process.env.TOF_LANG || 'tr'}&hiz=${SPEED}`);
       await page.waitForTimeout(700);
       const ok = await page.evaluate(({ id, k }) => window.__tofForceEvent(id, k), { id, k });
       if (!ok) { report.push(`${id} o${k}: atlandı (tetiklenemedi)`); continue; }

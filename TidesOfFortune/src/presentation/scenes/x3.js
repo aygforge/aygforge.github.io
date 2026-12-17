@@ -247,7 +247,7 @@ export const X3_SCENES = {
     approach: (c) => [par(move('enc', { y: -200 }, 3), slow(5), cam({ x: 0, y: -60 }, 0.6, 0.94)), stop(), lookout('Dalgasız bir koridor!', { dur: 2 })],
     intro: () => [T(0.3)],
     opts: [
-      (c, info) => [par(go(30), move('enc', { y: 60 }, 3)), ...(info.success ? (info.text?.includes('batığa') ? [spawn({ id: 'cb', kind: 'chest', x: side * 10, y: -c.len / 2 - 20 }), S('pickup', { id: 'cb', prefer: [], task: 'Kasayı alıyor' })] : [par(sfx('magic'), crewSay([], 'İnanılmaz…', { dur: 1.6 }))]) : [S('opts', { id: 'enc', opts: { close: 1 } }), par(fx('splash', 'ship', 36), S('shake', { amount: 12 }), sfx('impact'))])],
+      (c, info) => [par(go(30), move('enc', { y: 60 }, 3)), ...(info.success ? (/batığa|to a wreck/.test(info.text || '') ? [spawn({ id: 'cb', kind: 'chest', x: side * 10, y: -c.len / 2 - 20 }), S('pickup', { id: 'cb', prefer: [], task: 'Kasayı alıyor' })] : [par(sfx('magic'), crewSay([], 'İnanılmaz…', { dur: 1.6 }))]) : [S('opts', { id: 'enc', opts: { close: 1 } }), par(fx('splash', 'ship', 36), S('shake', { amount: 12 }), sfx('impact'))])],
       (c) => [work(['CAPTAIN'], rail(side), 'Kenardaki dalgaları ölçüyor', 4, 0.8), S('throw', { from: { rail: side }, to: { x: side * (c.beam / 2 + 30), y: -80 }, kind: 'rope', arc: 8 })],
       (c, info) => [work(['CREW_COMPASS', 'CREW_SURGE', 'CREW_FINN', 'CREW_TOBIAS'], 'bow', 'Akıntının ritmini sayıyor', 5, 0.8), ...(info.success ? [S('opts', { id: 'enc', opts: { close: 0.4 } }), T(0.6), S('opts', { id: 'enc', opts: { close: 0 } }), float('Her saat başı', '#aaf8f0')] : [])],
     ],
@@ -353,7 +353,7 @@ export const X3_SCENES = {
           spawn({ id: 'boat', kind: 'rowboat', x: besides(c, 16, side), y: 0, opts: { npcs: ['sailor', 'diver'], dir: 'up' } }),
           move('boat', { x: IX(c) - side * 70, y: IY(c) + 30 }, 2.6),
           ...(info.success
-            ? [work([], 'bow', 'Sırttaki eski kalıntıyı izliyor', 3), S('icon', { icon: info.text?.includes('alet') ? 'compass' : 'chest', from: 'enc', to: 'boat' })]
+            ? [work([], 'bow', 'Sırttaki eski kalıntıyı izliyor', 3), S('icon', { icon: /alet|instrument/.test(info.text || '') ? 'compass' : 'chest', from: 'enc', to: 'boat' })]
             : [par(S('opts', { id: 'enc', opts: { turn: true, fin: true, eye: 1 } }), sfx('creak')), par(fx('splash', 'boat', 30), S('shake', { amount: 12 }), S('shipTo', { y: 36 })), S('opts', { id: 'enc', opts: { turn: false, fin: false, eye: 0 } })]),
           S('opts', { id: 'boat', opts: { dir: 'down' } }), move('boat', { x: besides(c, 16, side), y: 0 }, 2.2), remove('boat'),
         ],

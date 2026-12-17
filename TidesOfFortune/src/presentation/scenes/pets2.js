@@ -79,7 +79,7 @@ export const PET2_SCENES = {
     approach: () => [deckCalm(1.08), pet('PET_TARCIN', { at: 'bow', pose: 'wag', dur: 2, task: 'İpi kaptı' }), pet('PET_ZIPIR', { at: 'bow', dx: 10, pose: 'sit', dur: 2, task: 'Peşine düştü' }), T(1), pet('PET_TARCIN', { at: 'cargo', pose: 'wag', dur: 2 }), pet('PET_ZIPIR', { at: 'cargo', dx: -8, pose: 'sit', dur: 2 }), gather('center', 'Kovalamacayı izliyor', { n: 4, dur: 8 }), crewSay([], 'Hadi Zıpır, yakala onu!', { dur: 2 })],
     intro: () => [T(0.3)],
     opts: [
-      (c, info) => [pet('PET_TARCIN', { at: 'stern', pose: 'wag', dur: 2 }), pet('PET_ZIPIR', { at: 'stern', dx: 8, pose: 'sit', dur: 2 }), T(1.2), par(S('shake', { amount: 3 }), sfx('creak'), deckProp('bar', 'barrel', 'cargo', { dx: 10 })), info.text?.includes('kese') ? par(fx('gold', 'ship', 12), sfx('coin')) : T(0.4), pet('PET_TARCIN', { at: 'center', pose: 'sleep', dur: 10 }), pet('PET_ZIPIR', { at: 'center', dx: 7, pose: 'sleep', dur: 10 }), par(sfx('cheer'), crewSay([], 'Bu ikisi ayrılmaz.', { dur: 2.2 }))],
+      (c, info) => [pet('PET_TARCIN', { at: 'stern', pose: 'wag', dur: 2 }), pet('PET_ZIPIR', { at: 'stern', dx: 8, pose: 'sit', dur: 2 }), T(1.2), par(S('shake', { amount: 3 }), sfx('creak'), deckProp('bar', 'barrel', 'cargo', { dx: 10 })), /kese|purse/.test(info.text || '') ? par(fx('gold', 'ship', 12), sfx('coin')) : T(0.4), pet('PET_TARCIN', { at: 'center', pose: 'sleep', dur: 10 }), pet('PET_ZIPIR', { at: 'center', dx: 7, pose: 'sleep', dur: 10 }), par(sfx('cheer'), crewSay([], 'Bu ikisi ayrılmaz.', { dur: 2.2 }))],
       () => [cap('Hadi millet, işe!', 1.8, 0.6), pet('PET_TARCIN', { at: 'center', pose: 'sit', dur: 4 }), pet('PET_ZIPIR', { at: 'center', dx: 7, pose: 'sit', dur: 4 })],
     ],
     exit: () => [remove('bar'), go(30)],
@@ -135,7 +135,7 @@ export const PET2_SCENES = {
     intro: () => [T(0.3)],
     opts: [
       () => [gather('cargo', 'Balık getiriyor', { n: 1, dur: 2 }), deckProp('fish', 'fishPlate', 'center', { dx: 8 }), T(0.8), par(remove('fish'), remove('shiny'), S('icon', { icon: 'gift', from: { x: 0, y: 0 }, to: 'ship' }), sfx('coin')), pet('PET_MARTI', { at: 'mast', dur: 6 })],
-      (c, info) => [work(['CAPTAIN'], 'center', 'Martının başını okşuyor', 3, 1), ...(info.text?.includes('bozukluk') ? [par(remove('shiny'), fx('gold', 'ship', 8), sfx('coin'))] : [par(remove('shiny')), pet('PET_MARTI', { at: { x: c.world.layout().cx + side * 120, y: c.world.layout().center.y - 80 }, dur: 3, say: 'Kyaa!' })])],
+      (c, info) => [work(['CAPTAIN'], 'center', 'Martının başını okşuyor', 3, 1), ...(/bozukluk|coins/.test(info.text || '') ? [par(remove('shiny'), fx('gold', 'ship', 8), sfx('coin'))] : [par(remove('shiny')), pet('PET_MARTI', { at: { x: c.world.layout().cx + side * 120, y: c.world.layout().center.y - 80 }, dur: 3, say: 'Kyaa!' })])],
     ],
     exit: () => [remove('shiny'), remove('fish'), go(30)],
   })),
@@ -160,7 +160,7 @@ export const PET2_SCENES = {
     approach: () => [deckCalm(1.1, 10), pet('PET_GELINCIK', { at: 'cargo', pose: 'walk0', dur: 2, task: 'Sandıkların arasına daldı' }), T(1), hidePet('PET_GELINCIK'), par(S('shake', { amount: 2 }), sfx('creak')), crewSay([], 'Fındık nerede? Ambarın dibinden ses geliyor…', { dur: 2.4 })],
     intro: () => [T(0.3)],
     opts: [
-      (c, info) => [gather('cargo', 'Sandıkları kaldırıyor', { n: 3, run: true, dur: 5 }), deckProp('box', 'chestOpen', 'cargo', { dx: 8 }), hidePet('PET_GELINCIK', false), pet('PET_GELINCIK', { at: 'cargo', pose: 'hold', dur: 4, task: 'Ganimetini gösteriyor' }), info.text?.includes('kese') ? par(fx('gold', 'ship', 12), sfx('chest')) : info.text?.includes('fare') ? par(deckProp('m1', 'mouse', 'cargo', { dx: -6 }), crewSay([], 'Fare yuvası!', { dur: 1.6 })) : crewSay(['CREW_HAMID', 'CREW_PITA'], 'Tespihim! Kaşığım!', { dur: 2 })],
+      (c, info) => [gather('cargo', 'Sandıkları kaldırıyor', { n: 3, run: true, dur: 5 }), deckProp('box', 'chestOpen', 'cargo', { dx: 8 }), hidePet('PET_GELINCIK', false), pet('PET_GELINCIK', { at: 'cargo', pose: 'hold', dur: 4, task: 'Ganimetini gösteriyor' }), /kese|purse/.test(info.text || '') ? par(fx('gold', 'ship', 12), sfx('chest')) : /fare|\brats?\b/.test(info.text || '') ? par(deckProp('m1', 'mouse', 'cargo', { dx: -6 }), crewSay([], 'Fare yuvası!', { dur: 1.6 })) : crewSay(['CREW_HAMID', 'CREW_PITA'], 'Tespihim! Kaşığım!', { dur: 2 })],
       () => [T(2), hidePet('PET_GELINCIK', false), pet('PET_GELINCIK', { at: 'center', pose: 'hold', dur: 3 }), par(fx('gold', 'ship', 6), sfx('coin')), pet('PET_GELINCIK', { pose: 'sleep', dur: 8 })],
     ],
     exit: () => [remove('box'), remove('m1'), hidePet('PET_GELINCIK', false), go(30)],

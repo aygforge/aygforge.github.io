@@ -30,6 +30,7 @@ import { ITEM_BY_ID, ITEMS } from '../data/items.js';
 import { CREW_BY_ID } from '../data/crew.js';
 import { PET_BY_ID } from '../data/pets.js';
 import { GOOD_BY_ID, TRADE_GOODS } from '../data/goods.js';
+import { srcLabel } from '../i18n/lang.js';
 import { HARBOR_BY_ID, HARBORS } from '../data/harbors.js';
 import { SeededRNG } from '../core/SeededRNG.js';
 import { hasUpgrade } from '../core/GameState.js';
@@ -560,7 +561,7 @@ export function evalOption(G, ev, o, flags = {}, cur = null) {
     if (tags.includes('navigate') && !explicitIds.has('ITEM_SEXTANT') && hasItem(G, 'ITEM_SEXTANT')) add('Pusula', 30);
     // Yeni hayvanlar
     if (tags.includes('escape') && hasPet(G, 'PET_AHTAPOT')) add('Mürekkep', 10);
-    if ((etags.includes('wreck') || etags.includes('deep') || tags.includes('dive') || /\bdal/i.test(o.label || '')) && hasPet(G, 'PET_AHTAPOT')) add('Mürekkep (dalış)', 15);
+    if ((etags.includes('wreck') || etags.includes('deep') || tags.includes('dive') || /\bdal/i.test(srcLabel(o.label))) && hasPet(G, 'PET_AHTAPOT')) add('Mürekkep (dalış)', 15);
     if (etags.includes('fish') && hasPet(G, 'PET_MARTI')) add('Kaşif', 15);
     if (ev.cat === 'mystery' && hasPet(G, 'PET_KAPLUMBAGA')) add('Bilge', 10);
     if (hasCrew(G, 'CREW_BJORN') && reqCrew !== 'CREW_BJORN' && !explicitIds.has('CREW_BJORN')) {

@@ -56,7 +56,7 @@ async function playViaUI(page, maxSteps = 4000, onDecision = null) {
     const page = await browser.newPage({ viewport: vp, hasTouch: true });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(file + '?hiz=30');
+    await page.goto(file + '?lang=' + (process.env.TOF_LANG || 'tr') + '&hiz=30');
     await page.waitForTimeout(1200);
     const ov1 = await overflow(page);
     await page.click('.menuButtons .btn.primary');
