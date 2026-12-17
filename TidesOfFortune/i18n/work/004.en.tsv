@@ -1,0 +1,180 @@
+541	The Council's Greeting
+542	A messenger boat flying three pennants, turquoise, crimson and copper, saluted you: "The council remembers you, captain."
+543	The pennants dipped and rose.
+544	Distant Lanterns
+545	On the night horizon, three lanterns blinked once; as if someone were thanking you.
+546	Answer with your lantern
+547	The lantern's light faded into the dark.
+548	The Cartographer's Letter
+549	A rowboat approached with a letter from the cartographers' hamlet: "We're still talking about your decision on the Atlas."
+550	Read the letter
+551	There's a small map sketch at the bottom of the letter.
+552	Greetings of the Three Flags
+553	A patrol ship passed by; Warden, Guild and Red Sail flags fly side by side on its mast.
+554	Flag salute
+555	The patrol saluted with a bugle.
+556	Trade
+557	Seamanship
+558	Support
+559	Rare
+560	Hamid
+561	Cunning Merchant
+562	Market Master: +12% profit on all sales.
+563	Extra bargaining option in trade events.
+564	Every good has a buyer, and every buyer a weakness.
+565	A merchant who has swallowed the dust of every bazaar and never lost a haggle. His prayer beads never leave his hand.
+566	Mei Lin
+567	Silk Road Merchant
+568	Exotic Network: +20% sell price for rare goods.
+569	Special goods at the Mystery Island and eastern harbors.
+570	The silk road is long, but every stitch is gold.
+571	The youngest steward of the eastern caravans. Behind her fan she calculates every price.
+572	Reza
+573	Smuggler
+574	Hidden Compartment: −50% chance of contraband confiscation.
+575	Hide option in Military Inspections.
+576	What you see is what you're meant to see.
+577	His eyes are always over his shoulder. He can open three secret compartments in one chest.
+578	Donna Alberi
+579	Quality Inspector
+580	Quality Goods: −40% chance of cargo spoiling.
+581	Damage from Hold Leak is halved.
+582	One rotten apple spoils the whole crate.
+583	Checks every crate one by one with her magnifier and notebook. No mold escapes her.
+584	Tarık
+585	Market Acrobat
+586	Price Instinct: at each harbor, one good's price at the next harbor is shown.
+587	Reverses Rival Merchant sabotage.
+588	Prices change tomorrow; knowledge pays today.
+589	A speculator who speaks in numbers, his abacus faster than a sword.
+590	Fatima
+591	Spice Queen
+592	Spice Network: −20% buy price for spices and exotic goods.
+593	Special spices on Mystery Island.
+594	The scent of cinnamon calls from the far side of the ocean.
+595	Her nose can tell which valley a sack of spice grew in.
+596	Bjorn
+597	Viking Warrior
+598	War Cry: +25% to repel pirates.
+599	+30 damage in combat options (+15% chance).
+600	A storm? I call that a breeze.
+601	A giant warrior from the icy fjords of the north. He sharpens his axe every evening.
+602	Archer
+603	Long Range: deals damage before pirates close in (+15% chance in pirate battles).
+604	Spots the Fake Distress trap in advance.
+605	Before the arrow leaves the bow, the target has already fallen.
+606	A silent marksman who can shoot a gull's wing from the masthead.
+607	Diego
+608	Old Pirate
+609	Pirate Tongue: +30% pirate negotiation success.
+610	One ship of the Pirate Fleet withdraws.
+611	Pirates are honest; they tell you they'll rob you.
+612	A former pirate captain. Eye patch, rum bottle and endless stories.
+613	Kenji
+614	Samurai Guardian
+615	Shield of Honor: blocks the first 15 HP of damage in every attack.
+616	Calms the crew during Mutiny Threat.
+617	The shield comes before the sword.
+618	A silent guardian who lost his lord and seeks a new honor.
+619	Oksana
+620	Cossack Rider
+621	Dual Blades: +10% chance in combat and 20% less damage.
+622	Gains a turn in pursuit events.
+623	Two blades, two chances.
+624	A rider who came down from the steppes to the sea, dancing with her two sabers.
+625	Baraka
+626	Zulu Warrior
+627	Wall of Defense: −35% cargo loss in pirate raids.
+628	The Pirate Fleet approaches cautiously.
+629	I'll be the wall; you mind the cargo.
+630	A warrior whose shield is as wide as a door and whose voice is as deep as a drum.
+631	Old Finn
+632	First Mate
+633	Sea Memory: −1 event per route.
+634	−35% damage chance in Fog and Rocks.
+635	I knew these waters like the back of my hand in my youth.
+636	An old sailor who spent fifty years on deck and never lets go of his spyglass.
+637	Surge
+638	Storm Chaser
+639	Storm Sense: −50% storm damage.
+640	Brave the Storm always succeeds.
+641	When thunder rolls, I smile.
+642	A sailor who chases storms, hair always blowing in the wind.
+643	Compass Rose
+644	Cartography: the next 2 events are shown in advance.
+645	There are no blank spots on the map, only places not yet drawn.
+646	A wandering cartographer with ink-stained fingers and maps that never end.
+647	Nakamura
+648	Master Fisher
+649	Fish Sense: the Fish School event gives 2x gold.
+650	Emergency fishing option during Famine.
+651	Fish love the patient.
+652	A patient master who knows where the fish are before his line touches the water.
+653	Yusuf
+654	Wind Reader
+655	Wind Optimization: 20% chance per route of −1 event.
+656	Doubles the effect of Wind's Favor.
+657	The wind whispers; those who listen win.
+658	He wets his finger, holds it up and tells you tomorrow's wind.
+659	Diver
+660	Deep Exploration: guaranteed rare item at the Sunken City and wrecks.
+661	Repairs a Hold Leak from inside.
+662	The seabed is more honest than the surface.
+663	A diver who can hold her breath for a whole song and feels at home on the seabed.
+664	Tobias
+665	Lighthouse Keeper
+666	Night Vision: +20% chance in fog and night events.
+667	The Fog Trap is blocked automatically.
+668	Darkness is a friend to those who love light.
+669	He kept watch at a lighthouse for thirty years. He sees through fog like daylight.
+670	Doc Vargas
+671	Ship's Doctor
+672	Field Surgery: +15 HP on arriving at a harbor.
+673	Epidemic is blocked.
+674	Stitches first, questions later.
+675	A surgeon who takes every wound aboard as seriously as every crack in the planks.
+676	Groot
+677	Carpenter
+678	Constant Repair: +10 HP at the end of every route.
+679	−40% damage in Fire and Leak.
+680	Wood speaks; I listen.
+681	A big, calm carpenter. Every swing of his hammer breathes life into the ship.
+682	Magda
+683	The Witch
+684	Curse Ward: −30% negative outcomes in mystery events.
+685	Guaranteed positive outcome in Sea God events.
+686	Curses are like debts; they don't leave until paid.
+687	A woman with bone beads and a purple cloak. She understands the whispers of the sea.
+688	Cook
+689	High Morale: +10% to all crew abilities.
+690	The Famine event is fully blocked.
+691	A well-fed crew doesn't mutiny!
+692	A cheerful cook who lifts the crew's spirits with her ladle. Her biscuits are famous.
+693	Esperanza
+694	Healer Nun
+695	Divine Healing: +15 HP arrival repair with Doc Vargas; alone, −60% epidemic effect.
+696	XP x2 in Slave Ship Rescue.
+697	Every wound closes with a prayer.
+698	With silent prayers and healing herbs she binds even the worst wound.
+699	Lena
+700	Gunsmith
+701	Gun Care: +20 damage in combat with the Deck Cannon (+10% chance).
+702	Explosion risk in fires drops to zero.
+703	A well-kept cannon speaks twice as loud.
+704	With her gunpowder-scented gloves she tunes every cannon like a clock.
+705	Selene
+706	Sea Spy
+707	Intelligence: sees rival prices; no sabotage events.
+708	Fake Guide and trap events are blocked automatically.
+709	Everyone has a secret. My job is to know them.
+710	No one knows her real name. She has a friend in every harbor and an ear on every ship.
+711	King Kalani
+712	Tribal Chief
+713	Island Lore: always a positive outcome in island and exploration events.
+714	The Sea Monster retreats.
+715	The islands speak with my ancestors' voice.
+716	The wise king of the islands in the middle of the ocean. His staff carries his ancestors' stories.
+717	Isadora
+718	Aristocratic Network: −15% prices at military harbors and trade cities.
+719	Smuggler and fake identity events resolve automatically; she has her own chain.
+720	Even without a crown, a queen finds her way.
