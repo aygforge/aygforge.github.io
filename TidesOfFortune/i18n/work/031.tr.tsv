@@ -1,0 +1,189 @@
+# src/systems/EventSystem.js
+5401	Kral Kalani: ada bilgisi
+5402	Magda: Deniz Tanrısı
+5403	Olay çözüldü: +{0} XP
+5404	Otomatik çözüm
+5405	Bu event zaten çözüldü.
+5406	Geçersiz seçenek.
+5407	Ödenen: −{0} altın
+5408	{0} kullanıldı ve tükendi.
+5409	Deniz Tanrısı Muskası parladı: kötü sonuç iyiye döndü!
+5410	Olay başarıyla çözüldü: +{0} XP
+5411	Cüce Kaptan gizli bir bölme buldu: +{0} altın
+5412	Gizli bir deniz hikâyesi keşfedildi ({0}/23)
+5413	Donna
+5414	Gövde hasarı: {0} HP{1}
+5415	Eşlik ettiğin nakliye gemisi de hasar aldı.
+5416	Onarım: +{0} HP
+5417	Gemi zaten tam sağlamdı.
+5418	Lena barut fıçılarını önceden emniyete almıştı: patlama riski yok.
+5419	Güverte topunun barutu patladı: {0} HP
+5420	Gemi tamamen onarıldı (+{0} HP)
+5421	Nakamura'nın balık sezgisi: altın ×2
+5422	−{0} altın{1}
+5423	 (Gizli Kasa kaybı yarıya indirdi)
+5424	Keşif: +{0} XP
+5425	Halatlar ve Zincir kaybı engelledi
+5426	Tüccar Sigortası 1 birimi korudu
+5427	Kargo kaybı: {0}{1}
+5428	Ambar boştu; kaybedecek kargo yoktu.
+5429	Kalite Mühürü mallarını bozulmaktan korudu.
+5430	{0} birim mal bozuldu.
+5431	El konulan kaçak mallar: {0}
+5432	Ambarında el konulacak kaçak mal bulunmadı.
+5433	Kargodan çıkarıldı: {0} {1}
+5434	1 {0} yendi.
+5435	Kargoya eklendi: {0} {1}
+5436	Ambarda yer yoktu: {0} {1} denizde kaldı.
+5437	{0} birim bozulmuş mal toparlandı.
+5438	Bozulmuş malın yoktu.
+5439	Item kaybedildi: {0}
+5440	Tayfa teklifi: {0}
+5441	Katılabilecek uygun tayfa kalmamıştı.
+5442	{0} gemiden ayrıldı.
+5443	{0} güverteye kondu ve gitmeye hiç niyeti yoktu!
+5444	{0} olay atlandı.
+5445	Atlanacak olay kalmamıştı.
+5446	Yeni bir tehlike yaklaşıyor!
+5447	Yolculuk uzadı: +{0} olay
+5448	Adada oyalanırken bir tehlike yaklaştı!
+5449	Yeni hedef: {0}
+5450	Başka liman yoktu; uzun bir dolambaçla yola devam ettin (+1 olay).
+5451	Sonraki olay şanslı olacak.
+5452	Sonraki {0} olayda başarı şansı +%{1}
+5453	Sonraki {0} olay haritada görünüyor.
+5454	Sonraki rotada olay sayısı {0}
+5455	Bu rota boyunca Tarçın'ın Erken Uyarısı çalışmayacak.
+5456	Bu rotada şans eventi ağırlığı −%{0}
+5457	Sonraki liman: {0}
+5458	Zincir başladı: {0}
+5459	{0} zinciri bu run'da zaten yaşandı.
+5460	hemen devam edecek
+5461	bir sonraki rotada devam edecek
+5462	limana varışta devam edecek
+5463	Birileri peşine düşmüş olabilir...
+5464	Codex: {0} limanının bilgisi eklendi.
+5465	Codex: bildiğin bir limanın eski bir çizimi.
+5466	Codex'e yeni bir sayfa eklendi.
+5467	Yeni item: {0}
+5468	Bulunan item: {0} (slotların dolu — aşağıdan karar ver)
+5469	{0} gemine katıldı!
+5470	{0} katılmak istiyor (tayfa slotların dolu).
+5471	{0} gemine katılmak istiyor ama hayvan slotun dolu.
+# src/systems/ItemSystem.js
+5472	Item slotların dolu.
+5473	Bu item bu limanda yok.
+5474	Item slotların dolu; değiştirmek için bir item seç.
+5475	Bu item kullanılamaz.
+5476	Gemi zaten tam sağlam.
+5477	{0} yıprandı ve kırıldı.
+5478	{0}: {1} kullanım hakkı kaldı.
+# src/systems/PetSystem.js
+5479	Bu hayvan zaten gemide.
+5480	Hayvan slotun dolu.
+5481	Bu limanda hayvan teklifi yok.
+5482	Bu hayvan zaten alındı.
+5483	Bisküvi Tarçın içindir; gemide değil.
+5484	Tarçın bu rota için bisküvisini zaten aldı.
+# src/systems/ProgressionSystem.js
+5485	Yeni liman tipi keşfedildi: {0} (+{1} XP)
+5486	Bilinmeyen upgrade.
+5487	Zaten alındı.
+5488	Gizli dal kilitli.
+5489	Solara en az bir kez işe alınmış olmalı.
+5490	Codex'te {0} farklı gizem eventi keşfetmelisin ({1}/{2}).
+5491	En az bir gizemli hikâye zincirini tamamlamalısın.
+5492	Sonsuz Deniz seferi sürerken yeni yükseltme alınamaz; sefer bitince al.
+# src/systems/RepairSystem.js
+5493	Kısmi tamir
+5494	Hull'u "{0}" kategorisinin alt sınırına ({1}) çıkarır.
+5495	Sağlam
+5496	Hasarlı
+5497	Kritik
+5498	Gemi zaten Sağlam kategorisinde.
+5499	Tam tamir
+5500	Eksik HP × {0} altın.
+5501	Acil yama
+5502	 Bu limandaki tek seçenek.
+5503	Bu limanda bu tamir yapılamaz.
+5504	Groot rota boyunca gövdeyi onardı: +{0} HP
+5505	Batmak üzere olan gemi su aldı (sızıntı): {0} HP
+5506	Doc Vargas yaraları sardı: +{0} HP
+5507	Esperanza'nın duası Doc Vargas'ın elini güçlendirdi: +{0} HP
+# src/systems/RouteSystem.js
+5508	Kıyı Yolu
+5509	Kıyıya yakın, sığ ve korunaklı sular.
+5510	Ticaret Akıntısı
+5511	Tüccar gemilerinin sık kullandığı ana akıntı.
+5512	Açık Deniz
+5513	Uzun ama hızlı rüzgârlı derin sular.
+5514	Sisli Geçit
+5515	Haritalarda yarım kalmış, sisle kaplı bir geçit.
+5516	Kaçakçı Rotası
+5517	Korsan ve kaçakçıların sevdiği tenha yollar.
+5518	Kıyıda balıkçı kayıkları görülmüş
+5519	Ufukta kalabalık bir ticaret limanının dumanları
+5520	Kraliyet devriyeleri bu sularda dolaşıyor
+5521	Kara bayraklı gemiler bu yönden geliyor
+5522	Bu sular sık sık sisle kaplanıyor
+5523	Denizciler bu yönde tuhaf ışıklar görmüş
+5524	Rüzgâr kükürt ve kül kokusu taşıyor
+5525	Sular giderek soğuyor, buz parçaları yüzüyor
+5526	Büyük Liman'ın ışıkları
+5527	{0} sularına doğru
+5528	Büyük Liman’ın kuleleri ufukta
+5529	{0} talebi yüksek
+5530	Kısa
+5531	Uzun
+5532	Old Finn −1
+5533	Deneyimli Rota −1
+5534	Yusuf −1
+5535	Yıldız Haritası {0}
+5536	Sis limanı +1
+# src/systems/ShipSystem.js
+5537	Batmak Üzere
+5538	Batık
+5539	Gemin zaten en büyük seviyede.
+# src/systems/TradeSystem.js
+5540	Bu sandık satılamaz; zincir görevine ait.
+5541	Askerî limanda kaçak mal satılamaz.
+5542	Bu mal bu limanda satılmıyor.
+5543	Limanda yeterli stok yok.
+5544	Kargoda böyle bir parti yok.
+5545	Yeterli miktar yok.
+# src/systems/X1System.js
+5546	I — Açık Deniz
+5547	II — Tehlikeli Akıntılar
+5548	III — Karanlık Sular
+5549	IV — Unutulmuş Denizler
+5550	V — Sonsuz Ufuk
+5551	Sis Çağı
+5552	Sis yoğun; gizemli karşılaşmalar artar, rota bilgisi bulanıklaşır.
+5553	Korsanların Yükselişi
+5554	Korsan gemileri her yerde; tehlike de fırsat da büyür.
+5555	Büyük Fırtınalar
+5556	Fırtınalar ve doğal felaketler artar; onarım fırsatları önem kazanır.
+5557	Ticaretin Altın Çağı
+5558	Konvoylar, müzayedeler ve yüzer pazarlar sık görülür.
+5559	Unutulmuş Sular
+5560	Gizemler ve nadir keşifler öne çıkar.
+5561	Açık Deniz Yolcusu
+5562	Tehlikeli Suların Kaptanı
+5563	Karanlığın Denizcisi
+5564	Unutulmuş Denizlerin Fatihi
+5565	Sonsuz Ufuk Kaptanı
+5566	Altın Pusula Loncası
+5567	Lonca
+5568	Kraliyet Deniz Muhafızları
+5569	Muhafızlar
+5570	Kızıl Yelken Kardeşliği
+5571	Kızıl Yelken
+5572	Aranan Düşman
+5573	Düşman
+5574	Güvenilmeyen
+5575	Tarafsız
+5576	Tanınan
+5577	Dost
+5578	Müttefik
+5579	Lonca mühürlü baharat kasasını bir ticaret veya askerî limana ulaştır.
+5580	Kraliyet Konvoyuna Eşlik

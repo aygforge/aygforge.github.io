@@ -1,0 +1,187 @@
+# src/ui/screens/meta.js
+5041	Görüntü ve performans
+5042	Animasyonları azalt
+5043	Kaydırma ve sallanma efektleri yavaşlar
+5044	Pil ve ısınma için
+5045	Eğitim
+5046	İlk oyun eğitimi
+5047	Tamamlandı. Yeniden açarsan bir sonraki yeni run'da baştan gösterilir.
+5048	Bir sonraki yeni run'da gösterilecek.
+5049	Eğitim bir sonraki yeni run'da gösterilecek.
+5050	Yeniden göster
+5051	Kayıt
+5052	Otomatik kayıt
+5053	Her karar ve liman işleminden sonra cihazına kaydedilir
+5054	Dışa aktar
+5055	Aktif run'ı terk et
+5056	Tides of Fortune · Font: Jersey 10 (SIL OFL 1.1). Tüm görseller ve sesler oyun içinde prosedürel olarak üretilir.
+# src/ui/screens/summary.js
+5057	Limana varış
+5058	Ticaret kârı
+5059	Yeni liman tipleri
+5060	Run'ı tamamlama
+5061	Diğer
+5062	Sonsuz Deniz seferi tamamlandı
+5063	Sonsuz Deniz'de battın
+5064	Büyük Liman'a ulaştın!
+5065	Sefer yarıda kaldı
+5066	Gemi battı
+5067	Rıhtımda kalabalık seni alkışladı. Bu sefer denizler seninleydi.
+5068	Limanda demir alıp seferi bıraktın.
+5069	{0} açıklarında dalgalar gemiyi yuttu. Ama her batış bir derstir.
+5070	 Ek liman 
+5071	 (güvenli bitiş +%15)
+5072	 · Büyük Liman başarın korundu.
+5073	Sefer
+5074	Ulaşılan liman
+5075	Son gemi
+5076	Elde kalan altın
+5077	(sıfırlanır)
+5078	En yüksek altın
+5079	Tamamlanan zincir
+5080	Seed
+5081	XP dökümü
+5082	Kazanılan run XP
+5083	Harcanabilir XP
+5084	Toplam kazanılan XP
+5085	Açılan başarımlar
+# src/ui/screens/voyage.js
+5086	 Tarçın havlıyor! Yaklaşan olay tehlikeli.
+5087	 Tarçın iki olay öteden tehlike sezdi!
+5088	 Gece Yarısı'nın tüyleri kabardı…
+5089	 Kehanet: bir {0} olayı var.
+5090	 Kraliyet konvoyuna eşlik ediyorsun
+5091	 Efsaneler fısıldıyor… sularda tuhaf bir şey var.
+5092	Ana menü
+5093	Rota
+5094	Sular
+5095	Hedef
+5096	Önden görünenler
+5097	Acil Durum Dolabı: +{0} hull
+5098	Bilinmeyen liman
+# src/ui/screens/x1ui.js
+5099	Barış yap
+5100	Belgeleri sat
+5101	Feneri yeniden yak
+5102	Parçaları kurtar
+5103	Anısına bırak
+5104	Yüzleşme
+5105	Bağışlama
+5106	Gerçek suçluyu ortaya çıkarma
+5107	Büyük Deniz Şöleni
+5108	Resifi koru
+5109	 Deniz fraksiyonları (bu sefere özel)
+5110	Bağımsız
+5111	 varış
+5112	Kargo yok
+5113	Kabul edildi
+5114	Sözleşme kabul edildi: {0}
+5115	Bu yolculukta konvoya eşlik et
+5116	Batığı bul (yolculukta karşına çıkar)
+5117	Teslim: {0} limanı
+5118	askerî
+5119	balıkçı
+5120	 varış kaldı
+5121	 Sözleşme Panosu 
+5122	Bu limanda şu an sözleşme teklifi yok.
+5123	Taşınan sözleşmeler
+5124	Görev kargoları satılamaz ve ambarda yer kaplar. Süre dolarken uygun limana yetişemezsen fraksiyonun teslimat gemisiyle buluşup ödülün %70'ini alabilirsin.
+5125	 Sonsuz Deniz · Ek liman 
+5126	Derinlik 
+5127	★ Özel çözüm
+5128	↺ Hikâye Yankısı: 
+5129	↺ Bir sonraki seferde yankısına rastlayabilirsin…
+5130	başarılı
+5131	başarısız
+5132	Her karşılaşmanın gördüğün sonuçları burada saklanır. Görmediklerin 
+5133	 olarak kalır; aynı olayla tekrar karşılaşmak yeni bir sonuç keşfettirebilir.
+5134	Yaşayan Denizler olayları 
+5135	Hikâye zincirleri ve alternatif sonlar
+5136	Kaptanların Hikâyeleri 
+5137	Kaptanların zincirleri: Yara, Pita, Mira ve Üç Kaptanın Yarışı
+5138	Gizli Deniz Hikâyeleri 
+5139	Denizin nadir, tuhaf ve bazen komik karşılaşmaları. Her seferde en fazla birine rastlayabilirsin.
+5140	 Henüz keşfedilmemiş gizli hikâye
+5141	İttifak
+5142	Filoyu serbest bırak
+5143	Filoyu kurtar
+5144	Antlaşma
+5145	Kanıtlarla ticaret
+5146	 Henüz tanışmadığın bir kaptan
+5147	En iyi: {0}
+5148	En kötü: {0}
+5149	Konsey sonu: ???
+5150	??? (keşfedilmemiş efsane)
+5151	Denizci Kroniği 
+5152	Önceki hikâyelerden görülen sonlar: Yaşayan Denizler {0}/12, Kaptanların Hikâyeleri {1}/12. En uzun Sonsuz Deniz yolculuğu: {2} ek liman.
+5153	Rakip kaptanlar
+5154	Efsaneler 
+5155	Efsanevi Denizler olayları 
+5156	Konsey, Armada, Atlas ve Sahte Bayraklar
+5157	 Sonsuz Deniz rekorları
+5158	En yüksek Sonsuz Deniz skoru
+5159	En fazla ek liman
+5160	Ulaşılan en derin seviye
+5161	Bir seferde en çok sözleşme
+5162	En yüksek ticaret kârı
+5163	Bir seferde en çok zincir
+5164	Güvenli bitiş / batış
+5165	Kozmetikler
+5166	Özel kaptan bayrağı (12 ek liman)
+5167	Kilitli
+5168	Dekoratif kıç süsü (20 ek liman)
+5169	Tamamlanan sözleşme türleri
+# src/ui/tutorial.js
+5170	Eğitimi atla
+5171	Hoş geldin Kaptan! Varış notlarını oku ve limana gir.
+5172	Hoş geldin, Kaptan!
+5173	Paslı Martı ilk seferine hazır. Birkaç dakikada oyunun temelini birlikte uygulayarak öğrenelim: item seçmek, mal alıp satmak, yolculuk, tayfa ve hayvan.
+5174	Başlayalım
+5175	İlk limanda 3 item ÜCRETSİZ. "İtem Seç" sekmesini aç.
+5176	Bir item seç (kalan ücretsiz seçim: {0}). Itemler yolda şansını artırır ya da kayıpları önler; her birinin sınırlı kullanım hakkı vardır. Kartın üstüne dokunursan ayrıntıyı görürsün.
+5177	Şimdi ticaret: "Mal Al/Sat" sekmesini aç.
+5178	Altının şu an başka mal almaya yetmiyor. Sorun değil: aldığın mallarla yola çıkabilirsin.
+5179	Ambarında {0} boş yer var: en fazla bu kadar mal alabilirsin. "Al" bir birim, "×N" alabildiğin kadar alır. Ucuz aldığını başka limanda pahalıya satarsan kâr edersin.
+5180	Yeterli, devam
+5181	Deniz yolunu seç. Her yolun tehlikesi, uzunluğu ve rıhtım söylentileri farklıdır. Varacağın liman varana kadar gizli kalır.
+5182	Hazırsın! Sonraki limana yelken açma zamanı.
+5183	Limana vardın! Varış notlarını oku ve limana gir.
+5184	Yolda bir olay! Seçeneklerden birini seç. Yüzde, başarı şansıdır; "Kesin" her zaman başarılır. Bazı seçenekler item, tayfa ya da altın ister.
+5185	Sonuç: kazanç ya da kayıp burada yazar. "Devam" ile yola devam et.
+5186	Yolculuk sürüyor. Limana varınca mallarını satabileceksin.
+5187	Yolculuktasın! Yolda başına bir şeyler gelebilir: korsanlar, fırtınalar, fırsatlar… Geldiğinde nasıl karar vereceğini göstereceğim.
+5188	Yeni limana vardın! "Mal Al/Sat" sekmesinde ambarındaki mallara bak.
+5189	"Kâr/birim" yeşilse kârla satarsın, kırmızıysa zararına. Kârlı malı sat; zarardakini fiyatı daha iyi bir limana saklayabilirsin. Kârın her 10 altını 1 XP eder.
+5190	Bu limanda mallarının fiyatı düşük (kırmızı = zarar). Ya şimdi satıp yer açarsın ya da daha iyi bir limana saklarsın. Ticarette fiyatlar limandan limana değişir.
+5191	Saklayacağım
+5192	Gemine tayfa alabilirsin. "Tayfa" sekmesini aç.
+5193	Her tayfanın pasif bir becerisi var (örneğin {0}: {1}). Eğitim hediyesi: ilk tayfan ücretsiz! İşe al.
+5194	Bir de hayvan! "Hayvan" sekmesini aç.
+5195	Hayvanlar küçük ama işe yarar bonuslar verir. {0}: {1} Bu da hediye!
+5196	Eğitim tamam!
+5197	Artık rotanı sen çiziyorsun. Hedef: Büyük Liman. Gemini tersanede onar ve yükselt; ucuza alıp pahalıya sat. Batarsan bile kazandığın XP kalıcı yükseltmelere harcanır.
+5198	Denize açıl!
+5199	Eğitimi atlamak istiyor musun? Ayarlar'dan istediğin zaman yeniden açabilirsin.
+5200	Atla
+5201	Eğitim {0}/{1}
+# src/ui/UI.js
+5202	Kıyı göründü! {0}
+5203	Büyük Liman’ın kuleleri ufukta.
+5204	Görev: 
+5205	Gemi durumu: {0}
+5206	 Başarım: {0}
+5207	Bilinmeyen durum
+5208	Emin misin?
+5209	Itemi bırak
+5210	{0}Bu itemi gemiden atmak istiyor musun? Geri alınamaz.
+5211	At
+5212	Hayvan kapasitesi ikiye çıktı. Codex'te "Eski Dostlar" sayfası açıldı.
+5213	Devam etmek için dokun
+# src/core/GameCore.js
+5214	İşlem sürüyor.
+5215	Beklenmeyen bir hata oluştu.
+5216	Paslı Martı yeni bir sefere hazırlanıyor. Başlangıç limanı: {0}. Rota belirsiz: her limanda yeni deniz yolları seçeceksin. Son durak Büyük Liman.
+5217	Varış aşamasında değilsin.
+5218	Önce eventi çöz.
+5219	Limanda değilsin.
+5220	Item bulunamadı.

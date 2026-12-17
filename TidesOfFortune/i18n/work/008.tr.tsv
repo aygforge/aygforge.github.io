@@ -1,0 +1,181 @@
+# src/data/events_core.js
+1261	Selamını alıp yoluna devam ettin.
+1262	Balık Sürüsü
+1263	Su gümüş rengine büründü; binlerce balık geminin etrafında dans ediyordu. Martılar çığlık çığlığa daldı.
+1264	Ağ at
+1265	Ağ o kadar doldu ki dört kişi zor çektiniz. Bir sonraki limanda iyi para edecek.
+1266	Elle avla
+1267	Oltalarla birkaç sepet balık çıkardınız.
+1268	Nakamura balıkların dilini konuşuyor gibiydi. Güverte balıkla doldu.
+1269	Rüzgar Lütfu
+1270	Arkadan esen güçlü ve ılık bir rüzgâr yelkenleri doldurdu. Gemi dalgaların üzerinde uçar gibi ilerledi.
+1271	Yelkenleri aç
+1272	Bir olay atlanır (Yusuf ile iki)
+1273	Rüzgâr seni önündeki olayların üzerinden uçurdu.
+1274	Mürettebatı dinlendir
+1275	Rüzgâr işi yaparken mürettebat şarkılar söyledi; moraller yükseldi.
+1276	Ada Köylüleri
+1277	Küçük bir adanın kıyısında kanolarıyla bekleyen köylüler el salladı. Meyve, hediye ve hikâyelerle dolu bir karşılama yaptılar.
+1278	Hediye al
+1279	Köylüler sana el yapımı bir tılsım verdi.
+1280	Köylüler sana bir kese inci verdi.
+1281	Hikâyelerini dinle
+1282	Sonraki eventler için ipucu
+1283	Yaşlı bir köylü, önündeki denizlerde seni neyin beklediğini anlattı.
+1284	Onarım yardımı
+1285	Köylüler gövdedeki çatlakları ağaç reçinesiyle doldurdu.
+1286	Deniz Tanrısı'nın Lütfu
+1287	Deniz bir anda ayna gibi duruldu. Derinlerden yükselen altın bir ışık gemiyi sardı ve tahtalar kendiliğinden kaynaşmaya başladı.
+1288	Lütfu kabul et
+1289	Gemin ilk günkü gibi sapasağlam oldu.
+1290	Magda ile dua et
+1291	Magda'nın duasıyla ışık güçlendi; gemi onarıldı ve dalgalar sana bir armağan bıraktı.
+1292	Eski Arkadaş
+1293	Geçen bir gemiden tanıdık bir ses adını haykırdı. Yıllar önce birlikte çalıştığın eski bir arkadaşındı.
+1294	Bedava tayfa teklifi
+1295	Eski dostun, yanında getirdiği yol arkadaşlarından birinin sana katılabileceğini söyledi.
+1296	Borcunu iste
+1297	Eski dostun yıllar önceki borcunu faiziyle ödedi.
+1298	Fırtına Sonrası Gökkuşağı
+1299	Fırtına dindiğinde gökyüzünde iki katlı bir gökkuşağı belirdi. Mürettebat bunun uğur getireceğine inandı.
+1300	Uğur say
+1301	Mürettebatın morali yükseldi; sonraki olaylarda şans seninle.
+1302	Kayıp Harita Bulundu
+1303	Ağlara takılan mühürlü bir tüpün içinden eski, sararmış bir harita çıktı.
+1304	Haritayı al
+1305	Antik Harita itemi
+1306	Antik Harita'yı dikkatle katlayıp sakladın.
+1307	Koleksiyoncuya sakla
+1308	Haritayı bir sonraki limandaki koleksiyoncuya satmak üzere ayırdın; avans olarak bir kese aldın.
+1309	Köle Gemisi Kurtarma
+1310	Zincir sesleri ve iniltiler, rüzgârla birlikte yanından geçen kapkara bir gemiden geldi. Ambarında insanlar vardı.
+1311	Gece karanlığında yaklaşıp zincirleri kestin. Kurtardıkların sana minnettardı; içlerinden biri sana katılmak istedi.
+1312	Fark edildin; kaçarken ateş altında kaldın ama birkaç kişiyi kurtarabildin.
+1313	Saldır ve kurtar
+1314	Gemiye rampa ettiniz; esirciler denize atladı. Herkes kurtuldu ve ambar ganimetle doluydu.
+1315	Çatışma çetin geçti ama esirler kurtuldu.
+1316	Vicdan: XP kaybı
+1317	Başını çevirip geçtin. O gece güvertede kimse konuşmadı.
+1318	Gizli Koy
+1319	Haritada olmayan sakin bir koy buldun. Kumsalda ateş yaktınız ve gemiye dinlenecek zaman tanıdınız.
+1320	Dinlen ve onar
+1321	Gövdedeki çatlakları rahatça yamadınız.
+1322	Koyu keşfet
+1323	Kayaların arasında eski bir korsan zulası buldun.
+1324	Keşif boşa çıktı ama en azından dinlendiniz.
+1325	Deniz Kaplumbağası
+1326	Dev bir deniz kaplumbağası geminin yanında yüzdü. Eski denizciler, onu görmenin şans getirdiğini söylerdi.
+1327	Sonraki olay şanslı olur
+1328	Kaplumbağa sana bakıp yavaşça derinlere daldı. İçinde iyi bir his vardı.
+1329	Seyyar Tüccar
+1330	Tıka basa eşya yüklü bir kayıkta yaşlı bir seyyar tüccar belirdi. "Limanlarda bulamayacağın şeyler var bende," dedi.
+1331	Mallarına bak
+1332	Tüccar tezgâhını açtı.
+1333	Tüccara iyi satışlar diledin.
+1334	Şanslı Rüzgar
+1335	Kuru ve tuzlu bir rüzgâr ambarı havalandırdı. Rutubetten bozulan mallar mucizevi şekilde toparlandı.
+1336	Ambarı havalandır
+1337	Bozulmuş mallar onarılır
+1338	Bozulmuş mallarının hepsi yeniden satılabilir hâle geldi.
+1339	Eski Harita Parçası
+1340	Bir martının bıraktığı yırtık parşömen güverteye düştü. Üzerinde hiç duymadığın bir limanın adı vardı.
+1341	İncele
+1342	Codex'e liman bilgisi, 15 XP
+1343	Liman bilgisini Codex'ine işledin.
+1344	Ay ışığında, yelkenleri yırtık ve yeşilimsi bir ışıkla parlayan bir gemi sessizce yanından süzüldü. Güvertesinde kimse yoktu.
+1345	Terk edilmiş kaptan kamarasında soluk bir ışıkla parlayan bir eşya buldun.
+1346	Gemi bir anda kayboldu; geride kalan buz gibi sis gövdeni çatlattı.
+1347	Rotanı çevirdin. Arkana bakmadın.
+1348	Magda ile yaklaş
+1349	Magda'nın fısıltısıyla hayaletler yol verdi. Kamaradan nadir bir eşya aldın.
+1350	Denizdeki Işık
+1351	Geminin altında, derinlerde yeşil bir ışık yanıp sönüyordu. Sanki biri seni aşağı çağırıyordu.
+1352	Mira ışığın kaynağına daldı ve avucunda parlayan bir eşyayla döndü.
+1353	Sen dal
+1354	Soğuk suya daldın; ışık eski bir hazine sandığından geliyordu.
+1355	Derinlerde bir şey ayağını kavradı; zor kurtuldun. Seni çekerken gemi bir kayaya sürtündü.
+1356	Işığı saatlerce izledin; sonunda yavaşça söndü. Bunu seyir defterine not ettin.
+1357	Şişede Mesaj
+1358	Dalgalar mantar tıpalı yeşil bir şişeyi geminin yanına bıraktı. İçinde dikkatle katlanmış bir mektup vardı.
+1359	Mektup bir hazine haritasının ilk parçasıydı!
+1360	Mektup, yakındaki bir limanın gizli koyunu tarif ediyordu.
+1361	Yıllar önce kaybolmuş bir denizcinin veda mektubuydu. Satırları okurken boğazın düğümlendi.
+1362	Sisde Ses
+1363	Sisin içinden adını fısıldayan bir ses duydun. Ses tanıdıktı ama kime ait olduğunu hatırlayamadın.
+1364	%50 şans, %50 tehlike
+1365	Sesin kaynağı, sisin içinde kaybolmuş bir tüccar kayığıydı. Kurtardığın tüccar sana bir hediye verdi.
+1366	Ses seni sisin derinliklerine çekti; orada başka bir tehlike bekliyordu.
+1367	Ses bir süre sonra sustu. Sis dağıldığında yoluna devam ettin.
+1368	Muska ile
+1369	Muska ısındı ve sisi araladı. Ses seni gizli bir hazineye yönlendirdi.
+1370	Uçan Balıklar
+1371	Yüzlerce gümüş balık sudan fırlayıp yelkenlerin üzerinden uçtu. Birkaçı güverteye düştü ve mürettebat kahkahalara boğuldu.
+1372	Codex'e kaydet
+1373	Bu tuhaf manzarayı Codex'ine çizdin.
+1374	Terk Edilmiş Ada
+1375	Kıyıda yarı yıkık kulübeler ve eski bir iskele gördün. Adada kimse yoktu ama ocakların külleri hâlâ sıcaktı.
+1376	Keşfet
+1377	Bir kulübenin döşemesinin altında saklı bir eşya buldun.
+1378	Eski bir kasada altın sikkeler vardı.
+1379	Adada yalnız değildiniz; çalılardan çıkan yağmacılarla çatışarak gemiye döndünüz.
+1380	Antik Harita
+1381	Haritadaki çarpı işareti adanın tam ortasındaydı. Kazdığın yerden bir sandık çıktı.
+1382	Compass Rose ile
+1383	Compass Rose adanın haritasını çıkardı ve gizli zulayı buldu.
+1384	Adanın sırrını adaya bıraktın.
+1385	Eski Denizci
+1386	Küçük bir sandalda pipo tüttüren yaşlı bir denizci yanaştı. "Bu sularda her şeyi gördüm, evlat," dedi.
+1387	Tayfa öner
+1388	Yaşlı denizci gülümsedi: "Tanıdığım iyi bir denizci var, seninle gelir."
+1389	İpucu iste
+1390	Sonraki 3 event görünür
+1391	Denizci, önündeki rotada seni bekleyenleri bir bir saydı.
+1392	Gece boyunca dinlediğin hikâyeler sana denizi yeniden öğretti.
+1393	Renk Değiştiren Deniz
+1394	Deniz önce mora, sonra altın rengine döndü. Suyun yüzeyinde tuhaf semboller belirip kayboluyordu.
+1395	Muska ile oku
+1396	Muskayla sembolleri okudun; denizin sana bir armağanı vardı.
+1397	Magda yorumlasın
+1398	Magda sembolleri bir kehanet olarak yorumladı ve önündeki tehlikeleri sıraladı.
+1399	Suya dokun
+1400	Suya dokunduğunda ellerin parladı; bir süre her şey yolunda gitti.
+1401	Su elini yaktı ve gemi bir süre rotadan çıktı.
+1402	Rengârenk sulardan sessizce geçtin.
+1403	Kuzey Işıkları
+1404	Gece gökyüzünde yeşil ve mor perdeler dalgalandı. Mürettebat başlarını kaldırıp sessizce izledi.
+1405	İzle
+1406	Işıklar sabaha kadar dans etti. Kimse bu geceyi unutmayacaktı.
+1407	Kalani ile
+1408	Kalani ışıkların atalarının ruhları olduğunu söyledi ve onlara bir şarkı söyledi. Sabah güvertede bir armağan buldun.
+1409	Batık Şehir
+1410	Berrak suyun altında, mermer sütunları ve kubbeleriyle bütün bir şehir yatıyordu. Balıklar sokaklarında yüzüyordu.
+1411	Mira tapınağın hazine odasına ulaştı ve nadir bir eşyayla döndü.
+1412	Dal
+1413	Bir tapınağın kalıntılarından değerli bir eşya çıkardın.
+1414	Bir sütun çöktü; zorlukla yüzeye çıktın. Gemi akıntıya kapılıp sürtündü.
+1415	Haritadaki işaret şehrin hazinesini gösteriyordu.
+1416	Şehrin sokaklarını yukarıdan çizdin.
+1417	Yıldız Haritası
+1418	Bulutsuz bir gecede yıldızlar o kadar parlaktı ki takımyıldızlar bir harita gibi okunuyordu.
+1419	Yıldızları oku
+1420	Sonraki rotada event −1
+1421	Yıldızlara göre kısa bir rota çizdin.
+1422	Sonraki rotada event −2
+1423	Compass Rose yıldızları haritaya döktü; bir sonraki rota çok daha kısa olacak.
+1424	Dev Mürekkep Balığı
+1425	Gemi bir anda durdu. Sudan yükselen devasa dokunaçlar gövdeyi sardı ve direkleri sarsmaya başladı.
+1426	Top
+1427	Gülle dokunaçlardan birini parçaladı; canavar mürekkep bulutu bırakarak derinlere kaçtı. Mürekkebin içinden parıldayan sikkeler yüzeye çıktı.
+1428	Toplar canavarı daha da kızdırdı.
+1429	Kalani geri çektirsin
+1430	Kalani denize eğilip eski bir ninni mırıldandı. Dokunaçlar yavaşça gevşedi.
+1431	Muska
+1432	Muska alev gibi parladı; dokunaçlar yanarcasına geri çekildi.
+1433	Muska parladı ama canavar bir dokunacı daha gövdeye geçirdi.
+1434	%75 ağır hasar ve kargo kaybı
+1435	Kıl payı kurtuldun!
+1436	Kaçarken dokunaçlar gövdeyi parçaladı, ambar boşaldı.
+1437	Tsunami Dalgası
+1438	Deniz bir anda geri çekildi. Ufukta gökyüzüne uzanan simsiyah bir dalga yükseldi.
+1439	Orta hasar
+1440	Demirleri atıp her şeyi bağladın. Dalga üzerinden geçti; gemi yara aldı ama ayakta kaldı.

@@ -1,0 +1,182 @@
+# src/data/achievements.js
+1	Eski Bayraklar
+2	Yara'nın hikâyesini herhangi bir sonla tamamla.
+3	Son Kaşık
+4	Pita'nın Büyük Deniz Şöleni'ni kur.
+5	Mercan Koruyucusu
+6	Mira ile Sessiz Resif'i koru.
+7	Üç Yelkenin Şampiyonu
+8	Üç Kaptanın Yarışı'nı gerçekten kazan.
+9	Bana Borç Yazamazsın
+10	Borç tahsildarlarını ödeme yapmadan uzaklaştır.
+11	Denizin Fenercisi
+12	Sönen bir deniz şamandırasını onar.
+13	Kaptanların Dostu
+14	Bir seferde üç farklı gemiye yardım et.
+15	Donmuş Armada
+16	Sönmeyen Armada'yı keşfet.
+17	Taş Yolun Yolcusu
+18	Denizin Üzerindeki Taş Yol'u keşfet.
+19	Yaşayan Ada
+20	Uyuyan Ada'yla karşılaş ve hikâyesini tamamla.
+21	İki Müttefik
+22	Aynı seferde iki rakip kaptanla en yüksek ilişkiye ulaş.
+23	Onurlu Zafer
+24	Kaptanlar Konseyi'nde onurlu rekabeti kazan.
+25	Üç Bayrak
+26	Sahte Bayraklar hikâyesini antlaşmayla bitir.
+27	Gerçek Atlas
+28	Kayıp Atlas'ı yayımla.
+29	Filonun Bekçisi
+30	Sönmeyen Armada'nın hikâyesinde filoyu koru.
+31	Otuz İki Liman
+32	Sonsuz Deniz'de 32 ek limana ulaş.
+33	Denizci Kronikçisi
+34	Dört yeni hikâyenin her birinde en az bir son gör.
+35	Yaşayan Hatıralar
+36	Bir seferde iki farklı tayfanın kişisel hikâyesini tamamla.
+37	İade Edildi
+38	Yanlış Teslimat sandığını sahibine geri ver.
+39	Korsanların Korkulu Rüyası
+40	Kızıl Kaptan'ı savaşta yen.
+41	Eski Hesaplar
+42	Kızıl Kaptan'la barış yap.
+43	Gerçeğin Peşinde
+44	Lonca yolsuzluğunu ortaya çıkar.
+45	Karanlığa Işık
+46	Deniz fenerini yeniden yak.
+47	Son Çivi
+48	Groot'un eski gemisini tamamla.
+49	Sessiz Dostum
+50	Zıpır'ın uyarısına güvenerek tehlikeden kurtul.
+51	Hikâye Avcısı
+52	Yaşayan Denizler paketindeki 25 bağımsız eventin en az 15'ini keşfet.
+53	Ufkun Ötesinde
+54	Sonsuz Deniz'de 4 ek limana ulaş.
+55	Denizler Beni Tanır
+56	Sonsuz Deniz'de 8 ek limana ulaş.
+57	Geri Dönmeyen Kaptan
+58	Sonsuz Deniz'de 16 ek limana ulaş.
+59	Sonsuz Ufuk Efsanesi
+60	Sonsuz Deniz'de 24 ek limana ulaş.
+61	Eski Dostlar
+62	Zıpır ve Tarçın, ikisi de gemide. Bazı şeyler ayrılmaz.
+63	İlk Yolculuk
+64	İlk limanından ayrılıp bir sonraki limana ulaş.
+65	Büyük Liman
+66	Bir run'ı Büyük Liman'da tamamla.
+67	Denizin Dibi
+68	Geminin batışını yaşa. Kaybetmek de ilerletir.
+69	Yüzen Saray
+70	Ticaret Galeonu'na yükselt.
+71	Tam Kadro
+72	Beş tayfa ile aynı anda yelken aç.
+73	Altın Ambar
+74	Bir run içinde 2000 altına ulaş.
+75	Zincirin Sonu
+76	Bir event zincirini sonuna kadar tamamla.
+77	Hazine Avcısı
+78	Hazine Peşinde zincirinde hazineyi bul.
+79	Hayaletlerle Konuşan
+80	Hayalet Gemi zincirinde kaptanın dileğini yerine getir.
+81	Kayıp Prenses
+82	İsadora'nın gerçek kimliğini ortaya çıkar.
+83	Kıl Payı
+84	Batmak Üzere bir gemiyle limana ulaş.
+85	Usta Tüccar
+86	Tek bir satışta 300 altından fazla kâr et.
+87	Ufkun Ötesi
+88	Bilinmeyenin Ucu bölgesine ulaş.
+89	Haritacı
+90	Sekiz liman tipinin hepsini keşfet.
+# src/data/chains_x1.js
+91	Kızıl Kaptan'ın Borcu
+92	Yitik Tacirin Mührü
+93	Fenerin Son Bekçisi
+94	Groot'un Yarım Kalan Gemisi
+95	Kırmızı Yelkenler
+96	Ufukta kan kırmızısı yelkenler belirdi. Kızıl Kaptan'ın gemisi rüzgârı arkasına alıp sana yöneldi. "Bana bir borcun var, tüccar!" diye bağırdı. Hangi borç?
+97	Savaş
+98	Topların Kızıl Kaptan'ın pruvasını sıyırdı. Geri çekildi ama "Bu bitmedi!" diye haykırdı.
+99	Karşılık gelen gülleler gövdeni dövdü. Kaptan kahkahayla uzaklaştı.
+100	Konuş
+101	Sandalla gemisine geçip kaptanı dinledin. Borç senin değil, yıllar önce bu gemiyi kullanan kaptanındı. Kızıl Kaptan şüpheyle baktı ama ateş etmedi.
+102	Kaç
+103	Rüzgâr seninleydi; kırmızı yelkenler ufukta küçüldü. Ama iz sürücüleri bırakmadı.
+104	Kaçarken kıçına bir gülle yedin.
+105	Kaptanın İz Sürücüleri
+106	İki küçük korsan teknesi geminin iki yanından yaklaştı. Kızıl Kaptan'ın adamlarıydı.
+107	Karşıla
+108	Tekneler yanaştı; adamlar silah yerine bir sandık uzattı: "Kaptan, Korsan Koyu'nda konuşmak istiyor."
+109	Pusu! Adamlar halatlarla güverteye atladı; birkaç sandığı kapıp kaçtılar. Koyun yeri ağızlarından kaçtı.
+110	Adamlar seni süzdü ve uzaklaştı. "Kaptan seni koyda bekliyor."
+111	Teknelerin arasından kaç
+112	Teknelerin arasından sıyrıldın; peşinden bir şişe mesaj fırlattılar: koyun yeri.
+113	Tekneler seni sıkıştırdı; kaçarken gövde zarar gördü.
+114	Korsan Koyu'ndaki Hesap
+115	Kayalık bir koyda kırmızı yelkenli gemi demirliydi. Kıyıda muhafızlar bekliyordu. Kızıl Kaptan'ın gerçek amacı burada ortaya çıkacaktı.
+116	Borcu araştır
+117	Kaptanın defterleri, gemine ait eski bir kaptanın onu ihanetle batırdığını gösteriyordu. Borç gerçekti ama senin değildi.
+118	Kanıt topla
+119	Sandalla kıyıya çıkıp kaptanın gizli zulasını buldun: lonca ve korsan arasındaki eski bir anlaşma.
+120	Muhafızlar fark etti; kıyıdan kaçarken sandal delindi.
+121	Hesaplaş
+122	Muhafızları geri püskürttün. Kaptan, son karşılaşmanın açık denizde olacağını söyledi.
+123	Koydan ağır hasarla çıktın.
+124	Son Karşılaşma
+125	Kırmızı yelkenler son kez yaklaştı. Kızıl Kaptan güvertesinde dimdik duruyordu. "Ya borç kapanır, ya biz."
+126	Kaptanı yen
+127	Son gülle direğini devirdi. Kızıl Kaptan teslim oldu; ambarından 350 altınlık ganimet aldın.
+128	Savaş ikinizi de yordu. Kaptan çekilip gitti; borç kapanmadı ama hikâye bitti.
+129	Barış yap (150 altın)
+130	Gemiler yanaştı; eski borcun bedelini ödedin. Kaptan elini uzattı: "Kardeşliğin önünde bir kez sözün geçer."
+131	İttifak kur
+132	Bir değerli mal verilir
+133	Değerli bir sandığı hediye ettin. Kızıl Kaptan gemisini yanına çekti: "Bu denizlerde bir kez seni ben korurum."
+134	Mühürlü Boş Sandık
+135	Dalgalar boş ama üzerinde değerli bir lonca mührü taşıyan bir sandık getirdi. Mühür, yıllar önce kaybolan bir tacire aitti.
+136	Mührü sakla
+137	Mührü kamarana kilitledin.
+138	Araştır
+139	Mührün altında kazınmış bir defter numarası buldun.
+140	Sat
+141	Mührü bir koleksiyoncuya sattın… ama alıcı adını defterine yazdı.
+142	Sahte Ticaret Kayıtları
+143	Bir lonca katibinin gemisi yanaştı. Mührün ait olduğu tacirin kayıtları sahteydi; biri loncanın defterleriyle oynuyordu.
+144	Belgeleri al
+145	Katip titreyen ellerle belgeleri uzattı.
+146	Yetkililere teslim et
+147	Muhafızlar belgeleri mühürleyip aldı; sana gözcülük görevi verdiler.
+148	Gizle
+149	Belgeleri ambarın dibine sakladın. Kimse görmedi… sanırım.
+150	Konvoyun Gizli Anlaşması
+151	Bir ticaret konvoyu etrafını sardı. Sahte kayıtlarla para kazanmanı, karşılığında sessiz kalmanı teklif ettiler.
+152	Kabul et
+153	Sandıklar ve keseler el değiştirdi.
+154	Reddet
+155	Konvoy homurdanarak dağıldı.
+156	Anlaşmayı kabul eder gibi yapıp gizlice imzalı bir sözleşme kopyası aldın.
+157	Fark edildin; konvoy gemileri gövdeni sıkıştırıp hırpaladı.
+158	Mührün Gerçek Sahibi
+159	Mührün gerçek sahibi yaşıyordu: yıllar önce kendi loncası tarafından ihanete uğrayan yaşlı bir tacir. Şimdi karar senindi.
+160	Yolsuzluğu ortaya çıkar
+161	Muhafız gemisi geldi; sahte kayıtları tutanlar zincirlendi. Tacir mührünü geri aldı ve sana loncanın şükran payını verdi.
+162	Belgeleri yüksek bedelle sat
+163	Yolsuz lonca üyeleri belgeler için servet ödedi. Vicdanın biraz ağır, keselerin çok ağır.
+164	Loncanın tarafını tut
+165	Belgeleri loncaya teslim ettin; meseleyi "aile içinde" çözdüler. Teşekkür olarak ticari ayrıcalık verdiler.
+166	Üç Kısa Işık
+167	Sisli bir fenerden üç kısa ışık geldi. Sonra karanlık. Sonra yine üç kısa ışık. Bir yardım çağrısı.
+168	Işıkla cevap ver
+169	Fenerini kaldırıp üç kez yaktın. Uzaktaki ışık bir an dondu… sonra yaklaşman için işaret verdi.
+170	Dürbünle baktın: fenerin camı kırık, kapısı açıktı.
+171	Uzaklaş
+172	Işıklar arkanda kaldı. Belki de bir gün geri dönersin.
+173	Terk Edilmiş İskele
+174	Harap bir iskeleye yanaştın. Kapı aralık, merdivenler yosun tutmuştu. İçeriden bir öksürük sesi geldi.
+175	Tayfan kıyıda yürüyüp fenerin dibinde bitkin yaşlı bir bekçi buldu. Yanında son yağ şişesi duruyordu.
+176	Çürük iskele çöktü; sandal ve gövde zarar gördü. Yine de bekçiye ulaştınız.
+177	Bekle
+178	Sabaha kadar beklediniz. Fener hiç yanmadı.
+179	Geri dön
+180	Sis çok yoğundu. Geri döndün.

@@ -1,0 +1,185 @@
+# src/data/upgrades.js
+3061	Enkaz/ağır nesne/kargo kaldırma seçeneklerine +10 yüzde puan (normal onarıma etkisi yok)
+3062	İşaret Fenerleri
+3063	Run başına bir kez, destekleyen gece/sinyal karşılaşmasında güvenli iletişim seçeneği
+3064	Akıntı Günlüğü
+3065	Rota seçiminde her deniz yolu için ek akıntı/risk ipucu; Sonsuz Deniz'de yaklaşan Deniz Koşulunun genel işareti
+3066	Yankı Araştırma Takımı
+3067	Denizden gelen ses, su altı istasyonu ve titreşim olaylarında güvenli özel araştırma seçeneği
+3068	Tayfa Bağları
+3069	Gemideki tayfanın kişisel hikâye zinciri başlangıç ağırlığı ×1,25 (zincir sınırları değişmez)
+3070	Ortak Nöbet
+3071	Run başına bir kez, iki tayfanın birlikte çalıştığı seçeneğe +10 yüzde puan
+3072	Yarış Haritaları
+3073	Gemi yarışlarında +10 yüzde puan (kaçış, fırtına ve normal seyirde etkisiz)
+3074	Kadim İşaretler Atlası
+3075	Nadir gizemli sembolleri çözen özel seçenekler (gizem olayı ağırlığını artırmaz)
+3076	İskandil Takımı
+3077	Sığlık, taş sütun ve derinlik ölçümü gerektiren seçeneklere +10 yüzde puan
+3078	Kıç Destek Kirişi
+3079	Run'daki ilk çarpışma/omurga/kıç hasarı 12 azalır (hasar yoksa hak harcanmaz)
+3080	Kaptanlar Masası
+3081	Yalnızca rakip kaptanlarla müzakere seçeneklerine +10 yüzde puan
+3082	Elçi Sandığı
+3083	Run'daki ilk başarılı dost kaptan ticaretinde altın +%20 (en fazla +40)
+3084	Kurtarma İskelesi
+3085	Kurtarma ve gemiler arası geçiş seçeneklerine +10 yüzde puan (vinç/kanca bonusuyla birikmez)
+3086	İşaret Prizması
+3087	Run başına bir kez, efsanevi veya çok gemili işaret olaylarında güvenli işaret seçeneği (fenerlerden ayrı hak)
+3088	Tayfa Elçisi
+3089	Run başına bir kez, yanlış anlaşılmadan doğan −1 kaptan ilişkisi düşüşünü önler (saldırı/hile kararlarında işlemez)
+3090	Efsane Bekçisi
+3091	Daha önce keşfedilmemiş bir efsaneyi tamamlayınca +15 XP ve bir hikâye ipucu
+# src/presentation/EncounterDirector.js
+3092	Halatla çekiyor
+3093	Çalışıyor
+3094	Toplandı
+3095	Kilometre taşını kutluyor
+3096	{0}. ek liman! Ufuk bizi çağırıyor!
+# src/presentation/kit.js
+3097	{0} Gövde
+3098	{0} sandık kaybedildi
+3099	{0} altın
+3100	+{0} altın
+3101	İtem
+3102	{0} kullanıldı
+3103	Gövdeyi onarıyor
+3104	+{0} Gövde
+3105	{0} katıldı!
+3106	{0} ayrıldı
+3107	Hav! Hav! Hav!
+3108	Tarçın bir şey sezdi, hazır olun!
+3109	Gizli fiyat! Gizli fiyat!
+3110	Rum iç! Rum iç!
+3111	Bu kuş… nereden biliyor?!
+3112	Hahaha!
+3113	Kraaa… bu yoldan…
+3114	Tespihini çevirip pazarlık ediyor
+3115	Bir dakika, kardeşim… bir hesap yapalım.
+3116	Peki, peki… anlaştık.
+3117	Hayır!
+3118	Kraliyet Muhafızları! Geri çekilin!
+3119	Kızıl Kaptan dostlarını korur!
+3120	Kızıl yelkenler mi?! Çekilin!
+3121	Kardeşliğin işaretini görüyor musunuz?
+3122	Kardeşlikten misiniz? Geçin, dostum.
+3123	O bayrak burada para etmez!
+3124	Lonca mührünü gösteriyor
+3125	Loncanın dostu! O zaman size özel fiyat.
+3126	Gözün bıraktığı iz… şuradan!
+3127	Fenerle işaret veriyor
+3128	İşaretini aldık, dostum!
+3129	Mrrraaav!
+3130	Zıpır yine gördü. Rotayı kır!
+3131	Ambarını boşalt, yoksa batarsın!
+3132	Selam tüccar!
+3133	Kraliyet adına, dur!
+3134	Akıllıca bir seçim…
+3135	Kardeşlik! Geç bakalım.
+3136	Bu paçavra da ne?
+3137	Anlaştık.
+3138	Az!
+3139	Suya dalıyor
+3140	Emri uyguluyor
+3141	Yangınla mücadele ediyor
+3142	Geri çekilin!
+3143	Sandalı indiriyor
+# src/presentation/scenes.js
+3144	Kara bayrak! Herkes yerine!
+3145	Ambarını boşalt, yoksa seni balıklara yem ederim!
+3146	Dalga geliyor! Tutunun!
+3147	Demiri at!
+3148	Sancak tarafında sandık var!
+3149	Sandığı halatla çekiyor
+3150	Sandığı açıyor
+3151	Keresteleri topluyor
+3152	Gövdeyi yamıyor
+3153	Güvertesinde… kimse yok.
+3154	Hayaletlere fısıldıyor
+3155	Hayalet gemiye uzanıyor
+3156	Demir atın, burada dinleneceğiz.
+3157	Koyu keşfe çıkıyor
+3158	Yangın var! Kovaları getirin!
+3159	Yangını söndürüyor
+3160	Canavara eski bir şarkı söylüyor
+3161	Rıhtımda… bir köpekle bir kedi?
+3162	Hav! Hav!
+3163	Sandala uzanıyor
+3164	Seninle bir iş konuşmak istiyorum, tüccar.
+3165	Bu sandığı taşı, zengin ol.
+3166	Kaçabileceğini mi sandın?
+# src/presentation/scenes/chains.js
+3167	Kıç tarafında yelken! Peşimizdeler!
+3168	Korsan gemisi… ama topları susuyor.
+3169	Şapkamı çıkarıyorum, tüccar. Sana bir iş teklifim var.
+3170	Korsan kaptanı dinliyor
+3171	Anlat bakalım. Ama kısa.
+3172	Bir sandık… bir liman… ve çok altın.
+3173	Korsanlarla iş yapmam.
+3174	Pişman olacaksın…
+3175	Tüm yelkenler! Şimdi!
+3176	Bunu bir sonraki limana ulaştır. 300 altın. Soru yok.
+3177	İçinden metal sesleri geliyor…
+3178	Dikkat! Ağır!
+3179	Limanda adamlarım seni bulur.
+3180	Bu sandığı taşımam.
+3181	Yazık… çok yazık.
+3182	Bir saniye… şuna bak!
+3183	Kilidi gizlice açıyor
+3184	Hiçbir şey görmedin, kaptan.
+3185	Hahaha! Teklifimi reddeden kimse uzağa gidemez!
+3186	Bütün yelkenler!
+3187	Kıç topunu çeviriyor
+3188	Tamam! Tamam! Al şu keseyi!
+3189	Demiri atın. Bırakın geçsin.
+3190	Korkak!
+3191	O sandık… rakibimin hazinesi! Bana getirdin, değil mi?
+3192	Hahaha! İşte 500 altın… ve bir hediye.
+3193	Söz sözdür. Sandık sahibine gidecek.
+3194	İlk kaptanın selamı var. 300 altın!
+3195	Sandık… kayboldu.
+3196	KAYBOLDU MU?! Çocuklar!
+3197	Mühürlü haritayı açıyor
+3198	Bir korsan amiralinin mührü…
+3199	Bu yol hiçbir haritada yok!
+3200	…Mührün sahibi bunu arıyor olabilir.
+3201	Mührümü geri ver, hırsız!
+3202	Kıç topunu ateşliyor
+3203	Pes ediyorum!
+3204	Al haritanı ve defol!
+3205	Heh. Akıllı tüccar.
+3206	Enkazda biri kımıldıyor! El sallıyor!
+3207	Yardım edin! Burada!
+3208	Halat atıyor
+3209	Hayatımı… size borçluyum…
+3210	Önce ambar. Hayatta kalan… sonra.
+3211	Arkanıza bakmayın.
+3212	Hayır! Gitmeyin!
+3213	Kartografı kuruluyor
+3214	Bu çanta… haritalarım… her şeyim bu.
+3215	Bunu al. Seni hiç unutmayacağım.
+3216	Gemimde bir kartografa yer var.
+3217	Adım Compass Rose. Haritalarım artık senin!
+3218	Ganimeti sayıyor
+3219	Uzakta bir balıkçı… bizi izliyor.
+3220	Ganimet bizim. Kimse bir şey kanıtlayamaz.
+3221	Ben… hiçbir şey görmedim, kaptan.
+3222	Martılar sustu… rüzgâr öldü. Kötü işaret.
+3223	Ne kadar hızlı olursak!
+3224	Fırtına bizden hızlı!
+3225	En yakın koya! Dümen kır!
+3226	Pruvayı fırtınaya çevirin. Kaçmayacağız.
+3227	Direğe tutunuyor
+3228	Dayanın! Bırakmayın!
+3229	Fırtınanın parçaladığı bir gemi…
+3230	Enkazdan fıçı çekiyor
+3231	Fıçıyı çekiyor
+3232	Gövdeye çakıyor
+3233	Fırtına geçene kadar bir takas?
+3234	Kuru mallarım var!
+3235	Takas ediyor
+3236	Fırtınada dinleniyor
+3237	Sabah oldu… fırtına dindi!
+3238	Rüzgârın bol olsun!
+3239	Seninki de dostum!
+3240	Haritada olmayan bir ada! Fırtınanın gözünde!

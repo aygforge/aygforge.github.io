@@ -1,0 +1,31 @@
+src/presentation/EncounterDirector.js:315 /boat|ship|raft/
+src/presentation/kit.js:72 /^__(crown|redTalk|redSafe|redAlly|guild|eye|zipir|lamps)$/
+src/presentation/kit.js:73 /savaş|top|saldır/
+src/presentation/kit.js:74 /kaç|hızlan|uzaklaş/
+src/presentation/kit.js:75 /teslim/
+src/presentation/kit.js:76 /kara bayrak/
+src/presentation/kit.js:77 /rüşvet|öde/
+src/presentation/kit.js:78 /geç|bırak|reddet|uzak dur/
+src/presentation/kit.js:79 /dal|mira/
+src/presentation/kit.js:80 /aç|topla|al|çek|uzan/
+src/presentation/scenes.js:42 /demir/
+src/presentation/scenes.js:42 /hafiflet/
+src/presentation/scenes.js:51 /hafiflet/
+src/presentation/scenes.js:64 /bırak/
+src/presentation/scenes.js:75 /geç/
+src/presentation/scenes.js:91 /uzaklaş/
+src/presentation/scenes.js:93 /magda/
+src/presentation/scenes.js:109 /keşfet/
+src/presentation/scenes.js:121 /groot/
+src/presentation/scenes.js:134 /kalani/
+src/presentation/scenes.js:135 /muska/
+src/presentation/scenes.js:148 /geç/
+src/presentation/scenes.js:149 /tarçın/
+src/presentation/scenes.js:165 /geç/
+src/presentation/scenes.js:179 /geç/
+src/presentation/scenes/x3.js:721 /^__x3ally_/
+src/presentation/scenes/x3.js:722 /^__x3talk_/
+src/main.js:60 /^https?:$/
+src/rendering/td/World.js:23 /isle|island|lighthouse|fort|cave|wreck|iceberg|reef|whale|turtle/
+src/rendering/td/World.js:108 /left|right/
+src/systems/EventSystem.js:563 /\bdal/

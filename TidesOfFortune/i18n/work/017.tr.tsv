@@ -1,0 +1,185 @@
+# src/data/items.js
+2881	Balık Sürüsü eventinde altın ×2; Açlık'ta balık avı.
+2882	Korsanlarla saygı seçeneği (%90).
+2883	Sinyal Fişeği
+2884	Askerî kurtarma çağrısı (%80). Tek kullanım.
+2885	Kutup Buzulları'nda güvenli geçiş; buzul eventlerinde hasar −%50.
+2886	Volkanik Patlama'da az hasar; yangın hasarı −%25.
+2887	Hırsızlık Aleti
+2888	Kilitli sandıkları açar (Korsanın Teklifi); sandık ve enkaz eventlerinde ek ganimet.
+# src/data/pets.js
+2889	Kaptan Kırmızı
+2890	Papağan (kırmızı-sarı)
+2891	Piyasa Papağanı: bir önceki limanın mal fiyatlarını hatırlar ve gösterir.
+2892	Ticaret eventlerinde Papağan Fısıltısı seçeneği; korsan eventlerinde taklitle dikkat dağıtır, kaçış +%15.
+2893	120 altın, Balık Sürüsü eventi
+2894	Kırmızı-sarı tüylü, gevezeliği bitmeyen bir papağan. "Rum iç!" demeyi çok sever.
+2895	Gece Yarısı
+2896	Papağan (siyah-mor)
+2897	Kahin Papağan: her rotadan önce gelecek eventlerden birinin ipucunu verir.
+2898	Gizem eventlerinde Gece Yarısı'na Sor seçeneği; felaket öncesi tüyleri kabarır.
+2899	200 altın, sis ve gizemli limanlar
+2900	Gece mavisi tüyleri ay ışığında mora çalar. Gözleri geleceğe bakar gibidir.
+2901	Zıpır
+2902	Kedi (gri, iki gözü kör)
+2903	Kör Şans: Şans eventi ağırlığı +%10.
+2904	Yüzen Sandık'ta çürük mal çıkmaz; gemide fare yok, Salgın şiddeti −%30; felaket öncesi güvertenin ortasına oturup kıpırdamaz.
+2905	Özel event: Rıhtımın Ortasında / Zıpır'ı Bulma
+2906	Gri, yumuşak tüylü bir kedi. İki gözü de görmez ama güvertede hiçbir şeye çarpmaz; belki denizi hissediyordur.
+2907	Tarçın
+2908	Köpek (siyah-beyaz çoban köpeği, mavi tasma)
+2909	Erken Uyarı: Tehlike eventi öncesi havlar, +1 ekstra seçenek açılır.
+2910	Sahte Yardım Sinyali ve Sahte Rehber'i otomatik fark eder; bisküviye bayılır.
+2911	Özel event: Rıhtımın Ortasında / Tarçın'ı Bulma
+2912	Alnından burnuna beyaz bir şerit inen, beyaz göğüslü ve beyaz patili siyah bir çoban köpeği. Boynunda mavi bir tasma var. Bisküviye aşırı düşkündür ve kuyruğu hiç durmaz.
+2913	Cüce Kaptan
+2914	Maymun (kaptan şapkalı)
+2915	Hızlı Parmaklar: item gerektiren eventlerde +%15 başarı.
+2916	Sandık ve enkazda gizli bölme bulur; Reza ile kaçakçılık eventleri otomatik başarılır; arada bir tayfadan küçük eşya çalar.
+2917	150 altın, tropikal ve gizemli limanlar
+2918	Turuncu-kahve tüylü, kocaman kaptan şapkalı yaramaz bir maymun.
+2919	Kaşif
+2920	Martı (beyaz-gri)
+2921	Gözcü Martı: her yolculukta önündeki ilk olayı önceden gösterir.
+2922	Balık eventlerinde +%15 başarı; arada bir denizden parlak şeyler getirir.
+2923	90 altın, balıkçı ve ticaret limanları (bölge 1–3)
+2924	Tayfanın balık tabağına göz dikmiş, kendini gemiden sayan beyaz bir martı. Direğin tepesi onun tahtıdır.
+2925	Bilge
+2926	Deniz kaplumbağası (yosunlu kabuk)
+2927	Yaşlı Kabuk: fırtına ve dalga hasarı −%15.
+2928	Gizem eventlerinde +%10 başarı; kabuğundaki eski çizikler bazen kayıp rotaları anlatır.
+2929	160 altın, gizemli ve balıkçı limanları (bölge 2–5)
+2930	Kabuğunda yosun ve eski çizikler taşıyan, kimsenin yaşını bilmediği yavaş ama hep yolunu bulan bir deniz kaplumbağası.
+2931	Fındık
+2932	Ambar Avcısı: rota sonu kargo bozulması −%30 (fareleri kovalar).
+2933	Ambarın gizli köşelerine girer; bazen kayıp bozuklukları, bazen de başkasının eşyasını bulur.
+2934	110 altın, ticaret ve korsan limanları
+2935	Hiç durmayan, sandıkların arasında kaybolup ağzında bir şeyle geri dönen meraklı bir gelincik.
+2936	Mürekkep
+2937	Küçük ahtapot (mor, fıçıda yaşar)
+2938	Mürekkep Bulutu: kaçış seçeneklerinde +%10.
+2939	Dalış ve batık eventlerinde +%15 başarı; fıçısından kaçıp aşçının kepçesini çalmayı sever.
+2940	180 altın, sisli, gizemli ve balıkçı limanları (bölge 2–5)
+2941	Güvertedeki tuzlu su fıçısında yaşayan, sekiz kolunu da merakla her şeye uzatan küçük mor bir ahtapot.
+# src/data/ships.js
+2942	Paslı Martı
+2943	Yamalı yelkenli, küçük bir balıkçı teknesi. Her dalgada gıcırdar ama yüzer.
+2944	Çift Yelkenli
+2945	İki direkli, çevik bir kıyı gemisi. İlk gerçek tüccar teknen.
+2946	Brig
+2947	Sağlam omurgalı, geniş ambarlı bir brig. Açık denizlere hazır.
+2948	Firkateyn
+2949	Hızlı ve silahlı bir firkateyn. Korsanlar iki kez düşünür.
+2950	Ticaret Galeonu
+2951	Denizlerin yüzen sarayı. Ambarı bir kasaba kadar mal taşır.
+# src/data/strings.js
+2952	Tides of Fortune
+2953	Küçük bir balıkçı teknesiyle limandan ayrılan bir tüccar, her seferinde farklı bir dünyayı keşfeder… eğer batmazsa.
+2954	Devam Et
+2955	Yeni Run
+2956	Kalıcı Yükseltmeler
+2957	Codex
+2958	Ayarlar
+2959	Ana Menü
+2960	Geri
+2961	Kapat
+2962	Onayla
+2963	Yola Çık
+2964	Limana Gir
+2965	Harita
+2966	Run'ı Tamamla
+2967	Devam
+2968	Altın
+2969	Gövde
+2970	Kargo
+2971	İtemler
+2972	Tayfa
+2973	İtem Seç
+2974	Tersane
+2975	Sözleşme
+2976	Lütfen telefonunu yatay çevir
+2977	Tides of Fortune yatay ekranda oynanır.
+2978	Aktif bir run var. Yeni run başlatırsan mevcut run terk edilir; şu ana kadar kazanılan XP kalıcı hesabına aktarılır. Emin misin?
+2979	TÜM ilerleme (XP, yükseltmeler, Codex, başarımlar ve aktif run) silinecek. Bu işlem geri alınamaz.
+2980	Son kez soruyorum: her şeyi silmek istediğine emin misin?
+2981	Henüz ücretsiz başlangıç itemlerini seçmedin. Yine de yola çıkmak istiyor musun?
+2982	Eski Dostlar seninleydi.
+# src/data/upgrades.js
+2983	Teçhizat
+2984	Keşif
+2985	Mürettebat
+2986	Deniz Efsaneleri
+2987	Solara'nın Mirası
+2988	Güçlendirilmiş Gövde I
+2989	Başlangıç hull +10
+2990	Güçlendirilmiş Gövde II
+2991	Başlangıç hull +20 (toplam)
+2992	Güçlendirilmiş Gövde III
+2993	Başlangıç hull +30 (toplam)
+2994	Deneyimli Rota
+2995	Rota başına event −1
+2996	Fırtına Sezgisi
+2997	Fırtına eventlerinde kaçış +%10
+2998	Başlangıç Sermayesi I
+2999	Başlangıç altını +50
+3000	Başlangıç Sermayesi II
+3001	Başlangıç altını +100 (toplam)
+3002	Başlangıç Sermayesi III
+3003	Başlangıç altını +200 (toplam)
+3004	Global Satış Ağı
+3005	Tüm satışlarda +%5 kâr
+3006	Ekstra Ambar
+3007	Başlangıç kargosu +1 slot
+3008	Geniş Cephanelik
+3009	4. item slotu başlangıçta açık
+3010	Nadir Tedarikçi
+3011	Item havuzuna kalıcı nadir itemler eklenir
+3012	Ucuz Takas
+3013	Item değiştirme ücreti −%50
+3014	İkinci Cephanelik
+3015	5. item slotu açık
+3016	Gizemli Ada Haritaları
+3017	Gizemli Ada liman tipinin kilidi açılır
+3018	Buzul Rotaları
+3019	Buzul Limanı tipinin kilidi açılır
+3020	Liman Öngörüsü
+3021	Haritada liman tipleri baştan görünür
+3022	Kaşif Ruhu
+3023	Keşif eventlerinde XP +%50
+3024	Güçlendirilmiş Dümen
+3025	Manevra seçimlerine (seyir, kaçış, riskli geçiş) +10 yüzde puan başarı
+3026	Yedek Halatlar
+3027	Her run'da ilk direk/arma hasarı %50 azalır; tayfalar yedek halatlarla müdahale eder
+3028	Pazar İstihbaratı
+3029	Rota seçiminde bir mal grubunun talep ipucu; söylenti doğruluğu +15 yüzde puan
+3030	Tüccar Sigortası
+3031	Her run'da ilk düşmanca kargo hırsızlığında 1 birim mal korunur
+3032	Acil Durum Dolabı
+3033	Her run'da bir kez +15 hull acil onarım hakkı (item slotu kullanmaz)
+3034	Usta Tamirci Aletleri
+3035	Event onarımlarına +5 hull; şansa bağlı tayfa onarımlarına +10 yüzde puan (liman tamirinde geçmez)
+3036	Deniz Feneri Ağı
+3037	Rota seçiminde her deniz yolu için bir tehlike ipucu (hedef liman açılmaz)
+3038	Derin Deniz Araştırmaları
+3039	Derin deniz eventlerinde özel araştırma seçenekleri; run'daki ilk derin keşfe +10 yüzde puan
+3040	Usta İşe Alımcı
+3041	Her run'da altınla işe alınan ilk tayfaya %15 indirim
+3042	Mürettebat Günlükleri
+3043	Kişisel tayfa hikâyelerinde özel seçenekler; her run'da tamamlanan ilk kişisel hikâyeye +10 XP
+3044	Efsanelerin Fısıltısı
+3045	Run'daki ilk uygun gizemli karşılaşmadan önce atmosferik ipucu
+3046	Efsane Avcısı
+3047	Nadir gizem eventlerinin gizem kategorisi içindeki ağırlığı %25 artar (tüm havuz değil)
+3048	Güneşin Lütfu
+3049	Run boyunca XP kazanımı +%10
+3050	Ebedi Işık
+3051	Felaket eventlerinde sonuç bir kategori yumuşar
+3052	Gemi Çekme Kancası
+3053	Yalnızca halatla çekme/kurtarma seçeneklerine +15 yüzde puan (genel kaçış bonusu değil)
+3054	Gözcü Çanı
+3055	Her run'daki ilk doğal felaket hull hasarı 10 azalır (hasar yoksa hak harcanmaz)
+3056	Dürüst Terazi
+3057	Hileli tartı/ölçüm inceleme seçeneklerine +10 yüzde puan (liman fiyatlarına etkisi yok)
+3058	Sözleşme Teminatı
+3059	Run'daki ilk istem dışı sözleşme başarısızlığının itibar cezasını önler (bilinçli vazgeçme etkilenmez)
+3060	Güverte Vinci

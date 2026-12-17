@@ -1,0 +1,184 @@
+# src/presentation/scenes/x3.js
+4681	Ustaya halat tutuyor
+4682	Zayıf noktaları işaretliyor
+4683	Bir sonraki darbeye hazır
+4684	Aletleri uzatıyor
+4685	Ustayla birlikte dalıyor
+4686	Kaptanlar Konseyi seni bekliyor.
+4687	Hoş geldin!
+4688	Kadehler kalksın!
+4689	Şartları soruyor
+4690	Bu suların kuralını birlikte yazacağız.
+4691	Konsey bensiz toplansın.
+4692	Hangisini seçeceksin?
+4693	Rüzgâr arkamızda!
+4694	Ağır gemi, sağlam rota.
+4695	Payın, adil.
+4696	Sahte işaret! Kayalıklara çekiliyorum!
+4697	Fişeklerin kaynağını izliyor
+4698	Kanıt: sahte fişekçi
+4699	Kaynak kayboldu
+4700	Halatı atıyor
+4701	Kurtardın bizi!
+4702	Riske giremeyiz.
+4703	Bu suların kuralını kim yazacak?
+4704	Ortak haritaya imza atıyor
+4705	İttifak!
+4706	İttifak.
+4707	Kimsenin kuralına bağlı değilim.
+4708	Saygı duyarız.
+4709	Yelkenler dolu, ama yerinden kıpırdamıyor.
+4710	Fenerle yanıt veriyor
+4711	Bir ışık daha yandı
+4712	Huzurlu bir bekleyiş
+4713	Saatlerce izliyor
+4714	Her şey donmuş… saat dışında.
+4715	Teşekkürler…
+4716	Ritim kaçtı
+4717	Fenerlere yağ koyuyor
+4718	Defteri kopyalıyor
+4719	Dişlileri sıraya diziyor
+4720	Filonun kaderi bizim elimizde.
+4721	Kanıtı fenerlere tutuyor
+4722	Elveda, yolcu!
+4723	Bekçilik sözü veriyor
+4724	Su bir adres yazıyor!
+4725	Adresi deftere geçiriyor
+4726	Dipte taş levha
+4727	İki ufuk var!
+4728	Güneşin çizgisini ölçüyor
+4729	Gerçek ufuk
+4730	Haritacı sandığını alıyor
+4731	Gördüklerini anlatıyor
+4732	Kendi rotasını çiziyor
+4733	Haritacılar hayran
+4734	Atlas tamam, kaptan.
+4735	Sayfaları mühürlüyor
+4736	Atlas yayımlandı
+4737	Atlas'ı kasaya kilitliyor
+4738	Sayfaları dalgalara bırakıyor
+4739	Sahte bayrak onların işi!
+4740	Hayır, onların!
+4741	Hah!
+4742	Üç haberciyi dinliyor
+4743	Minnettarız.
+4744	Lonca unutmaz.
+4745	Bunu sonra konuşalım.
+4746	Defterleri karşılaştırıyor
+4747	İki ad, tek gemi
+4748	O bayrağı diken adamı gördüm.
+4749	Kanıtları masaya koyuyor
+4750	Barış.
+4751	Hmph. Barış.
+4752	Suçluyu açıklıyor
+4753	Bu bir iftira!
+4754	Sessizliğin bir bedeli var.
+4755	Konsey seni hatırlıyor, kaptan!
+4756	Haritacılardan bir mektup!
+4757	Üç bayrağın selamı!
+4758	Arkamızda tanıdık bir yelken!
+4759	Hesabımız kapanmadı!
+4760	Peki… bu seferlik.
+4761	Hikâyen senden önce geldi, kaptan.
+4762	Mrraav!
+4763	Birlikte yapalım, dostum!
+4764	Eski günleri anıyor
+4765	Hah! O günleri unutmadım.
+4766	Bugün sırası değil.
+4767	Prizmayı ışığa tutuyor
+# src/ui/components.js
+4768	Run XP
+4769	Yaygın
+4770	Seyrek
+4771	Dayanıklılık: 
+4772	 kullanım. Etkisini her gösterdiğinde 1 hak gider; hak bitince item kırılır.
+4773	İşe yaradığı olaylar: 
+4774	Not: Bu item GDD açık sorularından geldi; değerleri geçici tasarım kararıdır.
+4775	Event bonusu: 
+4776	Daha önce gemide çalıştı.
+4777	Özel: 
+4778	⚠ Kaçak (askerî liman)
+4779	Baz alış {0} · Baz satış {1} · Bozulma riski %{2}
+4780	Bölge {0}: {1}
+4781	Tip bilinmiyor
+4782	Bu limanın tipi henüz bilinmiyor. (Kalıcı "Liman Öngörüsü" yükseltmesi haritada tipleri baştan gösterir.)
+4783	Run'ın zirvesi: çift XP ve tüm item havuzu açık.
+4784	Korsan itibarı +{0}
+# src/ui/screens/event.js
+4785	★ Şanslı
+4786	Ufukta şüpheli yelkenler…
+4787	Sisin içinde bir şey kıpırdıyor…
+4788	Deniz bir anda değişti…
+4789	Suyun altında dev bir gölge!
+4790	Gözcü bir şey gördü…
+4791	Bir şeyler oluyor…
+4792	 (tükenir)
+4793	 boş kargo
+4794	 altın
+4795	Kesin
+4796	✦ Otomatik çözüm
+4797	✔ Başarılı
+4798	✖ Başarısız
+4799	 Gövde dayanamadı. Gemi batıyor…
+4800	Run özeti
+4801	 {0} gemiye katıldı.
+4802	Reddedildi.
+4803	Tamamlandı.
+4804	{0} için hangi item bırakılsın?
+4805	Değiştir
+4806	Tayfa slotların dolu: kimin yerine {0}?
+4807	 Biri gemine katılabilir:
+4808	 Gemine katılmak istiyor:
+4809	Katılsın
+4810	Kimseyi alma
+4811	 {0} gemine katılmak istiyor.
+4812	Al
+4813	{0} gemiden ayrılacak ve {1} katılacak. Emin misin?
+4814	Rıhtımda kalsın
+4815	Gitsin
+4816	Stok 
+4817	Fiyat
+4818	Maliyet 
+4819	Satış
+4820	 Dostane takas
+4821	 Küçük pazar
+4822	Takası bitir
+4823	Satıldı.
+4824	Yetersiz altın.
+4825	Alındı
+4826	 Seyyar tüccar (%20 indirim)
+4827	Rakip bir kaptanın
+# src/ui/screens/harbor.js
+4828	Yeni rotaya çık
+4829	Seferi bu güvenli limanda tamamlarsan kazandığın XP kalıcı hesabına aktarılır ve Sonsuz Deniz skorun %15 bonusla kaydedilir. Gemi, kargo ve altın yeni run'da sıfırlanır.
+4830	Seferi tamamla
+4831	 Seferi tamamla
+4832	Ambarında hâlâ satılmamış mal var. Büyük Liman'da satarsan çift XP kazanırsın. Yine de run'ı tamamlamak istiyor musun?
+4833	Run'ı tamamlayıp XP'ni kalıcı hesabına aktarmak istiyor musun?
+4834	 Seferi Bitir
+4835	Büyük Liman başarın ve ödülün şimdi bir kez verilir ama run kapanmaz. Gemin, tayfan, hayvanların, kargon, itemlerin ve sözleşmelerin seninle gelir. Her dört ek limanda deniz derinleşir ve zorlaşır; dilediğin güvenli limanda seferi tamamlayabilirsin.
+4836	Sonsuz Denize Açıl
+4837	Açıl
+4838	 Sonsuz Denize Açıl
+4839	Final · 
+4840	 Liman
+4841	Paneli gizle
+4842	 Rıhtım söylentileri: 
+4843	 Kaptan Kırmızı önceki limanın ({0}) fiyatlarını hatırlıyor: "Önceki" sütunu.
+4844	 Selene'nin istihbaratı: "Sonraki" sütunu bir sonraki limanın satış fiyatlarını gösterir.
+4845	Stok yok
+4846	Kargo dolu
+4847	Yetersiz altın
+4848	 · ⚠ kaçak
+4849	Alış
+4850	Burada
+4851	Önceki
+4852	Sonraki
+4853	Stok
+4854	En az 2 birim alınabilmeli
+4855	Bozulmuş (%40 fiyat)
+4856	Bu limandan alındı (iade)
+4857	Görev sandığı
+4858	Maliyet {0}
+4859	İade
+4860	Kâr/birim

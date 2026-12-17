@@ -1,0 +1,186 @@
+# src/core/GameCore.js
+5221	Aktif run yok.
+5222	Bu limanın tersanesi gemi yükseltemez.
+5223	Tayfa bulunamadı.
+5224	Hayvan bulunamadı.
+5225	Büyük Liman son durak. Run'ı tamamlayabilir ya da Sonsuz Deniz'e açılabilirsin.
+5226	Geçersiz deniz yolu.
+5227	Yolculukta değilsin.
+5228	Aktif event yok.
+5229	Aktif sonuç yok.
+5230	Bu seçim zaten tamamlandı.
+5231	Geçersiz tayfa.
+5232	Stok kalmadı.
+5233	Kargo dolu.
+5234	Parti bulunamadı.
+5235	Bu sandık satılamaz.
+5236	Bu item satıldı.
+5237	Geçersiz işlem.
+5238	Kapatılacak sonuç yok.
+5239	Varışta arrivalNext kullanılır.
+5240	Yolda bozuldu: {0} {1}
+5241	Limana varış: +{0} XP
+5242	Antik Harita seni limanın gizli bir tüccarına götürdü: bu limanda nadir item garantili.
+5243	Run yalnızca Büyük Liman'da tamamlanabilir.
+5244	Sonsuz Deniz'de değilsin.
+5245	Acil Durum Dolabı yükseltmesi yok.
+5246	Acil Durum Dolabı bu run'da kullanıldı.
+5247	Run bitmedi.
+# src/core/SaveManager.js
+5248	Bu bir Tides of Fortune kaydı değil.
+5249	Kayıt metni okunamadı.
+# src/main.js
+5250	24px "Jersey 10"
+5251	700 24px "Jersey 10"
+5252	ğşİı
+# src/rendering/td/Deck2D.js
+5253	Gövdeyi kontrol edip küçük tamiratlar yapıyor
+5254	Baltasını ve silahlarını kontrol ediyor
+5255	Sağlık çantasını düzenliyor
+5256	Kazanda yemek hazırlıyor
+5257	Haritayı ve pusulayı kontrol ediyor
+5258	Dürbünle ufku tarıyor
+5259	Feneriyle suları gözlüyor
+5260	Küpeşteden olta sallıyor
+5261	Yayını gerip nöbet tutuyor
+5262	Tespih çekip mal hesabı yapıyor
+5263	Abaküsle fiyat hesaplıyor
+5264	Kargonun kalitesini inceliyor
+5265	Baharat çuvallarını kokluyor
+5266	Yelpazesiyle ipekleri sayıyor
+5267	Gizlice arkayı kolluyor
+5268	Rom şişesiyle eski günleri anıyor
+5269	Nöbette, kılıcı elinde
+5270	Kılıç talimi yapıyor
+5271	Mızrağıyla nöbet tutuyor
+5272	Rüzgârı kokluyor
+5273	Parmağını ıslatıp rüzgârı okuyor
+5274	Dalış öncesi esneme yapıyor
+5275	Denize fısıldıyor, tılsım yapıyor
+5276	Sessizce dua ediyor
+5277	Topları temizliyor
+5278	Notlarına bir şeyler yazıyor
+5279	Asasıyla atalarına dua ediyor
+5280	Ufka dalgın dalgın bakıyor
+5281	Fermanları okuyor
+5282	Güneşe dua ediyor
+5283	Uyuyor
+5284	Oturuyor
+5285	Dolaşıyor
+5286	Koşturuyor
+5287	Kuyruk sallıyor
+5288	Havlıyor!
+5289	Tünekte
+5290	Uçuyor
+5291	Bisküvi bekliyor
+5292	Bir şey yürüttü!
+5293	Direğe tırmandı
+5294	Kargoyu inceliyor
+5295	Kabuğuna çekildi
+5296	Sandıkların arasına saklandı
+5297	Mürekkep püskürttü!
+5298	Tehlikeye hazırlanıyor
+5299	Gözlerini karşılaşmadan ayıramıyor
+5300	Tespihim!
+5301	Hey! Geri ver!
+5302	Dümende, rotayı tutuyor
+5303	Güverteyi denetliyor
+5304	Güvertede iş görüyor
+5305	Görevine gidiyor
+5306	Güvertede dolaşıyor
+5307	Dinleniyor
+5308	Güverteyi kokluyor
+5309	Ağır ağır yürüyor
+5310	Zıplaya zıplaya koşturuyor
+5311	Kıvrılıp uyudu
+5312	Fıçısından süzülüp geziyor
+5313	Kollarını sallıyor
+5314	Fıçısında dinleniyor
+5315	Güneşli köşede yatıyor
+5316	Tarçın’ın yanına kıvrıldı
+5317	Bir koku peşinde
+5318	Umursamadan yürüyor
+5319	Tarçın’ı izliyor
+5320	Miyav.
+5321	Zıpır’ın etrafında koşuyor
+5322	Bisküvi dağıtıyor
+5323	Bisküvi!
+5324	Bisküviyi önce kokluyor
+5325	Burunda ufka bakıyor
+5326	Tarçın’la aynı yöne bakıyor
+5327	Zıpır’ı okşuyor
+5328	Groot’un yanında uyuyor
+5329	Tarçın’a kemik atıyor
+5330	Getir!
+5331	Kemiği kovalıyor
+5332	Bir şeyler çalmaya gidiyor
+5333	Omzunda Cüce Kaptan, arkayı kolluyor
+5334	Gece Yarısı ile köşede oturuyor
+5335	Sohbet ediyor
+5336	Geminin sahibi
+5337	Rotayı ve kararları sen belirlersin.
+5338	Dümende
+# src/systems/CrewSystem.js
+5339	Bu tayfa zaten gemide.
+5340	Tayfa slotların dolu.
+5341	Bu tayfa bu limanda teklif edilmiyor.
+5342	Bu tayfa zaten işe alındı.
+5343	Yetersiz altın ({0} gerekli).
+# src/systems/EventSystem.js
+5344	Kaçak statüsü (fiyatlar %20 pahalı)
+5345	Fiyat cezası (satışlar %20 düşük)
+5346	Kahraman statüsü (fiyatlar %20 ucuz)
+5347	Hasarlı liman (stoklar %50)
+5348	Fiyat avantajı (satışlar +%15)
+5349	Korsan itibarı +1
+5350	Tarçın'ın Uyarısı
+5351	Tarçın tehlikeyi önceden sezdi: +1 seçenek
+5352	Tarçın tehlikeyi herkesten önce sezmişti. Havlamasıyla erkenden önlem aldınız ve olay zararsız atlatıldı.
+5353	Tarçın havladı ama önlem almak için geç kalmıştınız. Yine de hasar sınırlı kaldı.
+5354	Papağan Fısıltısı
+5355	Kaptan Kırmızı karşı tarafın sırlarını taklit eder
+5356	Kaptan Kırmızı karşı tarafın gizli fiyatlarını taklit edip ele verdi; pazarlıkta üstün geldin.
+5357	Kaptan Kırmızı yanlış anda "Rum iç!" diye bağırdı. Herkes güldü ama kimse ikna olmadı.
+5358	Gece Yarısı'na Sor
+5359	Kahin papağan güvenli yolu gösterir
+5360	Gece Yarısı kanat çırpıp doğru yolu gösterdi. Tehlikeye bulaşmadan sırrın bir kısmını çözdün.
+5361	Hamid: ekstra pazarlık seçeneği
+5362	Hamid tespihini çevirerek pazarlığa girdi ve karşı tarafı ikna etti.
+5363	Bu sefer Hamid bile pazarlığı kazanamadı.
+5364	Muhafızları çağır
+5365	Muhafızlar +3: run başına bir kez askerî yardım
+5366	İşaret fişeğin göğe yükseldi. Ufuktan bir kraliyet savaş gemisi çıktı; korsanlar yelkenlerini çevirip kaçtı.
+5367	Kızıl Yelken işaretini göster
+5368	Kızıl Yelken itibarı ile müzakere
+5369	Korsanlar Kardeşliğin işaretini tanıdı. Selamlaşıp yollarına devam ettiler.
+5370	İşaret onları yumuşattı ama yine de küçük bir "hediye" istediler.
+5371	Kardeşlik parolası
+5372	Kızıl Yelken +3: run başına bir kez güvenli müzakere
+5373	Parolayı fısıldadın. Korsan kaptan şapkasını çıkardı: "Kardeşliğin dostu, bizim dostumuzdur."
+5374	Kızıl Kaptan'ın eskortu
+5375	İttifak: run içinde bir kez korsan eskortu
+5376	Kırmızı yelkenler ufukta belirdi. Kızıl Kaptan'ın gemisi yanına geldi; saldırganlar onu görünce yollarını değiştirdi.
+5377	Lonca özel teklifi
+5378	Lonca +3: run başına bir kez özel ticaret
+5379	Altın Pusula Loncası'nın mührünü gören tüccar sana yalnızca loncanın en güvendiklerine yaptığı teklifi sundu.
+5380	Gözün işaretini izle
+5381	Karanlıktaki Dev Göz bir iz bırakmıştı
+5382	Dev gözün suya çizdiği iz, gizemin kalbine giden yolu gösterdi.
+5383	Zıpır'ın sezgisi
+5384	Zıpır tehlikeyi önceden fark etmişti
+5385	Zıpır güvertenin tam ortasına oturmuştu; erkenden önlem aldınız ve tehlike zararsız geçti.
+5386	İşaret fenerleriyle konuş
+5387	İşaret Fenerleri: run başına bir kez
+5388	Gerekli item: {0}
+5389	Gerekli tayfa: {0}
+5390	Gerekli hayvan: {0}
+5391	Kargoda {0} boş yer gerekli
+5392	Kargoda {0} yok
+5393	Kargoda uygun erzak yok
+5394	Bu zincir bu run'da zaten yaşandı
+5395	En az {0} doğrulanmış kanıt gerekli ({1}/{2})
+5396	Yetersiz altın ({0} gerekli)
+5397	Önceki kararın
+5398	Gemi hasarı
+5399	Mürekkep (dalış)
+5400	Bisküvi

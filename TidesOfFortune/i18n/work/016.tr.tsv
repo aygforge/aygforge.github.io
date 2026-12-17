@@ -1,0 +1,185 @@
+# src/data/events_x3.js
+2701	Yelkenleri indir, bekle
+2702	Sürü geçene kadar bekledin. Güverte tüy içinde kaldı ama kimse yaralanmadı.
+2703	Rotayı koru
+2704	Karanlıkta yıldızsız seyrettin ve sürünün öte yanına sağ salim çıktın.
+2705	Karanlıkta bir şamandıraya çarptın.
+2706	Fenerle yol aç
+2707	İşaret fişeği ya da işaret fenerleri
+2708	Işık sürünün ortasında bir tünel açtı; kuşlar ışığın etrafında dönerek yol verdi. Unutulmaz bir manzara.
+2709	Denizin Üzerindeki Taş Yol
+2710	Sert taş yol
+2711	Bu derinlikte sütunlar daha hızlı yükseliyor; geçit daralıyor.
+2712	Prizmanın ışığı taş yolun çizimlerine değdi; çizimler parladı ve sütunlar sana yol verecek şekilde sıralandı.
+2713	Deniz yarıldı: dipten taş sütunlar yükseliyor, üstleri birleşip denizin ortasında bir yol oluşturuyor. Taşların yüzünde ışıyan çizimler var.
+2714	Yavaşça geç
+2715	Sütunların arasından ağır ağır süzüldün; taş yol arkanda yeniden denize gömüldü.
+2716	Yükselen bir sütun omurgayı sıyırdı.
+2717	Çizimler bir haritanın parçası: taş yol eski bir atlasın sayfasını denize çizmiş. Sütunlar sana güvenli bir yol açtı.
+2718	İşaretleri incele
+2719	Çizimlerin bir kısmını kopyaladın; bunlar bir haritaya benziyor.
+2720	Taş yol sarsıldı; geri çekilirken gövde sütuna çarptı.
+2721	Derin suya dön
+2722	Taş yoldan uzaklaştın. Sütunlar arkanda batarken çizimler son kez parladı.
+2723	Gövde Altı Ustası
+2724	Küçük bir sandaldaki yaşlı dalgıç usta gövdene vurdu: "Bu tahtaların altını kimse yoklamamış. İster misin?"
+2725	50 altına onar
+2726	Usta dalıp çıktı, kalafatı yeniledi; gövde sağlamlaştı.
+2727	20 altına ön kontrol
+2728	Usta zayıf noktaları işaretledi; bir sonraki darbeye hazırlıklısın.
+2729	Ustaya yardım et
+2730	Halatları tuttun, aletleri uzattın; usta sana mesleğin sırlarını anlattı.
+2731	Rakip Takibi
+2732	{cap} gemisini ufukta gördün; doğrudan sana geliyor. Aranızdaki husumet bu sulara kadar uzandı.
+2733	Rüzgârı arkana aldın; rakip yelkeni ufukta küçüldü.
+2734	Rakip seni yakaladı; küpeşteler sürtündü.
+2735	60 altınla uzlaş
+2736	Bir kese ve bir özürle gerginliği yumuşattın. Rakip kaptan başını salladı.
+2737	Karşılık ver
+2738	Kararlı duruşun rakibi geri çekilmeye zorladı; kaçarken bir sandığı düşürdü.
+2739	Çatışma pahalıya patladı.
+2740	Denizcilerin Mirası
+2741	Limanda seni bekleyen bir kalabalık var: Sönmeyen Armada'yı, Taş Yol'u ve Uyuyan Ada'yı gören kaptanın hikâyesi senden önce gelmiş. Liora, Boran ve Neris'in gemileri rıhtımda yan yana.
+2742	Kutlamaya katıl
+2743	Fenerler yandı, şarkılar söylendi. Bu gece, denizcilerin mirası senin hikâyendi.
+# src/data/events.js
+2744	Tehlike
+2745	Şans
+2746	Gizem
+2747	Felaket
+2748	Tamir
+2749	Zincir
+2750	Özel
+2751	Hayvan
+# src/data/goods.js
+2752	Temel
+2753	Değerli
+2754	Tahıl
+2755	Tuz
+2756	Balık
+2757	Çabuk bozulur
+2758	Kereste
+2759	Kum Taşı
+2760	Baharat
+2761	İpek
+2762	Zeytinyağı
+2763	Şarap
+2764	Porselen
+2765	Kırılgan
+2766	Altın Külçe
+2767	Askerî limanlarda kaçak sayılır
+2768	Antika
+2769	Egzotik Hayvan
+2770	Tılsım Tozu
+2771	Bisküvi Kasası
+2772	Kargodaysa Tarçın'ın tüm becerileri +%15
+2773	Kilitli Korsan Sandığı
+2774	Korsanın Teklifi zinciri. Satılamaz.
+2775	Mühürlü Baharat Kasası
+2776	Lonca sözleşmesi. Satılamaz.
+2777	Yardım Sandığı
+2778	Muhafız yardım sözleşmesi. Satılamaz.
+2779	Kara Yelken Sandığı
+2780	Kaçak sözleşme yükü. Denetimde el konabilir.
+2781	Kayıp Kayıt Sandığı
+2782	Lonca kurtarma sözleşmesi. Satılamaz.
+# src/data/harbors.js
+2783	Tanıdık Sular
+2784	Balıkçı köyleri, küçük iskeleler, temel item havuzu, ucuz mal.
+2785	Ticaret Yolları
+2786	Ticaret şehirleri, ilk askerî limanlar, orta item havuzu.
+2787	Belirsiz Denizler
+2788	Karışık tipler, ilk korsan yuvaları ve sis limanları; nadir item şansı artar.
+2789	Tehlikeli Sular
+2790	Volkanik adalar, yoğun sis, gizemli koylar, savaş lordları.
+2791	Bilinmeyenin Ucu
+2792	Buzul limanları, hayalet adalar, en nadir itemler, tam event havuzu.
+2793	Balıkçı Köyü
+2794	Ucuz temel mal, düşük XP, tam tersane yok (acil yama), hayvan şansı %40.
+2795	Ticaret Şehri
+2796	Pahalı mal, yüksek kâr, tam tersane, geniş item havuzu.
+2797	Askerî Liman
+2798	Güvenli ticaret, tam tersane, savunma itemleri. Askerî Denetim eventi çıkmaz.
+2799	Korsan Yuvası
+2800	Gizli mallar, yüksek risk ve ödül, tam tersane yok, Kara Bayrak satışı, Diego burada garantili.
+2801	Sis Limanı
+2802	Ucuz ama olaylar sık, tersane yok, gizemli item havuzu.
+2803	Gizemli Ada
+2804	Nadir itemler, tehlikeli yol, hayvan şansı %50.
+2805	Volkanik Ada
+2806	Nadir mineral mallar, Isı Kalkanı satışı.
+2807	Buzul Limanı
+2808	Geç oyun, zor rota, tam tersane yok, Buz Kıran Pruva satışı.
+2809	Martı Koyu
+2810	Tuzlu Balık İskelesi
+2811	Kehribar Rıhtımı
+2812	Yeşil Burun
+2813	Çift Değirmen Limanı
+2814	Bakır Koy
+2815	Eski İskele
+2816	Gündoğumu Limanı
+2817	Büyük Çarşı
+2818	Demir Kapı
+2819	İpek Limanı
+2820	Gümüş Kıyı
+2821	Kraliyet Rıhtımı
+2822	Baharat İskelesi
+2823	İkiz Kule Limanı
+2824	Tüccar Koyu
+2825	Kara Resif
+2826	Kırık Çıpa
+2827	Kafatası Limanı
+2828	Sis Ağzı
+2829	Soluk Sığınak
+2830	Fısıltı Koyu
+2831	Yosunlu Harabeler
+2832	Sürüklenti İskelesi
+2833	Kızıl Lagün
+2834	Kor Adası
+2835	Kül Limanı
+2836	Derin Sis
+2837	Hayalet Demiryeri
+2838	Antik Koy
+2839	Savaş Lordu İskelesi
+2840	Lanetli Koy
+2841	Yılan Limanı
+2842	Fırtına Sığınağı
+2843	Titan Resifi
+2844	Donmuş İskele
+2845	Buz Katedrali
+2846	Kuzey Işığı Limanı
+2847	Obsidyen Rıhtım
+2848	Dünyanın Ucu
+2849	Hayalet Ada
+2850	Fırtına Limanı
+2851	Titan Çarşısı
+2852	Kahin Koyu
+# src/data/items.js
+2853	Savunma
+2854	Seyahat
+2855	Pasif
+2856	Aktif
+2857	Tek kullanım
+2858	Halatlar ve Zincir
+2859	Korsan saldırısında kargo kaybını engeller.
+2860	+30 HP onarım. Tek kullanım; yolculukta istediğin an kullanılabilir.
+2861	Güverte Topu
+2862	Savaş seçeneğini açar (40 hasar).
+2863	Pusula
+2864	Navigasyon seçeneklerinde başarı şansı +%30.
+2865	Hafif Yelken
+2866	Kaçış şansı +%40 (Korsan Baskını'nda +%30).
+2867	Deniz Haritası
+2868	Sonraki 2 eventi önceden gösterir.
+2869	Tüccar Mühürü
+2870	Satış fiyatı +%15.
+2871	Gizli Kasa
+2872	Eventlerdeki altın kaybı yarıya iner.
+2873	Kalite Mühürü
+2874	Kargo bozulmasını engeller.
+2875	Kaçakçılık Bölmesi
+2876	Müsadere riski −%50, kaçak mal kârı +%30.
+2877	Deniz Tanrısı Muskası
+2878	Olumsuz sonuçların %25'i olumluya döner.
+2879	Sonraki limanda nadir item garantisi (varışta harcanır).
+2880	Balık Ağı

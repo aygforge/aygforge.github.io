@@ -1,0 +1,182 @@
+# src/data/events_core.js
+1441	Surge yönetsin
+1442	Surge dümene geçti ve gemiyi dalganın omzundan kaydırdı.
+1443	Kaçış yolu
+1444	Haritada işaretli derin kanala daldın; dalga üzerinden zararsızca geçti.
+1445	Çok ağır hasar riski
+1446	İnanılmaz! Gemi dalganın tepesine tırmanıp öbür tarafa kaydı.
+1447	Dalga gemiyi yuttu; yeniden yüzeye çıktığınızda her şey darmadağındı.
+1448	Korsan Filosu
+1449	Diego'yu tanıyan bir gemi geri çekildi
+1450	Filo Baraka'yı görünce temkinli yaklaştı
+1451	Ufuk siyah yelkenlerle doldu. Bir korsan filosu yay biçiminde açılarak seni kuşattı.
+1452	Diego Kara Bayrak'ı direğe çekip filoya eski parolayı haykırdı. Filo saygıyla yol açtı.
+1453	Filodaki genç kaptanlar parolayı tanımadı; kaçarken hasar aldın.
+1454	İnanılmaz bir çatışmanın sonunda filonun amiral gemisini batırdın. Diğerleri dağıldı.
+1455	Filo seni ateş çemberine aldı.
+1456	%60 kargo ve 150 altın kaybı
+1457	Teslim oldun. Korsanlar ambarının büyük kısmını ve kasanı boşalttı ama gemiye dokunmadılar.
+1458	Filonun arasındaki tek boşluktan sıyrıldın!
+1459	Kaçış yolu kapandı; ateş altında kaldın.
+1460	Veba Gemisi
+1461	Sarı bayraklı bir gemi akıntıyla sürükleniyordu. Güvertesinden boğuk öksürükler ve yardım çığlıkları yükseliyordu.
+1462	Rüzgârın tersine dönüp uzaklaştın.
+1463	Doc Vargas ile yardım
+1464	Doc Vargas maskesini takıp gemiye geçti. Kurtardığı kaptan minnetle hazinesinden bir eşya verdi.
+1465	Hasar ve salgın riski
+1466	Gemide hayatta kalanlar sana hazinelerini emanet etti; hastalık sana bulaşmadı.
+1467	Hastalık gemine sıçradı.
+1468	Deprem Sonrası Liman
+1469	Hedef limandan dumanlar yükseliyordu. Bir deprem rıhtımları yıkmış, halk yardım bekliyordu.
+1470	Git
+1471	Limana yanaştın ama pazar yarı yarıya boşalmıştı.
+1472	Yardım et
+1473	XP ve kahraman statüsü (fiyatlar −%20)
+1474	Erzak ve kereste dağıttın, enkaz kaldırmaya yardım ettin. Liman halkı seni kahraman ilan etti.
+1475	Başka limana
+1476	Yıkılmış limana uğramadan rotanı değiştirdin.
+1477	Savaş Alanı
+1478	İki filo arasındaki çatışmanın tam ortasına düştün. Güllelerin ıslığı yelkenlerinin üzerinden geçti.
+1479	Aziz Mehmed ile geç
+1480	Aziz Mehmed beyaz bayrağı kaldırıp her iki tarafa da seslendi. Toplar sustu ve yol açıldı.
+1481	Askerî eskort
+1482	Fişeğini gören bir savaş gemisi seni korumaya aldı.
+1483	Fişeğin karmaşada fark edilmedi.
+1484	Hızla geç
+1485	Güllelerin arasından sıyrılıp geçtin.
+1486	Bir gülle güverteyi yardı.
+1487	Taraf seç
+1488	Savaş zinciri başlar
+1489	Çatışmaya bir taraf seçmek üzere iki filonun komutanlarına haber gönderdin.
+1490	Kutup Buzulları
+1491	Deniz bembeyaz bir buz tarlasına dönüştü. Gemi, çatırdayan buz kütlelerinin arasında sıkışmak üzereydi.
+1492	Buz Kıran Pruva
+1493	Pruvan buzu bir bıçak gibi yardı; gemi yolunu açtı.
+1494	Surge yol açsın
+1495	Surge rüzgârı okuyup buz kütleleri arasındaki kanalı buldu.
+1496	Buz gövdeyi sıkıştırdı.
+1497	Geri dönüp buz tarlasının etrafından dolaştın.
+1498	Zorla geç
+1499	Buzlar çatırdayarak açıldı; gemi zar zor geçti.
+1500	Buz kütleleri gövdeyi ezdi.
+1501	Volkanik Patlama
+1502	Yakındaki adadaki dağ gürledi ve gökyüzüne kızıl bir sütun fışkırdı. Yanan taşlar denize yağmaya başladı.
+1503	Isı Kalkanı
+1504	Isı Kalkanı'nın altında güvendeydin; yalnızca birkaç kıvılcım güverteye düştü.
+1505	Kül bulutunun önünden kaçtın.
+1506	Yanan taşlar güverteyi delip geçti.
+1507	Magda ateş dağına bir şarkı söyledi; lav yatağı yön değiştirdi.
+1508	Magda'nın şarkısı gürültüde kayboldu.
+1509	Yüzen Kereste
+1510	Batık bir gemiden kalma sağlam keresteler dalgalarda sürükleniyordu. Gövdeni onarmak için birebirdi.
+1511	Topla
+1512	Keresteleri toplayıp gövdeyi yamadınız; ama bu zaman aldı.
+1513	Groot toplasın
+1514	Groot keresteleri bir çırpıda toplayıp gemiye çaktı.
+1515	Keresteleri dalgalara bıraktın.
+1516	Balıkçı Köyü Yardımı
+1517	Kıyıdaki küçük bir balıkçı köyünün halkı, yaralı gemini görünce kayıklarıyla yanına geldi.
+1518	Onarım için öde
+1519	Köylüler gece boyu çalışıp gövdeni sağlamlaştırdı.
+1520	Bedavaya iste
+1521	Köylüler gülümseyip hiçbir şey istemeden gemini onardı.
+1522	Köylüler kibarca reddetti; onların da zor zamanlarıydı.
+1523	Teşekkür edip yoluna devam ettin.
+1524	Eski Tersane Adası
+1525	Terk edilmiş bir tersanenin iskeletini barındıran bir ada gördün. Kızaklarda hâlâ kullanılabilir malzeme vardı.
+1526	Gir ve malzeme al
+1527	Sağlam keresteleri, çivileri ve ziftleri gemiye taşıdınız.
+1528	Hızlı bak
+1529	Kıyıdaki birkaç kalası alıp hemen yola çıktın.
+1530	Compass Rose tersanenin eski planını hatırladı; en iyi malzemenin yerini biliyordu.
+# src/data/events_egg.js
+1531	Karayip Korsanları — gösterişli beceriksiz korsan
+1532	Siyah Yelkenli Kaptan
+1533	Halat gösterisi yaparken suya düşen, şapkasından vazgeçmeyen siyah yelkenli bir kaptan.
+1534	Sislerin arasından siyah yelkenli gösterişli bir gemi çıktı. Kaptanı sana zarif bir halat gösterisi sunmak için direğe tırmandı. Son anda ayağı kaydı ve şapkasını havada bırakarak denize düştü. Kendi tayfası hiçbir şey olmamış gibi önüne bakıyor.
+1535	Kaptanı kurtar!
+1536	Halatı attın, kaptanı sudan çektin. Islak şapkası damlarken teşekkür etti ve bir kese uzattı. Diego kulağına eğildi: "Bu hikâyenin yarısı doğru bile değil."
+1537	Halatı attın, kaptanı sudan çektin. Islak şapkası damlarken eğilip teşekkür etti ve bir kese uzattı.
+1538	Gösteriyi izleyelim.
+1539	Kaptan kendi başına çıktı, ikinci kez havalı bir girişle direğe atladı… yine kaydı, ama bu sefer son anda halata tutundu. Tayfası alkışladı.
+1540	Korsanla ticaret yap.
+1541	30 altın öde: karşılığında şapka ve içindeki kese
+1542	Otuz altın uzattın; kaptan ıslak şapkasını sana verdi. Şapkanın içinden 40 altınlık bir kese çıktı. Kaptan omuz silkti: "Hiç orada olduğunu bilmiyordum."
+1543	Karayip Korsanları — dokunaçlı tahsildar
+1544	Dokunaçlı Tahsildar
+1545	Denizin borç defterini taşıyan, yanlış gemiye gelen yosunlu memur.
+1546	Yosunlu bir gemi deniz yüzeyinden yükseldi. Sakalında birbirinden bağımsız kıpırdayan küçük dokunaçlar olan kasvetli bir memur kalın bir borç defteri açtı: "Denize borcu olmayan denizci yoktur!" Parmağıyla satırları taradı… ama defterde senin adın yok. Mahcup görünüyor.
+1547	Defteri tekrar kontrol et.
+1548	Memur sayfaları telaşla çevirdi, gözlüğünü düzeltti ve kızardı: "Yanlış gemi. Çok yanlış gemi." Defterini kapatıp eğildi.
+1549	Borcumuz yok ama çay içebilirsiniz.
+1550	Pita mutfaktan dumanı tüten bir bardak getirdi. Memur yudumlarken dokunaçlarından biri bardağı devirdi; uzun uzun özür diledi ve teşekkür olarak masaya birkaç sikke bıraktı.
+1551	Tayfadan biri dumanı tüten bir bardak getirdi. Memur yudumlarken dokunaçlarından biri bardağı devirdi; uzun uzun özür diledi ve teşekkür olarak masaya birkaç sikke bıraktı.
+1552	Buradan hemen uzaklaş!
+1553	Usulca uzaklaştın. Yosunlu gemi arkanda sessizce suya gömüldü.
+1554	Titanic — trajedi değil, durum komedisi
+1555	Batmayan Gemi
+1556	"Batmaz" diye övünen dev yolcu gemisi ve önüne çıkan minicik buz parçası.
+1557	Güneşin altında lambaları ışıl ışıl dev bir yolcu gemisi geçiyor. Kaptanı borazanla gemisinin batmazlığını övüyor. Birden pruvasının önünde minicik bir buz parçası belirdi; koskoca gemi telaşla dümen kırıyor.
+1558	Gemiyi uyar!
+1559	Fenerle hızlı bir işaret dizisi yolladın. Dev gemi rotasını düzeltti; kaptanı borazanla teşekkür etti.
+1560	Buzu halatla çek.
+1561	Halatı buza doladın ve yana çektin. Dev gemi rahatça geçti; güverteden bir kese sallandırıp sana bıraktılar.
+1562	Buz parçası halattan kurtulup gövdene sürtündü. Dev gemi yine de güvenle geçti.
+1563	Uzaktan izleyelim.
+1564	Dev gemi buzun yanından hafifçe sürtünerek geçti. İki kaptan birbirine utanarak el salladı.
+1565	Cast Away — yüzlü hindistan cevizi
+1566	Yalnız Kazazede ve Hindistan Cevizi
+1567	Her kararı yüzü çizilmiş bir hindistan cevizine danışan sakallı yolcu.
+1568	Issız bir adada sakallı bir yolcu, yüzü çizilmiş bir hindistan cevizine danışıyor. Kurtarılma teklifine cevap vermeden önce cevize döndü ve başını sallamasını bekledi.
+1569	İkisini de gemiye al.
+1570	Sandal kıyıya yanaştı; yolcu cevizini kucaklayıp güverteye çıktı. Bir sonraki limanda inecekler: "Arkadaşım gemicileri sever."
+1571	Yiyecek ve su bırak.
+1572	Bir sandık erzak ve su bıraktın. Yolcu kıyıda fenerle yanıp sönen bir teşekkür yolladı; ışıklar önündeki suları da işaretliyordu.
+1573	Hindistan cevizine kaptanlık teklif et.
+1574	Ceviz minik bir sandalyeye kuruldu; tayfa selam durdu. Tarçın cevizi uzun uzun kokladı ve saygıyla kuyruğunu salladı.
+1575	Ceviz minik bir sandalyeye kuruldu; tayfa selam durdu. Yolcu gururla gülümsedi.
+1576	Pi'nin Yaşamı — filikadaki kaplan
+1577	Kaplanlı Filika
+1578	Sakin bir yolcu ve aynı filikayı paylaşan kocaman, uslu bir kaplan.
+1579	Tek bir filikada sakin bir yolcu ve kocaman bir kaplan oturuyor. Kaplan uslu uslu kuyruğunu sallıyor; yolcu hiç korkmuyor. Senin tayfan ise bir adım geri çekildi.
+1580	Balık vererek yardım et.
+1581	Ambardan bir balık fırlattın; kaplan havada kaptı ve mutlulukla yedi. Pita homurdandı: "Balıkların en iyisi kaplana gitti."
+1582	Ambardan bir balık fırlattın; kaplan havada kaptı ve mutlulukla yedi.
+1583	Ambarda balık yoktu; tayfa oltayla küçük bir balık tutup filikaya fırlattı. Kaplan havada kaptı ve mutlulukla yedi.
+1584	Filikayı güvenli sulara çek.
+1585	Halatla filikayı sakin sulara çektin. Yolcu teşekkür olarak birikimini uzattı; kaplan esnedi.
+1586	Kaplan aniden kalkınca halat koptu ve gövdene sürtündü. Filika da kaplan da sapasağlam; yolcu kürekle yoluna devam etti.
+1587	Uzaktan rota göster.
+1588	Kollarınla ve bir fenerle en yakın kıyıyı gösterdin. Yolcu başını salladı; kaplan da sanki anlamış gibi kulağını oynattı.
+1589	Kayıp Balık Nemo — turuncu küçük balık
+1590	Kayıp Turuncu Balık
+1591	Gemiyi resifine kadar götüren, ailesini arayan turuncu-beyaz çizgili küçük balık.
+1592	Turuncu-beyaz çizgili küçük bir balık gemiyi takip ediyor; tekrar tekrar uzaktaki renkli resife yüzüp geri dönüyor. Yardım istediği belli.
+1593	Balığı mercanlara kadar takip et.
+1594	Resifin yanında iki büyük balık belirdi. Üçü buluştu, bir daire çizip mercanların arasına daldı.
+1595	Mira suya dalsın.
+1596	Mira gerekli
+1597	Mira suya süzüldü, resifin içindeki dar geçidi buldu ve küçük balığı ailesine ulaştırdı. Çıkarken önündeki suların akıntısını da görmüştü.
+1598	Balığı kendi yoluna bırak.
+1599	Küçük balık bir süre bekledi, sonra tek başına resife ulaştı.
+1600	SüngerBob — deniz dibindeki ananas ev
+1601	Deniz Dibindeki Ananas
+1602	Berrak su tabanında, penceresinden neşeli bir gölgenin el salladığı ananas biçimli ev.
+1603	Geminin altından kabarcıklar yükseliyor. Berrak su tabanında ananasa benzeyen renkli küçük bir ev var. Penceresinde köşeli bir gölge el sallıyor; içeriden neşeli bir ses geliyor.
+1604	Evi incele.
+1605	Mira dalıp uzaktan baktı. Kabarcıklar bir an gülen bir yüz oluşturdu; Mira gülerek yüzeye çıktı.
+1606	Güverteden suya eğildin. Kabarcıklar bir an gülen bir yüz oluşturdu ve dağıldı.
+1607	Kapıyı çal.
+1608	İpe bağlı küçük bir çanı suya indirdin. Kapının önünden bir kabarcık seli yükseldi: cevap bu olsa gerek.
+1609	Deniz sakinlerini rahatsız etme.
+1610	Tayfa dalgaların üstünden el salladı; penceredeki gölge de el salladı.
+1611	Sea of Thieves — X işaretli hazine
+1612	X İşaretli Hazine
+1613	Haritada olmayan kumsaldaki koca X ve aynı haritayı taşıyan başka bir korsan tayfası.
+1614	Haritada olmayan bir kumsalda kocaman bir X işareti var. Tayfan kazmaya başlamışken aynı haritayı taşıdığını söyleyen başka bir korsan gemisi yanaştı. İki tayfa sandığın başında tartışıyor.
+1615	Hazineyi paylaşalım.
+1616	Diego haritaya baktı ve güldü: "Siz bunu ters tutuyorsunuz." Yine de iki taraf sırayla kazdı; sandıktan çıkan 40 altını yarı yarıya bölüştünüz.
+1617	İki taraf sırayla kazma salladı. Sandıktan çıkan 40 altını yarı yarıya bölüştünüz.
+1618	Önce biz kazalım!
+1619	Tayfan hızla kazdı, sandığı çıkarıp sandala yükledi. Korsanlar homurdanarak yelken açtı.
+1620	Korsanlar sandığı kaptı; itiş kakışta sandalın gövdeye sürtündü. Onların gemisi kahkahalarla uzaklaştı.

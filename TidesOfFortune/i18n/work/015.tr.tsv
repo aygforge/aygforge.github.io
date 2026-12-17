@@ -1,0 +1,181 @@
+# src/data/events_x3.js
+2521	Kara Dumanlı Devriye
+2522	Bacasından kara duman yükselen bir devriye gemisi yolunu kesti. Subay borazanla bağırıyor: "Ambar denetimi! Yelkenleri indir!"
+2523	Denetime izin ver
+2524	Muhafızlar ambarı aradı. Kurallar neyse o uygulandı; yasaklı ne varsa alındı.
+2525	Muhafızlarla konuş
+2526	Muhafız itibarı +2 ya da tüccar mührü
+2527	Mührünü/selamını gören subay borazanı indirdi: "Tanınmış bir kaptan. Geçebilirsin."
+2528	Riskli kaçış
+2529	Rüzgârı arkana alıp kara dumanın içinden sıyrıldın.
+2530	Devriye ateş açtı; kaçabildin ama adın kayda geçti.
+2531	Kül Yelkenli Avcı
+2532	Uzak gözcü
+2533	Ufukta turkuaz bir yelken de duruyor: Liora bu yarışı uzaktan izliyor.
+2534	Kömür renkli gövdesi, bakır çizgili yelkeni ve küçük kurtarma vinciyle "Kül Pusulası" aynı batığa yöneldi. Kaptanı Neris dürbününü indirdi: "Bu enkaz kimin, kaptan?"
+2535	Ortak kurtarma öner
+2536	Neris'in vinciyle senin halatların birlikte çalıştı. Kurtarılan sandıkları adilce paylaştınız.
+2537	Paylaşımda anlaşamadınız; Neris kaşlarını çatıp vincini topladı.
+2538	İlk sen davran
+2539	Neris yanaşmadan önce batığın kamarasındaki kasayı aldın.
+2540	Gemiler batığın üstünde birbirine sürtündü; Neris öfkeyle uzaklaştı.
+2541	Dostça çekil
+2542	Bayrakla selam verip uzaklaştın. Neris şapkasını çıkardı: "Bunu unutmam."
+2543	Bjorn'un Kurtarma Halatı
+2544	Dev bir dalga küçük bir balıkçı teknesini devirdi. Bjorn kalın halatı omzuna aldı bile: "Kaptan, izin ver!"
+2545	Bjorn'a izin ver
+2546	Bjorn halatı attı ve tek başına çekti. Balıkçılar güverteye çıkınca Bjorn'a sarıldı.
+2547	Birlikte çekin
+2548	Tayfa sıraya dizildi; halat gerildi, tekne doğruldu. Balıkçılar teşekkür olarak biriktirdiklerini verdi.
+2549	Halat küpeşteyi yardı ama balıkçılar kurtuldu.
+2550	Risksiz yardım
+2551	Can simidi attınız; balıkçılar tutunup kendi teknelerini doğrulttu.
+2552	Gezgin Harita Matbaası
+2553	Güvertesinde baskı makinesi olan bir gemi yanaştı. Mürekkep lekeli usta seslendi: "Taze haritalar! Ya da eski bir harita getir, takas edelim."
+2554	35 altına rota haritası
+2555	Yeni basılmış haritada önündeki suların işaretleri var.
+2556	Baskıya yardım et
+2557	Tayfa makinenin kolunu çevirdi; usta sana ilk baskıyı imzaladı.
+2558	Eski haritanı takas et
+2559	Usta eski haritayı görünce gözlüğünü düzeltti: "Bunun aslı kayıptı!" Bedelini cömertçe ödedi.
+2560	Denizci Posta Flotillası
+2561	Prizmayla flotillanın lider teknesine ışık kodu gönderdin; postacılar en hızlı rotalarını paylaştı.
+2562	Üç küçük posta teknesi bayraklarla dizilmiş; biri mektup çuvalını sallıyor: "Bir sonraki limana mektup götürür müsün?"
+2563	Mektubu taşı
+2564	Mühürlü mektubu kamarana koydun. Bir sonraki limanda teslim edince ücretini alacaksın.
+2565	Kuryeyi doğru rotaya yönlendir
+2566	Kaybolmuş kurye teknesine doğru rotayı gösterdin; flotilla bayraklarıyla teşekkür etti.
+2567	25 altına söylenti al
+2568	Postacılar her limanın dedikodusunu bilir.
+2569	Yelken Dokumacıları
+2570	Güvertesi rengârenk kumaş toplarıyla dolu bir dokumacı gemisi yanaştı: "Yelkenlerin yorgun görünüyor, kaptan!"
+2571	45 altına yelken bakımı
+2572	Dokumacılar yırtıkları yamadı, yelkenleri yıkayıp güneşte kuruttu. Gemi yeni gibi parlıyor.
+2573	Eski kumaşı sat
+2574	Dokumacılar ipeğini hemen aldı; ustalar parmaklarıyla kumaşı okşadı.
+2575	Dokumaya yardım et
+2576	Tayfa tezgâhın başına geçti; akşam olunca yeni bir yelken bitmişti.
+2577	İki Kaptanın Ortak Pazarlığı
+2578	Üçüncü yelken
+2579	Derin sularda bakır çizgili bir yelken de yaklaşıyor: Neris pazarlığı uzaktan izliyor.
+2580	Prizmayla iki gemiye aynı anda işaret verdin; ikisi de güldü ve ortak bir teklif sundu.
+2581	Turkuaz yelkenli Liora ve koyu kırmızı yelkenli Boran iki yandan yanaştı. İkisi de aynı malı istiyor, ikisi de seninle anlaşmak istiyor.
+2582	Liora ile hızlı ticaret
+2583	Liora'nın hızlı gemisi yüklerini sonraki limana senden önce duyuracak: satışların biraz daha iyi gidecek.
+2584	Boran ile 60 altınlık anlaşma
+2585	Boran'ın marangozları gövdendeki yaraları sağlam meşeyle kapattı.
+2586	İkisini dengele
+2587	İkisine de aynı sözü verdin, ikisi de kazandı. Liora ve Boran ilk kez aynı anda güldü.
+2588	İki kaptan da kendini haklı gördü; pazarlık dağıldı ama kimse kırılmadı.
+2589	Balıkçıların Işık Ağı
+2590	Karanlık suda yüzlerce küçük fener yanıyor: balıkçılar ışıklı ağlarını geriyor. Biri seslendi: "Bir el daha lazım!"
+2591	Ağı çekmeye yardım et
+2592	Ağ gümüş balıklarla doldu. Balıkçılar payını ambarına koydu.
+2593	35 altına ağ ve av al
+2594	Taze avı ve eski bir ağı uygun fiyata aldın.
+2595	Işıkları izle
+2596	Fenerler akıntının yönünü gösteriyor; önündeki sular hakkında bir fikir edindin.
+2597	Kalani'nin Rüzgâr Dersi
+2598	Kral Kalani güvertede bir tüyü havaya bıraktı: "Rüzgârı dinlemeyi bilen kaptan fırtınayı önceden duyar. Gel, göstereyim."
+2599	Dersi dinle
+2600	Kalani tüyün dönüşünden rüzgârın değişimini okumayı öğretti. Bir sonraki zor manevrada bunu kullanacaksın.
+2601	Kalani'nin dersi
+2602	Liora'ya da göster
+2603	Liora'nın gemisine işaret verdin; Kalani dersini ona da anlattı. Liora "Bunu bana kimse öğretmemişti" dedi.
+2604	Sonraya bırak
+2605	Kalani gülümsedi: "Rüzgâr bekler."
+2606	Compass Rose'un Sessiz Kodu
+2607	Compass Rose pusulanın kapağını üç kez açıp kapattı ve sana göz kırptı: eski haritacıların sessiz kodu. Bir şey görmüş.
+2608	Rose'a güven
+2609	Rose önündeki tehlikeleri tek tek işaretledi.
+2610	Kodu kendin çöz
+2611	Kodu çözdün: eski bir haritacının sakladığı küçük bir kese!
+2612	Kod karışık geldi; Rose sabırla tekrar anlattı.
+2613	Rose omuz silkti ve pusulayı kapattı.
+2614	Gece Nöbetindeki İki Dost
+2615	Gece nöbetinde Tarçın ve Zıpır aynı anda pruvaya koştu. Tarçın kulaklarını dikti, Zıpır kuyruğunu kabarttı; karanlıkta bir şey var.
+2616	İkisini izle
+2617	İki dost seni karanlıktaki uzak bir fenere götürdü: bakır çizgili bir yelken. Neris'in rotası, ertesi gün Liora'nın da oradan geçeceğini söylüyor.
+2618	Alarm ver
+2619	Tayfa yerini aldı; karanlıktaki kayalık zamanında fark edildi.
+2620	Telaşla dümen kırılınca gemi bir şamandıraya sürtündü.
+2621	Sakinleştirip dinlen
+2622	Tarçın ve Zıpır kucağında uyuyakaldı. Gece sakin geçti.
+2623	Kayıp Günün Günlüğü
+2624	Sisin içinde yüzen mühürlü bir gemi günlüğü buldun. Son sayfası boş; tarihi ise yarın. Kapağında bakır bir pusula işareti: Kül Pusulası'nın arması.
+2625	Son sayfayı oku
+2626	Sayfa sen okudukça doldu: önündeki sulara dair kısa ve doğru bir kehanet.
+2627	Sayfa karardı; sis gemiyi bir kayalığa doğru itti.
+2628	Günlüğün her sayfasını kopyaladın; Codex'e tuhaf bir not düştün.
+2629	Sahibine iade et
+2630	Sisin içinden Kül Pusulası çıktı. Neris günlüğü alınca sustu: "Bunu kaybettiğim günü hatırlamıyorum." Sana minnetle baktı.
+2631	Denizde Beliren Yazılar
+2632	Suyun yüzeyinde ışıktan harfler belirdi, dalgayla birlikte kayıp yeniden dizildi. Bir haritacının el yazısı gibi.
+2633	Yazıyı çöz
+2634	Harfler bir adres gösteriyor: kayıp bir atlasın sayfaları denize dağılmış.
+2635	Harfler dağıldı; yalnızca birkaçını not edebildin.
+2636	Kadim işaretlerle oku
+2637	Atlas'taki eski işaretler suyun yazısıyla birebir örtüştü. Her şey açık.
+2638	Yazılar dalgaların arasında kayboldu.
+2639	Dalgasız Koridor
+2640	Dalgalı denizin ortasında cam gibi düz, dar bir su koridoru uzanıyor. Kenarlarında dalgalar duvar gibi duruyor.
+2641	Koridora gir
+2642	Koridor seni dalgaların altında saklanmış bir batığa götürdü; küçük bir kasa buldun.
+2643	Koridor seni hiç bilmediğin bir akıntıya taşıdı; tayfa hayranlıkla izledi.
+2644	Koridor kapandı; dalga duvarı gemiye çöktü.
+2645	Kenarını incele
+2646	Kenardaki dalgaları ölçtün; koridorun nasıl oluştuğuna dair ilginç notlar aldın.
+2647	Akıntıyı ölç
+2648	Seyirci tayfan akıntının ritmini çözdü: koridor her saat başı açılıp kapanıyor.
+2649	Ölçüm şaştı; yine de bir şeyler öğrendiniz.
+2650	İsimsiz Taş Heykel
+2651	Küçük bir kayalığın üstünde, yüzü denize dönük, adı silinmiş bir taş heykel duruyor. Kaidesinde yosun tutmuş bir sembol var.
+2652	Sembolü araştır
+2653	Sembol eski bir kaptanlar konseyinin işareti. Heykel o konseyin ilk başkanıymış.
+2654	Kaideyi temizle
+2655	Yosunun altından eski sikkeler döküldü: denizcilerin adağı.
+2656	Kaygan kayada sandal kaydı ve gövdeye çarptı.
+2657	Selam ver ve geç
+2658	Bayrağını indirip kaldırdın. Tayfa heykele başını eğdi.
+2659	Sönmeyen Armada
+2660	Prizmanın ışığı üç fenere aynı anda değdi. Armada bir an çözüldü; bir denizci sana bir defter sayfası uzattı ve filo yeniden dondu.
+2661	Ay ışığında üç gemi duruyor. Yelkenleri rüzgârla dolu ama kıpırdamıyorlar; tayfaları hareketin ortasında donmuş. Her geminin pruvasında sönmeyen bir fener yanıyor.
+2662	Üç feneri eşzamanla
+2663	Fenerlerin ritmini yakaladın; üçü aynı anda parladı. Donmuş tayfa bir nefeslik çözüldü, sana selam verdi ve filo yeniden dondu. Kaptanın masasındaki belge artık sende.
+2664	Ritmi kaçırdın; fenerler kör edici bir ışıkla parladı ve gemin donmuş bir gövdeye sürtündü.
+2665	İlk gemiye çık, kayıt defterini kurtar
+2666	İskeleden donmuş güverteye geçtin. Kaptan köşkündeki defter ve sandık soğuk ama sağlam. Geri dönerken arkanda donmuş bir denizci başını hafifçe çevirdi.
+2667	Donmuş güverte buz gibi kaygandı; iskele kırıldı, gemiler birbirine sürtündü.
+2668	Uzaktan kaydet
+2669	Üç geminin adlarını, fenerlerin ritmini ve donmuş tayfaların duruşunu not ettin. Bu kayıt bir gün işe yarayacak.
+2670	Uyuyan Ada
+2671	Gece adası
+2672	Gecenin içinde adanın sırtındaki yosunlar mavi ışıkla nefes alıyor.
+2673	Prizmanın yumuşak ışığı adanın gözüne değdi. Dev yaratık bir an uyandı, seni tanıdı ve sakin bir dalga bıraktı.
+2674	Pruvanın önünde yosunlu, palmiyeli küçük bir ada… yavaşça yükselip alçalıyor. Ada nefes alıyor. Altında devasa bir yüzgeç kıpırdadı; yanında yüzlerce balık yüzüyor.
+2675	Saatlerce izledin. Ada-yaratık uyurken sırtındaki kuşlar yuvalarına döndü. Tayfa bu gördüğünü torunlarına anlatacak.
+2676	Eski izi incele
+2677	Yaratığın sırtındaki eski bir gemi kalıntısında küçük bir hazine buldun. Ada kıpırdamadı bile.
+2678	Kabuğun arasına sıkışmış eski bir kaptan sandığı: içinde nadir bir alet.
+2679	Ada döndü; dalga gemiyi geriye savurdu.
+2680	Yol ver
+2681	Rotanı değiştirip yol verdin. Ada yavaşça önünden geçti ve derinlere süzüldü; sırtındaki kuşlar seni selamladı. Bir rakip kaptan bu nezaketi uzaktan gördü.
+2682	Birleşen Sığlıklar
+2683	Gelgit çekildi; iki ayrı sığlık birleşip önünde tek bir kumul duvarı oluşturdu. Omurga kumu öpmek üzere.
+2684	İskandil atarak ilerle
+2685	İskandil ipini her kulaçta yeniden attın; dar bir kanal buldun.
+2686	Uzun bir yay çizdin; zaman kaybettin ama gemi sağlam.
+2687	Gelgitin son suyuyla kumulun üstünden kaydın!
+2688	Gemi kumula sert çarptı.
+2689	Cam Gibi Kırılan Dalgalar
+2690	Dalgalar dalga gibi değil, cam gibi kırılıyor: tepeleri parlak parçalara ayrılıp güverteye yağıyor. Aralarında sakin çukurlar var.
+2691	Sakin çukurları izle
+2692	Çukurdan çukura geçtin; cam dalgalar arkanda çınladı.
+2693	Bir cam dalga pruvaya kırıldı.
+2694	Yelkenleri indirdin; olay geçene kadar bekledin.
+2695	Örnek kurtar
+2696	Bir cam dalga parçası güvertede donup kaldı: eşi benzeri olmayan bir hazine.
+2697	Parçayı yakalayamadın ama gördüklerin unutulmaz.
+2698	Cam dalgalar küpeşteyi parçaladı.
+2699	Göğü Kapatan Kuşlar
+2700	Ufuktan kara bir bulut yaklaştı… bulut değil: binlerce kuş. Gökyüzü karardı, pusula titriyor, yelkenler kuş tüyüyle doldu.

@@ -1,0 +1,182 @@
+# src/data/chains_x3.js
+541	Konseyin Selamı
+542	Turkuaz, kızıl ve bakır renkli üç flama taşıyan bir haberci teknesi selam verdi: "Konsey seni hatırlıyor, kaptan."
+543	Flamalar indi ve kalktı.
+544	Uzak Fenerler
+545	Gece ufkunda üç fener bir kez yanıp söndü; sanki birileri sana teşekkür ediyor.
+546	Fenerle yanıt ver
+547	Fenerin ışığı karanlıkta kayboldu.
+548	Haritacının Mektubu
+549	Bir sandal yaklaştı; haritacılar mezrasından bir mektup getirdi: "Atlas hakkındaki kararını hâlâ konuşuyoruz."
+550	Mektubu oku
+551	Mektubun altında küçük bir harita çizimi var.
+552	Üç Bayrağın Selamı
+553	Bir devriye gemisi yanından geçti; direğinde Muhafız, Lonca ve Kızıl Yelken bayrakları yan yana dalgalanıyor.
+554	Bayrak selamı
+555	Devriye borazanla selam verdi.
+# src/data/crew.js
+556	Ticaret
+557	Denizcilik
+558	Destek
+559	Nadir
+560	Hamid
+561	Kurnaz Tüccar
+562	Pazar Ustası: tüm satışlarda +%12 kâr.
+563	Ticaret eventlerinde ekstra pazarlık seçeneği.
+564	Her malın bir alıcısı vardır, her alıcının da bir zaafı.
+565	Çarşıların tozunu yutmuş, pazarlıkta yenilmemiş bir tüccar. Tespihi hiç elinden düşmez.
+566	Mei Lin
+567	İpek Yolu Tüccarı
+568	Egzotik Ağ: nadir mal satış fiyatı +%20.
+569	Gizemli Ada ve doğu limanlarında özel mal.
+570	İpek yolu uzundur ama her ilmeği altındır.
+571	Doğu kervanlarının en genç kâhyası. Yelpazesinin arkasında her fiyatı hesaplar.
+572	Reza
+573	Kaçakçı
+574	Gizli Bölme: kaçak mal müsadere şansı −%50.
+575	Askerî Denetim'de gizlenme seçeneği.
+576	Gördüğün şey, görmen gerekendir.
+577	Gözleri hep omzunun üstündedir. Bir sandıkta üç gizli bölme açabilir.
+578	Donna Alberi
+579	Kalite Müfettişi
+580	Mal Kalitesi: kargo bozulma şansı −%40.
+581	Depo Sızıntısı'nda hasar yarıya iner.
+582	Çürük bir elma bütün sandığı bozar.
+583	Büyüteci ve not defteriyle her sandığı tek tek kontrol eder. Hiçbir küf ondan kaçamaz.
+584	Tarık
+585	Borsa Cambazı
+586	Fiyat Sezgisi: her limanda bir malın sonraki limandaki fiyatı görünür.
+587	Rakip Tüccar sabotajını tersine çevirir.
+588	Fiyat yarın değişir; bilgi bugün kazandırır.
+589	Rakamlarla konuşan, abaküsü kılıçtan hızlı bir spekülatör.
+590	Fatima
+591	Baharat Kraliçesi
+592	Baharat Ağı: baharat ve egzotik mal alış fiyatı −%20.
+593	Gizemli Ada'da özel baharat.
+594	Tarçının kokusu, okyanusun öbür ucunu çağırır.
+595	Burnu, bir çuval baharatın hangi vadide yetiştiğini söyleyebilir.
+596	Bjorn
+597	Viking Savaşçısı
+598	Savaş Çığlığı: korsan savuşturma +%25.
+599	Savaş seçeneklerinde hasar +30 (şans +%15).
+600	Fırtına mı? Ben buna esinti derim.
+601	Kuzeyin buzlu fiyortlarından gelmiş dev bir savaşçı. Baltasını her akşam biler.
+602	Okçu
+603	Uzun Menzil: korsanlar yaklaşmadan hasar verir (korsan savaşlarında şans +%15).
+604	Sahte Yardım Tuzağı'nı önceden fark eder.
+605	Ok yaydan çıkmadan önce hedef çoktan düşmüştür.
+606	Direk tepesinden martının kanadını vurabilen sessiz bir nişancı.
+607	Diego
+608	Eski Korsan
+609	Korsan Dili: korsan müzakere başarısı +%30.
+610	Korsan Filosu'nda bir gemi geri çekilir.
+611	Korsanlar dürüsttür; seni soyacaklarını söylerler.
+612	Eski bir korsan kaptanı. Göz bandı, rom şişesi ve bitmeyen hikâyeleri vardır.
+613	Kenji
+614	Samuray Koruyucu
+615	Onur Kalkanı: her saldırıda ilk 15 HP hasar engellenir.
+616	İsyan Tehlikesi'nde mürettebatı sakinleştirir.
+617	Kalkan, kılıçtan önce gelir.
+618	Efendisini kaybetmiş, yeni bir onur arayan sessiz bir koruyucu.
+619	Oksana
+620	Kazak Süvari
+621	Çift Silah: savaşta şans +%10 ve %20 daha az hasar.
+622	Takip eventlerinde bir tur kazandırır.
+623	İki kılıç, iki şans.
+624	Bozkırlardan denize inmiş, iki kılıcıyla dans eden bir süvari.
+625	Baraka
+626	Zulu Savaşçısı
+627	Savunma Duvarı: korsan baskınında kargo kaybı −%35.
+628	Korsan Filosu temkinli yaklaşır.
+629	Duvar ben olurum; sen yüküne bak.
+630	Kalkanı bir kapı kadar geniş, sesi bir davul kadar derin bir savaşçı.
+631	Old Finn
+632	Kaptan Yardımcısı
+633	Deniz Hafızası: rota başına event sayısı −1.
+634	Sis ve Kayalık'ta hasar şansı −%35.
+635	Bu suları gençliğimde avucum gibi bilirdim.
+636	Elli yılını güvertede geçirmiş, dürbününü hiç bırakmayan yaşlı bir denizci.
+637	Surge
+638	Fırtına Avcısı
+639	Fırtına Sezgisi: fırtına hasarı −%50.
+640	Fırtınayı Göğüsle her zaman başarılı.
+641	Gök gürlediğinde ben gülümserim.
+642	Fırtınaların peşinden koşan, saçları hep rüzgârda dalgalanan bir denizci.
+643	Compass Rose
+644	Kartografya: sonraki 2 event önceden görünür.
+645	Haritada boş yer yoktur, sadece henüz çizilmemiş yer vardır.
+646	Mürekkep lekeli parmakları ve hiç bitmeyen haritalarıyla gezgin bir kartograf.
+647	Nakamura
+648	Balıkçı Ustası
+649	Balık Sezgisi: Balık Sürüsü eventi 2 kat altın verir.
+650	Açlıkta acil balık avı seçeneği.
+651	Balık sabırlıyı sever.
+652	Oltası suya değmeden balıkların nerede olduğunu bilen sabırlı bir usta.
+653	Yusuf
+654	Rüzgar Okuyucu
+655	Rüzgar Optimizasyonu: rota başına %20 ihtimalle event −1.
+656	Rüzgar Lütfu etkisi 2 katına çıkar.
+657	Rüzgâr fısıldar; dinleyen kazanır.
+658	Parmağını ıslatıp havaya kaldırınca rüzgârın yarınki yönünü söyler.
+659	Dalgıç
+660	Derin Keşif: Batık Şehir ve enkazlarda nadir item garantisi.
+661	Depo Sızıntısı'nı içeriden onarır.
+662	Denizin dibi, yüzeyinden daha dürüsttür.
+663	Nefesini bir şarkı boyu tutabilen, denizin dibinde evindeymiş gibi hisseden bir dalgıç.
+664	Tobias
+665	Fener Bekçisi
+666	Gece Görüşü: sis ve gece eventlerinde şans +%20.
+667	Sis Tuzağı otomatik engellenir.
+668	Karanlık, ışığı sevenlerin dostudur.
+669	Otuz yıl bir fenerde nöbet tutmuş. Sisin içini gün ışığı gibi görür.
+670	Doc Vargas
+671	Gemi Doktoru
+672	Saha Cerrahisi: limana varışta +15 HP.
+673	Salgın Hastalık engellenir.
+674	Önce dikiş, sonra soru.
+675	Gemideki her yarayı, tahtadaki her çatlak kadar ciddiye alan bir cerrah.
+676	Groot
+677	Marangoz
+678	Sürekli Onarım: her rota sonunda +10 HP.
+679	Yangın ve Sızıntı'da hasar −%40.
+680	Tahta konuşur; ben de dinlerim.
+681	İri yarı, sakin bir marangoz. Çekici her vuruşta gemiye can verir.
+682	Magda
+683	Büyücü Kadın
+684	Lanet Koruması: gizem eventlerinde olumsuz sonuçlar −%30.
+685	Deniz Tanrısı eventlerinde garantili olumlu sonuç.
+686	Lanetler de borç gibidir; ödenmeden gitmez.
+687	Kemik boncuklu, mor pelerinli bir kadın. Denizin fısıltılarını anlar.
+688	Aşçı
+689	Yüksek Moral: tüm tayfa becerileri +%10.
+690	Açlık eventi tamamen engellenir.
+691	Tok mürettebat isyan etmez!
+692	Kepçesiyle mürettebatın moralini yükselten neşeli bir aşçı. Bisküvisi meşhurdur.
+693	Esperanza
+694	Şifacı Rahibe
+695	İlahi Şifa: Doc Vargas ile varış onarımı +15 HP; tek başına salgın etkisi −%60.
+696	Köle Gemisi Kurtarma'da XP ×2.
+697	Her yara bir dua ile kapanır.
+698	Sessiz duaları ve şifalı otlarıyla en ağır yarayı bile sarar.
+699	Lena
+700	Silah Ustası
+701	Silah Bakımı: Güverte Topu ile savaşta +20 hasar (şans +%10).
+702	Yangında patlama riski sıfırlanır.
+703	Bakımlı top, iki kat sesli konuşur.
+704	Barut kokulu eldivenleriyle her topu bir saat gibi ayarlar.
+705	Selene
+706	Deniz Casusu
+707	İstihbarat: rakip fiyatlarını görür, sabotaj eventi çıkmaz.
+708	Sahte Rehber ve tuzak eventleri otomatik engellenir.
+709	Herkesin bir sırrı var. Benim işim onları bilmek.
+710	Kimse onun gerçek adını bilmez. Her limanda bir dostu, her gemide bir kulağı vardır.
+711	Kral Kalani
+712	Kabile Şefi
+713	Ada Bilgisi: ada ve keşif eventlerinde her zaman olumlu sonuç.
+714	Deniz Canavarı geri çekilir.
+715	Adalar atalarımın sesiyle konuşur.
+716	Okyanusun ortasındaki adaların bilge kralı. Asası atalarının hikâyelerini taşır.
+717	İsadora
+718	Aristokrat Ağ: askerî liman ve ticaret şehrinde fiyatlar −%15.
+719	Kaçakçı ve sahte kimlik eventleri otomatik çözülür; kendi zinciri vardır.
+720	Taç olmadan da bir kraliçe yolunu bulur.

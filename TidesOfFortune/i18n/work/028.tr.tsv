@@ -1,0 +1,184 @@
+# src/ui/screens/harbor.js
+4861	Tek birim var; Sat'ı kullan.
+4862	Hepsi
+4863	 {0} altın
+4864	Kâr: her 10 altın = 1 XP
+4865	Limanın malları
+4866	Ambarın
+4867	Ambarın boş. Ucuza al, başka limanda pahalıya sat.
+4868	Slotların dolu: hangi item yerine {0}?{1}
+4869	 (değiştirme ücreti {0} altın)
+4870	Bu teklif zaten alındı.
+4871	Yetersiz altın ({0})
+4872	Ücretsiz seç
+4873	ÜCRETSİZ
+4874	Seç
+4875	 Başlangıç: {0} ücretsiz item seçebilirsin. Sonraki limanlarda itemler ücretlidir.
+4876	Slot dolu: değiştirme ücreti {0} altın
+4877	Itemlere dokun: hangi olaylarda işe yaradığını gör
+4878	 Kargo {0}
+4879	 Item {0}
+4880	 Tayfa {0}
+4881	 Hull {0}
+4882	Hasarlı: kaçış −%5 · Kritik: kaçış −%15, kargo −1 · Batmak Üzere: kaçış −%25, kargo −2, her rotada −3 HP sızıntı.
+4883	Onarılacak hasar yok.
+4884	Onarım
+4885	Ücret
+4886	Onar
+4887	Bu limanda tersane yok. (Sis limanları onarım yapmaz.)
+4888	Onarım Takımı kullan
+4889	Item ile tamir: +30 HP, tek kullanım
+4890	Kullan
+4891	Gemin denizlerin en büyüğü: Ticaret Galeonu.
+4892	Bu limanın tersanesi gemi yükseltemez (tam tersane gerekli).
+4893	Kargo {0}
+4894	Item {0}
+4895	Tayfa {0}
+4896	Hull {0}
+4897	{0} altına {1} gemisine geçmek istiyor musun? (Mevcut hasar korunur, yeni kapasite eklenir.)
+4898	Gemi yükseltme
+4899	Yükselt
+4900	Yeni gemin: {0}!
+4901	{0} gemiye katıldı!
+4902	Tayfa slotların dolu: kimin yerine {0}? (Bırakılan tayfa bu run'da geri dönmez.)
+4903	Gemide
+4904	İşe al
+4905	Zaten gemide.
+4906	{0} gemiden ayrılsın mı? Bu run'da geri dönmez ve pasif etkileri kalkar.
+4907	Karta dokun: ayrıntı ve sinerjiler
+4908	Limanda iş arayanlar
+4909	Bu limanda iş arayan kimse yok.
+4910	Mürettebatın
+4911	Henüz tayfan yok.
+4912	Pita gemideki tüm tayfa becerilerini %10 güçlendirir
+4913	 (Tarçın ile %15)
+4914	Sinerji: Doc Vargas ile varışta ek +15 HP
+4915	Sinerji: Esperanza ile varışta ek +15 HP
+4916	Sinerji: Cüce Kaptan ile kaçakçılık eventleri otomatik başarılır
+4917	Zıpır Groot'un yanında uyumayı sever
+4918	Bjorn kemik atar, Tarçın getirir
+4919	Kaptan Kırmızı Diego'nun omzuna konar
+4920	Gece Yarısı ile güvertenin köşesinde otururlar
+4921	İşe alınırsa kalıcı yükseltmelerde gizli "Solara'nın Mirası" dalı açılır
+4922	Limandaki hayvan
+4923	Satın al
+4924	Hayvan slotun dolu. {0} limanda kalacak ve {1} gemine gelecek. Emin misin?
+4925	Bu limanda satılık hayvan yok. (Hayvan teklifi olasılığa bağlıdır: %30, balıkçı köylerinde %40, gizemli adalarda %50.)
+4926	Serbest bırak
+4927	 Bu, bir daha geri dönmeyecek.
+4928	{0} limanda kalsın mı?{1}
+4929	Gemide hayvan yok.
+4930	 Eski Dostlar: Zıpır ve Tarçın birlikte. Zıpır'ın şans bonusu %15; Tarçın iki olay önceden uyarır.
+4931	Tarçın için bisküvi
+4932	Bir sonraki rotada tüm tayfa becerileri +%8. Kargoda Bisküvi Kasası varsa Tarçın'ın becerileri +%15.
+4933	Tarçın bisküvisini zaten aldı. Kuyruğu hâlâ sallanıyor.
+4934	Tarçın bisküviyi kaptı! Kuyruğu durmuyor.
+4935	Düşük
+4936	Orta
+4937	Yüksek
+4938	Büyük Liman Yolu
+4939	Mesafe 
+4940	Tehlike 
+4941	Korsan 
+4942	Yok
+4943	Az
+4944	Var
+4945	Yoğun
+4946	Belirsizlik 
+4947	 Söylenti: 
+4948	 Fener Ağı: 
+4949	 Akıntı Günlüğü: 
+4950	 İstihbarat: korsan etkinliği kesin
+4951	Hedef limanın adı varınca açıklanır. İpuçlarının güvenilirliği: tip 
+4952	, ticaret 
+4953	 (haritacı, kaptan yardımcısı, tüccarlar ve papağanlar artırır).
+4954	Deniz yolu seç
+# src/ui/screens/map.js
+4955	Yolculuk başlıyor
+4956	Liman keşfedildi
+4957	Büyük Liman · Final
+4958	Rıhtımda bir şey var…
+4959	Son durak
+4960	Seyir Defteri
+4961	Ziyaret edilen {0} liman · Ötesi bilinmeyen sular
+4962	 Rota her limanda seçtiğin deniz yoluyla şekillenir. Liman adları ancak varınca açıklanır.
+# src/ui/screens/menu.js
+4963	Yeni run
+4964	Yeni run başlat
+4965	{0}. liman: {1} · {2} altın · {3} XP
+4966	Tam ekran
+4967	 Run Özeti
+4968	 Harcanabilir XP: {0}
+4969	 · Toplam XP: {0}
+4970	 · Run: {0}
+4971	v1.0 · HTML5
+4972	Boş bırak: rastgele seed
+4973	Her run bir seed ile üretilir: rota, limanlar, fiyatlar ve olaylar. Aynı seed ve aynı kararlar aynı sonuçları verir.
+4974	Seed (isteğe bağlı)
+4975	Denize açıl
+# src/ui/screens/meta.js
+4976	Oyuna dön
+4977	Önkoşul: {0}
+4978	Solara en az bir kez işe alındı ✓
+4979	Dal koşulu: Codex'te {0} gizem eventi ({1}/{2})
+4980	Koşul: bir gizemli zincir tamamla ({0})
+4981	✔ Alındı
+4982	{0} — {1} XP harcansın mı?
+4983	Kalıcı yükseltme
+4984	harcanabilir · toplam {0} · harcanan {1}
+4985	Bir dal hâlâ gizli… Güneş tapınağının rahibesini bulanlar onu görebilir.
+4986	Limanlar
+4987	Olaylar
+4988	Hayvanlar
+4989	Mallar
+4990	Başarımlar
+4991	İstatistik
+4992	Denizci Günlüğü
+4993	Sonsuz Deniz
+4994	Haritadan biliniyor
+4995	Keşfedilmedi
+4996	Keşfedilen: {0}/45 · Liman tipleri: {1}/8
+4997	{0} ({1} adım)
+4998	Gizli Deniz Hikâyeleri ({0}/{1})
+4999	Zincirler
+5000	Uçan Balıklar: gümüş kanatlı balıklar yelkenleri aştı.
+5001	Hayalet Kaptan: madalyon sahibine ulaştı; yeşil ışık sonsuza dek söndü.
+5002	Kayıp Prenses: İsadora, Kraliçe Elena'nın kızıydı.
+5003	Koleksiyon sayfaları
+5004	Tanışılan: {0}/30 · İşe alınan: {1}/30
+5005	Henüz görülmedi
+5006	Gizli başarım
+5007	Toplam run
+5008	Tamamlanan
+5009	Batan
+5010	En çok liman
+5011	Toplam kazanılan altın
+5012	Bir run'da en yüksek altın
+5013	Çözülen olay
+5014	Toplam XP
+5015	Harcanan XP
+5016	Açılan yükseltme
+5017	Tarçın siyahtır, bisküvi sever, kuyruğu hiç durmaz.
+5018	Zıpır griydir, iki gözü de görmez ama güvertede hiçbir şeye çarpmaz; belki denizi hissediyordur.
+5019	Bazı şeyler ayrılmaz.
+5020	Açık
+5021	Kapalı
+5022	Bu metni güvenli bir yere kopyala. İçe aktarırken aynı metni yapıştır.
+5023	Kopyalandı
+5024	Panoya kopyala
+5025	Dosya olarak indir
+5026	Kaydı dışa aktar
+5027	Dışa aktarılmış kayıt metnini yapıştır. Mevcut ilerlemenin üzerine yazılır.
+5028	Kaydı içe aktar
+5029	İçe aktar
+5030	Kayıt yüklendi.
+5031	Tüm ilerlemeyi sıfırla
+5032	Son onay
+5033	Her şeyi sil
+5034	Tüm ilerleme silindi.
+5035	Aktif run terk edilsin mi? Şimdiye kadarki XP kalıcı hesabına aktarılır.
+5036	Terk et
+5037	Ses
+5038	Genel ses
+5039	Müzik
+5040	Ses efektleri

@@ -1,0 +1,112 @@
+# src/systems/X1System.js
+5581	Bir yolculuk boyunca küçük bir kraliyet nakliye gemisine eşlik et.
+5582	Denizde batan lonca gemisinin kayıt sandığını bul ve bir limana getir.
+5583	Salgın Adasına Yardım
+5584	Yardım sandığını salgınla boğuşan bir balıkçı, sisli ya da ada limanına götür.
+5585	Kara Yelkenin Gizli Yükü
+5586	Kaçak sandığı bir korsan ya da sisli limana ulaştır. Denetimlere dikkat.
+5587	Kayıp Seyyahın Mektubu
+5588	Mektubu bir ticaret, askerî ya da balıkçı limanındaki temsilciye teslim et. Kargo yeri kaplamaz.
+5589	Zaten Sonsuz Deniz'desin.
+5590	Sonsuz Deniz'e yalnızca Büyük Liman'dan açılabilirsin.
+5591	Büyük Liman başarısı: +{0} XP (bir kez)
+5592	Deniz Koşulu: {0}. {1}
+5593	Sonsuz Ufuk Ustalığı
+5594	Kilometre taşı: {0} (+{1} XP)
+5595	Kozmetik açıldı: Özel kaptan bayrağı!
+5596	Kozmetik açıldı: Dekoratif kıç süsü!
+5597	Korsan devriyeleri
+5598	Doğal felaket riski
+5599	Fırtına ve kayalık
+5600	Dar ve kayalık geçitler
+5601	Sakin sular
+5602	Erzak
+5603	Lüks mallar
+5604	Temel mallar
+5605	Özel mallar
+5606	{0} talep görüyor
+5607	Akıntı sert, girdap izleri var
+5608	Akıntı değişken
+5609	Uzun ama düzenli akıntı
+5610	Akıntı yumuşak
+5611	Muhafız itibarı
+5612	Deniz Derinliği {0}
+5613	Gövde kaplaması −10
+5614	Bu teklif artık yok.
+5615	Gemin aynı anda en fazla {0} sözleşme taşıyabilir.
+5616	Görev kargosu için ambarda 1 boş yer gerekli.
+5617	Zaten bir konvoya eşlik ediyorsun.
+5618	Sözleşme başarısız: {0} (görev kargosu kayboldu).
+5619	Sözleşme süresi doldu: {0}.
+5620	Sözleşme ödülü: +{0} altın
+5621	Temsilci bir ticari talep ipucu verdi: bir sonraki rotada söylentiler daha güvenilir.
+5622	Sözleşme başarısız: {0}.
+5623	Alternatif son Denizci Günlüğü'ne yazıldı.
+5624	Hikâye Yankısı Denizci Günlüğü'ne eklendi.
+5625	1 {0} kullanıldı
+5626	Kayıt sandığı ambara alındı.
+5627	Mürettebat Günlükleri: +{0} XP
+5628	Takas: 1 {0} → 1 {1}
+5629	{0} {1} alındı (birim {2} altın)
+5630	Yeterli altın ya da yer yoktu.
+5631	1 {0} satıldı: +{1} altın
+5632	Hediye: 1 {0}
+5633	Eskort ettiğin nakliye gemisi hasar aldı.
+# src/systems/X2System.js
+5634	Önceki keşif
+5635	Şaşmış pusula
+5636	Gözcü Çanı −10
+5637	Sözleşme Teminatı devreye girdi: itibar cezası uygulanmadı.
+5638	Hikâyenin sonu Denizci Günlüğü'ne yazıldı.
+5639	Sonraki {0} rota seçiminde daha güvenilir yön bilgisi.
+5640	Sonraki limanda satışlara +%5 avantaj.
+5641	Pusula şaştı: sonraki yolculukta ilk riskli seçime küçük ceza.
+5642	Oyuncular bu kez seni oynadı: {0}. limana kadar yelken açan, {1} ek limanı geride bırakan, {2} olayı atlatıp {3} altın kazanan bir kaptanı.
+# src/systems/X3System.js
+5643	Liora
+5644	Liora'nın
+5645	Turkuaz Kırlangıç
+5646	Boran
+5647	Boran'ın
+5648	Kızıl Örs
+5649	Neris
+5650	Kül Pusulası
+5651	Gergin
+5652	Husumetli
+5653	Tayfa Elçisi yanlış anlaşılmayı düzeltti: {0} ile ilişki bozulmadı.
+5654	{0} ile ilişki: {1} ({2}{3})
+5655	{0} ile ilişki zaten {1} sınırında.
+5656	Gergin ilişki
+5657	Eski tanışıklık
+5658	Kıç Destek Kirişi −12
+5659	Gövde altı kontrolü −8
+5660	{0} ile işbirliği
+5661	{0} müttefikin: run başına bir kez güvenli ortak çözüm
+5662	{0} sana işaret verdi; iki gemi birlikte hareket etti ve sorun kimse zarar görmeden çözüldü. {1} kısa bir selamla yoluna devam etti.
+5663	{0} ile eski günleri an
+5664	{0} ile dostluğun ek bir konuşma açıyor
+5665	{0} güldü: "Seninle tartışmak bile keyifli." Konuşma iki tarafa da iyi geldi.
+5666	{0} bugün sohbet havasında değildi; yine de nazikçe ayrıldınız.
+5667	Dost kaptanları çağır
+5668	Konsey ittifakı: bir kez dost kaptan yardımı
+5669	İşaret fişeği yükseldi. Ufukta turkuaz, koyu kırmızı ve bakır çizgili yelkenler belirdi; tehlike onları görünce dağıldı.
+5670	İşaret prizmasıyla konuş
+5671	İşaret Prizması: run başına bir kez güvenli işaret
+5672	En az {0} kaptanla dostluk ya da kanıt gerekli ({1}/{2})
+5673	Gerekli kanıt yok
+5674	En az {0} kanıt gerekli ({1}/{2})
+5675	{0} ile henüz tanışmadın
+5676	Muhafız itibarı +2 ya da tüccar mührü gerekli
+5677	Gerekli eşya yok
+5678	1 Antika takas edildi
+5679	Eski harita takas edildi
+5680	Sonraki seferde bir kez dost kaptanları yardıma çağırabilirsin.
+5681	Mektup sende: bir sonraki limanda teslim edince 70 altın.
+5682	Gövde altı kontrol edildi: bir sonraki gövde hasarı 8 azalacak.
+5683	Elçi Sandığı: +{0} altın
+5684	Hikâyenin sonu Denizci Kroniği'ne yazıldı.
+5685	İlk keşif! Efsane Denizci Kroniği'ne yazıldı.
+5686	İlk keşif: +{0} XP
+5687	Efsane Bekçisi: +{0} XP
+5688	Efsane Bekçisi bir hikâyenin izini buldu.
+5689	Mektup teslim edildi: +70 altın, +{0} XP

@@ -1,0 +1,181 @@
+# src/data/events_core.js
+1081	Dikkatli geç
+1082	Kayaların arasından santim santim süzüldün.
+1083	Bir kaya gövdeyi sıyırdı.
+1084	Hızlı geç
+1085	%50 ağır hasar
+1086	Akıntıya kapıldın ama hızın seni kurtardı; boğazdan ok gibi çıktın.
+1087	Gemi kayalara çarptı! Ağır hasar aldın, sandıklar denize döküldü.
+1088	Riske girmedin ve uzun yoldan dolandın.
+1089	Askerî Denetim
+1090	Kraliyet bayraklı bir savaş gemisi yanaştı. Bir subay gemiye çıktı ve ambarın denetleneceğini bildirdi.
+1091	Subay ambara inerken Cüce Kaptan şapkasını kaptı ve direğe tırmandı. Herkes maymunu kovalarken Reza kaçak malları çoktan gizlemişti.
+1092	Kaçak mallara el konur
+1093	Subay ambarı didik didik aradı.
+1094	Belge göster
+1095	İsadora mühürlü bir mektup uzattı. Subay mektubu okuyunca bembeyaz kesildi ve özür dileyerek ayrıldı.
+1096	Reza gizlesin
+1097	Reza kaçak malları sahte bir bölmeye kaydırdı. Subay hiçbir şey bulamadı.
+1098	Subay bölmeyi fark etti! Mallara el konuldu ve ceza kesildi.
+1099	Subay keseyi cebine attı ve denetimi "tamamlanmış" saydı.
+1100	Salgın Hastalık
+1101	Mürettebattan biri ateşler içinde uyandı. Ertesi sabah iki kişi daha öksürmeye başladı. Güvertede korku yayıldı.
+1102	Doc Vargas ilk öksürükte çantasını açtı. Hastalığı yayılmadan durdurdu.
+1103	Karantina
+1104	Kargo ve moral kaybı
+1105	Hastaları ambara kapattın; hastalık yayılmadı ama mallar bakımsız kaldı ve moral çöktü.
+1106	Doc Vargas'a bırak
+1107	Doc Vargas hastaları tek tek iyileştirdi.
+1108	Hastalık birkaç gün sonra kendiliğinden geçti. Şanslıydın.
+1109	Hastalık tüm gemiye yayıldı. Halsiz mürettebat gemiyi zor yönetti.
+1110	Yangın Çıktı
+1111	Kadırgadaki ocaktan sıçrayan bir kıvılcım halat yığınını tutuşturdu. Alevler hızla yelkenlere doğru tırmandı.
+1112	Onarım Takımı
+1113	Islak branda ve takımla alevleri boğdun, yanan tahtaları hemen değiştirdin.
+1114	Su kovaları
+1115	Zincir hâlinde kova taşıdınız; yangın büyümeden söndü.
+1116	Alevler direğe sıçradı; yangını söndürdüğünüzde yelkenin yarısı kül olmuştu.
+1117	Groot müdahale
+1118	Groot yanan kalası tek hamlede söküp denize fırlattı ve yerine yenisini çaktı.
+1119	Depo Sızıntısı
+1120	Ambardan gelen şırıltı sesiyle uyandın. Gövdedeki bir derz açılmış, deniz suyu mallarının arasına sızıyordu.
+1121	Hemen tıka
+1122	Takımdaki zift ve keçeyle deliği anında tıkadın; hatta eski çatlakları da onardın.
+1123	Mira dalsın
+1124	Mira dışarıdan dalıp deliği yamadı; içeride tek damla kalmadı.
+1125	Yükü hafiflet
+1126	%25 kargo kaybı
+1127	Islanan sandıkları denize attın, gemi su seviyesinin üstüne çıktı.
+1128	Kovalarla boşalt
+1129	Bütün gece su boşalttınız. Sabah olduğunda sızıntı durmuştu.
+1130	Su yükselmeye devam etti; malların bir kısmı bozuldu ve gövde zayıfladı.
+1131	Rakip Tüccar
+1132	Altın varaklı bir tüccar gemisi yanına sokuldu. Kaptanı, bir sonraki limanda fiyatları senin aleyhine çevireceğini söyleyerek pay istedi.
+1133	Limanda %20 fiyat cezası
+1134	Tehdidini umursamadın. Limanda seni kötü haberler bekleyecek.
+1135	Tarık'a sor
+1136	Tarık rakibin hesaplarını tersine çevirdi ve sahte bir fiyat söylentisi yaydı. Limanda mallar senin lehine fiyatlanacak.
+1137	Mühürü göster
+1138	Loncanın mührünü görünce tüccar geri adım attı.
+1139	Tüccar mührü umursamadı; limanda seni kötü haberler bekleyecek.
+1140	Başka limana yönlen
+1141	Rota değişir
+1142	Rotanı değiştirdin; rakibin seni bulamayacağı başka bir limana yöneldin.
+1143	Sahte Liman Rehberi
+1144	Küçük bir sandaldaki adam, bildiği kestirme bir yolla seni limana çok daha çabuk ulaştıracağına yemin etti. Gözleri bir an bile sana bakmadı.
+1145	Selene adamı ilk bakışta tanıdı: limanlarda aranan bir korsan muhbiriydi. Adam kürek çekerek kaçtı.
+1146	Tarçın sandaldaki adama hırladı ve tüyleri diken diken oldu. Adam yakalandığını anlayıp sisin içine kaçtı.
+1147	Güven
+1148	Yanlış rota riski
+1149	Şaşırtıcı ama doğruydu; kestirme yol seni hızla ilerletti.
+1150	Kestirme yol seni resiflerin ve sığlıkların arasına soktu. Adam çoktan kaybolmuştu.
+1151	Adamı başından savdın. Bilinen rotadan şaşmadın.
+1152	Pusulayla doğrula
+1153	Pusulayla adamın gösterdiği rotayı ölçtün; yalan olduğu ortaya çıktı. Doğru kestirmeyi kendin buldun.
+1154	Selene kontrol etsin
+1155	Selene adamın yalanını yüzüne vurdu.
+1156	Açlık
+1157	Erzak fıçılarını açtığında kurtçukların çoktan ziyafet çektiğini gördün. Mürettebatın midesi guruldamaya başladı.
+1158	Pita kurtçuklu fıçıları denize attı, gizli rezervinden kocaman bir kazan çorba pişirdi. Kimse aç kalmadı.
+1159	Balık avla
+1160	Ağı attın ve bir saat içinde güverte çırpınan balıklarla doldu.
+1161	Nakamura oltasını salladı ve akşama herkese yetecek kadar balık çıkardı.
+1162	Kargodan ye
+1163	Satacağın erzaktan bir sandık açıp herkesi doyurdun.
+1164	Moral ve hasar
+1165	Kemerleri sıktınız. Aç ve yorgun mürettebat dikkatsiz davrandı; gövde ihmal edildi.
+1166	İsyan Tehlikesi
+1167	Gece vardiyasında fısıltılar çoğaldı. Sabah, mürettebattan bir grup kollarını kavuşturmuş seni güvertede bekliyordu.
+1168	Onlara limandaki kazancı, yeni gemiyi, altınları anlattın. Tek tek işlerinin başına döndüler.
+1169	Sözlerin işe yaramadı. Bir grup ambarı yağmalayıp sandala atlayarak kaçtı.
+1170	Kenji araya girsin
+1171	Kenji tek kelime etmeden aralarına yürüdü. Bakışı herkesi sakinleştirdi.
+1172	Pita yemek yapsın
+1173	Pita'nın baharatlı yahnisinin kokusu güverteye yayılınca isyan unutuldu.
+1174	İkramiye dağıt
+1175	Herkese birkaç altın dağıttın. Homurtular kahkahalara döndü.
+1176	Deniz Canavarı
+1177	Su köpürdü ve geminin yanında pullu, devasa bir boyun yükseldi. Yaratığın sarı gözleri doğrudan sana baktı.
+1178	Topla saldır
+1179	Gülle yaratığın pullarına çarptı. Böğürerek derinlere daldı; ardında parlak, değerli pullar bıraktı.
+1180	Yaratık kuyruğunu gövdeye indirdi.
+1181	Bütün yelkenleri açtın; yaratık peşini bıraktı.
+1182	Yaratık geminin kıçını yakaladı ve sarstı.
+1183	Kalani müdahale
+1184	Kalani asasını kaldırıp eski bir dilde şarkı söyledi. Canavar başını eğip derinlere çekildi.
+1185	Muska kullan
+1186	Muska mavi bir ışıkla parladı; canavar ışıktan ürküp kayboldu.
+1187	Muska parladı ama canavar yalnızca bir an duraksadı.
+1188	Torpido Enkazı
+1189	Eski bir deniz savaşından kalma enkaz ve paslı mayınlar suyun yüzeyinde sallanıyordu. Rota tam ortalarından geçiyordu.
+1190	Yavaş ilerle
+1191	Mayınların arasından dikkatle süzüldün.
+1192	Bir mayın gövdenin yakınında patladı.
+1193	Ağır hasar riski
+1194	Hızla geçip gittin; şans seninleydi.
+1195	Peş peşe iki patlama! Gövde ağır yara aldı.
+1196	Mira mayınların ipini kesip uzaklaştırdı; enkazdan da mühürlü bir sandık çıkardı.
+1197	Korsan Ablukası
+1198	Limana giden boğazı üç korsan gemisi kapatmıştı. Bayrak direklerinde senin gibi tüccarlardan alınmış renkler asılıydı.
+1199	Topların ateşi ablukayı yardı; korsanlar dağıldı ve ganimetlerinin bir kısmını geride bıraktı.
+1200	Ablukayı yaramadın; geri çekilirken ağır hasar aldın.
+1201	Geçiş ücretini ödedin. Korsanlar sana yol açtı.
+1202	Diego konuşsun
+1203	Diego eski dostlarına seslendi. Kahkahalar ve bir şişe romdan sonra yol açıldı.
+1204	Diego'nun eski düşmanları da oradaydı. Geçiş pahalıya patladı.
+1205	Kara Bayrak'ı gören korsanlar seni kendilerinden saydı.
+1206	Korsanlar bayrağa güldü ama yine de geçmene izin verdi; tabii bir bedel karşılığında.
+1207	Başka liman
+1208	Abluka edilmiş limana girmekten vazgeçip rotayı değiştirdin.
+1209	Sahte Yardım Sinyali
+1210	Karanlıkta bir sal üzerinde yanıp sönen bir ışık gördün. Biri yardım için bağırıyordu, ama ses fazla düzenliydi.
+1211	Tarçın ışığa doğru durmadan havladı ve güvertede geri geri kaçtı. Dikkatle bakınca salın arkasında pusuya yatmış korsan sandallarını fark ettin. Rotanı çevirip uzaklaştın.
+1212	Selene bu numarayı daha önce görmüştü. "Korsan tuzağı," dedi ve rotayı değiştirdi.
+1213	Tuzak riski
+1214	Gerçekten de kazazede bir balıkçıydı. Teşekkür olarak sakladığı kesesini sana verdi.
+1215	Tuzaktı! Salın arkasından çıkan korsanlar gemiye çıktı ve kasanı yağmaladı.
+1216	Yara tespit eder
+1217	Yara karanlığa bir ok gönderdi; salın arkasındaki korsanlar telaşla kaçtı. Geride bıraktıkları ganimet senindi.
+1218	Uzaktan gözlemledin ve tuzağı fark edip rotanı değiştirdin.
+1219	Tuzağı geç fark ettin; kaçarken birkaç kurşun gövdeye saplandı.
+1220	Işığı görmezden geldin. Belki bir hayat kurtaramadın, belki bir tuzaktan kurtuldun.
+1221	Gümrük Rüşveti
+1222	Bir gümrük kayığı yanaştı. Memur, "küçük bir hediye" karşılığında denetimi atlayabileceğini ima etti.
+1223	Cüce Kaptan memurun kalemini kaptı; Reza kalemi geri verirken memurun cebine bir şey bıraktı. Memur gülümseyip gitti; ödeme yapan sen değildin.
+1224	İsadora başını hafifçe kaldırdı ve memura adıyla seslendi. Memur kekeleyerek özür diledi.
+1225	Öde
+1226	Memur hediyeyi aldı ve sana iyi yolculuklar diledi.
+1227	Denetim riski
+1228	Memur homurdanarak ayrıldı.
+1229	Memur seni denetime aldırdı; kaçak mallarına el konuldu ve ceza kesildi.
+1230	Aziz Mehmed çözsün
+1231	Aziz Mehmed bir ferman çıkardı. Memur eğilip selam verdi ve hediyeyi kendisi verdi.
+1232	Fırtına Sonrası Enkaz Alanı
+1233	Fırtınanın ardında kalan enkaz alanına girdin. Kırık direkler, yüzen fıçılar ve parçalanmış sandıklar dalgalarda sallanıyordu.
+1234	Enkazın arasından yara almadan geçtin.
+1235	Batık bir direk gövdeye takıldı.
+1236	Sandıklardan birinde altın çıktı!
+1237	Su geçirmez bir sandıkta işe yarar bir item buldun.
+1238	Fıçılar sağlam ve değerli mallarla doluydu.
+1239	Enkazı karıştırırken gemi bir direk parçasına bindi.
+1240	Groot rehberlik etsin
+1241	Groot sağlam keresteleri ayıkladı; gemiyi yolda yamadın.
+1242	Yüzen Sandık
+1243	Dalgaların üzerinde sallanan, deniz yosunuyla kaplı bir sandık gördün. Mürettebat onu halatlarla güverteye çekti.
+1244	Aç
+1245	Sandık altın sikkelerle doluydu!
+1246	İçinde yağlı bir beze sarılı bir item vardı.
+1247	Sandıkta sağlam paketlenmiş değerli mallar buldun.
+1248	Sandıktaki mallar çürümüştü. Kokusu günlerce güverteden gitmedi.
+1249	Gizli kilidi aç
+1250	Hırsızlık aletiyle sandığın çift tabanını açtın: altın ve bir item!
+1251	Bırak
+1252	Sandığı dalgalara bıraktın.
+1253	Dostane Tüccar
+1254	Rengârenk flamalı bir tüccar gemisi selam verdi. Kaptan, mallarını iyi bir fiyata takas etmek istediğini söyledi.
+1255	Takas et
+1256	Özel fiyatla (+%20) alım-satım
+1257	Tüccar ambarını açtı. Fiyatlar limandakinden çok daha iyiydi.
+1258	Sohbet et
+1259	Kısa bir sohbetten sonra tüccar sana dostluk hediyesi olarak bir kese altın verdi.
+1260	Geç

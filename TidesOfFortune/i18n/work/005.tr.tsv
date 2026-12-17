@@ -1,0 +1,182 @@
+# src/data/crew.js
+721	Asil tavırlarını eski bir pelerinin altına saklayan genç bir kadın. Geçmişi bir sır.
+722	Aziz Mehmed
+723	Osmanlı Diplomatı
+724	Diplomatik Dokunulmazlık: askerî liman ve ticaret şehrine giden rotalarda olumsuz event çıkmaz.
+725	İki Liman Arası Savaş zincirinde ateşkes.
+726	Kılıçların sustuğu yerde söz başlar.
+727	Sarayların koridorlarında yetişmiş, kelimeleri kılıçtan keskin bir elçi.
+728	Solara
+729	Güneş Tapınağı Rahibesi
+730	Güneş Lütfu: run boyunca XP kazanımı +%20.
+731	Felaket eventlerinde sonuç bir kategori yumuşar.
+732	Güneş batar ama hep geri döner.
+733	Volkanik adaların güneş tapınağından gelen rahibe. Kalıcı bir mirası vardır.
+# src/data/eventChains.js
+734	Korsanın Teklifi
+735	Yarı Batmış Gemi
+736	Fırtına Öncesi
+737	Gizemli Yolcu
+738	Hazine Peşinde
+739	Kaçakçı Ağı
+740	Deniz Tanrısı'nın Laneti
+741	İki Liman Arasında Savaş
+742	Kayıp Mürettebat
+743	Ticaret Savaşı
+744	Hayalet Gemi
+745	Bir korsan gemisi yolunu kesti ama topları susuyordu. Bir sandal yanaştı; içindeki kaptan şapkasını çıkarıp sana bir iş teklif etti.
+746	Teklifi dinle
+747	Kaptanın sandalına geçip anlattıklarını dinledin.
+748	Geri çevir
+749	Kaptan omuz silkti ve sandalına döndü. Ama gözleri bir şey vaat etmiyordu.
+750	Hemen kaç
+751	%50 kargo kaybı riski
+752	Rüzgârı arkana alıp uzaklaştın. Korsanlar peşine düşmedi.
+753	Korsanlar arkandan ateş açtı; ambardan sandıklar denize düştü.
+754	Kilitli Sandık
+755	Kaptan kilitli, ağır bir sandığı gösterdi. "Bunu bir sonraki limana ulaştır, sana 300 altın öderim," dedi. Sandığın içinden metal sesleri geliyordu.
+756	Sandık kargoya girer
+757	Sandığı ambara yerleştirdin. Korsan, limanda adamlarının seni bulacağını söyledi.
+758	Kaptanın yüzü karardı. Ayrılırken bir gülle gövdene veda etti.
+759	Sandığı aç
+760	Nadir item
+761	Kaptan bir anlığına arkasını döndüğünde kilidi açtın. İçinden nadir bir eşya ve mühürlü bir harita aldın, sonra sandığı kapatıp sessizce uzaklaştın.
+762	Peşindeki Korsan
+763	Teklifi reddettiğin korsan kaptanı alay ederek güldü. Gemisi yelkenlerini açtı ve peşine düştü.
+764	Hızlan
+765	Hafif Yelken ile garantili
+766	Korsanları ufukta bıraktın.
+767	Korsanlar yetişti; kıçtan gelen gülleler gövdeyi dövdü.
+768	Topun korsanın pruvasını parçaladı; kaptan beyaz bayrak çekti ve kesesini sana fırlattı.
+769	Korsan seni topa tuttu ve kahkahalarla uzaklaştı.
+770	Demir at
+771	Bir olay geçer
+772	Demir atıp beklediğin sürede korsan seni geçip gitti.
+773	Rıhtımdaki Korsan
+774	Limana yanaştığında rıhtımda bir başka korsan seni bekliyordu. Sandığı sorunca gözleri parladı: "O, rakibimin hazinesi! Bana getirdin, değil mi?"
+775	Sandığı ona ver
+776	500 altın, nadir item
+777	Korsan sandığı aldı ve sana 500 altın ile nadir bir eşya verdi. Korsan yuvalarında adın saygıyla anılacak.
+778	Sözünü tut
+779	300 altın
+780	Anlaşmaya sadık kaldın; ilk korsanın adamları sözü edilen 300 altını ödedi.
+781	Sandığı kaybettim
+782	Sandığı kaybettiğini duyan korsanlar öfkeyle gemine saldırdı.
+783	Mühürlü Harita
+784	Sandıktan aldığın mühürlü haritayı açtın. Mühür eski bir korsan amiralinindi; harita ise unutulmuş bir yolu gösteriyordu.
+785	Haritayı incele
+786	Antik Harita'yı sakladın. Ama mührün sahibi onu arıyor olabilirdi...
+787	Yarısı suya gömülmüş bir ticaret gemisinin yanından geçiyordun ki enkazın içinde birinin kımıldadığını gördün.
+788	Kurtar
+789	Halat atıp enkaza tırmandın.
+790	Kurtarmak yerine ambara daldın.
+791	Geç git
+792	Enkazı arkanda bıraktın.
+793	Kurtarılan Kartograf
+794	Kurtardığın adam, titreyen elleriyle deri bir çantaya sarıldı. Eski bir kartograftı ve hayatını sana borçluydu.
+795	Teşekkürünü kabul et
+796	Nadir item ve XP
+797	Kartograf çantasından özenle sakladığı bir eşyayı çıkarıp sana verdi ve bildiği rotaları anlattı.
+798	Gemine davet et
+799	Compass Rose katılır
+800	Kartograf gülümsedi: "Adım Compass Rose. Haritalarım artık senin."
+801	Görülen Yağma
+802	Enkazdan değerli eşyaları topladın. Tam ayrılırken uzaktaki bir balıkçı teknesinin seni izlediğini fark ettin.
+803	Ganimeti al
+804	150 altın; sonraki limanda kaçak statüsü
+805	150 altın değerinde ganimet aldın. Ama haber limana senden önce ulaşacak: fiyatlar sana %20 pahalı olacak.
+806	Sus payı ver
+807	Balıkçıya bir kese verdin; o hiçbir şey görmedi.
+808	Gökyüzü kararmaya başladı; martılar sustu ve rüzgâr tuhaf biçimde dindi. Yaşlı denizciler bunun ne anlama geldiğini bilirdi.
+809	Hafif Yelken ile güvenli
+810	Hafif yelkenler rüzgârın son nefesini yakaladı; fırtına arkanda patladı.
+811	Hızlanmaya çalıştın ama fırtına daha hızlıydı.
+812	Koya sığın
+813	Bir olay atlanır
+814	En yakın koya dümen kırdın.
+815	Fırtınayı göğüsle
+816	Surge gülümsedi: "Bu fırtına benim." Dümene geçti ve gemiyi fırtınanın gözüne sürdü.
+817	Pruvayı fırtınaya çevirdin.
+818	Fırtınanın Pençesinde
+819	Fırtına seni yakaladı. Dalgalar güverteyi dövdü, yelkenler yırtıldı.
+820	Dayan
+821	Fırtına dindiğinde gemi yaralıydı. Ufukta, fırtınanın parçaladığı başka gemilerin enkazı görünüyordu.
+822	Enkaz Alanı
+823	Fırtınanın ardında kalan enkaz alanına girdin. Kırık direkler ve yüzen fıçılar her yandaydı.
+824	Bir sandık dolusu altın buldun!
+825	Su geçirmez bir sandıkta işe yarar bir eşya buldun.
+826	Enkaz arasında bir direk gövdeye saplandı.
+827	Kereste topla
+828	Sağlam keresteleri gemine çaktınız.
+829	Sığınaktaki Gemi
+830	Sığındığın koyda başka bir gemi de demirlemişti. Kaptanı, fırtına dinene kadar küçük bir takas yapmayı teklif etti.
+831	Takas yap
+832	Kaptan ambarını açtı.
+833	Dinlen
+834	Fırtına boyunca dinlendiniz ve gövdeyi yamadınız.
+835	Fırtına Dindi
+836	Sabah olduğunda fırtına dinmişti. Koydan çıkarken iki gemi birbirine selam verdi.
+837	Yola devam
+838	Temiz bir rüzgârla yola çıktın.
+839	Haritada Olmayan Ada
+840	Dalgaların arasında, hiçbir haritada olmayan bir ada belirdi. Fırtınanın gözü tam üzerindeydi.
+841	Adaya yanaş
+842	15 hasar, nadir ödül
+843	Kıyıya vurduğunda gövde hasar aldı ama ada seni bekliyordu.
+844	Fırtına Tapınağı
+845	Adada, fırtınanın yıllardır sakladığı bir tapınak vardı. Sunakta parlayan eşyalar duruyordu.
+846	Tapınağı keşfet
+847	Sunaktaki eşyaları ve bir kese altını aldın. Fırtına senden razıydı.
+848	Tapınak çöktü; elinde yalnızca bir eşya kaldı.
+849	Bir kayıkta pelerinine bürünmüş biri yolunu kesti. Yüzünü göstermeden bir kese altın uzattı ve gemine yolcu olarak binmek istedi.
+850	+50 altın
+851	Yolcu tek kelime etmeden kamaraya çekildi.
+852	Kayık sisin içinde kayboldu.
+853	Gece Yarısı İşaretleri
+854	Gece yarısı, gizemli yolcunun kıç güvertede bir fenerle uzaktaki bir gemiye işaret verdiğini gördün.
+855	Yolcu fenerini indirdi: "Peşimdekileri yanlış yöne gönderiyordum," dedi.
+856	Yolcu bıçak çekti, ardından sakinleşip özür diledi. Kavgada bir fener devrildi ve küçük bir yangın çıktı.
+857	Güven ve bekle
+858	Hiçbir şey söylemedin. Sabah yolcu sana minnetle baktı.
+859	Kamarasına kilitle
+860	Yolcuyu kamarasına kilitledin. Kapının ardından tek bir ses gelmedi.
+861	Pelerinin Altında
+862	Bir sonraki limana yaklaşırken yolcu nihayet pelerinini çıkardı. Kim olduğunu görünce mürettebatın nefesi kesildi.
+863	Kimliğini öğren
+864	Kilitli kaldığı için sana kırgındı. Teşekkür etmeden indi ama kamarada bir kese bıraktı.
+865	Yolcu İsadora'ydı: kayıp prenses. "Bana güvendin," dedi. "Artık senin tayfanım."
+866	Yolcu, adı denizlerde anılan biriydi ve sana katılmaya karar verdi.
+867	Elindeki parşömen, dört parçaya bölünmüş bir hazine haritasının ilkiydi. Kenarında bir adanın silüeti ve "Ay'ın Gözü" yazıyordu.
+868	Peşine düş
+869	Haritayı kaptan kamarasına astın. Sonraki rotada Ay'ın Gözü'nü arayacaksın.
+870	Unut
+871	Haritayı bir çekmeceye kaldırdın.
+872	Ay'ın Gözü
+873	Haritadaki silüet ufukta belirdi. Ay'ın Gözü, adanın kayalığındaki yuvarlak bir mağaraydı.
+874	Mağarayı ara
+875	Mağaranın tavanında ikinci harita parçası parlıyordu.
+876	Mağara çöktü; parçayı alırken yaralandın ama parçayı kurtardın.
+877	Vazgeç
+878	Hazine başkasının olsun dedin.
+879	Şifreli Parçalar
+880	Parçaları birleştirdin ama yazılar eski bir dildeydi. Hazineye giden son yol bir şifreyle saklanmıştı.
+881	Antik Harita ile çöz
+882	Antik Harita'daki semboller şifrenin anahtarıydı.
+883	Compass Rose çözsün
+884	Compass Rose bir gece boyunca çalıştı ve şifreyi çözdü.
+885	Kartografa öde
+886	Yolda rastladığın bir kartograf şifreyi çözdü.
+887	Kendin çöz
+888	Saatler süren uğraştan sonra şifre çözüldü!
+889	Şifreyi çözdüğünü düşündün... ama emin değildin.
+890	Hazine Adası
+891	Şifrenin gösterdiği ıssız adaya ulaştın. Kumların altında bir sandığın kenarı görünüyordu, ama etrafta tuzak işaretleri vardı.
+892	Dikkatle kaz
+893	Sandık altın ve mücevherle doluydu! Hazine senindi.
+894	Tuzak tetiklendi! Yine de sandığın bir kısmını kurtardın.
+895	Uzaktan bak
+896	Tuzaklara güvenmedin ve adadan ayrıldın.
+897	Gece karanlığında fenersiz bir kayık yanaştı. Kaçakçılar, ambarına birkaç sandık tılsım tozu yüklemeyi ve teslimatta cömert ödeme yapmayı teklif etti.
+898	2 kaçak mal yüklenir
+899	Sandıklar ambara yerleşti. "Limanda adamlarımız seni bulur," dediler.
+900	Derin anlaşma

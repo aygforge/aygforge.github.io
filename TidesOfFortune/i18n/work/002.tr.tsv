@@ -1,0 +1,182 @@
+# src/data/chains_x1.js
+181	Son Nöbet
+182	Fener bekçisinin akıbeti belli olmuştu. Fener sönük, bekçi yorgun. Son nöbet senin elindeydi.
+183	Bekçiyi kurtar
+184	Bekçiyi gemine aldın. Gözleri dolu dolu, feneri son kez seyretti. "Sen olmasaydın…"
+185	Feneri yeniden çalıştır
+186	Tayfan merdivenleri tırmandı, son yağı lambaya döktü. Fener yeniden yandı; ışık sislerin üstünde döndü ve yolları aydınlattı.
+187	Feneri terk et
+188	Bekçiye erzak bıraktın ve yola çıktın. Arkanda fener karanlıkta kaldı.
+189	Tanıdık Çivi
+190	Denizden çekilen bir kereste parçasında eski bir usta işareti vardı. Groot tahtayı elinde çevirdi; yüzü birden ciddileşti.
+191	Groot'u dinle
+192	"Bu ustamın işareti," dedi Groot. "Yarım kalan son gemisi… hâlâ bir yerlerde olmalı."
+193	Tahtayı sakla
+194	İşaretin anlamını bilen kimse gemide değildi. Tahtayı bir köşeye kaldırdın.
+195	Unutulmuş Atölye
+196	Ağaçlarla kaplı bir koyda çürümüş bir tersane duruyordu. Kızakta, yarısı bitmiş bir geminin iskeleti yatıyordu.
+197	Groot kıyıya indi, eski tezgâhları tek tek okşadı. Ustasının alet çantasını buldu.
+198	Malzemeleri al
+199	Sağlam keresteleri gemiye taşıdınız.
+200	Groot'un isteğini yerine getir
+201	Groot bir gece kızağın başında oturmak istedi. Sabah gözleri parlıyordu: "Onu bitirebilirim."
+202	Atölyeyi geride bırak
+203	Groot artık gemide değildi. Atölyeyi uzaktan selamlayıp yola devam ettin.
+204	Atölyeye son kez döndünüz. Yarım kalan gemi, Groot'un elinin değmesini bekliyordu.
+205	Eski gemiyi onar
+206	Groot tahtaları yerleştirdi ve son çiviyi çaktı. Kızaktan kayan gemi, yıllar sonra ilk kez suya değdi ve yüzdü. Groot hiçbir şey söylemedi; söylemesine gerek yoktu.
+207	Kullanılabilir parçaları kurtar
+208	Tayfalar sağlam kerestelerle usta aletlerini gemiye taşıdı. Groot son kez iskeletin omurgasına dokundu.
+209	Gemiyi anısına bırak
+210	Mürettebat kızağın önünde kısa, sessiz bir tören yaptı. Groot ustasının çekicini kızağa bıraktı.
+211	Atölyeyi kapat
+212	Groot olmadan bu hikâyeyi bitirmek doğru gelmedi. Atölyenin kapısını kapatıp ayrıldın.
+# src/data/chains_x2.js
+213	Hikâyeyi yarım bırak
+214	{0} artık gemide değildi. Bu hikâyeyi onsuz sürdürmek doğru gelmedi; yarım kaldı.
+215	Sislerin Arkasındaki İşaret
+216	Denizlerin Son Sofrası
+217	Sessiz Resifin Sırrı
+218	Üç Kaptanın Yarışı
+219	İşaretli Bayrak
+220	Sisin içinden sarı şeritli siyah bayraklı eski bir filo devriye gemisi çıktı. Yara mastta dürbünü indirdi: "Bu bayrak… benim eski filomun. Ama bu gemi o filoya ait değil."
+221	Yara'ya güven, takip et
+222	Yara'nın gösterdiği rotayla gemiyi sisin içinde paralel izledin. Yara'nın gözlerinde eski bir öfke vardı.
+223	Uzaktan gözlemle
+224	Devriye gemisinin bayrak dizisini kopyaladın; Yara şifreyi çözdü: bir buluşma işareti.
+225	Gemi sisin içinde kayboldu ama Yara rotasını aklına kazıdı.
+226	Önünü kes
+227	Gemiyi kıstırdın; kaçarken güverteden bir belge çantası denize düştü ve sen aldın.
+228	Devriye gemisi ateş açıp sisin içine kaçtı.
+229	Yara
+230	Kayıp Nöbet Defteri
+231	Terk edilmiş bir gözcü teknesi akıntıda sürükleniyor. Kamarasında eski nöbet kayıtları duruyor olmalı.
+232	Yara ile sessiz araştır
+233	Yara kamaraya süzüldü. Masadaki deftere göre filonun bayrağını kullanan kişi eski kaptan VARO'ydu.
+234	Uzakta bir fener yanınca saklanmak zorunda kaldınız; defterin yarısını alabildiniz.
+235	Belgeleri satın al (50 altın)
+236	Teknedeki yaşlı bekçi defteri sattı. VARO'nun adı her sayfada.
+237	Denizciyi sorgula
+238	Teknedeki denizci titreyerek anlattı: "Varo, filoyu batırıp suçu Yara'nın kaptanına attı."
+239	Denizci konuşmadı; Yara sabırla bekledi.
+240	İki Rota Arasında
+241	Bir yanda Varo'nun gemisi, diğer yanda kazazedelerin teknesi. İkisi de sana doğru geliyor.
+242	Kurtulanları dinle
+243	Kazazedeleri güverteye aldın; Pita onlara sıcak çorba dağıttı. Isınan kazazedeler Varo'nun ihanetini tüm ayrıntısıyla anlattı. Yara'nın omuzlarındaki yük biraz hafifledi.
+244	Kazazedeler Varo'nun ihanetini anlattı.
+245	Varo'ya yanaş
+246	Varo'nun gemisine yanaştın; Yara güverteden bir belge çantası kaptı.
+247	Varo'nun topları ateş açtı.
+248	Yara'nın işaretini kullan
+249	Yara eski filonun gizli işaretini çekti. Varo'nun tayfasından bir haberci sandalla gelip belgeleri getirdi: "Biz de ondan bıktık."
+250	Son İşaret
+251	Varo'nun gemisi son kez karşında. Yara yayını gerdi: "Kaptan, son karar senin."
+252	Yüzleş
+253	Yara masttan attığı okla Varo'nun halatını kesti; yelkeni çöken gemi teslim oldu. Hazinesinden payını aldın.
+254	Varo'nun topları ağır geldi; geri çekildin. Hikâye yine de kapandı: Varo bir daha bu sulara dönmeyecek.
+255	Bağışla
+256	Yara yayını indirdi. Varo bayrağını indirdi ve gemiler ters yönlere ayrıldı. Yara: "Artık o bayrağı taşımıyorum."
+257	Yara'nın gözcülüğü
+258	Gerçek suçluyu ortaya çıkar
+259	En az iki doğrulanmış kanıt ya da Yara tanıklığı
+260	Ufukta bir kraliyet gemisi belirdi. Belgeler teslim edildi; Varo zincirlerle götürüldü. Yara'nın eski kaptanının adı temizlendi.
+261	Açların Çağrısı
+262	Aç ve bitkin denizcilerin olduğu bir gemi yardım istiyor. Pita direğindeki solmuş bayrağı tanıdı: "Bu… eski mutfak gemimizin bayrağı!"
+263	Erzaktan yemek hazırla
+264	Pita kazanın başına geçti; bir çuval erzak sıcak yemeğe dönüştü. Denizciler ağlayarak teşekkür etti.
+265	25 altınla erzak edin
+266	Yakındaki bir balıkçıdan erzak aldın; Pita yemeği yetiştirdi.
+267	Pita eldeki malzemeyle yapsın
+268	Pita kıyıdaki son yiyeceklerle bir mucize çorba yaptı.
+269	Çorba sulu oldu ama kimse şikâyet etmedi.
+270	Yardımı reddet
+271	Pita sessizce kazanı indirdi. Eski bayrak ufukta kayboldu.
+272	Pita
+273	Kayıp Mutfak Gemisi
+274	Denizcilerin anlattığı yerde eski mutfak gemisi kıyıya oturmuş. Kazanlar, tarif defterleri, paslı ocaklar…
+275	Defterleri araştır
+276	Doyurduğun denizciler sana defterleri tek tek gösterdi; Pita eski ustasının el yazısını buldu.
+277	Pita küflü defterleri tek tek açtı: kayıp tarifler!
+278	Mutfağı onar (40 altın)
+279	Tayfa ocakları onardı; bacadan yıllar sonra ilk kez duman yükseldi.
+280	Sağlam erzakı kurtar
+281	Ambardan sağlam bir çuval tahıl çıkardınız.
+282	Son Kazan
+283	Eski mutfak gemisinin aşçıları bir araya geldi. Pita büyük kazanın başında: "Kaptan, bu sofranın nasıl kurulacağına sen karar ver."
+284	Büyük Deniz Şöleni (1 erzak)
+285	Aşçı gemileri yanaştı, masalar kuruldu. Pita bütün denizcilere yemek dağıttı; güvertede şarkılar yükseldi.
+286	Şölenin hatırası
+287	Büyük Deniz Şöleni (30 altın)
+288	Erzak satın alındı, masalar kuruldu; Pita bütün denizcilere yemek dağıttı.
+289	Gezgin Aşevi
+290	Eski gemi onarıldı ve yeniden denize açıldı: bir gezgin aşevi. Aşçılar kazançtan payını verdi.
+291	Kayıp Tarifler
+292	Pita kayıp tarif kitaplarını kurtardı; aşçılar teşekkür olarak ustalarının kasasını açtı.
+293	Mercan Sınırı
+294	Mira küpeşteden eğildi: "Bak! Canlı ve ölü mercanlar bir çizgiyle ayrılmış. Bunu bir şey yapıyor."
+295	Mira güvenli araştırsın
+296	Mira halatla daldı ve resifin sınırını haritaladı.
+297	Mercan örneği topla
+298	Soluk mercandan bir parça güverteye çıktı; içinde metal tozu vardı.
+299	Örnek ufalandı.
+300	Uzaktan harita çiz
+301	Resifin şeklini kabaca çizdin.
+302	Mira
+303	Sessiz Mağara
+304	Resifin dibinde bir su altı mağarası; girişine eski bir araştırma halatı bağlanmış.
+305	Güvenlik halatıyla dal
+306	Mira mağaraya girdi, fenerinin ışığında duvarlara kazınmış ölçümleri gördü.
+307	Akıntı halatı gerdi; tayfa Mira'yı güvenle geri çekti ama halat gövdeye sürtündü.
+308	Ek ekipman al (35 altın)
+309	Yeni fenerler ve sağlam halatla mağara güvenle haritalandı.
+310	Girişi uzaktan incele
+311	Girişteki işaretler bir istasyona yol gösteriyordu.
+312	Yankı takımıyla tara
+313	Yankı takımı mağaranın içini sesle haritaladı; kimse dalmak zorunda kalmadı.
+314	Derinlikteki Arşiv
+315	Mağaranın sonunda eski bir su altı araştırma istasyonu: dönen dişliler, açılan kapaklar ve akımı çeviren bir mekanizma.
+316	Kayıtları kurtar
+317	Mira mühürlü sandıkları tek tek çıkardı: istasyonun bütün kayıtları.
+318	Mekanizmayı geçici durdur
+319	Dişliler yavaşladı, akım sakinleşti.
+320	Mekanizma bir dalga püskürttü; gemi sarsıldı.
+321	İşlevsel parçaları incele
+322	Parçaların nasıl çalıştığını çözdün.
+323	Resifin Kararı
+324	Mira mekanizmanın başında: "Bunu kapatırsak resif yaşar. Söküp çıkarırsak servet değerinde. Ya da ayarlarsak denizde yeni bir yol açılır."
+325	Resifi koru (50 altın)
+326	Mekanizma kapatıldı; mercanlara ışık yayıldı ve balıklar geri döndü.
+327	Resifi koru (kanıtla)
+328	Mekanizma kanıtı ya da durdurulmuş akım
+329	Elindeki kayıtlarla mekanizmanın kapatma dizisini buldun. Resif yeniden canlandı.
+330	Derinliğin hazinesi
+331	Vinç gıcırdadı; ağır cihaz sudan çıktı. Değeri bir servet.
+332	Halat koptu; cihaz derinlere geri düştü ve gövdeye çarptı.
+333	Yeni deniz yolu
+334	Mira mekanizmayı ayarladı; denizde güvenli bir akıntı koridoru açıldı ve gemi koridordan süzüldü.
+335	Yarış Daveti
+336	Turkuaz yelkenli hızlı geminin kaptanı Liora ve koyu kırmızı yelkenli ağır geminin kaptanı Boran iki yandan yaklaştı: "Üç geminin büyük yarışı. Katılır mısın?"
+337	Katıl, hızını göster
+338	Bayraklar kalktı; üç gemi başlangıç çizgisinden fırladı.
+339	25 altınla rota bilgisi al
+340	Bir haberci rüzgârların haritasını sattı.
+341	Temkinli hazırlan
+342	Yelkenleri kontrol ettin, halatları yeniledin.
+343	Yara rakip yelkenleri incelesin
+344	Yara dürbünle rakip yelkenleri süzdü: "Boran'ın ana yelkeninin dikişi zayıf. Liora rüzgâra karşı yavaşlıyor."
+345	Daveti reddet
+346	Liora omuz silkti, Boran güldü. İki gemi seni geride bırakıp gitti.
+347	Rüzgârın Sınavı
+348	Rakipler ayrıldı, rüzgâr yön değiştirdi. Liora kıyıya, Boran açığa yöneldi.
+349	Kıyı rotası
+350	Kıyı rüzgârını iyi yakaladın; Liora'nın hemen arkasındasın.
+351	Rüzgâr kesildi; puan kaybettin.
+352	Açık denizde hızlı rüzgâr
+353	Açık denizin sert rüzgârıyla iki rakibi de solladın!
+354	Sert rüzgâr bir direği zorladı.
+355	Uzman navigasyon
+356	Tayfan akıntıyı okudu; güvenli ama hızlı bir hat bulundu.
+357	Rakipleri izle
+358	Risk almadın; rakiplerin hatalarını izledin.
+359	Üç Geminin Finali
+360	Son şamandıranın önünde Boran'ın yelkeni koptu. Liora önde. İki kayalığın arasındaki dar geçit sana göz kırpıyor.
