@@ -19,6 +19,8 @@ const SeasonalEvents = (() => {
   const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } };
   let dbg = null;
   function debugState() {
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+        && !/\.debug$/.test(window.__cozfisAppId || '')) return {};
     if (dbg) return dbg;
     try { dbg = JSON.parse(lsGet(DEBUG_KEY) || '{}') || {}; } catch (e) { dbg = {}; }
     try { if (/[?&]wfdebug=1\b/.test(location.search)) dbg.allowed = true; } catch (e) { }

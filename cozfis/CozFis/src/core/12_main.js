@@ -30,7 +30,7 @@ function frame(ts) {
   let dt = (ts - lastTs) / 1000; lastTs = ts; if (!(dt > 0)) dt = 0; dt = Math.min(dt, 0.05);
   const paused = Game.paused || Game.portrait || document.hidden || (window.CozFisMonetization && window.CozFisMonetization.busy);
   try {
-    if (!paused && Game.scene) { Game.t += dt; Game.scene.update(dt); }
+    if (!paused && Game.scene) { Game.t += dt; if(window.CozFisMonetization) CozFisMonetization.activeFrame(dt); Game.scene.update(dt); }
     G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1; G.imageSmoothingEnabled = false; G.fillStyle = '#100c18'; G.fillRect(0, 0, LW, LH);
     if (Game.scene) Game.scene.render(G, paused ? 0 : dt);
     if (Game.celebrate != null && !Game.photo) drawCelebration(G, Game.t);
@@ -109,7 +109,7 @@ async function boot() {
   UI.init(); Input.init(); resize();
   await Save.init();
   const res = await Save.loadBest();
-  UI._hasSave = !!res.state; UI._saveErr = res.error ? (_t('main.kayit_yuklenemedi_n_kayit_silinmedi', [res.error])) : null; UI._rawSave = res.raw || null;
+  UI._hasSave = !!res.state; UI._saveErr = res.error ? (_t('main.kayit_yuklenemedi_n_kayit_silinmedi', [res.error])) : null;
   if (res.state) S = res.state;
   go('MainMenu');
   requestAnimationFrame(frame);
@@ -126,6 +126,7 @@ function startFromState() {
   if (S.trip && !(S.scene === 'BoatFishing' && S.boats.active === S.trip.boat && S.trip.day === S.day && S.regionId)) staleRep = Trips.end();
   if (S.trip) S.regionId = Trips.cur();
   const sc = S.scene;
+  if(sc==='WinterTown'||sc==='WinterBay') S.townX=WINTER_FEST_2027_CONFIG.eventTown.berth.x;
   if (sc === 'BoatFishing' && S.boats.active && S.regionId && !Fleet.onMission(S.boats.active)) go('BoatFishing', { rid: S.regionId });
   else if (sc === 'PierFishing') go('PierFishing', {});
   else if (sc === 'Home') go('Home', {});

@@ -36,7 +36,7 @@ window.WINTER_FEST_2027_CONFIG = {
       { id: 'winter_snowflake_bay', x: 1290, r: 60, action: 'bay', icon: 'wf27_bay' }
     ],
     /* normal kasabadaki ulaşım noktası (yalnız etkinlik açıkken görünür) */
-    townGate: { id: 'winter_gate', x: 2130 }
+    berth: { id: 'winter_ship', x: 2559 }
   },
 
   /* ---------- Kar Tanesi Koyu: üç av noktası ---------- */

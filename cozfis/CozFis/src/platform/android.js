@@ -9,8 +9,8 @@
      • Yaşam döngüsü (appStateChange/pause/resume) → web'deki visibilitychange ile aynı işlem:
        duraklat, kaydet, sesi askıya al; dönüşte lastTs sıfırlanır (zaman sıçraması / hızlanma yok).
      • Ses odağı (arama, başka uygulama) → MainActivity 'cozfis:audiofocus' olayı → ses askıya alınır/sürdürülür.
-     • İndirme (<a download> + Blob: kayıt dışa aktarma, bozuk kayıt, fotoğraf) → Filesystem (önbellek) + Android
-       paylaşım sayfası. Kayıt içe aktarma mevcut <input type=file> ile Android dosya seçicisinden yapılır.
+     • İndirme (<a download> + Blob: fotoğraf) → Filesystem (önbellek) + Android
+       paylaşım sayfası.
      • Güvenli alan: Capacitor SystemBars'ın enjekte ettiği --safe-area-inset-* değişkenleri #safeprobe'a eklenir
        (oyunun mevcut ölçekleme kodu bunları okur). Kesik/kamera deliği HUD'u kesmez.
    ===================================================================== */

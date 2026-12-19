@@ -182,5 +182,3 @@ body.portrait #rotate{display:flex}
 #bottom .btn .lbl{font-size:.72em}
 @media (max-width:800px){.wildgrid{grid-template-columns:repeat(3,1fr)}#bottom.fishing .btn{padding-left:.25em;padding-right:.25em}#bottom.fishing .btn .lbl{display:none}}
 @media (max-height:420px){#plantrack{font-size:calc(var(--u)*8px);top:calc(var(--u)*26px)}.chart{height:5em}.tiles .tile{padding:.2em}}
-/* v0.5.3: tam ekran düğmeleri kaldırıldı (Android uygulaması zaten tam ekran açılır) */
-[data-a=fullscreen],h4[data-sec=screen],h4[data-sec=screen]+.btns{display:none!important}

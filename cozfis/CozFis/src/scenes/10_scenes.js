@@ -185,6 +185,7 @@ Game.scenes.Town = {
     // liman suyu
     const sx = TOWN_WATER_X - 60 - cam; const clipW = (fn) => { if (sx >= LW) return; g.save(); g.beginPath(); g.rect(Math.max(0, sx), 0, LW, LH); g.clip(); fn(); g.restore(); };
     clipW(() => drawWater(g, 'town', pal, wx, 300, cam));
+    if (typeof WinterFest !== "undefined" && WinterFest.drawShip) WinterFest.drawShip(g,cam,Game.t);
     g.drawImage(art.main, -cam, 0);
     // tekneler (iskelenin önünde bağlı)
     let mx = 2422; S.boats.owned.filter(id => Fleet.status(id) !== 'out').forEach((id, i) => { const bs = boatSprite(id); const bx = mx - cam + Fleet.boatOx(id); mx += Math.round(bs.w * 0.8); const by = Math.round(300 - bs.water + 6 + Math.sin(Game.t * 1.2 + i) * 1.2); if (bx > -200 && bx < LW + 20) { g.drawImage(bs.back, Math.round(bx), by); g.drawImage(bs.front, Math.round(bx), by); if (id === S.boats.active) drawText(g, _t('scene.aktif'), Math.round(bx + bs.w / 2 - 10), by + bs.deck - 36, '#ffe08a', 1, '#1a1426'); } });
@@ -438,7 +439,6 @@ Game.scenes.Home = {
       const [x, y] = DECOR_POS[k];
       if (!id) { Waterfront.mount(g,k,x,y); continue; }
       if(k==='floor' && id==='wf27_winter_rug'){g.drawImage(WF27_ASSETS.rug(),109,282);continue;}
-      if(k==='floor' && id==='noel_xmas_tree'){g.drawImage(iconCanvas('decor_'+id),252,231,48,48);continue;}
       if(k==='floor' && id==='winter_2027_golden_gift_decoration'){g.drawImage(iconCanvas('decor_'+id),286,246);continue;}
       if (id === 'ruzgar_cani') {
         g.fillStyle='#65392b'; g.fillRect(x+15,122,2,y-122);

@@ -129,7 +129,7 @@ const UI = {
   /* ================= SAHNE ÇUBUKLARI ================= */
   mainMenu() {
     const has = !!this._hasSave;
-    this.sceneui.innerHTML = _t('ui.n_yeni_oyun_n_ayarlar', [has ? _t('ui.devam_et') : '', has ? '' : 'g', img('gear', 1, 'ic'), img('help', 1, 'ic'), img('fullscreen', 1, 'ic'), has ? _t('ui.kaydi_disa_aktar') : '', this._saveErr ? _t('ui.n_yedekten_yukle_bozuk_kaydi', [esc(this._saveErr)]) : '']);
+    this.sceneui.innerHTML = _t('ui.n_yeni_oyun_n_ayarlar', [has ? _t('ui.devam_et') : '', has ? '' : 'g', img('gear', 1, 'ic'), img('help', 1, 'ic'), img('fullscreen', 1, 'ic'), this._saveErr ? _t('ui.n_yedekten_yukle_bozuk_kaydi', [esc(this._saveErr)]) : '']);
     const menu=this.sceneui.querySelector('.menu');
     const mark=document.createElement('div'); mark.className='harbourMark';
     mark.innerHTML='<img class="pix" alt="CozFis" src="'+Atlas.url('harbourMark',harbourMark,2)+'"><span>'+esc(_t('scene.sakin_bir_balikcilik_hikayesi'))+'</span>';
@@ -400,7 +400,7 @@ const UI = {
       const sl = (k, n) => `<div class="kv slider"><span>${n}</span><input type="range" min="0" max="1" step="0.05" value="${SETTINGS[k]}" data-set="${k}"></div>`;
       const tg = (k, n, d) => `<label class="kv tg"><input type="checkbox" data-set="${k}" ${SETTINGS[k] ? 'checked' : ''}><span>${n}</span><small class="dim">${d}</small></label>`;
       const inGame = !!S && Game.sceneName !== 'MainMenu';
-      const html = _t('ui.ses_n_n_n_n', [sl('music', _t('ui.muzik')), sl('sfx', _t('ui.efektler')), sl('amb', _t('ui.ortam_sesi')), tg('mute', _t('ui.tum_sesleri_kapat'), ''), tg('comfort', _t('ui.rahat_mod'), _t('ui.tasma_penceresi_1_5_uzar')), tg('reduced', _t('ui.azaltilmis_animasyon'), _t('ui.yagmur_ruzgar_parcaciklarini_kapatir')), img('fullscreen', 1, 'ic'), inGame ? _t('ui.disa_aktar_json') : '', inGame ? _t('ui.son_gun_yedegine_don') : '', Save.db ? 'IndexedDB' : _t('ui.yalnizca_localstorage'), Save.storageOk ? '' : _t('ui.tarayici_kaydi_engelliyor_disa_aktarmayi'), inGame ? _t('ui.ogretici_n', [S.tutorial.skipped ? 'unskipTut' : 'skipTut', S.tutorial.skipped ? _t('ui.ogretici_ipuclarini_ac') : _t('ui.ogreticiyi_atla')]) : '']);
+      const html = _t('ui.ses_n_n_n_n', [sl('music', _t('ui.muzik')), sl('sfx', _t('ui.efektler')), sl('amb', _t('ui.ortam_sesi')), tg('mute', _t('ui.tum_sesleri_kapat'), ''), tg('comfort', _t('ui.rahat_mod'), _t('ui.tasma_penceresi_1_5_uzar')), tg('reduced', _t('ui.azaltilmis_animasyon'), _t('ui.yagmur_ruzgar_parcaciklarini_kapatir')), img('fullscreen', 1, 'ic'), inGame ? _t('ui.son_gun_yedegine_don') : '', Save.db ? 'IndexedDB' : _t('ui.yalnizca_localstorage'), Save.storageOk ? '' : _t('ui.storage_blocked'), inGame ? _t('ui.ogretici_n', [S.tutorial.skipped ? 'unskipTut' : 'skipTut', S.tutorial.skipped ? _t('ui.ogretici_ipuclarini_ac') : _t('ui.ogreticiyi_atla')]) : '']);
       return { title: _t('ui.ayarlar'), icon: 'gear', html: this.langHtml() + html };
     },
     Help() {
@@ -565,18 +565,6 @@ const UI = {
     placeDecor(d) { const cur = S.home.decor[d.s]; Cosmetics.placeDecor(d.s, cur === d.id ? null : d.id); },
     buyDecor(d) { const it = DECOR_BY[d.id]; this.buy(it.name, 'decor_' + it.id, it.price, _t('ui.n_icin_dekoratif_esya', [DECOR_SLOTS[it.slot]]), () => Shop.buyCosmetic('decor', d.id)); },
     // kayıt
-    exportOpen() { const j = Save.pack(S); this.showModal(_t('ui.kaydi_disa_aktar_dosya_indirilmezse', [esc(j)]), 'wide'); },
-    download() { const j = Save.pack(S); try { const b = new Blob([j], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'cozyfishing_gun' + S.day + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 500); this.toastNow(_t('ui.kayit_dosyasi_hazirlandi'), 'good'); } catch (e) { this.toastNow(_t('ui.indirme_desteklenmiyor_metni_kopyala'), 'warn'); } },
-    copyExport() { const ta = this.modalEl.querySelector('textarea'); ta.select(); try { navigator.clipboard ? navigator.clipboard.writeText(ta.value).then(() => this.toastNow(_t('ui.kopyalandi'), 'good')) : (document.execCommand('copy'), this.toastNow(_t('ui.kopyalandi'), 'good')); } catch (e) { this.toastNow(_t('ui.elle_secip_kopyala'), 'warn'); } },
-    exportRaw() { const raw = this._rawSave || ''; const b = new Blob([raw], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'cozyfishing_bozuk_kayit.json'; a.click(); },
-    importOpen() { this.showModal(_t('ui.kaydi_ice_aktar_bir_json'), 'wide'); },
-    importGo() {
-      const fi = $('impFile'), ta = $('impText');
-      const handle = (txt) => { const u = Save.unpack(txt); if (!u.ok) { this.toastNow(_t('ui.ice_aktarma_reddedildi_n', [u.msg]), 'warn'); Sound.sfx('error'); return; } const st = u.state; this.confirm({ title: _t('ui.kaydi_yukle'), danger: true, html: _t('ui.gun_n_para_n_n', [st.day, fmt(st.cash), esc(st.player.name), Object.keys(st.ency).length, st.boats.owned.length]), ok: _t('ui.yukle'), onOk: () => { Save.keepPrevious(); S = st; Save.now(); startFromState(); this.toastNow(_t('ui.kayit_yuklendi'), 'good'); } }); };
-      if (fi && fi.files && fi.files[0]) { const r = new FileReader(); r.onload = () => handle(String(r.result)); r.readAsText(fi.files[0]); }
-      else if (ta && ta.value.trim()) handle(ta.value.trim());
-      else this.toastNow(_t('ui.once_bir_dosya_sec_ya'), 'warn');
-    },
     async restoreBackup() { const st = await Save.loadBackup(); if (!st) { this.toastNow(_t('ui.gecerli_bir_gun_yedegi_bulunamadi'), 'warn'); return; } this.confirm({ title: _t('ui.yedekten_yukle'), danger: true, text: _t('ui.son_uyku_anindaki_yedek_gun', [st.day]), ok: _t('ui.yukle'), onOk: () => { Save.keepPrevious(); S = st; Save.now(); startFromState(); } }); },
     buySnack(d) { const sn = SNACK[d.id]; this.buy(sn.name, 'snack_' + sn.id, sn.price, sn.desc, () => Shop.buySnack(d.id)); },
     buyFest() { const fe = World.festival(); if (!fe) return; const st = fe.stall; const it = (st.kind === 'hat' ? HATS : OUTFITS).find(x => x.id === st.id); this.buy(it.name, 'festival', st.price, _t('ui.senlige_ozel_kozmetik'), () => Shop.buyFestivalItem()); },

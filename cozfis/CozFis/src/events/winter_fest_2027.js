@@ -137,6 +137,7 @@ const WinterFest = (() => {
     points(fid, size) { const f = FC[fid]; const sc = CFG.scoring; return Math.round(f.points * (1 + sc.sizeBonusMax * clamp(size.t || 0, 0, 1) + (sc.powerBonus[f.power] || 0))); },
     /* yakalama: koleksiyon kalıcıdır (etkinlik bitse de); puan/kar tanesi/süs yalnız etkinlik açıkken */
     record(fid, size, spot) {
+      if(!earning())return {isNew:false,isRecord:false,pts:0,sf:0,orn:0,secretFirst:false,ev:true};
       const s = st(); const f = FC[fid];
       const col = s.collection[fid] || (s.collection[fid] = { caught: 0, maxCm: 0, maxKg: 0, first: now(), firstDay: S.day });
       const isNew = col.caught === 0, isRecord = !isNew && size.cm > col.maxCm;
@@ -167,10 +168,10 @@ const WinterFest = (() => {
   const Gifts = {
     goal: SP.goal,
     remaining() { const g = st().gifts; return Math.max(0, SP.goal - g.delivered - g.held); },
-    caught() { const g = st().gifts; g.held++; g.caught++; Quests.ev('gift', 1); log('gift'); },
+    caught() { if(!earning())return; const g = st().gifts; g.held++; g.caught++; Quests.ev('gift', 1); log('gift'); },
     deliver(all) {
       return Tx.run('wf27Deliver', () => {
-        const s = st(), g = s.gifts; if (!SE.shopOpen(ID)) return { ok: false, msg: _t('wf27.closed') };
+        const s = st(), g = s.gifts; if (!earning()) return { ok: false, msg: _t('wf27.closed') };
         const k = Math.min(all ? g.held : 1, g.held, SP.goal - g.delivered); if (k <= 0) return { ok: false, msg: _t('wf27.gifts_none') };
         g.held -= k; g.delivered += k; Tree.add(k * SP.ornamentsPerDelivered, 'gift'); Quests.ev('deliver', k);
         let reward = false; if (g.delivered >= SP.goal && !g.rewarded) { g.rewarded = true; reward = Cosmetics.grant(SP.finalReward, 'lost_gifts'); }
@@ -267,6 +268,7 @@ const WinterFest = (() => {
     visit(spot) { if (!earning()) return; this.refresh(); const Q = st().quests; if (!Q.visited[spot]) { Q.visited[spot] = 1; this.ev('visit', spot); } },
     claim(i) {
       return Tx.run('wf27Quest', () => {
+        if(!earning())return {ok:false,msg:_t('wf27.closed')};
         const Q = st().quests; const q = Q.list[+i]; if (!q) return { ok: false };
         if (!q.done) return { ok: false, msg: _t('wf27.not_yet') }; if (q.claimed) return { ok: false, msg: _t('wf27.already') };
         q.claimed = true; const D = POOL[q.id]; Currency.add(D.reward, 'quest'); Tree.add(TREE.sources.questCompleted, 'quest'); Sound.sfx('coin'); return { ok: true, n: D.reward };

@@ -1,6 +1,7 @@
 [
  "src/data/game_data.js",
  "src/localization/locale_data.js",
+ "assets/manifest.js",
  "src/localization/00_i18n.js",
  "src/core/01_core.js",
  "src/rendering/02_art_base.js",
@@ -40,10 +41,10 @@
  "src/events/winter_fest_2027.config.js",
  "src/events/winter_fest_2027.assets.js",
  "src/events/winter_fest_2027.js",
+ "src/events/party_ship.js",
  "src/events/winter_fest_2027.scenes.js",
  "src/events/winter_fest_2027.ui.js",
- "src/events/winter_fest_2027.intro.js",
- "src/shop/noel_pack.js",
  "src/platform/android.js",
+ "src/platform/monetization.js",
  "src/core/start.js"
 ]

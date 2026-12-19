@@ -41,7 +41,7 @@ const WF27UI = (() => {
     this.bindHolds(sc);
   };
   /* normal kasaba çubuğuna Winter Fest girişi (etkinlik görünürken) */
-  { const _tb = UI.townBar.bind(UI); UI.townBar = function (sc) { _tb(sc); if (W.visible()) { const br = this.bottom.querySelector('.br'); if (br) br.insertAdjacentHTML('afterbegin', `<button class="btn wf27hubbtn" data-a="openPanel" data-p="WinterFest" title="${esc(_t('wf27.title'))}">${img('wf27_hub', 2)}</button>`); } }; }
+  { const _tb = UI.townBar.bind(UI); UI.townBar = function (sc) { _tb(sc); if(sc.near===W.SHIP){const el=this.bottom.querySelector('[data-a=interact]');if(el)el.classList.add('shipgo')} if (W.visible()) { const br = this.bottom.querySelector('.br'); if (br) br.insertAdjacentHTML('afterbegin', `<button class="btn wf27hubbtn" data-a="openPanel" data-p="WinterFest" title="${esc(_t('wf27.title'))}">${img('wf27_hub', 2)}</button>`); } }; }
   /* koy: komşu nokta adları ve kasabaya dönüş */
   { const _fu = UI.fishBarUpdate.bind(UI);
     UI.fishBarUpdate = function () { _fu(); if (Game.sceneName !== 'WinterBay') return; const sc = Game.scene, bl = this.bottom.querySelector('.bl'); if (!bl || !sc) return; const ready = Fishing.phase === 'READY';
@@ -81,6 +81,11 @@ const WF27UI = (() => {
 
   /* ================= paneller ================= */
   const P = {
+    ShipTravel(){
+      return {title:_t('wf27.title'),icon:'wf27_hub',cls:'wf27 shiptravel',
+        html:`<div class="shipcard"><img class="pix" src="${PartyShip.thumbnail()}" alt=""><div><h4>${esc(_t('wf27.ship.name'))}</h4><p>${esc(_t('wf27.ship.info'))}</p></div></div>`,
+        foot:`<div class="btns"><button class="btn" data-a="closePanel">${esc(_t('wf27.ship.cancel'))}</button><button class="btn g" data-a="shipBoard">${esc(_t('wf27.ship.go'))}</button></div>`};
+    },
     WinterFest() {
       const s = W.summary(); const on = W.earning();
       const chip = (ic, lab, v) => `<div class="wf27chip">${img(ic, 2)}<div><small>${esc(lab)}</small><b>${v}</b></div></div>`;
@@ -88,8 +93,8 @@ const WF27UI = (() => {
       let html = `<div class="wf27head"><b>${esc(_t('wf27.subtitle'))}</b><span>${esc(statusLine())}</span></div>`;
       html += `<div class="wf27chips">${chip('wf27_snowflake', _t('wf27.cur.snowflake'), fmt(s.snowflakes))}${chip('wf27_tree', _t('wf27.tree'), s.tree + '/' + s.treeGoal)}${chip('wf27_trophy', _t('wf27.tourney'), fmt(s.pts) + '/' + fmt(s.ptsGoal))}${chip('wf27_gift', _t('wf27.gifts'), s.gifts + '/' + s.giftsGoal)}${chip('wf27_quest', _t('wf27.daily'), on ? s.qDone + '/' + s.qN : '—')}</div>`;
       html += `<div class="tiles wf27tiles">${[
-        tile('wf27Go', 'data-v="town"', 'wf27_gate', Game.sceneName === 'WinterTown' ? _t('wf27.go_back') : _t('wf27.go_town'), !(canTravel() || Game.sceneName === 'WinterTown')),
-        tile('wf27Go', 'data-v="bay"', 'wf27_bay', _t('wf27.go_bay'), !canTravel() || Game.sceneName === 'WinterBay'),
+        tile('wf27Go', 'data-v="town"', 'wf27_gate', Game.sceneName === 'WinterTown' ? _t('wf27.go_back') : _t(Game.sceneName==='Town'?'wf27.ship.find':'wf27.go_town'), !(canTravel() || Game.sceneName === 'WinterTown')),
+        tile('wf27Go', 'data-v="bay"', 'wf27_bay', _t('wf27.go_bay'), !canTravel() || Game.sceneName !== 'WinterTown'),
         tile('openPanel', 'data-p="WF27Tree"', 'wf27_tree', _t('wf27.tree')),
         tile('openPanel', 'data-p="WF27Tourney"', 'wf27_trophy', _t('wf27.tourney'), false, s.claimable || ''),
         tile('openPanel', 'data-p="WF27Quests"', 'wf27_quest', _t('wf27.quests'), !on, on ? W.st().quests.list.filter(q => q.done && !q.claimed).length || '' : ''),
@@ -132,7 +137,7 @@ const WF27UI = (() => {
       return { title: _t('wf27.shop'), icon: 'wf27_shop', cls: 'wide wf27', html };
     },
     WF27Gifts() {
-      const g = W.st().gifts, goal = CFG.specialEvent.goal, rw = CFG.specialEvent.finalReward, open = SE.shopOpen(W.ID);
+      const g = W.st().gifts, goal = CFG.specialEvent.goal, rw = CFG.specialEvent.finalReward, open = W.earning();
       let html = back() + `<div class="wf27head"><b>${esc(_t('wf27.office'))}</b><span>${esc(statusLine())}</span></div><p class="small">${esc(_t('wf27.office_desc'))}</p>`;
       html += `<div class="wf27chips"><div class="wf27chip">${img('wf27_gift', 2)}<div><small>${esc(_t('wf27.gifts_held'))}</small><b>${g.held}</b></div></div><div class="wf27chip">${img('wf27_gift', 2)}<div><small>${esc(_t('wf27.gifts_delivered'))}</small><b>${g.delivered}/${goal}</b></div></div></div>${bar(g.delivered, goal)}`;
       html += `<div class="btns"><button class="btn" data-a="wf27Deliver" data-v="1" ${g.held && open && g.delivered < goal ? '' : 'disabled'}>${esc(_t('wf27.deliver_one'))}</button><button class="btn g" data-a="wf27Deliver" data-v="all" ${g.held && open && g.delivered < goal ? '' : 'disabled'}>${esc(_t('wf27.deliver_all'))}</button></div>`;
@@ -162,7 +167,7 @@ const WF27UI = (() => {
   /* ================= eylemler ================= */
   function action(a) {
     switch (a) {
-      case 'return': go('Town', { at: 'teahouse' }); break;
+      case 'return': W.returnToPort(); break;
       case 'quests': UI.openPanel('WF27Quests'); break;
       case 'shop': UI.openPanel('WF27Shop'); break;
       case 'tree': UI.openPanel('WF27Tree'); break;
@@ -174,7 +179,19 @@ const WF27UI = (() => {
   const res = (r, okMsg, icon) => { if (r && r.ok === false && r.msg) UI.toastNow(r.msg, 'warn'); else if (r && r.ok && okMsg) UI.toastNow(okMsg, 'good', icon); UI.renderPanel(true); };
   Object.assign(UI.A, {
     wf27Interact() { const sc = Game.scene; if (sc && sc.interact) sc.interact(); },
-    wf27Go(d) { if (d.v === 'town') { if (Game.sceneName === 'WinterTown') { UI.closePanel(); go('Town', { at: 'teahouse' }); return; } if (!canTravel()) return; UI.closePanel(); go('WinterTown', {}); } else if (d.v === 'bay') { if (!canTravel()) return; UI.closePanel(); go('WinterBay', {}); } },
+    shipBoard(){
+      if(UI.panel!=='ShipTravel'||!W.nearShip()||!canTravel()){
+        UI.closePanel();UI.toastNow(_t('wf27.closed'),'info');return;
+      }
+      UI.closePanel(true);go('WinterTown',{});Save.now();
+    },
+    wf27Go(d){
+      if(d.v==='town'&&Game.sceneName==='WinterTown'){W.returnToPort();return}
+      if(!canTravel())return;
+      if(d.v==='town'&&Game.sceneName==='Town') W.findShip();
+      else if(d.v==='town'&&Game.sceneName==='WinterBay') go('WinterTown',{at:'bay'});
+      else if(d.v==='bay'&&Game.sceneName==='WinterTown') go('WinterBay',{});
+    },
     wf27Claim(d) { const r = W.Tourney.claim(+d.v); res(r, r.ok ? _t('wf27.got', [W.Tourney.rewardText(r.m.reward)]) : '', 'wf27_trophy'); },
     wf27QClaim(d) { const r = W.Quests.claim(+d.i); res(r, r.ok ? _t('wf27.got', [_t('wf27.rw_sf', [r.n])]) : '', 'wf27_snowflake'); },
     wf27Makeup() { res(W.Quests.useMakeup(), _t('wf27.makeup_added'), 'wf27_quest'); },
@@ -199,7 +216,7 @@ const WF27UI = (() => {
         case 'santa': Tx.run('wf27Dbg', () => { s.pity = CFG.secretFish.pityAfterBites; return { ok: true }; }); break;
         case 'reset': Tx.run('wf27Dbg', () => { delete S.events[W.ID]; W.st(); return { ok: true }; }); break;
       }
-      W.syncGate(); UI.renderPanel(true); if (Game.sceneName === 'Town') UI.townBar(Game.scene);
+      W.syncShip(); UI.renderPanel(true); if (Game.sceneName === 'Town') UI.townBar(Game.scene);
     }
   });
   return { action, hideUnowned, preview, left };
@@ -207,7 +224,7 @@ const WF27UI = (() => {
 window.WF27UI = WF27UI;
 /* konsol araçları (geliştirme): WinterFest.debug.enable() / end() / close() / clear() / days(n) */
 WinterFest.debug = {
-  enable() { SeasonalEvents.debug.force(WinterFest.ID, 'active'); WinterFest.syncGate(); return SeasonalEvents.status(WinterFest.ID); },
+  enable() { SeasonalEvents.debug.force(WinterFest.ID, 'active'); WinterFest.syncShip(); return SeasonalEvents.status(WinterFest.ID); },
   end() { SeasonalEvents.debug.force(WinterFest.ID, 'ended'); return SeasonalEvents.status(WinterFest.ID); },
   close() { SeasonalEvents.debug.force(WinterFest.ID, 'closed'); return SeasonalEvents.status(WinterFest.ID); },
   clear() { SeasonalEvents.debug.force(WinterFest.ID, null); return SeasonalEvents.status(WinterFest.ID); },

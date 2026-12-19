@@ -228,13 +228,6 @@ const WF27_ASSETS = (() => {
     p.poly([[20,20],[31,22],[20,24]],amber);p.rect(11,26,20,4,red);p.rect(14,29,5,11,wine);
     for(const y of [34,40,46])p.ellipse(22,y,2,2,ink);
   });
-  stamp('wf27_signpost','town_decor',['town'],44,72,p=>{
-    beam(p,19,18,7,54,wood);beam(p,14,65,17,7,navy);
-    p.poly([[1,9],[32,9],[44,21],[32,34],[1,34]],ink);
-    p.poly([[3,11],[31,11],[41,21],[31,32],[3,32]],teal);drift(p,1,9,31);
-    flake(p,14,21,8,frost);p.poly([[28,14],[36,21],[28,28]],gold);lantern(p,22,43,4);
-  });
-
   // Arka plan ve ışık katmanları yalnız ilk gösterimde üretilir.
   const layer=(key,w,h,fn)=>Atlas.get('wf27:layer:'+key,()=>{const p=new PB(w,h);fn(p);return p;});
   function nightSky(g,w,h,t){

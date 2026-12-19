@@ -3,7 +3,7 @@
    Winter Fest 2027 — SAHNELER ve mevcut sistemlere bağlantılar
      • WinterTown  : ayrı Yılbaşı Kasabası (winter_town_2027) — mevcut kasabaya hiçbir görsel değişiklik yapılmaz
      • WinterBay   : Kar Tanesi Koyu (3 nokta) — mevcut olta mini oyunu (Fishing) aynen kullanılır, mode 'event'
-     • Kasaba      : yalnız etkinlik açıkken çay bahçesi ile sipariş panosu arasında bir tabela/ulaşım noktası (winter_gate)
+     • Kasaba      : liman rampası, festival ve mağaza evreleri
      • Balıkçılık  : etkinlik noktalarında tür seçimi, hediye/gizli balık zarı, yakalama kaydı (normal noktalara etkisi yok)
      • Kozmetik    : şapka/portre çizimi, şeker kamışı olta görünümü
    ===================================================================== */
@@ -83,16 +83,42 @@
       try { return _dr.apply(this, arguments); } finally { HARBOUR_RODS[i] = keep; }
     }; }
 
-  /* ================= normal kasaba: ulaşım noktası (yalnız etkinlik açıkken) ================= */
-  const GATE = { id: 'winter_gate', x: ET.townGate.x, get name() { return _t('wf27.gate'); }, set name(v) { }, icon: 'wf27_gate' };
-  function syncGate() { const on = W.earning(); const i = TOWN_DOORS.indexOf(GATE); if (on && i < 0) TOWN_DOORS.push(GATE); else if (!on && i >= 0) TOWN_DOORS.splice(i, 1); return on; }
+  // The same 34 px proximity test as all Town doors. No remote boarding.
   const T = Game.scenes.Town;
-  { const _en = T.enter.bind(T); T.enter = function (prm) { syncGate(); return _en(prm); }; }
-  { const _ti = T.interact.bind(T);
-    T.interact = function (d) { d = d || this.near; if (d && d.id === GATE.id) { Sound.sfx('door'); if (W.earning()) go('WinterTown', {}); else UI.toastNow(_t('wf27.closed'), 'warn'); return; } return _ti(d); }; }
-  /* tabela: kasaba ana katmanından sonra, NPC'lerden önce çizilir (Waterfront.embers kasaba çiziminde tam o sırada çağrılır) */
-  { const _emb = Waterfront.embers;
-    Waterfront.embers = function (g, x, t) { const r = _emb.apply(this, arguments); if (Game.sceneName === 'Town' && TOWN_DOORS.includes(GATE)) { const cam = 557 - x; const sx = GATE.x - cam - 22; if (sx > -50 && sx < LW + 10) g.drawImage(A.get('wf27_signpost'), Math.round(sx), TOWN_GROUND - 72); } return r; }; }
+  const SHIP = { ...ET.berth, get name(){return _t(W.earning()?'wf27.ship.go':'wf27.ship.shop')},set name(v){},icon:'wf27_hub' };
+  W.nearShip=()=>Game.sceneName==='Town' && T.p && Math.abs(T.p.x-SHIP.x)<20;
+  W.drawShip=(g,cam,t)=>{if(TOWN_DOORS.includes(SHIP)) PartyShip.draw(g,cam,t)};
+  function syncShip(){
+    const i=TOWN_DOORS.indexOf(SHIP);
+    if(W.visible()){if(i<0)TOWN_DOORS.push(SHIP)}
+    else {
+      if(i>=0)TOWN_DOORS.splice(i,1);
+      if(T.near===SHIP)T.near=null;
+      PartyShip.release();
+    }
+  }
+  const enter=T.enter.bind(T), interact=T.interact.bind(T);
+  T.enter=function(prm){
+    syncShip();this.move=0;
+    if(S.scene==='WinterTown'||S.scene==='WinterBay'){S.scene='Town';S.townX=SHIP.x}
+    enter(prm);
+  };
+  T.interact=function(d){
+    d=d||this.near;
+    if(d!==SHIP)return interact(d);
+    if(!W.nearShip()||!W.visible())return;
+    this.input(0);this.target=this.onArrive=null;
+    Sound.sfx('door');UI.openPanel(W.earning()?'ShipTravel':'WF27Shop');
+  };
+  W.returnToPort=()=>{
+    S.townX=SHIP.x;go('Town',{});Save.now()
+  };
+  W.findShip=()=>{
+    if(Game.sceneName!=='Town'||!W.visible())return;
+    UI.closePanel();T.input(0);
+    if(W.nearShip())T.interact(SHIP);
+    else T.walkTo(SHIP.x,()=>T.interact(SHIP));
+  };
 
   /* ================= Yılbaşı Kasabası ================= */
   const PTS = ET.points;
@@ -225,12 +251,16 @@
   function tick() {
     if (!S || (typeof QA !== 'undefined' && QA.silent)) return;
     try {
-      syncGate(); const n = Game.sceneName;
-      if ((n === 'WinterTown' || n === 'WinterBay') && !W.earning() && !Fishing.locked() && !UI.modal) { go('Town', { at: 'teahouse' }); UI.toastNow(_t('wf27.ended_return'), 'info', 'wf27_hub'); }
-      const vis = W.visible(); if (vis !== lastVis) { lastVis = vis; if (Game.sceneName === 'Town' && Game.scene) UI.townBar(Game.scene); }
+      syncShip(); const n = Game.sceneName;
+      if ((n === 'WinterTown' || n === 'WinterBay') && !W.earning() && !Fishing.locked() && !UI.modal) { W.returnToPort(); UI.toastNow(_t('wf27.ended_return'), 'info', 'wf27_hub'); }
+      const vis = SE.status(W.ID); if (vis !== lastVis) {
+        lastVis = vis;
+        if(UI.panel==='ShipTravel'&&!W.earning()){UI.closePanel();UI.toastNow(_t('wf27.closed'),'info')}
+        else if(UI.panel==='WF27Shop'||UI.panel==='WinterFest')UI.renderPanel(true);
+         if (Game.sceneName === 'Town' && Game.scene) UI.townBar(Game.scene); }
       if (W.earning()) W.Quests.refresh();
     } catch (e) { console.error('[WinterFest] tick', e); }
   }
   setInterval(tick, 1000);
-  W.tick = tick; W.syncGate = syncGate; W.GATE = GATE; W.BAY_SURF = BAY_SURF;
+  W.tick = tick; W.syncShip = syncShip; W.SHIP = SHIP; W.BAY_SURF = BAY_SURF;
 })();

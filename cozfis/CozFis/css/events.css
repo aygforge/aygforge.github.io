@@ -63,30 +63,18 @@
  .win.wf27 .wf27tile img{height:14vh;object-fit:fill}
  .win.wf27 .wf27tile span{min-height:1.65em;padding:.14em .18em .34em}
 }
-/* v0.5.3: üstte sürekli etkinlik düğmesi + tanıtım panelleri + bilgi listesi */
-#hud .chip.wf27top{position:relative;background:#1f5d78;box-shadow:inset 0 2px #4f9bb5;border-color:#123a4c;color:#f4fbff;gap:.3em;padding-right:.55em}
-#hud .chip.wf27top b{font-weight:700;letter-spacing:.02em}
-#hud .chip.wf27top .wf27left{opacity:.85;font-size:.85em;font-weight:600}
-#hud .chip.wf27top .wf27badge{top:-.45em;right:-.45em;line-height:1.3;border:1px solid #ffefc3}
-.win.wf27 .wf27intro{display:flex;gap:.8em;align-items:flex-start}
-.win.wf27 .wf27introimg{width:42%;max-width:340px;aspect-ratio:160/52;image-rendering:pixelated;border:2px solid #7a4935;border-radius:4px;flex:none}
-.win.wf27 .wf27introtxt{flex:1;min-width:0}
-.win.wf27 .wf27introtxt b{display:block;font-size:1.12em;color:#16494e;margin-bottom:.25em}
-.win.wf27 .wf27introtxt p{margin:.2em 0 .5em;line-height:1.35}
-.win.wf27 .wf27dots{display:flex;align-items:center;gap:.35em}
-.win.wf27 .wf27dots i{width:.6em;height:.6em;border-radius:50%;background:#c9b48d;display:inline-block}
-.win.wf27 .wf27dots i.on{background:#1f5d78}
-.win.wf27 .wf27dots span{margin-left:.4em}
-.win.wf27 .wf27todo{gap:.55em;align-items:center;padding:.25em 0;border-bottom:1px dashed #d8c39b}
-@media (max-width:640px){.win.wf27 .wf27intro{flex-direction:column}.win.wf27 .wf27introimg{width:100%;max-width:none}}
-/* v0.5.3: bonus/mağaza satırları */
-.adbonus{margin:.3em 0}
-.iaprow{gap:.6em;align-items:center;padding:.35em 0;border-bottom:1px dashed #d8c39b}
-.iapitems{display:flex;flex-wrap:wrap;gap:.2em;margin:.25em 0}
-.iapPromo{gap:.5em;align-items:center;background:#fff6dd;border:1px solid #e4c88c;border-radius:6px;padding:.35em .5em;margin:.4em 0}
-#adDayEnd{display:flex;flex-direction:column;align-items:center;gap:.25em;margin:.4em 0}
-/* v0.5.3: Noel Paketi önizlemesi */
-.noelprev{display:flex;gap:.6em;align-items:center;margin:.3em 0}
-.noelprev .noelwho{width:64px;height:64px;image-rendering:pixelated;background:#ffe9c2;border:2px solid #c98a2a;border-radius:6px;flex:none}
-.noelprev .iapitems{gap:.35em}
-.noellist{margin:.2em 0 .3em 1.1em;padding:0;line-height:1.35}
+
+/* Boarding ticket — responsive, paid actions deliberately absent. */
+.win.shiptravel{width:min(94%,calc(472px * var(--u)));max-height:92%}
+.shipcard{display:flex;align-items:center;gap:.9em;padding:.8em;border-radius:7px;border:2px solid #a97646;background:#183d49;color:#fff1cf}
+.shipcard img{width:36%;height:auto;image-rendering:pixelated}
+.shipcard h4{margin:0;color:#ffcf65;line-height:1.18}
+.shipcard p{margin:.45em 0 0;line-height:1.32;color:#fff6df}
+.shiptravel .btns{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center}
+.shiptravel .btn,.shiptravel h2,#bottom .bc .shipgo{white-space:normal;overflow-wrap:anywhere;line-height:1.14}
+.shiptravel .foot{padding:.5em}
+@media(max-height:390px){.shipcard{font-size:.94em;padding:.48em}.shipcard img{width:30%}.shiptravel .btn{font-size:.95em}}
+.win.shiptravel{inset:0;margin:auto;height:fit-content;animation:none}
+.win.shiptravel .body{flex:0 1 auto}
+.win.shiptravel .shipcard h4{color:#ffcf65;border-color:#ae7645}
+.win.shiptravel .foot{justify-content:center}
