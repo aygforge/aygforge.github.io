@@ -39,6 +39,7 @@ const WinterFest = (() => {
     const q = fillIn(obj(s, 'quests'), { day: null, bank: 0, used: 0, done: 0 }); if (!Array.isArray(q.list)) q.list = []; obj(q, 'visited');
     const g = fillIn(obj(s, 'gifts'), { rewarded: false }); for (const k of ['held', 'caught', 'delivered']) g[k] = num(g[k], 0);
     fillIn(obj(s, 'econ'), { day: null, fishSf: 0 });
+    fillIn(obj(s, 'pace'), { day: null }); obj(s.pace, 'base');
     if (!Array.isArray(s.history)) s.history = [];
   });
   /* gelecekteki şema değişiklikleri için örnek: SE.migration(ID, 2, s => { ... }) — ödüller ve sayaçlar sıfırlanmaz */
@@ -74,6 +75,21 @@ const WinterFest = (() => {
     /* balık kaynaklı kar tanesi gerçek gün başına tavanlı (uyuyarak oyun gününü hızlandırma istismarına karşı) */
     addFishing(n) { const s = st(); const dk = SE.dayKey(ID); if (s.econ.day !== dk) { s.econ.day = dk; s.econ.fishSf = 0; } const cap = CFG.economy.fishingSnowflakesDailyCap; const k = Math.max(0, Math.min(n, cap - s.econ.fishSf)); s.econ.fishSf += k; if (k) this.add(k, 'fish'); return k; },
     spend(n) { const s = st(); if (s.snowflakes < n) return false; s.snowflakes -= n; s.snowflakesSpent += n; return true; }
+  };
+
+  /* ---------------- günlük tempo: ağaç / turnuva / hediye ilerlemesi gerçek güne bağlı ---------------- */
+  const PC = CFG.pacing;
+  const Pace = {
+    total(k) { const s = st(); return k === 'tree' ? s.tree.points : k === 'tourney' ? s.tourney.points : s.gifts.caught; },
+    sync() { const s = st(), P = s.pace, dk = SE.dayKey(ID); if (P.day !== dk) { P.day = dk; for (const k in PC) if (PC[k] && PC[k].perDay) P.base[k] = this.total(k); P.warned = {}; } return P; },
+    /* bugün izin verilen toplam kazanç */
+    limit(k) { const P = this.sync(), d = PC[k].perDay, day = Math.max(1, SE.eventDay(ID)); return Math.max(0, Math.min(d * PC.carryDays, Math.max(Math.ceil(d * PC.aheadRate), d * day - (P.base[k] || 0)))); },
+    today(k) { const P = this.sync(); return Math.max(0, this.total(k) - (P.base[k] || 0)); },
+    off: false, /* yalnız görsel önizleme sayfası kapatır */
+    on(k) { return !this.off && !!(PC && PC[k] && PC[k].perDay); },
+    left(k) { if (!this.on(k)) return Infinity; return Math.max(0, this.limit(k) - this.today(k)); },
+    /* sınır dolunca günde bir kez bilgi ver */
+    warn(k) { const P = this.sync(); P.warned = P.warned || {}; if (P.warned[k]) return; P.warned[k] = 1; note(_t('wf27.pace_full_' + k), 'warn', k === 'tree' ? 'wf27_tree' : k === 'tourney' ? 'wf27_trophy' : 'wf27_gift'); }
   };
 
   /* ---------------- kozmetikler: mevcut sistemlere kayıt ve kazandırma ---------------- */
@@ -123,7 +139,8 @@ const WinterFest = (() => {
     stage() { const p = this.points(); let i = 0; TREE.stages.forEach((s, k) => { if (p >= s.at) i = k; }); return i; },
     add(n, src) {
       const s = st(); if (!earning() || n <= 0 || s.tree.points >= TREE.goal) return 0;
-      const before = this.stage(); const k = Math.min(n, TREE.goal - s.tree.points); s.tree.points += k; Quests.ev('orn', k);
+      const before = this.stage(); let k = Math.min(n, TREE.goal - s.tree.points);
+      if (src !== 'debug') { const lf = Pace.left('tree'); if (lf < k) { k = lf; Pace.warn('tree'); } if (k <= 0) return 0; } s.tree.points += k; Quests.ev('orn', k);
       if (this.stage() > before) note(_t('wf27.tree_stage', [TREE.stages[this.stage()].at]), 'good', 'wf27_tree');
       if (s.tree.points >= TREE.goal && !s.tree.done) { s.tree.done = now(); log('tree_done'); }
       if (s.tree.done && !s.tree.rewarded) { s.tree.rewarded = true; Cosmetics.grant(TREE.finalReward, 'tree'); s.tree.celebrate = 1; note(_t('wf27.tree_done'), 'ach', 'wf27_tree'); }
@@ -145,9 +162,9 @@ const WinterFest = (() => {
       const out = { isNew, isRecord, pts: 0, sf: 0, orn: 0, secretFirst: false, ev: true };
       if (fid === SEC.id && !s.santaFound) { s.santaFound = now(); s.pity = 0; out.secretFirst = true; log('santa'); }
       if (!earning()) return out;
-      out.pts = this.points(fid, size); s.tourney.points += out.pts;
+      out.pts = this.points(fid, size); { const lf = Pace.left('tourney'); if (lf < out.pts) { out.pts = lf; out.capT = true; Pace.warn('tourney'); } } s.tourney.points += out.pts;
       out.sf = Currency.addFishing(f.snowflakes);
-      if (TREE.sources.fish) out.orn = Tree.add(f.ornaments, 'fish');
+      if (TREE.sources.fish) { out.orn = Tree.add(f.ornaments, 'fish'); if (out.orn < f.ornaments && s.tree.points < TREE.goal) out.capO = true; }
       Quests.ev('catch', { fid, rarity: f.rarity, spot, kg: size.kg, big: size.cls === 'large' || size.cls === 'exceptional' });
       Quests.ev('points', out.pts); Quests.ev('sf_fish', out.sf);
       return out;
@@ -160,7 +177,7 @@ const WinterFest = (() => {
         if (!s.santaFound) s.pity++;
         if (rand() < SEC.chance || (!s.santaFound && s.pity >= SEC.pityAfterBites)) { pc.fish = SEC.id; pc.size = Selector.rollSize(SEC.id); s.pity = 0; return; }
       }
-      if (Gifts.remaining() > 0 && rand() < SP.catchChance) { pc.fish = GIFT; pc.gift = true; pc.size = { cls: 'normal', t: 0, cm: 0, kg: 0 }; }
+      if (Gifts.remaining() > 0 && Pace.left('gifts') > 0 && rand() < SP.catchChance) { pc.fish = GIFT; pc.gift = true; pc.size = { cls: 'normal', t: 0, cm: 0, kg: 0 }; }
     }
   };
 
@@ -168,7 +185,7 @@ const WinterFest = (() => {
   const Gifts = {
     goal: SP.goal,
     remaining() { const g = st().gifts; return Math.max(0, SP.goal - g.delivered - g.held); },
-    caught() { if(!earning())return; const g = st().gifts; g.held++; g.caught++; Quests.ev('gift', 1); log('gift'); },
+    caught() { if(!earning())return; const g = st().gifts; g.held++; g.caught++; Quests.ev('gift', 1); log('gift'); if (Pace.left('gifts') <= 0) Pace.warn('gifts'); },
     deliver(all) {
       return Tx.run('wf27Deliver', () => {
         const s = st(), g = s.gifts; if (!earning()) return { ok: false, msg: _t('wf27.closed') };
@@ -233,7 +250,8 @@ const WinterFest = (() => {
       while (ids.length && out.length < n) { const i = Math.floor(R() * ids.length); const id = ids.splice(i, 1)[0]; const t = POOL[id].type; if (types[t] && ids.some(x => !types[POOL[x].type])) continue; types[t] = 1; out.push(id); }
       return out;
     },
-    feasible(q) { const g = st().gifts; if (q.type === 'catch_gifts') return Gifts.remaining() >= q.n; if (q.type === 'deliver_gifts') return SP.goal - g.delivered >= q.n; if (q.type === 'claim_milestone') return Tourney.next() !== null || Tourney.nClaimable() > 0; if (q.type === 'earn_ornaments') return TREE.goal - st().tree.points >= q.n; return true; },
+    feasible(q) { const g = st().gifts; if (q.type === 'deliver_gifts') return SP.goal - g.delivered >= q.n; if (q.type === 'claim_milestone') return Tourney.next() !== null || Tourney.nClaimable() > 0; if (q.type === 'earn_ornaments') return TREE.goal - st().tree.points >= q.n && Pace.left('tree') >= q.n + 1;
+      if (q.type === 'earn_points') return Pace.left('tourney') >= q.n; if (q.type === 'catch_gifts') return Gifts.remaining() >= q.n && Pace.left('gifts') >= q.n; return true; },
     useMakeup() {
       return Tx.run('wf27Makeup', () => { const Q = st().quests; this.refresh(); if (!earning()) return { ok: false, msg: _t('wf27.closed') }; if (Q.bank <= 0) return { ok: false, msg: _t('wf27.no_makeup') };
         const id = this.pick(Q.day * 31 + Q.used + 7, 1, Q.list.map(x => x.id))[0]; if (!id) return { ok: false, msg: _t('wf27.no_makeup') };
@@ -302,12 +320,12 @@ const WinterFest = (() => {
   /* ---------------- durum özeti (arayüz) ---------------- */
   function summary() {
     const s = st(); Quests.refresh(); const qp = Quests.progress();
-    return { status: SE.status(ID), left: SE.remainingMs(ID), snowflakes: s.snowflakes, tree: s.tree.points, treeGoal: TREE.goal, pts: s.tourney.points, ptsGoal: TOUR.goal,
+    return { pace: { tree: [Pace.today('tree'), Pace.limit('tree')], tourney: [Pace.today('tourney'), Pace.limit('tourney')], gifts: [Pace.today('gifts'), Pace.limit('gifts')] }, status: SE.status(ID), left: SE.remainingMs(ID), snowflakes: s.snowflakes, tree: s.tree.points, treeGoal: TREE.goal, pts: s.tourney.points, ptsGoal: TOUR.goal,
       gifts: s.gifts.delivered, giftsHeld: s.gifts.held, giftsGoal: SP.goal, qDone: qp.done, qN: qp.n, claimable: Tourney.nClaimable() };
   }
   /* etkinlik gösterilsin mi (arayüz girişi): aktif veya bitmiş-mağaza açık; başlamadan önce gizli */
   const visible = () => { const s = SE.status(ID); return s === 'active' || s === 'ended'; };
 
-  return { CFG, ID, SE, st, now, earning, visible, isSpot, isFish, SPOT_IDS, GIFT, FC, Fish, Gifts, Tree, Tourney, Quests, Shop, Currency, Cosmetics, summary, short, cosIcon: Cosmetics_icon };
+  return { CFG, ID, SE, st, now, earning, Pace, visible, isSpot, isFish, SPOT_IDS, GIFT, FC, Fish, Gifts, Tree, Tourney, Quests, Shop, Currency, Cosmetics, summary, short, cosIcon: Cosmetics_icon };
 })();
 window.WinterFest = WinterFest;

@@ -76,9 +76,16 @@ const WF27UI = (() => {
   { const _sc = UI.showCatch.bind(UI);
     UI.showCatch = function (c, storage) { _sc(c, storage); const ev = c && (c.wf27 || (S.pendingCatch && S.pendingCatch.wf27)); if (!ev || !this.modalEl) return; const h = this.modalEl.querySelector('h2');
       const parts = []; if (ev.secretFirst) parts.push(`<p class="evbox wf27secret">${img('wf27_star', 1, 'ic')} ${esc(_t('wf27.santa_found'))}</p>`);
-      if (ev.pts) parts.push(`<p class="evbox wf27gain">${img('wf27_star', 1, 'ic')} +${ev.pts} · ${sf(ev.sf)} · ${img('wf27_ornament', 1, 'ic')}+${ev.orn}</p>`);
+      if (ev.pts || ev.capT || ev.capO) parts.push(`<p class="evbox wf27gain">${img('wf27_star', 1, 'ic')} +${ev.pts} · ${sf(ev.sf)} · ${img('wf27_ornament', 1, 'ic')}+${ev.orn}${ev.capT || ev.capO ? `<br><small>${esc(_t('wf27.pace_capped'))}</small>` : ''}</p>`);
       if (h && parts.length) h.insertAdjacentHTML('afterend', parts.join('')); }; }
 
+  /* günlük tempo satırı: "Bugün x/y" (yalnız etkinlik açıkken ve hedef bitmemişken) */
+  function paceLine(k) {
+    if (!W.earning() || !W.Pace.on(k)) return ''; const s = W.st();
+    if ((k === 'tree' && s.tree.points >= CFG.treeProgression.goal) || (k === 'tourney' && s.tourney.points >= CFG.tournament.goal) || (k === 'gifts' && W.Gifts.remaining() <= 0)) return '';
+    const a = W.Pace.today(k), b = W.Pace.limit(k), full = a >= b;
+    return `<p class="small wf27pace ${full ? 'full' : ''}">${esc(_t(full ? 'wf27.pace_done' : 'wf27.pace_today', [fmt(Math.min(a, b)), fmt(b)]))}</p>`;
+  }
   /* ================= paneller ================= */
   const P = {
     ShipTravel(){
@@ -109,14 +116,14 @@ const WF27UI = (() => {
       const s = W.st(), T = CFG.treeProgression, st = W.Tree.stage(); const rw = T.finalReward; const got = !!s.earned[rw];
       let html = back() + `<div class="wf27tree"><img class="pix" src="${A.url('wf27_tree_s' + st, 3)}" alt=""><div class="grow"><b>${esc(_t('wf27.tree_name'))}</b>${bar(s.tree.points, T.goal)}
         <div class="wf27stages">${T.stages.map((x, i) => `<span class="${s.tree.points >= x.at ? 'on' : ''}">${x.at}</span>`).join('')}</div>
-        <p class="small">${esc(_t('wf27.tree_src', [T.sources.giftDelivered, T.sources.questCompleted]))}</p></div></div>`;
+        <p class="small">${esc(_t('wf27.tree_src', [T.sources.giftDelivered, T.sources.questCompleted]))}</p>${paceLine('tree')}</div></div>`;
       html += `<div class="row">${img('decor_' + rw, 3)}<div class="grow"><b>${esc(W.Cosmetics.name(rw))}</b> ${rar('legendary')}<div class="dim small">${esc(_t('wf27.tree_reward'))}</div></div>${got ? `<span class="good">✓ ${esc(_t('wf27.earned'))}</span>` : `<span class="dim">${s.tree.points}/${T.goal}</span>`}</div>`;
       if (s.tree.celebrate) { s.tree.celebrate = 0; Save.soon(); }
       return { title: _t('wf27.tree'), icon: 'wf27_tree', cls: 'wide wf27', html };
     },
     WF27Tourney() {
       const T = W.Tourney, pts = T.points(), nx = T.next();
-      let html = back() + `<div class="wf27head"><b>${esc(_t('wf27.tourney_total', [fmt(pts), fmt(T.goal)]))}</b><span>${esc(statusLine())}</span></div>${bar(pts, T.goal)}`;
+      let html = back() + `<div class="wf27head"><b>${esc(_t('wf27.tourney_total', [fmt(pts), fmt(T.goal)]))}</b><span>${esc(statusLine())}</span></div>${bar(pts, T.goal)}${paceLine('tourney')}`;
       html += `<div class="row">${img('decor_winter_2027_tournament_trophy', 3)}<div class="grow"><b>${esc(W.Cosmetics.name('winter_2027_tournament_trophy'))}</b> ${rar('legendary')}<div class="dim small">${esc(nx ? _t('wf27.next_reward', [fmt(nx.at - pts), T.rewardText(nx.reward)]) : _t('wf27.all_milestones'))}</div></div></div>`;
       html += `<p class="dim small">${esc(_t('wf27.tourney_note'))}</p>`;
       html += T.list.map(m => { const c = T.claimed(m.at), ok = pts >= m.at; return `<div class="row wf27ms ${c ? 'done' : ok ? 'ready' : ''}"><b class="wf27at">${fmt(m.at)}</b>${img(T.rewardIcon(m.reward), 2)}<div class="grow">${esc(T.rewardText(m.reward))}</div>${c ? `<span class="good">✓</span>` : ok ? `<button class="btn g sm" data-a="wf27Claim" data-v="${m.at}">${esc(_t('wf27.claim'))}</button>` : `<span class="dim small">${fmt(m.at - pts)}</span>`}</div>`; }).join('');
@@ -139,7 +146,7 @@ const WF27UI = (() => {
     WF27Gifts() {
       const g = W.st().gifts, goal = CFG.specialEvent.goal, rw = CFG.specialEvent.finalReward, open = W.earning();
       let html = back() + `<div class="wf27head"><b>${esc(_t('wf27.office'))}</b><span>${esc(statusLine())}</span></div><p class="small">${esc(_t('wf27.office_desc'))}</p>`;
-      html += `<div class="wf27chips"><div class="wf27chip">${img('wf27_gift', 2)}<div><small>${esc(_t('wf27.gifts_held'))}</small><b>${g.held}</b></div></div><div class="wf27chip">${img('wf27_gift', 2)}<div><small>${esc(_t('wf27.gifts_delivered'))}</small><b>${g.delivered}/${goal}</b></div></div></div>${bar(g.delivered, goal)}`;
+      html += `<div class="wf27chips"><div class="wf27chip">${img('wf27_gift', 2)}<div><small>${esc(_t('wf27.gifts_held'))}</small><b>${g.held}</b></div></div><div class="wf27chip">${img('wf27_gift', 2)}<div><small>${esc(_t('wf27.gifts_delivered'))}</small><b>${g.delivered}/${goal}</b></div></div></div>${bar(g.delivered, goal)}${paceLine('gifts')}`;
       html += `<div class="btns"><button class="btn" data-a="wf27Deliver" data-v="1" ${g.held && open && g.delivered < goal ? '' : 'disabled'}>${esc(_t('wf27.deliver_one'))}</button><button class="btn g" data-a="wf27Deliver" data-v="all" ${g.held && open && g.delivered < goal ? '' : 'disabled'}>${esc(_t('wf27.deliver_all'))}</button></div>`;
       html += `<div class="row">${img('decor_' + rw, 3)}<div class="grow"><b>${esc(W.Cosmetics.name(rw))}</b> ${rar('legendary')}<div class="dim small">${esc(_t('wf27.office_reward', [goal]))}</div></div>${g.rewarded ? `<span class="good">✓ ${esc(_t('wf27.earned'))}</span>` : ''}</div>`;
       return { title: _t('wf27.gifts'), icon: 'wf27_gift', cls: 'wide wf27', html };

@@ -3,80 +3,80 @@
  "note": "Headless Chromium; medyan değerler. A=özgün tek dosya, B=modüler+atlas, C=modüler prosedürel",
  "summary": {
   "A": {
-   "boot": 156,
+   "boot": 172,
    "assetsMs": 0,
-   "townFirst": 64.4,
-   "homeFirst": 20.2,
-   "boatFirst": 18.2,
-   "encyclopediaFirst": 52.3,
+   "townFirst": 57.1,
+   "homeFirst": 16.9,
+   "boatFirst": 17.3,
+   "encyclopediaFirst": 48.3,
    "town": {
-    "fps": 60,
-    "renderAvgMs": 0.29,
+    "fps": 59.7,
+    "renderAvgMs": 0.334,
     "renderP95Ms": 0.6
    },
    "boat": {
     "fps": 60,
-    "renderAvgMs": 0.364,
-    "renderP95Ms": 0.5
+    "renderAvgMs": 0.411,
+    "renderP95Ms": 0.6
    },
    "cacheMB": 15,
    "cacheEntries": 169,
    "atlasHeldMB": 0,
    "atlasAllPagesMB": 0,
-   "jsHeapMB": 8.1,
+   "jsHeapMB": 8.3,
    "bytesKB": 2109,
    "requests": 1,
    "remoteRequests": 0
   },
   "B": {
-   "boot": 284,
-   "assetsMs": 43,
-   "townFirst": 41.1,
-   "homeFirst": 7.4,
-   "boatFirst": 21,
-   "encyclopediaFirst": 13,
+   "boot": 310,
+   "assetsMs": 45,
+   "townFirst": 38.1,
+   "homeFirst": 6.3,
+   "boatFirst": 14.9,
+   "encyclopediaFirst": 10.1,
    "town": {
     "fps": 60.3,
-    "renderAvgMs": 0.361,
+    "renderAvgMs": 0.371,
     "renderP95Ms": 0.6
    },
    "boat": {
     "fps": 60,
-    "renderAvgMs": 0.394,
+    "renderAvgMs": 0.413,
     "renderP95Ms": 0.6
    },
    "cacheMB": 14.2,
-   "cacheEntries": 168,
+   "cacheEntries": 166,
    "atlasHeldMB": 37.2,
    "atlasAllPagesMB": 202.5,
-   "jsHeapMB": 7,
-   "bytesKB": 3718,
+   "jsHeapMB": 8,
+   "bytesKB": 3725,
    "requests": 64,
    "remoteRequests": 0
   },
   "C": {
-   "boot": 235,
+   "boot": 279,
    "assetsMs": 0,
-   "townFirst": 92.4,
-   "homeFirst": 11.8,
-   "boatFirst": 16.6,
-   "encyclopediaFirst": 52,
+   "townFirst": 105.4,
+   "homeFirst": 16.3,
+   "boatFirst": 21.5,
+   "encyclopediaFirst": 59.2,
    "town": {
     "fps": 60,
-    "renderAvgMs": 0.291,
+    "renderAvgMs": 0.343,
     "renderP95Ms": 0.5
    },
    "boat": {
     "fps": 60,
-    "renderAvgMs": 0.391,
-    "renderP95Ms": 0.5
+    "renderAvgMs": 0.458,
+    "renderP95Ms": 0.7
    },
    "cacheMB": 14.2,
    "cacheEntries": 168,
    "atlasHeldMB": 0,
    "atlasAllPagesMB": 0,
-   "jsHeapMB": 8.1,
-   "bytesKB": 2699,
+   "jsHeapMB": 7.6,
+   "bytesKB": 2706,
    "requests": 55,
    "remoteRequests": 0
   }
@@ -84,79 +84,79 @@
  "raw": {
   "A": [
    {
-    "boot": 163,
+    "boot": 172,
     "assetsMs": 0,
-    "townFirst": 64.4,
-    "homeFirst": 16.3,
-    "boatFirst": 15.3,
-    "encyclopediaFirst": 49.4,
+    "townFirst": 57.8,
+    "homeFirst": 21.9,
+    "boatFirst": 19.5,
+    "encyclopediaFirst": 48.2,
     "town": {
-     "fps": 60,
-     "renderAvgMs": 0.29,
-     "renderP95Ms": 0.5
+     "fps": 59.7,
+     "renderAvgMs": 0.369,
+     "renderP95Ms": 0.8
     },
     "boat": {
      "fps": 60,
-     "renderAvgMs": 0.364,
-     "renderP95Ms": 0.5
-    },
-    "cacheMB": 14.1,
-    "cacheEntries": 164,
-    "atlasHeldMB": 0,
-    "atlasAllPagesMB": 0,
-    "jsHeapMB": 8.6,
-    "bytesKB": 2109,
-    "requests": 1,
-    "remoteRequests": 0
-   },
-   {
-    "boot": 150,
-    "assetsMs": 0,
-    "townFirst": 66.7,
-    "homeFirst": 22.4,
-    "boatFirst": 18.2,
-    "encyclopediaFirst": 52.3,
-    "town": {
-     "fps": 60,
-     "renderAvgMs": 0.311,
+     "renderAvgMs": 0.407,
      "renderP95Ms": 0.6
-    },
-    "boat": {
-     "fps": 60,
-     "renderAvgMs": 0.354,
-     "renderP95Ms": 0.5
     },
     "cacheMB": 15,
-    "cacheEntries": 170,
+    "cacheEntries": 171,
     "atlasHeldMB": 0,
     "atlasAllPagesMB": 0,
-    "jsHeapMB": 8.1,
+    "jsHeapMB": 7.1,
     "bytesKB": 2109,
     "requests": 1,
     "remoteRequests": 0
    },
    {
-    "boot": 156,
+    "boot": 260,
     "assetsMs": 0,
-    "townFirst": 62.4,
-    "homeFirst": 20.2,
-    "boatFirst": 19.7,
-    "encyclopediaFirst": 53.7,
+    "townFirst": 55.9,
+    "homeFirst": 14.6,
+    "boatFirst": 15.9,
+    "encyclopediaFirst": 48.3,
     "town": {
+     "fps": 60.3,
+     "renderAvgMs": 0.306,
+     "renderP95Ms": 0.5
+    },
+    "boat": {
      "fps": 60,
-     "renderAvgMs": 0.289,
+     "renderAvgMs": 0.411,
+     "renderP95Ms": 0.6
+    },
+    "cacheMB": 15,
+    "cacheEntries": 167,
+    "atlasHeldMB": 0,
+    "atlasAllPagesMB": 0,
+    "jsHeapMB": 8.4,
+    "bytesKB": 2109,
+    "requests": 1,
+    "remoteRequests": 0
+   },
+   {
+    "boot": 141,
+    "assetsMs": 0,
+    "townFirst": 57.1,
+    "homeFirst": 16.9,
+    "boatFirst": 17.3,
+    "encyclopediaFirst": 56,
+    "town": {
+     "fps": 59.7,
+     "renderAvgMs": 0.334,
      "renderP95Ms": 0.6
     },
     "boat": {
      "fps": 60,
-     "renderAvgMs": 0.376,
-     "renderP95Ms": 0.5
+     "renderAvgMs": 0.474,
+     "renderP95Ms": 0.7
     },
     "cacheMB": 15,
     "cacheEntries": 169,
     "atlasHeldMB": 0,
     "atlasAllPagesMB": 0,
-    "jsHeapMB": 8,
+    "jsHeapMB": 8.3,
     "bytesKB": 2109,
     "requests": 1,
     "remoteRequests": 0
@@ -164,64 +164,64 @@
   ],
   "B": [
    {
-    "boot": 284,
-    "assetsMs": 33,
-    "townFirst": 52.6,
-    "homeFirst": 9.9,
-    "boatFirst": 32.8,
-    "encyclopediaFirst": 26.1,
+    "boot": 252,
+    "assetsMs": 45,
+    "townFirst": 34.6,
+    "homeFirst": 5.6,
+    "boatFirst": 14.9,
+    "encyclopediaFirst": 10.1,
     "town": {
-     "fps": 59.7,
-     "renderAvgMs": 0.372,
+     "fps": 60,
+     "renderAvgMs": 0.371,
      "renderP95Ms": 0.6
     },
     "boat": {
      "fps": 60.3,
-     "renderAvgMs": 0.409,
-     "renderP95Ms": 0.6
+     "renderAvgMs": 0.487,
+     "renderP95Ms": 0.7
     },
-    "cacheMB": 15.1,
-    "cacheEntries": 172,
+    "cacheMB": 14.2,
+    "cacheEntries": 166,
     "atlasHeldMB": 37.2,
     "atlasAllPagesMB": 202.5,
-    "jsHeapMB": 8.4,
-    "bytesKB": 3718,
+    "jsHeapMB": 7.2,
+    "bytesKB": 3725,
     "requests": 64,
     "remoteRequests": 0
    },
    {
-    "boot": 251,
-    "assetsMs": 43,
-    "townFirst": 31.6,
-    "homeFirst": 5.1,
-    "boatFirst": 14.7,
-    "encyclopediaFirst": 8.9,
+    "boot": 310,
+    "assetsMs": 42,
+    "townFirst": 45.8,
+    "homeFirst": 8,
+    "boatFirst": 13.7,
+    "encyclopediaFirst": 9.9,
     "town": {
      "fps": 60.3,
-     "renderAvgMs": 0.312,
+     "renderAvgMs": 0.377,
      "renderP95Ms": 0.6
     },
     "boat": {
      "fps": 60,
-     "renderAvgMs": 0.372,
+     "renderAvgMs": 0.413,
      "renderP95Ms": 0.6
     },
     "cacheMB": 14.2,
-    "cacheEntries": 167,
+    "cacheEntries": 166,
     "atlasHeldMB": 37.2,
     "atlasAllPagesMB": 202.5,
-    "jsHeapMB": 7,
-    "bytesKB": 3718,
+    "jsHeapMB": 8,
+    "bytesKB": 3725,
     "requests": 64,
     "remoteRequests": 0
    },
    {
-    "boot": 311,
-    "assetsMs": 66,
-    "townFirst": 41.1,
-    "homeFirst": 7.4,
-    "boatFirst": 21,
-    "encyclopediaFirst": 13,
+    "boot": 362,
+    "assetsMs": 65,
+    "townFirst": 38.1,
+    "homeFirst": 6.3,
+    "boatFirst": 17.3,
+    "encyclopediaFirst": 12.6,
     "town": {
      "fps": 60.3,
      "renderAvgMs": 0.361,
@@ -229,61 +229,61 @@
     },
     "boat": {
      "fps": 60,
-     "renderAvgMs": 0.394,
+     "renderAvgMs": 0.392,
      "renderP95Ms": 0.6
     },
     "cacheMB": 14.2,
-    "cacheEntries": 168,
+    "cacheEntries": 169,
     "atlasHeldMB": 37.2,
     "atlasAllPagesMB": 202.5,
-    "jsHeapMB": 7,
-    "bytesKB": 3718,
+    "jsHeapMB": 8.1,
+    "bytesKB": 3725,
     "requests": 64,
     "remoteRequests": 0
    }
   ],
   "C": [
    {
-    "boot": 236,
+    "boot": 299,
     "assetsMs": 0,
-    "townFirst": 91.8,
-    "homeFirst": 10.9,
-    "boatFirst": 15.1,
-    "encyclopediaFirst": 46.8,
+    "townFirst": 105.4,
+    "homeFirst": 14.2,
+    "boatFirst": 22.1,
+    "encyclopediaFirst": 59.9,
     "town": {
-     "fps": 60.3,
-     "renderAvgMs": 0.275,
-     "renderP95Ms": 0.4
+     "fps": 60,
+     "renderAvgMs": 0.394,
+     "renderP95Ms": 0.7
     },
     "boat": {
-     "fps": 60,
-     "renderAvgMs": 0.328,
-     "renderP95Ms": 0.5
+     "fps": 60.3,
+     "renderAvgMs": 0.503,
+     "renderP95Ms": 0.8
     },
-    "cacheMB": 14.2,
-    "cacheEntries": 166,
+    "cacheMB": 15.1,
+    "cacheEntries": 175,
     "atlasHeldMB": 0,
     "atlasAllPagesMB": 0,
-    "jsHeapMB": 8.4,
-    "bytesKB": 2699,
+    "jsHeapMB": 7.5,
+    "bytesKB": 2706,
     "requests": 55,
     "remoteRequests": 0
    },
    {
-    "boot": 169,
+    "boot": 250,
     "assetsMs": 0,
-    "townFirst": 96.3,
-    "homeFirst": 12.6,
-    "boatFirst": 16.6,
-    "encyclopediaFirst": 52,
+    "townFirst": 106.9,
+    "homeFirst": 18,
+    "boatFirst": 21.5,
+    "encyclopediaFirst": 59.2,
     "town": {
-     "fps": 60,
-     "renderAvgMs": 0.291,
+     "fps": 60.3,
+     "renderAvgMs": 0.312,
      "renderP95Ms": 0.5
     },
     "boat": {
      "fps": 60,
-     "renderAvgMs": 0.391,
+     "renderAvgMs": 0.432,
      "renderP95Ms": 0.6
     },
     "cacheMB": 14.2,
@@ -291,33 +291,33 @@
     "atlasHeldMB": 0,
     "atlasAllPagesMB": 0,
     "jsHeapMB": 8.1,
-    "bytesKB": 2699,
+    "bytesKB": 2706,
     "requests": 55,
     "remoteRequests": 0
    },
    {
-    "boot": 235,
+    "boot": 279,
     "assetsMs": 0,
-    "townFirst": 92.4,
-    "homeFirst": 11.8,
-    "boatFirst": 17.2,
-    "encyclopediaFirst": 56.3,
+    "townFirst": 93.3,
+    "homeFirst": 16.3,
+    "boatFirst": 20.8,
+    "encyclopediaFirst": 51.3,
     "town": {
      "fps": 60,
-     "renderAvgMs": 0.314,
-     "renderP95Ms": 0.7
-    },
-    "boat": {
-     "fps": 60.3,
-     "renderAvgMs": 0.391,
+     "renderAvgMs": 0.343,
      "renderP95Ms": 0.5
     },
+    "boat": {
+     "fps": 60,
+     "renderAvgMs": 0.458,
+     "renderP95Ms": 0.7
+    },
     "cacheMB": 14.2,
-    "cacheEntries": 171,
+    "cacheEntries": 168,
     "atlasHeldMB": 0,
     "atlasAllPagesMB": 0,
-    "jsHeapMB": 7.3,
-    "bytesKB": 2699,
+    "jsHeapMB": 7.6,
+    "bytesKB": 2706,
     "requests": 55,
     "remoteRequests": 0
    }

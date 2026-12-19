@@ -23,7 +23,7 @@ const preview=`
     S.tutorial.v5={skipped:true};
     const s=W.st();
     s.snowflakes=2000;s.snowflakesEarned=2000;s.gifts.caught=100;s.gifts.delivered=75;s.gifts.held=25;
-    s.tourney.points=1340;s.tree.points=75;
+    s.tourney.points=1340;s.tree.points=75;WinterFest.Pace.off=true;
     for(const id of ['wf27_red_winter_coat','wf27_santa_hat','wf27_candy_cane_rod'])W.Cosmetics.grant(id,'shop');
     S.player.hat='wf27_santa_hat';S.player.outfit='wf27_red_winter_coat';S.cosmetics.wf27Rod=true;
     for(const f of W.CFG.eventFish)s.collection[f.id]={caught:1,maxCm:f.length_cm[0]+2,maxKg:f.weight_kg[0],first:W.now(),firstDay:S.day};

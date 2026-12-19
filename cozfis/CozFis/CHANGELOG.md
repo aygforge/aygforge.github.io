@@ -1,3 +1,10 @@
+# v0.5.8 (VC20) — Yılbaşı etkinliği denge ayarı · 19.12.2026
+
+- Etkinlik ilerlemesi artık gerçek güne (Türkiye saati 00.00) bağlı; oyunda uyuyarak gün geçirmek ilerlemeyi hızlandırmaz. Günlük sınırlar: ağaç süsü 7 (balık + hediye teslimi + görev toplamı), turnuva puanı 300, yakalanan kayıp hediye 6. Düzenli oynayan oyuncu ağacı ~15., turnuvayı ve hediyeleri ~17. günde bitirir (etkinlik 23 gün).
+- Ara veren ya da geç başlayan oyuncu bir günde en fazla 2 günlük sınır kadar kazanıp yetişebilir. Eski sürümde takvimin önüne geçmiş oyuncular günlük sınırın yarısıyla devam eder (ilerlemeleri silinmez).
+- Kar tanesi: balıktan günlük tavan 60 → 30, günlük görev ödülleri yarıya indi; tüm mağaza ~17–18. günde alınabilir. Görev başına ağaç süsü 2 → 1. Turnuva puanı ve süs görevlerinin hedefleri günlük sınıra uyduruldu (puan 100/180/250, süs 4).
+- Ağaç, turnuva ve hediye panellerinde "Bugün x/y" satırı; sınır dolunca günde bir kez bilgi mesajı ve av kartında "bugünlük sınır doldu" notu. 6 dilde metinler. Yeni test: tests/wf27-pace.js.
+
 # v0.5.7 (VC19) — Mağaza düğmesi ve üst çubukta reklamla enerji · 19.12.2026
 
 - Üst çubuğun sağına (fotoğraf düğmesinin yanına) kalıcı "Mağaza" düğmesi eklendi; "Bonuslar ve Mağaza" panelini açar. Panelde satın alınabilir ürünler (Reklamsız paket, Yılbaşı Paketi) artık en üstte, ücretsiz ödüllü bonuslar altta. Menüdeki bağlantı da duruyor.

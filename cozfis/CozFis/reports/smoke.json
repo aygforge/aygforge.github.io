@@ -24,7 +24,7 @@
    "pt-BR:Inventário Peixes ",
    "tr:Envanter Balıklar "
   ],
-  "atlasHits": 178,
+  "atlasHits": 177,
   "fallbacks": 0,
   "photoDataUrl": true,
   "remoteRequests": [],
@@ -43,12 +43,14 @@
   "pages": 9,
   "qa": "139/139",
   "bad": [],
-  "hits": 161,
+  "hits": 160,
   "errors": []
  },
  "offlineAfterLoad": {
   "scene": "BoatFishing",
   "assets": true,
-  "errors": []
+  "errors": [
+   "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  ]
  }
 }

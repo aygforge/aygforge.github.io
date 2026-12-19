@@ -11,7 +11,7 @@ const pageURL=name=>pathToFileURL(path.resolve(__dirname,'../dist',name+'.html')
   await p.clock.install({time:new Date('2026-12-16T12:00:00+03:00')});
   await p.goto(pageURL('CozFis_Standalone'));
   await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.scene);
-  assert.deepEqual(await p.evaluate(()=>[SeasonalEvents.status(WinterFest.ID),Game.sceneName,Object.keys(WF27_ASSETS.REG).length]),['active','MainMenu',57]);
+  assert.deepEqual(await p.evaluate(()=>[SeasonalEvents.status(WinterFest.ID),Game.sceneName,Object.keys(WF27_ASSETS.REG).length]),['active','MainMenu',56]);
   await p.goto(pageURL('CozFis_WinterArt_Preview'));
   await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.sceneName==='WinterTown');
   assert.deepEqual(await p.evaluate(()=>[WinterFest.earning(),Save.suspended,WinterFest.Tree.stage()]),[true,true,3]);

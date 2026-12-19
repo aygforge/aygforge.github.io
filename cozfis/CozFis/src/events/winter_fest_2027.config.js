@@ -62,7 +62,19 @@ window.WINTER_FEST_2027_CONFIG = {
     { id: 'winter_dragon_fish', rarity: 'legendary', power: 2, base_price: 260, length_cm: [60, 110], weight_kg: [4, 12], fight: 'diver', band: 'far', points: 200, ornaments: 8, snowflakes: 8, asset: 'fish:winter_dragon_fish' }
   ],
   /* ekonomi korumaları: oyun içi gün uyuyarak hızlandırılabildiği için gerçek (TR) gün başına tavanlar */
-  economy: { fishingSnowflakesDailyCap: 60 },
+  economy: { fishingSnowflakesDailyCap: 30 },
+  /* ---------- Günlük tempo (v0.5.8 denge) ----------
+     Oyun içi gün uyuyarak hızlandırılabildiği için ilerleme GERÇEK güne (TR 00.00) bağlanır.
+     Her kaynak için günlük sınır = perDay. Geride kalan oyuncu (geç başlayan / gün kaçıran) bir günde en fazla carryDays × perDay
+     kazanarak yetişebilir; ama hiçbir zaman "etkinlik günü × perDay" toplamını aşamaz.
+     Hedef: düzenli oynayan oyuncu ağacı ~15., turnuvayı ve hediyeleri ~17. günde bitirir (etkinlik 23 gün). */
+  pacing: {
+    carryDays: 2,
+    aheadRate: 0.5,             // takvimin önüne geçmiş oyuncu (ör. eski sürümde hızlı ilerlemiş) yine günlük sınırın yarısı kadar kazanır
+    tree: { perDay: 7 },        // ağaç süs puanı (balık + hediye teslimi + görev, hepsi birlikte) → 100 / 7 ≈ 15 gün
+    tourney: { perDay: 300 },   // turnuva puanı → 5000 / 300 ≈ 17 gün
+    gifts: { perDay: 6 }        // yakalanan kayıp hediye → 100 / 6 ≈ 17 gün
+  },
   /* puan çarpanı: boy (0..1) ile en fazla +%50; güç 2 balık +%10 (zorluk) */
   scoring: { sizeBonusMax: 0.5, powerBonus: { 1: 0, 2: 0.1 } },
 
@@ -86,7 +98,7 @@ window.WINTER_FEST_2027_CONFIG = {
     id: 'winter_christmas_tree', goal: 100,
     stages: [{ at: 0, asset: 'wf27_tree_s0' }, { at: 25, asset: 'wf27_tree_s1' }, { at: 50, asset: 'wf27_tree_s2' }, { at: 75, asset: 'wf27_tree_s3' }, { at: 100, asset: 'wf27_tree_s4' }],
     /* süs puanı kaynakları: balık (eventFish[].ornaments), teslim edilen hediye, tamamlanan günlük görev */
-    sources: { fish: true, giftDelivered: 1, questCompleted: 2 },
+    sources: { fish: true, giftDelivered: 1, questCompleted: 1 },
     finalReward: 'winter_2027_tree_memento'
   },
 
@@ -124,36 +136,36 @@ window.WINTER_FEST_2027_CONFIG = {
     /* tür: catch_any · catch_rarity · catch_species · visit_spots · catch_at_spot · earn_points · earn_snowflakes_fishing ·
             catch_gifts · deliver_gifts · earn_ornaments · catch_weight · catch_big · claim_milestone */
     pool: [
-      { id: 'q01', type: 'catch_any', n: 6, reward: 12 },
-      { id: 'q02', type: 'catch_any', n: 10, reward: 18 },
-      { id: 'q03', type: 'catch_any', n: 15, reward: 25 },
-      { id: 'q04', type: 'catch_rarity', rarity: 'rare', n: 2, reward: 15 },
-      { id: 'q05', type: 'catch_rarity', rarity: 'rare', n: 4, reward: 22 },
-      { id: 'q06', type: 'catch_rarity', rarity: 'epic', n: 1, reward: 20 },
-      { id: 'q07', type: 'catch_rarity', rarity: 'common', n: 6, reward: 12 },
-      { id: 'q08', type: 'catch_species', fish: 'winter_snowflake_fish', n: 3, reward: 12 },
-      { id: 'q09', type: 'catch_species', fish: 'winter_candy_cane_fish', n: 3, reward: 12 },
-      { id: 'q10', type: 'catch_species', fish: 'winter_ice_crystal_fish', n: 2, reward: 16 },
-      { id: 'q11', type: 'catch_species', fish: 'winter_lantern_fish', n: 2, reward: 16 },
-      { id: 'q12', type: 'catch_species', fish: 'winter_aurora_fish', n: 1, reward: 22 },
-      { id: 'q13', type: 'visit_spots', n: 2, reward: 10 },
-      { id: 'q14', type: 'visit_spots', n: 3, reward: 15 },
-      { id: 'q15', type: 'catch_at_spot', spot: 'wf27_frozen_pier', n: 5, reward: 12 },
-      { id: 'q16', type: 'catch_at_spot', spot: 'wf27_lantern_shore', n: 4, reward: 15 },
-      { id: 'q17', type: 'catch_at_spot', spot: 'wf27_north_star_waters', n: 3, reward: 18 },
-      { id: 'q18', type: 'earn_points', n: 250, reward: 14 },
-      { id: 'q19', type: 'earn_points', n: 500, reward: 20 },
-      { id: 'q20', type: 'earn_points', n: 800, reward: 28 },
-      { id: 'q21', type: 'earn_snowflakes_fishing', n: 10, reward: 12 },
-      { id: 'q22', type: 'earn_snowflakes_fishing', n: 20, reward: 20 },
-      { id: 'q23', type: 'catch_gifts', n: 2, reward: 12 },
-      { id: 'q24', type: 'catch_gifts', n: 4, reward: 18 },
-      { id: 'q25', type: 'deliver_gifts', n: 3, reward: 14 },
-      { id: 'q26', type: 'deliver_gifts', n: 6, reward: 20 },
-      { id: 'q27', type: 'earn_ornaments', n: 6, reward: 14 },
-      { id: 'q28', type: 'catch_weight', kg: 1, n: 2, reward: 16 },
-      { id: 'q29', type: 'catch_big', n: 1, reward: 18 },
-      { id: 'q30', type: 'claim_milestone', n: 1, reward: 15 }
+      { id: 'q01', type: 'catch_any', n: 6, reward: 6 },
+      { id: 'q02', type: 'catch_any', n: 10, reward: 9 },
+      { id: 'q03', type: 'catch_any', n: 15, reward: 12 },
+      { id: 'q04', type: 'catch_rarity', rarity: 'rare', n: 2, reward: 8 },
+      { id: 'q05', type: 'catch_rarity', rarity: 'rare', n: 4, reward: 11 },
+      { id: 'q06', type: 'catch_rarity', rarity: 'epic', n: 1, reward: 10 },
+      { id: 'q07', type: 'catch_rarity', rarity: 'common', n: 6, reward: 6 },
+      { id: 'q08', type: 'catch_species', fish: 'winter_snowflake_fish', n: 3, reward: 6 },
+      { id: 'q09', type: 'catch_species', fish: 'winter_candy_cane_fish', n: 3, reward: 6 },
+      { id: 'q10', type: 'catch_species', fish: 'winter_ice_crystal_fish', n: 2, reward: 8 },
+      { id: 'q11', type: 'catch_species', fish: 'winter_lantern_fish', n: 2, reward: 8 },
+      { id: 'q12', type: 'catch_species', fish: 'winter_aurora_fish', n: 1, reward: 11 },
+      { id: 'q13', type: 'visit_spots', n: 2, reward: 5 },
+      { id: 'q14', type: 'visit_spots', n: 3, reward: 8 },
+      { id: 'q15', type: 'catch_at_spot', spot: 'wf27_frozen_pier', n: 5, reward: 6 },
+      { id: 'q16', type: 'catch_at_spot', spot: 'wf27_lantern_shore', n: 4, reward: 8 },
+      { id: 'q17', type: 'catch_at_spot', spot: 'wf27_north_star_waters', n: 3, reward: 9 },
+      { id: 'q18', type: 'earn_points', n: 100, reward: 7 },
+      { id: 'q19', type: 'earn_points', n: 180, reward: 10 },
+      { id: 'q20', type: 'earn_points', n: 250, reward: 14 },
+      { id: 'q21', type: 'earn_snowflakes_fishing', n: 10, reward: 6 },
+      { id: 'q22', type: 'earn_snowflakes_fishing', n: 20, reward: 10 },
+      { id: 'q23', type: 'catch_gifts', n: 2, reward: 6 },
+      { id: 'q24', type: 'catch_gifts', n: 4, reward: 9 },
+      { id: 'q25', type: 'deliver_gifts', n: 3, reward: 7 },
+      { id: 'q26', type: 'deliver_gifts', n: 6, reward: 10 },
+      { id: 'q27', type: 'earn_ornaments', n: 4, reward: 7 },
+      { id: 'q28', type: 'catch_weight', kg: 1, n: 2, reward: 8 },
+      { id: 'q29', type: 'catch_big', n: 1, reward: 9 },
+      { id: 'q30', type: 'claim_milestone', n: 1, reward: 8 }
     ]
   },
 
