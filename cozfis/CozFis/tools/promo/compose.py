@@ -5,9 +5,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SRC, OUT, LANG = sys.argv[1], sys.argv[2], sys.argv[3]
 HERE=os.path.dirname(os.path.abspath(__file__))
 CAPS=json.load(open(os.path.join(HERE,'captions.json'),encoding='utf8'))[LANG]
-TL=json.load(open(os.path.join(SRC,'timeline.json')))['frames']
+TL=json.load(open(os.environ['CUT']))['frames'] if os.environ.get('CUT') else json.load(open(os.path.join(SRC,'timeline.json')))['frames']
 W,H=1920,1080; GW,GH=1664,936; GX,GY=(W-GW)//2,14
-EVENT={'event','ship','wtown','wbay','tree'}
+EVENT={'event','ship','wtown','wbay','tree','end_event'}
+ENDCARD={'end','end_event'}
 F1=ImageFont.truetype(os.path.join(HERE,'fonts/fredoka_700.ttf'),50); F2=ImageFont.truetype(os.path.join(HERE,'fonts/fredoka_600.ttf'),30)
 os.makedirs(OUT,exist_ok=True)
 def bg(event):
@@ -47,7 +48,16 @@ def work(idx):
             yy=(y+idx*(1.2+s*.5))%H; xx=(x+8*math.sin(idx/25+x))%W
             if GX-6<xx<GX+GW+6 and yy<GY+GH+6: continue
             d.rectangle([xx,yy,xx+s*2,yy+s*2],fill=(235,242,255))
-    g=Image.open(os.path.join(SRC,'%05d.jpg'%idx)).convert('RGB').resize((GW,GH),Image.LANCZOS)
+    src=Image.open(os.path.join(SRC,'%05d.jpg'%f.get('src',idx))).convert('RGB')
+    if key in ENDCARD:  # ana menünün alttaki teknik yazısını gizle
+        import numpy as np
+        a=np.asarray(src).astype(float); y0,y1,x0,x1=950,1045,360,1560
+        k=np.linspace(0,1,y1-y0)[:,None,None]
+        ker=np.ones(31)/31; sm=lambda r: np.stack([np.convolve(np.pad(r[:,c],15,mode='edge'),ker,'valid') for c in range(3)],1)
+        top=sm(a[y0-6:y0,x0:x1].mean(0)); bot=sm(a[y1:y1+6,x0:x1].mean(0))
+        a[y0:y1,x0:x1]=top[None]*(1-k)+bot[None]*k
+        src=Image.fromarray(a.astype('uint8'))
+    g=src.resize((GW,GH),Image.LANCZOS)
     sh=Image.new('RGBA',(GW+24,GH+24),(0,0,0,0)); ImageDraw.Draw(sh).rounded_rectangle([12,12,GW+12,GH+12],radius=10,fill=(0,0,0,150)); sh=sh.filter(ImageFilter.GaussianBlur(8))
     im.paste(sh,(GX-12,GY-6),sh)
     frame=Image.new('RGB',(GW+8,GH+8),(242,193,78) if ev else (110,80,50)); im.paste(frame,(GX-4,GY-4)); im.paste(g,(GX,GY))
