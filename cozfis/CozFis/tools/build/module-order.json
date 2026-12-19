@@ -42,6 +42,7 @@
  "src/events/winter_fest_2027.js",
  "src/events/winter_fest_2027.scenes.js",
  "src/events/winter_fest_2027.ui.js",
+ "src/events/winter_fest_2027.intro.js",
  "src/platform/android.js",
  "src/core/start.js"
 ]

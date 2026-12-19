@@ -26,18 +26,18 @@ import com.google.android.ump.UserMessagingPlatform;
 
 import java.util.UUID;
 
-/** Opt-in rewarded ads and sparse natural-break interstitials; never a dependency for gameplay. */
+/** Opt-in rewarded ads (energy, daily gift chest, day-end ×2) and end-of-day interstitials; never a dependency for gameplay.
+ *  v0.5.3: interstitial pacing is decided by the game (first after day 3, then every 2nd completed day) — no session,
+ *  minute or daily caps here. A "remove ads" purchase (CozFisBillingPlugin prefs) disables interstitials entirely. */
 @CapacitorPlugin(name = "CozFisAds")
 public class CozFisAdsPlugin extends Plugin {
-    private static final long MIN_SESSION_MS = 10 * 60_000L;
-    private static final long INTERVAL_MS = 8 * 60_000L;
-    private static final long FULLSCREEN_GAP_MS = 90_000L;
     private static final long AD_LIFETIME_MS = 55 * 60_000L;
     private static final long RETRY_MS = 30_000L;
     private static final long DAY_MS = 86_400_000L;
-    private static final int MAX_REWARD = 2, MAX_INTERSTITIAL = 3;
-    private final long sessionStart = SystemClock.elapsedRealtime();
-    private SharedPreferences prefs;
+    /** Rewarded kinds and their per-real-day (TR) caps; dayend is limited by the game (once per game day). */
+    private static final String[] KINDS = {"energy", "chest", "dayend"};
+    private static final int[] KIND_MAX = {2, 1, 1000};
+    private SharedPreferences prefs, billing;
     private ConsentInformation consent;
     private boolean consentStarted, consentSettled, initializing, initialized, showing, privacyShowing;
     private boolean rLoading, iLoading;
@@ -49,6 +49,7 @@ public class CozFisAdsPlugin extends Plugin {
 
     @Override public void load() {
         prefs = getContext().getSharedPreferences("cozfis_ads_v1", 0);
+        billing = getContext().getSharedPreferences(CozFisBillingPlugin.PREFS, 0);
         consent = UserMessagingPlatform.getConsentInformation(getContext());
     }
 
@@ -94,7 +95,7 @@ public class CozFisAdsPlugin extends Plugin {
         long t = SystemClock.elapsedRealtime();
         if (reward != null && t - rewardLoaded >= AD_LIFETIME_MS) reward = null;
         if (inter != null && t - interLoaded >= AD_LIFETIME_MS) inter = null;
-        if (reward == null && !rLoading && t >= retryReward && rewardCount() < MAX_REWARD) {
+        if (reward == null && !rLoading && t >= retryReward) {
             rLoading = true;
             final int epoch = consentEpoch;
             RewardedAd.load(getContext(), BuildConfig.COZFIS_REWARDED_ID, new AdRequest.Builder().build(),
@@ -108,7 +109,7 @@ public class CozFisAdsPlugin extends Plugin {
                     }
                 });
         }
-        if (inter == null && !iLoading && t >= retryInter && interCount() < MAX_INTERSTITIAL) {
+        if (inter == null && !iLoading && t >= retryInter && !adsRemoved()) {
             iLoading = true;
             final int epoch = consentEpoch;
             InterstitialAd.load(getContext(), BuildConfig.COZFIS_INTERSTITIAL_ID, new AdRequest.Builder().build(),
@@ -135,11 +136,15 @@ public class CozFisAdsPlugin extends Plugin {
     private void resetDayIfNeeded() {
         long day = (guardedWall() + 180L * 60_000L) / DAY_MS;
         if (day > prefs.getLong("day", -1)) {
-            prefs.edit().putLong("day", day).putInt("rewards", 0).putInt("interstitials", 0).apply();
+            SharedPreferences.Editor e = prefs.edit().putLong("day", day).putInt("rewards", 0).putInt("interstitials", 0);
+            for (String k : KINDS) e.putInt("rewards." + k, 0);
+            e.apply();
         }
     }
-    private int rewardCount() { resetDayIfNeeded(); return prefs.getInt("rewards", 0); }
-    private int interCount() { resetDayIfNeeded(); return prefs.getInt("interstitials", 0); }
+    private int kindIndex(String kind) { for (int i = 0; i < KINDS.length; i++) if (KINDS[i].equals(kind)) return i; return -1; }
+    private int kindCount(String kind) { resetDayIfNeeded(); return prefs.getInt("rewards." + kind, 0); }
+    private int kindLeft(String kind) { int i = kindIndex(kind); return i < 0 ? 0 : Math.max(0, KIND_MAX[i] - kindCount(kind)); }
+    private boolean adsRemoved() { return billing.getBoolean("owned." + CozFisBillingPlugin.REMOVE_ADS, false); }
     private String validSaveId(PluginCall call) {
         String id = call.getString("saveId", "");
         return id != null && id.matches("[a-zA-Z0-9_-]{1,100}") ? id : "";
@@ -148,12 +153,7 @@ public class CozFisAdsPlugin extends Plugin {
     private boolean freeForFullscreen() {
         return canRequest() && initialized && focused() && !showing && !privacyShowing;
     }
-    private boolean interAllowed() {
-        long t = SystemClock.elapsedRealtime();
-        return t - sessionStart >= MIN_SESSION_MS && t - lastFullscreen >= FULLSCREEN_GAP_MS
-            && guardedWall() - prefs.getLong("lastInter", 0) >= INTERVAL_MS
-            && interCount() < MAX_INTERSTITIAL;
-    }
+    private boolean interAllowed() { return !adsRemoved(); }
     private boolean privacyRequired() {
         return enabled() && consent.getPrivacyOptionsRequirementStatus()
             == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
@@ -169,10 +169,16 @@ public class CozFisAdsPlugin extends Plugin {
             JSObject r = new JSObject();
             r.put("enabled", enabled()); r.put("test", BuildConfig.DEBUG);
             r.put("privacyRequired", privacyRequired()); r.put("busy", showing || privacyShowing);
-            r.put("rewardReady", freeForFullscreen() && reward != null && rewardCount() < MAX_REWARD && pending.isEmpty());
+            r.put("rewardReady", freeForFullscreen() && reward != null && pending.isEmpty());
             r.put("interReady", freeForFullscreen() && inter != null && interAllowed());
-            r.put("rewardRemaining", Math.max(0, MAX_REWARD - rewardCount()));
+            r.put("adsRemoved", adsRemoved());
+            JSObject left = new JSObject();
+            for (String k : KINDS) left.put(k, kindLeft(k));
+            r.put("remaining", left);
+            r.put("rewardRemaining", kindLeft("energy"));   // v0.5.2 compatibility
             r.put("receipt", pending);
+            r.put("receiptKind", pending.isEmpty() ? "" : prefs.getString("receiptKind." + id, "energy"));
+            r.put("receiptCtx", pending.isEmpty() ? "" : prefs.getString("receiptCtx." + id, ""));
             call.resolve(r);
         });
     }
@@ -180,8 +186,12 @@ public class CozFisAdsPlugin extends Plugin {
     @PluginMethod public void showRewarded(PluginCall call) {
         ui(() -> {
             String id = validSaveId(call);
+            String kind = call.getString("kind", "energy");
+            String ctx = call.getString("ctx", "");
+            if (ctx == null || !ctx.matches("[a-zA-Z0-9:_.-]{0,80}")) ctx = "";
+            final String fKind = kind, fCtx = ctx;
             preload();
-            if (id.isEmpty() || !receipt(id).isEmpty() || !freeForFullscreen() || reward == null || rewardCount() >= MAX_REWARD) {
+            if (id.isEmpty() || kindIndex(kind) < 0 || kindLeft(kind) < 1 || !receipt(id).isEmpty() || !freeForFullscreen() || reward == null) {
                 call.resolve(result("earned", false)); return;
             }
             RewardedAd ad = reward; reward = null; showing = true;
@@ -202,9 +212,10 @@ public class CozFisAdsPlugin extends Plugin {
                     if (earned[0]) return;
                     // Persist a unique receipt before returning the result to JS; recover it after a restart.
                     String token = UUID.randomUUID().toString();
-                    int count = rewardCount();
+                    int count = kindCount(fKind);
                     boolean stored = prefs.edit().putString("receipt." + id, token)
-                        .putInt("rewards", count + 1).commit();
+                        .putString("receiptKind." + id, fKind).putString("receiptCtx." + id, fCtx)
+                        .putInt("rewards." + fKind, count + 1).commit();
                     if (stored) { earned[0] = true; receiptId[0] = token; }
                 });
             } catch (Exception e) { finish.run(); }
@@ -215,7 +226,7 @@ public class CozFisAdsPlugin extends Plugin {
         ui(() -> {
             String id = validSaveId(call), token = call.getString("receipt", "");
             boolean match = !id.isEmpty() && token != null && !token.isEmpty() && token.equals(receipt(id));
-            if (match) prefs.edit().remove("receipt." + id).commit();
+            if (match) prefs.edit().remove("receipt." + id).remove("receiptKind." + id).remove("receiptCtx." + id).commit();
             call.resolve(result("ok", match));
         });
     }
@@ -236,8 +247,7 @@ public class CozFisAdsPlugin extends Plugin {
             ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                 @Override public void onAdShowedFullScreenContent() {
                     if (shown[0]) return; shown[0] = true;
-                    int n = interCount();
-                    prefs.edit().putInt("interstitials", n + 1).putLong("lastInter", guardedWall()).apply();
+                    prefs.edit().putLong("lastInter", guardedWall()).apply();
                 }
                 @Override public void onAdDismissedFullScreenContent() { finish.run(); }
                 @Override public void onAdFailedToShowFullScreenContent(@NonNull AdError error) { finish.run(); }

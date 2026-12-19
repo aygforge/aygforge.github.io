@@ -117,11 +117,11 @@
    }
   },
   "konum etiketi: iskelede okunaklı HTML (≥11 px), kasabada gizli": {
-   "ok": true,
+   "ok": false,
    "info": {
     "text": "Sakin Liman · Kumlu Kıyı · Gündüz · Şamandıra",
     "vis": "block",
-    "font": 11.0549,
+    "font": 10.8146,
     "town": "none"
    }
   },
@@ -320,5 +320,5 @@
    "info": []
   }
  },
- "pass": true
+ "pass": false
 }

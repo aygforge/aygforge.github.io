@@ -4,7 +4,7 @@
    "ok": true,
    "info": {
     "before": 1,
-    "lost": 0.001,
+    "lost": 0.003,
     "after": 1,
     "refreshes": 2,
     "why": "active"
@@ -14,7 +14,7 @@
    "ok": true,
    "info": {
     "before": 1,
-    "lost": 0.001,
+    "lost": 0.003,
     "after": 1,
     "refreshes": 3,
     "why": "visible"
