@@ -40,11 +40,13 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CozFisAdsPlugin.class);
         registerPlugin(CozFisBillingPlugin.class);   // Google Play Billing: reklamsız paket + Yılbaşı Paketi
         registerPlugin(CozFisHapticsPlugin.class);   // oyun/medya türünde titreşim (bkz. CozFisHapticsPlugin)
-        // Android 15 (SDK 35+) uçtan uca ekran: tüm sürümlerde aynı davranış için androidx EdgeToEdge.
-        // Ekran kesiği yerleşimini de bu ayarlar (eski SHORT_EDGES elle ayarı kaldırıldı);
-        // güvenli alan boşlukları SystemBars eklentisiyle CSS'e iletilir (capacitor.config.json: insetsHandling=css).
-        EdgeToEdge.enable(this);
+        // Capacitor (BridgeActivity.onCreate) önce başlıksız AppTheme.NoActionBar temasını kurar, sonra içeriği yükler.
         super.onCreate(savedInstanceState);
+        // Android 15 (SDK 35+) uçtan uca ekran: tüm sürümlerde aynı davranış için androidx EdgeToEdge.
+        // v0.5.6: super.onCreate'ten SONRA çağrılır. Önce çağrılınca pencere açılış (splash) temasıyla kuruluyor,
+        // ekranın üstünde "CozFis" yazan başlık çubuğu kalıyordu.
+        // Ekran kesiği yerleşimini de bu ayarlar; güvenli alanlar SystemBars eklentisiyle CSS'e iletilir.
+        EdgeToEdge.enable(this);
         hideSystemBars();
         configureWebView();
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);

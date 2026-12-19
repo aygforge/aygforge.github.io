@@ -1,3 +1,7 @@
+# v0.5.6 (VC18) — Üstteki başlık çubuğu düzeltmesi · 19.12.2026
+
+- v0.5.4'ten beri ekranın üstünde "CozFis" yazan koyu bir başlık çubuğu görünüyordu. Nedeni: `EdgeToEdge.enable()` Capacitor'un başlıksız temayı kurmasından önce çağrılıyordu, pencere açılış temasıyla oluşuyordu. Artık `super.onCreate` sonrasında çağrılıyor; açılış temasına da başlıksız ayarlar eklendi. Oyun kodu değişmedi.
+
 # v0.5.5 (VC17) — Kullanıcının VC13 FINAL HTML'i temel alındı · 19.12.2026
 
 - Web katmanı, kullanıcının verdiği `CozFis_v0.5.1_VC13_WinterFestival_FINAL_Standalone.html` dosyasından birebir geri çıkarıldı (yeniden derlenen tek dosya bayt düzeyinde aynı). Bu sürümle gelenler korunur: Yılbaşı Parti Gemisi ile etkinliğe ulaşım (`party_ship.js`, iskele x 2559), kayıt içe/dışa aktarma yok (kayıt yalnız cihazda).
