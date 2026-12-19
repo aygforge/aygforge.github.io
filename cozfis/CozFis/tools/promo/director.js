@@ -13,7 +13,7 @@ const CAPS=require('./captions.json')[LANG]; const CAP=Object.fromEntries(Object
   await p.clock.install({time:new Date('2026-12-20T13:00:00+03:00')});
   await p.goto(`http://localhost:${port}/index.html`); await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.scene);
   await p.clock.runFor(500);
-  await p.addStyleTag({content:`
+  await p.addStyleTag({content:`.wf27pace{display:none!important}
     #promoCap{position:fixed;left:50%;top:15%;transform:translateX(-50%);z-index:9999;pointer-events:none;text-align:center;
       font-family:inherit;color:#fff6dd;background:rgba(24,14,34,.84);border:3px solid #f2c14e;border-radius:14px;padding:.38em .9em .42em;
       box-shadow:0 6px 0 rgba(0,0,0,.35);white-space:nowrap;opacity:0}
@@ -81,7 +81,7 @@ const CAPS=require('./captions.json')[LANG]; const CAP=Object.fromEntries(Object
   await run(7.5, CAP.wbay);
   await ev(()=>{window.__bot.on=false; if(UI.modal&&UI.A.catchClose) UI.A.catchClose.call(UI); UI.closeModal&&UI.closeModal(); Fishing.resultClosed&&Fishing.resultClosed();});
   // 4) Ağaç + mağaza
-  await ev(()=>{WinterFest.Currency&&WinterFest.Currency.add&&WinterFest.Currency.add(640,'promo'); UI.openPanel('WF27Tree');});
+  await ev(()=>{WinterFest.Currency&&WinterFest.Currency.add&&WinterFest.Currency.add(640,'promo'); WinterFest.Pace.off=true;WinterFest.st().tree.points=Math.max(WinterFest.st().tree.points,62);UI.openPanel('WF27Tree');});
   await run(2.2, CAP.tree);
   await ev(()=>UI.openPanel('WF27Shop'));
   await run(2.2, CAP.tree);
