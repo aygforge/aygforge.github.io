@@ -6,10 +6,10 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -20,7 +20,7 @@ import com.getcapacitor.BridgeActivity;
  * CozFis Android kabuğu (Faz 3).
  * Oyun mantığına dokunmaz; yalnızca:
  *  - yatay tam ekran (sistem çubukları gizli, kenardan kaydırınca geçici görünür),
- *  - ekran kesiği (çentik / kamera deliği) alanına yerleşim (güvenli alan değerleri SystemBars ile web'e iletilir),
+ *  - uçtan uca ekran (EdgeToEdge) ve ekran kesiği alanına yerleşim (güvenli alan değerleri SystemBars ile web'e iletilir),
  *  - WebView'de yakınlaştırma, sistem yazı boyutu ölçeklemesi ve uzun basış menüsünü kapatma,
  *  - ses odağı: başka bir uygulama / arama sesi aldığında oyuna 'cozfis:audiofocus' olayı.
  */
@@ -38,16 +38,13 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(CozFisAdsPlugin.class);
-        registerPlugin(CozFisBillingPlugin.class);   // Google Play Billing: reklamsız paket + Yılbaşı kozmetik paketi
+        registerPlugin(CozFisBillingPlugin.class);   // Google Play Billing: reklamsız paket + Yılbaşı Paketi
         registerPlugin(CozFisHapticsPlugin.class);   // oyun/medya türünde titreşim (bkz. CozFisHapticsPlugin)
+        // Android 15 (SDK 35+) uçtan uca ekran: tüm sürümlerde aynı davranış için androidx EdgeToEdge.
+        // Ekran kesiği yerleşimini de bu ayarlar (eski SHORT_EDGES elle ayarı kaldırıldı);
+        // güvenli alan boşlukları SystemBars eklentisiyle CSS'e iletilir (capacitor.config.json: insetsHandling=css).
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            WindowManager.LayoutParams lp = getWindow().getAttributes();
-            lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            getWindow().setAttributes(lp);
-        }
         hideSystemBars();
         configureWebView();
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);

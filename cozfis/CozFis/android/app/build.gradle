@@ -71,11 +71,13 @@ android {
             buildConfigField 'boolean', 'COZFIS_ADS_ENABLED', (adMode == 'live').toString()
             buildConfigField 'String', 'COZFIS_REWARDED_ID', '"' + liveReward + '"'
             buildConfigField 'String', 'COZFIS_INTERSTITIAL_ID', '"' + liveInterstitial + '"'
-            minifyEnabled false
-            shrinkResources false
+            // R8: kod küçültme/optimizasyon + kullanılmayan kaynakların temizlenmesi (Play önerisi).
+            // Eşleme dosyası AAB'ye otomatik eklenir; Play çökme raporlarını kendisi çözer.
+            minifyEnabled true
+            shrinkResources true
             debuggable false
             resValue "string", "app_name", "CozFis"
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (keystoreFile.exists()) signingConfig signingConfigs.release   // yoksa imzasız çıktı (yüklenemez)
         }
     }

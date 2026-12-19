@@ -1,3 +1,9 @@
+# v0.5.4 (VC16) — Play Console uyarıları · 19.12.2026
+
+- Uçtan uca ekran: MainActivity androidx `EdgeToEdge.enable()` çağırıyor (Android 15 / SDK 35+ ile aynı davranış tüm sürümlerde). Güvenli alanlar SystemBars eklentisiyle CSS'e iletilmeye devam ediyor.
+- Uygulamanın kendi kodundaki `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` kullanımı kaldırıldı. Play'in listelediği diğer iki kaynak (`gms.ads…zzm`, `play.core.hsdp`) Google Mobile Ads SDK 25.6.0 içinde; en güncel sürüm kullanılıyor, SDK güncellenince kalkacak.
+- R8 açıldı (kod küçültme + optimizasyon + kaynak temizliği). Capacitor köprüsü ve yerel eklentiler için koruma kuralları eklendi; eşleme dosyası AAB içinde. AAB 11,8 → 10,9 MB.
+
 # v0.5.3 (VC15) — Monetizasyon + Yılbaşı tanıtımı · 19.12.2026
 
 - Geçiş reklamı (cozfis_interstitial_day_end): ilk 2 oyun günü yok; 3. gün bitiminde ilk reklam, sonra her 2 günde bir (3, 5, 7…) "Yeni güne başla" düğmesinde. Günlük üst sınır ve dakika aralığı kaldırıldı; aynı oyun günü için iki kez çıkmaz, panel açıkken/balık tutarken çıkmaz, reklam yüklenemezse sabah engellenmez.
