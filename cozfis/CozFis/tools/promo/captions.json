@@ -1,0 +1,102 @@
+{
+ "tr": {
+  "event": [
+   "Yılbaşı etkinliği başladı!",
+   "Kasaba ışıklarla süslendi"
+  ],
+  "ship": [
+   "Yılbaşı Parti Gemisi'ne bin",
+   "Karlı kasaba seni bekliyor"
+  ],
+  "wtown": [
+   "Karla kaplı Yılbaşı Kasabası",
+   "Hediyeler, görevler ve sürprizler"
+  ],
+  "wbay": [
+   "Etkinlik balıklarını yakala",
+   "Kar tanesi ve süs topla"
+  ],
+  "tree": [
+   "Yılbaşı Ağacı'nı büyüt",
+   "Özel kış kozmetiklerini kazan"
+  ],
+  "pier": [
+   "Oltanı at, misinayı dengele",
+   "Her balığın kendi mücadelesi var"
+  ],
+  "sea": [
+   "Teknenle yeni koylara açıl",
+   "Haritada rotanı seç"
+  ],
+  "town": [
+   "Balığını sat, kasabayı gez",
+   "Dükkânlar, siparişler, yeni ekipman"
+  ],
+  "home": [
+   "Evini süsle",
+   "Kendi sakin köşeni yarat"
+  ],
+  "ency": [
+   "Ansiklopediyi tamamla",
+   "Her türü keşfet"
+  ],
+  "end": [
+   "Şimdi Google Play'de",
+   "Ücretsiz indir · Sakin bir balıkçılık hikâyesi"
+  ],
+  "boat": [
+   "Teknede balık tut",
+   "7 bölge, 70 balık türü"
+  ]
+ },
+ "en": {
+  "event": [
+   "Winter Fest has begun!",
+   "The harbour is full of lights"
+  ],
+  "ship": [
+   "Board the Party Ship",
+   "A snowy town awaits"
+  ],
+  "wtown": [
+   "Explore the snowy festival town",
+   "Gifts, quests and surprises"
+  ],
+  "wbay": [
+   "Catch special event fish",
+   "Collect snowflakes and ornaments"
+  ],
+  "tree": [
+   "Grow the Holiday Tree",
+   "Earn exclusive winter cosmetics"
+  ],
+  "pier": [
+   "Cast, balance the line, reel it in",
+   "Every fish fights its own way"
+  ],
+  "sea": [
+   "Sail to new bays",
+   "Choose your route on the map"
+  ],
+  "town": [
+   "Sell your catch, grow the town",
+   "Shops, orders and new gear"
+  ],
+  "home": [
+   "Decorate your home",
+   "Make your own cozy corner"
+  ],
+  "ency": [
+   "Complete the encyclopedia",
+   "Discover every species"
+  ],
+  "end": [
+   "Now on Google Play",
+   "Free to play · A cozy fishing story"
+  ],
+  "boat": [
+   "Fish from your boat",
+   "7 regions, 70 fish species"
+  ]
+ }
+}
