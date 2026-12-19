@@ -16,6 +16,9 @@
     "no-fill button disabled",
     "unavailable button cannot request ad",
     "persisted receipt recovered after interruption",
+    "pier: no energy ad while a line is cast",
+    "pier: energy ad allowed when the rod is idle",
+    "energy ad refused outside play scenes",
     "privacy entry exposed when required",
     "privacy choice bridge",
     "gift chest grants coins + bait once",
@@ -51,9 +54,9 @@
     "remove-ads keeps optional rewarded bonuses",
     "refund/revoke clears remove-ads; cosmetics stay",
     "Noel pack stays on sale when the event is over (not event-bound)",
-    "55 ads/iap/noel/event-info keys in all 6 languages",
+    "56 ads/iap/noel/event-info keys in all 6 languages",
     "every key used by the store/intro code exists"
   ],
-  "passed": 53,
+  "passed": 56,
   "method": "Node VM; native ad + billing bridges mocked"
 }

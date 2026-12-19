@@ -68,7 +68,7 @@
      "paused": false,
      "audio": "running"
     },
-    "twoFramesDt": 0.033
+    "twoFramesDt": 0.034
    }
   },
   "yaşam döngüsü: dönüşte sürer, ses devam eder, zaman sıçraması yok (2 kare ≤ 0,1 sn)": {

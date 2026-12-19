@@ -58,7 +58,11 @@ const CozFisMonetization = (() => {
   const interDue = d => d >= FIRST_INTER_DAY && (d - FIRST_INTER_DAY) % INTER_EVERY === 0;
   const dayIncome = rep => rep ? Math.max(0, Math.floor((rep.marketIncome || 0) + (rep.orderIncome || 0) + (rep.teaIncome || 0) + (rep.prizeIncome || 0) + (rep.guildIncome || 0))) : 0;
   const endRep = () => Game.sceneName === 'EndDay' && Game.scene ? Game.scene.rep : null;
-  const safeEnergy = () => !!(S && ['Town', 'Home'].includes(Game.sceneName) && !UI.modal && !Game.photo && !Fishing.ctx && S.energy <= CORE.daily_energy - REWARD);
+  // v0.5.7: enerji reklamı iskelede/teknede de (olta atılmamışken) izlenebilir; üst çubuktaki düğme enerji azalınca çıkar
+  const ENERGY_SCENES = ['Town', 'Home', 'PierFishing', 'BoatFishing', 'WinterTown', 'WinterBay'];
+  const safeEnergy = () => !!(S && ENERGY_SCENES.includes(Game.sceneName) && !UI.modal && !Game.photo && !(Fishing.ctx && Fishing.locked && Fishing.locked()) && S.energy <= CORE.daily_energy - REWARD);
+  const LOW_ENERGY = 25;
+  const lowEnergy = () => !!(S && (S.energy <= LOW_ENERGY || (typeof rodOf === 'function' && S.energy < rodOf().energy)));
   const canBrowse = () => !!(S && !(Fishing.ctx && Fishing.locked && Fishing.locked()));
 
   /* ---------- rewards ---------- */
@@ -78,7 +82,7 @@ const CozFisMonetization = (() => {
   function grant(kind, token, ctx) {
     const m = mon(); if (!m) return false;
     if (m.receipts.includes(token)) return true;
-    if (kind === 'energy' && (S.energy > CORE.daily_energy - REWARD || !['Town', 'Home'].includes(Game.sceneName))) return false;
+    if (kind === 'energy' && (S.energy > CORE.daily_energy - REWARD || !ENERGY_SCENES.includes(Game.sceneName))) return false;
     let msg = null, icon = 'coin';
     const r = Tx.run('ad_' + kind, () => {
       const mm = mon(); mm.receipts.push(token); if (mm.receipts.length > 100) mm.receipts.shift();
@@ -120,6 +124,7 @@ const CozFisMonetization = (() => {
     if (old === JSON.stringify([state, iap])) return;
     if (['Monetization', 'Settings', 'Menu'].includes(UI.panel)) UI.renderPanel(true);
     if (Game.sceneName === 'EndDay') dayEndBox();
+    if (typeof UI.hud === 'function' && UI.hudEl && UI.hudEl.style.display !== 'none') UI.hud();
   }
   async function refresh() {
     if (!P || querying || busy || !Game.scene || document.hidden) return;
@@ -257,6 +262,13 @@ const CozFisMonetization = (() => {
     };
     UI.P.Monetization = function () {
       let html = '';
+      // v0.5.7: satın alınabilir ürünler en üstte, ücretsiz (reklamlı) bonuslar altta
+      if (B) {
+        html += `<h4>${img('star', 1, 'ic')} ${esc(ti('title'))}</h4>`;
+        html += iapRow(PRODUCT.removeAds, ti('removeAdsTitle'), ti('removeAdsDesc'));
+        if (packOnSale()) html += iapRow(PRODUCT.noelPack, ti('packTitle'), ti('packDesc'), packExtra());
+        html += `<div class="btns left"><button class="btn sm" data-a="iapRestore" ${iapBusy ? 'disabled' : ''}>${esc(ti('restore'))}</button></div><p class="dim small">${esc(ti('note'))}</p>`;
+      }
       if (P && state.enabled) {
         // daily gift chest
         const cl = left('chest'), cReady = state.rewardReady && cl > 0 && !busy;
@@ -269,14 +281,23 @@ const CozFisMonetization = (() => {
         html += `<h4>${img('energy', 1, 'ic')} ${esc(t('energyTitle'))}</h4><p class="small">${esc(t('description'))}</p><p class="dim small">${esc(t('remaining', [el]))} · ${esc(info)}</p>`
           + `<div class="btns left"><button class="btn g" data-a="adsReward" ${eCan ? '' : 'disabled'}>${esc(t('watch'))}</button></div>`;
       }
-      if (B) {
-        html += `<h4>${img('star', 1, 'ic')} ${esc(ti('title'))}</h4>`;
-        html += iapRow(PRODUCT.removeAds, ti('removeAdsTitle'), ti('removeAdsDesc'));
-        if (packOnSale()) html += iapRow(PRODUCT.noelPack, ti('packTitle'), ti('packDesc'), packExtra());
-        html += `<div class="btns left"><button class="btn sm" data-a="iapRestore" ${iapBusy ? 'disabled' : ''}>${esc(ti('restore'))}</button></div><p class="dim small">${esc(ti('note'))}</p>`;
-      }
       return { title: t('title'), icon: 'star', cls: 'wide', html };
     };
+    /* v0.5.7: üst çubuk — enerji azalınca "+25 enerji (reklam)" düğmesi, sağ üstte kalıcı "Mağaza" düğmesi */
+    const energyBtnOn = () => !!(P && state.enabled && state.rewardReady && !busy && left('energy') > 0 && lowEnergy() && safeEnergy());
+    function decorateHud() {
+      const el = UI.hudEl; if (!S || !el || el.style.display === 'none' || !el.childElementCount) return;
+      if (energyBtnOn()) {
+        const bar = el.querySelector('.chip .ebar'), chip = bar && bar.closest('.chip');
+        const h = `<button class="chip adenergy" data-a="adsReward" title="${esc(t('watch'))}" aria-label="${esc(t('watch'))}"><span class="adplay">▶</span>${img('energy', 1, 'ic')}<b>+${REWARD}</b></button>`;
+        if (chip) chip.insertAdjacentHTML('afterend', h); else el.insertAdjacentHTML('beforeend', h);
+      }
+      if (B || P) {
+        const h = `<button class="chip shopbtn" data-a="openPanel" data-p="Monetization" title="${esc(t('title'))}">${img(NP() ? 'noel_pack' : 'star', 1, 'ic')}<b>${esc(t('shopBtn'))}</b></button>`;
+        const sp = el.querySelector('.sp'); if (sp) sp.insertAdjacentHTML('afterend', h); else el.insertAdjacentHTML('beforeend', h);
+      }
+    }
+    if (typeof UI.hud === 'function') { const oldHud = UI.hud.bind(UI); UI.hud = function () { oldHud(); try { decorateHud(); } catch (_) { } }; }
     UI.A.adsReward = () => watch('energy', '', safeEnergy());
     UI.A.adsChest = () => watch('chest', '', canBrowse());
     UI.A.adsDayEnd = () => { const rep = endRep(), m = mon(), inc = dayIncome(rep); if (!rep || !m || inc <= 0 || m.dayEndDoubled === (rep.prevDay | 0)) return; return watch('dayend', `dayend:${rep.prevDay | 0}:${inc}`, true); };

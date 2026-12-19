@@ -1,3 +1,9 @@
+# v0.5.7 (VC19) — Mağaza düğmesi ve üst çubukta reklamla enerji · 19.12.2026
+
+- Üst çubuğun sağına (fotoğraf düğmesinin yanına) kalıcı "Mağaza" düğmesi eklendi; "Bonuslar ve Mağaza" panelini açar. Panelde satın alınabilir ürünler (Reklamsız paket, Yılbaşı Paketi) artık en üstte, ücretsiz ödüllü bonuslar altta. Menüdeki bağlantı da duruyor.
+- Enerji azalınca (25 veya altı ya da bir atışa yetmeyecek kadar) enerji göstergesinin yanında yeşil "▶ +25" düğmesi çıkar; ödüllü reklamla 25 enerji verir. Bu bonus artık iskelede ve teknede de (olta atılmamışken) kullanılabilir; günlük 2 hak aynı.
+- Düğmeler yalnız Android sürümünde (reklam/ödeme eklentisi varken) görünür. 3 yeni birim testi (iskelede izin, olta atılıyken ret, oyun dışı sahnede ret).
+
 # v0.5.6 (VC18) — Üstteki başlık çubuğu düzeltmesi · 19.12.2026
 
 - v0.5.4'ten beri ekranın üstünde "CozFis" yazan koyu bir başlık çubuğu görünüyordu. Nedeni: `EdgeToEdge.enable()` Capacitor'un başlıksız temayı kurmasından önce çağrılıyordu, pencere açılış temasıyla oluşuyordu. Artık `super.onCreate` sonrasında çağrılıyor; açılış temasına da başlıksız ayarlar eklendi. Oyun kodu değişmedi.

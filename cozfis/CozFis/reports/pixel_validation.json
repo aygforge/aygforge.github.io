@@ -7,7 +7,7 @@
   "fr",
   "pt-BR"
  ],
- "ms": 40049,
+ "ms": 44061,
  "A_vs_B": {
   "cache": {
    "compared": 9071,
@@ -247,8 +247,8 @@
   "pt-BR|EndDay ERR Cannot read properties of undefined (reading 'endCash')"
  ],
  "driverMs": {
-  "A": 12971,
-  "B": 9207,
-  "C": 16656
+  "A": 15274,
+  "B": 9131,
+  "C": 18447
  }
 }

@@ -71,6 +71,15 @@ const tick=()=>new Promise(r=>setImmediate(r));
  check('no-fill button disabled',UI.P.Monetization().html.includes('disabled'));
  await UI.A.adsReward();check('unavailable button cannot request ad',data.rewardShows===2);
  data.receipt='recovery-3';data.receiptKind='energy';await M.refresh();check('persisted receipt recovered after interruption',S.energy===65&&data.acks===3);
+ { // v0.5.7: enerji reklamı iskelede de, ama olta atılmışken değil
+   const Px=createAdsContext(true);await Px.M.refresh();Px.game.sceneName='PierFishing';Px.S.energy=20;
+   Px.a.Fishing.ctx={};Px.a.Fishing.locked=()=>true;await Px.UI.A.adsReward();await tick();
+   check('pier: no energy ad while a line is cast',Px.S.energy===20&&!Px.data.rewardShows);
+   Px.a.Fishing.locked=()=>false;await Px.UI.A.adsReward();await tick();
+   check('pier: energy ad allowed when the rod is idle',Px.S.energy===45&&Px.data.rewardShows===1);
+   Px.game.sceneName='SeaMap';Px.S.energy=20;await Px.UI.A.adsReward();await tick();
+   check('energy ad refused outside play scenes',Px.S.energy===20&&Px.data.rewardShows===1);
+ }
  check('privacy entry exposed when required',UI.P.Settings().html.includes('adsPrivacy'));
  await UI.A.adsPrivacy();await tick();check('privacy choice bridge',data.privacy===1);
  // ---- daily gift chest: 1 per real day ----
@@ -142,7 +151,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  check('Noel pack stays on sale when the event is over (not event-bound)',Cx.UI.P.Monetization().html.includes('data-v="cozfis_noel_pack"'));
  const l=vm.createContext({window:{}});vm.runInContext(src('src/localization/locale_data.js'),l);
  const keys=Object.keys(l.window.LOCALE_DATA.tr).filter(k=>/^(ads|iap|noel)\./.test(k)||/^wf27\.started_/.test(k));
- check(`${keys.length} ads/iap/noel/event-info keys in all 6 languages`,keys.length===55&&Object.values(l.window.LOCALE_DATA).every(o=>keys.every(k=>typeof o[k]==='string'&&o[k].length)));
+ check(`${keys.length} ads/iap/noel/event-info keys in all 6 languages`,keys.length===56&&Object.values(l.window.LOCALE_DATA).every(o=>keys.every(k=>typeof o[k]==='string'&&o[k].length)));
  const used=[...new Set([...src('src/platform/monetization.js').matchAll(/\bt\('([a-zA-Z]+)'/g)].map(m=>'ads.'+m[1]).concat([...src('src/platform/monetization.js').matchAll(/\bti\('([a-zA-Z]+)'/g)].map(m=>'iap.'+m[1])).concat([...src('src/events/winter_fest_2027.intro.js').matchAll(/\bT\('([a-z_0-9.]+)'/g)].map(m=>'wf27.'+m[1])).concat([...src('src/shop/noel_pack.js').matchAll(/\bT\('([a-zA-Z]+)'/g)].map(m=>'noel.'+m[1])))];
  check('every key used by the store/intro code exists',used.every(k=>k in l.window.LOCALE_DATA.tr));
  fs.writeFileSync(path.join(root,'reports','production-vc13-unit.json'),JSON.stringify({tests,passed:tests.length,method:'Node VM; native ad + billing bridges mocked'},null,2));
