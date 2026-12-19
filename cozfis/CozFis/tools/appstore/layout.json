@@ -1,0 +1,5 @@
+{
+ "iphone_dynamic_island": {"W":2622,"H":1206,"mode":"side","panel":700,"m":56,"dsf":2},
+ "iphone_duo":            {"W":2853,"H":2007,"mode":"top","band":330,"m":64,"dsf":2},
+ "ipad_13":               {"W":2752,"H":2064,"mode":"top","band":360,"m":72,"dsf":2}
+}
