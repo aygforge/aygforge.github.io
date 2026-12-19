@@ -85,3 +85,8 @@
 .iapitems{display:flex;flex-wrap:wrap;gap:.2em;margin:.25em 0}
 .iapPromo{gap:.5em;align-items:center;background:#fff6dd;border:1px solid #e4c88c;border-radius:6px;padding:.35em .5em;margin:.4em 0}
 #adDayEnd{display:flex;flex-direction:column;align-items:center;gap:.25em;margin:.4em 0}
+/* v0.5.3: Noel Paketi önizlemesi */
+.noelprev{display:flex;gap:.6em;align-items:center;margin:.3em 0}
+.noelprev .noelwho{width:64px;height:64px;image-rendering:pixelated;background:#ffe9c2;border:2px solid #c98a2a;border-radius:6px;flex:none}
+.noelprev .iapitems{gap:.35em}
+.noellist{margin:.2em 0 .3em 1.1em;padding:0;line-height:1.35}

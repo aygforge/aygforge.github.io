@@ -12,8 +12,8 @@
  *   dayend  end-of-day ×2: a bonus equal to that day's sales income, once per game day
  *   Per-kind counters are kept natively (SharedPreferences, rollback-guarded) and mirrored in the save.
  *   Each reward has a unique native receipt stored in the save; it is acknowledged only after the save holds it.
- * Google Play Billing (one-time products): cozfis_remove_ads · cozfis_wf27_cosmetic_pack (the 10 Winter Fest shop
- *   cosmetics). Ownership comes from Play (cached natively + in the save); refunds/revokes clear "remove ads". */
+ * Google Play Billing (one-time products): cozfis_remove_ads · cozfis_noel_pack (permanent Noel cosmetics pack, not tied
+ *   to the Winter Fest event: its cosmetics stay snowflake-only). Ownership comes from Play (cached natively + in the save); refunds/revokes clear "remove ads". */
 const CozFisMonetization = (() => {
   const C = window.Capacitor;
   const native = !!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform() === 'android');
@@ -21,7 +21,7 @@ const CozFisMonetization = (() => {
   const P = plug('CozFisAds'), B = plug('CozFisBilling');
   const REWARD = 25, CAP = { energy: 2, chest: 1 }, FIRST_INTER_DAY = 3, INTER_EVERY = 2;
   const DAY_MS = 86400000, TR_OFFSET_MS = 180 * 60000;
-  const PRODUCT = { removeAds: 'cozfis_remove_ads', wf27Pack: 'cozfis_wf27_cosmetic_pack' };
+  const PRODUCT = { removeAds: 'cozfis_remove_ads', noelPack: 'cozfis_noel_pack' };
   const state = { enabled: false, test: false, privacyRequired: false, rewardReady: false, interReady: false, adsRemoved: false,
     remaining: { energy: 0, chest: 0, dayend: 0 }, receipt: '', receiptKind: '', receiptCtx: '' };
   const iap = { available: false, queried: false, products: {}, owned: [], pending: [] };
@@ -29,6 +29,7 @@ const CozFisMonetization = (() => {
   const t = (k, a) => _t('ads.' + k, a), ti = (k, a) => _t('iap.' + k, a);
   const saveId = () => S && S.saveId || '';
   const W = () => (typeof WinterFest !== 'undefined' ? WinterFest : null);
+  const NP = () => (typeof NoelPack !== 'undefined' ? NoelPack : null);
 
   /* ---------- save-side state (TR calendar day, clock rollback guarded) ---------- */
   function mon() {
@@ -40,7 +41,7 @@ const CozFisMonetization = (() => {
     for (const k of ['dayEndDoubled', 'lastInterGameDay']) if (!Number.isFinite(m[k])) m[k] = -1;
     if (!m.rewards || typeof m.rewards !== 'object') m.rewards = { energy: Number.isFinite(m.rewardsToday) ? m.rewardsToday : 0, chest: 0 };
     for (const k of Object.keys(CAP)) if (!Number.isFinite(m.rewards[k])) m.rewards[k] = 0;
-    if (!m.iap || typeof m.iap !== 'object') m.iap = { removeAds: false, wf27Pack: false };
+    if (!m.iap || typeof m.iap !== 'object') m.iap = { removeAds: false, noelPack: false };
     delete m.rewardsToday; delete m.interToday; delete m.lastInterAt;   // v0.5.2 caps removed in v0.5.3
     const now = Math.max(m.maxTs, Date.now()); m.maxTs = now;
     const day = Math.floor((now + TR_OFFSET_MS) / DAY_MS);
@@ -117,7 +118,7 @@ const CozFisMonetization = (() => {
   /* ---------- native status ---------- */
   function updateUI(old) {
     if (old === JSON.stringify([state, iap])) return;
-    if (['Monetization', 'Settings', 'Menu', 'WF27Shop'].includes(UI.panel)) UI.renderPanel(true);
+    if (['Monetization', 'Settings', 'Menu'].includes(UI.panel)) UI.renderPanel(true);
     if (Game.sceneName === 'EndDay') dayEndBox();
   }
   async function refresh() {
@@ -137,16 +138,14 @@ const CozFisMonetization = (() => {
   /* ---------- billing ---------- */
   function applyEntitlements(fresh) {
     const m = mon(); if (!m) return;
-    let gained = 0; const w = W();
+    let gained = 0;
     const r = Tx.run('iap', () => {
       if (owns(PRODUCT.removeAds)) m.iap.removeAds = true; else if (iap.queried) m.iap.removeAds = false;   // refund → revoke
-      if (owns(PRODUCT.wf27Pack) && w) {
-        m.iap.wf27Pack = true;
-        for (const it of w.Shop.items) if (!w.Cosmetics.owned(it.id) && w.Cosmetics.grant(it.id, 'iap_pack')) gained++;
-      } else if (iap.queried && !owns(PRODUCT.wf27Pack)) m.iap.wf27Pack = false;   // items already granted stay
+      if (owns(PRODUCT.noelPack) && NP()) { m.iap.noelPack = true; gained = NP().grantAll('iap'); }
+      else if (iap.queried && !owns(PRODUCT.noelPack)) m.iap.noelPack = false;   // items already granted stay
       return { ok: true };
     });
-    if (r.ok && fresh && gained) UI.toastNow(ti('thanks', [ti('packTitle')]), 'good', 'wf27_shop');
+    if (r.ok && fresh && gained) UI.toastNow(ti('thanks', [ti('packTitle')]), 'good', 'noel_pack');
   }
   async function iapRefresh(full) {
     if (!B || !S) return;
@@ -238,12 +237,8 @@ const CozFisMonetization = (() => {
       : `<button class="btn g" data-a="iapBuy" data-v="${id}" ${price && iap.available && !iapBusy ? '' : 'disabled'}>${esc(price ? ti('buy', [price]) : ti('loading'))}</button>`;
     return `<div class="row iaprow"><div class="grow"><b>${esc(title)}</b><div class="small">${esc(desc)}</div>${extra || ''}</div>${btn}</div>`;
   }
-  function packExtra() {
-    const w = W(); if (!w) return '';
-    const items = w.Shop.items; const own = items.filter(it => w.Cosmetics.owned(it.id)).length;
-    return `<div class="iapitems">${items.map(it => img(w.cosIcon(it.id), 2)).join('')}</div><div class="dim small">${esc(ti('packOwnedCount', [own, items.length]))} · ${esc(ti('packUntil'))}</div>`;
-  }
-  const packOnSale = () => { const w = W(); return !!(w && (w.SE.shopOpen(w.ID) || owns(PRODUCT.wf27Pack))); };
+  function packExtra() { const np = NP(); return np ? np.previewHtml() : ''; }
+  const packOnSale = () => !!NP();
 
   if (P || B) {
     const oldMenu = UI.P.Menu;
@@ -277,7 +272,7 @@ const CozFisMonetization = (() => {
       if (B) {
         html += `<h4>${img('star', 1, 'ic')} ${esc(ti('title'))}</h4>`;
         html += iapRow(PRODUCT.removeAds, ti('removeAdsTitle'), ti('removeAdsDesc'));
-        if (packOnSale()) html += iapRow(PRODUCT.wf27Pack, ti('packTitle'), ti('packDesc'), packExtra());
+        if (packOnSale()) html += iapRow(PRODUCT.noelPack, ti('packTitle'), ti('packDesc'), packExtra());
         html += `<div class="btns left"><button class="btn sm" data-a="iapRestore" ${iapBusy ? 'disabled' : ''}>${esc(ti('restore'))}</button></div><p class="dim small">${esc(ti('note'))}</p>`;
       }
       return { title: t('title'), icon: 'star', cls: 'wide', html };
@@ -287,15 +282,6 @@ const CozFisMonetization = (() => {
     UI.A.adsDayEnd = () => { const rep = endRep(), m = mon(), inc = dayIncome(rep); if (!rep || !m || inc <= 0 || m.dayEndDoubled === (rep.prevDay | 0)) return; return watch('dayend', `dayend:${rep.prevDay | 0}:${inc}`, true); };
     UI.A.adsPrivacy = privacy;
     UI.A.iapBuy = buy; UI.A.iapRestore = restore;
-    // Winter Fest shop: link to the cosmetic pack
-    if (B && UI.P.WF27Shop) {
-      const oldShop = UI.P.WF27Shop;
-      UI.P.WF27Shop = function (a) {
-        const r = oldShop.call(this, a);
-        if (packOnSale()) r.html = r.html.replace(/(<p class="dim small">)/, `<div class="row iapPromo">${img('star', 2)}<div class="grow"><b>${esc(ti('packPromo'))}</b><div class="dim small">${esc(owns(PRODUCT.wf27Pack) ? ti('owned') : (iap.products[PRODUCT.wf27Pack] || {}).price || '')}</div></div><button class="btn sm g" data-a="openPanel" data-p="Monetization">${esc(ti('view'))}</button></div>$1`);
-        return r;
-      };
-    }
     if (P) {
       const oldEnd = UI.endDay.bind(UI);
       UI.endDay = function (rep) { oldEnd(rep); dayEndBox(); };

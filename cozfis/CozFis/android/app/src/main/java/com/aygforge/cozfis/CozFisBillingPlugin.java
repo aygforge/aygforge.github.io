@@ -31,7 +31,7 @@ import java.util.Set;
 /**
  * Google Play Billing (one-time, non-consumable products only):
  *   cozfis_remove_ads          — removes the end-of-day interstitials (rewarded ads stay optional)
- *   cozfis_wf27_cosmetic_pack  — Winter Fest 2027 cosmetic pack (the 10 event-shop cosmetics)
+ *   cozfis_noel_pack           — permanent Noel cosmetics pack (not part of the Winter Fest event)
  * Ownership is cached in SharedPreferences so it works offline and survives new saves; Play stays the source of truth
  * (a successful purchases query that no longer lists a product — refund/revoke — clears the cache).
  * Purchases are acknowledged (Play refunds unacknowledged purchases after 3 days); pending payments are not granted.
@@ -40,8 +40,8 @@ import java.util.Set;
 public class CozFisBillingPlugin extends Plugin {
     static final String PREFS = "cozfis_billing_v1";
     static final String REMOVE_ADS = "cozfis_remove_ads";
-    static final String WF27_PACK = "cozfis_wf27_cosmetic_pack";
-    private static final List<String> PRODUCTS = java.util.Arrays.asList(REMOVE_ADS, WF27_PACK);
+    static final String NOEL_PACK = "cozfis_noel_pack";
+    private static final List<String> PRODUCTS = java.util.Arrays.asList(REMOVE_ADS, NOEL_PACK);
 
     private SharedPreferences prefs;
     private BillingClient client;

@@ -35,15 +35,16 @@ function createAdsContext(native,keepS,opts){
   showInterstitial:async()=>{data.interShows++;return {shown:true}},
   privacyOptions:async()=>{data.privacy++;return {ok:true}}
  };
- const snap=()=>({available:true,queried:true,products:{cozfis_remove_ads:{price:'₺89,99'},cozfis_wf27_cosmetic_pack:{price:'₺149,99'}},owned:[...data.owned],pending:[...data.pending]});
+ const snap=()=>({available:true,queried:true,products:{cozfis_remove_ads:{price:'₺89,99'},cozfis_noel_pack:{price:'₺149,99'}},owned:[...data.owned],pending:[...data.pending]});
  const B={status:async()=>snap(),restore:async()=>Object.assign(snap(),{ok:true}),
   buy:async({productId})=>{data.buys=(data.buys||0)+1;if(data.buyMode==='purchased')data.owned.add(productId);if(data.buyMode==='pending')data.pending.add(productId);return Object.assign(snap(),{status:data.buyMode})}};
  const items=['wf27_a','wf27_b','wf27_c'].map(id=>({id})), cos=new Set(opts.cos||[]);
+ const NoelPack={grantAll:src=>{let n=0;for(const id of ['noel_a','noel_b','noel_c'])if(!cos.has(id)){cos.add(id);data.grants.push(id+':'+src);n++}return n},previewHtml:()=>'<div class="noelprev"></div>',count:()=>cos.size};
  const WinterFest={ID:'wf',SE:{shopOpen:()=>opts.shopOpen!==false},earning:()=>!!opts.earning,Shop:{items},cosIcon:id=>id,
   Cosmetics:{owned:id=>cos.has(id),grant:(id,src)=>{if(cos.has(id))return false;cos.add(id);data.grants.push(id+':'+src);return true}},Currency:{add:(n)=>{data.sf=(data.sf||0)+n}}};
  const a=vm.createContext({console,Date:Clock,Math,JSON,window:null,Capacitor:native?{isNativePlatform:()=>true,getPlatform:()=> 'android',isPluginAvailable:()=>true,Plugins:{CozFisAds:P,CozFisBilling:B}}:undefined,
   S,Game:game,UI,Save,CORE:{daily_energy:100},Fishing:{ctx:null,holding:false,locked:()=>false},Sound:{suspend(){},sfx(){}},AndroidShell:{native,state:{active:true,focus:true}},
-  BAIT:{worm:{name:'Worm'},shrimp:{name:'Shrimp'},fish:{name:'Fish'},lure:{name:'Lure'},deep:{name:'Deep'}},rand:()=>0,fmt:n=>String(n),img:n=>'['+n+']',WinterFest,
+  BAIT:{worm:{name:'Worm'},shrimp:{name:'Shrimp'},fish:{name:'Fish'},lure:{name:'Lure'},deep:{name:'Deep'}},rand:()=>0,fmt:n=>String(n),img:n=>'['+n+']',WinterFest,NoelPack,
   document:{hidden:false,addEventListener(){}},performance:{now:()=>100},lastTs:0,setTimeout:()=>0,setInterval:()=>0,
   esc:s=>String(s),_t:(k,a)=>k+(a?':'+a.join(','):''),Tx:{run(n,f){const r=f();Save.now();return r}}});
  a.window=a;vm.runInContext(src('src/platform/monetization.js'),a);
@@ -117,16 +118,17 @@ const tick=()=>new Promise(r=>setImmediate(r));
  check('clock rollback does not reset the counters',R.S.monetization.rewards.chest===1);
  now=Date.parse('2026-12-17T12:00:00+03:00');
  // ---- billing ----
- const Bx=createAdsContext(true,null,{cos:['wf27_a']});await Bx.M.refresh();await Bx.M.iapRefresh(true);Bx.UI.panel=null;
+ const Bx=createAdsContext(true,null,{cos:['noel_a']});await Bx.M.refresh();await Bx.M.iapRefresh(true);Bx.UI.panel=null;
  let html=Bx.UI.P.Monetization().html;
- check('store lists remove-ads and the winter pack with Play prices',html.includes('data-v="cozfis_remove_ads"')&&html.includes('₺89,99')&&html.includes('data-v="cozfis_wf27_cosmetic_pack"')&&html.includes('iap.packOwnedCount:1,3'));
- check('winter shop links the pack',Bx.UI.P.WF27Shop().html.includes('iapPromo'));
+ check('store lists remove-ads and the Noel pack with Play prices',html.includes('data-v="cozfis_remove_ads"')&&html.includes('₺89,99')&&html.includes('data-v="cozfis_noel_pack"')&&html.includes('₺149,99')&&html.includes('noelprev'));
+ check('event shop is not linked to real money (snowflakes only)',Bx.UI.P.WF27Shop().html==='<h4>shop</h4><p class="dim small">note</p>');
  Bx.data.buyMode='cancelled';await Bx.UI.A.iapBuy({v:'cozfis_remove_ads'});
  check('cancelled purchase grants nothing',!Bx.M.adsRemoved()&&!Bx.S.monetization.iap.removeAds);
- Bx.data.buyMode='pending';await Bx.UI.A.iapBuy({v:'cozfis_wf27_cosmetic_pack'});
+ Bx.data.buyMode='pending';await Bx.UI.A.iapBuy({v:'cozfis_noel_pack'});
  check('pending purchase grants nothing yet',Bx.data.grants.length===0&&Bx.UI.P.Monetization().html.includes('iap.pendingShort'));
- Bx.data.pending.clear();Bx.data.owned.add('cozfis_wf27_cosmetic_pack');await Bx.M.iapRefresh(false);
- check('approved pack grants the missing cosmetics once',Bx.data.grants.join()==='wf27_b:iap_pack,wf27_c:iap_pack'&&Bx.S.monetization.iap.wf27Pack);
+ Bx.data.pending.clear();Bx.data.owned.add('cozfis_noel_pack');await Bx.M.iapRefresh(false);
+ check('approved Noel pack grants the missing items once',Bx.data.grants.join()==='noel_b:iap,noel_c:iap'&&Bx.S.monetization.iap.noelPack);
+ check('Noel pack grants no Winter Fest event cosmetics',!Bx.data.grants.some(g=>g.startsWith('wf27')));
  await Bx.M.iapRefresh(true);check('pack restore is idempotent',Bx.data.grants.length===2);
  Bx.data.buyMode='purchased';await Bx.UI.A.iapBuy({v:'cozfis_remove_ads'});await Bx.M.refresh();
  check('remove-ads purchase recorded',Bx.M.adsRemoved()&&Bx.S.monetization.iap.removeAds);
@@ -135,13 +137,13 @@ const tick=()=>new Promise(r=>setImmediate(r));
  Bx.game.sceneName='Town';Bx.S.energy=10;await Bx.UI.A.adsReward();await tick();
  check('remove-ads keeps optional rewarded bonuses',Bx.S.energy===35);
  Bx.data.owned.delete('cozfis_remove_ads');await Bx.M.iapRefresh(true);await Bx.M.refresh();
- check('refund/revoke clears remove-ads; cosmetics stay',!Bx.M.adsRemoved()&&!Bx.S.monetization.iap.removeAds&&Bx.cos.has('wf27_c'));
- const Cx=createAdsContext(true,null,{shopOpen:false});await Cx.M.iapRefresh(true);
- check('pack not sold after the event shop closes',!Cx.UI.P.Monetization().html.includes('cozfis_wf27_cosmetic_pack'));
+ check('refund/revoke clears remove-ads; cosmetics stay',!Bx.M.adsRemoved()&&!Bx.S.monetization.iap.removeAds&&Bx.cos.has('noel_c'));
+ const Cx=createAdsContext(true,null,{shopOpen:false,earning:false});await Cx.M.iapRefresh(true);
+ check('Noel pack stays on sale when the event is over (not event-bound)',Cx.UI.P.Monetization().html.includes('data-v="cozfis_noel_pack"'));
  const l=vm.createContext({window:{}});vm.runInContext(src('src/localization/locale_data.js'),l);
- const keys=Object.keys(l.window.LOCALE_DATA.tr).filter(k=>/^(ads|iap)\./.test(k)||/^wf27\.(chip|info_|todo_|intro)/.test(k));
- check(`${keys.length} ads/iap/event-info keys in all 6 languages`,keys.length===72&&Object.values(l.window.LOCALE_DATA).every(o=>keys.every(k=>typeof o[k]==='string'&&o[k].length)));
- const used=[...new Set([...src('src/platform/monetization.js').matchAll(/\bt\('([a-zA-Z]+)'/g)].map(m=>'ads.'+m[1]).concat([...src('src/platform/monetization.js').matchAll(/\bti\('([a-zA-Z]+)'/g)].map(m=>'iap.'+m[1])).concat([...src('src/events/winter_fest_2027.intro.js').matchAll(/\bT\('([a-z_0-9]+)'/g)].map(m=>'wf27.'+m[1])))];
+ const keys=Object.keys(l.window.LOCALE_DATA.tr).filter(k=>/^(ads|iap|noel)\./.test(k)||/^wf27\.(chip|info_|todo_|intro)/.test(k));
+ check(`${keys.length} ads/iap/noel/event-info keys in all 6 languages`,keys.length===79&&Object.values(l.window.LOCALE_DATA).every(o=>keys.every(k=>typeof o[k]==='string'&&o[k].length)));
+ const used=[...new Set([...src('src/platform/monetization.js').matchAll(/\bt\('([a-zA-Z]+)'/g)].map(m=>'ads.'+m[1]).concat([...src('src/platform/monetization.js').matchAll(/\bti\('([a-zA-Z]+)'/g)].map(m=>'iap.'+m[1])).concat([...src('src/events/winter_fest_2027.intro.js').matchAll(/\bT\('([a-z_0-9]+)'/g)].map(m=>'wf27.'+m[1])).concat([...src('src/shop/noel_pack.js').matchAll(/\bT\('([a-zA-Z]+)'/g)].map(m=>'noel.'+m[1])))];
  check('every key used by the store/intro code exists',used.every(k=>k in l.window.LOCALE_DATA.tr));
  fs.writeFileSync(path.join(root,'reports','production-vc13-unit.json'),JSON.stringify({tests,passed:tests.length,method:'Node VM; native ad + billing bridges mocked'},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1});

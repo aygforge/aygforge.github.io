@@ -438,6 +438,7 @@ Game.scenes.Home = {
       const [x, y] = DECOR_POS[k];
       if (!id) { Waterfront.mount(g,k,x,y); continue; }
       if(k==='floor' && id==='wf27_winter_rug'){g.drawImage(WF27_ASSETS.rug(),109,282);continue;}
+      if(k==='floor' && id==='noel_xmas_tree'){g.drawImage(iconCanvas('decor_'+id),252,231,48,48);continue;}
       if(k==='floor' && id==='winter_2027_golden_gift_decoration'){g.drawImage(iconCanvas('decor_'+id),286,246);continue;}
       if (id === 'ruzgar_cani') {
         g.fillStyle='#65392b'; g.fillRect(x+15,122,2,y-122);

@@ -2,10 +2,10 @@
 
 - Geçiş reklamı (cozfis_interstitial_day_end): ilk 2 oyun günü yok; 3. gün bitiminde ilk reklam, sonra her 2 günde bir (3, 5, 7…) "Yeni güne başla" düğmesinde. Günlük üst sınır ve dakika aralığı kaldırıldı; aynı oyun günü için iki kez çıkmaz, panel açıkken/balık tutarken çıkmaz, reklam yüklenemezse sabah engellenmez.
 - Ödüllü reklam (cozfis_rewarded_energy) üç türde: +25 enerji (günde 2), günlük hediye sandığı (günde 1; para + yem, etkinlikte +15 kar tanesi), gün sonu kazancı ×2 (her oyun günü 1 kez, gün özetinde). Her ödül benzersiz yerel makbuzla bir kez verilir.
-- Google Play Billing 9.2.1: "Reklamsız paket" (cozfis_remove_ads, zorunlu reklamları kapatır; ödüllü bonuslar açık kalır; iade edilirse geri alınır) ve "Yılbaşı Kozmetik Paketi" (cozfis_wf27_cosmetic_pack, Yılbaşı mağazasındaki 10 kozmetik; mağaza açıkken satışta). Satın alımları geri yükleme Ayarlar ve Bonuslar panelinde.
+- Google Play Billing 9.2.1: "Reklamsız paket" (cozfis_remove_ads; zorunlu reklamları kapatır, ödüllü bonuslar açık kalır, iade edilirse geri alınır) ve etkinlikten bağımsız kalıcı "Yılbaşı Paketi" (cozfis_noel_pack): Noel Baba Kostümü (kırmızı takım + sakallı başlık), Yılbaşı Çam Oltası, Yılbaşı Kızağı tekne boyası, Süslü Yılbaşı Ağacı (zemin) ve Yılbaşı Çorapları (duvar) dekorları, Yeşil Yılbaşı Atkısı, 500 para yılbaşı hediyesi. Yılbaşı etkinliği kozmetikleri yalnız kar tanesiyle alınır. Satın alımları geri yükleme Ayarlar ve Bonuslar panelinde.
 - Tüm tam ekran düğmeleri kaldırıldı (HUD, ana menü, ayarlar, döndürme ekranı).
 - Yılbaşı etkinliği: ilk girişte 5 sayfalık tanıtım paneli; üstte sürekli duran "Yılbaşı" düğmesi (kalan süre + bekleyen ödül sayısı) → durum ve "neler yapabilirsin" paneli.
-- 59 yeni metin, 6 dilde. Testler: 52 Node VM doğrulaması (reklam takvimi, ödül türleri, satın alma/iade akışı).
+- 68 yeni metin, 6 dilde. Testler: 53 Node VM doğrulaması (reklam takvimi, ödül türleri, satın alma/iade akışı).
 
 # v0.5.1 (VC13) — Production preparation · 16.12.2026
 
