@@ -32,6 +32,9 @@ function build() {
     const body = s === 'assets/manifest.js' ? '/* gömülü atlas manifesti (data: URI) */\nwindow.ASSET_MANIFEST = ' + JSON.stringify(m2) + ';\n' : read(s);
     one = one.replace(`<script src="${s}"></script>`, () => `<script>/* ---- ${s} ---- */\n${body.replace(/<\/script/gi, '<\\/script')}</script>`);
   }
+  /* sürüm damgası (yalnız tek dosya): android/version.properties ile aynı */
+  { const vp = fs.readFileSync(path.join(ROOT, 'android/version.properties'), 'utf8'); const vn = (vp.match(/versionName=(\S+)/) || [])[1], vc = (vp.match(/versionCode=(\d+)/) || [])[1];
+    if (vn && vc) one = one.replace('<meta charset="utf-8">', () => `<meta charset="utf-8">\n<!-- CozFis v${vn} (VC${vc}) -->\n<meta name="cozfis-version" content="${vn} (VC${vc})">\n<script>window.COZFIS_VERSION={name:'${vn}',code:${vc}};</script>`); }
   fs.mkdirSync(DIST, { recursive: true }); fs.writeFileSync(path.join(DIST, 'CozFis_Standalone.html'), one);
   const size = f => fs.statSync(f).size;
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).reduce((a, e) => a + (e.isDirectory() ? walk(path.join(d, e.name)) : size(path.join(d, e.name))), 0);
