@@ -1,3 +1,10 @@
+# v0.5.5 (VC17) — Kullanıcının VC13 FINAL HTML'i temel alındı · 19.12.2026
+
+- Web katmanı, kullanıcının verdiği `CozFis_v0.5.1_VC13_WinterFestival_FINAL_Standalone.html` dosyasından birebir geri çıkarıldı (yeniden derlenen tek dosya bayt düzeyinde aynı). Bu sürümle gelenler korunur: Yılbaşı Parti Gemisi ile etkinliğe ulaşım (`party_ship.js`, iskele x 2559), kayıt içe/dışa aktarma yok (kayıt yalnız cihazda).
+- Bu tabanın üzerine yeniden uygulananlar: v0.5.3 reklam kuralları (ilk 2 oyun günü reklam yok; geçiş reklamı 3. günden itibaren her 2 günde bir, üst sınır/dakika aralığı yok; ödüllü: gün sonu ×2, günlük hediye sandığı, +25 enerji), Google Play Billing ile "Reklamsız paket" (cozfis_remove_ads) ve etkinlikten bağımsız "Yılbaşı Paketi" (cozfis_noel_pack), tam ekran düğmelerinin gizlenmesi. Etkinlik kozmetikleri yalnız kar tanesiyle alınır.
+- Yeni: etkinlik açıkken oyuna ilk girişte bir kez "Yılbaşı etkinliği başladı!" paneli (gemi görseli, 7 Ocak'a kadar açık bilgisi, "Gemiye Yürü"). Eski 5 sayfalık tanıtım, üst "Yılbaşı" düğmesi ve bilgi paneli bu tabanda kullanılmıyor.
+- Android: v0.5.4'teki EdgeToEdge.enable(), kendi SHORT_EDGES kullanımımızın kaldırılması ve R8 aynen sürüyor. Kalan iki SHORT_EDGES kaynağı Google Mobile Ads SDK 25.6.0 (ve onun getirdiği com.google.android.play:hsdp 2.2.0) içinde.
+
 # v0.5.4 (VC16) — Play Console uyarıları · 19.12.2026
 
 - Uçtan uca ekran: MainActivity androidx `EdgeToEdge.enable()` çağırıyor (Android 15 / SDK 35+ ile aynı davranış tüm sürümlerde). Güvenli alanlar SystemBars eklentisiyle CSS'e iletilmeye devam ediyor.

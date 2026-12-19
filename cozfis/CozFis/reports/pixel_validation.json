@@ -7,7 +7,7 @@
   "fr",
   "pt-BR"
  ],
- "ms": 47559,
+ "ms": 40049,
  "A_vs_B": {
   "cache": {
    "compared": 9071,
@@ -226,7 +226,7 @@
    "fallbacks": 0,
    "fallbackKeys": [],
    "pbHits": 450,
-   "loadMs": 55,
+   "loadMs": 46,
    "bytes": 4623292,
    "pages": 42,
    "errors": []
@@ -247,8 +247,8 @@
   "pt-BR|EndDay ERR Cannot read properties of undefined (reading 'endCash')"
  ],
  "driverMs": {
-  "A": 16629,
-  "B": 10228,
-  "C": 19261
+  "A": 12971,
+  "B": 9207,
+  "C": 16656
  }
 }

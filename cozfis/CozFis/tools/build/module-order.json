@@ -44,6 +44,8 @@
  "src/events/party_ship.js",
  "src/events/winter_fest_2027.scenes.js",
  "src/events/winter_fest_2027.ui.js",
+ "src/events/winter_fest_2027.intro.js",
+ "src/shop/noel_pack.js",
  "src/platform/android.js",
  "src/platform/monetization.js",
  "src/core/start.js"

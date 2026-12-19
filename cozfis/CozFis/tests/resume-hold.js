@@ -23,7 +23,7 @@ const MOCK = () => {
   await p.goto(`http://localhost:${port}/index.html`);
   await p.waitForFunction(() => typeof Game !== 'undefined' && Game.scene && document.getElementById('boot').style.display === 'none');
   await p.evaluate(() => {
-    beginNewGame({ name: 'R', body: 0, skin: 1, hair: 0, hairColor: 1, outfit: 'tisort', hat: 'klasik' }); S.tutorial.v5.skipped = true; if (typeof WinterFest !== 'undefined' && WinterFest.st()) WinterFest.st().introSeen = 1; go('Town', {});
+    beginNewGame({ name: 'R', body: 0, skin: 1, hair: 0, hairColor: 1, outfit: 'tisort', hat: 'klasik' }); S.tutorial.v5.skipped = true; if (typeof WinterFest !== 'undefined' && WinterFest.st()) WinterFest.st().startedSeen = 1; go('Town', {});
     /* ekrandaki "zemin rengi olmayan" piksel oranı: karanlık ekranda ≈0 */
     window.__lit = () => { Game.fade = 0; G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1; G.fillStyle = '#100c18'; G.fillRect(0, 0, LW, LH); Game.scene.render(G, 0); const d = G.getImageData(0, 0, LW, LH).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 16) + Math.abs(d[i + 1] - 12) + Math.abs(d[i + 2] - 24) > 30) n++; return +(n / (LW * LH)).toFixed(3); };
     /* Android'in GPU içeriğini atması: önbellekteki bütün canvas'ların içeriği silinir */

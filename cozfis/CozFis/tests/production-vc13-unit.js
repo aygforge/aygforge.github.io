@@ -17,7 +17,7 @@ const id='winter_fest_2027';const status=()=>evalE(`SeasonalEvents.status('${id}
 check('launch active',status()==='active');
 check('six regular event fish and three spots retained',ctx.WINTER_FEST_2027_CONFIG.eventFish.length===6&&ctx.WINTER_FEST_2027_CONFIG.fishingLocations.length===3);
 check('event goal remains 100 gifts',ctx.WINTER_FEST_2027_CONFIG.specialEvent.goal===100);
-check('event entry unchanged for Astra',ctx.WINTER_FEST_2027_CONFIG.eventTown.townGate.x===2130);
+check('event entry is the party ship berth',ctx.WINTER_FEST_2027_CONFIG.eventTown.berth.id==='winter_ship'&&ctx.WINTER_FEST_2027_CONFIG.eventTown.berth.x===2559);
 now=Date.parse('2027-01-08T00:00:00+03:00');check('event ends on Jan 8, shop open',status()==='ended'&&evalE(`SeasonalEvents.shopOpen('${id}')`));
 now=Date.parse('2027-01-15T00:00:00+03:00');check('event shop closure',status()==='closed');
 
@@ -141,9 +141,9 @@ const tick=()=>new Promise(r=>setImmediate(r));
  const Cx=createAdsContext(true,null,{shopOpen:false,earning:false});await Cx.M.iapRefresh(true);
  check('Noel pack stays on sale when the event is over (not event-bound)',Cx.UI.P.Monetization().html.includes('data-v="cozfis_noel_pack"'));
  const l=vm.createContext({window:{}});vm.runInContext(src('src/localization/locale_data.js'),l);
- const keys=Object.keys(l.window.LOCALE_DATA.tr).filter(k=>/^(ads|iap|noel)\./.test(k)||/^wf27\.(chip|info_|todo_|intro)/.test(k));
- check(`${keys.length} ads/iap/noel/event-info keys in all 6 languages`,keys.length===79&&Object.values(l.window.LOCALE_DATA).every(o=>keys.every(k=>typeof o[k]==='string'&&o[k].length)));
- const used=[...new Set([...src('src/platform/monetization.js').matchAll(/\bt\('([a-zA-Z]+)'/g)].map(m=>'ads.'+m[1]).concat([...src('src/platform/monetization.js').matchAll(/\bti\('([a-zA-Z]+)'/g)].map(m=>'iap.'+m[1])).concat([...src('src/events/winter_fest_2027.intro.js').matchAll(/\bT\('([a-z_0-9]+)'/g)].map(m=>'wf27.'+m[1])).concat([...src('src/shop/noel_pack.js').matchAll(/\bT\('([a-zA-Z]+)'/g)].map(m=>'noel.'+m[1])))];
+ const keys=Object.keys(l.window.LOCALE_DATA.tr).filter(k=>/^(ads|iap|noel)\./.test(k)||/^wf27\.started_/.test(k));
+ check(`${keys.length} ads/iap/noel/event-info keys in all 6 languages`,keys.length===55&&Object.values(l.window.LOCALE_DATA).every(o=>keys.every(k=>typeof o[k]==='string'&&o[k].length)));
+ const used=[...new Set([...src('src/platform/monetization.js').matchAll(/\bt\('([a-zA-Z]+)'/g)].map(m=>'ads.'+m[1]).concat([...src('src/platform/monetization.js').matchAll(/\bti\('([a-zA-Z]+)'/g)].map(m=>'iap.'+m[1])).concat([...src('src/events/winter_fest_2027.intro.js').matchAll(/\bT\('([a-z_0-9.]+)'/g)].map(m=>'wf27.'+m[1])).concat([...src('src/shop/noel_pack.js').matchAll(/\bT\('([a-zA-Z]+)'/g)].map(m=>'noel.'+m[1])))];
  check('every key used by the store/intro code exists',used.every(k=>k in l.window.LOCALE_DATA.tr));
  fs.writeFileSync(path.join(root,'reports','production-vc13-unit.json'),JSON.stringify({tests,passed:tests.length,method:'Node VM; native ad + billing bridges mocked'},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1});

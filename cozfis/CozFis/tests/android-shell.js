@@ -73,22 +73,14 @@ const MOCK = () => {
   ok('yaşam döngüsü: dönüşte sürer, ses devam eder, zaman sıçraması yok (2 kare ≤ 0,1 sn)', !lc.fg.paused && lc.fg.audio === 'running' && lc.twoFramesDt <= 0.1, lc.fg);
   const af = await p.evaluate(async () => { window.dispatchEvent(new CustomEvent('cozfis:audiofocus', { detail: { gain: false } })); await new Promise(r => setTimeout(r, 200)); const a = Sound.ctx.state; window.dispatchEvent(new CustomEvent('cozfis:audiofocus', { detail: { gain: true } })); await new Promise(r => setTimeout(r, 200)); return [a, Sound.ctx.state]; });
   ok('ses odağı: arama/başka uygulama → ses askıda; geri gelince sürer', af[0] === 'suspended' && af[1] === 'running', af);
-  // dışa aktarma → paylaşım
-  const ex = await p.evaluate(async () => {
-    window.__capCalls.length = 0; UI.A.download.call(UI, {}); await new Promise(r => setTimeout(r, 600));
-    const w = window.__capCalls.find(c => c[0] === 'Filesystem' && c[1] === 'writeFile'), sh = window.__capCalls.find(c => c[0] === 'Share' && c[1] === 'share');
-    if (!w) return { w: null };
-    const txt = new TextDecoder().decode(Uint8Array.from(atob(w[2][0].data), c => c.charCodeAt(0))); const o = JSON.parse(txt);
-    return { path: w[2][0].path, dir: w[2][0].directory, format: o.format, schema: o.schemaVersion, cash: o.state.cash, share: sh && sh[2][0], unpackOk: Save.unpack(txt).ok };
+  // kayıt yalnız yerel: dışa/içe aktarma hiçbir yerde yok
+  const noIO = await p.evaluate(() => {
+    const acts = ['exportOpen', 'download', 'copyExport', 'exportRaw', 'importOpen', 'importGo'].filter(k => typeof UI.A[k] === 'function');
+    UI.openPanel('Settings'); const html = UI.panelEl.innerHTML + UI.sceneui.innerHTML; UI.closePanel();
+    const strings = Object.values(LOCALE_DATA).some(o => Object.values(o).some(v => /data-a="(exportOpen|importOpen|exportRaw|copyExport|importGo)"/.test(v)));
+    return { acts, inHtml: /exportOpen|importOpen|impFile/.test(html), strings };
   });
-  ok('dışa aktarma: kayıt dosyası önbelleğe yazılır ve Android paylaşım sayfası açılır (biçim cozyfishing-save, şema 5)', ex.format === 'cozyfishing-save' && ex.schema === 5 && ex.unpackOk && ex.cash === 424242 && ex.share && ex.share.files && ex.share.files[0].endsWith('.json'), ex);
-  // içe aktarma: <input type=file> (Android'de dosya seçici) üzerinden dosya
-  await p.evaluate(() => { UI.A.importOpen.call(UI, {}); });
-  const saveTxt = await p.evaluate(() => { const o = JSON.parse(Save.pack(S)); return JSON.stringify(o); });
-  await p.setInputFiles('#impFile', { name: 'cozyfishing_gun1.json', mimeType: 'application/json', buffer: Buffer.from(saveTxt) });
-  await p.evaluate(() => UI.A.importGo.call(UI, {})); await p.waitForTimeout(300);
-  ok('içe aktarma: dosya seçiciden gelen kayıt doğrulanır ve onay penceresi açılır', await p.evaluate(() => !!UI.modal && /data-a="mOk"/.test($('modal').innerHTML)));
-  await p.evaluate(() => UI.closeModal());
+  ok('kayıt dışa/içe aktarma kaldırıldı (eylem, düğme, metin yok)', noIO.acts.length === 0 && !noIO.inHtml && !noIO.strings, noIO);
   // mevcut 149 kabul testi Android kabuğu yüklüyken
   const qa = await p.evaluate(() => { const r = QA.runAll(); return { n: r.length, ok: r.filter(x => x.ok).length, bad: r.filter(x => !x.ok).map(x => x.name) }; });
   ok('kabul testlerinin tamamı (Android kabuğu etkin)', qa.ok === qa.n && qa.n >= 139, qa);

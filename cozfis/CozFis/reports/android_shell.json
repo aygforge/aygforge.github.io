@@ -85,26 +85,13 @@
     "running"
    ]
   },
-  "dışa aktarma: kayıt dosyası önbelleğe yazılır ve Android paylaşım sayfası açılır (biçim cozyfishing-save, şema 5)": {
+  "kayıt dışa/içe aktarma kaldırıldı (eylem, düğme, metin yok)": {
    "ok": true,
    "info": {
-    "path": "exports/cozyfishing_gun1.json",
-    "dir": "CACHE",
-    "format": "cozyfishing-save",
-    "schema": 5,
-    "cash": 424242,
-    "share": {
-     "title": "cozyfishing_gun1.json",
-     "files": [
-      "file:///data/user/0/cache/exports/cozyfishing_gun1.json"
-     ],
-     "dialogTitle": "Dosyayı paylaş veya kaydet"
-    },
-    "unpackOk": true
+    "acts": [],
+    "inHtml": false,
+    "strings": false
    }
-  },
-  "içe aktarma: dosya seçiciden gelen kayıt doğrulanır ve onay penceresi açılır": {
-   "ok": true
   },
   "kabul testlerinin tamamı (Android kabuğu etkin)": {
    "ok": true,
