@@ -1,0 +1,11 @@
+// node tools/preview-env.mjs <worlds.json> <out.png> <keys,comma> <fromRow> <rows> [scale] : bakes map chunks exactly like the game does
+import { build } from "esbuild"; import { createRequire } from "module"; import { writeFileSync, readFileSync } from "fs"; import path from "path"; import { fileURLToPath } from "url";
+const require = createRequire(import.meta.url), { chromium } = require("playwright"), root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const [wf, out, keys, from, rows, scale = 1] = process.argv.slice(2), W = JSON.parse(readFileSync(wf));
+const r = await build({ stdin: { contents: `import * as A from "./src/art/index.js"; window.A=A;`, resolveDir: root }, bundle: true, write: false, format: "iife", logLevel: "error" });
+const b = await chromium.launch(), p = await b.newPage(); p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => console.log(m.text())); await p.setContent("<body></body>"); await p.addScriptTag({ content: r.outputFiles[0].text });
+const url = await p.evaluate(([W, keys, from, rows, scale]) => {
+  const L = keys.split(","), c = document.createElement("canvas"), pw = 366; c.width = L.length * pw * scale; c.height = rows * 24 * scale; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.scale(scale, scale);
+  L.forEach((k, i) => { const w = W[k], r0 = from < 0 ? Math.max(0, w.rows + from) : from, r1 = Math.min(w.rows, r0 + rows); g.save(); g.translate(i * pw, -r0 * 24); g.beginPath(); g.rect(0, r0 * 24, 360, rows * 24); g.clip(); const t0 = performance.now(), ch = []; for (let r = r0; r < r1; r += 16) ch.push(A.buildChunk(w, r, Math.min(r1, r + 16))); const ms = performance.now() - t0; for (const q of ch) g.drawImage(q.base, 0, q.y); const E = ch.flatMap((q) => [...q.strips.map((s) => ({ key: s.key, f: () => g.drawImage(s.img, s.sx, s.sy, s.w, s.h, s.x, s.y, s.w, s.h) })), ...q.dyn.map((d) => ({ key: d.key, f: () => A.blit(g, A.prop(d.ep, d.kind, d.v, d.ph), d.x, d.y) }))]).sort((a, b) => a.key - b.key); E.forEach((e) => e.f()); g.restore(); console.log(k, "ms/chunk", (ms / ch.length).toFixed(0), "strips", ch.map((q) => q.strips.length).join(), "dyn", ch.map((q) => q.dyn.length).join()); });
+  return c.toDataURL(); }, [W, keys, +from, +rows, +scale]);
+writeFileSync(out, Buffer.from(url.split(",")[1], "base64")); await b.close();
