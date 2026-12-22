@@ -28,7 +28,7 @@ export const STYLES = {
 };
 const RGB = (h) => { const c = hexRGB(h); return c; };
 /** Paint a plate. o: r corner cut, lip (extra 3D bottom, buttons), press, rivet, flat (no centre: transparent), th rim thickness */
-export function plate(w, h, style, o = {}) {
+export function plate(w, h, style, o = {}) { w = Math.max(4, Math.round(w)); h = Math.max(4, Math.round(h));
   const key = `pl:${w}:${h}:${style}:${JSON.stringify(o)}`; return uiCache.get(key, () => {
     const S = STYLES[style] || STYLES.navy, r = o.r ?? 5, lip = o.lip ?? 0, th = o.th ?? 2, al = S.al || 255, px = new Uint32Array(w * h), H = h - (o.press ? 0 : lip), y0 = o.press ? lip : 0, c = { line: RGB(S.line), rl: RGB(S.rim[0]), rm: RGB(S.rim[1]), rd: RGB(S.rim[2]), ft: RGB(S.fill[0]), fm: RGB(S.fill[1]), fb: RGB(S.fill[2]), in: RGB(S.in), hi: RGB(mix(S.fill[0], "#ffffff", 0.16)), lipc: RGB(tint(S.fill[2], -0.12)), lipd: RGB(tint(S.fill[2], -0.2)) };
     const put = (x, y, q, a = 255) => { px[y * w + x] = pack(q[0], q[1], q[2], a); };
@@ -37,7 +37,7 @@ export function plate(w, h, style, o = {}) {
     const bh = (o.press ? H - lip : H);
     if (lip && !o.press) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = dist(x, y, w, h); if (d <= 0) continue; put(x, y, d < 1 ? c.line : y >= h - 2 ? c.lipd : c.lipc); }
     for (let y = 0; y < bh; y++) for (let x = 0; x < w; x++) {
-      const d = dist(x, y, w, bh), Y = y + y0; if (d <= 0) continue; if (d < 1) { put(x, Y, c.line); continue; } const top = y < bh / 2 - Math.abs(x - w / 2) * 0 && Math.min(y, bh - 1 - y) <= Math.min(x, w - 1 - x) ? y < bh / 2 : x < w / 2;
+      const d = dist(x, y, w, bh), Y = y + y0; if (d <= 0) continue; if (d < 1) { put(x, Y, c.line); continue; } const top = Math.min(y, bh - 1 - y) <= Math.min(x, w - 1 - x) ? y < bh / 2 : x < w / 2;
       if (d < 1 + th) { const lt = S.inset ? !top : top; put(x, Y, d < 2 ? (lt ? c.rl : c.rm) : lt ? c.rm : c.rd); continue; } if (d < 2 + th) { put(x, Y, c.in, 255); continue; } if (o.flat) continue;
       const q = (y - 2 - th) / Math.max(1, bh - 2 * (2 + th)); let f = q < 0.34 ? c.ft : q < 0.72 ? c.fm : c.fb; if (!S.inset && d < 3 + th && y < bh / 2 && Math.min(x, w - 1 - x) > y) f = c.hi; let k = 0;
       if (S.tex === "hatch") k = (x + y) % 6 === 0 ? 7 : 0; else if (S.tex === "weave") k = (x + y) % 6 === 0 || (x - y + 600) % 6 === 0 ? 8 : 0; else if (S.tex === "grain") k = hash(x, y, 3) > 0.93 ? -9 : 0; else if (S.tex === "wood") k = hash(y, Math.floor((x + hash(y, 1) * 20) / 11), 5) > 0.72 ? -10 : hash(y, 2, 9) > 0.85 ? 8 : 0;

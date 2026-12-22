@@ -1,5 +1,6 @@
-import { Art, TT } from "../render/facade.js";
+import { Art } from "../render/facade.js";
 import { icon } from "./icons.js";
+import { courierHero } from "../art/index.js";
 import { drawBackdrop } from "./backdrop.js";
 import { Oa } from "../data/chapters.js";
 import { SKINS } from "../data/cosmetics.js";
@@ -52,7 +53,7 @@ export const GarageScene = {
     },
     platform(e, a) {
       return `<div class="gr-plat"><div class="gr-glow"></div><div class="gr-disc"></div>
-      <img class="gr-courier" alt="" src="${Art.url(Art.courier(e, 2, 0, !0, 0, !1))}">
+      <div class="gr-courier">${[3, 0, 2, 1].map((d) => Art.img(courierHero(e, d, "idle", 0, View.h < 700 ? 1.6 : 2.2))).join("")}</div>
       <div class="gr-plate">${a}</div></div>`;
     },
     main(e) {
@@ -65,9 +66,9 @@ export const GarageScene = {
             S = f ? 0 : ms(m, v),
             y = !f && a.coins >= S;
           return `<div class="gr-eq p-card p-${Ul[m]}" data-eq="${m}">
-        <div class="gr-eq-top"><img alt="" src="${Art.url(Art.garageIcon(m))}"><div><div class="gr-eq-n">${txt("eq_" + m)}</div><div class="gr-eq-l">${txt("lvShort", v, ma)}</div></div></div>
+        <div class="gr-eq-top"><span class="gr-eq-ic">${Art.img(Art.garageIcon(m, 34))}</span><div><div class="gr-eq-n">${txt("eq_" + m)}</div><div class="gr-eq-l">${txt("lvShort", v, ma)}</div></div></div>
         ${bar(v / ma, "dark")}
-        <div class="gr-eq-b">${R.fmt(R.per * v)}${f ? "" : ` <span class="gr-next">→ ${R.fmt(R.per * (v + 1))}</span>`}</div>
+        <div class="gr-eq-b">${R.fmt(R.per * v)}${f ? "" : ` <span class="gr-next">${icon("arrow")}${R.fmt(R.per * (v + 1))}</span>`}</div>
         ${f ? `<div class="gr-max">${txt("maxed")}</div>` : button(`${txt("upgrade")}<small>${icon("coin")}${fmt(S)}</small>`, `data-a="up" data-id="${m}" ${y ? "" : "disabled"}`, y ? "gold" : "steel", "sm gr-up")}
       </div>`;
         }).join(""),
@@ -83,7 +84,7 @@ export const GarageScene = {
       <div class="gr-left p-scroll">${i}</div>
       <button class="gr-door p-card p-steel" data-a="view" data-v="trophy"><span class="gr-door-ic">${icon("door")}</span><b>${txt("trophyRoom")}</b><small>${txt("trophyCount", o, 36)}</small></button>
       <div class="gr-center">${this.platform(s.id, `${txt("activeCourier")}<b>${s.name}</b>`)}</div>
-      ${Ads.garageLeft() ? `<div class="gr-ad">${button(`▶ ${txt("ad_garage", fmt(Oa.garage_bonus.coins))} <small>(${Ads.garageLeft()})</small>`, 'data-a="adgarage"', "teal", "sm")}</div>` : ""}
+      ${Ads.garageLeft() ? `<div class="gr-ad">${button(`${icon("ad")}${txt("ad_garage", fmt(Oa.garage_bonus.coins))} <small>(${Ads.garageLeft()})</small>`, 'data-a="adgarage"', "teal", "sm")}</div>` : ""}
       <div class="gr-stats p-card p-navy">${d}</div>
       <button class="gr-shop p-card p-violet" data-a="view" data-v="skins"><span class="gr-shop-ic">${icon("gift")}</span><b>${txt("skinShop")}</b><small>${txt("skinsOwned", a.cosmetics.owned.length, SKINS.length)}</small></button>
     </div>`;
@@ -107,7 +108,7 @@ export const GarageScene = {
           .map((v) => {
             const f = a.cosmetics.owned.includes(v.id),
               S = a.cosmetics.selected === v.id;
-            return `<button class="sk-item p-card ${v.id === i.id ? "on" : ""} ${f ? "" : "notown"}" data-a="preview" data-id="${v.id}"><img alt="" src="${Art.url(Art.courierPortrait(v.id))}"><span class="sk-n">${v.name}</span><span class="sk-s">${S ? txt("selected") : f ? txt("owned") : `${icon("coin")}${fmt(v.price)}`}</span></button>`;
+            return `<button class="sk-item p-card ${v.id === i.id ? "on" : ""} ${f ? "" : "notown"}" data-a="preview" data-id="${v.id}">${Art.img(Art.courierPortrait(v.id))}<span class="sk-n">${v.name}</span><span class="sk-s">${S ? txt("selected") : f ? txt("owned") : `${icon("coin")}${fmt(v.price)}`}</span></button>`;
           })
           .join("");
       return `<div class="gr sub">
@@ -131,7 +132,7 @@ export const GarageScene = {
       if (s.dataset.a === "adgarage") {
         ((s.disabled = !0),
           Ads.garageBonus().then((o) => {
-            (o.ok ? (Audio.play("coin"), UI.toast(txt("ad_got", fmt(Oa.garage_bonus.coins)))) : UI.toast(txt("ad_failed")), this.render(a), UI.refreshChrome());
+            (o.ok ? (Audio.play("coin"), UI.toast(txt("ad_got", fmt(Oa.garage_bonus.coins)), "coin")) : UI.toast(txt("ad_failed"), "warn"), this.render(a), UI.refreshChrome());
           }));
         return;
       }
@@ -160,20 +161,4 @@ export const GarageScene = {
       this.render(e);
     },
     exit() {},
-  };
-export const Ze = 4;
-export const Fs = new Map();
-export const Kl = {
-    [TT.FLOOR]: "#cfd9e8",
-    [TT.WALL]: "#1c2a44",
-    [TT.COUNTER]: "#7b5a3c",
-    [TT.MACHINE]: "#3a4a66",
-    [TT.TABLE]: "#8a6a44",
-    [TT.BOX]: "#b5824c",
-    [TT.PLANT]: "#3f8f4f",
-    [TT.VENT]: "#5d6b82",
-    [TT.SPILL]: "#8a5a2e",
-    [TT.SAFE]: "#7fe3c8",
-    [TT.GRATE]: "#8e99a8",
-    [TT.DROP]: "#6ee06a",
   };

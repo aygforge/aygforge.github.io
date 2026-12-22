@@ -1,5 +1,6 @@
 import { Art } from "../render/facade.js";
 import { icon } from "./icons.js";
+import { headshot, holoParcel, projector } from "../art/index.js";
 import { drawBackdrop } from "./backdrop.js";
 import { CHAPTERS, Oa, ot } from "../data/chapters.js";
 import { EPISODES, Zs, da } from "../data/world.js";
@@ -48,6 +49,9 @@ function $l(e) {
 const ga = (e) => `${icon("coin")}${fmt(e)}`;
 const Us = (e, a, s) =>
     `<div class="rp-chips mh-tabs">${e.map(([i, o]) => `<button class="rp-chip ${i === a ? "on" : ""}" data-a="${s}" data-v="${i}">${o}</button>`).join("")}</div>`;
+/* Trophy art: district cups for champions, winged crests for grandmasters, horned skulls for nightmare clears. */
+const TROPHY = { end_endless25: "endless10", end_endless50: "endless50", end_taGold: "time", end_daily7: "mode_daily", end_rushGrand: "rush", end_nmAll: "nightmare" };
+const cupOf = (o) => (o.cat === "champion" ? "cup_" + o.ep : o.cat === "grandmaster" ? "gm_" + o.ep : o.cat === "nightmare" ? "nm_" + o.ep : TROPHY[o.id] || "trophy");
 export function Ar(e) {
   const a = Meta.trophies(e),
     s = (i) => (i.cat === "endgame" ? txt("tr_" + i.id) : txt(i.cat === "champion" ? "tr_champ" : i.cat === "grandmaster" ? "tr_gm" : "tr_nm", da[i.ep].name));
@@ -59,7 +63,7 @@ export function Ar(e) {
           .filter((o) => o.cat === i)
           .map(
             (o) =>
-              `<div class="tro-cup ${o.ok ? "got" : ""}"><span>${o.ok ? (o.ep ? da[o.ep].icon : icon("trophy")) : icon("lock")}</span><small>${s(o)}</small>${o.badge ? `<i class="tro-badge">${txt("tr_badge")}</i>` : ""}</div>`,
+              `<div class="tro-cup ${o.ok ? "got" : ""}"><span>${o.ok ? icon(cupOf(o)) : icon("lock")}</span><small>${s(o)}</small>${o.badge ? `<i class="tro-badge">${txt("tr_badge")}</i>` : ""}</div>`,
           )
           .join("") +
         "</div>",
@@ -129,7 +133,7 @@ export const MetaHubScene = {
       </div>
       <div class="mh-station" data-a="view" data-v="milestones" role="button" aria-label="${txt("milestones")}">
         <div class="mh-plate">${txt("deliveryMilestones")}</div>
-        <div class="mh-holo"><div class="mh-beam"></div><div class="mh-cube">${icon("box")}</div></div>
+        <div class="mh-holo">${Art.img(projector())}<div class="mh-cube">${Art.img(holoParcel())}</div></div>
         <div class="mh-base"><div class="mh-pct">${txt("msProgress", a, MILESTONES.length)}</div>${bar(a / MILESTONES.length, "cyan")}
           ${s ? button(`${txt("collect")} <small>(${s})</small>`, 'data-a="collect"', "gold", "mh-collect") : button(txt("details"), 'data-a="view" data-v="milestones"', "blue", "mh-collect")}</div>
       </div>
@@ -190,13 +194,13 @@ export const MetaHubScene = {
               ) => `<div class="bd-q p-card ${R.claimed ? "p-steel" : R.done ? "p-gold" : "p-navy"}"><div class="bd-t">${icon(s === "daily" ? "clipboard" : "calendar")}<b>${is(R.m, R.n)}</b></div>
       <div class="bd-r">${bar(R.v / R.n, R.done ? "gold" : "cyan")}<span>${fmt(R.v)}/${fmt(R.n)}</span>
       ${R.claimed ? `<span class="ms-done">${txt("claimed")}</span>` : button(`${R.done ? txt("claim") : txt("inProgress")} ${ga(R.r)} <small>+${R.xp}XP</small>`, `data-a="claimt" data-k="${s}" data-id="${R.id}" ${R.done ? "" : "disabled"}`, R.done ? "gold" : "steel", "sm")}</div>
-      ${s === "daily" && !R.done && !R.claimed && Meta.refreshLeft(a) ? `<div class="bd-x">${button(`↻ ${txt("refreshTask")} ${ga(ot.dailyRefresh.cost)}`, `data-a="refresh" data-id="${R.id}" ${a.coins >= ot.dailyRefresh.cost ? "" : "disabled"}`, "steel", "xs")}</div>` : ""}</div>`,
+      ${s === "daily" && !R.done && !R.claimed && Meta.refreshLeft(a) ? `<div class="bd-x">${button(`${icon("retry")}${txt("refreshTask")} ${ga(ot.dailyRefresh.cost)}`, `data-a="refresh" data-id="${R.id}" ${a.coins >= ot.dailyRefresh.cost ? "" : "disabled"}`, "steel", "xs")}</div>` : ""}</div>`,
             )
             .join("") || `<div class="p-note">${txt("noTasks")}</div>`,
         m = `<div class="bd-q p-card ${o.claimed ? "p-steel" : o.ready ? "p-gold" : "p-navy"}"><div class="bd-t">${icon("gift")}<b>${txt("setBonus")}</b></div><div class="bd-r">${bar(o.of ? o.n / o.of : 0, "gold")}<span>${txt("setBonusN", o.n, o.of)}</span>
       ${o.claimed ? `<span class="ms-done">${txt("claimed")}</span>` : button(`${txt("claim")} ${ga(o.bonus)}`, `data-a="claimset" data-k="${s}" ${o.ready ? "" : "disabled"}`, o.ready ? "gold" : "steel", "sm")}</div></div>`;
       return `<div class="mh sub">${this.head(txt(s === "daily" ? "dailyTasks" : "weeklyTasks"))}<div class="p-note">${txt("resetIn", txt(s === "daily" ? "resetDaily" : "resetWeekly"))}</div>
-      <div class="bd-list p-scroll">${s === "daily" && Ads.giftLeft() ? `<div class="bd-q p-card p-violet"><div class="bd-t">${icon("gift")}<b>${txt("ad_giftT")}</b></div><div class="bd-r"><span></span><span></span>${button(`▶ ${txt("ad_watch")} ${ga(Oa.daily_gift.coins)}`, 'data-a="adgift"', "teal", "sm")}</div></div>` : ""}${d}${m}${this.pendingList(a)}</div></div>`;
+      <div class="bd-list p-scroll">${s === "daily" && Ads.giftLeft() ? `<div class="bd-q p-card p-violet"><div class="bd-t">${icon("gift")}<b>${txt("ad_giftT")}</b></div><div class="bd-r"><span></span><span></span>${button(`${icon("ad")}${txt("ad_watch")} ${ga(Oa.daily_gift.coins)}`, 'data-a="adgift"', "teal", "sm")}</div></div>` : ""}${d}${m}${this.pendingList(a)}</div></div>`;
     },
     pendingList(e) {
       return e.meta.pending.length
@@ -273,7 +277,7 @@ export const MetaHubScene = {
             const v = ui(a, m),
               f = m.hidden && v === "locked";
             return `<div class="ms-node ${v}">${R ? '<i class="ms-link"></i>' : ""}
-        <div class="ms-ic">${v === "claimed" ? icon("check") : v === "ready" ? `<span class="ms-em">${m.icon}</span>` : icon("lock")}</div>
+        <div class="ms-ic">${v === "claimed" ? icon(m.icon) + `<i class="ms-ok">${icon("check")}</i>` : v === "ready" ? `${icon(m.icon)}` : icon("lock")}</div>
         <div class="ms-tx"><b>${f ? "???" : m.name}</b><small>${f ? txt("hiddenMs") : m.text}</small></div>
         <div class="ms-rw">${v === "ready" ? button(`${txt("claim")} ${ga(m.reward)}`, `data-a="claimm" data-id="${m.id}"`, "gold", "sm") : v === "claimed" ? `<span class="ms-done">${txt("claimed")}</span>` : `<span class="ms-rv">${ga(m.reward)}</span>`}</div></div>`;
           })
@@ -292,7 +296,7 @@ export const MetaHubScene = {
           "bktab",
         ),
         R = (f, S, y, M, t = "") =>
-          `<div class="bk-e p-card ${f ? "p-navy" : "p-steel hid"}">${S}<div><b>${f ? y : "???"}</b><small>${f ? M : txt("bk_unknown")}</small>${f ? t : ""}</div></div>`;
+          `<div class="bk-e p-card ${f ? "p-navy" : "p-steel hid"}">${f || /monster|skin|package/.test(i) ? S : `<span class="bk-ic">${icon("lock")}</span>`}<div><b>${f ? y : "???"}</b><small>${f ? M : txt("bk_unknown")}</small>${f ? t : ""}</div></div>`;
       let v = "";
       return (
         i === "district"
@@ -307,7 +311,7 @@ export const MetaHubScene = {
                         })
                         .join("")
                     : `<small>${icon("lock")} ${txt("districtLocked", S.name, da[EPISODES[EPISODES.indexOf(f) - 1]].name)}</small>`;
-                return `<div class="bk-d p-card ${d.has(f) ? "p-navy" : "p-steel"}"><b>${S.icon} ${S.name}</b>${f === "COF" ? `<small>${txt("coffeeInfo")}</small>` : ""}${M}</div>`;
+                return `<div class="bk-d p-card ${d.has(f) ? "p-navy" : "p-steel"}"><b>${icon(S.icon)}${S.name}</b>${f === "COF" ? `<small>${txt("coffeeInfo")}</small>` : ""}${M}</div>`;
               })
               .join(""))
           : i === "monster"
@@ -318,7 +322,7 @@ export const MetaHubScene = {
                     M = o.bossBest[f];
                   return R(
                     y.seen,
-                    Art.portraitImg(S.short),
+                    `<span class="bk-ic">${Art.img(headshot(S.short, 48))}</span>`,
                     `${S.name}${S.role === "Elite" ? ` <span class="bk-elite">${txt("elite")}</span>` : ""}`,
                     `${txt("role")}: ${S.role} · ${txt("archetype")}: ${S.arch}`,
                     `<p>${S.desc}</p><small>${txt("encounters")}: ${y.enc} · ${txt("defeats")}: ${y.def}${M ? ` · ${txt("bk_bossBest")}: ${Ei(M)}` : ""}</small>`,
@@ -327,16 +331,16 @@ export const MetaHubScene = {
                 .join(""))
             : i === "upgrade"
               ? (v = EQUIP_IDS.map((f) =>
-                  R(d.has(f), `<span class="bk-ic">${icon("garage")}</span>`, txt("eq_" + f), txt("eqd_" + f), `<small>${txt("bk_level", a.garage[f])}</small>`),
+                  R(d.has(f), `<span class="bk-ic">${Art.img(Art.garageIcon(f, 48))}</span>`, txt("eq_" + f), txt("eqd_" + f), `<small>${txt("bk_level", a.garage[f])}</small>`),
                 ).join(""))
               : i === "skill"
-                ? (v = SKILL_LIST.map((f) => R(d.has(f.id), `<span class="bk-ic">${icon("card")}</span>`, esc(f.name), esc(f.desc || ""))).join(""))
+                ? (v = SKILL_LIST.map((f) => R(d.has(f.id), `<span class="bk-ic">${Art.img(Art.skillIcon(f.id, 48))}</span>`, esc(f.name), esc(f.desc || ""))).join(""))
                 : i === "evo"
                   ? (v = EVO_LIST
                       .map((f) =>
                         R(
                           d.has(f.id),
-                          `<span class="bk-ic">${icon("bolt")}</span>`,
+                          `<span class="bk-ic">${Art.img(Art.skillIcon(f.id, 48))}</span>`,
                           esc(f.name),
                           `${esc(SKILLS[f.a] ? SKILLS[f.a].name : f.a)} + ${esc(SKILLS[f.b] ? SKILLS[f.b].name : f.b)}`,
                           `<p>${esc(f.desc)}</p>`,
@@ -351,7 +355,7 @@ export const MetaHubScene = {
                         .map((f) =>
                           R(
                             d.has(f),
-                            `<span class="bk-ic">${icon("box")}</span>`,
+                            `<span class="bk-ic">${Art.img(Art.pkgIcon(f, 44))}</span>`,
                             txt("pkg_" + f),
                             txt("bk_delivered"),
                             `<small>${fmt((a.tele && a.tele["del:pkg:" + f]) || 0)}×</small>`,
@@ -359,7 +363,7 @@ export const MetaHubScene = {
                         )
                         .join(""))
                     : i === "skin" &&
-                      (v = SKINS.map((f) => R(d.has(f.id), `<img alt="" src="${Art.url(Art.courierPortrait(f.id))}">`, esc(f.name), txt("bk_owned"))).join("")),
+                      (v = SKINS.map((f) => R(d.has(f.id), `<span class="bk-ic">${Art.img(Art.courierPortrait(f.id))}</span>`, esc(f.name), txt("bk_owned"))).join("")),
         `<div class="mh sub bkv">${this.head(txt("courierBook"))}<div class="p-note">${txt("bookTotal", s.have, s.total)}</div>${m}<div class="p-scroll bk">${v}</div></div>`
       );
     },
@@ -386,7 +390,7 @@ export const MetaHubScene = {
         (MILESTONES.forEach((R) => {
           ui(Save.data, R) === "ready" && Progression.claimMilestone(R.id) && (d++, (m += R.reward));
         }),
-          d && (Audio.play("coin"), UI.toast(txt("collected", d, fmt(m))), this.render(a), UI.refreshChrome()));
+          d && (Audio.play("coin"), UI.toast(txt("collected", d, fmt(m)), "coin"), this.render(a), UI.refreshChrome()));
       } else
         i === "claimm"
           ? o(Progression.claimMilestone(s.dataset.id))
@@ -407,7 +411,7 @@ export const MetaHubScene = {
                         : i === "adgift" &&
                           ((s.disabled = !0),
                           Ads.dailyGift().then((d) => {
-                            (d.ok ? (Audio.play("coin"), UI.toast(txt("ad_got", fmt(Oa.daily_gift.coins)))) : UI.toast(txt("ad_failed")),
+                            (d.ok ? (Audio.play("coin"), UI.toast(txt("ad_got", fmt(Oa.daily_gift.coins)), "coin")) : UI.toast(txt("ad_failed"), "warn"),
                               (a.keepScroll = !0),
                               this.render(a),
                               UI.refreshChrome());

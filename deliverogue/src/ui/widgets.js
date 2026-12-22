@@ -40,7 +40,7 @@ let es = {};
 let ii = "";
 function as() {
   _a &&
-    (_a.innerHTML = `<div class="st-box p-card p-navy" role="dialog" aria-label="${txt("store")}"><div class="st-h"><b>${txt("store")}</b>${button('<b style="font-size:22px;line-height:1">✕</b>', `data-st="close" aria-label="${txt("back")}"`, "steel", "icon")}</div>
+    (_a.innerHTML = `<div class="st-box p-card p-navy" role="dialog" aria-label="${txt("store")}"><div class="st-h"><b>${icon("store")}${txt("store")}</b>${button(icon("close"), `data-st="close" aria-label="${txt("back")}"`, "steel", "icon")}</div>
     <p class="st-note">${txt("storeNote")}</p>
     ${Store.products
       .map((e) => {

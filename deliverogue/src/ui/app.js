@@ -2,6 +2,8 @@ import { Art, EnemySprites } from "../render/facade.js";
 import { Renderer } from "../render/renderer.js";
 import { isWorker, serve, setWorkerSource } from "../render/forge.js";
 import { loadFont } from "../art/index.js";
+import { injectSkin } from "./skin.js";
+import { fitIcons, icon } from "./icons.js";
 import { CHAPTERS, Dr } from "../data/chapters.js";
 import { CONFIG, Hr } from "../data/world.js";
 import { PACKAGES, PACKAGE_ORDER, Ur, ir } from "../data/orders.js";
@@ -73,10 +75,10 @@ export const UI = {
     back() {
       return Modal.back() ? !0 : SceneManager.back();
     },
-    toast: (e) => Modal.toast(e),
+    toast: (e, ic) => Modal.toast(e, ic),
     saveFailedToast() {
       const e = performance.now();
-      (UI._sft == null || e - UI._sft > 2500) && ((UI._sft = e), Modal.toast(txt("s_saveFail")));
+      (UI._sft == null || e - UI._sft > 2500) && ((UI._sft = e), Modal.toast(txt("s_saveFail"), "warn"));
     },
     refreshChrome() {
       Shell.visible && Shell.refresh();
@@ -245,5 +247,8 @@ if (isWorker) serve();
 else {
   setWorkerSource(document.currentScript ? document.currentScript.textContent : null);
   loadFont();
+  injectSkin();
+  document.getElementById("pauseBtn").innerHTML = icon("pause");
+  fitIcons(document.getElementById("wrap"));
   Main.init();
 }

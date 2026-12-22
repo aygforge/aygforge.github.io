@@ -10,3 +10,5 @@ export * from "./vfx.js";
 export * from "./uikit.js";
 export * from "./controls.js";
 export * from "./portraits.js";
+export * from "./logo.js";
+export * from "./scenes.js";

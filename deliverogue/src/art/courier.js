@@ -147,7 +147,7 @@ function side(p, S, k, Q, rightView) {
     if (toPos && (Q.atk || Q.ride === "success")) { const an = Q.ride === "success" && !Q.atk ? -1.9 : -0.12, rc = Q.atk === 2 ? -2.2 : 0, hx = 1 + cos(an) * 12 + rc, hy = -24.6 + sin(an) * 12; const id = p.limb(0, -24.6, (hx) / 2 + 0.6, (hy - 24.6) / 2 + 1.4, 2.1, 2, m); p.limb(hx / 2 + 0.6, (hy - 24.6) / 2 + 1.4, hx, hy, 2, 1.8, m, { id }); p.ell(hx + 0.6, hy, 2.1, 2.1, k.gl); pos(p, hx + 1.4, hy - 1.6, an + (Q.atk === 2 ? -0.25 : 0), S, Q.atk); }
     else { const id = p.limb(0, -24.6, 3.6, -20.6, 2.1, 1.9, m); p.limb(3.6, -20.6, ax - 0.6, ay - 0.4, 1.9, 1.7, m, { id }); p.ell(ax, ay - 0.6, 2, 1.9, k.gl); }
   };
-  p.limb(8.6, -23.4, 11.8, -21.4, 1.1, 1.1, "#2a2630/l"); p.limb(8, -24, 6, -28, 0.6, 0.6, k.met); p.ell(5.8, -29, 1.7, 1.5, k.met);
+  p.limb(8.6, -23.4, 11.8, -21.4, 1.1, 1.1, "#2a2630/l"); p.limb(9.4, -23.6, 11, -27.4, 0.6, 0.6, k.met); p.ell(11.6, -28.4, 1.8, 1.6, k.met);
   if (!near && (Q.atk || Q.ride === "success")) { drawArm(true, k.jk2); const id = p.limb(-1, -24.6, 2.6, -20.6, 2.1, 1.9, k.jk); p.limb(2.6, -20.6, ax - 0.6, ay - 0.4, 1.9, 1.7, k.jk, { id }); p.ell(ax, ay - 0.6, 2, 1.9, k.gl); }
   else drawArm(near, k.jk);
   p.pop();
@@ -248,6 +248,15 @@ export function courierFrame(skin, dir, ride = "idle", f = 0, atk = 0, pkg = 0) 
       side(p, S, k, Q, dir === 3);
     } else { if (Q.fall) p.tr(-8 * Q.fall, -5 * Q.fall); frontBack(p, S, k, Q, dir === 1); }
     if (Q.fall > 0.8) for (let i = 0; i < 3; i++) { const a = f * 0.9 + (i * TAU) / 3; p.m = [1, 0, 0, 1, p.ax, p.ay]; p.px(cos(a) * 9 + 12, -26 + sin(a) * 3, "#ffd23f"); p.px(cos(a) * 9 + 12, -26 + sin(a) * 3, "#fff3b0", 1, 0); }
+    return p.sprite();
+  });
+}
+/** The same rig sculpted larger with native pixels: garage turntable, main menu, result screens. */
+export function courierHero(skin, dir = 3, ride = "idle", f = 0, k = 1.6, pkg = 0) {
+  const S = K[skin] ? skin : "SKIN_DEFAULT", n = (COURIER_STATES[ride] || COURIER_STATES.idle)[0]; f = ((f % n) + n) % n;
+  return cache.get(`ch:${S}:${dir}:${ride}:${f}:${k}:${pkg}`, () => {
+    const w = ride === "defeat" ? 120 : 84, p = new Pix(Math.ceil(w * k), Math.ceil(76 * k), Math.round((w / 2) * k), Math.round(68 * k)), c = K[S], Q = ridePose(ride, f, 0, pkg); p.sc(k);
+    if (dir > 1) { if (dir === 2) p.sc(-1, 1); if (Q.fall) p.tr(-2, -6 * Q.fall).rot(-Q.roll * 0.9); else if (Q.roll) p.rot(Q.roll * 0.4); side(p, S, c, Q, dir === 3); } else { if (Q.fall) p.tr(-8 * Q.fall, -5 * Q.fall); frontBack(p, S, c, Q, dir === 1); }
     return p.sprite();
   });
 }

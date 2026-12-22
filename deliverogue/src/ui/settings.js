@@ -104,7 +104,7 @@ export const SettingsScene = {
         try {
           js() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (o.requestFullscreen || o.webkitRequestFullscreen).call(o);
         } catch {
-          UI.toast(txt("s_unsupported"));
+          UI.toast(txt("s_unsupported"), "warn");
         }
       } else if (i === "export") {
         const o = Save.exportBundle(),
@@ -117,7 +117,7 @@ export const SettingsScene = {
           R.click(),
           R.remove(),
           setTimeout(() => URL.revokeObjectURL(m), 2e3),
-          UI.toast(txt("s_exported")));
+          UI.toast(txt("s_exported"), "save"));
       } else
         i === "import"
           ? a.root.querySelector("[data-file]").click()
@@ -126,13 +126,13 @@ export const SettingsScene = {
                 txt("s_tutResetQ"),
                 txt("s_tutReset"),
                 () => {
-                  ((Save.data.tutorial = {}), Save.write(), UI.toast(txt("s_tutResetDone")));
+                  ((Save.data.tutorial = {}), Save.write(), UI.toast(txt("s_tutResetDone"), "check"));
                 },
                 { danger: !1 },
               )
             : i === "reset" &&
               Modal.confirm(txt("s_resetQ"), txt("s_resetYes"), () => {
-                (Save.reset(), Audio.apply(), UI.applyMotion(), UI.applyGraphics(), UI.toast(txt("s_resetDone")), UI.refreshChrome(), this.render(a));
+                (Save.reset(), Audio.apply(), UI.applyMotion(), UI.applyGraphics(), UI.toast(txt("s_resetDone"), "check"), UI.refreshChrome(), this.render(a));
               });
     },
     onFile(e, a) {
@@ -146,7 +146,7 @@ export const SettingsScene = {
             if (!a.alive) return;
             const d = Save.inspectBundle(o);
             if (!d.ok) {
-              UI.toast(txt("s_importBad"));
+              UI.toast(txt("s_importBad"), "warn");
               return;
             }
             const m = d.data;
@@ -155,13 +155,13 @@ export const SettingsScene = {
               txt("s_import"),
               () => {
                 Save.applyImport(m)
-                  ? (Audio.apply(), UI.applyMotion(), UI.applyGraphics(), UI.refreshChrome(), this.render(a), UI.toast(txt("s_imported")))
-                  : UI.toast(txt("s_saveFail"));
+                  ? (Audio.apply(), UI.applyMotion(), UI.applyGraphics(), UI.refreshChrome(), this.render(a), UI.toast(txt("s_imported"), "save"))
+                  : UI.toast(txt("s_saveFail"), "warn");
               },
               { danger: !0, sub: txt("s_importSum", m.level, m.coins, m.completed.filter(Boolean).length) + (d.checksumOk ? "" : " · " + txt("s_checksumWarn")) },
             );
           })
-          .catch(() => UI.toast(txt("s_importBad"))));
+          .catch(() => UI.toast(txt("s_importBad"), "warn")));
     },
     refresh(e) {
       this.render(e);

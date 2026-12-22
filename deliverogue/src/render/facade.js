@@ -13,6 +13,8 @@ export const Art = {
   portrait: (short) => A.headshot(short, 30),
   creature: (short, ph = 0) => A.creature(short, ph),
   portraitImg: (short, cls = "") => `<img class="px ${cls}" alt="" src="${Art.url(A.headshot(short, 30))}">`,
+  /** <img> at the sprite's native size (k: whole-number enlargement in logical pixels) */
+  img: (s, cls = "", k = 1) => `<img class="px ${cls}" alt="" draggable="false" width="${s.w * k}" height="${s.h * k}" src="${Art.url(s)}">`,
   skillIcon: (id, size = 32) => A.skillIcon(id, ...rarOf(id), size),
   garageIcon: (id, size = 36) => A.garageIcon(id, size),
   pkgIcon: (id, size = 32, dmg = 0) => A.pkgIcon(id, dmg, size),

@@ -1,5 +1,6 @@
 import { Art, TT } from "../render/facade.js";
 import { icon } from "./icons.js";
+import { modeBanner } from "../art/index.js";
 import { drawBackdrop } from "./backdrop.js";
 import { CHAPTERS } from "../data/chapters.js";
 import { BOSSES, CONFIG, Ct, EPISODES, Ja, Si, Xt, Zs, cs, da, fs, pt, themeOf, wa } from "../data/world.js";
@@ -20,42 +21,15 @@ import { Progression } from "../core/progression.js";
 import { button, fmt, stars } from "./widgets.js";
 import { Modal } from "./modal.js";
 import { CATALOG } from "./catalog.js";
-import { Fs, Kl, Ze } from "./garage.js";
+import { CELL as Ze, paintMap } from "./minimap.js";
 import { UI } from "./app.js";
 
+const Fs = new Map();
 function drawMinimap(e) {
   let a = Fs.get(e.id);
   if (a) return a;
   const s = MapBuilder.build(e),
-    i = document.createElement("canvas");
-  ((i.width = COLS * Ze * 2), (i.height = s.rows * Ze * 2));
-  const o = i.getContext("2d");
-  o.scale(2, 2);
-  for (let v = 0; v < s.rows; v++) for (let f = 0; f < COLS; f++) ((o.fillStyle = Kl[s.tile[v * COLS + f]] || "#cfd9e8"), o.fillRect(f * Ze, v * Ze, Ze, Ze));
-  const d = (v, f, S, y = 3.2) => {
-    ((o.fillStyle = "#14203a"),
-      o.beginPath(),
-      o.arc((v / TILE) * Ze, (f / TILE) * Ze, y + 1.2, 0, 6.3),
-      o.fill(),
-      (o.fillStyle = S),
-      o.beginPath(),
-      o.arc((v / TILE) * Ze, (f / TILE) * Ze, y, 0, 6.3),
-      o.fill());
-  };
-  (s.jets.forEach((v) => {
-    ((o.fillStyle = "rgba(255,255,255,.75)"), o.fillRect((v.x0 / TILE) * Ze, (v.y / TILE) * Ze - 1, ((v.x1 - v.x0) / TILE) * Ze, 2));
-  }),
-    s.grates.forEach((v) => d(v.x, v.y, "#e7f6ff", 2.2)),
-    s.carts.forEach((v) => d(v.x, v.y, "#ffd166", 2.2)),
-    s.heals.forEach((v) => d(v.x, v.y, "#ef5350")),
-    s.checkpoint && d(s.checkpoint.x, s.checkpoint.y, "#5fd3ff", 3.6),
-    d(s.pickup.x, s.pickup.y, "#f2a541", 3.6),
-    s.drops.forEach((v) => d(v.cx, v.cy, v.final ? "#6ee06a" : "#5fd3ff", v.final ? 4.2 : 3.4)),
-    s.arena && ((o.fillStyle = "rgba(255,90,60,.35)"), o.fillRect(0, (s.arena.top / TILE) * Ze, COLS * Ze, ((s.arena.bottom - s.arena.top) / TILE) * Ze)),
-    s.segs.forEach((v) => {
-      v.enemies.length &&
-        ((o.fillStyle = "rgba(239,83,80,.85)"), o.fillRect(0, v.r0 * Ze, 2, (v.r1 - v.r0) * Ze), o.fillRect(COLS * Ze - 2, v.r0 * Ze, 2, (v.r1 - v.r0) * Ze));
-    }));
+    i = paintMap(s);
   let m = 0;
   for (let v = 0; v < s.tile.length; v++) s.tile[v] === TT.SPILL && m++;
   const R = {
@@ -84,7 +58,7 @@ function zs(e, a, s) {
     v = a.startY * 2,
     f = a.dropY * 2,
     S = v + (f - v) * s,
-    y = Math.max(0, Math.min(a.img.height - R, S - R / 2));
+    y = Math.round(Math.max(0, Math.min(a.img.height - R, S - R / 2)));
   (i.clearRect(0, 0, o, d), i.drawImage(a.img, 0, y, a.img.width, R, 0, 0, o, d));
 }
 const yi = {};
@@ -148,7 +122,7 @@ export const RunPrepScene = {
           te = !!Y && Zs(i, P),
           r = P === m.ep,
           D = Y ? (te ? "" : txt("districtLocked", Y.name, da[Jt[B - 1]].name)) : B > 0 && !Vl(B) ? txt("ep_lockPrev", yi[Jt[B - 1]]) : txt("ep_soon");
-        return `<button class="rp-chip ${r ? "on" : te ? "open" : "off"}" data-a="ep" data-ep="${P}" data-why="${esc(D)}">${te ? Y.icon : icon("lock")}${yi[P]}</button>`;
+        return `<button class="rp-chip ${r ? "on" : te ? "open" : "off"}" data-a="ep" data-ep="${P}" data-why="${esc(D)}">${te ? icon(Y.icon) : icon("lock")}${yi[P]}</button>`;
       }).join(""),
       y = Ja(m.ep),
       M = y + 11,
@@ -162,7 +136,7 @@ export const RunPrepScene = {
             r = P === d;
           return `<button class="rp-card p-card p-${Y ? "locked" : r ? "gold" : te ? "teal" : "blue"} ${r ? "on" : ""}" data-a="sel" data-n="${P}">
         <div class="rp-card-h"><span class="rp-num">${Y ? icon("lock") : B.local}</span><span class="rp-cn">${esc(B.name)}</span></div>
-        <div class="rp-card-m">${stars(i.stars[P - 1], 3, "sm")}<span class="rp-pk" style="--pc:${getPackage(B.pkg).color}">${B.boss ? themeOf(B.ep).icon + " " : ""}${txt("pkgShort_" + B.pkg)}</span></div>
+        <div class="rp-card-m">${stars(i.stars[P - 1], 3, "sm")}<span class="rp-pk" style="--pc:${getPackage(B.pkg).color}">${B.boss ? icon("skull") : ""}${txt("pkgShort_" + B.pkg)}</span></div>
         <div class="rp-card-f">${txt(Y ? "lockedChapter" : r ? "selectedRoute" : te ? "chState_" + pt(i, B) : "tapToSelect")}</div></button>`;
         })
         .join(""),
@@ -226,12 +200,12 @@ export const RunPrepScene = {
       }).join(""),
       F = Modes.totals(),
       x = s
-        ? `<div class="rp-box p-card p-navy wide rp-nmtot"><div class="rp-bh">☠ ${txt("nmTotals")}</div><div class="rp-li">${icon("star", !0)}<span>${txt("nmStarsN", F.nmStars, 360)} · ${txt("nmMasteryN", F.nmMastery, 240)}</span></div><div class="rp-li muted"><span>${txt("allTotals", F.stars, F.starsMax, F.mastery, F.masteryMax)}</span></div><div class="rp-li muted"><span>${txt("nmRules")}</span></div></div>`
-        : `<div class="rp-box p-card p-navy wide"><div class="rp-bh">${txt("starRewards", themeOf(m.ep).name)} <small>${H}/36${i.grandmaster[m.ep] ? " · 👑 " + txt("grandmaster") : ""}</small></div><div class="rp-tiers">${L}</div></div>`,
+        ? `<div class="rp-box p-card p-navy wide rp-nmtot"><div class="rp-bh">${icon("skull")}${txt("nmTotals")}</div><div class="rp-li">${icon("star", !0)}<span>${txt("nmStarsN", F.nmStars, 360)} · ${txt("nmMasteryN", F.nmMastery, 240)}</span></div><div class="rp-li muted"><span>${txt("allTotals", F.stars, F.starsMax, F.mastery, F.masteryMax)}</span></div><div class="rp-li muted"><span>${txt("nmRules")}</span></div></div>`
+        : `<div class="rp-box p-card p-navy wide"><div class="rp-bh">${txt("starRewards", themeOf(m.ep).name)} <small>${H}/36${i.grandmaster[m.ep] ? " · " + icon("crown") + txt("grandmaster") : ""}</small></div><div class="rp-tiers">${L}</div></div>`,
       J = SKINS.find((P) => P.id === i.cosmetics.selected) || SKINS[0],
       $ = `<div class="rp-load"><span class="rp-load-l">${txt("loadout")}</span><img class="rp-skin" alt="" src="${Art.url(Art.courierPortrait(J.id))}">${EQUIP_IDS.map((P) => `<span class="rp-gear"><img alt="" src="${Art.url(Art.garageIcon(P))}"><b>${i.garage[P]}</b></span>`).join("")}</div>`;
     e.root.innerHTML = `<div class="rp">
-      <div class="rp-sign"><span>${s ? "☠ " + txt("mode_nightmare") : txt("runprep")}</span></div>
+      <div class="rp-sign"><span>${s ? icon("skull") + txt("mode_nightmare") : txt("runprep")}</span></div>
       <div class="rp-chips">${o}</div>
       <div class="rp-chips">${S}</div>
       <div class="rp-main ${s ? "nm" : ""}">
@@ -239,13 +213,13 @@ export const RunPrepScene = {
         <div class="rp-prev p-card p-navy">
           <div class="rp-prev-h"><small>${txt("episodeN", themeOf(m.ep).ep)} · ${themeOf(m.ep).name} · ${txt("chapter")} ${m.local}</small><b>${esc(m.name)}</b><em style="color:${T.color}">${txt("pkg_" + m.pkg)}${O !== T.id ? " → " + txt("pkg_" + O) : ""}</em><i class="rp-type">${txt("ctype_" + m.type)}</i></div>
           <div class="rp-prev-b">
-            <div class="rp-map"><canvas width="132" height="300"></canvas><div class="rp-map-k"><span class="k-start">${txt("start")}</span><span class="k-drop">${txt("drop")}</span></div></div>
+            <div class="rp-map"><canvas width="120" height="${View.h < 700 ? 228 : 308}"></canvas><div class="rp-map-k"><span class="k-start">${txt("start")}</span><span class="k-drop">${txt("drop")}</span></div></div>
             <div class="rp-info">
               <div class="rp-k">${txt("threat")}</div><div class="rp-v warn">${txt("diff")[m.diff]} · ${m.enemies}</div>
               <div class="rp-ens">${Z}</div>
               <div class="rp-k">${txt("route")}</div><div class="rp-v">${txt("routeSegs", b.segs, b.combatSegs)}</div>
               <div class="rp-k">${txt("deliveries")}</div><div class="rp-v ok">0/${h.info.drops}</div>
-              ${m.boss ? `<div class="rp-k">${txt("bossFight")}</div><div class="rp-v warn">${themeOf(m.ep).icon} ${ENEMIES[m.boss].name} · ${txt("secShort", BOSSES[m.boss].time || CONFIG.bossArenaTime)}</div>` : ""}
+              ${m.boss ? `<div class="rp-k">${txt("bossFight")}</div><div class="rp-v warn">${ENEMIES[m.boss].name} · ${txt("secShort", BOSSES[m.boss].time || CONFIG.bossArenaTime)}</div>` : ""}
               <div class="rp-k">${txt("timer")}</div><div class="rp-v">${txt("secShort", m.timer)}</div>
               <div class="rp-k">${txt("rewards")}</div><div class="rp-v gold">${icon("coin")}${fmt((m.coins + Q) * ce)}${ee ? ` <small>${txt("firstClear")}</small>` : ""}</div>
               <div class="rp-v xp">${icon("xp")}${ne} XP</div>
@@ -306,7 +280,7 @@ export const RunPrepScene = {
           (a.root.scrollTop = 0),
           this.render(a));
       }
-    } else if (i === "mode" || i === "ep") s.dataset.why ? (Audio.play("error"), UI.toast(s.dataset.why)) : Audio.play("click");
+    } else if (i === "mode" || i === "ep") s.dataset.why ? (Audio.play("error"), UI.toast(s.dataset.why, "lock")) : Audio.play("click");
     else if (i === "mstart") {
       Audio.play("click");
       const o = s.dataset;
@@ -321,7 +295,7 @@ export const RunPrepScene = {
     } else
       i === "echoice" || i === "rchoice"
         ? ((i === "echoice" ? Modes.endlessChoice : Modes.rushChoice)(s.dataset.k)
-            ? (Audio.play("skill"), UI.toast(txt("choice_" + s.dataset.k)), UI.refreshChrome())
+            ? (Audio.play("skill"), UI.toast(txt("choice_" + s.dataset.k), "spark"), UI.refreshChrome())
             : Audio.play("error"),
           this.render(a))
         : i === "mabandon"
@@ -330,7 +304,7 @@ export const RunPrepScene = {
             })
           : i === "startier"
             ? (Progression.claimStarReward(s.dataset.ep, +s.dataset.t)
-                ? (Audio.play("coin"), UI.toast(txt("starRewardGot", fmt(CONFIG.starRewardCoins[+s.dataset.t]))), UI.refreshChrome())
+                ? (Audio.play("coin"), UI.toast(txt("starRewardGot", fmt(CONFIG.starRewardCoins[+s.dataset.t])), "star"), UI.refreshChrome())
                 : Audio.play("error"),
               this.render(a))
             : i === "start" &&
@@ -349,7 +323,7 @@ export const RunPrepScene = {
       R = (y, M) => button(`${y}${icon("arrow")}`, `data-a="mstart" ${M}`, "orange", "rp-go"),
       v = (y, M) => `<div class="rp-box p-card p-navy wide rp-choice"><div class="rp-bh">${txt("supportChoice")}</div><div class="rp-tiers">
       <button class="rp-tier ready" data-a="${y}" data-k="heal">${icon("cross")}<small>${txt("choiceHeal", M)}</small></button>
-      <button class="rp-tier ready" data-a="${y}" data-k="skill">✦<small>${txt("choiceSkill")}</small></button>
+      <button class="rp-tier ready" data-a="${y}" data-k="skill">${icon("spark")}<small>${txt("choiceSkill")}</small></button>
       ${y === "echoice" ? `<button class="rp-tier ready" data-a="echoice" data-k="coins">${icon("coin")}<small>+${CONFIG.modes.endless.coins}</small></button>` : ""}</div></div>`,
       f = (y) =>
         y.length
@@ -358,7 +332,7 @@ export const RunPrepScene = {
                 SKILLS[M]
                   ? `<img class="rp-sk" alt="${esc(SKILLS[M].name)}" title="${esc(SKILLS[M].name)}" src="${Art.url(Art.skillIcon(M))}">`
                   : EVOLUTIONS[M]
-                    ? `<span class="rp-evo">★ ${esc(EVOLUTIONS[M].name)}</span>`
+                    ? `<span class="rp-evo">${icon("evo")}${esc(EVOLUTIONS[M].name)}</span>`
                     : "",
               )
               .join("")
@@ -369,7 +343,7 @@ export const RunPrepScene = {
         .map((M, t) => {
           const l = Modes.epDone(t),
             h = da[M];
-          return `<button class="rp-chip ${M === e.taEp ? "on" : l ? "open" : "off"}" data-a="ep" data-ep="${M}" data-why="${l ? "" : esc(txt("districtLocked", h.name, t ? da[EPISODES[t - 1]].name : h.name))}">${l ? h.icon : icon("lock")}${yi[M]}</button>`;
+          return `<button class="rp-chip ${M === e.taEp ? "on" : l ? "open" : "off"}" data-a="ep" data-ep="${M}" data-why="${l ? "" : esc(txt("districtLocked", h.name, t ? da[EPISODES[t - 1]].name : h.name))}">${l ? icon(h.icon) : icon("lock")}${yi[M]}</button>`;
         })
         .join("")}</div>`;
       const y = Lt.filter((M) => M.ep === e.taEp)
@@ -379,8 +353,8 @@ export const RunPrepScene = {
             h = o.ta.best[M.id],
             b = o.ta.grades[M.id];
           return `<div class="rp-box p-card p-navy wide rp-trial ${l ? "" : "locked"}" data-trial="${M.id}">
-          <div class="rp-bh">${txt("trialN", M.k + 1)} · ${esc(t.name)} <small>${txt("pkg_" + t.pkg)} · ✦ ${SKILLS[M.skill].name}</small></div>
-          <div class="rp-grades">${At.map((T, O) => `<span class="rp-grade g-${T} ${b != null && b <= O ? "got" : ""}"><b>${txt("grade_" + T)}</b>≤${M.t[O]}s<em>${b != null && b <= O ? icon("check") : icon("coin") + CONFIG.modes.timeAttack.coins[O]}</em></span>`).join("")}</div>
+          <div class="rp-bh">${txt("trialN", M.k + 1)} · ${esc(t.name)} <small>${txt("pkg_" + t.pkg)} · ${icon("spark")}${SKILLS[M.skill].name}</small></div>
+          <div class="rp-grades">${At.map((T, O) => `<span class="rp-grade g-${T} ${b != null && b <= O ? "got" : ""}"><b>${txt("grade_" + T)}</b><i>≤${M.t[O]}s</i><em>${b != null && b <= O ? icon("check") : icon("coin") + CONFIG.modes.timeAttack.coins[O]}</em></span>`).join("")}</div>
           <div class="rp-li">${icon("clock")}<span>${txt("best")}: <b>${h ? h.toFixed(1) + " s" : "—"}</b>${b != null ? ` · ${txt("grade_" + At[b])}` : ""}</span>
           ${l ? button(`${txt("startTrial")}${icon("arrow")}`, `data-a="mstart" data-mode="timeAttack" data-trial="${M.id}"`, "orange", "rp-go sm") : `<span class="p-locknote">${icon("lock")}${txt("lockedChapter")}</span>`}</div></div>`;
         })
@@ -390,10 +364,10 @@ export const RunPrepScene = {
       const y = Modes.dailyInfo(),
         M = CHAPTERS[y.n - 1],
         t = y.mods.length
-          ? y.mods.map((l) => `<div class="rp-li" data-mod="${l}">⚑<span><b>${txt("mod_" + l)}</b> — ${txt("modd_" + l)}</span></div>`).join("")
+          ? y.mods.map((l) => `<div class="rp-li" data-mod="${l}">${icon("mod")}<span><b>${txt("mod_" + l)}</b> — ${txt("modd_" + l)}</span></div>`).join("")
           : `<div class="rp-li muted"><span>${txt("dailyNoMods")}</span></div>`;
-      d = `<div class="rp-box p-card p-navy wide rp-daily"><div class="rp-bh">${txt("dailyOf", y.date)} <small>${txt("dailyPlayed", o.daily.played)} · 🎁 ${o.daily.tokens}</small></div>
-        <div class="rp-info">${m(txt("route"), `${themeOf(M.ep).icon} ${themeOf(M.ep).name} · ${esc(M.name)}`)}${m(txt("timer"), txt("secShort", M.timer))}${m(txt("dailyBest"), y.best || "—", "gold")}
+      d = `<div class="rp-box p-card p-navy wide rp-daily"><div class="rp-bh">${txt("dailyOf", y.date)} <small>${txt("dailyPlayed", o.daily.played)} · ${icon("gift")}${o.daily.tokens}</small></div>
+        <div class="rp-info">${m(txt("route"), `${icon(themeOf(M.ep).icon)}${themeOf(M.ep).name} · ${esc(M.name)}`)}${m(txt("timer"), txt("secShort", M.timer))}${m(txt("dailyBest"), y.best || "—", "gold")}
         ${m(txt("dailyReward"), y.claimed ? txt("dailyClaimed") : `${icon("coin")}${CONFIG.modes.daily.coins}+`, y.claimed ? "ok" : "gold")}</div></div>
         <div class="rp-box p-card p-navy wide"><div class="rp-bh">${txt("modifiers")} (${y.mods.length})</div>${t}<div class="rp-li muted"><span>${txt("dailyRules")}</span></div></div>
         <div class="rp-start">${R(txt("startRun"), 'data-mode="daily"')}</div>`;
@@ -419,7 +393,7 @@ export const RunPrepScene = {
           const h = CONFIG.modes.bossRush.tiers[l],
             b = Modes.rushUnlocked(l),
             T = Modes.beatenBosses().slice(0, h.n);
-          return `<div class="rp-box p-card p-navy wide rp-rush ${b ? "" : "locked"}" data-tier="${l}"><div class="rp-bh">${txt("rush_" + l)} <small>${txt("rushBosses", h.n)}${y.clears[l] ? " · ✓" : ""}</small></div>
+          return `<div class="rp-box p-card p-navy wide rp-rush ${b ? "" : "locked"}" data-tier="${l}"><div class="rp-bh">${txt("rush_" + l)} <small>${txt("rushBosses", h.n)}${y.clears[l] ? icon("check") : ""}</small></div>
           <div class="rp-ens">${T.map((O) => {
             const V = CHAPTERS[Ja(O) + 10].boss;
             return `<span class="rp-en elite" title="${esc(ENEMIES[V].name)}"><img alt="" src="${Art.url(Art.portrait(ENEMIES[V].short))}"></span>`;
@@ -435,7 +409,7 @@ export const RunPrepScene = {
             : ""
         }${t}`;
     }
-    ((e.root.innerHTML = `<div class="rp rp-mode" data-mode="${i}"><div class="rp-sign"><span>${txt("mode_" + i)}</span></div><div class="rp-chips">${a}</div>${S}<div class="rp-mbody">${d}</div></div>`),
+    ((e.root.innerHTML = `<div class="rp rp-mode" data-mode="${i}"><div class="rp-sign"><span>${txt("mode_" + i)}</span></div><div class="rp-chips">${a}</div>${S}<div class="rp-ban">${Art.img(modeBanner(i, Save.data.cosmetics.selected))}</div><div class="rp-mbody">${d}</div></div>`),
       (e.cv = null));
   },
   refresh(e) {

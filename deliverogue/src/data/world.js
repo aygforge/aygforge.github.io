@@ -20,7 +20,7 @@ export const BOSSES = {
       w: 84,
       h: 78,
       phases: [1, 0.7, 0.3],
-      icon: "🐉",
+      icon: "ep_COF",
       helper: { short: "SS", cap: 4, perSummon: 2 },
       attacks: {
         breath: { type: "cone", warn: 0.9, active: 0.5, recover: 0.8, range: 250, half: 0.42, dmg: 14, pkg: 8 },
@@ -46,7 +46,7 @@ export const BOSSES = {
       w: 88,
       h: 82,
       phases: [1, 0.7, 0.3],
-      icon: "🍔",
+      icon: "ep_BRG",
       helper: { short: "CHR", cap: 4, perSummon: 2 },
       attacks: {
         slam: { type: "slam", warn: 1, active: 0.3, recover: 0.9, r: 92, dmg: 15, pkg: 10 },
@@ -72,7 +72,7 @@ export const BOSSES = {
       w: 82,
       h: 80,
       phases: [1, 0.7, 0.3],
-      icon: "🍣",
+      icon: "ep_SUS",
       helper: { short: "TMP", cap: 4, perSummon: 2, hpMul: 0.5 },
       attacks: {
         wave: { type: "wave", warn: 1, active: 0.3, recover: 0.6, h: 26, gap: 70, dmg: 12, pkg: 8 },
@@ -98,7 +98,7 @@ export const BOSSES = {
       w: 86,
       h: 88,
       phases: [1, 0.7, 0.3],
-      icon: "🥙",
+      icon: "ep_DON",
       helper: { short: "PIT", cap: 5, perSummon: 2 },
       attacks: {
         tornado: { type: "chase", warn: 0.8, active: 3, recover: 0.8, r: 30, speed: 70, dmg: 8, pkg: 5, tick: 0.5 },
@@ -134,7 +134,7 @@ export const BOSSES = {
       w: 84,
       h: 90,
       phases: [1, 0.7, 0.3],
-      icon: "🎂",
+      icon: "ep_DES",
       helper: { short: "CGR", cap: 5, perSummon: 2, hpMul: 0.6 },
       attacks: {
         bomb: { type: "rain", warn: 1.1, active: 0.2, recover: 0.6, r: 22, dmg: 11, pkg: 5, col: "#ff8fbf" },
@@ -159,7 +159,7 @@ export const BOSSES = {
       w: 90,
       h: 86,
       phases: [1, 0.7, 0.3],
-      icon: "🌋",
+      icon: "ep_PIZ",
       helper: { short: "OLV", cap: 4, perSummon: 2, hpMul: 0.6 },
       attacks: {
         erupt: {
@@ -195,7 +195,7 @@ export const BOSSES = {
       w: 92,
       h: 90,
       phases: [1, 0.7, 0.3],
-      icon: "🌿",
+      icon: "ep_VEG",
       helper: { short: "SSP", cap: 4, perSummon: 2, hpMul: 0.5 },
       attacks: {
         vine: { type: "lines", warn: 1, active: 0.3, recover: 0.6, w: 30, dmg: 12, pkg: 6, col: "#5fbf4a" },
@@ -241,7 +241,7 @@ export const BOSSES = {
       w: 92,
       h: 88,
       phases: [1, 0.7, 0.3],
-      icon: "🐙",
+      icon: "ep_FSH",
       helper: { short: "ELS", cap: 4, perSummon: 2, hpMul: 0.5 },
       attacks: {
         tidal: { type: "wave", warn: 1, active: 0.3, recover: 0.6, h: 26, gap: 72, dmg: 12, pkg: 8 },
@@ -276,7 +276,7 @@ export const BOSSES = {
       w: 90,
       h: 90,
       phases: [1, 0.7, 0.3],
-      icon: "🥔",
+      icon: "ep_KUM",
       armor: [0.9, 0.9, 1.25],
       helper: { short: "CRN", cap: 5, perSummon: 2, hpMul: 0.5 },
       attacks: {
@@ -312,7 +312,7 @@ export const BOSSES = {
       w: 94,
       h: 94,
       phases: [1, 0.7, 0.3],
-      icon: "🌪️",
+      icon: "ep_TAC",
       helper: { short: "JAL", cap: 4, perSummon: 2, hpMul: 0.5 },
       attacks: {
         tornado: { type: "chase", warn: 0.8, active: 3, recover: 0.8, r: 32, speed: 75, dmg: 8, pkg: 5, tick: 0.5 },
@@ -393,7 +393,7 @@ export const da = {
       code: "COF",
       ep: 1,
       name: "Coffee District",
-      icon: "☕",
+      icon: "ep_COF",
       boss: "COF_B_LatteArtDragon",
       bossCoins: 400,
       theme: { hue: null, floor: null, jet: "255,255,255", grate: "255,255,255", zone: "255,245,235", spill: "96,52,18" },
@@ -403,7 +403,7 @@ export const da = {
       code: "BRG",
       ep: 2,
       name: "MegaBoyBurger",
-      icon: "🍔",
+      icon: "ep_BRG",
       boss: "BRG_B_MegaboyburgerTitan",
       bossCoins: 500,
       theme: { hue: "#d8402a", hueAlpha: 0.55, floor: "checker", jet: "255,205,110", grate: "255,170,70", zone: "255,200,90", spill: "214,160,60" },
@@ -413,7 +413,7 @@ export const da = {
       code: "SUS",
       ep: 3,
       name: "Asabi Sushi",
-      icon: "🍣",
+      icon: "ep_SUS",
       boss: "SUS_B_AsabiOniRoll",
       bossCoins: 600,
       theme: { hue: "#2f8f7a", hueAlpha: 0.6, floor: "tatami", jet: "190,245,200", grate: "150,230,255", zone: "160,230,140", spill: "120,190,230" },
@@ -423,7 +423,7 @@ export const da = {
       code: "DON",
       ep: 4,
       name: "Dönerse Senindir",
-      icon: "🥙",
+      icon: "ep_DON",
       boss: "DON_B_DonerTornadoTitan",
       bossCoins: 700,
       theme: { hue: "#c8661e", hueAlpha: 0.5, floor: "mosaic", jet: "255,150,70", grate: "255,110,50", zone: "255,170,80", spill: "200,140,40" },
@@ -433,7 +433,7 @@ export const da = {
       code: "DES",
       ep: 5,
       name: "Çok Şeker Patisserie",
-      icon: "🧁",
+      icon: "ep_DES",
       boss: "DES_B_GateauQueen",
       bossCoins: 800,
       theme: {
@@ -452,7 +452,7 @@ export const da = {
       code: "PIZ",
       ep: 6,
       name: "Ekşimaya",
-      icon: "🍕",
+      icon: "ep_PIZ",
       boss: "PIZ_B_StardoughVolcano",
       bossCoins: 900,
       theme: {
@@ -471,7 +471,7 @@ export const da = {
       code: "VEG",
       ep: 7,
       name: "Fazla Yeşil",
-      icon: "🥗",
+      icon: "ep_VEG",
       boss: "VEG_B_GreenhouseHydra",
       bossCoins: 1e3,
       theme: {
@@ -490,7 +490,7 @@ export const da = {
       code: "FSH",
       ep: 8,
       name: "Dümen Restoran",
-      icon: "🐟",
+      icon: "ep_FSH",
       boss: "FSH_B_LeviathanFishFryer",
       bossCoins: 1100,
       theme: {
@@ -509,7 +509,7 @@ export const da = {
       code: "KUM",
       ep: 9,
       name: "Kumpir Komutanlığı",
-      icon: "🥔",
+      icon: "ep_KUM",
       boss: "KUM_B_KumpirGeneralIronSpud",
       bossCoins: 1200,
       theme: {
@@ -528,7 +528,7 @@ export const da = {
       code: "TAC",
       ep: 10,
       name: "Taco Tornado",
-      icon: "🌮",
+      icon: "ep_TAC",
       boss: "TAC_B_TornadoOverlord",
       bossCoins: 1500,
       theme: {

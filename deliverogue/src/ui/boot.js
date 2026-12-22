@@ -1,4 +1,5 @@
 import { Art } from "../render/facade.js";
+import { courierHero, forgeLogo } from "../art/index.js";
 import { drawBackdrop } from "./backdrop.js";
 import { PACKAGES } from "../data/orders.js";
 import { SKINS } from "../data/cosmetics.js";
@@ -17,15 +18,14 @@ export const BootScene = {
     canvas: null,
     enter(e, a) {
       e.root.innerHTML = `<div class="boot">
-      <div class="forge"><div class="forge-mark"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M14 30h70l22-10v12l-14 8H76l-6 10h14v10H34V50h14l-6-10H24z" fill="#3a4a66" stroke="#0c1426" stroke-width="4" stroke-linejoin="round"/><path d="M20 30h62l20-9" fill="none" stroke="#8fa3c4" stroke-width="3"/><path d="M58 8l6 10-6 6-6-6z" fill="#ff9a3c" stroke="#0c1426" stroke-width="3" stroke-linejoin="round"/><circle cx="58" cy="16" r="16" fill="url(#gl)"/><defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd166" stop-opacity=".7"/><stop offset="1" stop-color="#ff7a2c" stop-opacity="0"/></radialGradient></defs></svg></div>
-        <div class="forge-name">AYG <b>FORGE</b></div><div class="forge-sub">${txt("boot_presents")}</div></div>
+      <div class="forge">${Art.img(forgeLogo())}<div class="forge-sub">${txt("boot_presents")}</div></div>
       <div class="boot-load"><div class="boot-step" data-step></div><div class="p-bar boot-bar"><i data-bar style="width:0%"></i></div></div></div>`;
       const s = e.root.querySelector("[data-step]"),
         i = e.root.querySelector("[data-bar]"),
         o = performance.now(),
         d = [];
       (SKINS.forEach((t) => {
-        d.push(() => Art.courierPortrait(t.id));
+        d.push(() => Art.courierPortrait(t.id), () => courierHero(t.id, 3, "idle", 0, View.h < 700 ? 1.6 : 2.2));
         for (let l = 0; l < 4; l++) d.push(() => Art.courier(t.id, l, 0, !0, 0, !1));
       }),
         Object.values(ENEMIES).forEach((t) => d.push(() => Art.portrait(t.short))),

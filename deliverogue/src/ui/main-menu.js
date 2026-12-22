@@ -1,4 +1,7 @@
 import { icon } from "./icons.js";
+import { Art } from "../render/facade.js";
+import { gameLogo } from "../art/index.js";
+import { View } from "../core/state.js";
 import { CHAPTERS } from "../data/chapters.js";
 import { EPISODES, EP_SLUG, Ja, themeOf } from "../data/world.js";
 import { esc } from "../data/cosmetics.js";
@@ -28,12 +31,12 @@ export const MainMenuScene = {
         f = EPISODES.every((y) => a.episodes[EP_SLUG[y]]),
         S = Jt.length - 1 - EPISODES.indexOf(i.ep);
       e.root.innerHTML = `<div class="mm">
-      <div class="mm-logo"><div class="mm-t">Delive<b>Rogue</b></div><div class="mm-s">${txt("subtitle")}</div></div>
+      <div class="mm-logo">${Art.img(gameLogo(View.h < 700))}<div class="mm-s">${txt("subtitle")}</div></div>
       <div class="mm-ep p-panel p-steel">
-        <div class="mm-ep-h"><span class="mm-ep-ic">${o.icon}</span><div><div class="mm-ep-k">${txt("episodeN", o.ep)}</div><div class="mm-ep-n">${o.name}</div></div>${stars(Math.min(3, Math.floor(R / 12)), 3, "sm")}</div>
-        <div class="mm-ep-row"><span>${txt("chapters")}</span><b>${m}/12</b></div>${bar(m / 12, "gold")}
-        <div class="mm-ep-row"><span>${txt("stars")}</span><b>${R}/36</b></div>${bar(R / 36, "blue")}
-        ${f ? `<div class="mm-ep-more">👑<span>${txt("mm_campaignDone")}</span></div>` : S > 0 ? `<div class="mm-ep-more">${icon("lock")}<span>${txt("mm_moreEpisodes", S)}</span></div>` : ""}
+        <div class="mm-ep-h"><span class="mm-ep-ic">${icon(o.icon)}</span><div><div class="mm-ep-k">${txt("episodeN", o.ep)}</div><div class="mm-ep-n">${o.name}</div></div>${stars(Math.min(3, Math.floor(R / 12)), 3, "sm")}</div>
+        <div class="mm-ep-rows"><div><div class="mm-ep-row"><span>${txt("chapters")}</span><b>${m}/12</b></div>${bar(m / 12, "gold")}</div>
+        <div><div class="mm-ep-row"><span>${txt("stars")}</span><b>${R}/36</b></div>${bar(R / 36, "blue")}</div></div>
+        ${f ? `<div class="mm-ep-more">${icon("crown")}<span>${txt("mm_campaignDone")}</span></div>` : S > 0 ? `<div class="mm-ep-more">${icon("lock")}<span>${txt("mm_moreEpisodes", S)}</span></div>` : ""}
       </div>
       <div class="mm-cta">
         ${button(`${icon("play")}<span class="mm-cta-l">${txt(v ? "continue" : "play")}</span>`, 'data-a="play"', "orange", "mm-play")}

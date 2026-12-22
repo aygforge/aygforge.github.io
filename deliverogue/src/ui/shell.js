@@ -37,9 +37,9 @@ export const Shell = (() => {
         l = Zt(t.level),
         h = Cl(t.level),
         b = Adapters.billing.available;
-      ((e.innerHTML = `<div class="p-prof"><div class="p-avatar"><img alt="" src="${Art.url(Art.courierPortrait(t.cosmetics.selected))}"></div><div class="p-lvl">${t.level}</div>${t.econ && t.econ.badges.includes("supporter") ? `<span class="p-sup" title="${txt("badge_supporter")}">♥</span>` : ""}</div>
+      ((e.innerHTML = `<div class="p-prof"><div class="p-avatar"><img alt="" src="${Art.url(Art.courierPortrait(t.cosmetics.selected))}"></div><div class="p-lvl">${t.level}</div>${t.econ && t.econ.badges.includes("supporter") ? `<span class="p-sup" title="${txt("badge_supporter")}">${icon("supporter")}</span>` : ""}</div>
       <div class="p-pinfo"><div class="p-rank">${txt("rank_" + h)}</div><div class="p-xpbar"><i style="width:${Math.min(100, (t.xp / l) * 100)}%"></i><span>${t.xp}/${l} XP</span></div></div>
-      <div class="p-coins" data-coins>${icon("coin")}<b>${fmt(s ?? t.coins)}</b>${b ? `<button class="p-plus" data-store aria-label="${txt("store")}">+</button>` : ""}</div>`),
+      <div class="p-coins" data-coins>${icon("coin")}<b>${fmt(s ?? t.coins)}</b>${b ? `<button class="p-plus" data-store aria-label="${txt("store")}">${icon("plus")}</button>` : ""}</div>`),
         (o = e.querySelector("[data-coins] b")));
     }
     function S() {

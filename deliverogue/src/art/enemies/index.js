@@ -22,3 +22,5 @@ export function enemyFrame(short, state = "idle", f = 0, flip = 1, extra = 0) {
     return p.sprite(state === "death" ? deathPost(d.die, P.u) : null);
   });
 }
+/** Whole creature re-sculpted at another size (portraits). */
+export const enemyMini = (short, k) => cache.get(`em:${short}:${k}`, () => { const d = DEFS[short], p = new Pix(Math.ceil(d.w * k) + 6, Math.ceil(d.h * k) + 6, Math.round(d.w * k / 2) + 3, Math.ceil((d.h - 4) * k) + 3); p.sc(k); const P = pose("idle", 0, d); P.x = 0; d.draw(p, P); return p.sprite(); });

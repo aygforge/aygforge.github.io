@@ -2,6 +2,7 @@ import { Save } from "../core/save.js";
 import { Audio } from "../core/audio.js";
 import { txt } from "../core/i18n.js";
 import { Er } from "../core/fx.js";
+import { icon } from "./icons.js";
 
 export const Modal = (() => {
     let e,
@@ -22,16 +23,17 @@ export const Modal = (() => {
     }
     function S(h, b, T, { onCancel: O = null, danger: V = !0, sub: Z = "" } = {}) {
       (v(
-        `<h2 style="font-size:17px">${h}</h2>${Z ? `<div class="sub">${Z}</div>` : ""}<div class="row" style="margin-top:10px"><button class="btn alt" style="flex:1" data-a="cancel">${txt("s_cancel")}</button><button class="btn ${V ? "red" : "mint"}" style="flex:1" data-a="confirm">${b}</button></div>`,
+        `<h2 class="ask">${icon(V ? "warn" : "info")}<span>${h}</span></h2>${Z ? `<div class="sub">${Z}</div>` : ""}<div class="row"><button class="btn alt" data-a="cancel">${txt("s_cancel")}</button><button class="btn ${V ? "red" : "mint"}" data-a="confirm">${b}</button></div>`,
         "confirm",
+        "ask-box",
       ),
         (i = T),
         (o = O));
     }
-    function y(h) {
+    function y(h, ic) {
       for (; a.children.length >= 3; ) a.firstChild.remove();
       const b = document.createElement("div");
-      ((b.className = "toast"), (b.textContent = h), a.appendChild(b), setTimeout(() => b.remove(), 3200));
+      ((b.className = "toast"), (b.textContent = h), ic && b.insertAdjacentHTML("afterbegin", icon(ic)), a.appendChild(b), setTimeout(() => b.remove(), 3200));
     }
     function M(h, b) {
       const T = Save.data;
