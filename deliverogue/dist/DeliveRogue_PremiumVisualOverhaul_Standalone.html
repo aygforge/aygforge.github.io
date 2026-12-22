@@ -16988,7 +16988,7 @@ h3 {
     if (kind === "fire") p.glow(0, -26, 44, "#ff8a2a", 0.6);
     return p.sprite();
   });
-  var WAV = { nori: ["#24506a", "#2f7fa8", "#7fd0e8", "#ffffff"], tidal: ["#1f4f9a", "#2f86c8", "#8ae0f4", "#ffffff"], fire: ["#a8281c", "#f0601c", "#ffb03a", "#fff0a0"] };
+  var WAV = { nori: ["#0f3326", "#1f5a42", "#57a274", "#fff8ea"], tidal: ["#1f4f9a", "#2f86c8", "#8ae0f4", "#ffffff"], fire: ["#a8281c", "#f0601c", "#ffb03a", "#fff0a0"] };
   var waveSprite = (kind, f, i) => cache.get(`vw:${kind}:${f}:${i & 3}`, () => {
     const p = new Pix(36, 56, 18, 46), c = WAV[kind], u = f / 7, H = 34 * sin(min(1, u * 1.5) * PI3 * 0.62) * (1 - max(0, u - 0.6) * 1.7), w = (i & 3) / 4 * TAU, fire2 = kind === "fire", k = fire2 ? "/e" : "/j";
     if (H < 2) return p.sprite();
@@ -17009,6 +17009,10 @@ h3 {
     for (let j = 0; j < 7; j++) {
       const x = -13 + j * 4.4, y = -H * 0.86 + sin(w + j * 1.3) * 3;
       p.ell(x, y, 2.6 + (j & 1), 2.4, c[3] + "/c");
+    }
+    if (kind === "nori") {
+      p.box(-6 + (i & 1) * 9, -H * 0.9, 7, 5, "#ff8a5a/j", { r: 1.6, bv: 1.4 });
+      p.ell(6 - (i & 1) * 12, -H * 0.94, 2.6, 2.2, "#a8d84a/j");
     }
     for (let j = 0; j < 5; j++) p.ell(-12 + j * 6, 9 + (j & 1), 3, 2, c[3] + "/c", { a: 0.85, nl: 1 });
     return p.sprite();
@@ -28719,7 +28723,7 @@ h3 {
     if (!B || !W7.arena || B.state === "idle" || B.state === "dead") return;
     const A = W7.arena, c = R.c, ph = B.phase, col = ["12,8,34", "44,10,30", "58,4,22"][ph], a = [0.2, 0.26, 0.32][ph] * Math.min(1, B.t * 1.4);
     c.fillStyle = `rgba(${col},${a})`;
-    c.fillRect(0, A.top - 24, 360, A.bottom - A.top + 48);
+    c.fillRect(-8, R.camY - 8, 376, R.h + 16);
     if (R.low) return;
     const cols = [["#ffcf7a", "#ffcf7a"], ["#ff9a3a", "#ffb35a"], ["#ff4a5a", "#ff7a3a"]][ph];
     for (let i = 0; i < 4; i++) light(i & 1 ? 70 : 290, A.top + 40 + (i >> 1) * (A.bottom - A.top - 80), 70, cols[i & 1], 0.34 + 0.12 * sin5(R.t * (3 + ph * 2) + i));
@@ -29105,9 +29109,9 @@ h3 {
     }
   }
   function stream(x, y, a, half, rg, fx, k) {
-    const fire2 = fx[1] === "fire", tox = fx[1] === "toxic", n = R.low ? 16 : 34;
+    const fire2 = fx[1] === "fire", tox = fx[1] === "toxic", n = R.low ? 20 : 54;
     for (let i = 0; i < n; i++) {
-      const q2 = (i / n + R.t * 1.9) % 1, s = sin6(i * 12.9) * half * 0.86, X = x + cos4(a + s) * q2 * rg, Y = y + sin6(a + s) * q2 * rg, z = 6 + q2 * 12;
+      const q2 = (i / n + R.t * 1.9) % 1, h0 = sin6(i * 12.9898 + 4) * 43758.5453, s = ((h0 - floor6(h0)) * 2 - 1) * half * 0.88, X = x + cos4(a + s) * q2 * rg, Y = y + sin6(a + s) * q2 * rg, z = 6 + q2 * 12;
       if (!seen(Y, 20)) continue;
       if (fire2 || tox && i % 3 === 0) blL(flameSprite(fire2 ? "fire" : "toxic", Math.round((14 + q2 * 16) / 4) * 4, floor6(R.t * 16) + i), X, Y + 8);
       else blA(puffSprite(tox ? "#a8e04a" : fx[1] === "cream" ? i & 1 ? "#fff0dc" : "#c89a6a" : i % 4 ? "#ffffff" : "#f0dcc0", Math.round(z / 2) * 2, Math.min(4, floor6(q2 * 5))), X, Y, (1 - q2 * 0.5) * k);
@@ -32366,8 +32370,8 @@ h3 {
   }
   var attacksOf = (B, ph) => {
     const o = /* @__PURE__ */ new Map(), D = B.def;
-    for (const id of D.pools ? D.pools[ph] || [] : Object.keys(D.attacks)) {
-      const b = D.attacks[id] ? id : String(id).replace(/\d+$/, "");
+    for (const id of (D.pools ? D.pools[ph] || [] : Object.keys(D.attacks)).flatMap((q2) => String(q2).split("+"))) {
+      const b = D.attacks[id] ? id : id.replace(/\d+$/, "");
       if (D.attacks[b]) o.set(b, D.attacks[b].type);
     }
     if (!o.size) for (const k in D.attacks) o.set(k, D.attacks[k].type);

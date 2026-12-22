@@ -48,7 +48,7 @@ export function stations(L) {
 }
 /** Arena lighting: the room darkens while the boss lives; colour follows the phase. */
 export function arenaMood(run, W) {
-  const B = run.boss; if (!B || !W.arena || B.state === "idle" || B.state === "dead") return; const A = W.arena, c = R.c, ph = B.phase, col = ["12,8,34", "44,10,30", "58,4,22"][ph], a = [0.2, 0.26, 0.32][ph] * Math.min(1, B.t * 1.4); c.fillStyle = `rgba(${col},${a})`; c.fillRect(0, A.top - 24, 360, A.bottom - A.top + 48);
+  const B = run.boss; if (!B || !W.arena || B.state === "idle" || B.state === "dead") return; const A = W.arena, c = R.c, ph = B.phase, col = ["12,8,34", "44,10,30", "58,4,22"][ph], a = [0.2, 0.26, 0.32][ph] * Math.min(1, B.t * 1.4); c.fillStyle = `rgba(${col},${a})`; c.fillRect(-8, R.camY - 8, 376, R.h + 16);
   if (R.low) return; const cols = [["#ffcf7a", "#ffcf7a"], ["#ff9a3a", "#ffb35a"], ["#ff4a5a", "#ff7a3a"]][ph]; for (let i = 0; i < 4; i++) light(i & 1 ? 70 : 290, A.top + 40 + (i >> 1) * (A.bottom - A.top - 80), 70, cols[i & 1], 0.34 + 0.12 * sin(R.t * (3 + ph * 2) + i)); light(B.e.x, B.e.y - 36, 92, cols[0], 0.3 + ph * 0.08);
 }
 export { tele, canvas, uiCache, hash };

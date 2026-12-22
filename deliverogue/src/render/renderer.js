@@ -27,7 +27,7 @@ function begin(r) {
   for (const E of GS.enemies.slice().sort((a, b) => b.y - a.y)) if (!E.boss && !seen.has(E.sh)) { seen.add(E.sh); warmQ.push(() => warm(enemyList(E.sh))); }
   if (r.boss) for (const ph of [0, 1, 2]) warmQ.push(() => warm(bossList(r.boss.e.sh, ph, attacksOf(r.boss, ph), ph === 0 || ph === 2)));
 }
-export const attacksOf = (B, ph) => { const o = new Map(), D = B.def; for (const id of D.pools ? D.pools[ph] || [] : Object.keys(D.attacks)) { const b = D.attacks[id] ? id : String(id).replace(/\d+$/, ""); if (D.attacks[b]) o.set(b, D.attacks[b].type); } if (!o.size) for (const k in D.attacks) o.set(k, D.attacks[k].type); return [...o]; };
+export const attacksOf = (B, ph) => { const o = new Map(), D = B.def; for (const id of (D.pools ? D.pools[ph] || [] : Object.keys(D.attacks)).flatMap((q) => String(q).split("+"))) { const b = D.attacks[id] ? id : id.replace(/\d+$/, ""); if (D.attacks[b]) o.set(b, D.attacks[b].type); } if (!o.size) for (const k in D.attacks) o.set(k, D.attacks[k].type); return [...o]; };
 /* ------------------------------------------------ event watchers ------------------------------------------------ */
 function burstRing(x, y, col, r, n = 10, dur = 0.5) { add({ x, y, dur, z: null, draw(c, u) { const g = R.A.c, q = r * (0.25 + 0.75 * Math.sqrt(u)); g.strokeStyle = rgba(col, 1 - u); g.lineWidth = 4 * (1 - u) + 1; g.beginPath(); g.ellipse(x, y, q, q * 0.72, 0, 0, TAU); g.stroke(); g.fillStyle = rgba("#ffffff", 1 - u); for (let i = 0; i < n; i++) { const a = i / n * TAU + r; g.fillRect(Math.round(x + cos(a) * q * 1.12), Math.round(y + sin(a) * q * 0.8), 2, 2); } light(x, y, r, col, (1 - u) * 0.7); } }); }
 const elemOf = () => { const e = run.mods.elem; return e && ELEM[e] ? e : "none"; };
