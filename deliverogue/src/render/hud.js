@@ -25,7 +25,7 @@ function skills(run) {
   L.forEach((k, i) => { const x = x0 + (i % per) * 20 + 10, y = y0 + floor(i / per) * 20 + 9, S = SKILLS[k], ev = run.evos.includes(k); bl(skillIcon(k, S ? S.cat : "evo", ev ? "V" : S ? S.rarity : "C", 18), x, y); if (n[k] > 1) T("x" + n[k], x + 6, y + 7, 10, "#fff0b0"); });
 }
 export function drawHud() {
-  const run = GS.run, p = GS.player, ch = run.ch, c = R.c, t = R.now, B = run.boss, fight = B && (B.state === "intro" || B.state === "fight"); panel(4, 4, 306, 80, "dark", { r: 6, rivet: 1 });
+  const run = GS.run, p = GS.player, ch = run.ch, c = R.c, t = R.now, B = run.boss, fight = B && (B.state === "intro" || B.state === "fight"); if (fight) bossBar(B); panel(4, 4, 306, 80, "dark", { r: 6, rivet: 1 });
   /* chapter */
   bl(medallion(14, "#e8a832", "#1f2f5c"), 23, 24); bl(emblem(ch.ep, 0.8), 23, 23); c.fillStyle = "#1a1430"; c.fillRect(15, 32, 17, 9); c.fillStyle = "#ffc52e"; c.fillRect(16, 33, 15, 7); T(String(ch.local), 23.5, 36.5, 10, "#3a1c0c", { out: null });
   T(fit(ch.name, 92), 42, 17, 10, "#fff0d0", { a: 0, out: null, b: 0 }); T(fit(txt("pkgShort_" + run.pkg.id) + (run.pkg.shownAs ? "→" + txt("pkgShort_" + run.pkg.ruleId) : ""), 92), 42, 30, 10, run.pkg.color, { a: 0, out: null });
@@ -37,7 +37,7 @@ export function drawHud() {
   bl(pkgIcon(run.pkg.id, Math.max(0, pkgStage(p, run)), 20), 160, 51); hpBar(172, 43, 128, 16, run.picked ? p.pkgHp / p.pkgMax : 0, "pkg", { id: "pkg", ticks: 8, flash: p.pkgFlash > 0 }); T(run.picked ? `${Math.ceil(p.pkgHp)}/${p.pkgMax}` : txt("waitOrder"), 236, 50.5, 10, run.picked ? "#ffffff" : "#a8b8dc");
   /* level */
   if (run.level !== st.lvl) { if (run.level > st.lvl && st.lvl) st.lvlT = t; st.lvl = run.level; } const lv = t - st.lvlT < 0.8 && floor(t * 10) & 1; bl(uiIcon("xp", 18), 16, 70); c.fillStyle = "#1a1430"; hpBar(26, 65, 274, 11, run.xp / Pi, "xp", { ticks: 10, flash: lv }); T(`${txt("runLv") === "runLv" ? "LV" : txt("runLv")} ${run.level}`, 30, 70, 10, "#ffffff", { a: 0 }); T(`${floor(run.xp)}/${Pi}${run.pendingPicks ? " ▲" : ""}`, 296, 70, 10, "#ffffff", { a: 1 });
-  if (fight) bossBar(B); side(run, p, fight, r); skills(run);
+  side(run, p, fight, r); skills(run);
 }
 function bossBar(B) {
   const E = B.e, y = 88, w = R.w - 12, v = Math.max(0, E.hp / E.maxHp), k = ["boss", "boss2", "boss3"][B.phase], enter = Math.min(1, B.t * 2.4), oy = Math.round((1 - enter) * -60); panel(6, y + oy, w, 40, B.phase === 2 ? "red" : "dark", { r: 6, rivet: 1 }); bl(medallion(18, B.phase === 2 ? "#ff8a5a" : "#e8a832", ["#23345f", "#5a2a2a", "#5a1430"][B.phase]), 28, y + 20 + oy); const h = headshot(E.sh, 30, B.phase); R.c.save(); R.c.beginPath(); R.c.arc(28, y + 20 + oy, 15, 0, 6.3); R.c.clip(); bl(h, 28, y + 35 + oy); R.c.restore();

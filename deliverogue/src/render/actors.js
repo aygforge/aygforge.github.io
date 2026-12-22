@@ -2,7 +2,7 @@
  * AnimationController for courier, enemies, elites and bosses. Animation state lives in WeakMaps next to the game
  * objects; gameplay timers are only read. Hit reactions shift the drawing, never the world position.
  */
-import { R, bl, blA, blL, shadow, light, vr } from "./core.js";
+import { R, bl, blA, blL, shadow, light, vr, rgba } from "./core.js";
 import { T, fit } from "./text.js";
 import { add } from "./fxlist.js";
 import { get } from "./forge.js";
@@ -13,7 +13,7 @@ import { ENEMIES } from "../data/enemies.js";
 import { txt } from "../core/i18n.js";
 import { hpBar } from "./hudkit.js";
 
-const mem = new WeakMap(), tops = new Map(), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), floor = Math.floor, sin = Math.sin;
+const mem = new WeakMap(), tops = new Map(), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), floor = Math.floor, sin = Math.sin, cos = Math.cos;
 /** Visible height of a creature above its feet, measured from the art. */
 export function topOf(sh, boss) { let t = tops.get(sh); if (t === undefined) { const s = boss ? bossFrame(sh, 0, "idle", 0) : enemyFrame(sh, "idle", 0, 1); t = s ? s.ay : 30; tops.set(sh, t); } return t; }
 const M = (E) => { let m = mem.get(E); if (!m) { m = { st: E.state, t0: R.t, tot: E.t || 0.4, x: E.x, y: E.y, d: vr() * 80, mv: 0, atk: -9, atkD: 0.3, hit: -9, fl: 0, last: null, cd: E.cd, face: E.face, turn: -9, seen: E.seen, warm: 0, act: E.active, sh: 0, nx: 0 }; mem.set(E, m); } return m; };
@@ -99,13 +99,18 @@ export function drawBoss(E) {
   flipBlit(s, x, y, flip, img); if (!R.low) for (const g of s.glows) light(x + (flip ? -g[0] : g[0]), y + g[1], g[2], g[3], g[4]);
   if (inv) bl(domeSprite("boss", 54, floor(R.t * 12)), E.x, E.y - 42); if (E.burn) { bl(flameSprite("fire", 20, floor(R.t * 12)), x - 18, y - 30); bl(flameSprite("fire", 24, floor(R.t * 12) + 3), x + 16, y - 44); } if (E.poison && floor(R.t * 6) % 2) { R.c.fillStyle = "#b8f05a"; R.c.fillRect(x - 20, y - 50, 3, 3); R.c.fillRect(x + 14, y - 66, 3, 3); } if (E.slowT > 0) blA(iceShell(30, 30), x, y + 2, 0.9);
 }
-/** Boss defeat, longer and louder for the final boss. */
+/** Boss defeat, longer and louder for the final boss: chain blasts, light shafts, shockwaves, flash and confetti. */
 export function bossDefeat(E, final) {
-  const x = E.x, y = E.y, sh = E.sh, flip = E.face < 0, D = final ? 3.2 : 2.3, ph = 2; boss.dead = { x, y, t: R.t, final, D };
-  add({ x, y, dur: D, z: y, draw(c, u, e) { const s = get("b", [sh, ph, "defeat", clamp(floor(u * 16), 0, 15), "", "", 1], u < 0.02); if (s) e.last = s; if (!e.last) return; const j = R.calm ? 0 : u < 0.7 ? (floor(R.t * 40) & 1 ? 1 : -1) * (1 - u) * 1.6 : 0; shadow(x, y - 2, 46 * (1 - u * 0.5), 10, 1 - u); flipBlit(e.last, x + j, y, flip, u < 0.5 && floor(R.t * 12) & 1 ? e.last.tinted("#fff0c0", 0.5) : null, u > 0.86 ? (1 - u) / 0.14 : 1); } });
-  const N = final ? 26 : 14; for (let i = 0; i < N; i++) add({ x: x + (vr() - 0.5) * 90, y: y - 10 - vr() * 90, dur: 0.5, n: 7, d: (i / N) * D * 0.72 + vr() * 0.06, z: y + 3, sprite: (k) => blastSprite(["lava", "spice", "oven"][i % 3], 16 + (i % 3) * 6, k) });
-  for (let w = 0; w < (final ? 4 : 2); w++) add({ x, y: y - 40, dur: 0.8, d: D * (0.35 + w * 0.16), z: null, draw(c, u) { const g = R.A.c, r = 20 + u * 190; g.strokeStyle = `rgba(255,236,170,${(1 - u) * 0.9})`; g.lineWidth = 6 * (1 - u) + 1; g.beginPath(); g.arc(x, y - 40, r, 0, 6.3); g.stroke(); light(x, y - 40, 110, "#ffd890", (1 - u) * 0.8); } });
-  for (let i = 0; i < (final ? 70 : 34); i++) add({ x: x + (vr() - 0.5) * 30, y: y - 50, vx: (vr() - 0.5) * 260, vy: -140 - vr() * 220, g: 430, dur: 1.7, d: D * 0.55 + vr() * 0.4, z: null, n: 1, sprite: () => chip(["#ffd23f", "#ff6a4a", "#5fd8b4", "#6ab8ff", "#ff8ac4"][i % 5], floor(R.t * 12 + i)) });
+  const x = E.x, y = E.y, sh = E.sh, flip = E.face < 0, D = final ? 3.4 : 2.3, ph = 2; boss.dead = { x, y, t: R.t, final, D };
+  add({ x, y, dur: D, z: y, keep: 1, draw(c, u, e) { const s = get("b", [sh, ph, "defeat", clamp(floor(u * 16), 0, 15), "", "", 1], u < 0.02); if (s) e.last = s; if (!e.last) return; const j = R.calm ? 0 : u < 0.7 ? (floor(R.t * 40) & 1 ? 1 : -1) * (1 - u) * 1.6 : 0; shadow(x, y - 2, 46 * (1 - u * 0.5), 10, 1 - u); flipBlit(e.last, x + j, y, flip, !R.calm && u < 0.5 && floor(R.t * 12) & 1 ? e.last.tinted("#fff0c0", 0.5) : null, u > 0.86 ? (1 - u) / 0.14 : 1); } });
+  if (!R.low) add({ x, y, dur: D * 0.62, d: D * 0.22, z: y + 2, keep: 1, draw(c, u) { const g = R.A.c, n = final ? 11 : 7, cy = y - 46, on = Math.ceil(n * Math.min(1, u * 1.5)), a = u > 0.8 ? (1 - u) / 0.2 : 1; for (let i = 0; i < on; i++) { const t = i * 2.4 + (R.calm ? 0 : R.t * 0.35 * (i & 1 ? 1 : -1)), L = (final ? 210 : 120) * Math.min(1, u * 2.2), w = 0.07 + (i % 3) * 0.025; g.fillStyle = rgba(i & 1 ? "#fff4c8" : final ? "#ff9a5a" : "#ffd23f", 0.34 * a); g.beginPath(); g.moveTo(x, cy); g.lineTo(x + cos(t - w) * L, cy + sin(t - w) * L); g.lineTo(x + cos(t + w) * L, cy + sin(t + w) * L); g.fill(); } light(x, cy, final ? 120 : 80, "#fff0c0", 0.8 * u * a); } });
+  const N = R.low ? 8 : final ? 30 : 15; for (let i = 0; i < N; i++) add({ x: x + (vr() - 0.5) * 96, y: y - 10 - vr() * 94, dur: 0.5, n: 7, d: (i / N) * D * 0.72 + vr() * 0.06, z: y + 3, sprite: (k) => blastSprite(["lava", "spice", "oven"][i % 3], 16 + (i % 3) * 6, k) });
+  for (let w = 0; w < (final ? 5 : 2); w++) add({ x, y: y - 40, dur: 0.8, d: D * (0.3 + w * 0.14), z: null, keep: 1, draw(c, u) { const g = R.A.c, r = 20 + u * 190; g.strokeStyle = `rgba(255,236,170,${(1 - u) * 0.9})`; g.lineWidth = 6 * (1 - u) + 1; g.beginPath(); g.arc(x, y - 40, r, 0, 6.3); g.stroke(); light(x, y - 40, 110, "#ffd890", (1 - u) * 0.8); } });
+  add({ x, y, dur: 0.45, d: D * 0.84, z: null, hud: 1, keep: 1, draw(c, u) { c.fillStyle = `rgba(255,246,214,${(R.calm ? 0.25 : final ? 0.85 : 0.45) * (1 - u) ** 2})`; c.fillRect(0, 0, R.w, R.h); } });
+  add({ x, y, d: D * 0.84, dur: 0.05, z: -1e9, draw() { if (this.k) return; this.k = 1; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; add({ x: x + cos(a) * 16, y: y - 8 + sin(a) * 8, vx: cos(a) * 130, vy: sin(a) * 62, dur: 0.75, n: 6, z: y + 4, sprite: (f) => puffSprite(i & 1 ? "#fff0d0" : "#e8b070", 12, f) }); } } });
+  const PAPER = ["#ffd23f", "#ff6a4a", "#5fd8b4", "#6ab8ff", "#ff8ac4"], M = R.low ? 14 : final ? 34 : 30;
+  for (let i = 0; i < M; i++) { const o = (vr() * 9) | 0; add({ x: x + (vr() - 0.5) * 30, y: y - 50, vx: (vr() - 0.5) * 260, vy: -140 - vr() * 220, g: 430, dur: 1.7, d: D * 0.8 + vr() * 0.3, z: null, n: 1, sprite: () => chip(PAPER[i % 5], floor(R.t * 12 + o)) }); }
+  if (final) for (let i = 0; i < (R.low ? 14 : 80); i++) { const o = (vr() * 9) | 0, sx = vr() * 360, sp = 70 + vr() * 70, ph0 = vr() * 6.3; add({ x: 0, y: 0, dur: 5.2, d: D * 0.85 + vr() * 1.4, z: null, hud: 1, draw(c, u, e) { const Y = Math.round(-10 + e.t * sp * 1.6); if (Y > R.h + 10) { e.t = e.dur; return; } const X = Math.round(sx + sin(e.t * 2.4 + ph0) * 14), f = R.calm ? 0 : floor(R.t * 9 + o) & 3, w = [7, 5, 2, 5][f], h = [4, 5, 6, 5][f], C = PAPER[i % 5]; c.fillStyle = "rgba(24,14,34,.55)"; c.fillRect(X + 1, Y + 1, w, h); c.fillStyle = C; c.fillRect(X, Y, w, h); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(X, Y, w, 1); } }); }
 }
 /* ------------------------------------------------ courier ------------------------------------------------ */
 export const rider = { st: "idle", t0: 0, dist: 0, x: 0, y: 0, dir: 1, atk: -9, hurt: -9, picked: false, hp: 0, one: null, oneT: -9, last: null, fl: 0, mv: 0 };

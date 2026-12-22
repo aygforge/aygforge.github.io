@@ -25952,9 +25952,12 @@ b {
 
   // src/render/fxlist.js
   var FX = [];
-  var CAP = () => R2.low ? 40 : 110;
+  var CAP = () => R2.low ? 48 : 150;
   function add(e) {
-    if (FX.length >= CAP()) FX.shift();
+    if (FX.length >= CAP()) {
+      const i = FX.findIndex((o) => !o.keep);
+      FX.splice(i < 0 ? 0 : i, 1);
+    }
     e.t = -(e.d || 0);
     FX.push(e);
     return e;
@@ -25966,6 +25969,7 @@ b {
     for (let i = FX.length - 1; i >= 0; i--) {
       const e = FX[i];
       e.t += dt;
+      if (e.t < 0) continue;
       if (e.vx) e.x += e.vx * dt;
       if (e.vy) {
         e.y += e.vy * dt;
@@ -27567,6 +27571,7 @@ b {
   var clamp3 = (v, a, b) => v < a ? a : v > b ? b : v;
   var floor5 = Math.floor;
   var sin5 = Math.sin;
+  var cos5 = Math.cos;
   function topOf(sh, boss3) {
     let t = tops.get(sh);
     if (t === void 0) {
@@ -27850,19 +27855,32 @@ b {
     if (E2.slowT > 0) blA(iceShell(30, 30), x, y + 2, 0.9);
   }
   function bossDefeat(E2, final) {
-    const x = E2.x, y = E2.y, sh = E2.sh, flip = E2.face < 0, D = final ? 3.2 : 2.3, ph = 2;
+    const x = E2.x, y = E2.y, sh = E2.sh, flip = E2.face < 0, D = final ? 3.4 : 2.3, ph = 2;
     boss2.dead = { x, y, t: R2.t, final, D };
-    add({ x, y, dur: D, z: y, draw(c, u, e) {
+    add({ x, y, dur: D, z: y, keep: 1, draw(c, u, e) {
       const s = get("b", [sh, ph, "defeat", clamp3(floor5(u * 16), 0, 15), "", "", 1], u < 0.02);
       if (s) e.last = s;
       if (!e.last) return;
       const j = R2.calm ? 0 : u < 0.7 ? (floor5(R2.t * 40) & 1 ? 1 : -1) * (1 - u) * 1.6 : 0;
       shadow(x, y - 2, 46 * (1 - u * 0.5), 10, 1 - u);
-      flipBlit(e.last, x + j, y, flip, u < 0.5 && floor5(R2.t * 12) & 1 ? e.last.tinted("#fff0c0", 0.5) : null, u > 0.86 ? (1 - u) / 0.14 : 1);
+      flipBlit(e.last, x + j, y, flip, !R2.calm && u < 0.5 && floor5(R2.t * 12) & 1 ? e.last.tinted("#fff0c0", 0.5) : null, u > 0.86 ? (1 - u) / 0.14 : 1);
     } });
-    const N3 = final ? 26 : 14;
-    for (let i = 0; i < N3; i++) add({ x: x + (vr() - 0.5) * 90, y: y - 10 - vr() * 90, dur: 0.5, n: 7, d: i / N3 * D * 0.72 + vr() * 0.06, z: y + 3, sprite: (k) => blastSprite(["lava", "spice", "oven"][i % 3], 16 + i % 3 * 6, k) });
-    for (let w = 0; w < (final ? 4 : 2); w++) add({ x, y: y - 40, dur: 0.8, d: D * (0.35 + w * 0.16), z: null, draw(c, u) {
+    if (!R2.low) add({ x, y, dur: D * 0.62, d: D * 0.22, z: y + 2, keep: 1, draw(c, u) {
+      const g = R2.A.c, n = final ? 11 : 7, cy = y - 46, on = Math.ceil(n * Math.min(1, u * 1.5)), a = u > 0.8 ? (1 - u) / 0.2 : 1;
+      for (let i = 0; i < on; i++) {
+        const t = i * 2.4 + (R2.calm ? 0 : R2.t * 0.35 * (i & 1 ? 1 : -1)), L2 = (final ? 210 : 120) * Math.min(1, u * 2.2), w = 0.07 + i % 3 * 0.025;
+        g.fillStyle = rgba(i & 1 ? "#fff4c8" : final ? "#ff9a5a" : "#ffd23f", 0.34 * a);
+        g.beginPath();
+        g.moveTo(x, cy);
+        g.lineTo(x + cos5(t - w) * L2, cy + sin5(t - w) * L2);
+        g.lineTo(x + cos5(t + w) * L2, cy + sin5(t + w) * L2);
+        g.fill();
+      }
+      light(x, cy, final ? 120 : 80, "#fff0c0", 0.8 * u * a);
+    } });
+    const N3 = R2.low ? 8 : final ? 30 : 15;
+    for (let i = 0; i < N3; i++) add({ x: x + (vr() - 0.5) * 96, y: y - 10 - vr() * 94, dur: 0.5, n: 7, d: i / N3 * D * 0.72 + vr() * 0.06, z: y + 3, sprite: (k) => blastSprite(["lava", "spice", "oven"][i % 3], 16 + i % 3 * 6, k) });
+    for (let w = 0; w < (final ? 5 : 2); w++) add({ x, y: y - 40, dur: 0.8, d: D * (0.3 + w * 0.14), z: null, keep: 1, draw(c, u) {
       const g = R2.A.c, r = 20 + u * 190;
       g.strokeStyle = `rgba(255,236,170,${(1 - u) * 0.9})`;
       g.lineWidth = 6 * (1 - u) + 1;
@@ -27871,7 +27889,40 @@ b {
       g.stroke();
       light(x, y - 40, 110, "#ffd890", (1 - u) * 0.8);
     } });
-    for (let i = 0; i < (final ? 70 : 34); i++) add({ x: x + (vr() - 0.5) * 30, y: y - 50, vx: (vr() - 0.5) * 260, vy: -140 - vr() * 220, g: 430, dur: 1.7, d: D * 0.55 + vr() * 0.4, z: null, n: 1, sprite: () => chip(["#ffd23f", "#ff6a4a", "#5fd8b4", "#6ab8ff", "#ff8ac4"][i % 5], floor5(R2.t * 12 + i)) });
+    add({ x, y, dur: 0.45, d: D * 0.84, z: null, hud: 1, keep: 1, draw(c, u) {
+      c.fillStyle = `rgba(255,246,214,${(R2.calm ? 0.25 : final ? 0.85 : 0.45) * (1 - u) ** 2})`;
+      c.fillRect(0, 0, R2.w, R2.h);
+    } });
+    add({ x, y, d: D * 0.84, dur: 0.05, z: -1e9, draw() {
+      if (this.k) return;
+      this.k = 1;
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * 6.283;
+        add({ x: x + cos5(a) * 16, y: y - 8 + sin5(a) * 8, vx: cos5(a) * 130, vy: sin5(a) * 62, dur: 0.75, n: 6, z: y + 4, sprite: (f) => puffSprite(i & 1 ? "#fff0d0" : "#e8b070", 12, f) });
+      }
+    } });
+    const PAPER = ["#ffd23f", "#ff6a4a", "#5fd8b4", "#6ab8ff", "#ff8ac4"], M2 = R2.low ? 14 : final ? 34 : 30;
+    for (let i = 0; i < M2; i++) {
+      const o = vr() * 9 | 0;
+      add({ x: x + (vr() - 0.5) * 30, y: y - 50, vx: (vr() - 0.5) * 260, vy: -140 - vr() * 220, g: 430, dur: 1.7, d: D * 0.8 + vr() * 0.3, z: null, n: 1, sprite: () => chip(PAPER[i % 5], floor5(R2.t * 12 + o)) });
+    }
+    if (final) for (let i = 0; i < (R2.low ? 14 : 80); i++) {
+      const o = vr() * 9 | 0, sx = vr() * 360, sp = 70 + vr() * 70, ph0 = vr() * 6.3;
+      add({ x: 0, y: 0, dur: 5.2, d: D * 0.85 + vr() * 1.4, z: null, hud: 1, draw(c, u, e) {
+        const Y = Math.round(-10 + e.t * sp * 1.6);
+        if (Y > R2.h + 10) {
+          e.t = e.dur;
+          return;
+        }
+        const X2 = Math.round(sx + sin5(e.t * 2.4 + ph0) * 14), f = R2.calm ? 0 : floor5(R2.t * 9 + o) & 3, w = [7, 5, 2, 5][f], h = [4, 5, 6, 5][f], C = PAPER[i % 5];
+        c.fillStyle = "rgba(24,14,34,.55)";
+        c.fillRect(X2 + 1, Y + 1, w, h);
+        c.fillStyle = C;
+        c.fillRect(X2, Y, w, h);
+        c.fillStyle = "rgba(255,255,255,.5)";
+        c.fillRect(X2, Y, w, 1);
+      } });
+    }
   }
   var rider = { st: "idle", t0: 0, dist: 0, x: 0, y: 0, dir: 1, atk: -9, hurt: -9, picked: false, hp: 0, one: null, oneT: -9, last: null, fl: 0, mv: 0 };
   function resetRider() {
@@ -29296,7 +29347,7 @@ b {
   var TAU7 = Math.PI * 2;
   var floor7 = Math.floor;
   var sin7 = Math.sin;
-  var cos5 = Math.cos;
+  var cos6 = Math.cos;
   var clamp4 = (v, a, b) => v < a ? a : v > b ? b : v;
   var seen = (y, m3 = 60) => y > R2.camY - m3 && y < R2.camY + R2.h + m3;
   function cyc(o, s) {
@@ -29342,7 +29393,7 @@ b {
       if (s === "active") circle(g.x, g.y, r, 1, fire2 ? "#ff7a1e" : "#ffffff", "active"), L2.push({ y: g.y + 7, f: () => {
         const k = Math.min(1, u * 6) * (1 - Math.max(0, u - 0.8) * 5);
         for (let i = 0; i < 8; i++) {
-          const q2 = (i / 8 + R2.t * 1.7) % 1, a = i * 2.4, x = g.x + cos5(a) * r * 0.55, y = g.y + sin7(a) * r * 0.36 - q2 * 34 * k;
+          const q2 = (i / 8 + R2.t * 1.7) % 1, a = i * 2.4, x = g.x + cos6(a) * r * 0.55, y = g.y + sin7(a) * r * 0.36 - q2 * 34 * k;
           fire2 ? blL(flameSprite(fire2, 24, floor7(R2.t * 14) + i), x, g.y + sin7(a) * r * 0.4 + 6) : blA(puffSprite(col, 9, Math.min(5, floor7(q2 * 6))), x, y, k);
         }
         light(g.x, g.y - 10, 50, fire2 ? "#ff8a2a" : "#e8f4ff", 0.5 * k);
@@ -29470,7 +29521,7 @@ b {
       for (let i = 0; i < n; i++) {
         const a = i / n * TAU7 + R2.t * 6, d = (big ? 16 : 11) * (1 - u) + 3;
         A.fillStyle = i & 1 ? "#ffffff" : c;
-        A.fillRect(Math.round(x + cos5(a) * d), Math.round(y + sin7(a) * d), 2, 2);
+        A.fillRect(Math.round(x + cos6(a) * d), Math.round(y + sin7(a) * d), 2, 2);
       }
       light(x, y, big ? 26 : 16, c, 0.3 + u * 0.6);
       if (E2.ai === "ranged" && u > 0.35) {
@@ -29551,11 +29602,11 @@ b {
         cracks2(m3.x, m3.y, m3.r);
         for (let i = 0; i < 12; i++) {
           const a = i / 12 * TAU7;
-          add({ x: m3.x + cos5(a) * m3.r * 0.5, y: m3.y + sin7(a) * m3.r * 0.5, vx: cos5(a) * 80, vy: sin7(a) * 60, dur: 0.5, n: 6, z: m3.y + sin7(a) * 40, sprite: (f) => puffSprite("#e8dcc8", 10, f) });
+          add({ x: m3.x + cos6(a) * m3.r * 0.5, y: m3.y + sin7(a) * m3.r * 0.5, vx: cos6(a) * 80, vy: sin7(a) * 60, dur: 0.5, n: 6, z: m3.y + sin7(a) * 40, sprite: (f) => puffSprite("#e8dcc8", 10, f) });
         }
         for (let i = 0; i < 6; i++) {
           const a = i / 6 * TAU7 + 0.3;
-          boom(fx[2], m3.x + cos5(a) * m3.r * 0.72, m3.y + sin7(a) * m3.r * 0.72, 15);
+          boom(fx[2], m3.x + cos6(a) * m3.r * 0.72, m3.y + sin7(a) * m3.r * 0.72, 15);
         }
       }
       if (act) circle(m3.x, m3.y, m3.r, 1, "#ffd08a", "active");
@@ -29568,7 +29619,7 @@ b {
         ring(x, y, D.r0, D.r1, 1, "#ffb45a", "active");
         const n = fx[1] === "flare" ? 12 : 9, mid = (D.r0 + D.r1) / 2, half = (D.r1 - D.r0) / 2;
         for (let i = 0; i < n; i++) {
-          const a = i / n * TAU7 + R2.t * 5.2, r = mid + sin7(R2.t * 9 + i * 2) * (half - 12), X2 = x + cos5(a) * r, Y = y + sin7(a) * r;
+          const a = i / n * TAU7 + R2.t * 5.2, r = mid + sin7(R2.t * 9 + i * 2) * (half - 12), X2 = x + cos6(a) * r, Y = y + sin7(a) * r;
           L2.push({ y: Y + 6, f: () => {
             blL(ringBlade(fx[1], floor7((a + Math.PI / 2) / TAU7 * 16) & 15), X2, Y);
           } });
@@ -29673,12 +29724,12 @@ b {
   function stream(x, y, a, half, rg, fx, k) {
     const fire2 = fx[1] === "fire", tox = fx[1] === "toxic", n = R2.low ? 20 : 54;
     for (let i = 0; i < n; i++) {
-      const q2 = (i / n + R2.t * 1.9) % 1, h0 = sin7(i * 12.9898 + 4) * 43758.5453, s = ((h0 - floor7(h0)) * 2 - 1) * half * 0.88, X2 = x + cos5(a + s) * q2 * rg, Y = y + sin7(a + s) * q2 * rg, z = 6 + q2 * 12;
+      const q2 = (i / n + R2.t * 1.9) % 1, h0 = sin7(i * 12.9898 + 4) * 43758.5453, s = ((h0 - floor7(h0)) * 2 - 1) * half * 0.88, X2 = x + cos6(a + s) * q2 * rg, Y = y + sin7(a + s) * q2 * rg, z = 6 + q2 * 12;
       if (!seen(Y, 20)) continue;
       if (fire2 || tox && i % 3 === 0) blL(flameSprite(fire2 ? "fire" : "toxic", Math.round((14 + q2 * 16) / 4) * 4, floor7(R2.t * 16) + i), X2, Y + 8);
       else blA(puffSprite(tox ? "#a8e04a" : fx[1] === "cream" ? i & 1 ? "#fff0dc" : "#c89a6a" : i % 4 ? "#ffffff" : "#f0dcc0", Math.round(z / 2) * 2, Math.min(4, floor7(q2 * 5))), X2, Y, (1 - q2 * 0.5) * k);
     }
-    for (let i = 1; i < 4; i++) light(x + cos5(a) * rg * i / 4, y + sin7(a) * rg * i / 4, 56, fx[2], 0.4 * k);
+    for (let i = 1; i < 4; i++) light(x + cos6(a) * rg * i / 4, y + sin7(a) * rg * i / 4, 56, fx[2], 0.4 * k);
   }
   function shards(x, y, kind) {
     const c = { cream: "#7a4524", lava: "#8a4426", spice: "#d8321c", berry: "#ffa6cc", spore: "#9bd34a", mash: "#c9985a" }[kind] || "#c9985a";
@@ -29692,12 +29743,12 @@ b {
   function cracks2(x, y, r) {
     const S3 = [];
     for (let i = 0; i < 9; i++) {
-      let a = i / 9 * TAU7 + (vr() - 0.5) * 0.4, px = x + cos5(a) * 6, py = y + sin7(a) * 6;
+      let a = i / 9 * TAU7 + (vr() - 0.5) * 0.4, px = x + cos6(a) * 6, py = y + sin7(a) * 6;
       const P = [px, py];
       for (let k = 1; k <= 4; k++) {
         a += (vr() - 0.5) * 0.9;
         const d = r * 0.2 * (0.7 + vr() * 0.6);
-        px += cos5(a) * d;
+        px += cos6(a) * d;
         py += sin7(a) * d;
         P.push(px, py);
       }
@@ -29726,7 +29777,7 @@ b {
     if (run2.state !== "play") return;
     const x = run2.picked ? W7.drop.cx : W7.pickup.x, y = run2.picked ? W7.drop.cy : W7.pickup.y, a = Math.atan2(y - p.y + 14, x - p.x), d = 40 + (R2.calm ? 0 : Math.round(sin7(R2.t * 6) * 2));
     if (Math.hypot(x - p.x, y - p.y) < 46) return;
-    bl(guideArrow((Math.round(a / TAU7 * 24) + 24) % 24, run2.picked), p.x + cos5(a) * d, p.y - 16 + sin7(a) * d);
+    bl(guideArrow((Math.round(a / TAU7 * 24) + 24) % 24, run2.picked), p.x + cos6(a) * d, p.y - 16 + sin7(a) * d);
   }
 
   // src/core/audio.js
@@ -32731,6 +32782,7 @@ b {
   }
   function drawHud() {
     const run2 = GS.run, p = GS.player, ch = run2.ch, c = R2.c, t = R2.now, B = run2.boss, fight = B && (B.state === "intro" || B.state === "fight");
+    if (fight) bossBar(B);
     panel(4, 4, 306, 80, "dark", { r: 6, rivet: 1 });
     bl(medallion(14, "#e8a832", "#1f2f5c"), 23, 24);
     bl(emblem(ch.ep, 0.8), 23, 23);
@@ -32788,7 +32840,6 @@ b {
     hpBar(26, 65, 274, 11, run2.xp / Pi, "xp", { ticks: 10, flash: lv });
     T3(`${txt("runLv") === "runLv" ? "LV" : txt("runLv")} ${run2.level}`, 30, 70, 10, "#ffffff", { a: 0 });
     T3(`${floor8(run2.xp)}/${Pi}${run2.pendingPicks ? " ▲" : ""}`, 296, 70, 10, "#ffffff", { a: 1 });
-    if (fight) bossBar(B);
     side2(run2, p, fight, r);
     skills(run2);
   }
@@ -32982,7 +33033,7 @@ b {
   var TAU8 = Math.PI * 2;
   var floor9 = Math.floor;
   var sin9 = Math.sin;
-  var cos6 = Math.cos;
+  var cos7 = Math.cos;
   var run = null;
   var lastT = 0;
   var lastNow = 0;
@@ -32992,6 +33043,7 @@ b {
   function begin(r) {
     run = r;
     clearFx();
+    look = 0;
     resetBoss();
     resetRider();
     resetGhosts();
@@ -33036,7 +33088,7 @@ b {
       g.fillStyle = rgba("#ffffff", 1 - u);
       for (let i = 0; i < n; i++) {
         const a = i / n * TAU8 + r;
-        g.fillRect(Math.round(x + cos6(a) * q2 * 1.12), Math.round(y + sin9(a) * q2 * 0.8), 2, 2);
+        g.fillRect(Math.round(x + cos7(a) * q2 * 1.12), Math.round(y + sin9(a) * q2 * 0.8), 2, 2);
       }
       light(x, y, r, col, (1 - u) * 0.7);
     } });
@@ -33048,7 +33100,7 @@ b {
   function onHit(E2, m3) {
     m3.sh = 0;
     const h = E2.boss ? 52 : topOf(E2.sh) * 0.5, p = GS.player, a = Math.atan2(p.y - E2.y, p.x - E2.x), k = E2.half * 0.6;
-    add({ x: E2.x + cos6(a) * k + (vr() - 0.5) * 5, y: E2.y - h + sin9(a) * k * 0.4 + (vr() - 0.5) * 6, dur: 0.24, n: 6, z: null, sprite: (f) => hitSprite(elemOf(), f) });
+    add({ x: E2.x + cos7(a) * k + (vr() - 0.5) * 5, y: E2.y - h + sin9(a) * k * 0.4 + (vr() - 0.5) * 6, dur: 0.24, n: 6, z: null, sprite: (f) => hitSprite(elemOf(), f) });
   }
   function watch() {
     const p = GS.player, W7 = GS.world;
@@ -33109,7 +33161,10 @@ b {
           boss2.last = null;
           bossEntrance(B);
         }
-        if (B.state === "dead") bossDefeat(B.e, W7.ch.ep === "TAC");
+        if (B.state === "dead") {
+          bossDefeat(B.e, W7.ch.ep === "TAC");
+          victoryBanner(B, W7.ch.ep === "TAC");
+        }
         S2.bossSt = B.state;
       }
       if (B.phase !== S2.ph) {
@@ -33133,7 +33188,7 @@ b {
     const E2 = B.e, final = GS.world.ch.ep === "TAC";
     for (let i = 0; i < 14; i++) {
       const a = i / 14 * TAU8;
-      add({ x: E2.x + cos6(a) * 20, y: E2.y + sin9(a) * 9, vx: cos6(a) * 110, vy: sin9(a) * 50, dur: 0.7, d: 0.5, n: 6, z: E2.y - 3, sprite: (f) => puffSprite("#e8dcc8", 11, f) });
+      add({ x: E2.x + cos7(a) * 20, y: E2.y + sin9(a) * 9, vx: cos7(a) * 110, vy: sin9(a) * 50, dur: 0.7, d: 0.5, n: 6, z: E2.y - 3, sprite: (f) => puffSprite("#e8dcc8", 11, f) });
     }
     add({ x: E2.x, y: E2.y, d: 0.5, dur: 0.05, z: -1e9, draw() {
       if (!this.k) {
@@ -33160,6 +33215,39 @@ b {
       }
     } });
   }
+  var rivals = null;
+  var BOSS_IDS = () => rivals || (rivals = CHAPTERS.filter((c) => c.boss).map((c) => ENEMIES[c.boss].short));
+  function victoryBanner(B, final) {
+    const E2 = B.e, [big, small = ""] = txt("bossDefeated").split(/(?<=!)\s*/), D = final ? 4.4 : 2.2;
+    add({ x: 0, y: 0, dur: D, d: final ? 1.9 : 0.35, z: null, hud: 1, keep: 1, draw(c, u, e) {
+      const o = Math.min(1, (D - e.t) * 5), k = Math.min(1, e.t * 5, o), y = final ? 172 : 150, h = final ? 92 : 46, w = Math.round((R2.w + 12) * k), X2 = Math.round((R2.w - w) / 2);
+      if (w < 24) return;
+      panel(X2, y - h / 2, w, h, final ? "red" : "dark", { r: 2, th: 3 });
+      if (k < 1) return;
+      if (!final) {
+        const f = headshot(E2.sh, 36, 2);
+        panel(20, y - 21, 42, 42, "gold", { r: 3 });
+        bl(f, 41, y + 18);
+        bl(uiIcon("check", 20), 58, y + 14);
+        T3(big, 76, y - 8, 20, "#fff4c8", { a: 0, c2: "#ffc23a", out: "#4a1420", sh: 1 });
+        T3(small, 76, y + 11, 10, "#bff0d8", { a: 0 });
+        return;
+      }
+      T3(big, R2.w / 2, y - 26, 30, "#fff4c8", { c2: "#ffc23a", out: "#4a1020", sh: 1 });
+      T3(small, R2.w / 2, y + 36, 10, "#ffe0b0");
+      BOSS_ROW(c, y, e.t);
+    } });
+  }
+  var BOSS_ROW = (c, y, t) => {
+    for (let i = 0; i < 10; i++) {
+      const q2 = t - 0.5 - i * 0.13;
+      if (q2 < 0) break;
+      const x = 27 + i * 34, up2 = q2 < 0.12 ? -4 : 0;
+      panel(x - 15, y - 9 + up2, 30, 30, i === 9 ? "gold" : "dark", { r: 2 });
+      bl(headshot(BOSS_IDS()[i], 26, 2), x, y + 19 + up2);
+      if (q2 > 0.3) bl(uiIcon("check", 14), x + 9, y + 17);
+    }
+  };
   function phaseShift(B) {
     const E2 = B.e, c = ["#ffb52e", "#ff8a2e", "#ff4a6a"][B.phase];
     for (let i = 0; i < 3; i++) add({ x: E2.x, y: E2.y, dur: 0.7, d: i * 0.16, z: null, draw(q2, u) {
@@ -33173,7 +33261,7 @@ b {
     } });
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * TAU8;
-      add({ x: E2.x + cos6(a) * 34, y: E2.y - 20 + sin9(a) * 26, dur: 0.5, d: 0.1 + vr() * 0.4, n: 7, z: E2.y + 4, sprite: (f) => blastSprite("lava", 15, f) });
+      add({ x: E2.x + cos7(a) * 34, y: E2.y - 20 + sin9(a) * 26, dur: 0.5, d: 0.1 + vr() * 0.4, n: 7, z: E2.y + 4, sprite: (f) => blastSprite("lava", 15, f) });
     }
     cracks2(E2.x, E2.y, 80);
   }
@@ -33189,8 +33277,8 @@ b {
           g.fillStyle = rgba(i & 1 ? "#ffffff" : col, (1 - u) * 0.5);
           g.beginPath();
           g.moveTo(p.x, y);
-          g.lineTo(p.x + cos6(a) * 60, y + sin9(a) * 60);
-          g.lineTo(p.x + cos6(a + 0.2) * 60, y + sin9(a + 0.2) * 60);
+          g.lineTo(p.x + cos7(a) * 60, y + sin9(a) * 60);
+          g.lineTo(p.x + cos7(a + 0.2) * 60, y + sin9(a + 0.2) * 60);
           g.fill();
         }
       }
@@ -33216,7 +33304,7 @@ b {
         if (!R2.low) for (let i = 0; i < 6; i++) {
           const a = i / 6 * TAU8 + e.size;
           A.fillStyle = rgba("#ffffff", u);
-          A.fillRect(Math.round(e.x + cos6(a) * r), Math.round(e.y + sin9(a) * r), 2, 2);
+          A.fillRect(Math.round(e.x + cos7(a) * r), Math.round(e.y + sin9(a) * r), 2, 2);
         }
         continue;
       }
@@ -33240,7 +33328,9 @@ b {
     }
   }
   function floats() {
+    const won = run.boss && run.boss.state === "dead" ? txt("bossDefeated") : null;
     for (const f of GS.floats) {
+      if (f.text === won) continue;
       const u = f.life / f.max, age = f.max - f.life, big = f.size >= 12, sz = f.size >= 15 ? 15 : big ? age < 0.12 ? 20 : 15 : 10, w = Math.min(1, u * 2.2);
       if (f.icon === "pkg") blA(pkgIcon(run.pkg.id, 1, 18), f.x - 16, f.y + 1, w);
       T3(f.text, f.x, f.y, big && f.text.length > 14 ? 10 : sz, hexOf(f.color), { al: w, out: "#1a1030", sh: big ? 1 : 0, c2: big ? "#fff0c8" : void 0 });
@@ -33253,7 +33343,7 @@ b {
     screenSpace();
     c.fillStyle = "#14122a";
     c.fillRect(0, 0, R2.w, R2.h);
-    worldSpace(cam.y, R2.calm ? 0 : cam.ox, R2.calm ? 0 : cam.oy);
+    worldSpace(lookAhead(cam, p), R2.calm ? 0 : cam.ox, R2.calm ? 0 : cam.oy);
     watch();
     tickFx(R2.dt);
     if (warmQ.length && wf++ % 8 === 0) warmQ.shift()();
@@ -33297,6 +33387,18 @@ b {
     if (run.state === "ending") drawEnding();
     R2.lights.length = 0;
   }
+  var look = 0;
+  function lookAhead(cam, p) {
+    const B = run.boss;
+    let t = 0;
+    if (B && B.state !== "idle" && run.state !== "ending") {
+      const top = B.e.y - 118, need = cam.y + 128 - top;
+      if (B.e.y > cam.y - 60) t = Math.max(0, Math.min(need, R2.h - 190 - (p.y - cam.y), cam.y));
+    }
+    look += (t - look) * Math.min(1, R2.dt * 4);
+    if (Math.abs(look) < 0.3 && !t) look = 0;
+    return cam.y - look;
+  }
   var heldFire = () => Input.fireHeld() ? 1 : 0;
   var AURA = { fortress: ["#6ab8ff", "plate"], guardian: ["#ffd880", "plate"] };
   function aura(L2) {
@@ -33307,7 +33409,7 @@ b {
     D.forEach((id, k) => {
       const n = 3, r = 22 + k * 4;
       for (let i = 0; i < n; i++) {
-        const a = R2.t * (1.6 + k * 0.4) * (k & 1 ? -1 : 1) + i / n * TAU8, x = p.x + cos6(a) * r, y = p.y - 8 + sin9(a) * r * 0.42;
+        const a = R2.t * (1.6 + k * 0.4) * (k & 1 ? -1 : 1) + i / n * TAU8, x = p.x + cos7(a) * r, y = p.y - 8 + sin9(a) * r * 0.42;
         L2.push({ y: p.y + sin9(a) * r * 0.42, f: () => {
           bl(skillIcon(id, "evo", "V", 12), x, y - 6);
           light(x, y - 6, 10, "#ff8ae0", 0.4);
