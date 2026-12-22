@@ -71,13 +71,13 @@ function game() {
   if (warmQ.length && wf++ % 8 === 0) warmQ.shift()(); if (run.state === "pick" || run.state === "intro" || wf % 5 === 0) warmChunks(W, R.camY, run.state === "play" ? 1 : 3);
   drawGround(W, R.camY); arenaMood(run, W); drops(); const L = []; hazards(L); for (const E of GS.enemies) if (!E.boss && !E.dead) enemyWarn(E, memOf(E)); if (run.boss) bossAttack(L); stations(L); gates(L); sortStatics(L); sortFx(L);
   const y0 = R.camY - 80, y1 = R.camY + R.h + 80; for (const E of GS.enemies) { if (E.boss) { if (run.boss && run.boss.state !== "dead") L.push({ y: E.y, f: () => drawBoss(E) }); } else if (!E.dead && E.y > y0 && E.y < y1) L.push({ y: E.y, f: () => drawEnemy(E) }); } L.push({ y: p.y, f: drawCourier }); aura(L);
-  R.G.flush(); L.sort((a, b) => a.y - b.y); for (const e of L) e.fx ? drawFx(e.fx) : e.f(); projectiles(); ambience(W.ch.ep); particles(); for (const e of FX) if (e.z == null && !e.hud) drawFx(e); R.A.flush(); flushLights(); if (run.picked) reticle(heldFire()); guide(); floats();
-  screenSpace(); drawEdges(); for (const e of FX) if (e.hud) drawFx(e); drawControls(); drawHud(); if (run.state === "ending") drawEnding(); R.lights.length = 0;
+  R.G.flush(); L.sort((a, b) => a.y - b.y); for (const e of L) e.fx ? drawFx(e.fx) : e.f(); projectiles(); ambience(W.ch.ep); particles(); for (const e of FX) if (e.z == null && !e.hud) drawFx(e); R.A.flush(); flushLights(); if (R.bare) floats(); else { if (run.picked) reticle(heldFire()); guide(); floats(); }
+  screenSpace(); if (!R.bare) drawEdges(); for (const e of FX) if (e.hud) drawFx(e); if (!R.bare) { drawControls(); drawHud(); if (run.state === "ending") drawEnding(); } R.lights.length = 0;
 }
 import { Input } from "../core/input.js";
 /** Presentation-only look-ahead: keeps tall bosses clear of the HUD on short screens. Never written back to the game camera. */
 let look = 0;
-function lookAhead(cam, p) { const B = run.boss; let t = 0; if (B && B.state !== "idle" && run.state !== "ending") { const top = B.e.y - 118, need = cam.y + 128 - top; if (B.e.y > cam.y - 60) t = Math.max(0, Math.min(need, R.h - 190 - (p.y - cam.y), cam.y)); } look += (t - look) * Math.min(1, R.dt * 4); if (Math.abs(look) < 0.3 && !t) look = 0; return cam.y - look; }
+function lookAhead(cam, p) { const B = run.boss; let t = 0; if (B && B.state !== "idle" && run.state !== "ending") { const top = B.e.y - 118, need = cam.y + (R.bare ? 48 : 128) - top; if (B.e.y > cam.y - 60) t = Math.max(0, Math.min(need, R.h - (R.bare ? 40 : 190) - (p.y - cam.y), cam.y)); } look += (t - look) * Math.min(1, R.dt * 4); if (Math.abs(look) < 0.3 && !t) look = 0; return cam.y - look; }
 const heldFire = () => (Input.fireHeld() ? 1 : 0);
 /** Persistent look of defensive / movement / economy evolutions around the courier. */
 const AURA = { fortress: ["#6ab8ff", "plate"], guardian: ["#ffd880", "plate"] };

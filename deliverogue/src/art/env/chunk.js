@@ -15,6 +15,9 @@ const ci = (hex) => { let i = idx.get(hex); if (i === undefined) { i = ramps.len
 const BLOCK = 288, blocks = new Map();
 export function floorBlock(ep, st) { const k = ep + st; let b = blocks.get(k); if (!b) { const c = new Uint16Array(BLOCK * BLOCK), d = new Float32Array(BLOCK * BLOCK), f = FLOORS[ep][st]; for (let y = 0; y < BLOCK; y++) for (let x = 0; x < BLOCK; x++) { const q = f(x, y), i = y * BLOCK + x; c[i] = ci(q[0]); d[i] = q[1]; } if (blocks.size > 5) blocks.delete(blocks.keys().next().value); blocks.set(k, (b = { c, d })); } return b; }
 
+/** Flat floor sample with the same colour ramps as the baked ground (asset viewer, legend pictures). */
+export function floorSwatch(ep, st, w = 120, h = 96) { const b = floorBlock(ep, st), o = new Uint32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y % BLOCK) * BLOCK + (x % BLOCK), P = ramps[b.c[i]], k = clamp(Math.round(b.d[i] / STEP) + HALF, 0, 48) * 3; o[y * w + x] = pack(P[k], P[k + 1], P[k + 2]); } return putPixels(o, w, h); }
+
 export const SPILLS = { COF: ["#6b3a1c", "liquid"], BRG: ["#d8a03c", "liquid"], SUS: ["#7ac0e4", "liquid"], DON: ["#c08a28", "liquid"], DES: ["#b06428", "sticky"], PIZ: ["#f0a838", "hot"], VEG: ["#6e5028", "mud"], FSH: ["#c8ebfa", "ice"], KUM: ["#ffd66e", "liquid"], TAC: ["#c8321e", "hot"] };
 const DECALS = {
   COF: [[["##.", "#.#", ".##"], { "#": "#6b3a1c" }], [[".####.", "#....#", "#....#", ".####."], { "#": "#a87c54" }], [["#..#", ".#..", "...#"], { "#": "#5a3018" }]],
