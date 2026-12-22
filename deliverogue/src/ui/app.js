@@ -1,5 +1,7 @@
 import { Art, EnemySprites } from "../render/facade.js";
 import { Renderer } from "../render/renderer.js";
+import { isWorker, serve, setWorkerSource } from "../render/forge.js";
+import { loadFont } from "../art/index.js";
 import { CHAPTERS, Dr } from "../data/chapters.js";
 import { CONFIG, Hr } from "../data/world.js";
 import { PACKAGES, PACKAGE_ORDER, Ur, ir } from "../data/orders.js";
@@ -138,11 +140,11 @@ const Main = (() => {
         Z = Math.min(T / VIEW_W, O / V);
       ((View.h = Math.round(V)),
         (View.scale = Z),
-        (View.dpr = Math.min(window.devicePixelRatio || 1, View.low ? 1 : 2)),
+
         (a.style.width = VIEW_W * Z + "px"),
         (a.style.height = View.h * Z + "px"),
-        (e.width = Math.round(VIEW_W * Z * View.dpr)),
-        (e.height = Math.round(View.h * Z * View.dpr)),
+        Renderer.resize(),
+        (View.dpr = e.width / (VIEW_W * Z)),
         (s.style.transform = `scale(${Z})`),
         (s.style.height = View.h + "px"),
         s.classList.toggle("compact", View.h < 700));
@@ -238,4 +240,10 @@ const Main = (() => {
     }
     return ((R.init = l), (R.resize = () => v()), R);
   })();
-Main.init();
+/* The same bundle also runs headless in a worker, where it only pre-draws sprite frames. */
+if (isWorker) serve();
+else {
+  setWorkerSource(document.currentScript ? document.currentScript.textContent : null);
+  loadFont();
+  Main.init();
+}

@@ -5,3 +5,8 @@ export * from "./enemies/index.js";
 export * from "./bosses/index.js";
 export * from "./env/index.js";
 export * from "./icons/index.js";
+export * from "./font.js";
+export * from "./vfx.js";
+export * from "./uikit.js";
+export * from "./controls.js";
+export * from "./portraits.js";

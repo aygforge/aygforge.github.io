@@ -363,9 +363,11 @@ export function putPixels(px, w, h) { const c = canvas(w, h), g = c.getContext("
 export function makeSprite(px, w, h, ax, ay, glows) {
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[y * w + x] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 < 0) return { img: canvas(1, 1), w: 1, h: 1, ax: 0, ay: 0, glows: [], px: 1 };
+  const headless = typeof document === "undefined";
+  if (x1 < 0) { if (headless) return { raw: new Uint32Array(1), w: 1, h: 1, ax: 0, ay: 0, glows: [] }; const e = canvas(1, 1); return { img: e, flash: e, tinted: () => e, w: 1, h: 1, ax: 0, ay: 0, glows: [], px: 1 }; }
   const W = x1 - x0 + 1, H = y1 - y0 + 1, o = new Uint32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = px[(y + y0) * w + x + x0];
+  if (headless) return { raw: o, w: W, h: H, ax: ax - x0, ay: ay - y0, glows: glows || [] };
   return new Sprite(o, W, H, ax - x0, ay - y0, glows || []);
 }
 export class Sprite {
@@ -389,6 +391,8 @@ export class SpriteCache {
     return s;
   }
   has(k) { return this.m.has(k); }
+  peek(k) { const e = this.m.get(k); if (!e) return null; e.t = ++this.clock; return e.s; }
+  put(key, s) { if (this.m.has(key)) return; this.m.set(key, { s, t: ++this.clock }); this.px += s.w * s.h; this.made++; if (this.px > this.limit) this.trim(this.limit * 0.7); }
   trim(target = 0, keep) {
     const L = [...this.m.entries()].sort((a, b) => a[1].t - b[1].t);
     for (const [k, e] of L) { if (this.px <= target) break; if (keep && keep(k)) continue; this.m.delete(k); this.px -= e.s.w * e.s.h; }
