@@ -5,8 +5,6 @@ export const SKINS = [
       index: 0,
       name: "Default",
       price: 0,
-      asset: "PlayerYeni3.png",
-      icon: "PlayerYeni4.png",
       c: {
         jacket: "#e2553f",
         jacket2: "#a83526",
@@ -25,8 +23,6 @@ export const SKINS = [
       index: 1,
       name: "Coffee",
       price: 500,
-      asset: "batch/b2/Coffee.png",
-      icon: "Coffee5.png",
       c: {
         jacket: "#7b4a2e",
         jacket2: "#55301b",
@@ -45,8 +41,6 @@ export const SKINS = [
       index: 2,
       name: "Farmer",
       price: 750,
-      asset: "batch/b2/farmer.png",
-      icon: "farmer3.png",
       c: {
         jacket: "#4f8f3a",
         jacket2: "#356127",
@@ -65,8 +59,6 @@ export const SKINS = [
       index: 3,
       name: "Hazardous",
       price: 1e3,
-      asset: "batch/b2/Hazardous.png",
-      icon: "Hazardous3.png",
       c: {
         jacket: "#f5c518",
         jacket2: "#b8900a",
@@ -85,8 +77,6 @@ export const SKINS = [
       index: 4,
       name: "MonsterTR",
       price: 1250,
-      asset: "batch/b2/monstertrainer.png",
-      icon: "monstertrainer3.png",
       c: {
         jacket: "#e23b3b",
         jacket2: "#a01f1f",
@@ -105,8 +95,6 @@ export const SKINS = [
       index: 5,
       name: "Neon",
       price: 1500,
-      asset: "batch/b2/Neon.png",
-      icon: "Neon3.png",
       c: {
         jacket: "#2a1f5c",
         jacket2: "#160f3a",

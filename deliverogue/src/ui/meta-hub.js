@@ -99,6 +99,8 @@ export const MetaHubScene = {
           trophies: this.trophies,
         };
       e.root.innerHTML = (i[e.view] || this.main).call(this, e);
+      const on = e.root.querySelector(".mh-tabs .rp-chip.on");
+      if (on) on.parentElement.scrollLeft = Math.max(0, on.offsetLeft - (on.parentElement.clientWidth - on.offsetWidth) / 2);
       const o = e.root.querySelector(".p-scroll");
       (o && e.keepScroll && (o.scrollTop = s), (e.keepScroll = !1));
     },

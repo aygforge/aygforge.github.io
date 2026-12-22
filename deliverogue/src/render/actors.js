@@ -62,7 +62,7 @@ export function drawEnemy(E) {
   if (E.helper && !R.low) for (let i = 0; i < 2; i++) { const a = R.t * 4 + i * Math.PI; if (sin(a) > -0.2) R.c.fillStyle = "#ffb24a", R.c.fillRect(Math.round(x + Math.cos(a) * (E.half + 5)), Math.round(y - top * 0.4 + sin(a) * 4), 2, 2); }
   if (E.d.elite) { if (E.active || E.hp < E.maxHp) eliteBar(E, x, y - top - 13); } else if (E.hp < E.maxHp) hpBar(x - 11, y - top - 7, 22, 4, E.hp / E.maxHp, "enemy");
 }
-function eliteBar(E, x, y) { const w = 46; hpBar(x - w / 2, y, w, 7, E.hp / E.maxHp, "elite"); T(fit(E.d.name, 92, 10), x, y - 7, 10, "#ffe27a", { c2: "#ffb52e", out: "#3a1424" }); }
+function eliteBar(E, x, y) { const w = 46; hpBar(x - w / 2, y, w, 7, E.hp / E.maxHp, "elite"); T(fit(E.d.name, 140, 10), clamp(x, 62, 298), y - 7, 10, "#ffe27a", { c2: "#ffb52e", out: "#3a1424" }); }
 function statuses(E, m, x, y, top) {
   const w = E.half, t = R.t;
   if (E.slowT > 0) { blA(iceShell(w + 4, top * 0.9), x, y + 2, Math.min(1, E.slowT * 3)); if (floor(t * 5 + E.idx) % 3 === 0) bl(flakeBit(), x + (((E.idx * 7) % 11) - 5), y - top * 0.7); }
@@ -73,8 +73,8 @@ function statuses(E, m, x, y, top) {
 }
 /** Elite arrival: banner, ground flash, dust ring. */
 export function eliteIntro(E) {
-  const top = topOf(E.sh), n = E.d.name; for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; add({ x: E.x + Math.cos(a) * 8, y: E.y + sin(a) * 4, vx: Math.cos(a) * 60, vy: sin(a) * 28, dur: 0.55, n: 6, z: E.y - 2, sprite: (k) => puffSprite("#e8dcc8", 7, k) }); }
-  add({ x: 0, y: 0, dur: 1.7, z: null, draw(c, u) { const a = u < 0.12 ? u / 0.12 : u > 0.82 ? (1 - u) / 0.18 : 1, x = clamp(E.x, 70, 290), y = E.y - top - 34 - (1 - a) * 6; blA(uiIcon("elite", 20), x, y - 13, a); T(n, x, y, 13, "#ffe27a", { c2: "#ff9a2e", out: "#4a1424", al: a }); T(txt("elite"), x, y + 11, 10, "#ffffff", { out: "#a82c1c", al: a }); } });
+  const top = topOf(E.sh); for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; add({ x: E.x + Math.cos(a) * 8, y: E.y + sin(a) * 4, vx: Math.cos(a) * 60, vy: sin(a) * 28, dur: 0.55, n: 6, z: E.y - 2, sprite: (k) => puffSprite("#e8dcc8", 7, k) }); }
+  add({ x: 0, y: 0, dur: 1.7, z: null, draw(c, u) { const a = u < 0.12 ? u / 0.12 : u > 0.82 ? (1 - u) / 0.18 : 1, x = clamp(E.x, 70, 290), y = E.y - top - 35 - (1 - a) * 6; blA(uiIcon("elite", 24), x, y - 14, a); T(txt("elite"), x, y + 2, 10, "#ffffff", { out: "#a82c1c", al: a }); } });
 }
 /* ------------------------------------------------ bosses ------------------------------------------------ */
 export const boss = { last: null, key: "", ph: 0, shift: -9, dead: null, hit: -9 };
