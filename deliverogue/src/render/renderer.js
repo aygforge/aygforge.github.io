@@ -77,7 +77,8 @@ function game() {
 import { Input } from "../core/input.js";
 /** Presentation-only look-ahead: keeps tall bosses clear of the HUD on short screens. Never written back to the game camera. */
 let look = 0;
-function lookAhead(cam, p) { const B = run.boss; let t = 0; if (B && B.state !== "idle" && run.state !== "ending") { const top = B.e.y - 118, need = cam.y + (R.bare ? 48 : 128) - top; if (B.e.y > cam.y - 60) t = Math.max(0, Math.min(need, R.h - (R.bare ? 40 : 190) - (p.y - cam.y), cam.y)); } look += (t - look) * Math.min(1, R.dt * 4); if (Math.abs(look) < 0.3 && !t) look = 0; return cam.y - look; }
+const hintBox = typeof document === "undefined" ? null : document.getElementById("hint");
+function lookAhead(cam, p) { const B = run.boss; let t = 0; if (B && B.state !== "idle" && run.state !== "ending") { const top = B.e.y - topOf(B.e.sh, B.phase) - 4, need = cam.y + (R.bare ? 30 : hintBox && hintBox.classList.contains("show") ? 166 : 128) - top; if (B.e.y > cam.y - 60) t = Math.max(0, Math.min(need, R.h - (R.bare ? 40 : 190) - (p.y - cam.y), cam.y)); } look += (t - look) * Math.min(1, R.dt * 4); if (Math.abs(look) < 0.3 && !t) look = 0; return cam.y - look; }
 const heldFire = () => (Input.fireHeld() ? 1 : 0);
 /** Persistent look of defensive / movement / economy evolutions around the courier. */
 const AURA = { fortress: ["#6ab8ff", "plate"], guardian: ["#ffd880", "plate"] };

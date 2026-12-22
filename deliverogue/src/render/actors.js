@@ -15,7 +15,7 @@ import { hpBar } from "./hudkit.js";
 
 const mem = new WeakMap(), tops = new Map(), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), floor = Math.floor, sin = Math.sin, cos = Math.cos;
 /** Visible height of a creature above its feet, measured from the art. */
-export function topOf(sh, boss) { let t = tops.get(sh); if (t === undefined) { const s = boss ? bossFrame(sh, 0, "idle", 0) : enemyFrame(sh, "idle", 0, 1); t = s ? s.ay : 30; tops.set(sh, t); } return t; }
+export function topOf(sh, ph = -1) { const k = sh + ph; let t = tops.get(k); if (t === undefined) { const s = ph >= 0 ? bossFrame(sh, ph, "idle", 0) : enemyFrame(sh, "idle", 0, 1); t = s ? s.ay : 30; tops.set(k, t); } return t; }
 const M = (E) => { let m = mem.get(E); if (!m) { m = { st: E.state, t0: R.t, tot: E.t || 0.4, x: E.x, y: E.y, d: vr() * 80, mv: 0, atk: -9, atkD: 0.3, hit: -9, fl: 0, last: null, cd: E.cd, face: E.face, turn: -9, seen: E.seen, warm: 0, act: E.active, sh: 0, nx: 0 }; mem.set(E, m); } return m; };
 const WIND = { windup: 1, mark: 1, aim: 1, charge3: 1, slam: 1 };
 /** Advance one creature's controller. Called every frame, also for off-screen ones (cheap). */
