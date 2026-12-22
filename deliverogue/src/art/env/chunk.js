@@ -13,7 +13,9 @@ const idx = new Map(), ramps = [], rgbs = [];
 const ci = (hex) => { let i = idx.get(hex); if (i === undefined) { i = ramps.length; idx.set(hex, i); const a = new Uint8Array(49 * 3); for (let k = 0; k < 49; k++) { const c = hexRGB(tint(hex, (k - HALF) * STEP)); a[k * 3] = c[0]; a[k * 3 + 1] = c[1]; a[k * 3 + 2] = c[2]; } ramps.push(a); } return i; };
 
 const BLOCK = 288, blocks = new Map();
-export function floorBlock(ep, st) { const k = ep + st; let b = blocks.get(k); if (!b) { const c = new Uint16Array(BLOCK * BLOCK), d = new Float32Array(BLOCK * BLOCK), f = FLOORS[ep][st]; for (let y = 0; y < BLOCK; y++) for (let x = 0; x < BLOCK; x++) { const q = f(x, y), i = y * BLOCK + x; c[i] = ci(q[0]); d[i] = q[1]; } if (blocks.size > 5) blocks.delete(blocks.keys().next().value); blocks.set(k, (b = { c, d })); } return b; }
+function* blockSteps(ep, st) { const k = ep + st; let b = blocks.get(k); if (!b) { const c = new Uint16Array(BLOCK * BLOCK), d = new Float32Array(BLOCK * BLOCK), f = FLOORS[ep][st]; for (let y = 0; y < BLOCK; y++) { if (y % 16 === 15) yield; for (let x = 0; x < BLOCK; x++) { const q = f(x, y), i = y * BLOCK + x; c[i] = ci(q[0]); d[i] = q[1]; } } if (blocks.size > 5) blocks.delete(blocks.keys().next().value); blocks.set(k, (b = { c, d })); } return b; }
+const drain = (g) => { let r; do r = g.next(); while (!r.done); return r.value; };
+export const floorBlock = (ep, st) => drain(blockSteps(ep, st));
 
 /** Flat floor sample with the same colour ramps as the baked ground (asset viewer, legend pictures). */
 export function floorSwatch(ep, st, w = 120, h = 96) { const b = floorBlock(ep, st), o = new Uint32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y % BLOCK) * BLOCK + (x % BLOCK), P = ramps[b.c[i]], k = clamp(Math.round(b.d[i] / STEP) + HALF, 0, 48) * 3; o[y * w + x] = pack(P[k], P[k + 1], P[k + 2]); } return putPixels(o, w, h); }
@@ -47,7 +49,9 @@ export const ARENAS = {
   TAC: (x, y, d, a) => { if (d > 82) return null; if (d > 78) return ["#6b2c1c", 0]; if (d > 70) return [["#1f8a98", "#e0502a", "#ffce3a", "#d8407a"][floor(m(a * 12 / PI, 4))], m(a * 12 / PI, 1) < 0.12 ? -0.12 : 0]; const s = st(a, 8, 34, 68), s2 = st(a + PI / 8, 8, 30, 54); if (d < 26) { if (d > 23) return ["#8a3a1c", 0]; if (abs(abs(x) - 9) < 3 && abs(y + 5) < 2.4) return ["#6b2c1c", 0]; if (abs(y - 9) < 2 && abs(x) < 9) return ["#6b2c1c", 0]; return ["#ffb43a", d > 19 ? -0.06 : 0]; } return d < s2 ? ["#ffce3a", 0] : d < s ? ["#e0602a", 0] : ["#f0dcb0", 0]; },
 };
 
-export function buildChunk(world, r0, r1) {
+export const buildChunk = (world, r0, r1) => drain(chunkSteps(world, r0, r1));
+/** Same bake as a generator: it yields every fraction of a millisecond so the renderer can spread one chunk over many frames. */
+export function* chunkSteps(world, r0, r1) {
   const ep = world.ch.ep, W = COLS * T, H = (r1 - r0) * T, Y0 = r0 * T, seed = strSeed(world.ch.id || ep) & 1023, R = world.rows;
   const q = (c, r) => (c < 0 || c >= COLS || r < 0 || r >= R ? 1 : world.tile[r * COLS + c]), wall = (c, r) => { const t = q(c, r); return t === 1 || t === 7; }, solid = (c, r) => { const t = q(c, r); return t >= 1 && t <= 7; };
   const C = new Uint16Array(W * H), D = new Float32Array(W * H), G = new Uint8Array(W * H); // colour, lightness, kind (1 floor, 2 wall/outside)
@@ -55,13 +59,13 @@ export function buildChunk(world, r0, r1) {
   const lights = [], strips = [], dyn = [], glows = [], amb = [];
   const under = new Map();
   /* A. floors, thresholds, decals */
-  for (let r = r0; r < r1; r++) { const b = floorBlock(ep, world.rowStyle[r] % 3); for (let y = 0; y < T; y++) { const o = ((r - r0) * T + y) * W, s = m(r * T + y, BLOCK) * BLOCK; for (let x = 0; x < W; x++) { C[o + x] = b.c[s + (x % BLOCK)]; D[o + x] = b.d[s + (x % BLOCK)]; G[o + x] = 1; } } if (r > 0 && world.rowSeg[r] !== world.rowSeg[r - 1] && world.rowStyle[r] !== world.rowStyle[r - 1]) { const g = RUGS[ep]; for (let x = 0; x < W; x++) for (let y = -2; y < 3; y++) put(x, (r - r0) * T + y, [y === -2 || y === 2 ? g[0] : g[1], y === -2 || y === 2 ? -0.16 : (m(x, 12) < 1 ? -0.16 : 0) - 0.02 - y * 0.03]); } }
+  for (let r = r0; r < r1; r++) { yield; const b = yield* blockSteps(ep, world.rowStyle[r] % 3); for (let y = 0; y < T; y++) { const o = ((r - r0) * T + y) * W, s = m(r * T + y, BLOCK) * BLOCK; for (let x = 0; x < W; x++) { C[o + x] = b.c[s + (x % BLOCK)]; D[o + x] = b.d[s + (x % BLOCK)]; G[o + x] = 1; } } if (r > 0 && world.rowSeg[r] !== world.rowSeg[r - 1] && world.rowStyle[r] !== world.rowStyle[r - 1]) { const g = RUGS[ep]; for (let x = 0; x < W; x++) for (let y = -2; y < 3; y++) put(x, (r - r0) * T + y, [y === -2 || y === 2 ? g[0] : g[1], y === -2 || y === 2 ? -0.16 : (m(x, 12) < 1 ? -0.16 : 0) - 0.02 - y * 0.03]); } }
   const A = world.arena; if (A) { const cx = A.cx, cy = (A.top + A.bottom) / 2, f = ARENAS[ep]; for (let y = max(Y0, floor(cy - 84)); y < min(Y0 + H, cy + 84); y++) for (let x = floor(cx - 84); x < cx + 84; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, v = f(dx | 0, dy | 0, Math.hypot(dx, dy), Math.atan2(dy, dx)); if (v) { const i = (y - Y0) * W + x; under.set(i, [C[i], D[i]]); C[i] = ci(v[0]); D[i] = v[1] - 0.01 + (hash(x >> 1, y >> 1, 78) - 0.5) * 0.03 - (hash(x, y, 77) > 0.96 ? 0.05 : 0); } } }
   for (let r = r0; r < r1; r++) for (let c = 2; c < COLS - 2; c++) { const t = q(c, r); if (t !== 0 || hash(c, r, seed) > 0.07) continue; const [rows, pal] = DECALS[ep][floor(hash(c, r, seed + 1) * 3)], x0 = c * T + 4 + floor(hash(c, r, seed + 2) * 12), y0 = (r - r0) * T + 4 + floor(hash(c, r, seed + 3) * 12); rows.forEach((s, j) => { for (let i = 0; i < s.length; i++) if (pal[s[i]]) put(x0 + i, y0 + j, [pal[s[i]], 0]); }); }
   /* B. flat gameplay tiles */
   const same = (c, r, t) => q(c, r) === t, edge = (c, r, t, px, py) => { let d = 99; if (!same(c - 1, r, t)) d = min(d, px); if (!same(c + 1, r, t)) d = min(d, T - 1 - px); if (!same(c, r - 1, t)) d = min(d, py); if (!same(c, r + 1, t)) d = min(d, T - 1 - py); return d; };
   const [sc, mode] = SPILLS[ep], rug = RUGS[ep];
-  for (let r = r0; r < r1; r++) for (let c = 0; c < COLS; c++) {
+  for (let r = r0; r < r1; r++) for (let c = 0; c < COLS; c++) { if (c % 5 === 0) yield;
     const t = q(c, r), X = c * T, Y = (r - r0) * T;
     if (t === 9) for (let py = 0; py < T; py++) for (let px = 0; px < T; px++) { const d = edge(c, r, 9, px, py), ax = abs(px - 11.5), ay = abs(py - 11.5), k = ax + ay, wv = ((px + py) & 1) * 0.02 + (hash(px, py, c * 31 + r) - 0.5) * 0.025; put(X + px, Y + py, d < 1 ? [rug[0], -0.2] : d < 3 ? [rug[1], wv - (d > 1 ? 0.05 : 0)] : d < 4 ? [rug[0], -0.09] : d < 7 ? [m(px + py, 6) < 3 ? rug[2] : rug[1], wv] : d < 8 ? [rug[0], -0.09] : k < 3.5 ? [rug[1], wv] : k < 7.5 ? [rug[2], wv] : k < 9 ? [rug[1], wv - 0.04] : [rug[0], wv]); }
     else if (t === 11) for (let py = 0; py < T; py++) for (let px = 0; px < T; px++) { const d = edge(c, r, 11, px, py), s = m(X + px + r * T + py, 16) < 8, wv = (hash(px, py, c + r) - 0.5) * 0.03; put(X + px, Y + py, d < 1 ? ["#14302c", 0] : d < 3 ? ["#ffd166", d > 1 ? -0.09 : 0] : d < 4 ? ["#1c4a40", 0] : d < 6 ? [m(px + py, 8) < 4 ? "#ffd166" : "#22584c", -0.02] : [s ? "#2f7f6c" : "#38907a", wv]); }
@@ -77,7 +81,7 @@ export function buildChunk(world, r0, r1) {
   if (world.start) { const sx = world.start.x, sy = world.start.y - Y0; for (let y = -17; y < 18; y++) for (let x = -17; x < 18; x++) { const d = Math.hypot(x, y), a = m(Math.atan2(y, x) * 8 / PI, 2); if (d > 12.4 && d < 15.6 && a < 1.4) put(sx + x, sy + y, ["#fff4dc", -0.02]); else if (y > -7 && y < 6 && abs(x) < y + 7 && abs(x) > y + 2 - (y > 2 ? 99 : 0) && y < 4) put(sx + x, sy + y, ["#ffd166", -0.03]); } }
   /* C. walls and the world behind them */
   const rects = (c, r) => { const L = []; for (let dr = -1; dr <= 2; dr++) for (let dc = -1; dc <= 1; dc++) { const a = c + dc, b = r + dr; if (a < 0 || a >= COLS || b < 0 || b >= R || wall(a, b)) continue; L.push([a * T, (a + 1) * T, b * T - (wall(a, b - 1) ? H_FACE : 0), (b + 1) * T - (wall(a, b + 1) ? H_NORTH : 0)]); } return L; };
-  for (let r = max(0, r0); r <= min(R - 1, r1); r++) for (let c = 0; c < COLS; c++) {
+  for (let r = max(0, r0); r <= min(R - 1, r1); r++) for (let c = 0; c < COLS; c++) { if (c % 2 === 0) yield;
     if (!wall(c, r)) continue; const L = rects(c, r), face = !wall(c, r + 1), ov = !wall(c, r - 1);
     for (let y = r * T - (ov ? H_NORTH : 0); y < (r + 1) * T; y++) { const Y = y - Y0; if (Y < 0 || Y >= H) continue; for (let x = c * T; x < (c + 1) * T; x++) {
       if (face && y >= (r + 1) * T - H_FACE) { put(x, Y, FACES[ep](x, y - (r + 1) * T + H_FACE), 2); continue; }
@@ -99,7 +103,7 @@ export function buildChunk(world, r0, r1) {
   for (let r = max(0, r0 - 3); r < min(R, r1 + 3); r++) for (let c = 0; c < COLS; c++) { if (!wall(c, r) || wall(c, r + 1) || q(c, r) === 7) continue; const below = q(c, r + 1); if (below >= 2 && below <= 6) continue; const h = hash(c, r, seed + 9), i = m(c + r, 3) === 0 ? 2 : h < 0.3 ? 0 : h < 0.55 ? 1 : h < 0.8 ? 3 : -1; if (i < 0) continue; if (i === 2) lights.push([c * T + 12, (r + 1) * T + 4, 58, 1]); later.push([deco(ep, i), c * T + 12, (r + 1) * T]); }
   for (let k = floor((r0 - 5) / 7); k <= (r1 + 5) / 7; k++) lights.push([k & 1 ? 118 : 242, (k * 7 + 3) * T, 96, 0.8]);
   const [lc, la] = LIGHT[ep], LC = hexRGB(lc), out = new Uint32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (x === 0 && (y & 3) === 0) yield;
     const i = y * W + x, k = G[i]; let li = 0; if (k === 1 || k === 2) for (const l of lights) { const dx = x - l[0], dy = (y + Y0 - l[1]) * 1.25, e = 1 - (dx * dx + dy * dy) / (l[2] * l[2]); if (e > 0) li += e * l[3]; } li = min(1.15, li); const z = floor(li * 5 + bayer(x, y) * 0.9) / 5, dq = clamp(Math.round((D[i] + z * 0.05 - 0.035) / STEP) + HALF, 0, 48) * 3, a = z * la * (k === 2 ? 0.5 : 1), P = ramps[C[i]];
     let R0 = P[dq], G0 = P[dq + 1], B0 = P[dq + 2]; if (under.size) { const u = under.get(i); if (u) { const Q = ramps[u[0]], e = clamp(Math.round((u[1] + z * 0.05 - 0.035) / STEP) + HALF, 0, 48) * 3; R0 += (Q[e] - R0) * 0.34; G0 += (Q[e + 1] - G0) * 0.34; B0 += (Q[e + 2] - B0) * 0.34; } }
     out[i] = pack(R0 + (LC[0] - R0) * a, G0 + (LC[1] - G0) * a, B0 + (LC[2] - B0) * a);
@@ -108,13 +112,13 @@ export function buildChunk(world, r0, r1) {
   /* F. sprites */
   const draw = (s, x, y) => g.drawImage(s.img, Math.round(x) - s.ax, Math.round(y) - Y0 - s.ay), glowOf = (s, x, y) => { for (const l of s.glows || []) glows.push({ x: x + l[0], y: y + l[1], r: l[2], c: l[3], s: l[4] }); };
   for (const s of [0, 1]) { g.save(); g.beginPath(); g.rect(s ? 326 : 0, 0, 34, H); g.clip(); for (let r = max(1, r0 - 1); r < min(R, r1 + 3); r++) { if (hash(r, s, seed + 40) > 0.3 || (r > 0 && hash(r - 1, s, seed + 40) <= 0.3) || r < 2) continue; const z = yard(ep, floor(hash(r, s, seed + 41) * 3)), x = (s ? 343 : 17) + floor((hash(r, s, seed + 42) - 0.5) * 6), y = r * T + 14; draw(z, x, y); if (r >= r0 && r < r1) glowOf(z, x, y); } g.restore(); }
-  for (const [s, x, y] of later) { draw(s, x, y); if (y > Y0 && y <= Y0 + H) glowOf(s, x, y); }
+  for (const [s, x, y] of later) { yield; draw(s, x, y); if (y > Y0 && y <= Y0 + H) glowOf(s, x, y); }
   for (let r = r0; r < r1; r++) for (let c = 0; c < COLS; c++) if (q(c, r) === 7) { const s = vent(ep), d = world.ventDir[r * COLS + c] || 1, x = d > 0 ? (c + 1) * T - 7 : c * T + 7, y = r * T + 12; g.save(); g.translate(x, y - Y0); g.scale(d, 1); g.drawImage(s.img, -s.ax, -s.ay); g.restore(); }
   for (let r = r0 + 1; r <= min(R - 1, r1); r++) for (let c = 0; c < COLS; c++) { if (!wall(c, r) || wall(c, r - 1)) continue; let e = c; while (e + 1 < COLS && wall(e + 1, r) && !wall(e + 1, r - 1)) e++; strips.push({ key: r * T + 6, img: base, sx: c * T, sy: r * T - H_NORTH - Y0, w: (e - c + 1) * T, h: H_NORTH, x: c * T, y: r * T - H_NORTH }); c = e; }
   const place = (kind, v, x, r, cnt) => { const y = (r + 1) * T; if (!cnt && propAnimated(ep, kind, v)) { if (r >= r0 && r < r1) dyn.push({ ep, kind, v, x, y, key: r * T + 12, ph: floor(hash(x, r, 8) * 4) }); return; } const s = cnt ? counter(ep, cnt, v) : prop(ep, kind, v); draw(s, x, y); if (r >= r0 && r < r1) { const h = s.ay - T; if (h > 0) strips.push({ key: r * T + 12, img: s.img, sx: 0, sy: 0, w: s.w, h: min(h, s.h), x: Math.round(x) - s.ax, y: y - s.ay }); glowOf(s, x, y); } };
   for (let r = max(0, r0); r < min(R, r1 + 2); r++) {
-    for (let c = 0; c < COLS; c++) { const t = q(c, r); if (t !== 2 && t !== 3) continue; const op = (k) => { const b = q(k, r + 1); return b !== 2 && b !== 3; }, o = op(c); let e = c; while (e + 1 < COLS && (q(e + 1, r) === 2 || q(e + 1, r) === 3) && op(e + 1) === o) e++; place("counter", o, ((c + e + 1) * T) / 2, r, e - c + 1); c = e; }
-    let last = -1; for (let c = 0; c < COLS; c++) { const t = q(c, r), h = hash(c, r, seed + 20), h2 = hash(c, r, seed + 21), x = c * T + 12;
+    for (let c = 0; c < COLS; c++) { const t = q(c, r); if (t !== 2 && t !== 3) continue; yield; const op = (k) => { const b = q(k, r + 1); return b !== 2 && b !== 3; }, o = op(c); let e = c; while (e + 1 < COLS && (q(e + 1, r) === 2 || q(e + 1, r) === 3) && op(e + 1) === o) e++; place("counter", o, ((c + e + 1) * T) / 2, r, e - c + 1); c = e; }
+    let last = -1; for (let c = 0; c < COLS; c++) { const t = q(c, r); if (t > 1 && t < 7) yield; const h = hash(c, r, seed + 20), h2 = hash(c, r, seed + 21), x = c * T + 12;
       if (t === 3) { if (q(c + 1, r) === 3 && h < 0.55 && last !== -2) { place("m2", 0, x + 12, r); if (hash(c, r, 3) > 0.3) amb.push({ k: "steam", x: x + 12, y: (r + 1) * T - 44 }); c++; last = -2; } else { let v = floor(h2 * 4); if (v === last) v = (v + 1) % 4; last = v; place("m1", v, x, r); if (h2 > 0.6) amb.push({ k: "steam", x, y: (r + 1) * T - 38 }); } }
       else if (t === 2) { if (h < 0.42) place("item", floor(h2 * 3), x, r); last = -1; }
       else if (t === 4) place("table", floor(h * 2), x, r); else if (t === 5) { let v = floor(h2 * 3); if (v === last) v = (v + 1) % 3; last = v; place("box", v, x, r); } else if (t === 6) place("plant", floor(h2 * 2), x, r); else last = -1; }

@@ -19,7 +19,7 @@ function boot() {
 /** Current frame if cached, otherwise schedule it. `force` bakes it right now (first frame of an actor). */
 export function get(kind, args, force) {
   const k = KEY[kind](args), s = cache.peek(k); if (s) return s; if (force) return GEN[kind](args);
-  boot(); const p = pend.get(k); if (!p) { pend.set(k, performance.now()); worker ? worker.postMessage([[kind, args]]) : Q.unshift([kind, args, k]); } else if (performance.now() - p > (worker ? 260 : 140)) { pend.delete(k); return GEN[kind](args); } return null;
+  boot(); const p = pend.get(k); if (!p) { pend.set(k, performance.now()); worker ? worker.postMessage([[kind, args]]) : Q.unshift([kind, args, k]); } else if (performance.now() - p > (worker ? (kind === "b" ? 900 : 400) : 140)) { pend.delete(k); return GEN[kind](args); } return null;
 }
 /** Queue a batch of frames that will be needed soon. */
 export function warm(list) { boot(); const send = []; for (const [kind, args] of list) { const k = KEY[kind](args); if (cache.has(k) || pend.has(k)) continue; if (worker) { pend.set(k, 1e15); send.push([kind, args]); } else Q.push([kind, args, k]); } if (worker) for (let i = 0; i < send.length; i += 6) worker.postMessage(send.slice(i, i + 6)); }

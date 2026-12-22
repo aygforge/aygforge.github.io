@@ -18,12 +18,16 @@ export const vr = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed
 export const vrange = (a, b) => a + (b - a) * vr();
 
 class Layer {
-  constructor() { this.cv = canvas(4, 4); this.g = this.cv.getContext("2d"); this.used = false; this.oy = 0; }
+  constructor() { this.cv = canvas(4, 4); this.g = this.cv.getContext("2d"); this.used = false; this.oy = 0; this.a = 1e9; this.b = -1e9; }
   size(w, h) { if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } }
-  begin(oy) { this.oy = oy; const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); if (this.used) g.clearRect(0, 0, this.cv.width, this.cv.height); this.used = false; g.setTransform(1, 0, 0, 1, 0, -oy); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; return this; }
-  /** context for drawing (marks the layer dirty) */
-  get c() { this.used = true; return this.g; }
-  flush() { if (this.used) R.c.drawImage(this.cv, 0, this.oy); }
+  /** rows of the layer touched this frame */
+  band() { return [Math.max(0, Math.floor(this.a - this.oy)), Math.min(this.cv.height, Math.ceil(this.b - this.oy))]; }
+  begin(oy) { const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); if (this.used) { const [a, b] = this.band(); if (b > a) g.clearRect(0, a, this.cv.width, b - a); } this.used = false; this.a = 1e9; this.b = -1e9; this.oy = oy; g.setTransform(1, 0, 0, 1, 0, -oy); g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; return this; }
+  /** context for drawing anywhere (whole layer becomes dirty) */
+  get c() { this.used = true; this.a = -1e9; this.b = 1e9; return this.g; }
+  /** context for drawing within r of row y: only the touched band is cleared and composited */
+  at(y, r) { this.used = true; if (y - r < this.a) this.a = y - r; if (y + r > this.b) this.b = y + r; return this.g; }
+  flush() { if (!this.used) return; const [a, b] = this.band(); if (b > a) R.c.drawImage(this.cv, 0, a, this.cv.width, b - a, 0, this.oy + a, this.cv.width, b - a); }
 }
 export function initCore(cv) { R.cv = cv; R.c = cv.getContext("2d", { alpha: false }); R.G = new Layer(); R.A = new Layer(); }
 /** Backing store resolution for a CSS scale and device pixel ratio. */

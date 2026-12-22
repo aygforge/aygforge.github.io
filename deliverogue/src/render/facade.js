@@ -1,5 +1,6 @@
 /* Art facade used by game logic and DOM templates. Everything is drawn by code in src/art. */
 import * as A from "../art/index.js";
+import { chunkNow } from "./map.js";
 import { SKILLS } from "../data/skills.js";
 import { ENEMIES } from "../data/enemies.js";
 export { TT } from "../art/env/index.js";
@@ -19,7 +20,7 @@ export const Art = {
   garageIcon: (id, size = 36) => A.garageIcon(id, size),
   pkgIcon: (id, size = 32, dmg = 0) => A.pkgIcon(id, dmg, size),
   emblem: (ep, s = 1) => A.emblem(ep, s),
-  renderChunk: (world, r0, r1) => A.buildChunk(world, r0, r1),
+  renderChunk: (world, r0, r1) => chunkNow(world, r0, r1),
 };
 /** Kept for the debug bridge: lists every procedural creature and renders any frame of it. */
 export const EnemySprites = { list: () => Object.values(ENEMIES).map((e) => e.short), frame: (sh, st = "idle", f = 0, flip = 1) => A.enemyFrame(sh, st, f, flip), boss: (sh, ph, st, f, atk = "", type = "") => A.bossFrame(sh, ph, st, f, atk, type, 1) };
