@@ -35,6 +35,7 @@ node tests/run.mjs /yol/DeliveRogue_Phase13a_Standalone.html   # orijinalle kar�
 | `tests/art.mjs` | Her asset çiziliyor mu, birbirinden farklı mı, animasyonlar hareket ediyor mu |
 | `tests/core-diff.mjs` | Oyun mantığı fonksiyonları orijinalle aynı mı |
 | `tests/parity.mjs` | Aynı girdiyle iki sürüm adım adım aynı sonucu veriyor mu |
+| `tests/parity-boss.mjs` | 10 boss baştan sona, üç evreyle, iki sürümde adım adım aynı mı |
 | `tests/parity-meta.mjs` | Kayıt, migration ve ekonomi eşliği |
 | `tests/modes.mjs` | Bütün oyun modları başlıyor, bitiyor ve ödülü bir kez veriyor mu |
 | `tests/flows.mjs` | Duraklatma, arka plan, revive, ayarlar, dokunmatik kontroller, offline |

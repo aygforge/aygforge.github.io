@@ -40,5 +40,5 @@ Temel alınan sürüm: `DeliveRogue_Phase13a_Standalone.html`. Oyun mekanikleri,
 
 ### Araçlar ve testler
 - Asset viewer eklendi: kare kare inceleme ve gerçek oyun motoruyla canlı sahne.
-- Orijinal sürümle adım adım karşılaştırma dahil 11 test grubu eklendi.
+- Orijinal sürümle adım adım karşılaştırma dahil 12 test grubu eklendi.
 - Asset manifestosu ve kapsama tabloları koddan üretilir.
