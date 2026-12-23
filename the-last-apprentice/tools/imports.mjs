@@ -1,0 +1,6 @@
+// Static check: every named import must exist in the module it comes from.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src'), files = []; (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') && files.push(p); } })(root);
+const ex = {}; for (const f of files) { const s = fs.readFileSync(f, 'utf8'), e = ex[f] = new Set(); for (const m of s.matchAll(/export (?:async )?(?:const|let|function|class) ([\w$]+)/g)) { e.add(m[1]); } for (const m of s.matchAll(/^export \{([^}]+)\}/gm)) for (const n of m[1].split(',')) e.add(n.trim().split(/ as /).pop().trim()); for (const m of s.matchAll(/export const (.*)$/gm)) for (const q of m[1].matchAll(/, ([\w$]+) = /g)) e.add(q[1]); }
+let bad = 0; for (const f of files) for (const m of fs.readFileSync(f, 'utf8').matchAll(/import \{([^}]+)\} from '([^']+)'/g)) { const t = path.join(path.dirname(f), m[2]); for (const n of m[1].split(',')) { const k = n.trim().split(/ as /)[0].trim(); if (!k) continue; if (!ex[t] || !ex[t].has(k)) { bad++; console.log(path.relative(root, f), '->', m[2], k); } } }
+console.log(files.length + ' modules, ' + bad + ' unresolved imports'); process.exit(bad ? 1 : 0);

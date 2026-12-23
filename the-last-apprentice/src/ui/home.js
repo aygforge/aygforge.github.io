@@ -10,9 +10,11 @@ import { derive, powerScore, offlineCapH, nodeOpen, nodeCleared } from '../sim/s
 import { questProgress, needFor } from '../sim/progress.js';
 import { spFree, startRun, studyOpen, setTarget, chalOpen } from '../sim/state.js';
 import { heroFrame } from '../render/cache.js';
+import { HX, HY } from '../render/hero.js';
 import { lookOf } from '../render/stage.js';
 import { danger, nodeFoes } from './calc.js';
-export const heroPortrait = (S, s, anim) => canvasOf(heroFrame(lookOf(S), anim || 'idle', 0.1).im, s || 1, 'hero-pt');
+export function heroCrop(look, w, H, dy, s, cls) { const f = heroFrame(look, 'idle', 0.1), c = document.createElement('canvas'); c.width = w; c.height = H; c.getContext('2d').drawImage(f.im, Math.round(w / 2 - HX - 3), Math.round(H - HY + dy)); return canvasOf(c, s, cls || 'hero-pt'); }
+export const heroPortrait = (S, full) => (full ? heroCrop(lookOf(S), 84, 78, -4, 1.5) : heroCrop(lookOf(S), 52, 46, 22, 2));
 export function nextNode(S) { for (const n of NODES) if (nodeOpen(S, n.id) && !nodeCleared(S, n.id)) return n; return null; }
 export function tutStep(S) { return TUTORIALS.find(k => !S.tut['_' + k]) || null; }
 export const tutDone = { map: (S) => !!S.tut.map, fight: (S) => S.stat.kills >= 1, equip: (S) => !!S.tut.equip, skill: (S) => Object.keys(S.tree).length > 0, page: (S) => !!S.coll.pages.page_r01_f && !S.newPages.length, study: (S) => !!S.tut.study };
@@ -24,7 +26,7 @@ export const hub = {
   sig: (S) => [S.lv, S.name, S.run ? S.run.node + S.run.phase.length + S.run.paused : '-', Object.keys(S.nodes).length, nextNode(S) && nextNode(S).id, claimable(S), tutStep(S), S.fin, S.ed, S.eq.main, S.eq.body, S.eq.head, S.eq.off, !!S.report, spFree(S)].join(),
   build: (S) => {
     const D = derive(S), R = S.run, nx = nextNode(S), q = MAIN_QUESTS.find(q => !(S.quests[q.id] && S.quests[q.id].c)), out = [], tut = tutStep(S);
-    out.push(h('section.sect.idcard', h('div.pt', heroPortrait(S, 1.5)), h('div.idt', h('b.big', S.name), h('div.row', tag(t('u.edition') + ' ' + roman(S.ed), 'gold'), tag(t('style.' + D.style))), live(h('div.sm'), (e) => setText(e, t('u.power') + ' ' + n0(powerScore(derive(S))))), live(h('div.bar.xp', h('i'), h('b')), (e) => { const need = xpToNext(S.lv), m = S.lv >= MAX_LEVEL; e.firstChild.style.setProperty('--v', m ? 1 : S.xp / need); setText(e.lastChild, t('u.lv') + ' ' + S.lv + (m ? ' · ' + t('u.max') : ' · ' + n0(S.xp) + '/' + n0(need) + ' XP')); }))));
+    out.push(h('section.sect.idcard', h('div.pt', heroPortrait(S)), h('div.idt', h('b.big', S.name), h('div.row', tag(t('u.edition') + ' ' + roman(S.ed), 'gold'), tag(t('style.' + D.style))), live(h('div.sm'), (e) => setText(e, t('u.power') + ' ' + n0(powerScore(derive(S))))), live(h('div.bar.xp', h('i'), h('b')), (e) => { const need = xpToNext(S.lv), m = S.lv >= MAX_LEVEL; e.firstChild.style.setProperty('--v', m ? 1 : S.xp / need); setText(e.lastChild, t('u.lv') + ' ' + S.lv + (m ? ' · ' + t('u.max') : ' · ' + n0(S.xp) + '/' + n0(need) + ' XP')); }))));
     if (tut) out.push(h('section.sect.tut', h('div.row', ic(['u:map', 'u:fight', 'u:bag', 'u:skill', 'u:page', 'u:study'][TUTORIALS.indexOf(tut)], 1), h('div.grow', h('b', t('tut.head') + ' ' + (TUTORIALS.indexOf(tut) + 1) + '/6 · ' + t('tut.' + tut)), h('p', t('tut.' + tut + '.d')))), h('div.row.end', btn(t('tut.go'), TUTGO[tut], { cls: 'gold', 'data-k': 'tut' }))));
     if (S.report) out.push(h('section.sect.hot', h('b', t('rep.ready')), h('div.row.end', btn(t('rep.open'), () => reportPanel(), { cls: 'gold', 'data-k': 'rep' }))));
     if (R) out.push(h('section.sect', h('h3', t('hub.now')), h('div.row', h('div.grow', h('b', R.kind === 'chal' ? t('chal.' + R.chal) : t('node.' + R.node)), h('p.sm', R.kind === 'farm' ? t('hub.farm', { w: n0(R.wins), l: R.losses }) : t('hub.bossrun'))), btn(t('hub.watch'), () => go('map'), { 'data-k': 'watch' }))));

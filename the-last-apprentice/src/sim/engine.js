@@ -121,7 +121,7 @@ function process(S, R, ev) {
 }
 export function beginWalk(S, R, ev) {
   R.D = derive(S); R.f = null; R.phase = 'walk';
-  let w = secs(FLOW.walk); const D = R.D, need = Math.ceil(D.hp * MU * (S.pol.rest || 0) / 100) - S.vit.hp;
+  let w = secs(FLOW.walk); const D = R.D, rest = S.pol.rest ? (R.kind === 'farm' ? S.pol.rest : Math.max(90, S.pol.rest)) : 0, need = Math.ceil(D.hp * MU * rest / 100) - S.vit.hp; // bosses are faced rested
   if (need > 0) w = Math.max(w, Math.ceil(need / D.oHp));
   R.until = S.tick + w;
   if (!R.next) R.next = rollEncounter(S, R);
