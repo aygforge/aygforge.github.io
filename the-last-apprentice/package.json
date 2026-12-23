@@ -1,0 +1,1 @@
+{"type":"module","name":"the-last-apprentice","version":"1.0.0","private":true,"scripts":{"build":"node tools/build.mjs","test":"node --test tests/","validate":"node tools/validate.mjs"}}
