@@ -1,0 +1,2 @@
+import { SCENES, buildScene, composeScene } from '../src/render/scenes.js'; import { sheet } from './png.mjs';
+const [, , out, pat, cols = 2, w = 400, scale = 2] = process.argv; const c = []; for (const id of Object.keys(SCENES).filter(k => new RegExp(pat).test(k))) { const t = performance.now(), s = buildScene(id); console.log(id, (performance.now() - t).toFixed(0) + 'ms'); c.push(composeScene(s, +w, 140)); } sheet(out, c, +cols, +scale);
