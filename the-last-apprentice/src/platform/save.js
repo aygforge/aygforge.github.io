@@ -23,8 +23,8 @@ export async function openStore() {
 const mem = new Map();
 const idb = (mode, fn) => new Promise((ok, no) => { const t = DB.transaction('kv', mode), s = t.objectStore('kv'); let out; t.oncomplete = () => ok(out); t.onerror = t.onabort = () => no(t.error || new Error('idb')); fn(s, v => { out = v; }); });
 async function get(k) { if (DB) { try { return await idb('readonly', (s, r) => { const q = s.get(k); q.onsuccess = () => r(q.result); }); } catch (e) { store.lastError = String(e); } } if (LS) return LS.getItem(PRE + k); return mem.get(k); }
-async function putPair(main, bak, str) { // the previous good record becomes the backup in the same transaction
-  if (DB) { try { await idb('readwrite', (s) => { const q = s.get(main); q.onsuccess = () => { if (q.result && decode(q.result)) s.put(q.result, bak); s.put(str, main); }; }); return true; } catch (e) { store.lastError = String(e); } }
+async function putPair(main, bak, str, n) { // the previous good record becomes the backup in the same transaction
+  if (DB) { try { const ok = await idb('readwrite', (s, r) => { const l = s.get(dk(n)); l.onsuccess = () => { if (held === n && alien(n, l.result)) { r(false); return; } r(true); const q = s.get(main); q.onsuccess = () => { if (q.result && decode(q.result)) s.put(q.result, bak); s.put(str, main); }; }; }); if (!ok) lose(); return ok; } catch (e) { store.lastError = String(e); } }
   if (LS) { try { const old = LS.getItem(PRE + main); if (old && decode(old)) LS.setItem(PRE + bak, old); LS.setItem(PRE + main, str); return true; } catch (e) { store.lastError = String(e); return false; } }
   if (mem.get(main)) mem.set(bak, mem.get(main)); mem.set(main, str); return true;
 }
@@ -47,31 +47,63 @@ export function checkSave(S) {
   if (S.run && (!NODE[S.run.node] || !['farm', 'boss', 'chal'].includes(S.run.kind))) return false; return true;
 }
 const nm = (n) => 'slot' + n;
-export function saveSlot(n, S) { const str = encode(S); chain = chain.then(() => putPair(nm(n), nm(n) + '_bak', str)).catch(e => { store.lastError = String(e); return false; }); return chain; }
-export function mirrorSlot(n, S) { if (!LS) return false; try { LS.setItem(PRE + nm(n) + '_m', encode(S)); return true; } catch (e) { return false; } }
+export function saveSlot(n, S) { const str = encode(S); chain = chain.then(() => putPair(nm(n), nm(n) + '_bak', str, n)).catch(e => { store.lastError = String(e); return false; }); return chain; }
+// Last words of a closing page: one step without reading first, so it still lands. localStorage alone can arrive too late for a quick reload.
+export function mirrorSlot(n, S) {
+  const str = encode(S), k = nm(n) + '_m'; let ok = false; try { if (LS) { LS.setItem(PRE + k, str); ok = true; } } catch (e) { store.lastError = String(e); }
+  if (DB && stillMine()) try { const t = DB.transaction('kv', 'readwrite'); t.objectStore('kv').put(str, k); if (t.commit) t.commit(); ok = true; } catch (e) { store.lastError = String(e); } return ok;
+}
 export async function loadSlot(n) {
-  const main = await get(nm(n)), bak = await get(nm(n) + '_bak'), mir = LS && LS.getItem(PRE + nm(n) + '_m'), c = [];
-  for (const [src, s] of [['main', main], ['mirror', mir], ['backup', bak]]) if (s) { const S = decode(s); if (S) c.push({ S, src }); }
-  c.sort((a, b) => b.S.txn - a.S.txn); const any = !!(main || bak || mir); if (!c.length) return { S: null, broken: any }; return { S: c[0].S, src: c[0].src, broken: !!main && !decode(main) };
+  const main = await get(nm(n)), bak = await get(nm(n) + '_bak'), mir = LS && LS.getItem(PRE + nm(n) + '_m'), mdb = DB ? await get(nm(n) + '_m') : null, c = [];
+  for (const [src, s] of [['main', main], ['mirror', mir], ['mirror', mdb], ['backup', bak]]) if (s) { const S = decode(s); if (S) c.push({ S, src }); }
+  c.sort((a, b) => b.S.txn - a.S.txn); const any = !!(main || bak || mir || mdb); if (!c.length) return { S: null, broken: any }; return { S: c[0].S, src: c[0].src, broken: !!main && !decode(main) };
 }
 export const flushSaves = () => chain;
 export function deleteSlot(n) { chain = chain.then(() => del([nm(n), nm(n) + '_bak', nm(n) + '_m'])); return chain; }
 
 // ---------- settings live apart from profiles
 export const DEFAULTS = { lang: null, sfx: 70, music: 45, amb: 50, quality: 'high', reduce: false, numbers: true, speed: 1, slot: 0, last: -1 };
-export function loadSettings() {
-  let o = {}; try { o = JSON.parse((LS || window.localStorage).getItem(PRE + 'settings')) || {}; } catch (e) { o = {}; } const D = Object.assign({}, DEFAULTS), pct = (v, d) => (typeof v === 'number' && v >= 0 && v <= 100 ? Math.round(v) : d);
+export function loadSettings() { let o = {}; try { o = JSON.parse((LS || window.localStorage).getItem(PRE + 'settings')) || {}; } catch (e) { o = {}; } return cleanSettings(o); }
+// The database copy is read once it is open and replaces the first one if it is newer.
+export async function newerSettings(cur) { if (!DB) return null; try { const o = JSON.parse(await get('settings')); return o && o.at > (cur.at || 0) ? cleanSettings(o) : null; } catch (e) { return null; } }
+function cleanSettings(o) {
+  const D = Object.assign({}, DEFAULTS), pct = (v, d) => (typeof v === 'number' && v >= 0 && v <= 100 ? Math.round(v) : d);
   D.lang = o.lang === 'tr' || o.lang === 'en' ? o.lang : null; for (const k of ['sfx', 'music', 'amb']) D[k] = pct(o[k], D[k]); if (['low', 'medium', 'high'].includes(o.quality)) D.quality = o.quality; D.reduce = typeof o.reduce === 'boolean' ? o.reduce : (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  D.numbers = o.numbers !== false; D.speed = o.speed === 2 ? 2 : 1; D.last = [0, 1, 2].includes(o.last) ? o.last : -1; return D;
+  D.numbers = o.numbers !== false; D.speed = o.speed === 2 ? 2 : 1; D.last = [0, 1, 2].includes(o.last) ? o.last : -1; D.at = Number.isFinite(o.at) ? o.at : 0; return D;
 }
-export function saveSettings(o) { try { (LS || window.localStorage).setItem(PRE + 'settings', JSON.stringify(o)); } catch (e) { store.lastError = String(e); } }
+export function saveSettings(o) {
+  o.at = Date.now(); if (DB) idb('readwrite', (s) => { s.put(JSON.stringify(o), 'settings'); }).catch(e => { store.lastError = String(e); }); try { (LS || window.localStorage).setItem(PRE + 'settings', JSON.stringify(o)); } catch (e) { store.lastError = String(e); } }
 
 // ---------- one writer per slot across tabs
 const ME = Math.random().toString(36).slice(2) + Date.now().toString(36); let held = -1, beat = 0;
 const lk = (n) => PRE + 'lock' + n;
 const readLock = (n) => { try { return JSON.parse(LS.getItem(lk(n))) || null; } catch (e) { return null; } };
-export function lockFree(n) { if (!LS) return true; const l = readLock(n); return !l || l.id === ME || Date.now() - l.t > 7000; }
-export function takeLock(n) { held = n; if (!LS) return; try { LS.setItem(lk(n), JSON.stringify({ id: ME, t: Date.now() })); } catch (e) { store.lastError = String(e); } clearInterval(beat); beat = setInterval(() => { if (stillMine()) try { LS.setItem(lk(held), JSON.stringify({ id: ME, t: Date.now() })); } catch (e) { store.lastError = String(e); } }, 2000); }
+// localStorage reaches other tabs a moment late, so the binding copy of the lock lives in IndexedDB, whose transactions are ordered across tabs.
+// A closing page cannot rely on an asynchronous delete; it leaves a "released" note in localStorage instead.
+const rl = (n) => PRE + 'rel' + n, dk = (n) => 'lock' + n, stamp = () => JSON.stringify({ id: ME, t: Date.now() });
+const SS = () => { try { return window.sessionStorage; } catch (e) { return null; } }; // survives a reload of the same tab without delay
+const gone = (n, id) => { try { return !!((LS && LS.getItem(rl(n)) === id) || (SS() && SS().getItem(rl(n)) === id)); } catch (e) { return false; } };
+let onLost = null; const lose = () => { clearInterval(beat); if (held >= 0 && onLost) onLost(); };
+const alien = (n, raw) => { let l = null; try { l = JSON.parse(raw); } catch (e) { l = null; } return !!l && l.id !== ME && Date.now() - l.t <= 7000 && !gone(n, l.id); };
+export function lockFree(n) { if (!LS) return true; const l = readLock(n); return !l || l.id === ME || Date.now() - l.t > 7000 || gone(n, l.id); }
+// A reloaded page may ask before the old page's release has arrived, so a refusal is only final after a short wait.
+export async function claimLock(n) { for (let i = 0; ; i++) { if (await tryClaim(n)) return true; if (i >= 10) return false; await new Promise(ok => setTimeout(ok, 90)); } }
+async function tryClaim(n) {
+  if (!DB) return lockFree(n);
+  try { return await idb('readwrite', (s, r) => { const q = s.get(dk(n)); q.onsuccess = () => { if (alien(n, q.result)) r(false); else { s.put(stamp(), dk(n)); r(true); } }; }); } catch (e) { store.lastError = String(e); return true; }
+}
+function pulse() {
+  if (!stillMine()) return; const n = held; try { if (LS) LS.setItem(lk(n), stamp()); } catch (e) { store.lastError = String(e); }
+  if (DB) idb('readwrite', (s, r) => { const q = s.get(dk(n)); q.onsuccess = () => { if (alien(n, q.result)) r(false); else { if (held === n) s.put(stamp(), dk(n)); r(true); } }; }).then(ok => { if (!ok && held === n) lose(); }).catch(e => { store.lastError = String(e); });
+}
+export function takeLock(n) {
+  held = n; try { if (LS) { if (gone(n, ME)) { LS.removeItem(rl(n)); if (SS()) SS().removeItem(rl(n)); } LS.setItem(lk(n), stamp()); } } catch (e) { store.lastError = String(e); }
+  if (DB) idb('readwrite', (s) => { s.put(stamp(), dk(n)); }).catch(e => { store.lastError = String(e); }); clearInterval(beat); if (LS || DB) beat = setInterval(pulse, 2000);
+}
 export function stillMine() { if (held < 0 || !LS) return true; const l = readLock(held); return !l || l.id === ME; }
-export function dropLock() { clearInterval(beat); if (held >= 0 && LS && stillMine()) LS.removeItem(lk(held)); held = -1; }
-export function onLockLost(fn) { window.addEventListener('storage', (e) => { if (held >= 0 && e.key === lk(held) && !stillMine()) { clearInterval(beat); fn(); } }); }
+export function dropLock() {
+  clearInterval(beat); const n = held, mine = stillMine(); held = -1; if (n < 0 || !mine) return;
+  try { if (LS) { LS.removeItem(lk(n)); LS.setItem(rl(n), ME); } } catch (e) { store.lastError = String(e); } try { if (SS()) SS().setItem(rl(n), ME); } catch (e) { store.lastError = String(e); }
+  if (DB) try { const t = DB.transaction('kv', 'readwrite'); t.objectStore('kv').delete(dk(n)); if (t.commit) t.commit(); } catch (e) { store.lastError = String(e); } // one step, so it still lands while the page closes
+}
+export function onLockLost(fn) { onLost = fn; window.addEventListener('storage', (e) => { if (held >= 0 && e.key === lk(held) && !stillMine()) lose(); }); }

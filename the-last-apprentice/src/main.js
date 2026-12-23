@@ -12,7 +12,7 @@ import { toCanvas, sceneOf, iconCanvas, heroFrame } from './render/cache.js';
 import { UI_ICONS } from './render/icons.js';
 import { drawEmblem } from './render/book.js';
 import { createStage, lookOf } from './render/stage.js';
-import { openStore, loadSettings, saveSettings, loadSlot, saveSlot, mirrorSlot, deleteSlot, flushSaves, lockFree, takeLock, dropLock, stillMine, onLockLost, SLOT_COUNT } from './platform/save.js';
+import { openStore, loadSettings, newerSettings, saveSettings, loadSlot, saveSlot, mirrorSlot, deleteSlot, flushSaves, claimLock, takeLock, dropLock, stillMine, onLockLost, SLOT_COUNT } from './platform/save.js';
 import { unlockAudio, setVolumes, audioVisible, sfx, playMusic, playAmbience } from './audio/audio.js';
 import { t, h, ic, n0, setLang, dur, btn } from './ui/dom.js';
 import { app, buildShell, go, hud, refresh, tickLive, feed, log, toast, keys, act, togglePause, badges, live, modal, setText } from './ui/shell.js';
@@ -45,7 +45,7 @@ app.challenge = (id, d) => { const r = act(() => startChallenge(app.S, id, d), '
 
 // ---------- profile lifecycle
 app.create = (i, name, style) => { const S = newProfile(i, name, style); enter(i, S); app.commit(); };
-app.load = async (i) => { if (!lockFree(i)) { takeover(() => { takeLock(i); app.load(i); }, () => {}); return; } const r = await loadSlot(i); if (!r.S) { toast(t('slot.broken'), 'bad'); return; } if (r.broken) toast(t('slot.recovered'), 'big'); enter(i, r.S); };
+app.load = async (i) => { if (!(await claimLock(i))) { takeover(() => { takeLock(i); app.load(i); }, () => {}); return; } const r = await loadSlot(i); if (!r.S) { toast(t('slot.broken'), 'bad'); return; } if (r.broken) toast(t('slot.recovered'), 'big'); enter(i, r.S); };
 function enter(i, S) {
   app.S = S; app.slot = i; S.slot = i; app.lost = false; app.memo = {}; app.sigs = {}; app.live = []; app.D = null; app.modals.slice().forEach(m => m.close(true)); takeLock(i); app.set.last = i; app.saveSet(); closeFront(); buildShell(document.getElementById('root')); app.tab = 'hub'; loot = fresh(); queue = []; W = words(); mountStage(); syncMain(S); hud(true); refresh(true, true); last = 0; acc = 0; frozen = true; comeBack(true);
 }
@@ -97,7 +97,7 @@ app.onEvents = (ev) => {
   if (tutCheck(S)) { dirty = true; app.sig = null; }
 };
 function showResult(R) { if (waitRes === R) return; waitRes = R; const L = loot; loot = fresh(); if (R.wins > 0 && R.kind === 'boss') sfx('victory'); resultPanel(R, L); }
-app.afterResult = () => { waitRes = 0; const q = queue.shift(), S = app.S; if (!q) { if (S && S.fin && !S.story['fin' + S.ed]) { S.story['fin' + S.ed] = 1; ending(S); return; } refresh(true); return; } if (q[0] === 'page') { sfx('page'); pagePanel(q[1], app.afterResult); } else { S.story['fin' + S.ed] = 1; app.commit(); ending(S); } };
+app.afterResult = () => { waitRes = 0; const q = queue.shift(), S = app.S; if (!q) { const pg = S && S.newPages[0]; if (pg) { pagePanel(pg, app.afterResult); return; } if (S && S.fin && !S.story['fin' + S.ed]) { S.story['fin' + S.ed] = 1; ending(S); return; } refresh(true); return; } if (q[0] === 'page') { sfx('page'); pagePanel(q[1], app.afterResult); } else { S.story['fin' + S.ed] = 1; app.commit(); ending(S); } };
 app.el.root = null;
 
 // ---------- frame loop
@@ -116,7 +116,7 @@ const paused = (R) => !!(R && R.paused);
 // Real work behind the bar: saves first, then the pictures the first screens need.
 async function load(root) {
   const f = h('i'), l = h('p.sm'), box = h('div.front.boot', { role: 'status' }, h('div.ftc', h('div.studio', 'AygForge Studios'), h('h1', 'The Last Apprentice'), h('div.bar.gold.big', f), l)); root.append(box);
-  const look = { style: 'blade', main: 1, off: null, head: 0, body: 1, legs: 1, boots: 1, charm: 0, ring: 0 }, steps = [['boot.store', openStore], ['boot.store', readSlots], ['boot.art', () => sceneOf('hub')], ['boot.art', () => { for (const k of UI_ICONS) iconCanvas('u:' + k); }], ['boot.art', () => { for (let i = 0; i < 8; i++) heroFrame(look, 'idle', i / 8); }]];
+  const look = { style: 'blade', main: 1, off: null, head: 0, body: 1, legs: 1, boots: 1, charm: 0, ring: 0 }, steps = [['boot.store', async () => { await openStore(); const o = await newerSettings(app.set); if (o) { app.set = o; if (o.lang) setLang(o.lang); app.applySet(); } }], ['boot.store', readSlots], ['boot.art', () => sceneOf('hub')], ['boot.art', () => { for (const k of UI_ICONS) iconCanvas('u:' + k); }], ['boot.art', () => { for (let i = 0; i < 8; i++) heroFrame(look, 'idle', i / 8); }]];
   try { for (let i = 0; i < steps.length; i++) { setText(l, t(steps[i][0])); f.style.setProperty('--v', i / steps.length); await new Promise(ok => setTimeout(ok, 0)); await steps[i][1](); } f.style.setProperty('--v', 1); box.remove(); return true; } catch (e) {
     box.replaceChildren(h('div.ftc', h('h1', 'The Last Apprentice'), h('p', t('boot.fail')), h('p.sm', t('boot.failD')), btn(t('boot.retry'), () => { box.remove(); boot(); }, { cls: 'gold huge', 'data-k': 'retry' }))); return false;
   }
