@@ -1,0 +1,5 @@
+// Tiny static server for development and browser tests: node tools/serve.mjs [port] [root]
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+export function serve(port, root) { root = path.resolve(root || path.join(path.dirname(fileURLToPath(import.meta.url)), '..')); return new Promise(ok => { const s = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(root)) { r.writeHead(403); return r.end(); } fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(b); }); }); s.listen(port || 0, () => ok(s)); }); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) serve(+process.argv[2] || 8080, process.argv[3]).then(s => console.log('http://localhost:' + s.address().port + '/'));
