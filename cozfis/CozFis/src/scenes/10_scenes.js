@@ -77,7 +77,7 @@ Game.scenes.MainMenu = {
   enter() { Sound.setScene('menu', 'sunny'); },
   update() { },
   render(g) {
-    const pal = REGION_PAL.sakin_liman; const cam = SETTINGS.reduced ? 24 : 24 + 23 * Math.sin(Game.t * .065); const art = regionArt('sakin_liman', 'spring');
+    const pal = REGION_PAL.sakin_liman; const cam = SETTINGS.reduced ? 24 : 24 + 23 * Math.sin(Game.t * .065); const art = regionArt('sakin_liman', SEASON_NOW);
     drawSky(g, 'sakin_liman', pal.sky, 'sunny', SURF, cam);
     g.drawImage(art.far, -Math.round(cam * 0.15), 0); g.drawImage(art.mid, -Math.round(cam * 0.45), 0);
     drawWater(g, 'sakin_liman', pal, 'sunny', SURF, cam);
@@ -97,7 +97,7 @@ Game.scenes.CharacterCreator = {
   look: null, enter(p) { this.look = Object.assign({ name: 'Deniz', body: 0, skin: 1, hair: 0, hairColor: 1, outfit: 'tisort', hat: 'klasik' }, p.look || {}); Sound.setScene('home'); UI.charCreator(this); },
   update() { },
   render(g) {
-    g.drawImage(homeArt('spring'), 0, 0); g.fillStyle = 'rgba(20,14,26,0.46)'; g.fillRect(0, 0, LW, LH);
+    g.drawImage(homeArt(SEASON_NOW), 0, 0); g.fillStyle = 'rgba(20,14,26,0.46)'; g.fillRect(0, 0, LW, LH);
     const poses = ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3', 'hold', 'catch']; const pose = poses[Math.floor(Game.t * 2.5) % poses.length];
     const edge=Math.round(V5.view.x0), px=50+edge, cx=218+Math.min(edge,64);
     const sp=personSprite(this.look,pose);
@@ -203,7 +203,7 @@ Game.scenes.Town = {
       festBunting(g, cam, 230, 2300, TOWN_GROUND - 190, fest);
       for (let i = 0; i < 3; i++) { const sx2 = 1610 + i * 76 - cam; if (sx2 < -80 || sx2 > LW) continue; g.fillStyle = '#7a5228'; g.fillRect(sx2, TOWN_GROUND - 40, 2, 40); g.fillRect(sx2 + 44, TOWN_GROUND - 40, 2, 40); for (let x = 0; x < 50; x++) { g.fillStyle = Math.floor(x / 6) % 2 ? '#f4f0e4' : ['#e8483a', '#4f86c6', '#5fc46a'][i]; g.fillRect(sx2 - 2 + x, TOWN_GROUND - 46, 1, 7); } g.fillStyle = '#a8743e'; g.fillRect(sx2, TOWN_GROUND - 18, 46, 4); }
       const tw = textWidth(upTR(fest.name), 2) + 10; const bx = Math.round(1715 - tw / 2 - cam); if (bx > -tw && bx < LW) { g.fillStyle = '#c4473f'; g.fillRect(bx, TOWN_GROUND - 176, tw, 18); g.fillStyle = '#8a2e2a'; g.fillRect(bx, TOWN_GROUND - 160, tw, 2); drawText(g, fest.name, bx + 5, TOWN_GROUND - 172, '#fff6e0', 2); }
-      { const se = fest.season; for (let i = 0; i < 8; i++) { const dx = 1606 + i * 30 - cam; if (dx < -20 || dx > LW + 20) continue; const gy = TOWN_GROUND + 14;
+      { const se = season; for (let i = 0; i < 8; i++) { const dx = 1606 + i * 30 - cam; if (dx < -20 || dx > LW + 20) continue; const gy = TOWN_GROUND + 14;
         if (se === 'spring') { g.fillStyle = '#c8643a'; g.fillRect(dx, gy - 6, 8, 6); g.fillStyle = ['#f26a8a', '#f2d030', '#f4f0f8', '#c87af0'][i % 4]; g.fillRect(dx + 1, gy - 10, 3, 3); g.fillRect(dx + 4, gy - 9, 3, 3); g.fillStyle = '#4a8a3a'; g.fillRect(dx + 3, gy - 7, 2, 2); }
         else if (se === 'summer') { if (i % 2) continue; g.fillStyle = '#7a5228'; g.fillRect(dx + 6, gy - 26, 1, 26); for (let k = 0; k < 16; k++) { g.fillStyle = Math.floor(k / 4) % 2 ? '#f4f0e4' : '#2fa39a'; g.fillRect(dx - 2 + k, gy - 28 + Math.abs(k - 8) / 3, 1, 3); } }
         else if (se === 'autumn') { g.fillStyle = '#e8a040'; g.fillRect(dx, gy - 6, 9, 6); g.fillStyle = '#c87a20'; g.fillRect(dx + 3, gy - 6, 1, 6); g.fillStyle = '#4a6a2a'; g.fillRect(dx + 4, gy - 8, 2, 2); if (i % 3 === 0) { g.fillStyle = '#d8b860'; g.fillRect(dx + 10, gy - 9, 14, 9); g.fillStyle = '#b89840'; g.fillRect(dx + 10, gy - 5, 14, 1); } }
@@ -394,18 +394,17 @@ Game.scenes.BoatFishing = {
   }
 };
 /* ================= Home ================= */
-const HOME_BADGE_Y = { wardrobe:110, chest:193, door:112, trophy:149, desk:186, bed:196,
+const HOME_BADGE_Y = { wardrobe:110, chest:193, door:112, trophy:149, desk:186,
   records:89, aq_small:200, aq_medium:179, aq_large:174 };
 Game.scenes.Home = {
   p: null, target: null, onArrive: null, near: null,
-  enter(prm) { this.p = { x: prm.morning ? 470 : 242, dir: -1, walkT: 0, moving: false }; this.target = null; Sound.setScene('home'); this.near = null; UI.homeBar(this); if (prm.morning) UI.morning(); },
+  enter(prm) { this.p = { x: 242, dir: -1, walkT: 0, moving: false }; this.target = null; Sound.setScene('home'); this.near = null; UI.homeBar(this); },
   input(dir) { this.move = dir; if (dir) { this.target = null; this.onArrive = null; } },
   cam: 0,
   walkTo(x, cb) { this.target = clamp(x, 30, HOME_W - 30); this.onArrive = cb; },
   act(id) {
     Sound.sfx('click');
     switch (id) {
-      case 'bed': UI.confirmSleep(); break;
       case 'wardrobe': UI.openPanel('Wardrobe'); break;
       case 'chest': UI.openPanel('Inventory', { right: 'chest' }); break;
       case 'door': go('Town', { at: 'home' }); break;
@@ -471,18 +470,5 @@ Game.scenes.Home = {
       Waterfront.badge(g,s.x,HOME_BADGE_Y[this.near] + Math.round(Math.sin(Game.t * 3) * 2),s.icon);
     }
     g.restore();
-  }
-};
-/* ================= EndDay ================= */
-const STARS = Array.from({ length: 90 }, (_, i) => [(i * 97) % 640, (i * 53) % 230, i % 3]);
-Game.scenes.EndDay = {
-  rep: null, enter(p) { this.rep = p.rep; Sound.setScene('home'); Sound.sfx('sleep'); UI.endDay(this.rep); },
-  update() { },
-  render(g) {
-    const pb = Atlas.get('nightsky', () => { const p = new PB(LW, LH); bandGradient(p, 0, 0, LW, LH, [[0, '#0e0c24'], [0.6, '#2a2450'], [1, '#4a3a6a']]); return p; }); g.drawImage(pb, 0, 0);
-    for (const [x, y, s] of STARS) { const tw = (Math.sin(Game.t * 2 + x) + 1) / 2; g.fillStyle = tw > 0.5 ? '#ffffff' : '#b8b8e8'; g.fillRect(x, y, s === 0 ? 2 : 1, s === 0 ? 2 : 1); }
-    g.fillStyle = '#f6eec8'; g.beginPath(); g.arc(560, 60, 18, 0, Math.PI * 2); g.fill(); g.fillStyle = '#0e0c24'; g.beginPath(); g.arc(552, 54, 16, 0, Math.PI * 2); g.fill();
-    const t = townArt(World.season()); g.globalAlpha = 0.55; g.drawImage(t.main, -20, 0); g.globalAlpha = 1; g.fillStyle = 'rgba(14,12,36,0.55)'; g.fillRect(0, 0, LW, LH);
-    for (let i = 0; i < 3; i++) { g.fillStyle = '#f6d890'; g.fillRect(74 + i * 82, 238, 22, 18); }
   }
 };

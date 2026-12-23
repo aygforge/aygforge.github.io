@@ -11,6 +11,7 @@ ic('m_bottom', p => { p.rect(0, 2, 16, 2, '#4f86c6'); p.rect(0, 4, 16, 9, '#2e5a
 ic('m_spin', p => { p.poly([[2, 8], [6, 5], [12, 6], [14, 8], [12, 10], [6, 11]], '#c8d0d8'); p.rect(5, 7, 4, 2, '#f2c230'); p.set(11, 8, '#2a2226'); p.line(14, 9, 15, 12, '#8a8a92'); p.line(0, 8, 2, 8, '#e8f0f8'); p.set(3, 3, '#ffffff'); p.set(9, 2, '#ffffff'); p.set(13, 3, '#ffffff'); p.line(1, 13, 5, 13, '#8ac8ff'); p.line(8, 14, 13, 14, '#8ac8ff'); });
 ic('dp_morning', p => { p.rect(0, 0, 16, 9, '#f2b8c0'); p.rect(0, 0, 16, 3, '#9aa6e0'); p.ellipse(8, 10, 5, 5, '#ffd06a'); p.rect(0, 10, 16, 6, '#3aa4bc'); p.rect(3, 11, 10, 1, '#ffe8a0'); p.rect(5, 13, 6, 1, '#ffe8a0'); });
 ic('dp_day', p => { p.rect(0, 0, 16, 11, '#6fbce6'); p.ellipse(8, 6, 4, 4, '#ffe27a'); for (const [x, y] of [[8, 0], [8, 12], [2, 6], [14, 6], [3, 1], [13, 1], [3, 11], [13, 11]]) p.set(x, y, '#fff2c0'); p.rect(0, 12, 16, 4, '#3aa4bc'); });
+ic('dp_night', p => { p.rect(0, 0, 16, 11, '#1c2148'); p.rect(0, 8, 16, 3, '#2c3a6c'); p.ellipse(9, 5, 4, 4, '#f4ecc8'); p.ellipse(11, 4, 3, 3, '#1c2148'); for (const [x, y] of [[2, 2], [4, 6], [14, 8], [1, 9]]) p.set(x, y, '#ffffff'); p.rect(0, 11, 16, 5, '#24487a'); p.rect(4, 12, 7, 1, '#c8d4f0'); p.rect(6, 14, 4, 1, '#8aa0d0'); });
 ic('dp_evening', p => { p.rect(0, 0, 16, 4, '#4a3a7a'); p.rect(0, 4, 16, 3, '#d8648a'); p.rect(0, 7, 16, 4, '#ffa858'); p.ellipse(8, 11, 5, 4, '#ff7a3a'); p.rect(0, 11, 16, 5, '#3a5a8a'); p.rect(2, 12, 12, 1, '#ffb070'); p.rect(5, 14, 6, 1, '#ffb070'); });
 ic('proj_pier', p => { p.rect(0, 9, 16, 3, '#c8925a'); p.rect(0, 9, 16, 1, '#e8b878'); for (const x of [1, 7, 13]) p.rect(x, 12, 2, 4, '#7a5228'); p.rect(3, 3, 1, 6, '#3a3a42'); p.rect(2, 1, 3, 3, '#f6e27a'); p.rect(8, 6, 6, 1, '#8a5a2a'); p.rect(8, 7, 1, 2, '#6a4628'); p.rect(13, 7, 1, 2, '#6a4628'); });
 ic('proj_market', p => { for (let x = 0; x < 16; x++) p.rect(x, 2, 1, 4, Math.floor(x / 3) % 2 ? '#5fc46a' : '#f4f0e4'); p.rect(1, 6, 1, 8, '#7a5228'); p.rect(14, 6, 1, 8, '#7a5228'); p.rect(3, 10, 10, 4, '#a8743e'); p.rect(4, 9, 3, 1, '#9ab8d0'); p.rect(8, 9, 3, 1, '#c8d0d8'); p.rect(2, 14, 3, 2, '#f26a8a'); p.rect(11, 14, 3, 2, '#f2d030'); });
@@ -61,11 +62,11 @@ const wildSpriteR = (id, f) => Atlas.get('wildR:' + id + ':' + (f ? 1 : 0), () =
 const wildUrl = (id, sc, seen) => Atlas.url('wildu:' + id + (seen ? '' : ':sil'), () => { const pb = W_ART[id](0); return seen ? pb : pb.silhouette('#3a4658'); }, sc || 2);
 
 /* ---------- gün ışığı paletleri ---------- */
-const DP_SKY = { morning: ['#7c86cc', '#f2a8b8', '#ffd890'], evening: ['#3e3478', '#d8648a', '#ffa858'] };
-const DP_SEA = { morning: ['#f0a888', 0.16], evening: ['#c8587a', 0.24] };
-const DP_GRADE = { morning: 'rgba(255,190,150,0.10)', evening: 'rgba(255,120,70,0.13)' };
-const dpSun = dp => Atlas.get('dpsun:' + dp, () => { const pb = new PB(34, 34); const [a, b, c] = dp === 'morning' ? ['#ffe4b0', '#ffc870', '#fff0d0'] : ['#ffb070', '#ff7a3a', '#ffd0a0']; pb.ellipse(17, 17, 16, 16, a); pb.ellipse(17, 17, 12, 12, b); pb.ellipse(15, 15, 5, 5, c); return pb; });
-const dpCloud = (v, wx, dp) => Atlas.get('dpcloud:' + v + wx + dp, () => { const base = wx === 'rain' ? ['#9a8aa0', '#7a6a88'] : dp === 'morning' ? ['#ffe0e4', '#f2b8c4'] : ['#ffc8b0', '#d8889a']; return cloudPB(v, base[0], base[1]); });
+const DP_SKY = { morning: ['#7c86cc', '#f2a8b8', '#ffd890'], evening: ['#3e3478', '#d8648a', '#ffa858'], night: ['#0d1030', '#1c2452', '#33457e'] };
+const DP_SEA = { morning: ['#f0a888', 0.16], evening: ['#c8587a', 0.24], night: ['#0e1a48', 0.52] };
+const DP_GRADE = { morning: 'rgba(255,190,150,0.10)', evening: 'rgba(255,120,70,0.13)', night: 'rgba(18,26,84,0.26)' };
+const dpSun = dp => Atlas.get('dpsun:' + dp, () => { const pb = new PB(34, 34); if (dp === 'night') { pb.ellipse(17, 17, 13, 13, '#f4ecc8'); pb.ellipse(14, 14, 9, 9, '#fffbe6'); for (const [x, y, r] of [[21, 13, 2], [13, 21, 2], [22, 21, 1], [17, 9, 1]]) pb.ellipse(x, y, r, r, '#d8cfa4'); return pb; } const [a, b, c] = dp === 'morning' ? ['#ffe4b0', '#ffc870', '#fff0d0'] : ['#ffb070', '#ff7a3a', '#ffd0a0']; pb.ellipse(17, 17, 16, 16, a); pb.ellipse(17, 17, 12, 12, b); pb.ellipse(15, 15, 5, 5, c); return pb; });
+const dpCloud = (v, wx, dp) => Atlas.get('dpcloud:' + v + wx + dp, () => { const base = dp === 'night' ? (wx === 'rain' ? ['#2c3050', '#20243e'] : ['#3a4474', '#2a3260']) : wx === 'rain' ? ['#9a8aa0', '#7a6a88'] : dp === 'morning' ? ['#ffe0e4', '#f2b8c4'] : ['#ffc8b0', '#d8889a']; return cloudPB(v, base[0], base[1]); });
 const DP_PAL_CACHE = new Map();
 function dpPal(pal, dp) {
   const k = pal.sea.join() + dp; let v = DP_PAL_CACHE.get(k); if (v) return v;

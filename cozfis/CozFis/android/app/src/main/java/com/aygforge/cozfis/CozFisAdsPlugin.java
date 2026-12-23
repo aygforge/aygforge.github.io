@@ -24,19 +24,20 @@ import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 
+import java.util.TimeZone;
 import java.util.UUID;
 
-/** Opt-in rewarded ads (energy, daily gift chest, day-end ×2) and end-of-day interstitials; never a dependency for gameplay.
- *  v0.5.3: interstitial pacing is decided by the game (first after day 3, then every 2nd completed day) — no session,
- *  minute or daily caps here. A "remove ads" purchase (CozFisBillingPlugin prefs) disables interstitials entirely. */
+/** Opt-in rewarded ads (energy, gift chest, fish rescue, lucky bait, fleet return) and return-to-town interstitials;
+ *  never a dependency for gameplay. Interstitial pacing (casts, active minutes) is decided by the game.
+ *  The Premium ("remove ads") purchase (CozFisBillingPlugin prefs) disables interstitials entirely. */
 @CapacitorPlugin(name = "CozFisAds")
 public class CozFisAdsPlugin extends Plugin {
     private static final long AD_LIFETIME_MS = 55 * 60_000L;
     private static final long RETRY_MS = 30_000L;
     private static final long DAY_MS = 86_400_000L;
-    /** Rewarded kinds and their per-real-day (TR) caps; dayend is limited by the game (once per game day). */
-    private static final String[] KINDS = {"energy", "chest", "dayend"};
-    private static final int[] KIND_MAX = {2, 1, 1000};
+    /** Rewarded kinds and their caps per local calendar day (same values as CAP in monetization.js). */
+    private static final String[] KINDS = {"energy", "chest", "rescue", "lucky", "fleet"};
+    private static final int[] KIND_MAX = {5, 1, 3, 2, 2};
     private SharedPreferences prefs, billing;
     private ConsentInformation consent;
     private boolean consentStarted, consentSettled, initializing, initialized, showing, privacyShowing;
@@ -125,7 +126,7 @@ public class CozFisAdsPlugin extends Plugin {
         }
     }
 
-    // Persistent local limits (TR midnight). Clock rollback cannot reset the counters.
+    // Persistent local limits (local midnight). Clock rollback cannot reset the counters.
     private long guardedWall() {
         long t = System.currentTimeMillis();
         long old = prefs.getLong("maxWall", 0);
@@ -134,7 +135,8 @@ public class CozFisAdsPlugin extends Plugin {
         return now;
     }
     private void resetDayIfNeeded() {
-        long day = (guardedWall() + 180L * 60_000L) / DAY_MS;
+        long wall = guardedWall();
+        long day = (wall + TimeZone.getDefault().getOffset(wall)) / DAY_MS;
         if (day > prefs.getLong("day", -1)) {
             SharedPreferences.Editor e = prefs.edit().putLong("day", day).putInt("rewards", 0).putInt("interstitials", 0);
             for (String k : KINDS) e.putInt("rewards." + k, 0);
@@ -188,7 +190,7 @@ public class CozFisAdsPlugin extends Plugin {
             String id = validSaveId(call);
             String kind = call.getString("kind", "energy");
             String ctx = call.getString("ctx", "");
-            if (ctx == null || !ctx.matches("[a-zA-Z0-9:_.-]{0,80}")) ctx = "";
+            if (ctx == null || !ctx.matches("[a-zA-Z0-9:_.-]{0,120}")) ctx = "";
             final String fKind = kind, fCtx = ctx;
             preload();
             if (id.isEmpty() || kindIndex(kind) < 0 || kindLeft(kind) < 1 || !receipt(id).isEmpty() || !freeForFullscreen() || reward == null) {

@@ -4,12 +4,11 @@
    Ayrıca sahne geçişlerinde (go) ilgili çevre gruplarını önceden yükler — oyun mantığına dokunmaz. */
 (() => {
   const AM = AssetManager;
-  const season = d => (typeof World !== 'undefined' && S) ? World.season(d) : 'spring';
+  const season = () => SEASON_NOW;
   function prefetch(name, params) {
     if (!AM.enabled || !S) return;
     const s = season();
-    if (['MainMenu', 'Town', 'Home', 'PierFishing', 'Shore', 'EndDay'].includes(name)) AM.want('season_' + s);
-    if (name === 'EndDay') AM.want('season_' + season(S.day + 1));                    // ertesi gün mevsim değişebilir
+    if (['MainMenu', 'Town', 'Home', 'PierFishing', 'Shore'].includes(name)) AM.want('season_' + s);
     if (name === 'SeaMap' || name === 'Town') for (const r of REGIONS) if (name === 'SeaMap' || r.id === S.regionId) AM.want('region_' + r.id + '_' + s);
     if (name === 'BoatFishing' && params && params.rid) AM.want('region_' + params.rid + '_' + s);
   }

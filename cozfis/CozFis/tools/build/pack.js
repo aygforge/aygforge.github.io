@@ -18,7 +18,7 @@ function envAtlas(id) {
   return 'environment_common';
 }
 const groupOf = atlas => /^environment_(season|region)_/.test(atlas) ? atlas.replace(/^environment_/, '') : 'core';
-const BOOT_GROUPS = ['region_sakin_liman_spring', 'season_spring'];   // ana menü arka planı (MainMenu sahnesi) bunları kullanır
+const BOOT_GROUPS = ['region_sakin_liman_winter', 'season_winter'];   // ana menü arka planı (MainMenu sahnesi) bunları kullanır
 const PAD = 1, MAX = 2048;
 
 const pngSize = f => { const b = fs.readFileSync(f); if (b.toString('ascii', 12, 16) !== 'IHDR') throw new Error('PNG değil: ' + f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };

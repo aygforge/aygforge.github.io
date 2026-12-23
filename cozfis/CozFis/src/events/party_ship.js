@@ -163,7 +163,7 @@ const PartyShip = (() => {
     if(x>LW+20||x+W<0)return;
     if(!cache)cache=build();
     const b=Math.round(Math.sin(t*1.18)*1.35),y=water-H+b;
-    const night=Dayparts.cur()==='evening';
+    const night=RT.dark();
     g.save();g.translate(x,y);
     if(night){
       g.globalAlpha=.51*clamp((LW-x)/200,0,1);g.fillStyle='#151847';g.fillRect(-x,-y,LW,LH);g.globalAlpha=1

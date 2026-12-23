@@ -6,20 +6,23 @@
    misafir NPC · çok duraklı deniz haritası · sefer bitişi ve raporu · filo tekne animasyonları
    ===================================================================== */
 /* ---------- gün ışığı: mevcut çizimler korunur, ek palet + ışık katmanı ---------- */
+const STARS = Array.from({ length: 90 }, (_, i) => [(i * 97) % 640, (i * 53) % 230, i % 3]);
 {
   const _sky = drawSky, _water = drawWater, _surf = drawSurface, _tint = drawUnderTint, _wfx = drawWeatherFx;
   drawSky = function (g, key, pal, wx, h, cam) {
     const dp = Dayparts.scene(); if (dp === 'day') return _sky(g, key, pal, wx, h, cam);
     const sk = DP_SKY[dp].map((c, i) => mix(c, pal[i], 0.2));
     g.drawImage(skyCanvas(key + ':' + dp, sk, wx, h), 0, 0);
-    if (wx !== 'rain' && wx !== 'fog') { const s = dpSun(dp); g.drawImage(s, Math.round((dp === 'morning' ? 96 : 500) - cam * 0.02), h - 40); }
+    const clear = wx !== 'rain' && wx !== 'fog';
+    if (dp === 'night') { if (clear) { for (const [x, y, z] of STARS) { if (y > h - 30) continue; const tw = SETTINGS.reduced ? 1 : (Math.sin(Game.t * 1.6 + x) + 1) / 2; g.fillStyle = tw > 0.5 ? '#f4f4ff' : '#8c94c8'; g.fillRect(x, y, z ? 1 : 2, z ? 1 : 2); } g.drawImage(dpSun(dp), Math.round(470 - cam * 0.02), Math.max(22, h - 190)); } }
+    else if (clear) g.drawImage(dpSun(dp), Math.round(500 - cam * 0.02), h - 40);
     const n = wx === 'sunny' ? 3 : wx === 'wind' ? 5 : 7;
     for (let i = 0; i < n; i++) { const c = CLOUDS[i]; const sp = dpCloud(c.v, wx, dp); const W = 640 + 120; const x = ((c.x + Game.t * c.s * (wx === 'wind' ? 3 : 1) - cam * 0.06) % W + W) % W - 80; g.drawImage(sp, Math.round(x), c.y + (wx === 'rain' ? 0 : 6)); }
   };
   drawWater = function (g, key, pal, wx, surf, cam) {
     const dp = Dayparts.scene(); if (dp === 'day') return _water(g, key, pal, wx, surf, cam);
     _water(g, key + ':' + dp, dpPal(pal, dp), wx, surf, cam);
-    if (wx !== 'rain' && wx !== 'fog') { const sx = (dp === 'morning' ? 113 : 517); g.fillStyle = dp === 'morning' ? '#ffe8b0' : '#ffb070'; for (let i = 0; i < 26; i++) { const y = surf + 2 + i * 2; const w = Math.max(2, 22 - i * 0.6); const ox = Math.sin(Game.t * 2 + i * 1.7) * 5; if ((i + Math.floor(Game.t * 4)) % 3) g.fillRect(Math.round(sx + ox - w / 2), y, Math.round(w), 1); } }
+    if (wx !== 'rain' && wx !== 'fog') { const sx = dp === 'night' ? 487 : 517; g.fillStyle = dp === 'night' ? '#c8d4f8' : '#ffb070'; for (let i = 0; i < 26; i++) { const y = surf + 2 + i * 2; const w = Math.max(2, 22 - i * 0.6); const ox = Math.sin(Game.t * 2 + i * 1.7) * 5; if ((i + Math.floor(Game.t * 4)) % 3) g.fillRect(Math.round(sx + ox - w / 2), y, Math.round(w), 1); } }
   };
   drawSurface = function (g, key, pal, surf, cam) { const dp = Dayparts.scene(); return dp === 'day' ? _surf(g, key, pal, surf, cam) : _surf(g, key + ':' + dp, dpPal(pal, dp), surf, cam); };
   drawUnderTint = function (g, pal, surf) {
@@ -29,7 +32,7 @@
   drawWeatherFx = function (g, wx, surf, dt) {
     _wfx(g, wx, surf, dt);
     const dp = Dayparts.scene();
-    if (Game.sceneName === 'PierFishing' && Game.scene.idx === 2 && Projects.done('lighthouse') && (dp === 'evening' || wx === 'fog')) {
+    if (Game.sceneName === 'PierFishing' && Game.scene.idx === 2 && Projects.done('lighthouse') && (dp !== 'day' || wx === 'fog')) {
       const lx = 80, ly = PIER_SURF - 25 - 5 - 62 - 5; const a = Game.t * 0.9;
       for (const off of [0, Math.PI]) { const an = a + off; if (Math.cos(an) < -0.1) continue; const L = 380; const w = 0.12;
         g.globalAlpha = 0.1 + 0.18 * Math.max(0, Math.cos(an)); g.fillStyle = '#fff4c0'; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + Math.cos(an - w) * L, ly + Math.sin(an - w) * L * 0.25); g.lineTo(lx + Math.cos(an + w) * L, ly + Math.sin(an + w) * L * 0.25); g.closePath(); g.fill(); }

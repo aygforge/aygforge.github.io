@@ -58,17 +58,22 @@ const UI = {
     const casts = Math.floor(S.energy / rod.energy);
     const ab = S.boats.active; const inBoat = Game.sceneName === 'BoatFishing';
     let h = _t('ui.n_menu', [img('menu', 2)]);
-    h += _t('ui.n_gun_n_n_n', [img(World.season(), 1, 'ic'), S.day, SEASON_TR[World.season()], World.seasonDay(), World.year()]);
+    h += _t('ui.n_gun_n_n_n', [img(V3.dayparts[RT.light()].icon, 1, 'ic'), V3.dayparts[RT.light()].name, SEASON_TR[World.season()]]);
     h += _t('ui.n_n_hava_n', [WEATHER_TR[wx], img(wx, 1, 'ic'), WEATHER_TR[wx]]);
     if (ev) h += _t('ui.n_n_gunun_olayi', [img('event', 1, 'ic'), esc(ev.name)]);
-    { const fe = World.festival(), nf = World.nextFestival(); if (fe) h += _t('ui.n_n_senlik', [img('festival', 1, 'ic'), esc(fe.name)]); else if (nf && nf.inDays <= 5) h += _t('ui.n_n_gun_yaklasan_senlik', [img('festival', 1, 'ic'), nf.inDays]); }
+    { const fe = World.festival(), nf = World.nextFestival(); if (fe) h += _t('ui.n_n_senlik', [img('festival', 1, 'ic'), esc(fe.name)]); else if (nf && nf.inDays <= 2) h += _t('ui.n_n_gun_yaklasan_senlik', [img('festival', 1, 'ic'), nf.inDays]); }
     h += `<div class="chip">${img('coin', 1, 'ic')}<b>${fmt(S.cash)}</b></div>`;
-    h += _t('ui.n_n_n_atis_enerji', [img('energy', 1, 'ic'), S.energy, S.energy, casts]);
+    h += _t('ui.n_n_n_atis_enerji', [img('energy', 1, 'ic'), Math.min(100, Math.round(S.energy / Energy.cap() * 100)), S.energy + '/' + Energy.cap(), casts, `<span class="eclk" id="eClk"></span>`]);
     h += `<button class="chip" data-a="openPanel" data-p="Inventory">${img('bag', 1, 'ic')}<span>${Inv.used('bag')}/${Inv.cap('bag')}</span></button>`;
     if (ab && (inBoat || ['Town', 'SeaMap', 'PierFishing'].includes(Game.sceneName))) h += `<button class="chip" data-a="openPanel" data-p="Inventory">${img('boat', 1, 'ic')}<span>${Inv.used('boat:' + ab)}/${Inv.cap('boat:' + ab)}</span></button>`;
     if (Object.keys(S.auto.devices).length) h += _t('ui.n_n_n_gunluk_otomatik', [img('auto1', 1, 'ic'), S.auto.dailyCaught, Auto.dayCap()]);
     h += _t('ui.n_tam_ekran', [img('fullscreen', 2)]);
-    this.hudEl.innerHTML = h;
+    this.hudEl.innerHTML = h; this.energyClock();
+  },
+  /* enerji çipindeki "+1 · 1:32" sayacı: çip yeniden çizilmeden güncellenir */
+  energyClock() {
+    const el = S && $('eClk'); if (!el) return; const s = Math.ceil(Energy.nextMs() / 1000);
+    const t = s > 0 ? '+1 · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : ''; if (el.textContent !== t) el.textContent = t;
   },
   objective() {
     const t = S && Tutorial.current(); if (!t || !this.objEl || this.objEl.style.display === 'none') { this.objEl.innerHTML = ''; return; }
@@ -158,7 +163,7 @@ const UI = {
     const n = sc.near;
     this.bottom.innerHTML = `<div class="bl"><button class="btn mv" data-hold="-1">${img('left', 2)}</button><button class="btn mv" data-hold="1">${img('right', 2)}</button></div>
       <div class="bc">${n ? `<button class="btn g big" data-a="homeAct" data-id="${n}">${img(HOME_SPOTS[n].icon, 2)} ${esc(HOME_SPOTS[n].name)}</button>` : ''}</div>
-      <div class="br"><button class="btn" data-a="homeAct" data-id="bed">${img('sleep', 2)}</button><button class="btn" data-a="homeAct" data-id="wardrobe">${img('wardrobe', 2)}</button><button class="btn" data-a="homeAct" data-id="chest">${img('chest', 2)}</button><button class="btn" data-a="homeAct" data-id="decor">${img('decor', 2)}</button><button class="btn" data-a="homeAct" data-id="door">${img('exit', 2)}</button></div>`;
+      <div class="br"><button class="btn" data-a="homeAct" data-id="wardrobe">${img('wardrobe', 2)}</button><button class="btn" data-a="homeAct" data-id="chest">${img('chest', 2)}</button><button class="btn" data-a="homeAct" data-id="decor">${img('decor', 2)}</button><button class="btn" data-a="homeAct" data-id="door">${img('exit', 2)}</button></div>`;
     this.bindHolds(sc);
   },
   bindHolds(sc) {
@@ -214,20 +219,10 @@ const UI = {
     const ev = World.event(); const evHere = ev && ev.region === R.id;
     this.sceneui.innerHTML = _t('ui.n_n_hava_n_n', [img(un ? 'anchor' : 'lock', 2), esc(R.name), img(S.world.weather[R.id], 1, 'ic'), WEATHER_TR[S.world.weather[R.id]], coin(R.trip_fuel_cost), esc(reqTxt), bid ? esc(BOAT[bid].name) : '—', S.boats.owned.length > 1 ? _t('ui.degistir') : '', re.ok ? _t('ui.bu_tekneyle_gidilebilir') : _t('ui.eksik_n', [esc(re.miss.join(', '))]), evHere ? `<div class="evbox">${img('event', 1, 'ic')} ${esc(ev.name)}: ${esc(World.eventText(ev))}</div>` : '', disc, R.fish_ids.length, R.fish_ids.map(f => `<span title="${esc(S.ency[f] && S.ency[f].caught ? FISH[f].name_tr : '???')}">${fishImg(f, 1, 'mini')}</span>`).join(''), R.spot_ids.map(s => esc(SPOTS[s].name) + (S.stats.spotsVisited[s] ? ' ✓' : '')).join(' · '), Object.keys(S.auto.devices).length ? _t('ui.n_donanim', [img('auto1', 1, 'ic')]) : '', img('home', 1, 'ic'), re.ok && S.cash >= R.trip_fuel_cost ? '' : 'disabled', img('boat', 1, 'ic'), fmt(R.trip_fuel_cost), R.id === 'sakin_liman' ? _t('ui.sakin_liman_da_tekneyle_de') : '']);
   },
-  endDay(rep) {
-    const net = rep.endCash - rep.startCash;
-    const exp = Object.entries(rep.expBy || {}).map(([k, v]) => `${({ gear: _t('ui.ekipman'), bait: _t('ui.yem'), fuel: _t('ui.yakit'), boat: _t('ui.tekne'), automation: _t('ui.otomasyon'), cosmetic: _t('ui.kozmetik'), home: _t('world.ev') })[k] || k}: ${fmt(v)}`).join(' · ');
-    const ev = rep.event ? EVENT[rep.event] : null;
-    this.sceneui.innerHTML = _t('ui.n_n_gun_sona_erdi', [img('sleep', 2), rep.prevDay, rep.manualCatches, rep.autoCatches, rep.casts, rep.released, coin(rep.marketIncome), coin(rep.orderIncome), coin(rep.expenses), net >= 0 ? 'ok' : 'bad', net >= 0 ? '+' : '', fmt(net), exp ? `<div class="dim small">${esc(exp)}</div>` : '', rep.newSpecies.length ? _t('ui.yeni_turler_n_n', [rep.newSpecies.map(f => fishImgAlways(f, 1, 'mini')).join(''), rep.newSpecies.map(f => esc(FISH[f].name_tr)).join(', ')]) : '', rep.records.length ? _t('ui.rekorlar_n', [[...new Set(rep.records)].map(f => esc(FISH[f].name_tr) + ' ' + S.ency[f].maxLen + ' cm').join(' · ')]) : '', rep.achievements.length ? _t('ui.basarimlar_n', [rep.achievements.map(a => img('trophy', 1, 'ic') + ' ' + esc(ACHS.find(x => x.id === a).name)).join(' · ')]) : '', rep.newYear ? _t('ui.yeni_yil_basladi') : '', rep.newSeason ? _t('ui.n_geldi', [SEASON_TR[rep.season]]) : '', rep.newDay, SEASON_TR[rep.season], WEATHER_TR[rep.weather], ev ? _t('ui.olay_n', [esc(ev.name)]) : '', img('sunny', 2)]);
-  },
   morning() {
     const ev = World.event(); const nOrd = Orders.active().length;
-    this.toastNow(_t('ui.gunaydin_gun_n_n_n', [S.day, SEASON_TR[World.season()], World.seasonDay(), nOrd]), 'good', 'sunny');
+    this.toastNow(_t('ui.gunaydin_gun_n_n_n', [nOrd]), 'good', 'sunny');
     if (ev) this.toastNow(_t('ui.gunun_olayi_n_n', [ev.name, World.eventText(ev)]), 'info', 'event');
-  },
-  confirmSleep() {
-    const rod = rodOf(); const left = Math.floor(S.energy / rod.energy);
-    this.confirm({ title: _t('ui.uyu_ve_gunu_bitir'), icon: 'sleep', html: _t('ui.n_uyuyunca_enerji_100_olur', [left > 0 ? _t('ui.hala_n_enerjin_var_n', [S.energy, left]) : _t('ui.bugun_guzel_bir_gundu_dinlenme')]), ok: _t('ui.uyu'), onOk: () => { const rep = World.sleep(); if (rep) { Save.backup(); go('EndDay', { rep }); } } });
   },
   showCompResult() {
     const c = S.comp; if (!c || !c.done || !c.result) return; const r = c.result, f = FEST[r.fest];
@@ -316,7 +311,7 @@ const UI = {
       const tab = this.curTab('shop', 'rod'); let html = '';
       const gearRow = (kind, it) => {
         const st = Shop.gearState(kind, it.id); let stat = '';
-        if (kind === 'rod') stat = _t('ui.guc_n_n_enerji_atis', [it.power, it.energy, Math.floor(CORE.daily_energy / it.energy)]);
+        if (kind === 'rod') stat = _t('ui.guc_n_n_enerji_atis', [it.power, it.energy, Math.floor(Energy.cap() / it.energy)]);
         if (kind === 'line') stat = _t('ui.dayaniklilik_n_kopma_toleransi', [it.durability_bonus_pct]);
         if (kind === 'reel') stat = _t('ui.cekme_hizi_n', [it.reel_speed_bonus_pct]);
         if (kind === 'hook') stat = _t('ui.gevsek_misina_toleransi_n', [it.slack_resistance_bonus_pct]);
@@ -393,7 +388,7 @@ const UI = {
     },
     Statistics() {
       const s = S.stats; const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
-      const html = _t('ui.n_n_n_n_n_5', [kv(_t('ui.gun'), _t('ui.n_yil_n_n', [S.day, World.year(), SEASON_TR[World.season()]])), kv(_t('ui.tamamlanan_gun'), s.daysCompleted), kv(_t('ui.para'), fmt(S.cash)), kv(_t('ui.manuel_atis'), s.manualCasts), kv(_t('ui.manuel_av'), s.manualCatches), kv(_t('ui.otomatik_av'), s.autoCatches), kv(_t('ui.otomatik_deneme'), s.autoAttempts), kv(_t('ui.vurmayan'), s.noBite), kv(_t('ui.kacirilan_vurus'), s.missed), kv(_t('ui.kopan_misina'), s.lineBreaks), kv(_t('ui.kacan_balik'), s.escapes), kv(_t('ui.serbest_birakilan'), s.released), kv(_t('ui.iptal_edilen_atis'), s.cancels), kv(_t('ui.toplam_satis'), fmt(s.totalSales)), kv(_t('ui.hal_satisi'), fmt(s.marketSales)), kv(_t('ui.ilan_satisi'), fmt(s.orderSales)), kv(_t('ui.ilana_teslim'), _t('ui.n_balik', [s.ordersDelivered])), kv(_t('ui.harcama'), fmt(s.spent)), kv(_t('ui.yakit'), fmt(s.fuelSpent)), kv(_t('ui.kullanilan_yem'), s.baitUsed), kv(_t('ui.kesfedilen_tur'), discovered() + '/' + FISH_LIST.length), kv(_t('ui.rekor_gelistirme'), s.records), kv(_t('ui.en_buyuk_balik'), s.biggestId ? FISH[s.biggestId].name_tr + ' ' + s.biggestCm + ' cm' : '—'), kv(_t('ui.seferler'), s.trips), kv(_t('ui.ziyaret_edilen_bolge'), Object.keys(s.regionsVisited).length + '/7'), kv(_t('ui.av_noktasi'), Object.keys(s.spotsVisited).length + '/21'), kv(_t('ui.tekneler'), S.boats.owned.length + '/4'), kv(_t('ui.basarimlar'), Object.keys(S.ach).length + '/' + ACHS.length), kv(_t('ui.yasanan_mevsim'), Object.keys(S.world.seasonsSeen).length + '/4'), img('book', 1, 'ic'), img('trophy', 1, 'ic')]);
+      const html = _t('ui.n_n_n_n_n_5', [kv(_t('ui.gun'), _t('ui.n_yil_n_n', [S.day, SEASON_TR[World.season()]])), kv(_t('ui.tamamlanan_gun'), s.daysCompleted), kv(_t('ui.para'), fmt(S.cash)), kv(_t('ui.manuel_atis'), s.manualCasts), kv(_t('ui.manuel_av'), s.manualCatches), kv(_t('ui.otomatik_av'), s.autoCatches), kv(_t('ui.otomatik_deneme'), s.autoAttempts), kv(_t('ui.vurmayan'), s.noBite), kv(_t('ui.kacirilan_vurus'), s.missed), kv(_t('ui.kopan_misina'), s.lineBreaks), kv(_t('ui.kacan_balik'), s.escapes), kv(_t('ui.serbest_birakilan'), s.released), kv(_t('ui.iptal_edilen_atis'), s.cancels), kv(_t('ui.toplam_satis'), fmt(s.totalSales)), kv(_t('ui.hal_satisi'), fmt(s.marketSales)), kv(_t('ui.ilan_satisi'), fmt(s.orderSales)), kv(_t('ui.ilana_teslim'), _t('ui.n_balik', [s.ordersDelivered])), kv(_t('ui.harcama'), fmt(s.spent)), kv(_t('ui.yakit'), fmt(s.fuelSpent)), kv(_t('ui.kullanilan_yem'), s.baitUsed), kv(_t('ui.kesfedilen_tur'), discovered() + '/' + FISH_LIST.length), kv(_t('ui.rekor_gelistirme'), s.records), kv(_t('ui.en_buyuk_balik'), s.biggestId ? FISH[s.biggestId].name_tr + ' ' + s.biggestCm + ' cm' : '—'), kv(_t('ui.seferler'), s.trips), kv(_t('ui.ziyaret_edilen_bolge'), Object.keys(s.regionsVisited).length + '/7'), kv(_t('ui.av_noktasi'), Object.keys(s.spotsVisited).length + '/21'), kv(_t('ui.tekneler'), S.boats.owned.length + '/4'), kv(_t('ui.basarimlar'), Object.keys(S.ach).length + '/' + ACHS.length), kv(_t('ui.yasanan_mevsim'), Object.keys(S.rt.lights || {}).length + '/3'), img('book', 1, 'ic'), img('trophy', 1, 'ic')]);
       return { title: _t('ui.istatistikler'), icon: 'chart', html, cls: 'wide' };
     },
     Settings() {
@@ -444,18 +439,18 @@ const UI = {
     Teahouse() {
       const fid = Tea.special(), f = FISH[fid], src = Market.sources(!!this.sel.tChest), have = Inv.count(src, fid), left = Tea.left(), mx = Math.min(have, left); const q = clamp(this.qty.tea || mx, mx ? 1 : 0, mx);
       const nf = World.nextFestival();
-      const html = _t('ui.n_gunun_baligi_n_n', [img('teahouse', 2), fishImg(fid, 1, 'mini'), esc(f.name_tr), coin(Tea.price(fid)), fmt(f.base_price), left, have, this.sel.tChest ? 'checked' : '', mx ? _t('ui.n_sat_n', [mx, q, mx, q, coin(q * Tea.price(fid))]) : _t('ui.satilacak_yok'), img('upg_navigation', 1, 'ic'), esc(NPCDialog.tip()), nf ? `<p>${img('festival', 1, 'ic')} ${nf.inDays ? _t('ui.n_n_gun_sonra_n', [esc(nf.f.name), nf.inDays, SEASON_TR[nf.f.season], nf.f.days[0], esc(nf.f.comp_name)]) : _t('ui.n_bugun_meydana_ugra', [esc(nf.f.name)])}</p>` : '', Tea.cfg.daily_special_qty, String(Tea.cfg.daily_special_multiplier).replace('.', I18N.num.dec)]);
+      const html = _t('ui.n_gunun_baligi_n_n', [img('teahouse', 2), fishImg(fid, 1, 'mini'), esc(f.name_tr), coin(Tea.price(fid)), fmt(f.base_price), left, have, this.sel.tChest ? 'checked' : '', mx ? _t('ui.n_sat_n', [mx, q, mx, q, coin(q * Tea.price(fid))]) : _t('ui.satilacak_yok'), img('upg_navigation', 1, 'ic'), esc(NPCDialog.tip()), nf ? `<p>${img('festival', 1, 'ic')} ${nf.inDays ? _t('ui.n_n_gun_sonra_n', [esc(nf.f.name), nf.inDays, esc(nf.f.comp_name)]) : _t('ui.n_bugun_meydana_ugra', [esc(nf.f.name)])}</p>` : '', Tea.cfg.daily_special_qty, String(Tea.cfg.daily_special_multiplier).replace('.', I18N.num.dec)]);
       return { title: _t('world.halil_usta_nin_cay_bahcesi'), icon: 'teahouse', npc: 'halil', html };
     },
     Square() {
       const fe = World.festival(); let html = '';
       if (fe) {
-        const ent = Comp.entered(fe), res = S.fest[festKey(fe)], act = Comp.active(); const pz = Comp.prizes(World.year());
+        const ent = Comp.entered(fe), res = S.fest[festKey(fe)], act = Comp.active(); const pz = Comp.prizes(Comp.edition(fe));
         html += _t('ui.n_n_bugun_n_n', [img('festival', 2), esc(fe.name), esc(fe.comp_name), esc(fe.rule), COMP.casts, img('cup_1', 1, 'ic'), coin(pz[0]), img('cup_2', 1, 'ic'), coin(pz[1]), img('cup_3', 1, 'ic'), coin(pz[2]), RIVALS.map(r => `<div class="kv"><span>${esc(r.name)}</span><b class="lv">${'★'.repeat(Math.round(r.skill * 5))}</b></div>`).join(''), act ? _t('ui.yarismaya_don') : ent ? _t('ui.katildin_n', [res && res.place ? _t('ui.n_oldun', [res.place]) : '']) : _t('ui.kaydol_ve_yaris')]);
       } else {
-        const nf = World.nextFestival(); html += _t('ui.n_bir_sonraki_senlik_n', [img('festival', 2), esc(nf.f.name), nf.inDays, SEASON_TR[nf.f.season], nf.f.days[0], nf.f.days[1]]);
+        const nf = World.nextFestival(); html += _t('ui.n_bir_sonraki_senlik_n', [img('festival', 2), esc(nf.f.name), nf.inDays, esc(nf.f.comp_name), esc(nf.f.rule)]);
       }
-      html += _t('ui.senlik_takvimi_n', [FESTIVALS.map(f => { const r = S.fest[f.id + ':' + World.year()]; return _t('ui.n_n_n_n_gun', [img(f.season, 2), esc(f.name), SEASON_TR[f.season], f.days.join('–'), esc(f.comp_name), esc(f.rule), r && r.place ? img('cup_' + Math.min(3, r.place), 2) + `<span class="small">${r.place}.</span>` : '']); }).join('')]);
+      html += _t('ui.senlik_takvimi_n', [FESTIVALS.map((_, i) => { const wd = RT.weekday() || 7, off = i * 7 + 5 - wd, f = World.festOfWeek(RT.week() + i), r = !i && Comp.entered(f) ? S.fest[festKey(f)] : null; return _t('ui.n_n_n_n_gun', [img('festival', 2), esc(f.name), RT.shortDate(off), RT.shortDate(off + 2), esc(f.comp_name), esc(f.rule), r && r.place ? img('cup_' + Math.min(3, r.place), 2) + `<span class="small">${r.place}.</span>` : '']); }).join('')]);
       html += _t('ui.kupalarin_n_senlik_standindaki_ozel', [S.trophies.length]);
       return { title: _t('core.senlik_meydani'), icon: 'square', npc: 'hasan', html, cls: 'wide' };
     },
@@ -554,7 +549,6 @@ const UI = {
     catchRelease() { this.confirm({ title: _t('ui.serbest_birak'), icon: 'release', text: _t('ui.n_denize_geri_birakilacak_yakalama', [FISH[S.pendingCatch.fid].name_tr]), ok: _t('ui.birak_2'), onOk: () => { Fishing.resolveStorage('release'); this.fishBarUpdate(); }, onCancel: () => this.showCatch(S.pendingCatch, true) }); },
     catchSwap() { const el = $('swapList'); if (el) el.style.display = ''; },
     swapPick(d) { const s = Inv.arr(d.k)[+d.i]; const pc = S.pendingCatch; this.confirm({ title: _t('ui.yer_degistir'), icon: 'swap', danger: true, text: _t('ui.n_n_serbest_birakilacak_ve', [s.q, FISH[s.f].name_tr, FISH[pc.fid].name_tr]), ok: _t('ui.degistir_2'), onOk: () => { const r = Fishing.resolveStorage('swap', d.k, +d.i); if (!r.ok) this.toastNow(r.msg || _t('ui.olmadi'), 'warn'); else this.toastNow(_t('ui.n_depoya_kondu', [FISH[pc.fid].name_tr]), 'good'); this.fishBarUpdate(); }, onCancel: () => this.showCatch(S.pendingCatch, true) }); },
-    wake() { go('Home', { morning: true }); },
     // ansiklopedi
     ency(d) { this.sel.ency = d.id; this.renderPanel(); },
     encyBack() { this.sel.ency = null; this.renderPanel(); },

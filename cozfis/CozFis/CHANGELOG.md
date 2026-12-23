@@ -1,3 +1,17 @@
+# v0.6.0 (VC21) — Gerçek zaman, kış kasabası ve yeni reklam düzeni · 23.12.2026
+
+- Enerji 2 dakikada 1 kendiliğinden dolar (oyun kapalıyken de, sınır 100). Uyuma ve gün sonu ekranı kalktı. Olta enerji maliyeti 8 / 7 / 6 / 5 / 4.
+- Yeni oyun günü gerçek takvimle gece yarısı başlar; atış, sefer ya da yarışma sürerken ertelenir. Girilmeyen günler ilan yakmaz. Saat geri alınırsa gün ve enerji yeniden verilmez (ileri almaya karşı koruma yok; oyun çevrimdışı).
+- Mevsim hep kış; yeni mevsimler güncellemeyle gelir (`SEASON_NOW`). Gündüz 06–17, akşamüstü 17–20, gece 20–06; gece gökyüzü, yanan pencereler ve sokak lambaları, gece balıklarına +%20.
+- Şenlik her hafta cuma–pazar; 4 yarışma türü sırayla. Haftada bir katılım. Filo görevleri 4–8 gerçek saat.
+- Kasaba mini haritası: dokunulan yere otomatik yürüme.
+- Reklam: geçiş reklamı yalnız avdan kasabaya dönerken (ilk 30 atışta yok; en az 5 atış ve 4 aktif dakika arayla; ödüllü reklamdan sonra 3 dakika yok). Ödüllü: enerji +50 (5/gün), kaçan balığı geri getir (3/gün), şanslı yem 10 dk (2/gün), filoyu hemen döndür (2/gün), hediye sandığı (1/gün). Gün sonu ×2 kalktı.
+- `cozfis_remove_ads` artık CozFis Premium: zorunlu reklam yok, günde 5 enerji dolumu reklamsız, enerji sınırı 130. Eski alıcılar otomatik yararlanır.
+- Gerçek güne uyarlanan sınırlar: otomatik olta 20 av/cihaz, çay bahçesi 12 balık, deniz canlısı 8 gözlem. Dört başarımın koşulu yenilendi (kimlikler aynı).
+- Eski kayıtlar açılınca enerji bir kez dolar, süren filo görevleri saate çevrilir, tek sayfalık bilgi paneli çıkar.
+- Düzeltme: ana menüde beklenince mağaza fiyatları bir dakikaya kadar yüklenmiyordu; artık menüde de yükleniyor.
+- Testler: `tests/realtime.js`, `tests/ads-flow.js`; oyun içi testler 141. Gerçek cihazda ve gerçek reklam SDK'sıyla denenmedi.
+
 # v0.5.8 (VC20) — Yılbaşı etkinliği denge ayarı · 19.12.2026
 
 - Etkinlik ilerlemesi artık gerçek güne (Türkiye saati 00.00) bağlı; oyunda uyuyarak gün geçirmek ilerlemeyi hızlandırmaz. Günlük sınırlar: ağaç süsü 7 (balık + hediye teslimi + görev toplamı), turnuva puanı 300, yakalanan kayıp hediye 6. Düzenli oynayan oyuncu ağacı ~15., turnuvayı ve hediyeleri ~17. günde bitirir (etkinlik 23 gün).

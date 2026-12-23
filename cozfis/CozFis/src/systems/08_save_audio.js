@@ -50,7 +50,7 @@ const Save = {
     const e = [];
     const num = (v, n) => { if (typeof v !== 'number' || !isFinite(v)) e.push(_t('save.n_sayi_degil', [n])); };
     num(st.day, _t('save.gun')); num(st.cash, _t('save.para')); num(st.energy, _t('save.enerji'));
-    if (st.day < 1) e.push(_t('save.gun_1')); if (st.energy > CORE.daily_energy) e.push(_t('save.enerji_fazla'));
+    if (st.day < 1) e.push(_t('save.gun_1')); if (st.energy > Energy.OVER) e.push(_t('save.enerji_fazla'));
     if (!RODS.find(r => r.id === st.gear.rod) || !st.gear.owned.rod.includes(st.gear.rod)) e.push(_t('save.olta_gecersiz'));
     if (!(st.bagLevel >= 0 && st.bagLevel < INVC.bag.length)) e.push(_t('save.canta_seviyesi')); if (!(st.chestLevel >= 0 && st.chestLevel < INVC.home_chest.length)) e.push(_t('save.sandik_seviyesi'));
     if (!Array.isArray(st.orders)) e.push(_t('save.ilanlar'));

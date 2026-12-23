@@ -180,3 +180,9 @@ html:lang(de) #castBtn.ready>span{font-size:.86em}
 #hud .chip.shopbtn b{color:#fff6dd}
 @keyframes adpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){#hud .chip.adenergy{animation:none}}
+/* VC21: enerji sayacı, reklam teklif kartı, yenilik paneli */
+#hud .eclk{font-size:.78em;color:#ffd98a;min-width:2.9em;text-align:right}#hud .eclk:empty{display:none}
+#frame>.adoffer,.adoffer{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*114px);z-index:13;display:flex;align-items:center;gap:.6em;max-width:92%;width:max-content;background:#fff0cb;border:3px solid #5a3a1e;border-radius:6px;padding:.35em .6em;box-shadow:0 3px 0 #3a2414;font-size:calc(var(--u)*10px);pointer-events:auto;color:#3a2414}
+.adoffer .grow{min-width:0}.adoffer .btn{flex-shrink:0;white-space:nowrap}.adoffer img{flex-shrink:0;max-height:2.6em}
+.adplay{font-size:.8em}
+.rtnews p{display:flex;align-items:center;gap:.7em;margin:.45em 0}.rtnews img{flex-shrink:0}

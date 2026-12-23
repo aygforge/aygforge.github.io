@@ -139,7 +139,7 @@ const Catch = {
     e.caught++; if (size.cm > e.maxLen) e.maxLen = size.cm; if (size.kg > e.maxKg) e.maxKg = size.kg;
     if (isRecord) { S.stats.records++; S.today.records.push(fid); }
     if (isNew) S.today.newSpecies.push(fid);
-    if (auto) { S.stats.autoCatches++; S.today.autoCatches++; } else { S.stats.manualCatches++; S.today.manualCatches++; }
+    if (auto) { S.stats.autoCatches++; S.today.autoCatches++; } else { S.stats.manualCatches++; S.today.manualCatches++; RT.st().lights[RT.light()] = 1; }
     const p = FISH[fid].power; if (p === 4) S.stats.power4++; if (p === 5) S.stats.power5++;
     if (size.cm > S.stats.biggestCm) { S.stats.biggestCm = size.cm; S.stats.biggestId = fid; }
     return { isNew, isRecord };
@@ -408,11 +408,10 @@ const Auto = {
 
 /* ---------- Dünya saati, hava, olaylar ---------- */
 const World = {
-  season(d) { d = d || S.day; return SEASONS[Math.floor(((d - 1) % CORE.year_days) / CORE.season_days)]; },
-  seasonDay(d) { d = d || S.day; return ((d - 1) % CORE.season_days) + 1; },
-  year(d) { d = d || S.day; return Math.floor((d - 1) / CORE.year_days) + 1; },
+  /* mevsim güncellemelerle değişir; oyun günüyle ilerlemez */
+  season() { return SEASON_NOW; },
   weatherFor(rid, d) {
-    const cl = Object.assign({}, CLIMATE[rid]); const sm = SEASON_WX[this.season(d)]; for (const k in sm) cl[k] *= sm[k];
+    const cl = Object.assign({}, CLIMATE[rid]); const sm = SEASON_WX[this.season()]; for (const k in sm) cl[k] *= sm[k];
     const r = hrand('wx', d, rid); return wpick(CFG.weather.types, t => cl[t] || 0, r);
   },
   event() { return S.world.eventId ? EVENT[S.world.eventId] : null; },
@@ -440,17 +439,16 @@ const World = {
     S.world.seasonsSeen[this.season()] = true;
     Orders.refresh(S.day, this.event());
     S.auto.dailyCaught = 0; S.auto.dailyDay = S.day;
-    S.energy = CORE.daily_energy; S.today = newToday(S);
+    S.today = newToday(S);
   },
-  sleep() {
+  /* oyun gününü kapatır ve yenisini açar (RT.rollover: gerçek takvim günü değişince). Enerji vermez. */
+  nextDay() {
     let rep = null;
-    const r = Tx.run('sleep', () => {
-      if (S.pendingCast) S.pendingCast = null;
+    const r = Tx.run('newDay', () => {
       rep = deepClone(S.today); rep.endCash = S.cash; rep.energyLeft = S.energy; rep.prevDay = S.day;
-      S.stats.daysCompleted++; S.day++; this.startDay(); S.scene = 'Home';
+      S.stats.daysCompleted++; S.day++; this.startDay();
       if (typeof Finance !== 'undefined') Finance.close(rep);
-      rep.newDay = S.day; rep.season = this.season(); rep.weather = S.world.weather.sakin_liman; rep.event = S.world.eventId;
-      rep.newSeason = this.seasonDay() === 1; rep.newYear = rep.newSeason && this.season() === 'spring';
+      rep.newDay = S.day; rep.weather = S.world.weather.sakin_liman; rep.event = S.world.eventId;
       return { ok: true };
     });
     return r.ok ? rep : null;
@@ -464,13 +462,13 @@ const ACH_DEF = {
   fifty_manual: [() => S.stats.manualCatches, 50], twofifty_manual: [() => S.stats.manualCatches, 250], thousand_manual: [() => S.stats.manualCatches, 1000],
   first_power4: [() => S.stats.power4, 1], first_power5: [() => S.stats.power5, 1], species25: [() => discovered(), 25],
   first_trip: [() => S.stats.trips, 1], visit3: [() => Object.keys(S.stats.regionsVisited).length, 3], visit7: [() => Object.keys(S.stats.regionsVisited).length, 7],
-  spots10: [() => Object.keys(S.stats.spotsVisited).length, 10], spots21: [() => Object.keys(S.stats.spotsVisited).length, 21], all_seasons: [() => Object.keys(S.world.seasonsSeen).length, 4],
+  spots10: [() => Object.keys(S.stats.spotsVisited).length, 10], spots21: [() => Object.keys(S.stats.spotsVisited).length, 21], all_seasons: [() => Object.keys(S.rt.lights || {}).length, 3],
   sales10k: [() => S.stats.totalSales, 10000], sales100k: [() => S.stats.totalSales, 100000], orders50: [() => S.stats.ordersDelivered, 50], orders500: [() => S.stats.ordersDelivered, 500],
   buyers5: [() => Object.keys(S.stats.buyers).length, 5], relation3: [() => Math.max(0, ...CUSTOMERS.map(c => Orders.relLevel(c.id))), 3],
   first_boat: [() => S.boats.owned.includes('coastal_skiff') ? 1 : 0, 1], second_boat: [() => S.boats.owned.length, 2], all_boats: [() => S.boats.owned.length, 4],
   first_auto: [() => S.auto.total, 1], auto100: [() => S.auto.total, 100], motor5: [() => (S.boats.byId.offshore && S.boats.byId.offshore.ups.motor_V) ? 1 : 0, 1],
   species5: [() => discovered(), 5], species20: [() => discovered(), 20], species42: [() => discovered(), 42], records10: [() => S.stats.records, 10],
-  day100: [() => S.stats.daysCompleted, 100], home3: [() => Object.values(S.home.decor).filter(Boolean).length, 3]
+  day100: [() => S.stats.daysCompleted + 1, 30], home3: [() => Object.values(S.home.decor).filter(Boolean).length, 3]
 };
 const Ach = {
   progress(id) { const d = ACH_DEF[id]; const v = d[0](); return { v: Math.min(v, d[1]), t: d[1], done: !!S.ach[id] }; },

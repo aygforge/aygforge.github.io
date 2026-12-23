@@ -157,7 +157,8 @@ const Tempo = {
 /* ---------- Özel av fırsatları ---------- */
 const Opp = {
   CHANCE: 0.12, PER_SESSION: 2, CASTS: 2, MUL: 1.3,
-  key() { return S.trip ? 't' + S.trip.id : 'p' + S.day; },
+  /* gerçek günde atış sayısı arttığı için iskele fırsat hakkı her 20 atışta yenilenir */
+  key() { return S.trip ? 't' + S.trip.id : 'p' + S.day + '_' + Math.floor(S.stats.manualCasts / 20); },
   sess() { const k = this.key(); const p = S.opp.per[k] || (S.opp.per[k] = { casts: 0, n: 0 }); const ks = Object.keys(S.opp.per); while (ks.length > 12) delete S.opp.per[ks.shift()]; return p; },
   active() { const a = S.opp.active; return a && a.status === 'active' ? a : null; },
   /* tür havuzu: yalnız bu noktada gerçekten bulunan türler */
@@ -448,7 +449,7 @@ const Binoc = {
       const rid = Game.scene.rid; const r = mulberry(hash32(S.seed, 'binoc', S.trip.id, rid)); const pool = Wildlife.pool(rid);
       const appear = r() < 0.7 * Wildlife.chanceMul(); const targets = [];
       if (appear && pool.length) { const n = r() < 0.35 ? 2 : 1; for (let i = 0; i < n; i++) { const tot = sum(pool.map(w => w.w)); let x = r() * tot, pick = pool[0]; for (const w of pool) { x -= w.w; if (x < 0) { pick = w; break; } } targets.push({ id: pick.id, x: -0.85 + r() * 1.7, t0: 3 + r() * 14 + i * 8, life: 9 + r() * 5 }); } }
-      S.energy -= this.ENERGY; S.trip.binoc = { state: 'on', rid, targets, day: S.day };
+      Energy.spend(this.ENERGY); S.trip.binoc = { state: 'on', rid, targets, day: S.day };
       return { ok: true };
     });
   },

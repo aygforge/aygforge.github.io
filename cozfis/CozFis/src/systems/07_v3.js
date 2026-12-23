@@ -32,11 +32,14 @@ const V3 = {
   dayparts: {
     morning: { get name() { return _t('sys3.sabah'); }, set name(v) { _sv(this, "name", v); }, icon: 'dp_morning', get desc() { return _t('sys3.pembe_altin_gun_dogumu_suru'); }, set desc(v) { _sv(this, "desc", v); } },
     day: { get name() { return _t('sys3.gunduz'); }, set name(v) { _sv(this, "name", v); }, icon: 'dp_day', get desc() { return _t('sys3.standart_aydinlatma_ve_mevcut_av'); }, set desc(v) { _sv(this, "desc", v); } },
-    evening: { get name() { return _t('sys3.aksamustu'); }, set name(v) { _sv(this, "name", v); }, icon: 'dp_evening', get desc() { return _t('sys3.turuncu_mor_gun_batimi_aksam'); }, set desc(v) { _sv(this, "desc", v); } }
+    evening: { get name() { return _t('sys3.aksamustu'); }, set name(v) { _sv(this, "name", v); }, icon: 'dp_evening', get desc() { return _t('sys3.turuncu_mor_gun_batimi_aksam'); }, set desc(v) { _sv(this, "desc", v); } },
+    night: { get name() { return _t('rt.night'); }, set name(v) { _sv(this, "name", v); }, icon: 'dp_night', get desc() { return _t('rt.night_desc'); }, set desc(v) { _sv(this, "desc", v); } }
   },
   dpFish: {
-    morning: ['sardalya', 'hamsi', 'istavrit', 'gumus_baligi', 'levrek', 'cipura', 'karagoz', 'isparoz', 'tekir', 'barbun', 'kolyoz', 'uskumru', 'tirsi', 'ringa', 'kapelin', 'mezgit', 'ucan_balik', 'mavi_yuzgecli_trevally', 'sari_kuyruklu_fusilier', 'albakor', 'cizgili_orkinos'],
-    evening: ['iskorpit', 'kefal', 'minakop', 'mirmir', 'sinarit', 'orfoz', 'lahoz', 'lufer', 'palamut', 'kalkan', 'dulger', 'morina', 'kurt_baligi', 'komur_baligi', 'kirmizi_snapper', 'barrakuda', 'lambuka', 'dev_trevally', 'wahoo', 'kilic_baligi', 'opah']
+    day: ['sardalya', 'hamsi', 'istavrit', 'gumus_baligi', 'levrek', 'cipura', 'karagoz', 'isparoz', 'tekir', 'barbun', 'kolyoz', 'uskumru', 'tirsi', 'ringa', 'kapelin', 'mezgit', 'ucan_balik', 'mavi_yuzgecli_trevally', 'sari_kuyruklu_fusilier', 'albakor', 'cizgili_orkinos'],
+    evening: ['iskorpit', 'kefal', 'minakop', 'mirmir', 'sinarit', 'orfoz', 'lahoz', 'lufer', 'palamut', 'kalkan', 'dulger', 'morina', 'kurt_baligi', 'komur_baligi', 'kirmizi_snapper', 'barrakuda', 'lambuka', 'dev_trevally', 'wahoo', 'kilic_baligi', 'opah'],
+    /* gece ek bonus alan türler (gececi ve derin türler) */
+    night: ['iskorpit', 'mirmir', 'minakop', 'eskina', 'mercan', 'sargoz', 'melanur', 'orfoz', 'lahoz', 'dil_baligi', 'levrek', 'morina', 'komur_baligi', 'halibut', 'ringa', 'kirmizi_snapper', 'mercan_hanisi', 'ucan_balik', 'buyuk_gozlu_orkinos', 'kilic_baligi', 'opah']
   },
   projects: [
     { id: 'pier', get name() { return _t('sys3.iskele_yenilemesi'); }, set name(v) { _sv(this, "name", v); }, cost: 3500, icon: 'proj_pier', get look() { return _t('sys3.yeni_ahsaplar_banklar_kucuk_fenerler'); }, set look(v) { _sv(this, "look", v); }, get perk() { return _t('sys3.yalnizca_sakin_liman_iskele_avlarinda'); }, set perk(v) { _sv(this, "perk", v); } },
@@ -91,15 +94,16 @@ const V3 = {
     { id: 'kemal', name: 'Kemal', get title() { return _t('sys3.acik_deniz_uzmani'); }, set title(v) { _sv(this, "title", v); }, mult: 1.20, get desc() { return _t('sys3.kabinli_veya_acik_deniz_teknesiyle'); }, set desc(v) { _sv(this, "desc", v); }, look: { skin: 3, hair: 0, hairColor: 6, body: 1, outfit: { shirt: '#2a3a5a', shirt2: '#1a2440', pants: '#2a2a2a', shoes: '#1a1a22', pat: 'buttons' }, hat: 'kaptan', beard: true, beardColor: '#9a9a9a' } },
     { id: 'nil', name: 'Nil', get title() { return _t('sys3.tropik_deniz_uzmani'); }, set title(v) { _sv(this, "title", v); }, mult: 1.15, get desc() { return _t('sys3.tropik_ve_resif_baliklarini_tercih'); }, set desc(v) { _sv(this, "desc", v); }, look: { skin: 5, hair: 5, hairColor: 0, body: 0, outfit: { shirt: '#f26a8a', shirt2: '#c84a6a', pants: '#f4f0e4', shoes: '#c8a070', pat: 'flower' }, hat: 'cicek_taci' } }
   ],
-  fleetDays: { yesil_koy: 2, kayalik_adalar: 2, serin_akintilar: 2, sisli_kuzey: 3, gunes_adalari: 3, derin_mavi: 3 },
+  /* filo görev süresi: gerçek saat */
+  fleetHours: { yesil_koy: 4, kayalik_adalar: 4, serin_akintilar: 5, sisli_kuzey: 6, gunes_adalari: 7, derin_mavi: 8 },
   fleetWage: { yesil_koy: 55, kayalik_adalar: 110, serin_akintilar: 145, sisli_kuzey: 170, gunes_adalari: 230, derin_mavi: 460 },
   maxStops: { coastal_skiff: 1, motorboat: 2, cabin: 2, offshore: 2 }
 };
 const PROJ = Object.fromEntries(V3.projects.map(p => [p.id, p]));
 const WILD = Object.fromEntries(V3.wildlife.map(w => [w.id, w]));
 const FLEETNPC = Object.fromEntries(V3.fleetNpc.map(n => [n.id, n]));
-const METHOD_IDS = ['float', 'bottom', 'spin'], DAYPART_IDS = ['morning', 'day', 'evening'];
-const DP_SET = { morning: new Set(V3.dpFish.morning), evening: new Set(V3.dpFish.evening) };
+const METHOD_IDS = ['float', 'bottom', 'spin'], DAYPART_IDS = ['day', 'evening', 'night'];
+const DP_SET = { day: new Set(V3.dpFish.day), evening: new Set(V3.dpFish.evening), night: new Set(V3.dpFish.night) };
 
 /* ---------------- Av yöntemleri ---------------- */
 const Methods = {
@@ -123,17 +127,11 @@ const Methods = {
 };
 /* ---------------- Gün ışığı ---------------- */
 const Dayparts = {
-  BONUS: 1.12,
-  cur() { if (Comp.active() && Game.sceneName === 'PierFishing') return 'day'; if (S.trip && S.trip.daypart) return S.trip.daypart; return DAYPART_IDS.includes(S.daypart) ? S.daypart : 'day'; },
+  BONUS: 1.12, NIGHT: 1.2,
+  cur() { if (Comp.active() && Game.sceneName === 'PierFishing') return 'day'; return RT.light(); },
   /* sahne çizimi için: yalnız av sahneleri ve deniz haritası gün ışığını yansıtır */
   scene() { return S && ['PierFishing', 'BoatFishing'].includes(Game.sceneName) ? this.cur() : 'day'; },
-  factor(dp, fid) { return dp && DP_SET[dp] && DP_SET[dp].has(fid) ? this.BONUS : 1; },
-  set(dp) {
-    if (!DAYPART_IDS.includes(dp)) return { ok: false };
-    if (S.trip) return { ok: false, msg: _t('sys3.seferde_gun_isigi_sefer_boyunca') };
-    if (Fishing.ctx && Fishing.phase !== 'READY') return { ok: false, msg: _t('sys3.atis_surerken_degistirilemez') };
-    S.daypart = dp; Save.soon(); return { ok: true };
-  }
+  factor(dp, fid) { return dp && DP_SET[dp] && DP_SET[dp].has(fid) ? (dp === 'night' ? this.NIGHT : this.BONUS) : 1; }
 };
 /* Selector.weights: isteğe bağlı yöntem ve gün ışığı çarpanları (temel × yem × mevsim × hava × mesafe × olay × gün ışığı × yöntem), yeniden normalize */
 {
@@ -183,8 +181,8 @@ const Trips = {
   /* Tx içinde çağrılır (SeaMap.depart) */
   begin(rid, fuel) {
     S.tripSeq = (S.tripSeq || 0) + 1;
-    S.trip = { id: S.tripSeq, day: S.day, boat: S.boats.active, stops: [rid], legs: [{ rid, fuel }], spots: [], daypart: DAYPART_IDS.includes(S.daypart) ? S.daypart : 'day', fuel,
-      energy0: S.energy, bait0: Object.assign({}, S.baitStock), manual: 0, auto: 0, fish: {}, value: 0, newSp: [], recs: [], wild: [], guest: Guests.valid() ? S.guest.npc : null, wildRoll: {} };
+    S.trip = { id: S.tripSeq, day: S.day, boat: S.boats.active, stops: [rid], legs: [{ rid, fuel }], spots: [], daypart: RT.light(), fuel,
+      eUsed: 0, bait0: Object.assign({}, S.baitStock), manual: 0, auto: 0, fish: {}, value: 0, newSp: [], recs: [], wild: [], guest: Guests.valid() ? S.guest.npc : null, wildRoll: {} };
   },
   addStop(rid) {
     return Tx.run('tripLeg', () => {
@@ -210,7 +208,7 @@ const Trips = {
     Tx.run('tripEnd', () => {
       let bait = 0; for (const b of PAID_BAITS) { const used = Math.max(0, (t.bait0[b] || 0) - (S.baitStock[b] || 0)); bait += used * BAIT[b].purchase_price; }
       rep = { id: t.id, day: t.day, boat: t.boat, boatName: BOAT[t.boat] ? BOAT[t.boat].name : t.boat, stops: t.stops.slice(), spots: t.spots.slice(), daypart: t.daypart, manual: t.manual, auto: t.auto, fish: Object.assign({}, t.fish),
-        energy: Math.max(0, t.energy0 - S.energy), baitCost: bait, fuel: t.fuel, value: t.value, newSp: t.newSp.slice(), recs: t.recs.slice(), wild: t.wild.slice(), guest: t.guest };
+        energy: t.eUsed || 0, baitCost: bait, fuel: t.fuel, value: t.value, newSp: t.newSp.slice(), recs: t.recs.slice(), wild: t.wild.slice(), guest: t.guest };
       S.tripLog.push(rep); while (S.tripLog.length > 10) S.tripLog.shift();
       if (t.guest) S.guestLog[t.guest] = (S.guestLog[t.guest] || 0) + 1;
       S.trip = null; if (S.guest && t.guest === S.guest.npc) S.guest = null; return { ok: true };
@@ -221,7 +219,7 @@ const Trips = {
 
 /* ---------------- Deniz canlıları gözlemi ---------------- */
 const Wildlife = {
-  DAILY_MAX: 4, active: null,
+  DAILY_MAX: 8, active: null,
   pool(rid) { return V3.wildlife.filter(w => w.rid === rid); },
   count() { return Object.keys(S.wild.seen).length; },
   /* oyun günü + av bağlamıyla deterministik karşılaşma; aynı sahneye girip çıkmak yeni gözlem üretmez */
@@ -344,7 +342,7 @@ const Fleet = {
     if (!FLEETNPC[npc]) return _t('sys3.balikci_bulunamadi');
     if (this.busyNpc(npc)) return _t('sys3.n_baska_bir_gorevde', [FLEETNPC[npc].name]);
     if (!this.candidates().includes(npc)) return _t('sys3.n_bugun_is_ilanlarinda_degil', [FLEETNPC[npc].name]);
-    if (!REGION[rid] || !V3.fleetDays[rid]) return _t('sys3.gecersiz_bolge');
+    if (!REGION[rid] || !V3.fleetHours[rid]) return _t('sys3.gecersiz_bolge');
     const re = Boats.reach(rid, bid); if (!re.ok) return _t('sys3.n_bu_bolgeye_ulasamaz_n', [BOAT[bid].name, re.miss.join(', ')]);
     if (!this.pool(npc, rid, bid).length) return _t('sys3.bu_bolgede_henuz_kendin_kesfettigin');
     if (S.cash < this.cost(npc, rid).total) return _t('sys3.paran_yetmiyor_n', [this.cost(npc, rid).total]);
@@ -354,8 +352,8 @@ const Fleet = {
     return Tx.run('fleetStart', () => {
       const err = this.check(bid, npc, rid); if (err) return { ok: false, msg: err };
       const c = this.cost(npc, rid); spend(c.wage, 'fleet_wage'); spend(c.fuel, 'fleet_fuel');
-      S.fleet.seq = (S.fleet.seq || 0) + 1; const days = V3.fleetDays[rid];
-      S.fleet.missions.push({ id: 'm' + S.fleet.seq, boat: bid, npc, rid, start: S.day, ret: S.day + days, days, wage: c.wage, fuel: c.fuel, status: 'out', result: null, left: null, notified: false });
+      S.fleet.seq = (S.fleet.seq || 0) + 1; const hours = V3.fleetHours[rid], at = RT.now();
+      S.fleet.missions.push({ id: 'm' + S.fleet.seq, boat: bid, npc, rid, start: S.day, ret: S.day, startAt: at, retAt: at + hours * RT.HOUR, hours, wage: c.wage, fuel: c.fuel, status: 'out', result: null, left: null, notified: false });
       S.fleet.stats.wages += c.wage; S.fleet.stats.fuel += c.fuel; this.anim = { bid, kind: 'leave', t: Game.t };
       Sound.sfx('horn'); return { ok: true };
     });
@@ -368,10 +366,15 @@ const Fleet = {
     const total = sum(Object.values(fish)); const value = sum(Object.entries(fish).map(([f, q]) => FISH[f].base_price * q));
     return { fish, n: total, value };
   },
-  /* yalnızca oyun günü ilerlediğinde (World.startDay) çağrılır; aynı gün tekrar çağrı sonucu değiştirmez */
-  onNewDay() {
-    if (!S.fleet) return; const back = [];
-    for (const m of S.fleet.missions) if (m.status === 'out' && S.day >= m.ret) { m.result = this.resolve(m); m.left = Object.entries(m.result.fish).map(([f, q]) => ({ f, q })); m.status = 'back'; m.backDay = S.day; back.push(m); }
+  leftMs(m) { return m.status === 'out' ? Math.max(0, m.retAt - RT.now()) : 0; },
+  /* eski kayıt: oyun günüyle süren görevler kalan gün başına 2 saate (en çok 8) çevrilir */
+  toClock() { const at = RT.now(); for (const m of S.fleet.missions) if (!m.retAt) { m.hours = V3.fleetHours[m.rid] || 4; m.startAt = at; m.retAt = m.status === 'out' ? at + clamp((m.ret - S.day) * 2, 0, 8) * RT.HOUR : at; } },
+  /* gerçek saat dolunca tekne döner; oyun kapalıyken geçen süre de sayılır, tekrar çağrı sonucu değiştirmez */
+  onTime() {
+    if (!S.fleet) return; const back = [], at = RT.now();
+    for (const m of S.fleet.missions) if (m.status === 'out') m.retAt = Math.min(m.retAt, at + m.hours * RT.HOUR);
+    for (const m of S.fleet.missions) if (m.status === 'out' && at >= m.retAt) { m.ret = S.day; m.result = this.resolve(m); m.left = Object.entries(m.result.fish).map(([f, q]) => ({ f, q })); m.status = 'back'; m.backDay = S.day; back.push(m); }
+    if (back.length) Save.soon();
     if (back.length) Bus.toast(_t('sys3.balikci_limana_dondu_n', [back.map(m => _t('sys3.n_n_balik', [FLEETNPC[m.npc].name, m.result.n])).join(', ')]), 'good', 'fleet_back');
   },
   leftN(m) { return m.left ? sum(m.left.map(x => x.q)) : 0; },
@@ -395,7 +398,7 @@ const Fleet = {
 };
 {
   const _sd = World.startDay.bind(World);
-  World.startDay = function () { _sd(); if (S.fleet) Fleet.onNewDay(); if (S.guest && S.guest.day !== S.day) S.guest = null; };
+  World.startDay = function () { _sd(); if (S.guest && S.guest.day !== S.day) S.guest = null; };
   /* aktif tekne: görevdeki tekne seçilemez; seferde tekne değişmez */
   const _sa = Boats.setActive.bind(Boats);
   Boats.setActive = function (id) { if (Fleet.onMission(id)) { Bus.toast(_t('sys3.n_su_an_filo_gorevinde', [BOAT[id].name]), 'warn', 'fleet_out'); return { ok: false, msg: _t('sys3.tekne_gorevde') }; } if (S.trip) return { ok: false, msg: _t('sys3.tekne_degistirme_yalnizca_limanda_yapilabilir') }; return _sa(id); };
@@ -432,7 +435,7 @@ Finance.close = function (rep) {
 /* ---------------- kayıt doğrulama (şema 4 alanları) ---------------- */
 V3.validate = function (st) {
   const e = [];
-  if (!METHOD_IDS.includes(st.method)) e.push(_t('sys3.av_yontemi')); if (!DAYPART_IDS.includes(st.daypart)) e.push(_t('sys3.gun_isigi'));
+  if (!METHOD_IDS.includes(st.method)) e.push(_t('sys3.av_yontemi')); 
   if (!st.projects || typeof st.projects !== 'object') e.push(_t('sys3.projeler'));
   else for (const p of V3.projects) { const x = st.projects[p.id]; if (!x || !(x.paid >= 0) || x.paid > p.cost || (x.done && x.paid !== p.cost)) e.push('proje ' + p.id); }
   if (!st.fleet || !Array.isArray(st.fleet.missions) || !Array.isArray(st.fleet.log)) e.push(_t('sys3.filo'));

@@ -4,22 +4,30 @@
    07_town_festivals.js : mevsim şenlikleri, balık tutma yarışması ve rakipler,
    fırın atıştırmalıkları, çay bahçesinin "günün balığı" alımı, yeni başarımlar/tetikleyiciler
    ===================================================================== */
-World.festival = function (d) { d = d || S.day; const se = this.season(d), sd = this.seasonDay(d); return FESTIVALS.find(f => f.season === se && f.days.includes(sd)) || null; };
-World.nextFestival = function () { for (let k = 0; k < 120; k++) { const f = this.festival(S.day + k); if (f) return { f, inDays: k }; } return null; };
-const festKey = (f, d) => f.id + ':' + World.year(d || S.day);
+/* haftalık şenlik: gerçek takvimde cuma–pazar; 4 yarışma türü hafta hafta döner */
+const FEST_DAYS = [5, 6, 0];
+World.festOfWeek = w => FESTIVALS[((w % FESTIVALS.length) + FESTIVALS.length) % FESTIVALS.length];
+World.festival = function (off) { return FEST_DAYS.includes(RT.weekday(off)) ? this.festOfWeek(RT.week(off)) : null; };
+World.nextFestival = function () { for (let k = 0; k < 8; k++) { const f = this.festival(k); if (f) return { f, inDays: k }; } return null; };
+/* kayıt anahtarı "şenlik:kaçıncı katılım": eski "şenlik:yıl" kayıtlarının üzerine yazmaz */
+const festRuns = f => Object.keys(S.fest).reduce((m, k) => { const [id, n] = k.split(':'); return id === f.id ? Math.max(m, +n || 0) : m; }, 0);
+const festKey = f => f.id + ':' + Comp.edition(f);
 const RIVAL = Object.fromEntries(RIVALS.map(r => [r.id, r]));
 
 const Comp = {
   active() { return S.comp && !S.comp.done ? S.comp : null; },
-  entered(f) { return !!(f && S.fest[festKey(f)]); },
+  entered(f) { return !!(f && RT.st().compWeek === RT.week()); },
+  /* bu şenliğe kaçıncı katılım (bu hafta katıldıysa o, değilse sıradaki) */
+  edition(f) { return Math.max(1, festRuns(f) + (this.entered(f) ? 0 : 1)); },
   prizes(year) { return COMP.prizes.map(p => roundHalfUp(p * (1 + COMP.prize_growth_per_year * (year - 1)))); },
   start() {
     return Tx.run('compStart', () => {
       const f = World.festival(); if (!f) return { ok: false, msg: _t('fest.bugun_senlik_yok') };
       if (this.entered(f)) return { ok: false, msg: _t('fest.bu_senligin_yarismasina_zaten_katildin') };
       if (this.active()) return { ok: false, msg: _t('fest.zaten_bir_yarismadasin') };
-      S.comp = { fest: f.id, year: World.year(), day: S.day, castsLeft: COMP.casts, n: 0, catches: [], rivals: RIVALS.map(r => ({ id: r.id, catches: [] })), done: false, result: null };
-      S.fest[festKey(f)] = { entered: true }; S.stats.comps++; S.stats.festSeasons[f.season] = true;
+      const key = festKey(f), year = this.edition(f); RT.st().compWeek = RT.week();
+      S.comp = { fest: f.id, year, day: S.day, castsLeft: COMP.casts, n: 0, catches: [], rivals: RIVALS.map(r => ({ id: r.id, catches: [] })), done: false, result: null };
+      S.fest[key] = { entered: true }; S.stats.comps++; S.stats.festSeasons[f.season] = true;
       return { ok: true };
     });
   },
@@ -64,7 +72,7 @@ const Comp = {
     const prize = place <= 3 ? this.prizes(c.year)[place - 1] : 0;
     if (prize) { S.cash += prize; S.stats.prizes += prize; S.today.prizeIncome = (S.today.prizeIncome || 0) + prize; }
     if (place <= 3) S.trophies.push({ fest: f.id, year: c.year, place, score: st[place - 1].score, day: S.day });
-    S.fest[festKey(f, c.day)] = { entered: true, place, score: st.find(r => r.player).score };
+    S.fest[f.id + ':' + c.year] = { entered: true, place, score: st.find(r => r.player).score };
     c.done = true; c.result = { fest: f.id, place, prize, standings: st };
     Sound.sfx(place === 1 ? 'fanfare' : place <= 3 ? 'ach' : 'sleep');
   },

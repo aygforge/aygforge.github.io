@@ -25,7 +25,7 @@ Object.assign(UI.P, {
   /* ---------------- Sefer raporları ---------------- */
   TripLog() {
     const L = S.tripLog.slice().reverse();
-    const html = L.length ? L.map((r, i) => _t('ui3.n_gun_n_n_n', [S.tripLog.length - 1 - i, img('report', 2), r.day, esc(r.stops.map(x => REGION[x].name).join(' → ')), esc(r.boatName), V3.dayparts[r.daypart].name, r.manual, r.auto, fmt(r.fuel), fmt(r.value)])).join('') : _t('ui3.henuz_sefer_raporu_yok_tekneyle');
+    const html = L.length ? L.map((r, i) => _t('ui3.n_gun_n_n_n', [S.tripLog.length - 1 - i, img('report', 2), r.day, esc(r.stops.map(x => REGION[x].name).join(' → ')), esc(r.boatName), (V3.dayparts[r.daypart] || V3.dayparts.day).name, r.manual, r.auto, fmt(r.fuel), fmt(r.value)])).join('') : _t('ui3.henuz_sefer_raporu_yok_tekneyle');
     return { title: _t('ui3.sefer_raporlari_son_10'), icon: 'report', html: _t('ui3.n_raporlardaki_satis_degeri_yalnizca', [html]), cls: 'wide' };
   },
   /* ---------------- Filo: iş ilanları ---------------- */
@@ -37,18 +37,18 @@ Object.assign(UI.P, {
     html += _t('ui3.1_tekne_n', [idle.length ? `<div class="optgrid">${idle.map(b => { const n = Inv.total('boat:' + b); return `<button class="opt ${fs.boat === b ? 'on' : ''}" data-a="flSel" data-k="boat" data-v="${b}"><img class="pix" style="width:64px" src="${boatThumb(b)}" alt=""><b>${esc(BOAT[b].name)}</b><small>${n ? _t('ui3.depoda_n_balik', [n]) : _t('ui3.depo_bos')}</small></button>`; }).join('')}</div>` : `<p class="dim">${S.boats.owned.length < 2 ? _t('ui3.filo_icin_ikinci_bir_tekne') : _t('ui3.bosta_tekne_yok_aktif_tekne')}</p>`]);
     html += _t('ui3.2_balikci_n', [cand.map(id => { const n = FLEETNPC[id]; const busy = Fleet.busyNpc(id); return _t('ui3.n_n_ucret_n_n', [fs.npc === id ? 'on' : '', busy ? 'lock' : '', busy ? 'noop' : 'flSel', id, portraitUrl(n.look, 2), esc(n.name), esc(n.title), String(n.mult.toFixed(2)).replace('.', I18N.num.dec), busy ? _t('ui3.gorevde') : esc(n.desc)]); }).join('')]);
     if (fs.boat && fs.npc) {
-      html += _t('ui3.3_bolge_n', [Object.keys(V3.fleetDays).map(rid => { const re = Boats.reach(rid, fs.boat); const pool = re.ok ? Fleet.pool(fs.npc, rid, fs.boat) : []; const c = Fleet.cost(fs.npc, rid); const ok = re.ok && pool.length; return _t('ui3.n_n_gun_n_para', [fs.rid === rid ? 'on' : '', ok ? '' : 'lock', ok ? 'flSel' : 'noop', rid, esc(REGION[rid].name), V3.fleetDays[rid], fmt(c.total), !re.ok ? _t('ui3.tekne_ulasamaz') : !pool.length ? _t('ui3.once_kendin_kesfet') : _t('ui3.n_bilinen_tur', [pool.length])]); }).join('')]);
+      html += _t('ui3.3_bolge_n', [Object.keys(V3.fleetHours).map(rid => { const re = Boats.reach(rid, fs.boat); const pool = re.ok ? Fleet.pool(fs.npc, rid, fs.boat) : []; const c = Fleet.cost(fs.npc, rid); const ok = re.ok && pool.length; return _t('ui3.n_n_gun_n_para', [fs.rid === rid ? 'on' : '', ok ? '' : 'lock', ok ? 'flSel' : 'noop', rid, esc(REGION[rid].name), V3.fleetHours[rid], fmt(c.total), !re.ok ? _t('ui3.tekne_ulasamaz') : !pool.length ? _t('ui3.once_kendin_kesfet') : _t('ui3.n_bilinen_tur', [pool.length])]); }).join('')]);
     }
     if (fs.boat && fs.npc && fs.rid) {
       const c = Fleet.cost(fs.npc, fs.rid); const err = Fleet.check(fs.boat, fs.npc, fs.rid); const pool = Fleet.pool(fs.npc, fs.rid, fs.boat).sort((a, b) => b.w - a.w);
-      html += _t('ui3.4_onay_yevmiye_n_yakit', [coin(c.wage), coin(c.fuel), coin(c.total), S.day + V3.fleetDays[fs.rid], Fleet.maxPower(fs.npc, fs.boat), pool.slice(0, 10).map(p => fishImgAlways(p.fid, 1, 'mini')).join(''), err ? `<div class="warnbox">${esc(err)}</div>` : '', err ? 'disabled' : '', img('fleet_out', 1, 'ic'), fmt(c.total)]);
+      html += _t('ui3.4_onay_yevmiye_n_yakit', [coin(c.wage), coin(c.fuel), coin(c.total), V3.fleetHours[fs.rid], Fleet.maxPower(fs.npc, fs.boat), pool.slice(0, 10).map(p => fishImgAlways(p.fid, 1, 'mini')).join(''), err ? `<div class="warnbox">${esc(err)}</div>` : '', err ? 'disabled' : '', img('fleet_out', 1, 'ic'), fmt(c.total)]);
     }
     return { title: _t('ui3.balikci_is_ilanlari'), icon: 'jobs', html, cls: 'wide' };
   },
   FleetDeliver(a) {
     const m = S.fleet.missions.find(x => x.id === a.id); if (!m || m.status !== 'back') return { title: _t('ui3.teslimat'), icon: 'crate', html: _t('ui3.bu_teslimat_tamamlandi_filo') };
     const N = FLEETNPC[m.npc]; const dest = this.sel.flDest || '';
-    let html = _t('ui3.n_n_tekne_n_bolge', [portraitUrl(N.look, 2), esc(N.name), esc(N.title), esc(BOAT[m.boat].name), esc(REGION[m.rid].name), m.days, m.start, m.ret]);
+    let html = _t('ui3.n_n_tekne_n_bolge', [portraitUrl(N.look, 2), esc(N.name), esc(N.title), esc(BOAT[m.boat].name), esc(REGION[m.rid].name), m.hours]);
     html += _t('ui3.yakalanan_n_balik_tahmini_taban', [m.result.n, coin(m.result.value), Object.entries(m.result.fish).map(([f, q]) => _t('ui3.n_n_n_taban_n', [fishImgAlways(f, 1, 'mini'), q, esc(FISH[f].name_tr), fmt(FISH[f].base_price), fmt(FISH[f].base_price * q)])).join('')]);
     html += _t('ui3.liman_teslim_kasasi_n_balik', [Fleet.leftN(m), !dest ? 'on' : '', Fleet.destinations().map(k => `<button class="btn sm ${dest === k ? 'on' : ''}" data-a="flDest" data-k="${k}">${esc(keyName2(k))} (${Inv.used(k)}/${Inv.cap(k)})</button>`).join('')]);
     html += _t('ui3.filo_n_baliklari_teslim_al', [m.id, Game.sceneName === 'Town' ? '' : 'disabled', img('crate', 1, 'ic')]);
@@ -67,11 +67,11 @@ Object.assign(UI.P, {
     html += S.boats.owned.length ? S.boats.owned.map(b => {
       const s = Fleet.status(b), m = Fleet.missionOf(b); const N = m && FLEETNPC[m.npc];
       return `<div class="order"><div class="oh"><img class="pix" style="width:72px" src="${boatThumb(b)}" alt=""><b>${esc(BOAT[b].name)}</b>${S.boats.byId[b].name ? ' «' + esc(S.boats.byId[b].name) + '»' : ''}<span class="sp"></span><span class="badge ${s === 'back' ? 'new' : s === 'out' ? 'big' : 'rec'}">${img(stIcon[s], 1, 'ic')} ${stLabel[s]}</span></div>
-        ${m ? _t('ui3.n_hedef_n_n_beklenen', [N ? `<img class="pix" style="width:20px;vertical-align:middle" src="${portraitUrl(N.look, 1)}" alt=""> <b>${esc(N.name)}</b> · ` : '', esc(REGION[m.rid].name), m.status === 'out' ? _t('ui3.kalan_n_oyun_gunu_gun', [Math.max(0, m.ret - S.day), m.ret]) : _t('ui3.dondu_gun_n', [m.backDay]), fmt(m.wage + m.fuel), m.status === 'back' ? _t('ui3.teslim_kasasinda_n_balik', [Fleet.leftN(m)]) : '']) : ''}
+        ${m ? _t('ui3.n_hedef_n_n_beklenen', [N ? `<img class="pix" style="width:20px;vertical-align:middle" src="${portraitUrl(N.look, 1)}" alt=""> <b>${esc(N.name)}</b> · ` : '', esc(REGION[m.rid].name), m.status === 'out' ? _t('ui3.kalan_n_oyun_gunu_gun', [RT.left(Fleet.leftMs(m))]) : _t('ui3.dondu_gun_n'), fmt(m.wage + m.fuel), m.status === 'back' ? _t('ui3.teslim_kasasinda_n_balik', [Fleet.leftN(m)]) : '']) : ''}
         <div class="of"><span class="sp"></span>${s === 'idle' ? _t('ui3.n_balikci_gorevlendir', [b, cap > used ? '' : 'disabled', img('jobs', 1, 'ic')]) : s === 'out' ? _t('ui3.sefer_bilgilerini_gor', [m.id]) : s === 'back' ? _t('ui3.n_baliklari_teslim_al', [m.id, img('crate', 1, 'ic')]) : _t('ui3.aktif_tekne_goreve_gonderilemez')}</div></div>`;
     }).join('') : _t('ui3.henuz_teknen_yok');
     html += _t('ui3.filo_istatistikleri_tamamlanan_gorev_n', [st.missions, st.fish, fmt(st.value), fmt(st.wages), fmt(st.fuel)]);
-    if (S.fleet.log.length) html += _t('ui3.son_gorevler_n', [S.fleet.log.slice().reverse().map(l => _t('ui3.n_gun_n_n_n_2', [img('fleet_back', 1, 'ic'), l.start, l.ret, esc(FLEETNPC[l.npc].name), esc(BOAT[l.boat].name), esc(REGION[l.rid].name), l.n, Object.entries(l.fish).map(([f, q]) => q + ' ' + esc(FISH[f].name_tr)).join(', '), fmt(l.value), fmt(l.wage + l.fuel)])).join('')]);
+    if (S.fleet.log.length) html += _t('ui3.son_gorevler_n', [S.fleet.log.slice().reverse().map(l => _t('ui3.n_gun_n_n_n_2', [img('fleet_back', 1, 'ic'), l.ret, esc(FLEETNPC[l.npc].name), esc(BOAT[l.boat].name), esc(REGION[l.rid].name), l.n, Object.entries(l.fish).map(([f, q]) => q + ' ' + esc(FISH[f].name_tr)).join(', '), fmt(l.value), fmt(l.wage + l.fuel)])).join('')]);
     if (!inTownLike()) html = _t('ui3.gorev_baslatma_ve_teslimat_kasabadaki', [html]);
     return { title: _t('world.bora_nin_tekne_atolyesi'), icon: 'yard', npc: Game.sceneName === 'Town' ? 'bora' : null, tabs, html, cls: 'wide' };
   };
@@ -109,23 +109,23 @@ Object.assign(UI, {
   todayHtml() {
     const mode = this.sel.jrMode || 'chance'; const rows = Journal.today3(mode, 10); const dp = Dayparts.cur();
     let h = _t('ui3.yakalama_sansi_kazanc_potansiyeli', [mode === 'chance' ? 'on' : '', mode === 'profit' ? 'on' : '']);
-    h += _t('ui3.n_n_28_olta_gucu', [SEASON_TR[World.season()], World.seasonDay(), rodOf().power, V3.dayparts[dp].name, mode === 'profit' ? _t('ui3.atis_basina_tahmini_net_vurma') : _t('ui3.gorulme_agirliklarina_gore_en_yuksek')]);
+    h += _t('ui3.n_n_28_olta_gucu', [SEASON_TR[World.season()], rodOf().power, V3.dayparts[dp].name, mode === 'profit' ? _t('ui3.atis_basina_tahmini_net_vurma') : _t('ui3.gorulme_agirliklarina_gore_en_yuksek')]);
     h += rows.length ? rows.map(x => { const f = FISH[x.fid], sp = SPOTS[x.spot]; return _t('ui3.n_n_av_uygunlugu_n', [fishImgAlways(x.fid, 1, 'mini'), esc(upTR(f.name_tr)), x.p >= .2 ? 'new' : x.p >= .1 ? 'big' : 'rec', Journal.level(x.p), esc(REGION[x.rid].name), esc(sp.name), esc(BAIT[x.bait].name), BAND_TR[x.band], V3.methods[x.method].short, Math.round(x.p * 100), mode === 'profit' ? _t('ui3.teklif_n_n_yem_n', [fmt(x.unit), esc(x.via), fmt(x.baitC), fmt(Math.round(x.fuelC * 10) / 10), x.ev >= 0 ? '+' : '', (Math.round(x.ev * 10) / 10).toString().replace('.', I18N.num.dec)]) : '', x.fid, img('plan', 1, 'ic')]); }).join('') : _t('ui2.henuz_oneri_icin_yeterli_kesif');
     return _t('ui3.n_hesap_fishdb_agirliklari_yem', [h]);
   },
   showTripReport(rep) {
     const fishRows = Object.entries(rep.fish).sort((a, b) => b[1] - a[1]);
-    this.showModal(_t('ui3.n_sefer_raporu_gun_n', [img('report', 2), rep.day, esc(rep.boatName), img(V3.dayparts[rep.daypart].icon, 1, 'ic'), V3.dayparts[rep.daypart].name, esc(rep.stops.map(x => REGION[x].name).join(' → ')), rep.manual, rep.auto, rep.energy, fmt(rep.baitCost), fmt(rep.fuel), coin(rep.value), rep.spots.map(s => esc(SPOTS[s].name)).join(' · ') || '—', fishRows.length ? _t('ui3.yakalananlar_n', [fishRows.map(([f, q]) => `<span class="small">${fishImgAlways(f, 1, 'mini')} ${q}× ${esc(FISH[f].name_tr)}</span>`).join(' ')]) : _t('ui3.bu_seferde_balik_yakalanmadi'), rep.newSp.length ? _t('ui3.yeni_turler_n', [rep.newSp.map(f => esc(FISH[f].name_tr)).join(', ')]) : '', rep.recs.length ? _t('ui3.kirilan_rekorlar_n', [rep.recs.map(r => esc(FISH[r.fid].name_tr) + ' ' + r.cm + ' cm').join(', ')]) : '', rep.wild.length ? _t('ui3.n_gozlemler_n', [img('wild_book', 1, 'ic'), rep.wild.map(w => esc(WILD[w].name)).join(', ')]) : '', rep.guest ? _t('ui3.n_misafir_n', [img('guest', 1, 'ic'), esc(NPCS[rep.guest].name)]) : '']), 'wide');
+    this.showModal(_t('ui3.n_sefer_raporu_gun_n', [img('report', 2), rep.day, esc(rep.boatName), img((V3.dayparts[rep.daypart] || V3.dayparts.day).icon, 1, 'ic'), (V3.dayparts[rep.daypart] || V3.dayparts.day).name, esc(rep.stops.map(x => REGION[x].name).join(' → ')), rep.manual, rep.auto, rep.energy, fmt(rep.baitCost), fmt(rep.fuel), coin(rep.value), rep.spots.map(s => esc(SPOTS[s].name)).join(' · ') || '—', fishRows.length ? _t('ui3.yakalananlar_n', [fishRows.map(([f, q]) => `<span class="small">${fishImgAlways(f, 1, 'mini')} ${q}× ${esc(FISH[f].name_tr)}</span>`).join(' ')]) : _t('ui3.bu_seferde_balik_yakalanmadi'), rep.newSp.length ? _t('ui3.yeni_turler_n', [rep.newSp.map(f => esc(FISH[f].name_tr)).join(', ')]) : '', rep.recs.length ? _t('ui3.kirilan_rekorlar_n', [rep.recs.map(r => esc(FISH[r.fid].name_tr) + ' ' + r.cm + ' cm').join(', ')]) : '', rep.wild.length ? _t('ui3.n_gozlemler_n', [img('wild_book', 1, 'ic'), rep.wild.map(w => esc(WILD[w].name)).join(', ')]) : '', rep.guest ? _t('ui3.n_misafir_n', [img('guest', 1, 'ic'), esc(NPCS[rep.guest].name)]) : '']), 'wide');
   },
   showFleetReturns() {
     const L = S.fleet.missions.filter(m => m.status === 'back' && !m.notified); if (!L.length) return; L.forEach(m => m.notified = true); Save.soon();
-    this.showModal(_t('ui3.n_balikci_limana_dondu_n', [img('fleet_back', 2), L.map(m => { const N = FLEETNPC[m.npc]; return _t('ui3.n_n_n_n_gun', [portraitUrl(N.look, 2), esc(N.name), esc(BOAT[m.boat].name), esc(REGION[m.rid].name), m.days, m.result.n, Object.entries(m.result.fish).map(([f, q]) => q + ' ' + esc(FISH[f].name_tr) + ' (' + fmt(FISH[f].base_price) + ')').join(', '), coin(m.result.value), m.id, img('crate', 1, 'ic')]); }).join('')]), 'wide');
+    this.showModal(_t('ui3.n_balikci_limana_dondu_n', [img('fleet_back', 2), L.map(m => { const N = FLEETNPC[m.npc]; return _t('ui3.n_n_n_n_gun', [portraitUrl(N.look, 2), esc(N.name), esc(BOAT[m.boat].name), esc(REGION[m.rid].name), m.hours, m.result.n, Object.entries(m.result.fish).map(([f, q]) => q + ' ' + esc(FISH[f].name_tr) + ' (' + fmt(FISH[f].base_price) + ')').join(', '), coin(m.result.value), m.id, img('crate', 1, 'ic')]); }).join('')]), 'wide');
   }
 });
 /* Journal: tek geçişte (nokta × yem × mesafe × yöntem) hesap, her tür için en iyi plan */
 Journal.today3 = function (mode, limit) {
   const known = new Set(FISH_LIST.filter(f => S.ency[f.id] && S.ency[f.id].caught).map(f => f.id)); if (!known.size) return [];
-  const rp = rodOf().power; const dp = Dayparts.cur(); const casts = Math.max(1, Math.floor(CORE.daily_energy / rodOf().energy)); const best = {};
+  const rp = rodOf().power; const dp = Dayparts.cur(); const casts = Math.max(1, Math.floor(Energy.cap() / rodOf().energy)); const best = {};
   const baits = BAITS.filter(b => b.id === 'basic' || (mode === 'chance' ? true : S.baitStock[b.id] > 0));
   const offer = fid => { let u = FISH[fid].base_price, via = _t('core.balik_hali'); for (const o of Orders.active()) if (o.fishId === fid && Orders.remaining(o) > 0 && o.unitPrice > u) { u = o.unitPrice; via = _t('ui3.ilan_n', [CUST[o.customerId].name]); } if (Tea.special() === fid && Tea.left() > 0 && Tea.price(fid) > u) { u = Tea.price(fid); via = _t('core.cay_bahcesi'); } return { u, via }; };
   const offers = {}; for (const f of known) offers[f] = offer(f);
@@ -171,11 +171,11 @@ Journal.today3 = function (mode, limit) {
     if (sc.leg && S.trip) {
       const R = REGION[sc.sel]; const t = S.trip; const re = Boats.reach(R.id, t.boat); const c = Trips.legCost(R.id); const cur = Trips.cur();
       const bad = R.id === cur ? _t('sys3.zaten_bu_bolgedesin') : t.stops.includes(R.id) ? _t('ui3.bu_bolge_bu_seferde_ziyaret') : !re.ok ? _t('ui3.bu_tekne_ulasamaz_n', [re.miss.join(', ')]) : S.cash < c ? _t('ui3.yakit_icin_para_yetmiyor') : null;
-      this.sceneui.innerHTML = _t('ui3.n_ikinci_durak_sefer_n', [img('route', 2), esc(t.stops.map(x => REGION[x].name).join(' → ')), V3.dayparts[t.daypart].name, esc(R.name), img(S.world.weather[R.id], 1, 'ic'), coin(c), bad ? `<div class="bad">✗ ${esc(bad)}</div>` : _t('ui3.gidilebilir'), img('boat', 1, 'ic'), img('home', 1, 'ic'), bad ? 'disabled' : '', fmt(c)]);
+      this.sceneui.innerHTML = _t('ui3.n_ikinci_durak_sefer_n', [img('route', 2), esc(t.stops.map(x => REGION[x].name).join(' → ')), V3.dayparts[RT.light()].name, esc(R.name), img(S.world.weather[R.id], 1, 'ic'), coin(c), bad ? `<div class="bad">✗ ${esc(bad)}</div>` : _t('ui3.gidilebilir'), img('boat', 1, 'ic'), img('home', 1, 'ic'), bad ? 'disabled' : '', fmt(c)]);
       return;
     }
     mp0(sc); const box = this.sceneui.querySelector('.mapinfo'); if (!box) return; const bid = S.boats.active;
-    const dpHtml = _t('ui3.gun_isigi_n_2', [DAYPART_IDS.map(d => `<button class="btn sm ${S.daypart === d ? 'on' : ''}" data-a="dpSel" data-v="${d}">${img(V3.dayparts[d].icon, 1, 'ic')} ${V3.dayparts[d].name}</button>`).join('')]);
+    const dpHtml = _t('ui3.gun_isigi_n_2', [img(V3.dayparts[RT.light()].icon, 1, 'ic') + ' ' + V3.dayparts[RT.light()].name]);
     const ms = bid ? Trips.maxStops(bid) : 1; const info = `<div class="dim small">${img('route', 1, 'ic')} ${bid ? esc(BOAT[bid].name) + ': ' + (ms > 1 ? _t('ui3.bir_seferde_en_fazla_2') : _t('ui3.tek_bolgelik_sefer')) : ''}${Guests.valid() ? _t('ui3.misafir_n', [esc(NPCS[S.guest.npc].name)]) : ''}</div>`;
     const fc = Projects.forecast(); const fcHtml = fc.length ? _t('ui3.n_yarin_n', [img('proj_lighthouse', 1, 'ic'), fc.map(f => esc(REGION[f.rid].name) + ' ' + WEATHER_TR[f.wx]).join(' · ')]) : '';
     const btns = box.querySelector('.btns'); if (btns) btns.insertAdjacentHTML('beforebegin', dpHtml + info + fcHtml);
@@ -185,13 +185,11 @@ Journal.today3 = function (mode, limit) {
 /* ---- eylemler ---- */
 Object.assign(UI.A, {
   fishSet() {
-    if (Fishing.phase !== 'READY') return; const comp = Comp.active() && Game.sceneName === 'PierFishing'; const atSea = !!S.trip;
+    if (Fishing.phase !== 'READY') return; const comp = Comp.active() && Game.sceneName === 'PierFishing';
     const m = Methods.cur(), dp = Dayparts.cur();
-    this.showModal(_t('ui3.n_av_ayarlari_n_av', [img(V3.methods[m].icon, 2), comp ? _t('ui3.yarismada_standart_samandirali_av_ve') : '', METHOD_IDS.map(id => `<button class="opt ${m === id ? 'on' : ''} ${comp ? 'lock' : ''}" data-a="${comp ? 'noop' : 'setMethod'}" data-m="${id}">${img(V3.methods[id].icon, 2)}<b>${V3.methods[id].name}</b><small>${esc(V3.methods[id].desc)}</small></button>`).join(''), atSea ? _t('ui3.n_n_sefer_boyunca_sabit', [img(V3.dayparts[dp].icon, 1, 'ic'), V3.dayparts[dp].name]) : `<div class="optgrid">${DAYPART_IDS.map(id => `<button class="opt ${dp === id ? 'on' : ''} ${comp ? 'lock' : ''}" data-a="${comp ? 'noop' : 'setDaypart'}" data-v="${id}">${img(V3.dayparts[id].icon, 2)}<b>${V3.dayparts[id].name}</b><small>${esc(V3.dayparts[id].desc)}</small></button>`).join('')}</div>`, S.quickCast ? 'checked' : '']), 'wide');
+    this.showModal(_t('ui3.n_av_ayarlari_n_av', [img(V3.methods[m].icon, 2), comp ? _t('ui3.yarismada_standart_samandirali_av_ve') : '', METHOD_IDS.map(id => `<button class="opt ${m === id ? 'on' : ''} ${comp ? 'lock' : ''}" data-a="${comp ? 'noop' : 'setMethod'}" data-m="${id}">${img(V3.methods[id].icon, 2)}<b>${V3.methods[id].name}</b><small>${esc(V3.methods[id].desc)}</small></button>`).join(''), _t('ui3.n_n_sefer_boyunca_sabit', [img(V3.dayparts[dp].icon, 1, 'ic'), V3.dayparts[dp].name, esc(V3.dayparts[dp].desc)]), S.quickCast ? 'checked' : '']), 'wide');
   },
   setMethod(d) { const r = Methods.set(d.m); if (!r.ok && r.msg) this.toastNow(r.msg, 'warn'); this.closeModal(); this.fishBarUpdate(); if (r.ok) this.toastNow(_t('ui3.yontem_n', [V3.methods[d.m].name]), 'good', V3.methods[d.m].icon); },
-  setDaypart(d) { const r = Dayparts.set(d.v); if (!r.ok && r.msg) this.toastNow(r.msg, 'warn'); this.closeModal(); if (r.ok) this.toastNow(_t('ui3.gun_isigi_n', [V3.dayparts[d.v].name]), 'good', V3.dayparts[d.v].icon); },
-  dpSel(d) { const r = Dayparts.set(d.v); if (!r.ok && r.msg) this.toastNow(r.msg, 'warn'); if (Game.sceneName === 'SeaMap') this.mapPanel(Game.scene); },
   quickCast() { Fishing.quickCast(); this.fishBarUpdate(); },
   quickCastCard() { this.closeModal(); Fishing.resultClosed(); this.fishBarUpdate(); Fishing.quickCast(); this.fishBarUpdate(); },
   nextStop() { if (Fishing.locked() || !S.trip) return; if (!Trips.canAddStop()) { this.toastNow(_t('ui3.bu_seferde_baska_durak_eklenemez'), 'warn'); return; } go('SeaMap', {}); },
@@ -207,9 +205,9 @@ Object.assign(UI.A, {
   flSel(d) { const fs = this.sel.fl || (this.sel.fl = {}); fs[d.k] = d.v; this.renderPanel(true); },
   flStart() {
     const fs = this.sel.fl || {}; const c = Fleet.cost(fs.npc, fs.rid); const N = FLEETNPC[fs.npc];
-    this.confirm({ title: _t('ui3.gorevi_onayla'), icon: 'fleet_out', price: c.total, html: _t('ui3.n_n_n_n_oyun', [esc(N.name), esc(BOAT[fs.boat].name), esc(REGION[fs.rid].name), V3.fleetDays[fs.rid], S.day + V3.fleetDays[fs.rid]]), ok: _t('ui3.gorevlendir'), onOk: () => { const r = Fleet.start(fs.boat, fs.npc, fs.rid); if (!r.ok) this.toastNow(r.msg, 'warn'); else { this.toastNow(_t('ui3.n_n_yolunda', [N.name, REGION[fs.rid].name]), 'good', 'fleet_out'); this.sel.fl = {}; this.tab.yard = 'fleet'; this.openPanel('Boatyard'); } } });
+    this.confirm({ title: _t('ui3.gorevi_onayla'), icon: 'fleet_out', price: c.total, html: _t('ui3.n_n_n_n_oyun', [esc(N.name), esc(BOAT[fs.boat].name), esc(REGION[fs.rid].name), V3.fleetHours[fs.rid]]), ok: _t('ui3.gorevlendir'), onOk: () => { const r = Fleet.start(fs.boat, fs.npc, fs.rid); if (!r.ok) this.toastNow(r.msg, 'warn'); else { this.toastNow(_t('ui3.n_n_yolunda', [N.name, REGION[fs.rid].name]), 'good', 'fleet_out'); this.sel.fl = {}; this.tab.yard = 'fleet'; this.openPanel('Boatyard'); } } });
   },
-  flInfo(d) { const m = S.fleet.missions.find(x => x.id === d.id); if (!m) return; const N = FLEETNPC[m.npc]; this.confirm({ title: _t('ui3.sefer_bilgisi'), icon: 'fleet_out', html: _t('ui3.n_n_n_n_cikis', [portraitUrl(N.look, 2), esc(N.name), esc(N.title), esc(BOAT[m.boat].name), esc(REGION[m.rid].name), m.start, m.ret, Math.max(0, m.ret - S.day), fmt(m.wage), fmt(m.fuel)]), ok: _t('ui.tamam'), cancel: _t('ui.kapat') }); },
+  flInfo(d) { const m = S.fleet.missions.find(x => x.id === d.id); if (!m) return; const N = FLEETNPC[m.npc]; this.confirm({ title: _t('ui3.sefer_bilgisi'), icon: 'fleet_out', html: _t('ui3.n_n_n_n_cikis', [portraitUrl(N.look, 2), esc(N.name), esc(N.title), esc(BOAT[m.boat].name), esc(REGION[m.rid].name), RT.left(Fleet.leftMs(m)), fmt(m.wage), fmt(m.fuel)]), ok: _t('ui.tamam'), cancel: _t('ui.kapat') }); },
   flDeliver(d) { this.closeModal(); this.sel.flDest = ''; this.openPanel('FleetDeliver', { id: d.id }); },
   flDest(d) { this.sel.flDest = d.k; this.renderPanel(true); },
   flCollect(d) { const r = Fleet.collect(d.id, this.sel.flDest || null); if (!r.ok) this.toastNow(r.msg, 'warn'); else this.toastNow(_t('ui3.n_balik_teslim_alindi_n', [r.n, r.done ? _t('ui3.tekne_yeniden_kullanilabilir') : _t('ui3.kasada_n_balik_bekliyor', [r.left])]), r.done ? 'good' : 'warn', 'crate'); if (r.ok && r.done) { this.tab.yard = 'fleet'; this.openPanel('Boatyard'); } }

@@ -324,7 +324,7 @@ const PIER_STAND = [[262, PIER_SURF - 2], [182, PIER_SURF - 32], [200, PIER_SURF
 
 /* ---------- EV İÇİ ---------- */
 const HOME_SPOTS = {
-  bed: { x: 520, w: 110, get name() { return _t('world.yatak_uyu'); }, set name(v) { _sv(this, "name", v); }, icon: 'sleep' }, wardrobe: { x: 60, w: 60, get name() { return _t('world.gardirop'); }, set name(v) { _sv(this, "name", v); }, icon: 'wardrobe' }, chest: { x: 150, w: 50, get name() { return _t('world.balik_sandigi'); }, set name(v) { _sv(this, "name", v); }, icon: 'chest' },
+  wardrobe: { x: 60, w: 60, get name() { return _t('world.gardirop'); }, set name(v) { _sv(this, "name", v); }, icon: 'wardrobe' }, chest: { x: 150, w: 50, get name() { return _t('world.balik_sandigi'); }, set name(v) { _sv(this, "name", v); }, icon: 'chest' },
   door: { x: 240, w: 40, get name() { return _t('world.kasabaya_cik'); }, set name(v) { _sv(this, "name", v); }, icon: 'exit' }, trophy: { x: 330, w: 50, get name() { return _t('world.kupa_dolabi'); }, set name(v) { _sv(this, "name", v); }, icon: 'cup_1' }, desk: { x: 420, w: 60, get name() { return _t('world.istatistikler_ansiklopedi'); }, set name(v) { _sv(this, "name", v); }, icon: 'book' }
 };
 const DECOR_POS = { wall: [298, 97], shelf: [350, 125], table: [435, 190], window: [457, 130], board: [138, 113] };

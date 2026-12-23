@@ -224,6 +224,7 @@ function newState(look) {
   const s = {
     schemaVersion: SCHEMA, saveId: 'cf' + Date.now().toString(36) + (seed % 46656).toString(36), revision: 0, savedAt: 0,
     seed, rng: (seed ^ 0x5bd1e995) | 0, txSeq: 0, lastTx: '',
+    rt: { day: '', eAt: 0, lights: {}, intro: 0 },
     day: 1, energy: CORE.daily_energy, cash: CORE.start_cash,
     scene: 'Town', regionId: 'sakin_liman', spotId: 'liman_iskele', townX: 330,
     player: Object.assign({ name: _t('core.balikci'), body: 0, skin: 1, hair: 0, hairColor: 1, outfit: 'tisort', hat: 'klasik' }, look || {}),

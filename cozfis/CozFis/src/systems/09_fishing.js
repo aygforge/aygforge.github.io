@@ -35,10 +35,11 @@ const Fishing = {
     }
   },
   canCast(atRelease) {
+    Energy.sync();
     if (!atRelease && this.phase !== 'READY') return { ok: false };
     const rod = rodOf();
     const compOn = Comp.active() && this.ctx && this.ctx.mode === 'pier';
-    if (!compOn && S.energy < rod.energy) return { ok: false, code: 'energy', msg: _t('fish.enerjin_yetmiyor_n_n_eve', [S.energy, rod.energy]) };
+    if (!compOn && S.energy < rod.energy) return { ok: false, code: 'energy', msg: _t('fish.enerjin_yetmiyor_n_n_eve', [S.energy, rod.energy, RT.left(Energy.waitMs(rod.energy))]) };
     if (S.gear.bait !== 'basic' && !(S.baitStock[S.gear.bait] > 0)) return { ok: false, code: 'bait', msg: _t('fish.n_bitti_ucretsiz_temel_yeme', [BAIT[S.gear.bait].name]) };
     if (this.ctx && this.ctx.moving && this.ctx.moving()) return { ok: false, code: 'moving', msg: _t('fish.tekne_hareket_halindeyken_olta_atilamaz') };
     if (this.ctx && this.ctx.atSpot && !this.ctx.atSpot()) return { ok: false, code: 'spot', msg: _t('fish.bir_av_noktasinda_dur_samandirali') };
@@ -50,7 +51,7 @@ const Fishing = {
   press() {
     switch (this.phase) {
       case 'READY': {
-        const c = this.canCast(); if (!c.ok) { if (c.msg) { this.say(c.msg, 3); Sound.sfx('error'); if (c.code === 'bait') UI.offerBasicBait(); } return; }
+        const c = this.canCast(); if (!c.ok) { if (c.msg) { this.say(c.msg, 3); Sound.sfx('error'); if (c.code === 'bait') UI.offerBasicBait(); if (c.code === 'energy' && UI.offerEnergy) UI.offerEnergy(); } return; }
         this.phase = 'CHARGING'; this.t = 0; this.power = 0; Sound.sfx('click'); break;
       }
       case 'BITE_WINDOW': this.hook(); break;
@@ -74,7 +75,7 @@ const Fishing = {
     const spotId = this.ctx.spotId(), mode = this.ctx.mode;
     const r = Tx.run('cast', () => {
       const c = this.canCast(true); if (!c.ok) return { ok: false, msg: c.msg };
-      const rod = rodOf(); const comp = !!(Comp.active() && mode === 'pier'); if (!comp) S.energy -= rod.energy; const bait = S.gear.bait;
+      const rod = rodOf(); const comp = !!(Comp.active() && mode === 'pier'); if (!comp) Energy.spend(rod.energy); const bait = S.gear.bait;
       if (bait !== 'basic') { S.baitStock[bait]--; S.stats.baitUsed++; if (S.baitStock[bait] <= 0) { S.gear.bait = 'basic'; Bus.toast(_t('fish.n_bitti_sonraki_atislar_ucretsiz', [BAIT[bait].name]), 'warn', 'bait_basic'); } }
       S.stats.manualCasts++; S.today.casts++; S.stats.spotsVisited[spotId] = true; S.stats.regionsVisited[SPOTS[spotId].region_id] = true;
       S.pendingCast = { id: S.txSeq + 1, spotId, mode, band, bait, day: S.day, comp };

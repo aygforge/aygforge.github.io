@@ -65,7 +65,6 @@ const AndroidShell = (() => {
       else { state.lastBack = now; UI.toastNow(_t('android.back_again_exit')); r = 'hint'; }
     }
     else if (Game.sceneName === 'CharacterCreator') { UI.act('toMenu', {}); r = 'toMenu'; }
-    else if (Game.sceneName === 'EndDay') r = 'ignored';
     else { UI.openPanel('Menu'); r = 'menu'; }
     state.backLog.push(sc0 + ':' + r); if (state.backLog.length > 20) state.backLog.shift();
     return r;

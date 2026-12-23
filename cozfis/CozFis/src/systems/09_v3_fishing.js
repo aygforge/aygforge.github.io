@@ -49,7 +49,7 @@ Object.assign(Fishing, {
     if (this.phase !== 'READY' || !this.ctx) return { ok: false };
     if (!S.lastCast) { this.say(_t('fish.once_bir_kez_normal_atis'), 1.6); return { ok: false }; }
     const now = performance.now(); if (this._qcAt && now - this._qcAt < 500) return { ok: false }; this._qcAt = now;
-    const c = this.canCast(); if (!c.ok) { if (c.msg) { this.say(c.msg, 3); Sound.sfx('error'); if (c.code === 'bait') UI.offerBasicBait(); } return { ok: false, msg: c.msg }; }
+    const c = this.canCast(); if (!c.ok) { if (c.msg) { this.say(c.msg, 3); Sound.sfx('error'); if (c.code === 'bait') UI.offerBasicBait(); if (c.code === 'energy' && UI.offerEnergy) UI.offerEnergy(); } return { ok: false, msg: c.msg }; }
     const keys = Inv.manualOrder(); if (!keys.some(k => Inv.hasRoomAny(k) || (Inv.arr(k) || []).some(s => s.q < STACK))) { this.say(_t('fish.canta_ve_tekne_deposu_dolu'), 2.5); Sound.sfx('error'); return { ok: false, msg: 'depo' }; }
     this.phase = 'CHARGING'; this.t = 1; this.power = clamp(S.lastCast.power, 0, 100); this.releaseCast();
     return { ok: this.phase === 'CAST_FLYING' };

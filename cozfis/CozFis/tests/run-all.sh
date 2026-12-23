@@ -18,5 +18,7 @@ step "Devam et (kayıttan açılış)" node tests/continue-save.js
 step "VC13 event + monetization logic" node tests/production-vc13-unit.js
 step "Yılbaşı etkinliği günlük tempo" node tests/wf27-pace.js
 step "kasaba haritası"              node tests/town-map.js
+step "gerçek zaman (enerji, gün, ışık, şenlik, filo)" node tests/realtime.js
+step "reklam ve Premium akışı"     node tests/ads-flow.js
 step "performans"                node tests/perf.js --runs 3
 exit $rc
