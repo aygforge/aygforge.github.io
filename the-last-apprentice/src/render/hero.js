@@ -4,9 +4,9 @@ import { drawBlade, drawBow, drawStaff, drawShield, drawFocus, bladeTip, staffTi
 export const HERO_W = 112, HERO_H = 92, HX = 46, HY = 82;
 const SKIN = '#e8b48c', HAIR = '#7a4527', SCARF = '#c8453f', PANT = '#4c4a63';
 // body palettes per tier: main, trim, under
-const BODY = [null, ['#b08a5e', '#7a5636', '#e0cfa8'], ['#4d4650', '#d8632f', '#8c6d62'], ['#5f7a48', '#8f9c56', '#8a7350'], ['#6b7f9c', '#eef2f8', '#55647e'], ['#5b6a95', '#c98f3c', '#39435f'], ['#57497e', '#d3a951', '#cfc4a8'], ['#a9c3e2', '#e9b6da', '#7f8dbd'], ['#332b52', '#e0ad47', '#7a2435']];
-const LEGS = [null, ['#6f5a44', null], ['#3d3840', '#a34a2c'], ['#5b5f3a', '#7b8446'], ['#58708c', '#dfe8f2'], ['#485274', '#b9803a'], ['#40365f', '#a58d58'], ['#8fa3cf', '#e2f2fa'], ['#2a2444', '#c99a3e']];
-const BOOTS = [null, ['#6a4632', '#8d6446'], ['#2f2a2f', '#c9562d'], ['#4a5a4a', '#8aa07a'], ['#8d7a6a', '#f0f3f8'], ['#7a5530', '#9fd8ff'], ['#33294d', '#c8a75a'], ['#b7cfe8', '#f0c8e4'], ['#1f1a36', '#e0ad47']];
+export const BODY = [null, ['#b08a5e', '#7a5636', '#e0cfa8'], ['#4d4650', '#d8632f', '#8c6d62'], ['#5f7a48', '#8f9c56', '#8a7350'], ['#6b7f9c', '#eef2f8', '#55647e'], ['#5b6a95', '#c98f3c', '#39435f'], ['#57497e', '#d3a951', '#cfc4a8'], ['#a9c3e2', '#e9b6da', '#7f8dbd'], ['#332b52', '#e0ad47', '#7a2435']];
+export const LEGS = [null, ['#6f5a44', null], ['#3d3840', '#a34a2c'], ['#5b5f3a', '#7b8446'], ['#58708c', '#dfe8f2'], ['#485274', '#b9803a'], ['#40365f', '#a58d58'], ['#8fa3cf', '#e2f2fa'], ['#2a2444', '#c99a3e']];
+export const BOOTS = [null, ['#6a4632', '#8d6446'], ['#2f2a2f', '#c9562d'], ['#4a5a4a', '#8aa07a'], ['#8d7a6a', '#f0f3f8'], ['#7a5530', '#9fd8ff'], ['#33294d', '#c8a75a'], ['#b7cfe8', '#f0c8e4'], ['#1f1a36', '#e0ad47']];
 
 function pose(o) { return Object.assign({ hx: 0, hy: 16, lean: 0, tilt: 0, fN: [-4, 0], fF: [4, 0], hN: [6, 20], hF: [9, 21], wa: 0.9, eye: 'open', sw: 0, pull: 0, arrow: null, rot: 0, px: 0, py: 0, smear: null, glow: 0, off: 0, mouth: 0 }, o); }
 const W2 = Math.PI * 2;
@@ -86,7 +86,7 @@ export function drawHero(look, anim, t) {
   if (P.cast > 0.05 && st !== 'staff') { const h = an.handF; g.lights.push([h[0], h[1] - 3, 6 + 8 * P.cast, look.fx || '#ffe2a0', P.cast]); }
   g.pop(); g.finish({ rim: look.rim || null }); g.anchor = an; return g;
 }
-const RING = [null, '#d08a50', '#ff9a45', '#8ddf59', '#bdeaff', '#8fdcff', '#d8d0f0', '#f4c7e4', '#ffd166'];
+export const RING = [null, '#d08a50', '#ff9a45', '#8ddf59', '#bdeaff', '#8fdcff', '#d8d0f0', '#f4c7e4', '#ffd166'];
 function charm(g, T) { const c = [null, '#c9b38a', '#ff9a45', '#8ddf59', '#eadfca', '#8fe4ff', '#ffd77a', '#d8e6ff', '#d23f50'][T]; g.px(2, -10, '#5b4630').px(3, -9, '#5b4630'); g.ell(3.6, -7, 1.6, 1.8, c); }
 
 function torso(g, T, B, sw) {
