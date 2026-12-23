@@ -1,7 +1,7 @@
 // Pixel rasteriser. Every sprite, icon and backdrop is built from these primitives at its native resolution.
 // Shapes are lit per pixel from the upper left and quantised to a short hue-shifted ramp, so forms read as soft pixel clusters.
 const LX = -0.46, LY = -0.68, LZ = 0.57;
-export const hex = (h) => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
+export const hex = (h) => { if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
 const rgb = (c) => [c & 255, c >> 8 & 255, c >> 16 & 255];
 const pack = (r, g, b) => (255 << 24 | (b & 255) << 16 | (g & 255) << 8 | (r & 255)) >>> 0;
 export function mix(a, b, t) { const A = rgb(a), B = rgb(b); return pack(Math.round(A[0] + (B[0] - A[0]) * t), Math.round(A[1] + (B[1] - A[1]) * t), Math.round(A[2] + (B[2] - A[2]) * t)); }

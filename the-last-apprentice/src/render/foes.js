@@ -1,8 +1,10 @@
 // Public entry for creature drawing: picks the drawing, applies pose, mirroring, mutation tint, death treatment and contour.
 import { animState, canvasFor, EN_ANIMS } from './rigs.js';
 import { FOES1, post1 } from './foes1.js';
-export const FOES = Object.assign({}, FOES1);
-const POST = Object.assign({}, post1);
+import { FOES2, post2 } from './foes2.js';
+import { FOES3, post3 } from './foes3.js';
+export const FOES = Object.assign({}, FOES1, FOES2, FOES3);
+const POST = Object.assign({}, post1, post2, post3);
 export { EN_ANIMS };
 export const MUT_TINT = { ash: '#ff7a2c', frozen: '#8fe0ff', charged: '#ffe04a', wardbound: '#9f8cff', hungry: '#d2304a', hollow: '#5a5378', gleaming: '#ffd45a', frenzied: '#ff4a6a' };
 export function drawFoe(id, anim, t, o) {
