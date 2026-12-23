@@ -1,0 +1,26 @@
+{
+ "map.title": {
+  "tr": "Kasaba Haritası",
+  "en": "Town Map",
+  "es": "Mapa del pueblo",
+  "de": "Dorfkarte",
+  "fr": "Carte du village",
+  "pt-BR": "Mapa da vila"
+ },
+ "map.hint": {
+  "tr": "Gitmek istediğin yere dokun, karakterin oraya kendisi yürüsün.",
+  "en": "Tap where you want to go and your character will walk there.",
+  "es": "Toca el lugar al que quieras ir y tu personaje caminará hasta allí.",
+  "de": "Tippe auf ein Ziel und deine Figur läuft von selbst dorthin.",
+  "fr": "Touche l'endroit où tu veux aller et ton personnage s'y rendra.",
+  "pt-BR": "Toque no lugar aonde quer ir e seu personagem caminhará até lá."
+ },
+ "map.you": {
+  "tr": "Sen",
+  "en": "You",
+  "es": "Tú",
+  "de": "Du",
+  "fr": "Toi",
+  "pt-BR": "Você"
+ }
+}

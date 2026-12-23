@@ -50,3 +50,19 @@ body.v5kb .v5kbfield { position: fixed !important; z-index: 1001 !important; top
   width: min(52vw, 420px) !important; height: 40px !important; margin: 0 !important; box-sizing: border-box; font-size: 18px !important; padding: 0 .6em !important;
   background: #fffaf0 !important; color: #2a1608 !important; border: 2px solid #e0a83a !important; border-radius: 6px; opacity: 1 !important; }
 body.v5kb textarea.v5kbfield { height: min(40vh, calc(var(--v5kbh, 300px) - 24px)) !important; top: calc(var(--v5kbtop, 0px) + 72px) !important; width: min(80vw, 640px) !important; font-size: 14px !important; }
+
+/* kasaba haritası (src/ui/town_map.js) */
+.win.tmap .tmhint{margin:0 0 .25em;text-align:center}
+#bottom .tmbtn img{filter:brightness(.72) saturate(2.2) drop-shadow(0 0 1px #3a2414)}
+.tmrow{width:80%;margin:0 auto calc(var(--u)*3px)}
+.tmart{position:relative;width:100%;background-size:100% 100%;border:calc(var(--u)*1px) solid #3a2414;border-radius:calc(var(--u)*3px);cursor:pointer;touch-action:manipulation}
+.tmpins{position:relative;height:calc(var(--u)*24px)}
+.tmpin{position:absolute;top:calc(var(--u)*-3px);transform:translateX(-50%);width:12%;height:100%;padding:0 2px;background:#fff6e0;border:calc(var(--u)*1px) solid #3a2414;border-radius:calc(var(--u)*4px);color:#2a1e14;font-size:calc(var(--u)*8px);line-height:1.1;display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden}
+.tmpin .ic{flex:none}
+.tmpin span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tmpin.on{background:#f2c94c}
+.tmwho{position:absolute;top:2%;transform:translateX(-50%);width:6%;padding:0;background:#fff6e0;border:calc(var(--u)*1px) solid #3a2414;border-radius:calc(var(--u)*4px);overflow:hidden}
+.tmwho img{width:100%;display:block}
+.tmme{position:absolute;bottom:2%;transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.tmme img{width:calc(var(--u)*20px);border:calc(var(--u)*2px) solid #e8483a;border-radius:50%;background:#fff6e0}
+.tmme b{background:#e8483a;color:#fff;font-size:calc(var(--u)*8px);line-height:1.2;padding:0 .4em;border-radius:3px}

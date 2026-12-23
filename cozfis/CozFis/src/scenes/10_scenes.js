@@ -145,7 +145,7 @@ Game.scenes.Town = {
   update(dt) {
     const p = this.p; let v = 0;
     if (this.move) v = this.move * 96;
-    else if (this.target != null) { const d = this.target - p.x; if (Math.abs(d) < 3) { this.target = null; const cb = this.onArrive; this.onArrive = null; p.x = Math.round(p.x); if (cb) cb(); } else v = Math.sign(d) * 110; }
+    else if (this.target != null) { const d = this.target - p.x, sp = this.run || 110; if (Math.abs(d) < Math.max(3, sp * dt)) { this.target = null; const cb = this.onArrive; this.onArrive = null; p.x = Math.round(p.x); if (cb) cb(); } else v = Math.sign(d) * sp; }
     if (UI.modalOpen()) v = 0;
     p.moving = v !== 0; if (v) { p.dir = Math.sign(v); p.x = clamp(p.x + v * dt, 20, TOWN_W - 40); p.walkT += dt; if (Math.floor(p.walkT * 8) !== Math.floor((p.walkT - dt) * 8) && Math.floor(p.walkT * 8) % 2 === 0) Sound.sfx('step'); }
     this.cam = clamp(Math.round(p.x - 300), 0, TOWN_W - LW);
