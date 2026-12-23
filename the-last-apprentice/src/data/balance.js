@@ -9,7 +9,7 @@ export const HERO_GROW = { hp: 7, mp: 3, st: 2, pow: 1, aim: 1, arc: 1, def: 0.7
 export const REGEN = { mp: 2.0, st: 5, hpPct: 0.003, oocHp: 0.03, oocMp: 0.05, oocSt: 0.10 };
 export const MAX_LEVEL = 80;
 // GDD formula round(60 + 18L + 5L^1.7) times a data-driven pacing factor (see BALANCE_REPORT.md).
-export const XP_PACE = { base: 1.0, perLevel: 0.075, from: 5 };
+export const XP_PACE = { base: 1.0, perLevel: 0.066, from: 5 };
 export function xpToNext(L) {
   const gdd = 60 + 18 * L + 5 * Math.pow(L, 1.7);
   return Math.round(gdd * (XP_PACE.base + XP_PACE.perLevel * Math.max(0, L - XP_PACE.from)));
@@ -54,6 +54,15 @@ export const TYPE_MUL = {
   int: [1.1, 1.35, 1.6, 1.8, 2.0], xp: [0.8, 0.9, 1.0, 1.15, 1.3],
 };
 export const BOSS_MUL = { mini: { hp: 4, atk: 1.4, xp: 6, int: 2.2 }, main: { hp: 8, atk: 1.65, xp: 12, int: 2.5 } };
+
+// Calibrated on top of the GDD table (tools/calibrate.mjs): index = region. n = normal, e = mini boss, f = chapter boss.
+export const TUNE = {
+  n: { hp: [0, 1, 1, 1.05, 1.05, 1.1, 1.1, 1.15, 1.15], atk: [0, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.25, 1.3] },
+  e: [0, 2.6, 1.85, 1.75, 2.4, 2.1, 2.3, 2.45, 2.4],
+  f: [0, 1.75, 1.3, 1.6, 1.55, 1.9, 2.1, 1.72, 2.15],
+  atkPow: 0.6,
+  edition: [0, 1, 0.8, 0.65, 0.5], // exponent on the tuning only; the GDD edition multipliers stay untouched
+};
 
 export const DROPS = {
   material: 0.35, potion: 0.12, gear: 0.06, target: 0.02, bossGear: 0.20, bossPity: 10,

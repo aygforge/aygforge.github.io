@@ -1,7 +1,7 @@
 // Deterministic 20 Hz combat state machine. Everything it needs lives in the save object S,
 // so a reload resumes the same fight and the offline runner uses exactly this code.
 // Quiet spans are skipped event-to-event; all regen is integer milli-units so a skip of n ticks equals n single ticks.
-import { TPS, MU, STYLES, MOVE, FLOW, STATUS, CAPS, REGION_BASE, TYPE_MUL, BOSS_MUL } from '../data/balance.js';
+import { TPS, MU, STYLES, MOVE, FLOW, STATUS, CAPS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE } from '../data/balance.js';
 import { ENEMY, MUTATIONS, MUTATION_IDS, ELITE, editionOf, CHALLENGES, CHAL_DIFF, enemyAt } from '../data/enemies.js';
 import { SKILL } from '../data/skills.js';
 import { NODE, BOON } from '../data/world.js';
@@ -20,8 +20,8 @@ export function enemyStats(S, id, o) { // o: {mut, elite, chal, diff, node}
   const B = REGION_BASE[chal ? 8 : e.r], tr = Object.assign({}, e.tr, chal ? chal.tr : null);
   let hp = B.hp * ed.hp, atk = B.atk * ed.atk, xp = B.xp, gold = B.gold, int;
   if (e.kind === 'normal') {
-    const k = e.i - 1; hp *= TYPE_MUL.hp[k]; atk *= TYPE_MUL.dmg[k]; int = TYPE_MUL.int[k]; xp *= TYPE_MUL.xp[k]; gold *= TYPE_MUL.xp[k];
-  } else { const m = BOSS_MUL[e.kind]; hp *= m.hp; atk *= m.atk; xp *= m.xp; gold *= m.xp; int = m.int; }
+    const k = e.i - 1; hp *= TUNE.n.hp[e.r]; atk *= TUNE.n.atk[e.r]; hp *= TYPE_MUL.hp[k]; atk *= TYPE_MUL.dmg[k]; int = TYPE_MUL.int[k]; xp *= TYPE_MUL.xp[k]; gold *= TYPE_MUL.xp[k];
+  } else { const m = BOSS_MUL[e.kind]; hp *= m.hp; atk *= m.atk; xp *= m.xp; gold *= m.xp; int = m.int; const u = Math.pow(TUNE[e.kind === 'mini' ? 'e' : 'f'][chal ? 8 : e.r], TUNE.edition[ed.n]); hp *= u; atk *= Math.pow(u, TUNE.atkPow); }
   if (chal) { const d = CHAL_DIFF[o.diff || 0]; hp *= chal.hp * d.hp; atk *= chal.atk * d.atk; }
   if (o.elite) { hp *= ELITE.hp; atk *= ELITE.atk; xp *= ELITE.xp; gold *= ELITE.gold; }
   const mu = o.mut ? MUTATIONS[o.mut] : {};
@@ -426,12 +426,12 @@ function enemyRelease(S, R, ev) {
 }
 
 // ---------- potions
-export function pickPotion(S, list) { const o = S.pol.big ? [...list].reverse() : list; for (const id of o) if (S.items[id] > 0) return id; return null; }
+export function pickPotion(S, list) { const o = S.pol.big || (S.run && S.run.f && S.run.f.boss) ? /* bosses: strongest first */ [...list].reverse() : list; for (const id of o) if (S.items[id] > 0) return id; return null; }
 function potionWant(S, R) {
   const D = R.D, v = S.vit, p = S.pol, thr = p.thr + (p.steady && D.P.thrOpt ? D.P.thrOpt : 0), H = R.f.h, t = S.tick;
   if (p.hp && v.hp < D.hp * MU * thr / 100) { const id = pickPotion(S, HP_POTS); if (id) return id; }
   if (p.cure && S.items.potion_antidote > 0 && H.sts.poison && H.sts.poison.n >= 2 && H.sts.poison.until > t) return 'potion_antidote';
-  if (p.ward && R.f.boss && S.items.potion_ward > 0 && !(H.ward > 0 && H.wardT > t)) return 'potion_ward';
+  if (p.ward && R.f.boss && S.items.potion_ward > 0 && v.hp > D.hp * MU * 0.75 && !(H.ward > 0 && H.wardT > t)) return 'potion_ward';
   if (p.mp && v.mp < D.mp * MU * 0.15 && (D.style === 'staff' || S.bar.some(id => id && SKILL[id].cost.mp))) { const id = pickPotion(S, MP_POTS); if (id) return id; }
   return null;
 }

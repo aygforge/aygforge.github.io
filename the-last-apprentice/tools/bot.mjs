@@ -23,7 +23,7 @@ export function manage(B, ev) { // spend points, wear upgrades, shop
   const { S, b } = B; St.syncMain(S);
   for (const q of SIDE_QUESTS) if (!S.quests[q.id]) St.acceptQuest(S, q.id);
   for (const q of QUESTS) P.claimQuest(S, q.id, ev);
-  for (const id of b.tree.split(' ')) if (!S.tree[id]) { const st = St.nodeState(S, id); if (st === 'open') St.allocNode(S, id, ev); else if (st === 'sp') break; }
+  for (const id of (b.tree + ' BOD1 BOD2 BOD3 BOD4 BOD5 BOD6 BOD7 BOD8 BOD9 BOD10 RST1 RST2 RST3 RST4 RST5 RST6 RST7 RST8 RST9 RST10 MOB1 MOB2 MOB3 MOB4 MOB5 MOB6 ELM1 ELM2 ELM4 OCC1 OCC2 OCC4 OCC3').split(' ')) if (!S.tree[id]) { const st = St.nodeState(S, id); if (st === 'open') St.allocNode(S, id, ev); else if (st === 'sp') break; }
   const style = b.style;
   while (S.inbox.length && ok(St.takeInbox(S, S.inbox[0].u)));
   const best = {}, base = powerScore(derive(S));
@@ -41,7 +41,7 @@ export function manage(B, ev) { // spend points, wear upgrades, shop
     if (!did) break;
   }
   const slots = S.ed >= 3 ? 3 : 2, bar = b.bar.filter(id => skillUsable(S, id, styleOf(S))).slice(0, slots);
-  if (skillUsable(S, 'A02', style) && !bar.includes('A02') && style !== 'bow') bar[slots - 1] = 'A02';
+  if (skillUsable(S, 'A02', style) && !bar.includes('A02') && style !== 'bow' && !b.noMend) bar[slots - 1] = 'A02';
   S.bar = [null, null, null]; bar.forEach((id, i) => { S.bar[i] = id; });
   St.autoRestock(S);
 }
