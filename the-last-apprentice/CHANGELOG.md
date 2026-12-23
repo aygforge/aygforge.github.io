@@ -52,3 +52,6 @@ GDD tabloları koda olduğu gibi yazıldı, üzerlerine ayar çarpanları kondu.
 - Küçük ekranda iksir sayaçları üst üste biniyordu; Edrin'in Notları'nda açık renkli yazı okunmuyordu.
 - Sefer raporu aynı eşyayı tek tek listeliyordu; artık gruplar.
 - Açılışa gerçek ilerleme çubuğu ve hata olursa "Tekrar dene" eklendi.
+- İkinci sekme ilkinden hemen sonra açılırsa iki sekme aynı kaydı açabiliyordu. Kilit artık IndexedDB'de tutulur ve her kayıt yazımı kilidi aynı işlemde denetler.
+- Ayar değiştirip ya da oynayıp hemen sayfayı yenileyen oyuncu son birkaç saniyeyi kaybedebiliyordu. Sayfa kapanırken son durum ve ayarlar IndexedDB'ye de yazılır.
+- Alt sekmeler, filtreler ve en küçük telefonlardaki savaş düğmeleri 40–42 pikseldi; artık her düğme en az 44 piksel.

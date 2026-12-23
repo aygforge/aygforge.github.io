@@ -69,7 +69,7 @@ Diğer ölçümler: `node tools/perf.mjs` (kare hızı, bellek, açılış süre
 
 ## Kayıt biçimi
 
-Üç kayıt yuvası vardır. Her yuva IndexedDB'de (`tla_v1`) ana ve yedek kopya, ayrıca localStorage'da (`tla_v1_…`) bir ayna tutar. Kayıt sürüm, işlem numarası, zaman ve sağlama toplamı taşır. Açılışta geçerli olan en yeni kopya kullanılır; ana kopya bozuksa yedeğe dönülür ve oyuncuya söylenir.
+Üç kayıt yuvası vardır. Her yuva IndexedDB'de (`tla_v1`) ana ve yedek kopya, ayrıca sayfa kapanırken yazılan bir ayna (IndexedDB ve localStorage, `tla_v1_…`) tutar. Sekme kilidi de IndexedDB'dedir; her yazım kilidi aynı işlemde denetler. Kayıt sürüm, işlem numarası, zaman ve sağlama toplamı taşır. Açılışta geçerli olan en yeni kopya kullanılır; ana kopya bozuksa yedeğe dönülür ve oyuncuya söylenir.
 
 Biçim değişirse `src/data/balance.js` içindeki `SCHEMA` artırılır ve `src/platform/save.js` içine eski kaydı çeviren adım eklenir. `tla_v1` dışındaki anahtarlara dokunulmaz.
 

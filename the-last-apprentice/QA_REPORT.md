@@ -7,7 +7,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 | Grup | Sonuç |
 |---|---|
 | Veri, kural, çevrimdışı ve kayıt testleri (Node) | 73 geçti, 0 kaldı |
-| Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 20 geçti, 0 kaldı |
+| Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 21 geçti, 0 kaldı |
 | Yerleşim: 9 ekran boyutu × 2 dil | 18 geçti, 0 kaldı |
 | Animasyon görüntüleyici | 5 geçti, 0 kaldı |
 | Kampanya: 4 yapı × 3 tohum × 4 Edition | 48/48 bitti |
@@ -44,16 +44,19 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 | Üç yuva ayrı kalır, silme iki onay ister | Geçti |
 | Bozuk kayıt yedekten kurtarılır | Geçti |
 | İkinci sekme devralır, ilk sekme yazmayı bırakır | Geçti |
+| Kilit zamanlaması: 8 hızlı yenileme uyarı vermez, 4 hızlı ikinci sekme hep uyarılır | Geçti |
 | Dil ve ayarlar kalıcıdır | Geçti |
 | Başarısız açılış yeniden denenir | Geçti |
 | Klavye: sekmeler, pencereler, odağın geri dönmesi | Geçti |
 | Ses yalnızca ilk dokunuştan sonra başlar | Geçti |
 
+Kayıt, sekme, yenileme, sefer, ekipman ve Edition akışları ayrıca birkaç kez, aynı anda çalışan başka testlerin yükü altında yinelendi. İlk yinelemelerde arada bir kalan testler iki gerçek zamanlama hatasını ortaya çıkardı (sekme kilidi ve hızlı yenileme); ikisi de düzeltildi, sonraki yinelemelerde hiçbir test kalmadı.
+
 Her senaryoda konsol hatası, dış ağ isteği ve CSP ihlali ayrıca izlendi: **hiçbiri görülmedi.**
 
 ## Yerleşim
 
-360×640, 390×844, 412×915, 430×932, 844×390, 768×1024, 1280×720, 1920×1080 ve 2560×1440; hepsi Türkçe ve İngilizce. Her boyutta bütün sekmeler ve pencereler gezildi. Aranan sorunlar: taşan metin, yatay kayma, 44 pikselden küçük düğme, üst üste binen öğe, düşük kontrast, ham metin anahtarı. Sorun bulunmadı.
+360×640, 390×844, 412×915, 430×932, 844×390, 768×1024, 1280×720, 1920×1080 ve 2560×1440; hepsi Türkçe ve İngilizce. Her boyutta bütün sekmeler ve başlıca pencereler gezildi. Aranan sorunlar: taşan metin, yatay kayma, 44 pikselden küçük düğme, üst üste binen savaş düğmeleri, düşük kontrast. Sorun bulunmadı.
 
 ## Kural testleri
 
@@ -80,7 +83,7 @@ Ekran kartı olmayan bir sunucuda, yazılımla çizilerek ölçüldü. Gerçek c
 
 | Önem | Sorun |
 |---|---|
-| P2 | Gizli pencerede `file://` ile açılan oyun, sayfa yenilenince kaydı kaybedebilir. Tarayıcının davranışıdır; normal pencerede kayıt korunur. |
+| P2 | Gizli pencerede `file://` ile açılan oyun kaydı kaybedebilir. Tarayıcının davranışıdır; normal pencerede kayıt korunur. |
 | P2 | Yay (11,3 sa) ve asa (14,2 sa) yapıları otomatik oyuncuyla 15–25 saatlik hedefin altında bitiyor. İnsan oyuncuda daha uzun sürmesi beklenir, ölçülmedi. |
 | P2 | Final bossu geç oyunda ortalama 6–21 deneme istiyor. Kilitlenme yok; oyuncu araya ekipman ve seviye çalışması koyuyor. |
 | P3 | Yeni bir durak ya da düşman ilk çizildiğinde tek bir kare 100–170 ms sürebiliyor. |
