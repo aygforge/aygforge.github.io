@@ -8,13 +8,14 @@ import { advance, idleRegen } from './sim/engine.js';
 import { newProfile, syncMain, retreat, startChallenge } from './sim/state.js';
 import { checkAch } from './sim/progress.js';
 import { offlineEligible, offlineSpan, offlineJob, offlineStep } from './sim/offline.js';
-import { toCanvas } from './render/cache.js';
+import { toCanvas, sceneOf, iconCanvas, heroFrame } from './render/cache.js';
+import { UI_ICONS } from './render/icons.js';
 import { drawEmblem } from './render/book.js';
 import { createStage, lookOf } from './render/stage.js';
 import { openStore, loadSettings, saveSettings, loadSlot, saveSlot, mirrorSlot, deleteSlot, flushSaves, lockFree, takeLock, dropLock, stillMine, onLockLost, SLOT_COUNT } from './platform/save.js';
 import { unlockAudio, setVolumes, audioVisible, sfx, playMusic, playAmbience } from './audio/audio.js';
-import { t, h, ic, n0, setLang, dur } from './ui/dom.js';
-import { app, buildShell, go, hud, refresh, tickLive, feed, log, toast, keys, act, togglePause, badges, live, modal } from './ui/shell.js';
+import { t, h, ic, n0, setLang, dur, btn } from './ui/dom.js';
+import { app, buildShell, go, hud, refresh, tickLive, feed, log, toast, keys, act, togglePause, badges, live, modal, setText } from './ui/shell.js';
 import { hub, resultPanel, reportPanel, tutCheck, letters } from './ui/home.js';
 import { map, openNode } from './ui/map.js';
 import { items, supply, shop, inbox, itemName } from './ui/gear.js';
@@ -112,9 +113,17 @@ function loop(now) {
 const paused = (R) => !!(R && R.paused);
 
 // ---------- start
+// Real work behind the bar: saves first, then the pictures the first screens need.
+async function load(root) {
+  const f = h('i'), l = h('p.sm'), box = h('div.front.boot', { role: 'status' }, h('div.ftc', h('div.studio', 'AygForge Studios'), h('h1', 'The Last Apprentice'), h('div.bar.gold.big', f), l)); root.append(box);
+  const look = { style: 'blade', main: 1, off: null, head: 0, body: 1, legs: 1, boots: 1, charm: 0, ring: 0 }, steps = [['boot.store', openStore], ['boot.store', readSlots], ['boot.art', () => sceneOf('hub')], ['boot.art', () => { for (const k of UI_ICONS) iconCanvas('u:' + k); }], ['boot.art', () => { for (let i = 0; i < 8; i++) heroFrame(look, 'idle', i / 8); }]];
+  try { for (let i = 0; i < steps.length; i++) { setText(l, t(steps[i][0])); f.style.setProperty('--v', i / steps.length); await new Promise(ok => setTimeout(ok, 0)); await steps[i][1](); } f.style.setProperty('--v', 1); box.remove(); return true; } catch (e) {
+    box.replaceChildren(h('div.ftc', h('h1', 'The Last Apprentice'), h('p', t('boot.fail')), h('p.sm', t('boot.failD')), btn(t('boot.retry'), () => { box.remove(); boot(); }, { cls: 'gold huge', 'data-k': 'retry' }))); return false;
+  }
+}
 async function boot() {
   app.set = loadSettings(); setLang(app.set.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en')); const root = document.getElementById('root'); app.el.layer = h('div.layer'); app.el.toasts = h('div.toasts', { role: 'status', 'aria-live': 'polite' }); root.replaceChildren(app.el.layer, app.el.toasts); setVolumes(app.set); app.applySet();
-  await openStore(); await readSlots(); title(); onLockLost(lostLock);
+  if (!(await load(root))) return; title(); onLockLost(lostLock);
   document.addEventListener('keydown', keys); const un = () => unlockAudio(); document.addEventListener('pointerdown', un, { capture: true }); document.addEventListener('keydown', un, { capture: true });
   document.addEventListener('pointerdown', () => { app.down = true; }, true); for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, () => { app.down = false; if (app.stale) setTimeout(() => { if (!app.down) refresh(); }, 60); }, true);
   let rt = 0; const rs = () => { clearTimeout(rt); rt = setTimeout(() => app.stage && app.stage.resize(), 60); }; window.addEventListener('resize', rs); window.addEventListener('orientationchange', rs); 

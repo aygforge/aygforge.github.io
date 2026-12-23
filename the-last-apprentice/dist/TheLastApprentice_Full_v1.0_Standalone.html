@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CsbSiFeJHQd+uh4RJoOjShWIXOsCjkrz7/DFaxVamTA='; style-src 'sha256-C0zE8QrUkZCPknmI3is8tKjeMjlZF+lxUcdiC0yX1SU='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8w/4xSkP9Mx7CBh3jkm3Y6yeHTJ+WYyMesUpwnlCDzM='; style-src 'sha256-djAs5rsbPtz8+Me3tviQugEmoTVs5lx9o8MUxEJg1iI='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -45,7 +45,7 @@ button:disabled{cursor:default}
 .badge{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 4px;background:#c8384a;color:#fff;font:700 11px/18px var(--sans);text-align:center;clip-path:var(--cut);--px:2px}
 
 /* HUD */
-.hud{position:absolute;top:calc(6px + var(--st));left:6px;right:6px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.fr{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-height:18px;margin-top:3px}.fr .castb{flex:1;min-width:0;margin:0}.fr .sts{flex-wrap:nowrap;padding-left:5px;border-left:1px solid #5a4a78}.hud{align-items:flex-start;position:absolute;top:calc(6px + var(--st));left:6px;right:6px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
 .card{width:min(46%,230px);background:#140f24d9;padding:5px 7px;clip-path:var(--cut);font-size:12px}
 .card .cl{display:flex;align-items:center;gap:5px;min-height:16px;flex-wrap:wrap}
 .herocard .cl{flex-wrap:nowrap}
@@ -162,7 +162,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 .modal{width:min(560px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;background:var(--p1);clip-path:var(--cut);--px:4px;box-shadow:inset 0 0 0 2px var(--line)}.modal.small{width:min(420px,100%)}.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 8px;flex:none}.mbody{overflow-y:auto;padding:2px 14px 12px;display:flex;flex-direction:column;gap:10px;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.mbody>*{flex:none}.mbody .sect{background:none;padding:0;clip-path:none}.mbody details.sect{background:var(--p2);padding:10px 12px}.mfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 14px 14px;flex:none}
 .modal.paper{background:var(--paper);color:var(--brown);box-shadow:inset 0 0 0 3px #c9ab74}.paper h3,.paper h2{color:#6a2a38}.paper .x{background:#c9ab74;color:var(--brown)}.paper blockquote{margin:0;padding:4px 14px;border-left:3px solid #b8925a;font:17px/1.5 var(--serif)}.paper .lore{color:var(--brown)}.paper .sm{color:#6a5450}.paper .sect{color:var(--brown)}
 .modal.win h2{color:var(--gold);font-size:26px}.modal.lose h2{color:var(--red);font-size:26px}.say{font:italic 17px/1.45 var(--serif);color:#dfd2ea}
-.toasts{position:absolute;z-index:40;left:50%;transform:translateX(-50%);top:calc(84px + var(--st));display:flex;flex-direction:column;gap:6px;align-items:center;width:min(92%,440px);pointer-events:none}.toast{font-family:var(--sans);display:flex;align-items:center;gap:8px;background:#0c0816f2;padding:8px 14px;font-size:14px;clip-path:var(--cut);box-shadow:inset 3px 0 0 var(--line);animation:pop .16s steps(3)}.toast.big{box-shadow:inset 3px 0 0 var(--gold)}.toast.bad{box-shadow:inset 3px 0 0 var(--red)}.toast.q2,.toast.q3,.toast.q4,.toast.q1{box-shadow:inset 3px 0 0 var(--qc)}.toast.say{font:italic 15px var(--serif)}@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.toasts{position:absolute;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(72px + var(--sb));display:flex;flex-direction:column;gap:6px;align-items:center;width:min(92%,440px);pointer-events:none}.toast{font-family:var(--sans);display:flex;align-items:center;gap:8px;background:#0c0816f2;padding:8px 14px;font-size:14px;clip-path:var(--cut);box-shadow:inset 3px 0 0 var(--line);animation:pop .16s steps(3)}.toast.big{box-shadow:inset 3px 0 0 var(--gold)}.toast.bad{box-shadow:inset 3px 0 0 var(--red)}.toast.q2,.toast.q3,.toast.q4,.toast.q1{box-shadow:inset 3px 0 0 var(--qc)}.toast.say{font:italic 15px var(--serif)}@keyframes pop{from{transform:translateY(8px);opacity:0}}
 
 /* title and story screens */
 .front{position:absolute;inset:0;z-index:20;overflow:hidden;background:#120e20}.bg{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 100%}.veil{position:absolute;inset:0;background:linear-gradient(#120e2099,#120e2066 40%,#120e20e0)}.veil.deep{background:#120e20c4}
@@ -175,6 +175,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 @media (max-width:480px),(max-height:460px){.belt{flex-direction:column;gap:1px;align-items:flex-start;justify-content:center;flex:0 1 auto;margin:0 auto}.bq{font-size:12px;line-height:15px;gap:2px}.bq .ic{width:15px!important;height:15px!important}}
 @media (max-width:374px){.dock .slot,.dock .btn.sq{width:42px;min-width:42px;height:42px;min-height:42px}.slots,.ctl{gap:4px}.eqc{grid-template-columns:repeat(2,44px)}.eqs{width:44px;height:44px}.navb{font-size:11px}}
 
+#root:has(.modal)>.toasts{top:calc(8px + var(--st));bottom:auto}
 /* wide: rail, stage, panel */
 @media (min-width:760px) and (min-aspect-ratio:1/1),(min-width:1000px){
 .app{grid-template-columns:84px minmax(0,1fr) clamp(400px,38vw,560px);grid-template-rows:minmax(0,1fr) auto auto;--sh:auto!important}
@@ -182,13 +183,14 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 .stage{grid-column:2;grid-row:1;height:auto}.dock,.app .dock{display:flex!important;grid-column:2;grid-row:2;border:0;border-top:2px solid var(--line);padding:8px 12px calc(8px + var(--sb))}
 .under{grid-column:2;grid-row:3}.panel{grid-column:3;grid-row:1/4;border-left:2px solid var(--line);padding-top:var(--st)}
 .app .feed{display:flex!important}.card{width:min(44%,300px);font-size:13px}.nm{font-size:15px}.hbar{height:16px}.hbar b{font-size:12px;line-height:16px}.card .two .hbar{height:14px}.card .two .hbar b{font-size:11px;line-height:14px}
-.navb[aria-current=page]{box-shadow:inset 3px 0 0 var(--gold)}.toasts{left:calc(42px + (100% - clamp(400px,38vw,560px))/2);top:calc(110px + var(--st));width:min(50%,440px)}.pbody{padding:8px 12px 20px}
+.navb[aria-current=page]{box-shadow:inset 3px 0 0 var(--gold)}.toasts{left:calc(42px + (100% - clamp(400px,38vw,560px))/2);top:calc(110px + var(--st));bottom:auto;width:min(50%,440px)}.pbody{padding:8px 12px 20px}
 }
 @media (min-width:1000px) and (min-height:640px){.under{display:block}.log{height:clamp(96px,17vh,180px);overflow-y:auto;padding:8px 14px;background:#0e0a1b;font-size:13px;color:var(--dim);scrollbar-width:thin;scrollbar-color:var(--line) transparent}.lg.up{color:var(--grn)}.lg.dn{color:var(--red)}.lg.gd{color:#ffe09a}.lg.sk{color:var(--ink)}}
 @media (max-height:460px) and (min-width:640px){.app{grid-template-columns:60px minmax(0,1fr) minmax(300px,44vw)}.navb{font-size:10px;min-height:0;height:calc((100vh - var(--st) - var(--sb))/5)}.nav{grid-auto-rows:auto}.phead{padding:4px 10px 2px}.phead h2{font-size:17px}.subb{min-height:40px;padding:4px 8px;font-size:13px}.card{font-size:11px;padding:4px 6px}.dock{padding:4px 8px calc(4px + var(--sb))}.belt{gap:4px}.toasts{left:calc(30px + (100% - 44vw)/2)}.btn.huge{min-height:46px}.ftc{gap:8px}}
 .calm *,.calm *::before{animation:none!important;transition:none!important}
-@media (hover:hover) and (min-width:760px){.filters,.regions{flex-wrap:wrap;overflow:visible}}
+@media (hover:hover) and (min-width:760px) and (min-height:640px){.filters,.regions{flex-wrap:wrap;overflow:visible}}
 @media (prefers-reduced-motion:reduce){.navb,.toast,.reveal .ic{animation:none!important}}
+.boot .bar{width:min(280px,80%)}
 </style>
 </head>
 <body>
@@ -258,8 +260,8 @@ const BOSS_MUL = { mini: { hp: 4, atk: 1.4, xp: 6, int: 2.2 }, main: { hp: 8, at
 // Calibrated on top of the GDD table (tools/calibrate.mjs): index = region. n = normal, e = mini boss, f = chapter boss.
 const TUNE = {
   n: { hp: [0, 1, 1, 1.05, 1.05, 1.1, 1.1, 1.15, 1.15], atk: [0, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.25, 1.3] },
-  e: [0, 2.6, 1.85, 1.75, 2.4, 2.1, 2.3, 2.45, 2.4],
-  f: [0, 1.75, 1.3, 1.6, 1.55, 1.9, 2.1, 1.72, 2.15],
+  e: [0, 2.6, 1.95, 1.75, 2.4, 2.1, 2.1, 2.9, 2.15],
+  f: [0, 2.8, 1.3, 1.6, 1.55, 1.9, 2.1, 1.55, 2.02],
   atkPow: 0.6,
   edition: [0, 1, 0.8, 0.65, 0.5], // exponent on the tuning only; the GDD edition multipliers stay untouched
 };
@@ -4310,6 +4312,12 @@ intro.name|Çırağın adı|Apprentice’s name
 intro.nameph|Adını yaz|Type a name
 intro.defname|Çırak|Apprentice
 intro.start|Yola çık|Set out
+boot.load|Yükleniyor|Loading
+boot.store|Kayıtlar açılıyor|Opening saves
+boot.art|Dünya çiziliyor|Drawing the world
+boot.fail|Oyun açılamadı.|The game could not start.
+boot.failD|Kaydın silinmedi. Tekrar dene; olmazsa sayfayı kapatıp yeniden aç.|Your save was not deleted. Try again; if that fails, close the page and open it again.
+boot.retry|Tekrar dene|Try again
 lock.t|Bu kayıt başka bir sekmede açık|This save is open in another tab
 lock.d|Aynı çırak iki yerde birden savaşamaz. Burada sürdürürsen öteki sekme durur, son kayıttan devam edilir.|One apprentice cannot fight in two places. If you continue here, the other tab stops and play resumes from the latest save.
 lock.take|Burada sürdür|Continue here
@@ -4448,7 +4456,7 @@ function buildShell(root) {
   const S = $; root.replaceChildren(); S.canvas = h('canvas.stage-cv', { role: 'img', 'aria-label': t('a.stage') });
   S.hname = h('b.nm'); S.hlv = h('span.lv'); S.hp = hbar('hp'); S.mp = hbar('mp'); S.st = hbar('st'); S.hsts = h('div.sts'); S.hward = h('i.wardv'); S.hp.append(S.hward);
   S.ename = h('b.nm'); S.elv = h('span.lv'); S.ehp = hbar('ehp'); S.eward = h('i.wardv'); S.ehp.append(S.eward); S.ests = h('div.sts'); S.cast = h('div.castb', h('i'), h('b')); S.einfo = h('div.einfo'); S.emut = h('span.mut');
-  S.hero = h('div.card.herocard', h('div.cl', S.hname, S.hlv), S.hp, h('div.two', S.mp, S.st), S.hsts); S.foe = h('div.card.foecard', h('div.cl', S.elv, S.ename), S.ehp, S.cast, h('div.cl', S.einfo, S.ests));
+  S.hero = h('div.card.herocard', h('div.cl', S.hname, S.hlv), S.hp, h('div.two', S.mp, S.st), S.hsts); S.foe = h('div.card.foecard', h('div.cl', S.elv, S.ename), S.ehp, h('div.fr', S.cast, S.einfo, S.ests));
   S.feed = h('div.feed', { 'aria-live': 'off' }); S.where = h('div.where'); S.banner = h('div.banner', { role: 'status' }); S.xp = h('div.xpline', h('i'));
   S.stage = h('section.stage', { 'aria-label': t('a.battle') }, S.canvas, h('div.hud', S.hero, S.foe), S.where, S.feed, S.banner, S.xp);
   S.slots = h('div.slots'); S.belt = h('div.belt'); S.bPause = h('button.btn.sq', { onclick: togglePause, 'data-k': 'pause' }); S.bSpeed = h('button.btn.sq', { onclick: toggleSpeed, 'data-k': 'speed' }); S.bLeave = h('button.btn.sq', { onclick: leave, 'data-k': 'leave' });
@@ -4492,7 +4500,7 @@ function hud(full) {
   setText($.hname, S.name); setText($.hlv, t('u.lv') + ' ' + S.lv); const b = (e, c, m) => { setVar(e.firstChild, '--v', m ? Math.min(1, c / (m * MU)) : 0); setText(e.children[1], n0(Math.max(0, Math.ceil(c / MU))) + '/' + n0(m)); }; b($.hp, v.hp, D.hp); b($.mp, v.mp, D.mp); b($.st, v.st, D.st);
   const hw = f && f.h.wardT > T0 ? f.h.ward : 0; setVar($.hward, '--v', Math.min(1, hw / (D.hp * MU))); $.hp.classList.toggle('low', v.hp < D.hp * MU * 0.3); setVar($.xp.firstChild, '--v', S.lv >= MAX_LEVEL ? 1 : S.xp / xpToNext(S.lv));
   const id = f ? f.id : R && R.phase === 'walk' && R.next ? R.next.id : null, o = f ? f.o : R && R.next; show($.foe, !!id && R.phase !== 'win');
-  if (id) { const e = ENEMY[id], sig = id + (o.mut || '') + (o.elite ? 1 : 0) + document.documentElement.lang; if ($.foe.__id !== sig) { $.foe.__id = sig; $.ename.textContent = t('enemy.' + id); $.elv.replaceChildren(...[o.elite ? h('em.elite', t('u.elite')) : null, o.mut ? h('em.mutn', t('mut.' + o.mut)) : null, e.kind === 'mini' ? h('em.bossk', t('u.mini')) : e.kind === 'main' ? h('em.bossk', t('u.boss')) : null].filter(Boolean)); $.einfo.replaceChildren(...e.weak.map(w => h('span.wk', { title: t('u.weak') + ': ' + t('el.' + w), 'aria-label': t('u.weak') + ': ' + t('el.' + w) }, ic(EL_IC[w], 1), '+')), ...e.res.map(w => h('span.wk.rs', { title: t('u.resist') + ': ' + t('el.' + w), 'aria-label': t('u.resist') + ': ' + t('el.' + w) }, ic(EL_IC[w], 1), '−'))); $.foe.classList.toggle('isboss', e.kind !== 'normal'); }
+  if (id) { const e = ENEMY[id], sig = id + (o.mut || '') + (o.elite ? 1 : 0) + document.documentElement.lang; if ($.foe.__id !== sig) { $.foe.__id = sig; $.ename.textContent = t('enemy.' + id); $.elv.replaceChildren(...[o.elite ? h('em.elite', t('u.elite')) : null, o.mut ? h('em.mutn', t('mut.' + o.mut)) : null, e.kind !== 'normal' ? h('em.bossk', { title: t(e.kind === 'mini' ? 'u.mini' : 'u.boss'), role: 'img', 'aria-label': t(e.kind === 'mini' ? 'u.mini' : 'u.boss') }, ic(e.kind === 'mini' ? 'u:mini' : 'u:boss', 0.75)) : null].filter(Boolean)); $.einfo.replaceChildren(...e.weak.map(w => h('span.wk', { title: t('u.weak') + ': ' + t('el.' + w), 'aria-label': t('u.weak') + ': ' + t('el.' + w) }, ic(EL_IC[w], 1), '+')), ...e.res.map(w => h('span.wk.rs', { title: t('u.resist') + ': ' + t('el.' + w), 'aria-label': t('u.resist') + ': ' + t('el.' + w) }, ic(EL_IC[w], 1), '−'))); $.foe.classList.toggle('isboss', e.kind !== 'normal'); }
     if (f) { setVar($.ehp.firstChild, '--v', Math.max(0, f.e.hp / f.e.max)); setText($.ehp.children[1], n0(Math.max(0, Math.ceil(f.e.hp / MU))) + '/' + n0(f.e.max / MU)); setVar($.eward, '--v', Math.min(1, f.e.ward / f.e.max)); const a = f.e.act, c = a && a.sp && a.k < a.hits.length; show($.cast, !!c); if (c) { setVar($.cast.firstChild, '--v', Math.min(1, (T0 - a.t0) / Math.max(1, a.hits[0] - a.t0))); setText($.cast.children[1], t('sp.' + a.sp.t)); } } else { setVar($.ehp.firstChild, '--v', 1); setText($.ehp.children[1], ''); setVar($.eward, '--v', 0); show($.cast, false); } }
   statuses($.hsts, 'h', f && f.h, T0, 'h'); statuses($.ests, 'e', f && f.e, T0, 'e');
   const n = R && NODE[R.node]; setText($.where, !R ? t('node.hub') : R.kind === 'chal' ? t('chal.' + R.chal) + ' · ' + t('chal.d' + R.diff) : t('node.' + R.node) + (n.kind === 'normal' ? ' · ' + Math.min(S.nodes[R.node] ? S.nodes[R.node].k : 0, 99999) + (S.nodes[R.node] && S.nodes[R.node].c ? ' ✓' : '/' + needFor(S, R.node)) : ''));
@@ -4516,7 +4524,7 @@ function tickLive() { for (const [n, f] of app.live) if (n.isConnected) f(n); }
 // ---------- feed, log, toasts
 function feed(txt, cls, icon) { if (!txt) return; const e = h('div.fd', { cls }, icon ? ic(icon, 0.5) : null, h('span', txt)); $.feed.append(e); while ($.feed.children.length > 4) $.feed.firstChild.remove(); setTimeout(() => e.remove(), 2800); log(txt, cls); }
 function log(txt, cls) { const e = h('div.lg', { cls }, txt); $.log.append(e); while ($.log.children.length > 60) $.log.firstChild.remove(); $.log.scrollTop = 1e6; }
-function toast(txt, cls, icon) { for (const x of $.toasts.children) if (x.__t === txt) x.remove(); const e = h('button.toast', { cls, onclick: () => e.remove(), 'aria-label': txt }, icon ? ic(icon, 1) : null, h('span', txt)); e.__t = txt; $.toasts.append(e); while ($.toasts.children.length > 3) $.toasts.firstChild.remove(); setTimeout(() => e.remove(), cls === 'big' ? 5000 : 3200); }
+function toast(txt, cls, icon) { for (const x of $.toasts.children) if (x.__t === txt) x.remove(); const e = h('div.toast', { cls }, icon ? ic(icon, 1) : null, h('span', txt)); e.__t = txt; $.toasts.append(e); while ($.toasts.children.length > 3) $.toasts.firstChild.remove(); setTimeout(() => e.remove(), cls === 'big' ? 5000 : 3200); }
 
 // ---------- modals
 function modal(o) {
@@ -4610,12 +4618,13 @@ function studyPanel() {
     sel(t('pol.thr'), P.thr, [25, 35, 50].map(x => [x, pct(x)]), v => { P.thr = +v; save(); }, 's4'), sel(t('pol.sell'), P.sell, [[0, t('pol.sell0')], [1, t('pol.sell1')], [2, t('pol.sell2')]], v => { P.sell = +v; save(); }, 's5'), sel(t('study.fallback'), P.fallback || '', [['', t('study.nofb')], ...farms().map(n => [n.id, t('node.' + n.id)])], v => { P.fallback = v || null; save(); }, 's6'), sel(t('pol.reserve'), P.reserve, [0, 100, 500, 2000, 10000].map(x => [x, n0(x)]), v => { P.reserve = +v; save(); }, 's7'), h('div.note', t('study.rules'))]; },
     foot: () => [btn(t('u.close'), () => m.close()), btn(t(R0 && R0.node === node ? 'study.apply' : 'study.go'), () => { let r; if (S.run && S.run.kind === 'farm' && S.run.node === node && S.run.phase !== 'stop') { S.run.exp = true; S.run.paused = false; r = act(() => setTarget(S, target)); } else r = begin(S, node, { target, exp: true }); if (r.ok) { m.close(); toast(t('study.on', { h: offlineCapH(S) }), 'big', 'u:study'); } }, { cls: 'gold', 'data-k': 'sgo' })] });
 }
+const stacks = (g) => { const m = new Map(); for (const x of g) { const k = x.b + x.q + (x.im || ''), e = m.get(k); if (e) e.n++; else m.set(k, { ...x, n: 1 }); } return [...m.values()].sort((a, b) => b.q - a.q || (b.im ? 1 : 0) - (a.im ? 1 : 0)); };
 function reportPanel() {
   const S = app.S, r = S.report; if (!r) return; const g = r.gear.filter(x => x.w !== 'sold'), list = (o) => Object.entries(o).filter(x => x[1] > 0);
   modal({ title: t('rep.t'), sticky: true, build: () => [h('p', t('rep.time', { a: dur(r.elapsed), b: dur(r.ran), c: dur(r.cap) })), r.clock ? h('div.note', t('rep.clock.' + r.clock)) : null, r.node ? h('b', t('node.' + r.node)) : null,
     h('div.grid2', kv(t('rep.fights'), n0(r.wins + r.losses)), kv(t('rep.wl'), n0(r.wins) + ' / ' + n0(r.losses)), kv('XP', '+' + n0(r.xp)), kv(t('u.gold'), '+' + n0(r.gold)), kv(t('u.level'), r.lv0 === r.lv1 ? String(r.lv1) : r.lv0 + ' → ' + r.lv1, r.lv1 > r.lv0 ? 'up' : ''), ...['blade', 'bow', 'staff'].filter(k => r.m1[k] !== r.m0[k]).map(k => kv(t('mast.' + k), r.m0[k] + ' → ' + r.m1[k], 'up')), r.sold ? kv(t('rep.sold'), r.sold + ' (+' + n0(r.soldGold) + ')') : null),
     list(r.mats).length ? sect(t('rep.found'), h('div.chips', list(r.mats).map(([k, n]) => h('span.chip', ic('c:' + k, 1), h('b', '×' + n0(n)), h('span', t('item.' + k)))))) : null, list(r.spent).length ? sect(t('rep.spent'), h('div.chips', list(r.spent).map(([k, n]) => h('span.chip', ic('c:' + k, 1), h('b', '−' + n0(n)))))) : null,
-    g.length ? sect(t('rep.gear') + ' (' + g.length + ')', h('div.chips', g.slice(0, 40).map(x => h('span.chip.q' + x.q, ic('g:' + x.b, 1), h('span', t('gear.' + x.b), x.im ? h('em', ' · ' + t('imp.' + x.im)) : null))))) : null,
+    g.length ? sect(t('rep.gear') + ' (' + g.length + ')', h('div.chips', stacks(g).slice(0, 60).map(x => h('span.chip.q' + x.q, ic('g:' + x.b, 1), x.n > 1 ? h('b', '×' + x.n) : null, h('span', t('gear.' + x.b), x.im ? h('em', ' · ' + t('imp.' + x.im)) : null))))) : null,
     list(r.kills).length ? sect(t('rep.kills'), h('div.chips', list(r.kills).map(([k, n]) => h('span.chip', h('span', t('enemy.' + k)), h('b', '×' + n0(n)))))) : null, r.ach.length ? sect(t('sub.ach'), h('div.chips', r.ach.map(a => h('span.chip', ic('a:' + a, 1), t('ach.' + a))))) : null, h('p.note', t('rep.why.' + r.why))],
     foot: (m) => [btn(t('u.continue'), () => { S.report = null; app.commit(); m.close(); refresh(true); }, { cls: 'gold', 'data-k': 'repok' })] });
 }
@@ -4840,7 +4849,7 @@ const quests = {
 // ---------- bestiary
 const best = {
   sig: (S) => Object.keys(S.res).length + '|' + S.stat.kills + '|' + (app.memo.bestR || 0),
-  build: (S) => { const r = app.memo.bestR || (S.run ? NODE[S.run.node].r : 1), all = Object.values(ENEMY), seen = all.filter(e => S.res[e.id] && S.res[e.id].s).length, l = all.filter(e => e.r === r); return [h('p.sm', t('best.d') + ' ' + seen + '/' + all.length), h('div.regions', { 'data-scroll': 'bst' }, REGIONS.map(R => h('button.regb', { cls: 'r' + R.n, 'aria-selected': String(R.n === r), onclick: () => { app.memo.bestR = R.n; refresh(true); }, 'data-k': 'bs-' + R.n }, h('b', roman(R.n)), h('span', S.nodes['r0' + R.n + '_a'] ? t('region.r' + R.n) : '???')))), h('div.beasts', l.map(e => { const q = S.res[e.id] || { n: 0, k: 0 }, cap = e.kind === 'normal' ? 100 : 10; return h('button.beast', { cls: q.s ? '' : 'unk', onclick: () => (q.s ? beast(e.id) : toast(t('best.unk'))), 'data-k': 'be-' + e.id }, foeCard(S, e.id, e.kind === 'normal' ? 1 : 0.75), h('b', q.s ? t('enemy.' + e.id) : '???'), bar(q.n >= cap * 100 ? 'ok' : 'gold', q.n / cap / 100, Math.floor(q.n / 100) + '/' + cap)); }))]; },
+  build: (S) => { const r = app.memo.bestR || (S.run ? NODE[S.run.node].r : 1), all = Object.values(ENEMY), seen = all.filter(e => S.res[e.id] && S.res[e.id].s).length, l = all.filter(e => e.r === r); return [h('p.sm', t('best.d') + ' ' + seen + '/' + all.length), h('div.regions', { 'data-scroll': 'bst' }, REGIONS.map(R => h('button.regb', { cls: 'r' + R.n, 'aria-selected': String(R.n === r), onclick: () => { app.memo.bestR = R.n; refresh(true); }, 'data-k': 'bs-' + R.n }, h('b', roman(R.n)), h('span', S.nodes['r0' + R.n + '_a'] ? t('region.r' + R.n) : '???')))), h('div.beasts', l.map(e => { const q = S.res[e.id] || { n: 0, k: 0 }, cap = e.kind === 'normal' ? 100 : 10; return h('button.beast', { cls: q.s ? '' : 'unk', onclick: () => (q.s ? beast(e.id) : toast(t('best.unk'))), 'data-k': 'be-' + e.id }, foeCard(S, e.id, e.kind === 'normal' ? 1 : 0.75), h('b', q.s ? t('enemy.' + e.id) : '???'), bar(q.n >= cap * 100 ? 'ok' : 'gold', q.n / cap / 100, Math.min(cap, Math.floor(q.n / 100)) + '/' + cap)); }))]; },
 };
 function beast(id) { const S = app.S, e = ENEMY[id]; modal({ title: t('enemy.' + id), build: () => { const q = S.res[id] || { n: 0, k: 0 }, n = Math.floor(q.n / 100), boss = e.kind !== 'normal', D = derive(S), key = e.form ? e.base : id, pit = S.pity[key] || 0, marks = boss ? [1, 3, 5, 10] : [10, 25, 50, 100], drops = boss ? (e.form ? ENEMY[e.base] : e).drops : [e.target]; return [h('div.stagebox', canvasOf(foePic(id), 2)), h('p', t('enemy.' + id + '.d')), h('div.row.wrap', e.tags.map(x => tag(t('fam.' + x))), tag(t('el.' + e.el))), h('div.row.wrap', n >= marks[0] || boss ? [...e.weak.map(w => tag('+ ' + t('el.' + w), 'up')), ...e.res.map(w => tag('− ' + t('el.' + w), 'dn'))] : tag(t('best.hidden', { n: marks[0] }))), h('div.grid2', kv(t('best.kills'), n0(q.k)), kv(t('best.dmg'), '+' + pct(researchBonus(S, id)))), sect(t('best.res') + ' ' + n, h('div.list', marks.map((m, i) => h('div.li', { cls: n >= m ? '' : 'dim' }, h('span.nlv', m), h('div.grow', t('best.' + (boss ? 'b' : 'n') + i)), n >= m ? tag('✓', 'ok') : null)))), sect(t('best.drops'), h('div.chips', drops.map(d => h('span.chip', { cls: S.coll.gear[d] ? 'q' + S.coll.gear[d].q : 'dim' }, ic('g:' + d, 1), h('span', S.coll.gear[d] || n >= marks[1] ? t('gear.' + d) : '???')))), h('p.sm', boss ? t('best.pityB', { n: pit }) : t('best.pity', { n: pit, c: pct(pityChance(S, id, D) * 100) })))]; }, foot: (m) => { const n = e.kind === 'normal' ? NODES.find(n => n.r === e.r && n.spawn && n.spawn.some(x => x[0] === e.i) && nodeOpen(S, n.id)) : NODES.find(n => n.r === e.r && n.kind === e.kind && nodeOpen(S, n.id)); return [n ? btn(t(e.kind === 'normal' ? 'best.hunt' : 'q.goto'), () => { m.close(true); if (e.kind === 'normal') begin(S, n.id, { target: id }); else openNode(n.id); }, { cls: 'gold', 'data-k': 'hunt' }) : null, btn(t('u.close'), () => m.close())]; } }); }
 // ---------- collection
@@ -4958,13 +4967,14 @@ const { advance, idleRegen } = M9;
 const { newProfile, syncMain, retreat, startChallenge } = M10;
 const { checkAch } = M8;
 const { offlineEligible, offlineSpan, offlineJob, offlineStep } = M11;
-const { toCanvas } = M23;
+const { toCanvas, sceneOf, iconCanvas, heroFrame } = M23;
+const { UI_ICONS } = M22;
 const { drawEmblem } = M25;
 const { createStage, lookOf } = M26;
 const { openStore, loadSettings, saveSettings, loadSlot, saveSlot, mirrorSlot, deleteSlot, flushSaves, lockFree, takeLock, dropLock, stillMine, onLockLost, SLOT_COUNT } = M27;
 const { unlockAudio, setVolumes, audioVisible, sfx, playMusic, playAmbience } = M28;
-const { t, h, ic, n0, setLang, dur } = M35;
-const { app, buildShell, go, hud, refresh, tickLive, feed, log, toast, keys, act, togglePause, badges, live, modal } = M36;
+const { t, h, ic, n0, setLang, dur, btn } = M35;
+const { app, buildShell, go, hud, refresh, tickLive, feed, log, toast, keys, act, togglePause, badges, live, modal, setText } = M36;
 const { hub, resultPanel, reportPanel, tutCheck, letters } = M38;
 const { map, openNode } = M39;
 const { items, supply, shop, inbox, itemName } = M40;
@@ -5062,9 +5072,17 @@ function loop(now) {
 const paused = (R) => !!(R && R.paused);
 
 // ---------- start
+// Real work behind the bar: saves first, then the pictures the first screens need.
+async function load(root) {
+  const f = h('i'), l = h('p.sm'), box = h('div.front.boot', { role: 'status' }, h('div.ftc', h('div.studio', 'AygForge Studios'), h('h1', 'The Last Apprentice'), h('div.bar.gold.big', f), l)); root.append(box);
+  const look = { style: 'blade', main: 1, off: null, head: 0, body: 1, legs: 1, boots: 1, charm: 0, ring: 0 }, steps = [['boot.store', openStore], ['boot.store', readSlots], ['boot.art', () => sceneOf('hub')], ['boot.art', () => { for (const k of UI_ICONS) iconCanvas('u:' + k); }], ['boot.art', () => { for (let i = 0; i < 8; i++) heroFrame(look, 'idle', i / 8); }]];
+  try { for (let i = 0; i < steps.length; i++) { setText(l, t(steps[i][0])); f.style.setProperty('--v', i / steps.length); await new Promise(ok => setTimeout(ok, 0)); await steps[i][1](); } f.style.setProperty('--v', 1); box.remove(); return true; } catch (e) {
+    box.replaceChildren(h('div.ftc', h('h1', 'The Last Apprentice'), h('p', t('boot.fail')), h('p.sm', t('boot.failD')), btn(t('boot.retry'), () => { box.remove(); boot(); }, { cls: 'gold huge', 'data-k': 'retry' }))); return false;
+  }
+}
 async function boot() {
   app.set = loadSettings(); setLang(app.set.lang || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en')); const root = document.getElementById('root'); app.el.layer = h('div.layer'); app.el.toasts = h('div.toasts', { role: 'status', 'aria-live': 'polite' }); root.replaceChildren(app.el.layer, app.el.toasts); setVolumes(app.set); app.applySet();
-  await openStore(); await readSlots(); title(); onLockLost(lostLock);
+  if (!(await load(root))) return; title(); onLockLost(lostLock);
   document.addEventListener('keydown', keys); const un = () => unlockAudio(); document.addEventListener('pointerdown', un, { capture: true }); document.addEventListener('keydown', un, { capture: true });
   document.addEventListener('pointerdown', () => { app.down = true; }, true); for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, () => { app.down = false; if (app.stale) setTimeout(() => { if (!app.down) refresh(); }, 60); }, true);
   let rt = 0; const rs = () => { clearTimeout(rt); rt = setTimeout(() => app.stage && app.stage.resize(), 60); }; window.addEventListener('resize', rs); window.addEventListener('orientationchange', rs); 

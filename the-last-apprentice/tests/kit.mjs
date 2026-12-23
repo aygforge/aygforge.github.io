@@ -9,6 +9,7 @@ export function hero(o = {}) { // {style, seed, lv, regions, tier, q, k, tree, e
   if (o.upto) for (const n of NODES) { if (n.id === o.upto) break; S.nodes[n.id] = { k: 40, c: 1 }; if (n.kind !== 'normal') { const p = 'page_r0' + n.r + (n.kind === 'mini' ? '_f' : '_c'); S.pages[p] = S.coll.pages[p] = 1; if (n.kind === 'main') S.bossSp++; } }
   if (o.tier) for (const t of [o.style || 'blade', (o.style || 'blade') === 'blade' ? 'shield' : 'focus', 'head', 'body', 'legs', 'boots', 'charm', 'ring']) { const it = P.addItem(S, P.makeItem(S, 'r0' + o.tier + '_' + t, o.q || 0, null, o.k || 0)); it.nw = 0; S.eq[GEARS[it.b].slot] = it.u; }
   if (o.tree) for (const n of TREE) if (o.tree === 'all' || o.tree.includes(n.id)) S.tree[n.id] = 1;
+  if (o.build) { S.bossSp = Math.max(S.bossSp, o.regions || 0); for (let pass = 0; pass < 3; pass++) for (const id of o.build.split(' ')) if (!S.tree[id]) St.allocNode(S, id); }
   if (o.bar) S.bar = o.bar.concat([null, null, null]).slice(0, 3); for (const k in o.items || {}) S.items[k] = o.items[k];
   const D = derive(S); S.vit = { hp: D.hp * MU, mp: D.mp * MU, st: D.st * MU }; St.syncMain(S); return S;
 }

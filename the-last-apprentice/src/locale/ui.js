@@ -537,6 +537,12 @@ intro.name|Çırağın adı|Apprentice’s name
 intro.nameph|Adını yaz|Type a name
 intro.defname|Çırak|Apprentice
 intro.start|Yola çık|Set out
+boot.load|Yükleniyor|Loading
+boot.store|Kayıtlar açılıyor|Opening saves
+boot.art|Dünya çiziliyor|Drawing the world
+boot.fail|Oyun açılamadı.|The game could not start.
+boot.failD|Kaydın silinmedi. Tekrar dene; olmazsa sayfayı kapatıp yeniden aç.|Your save was not deleted. Try again; if that fails, close the page and open it again.
+boot.retry|Tekrar dene|Try again
 lock.t|Bu kayıt başka bir sekmede açık|This save is open in another tab
 lock.d|Aynı çırak iki yerde birden savaşamaz. Burada sürdürürsen öteki sekme durur, son kayıttan devam edilir.|One apprentice cannot fight in two places. If you continue here, the other tab stops and play resumes from the latest save.
 lock.take|Burada sürdür|Continue here

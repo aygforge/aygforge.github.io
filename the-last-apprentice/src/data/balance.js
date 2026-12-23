@@ -58,8 +58,8 @@ export const BOSS_MUL = { mini: { hp: 4, atk: 1.4, xp: 6, int: 2.2 }, main: { hp
 // Calibrated on top of the GDD table (tools/calibrate.mjs): index = region. n = normal, e = mini boss, f = chapter boss.
 export const TUNE = {
   n: { hp: [0, 1, 1, 1.05, 1.05, 1.1, 1.1, 1.15, 1.15], atk: [0, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.25, 1.3] },
-  e: [0, 2.6, 1.85, 1.75, 2.4, 2.1, 2.3, 2.45, 2.4],
-  f: [0, 1.75, 1.3, 1.6, 1.55, 1.9, 2.1, 1.72, 2.15],
+  e: [0, 2.6, 1.95, 1.75, 2.4, 2.1, 2.1, 2.9, 2.15],
+  f: [0, 2.8, 1.3, 1.6, 1.55, 1.9, 2.1, 1.55, 2.02],
   atkPow: 0.6,
   edition: [0, 1, 0.8, 0.65, 0.5], // exponent on the tuning only; the GDD edition multipliers stay untouched
 };
