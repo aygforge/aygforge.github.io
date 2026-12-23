@@ -1,0 +1,12 @@
+{
+ "tr": {"t":["Rahatla, Balık Tut, Keşfet","Huzurlu Sahil Kaçamağın","Eşsiz Balıkları Keşfet","Güzel Sularda Keşfe Çık","Koleksiyonunu Tamamla","Olta Takımını Geliştir","Her Mevsimi Yaşa","Yılbaşı Fenerleri 2027"],
+        "s":["İLKBAHAR","YAZ","SONBAHAR","KIŞ"], "tag":"SAKİN BİR BALIKÇILIK HİKÂYESİ"},
+ "es": {"t":["Relájate, pesca y descubre","Tu refugio costero acogedor","Descubre peces únicos","Explora aguas preciosas","Completa tu colección","Mejora tu equipo de pesca","Vive cada estación","Faroles de Año Nuevo 2027"],
+        "s":["PRIMAVERA","VERANO","OTOÑO","INVIERNO"], "tag":"UNA TRANQUILA HISTORIA DE PESCA"},
+ "de": {"t":["Entspannen, angeln, entdecken","Deine gemütliche Küstenauszeit","Entdecke einzigartige Fische","Erkunde traumhafte Gewässer","Vervollständige deine Sammlung","Verbessere deine Angelausrüstung","Erlebe jede Jahreszeit","Winterfest 2027"],
+        "s":["FRÜHLING","SOMMER","HERBST","WINTER"], "tag":"EINE GEMÜTLICHE ANGELGESCHICHTE"},
+ "fr": {"t":["Détends-toi, pêche et explore","Ton refuge côtier douillet","Découvre des poissons uniques","Explore de magnifiques eaux","Complète ta collection","Améliore ton matériel de pêche","Vis chaque saison","Lanternes du Nouvel An 2027"],
+        "s":["PRINTEMPS","ÉTÉ","AUTOMNE","HIVER"], "tag":"UNE PAISIBLE HISTOIRE DE PÊCHE"},
+ "pt-BR": {"t":["Relaxe, pesque e descubra","Seu refúgio costeiro aconchegante","Descubra peixes únicos","Explore águas lindas","Complete sua coleção","Melhore seu equipamento de pesca","Viva cada estação","Lanternas de Ano-Novo 2027"],
+        "s":["PRIMAVERA","VERÃO","OUTONO","INVERNO"], "tag":"UMA TRANQUILA HISTÓRIA DE PESCA"}
+}
