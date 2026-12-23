@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ltnNCZj24iVlwrLhydrnruYLw4lThxdBo43qfcCnqiI='; style-src 'sha256-Ny2jGeJJRzx4IflmIreoavvvhHdrCrF2lnEAQd9TCEI='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xnsaNrzikcBbsB6t92JrY0yQf8HkJ8nK3MT9b6xUvuw='; style-src 'sha256-mo/Qx7KxHS9xNWhhkp1e/edWpoc44gCfzTX180GwCSY='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -160,7 +160,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 /* overlay */
 .layer{position:absolute;inset:0;pointer-events:none;z-index:30}.back{position:absolute;inset:0;background:#08050fbf;display:grid;place-items:center;pointer-events:auto;padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl))}
 .modal{width:min(560px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;background:var(--p1);clip-path:var(--cut);--px:4px;box-shadow:inset 0 0 0 2px var(--line)}.modal.small{width:min(420px,100%)}.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 8px;flex:none}.mbody{overflow-y:auto;padding:2px 14px 12px;display:flex;flex-direction:column;gap:10px;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.mbody>*{flex:none}.mbody .sect{background:none;padding:0;clip-path:none}.mbody details.sect{background:var(--p2);padding:10px 12px}.mfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 14px 14px;flex:none}
-.modal.paper{background:var(--paper);color:var(--brown);box-shadow:inset 0 0 0 3px #c9ab74}.paper h3,.paper h2{color:#6a2a38}.paper .x{background:#c9ab74;color:var(--brown)}.paper blockquote{margin:0;padding:4px 14px;border-left:3px solid #b8925a;font:17px/1.5 var(--serif)}.paper .sm{color:#6a5450}.paper .sect{color:var(--brown)}
+.modal.paper{background:var(--paper);color:var(--brown);box-shadow:inset 0 0 0 3px #c9ab74}.paper h3,.paper h2{color:#6a2a38}.paper .x{background:#c9ab74;color:var(--brown)}.paper blockquote{margin:0;padding:4px 14px;border-left:3px solid #b8925a;font:17px/1.5 var(--serif)}.paper .lore{color:var(--brown)}.paper .sm{color:#6a5450}.paper .sect{color:var(--brown)}
 .modal.win h2{color:var(--gold);font-size:26px}.modal.lose h2{color:var(--red);font-size:26px}.say{font:italic 17px/1.45 var(--serif);color:#dfd2ea}
 .toasts{position:absolute;z-index:40;left:50%;transform:translateX(-50%);top:calc(84px + var(--st));display:flex;flex-direction:column;gap:6px;align-items:center;width:min(92%,440px);pointer-events:none}.toast{font-family:var(--sans);display:flex;align-items:center;gap:8px;background:#0c0816f2;padding:8px 14px;font-size:14px;clip-path:var(--cut);box-shadow:inset 3px 0 0 var(--line);animation:pop .16s steps(3)}.toast.big{box-shadow:inset 3px 0 0 var(--gold)}.toast.bad{box-shadow:inset 3px 0 0 var(--red)}.toast.q2,.toast.q3,.toast.q4,.toast.q1{box-shadow:inset 3px 0 0 var(--qc)}.toast.say{font:italic 15px var(--serif)}@keyframes pop{from{transform:translateY(8px);opacity:0}}
 
@@ -172,7 +172,8 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 .cinetext{font:clamp(19px,4.6vw,27px)/1.5 var(--serif);max-width:26em;min-height:6em;display:grid;place-items:center;text-shadow:0 2px 4px #000}.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(680px,100%)}.stylec{background:#1d1730f0;padding:8px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;overflow:hidden}.stylec>.ic:first-child{max-width:100%}.stylec[aria-pressed=true]{background:#40315f;box-shadow:inset 0 0 0 2px var(--gold)}.namef{width:min(440px,100%);text-align:left}
 .credits .grid2{width:min(420px,100%);text-align:left}
 @media (max-width:480px){.styles{grid-template-columns:1fr}.stylec{display:grid;grid-template-columns:104px 1fr;text-align:left;justify-items:start;gap:2px 10px;padding:6px 10px}.stylec>.ic:first-child{grid-row:1/4;width:104px!important;object-fit:cover;height:108px!important}.stylec .row{justify-content:flex-start}.doll{padding:10px 8px;gap:4px}.eqc{gap:4px;grid-template-columns:repeat(2,48px)}.eqs{width:48px;height:48px}}
-@media (max-width:374px){.belt{gap:4px}.eqc{grid-template-columns:repeat(2,44px)}.eqs{width:44px;height:44px}.navb{font-size:11px}}
+@media (max-width:480px),(max-height:460px){.belt{flex-direction:column;gap:1px;align-items:flex-start;justify-content:center;flex:0 1 auto;margin:0 auto}.bq{font-size:12px;line-height:15px;gap:2px}.bq .ic{width:15px!important;height:15px!important}}
+@media (max-width:374px){.dock .slot,.dock .btn.sq{width:42px;min-width:42px;height:42px;min-height:42px}.slots,.ctl{gap:4px}.eqc{grid-template-columns:repeat(2,44px)}.eqs{width:44px;height:44px}.navb{font-size:11px}}
 
 /* wide: rail, stage, panel */
 @media (min-width:760px) and (min-aspect-ratio:1/1),(min-width:1000px){
@@ -186,6 +187,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 @media (min-width:1000px) and (min-height:640px){.under{display:block}.log{height:clamp(96px,17vh,180px);overflow-y:auto;padding:8px 14px;background:#0e0a1b;font-size:13px;color:var(--dim);scrollbar-width:thin;scrollbar-color:var(--line) transparent}.lg.up{color:var(--grn)}.lg.dn{color:var(--red)}.lg.gd{color:#ffe09a}.lg.sk{color:var(--ink)}}
 @media (max-height:460px) and (min-width:640px){.app{grid-template-columns:60px minmax(0,1fr) minmax(300px,44vw)}.navb{font-size:10px;min-height:0;height:calc((100vh - var(--st) - var(--sb))/5)}.nav{grid-auto-rows:auto}.phead{padding:4px 10px 2px}.phead h2{font-size:17px}.subb{min-height:40px;padding:4px 8px;font-size:13px}.card{font-size:11px;padding:4px 6px}.dock{padding:4px 8px calc(4px + var(--sb))}.belt{gap:4px}.toasts{left:calc(30px + (100% - 44vw)/2)}.btn.huge{min-height:46px}.ftc{gap:8px}}
 .calm *,.calm *::before{animation:none!important;transition:none!important}
+@media (hover:hover) and (min-width:760px){.filters,.regions{flex-wrap:wrap;overflow:visible}}
 @media (prefers-reduced-motion:reduce){.navb,.toast,.reveal .ic{animation:none!important}}
 .viewer{position:absolute;inset:0;display:grid;grid-template-columns:320px 1fr}.vside{overflow-y:auto;padding:12px;background:var(--p1);display:flex;flex-direction:column;gap:8px}.vmain{overflow-y:auto;padding:12px 16px;min-width:0}.vcv{width:100%;max-width:900px;height:auto;image-rendering:pixelated;display:block;margin:10px 0}.vinfo{color:var(--dim);margin-bottom:8px}.vst{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.vst>div{background:var(--p2);text-align:center}.vic{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:8px 0 18px}.vic>div{background:var(--p1);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.vic small{font-size:11px;line-height:1.15}
 @media (max-width:760px){.viewer{grid-template-columns:1fr;grid-template-rows:42% 1fr}}
@@ -1560,7 +1562,7 @@ function drawArrow(g, x, y, kind) {
   const shaft = kind === 'spectral' ? '#b9a0ff' : '#a87c4c', head = kind === 'silver' ? '#f2f6ff' : kind === 'spectral' ? '#efe4ff' : '#aab4c6', fl = kind === 'spectral' ? '#d6c4ff' : '#c8475a';
   g.line(x, y, x + 21, y, shaft); g.poly([[x + 20, y - 1.8], [x + 25, y + 0.5], [x + 20, y + 2.4]], head, { bev: 0.6 }); g.px(x + 1, y - 1, fl).px(x + 2, y - 1, fl).px(x + 1, y + 1, fl).px(x + 2, y + 1, fl);
 }
-return { bladeTip, drawBlade, drawStaff, drawShield, drawFocus, drawBow, drawArrow };
+return { bladeTip, staffTip, drawBlade, drawStaff, drawShield, drawFocus, drawBow, drawArrow };
 })();
 // src/render/hero.js
 const M10 = (() => {
@@ -1703,7 +1705,7 @@ function smear(g, x, y, s, len, col) {
   for (let i = 0; i <= n; i++) { const a = lerp(a0, s.b, i / n), w = i / n; out.push([x + Math.sin(a) * (len + 4 + s.big * 3), y - Math.cos(a) * (len + 4 + s.big * 3)]); inn.unshift([x + Math.sin(a) * (len + 3 - w * 11 * s.k), y - Math.cos(a) * (len + 3 - w * 11 * s.k)]); }
   g.poly([...out, ...inn], col || '#dfe9ff', { bev: 3, lo: 3, noedge: 1 });
 }
-return { HERO_W, BODY, LEGS, BOOTS, HERO_ANIMS, heroPose, drawHero, RING };
+return { HERO_W, HERO_H, HX, HY, BODY, LEGS, BOOTS, HERO_ANIMS, heroPose, drawHero, RING };
 })();
 // src/render/rigs.js
 const M11 = (() => {
@@ -2360,7 +2362,7 @@ function buildScene(id, boss) {
 }
 // flatten a view for thumbnails and tests
 function composeScene(s, w, cam) { const g = new Pix(w, SCENE_H); for (const l of s.layers) for (let y = 0; y < SCENE_H; y++) for (let x = 0; x < w; x++) { const v = l.p.c[y * SCENE_W + (((x + Math.round(cam * l.k)) % SCENE_W) + SCENE_W) % SCENE_W]; if (v) g.c[y * w + x] = v; } return g; }
-return { SCENE_W, rngOf, SCENES, buildScene, composeScene };
+return { SCENE_W, SCENE_H, GROUND_Y, HORIZON, rngOf, SCENES, buildScene, composeScene };
 })();
 // src/data/skills.js
 const M18 = (() => {
@@ -2614,7 +2616,7 @@ function icon(k) {
   throw new Error('icon ' + k);
 }
 const UI_ICONS = Object.keys(UI), STATUS_ICONS = Object.keys(STI);
-return { GLYPHS, BRANCH_COL, icon, UI_ICONS };
+return { GLYPHS, BRANCH_COL, icon, UI_ICONS, STATUS_ICONS };
 })();
 // src/render/cache.js
 const M21 = (() => {

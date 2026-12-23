@@ -70,7 +70,7 @@ function resumeResult() { const R = app.S.run; if (R && R.phase === 'done') { sh
 document.addEventListener('visibilitychange', () => { if (document.hidden) { audioVisible(false); if (app.S && !app.lost && !job) { frozen = true; pauseBoss(); app.commit(); mirrorSlot(app.slot, app.S); } } else { audioVisible(true); if (app.S && !job && !app.lost) comeBack(); } });
 window.addEventListener('pagehide', () => { if (app.S && !app.lost && !job) { pauseBoss(); stamp(); mirrorSlot(app.slot, app.S); } dropLock(); });
 window.addEventListener('pageshow', (e) => { if (e.persisted && app.S && !app.lost) { takeLock(app.slot); comeBack(); } });
-function lostLock() { app.lost = true; frozen = true; takeover(async () => { app.lost = false; const i = app.slot; takeLock(i); app.S = null; await app.load(i); }, () => app.toTitle(true)); }
+function lostLock() { if (app.lost) return; app.lost = true; frozen = true; takeover(async () => { app.lost = false; const i = app.slot; takeLock(i); app.S = null; await app.load(i); }, () => app.toTitle(true)); }
 
 // ---------- simulation events to words, sounds and queued panels
 app.onEvents = (ev) => {
@@ -96,7 +96,7 @@ app.onEvents = (ev) => {
   if (tutCheck(S)) { dirty = true; app.sig = null; }
 };
 function showResult(R) { if (waitRes === R) return; waitRes = R; const L = loot; loot = fresh(); if (R.wins > 0 && R.kind === 'boss') sfx('victory'); resultPanel(R, L); }
-app.afterResult = () => { waitRes = 0; const q = queue.shift(); if (!q) { refresh(true); return; } if (q[0] === 'page') { sfx('page'); pagePanel(q[1], app.afterResult); } else ending(app.S); };
+app.afterResult = () => { waitRes = 0; const q = queue.shift(), S = app.S; if (!q) { if (S && S.fin && !S.story['fin' + S.ed]) { S.story['fin' + S.ed] = 1; ending(S); return; } refresh(true); return; } if (q[0] === 'page') { sfx('page'); pagePanel(q[1], app.afterResult); } else { S.story['fin' + S.ed] = 1; app.commit(); ending(S); } };
 app.el.root = null;
 
 // ---------- frame loop

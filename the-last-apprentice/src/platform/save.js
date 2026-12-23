@@ -1,6 +1,6 @@
 // Save storage: IndexedDB first, localStorage as fallback and as a synchronous mirror when the page goes away.
 // Every record is an envelope {v, txn, at, sum, data}; the newest envelope whose checksum and shape are valid wins.
-import { SCHEMA, MU, STYLE_IDS } from '../data/balance.js';
+import { SCHEMA, MU, STYLE_IDS, MAX_LEVEL } from '../data/balance.js';
 import { GEARS, IMPRINT, CONSUMABLE, MATERIAL, SLOTS } from '../data/gear.js';
 import { NODE, PAGE } from '../data/world.js';
 import { SKILL, TREE_NODE } from '../data/skills.js';
@@ -36,7 +36,7 @@ export function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !==
 export function checkSave(S) {
   const num = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b, obj = (o) => o && typeof o === 'object' && !Array.isArray(o), keys = (o, D) => obj(o) && Object.keys(o).every(k => D[k] !== undefined);
   if (!obj(S) || S.schema !== SCHEMA || typeof S.name !== 'string' || S.name.length > 16) return false;
-  if (!num(S.lv, 1, 75) || !num(S.xp, 0, 1e9) || !num(S.gold, 0, 1e12) || !num(S.dust, 0, 1e6) || !num(S.ed, 1, 1e4) || !num(S.tick, 0, 1e13) || !num(S.seen, 0, 1e14)) return false;
+  if (!num(S.lv, 1, MAX_LEVEL) || !num(S.xp, 0, 1e9) || !num(S.gold, 0, 1e12) || !num(S.dust, 0, 1e6) || !num(S.ed, 1, 1e4) || !num(S.tick, 0, 1e13) || !num(S.seen, 0, 1e14)) return false;
   if (!STYLE_IDS.includes(S.path) || !Array.isArray(S.bag) || !Array.isArray(S.inbox) || !Array.isArray(S.pending) || S.bag.length > 400 || !Array.isArray(S.bar) || S.bar.length !== 3) return false;
   if (!S.bar.every(b => b === null || SKILL[b]) || !keys(S.tree, TREE_NODE) || !keys(S.pages, PAGE) || !keys(S.nodes, NODE) || !keys(S.quests, QUEST) || !keys(S.mem, MEM) || !keys(S.res, ENEMY)) return false;
   const it = (i) => obj(i) && GEARS[i.b] && num(i.u, 1, 1e9) && num(i.q, 0, 4) && num(i.k, 0, 5) && (i.im === null || IMPRINT[i.im]); if (![...S.bag, ...S.inbox, ...S.pending].every(it)) return false;

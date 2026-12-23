@@ -1,0 +1,24 @@
+// Browser harness: drives the finished standalone file over file:// exactly as a player would open it.
+import { createRequire } from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'; import { fileURLToPath, pathToFileURL } from 'node:url';
+import { hero, showcase, St, P, advance, until } from '../kit.mjs'; import { encode } from '../../src/platform/save.js';
+const req = createRequire(import.meta.url); let pw; try { pw = req('playwright'); } catch (e) { pw = req(process.env.PLAYWRIGHT || '/opt/node22/lib/node_modules/playwright'); }
+export const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), FILE = path.join(root, 'dist/TheLastApprentice_Full_v1.0_Standalone.html'), URL0 = pathToFileURL(FILE).href;
+// Real profiles on disk: Chromium's throw-away (incognito) contexts can drop localStorage of file:// pages on reload, a normal profile keeps it.
+export const browser = async () => { const dirs = []; return { newContext: async (o) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'tla-')); dirs.push(d); return pw.chromium.launchPersistentContext(d, { ...o, args: ['--autoplay-policy=user-gesture-required'] }); }, close: async () => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); } }; };
+export const opened = []; // last pages, for failure screenshots
+export async function open(b, o = {}) { // {w,h,lang,saves:{0:S},settings,touch,dsf,ctx}
+  const c = o.ctx || await b.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, locale: o.lang || 'tr-TR', hasTouch: !!o.touch, deviceScaleFactor: o.dsf || 1, ...(o.video ? { recordVideo: o.video } : {}) }), p = await c.newPage(), errs = [], net = [];
+  p.on('pageerror', e => errs.push('page: ' + String(e.stack || e).slice(0, 400))); p.on('console', m => { if (['error', 'warning'].includes(m.type())) errs.push(m.type() + ': ' + m.text().slice(0, 300)); }); p.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
+  const seed = {}; for (const i in o.saves || {}) { const S = o.saves[i]; S.slot = +i; S.txn = 1000000; const age = o.age || 0; S.updated = S.seen = Date.now() - age * 1000; seed['tla_v1_slot' + i + '_m'] = encode(S); } if (o.settings) seed.tla_v1_settings = JSON.stringify(o.settings);
+  if (Object.keys(seed).length) await p.addInitScript((d) => { if (window.name !== 'seeded') { for (const k in d) localStorage.setItem(k, d[k]); window.name = 'seeded'; } }, seed);
+  await p.goto(o.url || URL0); await p.waitForSelector(o.wait || '.title', { timeout: 20000 });
+  const G = { p, c, errs, net, k: (n, to) => p.locator(`[data-k="${n}"]`).last().click({ timeout: to || 6000 }), has: (n) => p.locator(`[data-k="${n}"]`).count(), txt: (s) => p.locator(s).last().innerText(), wait: (n, to) => p.locator(`[data-k="${n}"]`).last().waitFor({ timeout: to || 8000 }), shot: (f) => p.screenshot({ path: f }) };
+  opened.push(G); G.save = (i = 0) => p.evaluate(async (i) => { const db = await new Promise((r, j) => { const q = indexedDB.open('tla_v1'); q.onsuccess = () => r(q.result); q.onerror = j; }); const v = await new Promise(r => { const q = db.transaction('kv').objectStore('kv').get('slot' + i); q.onsuccess = () => r(q.result); }); db.close(); const e = [v, localStorage.getItem('tla_v1_slot' + i + '_m')].filter(Boolean).map(x => JSON.parse(x)).sort((a, b) => b.txn - a.txn)[0]; return e ? JSON.parse(e.data) : null; }, i);
+  G.begin = async (st = 'blade', name = 'Mira') => { await G.k('go'); await G.k('skip'); await G.k('st-' + st); await p.fill('input[type=text]', name); await G.k('begin'); await p.waitForSelector('.app'); };
+  G.enter = async () => { await G.k('go'); await p.waitForSelector('.app'); };
+  G.ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+  return G;
+}
+// A profile standing in a boss fight that is one good hit from the end.
+export function nearWin(node, o = {}) { const S = hero({ lv: 75, regions: 8, tier: 8, q: 4, k: 5, tree: 'all', ed: 1, seed: 'near' + node, bar: ['W02', 'S02', 'A02'], items: { potion_hp_g: 200 }, ...o }); const n = +node[2], k = node[4]; for (let r = n; r <= 8; r++) for (const x of 'abcdef') if (r > n || x >= k) S.nodes['r0' + r + '_' + x] = { k: 0, c: 0 }; for (let r = n; r <= 8; r++) { if (r > n || k <= 'e') delete S.pages['page_r0' + r + '_f']; delete S.pages['page_r0' + r + '_c']; } S.newPages = []; St.startRun(S, node); until(S, s => s.run.phase === 'fight', 4000); let form = 0; for (let i = 0; i < 80000 && S.run.phase === 'fight'; i++) { const f = S.run.f, last = node !== 'r08_f' || f.id === ['', 'r08_archivist', 'r08_archivist', 'r08_archivist', 'r08_archivist_unbound'][S.ed]; if (last && f.e.hp < f.e.max * 0.05 && f.e.phase !== undefined) break; advance(S, 1, null); if (S.run.phase === 'walk') until(S, s => s.run.phase === 'fight', 4000); } return S; }
+export { hero, showcase, St, P, advance, until };
