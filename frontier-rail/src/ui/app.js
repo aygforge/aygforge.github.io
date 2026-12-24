@@ -51,10 +51,11 @@ export function select(at, jump) {
 export function resetView() { A.stack = []; A.tool = null; A.sel = null; A.follow = null; A.overlay = null; A.modal = null; A.hold = {}; A.toasts = []; A.acc = 0; A.al = 1; A.pop = null; }
 export function start(S, slot, cam) {
   resetView(); A.S = S; A.slot = slot; S.prof = { med: A.prof.med }; A.screen = 'game'; A.lastNews = S.news[S.news.length - 1] || null; A.playT = A.saveT = 0; A.commit = 0; A.sp = 0; A.sp0 = 1; A.scene.setState(S); const o = regionOrigin(regById[S.start]); if (cam) { A.scene.cam = { ...cam }; A.scene.zt = cam.z = A.scene.snap(cam.z); } else { const f = S.scn ? S.nodes : null, n = f && Object.values(f)[0]; A.scene.focus(n ? n.x : o[0] + 28, n ? n.y : o[1] + 26, 32, true); }
+  A.scene.warm();
   A.sv = { st: 'none' }; A.shown = null; A.unread = 0; A.tutI = undefined; let add = 0; for (const id in S.ach) if (!A.prof.ach[id]) { A.prof.ach[id] = Date.now(); add = 1; } if (add) saveProfile(); redraw();
 }
 export async function saveNow(manual) {
-  if (!A.S || A.screen !== 'game' || !A.slot) return false; const S = A.S, r = await A.store.save(A.slot, S, metaOf()); if (r.err === 'busy') { return false; }
+  if (!A.S || A.screen !== 'game' || !A.slot) return false; const S = A.S, r = await A.store.save(A.slot, S, metaOf()); if (r.err === 'busy') { await new Promise(ok => setTimeout(ok, 150)); return A.S === S ? saveNow(manual) : false; }
   if (r.ok) { A.sv = { st: 'ok', at: r.savedAt, kind: r.kind }; A.commit = 0; A.saveT = 0; if (manual) toast(_('Kaydedildi ve doğrulandı', 'Saved and verified'), { c: 'good', i: 'save', key: 'save' }); } else { A.sv = { st: 'fail', err: r.err, at: A.sv.at }; if (manual) toast(saveErr(), { c: 'bad', i: 'warn', key: 'save' }); } redraw(); return r.ok;
 }
 export const saveErr = () => (A.sv.err === 'quota' ? _('Kayıt yapılamadı: cihazda boş alan yok.', 'Not saved: the device has no free space.') : A.sv.err === 'off' ? _('Kayıt yapılamıyor: tarayıcı depolaması kapalı.', 'Cannot save: browser storage is turned off.') : A.sv.err === 'future' ? _('Bu yuvada daha yeni sürümden bir kayıt var; üzerine yazılmadı.', 'This slot holds a save from a newer version; it was not overwritten.') : _('Kayıt yapılamadı.', 'Saving failed.'));
