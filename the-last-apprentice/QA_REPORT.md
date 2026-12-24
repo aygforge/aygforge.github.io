@@ -1,4 +1,4 @@
-# Test raporu — 1.0.1
+# Test raporu — 1.0.2
 
 Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emülasyonla yapılan hiçbir ölçüm gerçek cihaz sonucu olarak yazılmadı.
 
@@ -7,7 +7,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 | Grup | Sonuç |
 |---|---|
 | Veri, kural, çevrimdışı ve kayıt testleri (Node) | 76 geçti, 0 kaldı |
-| Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 21 geçti, 0 kaldı |
+| Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 22 geçti, 0 kaldı |
 | Yerleşim: 15 ekran boyutu × 2 dil | 30 geçti, 0 kaldı |
 | Animasyon görüntüleyici | 5 geçti, 0 kaldı |
 | Kampanya: 4 yapı × 3 tohum × 4 Edition | 48/48 bitti |
@@ -18,6 +18,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 
 ## Henüz test edilmedi
 
+- Gerçek Android telefonda tam ekran, oyun internet adresinden açılmışken
 - Gerçek telefon ve tablet: dokunma, çentik boşlukları, ısınma, pil, kare hızı
 - Firefox, Safari, Edge ve iOS WebKit
 - İnsan oyuncuyla kampanya. Süreler ve zorluk otomatik oyuncudan gelir
@@ -46,6 +47,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 | İkinci sekme devralır, ilk sekme yazmayı bırakır | Geçti |
 | Kilit zamanlaması: 8 hızlı yenileme uyarı vermez, 4 hızlı ikinci sekme hep uyarılır | Geçti |
 | Dil ve ayarlar kalıcıdır | Geçti |
+| Tam ekran: Android dosya görüntüleyicide düğme yok; yarım kalan geçiş geri alınır (taklit edilerek) | Geçti |
 | Başarısız açılış yeniden denenir | Geçti |
 | Klavye: sekmeler, pencereler, odağın geri dönmesi | Geçti |
 | Ses yalnızca ilk dokunuştan sonra başlar | Geçti |

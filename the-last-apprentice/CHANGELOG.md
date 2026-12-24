@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 1.0.2
+
+- **"Tam ekran" bazı telefonlarda oyunu boş bırakıyordu.** Brave'de indirilen dosyadan açılan oyunda düğmeye basınca yalnızca zemin rengi kaldı. En olası neden, dosya görüntüleyicinin isteği kabul edip geçişi tamamlamaması; o telefonda ayrıca doğrulanmadı. Android'de dosyadan açılan oyunda düğme artık gösterilmez. İnternet adresinden açılınca düğme durur; ekran büyümezse oyun tam ekrandan kendisi çıkar ve bunu bildirir.
+- Bu davranış için bir tarayıcı testi eklendi.
+
 ## 1.0.1
 
 ### Düzeltilen hatalar

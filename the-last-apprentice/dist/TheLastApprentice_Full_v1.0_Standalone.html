@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tBgXVKfJbwX+HOBY8JvgX6X6KvkA1HnaC7gY4Ap2PV8='; style-src 'sha256-bdTOy7Rgolth2iuS6BNTnvn+fDBDVxLSFUKhDQdP6BM='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-01XAG3vjhNRfkwfLMYs9H4x1QSV7BW/VXGcc+s8cv48='; style-src 'sha256-bdTOy7Rgolth2iuS6BNTnvn+fDBDVxLSFUKhDQdP6BM='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -210,7 +210,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 // src/data/balance.js
 const M0 = (() => {
 // Every tunable number of the game lives here or in the other data/ files.
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const SCHEMA = 1;
 const TPS = 20;            // fixed simulation rate
 const MU = 1000;           // milli-units for HP/MP/ST and distance
@@ -5086,8 +5086,19 @@ const M45 = (() => {
 // A future Android / iOS / Steam wrapper replaces this object; the game never pretends that a sync, ad or purchase happened.
 const na = () => Promise.resolve({ ok: false, why: 'unavailable' });
 const bridge = { name: 'web', available: false, unlockAchievement: na, haptic() {}, lockPortrait: na, onBack() {} };
-const canFullscreen = () => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
-async function toggleFullscreen() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); return true; } catch (e) { return false; } }
+// Android opens a downloaded page in a file viewer that accepts the request, never finishes the switch and stops drawing the page.
+// So the button is not offered there. Elsewhere a switch that leaves the page at its old, small size is undone.
+const phone = () => /Android/i.test(navigator.userAgent), viewer = () => phone() && !/^https?:$/.test(location.protocol);
+let stuck = false;
+const canFullscreen = () => !stuck && !viewer() && !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) { await document.exitFullscreen(); return true; }
+    const w = innerWidth, h = innerHeight; await Promise.race([document.documentElement.requestFullscreen(), new Promise((ok, no) => setTimeout(() => no(new Error('late')), 2500))]);
+    if (!phone()) return true; for (let i = 0; i < 12; i++) { await new Promise(ok => setTimeout(ok, 100)); if (innerWidth !== w || innerHeight !== h || innerHeight >= screen.height * 0.9) return true; }
+  } catch (e) { if (!document.fullscreenElement) return false; }
+  stuck = true; try { await document.exitFullscreen(); } catch (e) { /* already out */ } return false;
+}
 return { bridge, canFullscreen, toggleFullscreen };
 })();
 // src/ui/front.js
@@ -5117,7 +5128,7 @@ function backdrop(id) { const s = sceneOf(id), c = document.createElement('canva
 function title() {
   playMusic('title'); playAmbience('hub'); const L = app.slotsInfo || [], last = L[app.set.last] && L[app.set.last].S ? app.set.last : L.findIndex(x => x.S);
   const slot = (i) => { const x = L[i] || {}, S = x.S; return h('div.slotc', { cls: S ? '' : 'free' }, h('button.slotm', { onclick: () => { unlockAudio(); S ? app.load(i) : x.broken ? toast(t('slot.broken'), 'bad') : opening(i); }, 'data-k': 'slot' + i, 'aria-label': t('slot.n', { n: i + 1 }) + ': ' + (S ? S.name : t('slot.empty')) }, h('em', i + 1), S ? h('div.grow', h('b', S.name), h('p.sm', t('u.lv') + ' ' + S.lv + ' · ' + t('u.edition') + ' ' + roman(S.ed) + ' · ' + t('style.' + S.path)), h('p.sm', t('region.r' + Math.max(1, ...Object.keys(S.nodes).map(k => NODE[k].r))) + ' · ' + dur(S.stat.ticks / TPS)), x.src === 'backup' ? h('p.sm.dn', t('slot.backup')) : null) : h('div.grow', h('b', t(x.broken ? 'slot.brokenT' : 'slot.empty')), h('p.sm', t(x.broken ? 'slot.broken' : 'slot.new')))), S || x.broken ? h('button.btn.sq.del', { onclick: () => del(i, S), 'aria-label': t('slot.del') + ' ' + (i + 1), 'data-k': 'del' + i }, h('span.gl.trash')) : null); };
-  mount(h('div.front.title', backdrop('hub'), h('div.veil'), h('div.ftc', h('div.tl', h('div.studio', 'AygForge Studios'), bookCanvas(1.75), h('h1', 'The Last Apprentice'), h('p.tag2', t('title.sub'))), h('div.tl', last >= 0 ? btn(t('title.go'), () => { unlockAudio(); app.load(last); }, { cls: 'gold huge', 'data-k': 'go' }, null) : btn(t('title.new'), () => { unlockAudio(); opening(0); }, { cls: 'gold huge', 'data-k': 'go' }), h('div.slotsf', Array.from({ length: SLOT_COUNT }, (_, i) => slot(i))), h('div.row.center', langBtn(() => { title(); }), btn(t('hub.b.settings'), settings, { 'data-k': 'set' }), btn(t('hub.b.help'), help, { 'data-k': 'help' }), canFullscreen() && matchMedia('(pointer:coarse)').matches ? fullBtn() : null), h('p.ver', 'v1.0.1 · ' + t('title.offline'))))));
+  mount(h('div.front.title', backdrop('hub'), h('div.veil'), h('div.ftc', h('div.tl', h('div.studio', 'AygForge Studios'), bookCanvas(1.75), h('h1', 'The Last Apprentice'), h('p.tag2', t('title.sub'))), h('div.tl', last >= 0 ? btn(t('title.go'), () => { unlockAudio(); app.load(last); }, { cls: 'gold huge', 'data-k': 'go' }, null) : btn(t('title.new'), () => { unlockAudio(); opening(0); }, { cls: 'gold huge', 'data-k': 'go' }), h('div.slotsf', Array.from({ length: SLOT_COUNT }, (_, i) => slot(i))), h('div.row.center', langBtn(() => { title(); }), btn(t('hub.b.settings'), settings, { 'data-k': 'set' }), btn(t('hub.b.help'), help, { 'data-k': 'help' }), canFullscreen() && matchMedia('(pointer:coarse)').matches ? fullBtn() : null), h('p.ver', 'v1.0.2 · ' + t('title.offline'))))));
 }
 function del(i, S) { confirm(t('slot.del'), t('slot.del1', { x: S ? S.name : String(i + 1) }), t('slot.delGo'), () => confirm(t('slot.del2T'), t('slot.del2'), t('slot.delYes'), async () => { await app.erase(i); title(); toast(t('slot.gone')); }, 'red'), 'red'); }
 
