@@ -1,0 +1,22 @@
+// All 400 object drawings, indexed by world then rank.
+import I1 from './items/w01.js';
+import I2 from './items/w02.js';
+import I3 from './items/w03.js';
+import I4 from './items/w04.js';
+import I5 from './items/w05.js';
+import I6 from './items/w06.js';
+import I7 from './items/w07.js';
+import I8 from './items/w08.js';
+import I9 from './items/w09.js';
+import I10 from './items/w10.js';
+import I11 from './items/w11.js';
+import I12 from './items/w12.js';
+import I13 from './items/w13.js';
+import I14 from './items/w14.js';
+import I15 from './items/w15.js';
+import I16 from './items/w16.js';
+import I17 from './items/w17.js';
+import I18 from './items/w18.js';
+import I19 from './items/w19.js';
+import I20 from './items/w20.js';
+export const ITEMS = { 1: I1, 2: I2, 3: I3, 4: I4, 5: I5, 6: I6, 7: I7, 8: I8, 9: I9, 10: I10, 11: I11, 12: I12, 13: I13, 14: I14, 15: I15, 16: I16, 17: I17, 18: I18, 19: I19, 20: I20 };

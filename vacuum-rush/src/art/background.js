@@ -111,11 +111,12 @@ export function paintRoom(level) {
     else { const n = vnoise((X + v * 90) / 150, (Y + v * 40) / 110, 21); if (n > 0.66) mul(k, 0.955, 0.965, 1.0); }
   }
   // Furniture: grounded shadow first, then the drawing itself.
+  const mask = (g.mask = new Uint8Array(pw * ph));
   for (const p of level.props) {
     const s = new Pix(Math.ceil(p.w * ART) + 10, Math.ceil(p.h * ART) + 10, undefined, undefined, ART); PROPS[level.world]['abcd'.indexOf(p.k)](s); s.outline(0.34);
     const X0 = Math.round(ox + p.x * ART - s.w / 2), Y0 = Math.round(oy + p.y * ART - s.h / 2);
     for (let y = 0; y < s.h + 8; y++) for (let x = 0; x < s.w + 8; x++) { let hit = false; for (const [q, r] of [[2, 4], [3, 6]]) { const a = x - q, c = y - r; if (a >= 0 && c >= 0 && a < s.w && c < s.h && s.b[c * s.w + a] >>> 24 > 90) { hit = true; break; } } const Y = Y0 + y, X = X0 + x; if (hit && X > x0 && X < x1 - 1 && Y > y0 && Y < y1 - 1) mul(Y * pw + X, 0.72, 0.7, 0.8); }
-    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const c = s.b[y * s.w + x], Y = Y0 + y, X = X0 + x; if (c >>> 24 > 90 && X >= 0 && X < pw && Y >= 0 && Y < ph) b[Y * pw + X] = c; }
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const c = s.b[y * s.w + x], Y = Y0 + y, X = X0 + x; if (c >>> 24 > 90 && X >= 0 && X < pw && Y >= 0 && Y < ph) { b[Y * pw + X] = c; mask[Y * pw + X] = 1; } }
   }
   // Walls.
   const [wc, tc] = W.trim, TR = ramp(tc), WR = ramp(wc), wallH = WALL.top;
