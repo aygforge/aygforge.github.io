@@ -7,7 +7,7 @@ export const TILE_M = 5;
 export const COLS = 30;
 
 export const MAPS = [
-  { id: 'reef', tr: 'Sığ Resifler', en: 'Shallow Reefs', ship: 'Starter Sub', depth: 220, dps: 18, tank: 100, hp: 100, speed: 4.0, cargo: 30, price: 0, up: 1.5, fuel: 2, burn: 0.58, cost: 1, oreHp: 1, orePrice: 1, ground: 8,
+  { id: 'reef', tr: 'Sığ Resifler', en: 'Shallow Reefs', ship: 'Starter Sub', depth: 220, dps: 18, tank: 100, hp: 100, speed: 4.0, cargo: 30, price: 0, up: 2.5, fuel: 2, burn: 0.58, cost: 1, oreHp: 1, orePrice: 1, ground: 8,
     ores: ['stone', 'coal', 'copper', 'iron', 'alu', 'hard_iron', 'silver', 'gold'],
     hazTr: 'Akıntı, basınç cebi', hazEn: 'Currents, pressure pockets', tagTr: 'Mercanların altında ilk maden damarları.', tagEn: 'First veins beneath the coral.' },
   { id: 'rock', tr: 'Taş Koridorları', en: 'Stone Corridors', ship: 'Rock Breaker', depth: 280, dps: 26, tank: 110, hp: 125, speed: 4.1, cargo: 36, price: 3500, up: 4, fuel: 3, burn: 0.63, cost: 1.3, oreHp: 1.14, orePrice: 1.12, ground: 14,

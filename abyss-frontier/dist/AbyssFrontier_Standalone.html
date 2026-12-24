@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* maps */
 .mc{position:relative;display:flex;gap:9px;align-items:stretch;text-align:left;width:100%}.mc .art{position:relative;width:126px;flex:none;align-self:stretch;min-height:88px;background-size:cover;background-position:center;image-rendering:pixelated;border-radius:4px;overflow:hidden}.mc .art img{position:absolute;left:50%;top:50%;width:92px;height:92px;transform:translate(-50%,-50%)}.mc .art img.dim{filter:brightness(0) opacity(.75)}.mc.sel{border-image-source:var(--f-panel)}
 .st{display:grid;grid-template-columns:auto 1fr auto;gap:2px 9px;align-items:center}.pips{display:flex;gap:2px}.pips i{flex:1;height:7px;border-radius:2px;background:#0d1536;box-shadow:inset 0 0 0 1px #34487f}.pips i.on{background:linear-gradient(#ffe39a,#f0982c)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.cell{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:11.5px;gap:1px;min-height:94px}.plate{width:84px;height:72px}.cell.sel{border-image-source:var(--f-panel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.cell{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:11.5px;gap:1px;min-height:94px}.plate{width:84px;max-width:100%;height:72px;object-fit:contain}.cell.sel{border-image-source:var(--f-panel)}
 .item{display:grid;grid-template-columns:40px 1fr auto;gap:4px 8px;align-items:center}.slot{position:relative;flex:1;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;text-align:center;line-height:1.1;gap:2px}.slot.on{border-image-source:var(--f-panel)}
 /* sheet */
 .veil{position:absolute;inset:0;background:rgba(5,9,28,.66);pointer-events:auto;display:flex;align-items:flex-end;justify-content:center;padding:calc(8px + var(--sat)) 8px calc(8px + var(--sab))}.veil.mid{align-items:center}.veil>.p{width:100%;max-width:520px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:9px;animation:up .16s ease-out;touch-action:pan-y}@keyframes up{from{transform:translateY(18px);opacity:0}}
@@ -85,7 +85,7 @@ const TILE_M = 5;
 const COLS = 30;
 
 const MAPS = [
-  { id: 'reef', tr: 'Sığ Resifler', en: 'Shallow Reefs', ship: 'Starter Sub', depth: 220, dps: 18, tank: 100, hp: 100, speed: 4.0, cargo: 30, price: 0, up: 1.5, fuel: 2, burn: 0.58, cost: 1, oreHp: 1, orePrice: 1, ground: 8,
+  { id: 'reef', tr: 'Sığ Resifler', en: 'Shallow Reefs', ship: 'Starter Sub', depth: 220, dps: 18, tank: 100, hp: 100, speed: 4.0, cargo: 30, price: 0, up: 2.5, fuel: 2, burn: 0.58, cost: 1, oreHp: 1, orePrice: 1, ground: 8,
     ores: ['stone', 'coal', 'copper', 'iron', 'alu', 'hard_iron', 'silver', 'gold'],
     hazTr: 'Akıntı, basınç cebi', hazEn: 'Currents, pressure pockets', tagTr: 'Mercanların altında ilk maden damarları.', tagEn: 'First veins beneath the coral.' },
   { id: 'rock', tr: 'Taş Koridorları', en: 'Stone Corridors', ship: 'Rock Breaker', depth: 280, dps: 26, tank: 110, hp: 125, speed: 4.1, cargo: 36, price: 3500, up: 4, fuel: 3, burn: 0.63, cost: 1.3, oreHp: 1.14, orePrice: 1.12, ground: 14,
@@ -569,7 +569,7 @@ function hazards(d, g, mining, dmg, ev) {
         const v = ventState(z, time);
         if (v.s === 'on') { hurt(d, (s.in < 1 ? 25 : s.in < 2 ? 40 : 70) * DT * dmg, 'vent', ev); s.in += DT; } else if (v.s === 'warn') d.warn = { type: z.type, k: v.k };
       } else if (z.type === 'pulse') {
-        const v = pulseState(z, time), before = pulseState(z, time - DT);
+        const v = pulseState(z, time), before = pulseState(z, (d.tick - 1) * DT); // same expression as `time`, so the edge is seen exactly once
         if (v.s === 'warn') d.warn = { type: z.type, k: v.k };
         else if (before.s === 'warn') { ev.push({ e: 'pulse', z: z.id }); hurt(d, 120 * dmg, 'pulse', ev); }
       } else if (z.type === 'quake' && s.cd <= 0 && s.warn <= 0) { s.warn = 1.2; s.tx = cx; s.ty = cy; ev.push({ e: 'crumble', x: cx, y: cy }); }
@@ -2011,7 +2011,7 @@ function frame(now) {
 }
 let markC = null; function marks() { if (markC && markC.d === run && markC.n === run.dug.length) return markC.l; const l = [], g = rt.g; for (let y = 1; y < 9; y++) for (let x = 0; x < g.w; x++) if (isOre(g.t[y * g.w + x])) l.push([x, y, Math.abs(x - run.x) + Math.abs(y - run.y)]); l.sort((a, b) => a[2] - b[2]); markC = { d: run, n: run.dug.length, l: l.slice(0, 5) }; return markC.l; }
 document.addEventListener('visibilitychange', () => { clearInput(); if (document.hidden) { if (scr === 'dive' && run) pauseGame(); else if (st.has) save(); } else { stepper.reset(); last = performance.now(); } });
-addEventListener('pagehide', () => { if (st.has) save(); }); let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { layout(); if (scr !== 'dive') { sizeBay(); } }); });
+addEventListener('pagehide', () => { if (st.has) save(); }); let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (getComputedStyle($('#rotate')).display !== 'none') pauseGame(); layout(); if (scr !== 'dive') { sizeBay(); } }); });
 layout(); render(); requestAnimationFrame(frame);
 if (globalThis.__AF_DEV__) globalThis.__af = { get S() { return S; }, set S(v) { S = v; }, get run() { return run; }, get rt() { return rt; }, get scr() { return scr; }, get paused() { return paused; }, A, E, view, go, open, render, save, store, hud, step, DT, fmt, pct, held };
 

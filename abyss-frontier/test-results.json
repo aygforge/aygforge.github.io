@@ -1,0 +1,622 @@
+{
+ "project": "Abyss Frontier",
+ "version": "1.0.0",
+ "date": "2026-12-24T11:08:24.866Z",
+ "build": {
+  "file": "dist/AbyssFrontier_Standalone.html",
+  "bytes": 254967,
+  "sha256": "e4b3c0dcefbc6de1d46e547652eac4b507fbbbb7c40974fdc8ed3b5765a18413"
+ },
+ "passed": 79,
+ "failed": 0,
+ "notTested": [
+  "physical Android/iOS devices and their frame rate",
+  "Safari/WebKit and Firefox",
+  "human pacing playtest",
+  "native ad SDK (none integrated)"
+ ],
+ "suites": [
+  {
+   "suite": "rules",
+   "node": "v22.24.0",
+   "seconds": 9.3,
+   "passed": 47,
+   "failed": 0,
+   "tests": [
+    {
+     "group": "catalog",
+     "name": "5 maps, 5 ships, 25 ores (8 per map), 3 oils, 8 items, 4 stats x 10, 75 quests, 20 achievements",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "catalog",
+     "name": "every quest, item, ore and achievement has TR and EN text and valid references",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "catalog",
+     "name": "every map needs drill L10 and other stats before the next ship",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "mapgen",
+     "name": "100 seeds x 5 maps: size, ores, oil, hazards, quest supply, hazard-free corridor",
+     "ok": true,
+     "ms": 305,
+     "info": {
+      "maps": 500,
+      "meanZones": 13,
+      "rarestOre": [
+       [
+        "reef:silver",
+        5
+       ],
+       [
+        "reef:gold",
+        5
+       ],
+       [
+        "rock:cobalt",
+        5
+       ]
+      ]
+     }
+    },
+    {
+     "group": "mapgen",
+     "name": "same seed gives the same map, other seeds differ",
+     "ok": true,
+     "ms": 4
+    },
+    {
+     "group": "dive",
+     "name": "moves and digs in all four directions, stops at the edges",
+     "ok": true,
+     "ms": 11
+    },
+    {
+     "group": "dive",
+     "name": "partial mining persists; ground gives nothing; ore gives exactly one unit",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "dive",
+     "name": "dig speed matches dps",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "dive",
+     "name": "full cargo blocks ore but not ground; drop frees exactly the cheapest",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "dive",
+     "name": "oil refuels 10/20% and is clamped to the tank",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "dive",
+     "name": "fuel burns 0.3 / 1 / 1.25 and is free on the surface row",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "dive",
+     "name": "HP penalties and wear follow the table",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "dive",
+     "name": "hazards warn first, then hurt; coating reduces 20%",
+     "ok": true,
+     "ms": 8
+    },
+    {
+     "group": "dive",
+     "name": "a thermal pulse hits exactly once per 16 s cycle at every phase",
+     "ok": true,
+     "ms": 38
+    },
+    {
+     "group": "dive",
+     "name": "emergency items: effect, once per dive, never consumed without effect",
+     "ok": true,
+     "ms": 2
+    },
+    {
+     "group": "dive",
+     "name": "return guide leads home over open cells only",
+     "ok": true,
+     "ms": 16
+    },
+    {
+     "group": "dive",
+     "name": "cannot surface from below, or from an untouched surface row",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "economy",
+     "name": "fuel can be bought to 25/50/75/100% from any level at the exact price, never above the tank",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "economy",
+     "name": "repair cost, partial repair, free patch and perk repair",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "economy",
+     "name": "upgrades: price table, max level, locked ship, no overspend",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "economy",
+     "name": "shop cap 5, slot rules, items are per ship",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "economy",
+     "name": "recovery rates: surface 100%, tow 75%, no fuel 50%, no HP 20%, abort 0%",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "economy",
+     "name": "a dive settles once: no double sale from repeats, stale copies or a replayed save",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "economy",
+     "name": "port actions are refused during a dive; diving twice is refused",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "economy",
+     "name": "prep items are consumed once at start, even if the dive is abandoned",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "quests",
+     "name": "3 active in fixed order; a completed one is paid once and replaced",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "quests",
+     "name": "progress is not retroactive: quests not in the dive snapshot gain nothing",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "quests",
+     "name": "every one of the 75 quests completes when its condition holds and not when it is missed",
+     "ok": true,
+     "ms": 4,
+     "info": {
+      "checked": 75
+     }
+    },
+    {
+     "group": "quests",
+     "name": "unrepaired streak: repair, tow, short dives and patches reset it",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "quests",
+     "name": "next ship needs 15/15, the mastery levels and the coins",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "quests",
+     "name": "one perk choice per 5 quests, stock limit 1",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "quests",
+     "name": "finale fires once, only after all 75",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "quests",
+     "name": "achievements the bot does not aim for can be earned; none is granted twice",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "recovery",
+     "name": "0 coin + 0 fuel + 1 HP recovers through the scrap yard on every map",
+     "ok": true,
+     "ms": 230,
+     "info": {
+      "scrapRuns": {
+       "min": 1,
+       "max": 1
+      }
+     }
+    },
+    {
+     "group": "recovery",
+     "name": "a partly paid loan carries over and is never charged twice",
+     "ok": true,
+     "ms": 2
+    },
+    {
+     "group": "recovery",
+     "name": "no loan without a crisis",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "save",
+     "name": "round trip, alternating slots, newest valid one wins",
+     "ok": true,
+     "ms": 2
+    },
+    {
+     "group": "save",
+     "name": "corruption and truncation fall back to the other slot; both bad gives a clean start",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "save",
+     "name": "blocked or full storage keeps the session alive and reports it",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "save",
+     "name": "hostile values are clamped",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "save",
+     "name": "a dive saved midway and reloaded ends bit-identical to an uninterrupted one",
+     "ok": true,
+     "ms": 59
+    },
+    {
+     "group": "save",
+     "name": "a finished dive cannot be restored from an old save over a newer commit",
+     "ok": true,
+     "ms": 0
+    },
+    {
+     "group": "timing",
+     "name": "30, 60, 120 FPS and jittery frames give the same dive; long stalls are capped",
+     "ok": true,
+     "ms": 5
+    },
+    {
+     "group": "ads",
+     "name": "no SDK means no ad and no reward; unverified, repeated or rolled-back claims are refused",
+     "ok": true,
+     "ms": 1
+    },
+    {
+     "group": "build",
+     "name": "standalone file: no external URL, no image or font data, no tracking, no emoji, no mock ads",
+     "ok": true,
+     "ms": 3,
+     "info": {
+      "kb": 248
+     }
+    },
+    {
+     "group": "bot",
+     "name": "12 seeds: all 75 quests, all regions and the finale are reachable by play alone",
+     "ok": true,
+     "ms": 0,
+     "info": {
+      "dives": [
+       64,
+       65,
+       62,
+       63,
+       62,
+       64,
+       63,
+       63,
+       64,
+       60,
+       63,
+       63
+      ],
+      "minutes": [
+       151,
+       160,
+       146,
+       151,
+       151,
+       149,
+       145,
+       144,
+       149,
+       145,
+       145,
+       145
+      ],
+      "oresSold": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       24
+      ],
+      "achievements": [
+       17,
+       17,
+       17,
+       17,
+       17,
+       17,
+       17,
+       17,
+       17,
+       17,
+       17,
+       16
+      ],
+      "failedDives": [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "group": "bot",
+     "name": "first and last region: bottom reached and returned from, 20 seeds each",
+     "ok": true,
+     "ms": 0,
+     "info": {
+      "minFuelLeft": 15.1,
+      "minHpPct": 94
+     }
+    }
+   ]
+  },
+  {
+   "suite": "browser",
+   "browser": "Chromium 159.0.8154.112 headless (emulated viewports, not a physical device)",
+   "seconds": 39.3,
+   "passed": 32,
+   "failed": 0,
+   "tests": [
+    {
+     "name": "new game over file://: buy fuel, dive with the pad, mine, return, sell, upgrade, continue after reload",
+     "ok": true,
+     "ms": 15737,
+     "info": {
+      "depth": 35,
+      "cargo": 3,
+      "payout": 42,
+      "sec": 9
+     }
+    },
+    {
+     "name": "keyboard play; a reload in mid-dive resumes the same tick, position, fuel, cargo and map",
+     "ok": true,
+     "ms": 8644
+    },
+    {
+     "name": "hidden tab pauses the dive with no time jump",
+     "ok": true,
+     "ms": 7251
+    },
+    {
+     "name": "landscape shows the rotate gate, pauses, and portrait returns to the same dive",
+     "ok": true,
+     "ms": 3489
+    },
+    {
+     "name": "crisis: 0 coin and no fuel leads to the scrap yard, real scrap mining and loan settlement",
+     "ok": true,
+     "ms": 13538,
+     "info": {
+      "scrap": 8,
+      "paid": 40,
+      "left": 0
+     }
+    },
+    {
+     "name": "a damaged save slot falls back to the backup slot",
+     "ok": true,
+     "ms": 1627
+    },
+    {
+     "name": "locked regions cannot be entered and no ad offer is shown",
+     "ok": true,
+     "ms": 1500
+    },
+    {
+     "name": "round trip in reef with the pad: dig, collect, come back, get paid",
+     "ok": true,
+     "ms": 16649,
+     "info": {
+      "depth": 75,
+      "ores": 4,
+      "sale": 29
+     }
+    },
+    {
+     "name": "round trip in rock with the pad: dig, collect, come back, get paid",
+     "ok": true,
+     "ms": 16629,
+     "info": {
+      "depth": 65,
+      "ores": 3,
+      "sale": 93
+     }
+    },
+    {
+     "name": "round trip in toxic with the pad: dig, collect, come back, get paid",
+     "ok": true,
+     "ms": 16677,
+     "info": {
+      "depth": 45,
+      "ores": 2,
+      "sale": 330
+     }
+    },
+    {
+     "name": "round trip in lava with the pad: dig, collect, come back, get paid",
+     "ok": true,
+     "ms": 16844,
+     "info": {
+      "depth": 20,
+      "ores": 3,
+      "sale": 840
+     }
+    },
+    {
+     "name": "round trip in ancient with the pad: dig, collect, come back, get paid",
+     "ok": true,
+     "ms": 16502,
+     "info": {
+      "depth": 30,
+      "ores": 2,
+      "sale": 956
+     }
+    },
+    {
+     "name": "layout 320x568 tr: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 6441
+    },
+    {
+     "name": "layout 320x568 en: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 5778
+    },
+    {
+     "name": "layout 360x640 tr: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 6076
+    },
+    {
+     "name": "layout 360x640 en: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 5949
+    },
+    {
+     "name": "layout 390x844 tr: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 6391
+    },
+    {
+     "name": "layout 390x844 en: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 6533
+    },
+    {
+     "name": "layout 412x915 tr: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 6545
+    },
+    {
+     "name": "layout 412x915 en: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 6962
+    },
+    {
+     "name": "layout 768x1024 tr: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 7276
+    },
+    {
+     "name": "layout 768x1024 en: every screen inside the frame, 44 px buttons",
+     "ok": true,
+     "ms": 8390
+    },
+    {
+     "name": "screenshot 01-menu",
+     "ok": true,
+     "ms": 1667
+    },
+    {
+     "name": "screenshot 02-harbor",
+     "ok": true,
+     "ms": 2754
+    },
+    {
+     "name": "screenshot 03-dive-reef",
+     "ok": true,
+     "ms": 3301
+    },
+    {
+     "name": "screenshot 04-dive-rock",
+     "ok": true,
+     "ms": 3202
+    },
+    {
+     "name": "screenshot 05-dive-toxic",
+     "ok": true,
+     "ms": 3784
+    },
+    {
+     "name": "screenshot 06-dive-lava",
+     "ok": true,
+     "ms": 3246
+    },
+    {
+     "name": "screenshot 07-dive-ancient",
+     "ok": true,
+     "ms": 2877
+    },
+    {
+     "name": "screenshot 08-shop",
+     "ok": true,
+     "ms": 2214
+    },
+    {
+     "name": "screenshot 09-upgrades",
+     "ok": true,
+     "ms": 2468
+    },
+    {
+     "name": "screenshot 10-regions",
+     "ok": true,
+     "ms": 1933
+    }
+   ]
+  }
+ ]
+}

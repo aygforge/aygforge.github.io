@@ -65,7 +65,7 @@ function hazards(d, g, mining, dmg, ev) {
         const v = ventState(z, time);
         if (v.s === 'on') { hurt(d, (s.in < 1 ? 25 : s.in < 2 ? 40 : 70) * DT * dmg, 'vent', ev); s.in += DT; } else if (v.s === 'warn') d.warn = { type: z.type, k: v.k };
       } else if (z.type === 'pulse') {
-        const v = pulseState(z, time), before = pulseState(z, time - DT);
+        const v = pulseState(z, time), before = pulseState(z, (d.tick - 1) * DT); // same expression as `time`, so the edge is seen exactly once
         if (v.s === 'warn') d.warn = { type: z.type, k: v.k };
         else if (before.s === 'warn') { ev.push({ e: 'pulse', z: z.id }); hurt(d, 120 * dmg, 'pulse', ev); }
       } else if (z.type === 'quake' && s.cd <= 0 && s.warn <= 0) { s.warn = 1.2; s.tx = cx; s.ty = cy; ev.push({ e: 'crumble', x: cx, y: cy }); }

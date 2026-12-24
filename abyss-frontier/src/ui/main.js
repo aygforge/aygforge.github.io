@@ -159,6 +159,6 @@ function frame(now) {
 }
 let markC = null; function marks() { if (markC && markC.d === run && markC.n === run.dug.length) return markC.l; const l = [], g = rt.g; for (let y = 1; y < 9; y++) for (let x = 0; x < g.w; x++) if (isOre(g.t[y * g.w + x])) l.push([x, y, Math.abs(x - run.x) + Math.abs(y - run.y)]); l.sort((a, b) => a[2] - b[2]); markC = { d: run, n: run.dug.length, l: l.slice(0, 5) }; return markC.l; }
 document.addEventListener('visibilitychange', () => { clearInput(); if (document.hidden) { if (scr === 'dive' && run) pauseGame(); else if (st.has) save(); } else { stepper.reset(); last = performance.now(); } });
-addEventListener('pagehide', () => { if (st.has) save(); }); let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { layout(); if (scr !== 'dive') { sizeBay(); } }); });
+addEventListener('pagehide', () => { if (st.has) save(); }); let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (getComputedStyle($('#rotate')).display !== 'none') pauseGame(); layout(); if (scr !== 'dive') { sizeBay(); } }); });
 layout(); render(); requestAnimationFrame(frame);
 if (globalThis.__AF_DEV__) globalThis.__af = { get S() { return S; }, set S(v) { S = v; }, get run() { return run; }, get rt() { return rt; }, get scr() { return scr; }, get paused() { return paused; }, A, E, view, go, open, render, save, store, hud, step, DT, fmt, pct, held };

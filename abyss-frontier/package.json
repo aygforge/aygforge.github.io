@@ -8,6 +8,8 @@
     "build": "node scripts/build.mjs",
     "test": "node tests/run.mjs",
     "test:browser": "node tests/browser.mjs",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "test:report": "node tests/merge.mjs",
+    "verify": "npm run build && npm test && npm run test:browser && npm run test:report && npm run package"
   }
 }
