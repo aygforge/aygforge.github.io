@@ -6,6 +6,25 @@
      Ev     : gece loş oda, sıcak lamba ışığı
      Kıyı   : yalnız renk tonu (ipuçları okunur kalır)
    ===================================================================== */
+/* Kasabada önde duran her şey (karakterler, ilanlar, süsler, kedi) akşam/gece ayrı katmana çizilir;
+   yanan pencere pikselleri bu katmanın üstüne bindirilmez. */
+const TownLight = {
+  front: null, mask: null, on: false,
+  layer(k, g) {
+    const w = g.canvas.width, h = g.canvas.height; let l = this[k];
+    if (!l || l.c.width !== w || l.c.height !== h) { const [c, x] = mkCanvas(w, h); l = this[k] = { c, x }; }
+    const x = l.x; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
+    x.setTransform(g.getTransform()); x.imageSmoothingEnabled = false; return x;
+  },
+  begin(g) { this.on = RT.light() !== 'day'; return this.on ? this.layer('front', g) : g; },
+  blit(g, c) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore(); },
+  end(g) { if (this.on) this.blit(g, this.front.c); return g; },
+  /* ışıklı pikseller − öndeki katman */
+  lit(g, img, x, y) {
+    if (!this.on) { g.drawImage(img, x, y); return; }
+    const m = this.layer('mask', g); m.drawImage(img, x, y); m.globalCompositeOperation = 'destination-out'; this.blit(m, this.front.c); this.blit(g, this.mask.c);
+  }
+};
 {
   const TINT = { evening: '#ffd2b4', night: '#6a74b4' };
   const HOME_TINT = { evening: '#ffe2c4', night: '#8c86b8' }, SHORE_TINT = { evening: '#ffd8bc', night: '#8e98cc' };
@@ -37,7 +56,7 @@
   drawWeatherFx = function (g, wx, surf, dt) {
     const dp = Game.sceneName === 'Town' ? RT.light() : 'day'; if (dp === 'day') return _wfx(g, wx, surf, dt);
     const cam = Game.scenes.Town.cam; multiply(g, TINT[dp]);
-    g.save(); g.globalAlpha = dp === 'night' ? 1 : 0.7; g.drawImage(lights(townArt(World.season()).main), -cam, TOWN_GROUND - 130);
+    g.save(); g.globalAlpha = dp === 'night' ? 1 : 0.7; TownLight.lit(g, lights(townArt(World.season()).main), -cam, TOWN_GROUND - 130);
     g.globalCompositeOperation = 'lighter'; const fl = SETTINGS.reduced ? 1 : 0.94 + Math.sin(Game.t * 2.3) * 0.06; g.globalAlpha = (dp === 'night' ? 0.6 : 0.25) * fl;
     const at = (x, y, r) => { if (x > cam - r && x < cam + LW + r) g.drawImage(glow(r, '#ff9c40'), Math.round(x - cam - r), y - r); };
     for (const d of TOWN_DOORS) if (DOORS.includes(d.id)) at(d.x, TOWN_GROUND - 34, 64);

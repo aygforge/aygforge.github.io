@@ -191,6 +191,7 @@ Game.scenes.Town = {
     let mx = 2422; S.boats.owned.filter(id => Fleet.status(id) !== 'out').forEach((id, i) => { const bs = boatSprite(id); const bx = mx - cam + Fleet.boatOx(id); mx += Math.round(bs.w * 0.8); const by = Math.round(300 - bs.water + 6 + Math.sin(Game.t * 1.2 + i) * 1.2); if (bx > -200 && bx < LW + 20) { g.drawImage(bs.back, Math.round(bx), by); g.drawImage(bs.front, Math.round(bx), by); if (id === S.boats.active) drawText(g, _t('scene.aktif'), Math.round(bx + bs.w / 2 - 10), by + bs.deck - 36, '#ffe08a', 1, '#1a1426'); } });
     Fleet.renderLeave(g, cam, mx);
     clipW(() => { drawUnderTint(g, pal, 306); drawSurface(g, 'town', pal, 306, cam); });
+    const g0 = g; g = TownLight.begin(g);   // gece: buradan sonra çizilenler ışıklı pencerelerin önünde kalır
     // panodaki ilanlar
     const nOrd = Orders.active().length; for (let i = 0; i < nOrd; i++) { const px = 2268 + (i % 3) * 16 - cam, py = TOWN_GROUND - 78 + Math.floor(i / 3) * 18; g.fillStyle = ['#f6eed8', '#f2e2c0', '#fffaf0'][i % 3]; g.fillRect(px, py, 12, 14); g.fillStyle = '#c4473f'; g.fillRect(px + 5, py, 2, 2); g.fillStyle = '#a89878'; g.fillRect(px + 2, py + 5, 8, 1); g.fillRect(px + 2, py + 8, 6, 1); }
     Quay.spray(g,cam,Game.t);
@@ -228,7 +229,7 @@ Game.scenes.Town = {
     drawPerson(g, S.player, pose, p.x - cam, p.x > TOWN_WATER_X - 40 ? TOWN_GROUND - 2 : TOWN_GROUND + 2, p.dir < 0);
     if (this.near) { const dx = (this.near.id === 'efe' ? this.efeX : this.near.x) - cam; const bob = Math.round(Math.sin(Game.t * 5) * 2); if (['shop','bakery','market','boutique','yard','homegoods','teahouse'].includes(this.near.id)) Waterfront.badge(g,Math.round(dx),TOWN_GROUND-86+bob,this.near.icon);
       else g.drawImage(iconCanvas(this.near.icon), Math.round(dx - 8), TOWN_GROUND - 100 + bob); }
-    drawWeatherFx(g, wx, 300, dt); seasonFx(g, season, dt, LH);
+    g = TownLight.end(g0); drawWeatherFx(g, wx, 300, dt); seasonFx(g, season, dt, LH);
   }
 };
 /* ================= PierFishing ================= */

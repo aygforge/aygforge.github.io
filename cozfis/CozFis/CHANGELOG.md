@@ -1,3 +1,7 @@
+# v0.6.1 (VC22) — Gece kasabası düzeltmesi · 24.12.2026
+
+- Akşam ve gece, ışıklı nesneler (fırın rafları, bank, ev basamakları, pencereler) karakterlerin önünde görünüyordu; artık karakterler, kasabalılar, kedi ve süsler her zaman önde.
+
 # v0.6.0 (VC21) — Gerçek zaman, kış kasabası ve yeni reklam düzeni · 23.12.2026
 
 - Enerji 2 dakikada 1 kendiliğinden dolar (oyun kapalıyken de, sınır 100). Uyuma ve gün sonu ekranı kalktı. Olta enerji maliyeti 8 / 7 / 6 / 5 / 4.
