@@ -41,9 +41,7 @@ export function rollEncounter(S, R) {
     const mut = n.id === 'r08_f' && ed.bossMut ? MUTATION_IDS[rngInt(S.rng, 'e', MUTATION_IDS.length)] : null;
     return { id, mut, elite: false };
   }
-  let id = R.target;
-  const pick = rngWeighted(S.rng, 'e', n.spawn.map(x => x[1])); // always rolled so targeting never shifts the stream
-  if (!id) id = enemyAt(n.r, n.spawn[pick][0]).id;
+  const id = enemyAt(n.r, n.spawn[rngWeighted(S.rng, 'e', n.spawn.map(x => x[1]))][0]).id; // only the shares of the stop decide who comes
   const elite = n.s === 'd' && ed.elite > 0 && rngNext(S.rng, 'e') < ed.elite;
   const mut = ed.mut > 0 && rngNext(S.rng, 'e') < ed.mut ? MUTATION_IDS[rngInt(S.rng, 'e', MUTATION_IDS.length)] : null;
   return { id, mut, elite };

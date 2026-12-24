@@ -155,11 +155,10 @@ export function autoRestock(S) {
 export function startRun(S, nodeId, o) {
   o = o || {}; const n = NODE[nodeId]; if (!n || !nodeOpen(S, nodeId)) return no('locked');
   if (S.pending.length) { flushPending(S); if (S.pending.length) return no('bag'); }
-  if (o.target && (n.kind !== 'normal' || !n.spawn.some(x => enemyAt(n.r, x[0]).id === o.target))) return no('target');
   autoRestock(S);
   if (!S.nodes[nodeId]) S.nodes[nodeId] = { k: 0, c: 0 };
   const boss = n.kind !== 'normal' ? (n.kind === 'mini' ? minis(n.r) : mains(n.r)) : null;
-  S.run = { node: nodeId, kind: boss ? 'boss' : 'farm', boss, target: o.target || null, phase: 'walk', until: 0, paused: false, stop: null, loss: 0, wins: 0, losses: 0, next: null, f: null, D: null, slots: editionOf(S.ed).slots, exp: !!o.exp, rep: null, last: null };
+  S.run = { node: nodeId, kind: boss ? 'boss' : 'farm', boss, phase: 'walk', until: 0, paused: false, stop: null, loss: 0, wins: 0, losses: 0, next: null, f: null, D: null, slots: editionOf(S.ed).slots, exp: !!o.exp, rep: null, last: null };
   beginWalk(S, S.run, null); return OK;
 }
 const minis = (r) => Object.values(ENEMY).find(e => e.r === r && e.kind === 'mini').id;
@@ -170,12 +169,11 @@ export function startChallenge(S, id, diff) {
   if (diff > 0 && !(S.chal[id] && S.chal[id].d[diff - 1])) return no('diff');
   if (S.pending.length) { flushPending(S); if (S.pending.length) return no('bag'); }
   autoRestock(S);
-  S.run = { node: c.node, kind: 'chal', chal: id, diff, boss: c.e, target: null, phase: 'walk', until: 0, paused: false, stop: null, loss: 0, wins: 0, losses: 0, next: null, f: null, D: null, slots: editionOf(S.ed).slots, exp: false, rep: null, last: null };
+  S.run = { node: c.node, kind: 'chal', chal: id, diff, boss: c.e, phase: 'walk', until: 0, paused: false, stop: null, loss: 0, wins: 0, losses: 0, next: null, f: null, D: null, slots: editionOf(S.ed).slots, exp: false, rep: null, last: null };
   beginWalk(S, S.run, null); return OK;
 }
 export function retreat(S) { S.run = null; return OK; }
 export function setPaused(S, p) { if (!S.run) return no('none'); S.run.paused = !!p; return OK; }
-export function setTarget(S, id) { const R = S.run; if (!R || R.kind !== 'farm') return no('none'); const n = NODE[R.node]; if (id && !n.spawn.some(x => enemyAt(n.r, x[0]).id === id)) return no('target'); R.target = id || null; if (R.phase !== 'fight') R.next = null; if (R.phase === 'walk') { beginWalk(S, R, null); } return OK; }
 export const studyOpen = (S) => !!S.pages.page_r01_f || S.ed > 1 && !!S.coll.pages.page_r01_f && !!S.pages.page_r01_f;
 
 // ---------- quests

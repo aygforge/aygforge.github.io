@@ -7,7 +7,7 @@ import { ENEMY } from '../data/enemies.js';
 import { TUTORIALS } from '../data/meta.js';
 import { GEARS } from '../data/gear.js';
 import { derive, offlineCapH, nodeOpen, nodeCleared } from '../sim/stats.js';
-import { spFree, startRun, studyOpen, setTarget } from '../sim/state.js';
+import { spFree, startRun, studyOpen } from '../sim/state.js';
 import { heroFrame } from '../render/cache.js';
 import { HX, HY } from '../render/hero.js';
 import { lookOf } from '../render/stage.js';
@@ -26,13 +26,13 @@ export function letters() { const S = app.S, n = Math.min(5, S.ed); modal({ titl
 // ---------- Study Expedition
 export const safeFarm = (S) => NODES.filter(n => n.kind === 'normal' && nodeOpen(S, n.id) && S.lv >= n.lv + GAP.safe).pop() || null;
 export function studyPanel(pick) {
-  const S = app.S, R0 = S.run && S.run.kind === 'farm' ? S.run : null, farms = () => NODES.filter(n => n.kind === 'normal' && nodeOpen(S, n.id)); let node = R0 ? R0.node : pick || (safeFarm(S) || farms()[0] || {}).id, target = R0 ? R0.target : null; S.tut.study = 1;
+  const S = app.S, R0 = S.run && S.run.kind === 'farm' ? S.run : null, farms = () => NODES.filter(n => n.kind === 'normal' && nodeOpen(S, n.id)); let node = R0 ? R0.node : pick || (safeFarm(S) || farms()[0] || {}).id; S.tut.study = 1;
   const sel = (label, val, opts, fn, k) => h('label.fld', h('span', label), h('select', { onchange: (e) => fn(e.target.value), 'data-k': k }, opts.map(([v, l]) => h('option', { value: v, selected: String(v) === String(val) }, l)))), P = S.pol, save = () => { app.commit(); m.rebuild(); };
-  const m = modal({ title: t('study.t'), build: () => { const cap = offlineCapH(S), foes = nodeFoes(S, node), dg = danger(S, node), lastBad = S.run && S.run.node === node && S.run.loss >= 2; return [h('p', t('study.d', { h: cap })),
-    sel(t('study.node'), node, farms().map(n => [n.id, t('region.r' + n.r) + ' · ' + t('node.' + n.id)]).reverse(), v => { node = v; target = null; m.rebuild(); }, 's1'), h('div.row', tag(t('dg.' + dg.k), 'dg' + dg.k), lastBad ? tag(t('study.risk'), 'dg3') : null, tag(t('map.reclv', { n: NODE[node].lv }))), S.lv >= NODE[node].lv + GAP.safe ? h('div.note.good', t('study.safe')) : h('div.note.warn', t('study.unsafe', { n: NODE[node].lv + GAP.safe, x: safeFarm(S) ? t('node.' + safeFarm(S).id) : '—' })), sel(t('study.target'), target || '', [['', t('study.any')], ...foes.map(e => [e, t('enemy.' + e)])], v => { target = v || null; }, 's2'),
+  const m = modal({ title: t('study.t'), build: () => { const cap = offlineCapH(S), dg = danger(S, node), lastBad = S.run && S.run.node === node && S.run.loss >= 2; return [h('p', t('study.d', { h: cap })),
+    sel(t('study.node'), node, farms().map(n => [n.id, t('region.r' + n.r) + ' · ' + t('node.' + n.id)]).reverse(), v => { node = v; m.rebuild(); }, 's1'), h('div.row', tag(t('dg.' + dg.k), 'dg' + dg.k), lastBad ? tag(t('study.risk'), 'dg3') : null, tag(t('map.reclv', { n: NODE[node].lv }))), S.lv >= NODE[node].lv + GAP.safe ? h('div.note.good', t('study.safe')) : h('div.note.warn', t('study.unsafe', { n: NODE[node].lv + GAP.safe, x: safeFarm(S) ? t('node.' + safeFarm(S).id) : '—' })),
     sel(t('study.mode'), P.mode, ['xp', 'gold', 'research', 'loot'].map(x => [x, t('study.m.' + x)]), v => { P.mode = v; save(); }, 's3'), h('p.sm', t('study.modeNote')),
     sel(t('pol.thr'), P.thr, [25, 35, 50].map(x => [x, pct(x)]), v => { P.thr = +v; save(); }, 's4'), sel(t('pol.rest'), P.rest, [0, 20, 30, 50, 70].map(x => [x, x ? pct(x) : t('pol.norest')]), v => { P.rest = +v; save(); }, 's8'), sel(t('pol.sell'), P.sell, [[0, t('pol.sell0')], [1, t('pol.sell1')], [2, t('pol.sell2')]], v => { P.sell = +v; save(); }, 's5'), sel(t('study.fallback'), P.fallback || '', [['', t('study.nofb')], ...farms().map(n => [n.id, t('node.' + n.id)])], v => { P.fallback = v || null; save(); }, 's6'), sel(t('pol.reserve'), P.reserve, [0, 100, 500, 2000, 10000].map(x => [x, n0(x)]), v => { P.reserve = +v; save(); }, 's7'), h('div.note', t('study.rules'))]; },
-    foot: () => [btn(t('u.close'), () => m.close()), btn(t(R0 && R0.node === node ? 'study.apply' : 'study.go'), () => { let r; if (S.run && S.run.kind === 'farm' && S.run.node === node && S.run.phase !== 'stop') { S.run.exp = true; S.run.paused = false; r = act(() => setTarget(S, target)); } else r = begin(S, node, { target, exp: true }); if (r.ok) { m.close(); toast(t('study.on', { h: offlineCapH(S) }), 'big', 'u:study'); } }, { cls: 'gold', 'data-k': 'sgo' })] });
+    foot: () => [btn(t('u.close'), () => m.close()), btn(t(R0 && R0.node === node ? 'study.apply' : 'study.go'), () => { let r; if (S.run && S.run.kind === 'farm' && S.run.node === node && S.run.phase !== 'stop') { S.run.exp = true; S.run.paused = false; r = act(() => ({ ok: true })); } else r = begin(S, node, { exp: true }); if (r.ok) { m.close(); toast(t('study.on', { h: offlineCapH(S) }), 'big', 'u:study'); } }, { cls: 'gold', 'data-k': 'sgo' })] });
 }
 const stacks = (g) => { const m = new Map(); for (const x of g) { const k = x.b + x.q + (x.im || ''), e = m.get(k); if (e) e.n++; else m.set(k, { ...x, n: 1 }); } return [...m.values()].sort((a, b) => b.q - a.q || (b.im ? 1 : 0) - (a.im ? 1 : 0)); };
 export function reportPanel() {

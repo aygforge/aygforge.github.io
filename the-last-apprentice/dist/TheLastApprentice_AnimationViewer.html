@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k4J+ow+fEw+QuuKXw+wNarur0zTwaMmCoNnCl914nog='; style-src 'sha256-wKNkQ3E/XxJEggmoT5rJuXhtU8JEMaQ1gKAx5JzXFbk='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LndLno/XB5L55VId3fe2LzJZ+uuMMPrAbdcB0Oejjv8='; style-src 'sha256-wKNkQ3E/XxJEggmoT5rJuXhtU8JEMaQ1gKAx5JzXFbk='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -971,7 +971,6 @@ tut.study.d|Çalışma Seferi ile oyun kapalıyken de savaşırsın. Kasabadaki 
 map.start|Savaşı başlat|Start fighting
 map.boss|Bossa meydan oku|Challenge the boss
 map.again|Yeniden dövüş|Fight again
-map.setTarget|Hedefi ayarla|Set target
 map.details|Ayrıntı|Details
 map.cleared|Temiz|Cleared
 map.open|Açık|Open
@@ -980,8 +979,8 @@ map.here|Buradasın|You are here
 map.kills|{n}/{m} galibiyet|{n}/{m} wins
 map.lv|Seviye {a}–{b}|Levels {a}–{b}
 map.reclv|Önerilen Sv. {n}|Suggested Lv. {n}
-map.pick|Bir tür seçersen dövüşlerin yarısından fazlası ona karşı olur.|Pick a kind and more than half of your fights will be against it.
-map.anyd|Duraktaki doğal karışım|The natural mix of this stop
+map.pick|Burada karşına çıkanlar. Hangisinin geleceği her dövüşte bu oranlara göre rastgele belirlenir.|Who you meet here. Each fight picks one at random by these shares.
+map.share|Gelme oranı {p}|Share {p}
 map.unknown|Henüz karşılaşmadın. Yalnızca izlerini gördün.|You have not met it yet. You have only seen its tracks.
 map.needs|Önce şunları temizle:|Clear these first:
 map.regLocked|Buraya geçmek için önce {x} yenilmeli.|Defeat {x} first to pass.
@@ -990,8 +989,6 @@ map.rematch|Tekrar dövüşlerde ganimet düşer, XP ve altın azalır.|Rematche
 study.t|Çalışma Seferi|Study Expedition
 study.d|Oyun kapalıyken ya da arka plandayken çırak aynı kurallarla savaşmayı sürdürür. En çok {h} saat birikir.|While the game is closed or in the background, your apprentice keeps fighting by the same rules. Up to {h} hours are counted.
 study.node|Durak|Stop
-study.target|Hedef|Target
-study.any|Karışık|Mixed
 study.mode|Rapor odağı|Report focus
 study.m.xp|XP|XP
 study.m.gold|Altın|Gold
@@ -1163,7 +1160,6 @@ best.kills|Yenilen|Defeated
 best.dmg|Araştırma hasarı|Research damage
 best.drops|Hedef eşya|Target item
 best.hidden|Zayıflıklar {n} araştırmada açılır|Weaknesses appear at {n} research
-best.hunt|Bunu avla|Hunt this
 best.pity|Eşyasız {n} galibiyet. Şimdiki şans {c}, 100. galibiyette kesin.|{n} wins without the item. Current chance {c}, guaranteed on the 100th win.
 best.pityB|Eşyasız {n} zafer. En geç 10. zaferde kesin düşer.|{n} victories without a drop. Guaranteed by the 10th.
 best.n0|Zayıflık ve dirençler açılır|Weaknesses and resistances revealed
@@ -1262,7 +1258,6 @@ why.equipped|Önce üzerinden çıkar.|Unequip it first.
 why.max|En üst kademede.|Already at the highest rank.
 why.cd|Biraz beklemen gerekiyor.|You need to wait a little.
 why.auto|Bu kendiliğinden kullanılır.|This is used automatically.
-why.target|Bu hedef burada yaşamıyor.|That target does not live here.
 why.diff|Önce bir önceki zorluğu geç.|Clear the previous difficulty first.
 why.none|Süren bir savaş yok.|There is no battle right now.
 why.dup|Zaten yapıldı.|Already done.
@@ -1345,7 +1340,7 @@ help.pages.d|16 sayfa, 16 bekçi. Bekçiyi ilk yendiğinde sayfa kesin düşer; 
 help.tree|Bilgi Ağacı|Knowledge Tree
 help.tree.d|Her seviye 2 SP, her bölge bossu 2 SP daha verir. Dokuz dal, doksan düğüm vardır; düğümler 5 kademeye kadar yükselir.~Bir düğümün ilk kademesi sonraki düğümü açar. Her şeyi doldurmaya SP yetmez, yolunu seç.~Ağacı ilk sıfırlama ücretsizdir. Sonrakiler altın ister.|Each level gives 2 SP and each region boss 2 more. There are nine branches and ninety nodes, with up to 5 ranks each.~The first rank of a node opens the next one. SP will not fill everything, so choose your path.~The first reset is free. Later ones cost gold.
 help.gear|Ekipman|Gear
-help.gear.d|Her türün bir hedef eşyası vardır. Türü hedef seçersen daha sık düşer, 100. galibiyette kesinleşir.~Parçalar altın ve malzemeyle 5 kademe yükselir. Nadir ve üstü parçalar bir iz taşıyabilir.|Every kind has a target item. Choose that kind as your target to see it more often; it is guaranteed by the 100th win.~Items can be upgraded five ranks with gold and materials. Rare and better items can carry an imprint.
+help.gear.d|Her türün bir hedef eşyası vardır. O türü yendikçe düşme şansı artar, 100. galibiyette kesinleşir.~Parçalar altın ve malzemeyle 5 kademe yükselir. Nadir ve üstü parçalar bir iz taşıyabilir.|Every kind has a target item. Its chance grows as you beat that kind, and it is guaranteed by the 100th win.~Items can be upgraded five ranks with gold and materials. Rare and better items can carry an imprint.
 help.study|Çevrimdışı ilerleme|Offline progress
 help.study.d|Çalışma Seferi, oyun kapalıyken aynı savaş kurallarını işletir ve dönüşte rapor verir.~Başlangıçta 8 saat birikir. Sonraki baskılar ve Hafıza Dizini bunu uzatır.|A Study Expedition runs the same battle rules while the game is closed and reports when you return.~It counts up to 8 hours at first. Later editions and the Memory Index extend it.
 help.rev|Yeni baskı|New edition
@@ -3242,7 +3237,7 @@ return { ENEMIES, ENEMY, NORMALS, MINIS, MAINS, FORMS, enemyAt, bossAt, MUTATION
 // src/data/balance.js
 const M28 = (() => {
 // Every tunable number of the game lives here or in the other data/ files.
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const SCHEMA = 2;
 const TPS = 20;            // fixed simulation rate
 const MU = 1000;           // milli-units for HP/MP/ST and distance

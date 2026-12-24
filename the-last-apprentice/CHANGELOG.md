@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## 1.1.1
+
+- **Düşman seçimi kaldırıldı (oyuncu isteği).** Bir durakta karşına kimin çıkacağı her dövüşte durağın yüzdelerine göre rastgele belirlenir. Durak penceresi düşmanları ve gelme oranlarını bilgi olarak gösterir; Çalışma Seferi'ndeki "Hedef" seçeneği ve yaratık sayfasındaki "Bunu avla" düğmesi de kalktı.
+- Eski kayıtta seçili kalmış bir düşman artık dikkate alınmaz.
+- GDD'den sapma: GDD'deki hedef seçimi yok. Hedef eşyaların 100. galibiyet güvencesi sürüyor.
+
 ## 1.1.0
 
 Oyuncu geri bildirimi: oyun fazla kolaydı, can kendiliğinden doluyordu, iksirler gereksiz kalıyordu ve oyun yalnızca panellerden oluşuyordu.

@@ -1,4 +1,4 @@
-# Test raporu — 1.1.0
+# Test raporu — 1.1.1
 
 Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emülasyonla yapılan hiçbir ölçüm gerçek cihaz sonucu olarak yazılmadı.
 
@@ -6,7 +6,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 
 | Grup | Sonuç |
 |---|---|
-| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 95 geçti, 0 kaldı |
+| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 96 geçti, 0 kaldı |
 | Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 25 geçti, 0 kaldı |
 | Yerleşim: 15 ekran boyutu × 2 dil | 30 geçti, 0 kaldı |
 | Animasyon görüntüleyici | 5 geçti, 0 kaldı |

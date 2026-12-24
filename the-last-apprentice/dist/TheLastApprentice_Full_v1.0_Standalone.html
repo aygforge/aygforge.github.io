@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1vFMbQvTRmrRpe/quzBF/B9e7MukxBgcYlnzrlfLXGg='; style-src 'sha256-Mby6IL/NBg26aodWb1BVUnhP1xOjgf903YdWXbi4gJ4='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R8oOTIxIjQQK+AB6zkDgOKHM9wVQ1INJF7ZEaJhh+yU='; style-src 'sha256-Mby6IL/NBg26aodWb1BVUnhP1xOjgf903YdWXbi4gJ4='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -221,7 +221,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 // src/data/balance.js
 const M0 = (() => {
 // Every tunable number of the game lives here or in the other data/ files.
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const SCHEMA = 2;
 const TPS = 20;            // fixed simulation rate
 const MU = 1000;           // milli-units for HP/MP/ST and distance
@@ -1082,9 +1082,7 @@ function rollEncounter(S, R) {
     const mut = n.id === 'r08_f' && ed.bossMut ? MUTATION_IDS[rngInt(S.rng, 'e', MUTATION_IDS.length)] : null;
     return { id, mut, elite: false };
   }
-  let id = R.target;
-  const pick = rngWeighted(S.rng, 'e', n.spawn.map(x => x[1])); // always rolled so targeting never shifts the stream
-  if (!id) id = enemyAt(n.r, n.spawn[pick][0]).id;
+  const id = enemyAt(n.r, n.spawn[rngWeighted(S.rng, 'e', n.spawn.map(x => x[1]))][0]).id; // only the shares of the stop decide who comes
   const elite = n.s === 'd' && ed.elite > 0 && rngNext(S.rng, 'e') < ed.elite;
   const mut = ed.mut > 0 && rngNext(S.rng, 'e') < ed.mut ? MUTATION_IDS[rngInt(S.rng, 'e', MUTATION_IDS.length)] : null;
   return { id, mut, elite };
@@ -1732,11 +1730,10 @@ function autoRestock(S) {
 function startRun(S, nodeId, o) {
   o = o || {}; const n = NODE[nodeId]; if (!n || !nodeOpen(S, nodeId)) return no('locked');
   if (S.pending.length) { flushPending(S); if (S.pending.length) return no('bag'); }
-  if (o.target && (n.kind !== 'normal' || !n.spawn.some(x => enemyAt(n.r, x[0]).id === o.target))) return no('target');
   autoRestock(S);
   if (!S.nodes[nodeId]) S.nodes[nodeId] = { k: 0, c: 0 };
   const boss = n.kind !== 'normal' ? (n.kind === 'mini' ? minis(n.r) : mains(n.r)) : null;
-  S.run = { node: nodeId, kind: boss ? 'boss' : 'farm', boss, target: o.target || null, phase: 'walk', until: 0, paused: false, stop: null, loss: 0, wins: 0, losses: 0, next: null, f: null, D: null, slots: editionOf(S.ed).slots, exp: !!o.exp, rep: null, last: null };
+  S.run = { node: nodeId, kind: boss ? 'boss' : 'farm', boss, phase: 'walk', until: 0, paused: false, stop: null, loss: 0, wins: 0, losses: 0, next: null, f: null, D: null, slots: editionOf(S.ed).slots, exp: !!o.exp, rep: null, last: null };
   beginWalk(S, S.run, null); return OK;
 }
 const minis = (r) => Object.values(ENEMY).find(e => e.r === r && e.kind === 'mini').id;
@@ -1747,12 +1744,11 @@ function startChallenge(S, id, diff) {
   if (diff > 0 && !(S.chal[id] && S.chal[id].d[diff - 1])) return no('diff');
   if (S.pending.length) { flushPending(S); if (S.pending.length) return no('bag'); }
   autoRestock(S);
-  S.run = { node: c.node, kind: 'chal', chal: id, diff, boss: c.e, target: null, phase: 'walk', until: 0, paused: false, stop: null, loss: 0, wins: 0, losses: 0, next: null, f: null, D: null, slots: editionOf(S.ed).slots, exp: false, rep: null, last: null };
+  S.run = { node: c.node, kind: 'chal', chal: id, diff, boss: c.e, phase: 'walk', until: 0, paused: false, stop: null, loss: 0, wins: 0, losses: 0, next: null, f: null, D: null, slots: editionOf(S.ed).slots, exp: false, rep: null, last: null };
   beginWalk(S, S.run, null); return OK;
 }
 function retreat(S) { S.run = null; return OK; }
 function setPaused(S, p) { if (!S.run) return no('none'); S.run.paused = !!p; return OK; }
-function setTarget(S, id) { const R = S.run; if (!R || R.kind !== 'farm') return no('none'); const n = NODE[R.node]; if (id && !n.spawn.some(x => enemyAt(n.r, x[0]).id === id)) return no('target'); R.target = id || null; if (R.phase !== 'fight') R.next = null; if (R.phase === 'walk') { beginWalk(S, R, null); } return OK; }
 const studyOpen = (S) => !!S.pages.page_r01_f || S.ed > 1 && !!S.coll.pages.page_r01_f && !!S.pages.page_r01_f;
 
 // ---------- quests
@@ -1768,7 +1764,7 @@ function beginRevision(S, style, ev) {
   if (!canRevise(S)) return no('final'); const g = dustPreview(S), e = Math.min(4, S.ed);
   S.dust += g; S.dustEd[e - 1] = 1; S.ed++; resetEdition(S, style || S.path); checkAch(S, ev); return { ok: true, dust: g };
 }
-return { startSkill, newProfile, resetEdition, spTotal, spSpent, spFree, rankOf, nodeState, allocNode, respecPrice, respec, setBar, clampVit, equip, unequip, toggleLock, isEquipped, sellItem, sellMany, buyBack, takeInbox, upgradeCost, upgrade, shopRegion, shopItems, shopGear, inTown, buyItem, stockVer, shopFine, gearPrice, buyGear, peddler, buyPed, rentRoom, eatMeal, camp, quaff, sellMat, useItem, autoRestock, startRun, chalOpen, startChallenge, retreat, setPaused, setTarget, studyOpen, acceptQuest, syncMain, memState, buyMem, dustPreview, canRevise, beginRevision };
+return { startSkill, newProfile, resetEdition, spTotal, spSpent, spFree, rankOf, nodeState, allocNode, respecPrice, respec, setBar, clampVit, equip, unequip, toggleLock, isEquipped, sellItem, sellMany, buyBack, takeInbox, upgradeCost, upgrade, shopRegion, shopItems, shopGear, inTown, buyItem, stockVer, shopFine, gearPrice, buyGear, peddler, buyPed, rentRoom, eatMeal, camp, quaff, sellMat, useItem, autoRestock, startRun, chalOpen, startChallenge, retreat, setPaused, studyOpen, acceptQuest, syncMain, memState, buyMem, dustPreview, canRevise, beginRevision };
 })();
 // src/sim/offline.js
 const M11 = (() => {
@@ -4429,7 +4425,6 @@ tut.study.d|Çalışma Seferi ile oyun kapalıyken de savaşırsın. Kasabadaki 
 map.start|Savaşı başlat|Start fighting
 map.boss|Bossa meydan oku|Challenge the boss
 map.again|Yeniden dövüş|Fight again
-map.setTarget|Hedefi ayarla|Set target
 map.details|Ayrıntı|Details
 map.cleared|Temiz|Cleared
 map.open|Açık|Open
@@ -4438,8 +4433,8 @@ map.here|Buradasın|You are here
 map.kills|{n}/{m} galibiyet|{n}/{m} wins
 map.lv|Seviye {a}–{b}|Levels {a}–{b}
 map.reclv|Önerilen Sv. {n}|Suggested Lv. {n}
-map.pick|Bir tür seçersen dövüşlerin yarısından fazlası ona karşı olur.|Pick a kind and more than half of your fights will be against it.
-map.anyd|Duraktaki doğal karışım|The natural mix of this stop
+map.pick|Burada karşına çıkanlar. Hangisinin geleceği her dövüşte bu oranlara göre rastgele belirlenir.|Who you meet here. Each fight picks one at random by these shares.
+map.share|Gelme oranı {p}|Share {p}
 map.unknown|Henüz karşılaşmadın. Yalnızca izlerini gördün.|You have not met it yet. You have only seen its tracks.
 map.needs|Önce şunları temizle:|Clear these first:
 map.regLocked|Buraya geçmek için önce {x} yenilmeli.|Defeat {x} first to pass.
@@ -4448,8 +4443,6 @@ map.rematch|Tekrar dövüşlerde ganimet düşer, XP ve altın azalır.|Rematche
 study.t|Çalışma Seferi|Study Expedition
 study.d|Oyun kapalıyken ya da arka plandayken çırak aynı kurallarla savaşmayı sürdürür. En çok {h} saat birikir.|While the game is closed or in the background, your apprentice keeps fighting by the same rules. Up to {h} hours are counted.
 study.node|Durak|Stop
-study.target|Hedef|Target
-study.any|Karışık|Mixed
 study.mode|Rapor odağı|Report focus
 study.m.xp|XP|XP
 study.m.gold|Altın|Gold
@@ -4621,7 +4614,6 @@ best.kills|Yenilen|Defeated
 best.dmg|Araştırma hasarı|Research damage
 best.drops|Hedef eşya|Target item
 best.hidden|Zayıflıklar {n} araştırmada açılır|Weaknesses appear at {n} research
-best.hunt|Bunu avla|Hunt this
 best.pity|Eşyasız {n} galibiyet. Şimdiki şans {c}, 100. galibiyette kesin.|{n} wins without the item. Current chance {c}, guaranteed on the 100th win.
 best.pityB|Eşyasız {n} zafer. En geç 10. zaferde kesin düşer.|{n} victories without a drop. Guaranteed by the 10th.
 best.n0|Zayıflık ve dirençler açılır|Weaknesses and resistances revealed
@@ -4720,7 +4712,6 @@ why.equipped|Önce üzerinden çıkar.|Unequip it first.
 why.max|En üst kademede.|Already at the highest rank.
 why.cd|Biraz beklemen gerekiyor.|You need to wait a little.
 why.auto|Bu kendiliğinden kullanılır.|This is used automatically.
-why.target|Bu hedef burada yaşamıyor.|That target does not live here.
 why.diff|Önce bir önceki zorluğu geç.|Clear the previous difficulty first.
 why.none|Süren bir savaş yok.|There is no battle right now.
 why.dup|Zaten yapıldı.|Already done.
@@ -4803,7 +4794,7 @@ help.pages.d|16 sayfa, 16 bekçi. Bekçiyi ilk yendiğinde sayfa kesin düşer; 
 help.tree|Bilgi Ağacı|Knowledge Tree
 help.tree.d|Her seviye 2 SP, her bölge bossu 2 SP daha verir. Dokuz dal, doksan düğüm vardır; düğümler 5 kademeye kadar yükselir.~Bir düğümün ilk kademesi sonraki düğümü açar. Her şeyi doldurmaya SP yetmez, yolunu seç.~Ağacı ilk sıfırlama ücretsizdir. Sonrakiler altın ister.|Each level gives 2 SP and each region boss 2 more. There are nine branches and ninety nodes, with up to 5 ranks each.~The first rank of a node opens the next one. SP will not fill everything, so choose your path.~The first reset is free. Later ones cost gold.
 help.gear|Ekipman|Gear
-help.gear.d|Her türün bir hedef eşyası vardır. Türü hedef seçersen daha sık düşer, 100. galibiyette kesinleşir.~Parçalar altın ve malzemeyle 5 kademe yükselir. Nadir ve üstü parçalar bir iz taşıyabilir.|Every kind has a target item. Choose that kind as your target to see it more often; it is guaranteed by the 100th win.~Items can be upgraded five ranks with gold and materials. Rare and better items can carry an imprint.
+help.gear.d|Her türün bir hedef eşyası vardır. O türü yendikçe düşme şansı artar, 100. galibiyette kesinleşir.~Parçalar altın ve malzemeyle 5 kademe yükselir. Nadir ve üstü parçalar bir iz taşıyabilir.|Every kind has a target item. Its chance grows as you beat that kind, and it is guaranteed by the 100th win.~Items can be upgraded five ranks with gold and materials. Rare and better items can carry an imprint.
 help.study|Çevrimdışı ilerleme|Offline progress
 help.study.d|Çalışma Seferi, oyun kapalıyken aynı savaş kurallarını işletir ve dönüşte rapor verir.~Başlangıçta 8 saat birikir. Sonraki baskılar ve Hafıza Dizini bunu uzatır.|A Study Expedition runs the same battle rules while the game is closed and reports when you return.~It counts up to 8 hours at first. Later editions and the Memory Index extend it.
 help.rev|Yeni baskı|New edition
@@ -5083,7 +5074,7 @@ const EL_IC = { phys: 'st:rage', fire: 'st:burn', frost: 'st:slow', shock: 'st:s
 function bannerFor(S, R) {
   let k = '', l = ''; const left = R ? Math.max(0, Math.ceil((R.until - S.tick) / TPS)) : 0;
   if (R && R.paused) { k = 'paused'; } else if (R && R.phase === 'dead') { k = 'dead'; l = left; } else if (R && R.phase === 'stop') k = 'stop' + R.stop; else if (R && R.phase === 'camp') { k = 'rest'; l = left; }
-  const sig = k + document.documentElement.lang; if ($.banner.__s !== sig) { $.banner.__s = sig; $.banner.replaceChildren(); show($.banner, !!k); $.banner.classList.toggle('camp', k === 'rest'); if (k) { $.bannerN = h('span.bn'); $.banner.append(h('b', t(k === 'paused' ? 'ban.paused' : k === 'dead' ? 'ban.dead' : k === 'rest' ? 'ban.rest' : 'ban.' + R.stop)), $.bannerN); if (k === 'paused') $.banner.append(btn(t('u.resume'), togglePause, { cls: 'gold' })); if (k === 'rest') $.banner.append(btn(t('camp.up'), toggleCamp, { cls: 'gold', 'data-k': 'up' })); if (k.startsWith('stop')) $.banner.append(btn(t('ban.again'), () => { const r = startRun(S, R.node, { target: R.target, exp: R.exp }); if (!r.ok) { toast(t('why.' + r.why), 'bad'); if (r.why === 'bag') go('gear', 'items'); return; } app.commit(); app.syncScene(); refresh(true); }, { cls: 'gold' }), btn(t('town.back'), () => leave(), { 'data-k': 'stopback' })); } }
+  const sig = k + document.documentElement.lang; if ($.banner.__s !== sig) { $.banner.__s = sig; $.banner.replaceChildren(); show($.banner, !!k); $.banner.classList.toggle('camp', k === 'rest'); if (k) { $.bannerN = h('span.bn'); $.banner.append(h('b', t(k === 'paused' ? 'ban.paused' : k === 'dead' ? 'ban.dead' : k === 'rest' ? 'ban.rest' : 'ban.' + R.stop)), $.bannerN); if (k === 'paused') $.banner.append(btn(t('u.resume'), togglePause, { cls: 'gold' })); if (k === 'rest') $.banner.append(btn(t('camp.up'), toggleCamp, { cls: 'gold', 'data-k': 'up' })); if (k.startsWith('stop')) $.banner.append(btn(t('ban.again'), () => { const r = startRun(S, R.node, { exp: R.exp }); if (!r.ok) { toast(t('why.' + r.why), 'bad'); if (r.why === 'bag') go('gear', 'items'); return; } app.commit(); app.syncScene(); refresh(true); }, { cls: 'gold' }), btn(t('town.back'), () => leave(), { 'data-k': 'stopback' })); } }
   if (k === 'dead' || k === 'rest') setText($.bannerN, dur(l)); else if ($.bannerN && k) setText($.bannerN, '');
 }
 function tickLive() { for (const [n, f] of app.live) if (n.isConnected) f(n); }
@@ -5145,7 +5136,7 @@ const { ENEMY } = M2;
 const { TUTORIALS } = M6;
 const { GEARS } = M4;
 const { derive, offlineCapH, nodeOpen, nodeCleared } = M7;
-const { spFree, startRun, studyOpen, setTarget } = M10;
+const { spFree, startRun, studyOpen } = M10;
 const { heroFrame } = M27;
 const { HX, HY } = M15;
 const { lookOf } = M30;
@@ -5164,13 +5155,13 @@ function letters() { const S = app.S, n = Math.min(5, S.ed); modal({ title: t('h
 // ---------- Study Expedition
 const safeFarm = (S) => NODES.filter(n => n.kind === 'normal' && nodeOpen(S, n.id) && S.lv >= n.lv + GAP.safe).pop() || null;
 function studyPanel(pick) {
-  const S = app.S, R0 = S.run && S.run.kind === 'farm' ? S.run : null, farms = () => NODES.filter(n => n.kind === 'normal' && nodeOpen(S, n.id)); let node = R0 ? R0.node : pick || (safeFarm(S) || farms()[0] || {}).id, target = R0 ? R0.target : null; S.tut.study = 1;
+  const S = app.S, R0 = S.run && S.run.kind === 'farm' ? S.run : null, farms = () => NODES.filter(n => n.kind === 'normal' && nodeOpen(S, n.id)); let node = R0 ? R0.node : pick || (safeFarm(S) || farms()[0] || {}).id; S.tut.study = 1;
   const sel = (label, val, opts, fn, k) => h('label.fld', h('span', label), h('select', { onchange: (e) => fn(e.target.value), 'data-k': k }, opts.map(([v, l]) => h('option', { value: v, selected: String(v) === String(val) }, l)))), P = S.pol, save = () => { app.commit(); m.rebuild(); };
-  const m = modal({ title: t('study.t'), build: () => { const cap = offlineCapH(S), foes = nodeFoes(S, node), dg = danger(S, node), lastBad = S.run && S.run.node === node && S.run.loss >= 2; return [h('p', t('study.d', { h: cap })),
-    sel(t('study.node'), node, farms().map(n => [n.id, t('region.r' + n.r) + ' · ' + t('node.' + n.id)]).reverse(), v => { node = v; target = null; m.rebuild(); }, 's1'), h('div.row', tag(t('dg.' + dg.k), 'dg' + dg.k), lastBad ? tag(t('study.risk'), 'dg3') : null, tag(t('map.reclv', { n: NODE[node].lv }))), S.lv >= NODE[node].lv + GAP.safe ? h('div.note.good', t('study.safe')) : h('div.note.warn', t('study.unsafe', { n: NODE[node].lv + GAP.safe, x: safeFarm(S) ? t('node.' + safeFarm(S).id) : '—' })), sel(t('study.target'), target || '', [['', t('study.any')], ...foes.map(e => [e, t('enemy.' + e)])], v => { target = v || null; }, 's2'),
+  const m = modal({ title: t('study.t'), build: () => { const cap = offlineCapH(S), dg = danger(S, node), lastBad = S.run && S.run.node === node && S.run.loss >= 2; return [h('p', t('study.d', { h: cap })),
+    sel(t('study.node'), node, farms().map(n => [n.id, t('region.r' + n.r) + ' · ' + t('node.' + n.id)]).reverse(), v => { node = v; m.rebuild(); }, 's1'), h('div.row', tag(t('dg.' + dg.k), 'dg' + dg.k), lastBad ? tag(t('study.risk'), 'dg3') : null, tag(t('map.reclv', { n: NODE[node].lv }))), S.lv >= NODE[node].lv + GAP.safe ? h('div.note.good', t('study.safe')) : h('div.note.warn', t('study.unsafe', { n: NODE[node].lv + GAP.safe, x: safeFarm(S) ? t('node.' + safeFarm(S).id) : '—' })),
     sel(t('study.mode'), P.mode, ['xp', 'gold', 'research', 'loot'].map(x => [x, t('study.m.' + x)]), v => { P.mode = v; save(); }, 's3'), h('p.sm', t('study.modeNote')),
     sel(t('pol.thr'), P.thr, [25, 35, 50].map(x => [x, pct(x)]), v => { P.thr = +v; save(); }, 's4'), sel(t('pol.rest'), P.rest, [0, 20, 30, 50, 70].map(x => [x, x ? pct(x) : t('pol.norest')]), v => { P.rest = +v; save(); }, 's8'), sel(t('pol.sell'), P.sell, [[0, t('pol.sell0')], [1, t('pol.sell1')], [2, t('pol.sell2')]], v => { P.sell = +v; save(); }, 's5'), sel(t('study.fallback'), P.fallback || '', [['', t('study.nofb')], ...farms().map(n => [n.id, t('node.' + n.id)])], v => { P.fallback = v || null; save(); }, 's6'), sel(t('pol.reserve'), P.reserve, [0, 100, 500, 2000, 10000].map(x => [x, n0(x)]), v => { P.reserve = +v; save(); }, 's7'), h('div.note', t('study.rules'))]; },
-    foot: () => [btn(t('u.close'), () => m.close()), btn(t(R0 && R0.node === node ? 'study.apply' : 'study.go'), () => { let r; if (S.run && S.run.kind === 'farm' && S.run.node === node && S.run.phase !== 'stop') { S.run.exp = true; S.run.paused = false; r = act(() => setTarget(S, target)); } else r = begin(S, node, { target, exp: true }); if (r.ok) { m.close(); toast(t('study.on', { h: offlineCapH(S) }), 'big', 'u:study'); } }, { cls: 'gold', 'data-k': 'sgo' })] });
+    foot: () => [btn(t('u.close'), () => m.close()), btn(t(R0 && R0.node === node ? 'study.apply' : 'study.go'), () => { let r; if (S.run && S.run.kind === 'farm' && S.run.node === node && S.run.phase !== 'stop') { S.run.exp = true; S.run.paused = false; r = act(() => ({ ok: true })); } else r = begin(S, node, { exp: true }); if (r.ok) { m.close(); toast(t('study.on', { h: offlineCapH(S) }), 'big', 'u:study'); } }, { cls: 'gold', 'data-k': 'sgo' })] });
 }
 const stacks = (g) => { const m = new Map(); for (const x of g) { const k = x.b + x.q + (x.im || ''), e = m.get(k); if (e) e.n++; else m.set(k, { ...x, n: 1 }); } return [...m.values()].sort((a, b) => b.q - a.q || (b.im ? 1 : 0) - (a.im ? 1 : 0)); };
 function reportPanel() {
@@ -5337,13 +5328,12 @@ return { npcHere, npcPic, mountTown, visit, npcPanel, hub };
 const M45 = (() => {
 // World map: regions, node graph, node sheet with targets and danger.
 const { h, t, ic, canvasOf, n0, pct, btn, bar, kv, tag, sect } = M39;
-const { app, modal, refresh, roman, live, setText, act, EL_IC, confirm, gapCls } = M40;
+const { app, modal, refresh, roman, live, setText, EL_IC, confirm, gapCls } = M40;
 const { GAP } = M0;
 const { REGIONS, NODES, NODE } = M1;
 const { ENEMY, editionOf } = M2;
 const { derive, nodeOpen, nodeCleared, powerScore } = M7;
 const { needFor, pityChance, seeEnemy } = M8;
-const { setTarget } = M10;
 const { sceneThumb, foeFrame } = M27;
 const { danger, nodeFoes, gapFacts } = M41;
 const { begin, nextNode } = M42;
@@ -5358,7 +5348,7 @@ function nodeCard(S, n, D) {
     h('div.th', open ? canvasOf(sceneThumb(n.id, 160, 64), 1, 'cover') : h('div.fog', ic('u:lock', 1))), h('div.nb', h('div.row', ic(n.kind === 'normal' ? 'u:normal' : n.kind === 'mini' ? 'u:mini' : 'u:boss', 0.75), h('b', open ? t('node.' + n.id) : '???'), h('em.elv.' + gapCls(S.lv - n.lv), t('u.lv') + ' ' + n.lv)), open ? (n.kind === 'normal' && !done ? live(bar('gold', Math.min(1, k / nd), k + '/' + nd), (e) => { const q = S.nodes[n.id] ? S.nodes[n.id].k : 0; e.firstChild.style.setProperty('--v', Math.min(1, q / nd)); setText(e.lastChild, Math.min(q, nd) + '/' + nd); }) : h('div.row.sm', done ? tag('✓ ' + t('map.cleared'), 'ok') : tag(t('u.' + (n.kind === 'mini' ? 'mini' : 'boss')), 'bossk'), dg ? tag(t('dg.' + dg.k), 'dg' + dg.k) : null)) : h('span.sm', t('map.locked')), here ? tag(t('map.here'), 'gold') : null));
 }
 const map = {
-  sig: (S) => [curRegion(S), S.lv, S.ed, S.run ? S.run.node + S.run.kind + S.run.target : '-', Object.keys(S.nodes).map(k => k + S.nodes[k].c).join(''), Object.keys(S.pages).length, S.eq.main, S.eq.body].join(),
+  sig: (S) => [curRegion(S), S.lv, S.ed, S.run ? S.run.node + S.run.kind : '-', Object.keys(S.nodes).map(k => k + S.nodes[k].c).join(''), Object.keys(S.pages).length, S.eq.main, S.eq.body].join(),
   build: (S) => {
     const r = curRegion(S), D = derive(S), N = NODES.filter(n => n.r === r), g = (s) => nodeCard(S, N.find(n => n.s === s), D), pf = 'page_r0' + r + '_f', pc = 'page_r0' + r + '_c', done = N.filter(n => nodeCleared(S, n.id)).length;
     return [h('div.regions', { 'data-scroll': 'reg', role: 'tablist' }, REGIONS.map(R => h('button.regb', { cls: 'r' + R.n + (regionOpen(S, R.n) ? '' : ' locked'), role: 'tab', 'aria-selected': String(R.n === r), onclick: () => { app.memo.region = R.n; refresh(true); }, 'data-k': 'reg-' + R.n }, h('b', roman(R.n)), h('span', regionOpen(S, R.n) ? t('region.r' + R.n) : '???')))),
@@ -5368,18 +5358,18 @@ const map = {
   after: (nav) => { const e = app.el.body.querySelector('.regb[aria-selected="true"]'); if (e && nav) e.scrollIntoView({ block: 'nearest', inline: 'center' }); },
 };
 function openNode(id) {
-  const S = app.S, n = NODE[id]; let target = S.run && S.run.node === id && S.run.kind === 'farm' ? S.run.target : null;
+  const S = app.S, n = NODE[id];
   modal({ title: nodeOpen(S, id) ? t('node.' + id) : t('map.locked'), build: () => {
     const open = nodeOpen(S, id), done = nodeCleared(S, id); if (!open) return [h('p', t('map.needs')), h('ul', n.pre.filter(p => !nodeCleared(S, p)).map(p => h('li', nodeOpen(S, p) ? t('node.' + p) : '???')))];
     const D = derive(S), foes = nodeFoes(S, id), dg = danger(S, id, D), k = S.nodes[id] ? S.nodes[id].k : 0, nd = needFor(S, id), boss = n.kind !== 'normal', pid = 'r0' + n.r + (n.kind === 'mini' ? '_f' : '_c');
     return [canvasOf(sceneThumb(id, 320, 110), 1, 'cover hero-img'), h('p.lore', t('node.' + id + '.d')), h('div.row.wrap', tag(t('dg.' + dg.k), 'dg' + dg.k), tag(t('map.reclv', { n: n.lv })), n.kind === 'normal' ? tag(t('map.safelv', { n: n.lv + GAP.safe }), S.lv >= n.lv + GAP.safe ? 'ok' : '') : null, n.kind === 'normal' ? tag(done ? t('map.cleared') + ' · ' + n0(k) : t('map.kills', { n: k, m: nd }), done ? 'ok' : '') : done ? tag(t('map.cleared'), 'ok') : null), gapNote(S, n),
-      boss ? h('div', foes.map(e => bossBlock(S, e, D)), h('div.note', done ? t('map.rematch') : t('map.pageReward', { x: t('page.' + pid) }))) : h('div', h('p.sm', t('map.pick')), h('div.foes', h('button.foeb', { 'aria-pressed': String(!target), onclick: () => { target = null; app.modals[app.modals.length - 1].rebuild(); }, 'data-k': 'f-any' }, h('span.anyf', '✱'), h('div.grow', h('b', t('study.any')), h('span.sm', t('map.anyd')))), foes.map((e, i) => foeRow(S, e, D, n.spawn[i][1], target === e, () => { target = target === e ? null : e; app.modals[app.modals.length - 1].rebuild(); }))))];
-  }, foot: (m) => { if (!nodeOpen(S, id)) return []; const here = S.run && S.run.node === id && S.run.kind === 'farm' && S.run.phase !== 'stop'; const fire = () => { let r; if (here) r = act(() => setTarget(S, target)); else r = begin(S, id, { target }); if (r.ok) m.close(true); }, bossOn = S.run && S.run.kind !== 'farm' && S.run.phase === 'fight'; return [btn(t(here ? 'map.setTarget' : n.kind === 'normal' ? 'map.start' : nodeCleared(S, id) ? 'map.again' : 'map.boss'), () => (bossOn ? confirm(t('leave.boss.t'), t('leave.boss.d'), t('leave.go'), fire) : fire()), { cls: 'gold', 'data-k': 'start' })]; } });
+      boss ? h('div', foes.map(e => bossBlock(S, e, D)), h('div.note', done ? t('map.rematch') : t('map.pageReward', { x: t('page.' + pid) }))) : h('div', h('p.sm', t('map.pick')), h('div.foes', foes.map((e, i) => foeRow(S, e, n.spawn[i][1]))))];
+  }, foot: (m) => { if (!nodeOpen(S, id)) return []; const here = S.run && S.run.node === id && S.run.kind === 'farm' && S.run.phase !== 'stop'; const fire = () => { let r; if (here) { m.close(true); return; } r = begin(S, id); if (r.ok) m.close(true); }, bossOn = S.run && S.run.kind !== 'farm' && S.run.phase === 'fight'; return [btn(t(here ? 'u.continue' : n.kind === 'normal' ? 'map.start' : nodeCleared(S, id) ? 'map.again' : 'map.boss'), () => (bossOn ? confirm(t('leave.boss.t'), t('leave.boss.d'), t('leave.go'), fire) : fire()), { cls: 'gold', 'data-k': 'start' })]; } });
 }
 const sg = (x) => (x > 0 ? '+' : x < 0 ? '−' : '±') + pct(Math.abs(x));
 function gapNote(S, n) { const G = gapFacts(S, n.lv); return h('div.note', { cls: G.g < -1 ? 'warn' : G.g >= GAP.safe ? 'good' : '' }, h('b', t(G.g < -1 ? 'gap.low' : G.g >= GAP.safe ? 'gap.high' : 'gap.even')), h('p.sm', t('gap.d', { o: sg(G.out), i: sg(G.inn), x: sg(G.xp) }))); }
 const elRow = (e) => h('div.row.wrap', e.weak.map(w => h('span.tag.up', ic(EL_IC[w], 1), t('u.weak') + ': ' + t('el.' + w))), e.res.map(w => h('span.tag.dn', ic(EL_IC[w], 1), t('u.resist') + ': ' + t('el.' + w))));
-function foeRow(S, id, D, w, on, fn) { const e = ENEMY[id], r = S.res[id] || { n: 0 }, seen = r.s; return h('button.foeb', { 'aria-pressed': String(on), onclick: fn, 'data-k': 'f-' + id }, foeCard(S, id, 0.75), h('div.grow', h('b', seen ? t('enemy.' + id) : '???'), h('span.sm', pct(w) + ' · ' + t('best.res') + ' ' + Math.floor(r.n / 100) + '/100' + (S.coll.gear[e.target] ? ' · ' + t('gear.' + e.target) : '')), seen ? h('div.row', e.weak.map(x => h('span.wk', ic(EL_IC[x], 1), '+')), e.res.map(x => h('span.wk.rs', ic(EL_IC[x], 1), '−'))) : null)); }
+function foeRow(S, id, w) { const e = ENEMY[id], r = S.res[id] || { n: 0 }, seen = r.s; return h('div.foeb', { 'data-k': 'f-' + id }, foeCard(S, id, 0.75), h('div.grow', h('b', seen ? t('enemy.' + id) : '???'), h('span.sm', t('map.share', { p: pct(w) }) + ' · ' + t('best.res') + ' ' + Math.floor(r.n / 100) + '/100' + (S.coll.gear[e.target] ? ' · ' + t('gear.' + e.target) : '')), seen ? h('div.row', e.weak.map(x => h('span.wk', ic(EL_IC[x], 1), '+')), e.res.map(x => h('span.wk.rs', ic(EL_IC[x], 1), '−'))) : null)); }
 function bossBlock(S, id, D) { const e = ENEMY[id], seen = S.res[id] && S.res[id].s; return h('div.bossb', foeCard(S, id, 1), h('div.grow', h('b.big', seen ? t('enemy.' + id) : '???'), seen ? h('p', t('enemy.' + id + '.d')) : h('p', t('map.unknown')), elRow(e), h('div.row.wrap', (e.cycle || []).map(c => tag(t('sp.' + c.t)))))); }
 return { foePic, foeCard, map, openNode, bossBlock };
 })();
@@ -5471,7 +5461,6 @@ const { questProgress, questOpen, questReward, claimQuest, achProgress, pityChan
 const { acceptQuest, memState, buyMem, canRevise, dustPreview, beginRevision, chalOpen, startChallenge } = M10;
 const { derive, researchBonus, nodeOpen, nodeCleared } = M7;
 const { foeCard, foePic, openNode } = M45;
-const { begin } = M42;
 const rew = (S, q) => { const w = questReward(S, q); return h('div.row.wrap.sm', w.xp ? tag('+' + n0(w.xp) + ' XP') : null, h('span.tag', ic('u:gold', 0.5), '+' + n0(w.gold)), w.mat ? h('span.tag', ic('c:' + w.mat.id, 0.5), '×' + w.mat.n) : null, w.gear ? tag(t('q.2') + ' ' + t('q.weapon'), 'gold') : null); };
 const quests = {
   sig: (S) => JSON.stringify(S.quests) + Object.keys(S.nodes).length + Object.values(S.nodes).filter(x => x.c).length + S.stat.kills,
@@ -5487,7 +5476,7 @@ const best = {
   sig: (S) => Object.keys(S.res).length + '|' + S.stat.kills + '|' + (app.memo.bestR || 0),
   build: (S) => { const r = app.memo.bestR || (S.run ? NODE[S.run.node].r : 1), all = Object.values(ENEMY), seen = all.filter(e => S.res[e.id] && S.res[e.id].s).length, l = all.filter(e => e.r === r); return [h('p.sm', t('best.d') + ' ' + seen + '/' + all.length), h('div.regions', { 'data-scroll': 'bst' }, REGIONS.map(R => h('button.regb', { cls: 'r' + R.n, 'aria-selected': String(R.n === r), onclick: () => { app.memo.bestR = R.n; refresh(true); }, 'data-k': 'bs-' + R.n }, h('b', roman(R.n)), h('span', S.nodes['r0' + R.n + '_a'] ? t('region.r' + R.n) : '???')))), h('div.beasts', l.map(e => { const q = S.res[e.id] || { n: 0, k: 0 }, cap = e.kind === 'normal' ? 100 : 10; return h('button.beast', { cls: q.s ? '' : 'unk', onclick: () => (q.s ? beast(e.id) : toast(t('best.unk'))), 'data-k': 'be-' + e.id }, foeCard(S, e.id, e.kind === 'normal' ? 1 : 0.75), h('b', q.s ? t('enemy.' + e.id) : '???'), bar(q.n >= cap * 100 ? 'ok' : 'gold', q.n / cap / 100, Math.min(cap, Math.floor(q.n / 100)) + '/' + cap)); }))]; },
 };
-function beast(id) { const S = app.S, e = ENEMY[id]; modal({ title: t('enemy.' + id), build: () => { const q = S.res[id] || { n: 0, k: 0 }, n = Math.floor(q.n / 100), boss = e.kind !== 'normal', D = derive(S), key = e.form ? e.base : id, pit = S.pity[key] || 0, marks = boss ? [1, 3, 5, 10] : [10, 25, 50, 100], drops = boss ? (e.form ? ENEMY[e.base] : e).drops : [e.target]; return [h('div.stagebox', canvasOf(foePic(id), 2)), h('p', t('enemy.' + id + '.d')), h('div.row.wrap', e.tags.map(x => tag(t('fam.' + x))), tag(t('el.' + e.el))), h('div.row.wrap', n >= marks[0] || boss ? [...e.weak.map(w => tag('+ ' + t('el.' + w), 'up')), ...e.res.map(w => tag('− ' + t('el.' + w), 'dn'))] : tag(t('best.hidden', { n: marks[0] }))), h('div.grid2', kv(t('best.kills'), n0(q.k)), kv(t('best.dmg'), '+' + pct(researchBonus(S, id)))), sect(t('best.res') + ' ' + n, h('div.list', marks.map((m, i) => h('div.li', { cls: n >= m ? '' : 'dim' }, h('span.nlv', m), h('div.grow', t('best.' + (boss ? 'b' : 'n') + i)), n >= m ? tag('✓', 'ok') : null)))), sect(t('best.drops'), h('div.chips', drops.map(d => h('span.chip', { cls: S.coll.gear[d] ? 'q' + S.coll.gear[d].q : 'dim' }, ic('g:' + d, 1), h('span', S.coll.gear[d] || n >= marks[1] ? t('gear.' + d) : '???')))), h('p.sm', boss ? t('best.pityB', { n: pit }) : t('best.pity', { n: pit, c: pct(pityChance(S, id, D) * 100) })))]; }, foot: (m) => { const n = e.kind === 'normal' ? NODES.find(n => n.r === e.r && n.spawn && n.spawn.some(x => x[0] === e.i) && nodeOpen(S, n.id)) : NODES.find(n => n.r === e.r && n.kind === e.kind && nodeOpen(S, n.id)); return [n ? btn(t(e.kind === 'normal' ? 'best.hunt' : 'q.goto'), () => { m.close(true); if (e.kind === 'normal') begin(S, n.id, { target: id }); else openNode(n.id); }, { cls: 'gold', 'data-k': 'hunt' }) : null, btn(t('u.close'), () => m.close())]; } }); }
+function beast(id) { const S = app.S, e = ENEMY[id]; modal({ title: t('enemy.' + id), build: () => { const q = S.res[id] || { n: 0, k: 0 }, n = Math.floor(q.n / 100), boss = e.kind !== 'normal', D = derive(S), key = e.form ? e.base : id, pit = S.pity[key] || 0, marks = boss ? [1, 3, 5, 10] : [10, 25, 50, 100], drops = boss ? (e.form ? ENEMY[e.base] : e).drops : [e.target]; return [h('div.stagebox', canvasOf(foePic(id), 2)), h('p', t('enemy.' + id + '.d')), h('div.row.wrap', e.tags.map(x => tag(t('fam.' + x))), tag(t('el.' + e.el))), h('div.row.wrap', n >= marks[0] || boss ? [...e.weak.map(w => tag('+ ' + t('el.' + w), 'up')), ...e.res.map(w => tag('− ' + t('el.' + w), 'dn'))] : tag(t('best.hidden', { n: marks[0] }))), h('div.grid2', kv(t('best.kills'), n0(q.k)), kv(t('best.dmg'), '+' + pct(researchBonus(S, id)))), sect(t('best.res') + ' ' + n, h('div.list', marks.map((m, i) => h('div.li', { cls: n >= m ? '' : 'dim' }, h('span.nlv', m), h('div.grow', t('best.' + (boss ? 'b' : 'n') + i)), n >= m ? tag('✓', 'ok') : null)))), sect(t('best.drops'), h('div.chips', drops.map(d => h('span.chip', { cls: S.coll.gear[d] ? 'q' + S.coll.gear[d].q : 'dim' }, ic('g:' + d, 1), h('span', S.coll.gear[d] || n >= marks[1] ? t('gear.' + d) : '???')))), h('p.sm', boss ? t('best.pityB', { n: pit }) : t('best.pity', { n: pit, c: pct(pityChance(S, id, D) * 100) })))]; }, foot: (m) => { const n = e.kind === 'normal' ? NODES.find(n => n.r === e.r && n.spawn && n.spawn.some(x => x[0] === e.i) && nodeOpen(S, n.id)) : NODES.find(n => n.r === e.r && n.kind === e.kind && nodeOpen(S, n.id)); return [n ? btn(t('q.goto'), () => { m.close(true); openNode(n.id); }, { cls: 'gold', 'data-k': 'hunt' }) : null, btn(t('u.close'), () => m.close())]; } }); }
 // ---------- collection
 const coll = {
   sig: (S) => Object.keys(S.coll.gear).length + '|' + Object.keys(S.coll.imp).length + '|' + S.uidn + (app.memo.collT || 1),
