@@ -1745,8 +1745,8 @@
     "source": "code",
     "key": "foe:r01_bandit",
     "size": "100x84",
-    "pixels": 855,
-    "hash": "c9830754acd7"
+    "pixels": 867,
+    "hash": "23272a9593c3"
    }
   },
   {
@@ -1834,8 +1834,8 @@
     "source": "code",
     "key": "foe:r01_archer",
     "size": "100x84",
-    "pixels": 796,
-    "hash": "7c6a318b454e"
+    "pixels": 852,
+    "hash": "1d3ee9ab9d1f"
    }
   },
   {
@@ -1879,8 +1879,8 @@
     "source": "code",
     "key": "foe:r01_sentinel",
     "size": "100x84",
-    "pixels": 1096,
-    "hash": "d4db21623cc6"
+    "pixels": 1068,
+    "hash": "29f260c6efb5"
    }
   },
   {
@@ -1925,8 +1925,8 @@
     "source": "code",
     "key": "foe:r01_tollkeeper",
     "size": "100x84",
-    "pixels": 2545,
-    "hash": "5ca6dde07983"
+    "pixels": 2456,
+    "hash": "02bc000ca2ca"
    }
   },
   {
@@ -2061,8 +2061,8 @@
     "source": "code",
     "key": "foe:r02_brigand",
     "size": "100x84",
-    "pixels": 901,
-    "hash": "d7b62c328b2e"
+    "pixels": 976,
+    "hash": "c9255fd2177d"
    }
   },
   {
@@ -2152,8 +2152,8 @@
     "source": "code",
     "key": "foe:r02_charknight",
     "size": "100x84",
-    "pixels": 1033,
-    "hash": "33fe30525173"
+    "pixels": 994,
+    "hash": "2fc55811767d"
    }
   },
   {
@@ -2245,8 +2245,8 @@
     "source": "code",
     "key": "foe:r02_cindermonk",
     "size": "100x84",
-    "pixels": 1533,
-    "hash": "abdbce1cc014"
+    "pixels": 1470,
+    "hash": "887ef37922cf"
    }
   },
   {
@@ -2294,8 +2294,8 @@
     "source": "code",
     "key": "foe:r02_burnedscholar",
     "size": "100x84",
-    "pixels": 2655,
-    "hash": "c4339434e074"
+    "pixels": 2669,
+    "hash": "81928259d97c"
    }
   },
   {
@@ -2382,8 +2382,8 @@
     "source": "code",
     "key": "foe:r03_walker",
     "size": "100x84",
-    "pixels": 1069,
-    "hash": "a3346f9c6d25"
+    "pixels": 1041,
+    "hash": "4c05b9bdc6d4"
    }
   },
   {
@@ -2429,8 +2429,8 @@
     "source": "code",
     "key": "foe:r03_witch",
     "size": "100x84",
-    "pixels": 957,
-    "hash": "1a528b434d87"
+    "pixels": 1054,
+    "hash": "d701a82de034"
    }
   },
   {
@@ -2474,8 +2474,8 @@
     "source": "code",
     "key": "foe:r03_rotknight",
     "size": "100x84",
-    "pixels": 969,
-    "hash": "b8983ba3d287"
+    "pixels": 929,
+    "hash": "897754f31e02"
    }
   },
   {
@@ -2567,8 +2567,8 @@
     "source": "code",
     "key": "foe:r03_belldrowned",
     "size": "100x84",
-    "pixels": 2216,
-    "hash": "b1017e0c2808"
+    "pixels": 2138,
+    "hash": "c8e6336b8e71"
    }
   },
   {
@@ -2706,8 +2706,8 @@
     "source": "code",
     "key": "foe:r04_hunter",
     "size": "100x84",
-    "pixels": 1026,
-    "hash": "08f241330efc"
+    "pixels": 1047,
+    "hash": "22fba16a2a25"
    }
   },
   {
@@ -2843,8 +2843,8 @@
     "source": "code",
     "key": "foe:r04_revenant",
     "size": "100x84",
-    "pixels": 1106,
-    "hash": "f647138309d3"
+    "pixels": 1089,
+    "hash": "c5a72ee1411f"
    }
   },
   {
@@ -3121,8 +3121,8 @@
     "source": "code",
     "key": "foe:r05_stormgolem",
     "size": "100x84",
-    "pixels": 1283,
-    "hash": "14b26e74054e"
+    "pixels": 1245,
+    "hash": "eb12a684d32b"
    }
   },
   {
@@ -3167,8 +3167,8 @@
     "source": "code",
     "key": "foe:r05_relaymage",
     "size": "100x84",
-    "pixels": 1070,
-    "hash": "176a3aadd20b"
+    "pixels": 1104,
+    "hash": "91763af4fb56"
    }
   },
   {
@@ -3215,8 +3215,8 @@
     "source": "code",
     "key": "foe:r05_conductor",
     "size": "100x84",
-    "pixels": 2453,
-    "hash": "758d27010090"
+    "pixels": 2395,
+    "hash": "9556d52f050c"
    }
   },
   {
@@ -3264,8 +3264,8 @@
     "source": "code",
     "key": "foe:r05_tempestregent",
     "size": "100x84",
-    "pixels": 2810,
-    "hash": "0ce9c0a29037"
+    "pixels": 2781,
+    "hash": "db34e22529b6"
    }
   },
   {
@@ -3356,8 +3356,8 @@
     "source": "code",
     "key": "foe:r06_scribe",
     "size": "100x84",
-    "pixels": 951,
-    "hash": "46a2099121ce"
+    "pixels": 987,
+    "hash": "16b9d7d31a77"
    }
   },
   {
@@ -3402,8 +3402,8 @@
     "source": "code",
     "key": "foe:r06_ghoul",
     "size": "100x84",
-    "pixels": 623,
-    "hash": "8d680fac803e"
+    "pixels": 613,
+    "hash": "fe15ec2319c2"
    }
   },
   {
@@ -3448,8 +3448,8 @@
     "source": "code",
     "key": "foe:r06_veilnun",
     "size": "100x84",
-    "pixels": 1015,
-    "hash": "e0cd3f6c9c24"
+    "pixels": 1060,
+    "hash": "1056b080c267"
    }
   },
   {
@@ -3542,8 +3542,8 @@
     "source": "code",
     "key": "foe:r06_echoprior",
     "size": "100x84",
-    "pixels": 2157,
-    "hash": "12347e4a11c8"
+    "pixels": 2160,
+    "hash": "d8d96d7d49aa"
    }
   },
   {
@@ -3591,8 +3591,8 @@
     "source": "code",
     "key": "foe:r06_silentabbot",
     "size": "100x84",
-    "pixels": 3138,
-    "hash": "9f12096356b3"
+    "pixels": 3141,
+    "hash": "6dd9a8f7ac46"
    }
   },
   {
@@ -3679,8 +3679,8 @@
     "source": "code",
     "key": "foe:r07_fencer",
     "size": "100x84",
-    "pixels": 784,
-    "hash": "1e7b8fa37eae"
+    "pixels": 933,
+    "hash": "89e96f70530e"
    }
   },
   {
@@ -3726,8 +3726,8 @@
     "source": "code",
     "key": "foe:r07_prismarcher",
     "size": "100x84",
-    "pixels": 884,
-    "hash": "eb07d6a0acd7"
+    "pixels": 942,
+    "hash": "665ab210b239"
    }
   },
   {
@@ -3771,8 +3771,8 @@
     "source": "code",
     "key": "foe:r07_glassgolem",
     "size": "100x84",
-    "pixels": 1364,
-    "hash": "f4710d39038f"
+    "pixels": 1330,
+    "hash": "ecb1cfff910c"
    }
   },
   {
@@ -3814,8 +3814,8 @@
     "source": "code",
     "key": "foe:r07_twin",
     "size": "100x84",
-    "pixels": 866,
-    "hash": "377dbf6f61b4"
+    "pixels": 994,
+    "hash": "fe8e4b6c1b96"
    }
   },
   {
@@ -3860,8 +3860,8 @@
     "source": "code",
     "key": "foe:r07_duelist",
     "size": "100x84",
-    "pixels": 1980,
-    "hash": "70188f706879"
+    "pixels": 1982,
+    "hash": "c82c226d6a18"
    }
   },
   {
@@ -3907,8 +3907,8 @@
     "source": "code",
     "key": "foe:r07_glassregent",
     "size": "100x84",
-    "pixels": 2736,
-    "hash": "1f12034fd32e"
+    "pixels": 2737,
+    "hash": "ad1b37637001"
    }
   },
   {
@@ -4044,8 +4044,8 @@
     "source": "code",
     "key": "foe:r08_paperrev",
     "size": "100x84",
-    "pixels": 1066,
-    "hash": "2ca177107b3f"
+    "pixels": 1047,
+    "hash": "43fa40d86029"
    }
   },
   {
@@ -4181,7 +4181,7 @@
     "key": "foe:r08_keepernames",
     "size": "100x84",
     "pixels": 2898,
-    "hash": "40de6376624f"
+    "hash": "fc1be453b0d8"
    }
   },
   {
@@ -4226,8 +4226,8 @@
     "source": "code",
     "key": "foe:r08_archivist",
     "size": "100x84",
-    "pixels": 3208,
-    "hash": "b51091cf34e4"
+    "pixels": 3207,
+    "hash": "20302f0e7fef"
    }
   },
   {
@@ -4273,8 +4273,8 @@
     "source": "code",
     "key": "foe:r08_archivist_fractured",
     "size": "100x84",
-    "pixels": 3146,
-    "hash": "279fd2504b12"
+    "pixels": 3159,
+    "hash": "1b212834b649"
    }
   },
   {
@@ -4319,8 +4319,8 @@
     "source": "code",
     "key": "foe:r08_archivist_unbound",
     "size": "100x84",
-    "pixels": 3595,
-    "hash": "cecf3d70ecb4"
+    "pixels": 3600,
+    "hash": "fda87d50d854"
    }
   }
  ],

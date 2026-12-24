@@ -1,4 +1,4 @@
-# Test raporu — 1.0.0
+# Test raporu — 1.0.1
 
 Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emülasyonla yapılan hiçbir ölçüm gerçek cihaz sonucu olarak yazılmadı.
 
@@ -6,9 +6,9 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 
 | Grup | Sonuç |
 |---|---|
-| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 73 geçti, 0 kaldı |
+| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 76 geçti, 0 kaldı |
 | Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 21 geçti, 0 kaldı |
-| Yerleşim: 9 ekran boyutu × 2 dil | 18 geçti, 0 kaldı |
+| Yerleşim: 15 ekran boyutu × 2 dil | 30 geçti, 0 kaldı |
 | Animasyon görüntüleyici | 5 geçti, 0 kaldı |
 | Kampanya: 4 yapı × 3 tohum × 4 Edition | 48/48 bitti |
 | Kaynak ZIP'ten yeniden derleme | Bayt bayt aynı |
@@ -56,20 +56,23 @@ Her senaryoda konsol hatası, dış ağ isteği ve CSP ihlali ayrıca izlendi: *
 
 ## Yerleşim
 
-360×640, 390×844, 412×915, 430×932, 844×390, 768×1024, 1280×720, 1920×1080 ve 2560×1440; hepsi Türkçe ve İngilizce. Her boyutta bütün sekmeler ve başlıca pencereler gezildi. Aranan sorunlar: taşan metin, yatay kayma, 44 pikselden küçük düğme, üst üste binen savaş düğmeleri, düşük kontrast. Sorun bulunmadı.
+Dikey: 360×640, 390×844, 412×915, 430×932, 768×1024. Yatay telefon: 568×256, 640×280, 757×292, 844×390, 915×300, 915×412. Diğer: 700×600, 1280×720, 1920×1080, 2560×1440. Hepsi Türkçe ve İngilizce. Her boyutta bütün sekmeler ve başlıca pencereler gezildi. Aranan sorunlar: taşan metin, yatay kayma, 44 pikselden küçük düğme, üst üste binen savaş düğmeleri, düşük kontrast. Sorun bulunmadı.
+
+1.0.0'da yatay telefon için yalnızca 844×390 denenmişti. Tarayıcı çubukları açıkken kalan daha küçük alan (757×290) denenmediği için yatay oyun gerçek bir telefonda bozuk çıktı; 1.0.1'de düzeltildi ve beş küçük yatay boyut eklendi. Düzeltme aynı boyutta emülasyonla doğrulandı, aynı telefonda **henüz test edilmedi**.
 
 ## Kural testleri
 
 - **Veri:** içerik sayıları, benzersiz kimlikler, 48 durağın erişilebilirliği, imkânsız ön koşul olmaması, iki dilde eksiksiz metin, her kimliğin çizimi.
 - **Kurallar:** hasar ve üst sınırlar, kaynak bitince yedek saldırı, etkilerin birikmesi ve bitmesi, aynı anda ölüm, görev ve ustalık, yükseltme, 100. dövüş güvencesi, 10. boss galibiyeti güvencesi, dolu çanta, puan sıfırlama, sayfa kilitleri, baskıda silinen ve kalanlar.
 - **Çevrimdışı:** aynı tohumla açık oyunla birebir aynı sonuç; 0 sn, 1 dk, 1 sa, 8 sa, 24 sa, 48 sa; geri alınmış saat; yarıda iptal; aynı sürenin iki kez alınamaması; üst üste 3 yenilgi; biten iksir ve oklar.
+- **Yürüyüş:** yere basan ayak zeminle aynı hızda geri gider, havadaki ayak öne savrulur, iki ayak yarım tur farkla çalışır.
 - **Kayıt:** yuvaların ayrılığı, bozuk ana kayıt, değiştirilmiş değer, IndexedDB'siz çalışma, sekme kilidi.
 
 Eski bir kayıt biçimi olmadığı için dönüştürme testi yoktur.
 
 ## Animasyon görüntüleyici
 
-Bütün kahraman biçimleri ve ekipman kademeleri (1.440 kare), 58 yaratık formu bütün evreleriyle (7.134 kare), 48 durak ile kulübe, bütün ikonlar ve Grimoire çizildi. Otomatik aranan sorunlar: çizim hatası, boş kare, kare kenarında kesilme. Silah ve ekipmanın gövdeye bağlantısı otomatik değil, örnek karelerde gözle incelendi. Yaratıkların "yenilme" animasyonunda son iki karenin boş kalması normal sayılır, çünkü beden tümüyle dağılır. Bu sınır Kor Hayaleti için bir kareden iki kareye çıkarıldı.
+Bütün kahraman biçimleri ve ekipman kademeleri (1.536 kare), 58 yaratık formu bütün evreleriyle (7.134 kare), 48 durak ile kulübe, bütün ikonlar ve Grimoire çizildi. Otomatik aranan sorunlar: çizim hatası, boş kare, kare kenarında kesilme. Silah ve ekipmanın gövdeye bağlantısı otomatik değil, örnek karelerde gözle incelendi. Yaratıkların "yenilme" animasyonunda son iki karenin boş kalması normal sayılır, çünkü beden tümüyle dağılır. Bu sınır Kor Hayaleti için bir kareden iki kareye çıkarıldı.
 
 ## Performans
 
@@ -77,13 +80,13 @@ Ekran kartı olmayan bir sunucuda, yazılımla çizilerek ölçüldü. Gerçek c
 
 | Sahne | FPS | Kare süresi medyan ms | %95 | En kötü | JS bellek MB |
 |---|---|---|---|---|---|
-| 390×844 @3x, R1 farm | 60 | 16.7 | 16.7 | 17 | 7.4 |
-| 390×844 @3x, R8 son boss | 60 | 16.7 | 16.7 | 17 | 7.6 |
-| 1920×1080, R5 boss | 60 | 16.7 | 16.8 | 17 | 7.8 |
-| 390×844 @3x, R8 son boss, işlemci 4× yavaş | 60 | 16.7 | 16.8 | 33 | 9.4 |
+| 390×844 @3x, R1 farm | 60 | 16.7 | 16.8 | 17 | 9.5 |
+| 390×844 @3x, R8 son boss | 60 | 16.7 | 16.7 | 17 | 8.0 |
+| 1920×1080, R5 boss | 60 | 16.7 | 16.8 | 17 | 9.9 |
+| 390×844 @3x, R8 son boss, işlemci 4× yavaş | 58 | 16.7 | 16.8 | 67 | 8.5 |
 
-Soğuk açılış: 141 ms; işlemci 4× yavaşken 646 ms
-24 saatlik sefer hesabı: 388 ms (10.6 sa, 4084 savaş); işlemci 4× yavaşken 2055 ms (10.6 sa, 4084 savaş)
+Soğuk açılış: 169 ms; işlemci 4× yavaşken 693 ms
+24 saatlik sefer hesabı: 525 ms (10.6 sa, 4084 savaş); işlemci 4× yavaşken 2502 ms (10.6 sa, 4084 savaş)
 
 **Uzun koşu:** 31,4 dakika, 2x hızda, 43 durak arasında geçişle, 112.472 kare. Hata yok. Kare süresinin medyanı 16,7 ms, her örnekte %95'i en çok 16,8 ms, en kötü kare 183 ms. JS belleği 11–14 MB arasında kaldı. Sprite önbelleği 96 MB sınırına ulaşınca orada durdu ve 3.481 eski kareyi attı.
 

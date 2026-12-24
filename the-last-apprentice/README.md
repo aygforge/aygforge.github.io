@@ -60,6 +60,7 @@ npm run build
 node tests/ui.mjs              # hepsi
 node tests/ui.mjs layout       # yalnız yerleşim testleri
 node tests/ui.mjs - 1/4        # dörtte biri; parçalar yan yana çalışabilir
+node tests/ui.mjs '!layout'    # yerleşim dışındakiler
 SHOTS=klasor node tests/ui.mjs study   # hata olursa ekran görüntüsü bırakır
 ```
 

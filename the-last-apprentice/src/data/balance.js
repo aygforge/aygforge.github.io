@@ -1,5 +1,5 @@
 // Every tunable number of the game lives here or in the other data/ files.
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 export const SCHEMA = 1;
 export const TPS = 20;            // fixed simulation rate
 export const MU = 1000;           // milli-units for HP/MP/ST and distance

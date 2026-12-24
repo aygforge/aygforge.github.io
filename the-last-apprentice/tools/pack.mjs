@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'
 const [, , shots, video] = process.argv, dist = path.join(root, 'dist'), run = (c, a, cwd) => execFileSync(c, a, { cwd, stdio: 'pipe' }), sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const GAME = 'TheLastApprentice_Full_v1.0_Standalone.html', VIEW = 'TheLastApprentice_AnimationViewer.html', SRC = path.join(dist, 'TheLastApprentice_Source_v1.0.zip');
 // Which of the caught moments of a fight goes into the archive.
-const PICK = { '03_r1_savas_kilic': 1, '04_r2_boss_kilic': 3, '05_r4_buz_yay': 2, '06_r7_arena_asa': 1, '07_r8_arena_edition4': 1, '08_r5_yay_masaustu': 1, '09_r6_yatay': 3 };
+const PICK = { '03_r1_savas_kilic': 1, '04_r2_boss_kilic': 3, '05_r4_buz_yay': 2, '06_r7_arena_asa': 1, '07_r8_arena_edition4': 1, '08_r5_yay_masaustu': 1, '09_r6_yatay': 3, '21_r1_telefon_yatay_tarayici': 3 };
 run('node', ['tools/build.mjs'], root);
 fs.rmSync(SRC, { force: true }); run('zip', ['-qrX', SRC, 'src', 'tests', 'tools', 'index.html', 'viewer.html', 'package.json', ...fs.readdirSync(root).filter(f => f.endsWith('.md') && f !== 'PROGRESS.md')], root);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tla-pack-')); run('unzip', ['-q', SRC, '-d', tmp], root); run('node', ['tools/build.mjs'], tmp);

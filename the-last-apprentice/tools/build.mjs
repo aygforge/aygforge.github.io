@@ -25,7 +25,7 @@ export function bundle(entry) {
     if (/\bexport\s+(let|default)/.test(src)) throw new Error('export let/default in ' + f);
     src = src.replace(/\bexport\s+\{([^}]*)\}\s*(?:from\s*'([^']+)')?;?/g, (m, n, p) => { if (p) { const d = path.join(path.dirname(f), p); deps.push(d); const q = names(n); for (const [a, b] of q) ex.set(b, '\u0001' + d + '\u0001.' + a); return ''; } for (const [a, b] of names(n)) ex.set(b, a); return ''; });
     src = src.replace(/\bexport\s+(async\s+)?(const|function|class)\s+([\w$]+)/g, (m, a, k, n, at, all) => { ex.set(n, n); if (k === 'const') for (const x of more(all, at + m.length)) ex.set(x, x); return (a || '') + k + ' ' + n; });
-    if (/^\s*(import|export)\b/m.test(src)) throw new Error('unhandled import/export in ' + f);
+    if (/^\s*(import|export)\b|\bimport\s*\{[^}]*\}\s*from\b/m.test(src)) throw new Error('unhandled import/export in ' + f);
     for (const d of deps) visit(d, f); state.set(f, 2); order.push(f); info.set(f, { src, ex });
   })(path.join(root, entry), 'entry');
   for (const [f, d, a] of need) if (!info.get(d).ex.has(a)) throw new Error(path.relative(root, f) + ' imports ' + a + ', which ' + path.relative(root, d) + ' does not export');

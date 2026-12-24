@@ -1,5 +1,25 @@
 # Değişiklik günlüğü
 
+## 1.0.1
+
+### Düzeltilen hatalar
+
+- **Yatay telefonda oyun dar bir sütuna sıkışıyordu.** Yatay düzen 760 pikselden geniş ekranlarda açılıyor, ama kısa ekran kuralları 640 pikselden başlıyordu; aradaki genişliklerde sütunlar çöküyordu. Tarayıcı çubukları açıkken 757×290 gibi bir alan kalan telefonlar tam bu aralığa düşüyordu. 1.0.0'da yatayda yalnızca 844×390 denenmişti. Yatay düzen artık 480 pikselden başlıyor, 568×256'ya kadar deneniyor.
+- **Yürüyüş ters çalışıyordu.** Ayak geriye giderken havada, ileri giderken yerdeydi; ayrıca adım hızı zamana bağlı olduğu için ayaklar kayıyordu. Yere basan ayak artık zeminle aynı hızda geri gider, havadaki ayak öne savrulur, adım alınan yola bağlıdır. Dört ayaklılar ile Fırın Golemi, Kırağı Böceği, Emanet Şövalyesi ve Kapı Ağzı'nda da aynı hata düzeltildi.
+- Yenilen insan düşmanların pelerini zeminin altına sarkıyordu.
+- Kısa yatay ekranda boss'un sözü dövüşü örtüyordu; artık yan panelin altında çıkar.
+- Paketleyici, aynı satıra yazılmış ikinci bir `import`'u sessizce atlayabiliyordu; artık derleme durur.
+
+### Görsel
+
+- Kahraman yeniden çizildi: daha uzun gövde, gerçek yüz (göz, kaş, burun, ağız, kulak, ifade), kumaş kıvrımları, 8 zırh ve başlık kademesinin hepsi.
+- 11 insan düşman ve 8 insan boss formu yeniden çizildi: yüz, saç, sakal, bot, kol, omuzluk, kemer. İnsansı düşmanların bacakları artık sürekli bükük durmaz.
+
+### Eklenen
+
+- Dokunmatik cihazda, tarayıcı destekliyorsa başlık ekranında "Tam ekran" düğmesi.
+- Testler: yürüyüş için 3 kural testi, 6 yeni ekran boyutu.
+
 ## 1.0.0
 
 İlk tam sürüm. Tek HTML dosyası, Türkçe ve İngilizce, çevrimdışı.

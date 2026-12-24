@@ -5,9 +5,11 @@ import { GEARS } from '../data/gear.js';
 import { SKILL } from '../data/skills.js';
 import { equipped, styleOf } from '../sim/stats.js';
 import { painter, FX, SKFX, ELC, projSprite, numSprite } from './fx.js';
+import { HERO_STRIDE, HERO_ANIMS } from './hero.js';
 import { heroFrame, foeFrame, sceneOf, CACHE, iconCanvas } from './cache.js';
 import { SCENE_W, SCENE_H, GROUND_Y } from './scenes.js';
 import { MUT_TINT } from './foes.js';
+const wrap = (v) => v - Math.floor(v);
 const cl = (v, a, b) => (v < a ? a : v > b ? b : v), floor = Math.floor;
 export const QUALITY = { low: { cache: 24e6, part: 0.35, light: 0, dpr: 1 }, medium: { cache: 48e6, part: 0.7, light: 0.7, dpr: 1.5 }, high: { cache: 96e6, part: 1, light: 1, dpr: 2 } };
 export function lookOf(S) {
@@ -18,19 +20,19 @@ let vs = 12345; const rnd = () => { vs = Math.imul(vs ^ vs >>> 15, 2246822507) +
 
 export function createStage(cv) {
   const X = cv.getContext('2d', { alpha: false }), lo = document.createElement('canvas'), L = lo.getContext('2d'), G = painter(L);
-  const s = { cv, w: 320, h: 180, k: 2, q: QUALITY.high, qn: 'high', reduce: false, scene: null, sid: null, cam: 0, trav: 0, hx: 0, clock: 0, real: 0, list: [], proj: [], words: [], amb: [], shakeT: 0, shakeA: 0, fl: null, corpse: null, foe: null, hurtH: 0, hurtE: 0, hsx: 80, sep: 0, look: null, mode: 'idle', H: [0, 0], E: [0, 0], HF: [0, 0], EF: [0, 0], sceneFade: 0, warm: [], frames: 0, ft: [], heroAnim: 'idle', showNum: true, tip: [0, 0], pet: 0, boltT: 5 };
+  const s = { cv, w: 320, h: 180, k: 2, q: QUALITY.high, qn: 'high', reduce: false, scene: null, sid: null, cam: 0, trav: 0, owe: 0, eStride: 0, hx: 0, clock: 0, real: 0, list: [], proj: [], words: [], amb: [], shakeT: 0, shakeA: 0, fl: null, corpse: null, foe: null, hurtH: 0, hurtE: 0, hsx: 80, sep: 0, look: null, mode: 'idle', H: [0, 0], E: [0, 0], HF: [0, 0], EF: [0, 0], sceneFade: 0, warm: [], frames: 0, ft: [], heroAnim: 'idle', showNum: true, tip: [0, 0], pet: 0, boltT: 5 };
   s.resize = () => {
     const r = cv.getBoundingClientRect(), d = Math.min(s.q.dpr, window.devicePixelRatio || 1, 2), W = Math.max(64, Math.round(r.width * d)), H = Math.max(64, Math.round(r.height * d));
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     let k = Math.max(1, Math.round(H / 172)); if (W / k < 190) k = Math.max(1, floor(W / 190)); s.k = k; s.w = Math.ceil(W / k); s.h = Math.ceil(H / k); if (lo.width !== s.w || lo.height !== s.h) { lo.width = s.w; lo.height = s.h; } L.imageSmoothingEnabled = false; s.oy = s.h - 184; if (s.h > 200) s.oy = s.h - 184;
   };
   s.quality = (n) => { s.qn = n; s.q = QUALITY[n] || QUALITY.high; CACHE.limit = s.q.cache; s.resize(); s.amb = []; };
-  s.setScene = (id) => { if (s.sid === id) return; s.sid = id; s.scene = sceneOf(id); s.amb = []; s.cam = s.trav = 0; s.corpse = null; s.sceneFade = 1; const m = s.scene.mark; if (m) s.trav = m - 200; };
+  s.setScene = (id) => { if (s.sid === id) return; s.sid = id; s.scene = sceneOf(id); s.amb = []; s.cam = s.trav = s.owe = 0; s.corpse = null; s.sceneFade = 1; const m = s.scene.mark; if (m) s.trav = m - 200; };
   s.setLook = (l) => { s.look = l; for (const a of ['idle', 'walk', 'attack', 'hit']) s.warmHero(a); };
-  s.warmHero = (a) => { const n = { idle: 6, walk: 8, attack: 10, hit: 4, cast: 8, skill: 10 }[a], l = s.look; for (let i = 0; i < n; i++) s.warm.push(() => heroFrame(l, a, (i + 0.1) / n)); };
+  s.warmHero = (a) => { const n = { idle: 6, walk: HERO_ANIMS.walk, attack: 10, hit: 4, cast: 8, skill: 10 }[a], l = s.look; for (let i = 0; i < n; i++) s.warm.push(() => heroFrame(l, a, (i + 0.1) / n)); };
   s.warmFoe = (o) => { const b = foeOpt(o, 0); for (const [a, n] of [['idle', 6], ['move', 8], ['attack', 8], ['death', 8], ['hurt', 3], ['cast', 8]]) for (let i = 0; i < n; i++) s.warm.push(() => foeFrame(o.id, a, (i + 0.1) / n, b)); };
   const foeOpt = (o, phase) => ({ boss: ENEMY[o.id].kind !== 'normal', phase: phase || 0, mut: o.mut || null, elite: !!o.elite });
-  const sepOf = (d, boss) => { const a = boss ? 42 : 26, m = cl((s.w * 0.70 - a) / 6, 13, 27); return a + d / MU * m; };
+  const pxOf = (boss) => cl((s.w * 0.70 - (boss ? 42 : 26)) / 6, 13, 27), sepOf = (d, boss) => (boss ? 42 : 26) + d / MU * pxOf(boss); // screen pixels per metre
   s.fx = (n, dur, at, o) => { o = o || {}; if (s.list.length > 60) return; s.list.push(Object.assign({ fn: n, t0: s.clock + (o.d || 0), dur, x: at[0] + (o.dx || 0), y: at[1], wx: s.cam, s: rnd() * 6.28, C: ELC[o.el] || o.C || ELC.phys }, o)); };
   s.shake = (a) => { if (!s.reduce) { s.shakeA = Math.max(s.shakeA, a); s.shakeT = 0.28; } };
   s.flash = (c, a) => { if (!s.reduce) s.fl = { c, a, t: 0.16 }; };
@@ -90,20 +92,20 @@ export function createStage(cv) {
     // hero world position
     let hAnim = 'idle', hT = (s.real * 0.62) % 1, eAnim = 'idle', eT = (s.real * 0.7) % 1, foe = null, walking = false, sepT = s.sep, hAlpha = 1;
     if (f && (R.phase === 'fight' || R.phase === 'win' || R.phase === 'dead')) {
-      const H = f.h, E = f.e, boss = f.boss; foe = Object.assign({ x: 0 }, f.o, { id: f.id }); const d = sepOf(E.x - H.x, boss); if (s.fid !== f.t0) { s.fid = f.t0; s.pHx = H.x; s.pEx = E.x; s.sep = d; s.mvH = 0; s.mvE = 0; s.foe = { id: f.id, mut: f.o.mut, elite: f.o.elite }; s.hx0 = 0; }
-      const spd = 1 - Math.exp(-dts * 14); s.sep += (d - s.sep) * spd; if (H.x !== s.pHx) { s.trav += (H.x - s.pHx) / MU * 20; s.mvH = H.x > s.pHx ? 1 : -1; s.mvT = s.clock; } if (E.x !== s.pEx) { s.mvE = 1; s.mvET = s.clock; } s.pHx = H.x; s.pEx = E.x;
+      const H = f.h, E = f.e, boss = f.boss; foe = Object.assign({ x: 0 }, f.o, { id: f.id }); const d = sepOf(E.x - H.x, boss); if (s.fid !== f.t0) { s.fid = f.t0; s.pHx = H.x; s.pEx = E.x; s.sep = d; s.owe = 0; s.mvE = 0; s.foe = { id: f.id, mut: f.o.mut, elite: f.o.elite }; s.hx0 = 0; }
+      const spd = 1 - Math.exp(-dts * 14); s.sep += (d - s.sep) * spd; if (H.x !== s.pHx) { s.owe += (H.x - s.pHx) / MU * pxOf(boss); s.mvT = s.clock; } const go = s.owe * spd; s.owe -= go; s.trav += go; if (E.x !== s.pEx) { s.mvE = 1; s.mvET = s.clock; } s.pHx = H.x; s.pEx = E.x;
       if (R.phase === 'fight') {
         const a = H.act; if (a) { const w = a.w || 1, el = t - a.t0, q = el <= w ? el / w * 0.6 : 0.6 + 0.4 * (el - w) / Math.max(1, a.end - a.t0 - w); const sk = a.sk && SKILL[a.sk]; hAnim = sk ? (sk.cost.mp || !sk.m ? 'cast' : 'skill') : 'attack'; hT = cl(q, 0, 0.99); if (hAnim === 'skill' && s.look.style === 'bow') hAnim = 'attack'; if (el <= w && sk && s.q.part > 0.4) charge(sk, el / w); }
-        else if (s.mvT && s.clock - s.mvT < 0.12) { hAnim = 'walk'; hT = (s.clock * 1.9) % 1; if (s.mvH < 0) hT = 1 - hT; }
+        else if (s.mvT && s.clock - s.mvT < 0.12) { hAnim = 'walk'; hT = wrap(s.trav / HERO_STRIDE); }
         if (s.clock - s.hurtH < 0.2 && (!a || (t - a.t0) / a.w < 0.4)) { hAnim = 'hit'; hT = (s.clock - s.hurtH) / 0.2; }
         const b = E.act; if (b && !b.idle) { const w = Math.max(1, b.hits[0] - b.t0), last = b.hits[b.hits.length - 1] - b.t0, el = t - b.t0; let q = el <= w ? el / w * 0.55 : el <= last ? 0.5 + 0.2 * (((el - w) / 5) % 1) : 0.62 + 0.38 * (el - last) / Math.max(1, b.end - b.t0 - last); const sp = b.sp && b.sp.t; eAnim = sp && !['heavy', 'multi', 'leap'].includes(sp) ? 'cast' : 'attack'; eT = cl(q, 0, 0.99); s.tele = sp && el <= w ? { sp, k: el / w } : null; }
-        else { s.tele = null; if (s.mvET && s.clock - s.mvET < 0.12) { eAnim = 'move'; eT = (s.clock * 1.5) % 1; } }
+        else { s.tele = null; if (s.mvET && s.clock - s.mvET < 0.12) { eAnim = 'move'; eT = s.eStride ? wrap(-(s.trav + s.sep) / Math.max(s.eStride, ENEMY[f.id].spd * pxOf(boss) / 3.2)) : (s.clock * 1.5) % 1; } }
         if (s.clock - s.hurtE < 0.14 && (!b || (t - b.t0) / b.w < 0.35)) { eAnim = 'hurt'; eT = (s.clock - s.hurtE) / 0.14; }
       } else if (R.phase === 'win') { hAnim = 'victory'; hT = cl(1 - (R.until - t) / (FLOW.victory * TPS), 0, 0.99); foe = null; s.tele = null; }
       else { hAnim = 'defeat'; const left = (R.until - t) / TPS, tot = FLOW.recovery; hT = cl((s.clock - (s.deadT || (s.deadT = s.clock))) / 0.9, 0, 0.99); s.tele = null; if (left < 1.1 && tot) { hAnim = 'defeat'; hT = cl(left / 1.1, 0, 0.99); } }
     } else if (R && R.phase === 'walk') {
       s.deadT = 0; const left = Math.max(0, (R.until - t) / TPS), nx = R.next, wk = left <= FLOW.walk + 0.05; s.tele = null; if (s.fid) { s.fid = 0; }
-      if (wk && !o.freeze) { hAnim = 'walk'; hT = (s.clock * 1.35) % 1; walking = true; s.trav += dts * 52; } if (nx) { const boss = ENEMY[nx.id].kind !== 'normal'; foe = { ...nx, x: 0 }; s.foe = nx; s.sep = sepOf(MOVE.start * MU, boss) + Math.min(left, FLOW.walk) * 52 + (wk ? 0 : 400); }
+      if (wk && !o.freeze) { hAnim = 'walk'; walking = true; s.trav += dts * 52; hT = wrap(s.trav / HERO_STRIDE); } if (nx) { const boss = ENEMY[nx.id].kind !== 'normal'; foe = { ...nx, x: 0 }; s.foe = nx; s.sep = sepOf(MOVE.start * MU, boss) + Math.min(left, FLOW.walk) * 52 + (wk ? 0 : 400); }
     } else { s.deadT = 0; if (!R) s.foe = null; if (R && R.phase === 'done' && R.wins) { hAnim = 'idle'; } if (R && R.phase === 'stop') hAnim = 'idle'; }
     if (hAnim !== 'defeat') s.deadT = hAnim === 'defeat' ? s.deadT : 0;
     // camera: fighters stay framed, the ground moves underneath
@@ -118,7 +120,7 @@ export function createStage(cv) {
     const glows = [];
     if (s.corpse) { const c = s.corpse, k = (s.clock - c.t0) / 0.85, x = c.wx - s.cam; if (x < -90 || k > 6) s.corpse = null; else { const fr = foeFrame(c.id, 'death', Math.min(0.999, k), foeOpt(c, c.phase)); if (k > 1.6) L.globalAlpha = Math.max(0, 1 - (k - 1.6) / 1.4); G.img(fr.im, x - fr.gx, gy - fr.gy); L.globalAlpha = 1; } }
     if (foe) {
-      const E = f && f.e, op = foeOpt(foe, E ? E.phase : 0), fr = foeFrame(foe.id, eAnim, eT, op), x = s.hsx + s.sep, big = op.boss, hv = ENEMY[foe.id].fly; if (x < s.w + 90) {
+      const E = f && f.e, op = foeOpt(foe, E ? E.phase : 0), fr = foeFrame(foe.id, eAnim, eT, op), x = s.hsx + s.sep, big = op.boss, hv = ENEMY[foe.id].fly; s.eStride = fr.stride; if (x < s.w + 90) {
         sh(x, big ? 32 : 17); if (s.tele && f) telegraph(x, gy, big); if (f) back(E, x, gy, big, t); const px = floor(x - fr.gx), py = floor(gy - fr.gy); G.img(fr.im, px, py);
         if (s.clock - s.hurtE < 0.07 && !s.reduce) { L.globalAlpha = 0.55; L.globalCompositeOperation = 'lighter'; G.img(fr.im, px, py); L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1; }
         if (foe.mut) aura(x, gy, MUT_TINT[foe.mut], big); if (f) front(E, x, gy, big, t, 'e'); for (const l of fr.lights) glows.push([px + l[0], py + l[1], l[2], l[3], l[4]]); } }

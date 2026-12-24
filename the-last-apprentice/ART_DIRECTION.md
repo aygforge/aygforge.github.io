@@ -16,8 +16,9 @@ Oyundaki her görsel ve ses, bu projedeki kodun çalışırken ürettiği özgü
 ## Çizim yöntemi
 
 1. **Piksel çizici** (`render/pix.js`): elips, çokgen, kemik ve çizgi gibi şekiller doğrudan küçük bir piksel tamponuna yazılır. Her piksel sol üstten gelen ışığa göre aydınlatılır ve rengi kaydırılmış kısa bir tona yuvarlanır. Büyütülmüş vektör değil, gerçek çözünürlükte pikseldir.
-2. **Kahraman** (`render/hero.js`, `arms.js`): tek iskelet, ters kinematikli kol ve bacaklar. Zırh, başlık, bot, silah ve kalkan katman olarak giyilir; 88 ekipman parçası üstünde görünür. Silahın elde ve çantada çizimi aynıdır.
-3. **Yaratıklar** (`render/foes1-3.js`, `rigs.js`): 58 formun her biri ayrı çizimdir. Bosslar evre değiştirdikçe çatlar, ışır ya da duruş değiştirir. Mutasyonlar renk ve parıltıyla ayrılır.
+2. **Kahraman** (`render/hero.js`, `arms.js`, `body.js`): tek iskelet, ters kinematikli kol ve bacaklar. Zırh, başlık, bot, silah ve kalkan katman olarak giyilir; 88 ekipman parçası üstünde görünür. Silahın elde ve çantada çizimi aynıdır.
+3. **Yaratıklar** (`render/foes1-3.js`, `people.js`, `rigs.js`): 58 formun her biri ayrı çizimdir. Bosslar evre değiştirdikçe çatlar, ışır ya da duruş değiştirir. Mutasyonlar renk ve parıltıyla ayrılır.
+   İnsanlar ortak bir anatomiyi paylaşır (`body.js`): yüz ve ifade, el, bot ve adım döngüsü. Yere basan ayak zeminle aynı hızda geri gider, havadaki ayak öne savrulur; adım, zamana değil alınan yola bağlıdır.
 4. **Sahneler** (`render/scenes.js`, `props.js`): 48 durak ve kulübe. Taramalı gökyüzü, dört paralaks katman ve bölgeye özgü nesnelerden kurulur; 512×190 piksel, yanlara dikişsiz.
 5. **Efektler** (`render/fx.js`): tam piksel dikdörtgenlerle çizilir. Vuruş efekti, motorun hasarı verdiği adıma bağlıdır.
 6. **Ses** (`audio/audio.js`): osilatör ve gürültüyle sentezlenir. Her bölgenin kendi motifi ve ortam sesi vardır. İlk dokunuştan önce ses açılmaz.

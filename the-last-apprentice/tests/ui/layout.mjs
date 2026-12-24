@@ -1,6 +1,6 @@
 // Every screen at every required size in both languages: nothing may leave its box, nothing important may be unreachable, touch targets stay large enough.
 import { open, hero, showcase, St, P, until } from './lib.mjs';
-export const SIZES = [[360, 640], [390, 844], [412, 915], [430, 932], [844, 390], [768, 1024], [1280, 720], [1920, 1080], [2560, 1440]];
+export const SIZES = [[360, 640], [390, 844], [412, 915], [430, 932], [844, 390], [757, 292], [640, 280], [568, 256], [915, 412], [700, 600], [915, 300], [768, 1024], [1280, 720], [1920, 1080], [2560, 1440]];
 export const rich = (o = {}) => { const S = showcase(hero({ lv: 58, regions: 6, upto: 'r07_d', tier: 6, q: 3, k: 3, seed: 'layout', ed: 4, gold: 1234567, name: 'Karanlıkçırağı16', bar: ['W02', 'W01', 'A02'], items: { potion_hp_s: 4321, potion_hp_m: 210, potion_mp_s: 999, arrow_steel: 9999, mat_ash_essence: 940 }, tree: ['BOD1', 'BLD1', 'BLD2'], ...o })); for (const [b, q, im] of [['r06_bow', 4, 'forbidden'], ['r06_staff', 2, 'vital'], ['r05_charm', 3, 'precision'], ['r04_focus', 1, null], ['r06_head', 0, null]]) P.addItem(S, P.makeItem(S, b, q, im, 2)); S.inbox.push(P.makeItem(S, 'r07_body', 3)); S.dust = 60; return S; };
 const TABS = { hub: [''], map: [''], gear: ['items', 'supply', 'shop', 'inbox'], grim: ['pages', 'tree', 'skills', 'mast'], jour: ['quests', 'best', 'coll', 'ach', 'edition'] };
 const probe = () => { // runs in the page
