@@ -1,0 +1,2 @@
+import * as t from './t_engine.mjs'; import * as b from './t_business.mjs'; import * as s from './t_save.mjs';
+export const SUITES = { world: t.world, graph: t.graph, traffic: t.traffic, travel: t.travel, pax: t.pax, freight: t.freight, cargo16: t.cargo16, finance: b.finance, growth: b.growth, growthQ: b.growthQ, ai: b.ai, progress: b.progress, career: b.careerT, tutorial: b.tutorial, scnGold1: b.scn(1), scnGold2: b.scn(2), scnGold3: b.scn(3), scnBronze: b.bronze, scnFail: b.failT, save: s.save, text: s.text, stress: b.stress };

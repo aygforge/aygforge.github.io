@@ -1,0 +1,1328 @@
+{
+ "node": "v22.24.0",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "suites": {
+  "world": {
+   "ms": 3592,
+   "tests": [
+    {
+     "name": "registry counts match the design (36 cities, 24 facilities, 18 trains, 24 research, 40 achievements, 16 events, 12 contracts, 12 scenarios, 16 cargo, 8 wagons, 14 recipes, 6 licences, 6 regions)",
+     "ok": true,
+     "info": "36 24 18 24 40 16 12 12 16 8 14 6 6",
+     "ms": 0
+    },
+    {
+     "name": "C01: every city and facility can be reached at licence 1 rules, seeds 1-3",
+     "ok": true,
+     "info": "24 links built, dearest R$ 568665",
+     "ms": 1847
+    },
+    {
+     "name": "C02: every city and facility can be reached at licence 1 rules, seeds 1-3",
+     "ok": true,
+     "info": "24 links built, dearest R$ 493492",
+     "ms": 90
+    },
+    {
+     "name": "C03: every city and facility can be reached at licence 1 rules, seeds 1-3",
+     "ok": true,
+     "info": "24 links built, dearest R$ 754824",
+     "ms": 90
+    },
+    {
+     "name": "C04: every city and facility can be reached at licence 1 rules, seeds 1-3",
+     "ok": true,
+     "info": "24 links built, dearest R$ 538362",
+     "ms": 117
+    },
+    {
+     "name": "C05: every city and facility can be reached at licence 1 rules, seeds 1-3",
+     "ok": true,
+     "info": "24 links built, dearest R$ 431595",
+     "ms": 47
+    },
+    {
+     "name": "C06: every city and facility can be reached at licence 1 rules, seeds 1-3",
+     "ok": true,
+     "info": "24 links built, dearest R$ 711871",
+     "ms": 122
+    },
+    {
+     "name": "C01: first passenger line affordable with normal starting cash and earns fares",
+     "ok": true,
+     "info": "passengers after 2 days: 1190, 1159, 1209",
+     "ms": 108
+    },
+    {
+     "name": "C02: first passenger line affordable with normal starting cash and earns fares",
+     "ok": true,
+     "info": "passengers after 2 days: 336, 357, 346",
+     "ms": 51
+    },
+    {
+     "name": "C03: first passenger line affordable with normal starting cash and earns fares",
+     "ok": true,
+     "info": "passengers after 2 days: 1230, 1195, 1245",
+     "ms": 49
+    },
+    {
+     "name": "C04: first passenger line affordable with normal starting cash and earns fares",
+     "ok": true,
+     "info": "passengers after 2 days: 142, 143, 156",
+     "ms": 37
+    },
+    {
+     "name": "C05: first passenger line affordable with normal starting cash and earns fares",
+     "ok": true,
+     "info": "passengers after 2 days: 1608, 1626, 1627",
+     "ms": 42
+    },
+    {
+     "name": "C06: first passenger line affordable with normal starting cash and earns fares",
+     "ok": true,
+     "info": "passengers after 2 days: 345, 382, 377",
+     "ms": 41
+    },
+    {
+     "name": "seven border corridors: fee, transit distance and a through train",
+     "ok": true,
+     "info": "XC01C02 12.0 km, XC02C03 12.0 km, XC04C05 12.0 km, XC05C06 12.0 km, XC01C04 12.0 km, XC02C05 12.0 km, XC03C06 12.0 km",
+     "ms": 2
+    },
+    {
+     "name": "deterministic terrain and state per seed",
+     "ok": true,
+     "info": "",
+     "ms": 949
+    }
+   ]
+  },
+  "graph": {
+   "ms": 1107,
+   "tests": [
+    {
+     "name": "zero length and unknown endpoints are refused",
+     "ok": true,
+     "info": "sameAnchor, anchor, anchor",
+     "ms": 0
+    },
+    {
+     "name": "refused commands leave state untouched",
+     "ok": true,
+     "info": "",
+     "ms": 2
+    },
+    {
+     "name": "open water cannot be a track end",
+     "ok": true,
+     "info": "1395 of 1395 sample points refused",
+     "ms": 6
+    },
+    {
+     "name": "stale price is refused at confirmation",
+     "ok": true,
+     "info": "",
+     "ms": 14
+    },
+    {
+     "name": "junction splits an edge and joins the network; total length is kept",
+     "ok": true,
+     "info": "length 19.39 km kept",
+     "ms": 74
+    },
+    {
+     "name": "crossing another track without a junction builds an overpass, not a connection",
+     "ok": true,
+     "info": "overpass on C01C-C01F",
+     "ms": 134
+    },
+    {
+     "name": "upgrade waits for a train in the section, then completes; no train is lost",
+     "ok": true,
+     "info": "",
+     "ms": 284
+    },
+    {
+     "name": "electric train needs wire on the whole path",
+     "ok": true,
+     "info": "",
+     "ms": 101
+    },
+    {
+     "name": "wrong station family, long train, wrong licence, too many wagons are refused",
+     "ok": true,
+     "info": "tooLongTrain",
+     "ms": 8
+    },
+    {
+     "name": "station limits: owner slots per city and per facility",
+     "ok": true,
+     "info": "",
+     "ms": 1
+    },
+    {
+     "name": "track in use cannot be sold; idle track and station can, with refund",
+     "ok": true,
+     "info": "",
+     "ms": 45
+    }
+   ]
+  },
+  "traffic": {
+   "ms": 4221,
+   "tests": [
+    {
+     "name": "opposing trains on one track never share it (7 days)",
+     "ok": true,
+     "info": "trips 231/230",
+     "ms": 928
+    },
+    {
+     "name": "passing siding lets opposite trains meet between stations",
+     "ok": true,
+     "info": "2520 minutes with both loops occupied, trips 252/252",
+     "ms": 296
+    },
+    {
+     "name": "double track carries both directions at once",
+     "ok": true,
+     "info": "2412 minutes with both directions",
+     "ms": 219
+    },
+    {
+     "name": "2 trains over a three-way junction for 7 days without deadlock or leak",
+     "ok": true,
+     "info": "trips 239/223",
+     "ms": 259
+    },
+    {
+     "name": "3 trains over a three-way junction for 7 days without deadlock or leak",
+     "ok": true,
+     "info": "trips 286/191/191",
+     "ms": 227
+    },
+    {
+     "name": "4 trains over a three-way junction for 7 days without deadlock or leak",
+     "ok": true,
+     "info": "trips 163/160/160/154",
+     "ms": 234
+    },
+    {
+     "name": "5 trains over a three-way junction for 7 days without deadlock or leak",
+     "ok": true,
+     "info": "trips 202/176/176/200/176",
+     "ms": 436
+    },
+    {
+     "name": "6 trains over a three-way junction for 7 days without deadlock or leak",
+     "ok": true,
+     "info": "trips 173/184/173/173/180/170",
+     "ms": 397
+    },
+    {
+     "name": "7 trains over a three-way junction for 7 days without deadlock or leak",
+     "ok": true,
+     "info": "trips 170/163/184/167/163/187/167",
+     "ms": 404
+    },
+    {
+     "name": "8 trains over a three-way junction for 7 days without deadlock or leak",
+     "ok": true,
+     "info": "trips 156/180/153/154/179/153/153/178",
+     "ms": 402
+    },
+    {
+     "name": "train through a tunnel and over a bridge keeps its reservation through the portals",
+     "ok": true,
+     "info": "4 tunnel sections driven",
+     "ms": 367
+    },
+    {
+     "name": "changing or pausing a route under way releases every block",
+     "ok": true,
+     "info": "",
+     "ms": 51
+    }
+   ]
+  },
+  "travel": {
+   "ms": 2116,
+   "tests": [
+    {
+     "name": "1x, 2x and 4x stepping reach the same state (30 days, rivals and events active)",
+     "ok": true,
+     "info": "536dfce59c60fe59",
+     "ms": 1506
+    },
+    {
+     "name": "reload in the middle of a run continues identically",
+     "ok": true,
+     "info": "",
+     "ms": 67
+    },
+    {
+     "name": "arrival time is close to the plan and dwell time is real",
+     "ok": true,
+     "info": "208 runs, mean 16.0 min, 73 km/h",
+     "ms": 408
+    },
+    {
+     "name": "chosen headway is respected",
+     "ok": true,
+     "info": "smallest gap 241 min",
+     "ms": 53
+    },
+    {
+     "name": "every coach follows the rails around curves and couplings stay closed",
+     "ok": true,
+     "info": "2100 couplings, largest spacing error 0.001 tiles",
+     "ms": 82
+    }
+   ]
+  },
+  "pax": {
+   "ms": 1335,
+   "tests": [
+    {
+     "name": "each traveller ends in exactly one place: rail, road, turned away, gave up or still travelling (30 days)",
+     "ok": true,
+     "info": "184743 generated: rail 27079, road 155055, full platform 0, gave up 2482; 5071 transfers",
+     "ms": 989
+    },
+    {
+     "name": "no service, no fare; an empty train only costs money",
+     "ok": true,
+     "info": "",
+     "ms": 47
+    },
+    {
+     "name": "full platform turns people away and waiting passengers give up",
+     "ok": true,
+     "info": "peak 220/220, turned away 3821, gave up 8586",
+     "ms": 183
+    },
+    {
+     "name": "higher price lowers the rail share, lower price raises it",
+     "ok": true,
+     "info": "56.8% > 54.9% > 50.2%",
+     "ms": 9
+    },
+    {
+     "name": "a journey is paid once, at the end, split by leg",
+     "ok": true,
+     "info": "5387 passengers, 348 unique receipts",
+     "ms": 88
+    },
+    {
+     "name": "closing a route never strands or duplicates passengers",
+     "ok": true,
+     "info": "",
+     "ms": 18
+    },
+    {
+     "name": "fares follow distance, class and price band",
+     "ok": true,
+     "info": "",
+     "ms": 1
+    }
+   ]
+  },
+  "freight": {
+   "ms": 2202,
+   "tests": [
+    {
+     "name": "mass balance to the kilogram at all 24 facilities and for all loads, 30 days",
+     "ok": true,
+     "info": "shipped = delivered + spoiled + under way for 4 cargoes; 51120 plant balances exact: GR 11079.2 t, OR 2497.4 t, CT 4887.7 t, FD 4458.2 t",
+     "ms": 1278
+    },
+    {
+     "name": "recipe GRAIN: output only from inputs, in proportion",
+     "ok": true,
+     "info": "GR 575.0 t",
+     "ms": 69
+    },
+    {
+     "name": "recipe FOOD: output only from inputs, in proportion",
+     "ok": true,
+     "info": "FD 179.7 t on road supply only",
+     "ms": 48
+    },
+    {
+     "name": "recipe QUARRY: output only from inputs, in proportion",
+     "ok": true,
+     "info": "AG 718.8 t",
+     "ms": 31
+    },
+    {
+     "name": "recipe BUILD: output only from inputs, in proportion",
+     "ok": true,
+     "info": "CE 299.5 t on road supply only",
+     "ms": 52
+    },
+    {
+     "name": "recipe PORT: output only from inputs, in proportion",
+     "ok": true,
+     "info": "CT 359.4 t, FU 191.7 t",
+     "ms": 35
+    },
+    {
+     "name": "recipe LOGI: output only from inputs, in proportion",
+     "ok": true,
+     "info": "CG 179.7 t, ML 24.0 t on road supply only",
+     "ms": 39
+    },
+    {
+     "name": "recipe COLD: output only from inputs, in proportion",
+     "ok": true,
+     "info": "RF 149.7 t on road supply only",
+     "ms": 40
+    },
+    {
+     "name": "recipe MINE: output only from inputs, in proportion",
+     "ok": true,
+     "info": "OR 670.8 t",
+     "ms": 32
+    },
+    {
+     "name": "recipe STEEL: output only from inputs, in proportion",
+     "ok": true,
+     "info": "ST 209.6 t on road supply only",
+     "ms": 36
+    },
+    {
+     "name": "recipe TIMBER: output only from inputs, in proportion",
+     "ok": true,
+     "info": "WD 431.3 t",
+     "ms": 31
+    },
+    {
+     "name": "recipe TEXTILE: output only from inputs, in proportion",
+     "ok": true,
+     "info": "TX 164.7 t on road supply only",
+     "ms": 34
+    },
+    {
+     "name": "recipe AUTO: output only from inputs, in proportion",
+     "ok": true,
+     "info": "AU 143.8 t on road supply only",
+     "ms": 36
+    },
+    {
+     "name": "recipe ELEC: output only from inputs, in proportion",
+     "ok": true,
+     "info": "EL 89.8 t on road supply only",
+     "ms": 35
+    },
+    {
+     "name": "recipe ENERGY: output only from inputs, in proportion",
+     "ok": true,
+     "info": "EN 143.7 t on road supply only",
+     "ms": 38
+    },
+    {
+     "name": "wagon and cargo compatibility: only listed goods are loaded",
+     "ok": true,
+     "info": "",
+     "ms": 24
+    },
+    {
+     "name": "train never exceeds wagon space or haulage limit",
+     "ok": true,
+     "info": "peak 160 t of 160 t haulage",
+     "ms": 53
+    },
+    {
+     "name": "refrigerated goods lose value after 12 h, last 15 h with cold research",
+     "ok": true,
+     "info": "",
+     "ms": 9
+    },
+    {
+     "name": "freight transfer between two routes keeps every kilogram",
+     "ok": true,
+     "info": "2637.5 t transferred",
+     "ms": 257
+    },
+    {
+     "name": "removing a route mid-journey rebooks or stores the load, never copies it",
+     "ok": true,
+     "info": "delivered 399999 kg, stored 0 kg, disposed 0 kg",
+     "ms": 19
+    },
+    {
+     "name": "failed and cancelled supply contract returns or forfeits the deposit once",
+     "ok": true,
+     "info": "K05: deposit R$ 3000",
+     "ms": 6
+    }
+   ]
+  },
+  "cargo16": {
+   "ms": 2069,
+   "tests": [
+    {
+     "name": "GR Grain: loaded in HOP, delivered, paid",
+     "ok": true,
+     "info": "F01A to F01B: 2187.5 t in 12 days, R$ 28218",
+     "ms": 680
+    },
+    {
+     "name": "FD Packaged food: loaded in BOX, delivered, paid",
+     "ok": true,
+     "info": "F02C to C02B: 692.1 t in 12 days, R$ 10147",
+     "ms": 158
+    },
+    {
+     "name": "OR Ore: loaded in HOP, delivered, paid",
+     "ok": true,
+     "info": "F03A to F03B: 1372.4 t in 12 days, R$ 16153",
+     "ms": 80
+    },
+    {
+     "name": "ST Steel: loaded in FLAT, delivered, paid",
+     "ok": true,
+     "info": "F03B to C03A: 379.0 t in 12 days, R$ 4263",
+     "ms": 123
+    },
+    {
+     "name": "WD Timber: loaded in FLAT, delivered, paid",
+     "ok": true,
+     "info": "F03C to F03D: 273.4 t in 12 days, R$ 8125",
+     "ms": 182
+    },
+    {
+     "name": "AG Aggregate: loaded in HOP, delivered, paid",
+     "ok": true,
+     "info": "F06B to C06B: 164.7 t in 12 days, R$ 1709",
+     "ms": 110
+    },
+    {
+     "name": "CE Construction materials: loaded in BOX, delivered, paid",
+     "ok": true,
+     "info": "F03D to C03F: 550.7 t in 12 days, R$ 5203",
+     "ms": 70
+    },
+    {
+     "name": "TX Textiles: loaded in BOX, delivered, paid",
+     "ok": true,
+     "info": "F04B to C04B: 112.4 t in 12 days, R$ 2390",
+     "ms": 106
+    },
+    {
+     "name": "CT Containers: loaded in INT, delivered, paid",
+     "ok": true,
+     "info": "F06C to C06C: 1836.8 t in 12 days, R$ 37901",
+     "ms": 99
+    },
+    {
+     "name": "CG Consumer goods: loaded in BOX, delivered, paid",
+     "ok": true,
+     "info": "F02B to C02C: 734.2 t in 12 days, R$ 13819",
+     "ms": 90
+    },
+    {
+     "name": "RF Refrigerated goods: loaded in REF, delivered, paid",
+     "ok": true,
+     "info": "F02D to C02D: 140.5 t in 12 days, R$ 4084",
+     "ms": 77
+    },
+    {
+     "name": "AU Automobiles: loaded in AUTO, delivered, paid",
+     "ok": true,
+     "info": "F05B to C05D: 572.8 t in 12 days, R$ 14355",
+     "ms": 64
+    },
+    {
+     "name": "EL Electronics: loaded in BOX, delivered, paid",
+     "ok": true,
+     "info": "F05D to C05B: 328.5 t in 12 days, R$ 9567",
+     "ms": 67
+    },
+    {
+     "name": "EN Energy equipment: loaded in HEAVY, delivered, paid",
+     "ok": true,
+     "info": "F06D to C06E: 83.4 t in 12 days, R$ 2080",
+     "ms": 60
+    },
+    {
+     "name": "FU Liquid fuel: loaded in TANK, delivered, paid",
+     "ok": true,
+     "info": "F02A to C02C: 460.2 t in 12 days, R$ 14939",
+     "ms": 59
+    },
+    {
+     "name": "ML Mail parcels: loaded in BOX, delivered, paid",
+     "ok": true,
+     "info": "F02B to C02C: 89.7 t in 12 days, R$ 1978",
+     "ms": 43
+    }
+   ]
+  },
+  "finance": {
+   "ms": 4355,
+   "tests": [
+    {
+     "name": "buying is an investment, not an operating cost; books always balance",
+     "ok": true,
+     "info": "",
+     "ms": 533
+    },
+    {
+     "name": "running a loaded train costs more than an empty one",
+     "ok": true,
+     "info": "10 km: empty 5320.0, full 10640.0 cents",
+     "ms": 18
+    },
+    {
+     "name": "selling a train returns less than it cost and an older one less again",
+     "ok": true,
+     "info": "new 180000 -> 108000, two years 95429",
+     "ms": 0
+    },
+    {
+     "name": "not enough money: refused, nothing changes",
+     "ok": true,
+     "info": "",
+     "ms": 9
+    },
+    {
+     "name": "loan L1: instalments and interest close the debt exactly",
+     "ok": true,
+     "info": "R$ 250000 over 12 months, interest R$ 9479",
+     "ms": 3372
+    },
+    {
+     "name": "loan L2: instalments and interest close the debt exactly",
+     "ok": true,
+     "info": "offer rule: profit30",
+     "ms": 1
+    },
+    {
+     "name": "loan L3: instalments and interest close the debt exactly",
+     "ok": true,
+     "info": "offer rule: profit30",
+     "ms": 0
+    },
+    {
+     "name": "loan LR: instalments and interest close the debt exactly",
+     "ok": true,
+     "info": "offer rule: notNeeded",
+     "ms": 0
+    },
+    {
+     "name": "early repayment closes a loan once",
+     "ok": true,
+     "info": "",
+     "ms": 0
+    },
+    {
+     "name": "negative cash: warning, rescue offer, bankruptcy only after the grace period",
+     "ok": true,
+     "info": "offer on day 7, closed on day 30",
+     "ms": 92
+    },
+    {
+     "name": "a receipt cannot be paid twice",
+     "ok": true,
+     "info": "",
+     "ms": 0
+    },
+    {
+     "name": "neglect wears trains down; service restores them and costs time and money",
+     "ok": true,
+     "info": "90 days: 24%, after inspection 53% (R$ 5454, 4 h)",
+     "ms": 295
+    },
+    {
+     "name": "difficulty changes money, never the physics",
+     "ok": true,
+     "info": "easy R$ 3000000, normal R$ 2400000, hard R$ 1850000",
+     "ms": 35
+    }
+   ]
+  },
+  "growth": {
+   "ms": 501,
+   "tests": [
+    {
+     "name": "growth stages follow population thresholds and only then",
+     "ok": true,
+     "info": "",
+     "ms": 0
+    },
+    {
+     "name": "unserved cities barely grow in 12 months; population stays inside its limits",
+     "ok": true,
+     "info": "growth 2.4% 2.4% 2.4% 2.4% 2.4% 2.4%",
+     "ms": 497
+    },
+    {
+     "name": "population floor and ceiling, stage never skips",
+     "ok": true,
+     "info": "",
+     "ms": 4
+    },
+    {
+     "name": "each of the 30 day/price/reliability inputs moves growth in the documented direction",
+     "ok": true,
+     "info": "",
+     "ms": 0
+    }
+   ]
+  },
+  "growthQ": {
+   "ms": 3139,
+   "tests": [
+    {
+     "name": "12 months of good service grow the city to a new stage and raise demand",
+     "ok": true,
+     "info": "population x1.22 x1.25 x1.20 x1.20; stage days {\"C01A2\":150,\"C01B2\":150,\"C01C2\":180,\"C01D2\":180,\"C01B3\":300,\"C01A3\":360,\"C01D3\":360}",
+     "ms": 3139
+    }
+   ]
+  },
+  "ai": {
+   "ms": 11257,
+   "tests": [
+    {
+     "name": "rivals pay for everything they own; books balance (240 days)",
+     "ok": true,
+     "info": "Meridian Express: 4 sites, 2 trains, spent R$ 2247k; HarborLink: 6 sites, 2 trains, spent R$ 2306k; Atlas Regional: 6 sites, 3 trains, spent R$ 2724k",
+     "ms": 4563
+    },
+    {
+     "name": "rival service takes real passengers from the same city",
+     "ok": true,
+     "info": "alone 3106; with rival 1854 + 2074",
+     "ms": 524
+    },
+    {
+     "name": "no-rival mode stays empty",
+     "ok": true,
+     "info": "",
+     "ms": 53
+    },
+    {
+     "name": "track of another company needs an access deal, charges a toll and ends on expiry",
+     "ok": true,
+     "info": "toll R$ 1342.37, access income R$ 1342.37; after expiry 0 passengers",
+     "ms": 789
+    },
+    {
+     "name": "rivals take open contracts under the same deposit rule",
+     "ok": true,
+     "info": "0 contracts taken in 3 x 200 days",
+     "ms": 5328
+    }
+   ]
+  },
+  "progress": {
+   "ms": 319,
+   "tests": [
+    {
+     "name": "licence purchase needs every listed condition, then opens an adjacent region",
+     "ok": true,
+     "info": "missing after volume only: routes",
+     "ms": 2
+    },
+    {
+     "name": "regions unlock only along real borders",
+     "ok": true,
+     "info": "",
+     "ms": 1
+    },
+    {
+     "name": "24 research items: order, price and licence rule, single purchase",
+     "ok": true,
+     "info": "24 bought, R$ 1535000",
+     "ms": 2
+    },
+    {
+     "name": "every research item has an effect in the game",
+     "ok": true,
+     "info": "24 of 24 used (P1 and F1 unlock information in the city and facility panels)",
+     "ms": 5
+    },
+    {
+     "name": "40 achievements: each unlocks from its own counter and not before",
+     "ok": true,
+     "info": "lab licence only: A35",
+     "ms": 1
+    },
+    {
+     "name": "an achievement is granted once",
+     "ok": true,
+     "info": "A02, A13",
+     "ms": 0
+    },
+    {
+     "name": "events: announced first, both directions of effect, end on time",
+     "ok": true,
+     "info": "10 different events in one region-year",
+     "ms": 308
+    }
+   ]
+  },
+  "career": {
+   "ms": 28200,
+   "tests": [
+    {
+     "name": "career from licence 1 with public commands only, seed 3, C05",
+     "ok": true,
+     "info": "licence days {\"1\":1,\"2\":65,\"3\":91,\"4\":158,\"5\":227,\"6\":439}, 1415013 passengers, 87655 t, cash R$ 826993",
+     "ms": 15902
+    },
+    {
+     "name": "career from licence 1 with public commands only, seed 1, C01",
+     "ok": true,
+     "info": "licence days {\"1\":1,\"2\":54,\"3\":79,\"4\":174,\"5\":409}, 824859 passengers, 26036 t, cash R$ 491904",
+     "ms": 7936
+    },
+    {
+     "name": "career from licence 1 with public commands only, seed 2, C04",
+     "ok": false,
+     "info": "licence 3",
+     "ms": 4362
+    }
+   ]
+  },
+  "tutorial": {
+   "ms": 634,
+   "tests": [
+    {
+     "name": "all tutorial steps complete from real events on normal starting cash",
+     "ok": true,
+     "info": "finished on day 3, lowest cash R$ 1283988",
+     "ms": 634
+    }
+   ]
+  },
+  "scnGold1": {
+   "ms": 5027,
+   "tests": [
+    {
+     "name": "S01 First Rail: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 2 of 10",
+     "ms": 498
+    },
+    {
+     "name": "S02 Grain Line: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 6 of 12",
+     "ms": 211
+    },
+    {
+     "name": "S03 Container Bridge: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 13 of 18",
+     "ms": 212
+    },
+    {
+     "name": "S04 Holiday Express: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 5 of 14",
+     "ms": 245
+    },
+    {
+     "name": "S05 The Passes: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 11 of 20",
+     "ms": 98
+    },
+    {
+     "name": "S06 Snowlight: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 13 of 18",
+     "ms": 197
+    },
+    {
+     "name": "S07 Harvest Distribution: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 13 of 20",
+     "ms": 122
+    },
+    {
+     "name": "S08 Cold Chain: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 15 of 18",
+     "ms": 351
+    },
+    {
+     "name": "S09 Rush Hour: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 8 of 15",
+     "ms": 130
+    },
+    {
+     "name": "S10 National Express: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 12 of 30",
+     "ms": 64
+    },
+    {
+     "name": "S11 Hot Logistics: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 17 of 25",
+     "ms": 288
+    },
+    {
+     "name": "S12 Frontier National Network: Gold with a real command plan, seed 1",
+     "ok": true,
+     "info": "day 31 of 40",
+     "ms": 2611
+    }
+   ]
+  },
+  "scnGold2": {
+   "ms": 4901,
+   "tests": [
+    {
+     "name": "S01 First Rail: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 2 of 10",
+     "ms": 443
+    },
+    {
+     "name": "S02 Grain Line: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 6 of 12",
+     "ms": 158
+    },
+    {
+     "name": "S03 Container Bridge: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 13 of 18",
+     "ms": 204
+    },
+    {
+     "name": "S04 Holiday Express: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 5 of 14",
+     "ms": 176
+    },
+    {
+     "name": "S05 The Passes: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 11 of 20",
+     "ms": 84
+    },
+    {
+     "name": "S06 Snowlight: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 13 of 18",
+     "ms": 236
+    },
+    {
+     "name": "S07 Harvest Distribution: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 13 of 20",
+     "ms": 204
+    },
+    {
+     "name": "S08 Cold Chain: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 15 of 18",
+     "ms": 467
+    },
+    {
+     "name": "S09 Rush Hour: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 8 of 15",
+     "ms": 140
+    },
+    {
+     "name": "S10 National Express: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 12 of 30",
+     "ms": 88
+    },
+    {
+     "name": "S11 Hot Logistics: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 17 of 25",
+     "ms": 290
+    },
+    {
+     "name": "S12 Frontier National Network: Gold with a real command plan, seed 2",
+     "ok": true,
+     "info": "day 31 of 40",
+     "ms": 2411
+    }
+   ]
+  },
+  "scnGold3": {
+   "ms": 5113,
+   "tests": [
+    {
+     "name": "S01 First Rail: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 2 of 10",
+     "ms": 478
+    },
+    {
+     "name": "S02 Grain Line: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 6 of 12",
+     "ms": 219
+    },
+    {
+     "name": "S03 Container Bridge: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 13 of 18",
+     "ms": 206
+    },
+    {
+     "name": "S04 Holiday Express: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 5 of 14",
+     "ms": 210
+    },
+    {
+     "name": "S05 The Passes: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 11 of 20",
+     "ms": 85
+    },
+    {
+     "name": "S06 Snowlight: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 13 of 18",
+     "ms": 227
+    },
+    {
+     "name": "S07 Harvest Distribution: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 13 of 20",
+     "ms": 176
+    },
+    {
+     "name": "S08 Cold Chain: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 15 of 18",
+     "ms": 458
+    },
+    {
+     "name": "S09 Rush Hour: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 8 of 15",
+     "ms": 121
+    },
+    {
+     "name": "S10 National Express: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 12 of 30",
+     "ms": 93
+    },
+    {
+     "name": "S11 Hot Logistics: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 17 of 25",
+     "ms": 309
+    },
+    {
+     "name": "S12 Frontier National Network: Gold with a real command plan, seed 3",
+     "ok": true,
+     "info": "day 31 of 40",
+     "ms": 2530
+    }
+   ]
+  },
+  "scnBronze": {
+   "ms": 2973,
+   "tests": [
+    {
+     "name": "S01 First Rail: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 1, free play continues",
+     "ms": 500
+    },
+    {
+     "name": "S02 Grain Line: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 3, free play continues",
+     "ms": 77
+    },
+    {
+     "name": "S03 Container Bridge: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 5, free play continues",
+     "ms": 161
+    },
+    {
+     "name": "S04 Holiday Express: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 3, free play continues",
+     "ms": 177
+    },
+    {
+     "name": "S05 The Passes: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 5, free play continues",
+     "ms": 68
+    },
+    {
+     "name": "S06 Snowlight: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 7, free play continues",
+     "ms": 148
+    },
+    {
+     "name": "S07 Harvest Distribution: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 7, free play continues",
+     "ms": 87
+    },
+    {
+     "name": "S08 Cold Chain: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 7, free play continues",
+     "ms": 226
+    },
+    {
+     "name": "S09 Rush Hour: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 5, free play continues",
+     "ms": 98
+    },
+    {
+     "name": "S10 National Express: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 7, free play continues",
+     "ms": 72
+    },
+    {
+     "name": "S11 Hot Logistics: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 8, free play continues",
+     "ms": 242
+    },
+    {
+     "name": "S12 Frontier National Network: a slower legal run ends on Bronze (or Silver)",
+     "ok": true,
+     "info": "medal 1 on day 11, free play continues",
+     "ms": 1113
+    }
+   ]
+  },
+  "scnFail": {
+   "ms": 2294,
+   "tests": [
+    {
+     "name": "S01 First Rail: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "link:C01A:C01B 0/1, pax 0/450",
+     "ms": 670
+    },
+    {
+     "name": "S02 Grain Line: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "t:GR:F01B 0/600",
+     "ms": 168
+    },
+    {
+     "name": "S03 Container Bridge: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "t:CT:F02B 0/1000",
+     "ms": 79
+    },
+    {
+     "name": "S04 Holiday Express: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "role:T 0/1800",
+     "ms": 61
+    },
+    {
+     "name": "S05 The Passes: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "t:OR: 0/1400",
+     "ms": 44
+    },
+    {
+     "name": "S06 Snowlight: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "role:T 0/1450, ot 0/70",
+     "ms": 41
+    },
+    {
+     "name": "S07 Harvest Distribution: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "t:GR: 0/1400, t:FD:city 0/500",
+     "ms": 20
+    },
+    {
+     "name": "S08 Cold Chain: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "t:RF:city 0/450",
+     "ms": 70
+    },
+    {
+     "name": "S09 Rush Hour: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "pax 0/4900, ot 0/70",
+     "ms": 58
+    },
+    {
+     "name": "S10 National Express: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "hslink:C05A:C05F 0/1, model:P08 0/6700",
+     "ms": 124
+    },
+    {
+     "name": "S11 Hot Logistics: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "t:EN: 0/1000",
+     "ms": 90
+    },
+    {
+     "name": "S12 Frontier National Network: doing nothing fails at the deadline, retry starts clean",
+     "ok": true,
+     "info": "cities 0/12, pax 0/11200, tons 0/2000",
+     "ms": 869
+    },
+    {
+     "name": "goals only count real deliveries: commands cannot set them",
+     "ok": true,
+     "info": "",
+     "ms": 0
+    }
+   ]
+  },
+  "save": {
+   "ms": 1335,
+   "tests": [
+    {
+     "name": "database: train under way, load, 10 more days are identical",
+     "ok": true,
+     "info": "28 KB, hash 0249e712b559a719",
+     "ms": 938
+    },
+    {
+     "name": "local storage: train under way, load, 10 more days are identical",
+     "ok": true,
+     "info": "28 KB, hash 0249e712b559a719",
+     "ms": 217
+    },
+    {
+     "name": "three slots are independent; deleting one leaves the others",
+     "ok": true,
+     "info": "",
+     "ms": 5
+    },
+    {
+     "name": "accepted contract, deposit and transfer stock survive a reload; reward paid once",
+     "ok": true,
+     "info": "",
+     "ms": 22
+    },
+    {
+     "name": "damaged newest snapshot: the previous one opens and the player is told",
+     "ok": true,
+     "info": "",
+     "ms": 6
+    },
+    {
+     "name": "both snapshots damaged: refused, data kept, nothing overwritten silently",
+     "ok": true,
+     "info": "",
+     "ms": 8
+    },
+    {
+     "name": "valid checksum but broken references are rejected",
+     "ok": true,
+     "info": "save: edge e5 | save: ledger me | save: manifest t7 | save: waiting count n1 | save: edge occupancy e5",
+     "ms": 8
+    },
+    {
+     "name": "newer game version: read only, save refused, file untouched",
+     "ok": true,
+     "info": "",
+     "ms": 0
+    },
+    {
+     "name": "older fixture (format 0) migrates on a copy and plays on",
+     "ok": true,
+     "info": "cash R$ 1846451.94 kept, 1 trains",
+     "ms": 40
+    },
+    {
+     "name": "storage full: save reports failure, earlier save stays readable, retry works",
+     "ok": true,
+     "info": "",
+     "ms": 33
+    },
+    {
+     "name": "storage blocked: never claims to have saved",
+     "ok": true,
+     "info": "",
+     "ms": 5
+    },
+    {
+     "name": "page closed suddenly: the journal written on exit is newer and is used",
+     "ok": true,
+     "info": "",
+     "ms": 31
+    },
+    {
+     "name": "write interrupted before the pointer moves: old save intact",
+     "ok": true,
+     "info": "",
+     "ms": 12
+    },
+    {
+     "name": "settings, achievements and medals live outside the slots",
+     "ok": true,
+     "info": "",
+     "ms": 1
+    },
+    {
+     "name": "loading twice does not mutate the stored copy",
+     "ok": true,
+     "info": "",
+     "ms": 8
+    }
+   ]
+  },
+  "text": {
+   "ms": 25,
+   "tests": [
+    {
+     "name": "every inline text has both languages",
+     "ok": true,
+     "info": "991 text pairs",
+     "ms": 16
+    },
+    {
+     "name": "names and descriptions in all registries exist in both languages",
+     "ok": true,
+     "info": "426 entries",
+     "ms": 1
+    },
+    {
+     "name": "every refusal code of the engine has a player-facing sentence in both languages",
+     "ok": true,
+     "info": "59 codes",
+     "ms": 2
+    },
+    {
+     "name": "no emoji, no external address, no audio, no debug names in player code",
+     "ok": true,
+     "info": "",
+     "ms": 6
+    }
+   ]
+  },
+  "stress": {
+   "ms": 22352,
+   "tests": [
+    {
+     "name": "100+ active trains, all regions, 365 days: finite, balanced, no deadlock",
+     "ok": true,
+     "info": "174 trains, 60 nodes, 126 edges, 4 passenger groups; 19.0 s for 365 days, tick mean per day p50 0.025 ms, p95 0.092 ms; save 1867 KB",
+     "ms": 22352
+    }
+   ]
+  }
+ }
+}

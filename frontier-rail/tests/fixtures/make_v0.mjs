@@ -1,0 +1,4 @@
+// Builds the format-0 fixture: the layout before money moved to cents. Kept for documentation; the JSON next to it is the frozen fixture.
+import { writeFileSync } from 'fs'; import { newGame, run, st, track, line, serialize } from '../lib.mjs'; import { pack } from '../../src/save/schema.js';
+const S = newGame({ seed: 11, rivals: 0 }); const a = st(S, 'C01A'), b = st(S, 'C01B'); track(S, a, b); line(S, 'regional', [a, b], 'P01'); run(S, 3 * 1440 + 210); const o = JSON.parse(serialize(S)); o.v = 0; for (const id in o.cos) { const c = o.cos[id]; c.cashR = c.cash / 100; delete c.cash; delete c.open; delete c.sum; for (const k of ['bridge', 'tunT', 'tunP', 'heavy', 'degKg', 'elDel']) delete c.k[k]; } delete o.wx; delete o.ask; delete o.askDeal; delete o.over; delete o.seen;
+writeFileSync(new URL('./save_v0.json', import.meta.url), JSON.stringify(pack(JSON.stringify(o), { slotId: 1, revision: 1, savedAt: 1700000000000, meta: { name: 'Eski Hat' }, version: 0 })));
