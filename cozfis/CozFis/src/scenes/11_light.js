@@ -9,16 +9,19 @@
 /* Kasabada önde duran her şey (karakterler, ilanlar, süsler, kedi) akşam/gece ayrı katmana çizilir;
    yanan pencere pikselleri bu katmanın üstüne bindirilmez. */
 const TownLight = {
-  front: null, mask: null, on: false,
+  front: null, mask: null, people: null, on: false, drawing: false, LIFT: 0.58,   // LIFT: gece kişilerin gündüz renginden aldığı pay
   layer(k, g) {
     const w = g.canvas.width, h = g.canvas.height; let l = this[k];
     if (!l || l.c.width !== w || l.c.height !== h) { const [c, x] = mkCanvas(w, h); l = this[k] = { c, x }; }
     const x = l.x; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
     x.setTransform(g.getTransform()); x.imageSmoothingEnabled = false; return x;
   },
-  begin(g) { this.on = RT.light() !== 'day'; return this.on ? this.layer('front', g) : g; },
+  begin(g) { this.on = RT.light() !== 'day'; this.drawing = false; if (!this.on) return g;
+    this.drawing = RT.light() === 'night'; if (this.drawing) this.layer('people', g); return this.layer('front', g); },
   blit(g, c) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore(); },
-  end(g) { if (this.on) this.blit(g, this.front.c); return g; },
+  end(g) { this.lift = this.drawing; this.drawing = false; if (this.on) this.blit(g, this.front.c); return g; },
+  /* gece karakterler koyu arka planda seçilsin: karartmadan sonra kendi renkleri kısmen geri gelir */
+  brighten(g) { if (!this.lift) return; this.lift = false; g.save(); g.globalAlpha = this.LIFT; this.blit(g, this.people.c); g.restore(); },
   /* ışıklı pikseller − öndeki katman */
   lit(g, img, x, y) {
     if (!this.on) { g.drawImage(img, x, y); return; }
@@ -51,12 +54,13 @@ const TownLight = {
     }
     x.putImageData(d, 0, 0); lit = { src: main, c }; return c;
   }
+  { const _p = drawPerson; drawPerson = function (g, ...a) { if (TownLight.drawing && g === TownLight.front.x) _p(TownLight.people.x, ...a); return _p(g, ...a); }; }
   const DOORS = ['home', 'shop', 'bakery', 'market', 'boutique', 'yard', 'homegoods', 'teahouse'], LAMPS = [230, 436, 620, 880, 1062, 1380, 1580, 1858, 2058, 2236];
   const _wfx = drawWeatherFx;
   drawWeatherFx = function (g, wx, surf, dt) {
     const dp = Game.sceneName === 'Town' ? RT.light() : 'day'; if (dp === 'day') return _wfx(g, wx, surf, dt);
     const cam = Game.scenes.Town.cam; multiply(g, TINT[dp]);
-    g.save(); g.globalAlpha = dp === 'night' ? 1 : 0.7; TownLight.lit(g, lights(townArt(World.season()).main), -cam, TOWN_GROUND - 130);
+    g.save(); g.globalAlpha = dp === 'night' ? 1 : 0.7; TownLight.lit(g, lights(townArt(World.season()).main), -cam, TOWN_GROUND - 130); TownLight.brighten(g);
     g.globalCompositeOperation = 'lighter'; const fl = SETTINGS.reduced ? 1 : 0.94 + Math.sin(Game.t * 2.3) * 0.06; g.globalAlpha = (dp === 'night' ? 0.6 : 0.25) * fl;
     const at = (x, y, r) => { if (x > cam - r && x < cam + LW + r) g.drawImage(glow(r, '#ff9c40'), Math.round(x - cam - r), y - r); };
     for (const d of TOWN_DOORS) if (DOORS.includes(d.id)) at(d.x, TOWN_GROUND - 34, 64);

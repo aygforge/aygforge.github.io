@@ -1,3 +1,7 @@
+# v0.6.2 (VC23) — Gece daha aydınlık karakterler · 24.12.2026
+
+- Kasabada gece karakter ve kasabalılar biraz daha aydınlık; koyu arka planda seçiliyorlar.
+
 # v0.6.1 (VC22) — Gece kasabası düzeltmesi · 24.12.2026
 
 - Akşam ve gece, ışıklı nesneler (fırın rafları, bank, ev basamakları, pencereler) karakterlerin önünde görünüyordu; artık karakterler, kasabalılar, kedi ve süsler her zaman önde.
