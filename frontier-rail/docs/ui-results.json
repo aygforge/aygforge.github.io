@@ -6,211 +6,211 @@
    "name": "portrait phone, en: turn-the-phone screen, game paused, returns in landscape",
    "ok": true,
    "info": "Frontier Rail yatay oynanır  Rotate to play  The game is pau",
-   "ms": 15569
+   "ms": 10530
   },
   {
    "name": "portrait phone, tr: turn-the-phone screen, game paused, returns in landscape",
    "ok": true,
    "info": "Frontier Rail yatay oynanır  Rotate to play  Oyun duraklatıl",
-   "ms": 16382
+   "ms": 9449
   },
   {
    "name": "storage switched off: warning stays, game goes on, save never claimed",
    "ok": true,
    "info": "Cannot save: browser storage is turned off.Retry",
-   "ms": 15711
+   "ms": 10064
   },
   {
    "name": "scenario from the menu, finish, medal stored, free play",
    "ok": true,
    "info": "gold stored; choices: Try again / Main menu / Keep playing",
-   "ms": 8452
+   "ms": 10473
   },
   {
    "name": "database blocked: falls back to local storage and still reloads",
    "ok": true,
    "info": "",
-   "ms": 20402
+   "ms": 13237
   },
   {
    "name": "keyboard: space, 1-3, B, F, Esc one layer; dialog keeps focus and freezes time",
    "ok": true,
    "info": "",
-   "ms": 9513
+   "ms": 11895
   },
   {
    "name": "slot deletion asks first and cancel keeps the save",
    "ok": true,
    "info": "",
-   "ms": 8128
+   "ms": 10731
   },
   {
    "name": "storage full in the browser: visible warning, retry succeeds later",
    "ok": true,
    "info": "Not saved: the device has no free space.Retry",
-   "ms": 16565
+   "ms": 9860
   },
   {
    "name": "drag, wheel and pinch move the map; a drag never selects",
    "ok": true,
    "info": "",
-   "ms": 9262
+   "ms": 11899
   },
   {
    "name": "shipped file: starts offline from disk, no test handles, no outside request, no console error",
    "ok": true,
-   "info": "450 KB, one file",
-   "ms": 9546
+   "info": "451 KB, one file",
+   "ms": 11356
   },
   {
    "name": "saving, leaving and coming back after closing the page (IndexedDB)",
    "ok": true,
-   "info": "manual save at tick 386, sudden close kept tick 394",
-   "ms": 14578
+   "info": "manual save at tick 385, sudden close kept tick 393",
+   "ms": 16474
   },
   {
    "name": "first game by touch on a phone, tr",
    "ok": true,
-   "info": "46 passengers, tutorial steps 1-6 by taps only",
-   "ms": 16064
+   "info": "41 passengers, tutorial steps 1-6 by taps only",
+   "ms": 19016
   },
   {
    "name": "first game by touch on a phone, en",
    "ok": true,
-   "info": "52 passengers, tutorial steps 1-6 by taps only",
-   "ms": 16380
+   "info": "48 passengers, tutorial steps 1-6 by taps only",
+   "ms": 18931
   },
   {
    "name": "layout 640x360 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 12586
+   "ms": 6032
   },
   {
    "name": "layout 667x375 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 12651
+   "ms": 6414
   },
   {
    "name": "layout 667x375 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 13202
+   "ms": 6752
   },
   {
    "name": "layout 640x360 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 13475
+   "ms": 6547
   },
   {
    "name": "layout 740x360 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 11518
+   "ms": 6500
   },
   {
    "name": "layout 740x360 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 12140
+   "ms": 6065
   },
   {
    "name": "layout 844x390 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 6721
+   "ms": 6257
   },
   {
    "name": "layout 844x390 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 6628
+   "ms": 6343
   },
   {
    "name": "layout 896x414 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 7367
+   "ms": 6288
   },
   {
    "name": "layout 896x414 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 7191
+   "ms": 6596
   },
   {
    "name": "layout 932x430 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 7359
+   "ms": 6555
   },
   {
    "name": "layout 932x430 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 7458
+   "ms": 6537
   },
   {
    "name": "layout 1024x768 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 6847
+   "ms": 6387
   },
   {
    "name": "layout 1024x768 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 7224
+   "ms": 6469
   },
   {
    "name": "layout 1280x720 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 7319
+   "ms": 6459
   },
   {
    "name": "layout 1280x720 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 7554
+   "ms": 6517
   },
   {
    "name": "layout 1920x1080 tr",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 6396
+   "ms": 5637
   },
   {
    "name": "layout 1920x1080 en",
    "ok": true,
    "info": "43 screens clean",
-   "ms": 6369
+   "ms": 5528
   },
   {
    "name": "the layout audit itself catches planted faults",
    "ok": true,
    "info": "35 buttons on the sample screen, 5 of 5 planted faults found",
-   "ms": 2048
+   "ms": 1716
   },
   {
    "name": "frame times, desktop high",
    "ok": true,
-   "info": "frame p50/p95 16.7/16.8 ms, drawing 1.3/2.7 ms, simulation 0.1/0.3 ms per frame, 18 trains, 4x speed, moving camera",
-   "ms": 12369
+   "info": "frame p50/p95 16.7/16.8 ms, drawing 1.3/2.6 ms, simulation 0.1/0.3 ms per frame, 18 trains, 4x speed, moving camera",
+   "ms": 12069
   },
   {
    "name": "frame times, phone size high",
    "ok": true,
-   "info": "frame p50/p95 16.7/16.7 ms, drawing 1.7/2.8 ms, simulation 0.1/0.3 ms per frame, 18 trains, 4x speed, moving camera",
-   "ms": 12365
+   "info": "frame p50/p95 16.7/16.7 ms, drawing 1.6/2.7 ms, simulation 0.1/0.2 ms per frame, 18 trains, 4x speed, moving camera",
+   "ms": 12079
   },
   {
    "name": "frame times, phone size low",
    "ok": true,
-   "info": "frame p50/p95 16.7/16.7 ms, drawing 1.6/4.6 ms, simulation 0.1/0.3 ms per frame, 18 trains, 4x speed, moving camera",
-   "ms": 12449
+   "info": "frame p50/p95 16.7/16.8 ms, drawing 1.6/6.1 ms, simulation 0.1/0.3 ms per frame, 18 trains, 4x speed, moving camera",
+   "ms": 12050
   }
  ]
 }

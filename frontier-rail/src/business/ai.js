@@ -12,7 +12,16 @@ import { RESEARCH, conById } from '../data/registries.js';
 import { dayOf, hyp, rnd, DAY } from '../core/util.js';
 const dist = (a, b) => hyp(siteById[a].x - siteById[b].x, siteById[a].y - siteById[b].y);
 const act = (S, co, k, a) => { S.cos[co].acts.push([S.tick, k, a]); if (S.cos[co].acts.length > 20) S.cos[co].acts.shift(); };
-export function aiDaily(S) { let i = 0; for (const co in S.cos) { const c = S.cos[co]; if (!c.ai) continue; i++; if ((dayOf(S.tick) + i * 2) % 7 === 0) { if (c.frozen) clean(S, co); else plan(S, co); } for (const t of Object.values(S.trains)) if (t.co === co && t.st === 'park' && !t.route && !t.order) sellTrain(S, co, { id: t.id }); } }
+export function aiDaily(S) { let i = 0; for (const co in S.cos) { const c = S.cos[co]; if (!c.ai) continue; i++; if ((dayOf(S.tick) + i * 2) % 7 === 0) { if (c.frozen) clean(S, co); else plan(S, co); } if (!c.frozen) pickContract(S, co); for (const t of Object.values(S.trains)) if (t.co === co && t.st === 'park' && !t.route && !t.order) sellTrain(S, co, { id: t.id }); } }
+// A rival signs an offer the player has left for a day, but only if last week's real traffic at that place would fill it; same deposit, same penalty.
+function pickContract(S, co) {
+  if (S.scn || (S.tut && S.tut.on && dayOf(S.tick) - S.day0 < 10) || S.cons.some(x => x.st === 'on' && x.co === co)) return;
+  for (const k of S.cons) {
+    if (k.st !== 'open' || S.tick - k.t0 < DAY) continue; const d = conById[k.k], fr = d.kind === 'fr'; if (d.green || d.intact || d.cross || d.origins) continue; let day = 0;
+    for (const r of Object.values(S.routes)) { if (r.co !== co || !r.on || (r.kind === 'freight') !== fr || (d.svc && r.kind !== d.svc) || r.h.length < 7) continue; const at = s => r.stops.some(n => S.nodes[n].cities.concat(S.nodes[n].facs).includes(s)); if (!at(k.site) || (k.src && !at(k.src)) || (k.o && !at(k.o))) continue; const h = r.h.slice(-7), v = h.reduce((a, q) => a + (fr ? q.kg / 1000 : q.pax), 0) / 7; day += fr ? v : v * (k.o || k.d ? 1 / (r.stops.length - 1) / (k.d && !k.o ? 2 : 1) : 2 / r.stops.length); }
+    if (day * d.days > k.target * 1.3 && acceptContract(S, co, { id: k.id }).ok) { act(S, co, 'contract', k.k); return; }
+  }
+}
 function clean(S, co) { for (const id of Object.keys(S.routes)) if (S.routes[id].co === co) deleteRoute(S, co, { id }); }
 const rProfit = (r, n) => { const h = r.h.slice(-n); return h.reduce((a, d) => a + d.rev - d.cost, 0) / Math.max(1, h.length); };
 function ownStation(S, co, site, fr) { return Object.values(S.nodes).find(n => n.t === 'st' && n.owner === co && n.site === site && (fr ? n.fam !== 'P' : n.fam !== 'F')); }
@@ -25,7 +34,6 @@ function plan(S, co) {
     if (r.h.length >= 21 && rProfit(r, 14) > 0) { const inf = routeInfo(S, r), h = r.h.slice(-7), occ = h.reduce((a, d) => a + d.usedKm, 0) / Math.max(1, h.reduce((a, d) => a + d.seatKm, 0)); const cost = consistOf(ts[0].model, ts[0].wag).cost; if (occ > (r.kind === 'freight' ? 0.42 : 0.72) && cash - cost > reserve) { const q = routeBerths(S, co, r.stops, r.kind); if (q.used + 1 <= q.berths && inf.ok) { const b = buyTrain(S, co, { model: ts[0].model, wag: ts[0].wag, at: r.stops[0] }); if (b.ok) { if (r.head > 60) editRoute(S, co, { id, head: r.head === 120 ? 60 : 90 }); if (assignTrain(S, co, { id: b.id, route: id }).ok) { act(S, co, 'train', r.num); return; } } } else if (cash > reserve + 260000) { const s = r.stops.map(n => S.nodes[n]).filter(n => n.owner === co).sort((a, b) => a.lvl - b.lvl)[0]; if (s && upgradeStation(S, co, { n: s.id }).ok) { act(S, co, 'station', s.site); return; } } } } }
   for (const r of RESEARCH) if (day > 40 && dayOf(S.tick) - (c.lastRes || 0) >= 30 && (r.br === (c.ai === 'verdant' || c.ai === 'harbor' ? 'F' : 'P') || r.br === 'M') && resState(S, co, r.id) === 'ready' && cash - r.cost > reserve * 1.5) { buyResearch(S, co, { id: r.id }); c.lastRes = dayOf(S.tick); act(S, co, 'research', r.id); return; }
   if (Object.values(S.routes).filter(r => r.co === co).length < 14) project(S, co, cash - reserve);
-  for (const k of S.cons) if (k.st === 'open' && !S.cons.some(x => x.st === 'on' && x.co === co) && S.tick - k.t0 > 2 * DAY) { const d = conById[k.k]; const serve = Object.values(S.routes).some(r => r.co === co && r.on && (d.kind === 'fr') === (r.kind === 'freight') && r.stops.some(n => S.nodes[n].cities.concat(S.nodes[n].facs).includes(k.site)) && (!k.src || r.stops.some(n => S.nodes[n].facs.includes(k.src)))); if (serve && acceptContract(S, co, { id: k.id }).ok) { act(S, co, 'contract', k.k); break; } }
   if (cash < reserve && c.neg === 0 && !loanOffer(S, co, 'L1').err) { takeLoan(S, co, { id: 'L1' }); act(S, co, 'loan', 'L1'); }
 }
 const supply = (S, co, id, g) => { // sustainable tonnes per day: measured output, truck-fed level for plants nobody supplies by rail, shared with rival terminals
