@@ -9,6 +9,8 @@ export function money(r, full) { const s = r < 0 ? '−' : '', a = Math.abs(r); 
 export const cents = (c, full) => money(c / 100, full);
 export const kg = v => (v >= 1000 ? num(v / 1000, v < 1e5 ? 1 : 0) + ' t' : num(v) + ' kg');
 export const amount = (c, v) => (c === 'AU' || c === 'CT' ? kg(v) : kg(v));
+export const mil = v => (LANG.cur === 'tr' ? '‰' + num(v, 1) : num(v, 1) + '‰');
+export const spd = v => num(Math.round(v)) + _('\u00a0km/sa', '\u00a0km/h');
 export const km = (v, d = 1) => num(v, d) + ' km';
 export const dur = m => { m = Math.round(m); if (m < 60) return m + _(' dk', ' min'); if (m < DAY) return Math.floor(m / 60) + _(' sa ', ' h ') + (m % 60 ? (m % 60) + _(' dk', ' min') : ''); const d = m / DAY; return num(d, d < 10 ? 1 : 0) + _(' gün', d === 1 ? ' day' : ' days'); };
 const MON = { tr: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };

@@ -7,6 +7,7 @@ import { TRAINS, WAGONS, LOCO_LEN, VIS } from '../data/registries.js';
 import { wagon } from '../art/trains.js';
 import { iso } from '../art/ground.js';
 import { _ } from './i18n.js';
+import { layout } from './app.js';
 export const ic = (n, s = 1, cls) => pix(icon(n), s, cls);
 export const btn = (label, f, o = {}) => h('button', { class: 'btn ' + (o.c || ''), onclick: f, disabled: !!o.off, title: o.t, 'aria-label': o.al, 'aria-pressed': o.on === undefined ? undefined : String(!!o.on), 'data-first': o.first, 'data-id': o.id }, o.i ? ic(o.i, o.is || 1) : null, label ? h('span', {}, label) : null);
 export const tabs = (L, cur, f) => h('div', { class: 'tabs', role: 'tablist' }, L.map(([k, s, i]) => h('button', { class: 'tab' + (k === cur ? ' on' : ''), role: 'tab', 'aria-selected': String(k === cur), onclick: () => f(k), 'data-id': 'tab-' + k }, i ? ic(i) : null, h('span', {}, s))));
@@ -30,4 +31,5 @@ const strips = new Map(); export function strip(model, wag, c1, c2, cargoK, max 
   let x = 0; const P = []; for (const [s, l] of L) { const p = iso(-(x + l / 2), y, 0, TW); P.push([s, p[0] - s.ox, p[1] - s.oy]); x += l; } const x0 = Math.min(...P.map(p => p[1])), y0 = Math.min(...P.map(p => p[2])), x1 = Math.max(...P.map(p => p[1] + p[0].w)), y1 = Math.max(...P.map(p => p[2] + p[0].h)), c = mkCanvas(Math.ceil(x1 - x0), Math.ceil(y1 - y0)), g = c.getContext('2d'); for (const [s, X, Y] of P.reverse()) g.drawImage(s.c, Math.round(X - x0), Math.round(Y - y0)); strips.set(k, c); if (strips.size > 160) strips.delete(strips.keys().next().value); return c;
 }
 export const trainPic = (model, wag, c1, c2, cargoK, max, s = 1) => pix(strip(model, wag, c1, c2, cargoK, max), s, 'tpic');
+export function hero(model, wag, c1, c2, cargoK) { const c = strip(model, wag, c1, c2, cargoK), W = layout().panelW - 34, s = Math.max(0.5, Math.floor(Math.min(2.5, W / c.width, 70 / c.height) * 2) / 2); return h('div', { class: 'hero' }, pix(c, s, 'tpic')); }
 export { h, pix };

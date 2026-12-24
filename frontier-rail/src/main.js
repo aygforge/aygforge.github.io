@@ -1,8 +1,11 @@
-import { A, init, refreshSlots, redraw } from './ui/app.js';
+import { hydrate } from './core/sim.js';
+import { A, cmd, tick, start, open, select, setSpeed, goto, init, refreshSlots, redraw } from './ui/app.js';
 import './ui/build.js'; import './ui/inspect.js'; import './ui/routes.js'; import './ui/fleet.js'; import './ui/finance.js'; import './ui/company.js'; import './ui/menus.js'; import './ui/hud.js';
 import { draw, routeEdges } from './ui/mapui.js';
 import { buildDemo } from './ui/demo.js';
+import { siteById } from './data/registries.js';
 import { emblem } from './art/icons.js';
+if (__TEST__) Object.assign(globalThis, { A, cmd, siteById, tick, start, hydrate, open, select, setSpeed, goto }); // stripped from the released file
 A.draw = draw; A.routeEdges = routeEdges;
 const wait = () => new Promise(r => requestAnimationFrame(() => r()));
 (async () => {

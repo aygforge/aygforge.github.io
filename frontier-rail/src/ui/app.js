@@ -17,13 +17,13 @@ const now = () => performance.now();
 export const layout = () => { const w = A.w, hh = A.hh; return { compact: w < 800 || hh < 380, tall: hh >= 560, big: w >= 1000 && hh >= 600, panelW: Math.round(Math.min(460, Math.max(256, w * (w < 800 ? 0.42 : w < 1100 ? 0.4 : 0.34)))) }; };
 export const redraw = () => { A.dirty = true; };
 export function top() { return A.stack[A.stack.length - 1] || null; }
-export function open(name, arg, o = {}) { const cur = top(); if (o.root) A.stack = []; else if (cur && cur.name === name) A.stack.pop(); A.stack.push({ name, arg, st: {} }); if (A.stack.length > 8) A.stack.shift(); A.pop = null; syncSel(); redraw(); }
+export function open(name, arg, o = {}) { const cur = top(); if (o.root) { A.stack = []; if (A.tool && !o.tool) A.tool = null; } else if (cur && cur.name === name) A.stack.pop(); A.stack.push({ name, arg, st: {} }); if (A.stack.length > 8) A.stack.shift(); A.pop = null; syncSel(); redraw(); }
 export function close() { const L = A.stack; A.stack = []; for (const p of L) if (A.defs[p.name].onClose) A.defs[p.name].onClose(p); A.sel = null; redraw(); }
 export function back() { const p = A.stack.pop(); if (p && A.defs[p.name].onClose) A.defs[p.name].onClose(p); syncSel(); redraw(); return !!p; }
 function syncSel() { const p = top(); A.sel = p && ['train', 'station', 'city', 'fac', 'route', 'edge', 'node'].includes(p.name) ? { k: p.name, id: p.arg } : null; }
 // ---------- notices
 const LIFE = 8000; let tid = 0;
-export function toast(s, o = {}) { const key = o.key || s, old = A.toasts.find(q => q.key === key); if (old) { old.n++; old.s = s; old.left = LIFE; redraw(); return; } A.toasts.push({ id: ++tid, key, s, d: o.d, i: o.i || 'info', ev: o.ev, c: o.c || 'info', at: o.at, n: 1, left: o.ms || LIFE }); while (A.toasts.length > 2) { const k = A.toasts.findIndex(q => q.c !== 'bad'); A.toasts.splice(k < 0 || k === A.toasts.length - 1 ? 0 : k, 1); } redraw(); }
+export function toast(s, o = {}) { const key = o.key || s, old = A.toasts.find(q => q.key === key); if (old) { old.n = old.s === s ? old.n + 1 : 1; old.d = o.d; old.at = o.at; old.s = s; old.left = LIFE; redraw(); return; } A.toasts.push({ id: ++tid, key, s, d: o.d, i: o.i || 'info', ev: o.ev, c: o.c || 'info', at: o.at, n: 1, left: o.ms || LIFE }); while (A.toasts.length > 2) { const k = A.toasts.findIndex(q => q.c !== 'bad'); A.toasts.splice(k < 0 || k === A.toasts.length - 1 ? 0 : k, 1); } redraw(); }
 export const fail = r => toast(err(r, A.S), { c: 'bad', i: 'warn', key: 'err' });
 export function run(name, a, quiet) { const r = cmd(A.S, name, a); if (!r.ok) { if (!quiet) fail(r); } else { A.commit = A.commit || now(); } redraw(); return r; }
 // ---------- modal dialogs pause the simulation; the chosen speed is kept and comes back on its own
@@ -41,7 +41,8 @@ export function goto(x, y, z) { const s = A.scene, zz = s.snap(z || Math.max(32,
 export function show(at) { // jump to anything a notice or list refers to
   if (!at) return; const S = A.S; if (at.k === 'train') { if (S.trains[at.id]) select(at, true); } else if (at.k === 'node') { if (S.nodes[at.id]) select(at, true); } else if (at.k === 'reg') { const r = regById[at.id], o = regionOrigin(r); goto(o[0] + RW / 2, o[1] + RH / 2, 16); } else if (at.k === 'route') { if (S.routes[at.id]) { open('route', at.id); frameRoute(S.routes[at.id]); } } else if (siteById[at.id]) select(at, true);
 }
-export function frameRoute(r) { const P = r.stops.map(n => A.S.nodes[n]).filter(Boolean); if (!P.length) return; const a = P.map(p => p.x - p.y), b = P.map(p => p.x + p.y), w = Math.max(...a) - Math.min(...a) + 6, hh = Math.max(...b) - Math.min(...b) + 6, s = A.scene, W = (A.w - layout().panelW - 90) * s.dpr / s.sb, H = (A.hh - 90) * s.dpr / s.sb, z = Math.min(W * 2 / w, H * 4 / hh); const L = s.levels().filter(q => q <= z); goto((Math.max(...a) + Math.min(...a) + Math.max(...b) + Math.min(...b)) / 4, (Math.max(...b) + Math.min(...b) - Math.max(...a) - Math.min(...a)) / 4, L.length ? L[L.length - 1] : 8); }
+export const frameRoute = r => frame2(r.stops.map(n => A.S.nodes[n]).filter(Boolean), layout().panelW);
+export function frame2(P, side, low = 0) { if (!P.length) return; const a = P.map(p => p.x - p.y), b = P.map(p => p.x + p.y), w = Math.max(...a) - Math.min(...a) + 6, hh = Math.max(...b) - Math.min(...b) + 6, s = A.scene, W = (A.w - side - 90) * s.dpr / s.sb, H = (A.hh - 90 - low) * s.dpr / s.sb, z = Math.min(W * 2 / w, H * 4 / hh); const L = s.levels().filter(q => q <= z); goto((Math.max(...a) + Math.min(...a) + Math.max(...b) + Math.min(...b)) / 4, (Math.max(...b) + Math.min(...b) - Math.max(...a) - Math.min(...a)) / 4, L.length ? L[L.length - 1] : 8); }
 export function select(at, jump) {
   const S = A.S; if (at.k === 'train') { open('train', at.id); if (jump) { const t = S.trains[at.id], p = A.scene.trainPos(at.id, 1) || S.nodes[t.at]; if (p) goto(p.x, p.y, 64); } return; }
   if (at.k === 'node') { const n = S.nodes[at.id]; open(n.t === 'st' ? 'station' : 'node', at.id); if (jump) goto(n.x, n.y, 64); return; } if (at.k === 'edge') { open('edge', at.id); return; } if (at.k === 'city' || at.k === 'fac') { open(at.k, at.id); if (jump) { const s = siteById[at.id]; goto(s.x, s.y, 32); } }
@@ -50,7 +51,7 @@ export function select(at, jump) {
 export function resetView() { A.stack = []; A.tool = null; A.sel = null; A.follow = null; A.overlay = null; A.modal = null; A.hold = {}; A.toasts = []; A.acc = 0; A.al = 1; A.pop = null; }
 export function start(S, slot, cam) {
   resetView(); A.S = S; A.slot = slot; S.prof = { med: A.prof.med }; A.screen = 'game'; A.lastNews = S.news[S.news.length - 1] || null; A.playT = A.saveT = 0; A.commit = 0; A.sp = 0; A.sp0 = 1; A.scene.setState(S); const o = regionOrigin(regById[S.start]); if (cam) { A.scene.cam = { ...cam }; A.scene.zt = cam.z = A.scene.snap(cam.z); } else { const f = S.scn ? S.nodes : null, n = f && Object.values(f)[0]; A.scene.focus(n ? n.x : o[0] + 28, n ? n.y : o[1] + 26, 32, true); }
-  A.sv = { st: 'none' }; A.shown = null; redraw();
+  A.sv = { st: 'none' }; A.shown = null; A.unread = 0; A.tutI = undefined; let add = 0; for (const id in S.ach) if (!A.prof.ach[id]) { A.prof.ach[id] = Date.now(); add = 1; } if (add) saveProfile(); redraw();
 }
 export async function saveNow(manual) {
   if (!A.S || A.screen !== 'game' || !A.slot) return false; const S = A.S, r = await A.store.save(A.slot, S, metaOf()); if (r.err === 'busy') { return false; }
@@ -108,4 +109,4 @@ export async function init(root) {
   const hide = () => { A.hold.hidden = true; if (A.S && A.screen === 'game' && A.slot && !A.S.over) { if (A.store.kind !== 'none') { A.store.saveSync(A.slot, A.S, metaOf()); saveNow(false); } } }; document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); else { delete A.hold.hidden; last = now(); redraw(); } }); addEventListener('pagehide', hide); addEventListener('pageshow', () => { if (!document.hidden) delete A.hold.hidden; });
   requestAnimationFrame(frame);
 }
-export { newGame, TUTORIAL, money, cmd };
+export { newGame, TUTORIAL, money, cmd, tick };
