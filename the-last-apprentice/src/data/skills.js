@@ -30,18 +30,20 @@ export const SKILL = {}; for (const s of SKILLS) SKILL[s.id] = s;
 export const START_SKILLS = ['W01', 'S01', 'A01'];
 
 export const BRANCHES = ['BOD', 'BLD', 'MRK', 'ARC', 'RST', 'ELM', 'OCC', 'MOB', 'FBD'];
-// Effect records. Keys are consumed by sim/stats.js or by the engine; every key is exercised in tests.
+// Effect of ONE rank and how many ranks can be bought. Keys are consumed by sim/stats.js or by the engine; every key is exercised in tests.
 const FX = {
-  BOD: [{ hpPct: 8 }, { defPct: 10 }, { resPct: 10 }, { hpRegen: 0.3 }, { thrOpt: 10 }, { hpPct: 10 }, { block: 8 }, { lastStand: 20 }, { fastRec: 1 }, { unbroken: 1 }],
-  BLD: [{ powPct: 8 }, { stPct: 10 }, { crit: 3 }, { bladeCharge: 5 }, { meleeArc: 0.20 }, { third: 20 }, { block: 10 }, { meleeBleed: 20 }, { vsWard: 30 }, { oath: 15 }],
-  MRK: [{ aimPct: 8 }, { arrowSave: 15 }, { range: 0.5 }, { crit: 6 }, { spectral: 2 }, { pin: 20 }, { pierce: 15 }, { fourth: 30 }, { critDelay: 0.5 }, { critDmg: 0.35 }],
-  ARC: [{ arcPct: 8 }, { mpPct: 15 }, { mpRegen: 0.5 }, { mpCost: 10 }, { spellPct: 10 }, { echo: 12 }, { manaWard: 15 }, { vsShockSpell: 15 }, { fifthFree: 1 }, { slot1Cd: 20 }],
-  RST: [{ healPct: 10 }, { hpRegen: 0.2 }, { potPct: 10 }, { healCd: 10 }, { poisonDur: 25 }, { wardPct: 20 }, { killHeal: 3 }, { cleanse: 1 }, { grace: 25 }, { everlight: 12 }],
-  ELM: [{ burnPct: 10 }, { procBurn: 15 }, { burnTaken: 20 }, { vsBurn: 10 }, { critSlow: 8 }, { iceShell: 8 }, { slowDur: 2 }, { vsShock: 10 }, { procShock: 20 }, { twoElem: 15 }],
-  OCC: [{ poisonPct: 10 }, { procPoison: 15 }, { curseDur: 25 }, { leech: 3 }, { meleeCurse: 10 }, { bloodPrice: 1 }, { summonPct: 20 }, { dmgPct: 15, resPct: -10 }, { poisonCap: 1 }, { curseKill: 5 }],
-  MOB: [{ movePct: 10 }, { chargePct: 4 }, { evade: 3 }, { retreatCd: 10 }, { haste: 10 }, { evade: 6 }, { recovery: 20 }, { flow: 8 }, { momentum: 10 }, { untouch: 8 }],
-  FBD: [{ masteryPct: 5 }, { researchPct: 15 }, { miniXp: 10 }, { bossDmg: 6 }, { bag: 12 }, { eliteLoot: 10 }, { offPot: 10 }, { dustPct: 10 }, { bossGold: 15 }, { unboundDmg: 10 }],
+  BOD: [[{ hpPct: 4 }, 5], [{ defPct: 5 }, 5], [{ resPct: 5 }, 5], [{ hpRegen: 0.08 }, 4], [{ thrOpt: 10 }, 1], [{ hpPct: 4 }, 5], [{ block: 3 }, 4], [{ lastStand: 12 }, 3], [{ fastRec: 1 }, 1], [{ unbroken: 1 }, 1]],
+  BLD: [[{ powPct: 4 }, 5], [{ stPct: 8 }, 3], [{ crit: 2 }, 4], [{ bladeCharge: 2 }, 5], [{ meleeArc: 0.10 }, 3], [{ third: 10 }, 4], [{ block: 4 }, 4], [{ meleeBleed: 10 }, 3], [{ vsWard: 15 }, 3], [{ oath: 8 }, 3]],
+  MRK: [[{ aimPct: 4 }, 5], [{ arrowSave: 10 }, 3], [{ range: 0.25 }, 3], [{ crit: 2 }, 5], [{ spectral: 2 }, 1], [{ pin: 10 }, 3], [{ pierce: 6 }, 5], [{ fourth: 12 }, 4], [{ critDelay: 0.5 }, 1], [{ critDmg: 0.12 }, 4]],
+  ARC: [[{ arcPct: 4 }, 5], [{ mpPct: 8 }, 5], [{ mpRegen: 0.25 }, 4], [{ mpCost: 4 }, 5], [{ spellPct: 4 }, 5], [{ echo: 5 }, 3], [{ manaWard: 6 }, 4], [{ vsShockSpell: 6 }, 4], [{ fifthFree: 1 }, 1], [{ slot1Cd: 8 }, 3]],
+  RST: [[{ healPct: 8 }, 5], [{ hpRegen: 0.05, campPct: 15 }, 4], [{ potPct: 6 }, 5], [{ healCd: 6 }, 4], [{ poisonDur: 15 }, 3], [{ wardPct: 8 }, 4], [{ killHeal: 1 }, 3], [{ cleanse: 1 }, 1], [{ grace: 12 }, 3], [{ everlight: 5 }, 3]],
+  ELM: [[{ burnPct: 8 }, 4], [{ procBurn: 6 }, 4], [{ burnTaken: 12 }, 3], [{ vsBurn: 4 }, 4], [{ critSlow: 4 }, 4], [{ iceShell: 4 }, 3], [{ slowDur: 1 }, 3], [{ vsShock: 4 }, 4], [{ procShock: 7 }, 4], [{ twoElem: 7 }, 3]],
+  OCC: [[{ poisonPct: 8 }, 4], [{ procPoison: 6 }, 4], [{ curseDur: 15 }, 3], [{ leech: 1 }, 4], [{ meleeCurse: 5 }, 3], [{ bloodPrice: 1 }, 1], [{ summonPct: 10 }, 4], [{ dmgPct: 6, resPct: -4 }, 3], [{ poisonCap: 1 }, 2], [{ curseKill: 2 }, 3]],
+  MOB: [[{ movePct: 8 }, 3], [{ chargePct: 2 }, 5], [{ evade: 1.5 }, 4], [{ retreatCd: 8 }, 3], [{ haste: 3 }, 5], [{ evade: 2 }, 4], [{ recovery: 8 }, 3], [{ flow: 4 }, 3], [{ momentum: 5 }, 3], [{ untouch: 4 }, 3]],
+  FBD: [[{ masteryPct: 5 }, 4], [{ researchPct: 10 }, 3], [{ miniXp: 10 }, 3], [{ bossDmg: 3 }, 5], [{ bag: 12 }, 3], [{ eliteLoot: 10 }, 1], [{ offPot: 10 }, 3], [{ dustPct: 10 }, 1], [{ bossGold: 15 }, 3], [{ unboundDmg: 5 }, 4]],
 };
+// Total effect of a node at a rank.
+export const fxAt = (n, k) => { if (k === 1) return n.fx; const o = {}; for (const i in n.fx) o[i] = Math.round(n.fx[i] * k * 1000) / 1000; return o; };
 const PRE = [[], [1], [1], [2], [3], [4, 5], [6], [6], [7, 8], [9]]; // any-of
 const COST = [1, 1, 1, 1, 1, 2, 2, 2, 3, 3];
 const PAGE_REQ = { ELM1: ['page_r02_f'], OCC1: ['page_r03_f'], ELM7: ['page_r04_c'], ELM9: ['page_r05_c'], RST7: ['page_r06_f'], ARC9: ['page_r07_f'], FBD1: ['page_r08_f', 'page_r08_c'] };
@@ -50,7 +52,7 @@ const ED_REQ = { FBD10: 3 };
 export const TREE = []; export const TREE_NODE = {};
 for (const b of BRANCHES) for (let i = 1; i <= 10; i++) {
   const id = b + i;
-  const n = { id, b, i, cost: COST[i - 1], pre: PRE[i - 1].map(k => b + k), bridge: BRIDGE[id] || null, pages: PAGE_REQ[id] || [], ed: ED_REQ[id] || 0, fx: FX[b][i - 1] };
+  const n = { id, b, i, cost: COST[i - 1], pre: PRE[i - 1].map(k => b + k), bridge: BRIDGE[id] || null, pages: PAGE_REQ[id] || [], ed: ED_REQ[id] || 0, fx: FX[b][i - 1][0], max: FX[b][i - 1][1] };
   TREE.push(n); TREE_NODE[id] = n;
 }
 export const MASTERIES = ['blade', 'bow', 'staff'];

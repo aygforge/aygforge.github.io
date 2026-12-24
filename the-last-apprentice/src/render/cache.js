@@ -3,6 +3,7 @@ import { drawHero, HERO_ANIMS } from './hero.js';
 import { drawFoe, EN_ANIMS } from './foes.js';
 import { buildScene, SCENE_W, SCENE_H } from './scenes.js';
 import { icon } from './icons.js';
+import { drawTown, drawNpc, drawFire, NPC_FRAMES } from './town.js';
 export function toCanvas(p) { const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.c.buffer, p.c.byteOffset, p.c.length * 4), p.w, p.h), 0, 0); return c; }
 export const CACHE = { limit: 48e6, bytes: 0, hits: 0, miss: 0, evict: 0, map: new Map() };
 export function frame(k, make) {
@@ -21,5 +22,10 @@ export function sceneOf(id) { let s = scenes.get(id); if (s) { scenes.delete(id)
 export const sceneBytes = () => { let n = 0; for (const s of scenes.values()) n += s.layers.length * SCENE_W * SCENE_H * 4; return n; };
 const thumbs = new Map();
 export function sceneThumb(id, w, h) { const k = id + w; let c = thumbs.get(k); if (c) return c; const s = sceneOf(id); c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), cam = Math.round((s.mark || 256) - w / 2); for (const l of s.layers) { const o = -((Math.round(cam * l.k) % SCENE_W) + SCENE_W) % SCENE_W; for (let q = o; q < w; q += SCENE_W) x.drawImage(l.im, q, h - 174); } if (thumbs.size > 60) thumbs.clear(); thumbs.set(k, c); return c; }
+// the town street is one wide picture, redrawn only when another chapter is recovered
+let street = null;
+export function townStrip(done) { if (!street || street.done !== done) { const g = drawTown(done); street = { done, im: toCanvas(g), lights: g.lights }; } return street; }
+export function npcFrame(id, t) { const i = Math.min(NPC_FRAMES - 1, Math.floor(t * NPC_FRAMES)); return frame('npc' + id + i, () => { const g = drawNpc(id, (i + 0.1) / NPC_FRAMES); return pack(g, { gx: g.gx, gy: g.gy }); }); }
+export function fireFrame(t) { const i = Math.floor(t * 8) % 8; return frame('fire' + i, () => { const g = drawFire(i / 8); return pack(g, { gx: g.gx, gy: g.gy }); }); }
 const icons = new Map();
 export function iconCanvas(k) { let c = icons.get(k); if (!c) { c = toCanvas(icon(k)); icons.set(k, c); } return c; }

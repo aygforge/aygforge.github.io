@@ -1,18 +1,27 @@
 // Every tunable number of the game lives here or in the other data/ files.
-export const VERSION = '1.0.2';
-export const SCHEMA = 1;
+export const VERSION = '1.1.0';
+export const SCHEMA = 2;
 export const TPS = 20;            // fixed simulation rate
 export const MU = 1000;           // milli-units for HP/MP/ST and distance
 
 export const HERO_BASE = { hp: 100, mp: 45, st: 70, pow: 10, aim: 10, arc: 10, def: 6, res: 4, crit: 5, critDmg: 1.5 };
 export const HERO_GROW = { hp: 7, mp: 3, st: 2, pow: 1, aim: 1, arc: 1, def: 0.7, res: 0.5 };
-export const REGEN = { mp: 2.0, st: 5, hpPct: 0.003, oocHp: 0.03, oocMp: 0.05, oocSt: 0.10 };
+// Wounds only close at a camp or in town (shares of the maximum per second); a fight and the road give back no HP.
+export const REGEN = { mp: 1.6, st: 5, hpPct: 0, walkMp: 0.02, walkSt: 0.10, campHp: 0.03, campMp: 0.04, campSt: 0.20, townHp: 0.05, townMp: 0.10, townSt: 0.25 };
+export const MP_SCALE = 0.03;     // spells and flat MP regeneration grow by this share per level, so mana stays a real budget
+export const CAMP = { min: 3, goal: 95, mpGoal: 80, lowMp: 12, bossHp: 90, afterLoss: 90, wake: 0.30 };
+// Level gap = hero level - enemy level. Being above a place makes it comfortable, being below makes it deadly.
+export const GAP = { out: 0.03, outMin: 0.55, outMax: 1.35, inn: 0.05, innMin: 0.35, innMax: 1.9, xpFrom: 3, xp: 0.10, xpMin: 0.12, xpUp: 0.04, xpMax: 1.2, safe: 6 };
+export const gapOut = (g) => Math.min(GAP.outMax, Math.max(GAP.outMin, 1 + GAP.out * g));
+export const gapIn = (g) => Math.min(GAP.innMax, Math.max(GAP.innMin, 1 - GAP.inn * g));
+export const gapXp = (g) => (g >= 0 ? Math.max(GAP.xpMin, 1 - GAP.xp * Math.max(0, g - GAP.xpFrom)) : Math.min(GAP.xpMax, 1 - GAP.xpUp * g));
 export const MAX_LEVEL = 80;
 // GDD formula round(60 + 18L + 5L^1.7) times a data-driven pacing factor (see BALANCE_REPORT.md).
-export const XP_PACE = { base: 1.0, perLevel: 0.066, from: 5 };
+export const XP_PACE = [[1, 1.0], [4, 1.5], [8, 1.9], [12, 2.0], [20, 2.0], [30, 2.0], [40, 2.0], [50, 2.0], [60, 2.05], [70, 2.3], [80, 3.0]]; // [level, factor], linear in between
+const paceAt = (L) => { let i = 1; while (i < XP_PACE.length - 1 && XP_PACE[i][0] < L) i++; const [a, x] = XP_PACE[i - 1], [b, y] = XP_PACE[i]; return x + (y - x) * Math.min(1, Math.max(0, (L - a) / (b - a))); };
 export function xpToNext(L) {
   const gdd = 60 + 18 * L + 5 * Math.pow(L, 1.7);
-  return Math.round(gdd * (XP_PACE.base + XP_PACE.perLevel * Math.max(0, L - XP_PACE.from)));
+  return Math.round(gdd * paceAt(L));
 }
 export function masteryToNext(M) { return 12 + 4 * M + Math.round(0.4 * M * M); }
 
@@ -57,12 +66,16 @@ export const BOSS_MUL = { mini: { hp: 4, atk: 1.4, xp: 6, int: 2.2 }, main: { hp
 
 // Calibrated on top of the GDD table (tools/calibrate.mjs): index = region. n = normal, e = mini boss, f = chapter boss.
 export const TUNE = {
-  n: { hp: [0, 1, 1, 1.05, 1.05, 1.1, 1.1, 1.15, 1.15], atk: [0, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.25, 1.3] },
-  e: [0, 2.6, 1.95, 1.75, 2.4, 2.1, 2.1, 2.9, 2.15],
-  f: [0, 2.8, 1.3, 1.6, 1.55, 1.9, 2.1, 1.55, 2.02],
+  n: { hp: [0, 2.45, 1.9, 2.0, 1.9, 1.7, 1.5, 1.3, 1.1], atk: [0, 1.7, 1.0, 0.9, 0.95, 0.7, 0.75, 0.62, 0.57] },
+  e: [0, 2.9, 1.85, 1.65, 2.3, 1.75, 1.6, 2.5, 1.8],
+  f: [0, 2.05, 1.3, 1.5, 1.35, 1.45, 1.6, 1.35, 1.4],
   atkPow: 0.6,
   edition: [0, 1, 0.8, 0.65, 0.5], // exponent on the tuning only; the GDD edition multipliers stay untouched
 };
+
+// The first stops, by level 1, 2, 3, 4: a level 1 hero cannot stand against the full strength of region I.
+export const EARLY = { hp: [0.55, 0.65, 0.78, 0.85, 0.92, 0.97], atk: [0.46, 0.60, 0.72, 0.82, 0.92, 0.97] };
+export const early = (l, lv) => (lv > l.length ? 1 : l[lv - 1]);
 
 export const DROPS = {
   material: 0.35, potion: 0.12, gear: 0.06, target: 0.02, bossGear: 0.20, bossPity: 10,
@@ -78,7 +91,13 @@ export const upgradeGold = (T, rank) => Math.round(40 * Math.pow(T, 1.45) * Math
 export const upgradeMats = (T, rank) => (rank >= 2 ? 1 + rank : 0);
 export const sellPrice = (T, rarity, rank) => Math.round(14 * Math.pow(T, 1.35) * RARITY_MUL[rarity] * (1 + 0.1 * rank));
 export const merchantPrice = (T) => Math.round(100 * Math.pow(T, 1.4));
-export const respecCost = (L) => 200 * L;
+export const respecCost = (L) => 60 * L;
+export const SP = { level: 2, boss: 2, base: -1 };  // knowledge points: 1 at level 1, two more with every level and every chapter boss
+// Town prices. Quality raises the merchant price; the peddler alone sells rare and epic pieces.
+export const SHOP = { qMul: [1, 2.4, 6.5, 17], courier: 1.25, pedTime: 2400, pedN: 5, pedQ: [0, 46, 42, 12] };
+export const innRoom = (L) => 4 + 3 * L;
+export const innMeal = (L) => 12 + 8 * L;
+export const MEAL = { dur: 1200, fx: { hpPct: 10 } };
 
 export const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 60 };
 export const OFFLINE = { capH: 8, capIII: 12, capT2: 4, capT2Max: 16, capT4: 24 };

@@ -1,5 +1,45 @@
 # Değişiklik günlüğü
 
+## 1.1.0
+
+Oyuncu geri bildirimi: oyun fazla kolaydı, can kendiliğinden doluyordu, iksirler gereksiz kalıyordu ve oyun yalnızca panellerden oluşuyordu.
+
+### Can, iksir ve kamp
+
+- **Yolda can kendiliğinden dolmaz.** Can yalnızca kasabada, kampta ya da iksirle geri gelir. Can yenileme veren ekipman ve düğümler istisnadır.
+- **Kamp:** savaş ekranındaki ateş düğmesi yolculuğu durdurur, çırak ateş başında yavaşça toparlanır. Karşıdaki düşman gider, ödül vermez. Boss dövüşünde kamp kurulamaz. Can belli bir oranın altına inince kendiliğinden kamp kurma ayarı sefer penceresindedir.
+- HP ve MP iksirlerine savaş sırasında dokunarak içilebilir.
+
+### Kasaba
+
+- Kulübe ekranının yerini çizilmiş, içinde yürünen bir kasaba aldı. Sekiz kişi var: Bilge, Hancı, Muhtar, Simyacı, Silah ustası, Zırhçı, Gezgin tüccar, Öncü. Birine dokununca kahraman yanına yürür ve konuşma açılır.
+- Alışveriş yalnızca kasabada yapılır. Yoldan yalnızca iksir ısmarlanabilir, %25 pahalıya gelir.
+- Yeni bölgenin malları bölüm bossu yenilince, sıra dışı parçaları mini boss yenilince tezgâha gelir. Yeni mal gelen dükkân işaretlenir.
+- Gezgin tüccar beş nadir parça getirir ve 40 dakikalık savaş süresinde bir malını yeniler. Handa oda (canı doldurur) ve sıcak yemek (20 dakika azami HP +%10) vardır.
+
+### Denge
+
+- Bütün bölgelerde normal düşmanlar, mini bosslar ve bölüm bossları yeniden ayarlandı. Denk bölgede bir dövüş canın yaklaşık %18–31'ini götürür (otomatik oyuncu, `BALANCE_REPORT.md`).
+- **Seviye farkı kuralı:** her durağın bir seviyesi var. Üstündeysen daha çok vurur, daha az hasar alırsın ama 3 seviyeden sonra XP azalır; altındaysan tersi olur. Durağın 6 seviye üstünde dövüş başına kayıp yaklaşık %4–9'a iner; harita ve Öncü o durağı "rahat sefer" olarak gösterir.
+- Seviye atlamak yavaşladı. İlk altı seviyede yumuşak bir başlangıç rampası var.
+- Tehlike etiketleri (Kolay, Dengeli, Zorlu, Tehlikeli) ölçülen can kaybına göre yeniden ayarlandı.
+
+### Bilgi Ağacı
+
+- 90 düğümün hepsi artık kademeli: toplam 312 kademe. Her düğüm şimdiki, sonraki ve son kademedeki değerini gösterir.
+- Her seviye ve her bölüm bossu 2 puan verir. Ağacın tamamı 495 puan tutar; seviye 80'de bunun yarısından azı alınabilir.
+
+### Eski kayıtlar
+
+- 1.0.2 kaydı açılır. Seviye, altın, ekipman ve ilerleme korunur. Alınmış düğümler 1. kademeden sürer, yeni puanlar eklenir ve bir sıfırlama ücretsizdir.
+
+### GDD'den sapmalar
+
+- GDD'nin dövüşler arası dinlenmesi kaldırıldı, yerine kamp ve kasaba geldi (oyuncu isteği).
+- GDD'nin seviye başına 1 puanı ve tek seferlik düğümleri yerine 2 puan ve kademeler var (oyuncu isteği).
+- Kasaba, sekiz kişi, gezgin tüccar ve han GDD'de yoktu (oyuncu isteği). Üretim (crafting) ve gerçek para eklenmedi.
+- GDD'nin 15–25 saatlik ilk kampanya hedefinin altında kalan yapılar var; ölçümler `BALANCE_REPORT.md` içinde.
+
 ## 1.0.2
 
 - **"Tam ekran" bazı telefonlarda oyunu boş bırakıyordu.** Brave'de indirilen dosyadan açılan oyunda düğmeye basınca yalnızca zemin rengi kaldı. En olası neden, dosya görüntüleyicinin isteği kabul edip geçişi tamamlamaması; o telefonda ayrıca doğrulanmadı. Android'de dosyadan açılan oyunda düğme artık gösterilmez. İnternet adresinden açılınca düğme durur; ekran büyümezse oyun tam ekrandan kendisi çıkar ve bunu bildirir.

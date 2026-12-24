@@ -1,4 +1,4 @@
-# Test raporu — 1.0.2
+# Test raporu — 1.1.0
 
 Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emülasyonla yapılan hiçbir ölçüm gerçek cihaz sonucu olarak yazılmadı.
 
@@ -6,15 +6,15 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 
 | Grup | Sonuç |
 |---|---|
-| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 76 geçti, 0 kaldı |
-| Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 22 geçti, 0 kaldı |
+| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 95 geçti, 0 kaldı |
+| Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 25 geçti, 0 kaldı |
 | Yerleşim: 15 ekran boyutu × 2 dil | 30 geçti, 0 kaldı |
 | Animasyon görüntüleyici | 5 geçti, 0 kaldı |
 | Kampanya: 4 yapı × 3 tohum × 4 Edition | 48/48 bitti |
 | Kaynak ZIP'ten yeniden derleme | Bayt bayt aynı |
 | Açık P0 ya da P1 hata | Yok |
 
-**Ortam:** Chromium 159.0.8154.112 (Playwright), Linux, Intel Xeon 2.30 GHz 4 çekirdek, ekran kartı yok. Node 22.24.
+**Ortam:** Chromium 159.0.8154.112 (Playwright), Linux, Intel Xeon 2.60 GHz 4 çekirdek, ekran kartı yok. Node 22.24.
 
 ## Henüz test edilmedi
 
@@ -42,6 +42,9 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 | Ekipman: giy, kilitle, yükselt, sat, geri al | Geçti |
 | Ödül düğmelerine çift tıklama | Geçti |
 | Bilgi ağacı ve beceriler: öğren, yerleştir, sıfırla | Geçti |
+| Kasaba: birine yürü, iksir ve ekipman al, "Yeni" işareti, han odası | Geçti |
+| Yol: elle kamp, elle iksir, alışveriş için kasabaya dönüş | Geçti |
+| 1.0.2 kaydının açılması: hiçbir şey kaybolmaz, not bir kez çıkar | Geçti |
 | Üç yuva ayrı kalır, silme iki onay ister | Geçti |
 | Bozuk kayıt yedekten kurtarılır | Geçti |
 | İkinci sekme devralır, ilk sekme yazmayı bırakır | Geçti |
@@ -69,12 +72,11 @@ Dikey: 360×640, 390×844, 412×915, 430×932, 768×1024. Yatay telefon: 568×25
 - **Çevrimdışı:** aynı tohumla açık oyunla birebir aynı sonuç; 0 sn, 1 dk, 1 sa, 8 sa, 24 sa, 48 sa; geri alınmış saat; yarıda iptal; aynı sürenin iki kez alınamaması; üst üste 3 yenilgi; biten iksir ve oklar.
 - **Yürüyüş:** yere basan ayak zeminle aynı hızda geri gider, havadaki ayak öne savrulur, iki ayak yarım tur farkla çalışır.
 - **Kayıt:** yuvaların ayrılığı, bozuk ana kayıt, değiştirilmiş değer, IndexedDB'siz çalışma, sekme kilidi.
-
-Eski bir kayıt biçimi olmadığı için dönüştürme testi yoktur.
+- **1.1.0:** yolda ve duraklatınca can dolmaması, kamp, han, gezgin tüccar, dükkân malları, seviye farkı, düğüm kademeleri, 1.0.2 kaydının dönüştürülmesi (test, 1.1.0 kaydından üretilmiş eski biçimli bir kayıtla yapıldı).
 
 ## Animasyon görüntüleyici
 
-Bütün kahraman biçimleri ve ekipman kademeleri (1.536 kare), 58 yaratık formu bütün evreleriyle (7.134 kare), 48 durak ile kulübe, bütün ikonlar ve Grimoire çizildi. Otomatik aranan sorunlar: çizim hatası, boş kare, kare kenarında kesilme. Silah ve ekipmanın gövdeye bağlantısı otomatik değil, örnek karelerde gözle incelendi. Yaratıkların "yenilme" animasyonunda son iki karenin boş kalması normal sayılır, çünkü beden tümüyle dağılır. Bu sınır Kor Hayaleti için bir kareden iki kareye çıkarıldı.
+Bütün kahraman biçimleri ve ekipman kademeleri (1.536 kare), 58 yaratık formu bütün evreleriyle (7.134 kare), 48 durak ile kasaba, bütün ikonlar ve Grimoire çizildi. Otomatik aranan sorunlar: çizim hatası, boş kare, kare kenarında kesilme. Silah ve ekipmanın gövdeye bağlantısı otomatik değil, örnek karelerde gözle incelendi. Yaratıkların "yenilme" animasyonunda son iki karenin boş kalması normal sayılır, çünkü beden tümüyle dağılır. Bu sınır Kor Hayaleti için bir kareden iki kareye çıkarıldı.
 
 ## Performans
 
@@ -82,15 +84,17 @@ Ekran kartı olmayan bir sunucuda, yazılımla çizilerek ölçüldü. Gerçek c
 
 | Sahne | FPS | Kare süresi medyan ms | %95 | En kötü | JS bellek MB |
 |---|---|---|---|---|---|
-| 390×844 @3x, R1 farm | 60 | 16.7 | 16.8 | 17 | 9.5 |
-| 390×844 @3x, R8 son boss | 60 | 16.7 | 16.7 | 17 | 8.0 |
-| 1920×1080, R5 boss | 60 | 16.7 | 16.8 | 17 | 9.9 |
-| 390×844 @3x, R8 son boss, işlemci 4× yavaş | 58 | 16.7 | 16.8 | 67 | 8.5 |
+| 390×844 @3x, R1 farm | 60 | 16.7 | 16.7 | 17 | 10.5 |
+| 390×844 @3x, R8 son boss | 60 | 16.7 | 16.8 | 17 | 6.6 |
+| 1920×1080, R5 boss | 60 | 16.7 | 16.7 | 17 | 11.1 |
+| 390×844 @3x, R8 son boss, işlemci 4× yavaş | 58 | 16.7 | 16.8 | 67 | 7.7 |
 
-Soğuk açılış: 169 ms; işlemci 4× yavaşken 693 ms
-24 saatlik sefer hesabı: 525 ms (10.6 sa, 4084 savaş); işlemci 4× yavaşken 2502 ms (10.6 sa, 4084 savaş)
+Soğuk açılış: 179 ms; işlemci 4× yavaşken 778 ms
+24 saatlik sefer hesabı: 584 ms (11.6 sa, 4084 savaş); işlemci 4× yavaşken 2779 ms (11.6 sa, 4084 savaş)
 
-**Uzun koşu (1.0.1):** 10,2 dakika, 2x hızda, 14 durak, 36.634 kare. Hata yok. Kare süresinin medyanı en çok 16,7 ms, %95'i en çok 16,8 ms, en kötü kare 217 ms. JS belleği 11 MB civarında sabit kaldı. Sprite önbelleği en çok 96 MB oldu.
+@@SMOKE@@
+
+**Uzun koşu (1.0.1, eski sürüm):** 10,2 dakika, 2x hızda, 14 durak, 36.634 kare. Hata yok. Kare süresinin medyanı en çok 16,7 ms, %95'i en çok 16,8 ms, en kötü kare 217 ms. JS belleği 11 MB civarında sabit kaldı. Sprite önbelleği en çok 96 MB oldu.
 
 **Uzun koşu (1.0.0, yeniden yapılmadı):** 31,4 dakika, 2x hızda, 43 durak arasında geçişle, 112.472 kare. Hata yok. Kare süresinin medyanı 16,7 ms, her örnekte %95'i en çok 16,8 ms, en kötü kare 183 ms. JS belleği 11–14 MB arasında kaldı. Sprite önbelleği 96 MB sınırına ulaşınca orada durdu ve 3.481 eski kareyi attı.
 
@@ -99,8 +103,9 @@ Soğuk açılış: 169 ms; işlemci 4× yavaşken 693 ms
 | Önem | Sorun |
 |---|---|
 | P2 | Gizli pencerede `file://` ile açılan oyun kaydı kaybedebilir. Tarayıcının davranışıdır; normal pencerede kayıt korunur. |
-| P2 | Yay (11,3 sa) ve asa (14,2 sa) yapıları otomatik oyuncuyla 15–25 saatlik hedefin altında bitiyor. İnsan oyuncuda daha uzun sürmesi beklenir, ölçülmedi. |
-| P2 | Final bossu geç oyunda ortalama 6–21 deneme istiyor. Kilitlenme yok; oyuncu araya ekipman ve seviye çalışması koyuyor. |
+| P2 | Otomatik oyuncu ilk kampanyayı kılıçla 11,4, yayla 13,0, asayla 14,1, hibritle 16,4 saatte bitiriyor; hedef 15–25 saatti. İnsan oyuncuda daha uzun sürmesi beklenir, ölçülmedi. |
+| P2 | Final bossu ortalama 6,3 denemeye kadar çıkıyor. Kilitlenme yok; oyuncu araya ekipman ve seviye çalışması koyuyor. |
+| P2 | Yeni zorluk insan oyuncuyla ölçülmedi. Bütün denge sayıları otomatik oyuncudan gelir. |
 | P3 | Yeni bir durak ya da düşman ilk çizildiğinde tek bir kare 100–220 ms sürebiliyor. |
 
 P0: oyun açılmaz ya da kayıt kaybolur. P1: ilerleme durur. P2: rahatsız eder, oyun sürer. P3: küçük kusur.

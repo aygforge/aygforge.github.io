@@ -6,7 +6,8 @@ import { SKILL } from '../data/skills.js';
 import { equipped, styleOf } from '../sim/stats.js';
 import { painter, FX, SKFX, ELC, projSprite, numSprite } from './fx.js';
 import { HERO_STRIDE, HERO_ANIMS } from './hero.js';
-import { heroFrame, foeFrame, sceneOf, CACHE, iconCanvas } from './cache.js';
+import { heroFrame, foeFrame, sceneOf, CACHE, iconCanvas, townStrip, npcFrame, fireFrame } from './cache.js';
+import { TOWN_W, TOWN_START } from '../data/town.js';
 import { SCENE_W, SCENE_H, GROUND_Y } from './scenes.js';
 import { MUT_TINT } from './foes.js';
 const wrap = (v) => v - Math.floor(v);
@@ -27,7 +28,12 @@ export function createStage(cv) {
     let k = Math.max(1, Math.round(H / 172)); if (W / k < 190) k = Math.max(1, floor(W / 190)); s.k = k; s.w = Math.ceil(W / k); s.h = Math.ceil(H / k); if (lo.width !== s.w || lo.height !== s.h) { lo.width = s.w; lo.height = s.h; } L.imageSmoothingEnabled = false; s.oy = s.h - 184; if (s.h > 200) s.oy = s.h - 184;
   };
   s.quality = (n) => { s.qn = n; s.q = QUALITY[n] || QUALITY.high; CACHE.limit = s.q.cache; s.resize(); s.amb = []; };
-  s.setScene = (id) => { if (s.sid === id) return; s.sid = id; s.scene = sceneOf(id); s.amb = []; s.cam = s.trav = s.owe = 0; s.corpse = null; s.sceneFade = 1; const m = s.scene.mark; if (m) s.trav = m - 200; };
+  s.setScene = (id) => { if (s.sid === id) return; s.sid = id; s.scene = sceneOf(id); s.amb = []; s.cam = s.trav = s.owe = 0; s.corpse = null; s.sceneFade = 1; const m = s.scene.mark; if (m) s.trav = m - 200; s.townT = null; s.townCb = null; if (id === 'town') { s.trav = s.townX || TOWN_START; s.face = 1; } };
+  // ---------- the town: the hero walks to a spot, then the callback opens the talk
+  s.npcs = []; s.chapters = 0; s.walkTo = (x, cb) => { if (s.sid !== 'town') { if (cb) cb(); return; } x = cl(x, 24, TOWN_W - 24); if (s.reduce || Math.abs(x - s.trav) < 3) { s.trav = s.townX = x; s.townT = null; if (cb) cb(); return; } s.townT = x; s.townV = Math.max(105, Math.abs(x - s.trav) / 1.3); s.townCb = cb || null; };
+  s.worldAt = (px) => s.cam + px * (s.cv.width / Math.max(1, s.cv.getBoundingClientRect().width)) / s.k;
+  s.toScreen = (x) => (x - s.cam) * s.k * s.cv.clientWidth / Math.max(1, s.cv.width);
+  s.groundCss = () => (GROUND_Y + s.oy) * s.k * s.cv.clientHeight / Math.max(1, s.cv.height); s.unit = () => s.k * s.cv.clientWidth / Math.max(1, s.cv.width);
   s.setLook = (l) => { s.look = l; for (const a of ['idle', 'walk', 'attack', 'hit']) s.warmHero(a); };
   s.warmHero = (a) => { const n = { idle: 6, walk: HERO_ANIMS.walk, attack: 10, hit: 4, cast: 8, skill: 10 }[a], l = s.look; for (let i = 0; i < n; i++) s.warm.push(() => heroFrame(l, a, (i + 0.1) / n)); };
   s.warmFoe = (o) => { const b = foeOpt(o, 0); for (const [a, n] of [['idle', 6], ['move', 8], ['attack', 8], ['death', 8], ['hurt', 3], ['cast', 8]]) for (let i = 0; i < n; i++) s.warm.push(() => foeFrame(o.id, a, (i + 0.1) / n, b)); };
@@ -106,15 +112,19 @@ export function createStage(cv) {
     } else if (R && R.phase === 'walk') {
       s.deadT = 0; const left = Math.max(0, (R.until - t) / TPS), nx = R.next, wk = left <= FLOW.walk + 0.05; s.tele = null; if (s.fid) { s.fid = 0; }
       if (wk && !o.freeze) { hAnim = 'walk'; walking = true; s.trav += dts * 52; hT = wrap(s.trav / HERO_STRIDE); } if (nx) { const boss = ENEMY[nx.id].kind !== 'normal'; foe = { ...nx, x: 0 }; s.foe = nx; s.sep = sepOf(MOVE.start * MU, boss) + Math.min(left, FLOW.walk) * 52 + (wk ? 0 : 400); }
+    } else if (s.sid === 'town') {
+      s.deadT = 0; s.foe = null; if (s.townT != null) { const d = s.townT - s.trav, m = dt * s.townV; s.face = d < 0 ? -1 : 1; if (Math.abs(d) <= m) { s.trav = s.townT; s.townT = null; const cb = s.townCb; s.townCb = null; s.face = 1; if (cb) setTimeout(cb, 0); } else { s.trav += Math.sign(d) * m; hAnim = 'walk'; hT = wrap(s.trav * s.face / HERO_STRIDE); } } s.townX = s.trav;
+    } else if (R && R.phase === 'camp') { s.deadT = 0; s.foe = null; s.tele = null; s.fid = 0; hAnim = 'idle'; hT = (s.real * 0.4) % 1;
     } else { s.deadT = 0; if (!R) s.foe = null; if (R && R.phase === 'done' && R.wins) { hAnim = 'idle'; } if (R && R.phase === 'stop') hAnim = 'idle'; }
     if (hAnim !== 'defeat') s.deadT = hAnim === 'defeat' ? s.deadT : 0;
     // camera: fighters stay framed, the ground moves underneath
     const want = foe && R.phase !== 'walk' ? cl((s.w - s.sep) * 0.5 - 4, 36, s.w * 0.4) : R ? cl(s.w * 0.24, 44, 130) : s.w * 0.4;
-    s.hsx += (want - s.hsx) * (1 - Math.exp(-dt * 3.4)); s.cam = s.trav - s.hsx; place(S);
+    s.hsx += (want - s.hsx) * (1 - Math.exp(-dt * 3.4)); s.cam = s.trav - s.hsx; if (s.sid === 'town') { s.cam = s.w >= TOWN_W ? (TOWN_W - s.w) / 2 : cl(s.trav - s.w * 0.5, 0, TOWN_W - s.w); s.hsx = s.trav - s.cam; } place(S);
     // ---------- paint
     let ox = 0, oy = 0; if (s.shakeT > 0) { s.shakeT -= dt; ox = Math.round((rnd() - 0.5) * 2 * s.shakeA * (s.shakeT / 0.28)); oy = Math.round((rnd() - 0.5) * s.shakeA * (s.shakeT / 0.28)); if (s.shakeT <= 0) s.shakeA = 0; }
     L.setTransform(1, 0, 0, 1, 0, 0); if (s.oy > 0) { L.fillStyle = s.scene.top; L.fillRect(0, 0, s.w, s.oy + 1); } L.setTransform(1, 0, 0, 1, ox, oy);
     for (const l of s.scene.layers) { const c = Math.round(s.cam * l.k + (l.drift ? s.real * 1.6 : 0)); let q = -(((c % SCENE_W) + SCENE_W) % SCENE_W); for (; q < s.w; q += SCENE_W) L.drawImage(l.im, q, s.oy); }
+    if (s.sid === 'town') street(gy);
     ambient(dt, false);
     const sh = (x, w) => { L.globalAlpha = 0.3; G.disc(x, gy + 1, w, w * 0.2 + 1, '#0c0818'); L.globalAlpha = 1; };
     const glows = [];
@@ -124,7 +134,8 @@ export function createStage(cv) {
         sh(x, big ? 32 : 17); if (s.tele && f) telegraph(x, gy, big); if (f) back(E, x, gy, big, t); const px = floor(x - fr.gx), py = floor(gy - fr.gy); G.img(fr.im, px, py);
         if (s.clock - s.hurtE < 0.07 && !s.reduce) { L.globalAlpha = 0.55; L.globalCompositeOperation = 'lighter'; G.img(fr.im, px, py); L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1; }
         if (foe.mut) aura(x, gy, MUT_TINT[foe.mut], big); if (f) front(E, x, gy, big, t, 'e'); for (const l of fr.lights) glows.push([px + l[0], py + l[1], l[2], l[3], l[4]]); } }
-    if (s.look) { const H = f && f.h, fr = heroFrame(s.look, hAnim, hT), px = floor(s.hsx - 46), py = floor(gy - 82); s.heroAnim = hAnim; sh(s.hsx, 13); if (H && H.evT > t) { L.globalAlpha = 0.35; G.img(fr.im, px - 6, py); L.globalAlpha = 0.8; } G.img(fr.im, px, py); L.globalAlpha = 1; s.tip = fr.an && fr.an.tip ? [px + fr.an.tip[0], py + fr.an.tip[1]] : [s.hsx + 20, gy - 30]; s.hand = fr.an && fr.an.handF ? [px + fr.an.handF[0], py + fr.an.handF[1]] : s.tip; if (f && R.phase === 'fight') front(H, s.hsx, gy, false, t, 'h'); for (const l of fr.lights) glows.push([px + l[0], py + l[1], l[2], l[3], l[4]]); if (f && hasSummon(f, t)) { const im = projSprite('imp'); L.drawImage(im, floor(s.hsx - 34), floor(gy - 62 + Math.sin(s.real * 5) * 3)); } }
+    if (s.look) { const H = f && f.h, fr = heroFrame(s.look, hAnim, hT), px = floor(s.hsx - 46), py = floor(gy - 82); s.heroAnim = hAnim; sh(s.hsx, 13); if (H && H.evT > t) { L.globalAlpha = 0.35; G.img(fr.im, px - 6, py); L.globalAlpha = 0.8; } if (s.sid === 'town' && s.face < 0) G.img(fr.im, floor(s.hsx - (fr.im.width - 46)), py, true); else G.img(fr.im, px, py); L.globalAlpha = 1; s.tip = fr.an && fr.an.tip ? [px + fr.an.tip[0], py + fr.an.tip[1]] : [s.hsx + 20, gy - 30]; s.hand = fr.an && fr.an.handF ? [px + fr.an.handF[0], py + fr.an.handF[1]] : s.tip; if (f && R.phase === 'fight') front(H, s.hsx, gy, false, t, 'h'); for (const l of fr.lights) glows.push([px + l[0], py + l[1], l[2], l[3], l[4]]); if (f && hasSummon(f, t)) { const im = projSprite('imp'); L.drawImage(im, floor(s.hsx - 34), floor(gy - 62 + Math.sin(s.real * 5) * 3)); } }
+    if (R && R.phase === 'camp') { const x = s.hsx + 36, fr = fireFrame((s.real * 1.1) % 1); sh(x, 14); G.img(fr.im, floor(x - fr.gx), floor(gy + 3 - fr.gy)); glows.push([x, gy - 10, 34, '#ff9a3d', 1.4]); if (!s.reduce && s.clock - (s.campFx || 0) > 1.1) { s.campFx = s.clock; s.fx('motes', 1, s.H, { el: 'heal', n: 5, plus: 1 }); } }
     projectiles(); effects(); ambient(dt, true);
     if (s.q.light) { L.globalCompositeOperation = 'lighter'; for (const g of glows) glow(g[0], g[1], g[2] * 2.4, g[3], Math.min(0.3, 0.17 * g[4]) * s.q.light); L.globalCompositeOperation = 'source-over'; }
     if (s.fl) { s.fl.t -= dt; if (s.fl.t <= 0) s.fl = null; else { L.globalAlpha = s.fl.a * s.fl.t / 0.16; G.rect(-8, -8, s.w + 16, s.h + 16, s.fl.c); L.globalAlpha = 1; } }
@@ -132,6 +143,8 @@ export function createStage(cv) {
     if (s.sceneFade > 0) { L.globalAlpha = cl(s.sceneFade, 0, 1); G.rect(-8, -8, s.w + 16, s.h + 16, '#0d0a18'); L.globalAlpha = 1; s.sceneFade -= dt * 2.6; }
     X.imageSmoothingEnabled = false; X.drawImage(lo, 0, 0, s.w * s.k, s.h * s.k); words();
   };
+  function street(gy) { const T = townStrip(s.chapters), cx = Math.round(s.cam); L.drawImage(T.im, -cx, s.oy); if (s.q.light) { L.globalCompositeOperation = 'lighter'; for (const l of T.lights) { const x = l[0] - cx; if (x > -60 && x < s.w + 60) glow(x, l[1] + s.oy, l[2] * 1.5, l[3], Math.min(0.24, 0.13 * l[4]) * s.q.light * (0.92 + 0.08 * Math.sin(s.real * 5 + l[0]))); } L.globalCompositeOperation = 'source-over'; }
+    s.npcs.forEach((n, i) => { const x = n.x - cx; if (x < -60 || x > s.w + 60) return; const fr = npcFrame(n.id, (s.real * 0.42 + i * 0.37) % 1); L.globalAlpha = 0.3; G.disc(x, gy - 2, 15, 4, '#0c0818'); L.globalAlpha = 1; G.img(fr.im, floor(x - fr.gx), floor(gy - 2 - fr.gy)); }); if (s.onTown) s.onTown(); }
   const hasSummon = (f, t) => f.q.some(p => p.who === 'h' && p.sk === 'A07' && p.at > t);
   const glows = new Map();
   function glow(x, y, r, c, a) { r = Math.max(2, Math.round(r)); const k = c + r; let im = glows.get(k); if (!im) { im = document.createElement('canvas'); im.width = im.height = r * 2; const q = im.getContext('2d'), g = q.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(0, c); g.addColorStop(0.4, c + '66'); g.addColorStop(1, c + '00'); q.fillStyle = g; q.fillRect(0, 0, r * 2, r * 2); if (glows.size > 300) glows.clear(); glows.set(k, im); } L.globalAlpha = Math.min(1, a); L.drawImage(im, floor(x - r), floor(y - r)); L.globalAlpha = 1; }

@@ -1,7 +1,7 @@
 // Long run in a real browser: `node tools/smoke.mjs [minutes=30] [out.json]`. Changes stop every 45 s at 2x and samples frame time, heap and cache size.
 import fs from 'node:fs'; import path from 'node:path'; import { serve } from './serve.mjs'; import { root } from './build.mjs'; import { browser, open } from '../tests/ui/lib.mjs'; import { rich } from '../tests/ui/layout.mjs'; import { NODES } from '../src/data/world.js';
 const [, , mins = '30', out = 'smoke.json'] = process.argv, port = 9300 + Math.floor(Math.random() * 500), srv = await serve(port, root), b = await browser(), S = rich({ lv: 75, regions: 8, upto: null, tier: 8, q: 4, k: 5, tree: 'all', items: { potion_hp_g: 9000, potion_mp_g: 9000, arrow_steel: 9000 } }); S.pol.sell = 2;
-const G = await open(b, { url: 'http://localhost:' + port + '/index.html', saves: { 0: S }, w: 412, h: 915, dsf: 2 }), { p } = G, rows = []; await G.enter(); await G.k('speed'); const end = Date.now() + mins * 60e3, t0 = Date.now(); let i = 0;
+const G = await open(b, { url: 'http://localhost:' + port + '/index.html', saves: { 0: S }, w: 412, h: 915, dsf: 2 }), { p } = G, rows = []; await G.enter(); await G.k('nav-map'); await G.k('speed'); const end = Date.now() + mins * 60e3, t0 = Date.now(); let i = 0;
 await p.evaluate(() => { window.__f = []; let l = performance.now(); (function f(n) { window.__f.push(n - l); l = n; requestAnimationFrame(f); })(l); });
 while (Date.now() < end) {
   const n = NODES[(i * 7) % 48]; i++; await G.k('nav-map'); await G.k('reg-' + n.r); await G.k('n-' + n.id); await G.k('start'); await p.waitForTimeout(400); if (await G.has('yes')) await G.k('yes'); await p.waitForTimeout(43000); if (await G.has('resok')) await G.k('resok');

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0DSEsM0lAzQd8AX0grDn4bz1zpd19eLR7sQln2P3jx8='; style-src 'sha256-EUFrnG1Ftuf+AyOrWx8WbI18rhpOpzoWXFKilzEm3to='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k4J+ow+fEw+QuuKXw+wNarur0zTwaMmCoNnCl914nog='; style-src 'sha256-wKNkQ3E/XxJEggmoT5rJuXhtU8JEMaQ1gKAx5JzXFbk='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -33,7 +33,7 @@ button:disabled{cursor:default}
 
 /* frame: portrait first */
 .app{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);--sh:148px;padding-left:var(--sl);padding-right:var(--sr)}
-.app[data-tab=map],.app[data-tab=hub]{--sh:clamp(190px,36vh,330px)}
+.app[data-tab=map],.app[data-tab=hub]{--sh:clamp(190px,34vh,330px)}.app.intown[data-tab=hub]{--sh:clamp(230px,44vh,430px)}
 .stage{position:relative;height:calc(var(--sh) + var(--st));min-height:0;background:#0b0814;overflow:hidden}
 .stage-cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .stage{grid-row:1}.dock{grid-row:2}.panel{grid-row:3}.nav{grid-row:4}.under{display:none}
@@ -75,16 +75,18 @@ button:disabled{cursor:default}
 @keyframes fade{0%{opacity:0;transform:translateY(6px)}8%,75%{opacity:1;transform:none}100%{opacity:0}}
 .xpline{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0a0714}.xpline i{position:absolute;inset:0;background:var(--gold);transform-origin:left;transform:scaleX(var(--v,0))}
 .banner{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;background:#140f24ee;padding:6px 12px;clip-path:var(--cut);max-width:92%;text-align:center}
+.banner.camp{left:auto;right:8px;top:52%;transform:translateY(-50%);flex-wrap:nowrap;padding:4px 4px 4px 12px}
 .app:not([data-tab=map]):not([data-tab=hub]) .feed{display:none}
 
 /* dock */
 .dock{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#171226;border-bottom:2px solid var(--line)}
-.app:not([data-tab=map]):not([data-tab=hub]) .dock{display:none}
+.app:not([data-tab=map]):not([data-tab=hub]) .dock{display:none}.app.intown[data-tab=hub] .dock{display:none}
 .slots{display:flex;gap:6px}.slot{position:relative;width:46px;height:46px;background:var(--p2);display:grid;place-items:center;clip-path:var(--cut);overflow:hidden}
 .slot .cd{position:absolute;inset:0;background:#0a0714c4;transform-origin:bottom;transform:scaleY(var(--v,0))}.slot b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;text-shadow:0 1px 2px #000,0 0 4px #000}.slot.off{filter:grayscale(1) brightness(.6)}
 .plus{font-size:24px;color:var(--dim);line-height:1}
 .belt{display:flex;gap:8px;flex:1;min-width:0;justify-content:center}.bq{display:flex;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}.bq.zero{opacity:.45}.bq .ic{width:24px!important;height:24px!important}
 .ctl{display:flex;gap:6px}
+button.bq{position:relative;min-width:50px;min-height:46px;background:var(--p2);clip-path:var(--cut);justify-content:center;gap:2px;overflow:hidden;padding:0 5px}button.bq .cd{position:absolute;inset:0;background:#0a0714a0;transform-origin:bottom;transform:scaleY(var(--v,0))}button.bq b{position:relative}button.bq:hover{filter:brightness(1.15)}.campb[aria-pressed=true]{background:#7a4a1c}
 
 /* controls */
 .btn{min-height:44px;min-width:44px;padding:8px 14px;background:var(--p3);display:inline-flex;align-items:center;justify-content:center;gap:6px;clip-path:var(--cut);font-weight:600;box-shadow:inset 0 2px 0 #ffffff14,inset 0 -3px 0 #00000040;text-align:center;line-height:1.2}
@@ -125,6 +127,13 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 .tut{background:#2c2350;box-shadow:inset 3px 0 0 var(--blue)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{min-height:84px;background:var(--p1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;text-align:center;clip-path:var(--cut);padding:6px 4px;line-height:1.2}.tile:hover{background:var(--p2)}.tile.off{color:var(--dim)}.tile.off .ic{filter:grayscale(1) brightness(.7)}
 
+.plates{position:absolute;inset:0;overflow:hidden;pointer-events:none}.plate{position:absolute;left:0;top:0;min-width:64px;height:max(calc(var(--ph,80px) + 20px),44px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:auto;background:none;padding:0}.plate[hidden]{display:none}.pn{position:relative;background:#140f24d9;padding:1px 7px;font-size:12px;line-height:17px;white-space:nowrap;clip-path:var(--cut);--px:2px;color:var(--ink)}.plate:hover .pn,.plate:focus-visible .pn{background:var(--gold);color:#2a1a08}.plate .badge{display:none;position:static;margin-left:5px;vertical-align:1px;height:14px;min-width:14px;line-height:14px;font-style:normal}.plate.news .badge{display:inline-block}
+.folk{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:6px}.fk{display:flex;align-items:center;gap:8px;background:var(--p2);min-height:56px;padding:4px 8px 4px 4px;text-align:left;clip-path:var(--cut)}.fk{position:relative}.fk .badge.in{position:absolute;left:3px;bottom:3px;right:auto;top:auto;width:max-content;grid-area:auto}.npc .filters{flex-wrap:wrap}.app:not([data-tab=map]):not([data-tab=hub]) .plates{display:none}.fk:hover{background:var(--p3)}.fk.off{opacity:.6}.fk b{display:block;font-size:14px;line-height:1.2}.fk small{display:block;color:var(--dim);font-size:12px;line-height:1.2}.fkp{width:48px;height:46px;flex:none;display:grid;place-items:end center;background:radial-gradient(#4a3c78,#1b1430);overflow:hidden}.fkp>.ic:not(.npc-pt){align-self:center}
+.badge.in{position:static;display:inline-block;width:auto;height:17px;line-height:17px;padding:0 6px;margin-left:5px;font-style:normal;flex:none}
+.mbody>*{min-width:0;max-width:100%}.mbody .sect{padding-left:0;padding-right:0;background:none;clip-path:none}.mbody .sect .filters{margin:0;padding:0}.npc .mbody{padding-bottom:18px}.talk{display:flex;gap:12px;align-items:center}.npcp{flex:none;width:100px;height:92px;display:grid;place-items:end center;overflow:hidden;background:radial-gradient(#5a4a8a,#1b1430);clip-path:var(--cut)}.talk .say{margin:2px 0 0;font-size:16px}.purse{justify-content:flex-end;gap:5px;font-weight:700}.gi{width:44px;height:44px;flex:none;display:grid;place-items:center;background:#171126;box-shadow:inset 0 0 0 2px var(--qc,var(--line))}.impt{display:flex;gap:5px;align-items:center;color:#d9c6ff}.next{display:flex;gap:6px;align-items:center}.note.good{box-shadow:inset 3px 0 0 var(--grn)}
+.elv{font-style:normal;font-weight:700;font-size:12px;white-space:nowrap}.elv.g0{color:var(--grn)}.elv.g1{color:var(--ink)}.elv.g2{color:#ffc06a}.elv.g3{color:var(--red)}.node .elv{margin-left:auto}.node .nb>.row{width:100%;flex-wrap:wrap}.node .nb>.row>b{min-width:0;flex:0 1 auto;overflow-wrap:anywhere}
+.pips{display:flex;gap:4px;align-items:center;margin-top:4px}.pips i{width:16px;height:8px;background:#0d0918;box-shadow:inset 0 0 0 1px var(--line)}.pips i.on{background:var(--gold);box-shadow:none}.pips b{font-size:13px;margin-left:4px}.rk2{background:var(--p2);padding:7px 10px;box-shadow:inset 3px 0 0 var(--line)}.rk2.nx{box-shadow:inset 3px 0 0 var(--gold)}.rk2 small{color:var(--dim)}.rk2 p{margin:0}
+
 /* map */
 .regions{display:flex;gap:4px;overflow-x:auto;margin:0 -8px;padding:0 8px;scrollbar-width:none;flex:none}.regb{flex:none;min-height:46px;padding:4px 12px;background:var(--p1);display:flex;align-items:center;gap:7px;font-size:13px;color:var(--dim);box-shadow:inset 0 -3px 0 var(--rc,#666)}.regb b{font-family:var(--serif)}.regb[aria-selected=true]{background:var(--p3);color:var(--ink)}.regb.locked{opacity:.55}
 .r1{--rc:#8fae5a}.r2{--rc:#e0662e}.r3{--rc:#4fa89a}.r4{--rc:#8fc6ee}.r5{--rc:#d9a545}.r6{--rc:#8a7ac0}.r7{--rc:#9ad8e8}.r8{--rc:#c8506a}
@@ -147,7 +156,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 .chap .two{gap:10px}.pagec{position:relative;background:var(--paper);color:var(--brown);display:flex;align-items:center;gap:8px;padding:8px;min-height:92px;font-family:var(--serif);line-height:1.2}.pagec b{min-width:0;overflow-wrap:break-word}.pagec.miss{background:#241c3a;color:var(--dim)}.pagec.miss .ic,.pagebig.miss .ic{filter:brightness(0) opacity(.45)}.pagec.was{background:#8a7c6c}.pagec .badge{left:auto;right:4px}
 .pagebig{display:flex;justify-content:center;padding:6px}.reveal .ic{animation:rev 1s both}@keyframes rev{0%{transform:perspective(400px) rotateY(88deg);filter:brightness(2.4)}60%{filter:brightness(1.6)}100%{transform:none}}.pfx{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center}
 .treevp{height:clamp(300px,56vh,520px);overflow:auto;background:#0e0a1b;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}.treevp.drag{cursor:grabbing}.treevp.drag .tn{pointer-events:none}.treesz{position:relative;overflow:hidden}.tree{position:absolute;left:0;top:0;transform-origin:0 0}.edges{position:absolute;left:0;top:0}.brn{position:absolute;top:0;text-align:center;padding-top:8px;font-family:var(--serif);font-size:14px;display:flex;flex-direction:column;line-height:1.15}.brn span{font:12px var(--sans);color:var(--dim)}
-.tn{position:absolute;width:48px;height:48px;display:grid;place-items:center;background:#1b1430;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);box-shadow:inset 0 0 0 2px #3a3058}.tn>.ic{opacity:.45;filter:grayscale(.7)}.tn.own{background:color-mix(in srgb,var(--c) 38%,#140f24)}.tn.own>.ic,.tn.open>.ic{opacity:1;filter:none}.tn.open{background:#4a3a12;animation:pul 1.6s steps(4) infinite}@keyframes pul{50%{background:#7a5e1c}}.tn em{position:absolute;right:7px;bottom:3px;font:700 11px var(--sans);text-shadow:0 0 2px #000,0 0 2px #000;color:#ffe09a}.sticky{position:sticky;top:-8px;background:var(--bg);z-index:2;padding:4px 0}
+.tn{position:absolute;width:48px;height:48px;display:grid;place-items:center;background:#1b1430;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);box-shadow:inset 0 0 0 2px #3a3058}.tn>.ic{opacity:.45;filter:grayscale(.7)}.tn.part>.ic{opacity:1;filter:none}.tn.part{background:color-mix(in srgb,var(--c) 22%,#140f24)}.tr2{position:absolute;left:0;right:0;bottom:1px;text-align:center;font:700 10px var(--sans);text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000}.tn.own{background:color-mix(in srgb,var(--c) 38%,#140f24)}.tn.own>.ic,.tn.open>.ic{opacity:1;filter:none}.tn.open{background:#4a3a12;animation:pul 1.6s steps(4) infinite}@keyframes pul{50%{background:#7a5e1c}}.tn em{position:absolute;right:7px;bottom:3px;font:700 11px var(--sans);text-shadow:0 0 2px #000,0 0 2px #000;color:#ffe09a}.sticky{position:sticky;top:-8px;background:var(--bg);z-index:2;padding:4px 0}
 .sbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sslot{position:relative;min-height:106px;background:var(--p2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;font-size:13px;padding:8px 4px;line-height:1.15}.sslot em{position:absolute;left:6px;top:4px;font:700 13px var(--serif);color:var(--gold)}.sslot.locked{opacity:.55}.skc{display:flex;align-items:center;gap:10px;background:var(--p2);padding:7px 10px;min-height:56px;width:100%}.skc.locked>.ic{filter:grayscale(1) brightness(.55)}.skc.on{box-shadow:inset 3px 0 0 var(--gold)}.skc:hover,.foeb:hover,.beast:hover{filter:brightness(1.15)}
 
 /* journal */
@@ -158,7 +167,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 .chd{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:86px;text-align:center}.chd .btn{width:100%}.chd small{color:var(--dim);line-height:1.2}.rvs{display:flex;flex-direction:column;gap:5px}
 
 /* overlay */
-.layer{position:absolute;inset:0;pointer-events:none;z-index:30}.back{position:absolute;inset:0;background:#08050fbf;display:grid;place-items:center;pointer-events:auto;padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl))}
+.layer{position:absolute;inset:0;pointer-events:none;z-index:30}.back{position:absolute;inset:0;background:#08050fbf;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;pointer-events:auto;padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl))}
 .modal{width:min(560px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;background:var(--p1);clip-path:var(--cut);--px:4px;box-shadow:inset 0 0 0 2px var(--line)}.modal.small{width:min(420px,100%)}.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 8px;flex:none}.mbody{overflow-y:auto;padding:2px 14px 12px;display:flex;flex-direction:column;gap:10px;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.mbody>*{flex:none}.mbody .sect{background:none;padding:0;clip-path:none}.mbody details.sect{background:var(--p2);padding:10px 12px}.mfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 14px 14px;flex:none}
 .modal.paper{background:var(--paper);color:var(--brown);box-shadow:inset 0 0 0 3px #c9ab74}.paper h3,.paper h2{color:#6a2a38}.paper .x{background:#c9ab74;color:var(--brown)}.paper blockquote{margin:0;padding:4px 14px;border-left:3px solid #b8925a;font:17px/1.5 var(--serif)}.paper .lore{color:var(--brown)}.paper .sm{color:#6a5450}.paper .sect{color:var(--brown)}
 .modal.win h2{color:var(--gold);font-size:26px}.modal.lose h2{color:var(--red);font-size:26px}.say{font:italic 17px/1.45 var(--serif);color:#dfd2ea}
@@ -172,7 +181,8 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 .cinetext{font:clamp(19px,4.6vw,27px)/1.5 var(--serif);max-width:26em;min-height:6em;display:grid;place-items:center;text-shadow:0 2px 4px #000}.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(680px,100%)}.stylec{background:#1d1730f0;padding:8px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;overflow:hidden}.stylec>.ic:first-child{max-width:100%}.stylec[aria-pressed=true]{background:#40315f;box-shadow:inset 0 0 0 2px var(--gold)}.namef{width:min(440px,100%);text-align:left}
 .credits .grid2{width:min(420px,100%);text-align:left}
 @media (max-width:480px){.styles{grid-template-columns:1fr}.stylec{display:grid;grid-template-columns:104px 1fr;text-align:left;justify-items:start;gap:2px 10px;padding:6px 10px}.stylec>.ic:first-child{grid-row:1/4;width:104px!important;object-fit:cover;height:108px!important}.stylec .row{justify-content:flex-start}.doll{padding:10px 8px;gap:4px}.eqc{gap:4px;grid-template-columns:repeat(2,48px)}.eqs{width:48px;height:48px}}
-@media (max-width:480px),(max-height:460px){.belt{flex-direction:column;gap:1px;align-items:flex-start;justify-content:center;flex:0 1 auto;margin:0 auto}.bq{font-size:12px;line-height:15px;gap:2px}.bq .ic{width:15px!important;height:15px!important}}
+@media (max-width:480px){.dock{flex-wrap:wrap;gap:5px 8px}.belt{justify-content:flex-end;gap:6px}.ctl{flex:1 0 100%}.ctl .btn{flex:1}}
+@media (max-height:460px){.belt{flex:0 1 auto;margin:0 auto}button.bq{min-height:44px;min-width:46px;font-size:12px}}
 @media (max-width:374px){.dock .slot,.dock .btn.sq{width:44px;min-width:44px;height:44px;min-height:44px}.slots,.ctl{gap:4px}.eqc{grid-template-columns:repeat(2,44px)}.eqs{width:44px;height:44px}.navb{font-size:11px}}
 
 #root:has(.modal)>.toasts{top:calc(8px + var(--st));bottom:auto}
@@ -193,6 +203,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 .dock,.app .dock{padding:4px 6px calc(4px + var(--sb));flex-wrap:wrap;justify-content:center;gap:4px 6px}.dock .slot,.dock .btn.sq{width:44px;min-width:44px;height:44px;min-height:44px}.slots,.ctl{gap:4px}.belt{gap:4px;margin:0}
 .toasts{left:calc(100% - clamp(272px,45vw,560px)/2);top:auto;bottom:calc(8px + var(--sb));width:calc(clamp(272px,45vw,560px) - 20px)}.btn.huge{min-height:46px}.ftc{gap:8px;padding-top:calc(10px + var(--st));padding-bottom:calc(10px + var(--sb))}
 .back{padding:calc(4px + var(--st)) calc(8px + var(--sr)) calc(4px + var(--sb)) calc(8px + var(--sl))}.modal{width:min(680px,100%)}.nav .badge{left:auto;right:1px;top:2px;min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 3px}.eqc{gap:4px;grid-template-columns:repeat(2,44px)}.eqs{width:44px;height:44px}.doll{padding:8px;gap:4px}
+.npcp{width:72px;height:66px}.npcp .ic{width:72px!important;height:66px!important}.npc .mhead{padding:4px 8px 2px 14px}
 .title .ftc::before,.title .ftc::after{display:none}.title .ftc{flex-direction:row;align-items:flex-start;justify-content:center;gap:20px;padding-left:calc(14px + var(--sl));padding-right:calc(14px + var(--sr))}.title .tl{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:7px;flex:1 1 0;min-width:0;max-width:440px}.title .tl .ic{max-width:100%;height:auto!important;max-height:34vh;object-fit:contain}.title h1{font-size:clamp(22px,4.6vw,38px)}.title .btn{padding-left:10px;padding-right:10px}.mhead{padding:6px 12px 4px}.mfoot{padding:6px 12px 8px}.cinetext{min-height:3em}
 }
 @media (min-width:480px) and (max-width:739px) and (max-height:460px) and (min-aspect-ratio:1/1){.app{grid-template-columns:50px minmax(0,1fr) clamp(278px,47vw,400px)}.toasts{left:calc(100% - clamp(278px,47vw,400px)/2);top:auto;bottom:calc(8px + var(--sb));width:calc(clamp(278px,47vw,400px) - 20px)}.pt{width:76px;height:80px}.pt .hero-pt{width:86px!important;height:auto!important}.idcard{gap:8px}.idt h3,.idt h2{overflow-wrap:anywhere}.chap .two{grid-template-columns:1fr}.pagec{min-height:60px}.row:has(.seal){flex-wrap:wrap}.subb{min-width:46px}.pbody{padding-left:8px;padding-right:8px}}
@@ -448,7 +459,7 @@ const REGIONS = [
   { id: 'r8', n: 8, lv: [63, 75], mat: 'mat_archive_ink' },
 ];
 const SPAWN = { a: [[1, 70], [2, 30]], b: [[1, 40], [3, 40], [4, 20]], c: [[2, 40], [3, 35], [5, 25]], d: [[3, 30], [4, 40], [5, 30]] };
-const NEED = { a: 8, b: 12, c: 12, d: 16, e: 1, f: 1 };
+const NEED = { a: 20, b: 30, c: 30, d: 45, e: 1, f: 1 };
 const PRE = { a: [], b: ['a'], c: ['a'], d: ['b', 'c'], e: ['d'], f: ['e'] };
 const LVOFF = { a: 0, b: 0.2, c: 0.35, d: 0.6, e: 0.85, f: 1 };
 const NODES = [];
@@ -456,7 +467,7 @@ const NODE = {};
 for (const R of REGIONS) for (const s of 'abcdef') {
   const p = 'r0' + R.n + '_';
   const pre = s === 'a' ? (R.n === 1 ? [] : ['r0' + (R.n - 1) + '_f']) : PRE[s].map(k => p + k);
-  const n = { id: p + s, r: R.n, s, kind: s === 'e' ? 'mini' : s === 'f' ? 'main' : 'normal', pre, need: NEED[s],
+  const n = { id: p + s, r: R.n, s, kind: s === 'e' ? 'mini' : s === 'f' ? 'main' : 'normal', pre, need: SPAWN[s] ? Math.round(NEED[s] * (1 + 0.14 * (R.n - 1)) / 5) * 5 : 1,
     spawn: SPAWN[s] || null, lv: Math.round(R.lv[0] + (R.lv[1] - R.lv[0]) * LVOFF[s]) };
   NODES.push(n); NODE[n.id] = n;
 }
@@ -543,12 +554,12 @@ const IMPRINTS = [
 const IMPRINT = {}; for (const i of IMPRINTS) IMPRINT[i.id] = i;
 
 const CONSUMABLES = [
-  { id: 'potion_hp_s', kind: 'potion', hp: 18, price: 15, r: 1 },
-  { id: 'potion_hp_m', kind: 'potion', hp: 30, price: 55, r: 2 },
-  { id: 'potion_hp_g', kind: 'potion', hp: 45, price: 140, r: 5 },
-  { id: 'potion_mp_s', kind: 'potion', mp: 20, price: 12, r: 1 },
-  { id: 'potion_mp_m', kind: 'potion', mp: 35, price: 48, r: 2 },
-  { id: 'potion_mp_g', kind: 'potion', mp: 50, price: 125, r: 5 },
+  { id: 'potion_hp_s', kind: 'potion', hp: 25, price: 12, r: 1 },
+  { id: 'potion_hp_m', kind: 'potion', hp: 38, price: 42, r: 2 },
+  { id: 'potion_hp_g', kind: 'potion', hp: 55, price: 110, r: 5 },
+  { id: 'potion_mp_s', kind: 'potion', mp: 30, price: 10, r: 1 },
+  { id: 'potion_mp_m', kind: 'potion', mp: 45, price: 36, r: 2 },
+  { id: 'potion_mp_g', kind: 'potion', mp: 60, price: 95, r: 5 },
   { id: 'potion_antidote', kind: 'potion', cure: 'poison', price: 40, r: 3 },
   { id: 'potion_ward', kind: 'potion', ward: 20, price: 90, r: 4 },
   { id: 'arrow_steel', kind: 'arrow', pack: 20, price: 12, r: 1 },
@@ -610,12 +621,12 @@ im('resolve', 'Kararlı', 'Resolve', 'RES +%6.', 'RES +6%.');
 im('ledger', 'Uğurlu Defter', 'Lucky Ledger', 'Kazanılan altın +%8.', 'Gold gained +8%.');
 im('forbidden', 'Yasak', 'Forbidden', 'Elit düşmanlara hasar +%10. Yalnız Baskı III ve sonrasında elitlerden düşer.', 'Damage to elites +10%. Drops only from elites in Edition III and later.');
 const it = (id, tr, en, dtr, den) => { o['item.' + id] = [tr, en]; o['item.' + id + '.d'] = [dtr, den]; };
-it('potion_hp_s', 'Küçük HP İksiri', 'Small HP Potion', 'Azami HP’nin %18’ini geri verir.', 'Restores 18% of max HP.');
-it('potion_hp_m', 'Orta HP İksiri', 'Medium HP Potion', 'Azami HP’nin %30’unu geri verir.', 'Restores 30% of max HP.');
-it('potion_hp_g', 'Büyük HP İksiri', 'Greater HP Potion', 'Azami HP’nin %45’ini geri verir.', 'Restores 45% of max HP.');
-it('potion_mp_s', 'Küçük MP İksiri', 'Small MP Potion', 'Azami MP’nin %20’sini geri verir.', 'Restores 20% of max MP.');
-it('potion_mp_m', 'Orta MP İksiri', 'Medium MP Potion', 'Azami MP’nin %35’ini geri verir.', 'Restores 35% of max MP.');
-it('potion_mp_g', 'Büyük MP İksiri', 'Greater MP Potion', 'Azami MP’nin %50’sini geri verir.', 'Restores 50% of max MP.');
+it('potion_hp_s', 'Küçük HP İksiri', 'Small HP Potion', 'Azami HP’nin %25’ini geri verir.', 'Restores 25% of max HP.');
+it('potion_hp_m', 'Orta HP İksiri', 'Medium HP Potion', 'Azami HP’nin %38’ini geri verir.', 'Restores 38% of max HP.');
+it('potion_hp_g', 'Büyük HP İksiri', 'Greater HP Potion', 'Azami HP’nin %55’ini geri verir.', 'Restores 55% of max HP.');
+it('potion_mp_s', 'Küçük MP İksiri', 'Small MP Potion', 'Azami MP’nin %30’unu geri verir.', 'Restores 30% of max MP.');
+it('potion_mp_m', 'Orta MP İksiri', 'Medium MP Potion', 'Azami MP’nin %45’ini geri verir.', 'Restores 45% of max MP.');
+it('potion_mp_g', 'Büyük MP İksiri', 'Greater MP Potion', 'Azami MP’nin %60’ını geri verir.', 'Restores 60% of max MP.');
 it('potion_antidote', 'Panzehir', 'Antidote', 'Üzerindeki zehri siler. 2 yük zehirde kendiliğinden içilir.', 'Removes poison. Drunk automatically at 2 poison stacks.');
 it('potion_ward', 'Koruma Toniği', 'Ward Tonic', 'Azami HP’nin %20’si kadar koruma kalkanı. Bosslarda kendiliğinden içilir.', 'A ward worth 20% of max HP. Drunk automatically against bosses.');
 it('arrow_steel', 'Çelik Ok', 'Steel Arrow', 'Yay saldırılarının cephanesi. Biterse zayıf kısa oklar atılır.', 'Ammunition for bow attacks. Without it you shoot weak short arrows.');
@@ -657,15 +668,15 @@ s('A08', 'Ayna Mührü', 'Mirror Seal', 'Vurur ve azami HP’nin %15’i kadar k
 const B = { BOD: ['Beden', 'Body'], BLD: ['Kılıç', 'Blade'], MRK: ['Nişancılık', 'Marksmanship'], ARC: ['Gizem', 'Arcane'], RST: ['Onarım', 'Restoration'], ELM: ['Elementler', 'Elemental'], OCC: ['Okült', 'Occult'], MOB: ['Hareket', 'Mobility'], FBD: ['Yasak', 'Forbidden'] };
 for (const k in B) o['branch.' + k] = B[k];
 const T = {
-  BOD: ['Dayanıklılık|Toughness|Azami HP +%8.|Max HP +8%.', 'Taş Deri|Stone Skin|DEF +%10.|DEF +10%.', 'İrade|Will|RES +%10.|RES +10%.', 'İkinci Nefes|Second Breath|Savaşta saniyede azami HP’nin %0,3’ü yenilenir.|Regenerate 0.3% of max HP per second in combat.', 'Sağlam Eller|Steady Hands|İksir eşiğini 10 puan yükseltme seçeneği açılır (Sefer ayarları).|Unlocks the option to raise the potion threshold by 10 points (Study settings).', 'Demir Yürek|Iron Heart|Azami HP +%10.|Max HP +10%.', 'Dayan|Brace|Blok +8 puan.|Block +8 points.', 'Son Direniş|Last Stand|HP %25’in altındayken DEF +%20.|DEF +20% below 25% HP.', 'Toparlanma|Recovery|Yenilgi sonrası toparlanma 15 yerine 8 sn.|Recover in 8s instead of 15s after a defeat.', 'Yıkılmaz|Unbroken|Öldürücü darbeden 1 HP ile kurtulursun (dövüş başına bir kez).|Survive a lethal blow with 1 HP, once per fight.'],
-  BLD: ['Kılıç İlmi|Sword Lore|POW +%8.|POW +8%.', 'Sıkı Kavrayış|Firm Grip|Azami dayanıklılık +%10.|Max stamina +10%.', 'Bileme|Sharpen|Kritik şansı +3 puan.|Critical chance +3 points.', 'Doğru Duruş|Proper Form|Kılıç hazırlığı %5 kısalır.|Blade charge is 5% shorter.', 'Büyülü Kılıç|Spellblade|Yakın vuruşlara ARC’nin %20’si eklenir.|Melee hits add 20% of your ARC.', 'Yaran Ağız|Cleaving Edge|Her üçüncü yakın vuruş +%20 hasar.|Every third melee hit deals +20%.', 'Siperli Adım|Guarded Step|Blok +10 puan.|Block +10 points.', 'Kanama|Hemorrhage|Yakın vuruşlar %20 olasılıkla kanatır.|Melee hits have a 20% chance to bleed.', 'Karşı Büyü Kılıcı|Counterspell Blade|Koruma kalkanlarına kılıç hasarı +%30.|Blade damage to wards +30%.', 'Yemin Çeliği|Oathsteel|HP %75’in üstündeyken yakın vuruş +%15.|Melee +15% above 75% HP.'],
-  MRK: ['Kartal Göz|Eagle Eye|AIM +%8.|AIM +8%.', 'Ok Ustalığı|Fletching|Ok tüketimi %15 azalır.|Use 15% fewer arrows.', 'Menzil|Range|Yay menzili +0,5.|Bow range +0.5.', 'Tam İsabet|Pinpoint|Kritik şansı +6 puan.|Critical chance +6 points.', 'Gizem Sadağı|Arcane Quiver|Ok bitince ok başına 2 MP ile tayf oku atarsın.|Without arrows, shoot spectral ones for 2 MP each.', 'Mıhlayan Atış|Pinning Shot|Oklar %20 olasılıkla yavaşlatır.|Arrows have a 20% chance to slow.', 'Delici|Piercing|Oklar düşman DEF’inin %15’ini yok sayar.|Arrows ignore 15% of enemy DEF.', 'Çift Çekiş|Twin Draw|Her dördüncü atış +%30 hasar.|Every fourth shot deals +30%.', 'Cadı Avcısı|Witchhunter|Kritik ok düşman büyüsünü 0,5 sn geciktirir.|Critical arrows delay an enemy cast by 0.5s.', 'Kusursuz Atış|Perfect Shot|Kritik hasarı +0,35.|Critical damage +0.35.'],
-  ARC: ['Kıvılcım|Spark|ARC +%8.|ARC +8%.', 'Hazne|Reservoir|Azami MP +%15.|Max MP +15%.', 'Odaklanma|Focus|MP yenilenmesi +0,5/sn.|MP regeneration +0.5/s.', 'Berrak Büyü|Clear Casting|MP maliyeti −%10.|MP costs −10%.', 'Büyü Zanaatı|Spellcraft|Büyü hasarı +%10.|Spell damage +10%.', 'Gizem Yankısı|Arcane Echo|Büyüler %12 olasılıkla bir kez ücretsiz tekrarlanır.|Spells have a 12% chance to repeat once for free.', 'Mana Siperi|Mana Ward|Gelen hasarın %15’i MP’den karşılanır (1 MP = 2 HP).|15% of incoming damage is paid with MP (1 MP = 2 HP).', 'Rezonans|Resonance|Şoklu hedeflere büyü hasarı +%15.|Spell damage to shocked targets +15%.', 'Ayna Büyüsü|Mirror Cast|Her beşinci büyü bedava.|Every fifth spell is free.', 'Bilginin Eli|Scholar’s Hand|Birinci yuvadaki becerinin bekleme süresi −%20.|The first skill slot cools down 20% faster.'],
-  RST: ['Şifa|Mend|İyileştirme +%10.|Healing +10%.', 'Yenilenme|Renewal|Savaşta saniyede azami HP’nin %0,2’si yenilenir.|Regenerate 0.2% of max HP per second in combat.', 'Ot Bilgisi|Herb Lore|İksirler %10 daha etkili.|Potions are 10% stronger.', 'Şifa Nabzı|Healing Pulse|İyileştirme becerisi bekleme süresi −%10.|Healing skill cooldown −10%.', 'Arı Kan|Pure Blood|Üzerindeki zehir %25 daha kısa sürer.|Poison on you lasts 25% less.', 'Siper Zanaatı|Wardcraft|Koruma kalkanların +%20.|Your wards are 20% stronger.', 'Ruh Bağı|Soul Thread|Her galibiyette azami HP’nin %3’ü iyileşir.|Each kill heals 3% of max HP.', 'Arındırma|Cleanse|Her dövüşte ilk lanet silinir.|The first curse in each fight is removed.', 'İnayet|Grace|HP %30’un altındayken aldığın iyileştirme +%25.|Healing received below 30% HP is 25% stronger.', 'Sönmez Işık|Everlight|HP %60’ın altındayken 30 sn’de bir %12 HP iyileşir.|Below 60% HP, heal 12% of max HP every 30s.'],
-  ELM: ['Kor|Ember|Yanma hasarı +%10.|Burn damage +10%.', 'Alev Damgası|Flame Brand|Vuruşlar %15 olasılıkla yakar.|Hits have a 15% chance to burn.', 'Ateşe Dayanıklı|Fireproof|Aldığın yanma hasarı −%20.|Burn damage taken −20%.', 'Kül Odağı|Ash Focus|Yanan hedeflere hasar +%10.|Damage to burning targets +10%.', 'Ayaz Isırığı|Frostbite|Yavaşlamış hedefe kritik şansı +8 puan.|Critical chance against slowed targets +8 points.', 'Buz Kabuğu|Ice Shell|Yavaşlattığında azami HP’nin %8’i kadar koruma kalkanı (8 sn bekleme).|Slowing an enemy grants a ward worth 8% of max HP (8s cooldown).', 'Derin Ayaz|Deep Freeze|Yavaşlatmaların 2 sn uzun sürer.|Your slows last 2s longer.', 'Fırtına Kanalı|Storm Channel|Şoklu hedeflere hasar +%10.|Damage to shocked targets +10%.', 'Yıldırım Bağı|Lightning Link|Vuruşlar %20 olasılıkla şok bırakır.|Hits have a 20% chance to shock.', 'Element Ustası|Elemental Master|Hedefte iki farklı element etkisi varsa hasar +%15.|Damage +15% if the target has two different elemental effects.'],
-  OCC: ['Acı Kök|Bitter Root|Zehir hasarı +%10.|Poison damage +10%.', 'Zehir Zanaatı|Venom Craft|Vuruşlar %15 olasılıkla zehirler.|Hits have a 15% chance to poison.', 'Lanet Direnci|Curse Resistance|Üzerindeki lanet %25 daha kısa sürer.|Curses on you last 25% less.', 'Emme|Siphon|Verdiğin hasarın %3’ü kadar iyileşirsin.|Heal for 3% of the damage you deal.', 'Uğursuz Çelik|Hexed Steel|Lanetli hedefe yakın vuruş +%10.|Melee damage to cursed targets +10%.', 'Kan Bedeli|Blood Price|MP yetmezse 2 katı HP ödersin (HP %20’nin altına inmez).|Pay double in HP when MP runs out (never below 20% HP).', 'Yoldaş Nişanı|Familiar’s Mark|Yoldaş hasarı +%20.|Familiar damage +20%.', 'Karanlık Pazarlık|Dark Bargain|Hasar +%15, RES −%10.|Damage +15%, RES −10%.', 'Çürük Bağı|Rotbind|Zehir bir yük fazla birikir.|Poison can stack once more.', 'Derin Anlaşma|Deep Pact|Lanetli düşman ölünce %5 HP ve MP kazanırsın.|Gain 5% HP and MP when a cursed enemy dies.'],
-  MOB: ['Ayak Oyunu|Footwork|Yaklaşma hızı +%10.|Approach speed +10%.', 'Çabuk Adım|Quickstep|Saldırı hazırlığı %4 kısalır.|Attack charge is 4% shorter.', 'Hafif Donanım|Light Gear|Sıyrılma +3 puan.|Evade +3 points.', 'Kaçamak|Evasive Retreat|Geri çekilme %10 daha sık.|Retreat cools down 10% faster.', 'Hız Eğitimi|Haste Training|Hız +%10.|Haste +10%.', 'Gölge Adım|Shadow Step|Sıyrılma +6 puan.|Evade +6 points.', 'Çevik Dönüş|Swift Recovery|Vuruş sonrası toparlanma −%20.|Recovery after a hit −20%.', 'Akış|Flow State|Üst üste 10 isabet: 6 sn hız +%8.|10 hits in a row: haste +8% for 6s.', 'İvme|Momentum|Galibiyetten sonraki dövüşün ilk 5 saniyesinde hız +%10.|Haste +10% for the first 5s of the fight after a kill.', 'Dokunulmaz|Untouchable|Dövüşteki ilk sıyrılmadan sonra 3 sn sıyrılma +8 puan.|After your first dodge in a fight, evade +8 points for 3s.'],
-  FBD: ['Yasak Mürekkep|Forbidden Ink|Tüm ustalık XP’si +%5.|All mastery XP +5%.', 'Hafıza İplikleri|Memory Threads|Araştırma kazancı +%15.|Research gains +15%.', 'Parçalar|Fragments|Tekrarlanan mini bosslardan XP +%10.|XP from repeated mini bosses +10%.', 'Edrin’in Yankısı|Echo of Edrin|Bosslara hasar +%6.|Damage to bosses +6%.', 'Cep Arşivi|Pocket Archive|Çanta +12 yer.|Bag +12 slots.', 'Arşiv Anlaşması|Archive Pact|Elitlerden altın ve malzeme +%10, ekipman şansı +1,2 puan.|Gold and materials from elites +10%, gear chance +1.2 points.', 'Mühür Bilgisi|Study of Seals|Sen yokken içilen iksirler %10 daha etkili.|Potions drunk while you are away are 10% stronger.', 'Revision Sezgisi|Revision Insight|Revision’da kazanılan Arşiv Tozu +%10.|Archive Dust gained on Revision +10%.', 'Yazılmamış Yollar|Unwritten Paths|Tekrarlanan bosslardan altın +%15.|Gold from repeated bosses +15%.', 'Son Mühür|Final Seal|Bağsız Archivist’e hasar +%10.|Damage to the Unbound Archivist +10%.'],
+  BOD: ['Dayanıklılık|Toughness|Azami HP +%{v}.|Max HP +{v}%.', 'Taş Deri|Stone Skin|DEF +%{v}.|DEF +{v}%.', 'İrade|Will|RES +%{v}.|RES +{v}%.', 'İkinci Nefes|Second Breath|Savaşta saniyede azami HP’nin %{v} kadarı yenilenir.|Regenerate {v}% of max HP per second in combat.', 'Sağlam Eller|Steady Hands|İksir eşiğini 10 puan yükseltme seçeneği açılır (Sefer ayarları).|Unlocks the option to raise the potion threshold by 10 points (Study settings).', 'Demir Yürek|Iron Heart|Azami HP +%{v}.|Max HP +{v}%.', 'Dayan|Brace|Blok +{v} puan.|Block +{v} points.', 'Son Direniş|Last Stand|HP %25’in altındayken DEF +%{v}.|DEF +{v}% below 25% HP.', 'Toparlanma|Recovery|Yenilgi sonrası toparlanma 15 yerine 8 sn.|Recover in 8s instead of 15s after a defeat.', 'Yıkılmaz|Unbroken|Öldürücü darbeden 1 HP ile kurtulursun (dövüş başına bir kez).|Survive a lethal blow with 1 HP, once per fight.'],
+  BLD: ['Kılıç İlmi|Sword Lore|POW +%{v}.|POW +{v}%.', 'Sıkı Kavrayış|Firm Grip|Azami dayanıklılık +%{v}.|Max stamina +{v}%.', 'Bileme|Sharpen|Kritik şansı +{v} puan.|Critical chance +{v} points.', 'Doğru Duruş|Proper Form|Kılıç hazırlığı %{v} kısalır.|Blade charge is {v}% shorter.', 'Büyülü Kılıç|Spellblade|Yakın vuruşlara ARC’nin %{v} kadarı eklenir.|Melee hits add {v}% of your ARC.', 'Yaran Ağız|Cleaving Edge|Her üçüncü yakın vuruş +%{v} hasar.|Every third melee hit deals +{v}%.', 'Siperli Adım|Guarded Step|Blok +{v} puan.|Block +{v} points.', 'Kanama|Hemorrhage|Yakın vuruşlar %{v} olasılıkla kanatır.|Melee hits have a {v}% chance to bleed.', 'Karşı Büyü Kılıcı|Counterspell Blade|Koruma kalkanlarına kılıç hasarı +%{v}.|Blade damage to wards +{v}%.', 'Yemin Çeliği|Oathsteel|HP %75’in üstündeyken yakın vuruş +%{v}.|Melee +{v}% above 75% HP.'],
+  MRK: ['Kartal Göz|Eagle Eye|AIM +%{v}.|AIM +{v}%.', 'Ok Ustalığı|Fletching|Ok tüketimi %{v} azalır.|Use {v}% fewer arrows.', 'Menzil|Range|Yay menzili +{v}.|Bow range +{v}.', 'Tam İsabet|Pinpoint|Kritik şansı +{v} puan.|Critical chance +{v} points.', 'Gizem Sadağı|Arcane Quiver|Ok bitince ok başına 2 MP ile tayf oku atarsın.|Without arrows, shoot spectral ones for 2 MP each.', 'Mıhlayan Atış|Pinning Shot|Oklar %{v} olasılıkla yavaşlatır.|Arrows have a {v}% chance to slow.', 'Delici|Piercing|Oklar düşman DEF’inin %{v} kadarını yok sayar.|Arrows ignore {v}% of enemy DEF.', 'Çift Çekiş|Twin Draw|Her dördüncü atış +%{v} hasar.|Every fourth shot deals +{v}%.', 'Cadı Avcısı|Witchhunter|Kritik ok düşman büyüsünü 0,5 sn geciktirir.|Critical arrows delay an enemy cast by 0.5s.', 'Kusursuz Atış|Perfect Shot|Kritik hasarı +{v}.|Critical damage +{v}.'],
+  ARC: ['Kıvılcım|Spark|ARC +%{v}.|ARC +{v}%.', 'Hazne|Reservoir|Azami MP +%{v}.|Max MP +{v}%.', 'Odaklanma|Focus|MP yenilenmesi +{v}/sn.|MP regeneration +{v}/s.', 'Berrak Büyü|Clear Casting|MP maliyeti −%{v}.|MP costs −{v}%.', 'Büyü Zanaatı|Spellcraft|Büyü hasarı +%{v}.|Spell damage +{v}%.', 'Gizem Yankısı|Arcane Echo|Büyüler %{v} olasılıkla bir kez ücretsiz tekrarlanır.|Spells have a {v}% chance to repeat once for free.', 'Mana Siperi|Mana Ward|Gelen hasarın %{v} kadarı MP’den karşılanır (1 MP = 2 HP).|{v}% of incoming damage is paid with MP (1 MP = 2 HP).', 'Rezonans|Resonance|Şoklu hedeflere büyü hasarı +%{v}.|Spell damage to shocked targets +{v}%.', 'Ayna Büyüsü|Mirror Cast|Her beşinci büyü bedava.|Every fifth spell is free.', 'Bilginin Eli|Scholar’s Hand|Birinci yuvadaki becerinin bekleme süresi −%{v}.|The first skill slot cools down {v}% faster.'],
+  RST: ['Şifa|Mend|İyileştirme +%{v}.|Healing +{v}%.', 'Yenilenme|Renewal|Savaşta saniyede azami HP’nin %{v} kadarı yenilenir. Kampta %{w} daha hızlı toparlanırsın.|Regenerate {v}% of max HP per second in combat. Recover {w}% faster at camp.', 'Ot Bilgisi|Herb Lore|İksirler %{v} daha etkili.|Potions are {v}% stronger.', 'Şifa Nabzı|Healing Pulse|İyileştirme becerisi bekleme süresi −%{v}.|Healing skill cooldown −{v}%.', 'Arı Kan|Pure Blood|Üzerindeki zehir %{v} daha kısa sürer.|Poison on you lasts {v}% less.', 'Siper Zanaatı|Wardcraft|Koruma kalkanların +%{v}.|Your wards are {v}% stronger.', 'Ruh Bağı|Soul Thread|Her galibiyette azami HP’nin %{v} kadarı iyileşir.|Each kill heals {v}% of max HP.', 'Arındırma|Cleanse|Her dövüşte ilk lanet silinir.|The first curse in each fight is removed.', 'İnayet|Grace|HP %30’un altındayken aldığın iyileştirme +%{v}.|Healing received below 30% HP is {v}% stronger.', 'Sönmez Işık|Everlight|HP %60’ın altındayken 30 sn’de bir %{v} HP iyileşir.|Below 60% HP, heal {v}% of max HP every 30s.'],
+  ELM: ['Kor|Ember|Yanma hasarı +%{v}.|Burn damage +{v}%.', 'Alev Damgası|Flame Brand|Vuruşlar %{v} olasılıkla yakar.|Hits have a {v}% chance to burn.', 'Ateşe Dayanıklı|Fireproof|Aldığın yanma hasarı −%{v}.|Burn damage taken −{v}%.', 'Kül Odağı|Ash Focus|Yanan hedeflere hasar +%{v}.|Damage to burning targets +{v}%.', 'Ayaz Isırığı|Frostbite|Yavaşlamış hedefe kritik şansı +{v} puan.|Critical chance against slowed targets +{v} points.', 'Buz Kabuğu|Ice Shell|Yavaşlattığında azami HP’nin %{v} kadarı koruma kalkanı (8 sn bekleme).|Slowing an enemy grants a ward worth {v}% of max HP (8s cooldown).', 'Derin Ayaz|Deep Freeze|Yavaşlatmaların {v} sn uzun sürer.|Your slows last {v}s longer.', 'Fırtına Kanalı|Storm Channel|Şoklu hedeflere hasar +%{v}.|Damage to shocked targets +{v}%.', 'Yıldırım Bağı|Lightning Link|Vuruşlar %{v} olasılıkla şok bırakır.|Hits have a {v}% chance to shock.', 'Element Ustası|Elemental Master|Hedefte iki farklı element etkisi varsa hasar +%{v}.|Damage +{v}% if the target has two different elemental effects.'],
+  OCC: ['Acı Kök|Bitter Root|Zehir hasarı +%{v}.|Poison damage +{v}%.', 'Zehir Zanaatı|Venom Craft|Vuruşlar %{v} olasılıkla zehirler.|Hits have a {v}% chance to poison.', 'Lanet Direnci|Curse Resistance|Üzerindeki lanet %{v} daha kısa sürer.|Curses on you last {v}% less.', 'Emme|Siphon|Verdiğin hasarın %{v} kadarı iyileşirsin.|Heal for {v}% of the damage you deal.', 'Uğursuz Çelik|Hexed Steel|Lanetli hedefe yakın vuruş +%{v}.|Melee damage to cursed targets +{v}%.', 'Kan Bedeli|Blood Price|MP yetmezse 2 katı HP ödersin (HP %20’nin altına inmez).|Pay double in HP when MP runs out (never below 20% HP).', 'Yoldaş Nişanı|Familiar’s Mark|Yoldaş hasarı +%{v}.|Familiar damage +{v}%.', 'Karanlık Pazarlık|Dark Bargain|Hasar +%{v}, RES −%{w}.|Damage +{v}%, RES −{w}%.', 'Çürük Bağı|Rotbind|Zehir {v} yük fazla birikir.|Poison stacks up to {v} more.', 'Derin Anlaşma|Deep Pact|Lanetli düşman ölünce %{v} HP ve MP kazanırsın.|Gain {v}% HP and MP when a cursed enemy dies.'],
+  MOB: ['Ayak Oyunu|Footwork|Yaklaşma hızı +%{v}.|Approach speed +{v}%.', 'Çabuk Adım|Quickstep|Saldırı hazırlığı %{v} kısalır.|Attack charge is {v}% shorter.', 'Hafif Donanım|Light Gear|Sıyrılma +{v} puan.|Evade +{v} points.', 'Kaçamak|Evasive Retreat|Geri çekilme %{v} daha sık.|Retreat cools down {v}% faster.', 'Hız Eğitimi|Haste Training|Hız +%{v}.|Haste +{v}%.', 'Gölge Adım|Shadow Step|Sıyrılma +{v} puan.|Evade +{v} points.', 'Çevik Dönüş|Swift Recovery|Vuruş sonrası toparlanma −%{v}.|Recovery after a hit −{v}%.', 'Akış|Flow State|Üst üste 10 isabet: 6 sn hız +%{v}.|10 hits in a row: haste +{v}% for 6s.', 'İvme|Momentum|Galibiyetten sonraki dövüşün ilk 5 saniyesinde hız +%{v}.|Haste +{v}% for the first 5s of the fight after a kill.', 'Dokunulmaz|Untouchable|Dövüşteki ilk sıyrılmadan sonra 3 sn sıyrılma +{v} puan.|After your first dodge in a fight, evade +{v} points for 3s.'],
+  FBD: ['Yasak Mürekkep|Forbidden Ink|Tüm ustalık XP’si +%{v}.|All mastery XP +{v}%.', 'Hafıza İplikleri|Memory Threads|Araştırma kazancı +%{v}.|Research gains +{v}%.', 'Parçalar|Fragments|Tekrarlanan mini bosslardan XP +%{v}.|XP from repeated mini bosses +{v}%.', 'Edrin’in Yankısı|Echo of Edrin|Bosslara hasar +%{v}.|Damage to bosses +{v}%.', 'Cep Arşivi|Pocket Archive|Çanta +{v} yer.|Bag +{v} slots.', 'Arşiv Anlaşması|Archive Pact|Elitlerden altın ve malzeme +%10, ekipman şansı +1,2 puan.|Gold and materials from elites +10%, gear chance +1.2 points.', 'Mühür Bilgisi|Study of Seals|Sen yokken içilen iksirler %{v} daha etkili.|Potions drunk while you are away are {v}% stronger.', 'Revision Sezgisi|Revision Insight|Revision’da kazanılan Arşiv Tozu +%10.|Archive Dust gained on Revision +10%.', 'Yazılmamış Yollar|Unwritten Paths|Tekrarlanan bosslardan altın +%{v}.|Gold from repeated bosses +{v}%.', 'Son Mühür|Final Seal|Bağsız Archivist’e hasar +%{v}.|Damage to the Unbound Archivist +{v}%.'],
 };
 for (const b in T) T[b].forEach((x, i) => { const [a, c, d, e] = x.split('|'); o['tree.' + b + (i + 1)] = [a, c]; o['tree.' + b + (i + 1) + '.d'] = [d, e]; });
 o['mast.blade'] = ['Silah Ustalığı', 'Weapon Mastery']; o['mast.bow'] = ['Nişancılık', 'Marksmanship']; o['mast.staff'] = ['Gizem Denetimi', 'Arcane Control'];
@@ -775,7 +786,7 @@ u.all|Tümü|All
 u.pause|Duraklat|Pause
 u.resume|Sürdür|Resume
 u.speed|Oyun hızı|Game speed
-u.leave|Çekil, kulübeye dön|Leave and return to the hut
+u.leave|Kasabaya dön|Return to town
 u.zoomIn|Yakınlaştır|Zoom in
 u.zoomOut|Uzaklaştır|Zoom out
 u.emptySlot|Boş yuva|Empty slot
@@ -788,14 +799,13 @@ a.battle|Savaş|Battle
 a.dock|Beceriler ve savaş denetimi|Skills and battle controls
 a.log|Savaş kaydı|Battle log
 a.nav|Ana menü|Main menu
-nav.hub|Kulübe|Hut
+nav.hub|Kasaba|Town
 nav.map|Harita|Map
 nav.gear|Ekipman|Gear
 nav.grim|Grimoire|Grimoire
 nav.jour|Günlük|Journal
 sub.items|Çanta|Bag
 sub.supply|Sarf|Supplies
-sub.shop|Tüccar|Merchant
 sub.inbox|Gelen|Inbox
 sub.pages|Sayfalar|Pages
 sub.tree|Bilgi Ağacı|Knowledge Tree
@@ -869,7 +879,7 @@ w.stagger|SERSEM|STAGGER
 w.unbroken|YIKILMAZ|UNBROKEN
 w.level|SEVİYE!|LEVEL UP
 w.mastery|USTALIK|MASTERY
-dg.0|Rahat|Easy
+dg.0|Kolay|Easy
 dg.1|Dengeli|Fair
 dg.2|Zorlu|Hard
 dg.3|Tehlikeli|Deadly
@@ -921,7 +931,7 @@ sort.rarity|Nadirlik|Rarity
 sort.tier|Kademe|Tier
 ban.paused|Duraklatıldı|Paused
 ban.dead|Toparlanıyorsun|Recovering
-ban.rest|Dinleniyorsun|Resting
+ban.rest|Kamp|Camp
 ban.losses|Üst üste 3 yenilgi. Çırak durdu.|Three defeats in a row. The apprentice stopped.
 ban.bag|Çanta ve gelen kutusu dolu. Çırak durdu.|Bag and inbox are full. The apprentice stopped.
 ban.again|Yeniden dene|Try again
@@ -937,7 +947,6 @@ hub.story|Hikâye|Story
 hub.fin|Archivist yenildi. İstediğinde kitabı yeniden yazabilir ya da bu baskıda kalabilirsin.|The Archivist is defeated. You may rewrite the book whenever you like, or stay in this edition.
 hub.fin4|Kitap kapandı. Sınavlar açık, yollar hâlâ senin.|The book is closed. The trials are open and the roads are still yours.
 hub.b.study|Çalışma Seferi|Study Expedition
-hub.b.shop|Tüccar|Merchant
 hub.b.letter|Edrin’in Notları|Edrin’s Notes
 hub.b.chal|Sınavlar|Trials
 hub.b.help|Yardım|Help
@@ -946,7 +955,7 @@ tut.head|İlk adımlar|First steps
 tut.go|Göster|Show me
 tut.all|İlk adımlar|First steps
 tut.replay|İlk adımları yeniden göster|Show the first steps again
-tut.replayed|İlk adımlar kulübede yeniden göründü.|The first steps are back in the hut.
+tut.replayed|İlk adımlar kasabada yeniden göründü.|The first steps are back in town.
 tut.map|Haritaya bak|Open the map
 tut.map.d|Kırık Kapı’ya giden yol Eski Yol’dan başlıyor. Haritayı aç.|The way to the Broken Gate starts on the Old Road. Open the map.
 tut.fight|İlk dövüş|First fight
@@ -954,11 +963,11 @@ tut.fight.d|Bir durak seçip savaşı başlat. Çırak kendi başına dövüşü
 tut.equip|Donan|Gear up
 tut.equip.d|Çantadan bir parça seçip kuşan. Yeşil ok, daha güçlü olduğunu gösterir.|Pick something from your bag and equip it. A green arrow means it is stronger.
 tut.skill|Bilgi edin|Learn something
-tut.skill.d|Seviye atladıkça SP kazanırsın. Bilgi Ağacı’ndan ilk düğümünü aç.|Levels give you SP. Open your first node in the Knowledge Tree.
+tut.skill.d|Seviye atladıkça SP kazanırsın. Bilgi Ağacı’ndan ilk düğümünü aç; çoğu düğüm birkaç kademe yükselir.|Levels give you SP. Open your first node in the Knowledge Tree; most nodes can be raised several ranks.
 tut.page|İlk sayfa|The first page
 tut.page.d|Eski Yol’daki ara bossu yen, sonra bulduğun sayfayı Grimoire’da oku.|Defeat the mini boss on the Old Road, then read the page you found in the Grimoire.
 tut.study|Sefere çık|Go on an expedition
-tut.study.d|Çalışma Seferi ile oyun kapalıyken de savaşırsın. Kulübeden başlat.|With a Study Expedition you keep fighting while the game is closed. Start it from the hut.
+tut.study.d|Çalışma Seferi ile oyun kapalıyken de savaşırsın. Kasabadaki öncüyle konuş.|With a Study Expedition you keep fighting while the game is closed. Talk to the scout in town.
 map.start|Savaşı başlat|Start fighting
 map.boss|Bossa meydan oku|Challenge the boss
 map.again|Yeniden dövüş|Fight again
@@ -1032,7 +1041,7 @@ res.map|Haritaya dön|Back to map
 res.farm|Son durağa dön|Back to last stop
 tip.weak|{n} şuna zayıf: {x}.|{n} is weak to: {x}.
 tip.sp|Harcanmamış {n} SP var. Bilgi Ağacı’na uğra.|You have {n} unspent SP. Visit the Knowledge Tree.
-tip.pots|HP iksirin az. Tüccardan stokla.|You are low on HP potions. Stock up at the merchant.
+tip.pots|HP iksirin az. Kasabadaki simyacıdan stokla.|You are low on HP potions. Stock up at the alchemist in town.
 tip.res|Hasarı büyüsel. RES veren ekipman ve Koruma Toniği işe yarar.|Its damage is magical. Gear with RES and Ward Tonics help.
 tip.shield|Hasarı fiziksel. Yan ele kalkan tak, bloklarsın.|Its damage is physical. Equip a shield to block.
 tip.heal|Kendini iyileştiriyor. O sırada güçlü bir beceri büyüsünü kesebilir.|It heals itself. A strong skill during the cast can break it.
@@ -1078,19 +1087,17 @@ pol.cure|Panzehir kullan|Use Antidotes
 pol.ward|Bosslarda Koruma Toniği iç|Drink Ward Tonics at bosses
 pol.big|Önce büyük iksirleri iç|Drink the strongest potions first
 pol.steady|Dengeli eşik: gerekirse biraz daha erken iç|Steady threshold: drink a little earlier when needed
-pol.rest|Dövüş arası dinlenme|Rest between fights until
-pol.norest|Dinlenme|Never rest
+pol.rest|Canı bunun altına inince kamp kur|Make camp when HP falls below
+pol.norest|Kendiliğinden kurma|Never by itself
 pol.sell|Kendiliğinden sat|Sell automatically
 pol.sell0|Hiçbirini|Nothing
 pol.sell1|Yaygın|Common
 pol.sell2|Yaygın ve sıra dışı|Common and uncommon
-pol.auto|Yola çıkarken stoğu tamamla|Restock when setting out
+pol.auto|Yola çıkarken stoğu tamamla (ulak ücreti %25)|Restock when setting out (25% courier fee)
 pol.reserve|Dokunulmayacak altın|Gold to keep
-shop.hi|“Edrin borcunu hep çayla öderdi. Senden altın alırım.”|“Edrin always paid me in tea. From you, I will take gold.”
 shop.have|Sende {n}|You have {n}
 shop.lock|{x} bossunu yenince gelir.|Arrives after the {x} boss falls.
 shop.gear|Ekipman|Gear
-shop.common|Tüccar yalnızca yaygın parça satar.|The merchant only sells common items.
 shop.back|Geri al|Buy back
 grim.count|{n}/16 sayfa geri döndü|{n}/16 pages recovered
 grim.missing|Kayıp sayfa|Missing page
@@ -1098,7 +1105,7 @@ grim.where|Bekçisi: {x}|Guarded by: {x}
 grim.sure|Bekçisini ilk yendiğinde sayfa kesin olarak senindir.|The page is yours for certain the first time you defeat its guardian.
 grim.wasOwned|Önceki bir baskıda okudun. Etkisi için bu baskıda yeniden bul.|You read it in an earlier edition. Find it again in this one for its effect.
 grim.sp|{n} SP hazır (toplam {m})|{n} SP ready ({m} in total)
-grim.cost|Bedel: {n} SP|Cost: {n} SP
+grim.cost|Kademe bedeli: {n} SP|Cost per rank: {n} SP
 grim.learn|Öğren ({n} SP)|Learn ({n} SP)
 grim.unlocks|Açtığı beceriler|Unlocks these skills
 grim.needCh|{x}. bölümün sayfası da gerekir|Also needs the page of chapter {x}
@@ -1106,8 +1113,8 @@ grim.treeHint|Kesikli altın çizgiler başka bir dala köprüdür.|Dashed gold 
 grim.respec|Ağacı sıfırla|Reset tree
 grim.respecD|Bütün SP geri döner. Bedel: {c}.|All SP is returned. Price: {c}.
 grim.free|ücretsiz|free
-ns.own|Öğrenildi|Learned
-ns.open|Açılabilir|Available
+ns.own|Tamamlandı|Complete
+ns.open|Yükseltilebilir|Can be raised
 ns.pre|Önkoşul eksik|Needs a prerequisite
 ns.bridge|Köprü eksik|Needs a bridge
 ns.page|Sayfa eksik|Needs a page
@@ -1241,7 +1248,7 @@ got.clear|{x} temizlendi. Yol açıldı.|{x} is cleared. The way is open.
 got.ach|Başarım: {x}|Achievement: {x}
 why.boss|Boss dövüşü sürerken yapılamaz.|Not possible during a boss fight.
 why.fight|Dövüş sırasında yapılamaz. Önce çekil.|Not possible while fighting. Leave first.
-why.hub|Bunun için kulübede olmalısın. Önce çekil.|You must be at the hut for this. Leave the fight first.
+why.hub|Bunun için kasabada olmalısın. Önce yoldan dön.|You must be in town for this. Return from the road first.
 why.gold|Altın yetersiz.|Not enough gold.
 why.mat|Malzeme yetersiz.|Not enough materials.
 why.bag|Çantada yer yok. Önce yer aç.|Your bag is full. Make room first.
@@ -1332,11 +1339,11 @@ help.weapon.d|Kılıç ST harcar ve kalkan taşıyabilir. Yay uzaktan vurur, ok 
 help.dmg|Hasar ve zayıflıklar|Damage and weaknesses
 help.dmg.d|Kılıç POW, yay AIM, asa ARC ile güçlenir. DEF fiziksel, RES büyüsel hasarı azaltır.~Düşmanın zayıf olduğu tür %25 fazla, dirençli olduğu tür %25 az hasar verir.~Düşman güçlü bir saldırı hazırlarken adının altında bir çubuk dolar. İyi zamanlanan güçlü beceriler onu geciktirir ya da keser.|Blades grow with POW, bows with AIM and staves with ARC. DEF reduces physical damage, RES reduces magical damage.~A type the enemy is weak to deals 25% more, one it resists 25% less.~When an enemy prepares a strong attack, a bar fills under its name. A well-timed strong skill can delay or break it.
 help.res|HP, MP ve ST|HP, MP and ST
-help.res.d|Üçü de zamanla yenilenir. İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden içilir.~Yenilgide bir şey kaybetmezsin: çırak toparlanır ve sürdürür. Üst üste 3 yenilgide durur.|All three recover over time. Potions are drunk automatically at the threshold you set, once every 8 seconds.~You lose nothing in defeat: your apprentice recovers and carries on, and stops after three defeats in a row.
+help.res.d|Dövüşte ve yolda canın kendiliğinden dolmaz. İksir iç, kamp kur ya da kasabaya dön.~Kamp düğmesine istediğin an basabilirsin: karşındaki düşman gider, canın yavaşça dolar. Boss dövüşünde kamp kurulmaz.~İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden ya da simgesine dokununca içilir.~Yenilgide bir şey kaybetmezsin: çırak az canla uyanır ve kampta toparlanır. Üst üste 3 yenilgide durur.|Wounds do not close by themselves in a fight or on the road. Drink a potion, make camp or return to town.~You can press the camp button at any time: the enemy in front of you leaves and your HP slowly fills. There is no camping during a boss fight.~Potions are drunk automatically at the threshold you set, or when you tap them, once every 8 seconds.~You lose nothing in defeat: your apprentice wakes with little HP and recovers at camp, and stops after three defeats in a row.
 help.pages|Sayfalar|Pages
 help.pages.d|16 sayfa, 16 bekçi. Bekçiyi ilk yendiğinde sayfa kesin düşer; şans yoktur.~Bölüm sayfaları yeni becerileri, parçalar yeni düğümleri açar.|16 pages, 16 guardians. The page always drops on the first win; there is no luck involved.~Chapter pages open new skills, fragments open new nodes.
 help.tree|Bilgi Ağacı|Knowledge Tree
-help.tree.d|Her seviye 1 SP, her bölge bossu 1 SP daha verir. Dokuz dal, doksan düğüm vardır.~Ağacı ilk sıfırlama ücretsizdir. Sonrakiler altın ister.|Each level gives 1 SP and each region boss one more. There are nine branches and ninety nodes.~The first reset is free. Later ones cost gold.
+help.tree.d|Her seviye 2 SP, her bölge bossu 2 SP daha verir. Dokuz dal, doksan düğüm vardır; düğümler 5 kademeye kadar yükselir.~Bir düğümün ilk kademesi sonraki düğümü açar. Her şeyi doldurmaya SP yetmez, yolunu seç.~Ağacı ilk sıfırlama ücretsizdir. Sonrakiler altın ister.|Each level gives 2 SP and each region boss 2 more. There are nine branches and ninety nodes, with up to 5 ranks each.~The first rank of a node opens the next one. SP will not fill everything, so choose your path.~The first reset is free. Later ones cost gold.
 help.gear|Ekipman|Gear
 help.gear.d|Her türün bir hedef eşyası vardır. Türü hedef seçersen daha sık düşer, 100. galibiyette kesinleşir.~Parçalar altın ve malzemeyle 5 kademe yükselir. Nadir ve üstü parçalar bir iz taşıyabilir.|Every kind has a target item. Choose that kind as your target to see it more often; it is guaranteed by the 100th win.~Items can be upgraded five ranks with gold and materials. Rare and better items can carry an imprint.
 help.study|Çevrimdışı ilerleme|Offline progress
@@ -1346,7 +1353,7 @@ help.rev.d|Archivist yenilince Revision açılır: baştan başlar, ama araştı
 help.icons|Simgeler|Icons
 help.terms|Terimler|Terms
 help.keys|Klavye|Keyboard
-help.keysD|1–5: bölümler. P: duraklat. Esc: kapat ya da kulübeye dön. Tab ve Enter ile her düğmeye ulaşılır.|1–5: sections. P: pause. Esc: close or return to the hut. Tab and Enter reach every button.
+help.keysD|1–5: bölümler. P: duraklat. C: kamp kur ya da kalk. H ve M: HP ve MP iksiri iç. Esc: kapat ya da kasabaya geç. Tab ve Enter ile her düğmeye ulaşılır.|1–5: sections. P: pause. C: make or break camp. H and M: drink an HP or MP potion. Esc: close or open the town. Tab and Enter reach every button.
 term.pow|POW|POW
 term.pow.d|Güç. Kılıç hasarı.|Power. Blade damage.
 term.aim|AIM|AIM
@@ -1363,6 +1370,123 @@ term.edition|Baskı (Edition)|Edition
 term.edition.d|Oyunun baştan yazılan her turu.|Each rewritten run of the game.
 term.dust|Arşiv Tozu|Archive Dust
 term.dust.d|Hafıza Dizini’nde harcanan kalıcı kaynak.|A permanent resource spent in the Memory Index.
+u.drink|İçmek için dokun|Tap to drink
+hub.b.gear|Çanta|Bag
+camp.make|Kamp kur|Make camp
+camp.up|Yola çık|Break camp
+log.camp|Kamp kuruldu.|You made camp.
+log.campend|Kamp toplandı.|You broke camp.
+grim.rank|Kademe {a}/{b}|Rank {a}/{b}
+grim.now|Şimdi|Now
+grim.nextRank|Sonraki kademe|Next rank
+grim.first|İlk kademe|First rank
+grim.full|Son kademede:|At the last rank:
+grim.up|Yükselt ({n} SP)|Raise ({n} SP)
+ns.max|En üst kademede|At the highest rank
+map.safelv|Rahat sefer: Sv. {n}|Safe expedition: Lv. {n}
+gap.low|Seviyen burası için düşük.|Your level is low for this place.
+gap.even|Bu yer sana denk.|This place is a match for you.
+gap.high|Burada rahatsın. Sefer için uygun.|You are comfortable here. Good for an expedition.
+gap.d|Seviye farkından: verdiğin hasar {o}, aldığın hasar {i}, XP {x}.|From the level gap: damage dealt {o}, damage taken {i}, XP {x}.
+study.safe|Seviyen bu durağın epey üstünde. Çırak burada rahat dayanır.|Your level is well above this stop. Your apprentice will hold out easily here.
+study.unsafe|Rahat bir sefer için Sv. {n} gerekir. Şu an en rahat durağın: {x}.|A safe expedition here needs Lv. {n}. Your safest stop right now: {x}.
+shop.fine|Sıra dışı parçalar için: {x} temizlenmeli.|Uncommon pieces need this cleared first: {x}.
+shop.next|Yeni bölgenin malları {x} yenilince gelir.|Goods of the next region arrive after {x} falls.
+town.new|Yeni|New
+town.people|Kasaba halkı|Townsfolk
+town.upg|Kuşandıkların|What you wear
+town.away|Alışveriş, oda ve öğütler için kasabaya dönmelisin.|Return to town for shopping, a room and advice.
+town.back|Kasabaya dön|Return to town
+town.backT|Kasabaya dönelim mi?|Return to town?
+town.backD|Savaş biter, kazandıkların sende kalır. Kasabada canın hızla dolar.|The fight ends and you keep what you earned. In town your HP fills quickly.
+town.notyet|{x} bossu yenilince gelir.|Arrives after the {x} boss falls.
+ped.t|Gezgin mallar|Travelling goods
+ped.d|Az bulunan parçalar. Bir süre sonra yenileriyle değişir.|Hard to find pieces. They change after a while.
+ped.sold|Satıldı|Sold
+ped.sure|{x} ({q}) {p} altına alınsın mı?|Buy {x} ({q}) for {p} gold?
+ped.buy|Satın al|Buy
+ped.left|Yeni mallara kalan savaş süresi: {x}|New goods after {x} on the road
+inn.d|Kasabada canın kendiliğinden dolar. Oda beklemeden doldurur.|Your HP fills by itself in town. A room fills it at once.
+inn.room|Oda tut|Take a room
+inn.room.d|HP, MP ve ST hemen dolar.|HP, MP and ST are filled at once.
+inn.full|Dinlenmişsin, odaya gerek yok.|You are rested and need no room.
+inn.meal|Sıcak yemek|Hot meal
+inn.meal.d|{m} dakika boyunca azami HP +%{p}.|Max HP +{p}% for {m} minutes.
+inn.letters|Edrin bunları handa bırakmış.|Edrin left these at the inn.
+inn.read|Oku|Read
+sage.tree|Düğümleri kademe kademe yükselt.|Raise nodes rank by rank.
+sage.skills|Dövüşte kullanacağın becerileri seç.|Choose the skills you use in battle.
+sage.mast|Silah ustalığını ve notlarını gör.|See your weapon mastery and its notes.
+sage.respec|Ağacı sıfırlamak istersen bedeli: {c}.|Price of resetting the tree: {c}.
+mayor.none|Teslim edilecek görev yok.|No quests to hand in.
+chal.locked2|Üç eski düşman seni bekliyor.|Three old enemies are waiting.
+scout.d|Seviyen durağın {n} üstündeyse seni rahat bırakırım: dövüş başına çok az can gider.|If you are {n} levels above a stop, I can leave you there in peace: each fight costs very little HP.
+scout.safe|Rahat|Safe
+mig.t|Oyun yenilendi|The game has changed
+mig.d|Kasaba açıldı: tüccarlar, han ve öğütler artık orada.~Yolda can kendiliğinden dolmuyor. Kamp kur, iksir iç ya da kasabaya dön.~Bilgi Ağacı kademeli oldu. Öğrendiklerin duruyor, yeni SP kazandın ve ilk sıfırlama yine ücretsiz.|The town is open: merchants, the inn and advice are there now.~HP no longer fills by itself on the road. Make camp, drink a potion or return to town.~The Knowledge Tree now has ranks. You keep what you learned, you have new SP, and the first reset is free again.
+why.town|Bunun için kasabada olmalısın.|You must be in town for this.
+why.road|Bunu yolda yapabilirsin.|You can do this on the road.
+why.paused|Önce devam et.|Resume first.
+why.nopot|Bu iksirden kalmadı.|You have none of these potions left.
+why.full|Zaten dolu.|Already full.
+why.dead|Önce toparlanman gerekiyor.|You need to recover first.
+why.bossrun|Boss dövüşünde kamp kurulmaz.|You cannot camp during a boss fight.
+npc.sage|Ysolde|Ysolde
+npc.sage.r|Bilge|Sage
+npc.sage.w|Bilgi Ağacı, beceriler|Knowledge Tree, skills
+npc.sage.0|Edrin’in çırağı demek sensin. Bir şeyi yarım bilmek, hiç bilmemekten iyidir. Başlayalım.|So you are Edrin’s apprentice. Knowing half of a thing beats knowing none of it. Let us begin.
+npc.sage.1|İlk sayfalar geri geldi. Kitap seni tanımaya başlıyor.|The first pages are back. The book is starting to know you.
+npc.sage.2|Artık seçmen gerek. Her dalı büyüten hiçbirinden meyve yemez.|Now you must choose. Whoever grows every branch eats from none.
+npc.sage.3|Kitabın son satırını okudum. Edrin olsa çayı taşırırdı.|I read the last line of the book. Edrin would have spilled the tea.
+npc.inn|Bram|Bram
+npc.inn.r|Hancı|Innkeeper
+npc.inn.w|Oda, yemek, mektuplar|Rooms, meals, letters
+npc.inn.0|Yol çamurlu, çorba sıcak. Otur bakalım.|The road is muddy and the soup is hot. Sit down.
+npc.inn.1|Yanık kokuyorsun. Sana pencere kenarını ayırdım.|You smell of smoke. I kept the window seat for you.
+npc.inn.2|Tüccarlar artık senin adını soruyor. Hesabı yine de alırım.|Traders ask for you by name now. I will still take payment.
+npc.inn.3|Duvara Edrin’in bardağını astım. Yanında yer var.|I hung Edrin’s cup on the wall. There is room beside it.
+npc.mayor|Adela|Adela
+npc.mayor.r|Muhtar|Mayor
+npc.mayor.w|Görevler ve ödüller|Quests and rewards
+npc.mayor.0|Kapı kırıldı, yollar sahipsiz. Panoya bak, iş çok.|The gate is broken and no one keeps the roads. Look at the board, there is plenty to do.
+npc.mayor.1|İlk flamayı astık. İnsanlar yeniden pazara çıkıyor.|We hung the first banner. People are coming to market again.
+npc.mayor.2|Bu kadar flama olunca ip yetmedi. Güzel dert.|So many banners that we ran out of rope. A good problem.
+npc.mayor.3|Kasaba seni unutmayacak. Pano yine de boş durmuyor.|The town will not forget you. The board never stays empty, though.
+npc.alch|Wren|Wren
+npc.alch.r|Simyacı|Alchemist
+npc.alch.w|İksirler, oklar|Potions, arrows
+npc.alch.0|Kırmızı olan can, mavi olan mana. Karıştırma, bir kez denedim.|Red is for health and blue is for mana. Do not mix them. I tried once.
+npc.alch.1|Kül Tarlaları’ndan yeni otlar geldi. Şişeler büyüdü.|New herbs came from the Ember Fields. The bottles got bigger.
+npc.alch.2|Zehir, ayaz, yıldırım. Hepsine bir şişem var. Neredeyse hepsine.|Venom, frost, lightning. I have a bottle for each. Almost each.
+npc.alch.3|Son şişeyi sana sakladım. Boşunu geri getir.|I saved the last bottle for you. Bring the empty one back.
+npc.smith|Torvak|Torvak
+npc.smith.r|Silah ustası|Weaponsmith
+npc.smith.w|Kılıç, yay, asa, kalkan|Blades, bows, staves, shields
+npc.smith.0|Elindeki şey kapı mandalı mı? Gel, sana silah göstereyim.|Is that a door latch in your hand? Come, let me show you a weapon.
+npc.smith.1|Getirdiğin metal iyi çınlıyor. Tezgâha yenilerini koydum.|The metal you bring rings true. I put new pieces on the bench.
+npc.smith.2|Bu örs böyle işi son kez Edrin gençken gördü.|This anvil last saw work like this when Edrin was young.
+npc.smith.3|Daha iyisini dövemem. Belki yarın.|I cannot forge anything better. Maybe tomorrow.
+npc.tailor|Linnet|Linnet
+npc.tailor.r|Zırhçı|Armourer
+npc.tailor.w|Zırh, yüzük, tılsım|Armour, rings, charms
+npc.tailor.0|Ayakta kalmak istiyorsan önce ayakkabı. Sonra gerisi.|If you want to stay on your feet, start with boots. Then the rest.
+npc.tailor.1|O yanıkları yamayabilirim ama yenisini giy, daha iyi.|I can patch those burns, but wearing something new is better.
+npc.tailor.2|Ölçünü ezbere biliyorum. Yeni dikişleri dene.|I know your measurements by heart. Try the new stitching.
+npc.tailor.3|Archivist’e karşı bunu mu giydin? Vitrine adını yazacağım.|You wore that against the Archivist? Your name goes in my window.
+npc.peddler|Sabir|Sabir
+npc.peddler.r|Gezgin tüccar|Travelling merchant
+npc.peddler.w|Nadir parçalar|Rare pieces
+npc.peddler.0|Uzaktan geldim, yakında giderim. Beğendiğini bekletme.|I came from far away and leave soon. Do not keep what you like waiting.
+npc.peddler.1|Bunun aynısını bir daha bulamam. Belki bulurum ama sana söylemem.|I will never find another like this. Perhaps I will, but I would not tell you.
+npc.peddler.2|Senin yürüdüğün yolları ben ancak gece geçerim.|I only cross the roads you walk by night.
+npc.peddler.3|Bana bir hikâye borçlusun. Fiyat yine aynı.|You owe me a story. The price stays the same.
+npc.scout|Corin|Corin
+npc.scout.r|Öncü|Scout
+npc.scout.w|Çalışma Seferi|Study Expedition
+npc.scout.0|Güçlü olduğun yere git, güçsüz olduğun yeri merak et.|Go where you are strong, and stay curious about where you are not.
+npc.scout.1|Eski Yol artık sana dar. Oraya sefere çıkabilirsin.|The Old Road is too small for you now. It makes a good expedition.
+npc.scout.2|Haritamı senin ayak izlerinden çiziyorum.|I draw my map from your footprints.
+npc.scout.3|Gitmediğin yol kalmadı. Yine de her sabah hazırım.|There is no road you have not walked. I am ready every morning all the same.
 `;
 const LOC_UI = {};
 for (const l of T.trim().split('\n')) { const i = l.indexOf('|'), r = l.slice(i + 1), p = r.split('|'); LOC_UI[l.slice(0, i)] = p.map(x => x.replace(/~/g, '|')); }
@@ -2519,6 +2643,7 @@ r8('r08_d', { hall: { c: '#33284e', rib: '#5f5080', b: '#ff9ad8', n: 4 }, back: 
 r8('r08_e', { hall: wall8, mark: ['door', 335, 1.18, {}], mid: [[4, 'shelf', 0.9, 1, { h: 90 }], [3, 'statue', 1.1, 1.2, { c: '#6a5a8c', book: 1 }]], near: [[4, 'lamp', 0.9, 0.9, { c: '#6affd8' }]] });
 r8('r08_f', { hall: { c: '#2a1f48', rib: '#6a5290', b: '#ffd070', n: 3 }, mark: ['heart', 335, 1.35, {}], back: [[5, 'shelf', 0.8, 1, { h: 116, c: '#3a2850' }]], mid: [[3, 'seal', 0.9, 1, (i) => ({ l: ['#ffd070', '#c8a0ff', '#6affd8'][i % 3] })]], near: [[5, 'books', 0.9, 1.2], [3, 'candle', 1.1, 1.2, { c: '#ffd070' }]], g: { path: '#76608a', vein: '#c8a0ff' }, amb: '#ffe0c0' });
 r1('hub', { sky: ['#2c3a6a', '#7a6a98', '#f8b880'], sun: [110, 92, 15, '#ffe0a0'], hill: ['#6a7a90', '#5a7060'], back: [[5, 'oak', 0.7, 0.9, { c: '#5f7a58' }]], mark: ['hut', 250, 1.25, {}], mid: [[2, 'oak', 1.2, 1.4], [3, 'bush', 1, 1.3, { b: '#f0a0a0' }]], near: [[2, 'crate', 0.9, 1], [1, 'barrel', 1, 1], [3, 'bush', 0.7, 0.9, { b: '#f0d070' }]], fx: 'firefly', amb: '#ffd8a8' });
+r1('town', { sky: ['#2c3a6a', '#7a6a98', '#f8b880'], sun: [110, 92, 15, '#ffe0a0'], hill: ['#6a7a90', '#5a7060'], back: [[5, 'oak', 0.7, 0.9, { c: '#5f7a58' }]], mid: [[3, 'bush', 1, 1.3, { b: '#f0a0a0' }]], near: [[2, 'bush', 0.6, 0.8, { b: '#f0d070' }]], fx: 'firefly', amb: '#ffd8a8' });
 const SCENES = V;
 function buildScene(id, boss) {
   const o = V[id], r = rngOf(id), W = SCENE_W, H = SCENE_H, L = [], nw = () => { const g = new Pix(W, H); g.wrap = 1; return g; };
@@ -2574,18 +2699,20 @@ const SKILL = {}; for (const s of SKILLS) SKILL[s.id] = s;
 const START_SKILLS = ['W01', 'S01', 'A01'];
 
 const BRANCHES = ['BOD', 'BLD', 'MRK', 'ARC', 'RST', 'ELM', 'OCC', 'MOB', 'FBD'];
-// Effect records. Keys are consumed by sim/stats.js or by the engine; every key is exercised in tests.
+// Effect of ONE rank and how many ranks can be bought. Keys are consumed by sim/stats.js or by the engine; every key is exercised in tests.
 const FX = {
-  BOD: [{ hpPct: 8 }, { defPct: 10 }, { resPct: 10 }, { hpRegen: 0.3 }, { thrOpt: 10 }, { hpPct: 10 }, { block: 8 }, { lastStand: 20 }, { fastRec: 1 }, { unbroken: 1 }],
-  BLD: [{ powPct: 8 }, { stPct: 10 }, { crit: 3 }, { bladeCharge: 5 }, { meleeArc: 0.20 }, { third: 20 }, { block: 10 }, { meleeBleed: 20 }, { vsWard: 30 }, { oath: 15 }],
-  MRK: [{ aimPct: 8 }, { arrowSave: 15 }, { range: 0.5 }, { crit: 6 }, { spectral: 2 }, { pin: 20 }, { pierce: 15 }, { fourth: 30 }, { critDelay: 0.5 }, { critDmg: 0.35 }],
-  ARC: [{ arcPct: 8 }, { mpPct: 15 }, { mpRegen: 0.5 }, { mpCost: 10 }, { spellPct: 10 }, { echo: 12 }, { manaWard: 15 }, { vsShockSpell: 15 }, { fifthFree: 1 }, { slot1Cd: 20 }],
-  RST: [{ healPct: 10 }, { hpRegen: 0.2 }, { potPct: 10 }, { healCd: 10 }, { poisonDur: 25 }, { wardPct: 20 }, { killHeal: 3 }, { cleanse: 1 }, { grace: 25 }, { everlight: 12 }],
-  ELM: [{ burnPct: 10 }, { procBurn: 15 }, { burnTaken: 20 }, { vsBurn: 10 }, { critSlow: 8 }, { iceShell: 8 }, { slowDur: 2 }, { vsShock: 10 }, { procShock: 20 }, { twoElem: 15 }],
-  OCC: [{ poisonPct: 10 }, { procPoison: 15 }, { curseDur: 25 }, { leech: 3 }, { meleeCurse: 10 }, { bloodPrice: 1 }, { summonPct: 20 }, { dmgPct: 15, resPct: -10 }, { poisonCap: 1 }, { curseKill: 5 }],
-  MOB: [{ movePct: 10 }, { chargePct: 4 }, { evade: 3 }, { retreatCd: 10 }, { haste: 10 }, { evade: 6 }, { recovery: 20 }, { flow: 8 }, { momentum: 10 }, { untouch: 8 }],
-  FBD: [{ masteryPct: 5 }, { researchPct: 15 }, { miniXp: 10 }, { bossDmg: 6 }, { bag: 12 }, { eliteLoot: 10 }, { offPot: 10 }, { dustPct: 10 }, { bossGold: 15 }, { unboundDmg: 10 }],
+  BOD: [[{ hpPct: 4 }, 5], [{ defPct: 5 }, 5], [{ resPct: 5 }, 5], [{ hpRegen: 0.08 }, 4], [{ thrOpt: 10 }, 1], [{ hpPct: 4 }, 5], [{ block: 3 }, 4], [{ lastStand: 12 }, 3], [{ fastRec: 1 }, 1], [{ unbroken: 1 }, 1]],
+  BLD: [[{ powPct: 4 }, 5], [{ stPct: 8 }, 3], [{ crit: 2 }, 4], [{ bladeCharge: 2 }, 5], [{ meleeArc: 0.10 }, 3], [{ third: 10 }, 4], [{ block: 4 }, 4], [{ meleeBleed: 10 }, 3], [{ vsWard: 15 }, 3], [{ oath: 8 }, 3]],
+  MRK: [[{ aimPct: 4 }, 5], [{ arrowSave: 10 }, 3], [{ range: 0.25 }, 3], [{ crit: 2 }, 5], [{ spectral: 2 }, 1], [{ pin: 10 }, 3], [{ pierce: 6 }, 5], [{ fourth: 12 }, 4], [{ critDelay: 0.5 }, 1], [{ critDmg: 0.12 }, 4]],
+  ARC: [[{ arcPct: 4 }, 5], [{ mpPct: 8 }, 5], [{ mpRegen: 0.25 }, 4], [{ mpCost: 4 }, 5], [{ spellPct: 4 }, 5], [{ echo: 5 }, 3], [{ manaWard: 6 }, 4], [{ vsShockSpell: 6 }, 4], [{ fifthFree: 1 }, 1], [{ slot1Cd: 8 }, 3]],
+  RST: [[{ healPct: 8 }, 5], [{ hpRegen: 0.05, campPct: 15 }, 4], [{ potPct: 6 }, 5], [{ healCd: 6 }, 4], [{ poisonDur: 15 }, 3], [{ wardPct: 8 }, 4], [{ killHeal: 1 }, 3], [{ cleanse: 1 }, 1], [{ grace: 12 }, 3], [{ everlight: 5 }, 3]],
+  ELM: [[{ burnPct: 8 }, 4], [{ procBurn: 6 }, 4], [{ burnTaken: 12 }, 3], [{ vsBurn: 4 }, 4], [{ critSlow: 4 }, 4], [{ iceShell: 4 }, 3], [{ slowDur: 1 }, 3], [{ vsShock: 4 }, 4], [{ procShock: 7 }, 4], [{ twoElem: 7 }, 3]],
+  OCC: [[{ poisonPct: 8 }, 4], [{ procPoison: 6 }, 4], [{ curseDur: 15 }, 3], [{ leech: 1 }, 4], [{ meleeCurse: 5 }, 3], [{ bloodPrice: 1 }, 1], [{ summonPct: 10 }, 4], [{ dmgPct: 6, resPct: -4 }, 3], [{ poisonCap: 1 }, 2], [{ curseKill: 2 }, 3]],
+  MOB: [[{ movePct: 8 }, 3], [{ chargePct: 2 }, 5], [{ evade: 1.5 }, 4], [{ retreatCd: 8 }, 3], [{ haste: 3 }, 5], [{ evade: 2 }, 4], [{ recovery: 8 }, 3], [{ flow: 4 }, 3], [{ momentum: 5 }, 3], [{ untouch: 4 }, 3]],
+  FBD: [[{ masteryPct: 5 }, 4], [{ researchPct: 10 }, 3], [{ miniXp: 10 }, 3], [{ bossDmg: 3 }, 5], [{ bag: 12 }, 3], [{ eliteLoot: 10 }, 1], [{ offPot: 10 }, 3], [{ dustPct: 10 }, 1], [{ bossGold: 15 }, 3], [{ unboundDmg: 5 }, 4]],
 };
+// Total effect of a node at a rank.
+const fxAt = (n, k) => { if (k === 1) return n.fx; const o = {}; for (const i in n.fx) o[i] = Math.round(n.fx[i] * k * 1000) / 1000; return o; };
 const PRE = [[], [1], [1], [2], [3], [4, 5], [6], [6], [7, 8], [9]]; // any-of
 const COST = [1, 1, 1, 1, 1, 2, 2, 2, 3, 3];
 const PAGE_REQ = { ELM1: ['page_r02_f'], OCC1: ['page_r03_f'], ELM7: ['page_r04_c'], ELM9: ['page_r05_c'], RST7: ['page_r06_f'], ARC9: ['page_r07_f'], FBD1: ['page_r08_f', 'page_r08_c'] };
@@ -2594,7 +2721,7 @@ const ED_REQ = { FBD10: 3 };
 const TREE = []; const TREE_NODE = {};
 for (const b of BRANCHES) for (let i = 1; i <= 10; i++) {
   const id = b + i;
-  const n = { id, b, i, cost: COST[i - 1], pre: PRE[i - 1].map(k => b + k), bridge: BRIDGE[id] || null, pages: PAGE_REQ[id] || [], ed: ED_REQ[id] || 0, fx: FX[b][i - 1] };
+  const n = { id, b, i, cost: COST[i - 1], pre: PRE[i - 1].map(k => b + k), bridge: BRIDGE[id] || null, pages: PAGE_REQ[id] || [], ed: ED_REQ[id] || 0, fx: FX[b][i - 1][0], max: FX[b][i - 1][1] };
   TREE.push(n); TREE_NODE[id] = n;
 }
 const MASTERIES = ['blade', 'bow', 'staff'];
@@ -2607,7 +2734,7 @@ const NF = {
 const NOTES = [];
 for (const m of MASTERIES) NOTE_LEVELS.forEach((lv, k) => NOTES.push({ id: 'note_' + m + '_' + lv, m, lv, fx: NF[m][k] }));
 const SKILL_XP_LONG = 8; // cooldown seconds from which an action is worth 2 mastery XP
-return { SKILLS, SKILL, START_SKILLS, BRANCHES, TREE, TREE_NODE, MASTERIES, NOTE_LEVELS, NOTES, SKILL_XP_LONG };
+return { SKILLS, SKILL, START_SKILLS, BRANCHES, fxAt, TREE, TREE_NODE, MASTERIES, NOTE_LEVELS, NOTES, SKILL_XP_LONG };
 })();
 // src/data/meta.js
 const M21 = (() => {
@@ -2763,7 +2890,7 @@ const MATI = { mat_road_herbs: g => { for (const [x, a, c] of [[-4, -0.4, '#7fae
 const IMPI = { ember: ['flame'], frost: ['snow'], venom: ['drop', '#8ddf59'], storm: ['bolt'], silence: ['moon', '#c8b8e8'], focus: ['target'], guard: ['shield'], fleet: ['boot'], vital: ['heart'], scholar: ['book'], hunter: ['skull'], blood: ['drop'], precision: ['eye'], aegis: ['ward'], clean: ['leaf'], thorns: ['thorn'], renewal: ['plus'], echo: ['echo'], dread: ['ghost'], haste: ['wing'], fortitude: ['pillar'], resolve: ['fist'], ledger: ['coin'], forbidden: ['seal', '#8a2a5a'] };
 const STI = { arc: ['star', '#c8a0ff'], bleed: ['drop', '#d23f50'], burn: ['flame'], poison: ['skull', '#a8e07a'], slow: ['snow'], shock: ['bolt'], curse: ['eye', '#b050e0'], ward: ['shield', '#6a9ae8'], haste: ['wing'], buff: ['up'], stun: ['spiral', '#ffe07a'], delay: ['hour'], evade: ['foot'], guard: ['shield', '#a8a4b0'], echo: ['echo'], rage: ['fist', '#e0604a'], regen: ['plus'], reflect: ['mirror'] };
 const MUI = { ash: ['flame'], frozen: ['snow'], charged: ['bolt'], wardbound: ['ward'], hungry: ['drop'], hollow: ['ghost', '#7a70a0'], gleaming: ['coin'], frenzied: ['swords', '#ff8a7a'] };
-const UI = { map: ['map'], hero: ['helm'], bag: ['bag'], grim: ['tome'], more: ['tree'], fight: ['swords'], bestiary: ['skull'], shop: ['coin'], quests: ['scroll'], coll: ['gem'], ach: ['medal'], study: ['lamp'], edition: ['quill'], challenge: ['crown'], settings: ['gear'], help: ['eye'], credits: ['star'], gold: ['coin'], dust: ['star', '#ffd0a0'], sp: ['star', '#a8c8ff'], hp: ['heart'], mp: ['drop', '#4a8af0'], st: ['wing', '#c8e07a'], arrow: ['arrow'], boss: ['crown'], mini: ['skull', '#ffb0a0'], normal: ['swords'], hub: ['lamp'], lock: ['lock'], check: ['up'], page: ['scroll'], pageC: ['book'], blade: ['sword'], bow: ['bow'], staff: ['staff'], save: ['chest'], xp: ['up', '#ffd070'], atk: ['fist'], def: ['shield'], res: ['ward', '#c8a0ff'], inbox: ['chest'], time: ['hour'], mem: ['spiral', '#ffb0d8'], key: ['key'], power: ['sun'], quill: ['quill'], heal: ['plus'], skill: ['rune'], imprint: ['seal'], mastery: ['medal', '#c8d4f0'], potion: ['potion'], echo: ['echo'], mirror: ['mirror'] };
+const UI = { map: ['map'], hero: ['helm'], bag: ['bag'], grim: ['tome'], more: ['tree'], fight: ['swords'], bestiary: ['skull'], shop: ['coin'], quests: ['scroll'], coll: ['gem'], ach: ['medal'], study: ['lamp'], edition: ['quill'], challenge: ['crown'], settings: ['gear'], camp: ['flame'], rest: ['moon', '#ffe6a0'], meal: ['mortar'], help: ['eye'], credits: ['star'], gold: ['coin'], dust: ['star', '#ffd0a0'], sp: ['star', '#a8c8ff'], hp: ['heart'], mp: ['drop', '#4a8af0'], st: ['wing', '#c8e07a'], arrow: ['arrow'], boss: ['crown'], mini: ['skull', '#ffb0a0'], normal: ['swords'], hub: ['lamp'], lock: ['lock'], check: ['up'], page: ['scroll'], pageC: ['book'], blade: ['sword'], bow: ['bow'], staff: ['staff'], save: ['chest'], xp: ['up', '#ffd070'], atk: ['fist'], def: ['shield'], res: ['ward', '#c8a0ff'], inbox: ['chest'], time: ['hour'], mem: ['spiral', '#ffb0d8'], key: ['key'], power: ['sun'], quill: ['quill'], heal: ['plus'], skill: ['rune'], imprint: ['seal'], mastery: ['medal', '#c8d4f0'], potion: ['potion'], echo: ['echo'], mirror: ['mirror'] };
 const MEMI = { mem_sch1: ['book'], mem_sch2: ['quill'], mem_sch3: ['scroll'], mem_sch4: ['tome'], mem_exp1: ['bag'], mem_exp2: ['hour'], mem_exp3: ['skull'], mem_exp4: ['spiral'], mem_dis1: ['heart'], mem_dis2: ['gem'], mem_dis3: ['chest'], mem_dis4: ['swords'] };
 const ACHC = { journey: '#ffb060', research: '#8fc06a', mastery: '#8fb0ff', collection: '#e8c04a', revision: '#d880c8' };
 const ACHI = { J: ['pillar', 'flame', 'root', 'snow', 'bolt', 'moon', 'mirror', 'book'], R: ['eye', 'scroll', 'skull', 'target', 'ghost', 'tome', 'helm', 'crown'], M: ['sword', 'swords', 'bow', 'arrows', 'staff', 'rune', 'tree', 'medal'], C: ['chest', 'bag', 'gem', 'seal', 'flame', 'star', 'map', 'coin'], V: ['quill', 'spiral', 'hour', 'mirror', 'echo', 'key', 'fist', 'sun'] };
@@ -2794,13 +2921,145 @@ function icon(k) {
 const UI_ICONS = Object.keys(UI), STATUS_ICONS = Object.keys(STI);
 return { GLYPHS, BRANCH_COL, icon, UI_ICONS, STATUS_ICONS };
 })();
-// src/render/cache.js
+// src/data/town.js
 const M23 = (() => {
+// Ravenbridge, the town at the start of the road: who stands where and what they do. x is a scene coordinate.
+const TOWN_W = 1240, TOWN_START = 722;
+const NPCS = [
+  { id: 'sage', x: 104, does: 'skills' },
+  { id: 'inn', x: 262, does: 'inn' },
+  { id: 'mayor', x: 420, does: 'quests' },
+  { id: 'alch', x: 640, does: 'potions' },
+  { id: 'smith', x: 802, does: 'weapons', gear: ['blade', 'bow', 'staff', 'shield'] },
+  { id: 'tailor', x: 952, does: 'armor', gear: ['head', 'body', 'legs', 'boots', 'focus', 'charm', 'ring'] },
+  { id: 'peddler', x: 1072, does: 'rare', after: 'r01_f' },
+  { id: 'scout', x: 1180, does: 'study' },
+];
+const NPC = {}; for (const n of NPCS) NPC[n.id] = n;
+return { TOWN_W, TOWN_START, NPCS, NPC };
+})();
+// src/render/town.js
+const M24 = (() => {
+// The town: one wide street of buildings laid over the hub sky and ground, and the eight people who work there.
+const { Pix, noise } = M8;
+const { PROPS: P, brick, clump } = M18;
+const { human, robe, animState, canvasFor } = M12;
+const { face, shade } = M9;
+const { rngOf, SCENE_H } = M19;
+const { TOWN_W } = M23;
+const BASE = 151, WOOD = '#5f4638', PLANK = '#8a6a48', IRON = '#4f5566', BRASS = '#d9a94c';
+const REGION_COL = ['#7f9a4c', '#ff8a3a', '#6fae5a', '#8fd6f0', '#ffe04a', '#a890d8', '#8fd6e0', '#e8c8ff'];
+const slate = (x, y) => (y % 5 === 0 ? -1 : (x + (y / 5 | 0) * 4) % 8 === 0 ? -0.7 : 0), plank = (x, y) => (x % 6 === 0 ? -1 : (x * 7 + y) % 23 === 0 ? -0.6 : 0);
+
+// ---------- buildings
+function win(g, x, y, w, h, lit) { g.rect(x - 2, y - 2, w + 4, h + 4, WOOD, { bev: 0.9 }); g.rect(x, y, w, h, lit ? '#ffd27a' : '#3a4664', { bev: 0, lo: lit ? 3 : 1, tex: lit ? (X, Y) => (Y % 5 === 0 ? 1 : 0) : null }); g.line(x + w / 2, y, x + w / 2, y + h - 1, WOOD); g.line(x, y + h / 2, x + w - 1, y + h / 2, WOOD); g.rect(x - 3, y + h + 1, w + 6, 2, PLANK, { bev: 0.6 }); if (lit) g.light(x + w / 2, y + h / 2, 15, '#ffd27a', 0.8); }
+function house(g, x, o) { // {w, h, r, wall, roof, stone, door, wins:[[dx,dy,w,h]], chim}
+  const w = o.w, h = o.h, L = x - w / 2, T = BASE - h; if (o.chim) { const cx = x + o.chim; g.rect(cx - 5, T - o.r - 9, 11, o.r + 6, '#7d7884', { bev: 1.4, tex: brick(6, 4) }); g.rect(cx - 7, T - o.r - 12, 15, 4, '#6a6672', { bev: 1 }); }
+  g.rect(L, T, w, h, o.wall, { bev: 2, tex: clump }); g.rect(L, BASE - 11, w, 11, '#8a8794', { bev: 1.4, tex: brick(9, 5) });
+  if (!o.stone) { for (const q of [0, 0.32, 0.68, 1]) g.rect(L + q * (w - 4), T, 4, h - 10, WOOD, { bev: 1 }); g.rect(L, T + h * 0.36, w, 3.4, WOOD, { bev: 0.9 }); }
+  const e = 8; g.poly([[L - e, T + 3], [L + o.r * 0.42, T - o.r], [L + w - o.r * 0.42, T - o.r], [L + w + e, T + 3]], o.roof, { bev: 2.6, tex: slate, g: [0, 0.3] }); g.rect(L - e, T + 1.5, w + e * 2, 3, WOOD, { bev: 0.8 }); g.rect(L + o.r * 0.42 - 2, T - o.r - 1.5, w - o.r * 0.84 + 4, 3, shadeWood(o.roof), { bev: 0.8 });
+  if (o.gable) { const gx = x + o.gable; g.poly([[gx - 16, T + 1], [gx, T - o.r - 1], [gx + 16, T + 1]], o.wall, { bev: 1.6 }); g.poly([[gx - 20, T + 2], [gx, T - o.r - 6], [gx + 20, T + 2], [gx + 15, T + 2], [gx, T - o.r + 1], [gx - 15, T + 2]], o.roof, { bev: 1.4 }); win(g, gx - 4, T - 11, 8, 8, 1); }
+  if (o.door != null) { const dx = x + o.door; g.rect(dx - 10, BASE - 29, 20, 29, WOOD, { bev: 1.2 }); g.rect(dx - 8, BASE - 27, 16, 27, '#6e4a34', { bev: 1.2, tex: plank }); g.px(dx + 4, BASE - 13, BRASS).px(dx + 5, BASE - 13, BRASS).px(dx + 4, BASE - 12, '#8a6428'); g.rect(dx - 12, BASE - 2, 24, 3, '#9a97a4', { bev: 0.8 }); }
+  for (const q of o.wins || []) win(g, x + q[0], T + q[1], q[2], q[3], 1);
+}
+const shadeWood = (c) => { const v = shade(c, -0.3); return '#' + [v & 255, v >> 8 & 255, v >> 16 & 255].map(n => n.toString(16).padStart(2, '0')).join(''); };
+function sign(g, x, y, dir, draw) { g.rect(dir > 0 ? x : x - 17, y, 17, 2, IRON, { bev: 0.6 }); const c = x + dir * 10; g.line(c - 5, y + 2, c - 5, y + 5, IRON); g.line(c + 5, y + 2, c + 5, y + 5, IRON); g.rect(c - 10, y + 5, 20, 17, WOOD, { bev: 1 }); g.rect(c - 8, y + 7, 16, 13, '#e6d2a0', { bev: 0.9 }); g.push(c, y + 13.5); draw(g); g.pop(); }
+function awning(g, x, y, w, a, b) { const n = Math.round(w / 9), s = w / n; for (let i = 0; i < n; i++) { const X = x - w / 2 + i * s, c = i % 2 ? b : a; g.poly([[X + 1.5, y - 12], [X + s + (i === n - 1 ? -1.5 : 0), y - 12], [X + s, y], [X, y]], c, { bev: 0.8, g: [0, -0.4] }); g.ell(X + s / 2, y, s / 2, 3.2, c, { lo: 1 }); } g.rect(x - w / 2 + 1, y - 14, w - 2, 2.6, WOOD, { bev: 0.8 }); }
+function stall(g, x, w, a, b, goods) { for (const q of [-1, 1]) g.rect(x + q * (w / 2 - 4) - 1.5, BASE - 52, 3, 54, WOOD, { bev: 0.8 }); g.rect(x - w / 2, BASE - 18, w, 20, PLANK, { bev: 1.4, tex: plank }); g.rect(x - w / 2 - 2, BASE - 21, w + 4, 4, '#a5835c', { bev: 1 }); if (goods) goods(BASE - 21); awning(g, x, BASE - 48, w + 10, a, b); }
+const bottle = (g, x, y, c, k) => { k = k || 1; g.ell(x, y - 4 * k, 3.4 * k, 3.8 * k, c, { lo: 2 }); g.rect(x - 1.2, y - 10 * k, 2.4, 3.6 * k, '#dfe9f0', { bev: 0.6 }); g.rect(x - 1.6, y - 11.6 * k, 3.2, 2, '#8a5f3c', { bev: 0.5 }); g.px(x - 1.5, y - 5 * k, '#ffffff'); };
+const banner = (g, x, y, c) => { g.poly([[x - 5, y], [x + 5, y], [x + 5, y + 15], [x, y + 11], [x - 5, y + 15]], c, { bev: 1.1 }); g.rect(x - 7, y - 2, 14, 2.4, WOOD, { bev: 0.6 }); g.ell(x, y + 5, 1.9, 2.2, '#fff4d8', { lo: 3 }); };
+
+function drawTown(done) { // done: how many chapters are recovered; each one hangs its banner and lights the street
+  const g = new Pix(TOWN_W, SCENE_H), r = rngOf('town'), N = noise(19, 6, 3);
+  for (let x = 0; x < TOWN_W; x++) for (let y = 153; y < 172; y++) if (((x + ((y - 153) / 5 | 0) * 7) % 14 === 0 || (y - 153) % 5 === 0) && N(x, y) > -0.28) g.c[y * TOWN_W + x] = 0x66000000 | 0x3a4a60; // cobbles, blended by the stage as an overlay
+  for (const [x, s] of [[14, 1.25], [186, 1], [500, 1.1], [722, 0.9], [1018, 1.05], [1128, 0.95]]) P.oak(g, x, BASE - 2, s, r, { c: x % 4 ? '#6f8a4e' : '#8a944a' });
+  // library of the sage
+  house(g, 96, { w: 104, h: 58, r: 34, wall: '#8d86a0', roof: '#4b5a8a', stone: 1, door: 30, wins: [[-42, 14, 15, 20], [-18, 14, 15, 20]], gable: -22 }); sign(g, 148, 100, 1, (q) => { q.poly([[-6, -3], [0, -1], [6, -3], [6, 3], [0, 5], [-6, 3]], '#4a6ab0', { bev: 0.8 }); q.line(0, -1, 0, 4, '#e8dcc0'); });
+  g.push(66, BASE + 1); for (let i = 0; i < 5; i++) g.rect(-9 + (i % 2), -4 - i * 3.4, 18 - (i % 2) * 3, 3.6, ['#a04a4a', '#4a6ab0', '#c9a24a', '#4a8a6a', '#7a5a9a'][i], { bev: 0.8 }); g.pop(); P.lamp(g, 178, BASE + 2, 0.95, r, {});
+  // the inn
+  house(g, 262, { w: 122, h: 62, r: 36, wall: '#d2b483', roof: '#9a4a3c', door: 4, wins: [[-50, 30, 17, 15], [28, 30, 17, 15], [-50, 6, 13, 12], [-6, 6, 13, 12], [36, 6, 13, 12]], chim: 40, gable: 0 }); sign(g, 201, 96, -1, (q) => { q.rect(-4, -4, 7, 8, '#c98a3c', { bev: 1 }); q.rect(-5, -6, 9, 3, '#fff4e0', { bev: 0.8 }); q.path([[3, -2], [6, -2], [6, 2], [3, 2]], '#8a5f2c'); }); for (const [x, s] of [[304, 1], [316, 0.9]]) P.barrel(g, x, BASE + 2, s, r, {}); P.crate(g, 332, BASE + 1, 0.9, r, {});
+  // notice board and the bridge stone of the mayor
+  g.rect(398, BASE - 44, 4, 46, WOOD, { bev: 1 }); g.rect(444, BASE - 44, 4, 46, WOOD, { bev: 1 }); g.rect(394, BASE - 42, 58, 32, PLANK, { bev: 1.6, tex: plank }); g.poly([[388, BASE - 42], [396, BASE - 53], [450, BASE - 53], [458, BASE - 42]], '#7a4a3c', { bev: 1.8, tex: slate });
+  for (const [x, y, w, h, c] of [[400, 38, 13, 11, '#f0e4c4'], [416, 39, 12, 14, '#e8d6a8'], [431, 37, 15, 10, '#f4ead0'], [402, 24, 12, 9, '#e4cfa0'], [432, 24, 13, 9, '#f0e4c4']]) { g.rect(x, BASE - y, w, h, c, { bev: 0.6, lo: 2 }); for (let i = 3; i < h - 2; i += 3) g.line(x + 2, BASE - y + i, x + w - 4, BASE - y + i, '#8a6f5a'); g.px(x + w / 2, BASE - y, '#c8384a'); }
+  // well in the square
+  P.well(g, 548, BASE + 1, 1.25, r, {}); P.bush(g, 582, BASE + 1, 0.8, r, { b: '#f0a0a0' }); P.bush(g, 516, BASE + 1, 0.75, r, { b: '#f0d070' }); P.lamp(g, 484, BASE + 2, 1, r, {});
+  // alchemist
+  house(g, 640, { w: 86, h: 54, r: 40, wall: '#a8b490', roof: '#4a7a62', door: null, wins: [[-32, 10, 13, 12], [18, 10, 13, 12]], chim: -24, gable: 6 }); stall(g, 634, 72, '#4f9a6a', '#efe6d0', (y) => { ['#e0506a', '#4a90e0', '#e0506a', '#7fd06a', '#c48af5', '#ffb84a'].forEach((c, i) => bottle(g, 604 + i * 10, y, c, i % 2 ? 0.85 : 1.05)); }); sign(g, 688, 96, 1, (q) => bottle(q, 0, 5, '#e0506a', 0.9)); g.ell(588, BASE - 7, 10, 8, '#3a3a4c', {}); g.ell(588, BASE - 13, 9, 2.6, '#8df06a', { lo: 3 }); g.light(588, BASE - 14, 16, '#8df06a'); for (const [x, y] of [[584, -19], [591, -23], [587, -28]]) g.ell(x, BASE + y, 1.6, 1.6, '#c8ff9a', { lo: 3 });
+  // smithy
+  house(g, 806, { w: 108, h: 52, r: 30, wall: '#7d7884', roof: '#4a4656', stone: 1, wins: [[-46, 12, 14, 14]], chim: 34 }); g.rect(800, BASE - 40, 50, 40, '#2a2030', { bev: 2.4 }); g.poly([[812, BASE - 2], [814, BASE - 20], [836, BASE - 20], [839, BASE - 2]], '#8a5a4a', { bev: 1.8, tex: brick(6, 4) }); g.ell(826, BASE - 12, 8, 5.6, '#ff8a2c', { lo: 3 }); g.ell(826, BASE - 11, 4.4, 3.2, '#ffe07a', { lo: 4 }); g.light(826, BASE - 14, 38, '#ff8a2c', 1.5); g.rect(798, BASE - 43, 54, 4, WOOD, { bev: 1 });
+  sign(g, 748, 102, -1, (q) => { q.rect(-1, -2, 2, 7, '#7a5236', { bev: 0.5 }); q.rect(-5, -5, 10, 4, IRON, { bev: 0.8 }); }); for (const [x, c] of [[766, '#c8d0de'], [773, '#b48a5a'], [780, '#d9b04a']]) { g.rect(x, BASE - 26, 2, 24, c, { bev: 0.6 }); g.rect(x - 3, BASE - 9, 8, 2, BRASS, { bev: 0.5 }); } g.rect(760, BASE - 5, 28, 6, PLANK, { bev: 1 });
+  g.poly([[858, BASE + 1], [861, BASE - 7], [856, BASE - 10], [856, BASE - 14], [882, BASE - 14], [876, BASE - 9], [873, BASE - 7], [876, BASE + 1]], '#6a7080', { bev: 1.6 });
+  // armourer
+  house(g, 950, { w: 96, h: 56, r: 34, wall: '#c99a86', roof: '#6a4a7a', door: null, wins: [[-36, 8, 13, 12], [24, 8, 13, 12]], gable: -6 }); stall(g, 956, 78, '#7a5a9a', '#f0dcb8', (y) => { for (const [x, c] of [[928, '#a04a4a'], [940, '#4a6ab0'], [952, '#5f8a4e']]) g.rect(x, y - 7, 11, 7, c, { bev: 1.4 }); g.ell(974, y - 6, 6, 6, '#a7afbf', { lo: 1 }); g.rect(969, y - 5, 10, 2, '#3a3448', { bev: 0 }); g.ell(987, y - 4, 4, 4, BRASS, { lo: 1 }); }); sign(g, 1003, 100, 1, (q) => { q.poly([[-6, -5], [6, -5], [5, 2], [0, 6], [-5, 2]], '#a7afbf', { bev: 1.4 }); q.line(0, -4, 0, 4, '#6a4a7a'); });
+  g.rect(906, BASE - 4, 9, 3, WOOD, { bev: 0.8 }); g.rect(909, BASE - 20, 2.4, 18, WOOD, { bev: 0.6 }); g.poly([[902, BASE - 38], [919, BASE - 38], [917, BASE - 18], [904, BASE - 18]], '#8a93a6', { bev: 2.4 }); g.ell(910.5, BASE - 43, 4, 4.6, '#c9ab82');
+  // peddler's wagon
+  g.poly([[1040, BASE - 14], [1036, BASE - 46], [1044, BASE - 58], [1092, BASE - 58], [1100, BASE - 46], [1096, BASE - 14]], '#b0503c', { bev: 2.6 }); g.poly([[1032, BASE - 46], [1042, BASE - 62], [1094, BASE - 62], [1104, BASE - 46]], '#e0b04a', { bev: 2, tex: (x) => (x % 12 < 6 ? -1 : 0) }); g.rect(1034, BASE - 17, 68, 5, WOOD, { bev: 1 }); for (const x of [1050, 1086]) { g.ell(x, BASE - 8, 10, 10, WOOD); g.ell(x, BASE - 8, 7, 7, '#a5835c'); for (let i = 0; i < 6; i++) g.line(x, BASE - 8, x + Math.cos(i * 1.047) * 8, BASE - 8 + Math.sin(i * 1.047) * 8, WOOD); g.ell(x, BASE - 8, 2, 2, BRASS); } win(g, 1056, BASE - 42, 22, 13, 1); g.line(1104, BASE - 46, 1110, BASE - 46, IRON); g.ell(1111, BASE - 40, 3.6, 4.6, '#c48af5', { lo: 3 }); g.light(1111, BASE - 40, 18, '#c48af5');
+  // gate and signpost of the scout
+  P.tower(g, 1206, BASE + 1, 1.15, r, { h: 74 }); g.rect(1146, BASE - 46, 4, 48, WOOD, { bev: 1 }); for (const [y, d, c] of [[-44, 1, '#c9a876'], [-33, -1, '#b8925e'], [-22, 1, '#c9a876']]) g.poly(d > 0 ? [[1144, BASE + y], [1166, BASE + y], [1172, BASE + y + 4], [1166, BASE + y + 8], [1144, BASE + y + 8]] : [[1152, BASE + y], [1130, BASE + y], [1124, BASE + y + 4], [1130, BASE + y + 8], [1152, BASE + y + 8]], c, { bev: 1 });
+  // recovered chapters
+  const rope = [[162, 104], [440, 92], [484, 100], [722, 92], [1018, 96], [1146, 104]]; for (let i = 0; i < done; i++) { const q = (i + 0.5) / 8 * (rope.length - 1), k = q | 0, f = q - k, x = rope[k][0] + (rope[k + 1][0] - rope[k][0]) * f; banner(g, x, 84 + Math.sin(f * 3.14) * 5, REGION_COL[i]); }
+  return g;
+}
+
+// ---------- people
+const hairBack = (g, c) => g.poly([[-6, 5], [-7.6, -1], [-5, -7], [1, -8.6], [6, -6], [6.8, -3], [1, -4.2], [-3, -1.4], [-3, 4]], c, { bev: 1.8 });
+const beard = (g, c, l) => { g.poly([[-2.6, 3], [6.6, 2.6], [6, 6 + l * 0.3], [3, 8 + l], [-0.4, 6.6 + l * 0.6]], c, { bev: 1.4 }); g.line(2, 5, 4, 5, '#7a3a34'); };
+const apron = (g, c, w) => { g.poly([[-w * 0.6, -11], [w * 0.7, -11], [w, -2], [w + 1, 11], [-w - 1, 11], [-w, -2]], c, { bev: 1.5 }); g.rect(-w - 0.4, -3, w * 2 + 0.8, 1.8, shadeWood(c), { bev: 0.5 }); };
+const chest = (g, c, w, l) => { g.poly([[-w, -14], [w, -14], [w, -3], [w + 1.6, l], [0, l + 1.4], [-w - 1.8, l], [-w, -3]], c, { bev: 2.8 }); };
+const mood = (A) => (A.t > 0.8 ? 'blink' : 'happy');
+const T = {
+  sage: (g, A) => human(g, A, { leg: 13, tor: 14, sh: 4.4, ar: 2, robe: 1, col: '#4a5a9a', armc: '#4a5a9a', fore: '#4a5a9a', sleeve: '#d9b04a', skin: '#e0b48c', neck: '#e0b48c', atk: 'staff', rest: { n: [8, 0], f: [6, 3], a: 0.05 },
+    torso: (q) => { robe(q, A, 5.4, 9, -14, 12.4, '#4a5a9a', { n: 6 }); q.poly([[-2, -14], [4, -14], [3.4, 12], [-0.4, 12]], '#e6dcc4', { bev: 0.8 }); q.rect(-6, -3, 12, 2, '#d9b04a', { bev: 0.7 }); for (const y of [2, 6]) q.px(1.6, y, '#d9b04a').px(2, y + 1, '#d9b04a'); },
+    head: (q) => { q.push(0.6, -6); hairBack(q, '#e4e0ea'); face(q, 0, { skin: '#e0b48c', iris: '#4a6ab0', brow: '#cfcad8', brows: 1, mood: A.t > 0.8 ? 'blink' : 'open', old: 1, fem: 1, lip: '#a8584c' }); q.poly([[-6.8, -1], [-5, -6.6], [0, -9], [5, -7], [7.2, -3.4], [2, -5], [-3, -3]], '#d6d0e0', { bev: 1.4 }); q.ell(-6, -5, 3.4, 3.2, '#d6d0e0'); q.px(-6, -8, '#d9b04a'); q.path([[0, 0], [3, 0]], '#c9963f'); q.path([[5, 0], [6, 0]], '#c9963f'); q.pop(); },
+    wep: (q) => { q.cap(0, 16, 1.1, 0, -17, 1.1, '#7a5a40'); q.ell(0, -20, 3.4, 3.6, '#8fb8ff', { lo: 2 }); q.px(-1, -21, '#ffffff'); q.light(0, -20, 10, '#8fb8ff'); } }),
+  inn: (g, A) => human(g, A, { leg: 14, tor: 15, sh: 5.6, lr: 3, ar: 2.8, col: '#a8503c', legc: '#4a4450', boot: '#3a2e2c', armc: '#e8dcc4', fore: '#d99c74', sleeve: '#e8dcc4', skin: '#d99c74', neck: '#d99c74', atk: 'slash', rest: { n: [12, 5], f: [7, 6], a: 0 },
+    torso: (q) => { chest(q, '#a8503c', 7.4, 5); q.ell(1, 0, 8, 6.4, '#a8503c'); q.poly([[-1, -14], [4, -14], [2, -8]], '#e8dcc4', { bev: 0.8 }); apron(q, '#efe6d2', 6.6); },
+    head: (q) => { q.push(0.6, -6); face(q, 0, { skin: '#d99c74', iris: '#6e4a2a', brow: '#6e3a20', brows: 1, mood: mood(A), mask: 0 }); beard(q, '#8a4a28', 1); q.poly([[-6.6, 2], [-7, -3], [-4.6, -5], [-4, 0]], '#8a4a28', { bev: 1.2 }); q.ell(0, -6, 6.4, 2.4, '#e8a08a', { lo: 2 }); q.pop(); },
+    wep: (q) => { q.rect(-4, -7, 8, 9, '#a87038', { bev: 1.4 }); q.line(-4, -5, 3, -5, '#e0b04a'); q.line(-4, 0, 3, 0, '#e0b04a'); q.ell(0, -8, 4.6, 2.6, '#fff8e8', { lo: 3 }); q.path([[4, -5], [7, -4], [7, -1], [4, 0]], '#7a4a24'); } }),
+  mayor: (g, A) => human(g, A, { leg: 14, tor: 14, sh: 4.8, lr: 2.5, ar: 2.2, col: '#7a2f42', legc: '#3a3448', boot: '#2c2430', cuff: '#d9b04a', armc: '#7a2f42', fore: '#7a2f42', sleeve: '#d9b04a', skin: '#8a5a40', neck: '#8a5a40', atk: 'cast', rest: { n: [11, 4], f: [9, 6], a: 0 },
+    torso: (q) => { chest(q, '#7a2f42', 5.8, 8); q.poly([[-1, -14], [4, -14], [4, 5], [0, 5]], '#e8dcc4', { bev: 0.9 }); q.rect(-6, -3, 12, 2.2, '#3a2a2c', { bev: 0.7 }); q.ell(1.5, -3 + 1, 1.8, 1.8, '#d9b04a'); q.path([[-5, -13], [0, -7], [5, -13]], '#e8c46a', 2); q.ell(0.4, -6, 2.2, 2.2, '#ffd45a', { lo: 2 }); },
+    head: (q) => { q.push(0.6, -6); hairBack(q, '#2c2430'); face(q, 0, { skin: '#8a5a40', iris: '#3a2418', brow: '#2c2430', mood: mood(A), fem: 1, lip: '#7a2f34' }); q.ell(-1, -7.4, 7.6, 2.4, '#7a2f42'); q.ell(-2, -10, 6, 3.6, '#7a2f42', { lo: 1 }); q.poly([[-7, -9], [-13, -13], [-11, -7]], '#f0e4c4', { bev: 0.8 }); q.pop(); },
+    wep: (q) => { q.rect(-2, -9, 9, 13, '#f0e4c4', { bev: 0.8, lo: 2 }); q.ell(2.5, -9.4, 5.4, 1.6, '#d8c79c'); for (const y of [-6, -3.6, -1]) q.line(0, y, 5, y, '#8a6f5a'); q.ell(4, 2, 1.6, 1.6, '#c8384a'); } }),
+  alch: (g, A) => human(g, A, { leg: 13, tor: 13, sh: 4, ar: 1.9, robe: 1, col: '#3f7a5a', armc: '#3f7a5a', fore: '#e8c0a0', sleeve: '#e8dcc4', skin: '#e8c0a0', neck: '#e8c0a0', atk: 'cast', rest: { n: [12, 2], f: [6, 5], a: 0 },
+    torso: (q) => { robe(q, A, 4.8, 9, -13.4, 13.4, '#3f7a5a', { n: 5 }); apron(q, '#d8c79c', 4.6); for (const [x, c] of [[-3, '#e0506a'], [0.4, '#4a90e0'], [3.6, '#ffb84a']]) { q.ell(x, 1, 1.5, 1.9, c, { lo: 1 }); q.px(x, -1.4, '#fff4e0'); } },
+    head: (q) => { q.push(0.4, -6); q.poly([[-6, -4], [-8.6, 3], [-7, 12 + A.s], [-3.4, 9], [-3, 0]], '#b8502c', { bev: 1.6 }); hairBack(q, '#c85a30'); face(q, 0, { skin: '#e8c0a0', iris: '#3f8a5a', brow: '#8a3a1c', mood: mood(A), fem: 1, lip: '#c0504c' }); q.poly([[-3.6, 0], [-2, -4.8], [4, -5.4], [7, -3], [2, -3.4], [-1.6, -1]], '#d8683a', { bev: 1 }); q.rect(-5, -7.4, 11, 2.4, '#e8dcc4', { bev: 0.8 }); q.ell(0, -6.4, 2, 2, '#8df0c0', { lo: 2 }); q.ell(4.4, -6.2, 1.7, 2, '#8df0c0', { lo: 2 }); q.pop(); },
+    wep: (q) => { bottle(q, 1, 1, '#e0506a', 1.15); q.light(1, -4, 8, '#ff8090'); } }),
+  smith: (g, A) => human(g, A, { leg: 15, tor: 16, sh: 6.2, lr: 3.2, ar: 3.3, col: '#6a5a58', legc: '#4a3c3c', boot: '#2c2426', cuff: '#5a4038', armc: '#b8764e', fore: '#b8764e', skin: '#b8764e', glove: '#5a4038', neck: '#b8764e', atk: 'slash', rest: { n: [10, 6], f: [8, 7], a: 0.9 + A.s * 0.06 },
+    torso: (q) => { chest(q, '#6a5a58', 7.6, 5); apron(q, '#5a3a2c', 6.6); q.path([[-6, -13], [-3, -10]], '#3a2620', 2); q.path([[6, -13], [4, -10]], '#3a2620', 2); q.px(3, 3, '#ff9a4a').px(-2, 6, '#2c1c18').px(4, 7, '#2c1c18'); },
+    head: (q) => { q.push(0.8, -6); face(q, 0, { skin: '#b8764e', iris: '#4a3a2a', brow: '#2c2020', brows: 1, mood: A.t > 0.8 ? 'blink' : 'stern' }); beard(q, '#2f2626', 3); q.poly([[-6, 3], [-6.6, -3], [-4, -5], [-3.6, 1]], '#2f2626', { bev: 1.2 }); q.poly([[-6.6, -2], [-6, -6.8], [0, -8.4], [5.6, -6.6], [7, -3], [1, -4]], '#a83a34', { bev: 1.6 }); q.poly([[-6, -3], [-11, -1 + A.s], [-9, 2]], '#a83a34', { bev: 0.8 }); q.pop(); },
+    wep: (q) => { q.cap(0, 5, 1.2, 0, -12, 1.2, '#7a5236'); q.rect(-6, -18, 13, 7.4, '#7a8296', { bev: 1.8 }); q.rect(-6, -18, 3, 7.4, '#a7afbf', { bev: 0.8 }); } }),
+  tailor: (g, A) => human(g, A, { leg: 15, tor: 13.4, sh: 4.2, lr: 2.3, ar: 2, col: '#6a4a8a', legc: '#3f3a5a', boot: '#5a3a34', cuff: '#c9963f', armc: '#6a4a8a', fore: '#c99068', sleeve: '#8f6ab0', skin: '#c99068', neck: '#c99068', atk: 'cast', rest: { n: [11, 3], f: [10, 5], a: 0 },
+    torso: (q) => { chest(q, '#6a4a8a', 5, 7); q.poly([[-5, -6], [5, -6], [4.6, 0], [-4.6, 0]], '#c9963f', { bev: 1 }); q.path([[-1, -13], [1, -8]], '#e8dcc4'); q.tube([[-5, -12], [-2, -8], [2, -9], [5, -13]], 1.2, 1.2, '#ffe07a'); for (const x of [-3, 0, 3]) q.line(x, 2, x, 6, '#523a6e'); },
+    head: (q) => { q.push(0.4, -6); hairBack(q, '#4a2a20'); q.ell(-7, 1, 3.4, 4.6, '#4a2a20', { tex: clump }); face(q, 0, { skin: '#c99068', iris: '#6e4a8a', brow: '#3a2018', mood: mood(A), fem: 1, lip: '#a84a50' }); q.poly([[-4, 0], [-3, -5], [3, -6], [7, -3.4], [2, -3.6], [-2, -1]], '#5c3628', { bev: 1.1 }); q.ell(-4, -7, 2.4, 2, '#e0506a', { lo: 1 }); q.px(-4, -7, '#ffe07a'); q.pop(); },
+    wep: (q) => { q.poly([[-3, -5], [7, -6], [8, 8 + A.s], [-2, 9 - A.s]], '#4a90b0', { bev: 1.6 }); q.path([[-2, 7], [7, 6]], '#ffe07a'); q.path([[-2, 5], [7, 4]], '#c8e8f0'); } }),
+  peddler: (g, A) => human(g, A, { leg: 14, tor: 13.6, sh: 4.6, lr: 2.4, ar: 2.1, hunch: 0.12, col: '#3a3f62', legc: '#5a4a5a', boot: '#6a4a30', cuff: '#d9b04a', armc: '#b8863c', fore: '#7a4e36', sleeve: '#d9b04a', skin: '#7a4e36', neck: '#7a4e36', atk: 'cast', rest: { n: [13, 0], f: [7, 4], a: 0 },
+    back: (q) => { q.rect(-14, -19, 12, 19, '#8a6240', { bev: 2, tex: plank }); q.ell(-8, -20, 7, 4, '#c8506a'); q.ell(-10, -22, 4, 3, '#4a90b0'); q.line(-13, -8, -3, -8, '#d9b04a'); q.ell(-13, -3, 2, 2.6, '#ffd070', { lo: 3 }); q.light(-13, -3, 8, '#ffd070'); },
+    torso: (q) => { chest(q, '#b8863c', 5.4, 7); q.poly([[-6, -14], [-1, -14], [1, 7], [-7.4, 8]], '#3a3f62', { bev: 2 }); q.poly([[4, -14], [6, -14], [7, 7], [4.4, 7]], '#3a3f62', { bev: 1.2 }); q.rect(-6, -3, 12, 2.6, '#c8506a', { bev: 0.8 }); q.path([[0, -12], [3, -9]], '#ffd45a'); },
+    head: (q) => { q.push(0.8, -6); face(q, 0, { skin: '#7a4e36', iris: '#c48a2c', brow: '#1f1820', brows: 1, mood: mood(A) }); q.poly([[1, 5.6], [5, 5.4], [4, 9.6], [2.4, 9.8]], '#1f1820', { bev: 0.8 }); q.line(2, 3.6, 6, 3.4, '#1f1820'); q.poly([[-7, 0], [-7.4, -5], [-3, -10], [4, -9.6], [7.6, -4], [2, -4.4], [-4, -2]], '#c8506a', { bev: 2.2 }); q.path([[-6, -5], [1, -6.6], [7, -5]], '#e88a90'); q.path([[-4, -8], [3, -8.4]], '#8a3048'); q.ell(3, -6.4, 1.8, 2, '#8df0ff', { lo: 2 }); q.ell(-5, 4, 1, 1.4, '#ffd45a', { lo: 2 }); q.pop(); },
+    wep: (q) => { q.path([[0, 0], [0, -4]], '#d9b04a'); q.poly([[-3.4, -7], [0, -12], [3.4, -7], [0, -3]], '#c48af5', { bev: 1.6, lo: 1 }); q.px(-1, -8, '#ffffff'); q.light(0, -7, 9, '#c48af5'); } }),
+  scout: (g, A) => human(g, A, { leg: 17, tor: 13.6, sh: 4.4, lr: 2.4, ar: 2.1, col: '#4a6a7a', legc: '#5a5048', boot: '#4a3830', cuff: '#8a6a48', strap: '#8a6a48', armc: '#4a6a7a', fore: '#d2a07a', sleeve: '#8a6a48', skin: '#d2a07a', glove: '#5a4236', neck: '#d2a07a', atk: 'staff', rest: { n: [8, 0], f: [6, 4], a: 0.02 },
+    back: (q) => { q.poly([[-5, -14], [4, -14], [0, 10 + A.s], [-4, 8], [-9, 11 - A.s]], '#8a3a3c', { bev: 2.6 }); },
+    torso: (q) => { chest(q, '#4a6a7a', 5.2, 5); q.poly([[-5, -13], [-2.6, -14], [5, -4], [4, -1.6]], '#8a6a48', { bev: 0.9 }); q.rect(-5.6, -3, 11.4, 2.2, '#3a2c2a', { bev: 0.7 }); q.rect(-5, -1, 4, 4.4, '#8a6a48', { bev: 1 }); q.ell(3.6, 0.6, 1.8, 1.8, '#d9b04a', { lo: 1 }); },
+    head: (q) => { q.push(0.6, -6); face(q, 0, { skin: '#d2a07a', iris: '#3a7a9a', brow: '#5a3a24', mood: mood(A) }); q.path([[0, 3], [1, 5]], '#a85a4a'); q.poly([[-6.4, 3], [-7, -3], [-3, -7.6], [3, -7.8], [6.8, -4.6], [6, -2.8], [1, -4], [-3, -1.6], [-4, 2]], '#8a5a30', { bev: 1.6 }); q.poly([[-6, -5], [6, -6.4], [6.8, -4], [-6.6, -2.4]], '#8a3a3c', { bev: 0.9 }); q.poly([[-6, -4.6], [-12, -6 - A.s], [-10, -1.6]], '#8a3a3c', { bev: 0.8 }); q.pop(); },
+    wep: (q) => { q.cap(0, 17, 1, 0, -21, 1, '#7a5a40'); q.poly([[0.6, -21], [15, -19 + A.s], [12, -15.6], [15, -12 - A.s], [0.6, -11]], '#e8b64c', { bev: 1.4 }); q.ell(6, -16, 2, 2, '#8a3a3c'); q.poly([[-1.6, -21], [0, -26], [1.6, -21]], '#a7afbf', { bev: 0.7 }); } }),
+};
+const NPC_FRAMES = 6;
+function drawNpc(id, t) { const g = canvasFor(false), gx = g.w / 2 + 4, gy = g.h - 9, A = animState('idle', t); A.t = t; g.push(gx, gy, 0, -1, 1); T[id](g, A); g.pop(); g.finish({ rk: 0.35 }); g.gx = gx; g.gy = gy; return g; }
+
+// ---------- campfire on the road
+function drawFire(t) { const g = new Pix(44, 48), x = 22, y = 42, w = (k) => Math.sin((t + k) * 6.2832); g.ell(x, y, 15, 3.4, '#3a3040'); for (const [a, b] of [[-11, 1], [11, 1], [-6, 3], [6, 3], [0, 4]]) g.ell(x + a, y + b, 3.6, 2.6, '#7d7884'); g.cap(x - 10, y, 2, x + 7, y - 6, 1.8, '#5f4030'); g.cap(x + 10, y, 2, x - 7, y - 6, 1.8, '#6e4a34');
+  for (const [k, c, h, r] of [[0, '#d2451c', 27, 8.4], [0.3, '#ff8a2c', 21, 6.4], [0.6, '#ffd257', 14, 4.2], [0.8, '#fff4c0', 7, 2.4]]) g.poly([[x - r, y - 4], [x - r * 0.9 + w(k), y - h * 0.4], [x - r * 0.35 + w(k + 0.2) * 1.4, y - h * 0.62], [x + w(k) * 2.4, y - h - w(k + 0.4) * 2], [x + r * 0.45 + w(k + 0.5), y - h * 0.6], [x + r, y - h * 0.34], [x + r * 0.8, y - 4]], c, { bev: 1.2, lo: 2 });
+  g.light(x, y - 12, 34, '#ff9a3d', 1.4); g.gx = x; g.gy = y + 1; return g; }
+return { REGION_COL, drawTown, NPC_FRAMES, drawNpc, drawFire };
+})();
+// src/render/cache.js
+const M25 = (() => {
 // Converts Pix buffers to canvases and keeps animation frames in a byte-bounded LRU.
 const { drawHero, HERO_ANIMS } = M11;
 const { drawFoe, EN_ANIMS } = M17;
 const { buildScene, SCENE_W, SCENE_H } = M19;
 const { icon } = M22;
+const { drawTown, drawNpc, drawFire, NPC_FRAMES } = M24;
 function toCanvas(p) { const c = document.createElement('canvas'); c.width = p.w; c.height = p.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.c.buffer, p.c.byteOffset, p.c.length * 4), p.w, p.h), 0, 0); return c; }
 const CACHE = { limit: 48e6, bytes: 0, hits: 0, miss: 0, evict: 0, map: new Map() };
 function frame(k, make) {
@@ -2819,12 +3078,17 @@ function sceneOf(id) { let s = scenes.get(id); if (s) { scenes.delete(id); scene
 const sceneBytes = () => { let n = 0; for (const s of scenes.values()) n += s.layers.length * SCENE_W * SCENE_H * 4; return n; };
 const thumbs = new Map();
 function sceneThumb(id, w, h) { const k = id + w; let c = thumbs.get(k); if (c) return c; const s = sceneOf(id); c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), cam = Math.round((s.mark || 256) - w / 2); for (const l of s.layers) { const o = -((Math.round(cam * l.k) % SCENE_W) + SCENE_W) % SCENE_W; for (let q = o; q < w; q += SCENE_W) x.drawImage(l.im, q, h - 174); } if (thumbs.size > 60) thumbs.clear(); thumbs.set(k, c); return c; }
+// the town street is one wide picture, redrawn only when another chapter is recovered
+let street = null;
+function townStrip(done) { if (!street || street.done !== done) { const g = drawTown(done); street = { done, im: toCanvas(g), lights: g.lights }; } return street; }
+function npcFrame(id, t) { const i = Math.min(NPC_FRAMES - 1, Math.floor(t * NPC_FRAMES)); return frame('npc' + id + i, () => { const g = drawNpc(id, (i + 0.1) / NPC_FRAMES); return pack(g, { gx: g.gx, gy: g.gy }); }); }
+function fireFrame(t) { const i = Math.floor(t * 8) % 8; return frame('fire' + i, () => { const g = drawFire(i / 8); return pack(g, { gx: g.gx, gy: g.gy }); }); }
 const icons = new Map();
 function iconCanvas(k) { let c = icons.get(k); if (!c) { c = toCanvas(icon(k)); icons.set(k, c); } return c; }
-return { toCanvas, CACHE, frame, lookKey, heroFrame, foeFrame, sceneOf, sceneBytes, sceneThumb, iconCanvas };
+return { toCanvas, CACHE, frame, lookKey, heroFrame, foeFrame, sceneOf, sceneBytes, sceneThumb, townStrip, npcFrame, fireFrame, iconCanvas };
 })();
 // src/ui/dom.js
-const M24 = (() => {
+const M26 = (() => {
 // Small DOM toolkit. Text only ever enters through text nodes, styles through the CSSOM, so a strict CSP holds.
 const { LOC_WORLD } = M0;
 const { LOC_ENEMIES } = M1;
@@ -2832,7 +3096,7 @@ const { LOC_ITEMS } = M4;
 const { LOC_SKILLS } = M5;
 const { LOC_META } = M6;
 const { LOC_UI } = M7;
-const { iconCanvas } = M23;
+const { iconCanvas } = M25;
 const DICT = Object.assign({}, LOC_WORLD, LOC_ENEMIES, LOC_ITEMS, LOC_SKILLS, LOC_META, LOC_UI);
 const I18N = { i: 0, missing: new Set() };
 function setLang(l) { I18N.i = l === 'en' ? 1 : 0; document.documentElement.lang = l; }
@@ -2860,7 +3124,7 @@ const sect = (title, ...kids) => h('section.sect', h('h3', title), ...kids);
 return { DICT, I18N, setLang, lang, t, n0, n1, pct, dur, h, add, ic, canvasOf, btn, bar, kv, tag, sect };
 })();
 // src/data/enemies.js
-const M25 = (() => {
+const M27 = (() => {
 // 40 normal + 8 mini + 8 main + 2 extra Archivist forms.
 // el: damage element, rng: reach, spd: approach u/s, weak/res: elements, hit: on-hit statuses,
 // sp: telegraphed special, tr: passive traits, tags: family tags used by ammo and research.
@@ -2976,22 +3240,31 @@ const CHAL_DIFF = [{ hp: 1, atk: 1 }, { hp: 1.25, atk: 1.1 }, { hp: 1.5, atk: 1.
 return { ENEMIES, ENEMY, NORMALS, MINIS, MAINS, FORMS, enemyAt, bossAt, MUTATIONS, MUTATION_IDS, ELITE, EDITIONS, editionOf, CHALLENGES, CHAL_DIFF };
 })();
 // src/data/balance.js
-const M26 = (() => {
+const M28 = (() => {
 // Every tunable number of the game lives here or in the other data/ files.
-const VERSION = '1.0.2';
-const SCHEMA = 1;
+const VERSION = '1.1.0';
+const SCHEMA = 2;
 const TPS = 20;            // fixed simulation rate
 const MU = 1000;           // milli-units for HP/MP/ST and distance
 
 const HERO_BASE = { hp: 100, mp: 45, st: 70, pow: 10, aim: 10, arc: 10, def: 6, res: 4, crit: 5, critDmg: 1.5 };
 const HERO_GROW = { hp: 7, mp: 3, st: 2, pow: 1, aim: 1, arc: 1, def: 0.7, res: 0.5 };
-const REGEN = { mp: 2.0, st: 5, hpPct: 0.003, oocHp: 0.03, oocMp: 0.05, oocSt: 0.10 };
+// Wounds only close at a camp or in town (shares of the maximum per second); a fight and the road give back no HP.
+const REGEN = { mp: 1.6, st: 5, hpPct: 0, walkMp: 0.02, walkSt: 0.10, campHp: 0.03, campMp: 0.04, campSt: 0.20, townHp: 0.05, townMp: 0.10, townSt: 0.25 };
+const MP_SCALE = 0.03;     // spells and flat MP regeneration grow by this share per level, so mana stays a real budget
+const CAMP = { min: 3, goal: 95, mpGoal: 80, lowMp: 12, bossHp: 90, afterLoss: 90, wake: 0.30 };
+// Level gap = hero level - enemy level. Being above a place makes it comfortable, being below makes it deadly.
+const GAP = { out: 0.03, outMin: 0.55, outMax: 1.35, inn: 0.05, innMin: 0.35, innMax: 1.9, xpFrom: 3, xp: 0.10, xpMin: 0.12, xpUp: 0.04, xpMax: 1.2, safe: 6 };
+const gapOut = (g) => Math.min(GAP.outMax, Math.max(GAP.outMin, 1 + GAP.out * g));
+const gapIn = (g) => Math.min(GAP.innMax, Math.max(GAP.innMin, 1 - GAP.inn * g));
+const gapXp = (g) => (g >= 0 ? Math.max(GAP.xpMin, 1 - GAP.xp * Math.max(0, g - GAP.xpFrom)) : Math.min(GAP.xpMax, 1 - GAP.xpUp * g));
 const MAX_LEVEL = 80;
 // GDD formula round(60 + 18L + 5L^1.7) times a data-driven pacing factor (see BALANCE_REPORT.md).
-const XP_PACE = { base: 1.0, perLevel: 0.066, from: 5 };
+const XP_PACE = [[1, 1.0], [4, 1.5], [8, 1.9], [12, 2.0], [20, 2.0], [30, 2.0], [40, 2.0], [50, 2.0], [60, 2.05], [70, 2.3], [80, 3.0]]; // [level, factor], linear in between
+const paceAt = (L) => { let i = 1; while (i < XP_PACE.length - 1 && XP_PACE[i][0] < L) i++; const [a, x] = XP_PACE[i - 1], [b, y] = XP_PACE[i]; return x + (y - x) * Math.min(1, Math.max(0, (L - a) / (b - a))); };
 function xpToNext(L) {
   const gdd = 60 + 18 * L + 5 * Math.pow(L, 1.7);
-  return Math.round(gdd * (XP_PACE.base + XP_PACE.perLevel * Math.max(0, L - XP_PACE.from)));
+  return Math.round(gdd * paceAt(L));
 }
 function masteryToNext(M) { return 12 + 4 * M + Math.round(0.4 * M * M); }
 
@@ -3036,12 +3309,16 @@ const BOSS_MUL = { mini: { hp: 4, atk: 1.4, xp: 6, int: 2.2 }, main: { hp: 8, at
 
 // Calibrated on top of the GDD table (tools/calibrate.mjs): index = region. n = normal, e = mini boss, f = chapter boss.
 const TUNE = {
-  n: { hp: [0, 1, 1, 1.05, 1.05, 1.1, 1.1, 1.15, 1.15], atk: [0, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.25, 1.3] },
-  e: [0, 2.6, 1.95, 1.75, 2.4, 2.1, 2.1, 2.9, 2.15],
-  f: [0, 2.8, 1.3, 1.6, 1.55, 1.9, 2.1, 1.55, 2.02],
+  n: { hp: [0, 2.45, 1.9, 2.0, 1.9, 1.7, 1.5, 1.3, 1.1], atk: [0, 1.7, 1.0, 0.9, 0.95, 0.7, 0.75, 0.62, 0.57] },
+  e: [0, 2.9, 1.85, 1.65, 2.3, 1.75, 1.6, 2.5, 1.8],
+  f: [0, 2.05, 1.3, 1.5, 1.35, 1.45, 1.6, 1.35, 1.4],
   atkPow: 0.6,
   edition: [0, 1, 0.8, 0.65, 0.5], // exponent on the tuning only; the GDD edition multipliers stay untouched
 };
+
+// The first stops, by level 1, 2, 3, 4: a level 1 hero cannot stand against the full strength of region I.
+const EARLY = { hp: [0.55, 0.65, 0.78, 0.85, 0.92, 0.97], atk: [0.46, 0.60, 0.72, 0.82, 0.92, 0.97] };
+const early = (l, lv) => (lv > l.length ? 1 : l[lv - 1]);
 
 const DROPS = {
   material: 0.35, potion: 0.12, gear: 0.06, target: 0.02, bossGear: 0.20, bossPity: 10,
@@ -3057,18 +3334,24 @@ const upgradeGold = (T, rank) => Math.round(40 * Math.pow(T, 1.45) * Math.pow(ra
 const upgradeMats = (T, rank) => (rank >= 2 ? 1 + rank : 0);
 const sellPrice = (T, rarity, rank) => Math.round(14 * Math.pow(T, 1.35) * RARITY_MUL[rarity] * (1 + 0.1 * rank));
 const merchantPrice = (T) => Math.round(100 * Math.pow(T, 1.4));
-const respecCost = (L) => 200 * L;
+const respecCost = (L) => 60 * L;
+const SP = { level: 2, boss: 2, base: -1 };  // knowledge points: 1 at level 1, two more with every level and every chapter boss
+// Town prices. Quality raises the merchant price; the peddler alone sells rare and epic pieces.
+const SHOP = { qMul: [1, 2.4, 6.5, 17], courier: 1.25, pedTime: 2400, pedN: 5, pedQ: [0, 46, 42, 12] };
+const innRoom = (L) => 4 + 3 * L;
+const innMeal = (L) => 12 + 8 * L;
+const MEAL = { dur: 1200, fx: { hpPct: 10 } };
 
 const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 60 };
 const OFFLINE = { capH: 8, capIII: 12, capT2: 4, capT2Max: 16, capT4: 24 };
-return { VERSION, SCHEMA, TPS, MU, HERO_BASE, HERO_GROW, REGEN, MAX_LEVEL, XP_PACE, xpToNext, masteryToNext, CAPS, STYLES, STYLE_IDS, MOVE, FLOW, STATUS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, DROPS, RARITIES, RARITY_MUL, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, STARTER, OFFLINE };
+return { VERSION, SCHEMA, TPS, MU, HERO_BASE, HERO_GROW, REGEN, MP_SCALE, CAMP, GAP, gapOut, gapIn, gapXp, MAX_LEVEL, XP_PACE, xpToNext, masteryToNext, CAPS, STYLES, STYLE_IDS, MOVE, FLOW, STATUS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, EARLY, early, DROPS, RARITIES, RARITY_MUL, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, SP, SHOP, innRoom, innMeal, MEAL, STARTER, OFFLINE };
 })();
 // src/render/fx.js
-const M27 = (() => {
+const M29 = (() => {
 // Pixel effects: everything here draws straight into the low resolution stage buffer with whole-pixel rectangles.
 const { Pix, hex } = M8;
 const { drawArrow } = M10;
-const { toCanvas } = M23;
+const { toCanvas } = M25;
 const TAU = Math.PI * 2, cos = Math.cos, sin = Math.sin, floor = Math.floor;
 const ELC = {
   phys: ['#ffffff', '#ffe9b0', '#d8a860', '#8a5a3a'], fire: ['#fff6c8', '#ffd257', '#ff8a2c', '#c23a1c'], frost: ['#ffffff', '#c8f2ff', '#7fcdf0', '#3f7fc0'],
@@ -3142,10 +3425,10 @@ const SKFX = {
 return { ELC, painter, projSprite, numSprite, FX, SKFX };
 })();
 // src/render/book.js
-const M28 = (() => {
+const M30 = (() => {
 // The Grimoire itself: open spread for the title and page screens. Flame licks the left page, rime grows on the right, ink never quite dries.
 const { Pix, hex, mix, noise } = M8;
-const { ELC } = M27;
+const { ELC } = M29;
 function drawBook(t, o) {
   o = o || {}; const g = new Pix(196, 124), W = Math.PI * 2, s = Math.sin(t * W), N = noise(5, 2, 2); g.push(98, 66);
   // cover and page block
@@ -3172,20 +3455,20 @@ function drawEmblem() { const g = new Pix(64, 64); g.push(32, 32); for (let i = 
 return { drawBook, drawEmblem };
 })();
 // src/viewer.js
-const M29 = (() => {
+const M31 = (() => {
 // Animation viewer: every hero, enemy, icon and scene exactly as the game draws them.
-const { h, t, setLang, lang, ic, btn } = M24;
-const { heroFrame, foeFrame, toCanvas, sceneOf, frame } = M23;
+const { h, t, setLang, lang, ic, btn } = M26;
+const { heroFrame, foeFrame, toCanvas, sceneOf, frame } = M25;
 const { HERO_ANIMS, HX, HY } = M11;
 const { EN_ANIMS } = M17;
 const { SCENE_W, SCENE_H, GROUND_Y } = M19;
-const { ENEMIES, ENEMY, MUTATION_IDS } = M25;
-const { STYLE_IDS } = M26;
+const { ENEMIES, ENEMY, MUTATION_IDS } = M27;
+const { STYLE_IDS } = M28;
 const { REGIONS, NODES } = M2;
 const { GEAR } = M3;
 const { SKILLS, TREE } = M20;
 const { ACHIEVEMENTS } = M21;
-const { drawBook } = M28;
+const { drawBook } = M30;
 const V = { kind: 'hero', style: 'blade', T: 1, off: 'auto', foe: ENEMIES[0].id, phase: 0, mut: '', elite: false, anim: 'idle', scale: 3, speed: 1, play: true, i: 0, bg: 'r01_a' };
 const X = { tr: { hero: 'Kahraman', foe: 'Düşman ve bosslar', icons: 'Simgeler', scene: 'Sahneler', book: 'Grimoire', gear: 'Donanım kademesi', phase: 'Evre', mut: 'Mutasyon', none: 'Yok', elite: 'Elit', scale: 'Büyütme', speed: 'Hız', prev: 'Önceki kare', next: 'Sonraki kare', play: 'Oynat', stop: 'Durdur', frame: 'Kare', all: 'Tüm kareler', bg: 'Zemin', off: 'Yan el' }, en: { hero: 'Hero', foe: 'Enemies and bosses', icons: 'Icons', scene: 'Scenes', book: 'Grimoire', gear: 'Gear tier', phase: 'Phase', mut: 'Mutation', none: 'None', elite: 'Elite', scale: 'Zoom', speed: 'Speed', prev: 'Previous frame', next: 'Next frame', play: 'Play', stop: 'Stop', frame: 'Frame', all: 'All frames', bg: 'Backdrop', off: 'Off hand' } }, w = (k) => X[lang()][k];
 const AN = { idle: ['Bekleme', 'Idle'], walk: ['Yürüme', 'Walk'], attack: ['Saldırı', 'Attack'], hit: ['İsabet alma', 'Hit'], cast: ['Büyü', 'Cast'], skill: ['Beceri', 'Skill'], defeat: ['Yenilgi', 'Defeat'], victory: ['Zafer', 'Victory'], retreat: ['Geri çekilme', 'Retreat'], block: ['Blok', 'Block'], move: ['Yürüme', 'Move'], hurt: ['İsabet alma', 'Hurt'], death: ['Yenilme', 'Death'] }, anName = (a) => (AN[a] ? AN[a][lang() === 'en' ? 1 : 0] : a);

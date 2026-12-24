@@ -59,12 +59,12 @@ export const IMPRINTS = [
 export const IMPRINT = {}; for (const i of IMPRINTS) IMPRINT[i.id] = i;
 
 export const CONSUMABLES = [
-  { id: 'potion_hp_s', kind: 'potion', hp: 18, price: 15, r: 1 },
-  { id: 'potion_hp_m', kind: 'potion', hp: 30, price: 55, r: 2 },
-  { id: 'potion_hp_g', kind: 'potion', hp: 45, price: 140, r: 5 },
-  { id: 'potion_mp_s', kind: 'potion', mp: 20, price: 12, r: 1 },
-  { id: 'potion_mp_m', kind: 'potion', mp: 35, price: 48, r: 2 },
-  { id: 'potion_mp_g', kind: 'potion', mp: 50, price: 125, r: 5 },
+  { id: 'potion_hp_s', kind: 'potion', hp: 25, price: 12, r: 1 },
+  { id: 'potion_hp_m', kind: 'potion', hp: 38, price: 42, r: 2 },
+  { id: 'potion_hp_g', kind: 'potion', hp: 55, price: 110, r: 5 },
+  { id: 'potion_mp_s', kind: 'potion', mp: 30, price: 10, r: 1 },
+  { id: 'potion_mp_m', kind: 'potion', mp: 45, price: 36, r: 2 },
+  { id: 'potion_mp_g', kind: 'potion', mp: 60, price: 95, r: 5 },
   { id: 'potion_antidote', kind: 'potion', cure: 'poison', price: 40, r: 3 },
   { id: 'potion_ward', kind: 'potion', ward: 20, price: 90, r: 4 },
   { id: 'arrow_steel', kind: 'arrow', pack: 20, price: 12, r: 1 },

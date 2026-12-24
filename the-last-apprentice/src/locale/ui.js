@@ -24,7 +24,7 @@ u.all|Tümü|All
 u.pause|Duraklat|Pause
 u.resume|Sürdür|Resume
 u.speed|Oyun hızı|Game speed
-u.leave|Çekil, kulübeye dön|Leave and return to the hut
+u.leave|Kasabaya dön|Return to town
 u.zoomIn|Yakınlaştır|Zoom in
 u.zoomOut|Uzaklaştır|Zoom out
 u.emptySlot|Boş yuva|Empty slot
@@ -37,14 +37,13 @@ a.battle|Savaş|Battle
 a.dock|Beceriler ve savaş denetimi|Skills and battle controls
 a.log|Savaş kaydı|Battle log
 a.nav|Ana menü|Main menu
-nav.hub|Kulübe|Hut
+nav.hub|Kasaba|Town
 nav.map|Harita|Map
 nav.gear|Ekipman|Gear
 nav.grim|Grimoire|Grimoire
 nav.jour|Günlük|Journal
 sub.items|Çanta|Bag
 sub.supply|Sarf|Supplies
-sub.shop|Tüccar|Merchant
 sub.inbox|Gelen|Inbox
 sub.pages|Sayfalar|Pages
 sub.tree|Bilgi Ağacı|Knowledge Tree
@@ -118,7 +117,7 @@ w.stagger|SERSEM|STAGGER
 w.unbroken|YIKILMAZ|UNBROKEN
 w.level|SEVİYE!|LEVEL UP
 w.mastery|USTALIK|MASTERY
-dg.0|Rahat|Easy
+dg.0|Kolay|Easy
 dg.1|Dengeli|Fair
 dg.2|Zorlu|Hard
 dg.3|Tehlikeli|Deadly
@@ -170,7 +169,7 @@ sort.rarity|Nadirlik|Rarity
 sort.tier|Kademe|Tier
 ban.paused|Duraklatıldı|Paused
 ban.dead|Toparlanıyorsun|Recovering
-ban.rest|Dinleniyorsun|Resting
+ban.rest|Kamp|Camp
 ban.losses|Üst üste 3 yenilgi. Çırak durdu.|Three defeats in a row. The apprentice stopped.
 ban.bag|Çanta ve gelen kutusu dolu. Çırak durdu.|Bag and inbox are full. The apprentice stopped.
 ban.again|Yeniden dene|Try again
@@ -186,7 +185,6 @@ hub.story|Hikâye|Story
 hub.fin|Archivist yenildi. İstediğinde kitabı yeniden yazabilir ya da bu baskıda kalabilirsin.|The Archivist is defeated. You may rewrite the book whenever you like, or stay in this edition.
 hub.fin4|Kitap kapandı. Sınavlar açık, yollar hâlâ senin.|The book is closed. The trials are open and the roads are still yours.
 hub.b.study|Çalışma Seferi|Study Expedition
-hub.b.shop|Tüccar|Merchant
 hub.b.letter|Edrin’in Notları|Edrin’s Notes
 hub.b.chal|Sınavlar|Trials
 hub.b.help|Yardım|Help
@@ -195,7 +193,7 @@ tut.head|İlk adımlar|First steps
 tut.go|Göster|Show me
 tut.all|İlk adımlar|First steps
 tut.replay|İlk adımları yeniden göster|Show the first steps again
-tut.replayed|İlk adımlar kulübede yeniden göründü.|The first steps are back in the hut.
+tut.replayed|İlk adımlar kasabada yeniden göründü.|The first steps are back in town.
 tut.map|Haritaya bak|Open the map
 tut.map.d|Kırık Kapı’ya giden yol Eski Yol’dan başlıyor. Haritayı aç.|The way to the Broken Gate starts on the Old Road. Open the map.
 tut.fight|İlk dövüş|First fight
@@ -203,11 +201,11 @@ tut.fight.d|Bir durak seçip savaşı başlat. Çırak kendi başına dövüşü
 tut.equip|Donan|Gear up
 tut.equip.d|Çantadan bir parça seçip kuşan. Yeşil ok, daha güçlü olduğunu gösterir.|Pick something from your bag and equip it. A green arrow means it is stronger.
 tut.skill|Bilgi edin|Learn something
-tut.skill.d|Seviye atladıkça SP kazanırsın. Bilgi Ağacı’ndan ilk düğümünü aç.|Levels give you SP. Open your first node in the Knowledge Tree.
+tut.skill.d|Seviye atladıkça SP kazanırsın. Bilgi Ağacı’ndan ilk düğümünü aç; çoğu düğüm birkaç kademe yükselir.|Levels give you SP. Open your first node in the Knowledge Tree; most nodes can be raised several ranks.
 tut.page|İlk sayfa|The first page
 tut.page.d|Eski Yol’daki ara bossu yen, sonra bulduğun sayfayı Grimoire’da oku.|Defeat the mini boss on the Old Road, then read the page you found in the Grimoire.
 tut.study|Sefere çık|Go on an expedition
-tut.study.d|Çalışma Seferi ile oyun kapalıyken de savaşırsın. Kulübeden başlat.|With a Study Expedition you keep fighting while the game is closed. Start it from the hut.
+tut.study.d|Çalışma Seferi ile oyun kapalıyken de savaşırsın. Kasabadaki öncüyle konuş.|With a Study Expedition you keep fighting while the game is closed. Talk to the scout in town.
 map.start|Savaşı başlat|Start fighting
 map.boss|Bossa meydan oku|Challenge the boss
 map.again|Yeniden dövüş|Fight again
@@ -281,7 +279,7 @@ res.map|Haritaya dön|Back to map
 res.farm|Son durağa dön|Back to last stop
 tip.weak|{n} şuna zayıf: {x}.|{n} is weak to: {x}.
 tip.sp|Harcanmamış {n} SP var. Bilgi Ağacı’na uğra.|You have {n} unspent SP. Visit the Knowledge Tree.
-tip.pots|HP iksirin az. Tüccardan stokla.|You are low on HP potions. Stock up at the merchant.
+tip.pots|HP iksirin az. Kasabadaki simyacıdan stokla.|You are low on HP potions. Stock up at the alchemist in town.
 tip.res|Hasarı büyüsel. RES veren ekipman ve Koruma Toniği işe yarar.|Its damage is magical. Gear with RES and Ward Tonics help.
 tip.shield|Hasarı fiziksel. Yan ele kalkan tak, bloklarsın.|Its damage is physical. Equip a shield to block.
 tip.heal|Kendini iyileştiriyor. O sırada güçlü bir beceri büyüsünü kesebilir.|It heals itself. A strong skill during the cast can break it.
@@ -327,19 +325,17 @@ pol.cure|Panzehir kullan|Use Antidotes
 pol.ward|Bosslarda Koruma Toniği iç|Drink Ward Tonics at bosses
 pol.big|Önce büyük iksirleri iç|Drink the strongest potions first
 pol.steady|Dengeli eşik: gerekirse biraz daha erken iç|Steady threshold: drink a little earlier when needed
-pol.rest|Dövüş arası dinlenme|Rest between fights until
-pol.norest|Dinlenme|Never rest
+pol.rest|Canı bunun altına inince kamp kur|Make camp when HP falls below
+pol.norest|Kendiliğinden kurma|Never by itself
 pol.sell|Kendiliğinden sat|Sell automatically
 pol.sell0|Hiçbirini|Nothing
 pol.sell1|Yaygın|Common
 pol.sell2|Yaygın ve sıra dışı|Common and uncommon
-pol.auto|Yola çıkarken stoğu tamamla|Restock when setting out
+pol.auto|Yola çıkarken stoğu tamamla (ulak ücreti %25)|Restock when setting out (25% courier fee)
 pol.reserve|Dokunulmayacak altın|Gold to keep
-shop.hi|“Edrin borcunu hep çayla öderdi. Senden altın alırım.”|“Edrin always paid me in tea. From you, I will take gold.”
 shop.have|Sende {n}|You have {n}
 shop.lock|{x} bossunu yenince gelir.|Arrives after the {x} boss falls.
 shop.gear|Ekipman|Gear
-shop.common|Tüccar yalnızca yaygın parça satar.|The merchant only sells common items.
 shop.back|Geri al|Buy back
 grim.count|{n}/16 sayfa geri döndü|{n}/16 pages recovered
 grim.missing|Kayıp sayfa|Missing page
@@ -347,7 +343,7 @@ grim.where|Bekçisi: {x}|Guarded by: {x}
 grim.sure|Bekçisini ilk yendiğinde sayfa kesin olarak senindir.|The page is yours for certain the first time you defeat its guardian.
 grim.wasOwned|Önceki bir baskıda okudun. Etkisi için bu baskıda yeniden bul.|You read it in an earlier edition. Find it again in this one for its effect.
 grim.sp|{n} SP hazır (toplam {m})|{n} SP ready ({m} in total)
-grim.cost|Bedel: {n} SP|Cost: {n} SP
+grim.cost|Kademe bedeli: {n} SP|Cost per rank: {n} SP
 grim.learn|Öğren ({n} SP)|Learn ({n} SP)
 grim.unlocks|Açtığı beceriler|Unlocks these skills
 grim.needCh|{x}. bölümün sayfası da gerekir|Also needs the page of chapter {x}
@@ -355,8 +351,8 @@ grim.treeHint|Kesikli altın çizgiler başka bir dala köprüdür.|Dashed gold 
 grim.respec|Ağacı sıfırla|Reset tree
 grim.respecD|Bütün SP geri döner. Bedel: {c}.|All SP is returned. Price: {c}.
 grim.free|ücretsiz|free
-ns.own|Öğrenildi|Learned
-ns.open|Açılabilir|Available
+ns.own|Tamamlandı|Complete
+ns.open|Yükseltilebilir|Can be raised
 ns.pre|Önkoşul eksik|Needs a prerequisite
 ns.bridge|Köprü eksik|Needs a bridge
 ns.page|Sayfa eksik|Needs a page
@@ -490,7 +486,7 @@ got.clear|{x} temizlendi. Yol açıldı.|{x} is cleared. The way is open.
 got.ach|Başarım: {x}|Achievement: {x}
 why.boss|Boss dövüşü sürerken yapılamaz.|Not possible during a boss fight.
 why.fight|Dövüş sırasında yapılamaz. Önce çekil.|Not possible while fighting. Leave first.
-why.hub|Bunun için kulübede olmalısın. Önce çekil.|You must be at the hut for this. Leave the fight first.
+why.hub|Bunun için kasabada olmalısın. Önce yoldan dön.|You must be in town for this. Return from the road first.
 why.gold|Altın yetersiz.|Not enough gold.
 why.mat|Malzeme yetersiz.|Not enough materials.
 why.bag|Çantada yer yok. Önce yer aç.|Your bag is full. Make room first.
@@ -581,11 +577,11 @@ help.weapon.d|Kılıç ST harcar ve kalkan taşıyabilir. Yay uzaktan vurur, ok 
 help.dmg|Hasar ve zayıflıklar|Damage and weaknesses
 help.dmg.d|Kılıç POW, yay AIM, asa ARC ile güçlenir. DEF fiziksel, RES büyüsel hasarı azaltır.~Düşmanın zayıf olduğu tür %25 fazla, dirençli olduğu tür %25 az hasar verir.~Düşman güçlü bir saldırı hazırlarken adının altında bir çubuk dolar. İyi zamanlanan güçlü beceriler onu geciktirir ya da keser.|Blades grow with POW, bows with AIM and staves with ARC. DEF reduces physical damage, RES reduces magical damage.~A type the enemy is weak to deals 25% more, one it resists 25% less.~When an enemy prepares a strong attack, a bar fills under its name. A well-timed strong skill can delay or break it.
 help.res|HP, MP ve ST|HP, MP and ST
-help.res.d|Üçü de zamanla yenilenir. İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden içilir.~Yenilgide bir şey kaybetmezsin: çırak toparlanır ve sürdürür. Üst üste 3 yenilgide durur.|All three recover over time. Potions are drunk automatically at the threshold you set, once every 8 seconds.~You lose nothing in defeat: your apprentice recovers and carries on, and stops after three defeats in a row.
+help.res.d|Dövüşte ve yolda canın kendiliğinden dolmaz. İksir iç, kamp kur ya da kasabaya dön.~Kamp düğmesine istediğin an basabilirsin: karşındaki düşman gider, canın yavaşça dolar. Boss dövüşünde kamp kurulmaz.~İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden ya da simgesine dokununca içilir.~Yenilgide bir şey kaybetmezsin: çırak az canla uyanır ve kampta toparlanır. Üst üste 3 yenilgide durur.|Wounds do not close by themselves in a fight or on the road. Drink a potion, make camp or return to town.~You can press the camp button at any time: the enemy in front of you leaves and your HP slowly fills. There is no camping during a boss fight.~Potions are drunk automatically at the threshold you set, or when you tap them, once every 8 seconds.~You lose nothing in defeat: your apprentice wakes with little HP and recovers at camp, and stops after three defeats in a row.
 help.pages|Sayfalar|Pages
 help.pages.d|16 sayfa, 16 bekçi. Bekçiyi ilk yendiğinde sayfa kesin düşer; şans yoktur.~Bölüm sayfaları yeni becerileri, parçalar yeni düğümleri açar.|16 pages, 16 guardians. The page always drops on the first win; there is no luck involved.~Chapter pages open new skills, fragments open new nodes.
 help.tree|Bilgi Ağacı|Knowledge Tree
-help.tree.d|Her seviye 1 SP, her bölge bossu 1 SP daha verir. Dokuz dal, doksan düğüm vardır.~Ağacı ilk sıfırlama ücretsizdir. Sonrakiler altın ister.|Each level gives 1 SP and each region boss one more. There are nine branches and ninety nodes.~The first reset is free. Later ones cost gold.
+help.tree.d|Her seviye 2 SP, her bölge bossu 2 SP daha verir. Dokuz dal, doksan düğüm vardır; düğümler 5 kademeye kadar yükselir.~Bir düğümün ilk kademesi sonraki düğümü açar. Her şeyi doldurmaya SP yetmez, yolunu seç.~Ağacı ilk sıfırlama ücretsizdir. Sonrakiler altın ister.|Each level gives 2 SP and each region boss 2 more. There are nine branches and ninety nodes, with up to 5 ranks each.~The first rank of a node opens the next one. SP will not fill everything, so choose your path.~The first reset is free. Later ones cost gold.
 help.gear|Ekipman|Gear
 help.gear.d|Her türün bir hedef eşyası vardır. Türü hedef seçersen daha sık düşer, 100. galibiyette kesinleşir.~Parçalar altın ve malzemeyle 5 kademe yükselir. Nadir ve üstü parçalar bir iz taşıyabilir.|Every kind has a target item. Choose that kind as your target to see it more often; it is guaranteed by the 100th win.~Items can be upgraded five ranks with gold and materials. Rare and better items can carry an imprint.
 help.study|Çevrimdışı ilerleme|Offline progress
@@ -595,7 +591,7 @@ help.rev.d|Archivist yenilince Revision açılır: baştan başlar, ama araştı
 help.icons|Simgeler|Icons
 help.terms|Terimler|Terms
 help.keys|Klavye|Keyboard
-help.keysD|1–5: bölümler. P: duraklat. Esc: kapat ya da kulübeye dön. Tab ve Enter ile her düğmeye ulaşılır.|1–5: sections. P: pause. Esc: close or return to the hut. Tab and Enter reach every button.
+help.keysD|1–5: bölümler. P: duraklat. C: kamp kur ya da kalk. H ve M: HP ve MP iksiri iç. Esc: kapat ya da kasabaya geç. Tab ve Enter ile her düğmeye ulaşılır.|1–5: sections. P: pause. C: make or break camp. H and M: drink an HP or MP potion. Esc: close or open the town. Tab and Enter reach every button.
 term.pow|POW|POW
 term.pow.d|Güç. Kılıç hasarı.|Power. Blade damage.
 term.aim|AIM|AIM
@@ -612,6 +608,123 @@ term.edition|Baskı (Edition)|Edition
 term.edition.d|Oyunun baştan yazılan her turu.|Each rewritten run of the game.
 term.dust|Arşiv Tozu|Archive Dust
 term.dust.d|Hafıza Dizini’nde harcanan kalıcı kaynak.|A permanent resource spent in the Memory Index.
+u.drink|İçmek için dokun|Tap to drink
+hub.b.gear|Çanta|Bag
+camp.make|Kamp kur|Make camp
+camp.up|Yola çık|Break camp
+log.camp|Kamp kuruldu.|You made camp.
+log.campend|Kamp toplandı.|You broke camp.
+grim.rank|Kademe {a}/{b}|Rank {a}/{b}
+grim.now|Şimdi|Now
+grim.nextRank|Sonraki kademe|Next rank
+grim.first|İlk kademe|First rank
+grim.full|Son kademede:|At the last rank:
+grim.up|Yükselt ({n} SP)|Raise ({n} SP)
+ns.max|En üst kademede|At the highest rank
+map.safelv|Rahat sefer: Sv. {n}|Safe expedition: Lv. {n}
+gap.low|Seviyen burası için düşük.|Your level is low for this place.
+gap.even|Bu yer sana denk.|This place is a match for you.
+gap.high|Burada rahatsın. Sefer için uygun.|You are comfortable here. Good for an expedition.
+gap.d|Seviye farkından: verdiğin hasar {o}, aldığın hasar {i}, XP {x}.|From the level gap: damage dealt {o}, damage taken {i}, XP {x}.
+study.safe|Seviyen bu durağın epey üstünde. Çırak burada rahat dayanır.|Your level is well above this stop. Your apprentice will hold out easily here.
+study.unsafe|Rahat bir sefer için Sv. {n} gerekir. Şu an en rahat durağın: {x}.|A safe expedition here needs Lv. {n}. Your safest stop right now: {x}.
+shop.fine|Sıra dışı parçalar için: {x} temizlenmeli.|Uncommon pieces need this cleared first: {x}.
+shop.next|Yeni bölgenin malları {x} yenilince gelir.|Goods of the next region arrive after {x} falls.
+town.new|Yeni|New
+town.people|Kasaba halkı|Townsfolk
+town.upg|Kuşandıkların|What you wear
+town.away|Alışveriş, oda ve öğütler için kasabaya dönmelisin.|Return to town for shopping, a room and advice.
+town.back|Kasabaya dön|Return to town
+town.backT|Kasabaya dönelim mi?|Return to town?
+town.backD|Savaş biter, kazandıkların sende kalır. Kasabada canın hızla dolar.|The fight ends and you keep what you earned. In town your HP fills quickly.
+town.notyet|{x} bossu yenilince gelir.|Arrives after the {x} boss falls.
+ped.t|Gezgin mallar|Travelling goods
+ped.d|Az bulunan parçalar. Bir süre sonra yenileriyle değişir.|Hard to find pieces. They change after a while.
+ped.sold|Satıldı|Sold
+ped.sure|{x} ({q}) {p} altına alınsın mı?|Buy {x} ({q}) for {p} gold?
+ped.buy|Satın al|Buy
+ped.left|Yeni mallara kalan savaş süresi: {x}|New goods after {x} on the road
+inn.d|Kasabada canın kendiliğinden dolar. Oda beklemeden doldurur.|Your HP fills by itself in town. A room fills it at once.
+inn.room|Oda tut|Take a room
+inn.room.d|HP, MP ve ST hemen dolar.|HP, MP and ST are filled at once.
+inn.full|Dinlenmişsin, odaya gerek yok.|You are rested and need no room.
+inn.meal|Sıcak yemek|Hot meal
+inn.meal.d|{m} dakika boyunca azami HP +%{p}.|Max HP +{p}% for {m} minutes.
+inn.letters|Edrin bunları handa bırakmış.|Edrin left these at the inn.
+inn.read|Oku|Read
+sage.tree|Düğümleri kademe kademe yükselt.|Raise nodes rank by rank.
+sage.skills|Dövüşte kullanacağın becerileri seç.|Choose the skills you use in battle.
+sage.mast|Silah ustalığını ve notlarını gör.|See your weapon mastery and its notes.
+sage.respec|Ağacı sıfırlamak istersen bedeli: {c}.|Price of resetting the tree: {c}.
+mayor.none|Teslim edilecek görev yok.|No quests to hand in.
+chal.locked2|Üç eski düşman seni bekliyor.|Three old enemies are waiting.
+scout.d|Seviyen durağın {n} üstündeyse seni rahat bırakırım: dövüş başına çok az can gider.|If you are {n} levels above a stop, I can leave you there in peace: each fight costs very little HP.
+scout.safe|Rahat|Safe
+mig.t|Oyun yenilendi|The game has changed
+mig.d|Kasaba açıldı: tüccarlar, han ve öğütler artık orada.~Yolda can kendiliğinden dolmuyor. Kamp kur, iksir iç ya da kasabaya dön.~Bilgi Ağacı kademeli oldu. Öğrendiklerin duruyor, yeni SP kazandın ve ilk sıfırlama yine ücretsiz.|The town is open: merchants, the inn and advice are there now.~HP no longer fills by itself on the road. Make camp, drink a potion or return to town.~The Knowledge Tree now has ranks. You keep what you learned, you have new SP, and the first reset is free again.
+why.town|Bunun için kasabada olmalısın.|You must be in town for this.
+why.road|Bunu yolda yapabilirsin.|You can do this on the road.
+why.paused|Önce devam et.|Resume first.
+why.nopot|Bu iksirden kalmadı.|You have none of these potions left.
+why.full|Zaten dolu.|Already full.
+why.dead|Önce toparlanman gerekiyor.|You need to recover first.
+why.bossrun|Boss dövüşünde kamp kurulmaz.|You cannot camp during a boss fight.
+npc.sage|Ysolde|Ysolde
+npc.sage.r|Bilge|Sage
+npc.sage.w|Bilgi Ağacı, beceriler|Knowledge Tree, skills
+npc.sage.0|Edrin’in çırağı demek sensin. Bir şeyi yarım bilmek, hiç bilmemekten iyidir. Başlayalım.|So you are Edrin’s apprentice. Knowing half of a thing beats knowing none of it. Let us begin.
+npc.sage.1|İlk sayfalar geri geldi. Kitap seni tanımaya başlıyor.|The first pages are back. The book is starting to know you.
+npc.sage.2|Artık seçmen gerek. Her dalı büyüten hiçbirinden meyve yemez.|Now you must choose. Whoever grows every branch eats from none.
+npc.sage.3|Kitabın son satırını okudum. Edrin olsa çayı taşırırdı.|I read the last line of the book. Edrin would have spilled the tea.
+npc.inn|Bram|Bram
+npc.inn.r|Hancı|Innkeeper
+npc.inn.w|Oda, yemek, mektuplar|Rooms, meals, letters
+npc.inn.0|Yol çamurlu, çorba sıcak. Otur bakalım.|The road is muddy and the soup is hot. Sit down.
+npc.inn.1|Yanık kokuyorsun. Sana pencere kenarını ayırdım.|You smell of smoke. I kept the window seat for you.
+npc.inn.2|Tüccarlar artık senin adını soruyor. Hesabı yine de alırım.|Traders ask for you by name now. I will still take payment.
+npc.inn.3|Duvara Edrin’in bardağını astım. Yanında yer var.|I hung Edrin’s cup on the wall. There is room beside it.
+npc.mayor|Adela|Adela
+npc.mayor.r|Muhtar|Mayor
+npc.mayor.w|Görevler ve ödüller|Quests and rewards
+npc.mayor.0|Kapı kırıldı, yollar sahipsiz. Panoya bak, iş çok.|The gate is broken and no one keeps the roads. Look at the board, there is plenty to do.
+npc.mayor.1|İlk flamayı astık. İnsanlar yeniden pazara çıkıyor.|We hung the first banner. People are coming to market again.
+npc.mayor.2|Bu kadar flama olunca ip yetmedi. Güzel dert.|So many banners that we ran out of rope. A good problem.
+npc.mayor.3|Kasaba seni unutmayacak. Pano yine de boş durmuyor.|The town will not forget you. The board never stays empty, though.
+npc.alch|Wren|Wren
+npc.alch.r|Simyacı|Alchemist
+npc.alch.w|İksirler, oklar|Potions, arrows
+npc.alch.0|Kırmızı olan can, mavi olan mana. Karıştırma, bir kez denedim.|Red is for health and blue is for mana. Do not mix them. I tried once.
+npc.alch.1|Kül Tarlaları’ndan yeni otlar geldi. Şişeler büyüdü.|New herbs came from the Ember Fields. The bottles got bigger.
+npc.alch.2|Zehir, ayaz, yıldırım. Hepsine bir şişem var. Neredeyse hepsine.|Venom, frost, lightning. I have a bottle for each. Almost each.
+npc.alch.3|Son şişeyi sana sakladım. Boşunu geri getir.|I saved the last bottle for you. Bring the empty one back.
+npc.smith|Torvak|Torvak
+npc.smith.r|Silah ustası|Weaponsmith
+npc.smith.w|Kılıç, yay, asa, kalkan|Blades, bows, staves, shields
+npc.smith.0|Elindeki şey kapı mandalı mı? Gel, sana silah göstereyim.|Is that a door latch in your hand? Come, let me show you a weapon.
+npc.smith.1|Getirdiğin metal iyi çınlıyor. Tezgâha yenilerini koydum.|The metal you bring rings true. I put new pieces on the bench.
+npc.smith.2|Bu örs böyle işi son kez Edrin gençken gördü.|This anvil last saw work like this when Edrin was young.
+npc.smith.3|Daha iyisini dövemem. Belki yarın.|I cannot forge anything better. Maybe tomorrow.
+npc.tailor|Linnet|Linnet
+npc.tailor.r|Zırhçı|Armourer
+npc.tailor.w|Zırh, yüzük, tılsım|Armour, rings, charms
+npc.tailor.0|Ayakta kalmak istiyorsan önce ayakkabı. Sonra gerisi.|If you want to stay on your feet, start with boots. Then the rest.
+npc.tailor.1|O yanıkları yamayabilirim ama yenisini giy, daha iyi.|I can patch those burns, but wearing something new is better.
+npc.tailor.2|Ölçünü ezbere biliyorum. Yeni dikişleri dene.|I know your measurements by heart. Try the new stitching.
+npc.tailor.3|Archivist’e karşı bunu mu giydin? Vitrine adını yazacağım.|You wore that against the Archivist? Your name goes in my window.
+npc.peddler|Sabir|Sabir
+npc.peddler.r|Gezgin tüccar|Travelling merchant
+npc.peddler.w|Nadir parçalar|Rare pieces
+npc.peddler.0|Uzaktan geldim, yakında giderim. Beğendiğini bekletme.|I came from far away and leave soon. Do not keep what you like waiting.
+npc.peddler.1|Bunun aynısını bir daha bulamam. Belki bulurum ama sana söylemem.|I will never find another like this. Perhaps I will, but I would not tell you.
+npc.peddler.2|Senin yürüdüğün yolları ben ancak gece geçerim.|I only cross the roads you walk by night.
+npc.peddler.3|Bana bir hikâye borçlusun. Fiyat yine aynı.|You owe me a story. The price stays the same.
+npc.scout|Corin|Corin
+npc.scout.r|Öncü|Scout
+npc.scout.w|Çalışma Seferi|Study Expedition
+npc.scout.0|Güçlü olduğun yere git, güçsüz olduğun yeri merak et.|Go where you are strong, and stay curious about where you are not.
+npc.scout.1|Eski Yol artık sana dar. Oraya sefere çıkabilirsin.|The Old Road is too small for you now. It makes a good expedition.
+npc.scout.2|Haritamı senin ayak izlerinden çiziyorum.|I draw my map from your footprints.
+npc.scout.3|Gitmediğin yol kalmadı. Yine de her sabah hazırım.|There is no road you have not walked. I am ready every morning all the same.
 `;
 export const LOC_UI = {};
 for (const l of T.trim().split('\n')) { const i = l.indexOf('|'), r = l.slice(i + 1), p = r.split('|'); LOC_UI[l.slice(0, i)] = p.map(x => x.replace(/~/g, '|')); }

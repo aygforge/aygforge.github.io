@@ -1,7 +1,7 @@
 // Deterministic 20 Hz combat state machine. Everything it needs lives in the save object S,
 // so a reload resumes the same fight and the offline runner uses exactly this code.
 // Quiet spans are skipped event-to-event; all regen is integer milli-units so a skip of n ticks equals n single ticks.
-import { TPS, MU, STYLES, MOVE, FLOW, STATUS, CAPS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE } from '../data/balance.js';
+import { TPS, MU, STYLES, MOVE, FLOW, STATUS, CAPS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, CAMP, EARLY, early, gapOut, gapIn } from '../data/balance.js';
 import { ENEMY, MUTATIONS, MUTATION_IDS, ELITE, editionOf, CHALLENGES, CHAL_DIFF, enemyAt } from '../data/enemies.js';
 import { SKILL } from '../data/skills.js';
 import { NODE, BOON } from '../data/world.js';
@@ -14,7 +14,7 @@ export const secs = (s) => Math.round(s * TPS);
 const minI = (a, b) => (a < b ? a : b);
 const isPhys = (el) => el === 'phys';
 
-export function enemyStats(S, id, o) { // o: {mut, elite, chal, diff, node}
+export function enemyStats(S, id, o) { // o: {mut, elite, chal, diff, node, lv}
   const e = ENEMY[id], ed = editionOf(S.ed);
   const chal = o.chal ? CHALLENGES.find(c => c.id === o.chal) : null;
   const B = REGION_BASE[chal ? 8 : e.r], tr = Object.assign({}, e.tr, chal ? chal.tr : null);
@@ -22,6 +22,7 @@ export function enemyStats(S, id, o) { // o: {mut, elite, chal, diff, node}
   if (e.kind === 'normal') {
     const k = e.i - 1; hp *= TUNE.n.hp[e.r]; atk *= TUNE.n.atk[e.r]; hp *= TYPE_MUL.hp[k]; atk *= TYPE_MUL.dmg[k]; int = TYPE_MUL.int[k]; xp *= TYPE_MUL.xp[k]; gold *= TYPE_MUL.xp[k];
   } else { const m = BOSS_MUL[e.kind]; hp *= m.hp; atk *= m.atk; xp *= m.xp; gold *= m.xp; int = m.int; const u = Math.pow(TUNE[e.kind === 'mini' ? 'e' : 'f'][chal ? 8 : e.r], TUNE.edition[ed.n]); hp *= u; atk *= Math.pow(u, TUNE.atkPow); }
+  if (e.kind === 'normal' && !chal) { const lv = o.lv || (o.node && NODE[o.node].lv) || 9; hp *= early(EARLY.hp, lv); atk *= early(EARLY.atk, lv); }
   if (chal) { const d = CHAL_DIFF[o.diff || 0]; hp *= chal.hp * d.hp; atk *= chal.atk * d.atk; }
   if (o.elite) { hp *= ELITE.hp; atk *= ELITE.atk; xp *= ELITE.xp; gold *= ELITE.gold; }
   const mu = o.mut ? MUTATIONS[o.mut] : {};
@@ -30,6 +31,8 @@ export function enemyStats(S, id, o) { // o: {mut, elite, chal, diff, node}
   return { hp: Math.round(hp), atk: Math.round(atk * 10) / 10, def: Math.round(B.def * (tr.defMul || 1)), res: Math.round(B.res * (tr.resMul || 1)), int, xp: Math.round(xp), gold: Math.round(gold), tr, r: chal ? 8 : e.r };
 }
 
+// Level of whatever stands at this place; the gap to the hero scales damage both ways and the XP it is worth.
+export const enemyLv = (o) => (o.chal ? NODE.r08_f.lv + 3 * (o.diff || 0) : NODE[o.node].lv);
 export function rollEncounter(S, R) {
   const n = NODE[R.node], ed = editionOf(S.ed);
   if (R.kind === 'chal') { const c = CHALLENGES.find(x => x.id === R.chal); return { id: c.e, chal: R.chal, diff: R.diff, mut: null, elite: false }; }
@@ -48,8 +51,8 @@ export function rollEncounter(S, R) {
 
 function startFight(S, R, ev) {
   const o = R.next || rollEncounter(S, R); R.next = null;
-  const st = enemyStats(S, o.id, o), e = ENEMY[o.id], t = S.tick, boss = e.kind !== 'normal';
-  R.D = derive(S);
+  const st = enemyStats(S, o.id, { ...o, lv: enemyLv({ chal: o.chal, diff: o.diff, node: S.run.node }) }), e = ENEMY[o.id], t = S.tick, boss = e.kind !== 'normal';
+  R.D = derive(S); st.lv = enemyLv({ chal: o.chal, diff: o.diff, node: R.node });
   const hpM = st.hp * MU, mu = o.mut ? MUTATIONS[o.mut] : {};
   R.f = {
     t0: t, id: o.id, o, boss, st, rb: researchBonus(S, o.id),
@@ -68,10 +71,11 @@ function startFight(S, R, ev) {
 
 // ---------- time control
 export function advance(S, n, ev) {
-  const R = S.run; if (!R || R.paused) { idleRegen(S, n); return n; }
+  const R = S.run; if (!R) { idleRegen(S, n); return n; }
+  if (R.paused) return n;
   const end = S.tick + n;
   while (S.tick < end) {
-    if (R.phase === 'stop' || R.phase === 'done') { S.tick = end; break; }
+    if (R.phase === 'stop' || R.phase === 'done') { idleRegen(S, end - S.tick); S.tick = end; break; } // back in town
     const nx = Math.max(S.tick + 1, nextDue(S, R)), d = minI(nx, end) - S.tick;
     regen(S, R, d); S.tick += d; S.stat.ticks += d;
     if (S.tick >= nx) process(S, R, ev);
@@ -80,12 +84,13 @@ export function advance(S, n, ev) {
 }
 export function idleRegen(S, n) {
   const D = derive(S), v = S.vit;
-  v.hp = minI(D.hp * MU, v.hp + D.oHp * n); v.mp = minI(D.mp * MU, v.mp + D.oMp * n); v.st = minI(D.st * MU, v.st + D.oSt * n);
+  v.hp = minI(D.hp * MU, v.hp + D.tHp * n); v.mp = minI(D.mp * MU, v.mp + D.tMp * n); v.st = minI(D.st * MU, v.st + D.tSt * n);
 }
 function regen(S, R, n) {
   const D = R.D, v = S.vit;
   if (R.phase === 'fight') { v.hp = minI(D.hp * MU, v.hp + D.rHp * n); v.mp = minI(D.mp * MU, v.mp + D.rMp * n); v.st = minI(D.st * MU, v.st + D.rSt * n); }
-  else if (R.phase !== 'dead') { v.hp = minI(D.hp * MU, v.hp + D.oHp * n); v.mp = minI(D.mp * MU, v.mp + D.oMp * n); v.st = minI(D.st * MU, v.st + D.oSt * n); }
+  else if (R.phase === 'camp') { S.stat.camp = (S.stat.camp || 0) + n; v.hp = minI(D.hp * MU, v.hp + D.cHp * n); v.mp = minI(D.mp * MU, v.mp + D.cMp * n); v.st = minI(D.st * MU, v.st + D.cSt * n); }
+  else if (R.phase !== 'dead') { v.mp = minI(D.mp * MU, v.mp + D.wMp * n); v.st = minI(D.st * MU, v.st + D.wSt * n); }
 }
 function nextDue(S, R) {
   if (R.phase !== 'fight') return R.until;
@@ -105,12 +110,13 @@ function process(S, R, ev) {
   const t = S.tick;
   switch (R.phase) {
     case 'walk': startFight(S, R, ev); return;
+    case 'camp': endCamp(S, R, ev); return;
     case 'win':
       if (R.kind !== 'farm') { R.phase = 'done'; return; }
       if (R.stop) { R.phase = 'stop'; return; }
       beginWalk(S, R, ev); return;
     case 'dead': {
-      const D = R.D = derive(S); S.vit = { hp: D.hp * MU, mp: D.mp * MU, st: D.st * MU };
+      const D = R.D = derive(S); S.vit = { hp: Math.round(D.hp * MU * CAMP.wake), mp: Math.round(D.mp * MU * 0.5), st: D.st * MU }; R.hurt = 1;
       if (R.kind !== 'farm') { R.phase = 'done'; return; }
       if (R.loss >= FLOW.maxLoss) { R.stop = 'losses'; R.phase = 'stop'; return; }
       if (S.pol.fallback && S.pol.fallback !== R.node && S.nodes[S.pol.fallback]) { R.node = S.pol.fallback; R.target = null; }
@@ -121,12 +127,24 @@ function process(S, R, ev) {
 }
 export function beginWalk(S, R, ev) {
   R.D = derive(S); R.f = null; R.phase = 'walk';
-  let w = secs(FLOW.walk); const D = R.D, rest = S.pol.rest ? (R.kind === 'farm' ? S.pol.rest : Math.max(90, S.pol.rest)) : 0, need = Math.ceil(D.hp * MU * rest / 100) - S.vit.hp; // bosses are faced rested
-  if (need > 0) w = Math.max(w, Math.ceil(need / D.oHp));
-  R.until = S.tick + w;
-  if (!R.next) R.next = rollEncounter(S, R);
-  if (ev) ev.push({ k: 'walk', rest: w > secs(FLOW.walk) });
+  const D = R.D, v = S.vit, hp = v.hp * 100 / (D.hp * MU), mp = v.mp * 100 / (D.mp * MU);
+  if (R.hurt) { R.hurt = 0; return startCamp(S, R, CAMP.afterLoss, ev); }
+  if (R.wins + R.losses > 0 || R.kind === 'farm') { const id = S.pol.hp && S.tick >= S.potT && hp < S.pol.thr && pickPotion(S, HP_POTS); if (id) { drink(S, R, id, ev); return beginWalk(S, R, ev); } }
+  if (S.pol.rest && (hp < (R.kind === 'farm' ? S.pol.rest : CAMP.bossHp) || (D.style === 'staff' && mp < CAMP.lowMp && !(S.pol.mp && pickPotion(S, MP_POTS))))) return startCamp(S, R, CAMP.goal, ev);
+  walkOn(S, R, ev);
 }
+function walkOn(S, R, ev) {
+  R.phase = 'walk'; R.until = S.tick + secs(FLOW.walk); if (!R.next) R.next = rollEncounter(S, R);
+  if (ev) ev.push({ k: 'walk' });
+}
+// A camp is a stop on the road: slow, free healing. goal = HP percent at which the hero gets up by themself.
+export function startCamp(S, R, goal, ev) {
+  const D = R.D = derive(S), v = S.vit, need = (to, have, rate) => Math.max(0, Math.ceil((to - have) / rate));
+  R.f = null; R.phase = 'camp'; R.campT = S.tick;
+  R.until = S.tick + Math.max(secs(CAMP.min), need(D.hp * MU * goal / 100, v.hp, D.cHp), need(D.mp * MU * minI(goal, D.style === 'staff' ? goal : CAMP.mpGoal) / 100, v.mp, D.cMp));
+  if (ev) ev.push({ k: 'camp' });
+}
+export function endCamp(S, R, ev) { R.D = derive(S); if (ev) ev.push({ k: 'campend' }); walkOn(S, R, ev); }
 
 // ---------- fight
 const has = (o, k, t) => !!o.sts[k] && o.sts[k].until > t;
@@ -210,7 +228,7 @@ function heroHit(S, R, p, ev) {
   if (bow && P.pierce) def *= 1 - P.pierce / 100;
   let crit = false; const cc = minI(CAPS.crit, D.crit + (slowed ? P.critSlow || 0 : 0));
   if (rngNext(rs, 'c') * 100 < cc) crit = true;
-  let base = D.base; if (p.silver) base *= 1 + CONSUMABLE.arrow_silver.bonus / 100;
+  let base = D.base * gapOut(D.L - f.st.lv); if (p.silver) base *= 1 + CONSUMABLE.arrow_silver.bonus / 100;
   let d = base * p.m * Math.max(0.1, 1 + add / 100) * (crit ? D.critDmg : 1) * (w ? 1.25 : r ? 0.75 : 1) * Math.max(1 - CAPS.mitigation, 100 / (100 + def));
   if (tr.adapt) { if (E.last === cls) d *= 1 - tr.adapt; E.last = cls; }
   if (shocked) { d *= 1 + STATUS.shock.pct; if (--E.sts.shock.n <= 0) delete E.sts.shock; }
@@ -279,7 +297,7 @@ function enemyHit(S, R, p, ev) {
   }
   let def = phys ? D.def : D.res; if (phys && P.lastStand && S.vit.hp < 0.25 * D.hp * MU) def *= 1 + P.lastStand / 100;
   let crit = false; if (tr.crit && rngNext(rs, 'c') * 100 < tr.crit) crit = true;
-  let d = raw * (crit ? 1.5 : 1) * (blocked ? 0.5 : 1) * Math.max(1 - CAPS.mitigation, 100 / (100 + def));
+  let d = raw * gapIn(D.L - f.st.lv) * (crit ? 1.5 : 1) * (blocked ? 0.5 : 1) * Math.max(1 - CAPS.mitigation, 100 / (100 + def));
   if (has(H, 'shock', t)) { d *= 1 + STATUS.shock.pct * (S.pages.page_r05_f ? 1 - BOON.ground : 1); if (--H.sts.shock.n <= 0) delete H.sts.shock; }
   d *= 0.95 + rngNext(rs, 'c') * 0.1; d = Math.max(1, Math.round(d)); let m = d * MU;
   if (P.manaWard) { let a = Math.floor(m * P.manaWard / 100); a = minI(a, S.vit.mp * 2); a -= a % 2; S.vit.mp -= a / 2; m -= a; }
@@ -296,7 +314,7 @@ function enemyHit(S, R, p, ev) {
 // ---------- hero decisions
 export function skillCost(D, sk) {
   const c = Object.assign({}, sk.cost);
-  if (c.mp) { if (sk.id === 'A01' && D.P.blastMp) c.mp = Math.max(1, c.mp - D.P.blastMp); c.mp = Math.max(1, Math.round(c.mp * (1 - (D.P.mpCost || 0) / 100) * 10) / 10); }
+  if (c.mp) { if (sk.id === 'A01' && D.P.blastMp) c.mp = Math.max(1, c.mp - D.P.blastMp); c.mp = Math.max(1, Math.round(c.mp * D.mpK * (1 - (D.P.mpCost || 0) / 100) * 10) / 10); }
   return c;
 }
 export function skillCd(D, sk, slot) { let c = sk.cd; if (sk.kind === 'heal') c *= 1 - (D.P.healCd || 0) / 100; if (slot === 0) c *= 1 - (D.P.slot1Cd || 0) / 100; return c; }
@@ -354,7 +372,7 @@ function heroChoose(S, R, ev) {
     ammo = takeArrows(S, D, 1); if (!ammo && P.spectral && v.mp >= P.spectral * MU) { v.mp -= P.spectral * MU; ammo = 'spectral'; }
     if (!ammo || !stOk) { m = st.tired; tired = true; }
   } else {
-    spell = true; H.spell++; const free = P.fifthFree && H.spell % 5 === 0, c = st.cost.mp * (1 - (P.mpCost || 0) / 100);
+    spell = true; H.spell++; const free = P.fifthFree && H.spell % 5 === 0, c = st.cost.mp * D.mpK * (1 - (P.mpCost || 0) / 100);
     if (!payMp(S, R, c, free)) { m = st.tired; tired = true; }
   }
   H.act = { kind: 'basic', t0: t, hits: [t + wind], k: 0, end: t + wind + rec, ammo, w: wind, m, spell, tired };
@@ -435,19 +453,20 @@ function potionWant(S, R) {
   if (p.mp && v.mp < D.mp * MU * 0.15 && (D.style === 'staff' || S.bar.some(id => id && SKILL[id].cost.mp))) { const id = pickPotion(S, MP_POTS); if (id) return id; }
   return null;
 }
+export function drink(S, R, id, ev) { // also called by the player's own tap
+  const c = CONSUMABLE[id], D = R.D, H = R.f && R.f.h; S.items[id]--; S.potT = S.tick + secs(FLOW.potionCd); S.stat.potions++;
+  const mul = 1 + (D.potency + (R.off && D.P.offPot ? D.P.offPot : 0)) / 100;
+  if (ev) ev.push({ k: 'potion', id });
+  if (c.hp) healHero(S, R, D.hp * MU * c.hp / 100 * mul, ev, 'potion');
+  if (c.mp) S.vit.mp = minI(D.mp * MU, S.vit.mp + Math.round(D.mp * MU * c.mp / 100 * mul));
+  if (c.cure && H) delete H.sts.poison;
+  if (c.ward && H) giveWard(S, R, c.ward, ev);
+}
 function usePotions(S, R, ev) {
   const t = S.tick, D = R.D, H = R.f.h;
   if (t >= S.potT) {
     const id = potionWant(S, R);
-    if (id) {
-      const c = CONSUMABLE[id]; S.items[id]--; S.potT = t + secs(FLOW.potionCd); S.stat.potions++;
-      const mul = 1 + (D.potency + (R.off && D.P.offPot ? D.P.offPot : 0)) / 100;
-      if (ev) ev.push({ k: 'potion', id });
-      if (c.hp) healHero(S, R, D.hp * MU * c.hp / 100 * mul, ev, 'potion');
-      if (c.mp) S.vit.mp = minI(D.mp * MU, S.vit.mp + Math.round(D.mp * MU * c.mp / 100 * mul));
-      if (c.cure) delete H.sts.poison;
-      if (c.ward) giveWard(S, R, c.ward, ev);
-    }
+    if (id) drink(S, R, id, ev);
   }
   if (D.P.everlight && t >= H.everT && S.vit.hp < 0.6 * D.hp * MU) { H.everT = t + secs(30); healHero(S, R, D.hp * MU * D.P.everlight / 100 * (1 + (D.P.healPct || 0) / 100), ev, 'everlight'); }
 }

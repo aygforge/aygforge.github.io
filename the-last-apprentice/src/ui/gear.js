@@ -1,11 +1,10 @@
-// Bag, supplies and automation, merchant, inbox, item sheet.
+// Bag, supplies and automation, inbox, item sheet.
 import { h, t, ic, n0, n1, pct, btn, kv, tag, sect, dur } from './dom.js';
 import { app, modal, act, refresh, go, toast, live, setText, confirm, roman } from './shell.js';
-import { GEARS, GEAR_TYPES, SLOTS, CONSUMABLES, CONSUMABLE, MATERIALS, MATERIAL, IMPRINT } from '../data/gear.js';
-import { RARITIES, UPGRADE, sellPrice, merchantPrice, BAG, TPS } from '../data/balance.js';
-import { REGIONS } from '../data/world.js';
+import { GEARS, SLOTS, CONSUMABLES, CONSUMABLE, MATERIALS, MATERIAL, IMPRINT } from '../data/gear.js';
+import { RARITIES, UPGRADE, sellPrice, BAG, TPS } from '../data/balance.js';
 import { derive, equipped, itemStats, itemScore, powerScore, bagSize, findItem } from '../sim/stats.js';
-import { equip, unequip, toggleLock, sellItem, sellMany, buyBack, takeInbox, upgrade, upgradeCost, shopRegion, shopItems, buyItem, buyGear, sellMat, useItem, isEquipped } from '../sim/state.js';
+import { equip, unequip, toggleLock, sellItem, sellMany, takeInbox, upgrade, upgradeCost, sellMat, useItem, isEquipped } from '../sim/state.js';
 import { flushPending } from '../sim/progress.js';
 import { heroPortrait } from './home.js';
 const F = { slot: 'all', q: 'all', sort: 'new' };
@@ -46,15 +45,6 @@ export const supply = {
     const P = S.pol, D = derive(S), tg = (k, l) => h('label.chk', h('input', { type: 'checkbox', checked: P[k], onchange: (e) => { P[k] = e.target.checked; app.commit(); }, 'data-k': 'p-' + k }), h('span', t(l))), sel = (k, l, opts) => h('label.fld', h('span', t(l)), h('select', { onchange: (e) => { P[k] = +e.target.value; app.commit(); }, 'data-k': 'p-' + k }, opts.map(([v, x]) => h('option', { value: v, selected: P[k] === v }, x))));
     return [sect(t('sup.cons'), h('div.list', CONSUMABLES.map(c => h('div.li', { cls: S.items[c.id] ? '' : 'dim' }, ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('item.' + c.id + '.d')), c.kind === 'elixir' && S.xpT > S.tick ? live(h('p.sm.up'), e => setText(e, t('sup.left', { x: dur(Math.max(0, S.xpT - S.tick) / TPS) }))) : null, c.kind === 'scroll' && S.scT > S.tick ? live(h('p.sm'), e => setText(e, t('sup.cd', { x: dur(Math.max(0, S.scT - S.tick) / TPS) }))) : null), h('b.cnt', '×' + n0(S.items[c.id] || 0)), ['elixir', 'scroll'].includes(c.kind) ? btn(t('sup.use'), () => act(() => useItem(S, c.id), 'potion'), { disabled: !S.items[c.id], 'data-k': 'u-' + c.id }) : null)))),
       sect(t('sup.mats'), h('div.list', MATERIALS.map(m => h('div.li', { cls: S.items[m.id] ? '' : 'dim' }, ic('c:' + m.id, 1), h('div.grow', h('b', t('item.' + m.id)), h('p.sm', t('item.' + m.id + '.d'))), h('b.cnt', '×' + n0(S.items[m.id] || 0)), S.items[m.id] ? btn(t('gear.sell') + ' ×1', () => act(() => sellMat(S, m.id, 1), 'coin'), { 'data-k': 'm-' + m.id }) : null)))),
-      sect(t('pol.t'), h('p.sm', t('pol.d')), sel('thr', 'pol.thr', [25, 35, 50].map(x => [x, pct(x)])), tg('hp', 'pol.hp'), tg('mp', 'pol.mp'), tg('cure', 'pol.cure'), tg('ward', 'pol.ward'), tg('big', 'pol.big'), D.P.thrOpt ? tg('steady', 'pol.steady') : null, sel('rest', 'pol.rest', [0, 30, 50, 70, 90].map(x => [x, x ? pct(x) : t('pol.norest')])), sel('sell', 'pol.sell', [[0, t('pol.sell0')], [1, t('pol.sell1')], [2, t('pol.sell2')]]), tg('auto', 'pol.auto'), sel('reserve', 'pol.reserve', [0, 100, 500, 2000, 10000].map(x => [x, n0(x)])))];
-  },
-};
-export const shop = {
-  sig: (S) => [S.gold >= 0 && Math.floor(Math.log2(S.gold + 1) * 6), shopRegion(S), S.bag.length, S.sold.length, app.memo.shopT, JSON.stringify(S.items).length].join('|'),
-  build: (S) => {
-    const r = shopRegion(S), T = app.memo.shopT && app.memo.shopT <= r ? app.memo.shopT : r, P0 = powerScore(derive(S)), buy = (c, n) => h('button.btn.buy', { disabled: S.gold < c.price * n, onclick: () => act(() => buyItem(S, c.id, n), 'coin'), 'data-k': 'b-' + c.id + n }, '×' + n0((c.pack || 1) * n), h('small', n0(c.price * n)));
-    return [h('p.lore', t('shop.hi')), sect(t('sup.cons'), h('div.list', CONSUMABLES.map(c => c.r <= r ? h('div.li', ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('item.' + c.id + '.d') + ' · ' + t('shop.have', { n: n0(S.items[c.id] || 0) }))), h('div.buys', buy(c, 1), buy(c, 5), buy(c, 20))) : h('div.li.dim', ic('u:lock', 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('shop.lock', { x: t('region.r' + (c.r - 1)) }))))))),
-      sect(t('shop.gear'), h('div.filters', { 'data-scroll': 'st' }, REGIONS.filter(x => x.n <= r).map(x => h('button.chipb', { 'aria-pressed': String(x.n === T), onclick: () => { app.memo.shopT = x.n; refresh(true); }, 'data-k': 't-' + x.n }, roman(x.n) + ' · ' + n0(merchantPrice(x.n))))), h('p.sm', t('shop.common')), h('div.list', GEAR_TYPES.map(ty => { const b = 'r0' + T + '_' + ty, d = itemScore(S, { u: 0, b, q: 0, k: 0, im: null }, P0), p = merchantPrice(T); return h('div.li', ic('g:' + b, 1), h('div.grow', h('b', t('gear.' + b)), h('p.sm', t('type.' + ty) + ' · ', h('span', { cls: d > 0 ? 'up' : 'dn' }, (d > 0 ? '▲ +' : '▼ −') + n0(Math.abs(d))))), btn(n0(p), () => act((ev) => buyGear(S, b, ev), 'coin'), { disabled: S.gold < p, 'data-k': 'g-' + b })); }))),
-      S.sold.length ? sect(t('shop.back'), h('div.list', S.sold.map((s, i) => h('div.li', ic('g:' + s.it.b, 1), h('div.grow', h('b', { cls: 'tq' + s.it.q }, itemName(s.it)), h('p.sm', t('q.' + s.it.q))), btn(n0(s.p * 2), () => act(() => buyBack(S, i), 'coin'), { disabled: S.gold < s.p * 2, 'data-k': 'bb' + i }))))) : null];
+      sect(t('pol.t'), h('p.sm', t('pol.d')), sel('thr', 'pol.thr', [25, 35, 50].map(x => [x, pct(x)])), tg('hp', 'pol.hp'), tg('mp', 'pol.mp'), tg('cure', 'pol.cure'), tg('ward', 'pol.ward'), tg('big', 'pol.big'), D.P.thrOpt ? tg('steady', 'pol.steady') : null, sel('rest', 'pol.rest', [0, 20, 30, 50, 70].map(x => [x, x ? pct(x) : t('pol.norest')])), sel('sell', 'pol.sell', [[0, t('pol.sell0')], [1, t('pol.sell1')], [2, t('pol.sell2')]]), tg('auto', 'pol.auto'), sel('reserve', 'pol.reserve', [0, 100, 500, 2000, 10000].map(x => [x, n0(x)])))];
   },
 };

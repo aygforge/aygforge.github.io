@@ -1,5 +1,5 @@
 // Rewards, loot, research, quests, achievements. Called by the engine; shared by live and offline play.
-import { MU, TPS, xpToNext, masteryToNext, MAX_LEVEL, DROPS, BAG, sellPrice, CAPS } from '../data/balance.js';
+import { MU, TPS, xpToNext, masteryToNext, MAX_LEVEL, DROPS, BAG, sellPrice, CAPS, gapXp } from '../data/balance.js';
 import { ENEMY, NORMALS, MINIS, MAINS, editionOf, enemyAt } from '../data/enemies.js';
 import { GEARS, GEAR_TYPES, IMPRINTS } from '../data/gear.js';
 import { NODE } from '../data/world.js';
@@ -82,7 +82,7 @@ export function onWin(S, R, ev) {
   let goldMul = 1 + (D.P.goldPct || 0) / 100; if (rematch && D.P.bossGold) goldMul += D.P.bossGold / 100;
   if (elite && D.P.eliteLoot) goldMul += D.P.eliteLoot / 100;
   const repeat = rematch && !chal ? 0.35 : 1; // repeat boss kills give reduced base XP/gold so bosses are not the only farm
-  const xp = Math.round(f.st.xp * xpMul * repeat), gold = Math.round(f.st.gold * goldMul * repeat);
+  const xp = Math.max(1, Math.round(f.st.xp * xpMul * repeat * (chal ? 1 : gapXp(S.lv - f.st.lv)))), gold = Math.round(f.st.gold * goldMul * repeat);
   gainXp(S, xp, ev); gainGold(S, gold);
   if (rep) { rep.xp += xp; rep.gold += gold; }
   if (ev) ev.push({ k: 'reward', xp, gold });

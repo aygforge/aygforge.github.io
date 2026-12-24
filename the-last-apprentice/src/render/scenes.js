@@ -95,6 +95,7 @@ r8('r08_d', { hall: { c: '#33284e', rib: '#5f5080', b: '#ff9ad8', n: 4 }, back: 
 r8('r08_e', { hall: wall8, mark: ['door', 335, 1.18, {}], mid: [[4, 'shelf', 0.9, 1, { h: 90 }], [3, 'statue', 1.1, 1.2, { c: '#6a5a8c', book: 1 }]], near: [[4, 'lamp', 0.9, 0.9, { c: '#6affd8' }]] });
 r8('r08_f', { hall: { c: '#2a1f48', rib: '#6a5290', b: '#ffd070', n: 3 }, mark: ['heart', 335, 1.35, {}], back: [[5, 'shelf', 0.8, 1, { h: 116, c: '#3a2850' }]], mid: [[3, 'seal', 0.9, 1, (i) => ({ l: ['#ffd070', '#c8a0ff', '#6affd8'][i % 3] })]], near: [[5, 'books', 0.9, 1.2], [3, 'candle', 1.1, 1.2, { c: '#ffd070' }]], g: { path: '#76608a', vein: '#c8a0ff' }, amb: '#ffe0c0' });
 r1('hub', { sky: ['#2c3a6a', '#7a6a98', '#f8b880'], sun: [110, 92, 15, '#ffe0a0'], hill: ['#6a7a90', '#5a7060'], back: [[5, 'oak', 0.7, 0.9, { c: '#5f7a58' }]], mark: ['hut', 250, 1.25, {}], mid: [[2, 'oak', 1.2, 1.4], [3, 'bush', 1, 1.3, { b: '#f0a0a0' }]], near: [[2, 'crate', 0.9, 1], [1, 'barrel', 1, 1], [3, 'bush', 0.7, 0.9, { b: '#f0d070' }]], fx: 'firefly', amb: '#ffd8a8' });
+r1('town', { sky: ['#2c3a6a', '#7a6a98', '#f8b880'], sun: [110, 92, 15, '#ffe0a0'], hill: ['#6a7a90', '#5a7060'], back: [[5, 'oak', 0.7, 0.9, { c: '#5f7a58' }]], mid: [[3, 'bush', 1, 1.3, { b: '#f0a0a0' }]], near: [[2, 'bush', 0.6, 0.8, { b: '#f0d070' }]], fx: 'firefly', amb: '#ffd8a8' });
 export const SCENES = V;
 export function buildScene(id, boss) {
   const o = V[id], r = rngOf(id), W = SCENE_W, H = SCENE_H, L = [], nw = () => { const g = new Pix(W, H); g.wrap = 1; return g; };

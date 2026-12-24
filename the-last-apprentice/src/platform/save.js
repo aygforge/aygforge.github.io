@@ -30,7 +30,13 @@ async function putPair(main, bak, str, n) { // the previous good record becomes 
 }
 async function del(ks) { if (DB) { try { await idb('readwrite', (s) => { for (const k of ks) s.delete(k); }); } catch (e) { store.lastError = String(e); } } for (const k of ks) { if (LS) LS.removeItem(PRE + k); mem.delete(k); } }
 export function encode(S) { const data = JSON.stringify(S); return JSON.stringify({ v: 1, txn: S.txn, at: S.updated, sum: hashStr(data), data }); }
-export function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !== 1 || typeof e.data !== 'string' || hashStr(e.data) !== e.sum) return null; const S = JSON.parse(e.data); return checkSave(S) ? S : null; } catch (x) { return null; } }
+export function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !== 1 || typeof e.data !== 'string' || hashStr(e.data) !== e.sum) return null; const S = migrate(JSON.parse(e.data)); return checkSave(S) ? S : null; } catch (x) { return null; } }
+
+// Schema 1 (up to 1.0.2) knew one-point tree nodes, resting between fights and a merchant without a town. Nothing earned is taken away.
+export function migrate(S) {
+  if (!S || S.schema !== 1 || !S.pol || !S.stat) return S; S.schema = 2; S.pol.rest = S.pol.rest ? 30 : 0; S.seenShop = {}; S.mealT = 0; S.ped = null; S.respecs = 0; S.stat.camp = 0; S.mig = 1;
+  const R = S.run; if (R && R.phase !== 'stop' && R.phase !== 'done') { R.f = null; R.next = null; R.phase = 'walk'; R.until = S.tick + 64; } return S;
+}
 
 // Shape and bounds. Unknown ids mean the record is not ours or is damaged, so the backup is preferred over guessing.
 export function checkSave(S) {
@@ -38,13 +44,14 @@ export function checkSave(S) {
   if (!obj(S) || S.schema !== SCHEMA || typeof S.name !== 'string' || S.name.length > 16) return false;
   if (!num(S.lv, 1, MAX_LEVEL) || !num(S.xp, 0, 1e9) || !num(S.gold, 0, 1e12) || !num(S.dust, 0, 1e6) || !num(S.ed, 1, 1e4) || !num(S.tick, 0, 1e13) || !num(S.seen, 0, 1e14)) return false;
   if (!STYLE_IDS.includes(S.path) || !Array.isArray(S.bag) || !Array.isArray(S.inbox) || !Array.isArray(S.pending) || S.bag.length > 400 || !Array.isArray(S.bar) || S.bar.length !== 3) return false;
-  if (!S.bar.every(b => b === null || SKILL[b]) || !keys(S.tree, TREE_NODE) || !keys(S.pages, PAGE) || !keys(S.nodes, NODE) || !keys(S.quests, QUEST) || !keys(S.mem, MEM) || !keys(S.res, ENEMY)) return false;
+  if (!S.bar.every(b => b === null || SKILL[b]) || !keys(S.tree, TREE_NODE) || !Object.keys(S.tree).every(k => Number.isInteger(S.tree[k]) && num(S.tree[k], 1, TREE_NODE[k].max)) || !keys(S.pages, PAGE) || !keys(S.nodes, NODE) || !keys(S.quests, QUEST) || !keys(S.mem, MEM) || !keys(S.res, ENEMY)) return false;
   const it = (i) => obj(i) && GEARS[i.b] && num(i.u, 1, 1e9) && num(i.q, 0, 4) && num(i.k, 0, 5) && (i.im === null || IMPRINT[i.im]); if (![...S.bag, ...S.inbox, ...S.pending].every(it)) return false;
   if (new Set([...S.bag, ...S.inbox, ...S.pending].map(i => i.u)).size !== S.bag.length + S.inbox.length + S.pending.length) return false;
   for (const k in S.items) if (!(CONSUMABLE[k] || MATERIAL[k]) || !num(S.items[k], 0, 1e6)) return false;
   for (const k of SLOTS) if (S.eq[k] && !S.bag.some(i => i.u === S.eq[k])) return false;
   if (!obj(S.vit) || !num(S.vit.hp, 0, 1e9 * MU) || !obj(S.rng) || !obj(S.pol) || !obj(S.stat) || !obj(S.mast) || !STYLE_IDS.every(k => S.mast[k] && num(S.mast[k].lv, 1, 50))) return false;
-  if (S.run && (!NODE[S.run.node] || !['farm', 'boss', 'chal'].includes(S.run.kind))) return false; return true;
+  if (S.run && (!NODE[S.run.node] || !['farm', 'boss', 'chal'].includes(S.run.kind))) return false;
+  if (S.ped && (!Array.isArray(S.ped.list) || !S.ped.list.every(i => i === null || it(i)))) return false; return true;
 }
 const nm = (n) => 'slot' + n;
 export function saveSlot(n, S) { const str = encode(S); chain = chain.then(() => putPair(nm(n), nm(n) + '_bak', str, n)).catch(e => { store.lastError = String(e); return false; }); return chain; }

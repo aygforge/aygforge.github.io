@@ -1,5 +1,5 @@
 # The Last Apprentice — geliştirme durumu
-Durum: TAMAMLANDI (1.0.2)
+Durum: TAMAMLANDI (1.1.0; kasaba, kamp, yeni denge, kademeli ağaç). 1.1.0 yayınlanmadı, onay bekliyor.
 Dal: claude/hopeful-feynman-13hv82 (bu dal main'e birleştirilmedi)
 Yayın: 1.0.2, https://aygforge.github.io/the-last-apprentice/ (24 Aralık 2026, kullanıcının onayıyla)
 

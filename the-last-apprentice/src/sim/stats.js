@@ -1,6 +1,6 @@
-import { HERO_BASE, HERO_GROW, REGEN, CAPS, STYLES, RARITY_MUL, UPGRADE, TPS, MU, BAG, OFFLINE } from '../data/balance.js';
+import { HERO_BASE, HERO_GROW, REGEN, CAPS, STYLES, RARITY_MUL, UPGRADE, TPS, MU, BAG, OFFLINE, MP_SCALE, MEAL } from '../data/balance.js';
 import { GEARS, IMPRINT, FLAT_STATS, DECI_STATS, SLOTS } from '../data/gear.js';
-import { TREE_NODE, NOTES, SKILL, START_SKILLS } from '../data/skills.js';
+import { TREE_NODE, fxAt, NOTES, SKILL, START_SKILLS } from '../data/skills.js';
 import { MEM } from '../data/meta.js';
 import { ENEMY, NORMALS } from '../data/enemies.js';
 import { PAGE, NODE } from '../data/world.js';
@@ -31,7 +31,8 @@ export function derive(S, over) {
   const main = eq.main, style = main ? GEARS[main.b].type : 'blade';
   const P = {}; // percent / flag buckets
   const add = (fx) => { for (const k in fx) P[k] = typeof fx[k] === 'number' ? (P[k] || 0) + fx[k] : fx[k]; };
-  for (const id in S.tree) if (S.tree[id]) add(TREE_NODE[id].fx);
+  for (const id in S.tree) if (S.tree[id]) add(fxAt(TREE_NODE[id], S.tree[id]));
+  if (S.mealT > S.tick) add(MEAL.fx);
   for (const id in S.mem) if (S.mem[id]) add(MEM[id].fx);
   const M = S.mast[style].lv;
   for (const n of NOTES) if (n.m === style && noteActive(S, n)) add(n.fx);
@@ -69,9 +70,13 @@ export function derive(S, over) {
   const s = STYLES[style];
   D.base = 0.9 * D[s.attr] + D.wp + (style === 'blade' ? (P.meleeArc || 0) * D.arc : 0);
   D.rHp = Math.round(D.hp * MU * (REGEN.hpPct + (P.hpRegen || 0) / 100) / TPS);
-  D.rMp = Math.round((REGEN.mp + (P.mpRegen || 0)) * MU / TPS);
+  D.mpK = 1 + MP_SCALE * lvl;
+  D.rMp = Math.round((REGEN.mp + (P.mpRegen || 0)) * D.mpK * MU / TPS);
   D.rSt = Math.round(REGEN.st * MU / TPS);
-  D.oHp = Math.round(D.hp * MU * REGEN.oocHp / TPS); D.oMp = Math.round(D.mp * MU * REGEN.oocMp / TPS); D.oSt = Math.round(D.st * MU * REGEN.oocSt / TPS);
+  const per = (v, k, x) => Math.round(v * MU * k * (1 + (x || 0) / 100) / TPS);
+  D.wMp = per(D.mp, REGEN.walkMp); D.wSt = per(D.st, REGEN.walkSt); // on the road
+  D.cHp = per(D.hp, REGEN.campHp, P.campPct); D.cMp = per(D.mp, REGEN.campMp, P.campPct); D.cSt = per(D.st, REGEN.campSt); // at a camp
+  D.tHp = per(D.hp, REGEN.townHp); D.tMp = per(D.mp, REGEN.townMp); D.tSt = per(D.st, REGEN.townSt); // in town
   return D;
 }
 export function noteActive(S, n) {
@@ -86,7 +91,7 @@ export function researchBonus(S, id) { // percent damage versus an enemy type
   if (b > 0 && S.mem.mem_exp3) b += 2;
   return Math.min(S.mem.mem_exp3 ? 10 : 8, b);
 }
-export const bagSize = (S) => BAG.size + (S.tree.FBD5 ? 12 : 0) + (S.mem.mem_exp1 ? 12 : 0);
+export const bagSize = (S) => BAG.size + (S.tree.FBD5 || 0) * TREE_NODE.FBD5.fx.bag + (S.mem.mem_exp1 ? 12 : 0);
 export function offlineCapH(S) {
   let h = S.ed >= 3 ? OFFLINE.capIII : OFFLINE.capH;
   if (S.mem.mem_exp2) h = Math.min(OFFLINE.capT2Max, h + OFFLINE.capT2);

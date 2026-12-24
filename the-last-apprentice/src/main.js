@@ -16,14 +16,15 @@ import { openStore, loadSettings, newerSettings, saveSettings, loadSlot, saveSlo
 import { unlockAudio, setVolumes, audioVisible, sfx, playMusic, playAmbience } from './audio/audio.js';
 import { t, h, ic, n0, setLang, dur, btn } from './ui/dom.js';
 import { app, buildShell, go, hud, refresh, tickLive, feed, log, toast, keys, act, togglePause, badges, live, modal, setText } from './ui/shell.js';
-import { hub, resultPanel, reportPanel, tutCheck, letters } from './ui/home.js';
+import { resultPanel, reportPanel, tutCheck, letters } from './ui/home.js';
+import { hub, mountTown } from './ui/town.js';
 import { map, openNode } from './ui/map.js';
-import { items, supply, shop, inbox, itemName } from './ui/gear.js';
+import { items, supply, inbox, itemName } from './ui/gear.js';
 import { pages, tree, skills, mast, pagePanel } from './ui/grim.js';
 import { quests, best, coll, ach, edition } from './ui/journal.js';
 import { title, closeFront, frontOpen, settings, help, ending, takeover, working } from './ui/front.js';
 
-Object.assign(app.screens, { hub, map, 'gear.items': items, 'gear.supply': supply, 'gear.shop': shop, 'gear.inbox': inbox, 'grim.pages': pages, 'grim.tree': tree, 'grim.skills': skills, 'grim.mast': mast, 'jour.quests': quests, 'jour.best': best, 'jour.coll': coll, 'jour.ach': ach, 'jour.edition': edition });
+Object.assign(app.screens, { hub, map, 'gear.items': items, 'gear.supply': supply, 'gear.inbox': inbox, 'grim.pages': pages, 'grim.tree': tree, 'grim.skills': skills, 'grim.mast': mast, 'jour.quests': quests, 'jour.best': best, 'jour.coll': coll, 'jour.ach': ach, 'jour.edition': edition });
 Object.assign(app, { settings, help, openNode, letters });
 let last = 0, acc = 0, slowMo = 0, tHud = 0, tPan = 0, tLive = 0, lastSave = 0, frozen = true, job = null, dirty = false, loot = fresh(), queue = [], waitRes = 0;
 function fresh() { return { xp: 0, gold: 0, items: [], chal: null }; }
@@ -40,14 +41,15 @@ app.applySet = () => { const o = app.set; document.documentElement.classList.tog
 app.relang = () => { if (app.S) { const kept = app.modals; buildShell(document.getElementById('root')); app.modals = kept; for (const m of kept) app.el.layer.append(m.el); mountStage(); W = words(); app.sig = null; refresh(true); hud(true); } else title(); };
 function mountStage() { app.stage = createStage(app.el.canvas); app.stage.onThunder = () => sfx('thunder'); app.applySet(); app.stage.resize(); if (window.ResizeObserver) { if (app.ro) app.ro.disconnect(); const st = app.stage; app.ro = new ResizeObserver(() => st.resize()); app.ro.observe(app.el.canvas); } app.syncScene(); app.syncLook(); }
 app.syncLook = () => { if (app.S && app.stage) app.stage.setLook(lookOf(app.S)); };
-app.syncScene = () => { const S = app.S, R = S && S.run, id = R ? R.node : 'hub'; if (!app.stage) return; if (app.stage.sid !== id) app.stage.clear(); app.stage.setScene(id); const boss = R && R.kind !== 'farm' && R.phase !== 'done'; playMusic(boss ? (NODE[R.node].r === 8 && NODE[R.node].kind === 'main' ? 'final' : 'boss') : R ? 'r' + NODE[R.node].r : 'hub'); playAmbience(R ? 'r' + NODE[R.node].r : 'hub'); };
+app.syncScene = () => { const S = app.S, R = S && S.run, id = R ? R.node : 'town'; if (!app.stage) return; if (app.stage.sid !== id) app.stage.clear(); app.stage.setScene(id); if (!R) mountTown(); const boss = R && R.kind !== 'farm' && R.phase !== 'done'; playMusic(boss ? (NODE[R.node].r === 8 && NODE[R.node].kind === 'main' ? 'final' : 'boss') : R ? 'r' + NODE[R.node].r : 'hub'); playAmbience(R ? 'r' + NODE[R.node].r : 'hub'); };
+app.fire = (ev) => { if (!ev.length) return; app.stage.events(app.S, ev, W); app.onEvents(ev); };
 app.challenge = (id, d) => { const r = act(() => startChallenge(app.S, id, d), 'boss'); if (r.ok) { app.stage.clear(); app.syncScene(); go('map'); } };
 
 // ---------- profile lifecycle
 app.create = (i, name, style) => { const S = newProfile(i, name, style); enter(i, S); app.commit(); };
 app.load = async (i) => { if (!(await claimLock(i))) { takeover(() => { takeLock(i); app.load(i); }, () => {}); return; } const r = await loadSlot(i); if (!r.S) { toast(t('slot.broken'), 'bad'); return; } if (r.broken) toast(t('slot.recovered'), 'big'); enter(i, r.S); };
 function enter(i, S) {
-  app.S = S; app.slot = i; S.slot = i; app.lost = false; app.memo = {}; app.sigs = {}; app.live = []; app.D = null; app.modals.slice().forEach(m => m.close(true)); takeLock(i); app.set.last = i; app.saveSet(); closeFront(); buildShell(document.getElementById('root')); app.tab = 'hub'; loot = fresh(); queue = []; W = words(); mountStage(); syncMain(S); hud(true); refresh(true, true); last = 0; acc = 0; frozen = true; comeBack(true);
+  app.S = S; app.slot = i; S.slot = i; app.lost = false; app.memo = {}; app.sigs = {}; app.live = []; app.D = null; app.modals.slice().forEach(m => m.close(true)); takeLock(i); app.set.last = i; app.saveSet(); closeFront(); buildShell(document.getElementById('root')); app.tab = 'hub'; loot = fresh(); queue = []; W = words(); mountStage(); syncMain(S); hud(true); refresh(true, true); last = 0; acc = 0; frozen = true; comeBack(true); if (S.mig) { S.mig = 0; modal({ title: t('mig.t'), build: () => t('mig.d').split('|').map(x => h('p', x)), foot: (m) => [btn(t('u.continue'), () => m.close(), { cls: 'gold', 'data-k': 'migok' })] }); }
 }
 app.toTitle = async (gone) => { if (!gone && app.S) { pauseBoss(); app.commit(); await app.flush(); } if (job) job = null; dropLock(); app.modals.slice().forEach(m => m.close(true)); app.S = null; app.slot = -1; app.stage = null; document.getElementById('root').replaceChildren(app.el.layer, app.el.toasts); await readSlots(); title(); };
 async function readSlots() { app.slotsInfo = []; for (let i = 0; i < SLOT_COUNT; i++) app.slotsInfo.push(await loadSlot(i)); }
@@ -78,6 +80,7 @@ app.onEvents = (ev) => {
   const S = app.S; for (const e of ev) switch (e.k) {
     case 'start': log(t('log.meet', { x: t('enemy.' + e.id) }), 'dimt'); if (ENEMY[e.id].kind !== 'normal') { sfx('boss'); toast('“' + t('say.' + e.id + '.pre').replace(/[“”"]/g, '') + '”', 'say'); } break;
     case 'hit': if (e.side === 'e') sfx(e.crit ? 'crit' : { fire: 'fire', frost: 'frost', shock: 'shock', venom: 'venom', arcane: 'arcane' }[e.el] || 'hit', e.crit ? 1 : 0.7); else { sfx(e.blocked ? 'block' : 'hurt'); if (e.d > 0 && e.sp && e.sp !== 'basic') log(t('log.took', { x: t('sp.' + e.sp), d: n0(e.d) }), 'dn'); } if (e.side === 'e' && e.sk) log(t('log.hit', { x: t('skill.' + e.sk), d: n0(e.d) }) + (e.crit ? ' ' + t('w.crit') : '')); break;
+    case 'camp': sfx('ui'); log(t('log.camp'), 'up'); break; case 'campend': log(t('log.campend'), 'dimt'); break;
     case 'swing': if (e.side === 'h') sfx(e.style === 'bow' ? 'arrow' : e.style === 'staff' ? 'arcane' : 'swing', 0.5); break;
     case 'cast': if (e.side === 'h') feed(t('skill.' + e.sk), 'sk', 's:' + e.sk); break;
     case 'miss': sfx('miss'); break; case 'ward': if (e.side === 'h') sfx('ward'); break; case 'wardbreak': sfx('wardbreak'); break; case 'heal': if (e.side === 'h') { sfx('heal'); } break;

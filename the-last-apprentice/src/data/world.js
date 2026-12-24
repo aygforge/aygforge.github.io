@@ -9,7 +9,7 @@ export const REGIONS = [
   { id: 'r8', n: 8, lv: [63, 75], mat: 'mat_archive_ink' },
 ];
 const SPAWN = { a: [[1, 70], [2, 30]], b: [[1, 40], [3, 40], [4, 20]], c: [[2, 40], [3, 35], [5, 25]], d: [[3, 30], [4, 40], [5, 30]] };
-const NEED = { a: 8, b: 12, c: 12, d: 16, e: 1, f: 1 };
+const NEED = { a: 20, b: 30, c: 30, d: 45, e: 1, f: 1 };
 const PRE = { a: [], b: ['a'], c: ['a'], d: ['b', 'c'], e: ['d'], f: ['e'] };
 const LVOFF = { a: 0, b: 0.2, c: 0.35, d: 0.6, e: 0.85, f: 1 };
 export const NODES = [];
@@ -17,7 +17,7 @@ export const NODE = {};
 for (const R of REGIONS) for (const s of 'abcdef') {
   const p = 'r0' + R.n + '_';
   const pre = s === 'a' ? (R.n === 1 ? [] : ['r0' + (R.n - 1) + '_f']) : PRE[s].map(k => p + k);
-  const n = { id: p + s, r: R.n, s, kind: s === 'e' ? 'mini' : s === 'f' ? 'main' : 'normal', pre, need: NEED[s],
+  const n = { id: p + s, r: R.n, s, kind: s === 'e' ? 'mini' : s === 'f' ? 'main' : 'normal', pre, need: SPAWN[s] ? Math.round(NEED[s] * (1 + 0.14 * (R.n - 1)) / 5) * 5 : 1,
     spawn: SPAWN[s] || null, lv: Math.round(R.lv[0] + (R.lv[1] - R.lv[0]) * LVOFF[s]) };
   NODES.push(n); NODE[n.id] = n;
 }
