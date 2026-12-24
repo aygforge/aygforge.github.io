@@ -1,10 +1,5 @@
-# The Last Apprentice — geliştirme durumu (oturumlar arası devam noktası)
-Durum: DEVAM EDİYOR (yalnızca son paketleme kaldı)
-Dal: claude/hopeful-feynman-13hv82 (main'e dokunma; deploy yok)
+# The Last Apprentice — geliştirme durumu
+Durum: TAMAMLANDI (1.0.0)
+Dal: claude/hopeful-feynman-13hv82 (main'e alınmadı, yayınlanmadı)
 
-Bitti: P0–P6 kod, içerik, sanat, UI, ses, kayıt, testler (73 kural + 44 tarayıcı), denge raporu, belgeler.
-
-Kalan adımlar:
-1. `tools/smoke.mjs 31` sonucu (scratchpad/smoke2.json) ve `tools/perf.mjs` tablosu → QA_REPORT.md içindeki @ENV@ @VIEW@ @PERF@ @SMOKE@ yerlerine.
-2. `node tools/shots.mjs <klasör>`, `node tools/video.mjs <dosya.mp4>`, sonra `node tools/pack.mjs <klasör> <dosya.mp4>`.
-3. Commit + push, buraya TAMAMLANDI yaz, saatlik görevi sil, dosyaları kullanıcıya gönder.
+Teslim dosyaları `dist/` ve bu klasördeki `.md` dosyalarıdır. Test sonuçları: QA_REPORT.md.

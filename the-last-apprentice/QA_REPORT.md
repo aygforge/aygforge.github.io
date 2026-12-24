@@ -14,7 +14,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 | Kaynak ZIP'ten yeniden derleme | Bayt bayt aynı |
 | Açık P0 ya da P1 hata | Yok |
 
-**Ortam:** @ENV@
+**Ortam:** Chromium 159.0.8154.112 (Playwright), Linux, Intel Xeon 2.30 GHz 4 çekirdek, ekran kartı yok. Node 22.24.
 
 ## Henüz test edilmedi
 
@@ -69,15 +69,23 @@ Eski bir kayıt biçimi olmadığı için dönüştürme testi yoktur.
 
 ## Animasyon görüntüleyici
 
-@VIEW@ Aranan sorunlar: boş kare, kare dışına taşma, kopuk silah ya da ekipman bağlantısı. Yaratıkların "yenilme" animasyonunda son iki karenin boş kalması normal sayılır, çünkü beden tümüyle dağılır. Bu sınır Kor Hayaleti için bir kareden iki kareye çıkarıldı.
+Bütün kahraman biçimleri ve ekipman kademeleri (1.440 kare), 58 yaratık formu bütün evreleriyle (7.134 kare), 48 durak ile kulübe, bütün ikonlar ve Grimoire çizildi. Otomatik aranan sorunlar: çizim hatası, boş kare, kare kenarında kesilme. Silah ve ekipmanın gövdeye bağlantısı otomatik değil, örnek karelerde gözle incelendi. Yaratıkların "yenilme" animasyonunda son iki karenin boş kalması normal sayılır, çünkü beden tümüyle dağılır. Bu sınır Kor Hayaleti için bir kareden iki kareye çıkarıldı.
 
 ## Performans
 
 Ekran kartı olmayan bir sunucuda, yazılımla çizilerek ölçüldü. Gerçek cihazlarda sonuç farklı olabilir.
 
-@PERF@
+| Sahne | FPS | Kare süresi medyan ms | %95 | En kötü | JS bellek MB |
+|---|---|---|---|---|---|
+| 390×844 @3x, R1 farm | 60 | 16.7 | 16.7 | 17 | 7.4 |
+| 390×844 @3x, R8 son boss | 60 | 16.7 | 16.7 | 17 | 7.6 |
+| 1920×1080, R5 boss | 60 | 16.7 | 16.8 | 17 | 7.8 |
+| 390×844 @3x, R8 son boss, işlemci 4× yavaş | 60 | 16.7 | 16.8 | 33 | 9.4 |
 
-**Uzun koşu:** @SMOKE@
+Soğuk açılış: 141 ms; işlemci 4× yavaşken 646 ms
+24 saatlik sefer hesabı: 388 ms (10.6 sa, 4084 savaş); işlemci 4× yavaşken 2055 ms (10.6 sa, 4084 savaş)
+
+**Uzun koşu:** 31,4 dakika, 2x hızda, 43 durak arasında geçişle, 112.472 kare. Hata yok. Kare süresinin medyanı 16,7 ms, her örnekte %95'i en çok 16,8 ms, en kötü kare 183 ms. JS belleği 11–14 MB arasında kaldı. Sprite önbelleği 96 MB sınırına ulaşınca orada durdu ve 3.481 eski kareyi attı.
 
 ## Bilinen sorunlar
 
@@ -86,6 +94,6 @@ Ekran kartı olmayan bir sunucuda, yazılımla çizilerek ölçüldü. Gerçek c
 | P2 | Gizli pencerede `file://` ile açılan oyun kaydı kaybedebilir. Tarayıcının davranışıdır; normal pencerede kayıt korunur. |
 | P2 | Yay (11,3 sa) ve asa (14,2 sa) yapıları otomatik oyuncuyla 15–25 saatlik hedefin altında bitiyor. İnsan oyuncuda daha uzun sürmesi beklenir, ölçülmedi. |
 | P2 | Final bossu geç oyunda ortalama 6–21 deneme istiyor. Kilitlenme yok; oyuncu araya ekipman ve seviye çalışması koyuyor. |
-| P3 | Yeni bir durak ya da düşman ilk çizildiğinde tek bir kare 100–170 ms sürebiliyor. |
+| P3 | Yeni bir durak ya da düşman ilk çizildiğinde tek bir kare 100–180 ms sürebiliyor. |
 
 P0: oyun açılmaz ya da kayıt kaybolur. P1: ilerleme durur. P2: rahatsız eder, oyun sürer. P3: küçük kusur.
