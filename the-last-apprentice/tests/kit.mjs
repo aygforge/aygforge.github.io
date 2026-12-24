@@ -3,7 +3,7 @@ import * as St from '../src/sim/state.js'; import * as P from '../src/sim/progre
 import { GEARS, IMPRINTS } from '../src/data/gear.js'; import { TREE } from '../src/data/skills.js'; import { NODES } from '../src/data/world.js'; import { NORMALS, ENEMIES } from '../src/data/enemies.js'; import { MU } from '../src/data/balance.js';
 export { St, P, advance, derive, GEARS, MU };
 export function hero(o = {}) { // {style, seed, lv, regions, tier, q, k, tree, ed, bar, items, gold, name}
-  const S = St.newProfile(o.slot || 0, o.name || 'Test', o.style || 'blade', o.seed || 'kit'); S.pol.rest = 0; S.created = S.updated = S.seen = 1.7e12;
+  const S = St.newProfile(o.slot || 0, o.name || 'Test', o.style || 'blade', o.seed || 'kit'); S.created = S.updated = S.seen = 1.7e12;
   S.ed = o.ed || 1; S.lv = o.lv || 1; S.gold = o.gold || 0;
   for (let r = 1; r <= (o.regions || 0); r++) { for (const k of ['_f', '_c']) { S.pages['page_r0' + r + k] = 1; S.coll.pages['page_r0' + r + k] = 1; } for (const n of 'abcdef') S.nodes['r0' + r + '_' + n] = { k: 40, c: 1 }; if (r <= 8) S.bossSp = r; }
   if (o.upto) for (const n of NODES) { if (n.id === o.upto) break; S.nodes[n.id] = { k: 40, c: 1 }; if (n.kind !== 'normal') { const p = 'page_r0' + n.r + (n.kind === 'mini' ? '_f' : '_c'); S.pages[p] = S.coll.pages[p] = 1; if (n.kind === 'main') S.bossSp++; } }

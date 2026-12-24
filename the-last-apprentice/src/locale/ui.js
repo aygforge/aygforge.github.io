@@ -236,7 +236,7 @@ map.regLocked|Buraya geçmek için önce {x} yenilmeli.|Defeat {x} first to pass
 map.pageReward|İlk zaferde kesin ödül: {x} sayfası.|Guaranteed on the first win: the page “{x}”.
 map.rematch|Tekrar dövüşlerde ganimet düşer, XP ve altın azalır.|Rematches still drop loot, with less XP and gold.
 study.t|Çalışma Seferi|Study Expedition
-study.d|Oyun kapalıyken ya da arka plandayken çırak aynı kurallarla savaşmayı sürdürür. En çok {h} saat birikir.|While the game is closed or in the background, your apprentice keeps fighting by the same rules. Up to {h} hours are counted.
+study.d|Oyun kapalıyken ya da arka plandayken çırak ağırdan alır: başında durduğun zamana göre yaklaşık {p} hızla ilerler. XP, altın ve eşya da o kadar az gelir. En çok {h} saat birikir.|While the game is closed or in the background your apprentice takes it slowly, at about {p} of the pace you get by playing. XP, gold and finds shrink with it. Up to {h} hours are counted.
 study.node|Durak|Stop
 study.arrows|Sadağında {n} ok var. Bir saatlik sefer yaklaşık {h} ok harcar.|You carry {n} arrows. An hour of study uses about {h}.
 study.mode|Rapor odağı|Report focus
@@ -247,7 +247,7 @@ study.m.loot|Ganimet|Loot
 study.modeNote|Odak yalnızca neyi takip ettiğini gösterir, ödülleri değiştirmez.|The focus only marks what you care about. It does not change rewards.
 study.fallback|Yenilince geçilecek durak|Stop to fall back to after a defeat
 study.nofb|Yok|None
-study.rules|İksir ve oklar gerçekten harcanır. Üst üste 3 yenilgide sefer durur. Bosslar yalnızca oyun açıkken dövüşülür. Duraklatırsan sefer ilerlemez.|Potions and arrows are really used up. Three defeats in a row stop the expedition. Bosses are only fought while the game is open. Nothing happens while the game is paused.
+study.rules|İksir ve oklar gerçekten harcanır. Sen yokken çırak canı azalınca kendi dinlenir; oyun açıkken kampı sen kurarsın. Üst üste 3 yenilgide sefer durur. Bosslar yalnızca oyun açıkken dövüşülür. Duraklatırsan sefer ilerlemez.|Potions and arrows are really used up. While you are away your apprentice rests when hurt; with the game open, camping is up to you. Three defeats in a row stop the expedition. Bosses are only fought while the game is open. Nothing happens while the game is paused.
 study.risk|Son dövüşler kaybedildi|Recent fights were lost
 study.go|Sefere çık|Set out
 study.apply|Uygula|Apply
@@ -256,7 +256,7 @@ study.locked|Eski Yol’daki ara bossu yenince açılır.|Opens after you defeat
 rep.ready|Sefer raporu hazır|Your expedition report is ready
 rep.open|Raporu aç|Open report
 rep.t|Sefer raporu|Expedition report
-rep.time|Geçen süre {a}. Sefer {b} sürdü. Sınır {c}.|Away for {a}. The expedition ran for {b}. The limit is {c}.
+rep.time|Uzakta geçen süre: {a} (en çok {c} sayılır). Sen yokken ilerleme hızı {p}; çırak {b} oynamış kadar yol aldı.|Away for {a} (up to {c} count). Progress runs at {p} while you are gone, so your apprentice covered as much as {b} of play.
 rep.clock.back|Cihaz saati geri alınmış görünüyor. Kaydın güvende, ama bu aralık sayılmadı.|The device clock seems to have moved back. Your save is safe, but this period was not counted.
 rep.clock.bad|Cihaz saati okunamadı, bu aralık sayılmadı.|The device clock could not be read, so this period was not counted.
 rep.clock.far|Çok uzun süre uzaktaydın. Yalnızca sınır kadarı sayıldı.|You were away for a very long time. Only the limit was counted.
@@ -334,8 +334,6 @@ pol.cure|Panzehir kullan|Use Antidotes
 pol.ward|Bosslarda Koruma Toniği iç|Drink Ward Tonics at bosses
 pol.big|Önce büyük iksirleri iç|Drink the strongest potions first
 pol.steady|Dengeli eşik: gerekirse biraz daha erken iç|Steady threshold: drink a little earlier when needed
-pol.rest|Canı bunun altına inince kamp kur|Make camp when HP falls below
-pol.norest|Kendiliğinden kurma|Never by itself
 pol.sell|Kendiliğinden sat|Sell automatically
 pol.sell0|Hiçbirini|Nothing
 pol.sell1|Yaygın|Common
@@ -584,7 +582,7 @@ help.weapon.d|Kılıç ST harcar ve kalkan taşıyabilir. Yay uzaktan vurur, ok 
 help.dmg|Hasar ve zayıflıklar|Damage and weaknesses
 help.dmg.d|Kılıç POW, yay AIM, asa ARC ile güçlenir. DEF fiziksel, RES büyüsel hasarı azaltır.~Düşmanın zayıf olduğu tür %25 fazla, dirençli olduğu tür %25 az hasar verir.~Düşman güçlü bir saldırı hazırlarken adının altında bir çubuk dolar. İyi zamanlanan güçlü beceriler onu geciktirir ya da keser.|Blades grow with POW, bows with AIM and staves with ARC. DEF reduces physical damage, RES reduces magical damage.~A type the enemy is weak to deals 25% more, one it resists 25% less.~When an enemy prepares a strong attack, a bar fills under its name. A well-timed strong skill can delay or break it.
 help.res|HP, MP ve ST|HP, MP and ST
-help.res.d|Dövüşte ve yolda canın kendiliğinden dolmaz. İksir iç, kamp kur ya da kasabaya dön.~Kamp düğmesine istediğin an basabilirsin: karşındaki düşman gider, canın yavaşça dolar. Boss dövüşünde kamp kurulmaz.~İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden ya da simgesine dokununca içilir.~Yenilgide bir şey kaybetmezsin: çırak az canla uyanır ve kampta toparlanır. Üst üste 3 yenilgide durur.|Wounds do not close by themselves in a fight or on the road. Drink a potion, make camp or return to town.~You can press the camp button at any time: the enemy in front of you leaves and your HP slowly fills. There is no camping during a boss fight.~Potions are drunk automatically at the threshold you set, or when you tap them, once every 8 seconds.~You lose nothing in defeat: your apprentice wakes with little HP and recovers at camp, and stops after three defeats in a row.
+help.res.d|Dövüşte ve yolda canın kendiliğinden dolmaz. İksir iç, kamp kur ya da kasabaya dön.~Kampı yalnızca sen kurarsın. Canın azalınca ateş düğmesi yanıp söner; istediğin an basabilirsin: karşındaki düşman gider, canın yavaşça dolar. Boss dövüşünde kamp kurulmaz.~İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden ya da simgesine dokununca içilir.~Yenilgide bir şey kaybetmezsin: çırak az canla uyanır ve yola devam eder, kamp kurmazsan yaralı dövüşür. Üst üste 3 yenilgide durur.|Wounds do not close by themselves in a fight or on the road. Drink a potion, make camp or return to town.~Only you make camp. The fire button flashes when you are badly hurt, and you can press it at any time: the enemy in front of you leaves and your HP slowly fills. There is no camping during a boss fight.~Potions are drunk automatically at the threshold you set, or when you tap them, once every 8 seconds.~You lose nothing in defeat: your apprentice wakes with little HP and walks on, wounded unless you make camp, and stops after three defeats in a row.
 help.pages|Sayfalar|Pages
 help.pages.d|16 sayfa, 16 bekçi. Bekçiyi ilk yendiğinde sayfa kesin düşer; şans yoktur.~Bölüm sayfaları yeni becerileri, parçalar yeni düğümleri açar.|16 pages, 16 guardians. The page always drops on the first win; there is no luck involved.~Chapter pages open new skills, fragments open new nodes.
 help.tree|Bilgi Ağacı|Knowledge Tree
@@ -592,7 +590,7 @@ help.tree.d|Her seviye 2 SP, her bölge bossu 2 SP daha verir. Dokuz dal, doksan
 help.gear|Ekipman|Gear
 help.gear.d|Her türün bir hedef eşyası vardır. O türü yendikçe düşme şansı artar, 100. galibiyette kesinleşir.~Parçalar altın ve malzemeyle 5 kademe yükselir. Nadir ve üstü parçalar bir iz taşıyabilir.|Every kind has a target item. Its chance grows as you beat that kind, and it is guaranteed by the 100th win.~Items can be upgraded five ranks with gold and materials. Rare and better items can carry an imprint.
 help.study|Çevrimdışı ilerleme|Offline progress
-help.study.d|Çalışma Seferi, oyun kapalıyken aynı savaş kurallarını işletir ve dönüşte rapor verir.~Başlangıçta 8 saat birikir. Sonraki baskılar ve Hafıza Dizini bunu uzatır.|A Study Expedition runs the same battle rules while the game is closed and reports when you return.~It counts up to 8 hours at first. Later editions and the Memory Index extend it.
+help.study.d|Çalışma Seferi, oyun kapalıyken aynı savaş kurallarını işletir ve dönüşte rapor verir. İlerleme oyunun başında durduğun zamandan çok daha yavaştır, kazanç da ona göre azdır.~Başlangıçta 8 saat birikir. Sonraki baskılar ve Hafıza Dizini bunu uzatır.|A Study Expedition runs the same battle rules while the game is closed and reports when you return. It is much slower than playing and earns accordingly less.~It counts up to 8 hours at first. Later editions and the Memory Index extend it.
 help.rev|Yeni baskı|New edition
 help.rev.d|Archivist yenilince Revision açılır: baştan başlar, ama araştırmayı, koleksiyonu ve Arşiv Tozu’nu korursun.~Dört baskı vardır. Gerçek son dördüncüdedir. Geçmek hiçbir zaman zorunlu değildir.|Defeating the Archivist opens a Revision: you start over but keep your research, collection and Archive Dust.~There are four editions, and the true ending is in the fourth. Moving on is never required.
 help.icons|Simgeler|Icons
@@ -618,6 +616,7 @@ term.dust.d|Hafıza Dizini’nde harcanan kalıcı kaynak.|A permanent resource 
 u.drink|İçmek için dokun|Tap to drink
 hub.b.gear|Çanta|Bag
 camp.make|Kamp kur|Make camp
+camp.hint|Canın azaldı. Toparlanmak için ateş düğmesine bas.|You are badly hurt. Press the fire button to rest.
 camp.up|Yola çık|Break camp
 log.camp|Kamp kuruldu.|You made camp.
 log.campend|Kamp toplandı.|You broke camp.
@@ -628,6 +627,7 @@ grim.first|İlk kademe|First rank
 grim.full|Son kademede:|At the last rank:
 grim.up|Yükselt ({n} SP)|Raise ({n} SP)
 ns.max|En üst kademede|At the highest rank
+map.hurt|Canın {p}. Boss’tan önce handa dinlen ya da yola çıkınca dövüşten önce kamp kur.|Your HP is at {p}. Rest at the inn first, or make camp on the way before the fight starts.
 map.safelv|Rahat sefer: Sv. {n}|Safe expedition: Lv. {n}
 gap.low|Seviyen burası için düşük.|Your level is low for this place.
 gap.even|Bu yer sana denk.|This place is a match for you.

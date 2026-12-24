@@ -20,7 +20,7 @@ export function newProfile(slot, name, style, seed) {
     ed: 1, edDone: [0, 0, 0, 0], dustEd: [0, 0, 0, 0], fin: 0, path: style, dust: 0, mem: {}, chal: {}, chalEd: {}, chalRep: 0,
     mastMax: { blade: 1, bow: 1, staff: 1 }, res: {}, kills: {}, coll: { gear: {}, imp: {}, pages: {} }, ach: {}, qlog: {}, story: {}, tut: {}, tick: 0, uidn: 0, paid: 0,
     stat: { ticks: 0, kills: 0, deaths: 0, xp: 0, gold: 0, gear: 0, sold: 0, mats: 0, potions: 0, arrows: 0, offline: 0 },
-    pol: { thr: 35, hp: true, mp: true, cure: true, ward: true, big: false, steady: false, rest: 30, sell: 0, fallback: null, auto: false, reserve: 100, mode: 'xp' }, quiver: 'auto',
+    pol: { thr: 35, hp: true, mp: true, cure: true, ward: true, big: false, steady: false, sell: 0, fallback: null, auto: false, reserve: 100, mode: 'xp' }, quiver: 'auto',
     report: null, newPages: [],
   };
   resetEdition(S, style); return S;

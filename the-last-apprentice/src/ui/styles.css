@@ -203,3 +203,4 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 
 button.quiv.low b{color:#ffcf5a}button.quiv.none{box-shadow:inset 0 0 0 2px #d8485a}button.quiv.none b{color:#ff8a94}.qrow{width:100%;text-align:left}.qrow.dim .ic{opacity:.45}.tabs2{margin:0 0 6px;padding:0}.cntb{font-style:normal;color:var(--gold)}
 @media (max-width:460px){.li.cons{flex-wrap:wrap}.li.cons>.grow{flex:1 1 calc(100% - 60px)}.li.cons>.buys{width:100%}.li.cons .btn.buy{flex:1}}
+.campb.want{background:#a8481c;box-shadow:inset 0 0 0 2px #ffcf5a;animation:low 1s infinite}@media (prefers-reduced-motion:reduce){.campb.want{animation:none}}

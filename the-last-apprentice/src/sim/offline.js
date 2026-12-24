@@ -1,6 +1,6 @@
-// Study Expedition: runs the very same engine on a cloned save in small chunks and hands back a finished state.
-import { TPS } from '../data/balance.js';
-import { advance } from './engine.js';
+// Study Expedition: runs the very same engine, for a fraction of the time away, on a cloned save in small chunks and hands back a finished state.
+import { TPS, OFFLINE } from '../data/balance.js';
+import { advance, endCamp } from './engine.js';
 import { offlineCapH } from './stats.js';
 import { studyOpen } from './state.js';
 
@@ -16,7 +16,7 @@ export function offlineSpan(S, now) { // seconds, clamped, with the reason a clo
 // Prepares a job. The live save is never touched until the caller commits job.S.
 export function offlineJob(S, now) {
   const sp = offlineSpan(S, now), C = JSON.parse(JSON.stringify(S)); C.run.rep = newReport(C, sp.elapsed, sp.used, sp.cap); C.run.rep.clock = sp.clock; C.run.off = 1; C.run.loss = 0;
-  return { S: C, left: sp.used * TPS, total: sp.used * TPS, now, done: sp.used <= 0 };
+  const n = Math.floor(sp.used * TPS * OFFLINE.rate); return { S: C, left: n, total: n, now, done: n <= 0 };
 }
 export function offlineStep(job, budgetMs) {
   const C = job.S, t0 = nowMs(); 
@@ -29,7 +29,7 @@ export function offlineStep(job, budgetMs) {
 }
 const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 function finish(job) {
-  if (job.done === 2) return; job.done = 2; const C = job.S, r = C.run.rep;
+  if (job.done === 2) return; job.done = 2; const C = job.S, r = C.run.rep; if (C.run.phase === 'camp' && C.run.alone) endCamp(C, C.run, null); // the player is back and decides
   r.lv1 = C.lv; r.m1 = lvls(C); r.why = C.run.phase === 'stop' ? C.run.stop : r.elapsed > r.cap ? 'cap' : 'time';
   r.spent = {}; for (const id in r.used0) { const d = r.used0[id] - (C.items[id] || 0) + (r.mats[id] || 0); if (d > 0) r.spent[id] = d; } delete r.used0;
   r.pity1 = { ...C.pity }; C.stat.offline += r.ran; C.run.rep = null; C.run.off = 0; C.report = r; C.seen = job.now; C.updated = job.now;

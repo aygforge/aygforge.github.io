@@ -34,8 +34,9 @@ export function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !==
 
 // Schema 1 (up to 1.0.2) knew one-point tree nodes, resting between fights and a merchant without a town. Nothing earned is taken away.
 export function migrate(S) {
+  if (S && S.pol) delete S.pol.rest; // up to 1.2.0 camps could be made automatically
   if (S && S.quiver === undefined && S.items) { S.quiver = 'auto'; S.items.arrow_steel = Math.min(9999, (S.items.arrow_steel || 0) + 200); } // up to 1.1.1 arrows ran out without a word: a full quiver to start again
-  if (!S || S.schema !== 1 || !S.pol || !S.stat) return S; S.schema = 2; S.pol.rest = S.pol.rest ? 30 : 0; S.seenShop = {}; S.mealT = 0; S.ped = null; S.respecs = 0; S.stat.camp = 0; S.mig = 1;
+  if (!S || S.schema !== 1 || !S.pol || !S.stat) return S; S.schema = 2; S.seenShop = {}; S.mealT = 0; S.ped = null; S.respecs = 0; S.stat.camp = 0; S.mig = 1;
   const R = S.run; if (R && R.phase !== 'stop' && R.phase !== 'done') { R.f = null; R.next = null; R.phase = 'walk'; R.until = S.tick + 64; } return S;
 }
 

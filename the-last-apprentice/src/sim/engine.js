@@ -126,23 +126,25 @@ function process(S, R, ev) {
 export function beginWalk(S, R, ev) {
   R.D = derive(S); R.f = null; R.phase = 'walk';
   const D = R.D, v = S.vit, hp = v.hp * 100 / (D.hp * MU), mp = v.mp * 100 / (D.mp * MU);
-  if (R.hurt) { R.hurt = 0; return startCamp(S, R, CAMP.afterLoss, ev); }
+  const hurt = R.hurt; R.hurt = 0; if (hurt && R.off) return restAlone(S, R, CAMP.afterLoss);
   if (R.wins + R.losses > 0 || R.kind === 'farm') { const id = S.pol.hp && S.tick >= S.potT && hp < S.pol.thr && pickPotion(S, HP_POTS); if (id) { drink(S, R, id, ev); return beginWalk(S, R, ev); } }
-  if (S.pol.rest && (hp < (R.kind === 'farm' ? S.pol.rest : CAMP.bossHp) || (D.style === 'staff' && mp < CAMP.lowMp && !(S.pol.mp && pickPotion(S, MP_POTS))))) return startCamp(S, R, CAMP.goal, ev);
+  if (R.off && (hp < CAMP.rest || (D.style === 'staff' && mp < CAMP.lowMp && !(S.pol.mp && pickPotion(S, MP_POTS))))) return restAlone(S, R, CAMP.goal);
   walkOn(S, R, ev);
 }
 function walkOn(S, R, ev) {
   R.phase = 'walk'; R.until = S.tick + secs(FLOW.walk); if (!R.next) R.next = rollEncounter(S, R);
   if (ev) ev.push({ k: 'walk' });
 }
+// Nobody is there to press the button on an expedition, so only then does the apprentice rest unasked. While the game is open, camps are the player's call.
+function restAlone(S, R, goal) { startCamp(S, R, goal, null); R.alone = 1; }
 // A camp is a stop on the road: slow, free healing. goal = HP percent at which the hero gets up by themself.
 export function startCamp(S, R, goal, ev) {
   const D = R.D = derive(S), v = S.vit, need = (to, have, rate) => Math.max(0, Math.ceil((to - have) / rate));
-  R.f = null; R.phase = 'camp'; R.campT = S.tick;
+  R.f = null; R.alone = 0; R.phase = 'camp'; R.campT = S.tick;
   R.until = S.tick + Math.max(secs(CAMP.min), need(D.hp * MU * goal / 100, v.hp, D.cHp), need(D.mp * MU * minI(goal, D.style === 'staff' ? goal : CAMP.mpGoal) / 100, v.mp, D.cMp));
   if (ev) ev.push({ k: 'camp' });
 }
-export function endCamp(S, R, ev) { R.D = derive(S); if (ev) ev.push({ k: 'campend' }); walkOn(S, R, ev); }
+export function endCamp(S, R, ev) { R.alone = 0; R.D = derive(S); if (ev) ev.push({ k: 'campend' }); walkOn(S, R, ev); }
 
 // ---------- fight
 const has = (o, k, t) => !!o.sts[k] && o.sts[k].until > t;

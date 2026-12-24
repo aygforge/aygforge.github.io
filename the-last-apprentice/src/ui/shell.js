@@ -1,7 +1,7 @@
 // Application frame: stage, HUD, dock, navigation, panels with change signatures, modals and notices.
 import { h, t, ic, n0, n1, dur, btn, bar } from './dom.js';
 import { sfx } from '../audio/audio.js';
-import { MU, TPS, GAP, FLOW, QUIVER, xpToNext, MAX_LEVEL } from '../data/balance.js';
+import { MU, TPS, GAP, FLOW, QUIVER, CAMP, xpToNext, MAX_LEVEL } from '../data/balance.js';
 import { ENEMY, editionOf } from '../data/enemies.js';
 import { NODE } from '../data/world.js';
 import { SKILL } from '../data/skills.js';
@@ -87,6 +87,8 @@ export function hud(full) {
   if ($.belt.__s !== bs) { $.belt.__s = bs; const q = (i, n, l, k) => h(k ? 'button.bq.drink' : 'span.bq', { cls: n === 0 ? 'zero' : '', title: k ? l + ' · ' + t('u.drink') : l, 'aria-label': l + ': ' + n + (k ? '. ' + t('u.drink') : ''), 'data-k': k ? 'dr-' + k : null, onclick: k ? () => drinkNow(k) : null }, ic(i, 1), k ? h('i.cd') : null, h('b', n > 999 ? n1(Math.floor(n / 100) / 10) + 'K' : n0(n))); $.belt.replaceChildren(q('c:potion_hp_s', hpn, t('u.hpPots'), 'hp'), q('c:potion_mp_s', mpn, t('u.mpPots'), 'mp'), ...(arr ? [h('button.bq.quiv', { cls: arrowsLeft(S) === 0 ? 'none' : arrowsLeft(S) <= QUIVER.low ? 'low' : '', title: t('qv.t'), 'aria-label': t('qv.t') + ': ' + t('item.' + arr) + ' ' + ar, 'data-k': 'quiver', onclick: () => app.quiver() }, ic('c:' + arr, 1), h('b', ar > 999 ? n1(Math.floor(ar / 100) / 10) + 'K' : n0(ar)))] : [])); }
   const pcd = R && S.potT > T0 ? (S.potT - T0) / (FLOW.potionCd * TPS) : 0; for (const e of $.belt.querySelectorAll('.cd')) setVar(e, '--v', Math.min(1, pcd));
   const cp = !!(R && R.phase === 'camp'), live2 = !!R && R.phase !== 'stop' && R.phase !== 'done'; $.app.classList.toggle('intown', !live2); show($.plates, !R);
+  const want = live2 && !cp && !R.paused && R.phase !== 'dead' && !(R.kind !== 'farm' && R.phase === 'fight') && S.vit.hp < D.hp * MU * CAMP.call / 100; if ($.bCamp.__w !== want) { $.bCamp.__w = want; $.bCamp.classList.toggle('want', want); if (want && !S.tut._camp) { S.tut._camp = 1; toast(t('camp.hint'), 'big', 'u:camp'); } }
+ 
   const ps = !!(R && R.paused), key = cp + '' + live2 + ps + '|' + app.set.speed + '|' + !!R + document.documentElement.lang; if ($.dock.__s !== key) { $.dock.__s = key; $.bPause.replaceChildren(h('span.gl.' + (ps ? 'play' : 'pause'))); $.bPause.setAttribute('aria-label', t(ps ? 'u.resume' : 'u.pause')); $.bPause.title = t(ps ? 'u.resume' : 'u.pause'); $.bSpeed.textContent = app.set.speed + '×'; $.bSpeed.setAttribute('aria-label', t('u.speed') + ' ' + app.set.speed + '×'); $.bSpeed.title = t('u.speed'); $.bLeave.replaceChildren(h('span.gl.leave')); $.bLeave.setAttribute('aria-label', t('u.leave')); $.bLeave.title = t('u.leave'); $.bPause.disabled = $.bLeave.disabled = !R; $.bCamp.disabled = !live2; $.bCamp.replaceChildren(ic('u:camp', 1)); $.bCamp.setAttribute('aria-pressed', String(cp)); $.bCamp.title = t(cp ? 'camp.up' : 'camp.make'); $.bCamp.setAttribute('aria-label', $.bCamp.title); }
   bannerFor(S, R); setText($.gold, n0(S.gold)); setText($.dust, n0(S.dust)); show($.dust, S.dust > 0 || S.ed > 1);
 }

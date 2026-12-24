@@ -4,7 +4,7 @@ import * as P from '../src/sim/progress.js';
 import { advance } from '../src/sim/engine.js';
 import { derive, equipped, itemScore, powerScore, nodeCleared, nodeOpen, styleOf, skillUsable } from '../src/sim/stats.js';
 import { TREE_NODE } from '../src/data/skills.js'; import { MU } from '../src/data/balance.js'; import { shopping } from './shopping.mjs';
-import { GEARS } from '../src/data/gear.js';
+import { GEARS, MP_POTS } from '../src/data/gear.js';
 import { NODES, NODE } from '../src/data/world.js';
 import { SIDE_QUESTS, QUESTS, MEMORY } from '../src/data/meta.js';
 
@@ -16,10 +16,17 @@ export const BUILDS = {
 };
 export function newBot(build, seed) {
   const b = BUILDS[build], S = St.newProfile(0, build, b.style, seed);
-  S.pol.rest = 30; S.pol.thr = 35; S.pol.sell = 2; S.pol.reserve = 60;
+  S.pol.thr = 35; S.pol.sell = 2; S.pol.reserve = 60;
   return { S, b, build, log: [], fails: {}, farm: 0 };
 }
 const ok = (r) => r && r.ok;
+// An attentive player: looks once a second and makes camp when hurt between fights, or before a boss.
+export function play(S, n) {
+  for (let left = n; left > 0; left -= 20) {
+    advance(S, Math.min(20, left), null); const R = S.run; if (!R || R.phase !== 'walk') continue; const D = R.D, hp = S.vit.hp * 100 / (D.hp * MU), mp = S.vit.mp * 100 / (D.mp * MU);
+    if (hp < (R.kind === 'farm' ? 30 : 90) || (D.style === 'staff' && mp < 12 && !MP_POTS.some(id => S.items[id] > 0))) St.camp(S);
+  }
+}
 export function manage(B, ev) { // spend points, wear upgrades, shop
   const { S, b } = B; St.syncMain(S);
   for (const q of SIDE_QUESTS) if (!S.quests[q.id]) St.acceptQuest(S, q.id);
@@ -49,11 +56,11 @@ export function manage(B, ev) { // spend points, wear upgrades, shop
 }
 // How a place feels right now: HP share lost per win, seconds per fight, wins out of 12 without potions or rest between them being counted.
 export function probe(S0, n) {
-  if (n.kind !== 'normal') return null; const S = JSON.parse(JSON.stringify(S0)); let hp = 0, tk = 0, w = 0, l = 0; S.pol.hp = false; S.pol.rest = 0; S.pol.fallback = null; St.retreat(S); if (!ok(St.startRun(S, n.id))) return null;
+  if (n.kind !== 'normal') return null; const S = JSON.parse(JSON.stringify(S0)); let hp = 0, tk = 0, w = 0, l = 0; S.pol.hp = false; S.pol.fallback = null; St.retreat(S); if (!ok(St.startRun(S, n.id))) return null;
   for (let i = 0; i < 12 && S.run.phase !== 'stop'; i++) { const D = derive(S); S.vit = { hp: D.hp * MU, mp: D.mp * MU, st: D.st * MU }; let g = 0; while (S.run.phase !== 'fight' && g++ < 2000) advance(S, 1, null); const f = S.run.f, t0 = S.tick; while (S.run.phase === 'fight' && g++ < 8000) advance(S, 1, null); hp += f.taken / (D.hp * MU); tk += (S.tick - t0) / 20; S.run.phase === 'win' ? w++ : l++; S.run.loss = 0; }
   return { hp: +(hp / (w + l)).toFixed(2), s: +(tk / (w + l)).toFixed(1), l };
 }
-export function runFor(B, seconds) { let left = seconds * 20; while (left > 0) { const n = Math.min(left, 6000); advance(B.S, n, null); left -= n; if (B.S.run && B.S.run.phase === 'stop') return B.S.run.stop; } return null; }
+export function runFor(B, seconds) { let left = seconds * 20; while (left > 0) { const n = Math.min(left, 6000); play(B.S, n); left -= n; if (B.S.run && B.S.run.phase === 'stop') return B.S.run.stop; } return null; }
 export const frontier = (S) => NODES.find(n => !nodeCleared(S, n.id) && nodeOpen(S, n.id));
 // Plays until the edition's final boss falls or the time budget ends.
 export function playEdition(B, maxHours, marks) {
@@ -65,10 +72,10 @@ export function playEdition(B, maxHours, marks) {
     if (n.kind === 'normal') {
       if (!ok(St.startRun(S, n.id))) { S.pending = []; continue; }
       const d0 = S.stat.deaths; let guard = 0;
-      while (!nodeCleared(S, n.id) && guard++ < 400) { advance(S, 1200, null); if (S.run.phase === 'stop') { St.retreat(S); manage(B); farmBack(B, n, 600); break; } if (guard % 10 === 0) { St.retreat(S); manage(B); advance(S, 400, null); if (nodeCleared(S, n.id)) break; St.startRun(S, n.id); } }
+      while (!nodeCleared(S, n.id) && guard++ < 400) { play(S, 1200); if (S.run.phase === 'stop') { St.retreat(S); manage(B); farmBack(B, n, 600); break; } if (guard % 10 === 0) { St.retreat(S); manage(B); advance(S, 400, null); if (nodeCleared(S, n.id)) break; St.startRun(S, n.id); } }
       St.retreat(S); manage(B); if (nodeCleared(S, n.id)) { mark(n.id); B.deaths = S.stat.deaths - d0; }
     } else {
-      St.startRun(S, n.id); let g = 0; while (S.run.phase !== 'done' && g++ < 4000) advance(S, 200, null);
+      St.startRun(S, n.id); let g = 0; while (S.run.phase !== 'done' && g++ < 4000) play(S, 200);
       const won = S.run.wins > 0, last = S.run.last; St.retreat(S); manage(B);
       if (won) { mark(n.id + (B.fails[n.id + S.ed] ? ' x' + B.fails[n.id + S.ed] : '')); }
       else { B.fails[n.id + S.ed] = (B.fails[n.id + S.ed] || 0) + 1; B.lastLoss = last; farmBack(B, n, 900); }

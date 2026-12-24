@@ -1,7 +1,7 @@
 // World map: regions, node graph, node sheet with targets and danger.
 import { h, t, ic, canvasOf, n0, pct, btn, bar, kv, tag, sect } from './dom.js';
 import { app, modal, refresh, roman, live, setText, EL_IC, confirm, gapCls } from './shell.js';
-import { GAP } from '../data/balance.js';
+import { GAP, MU } from '../data/balance.js';
 import { REGIONS, NODES, NODE } from '../data/world.js';
 import { ENEMY, editionOf } from '../data/enemies.js';
 import { derive, nodeOpen, nodeCleared, powerScore } from '../sim/stats.js';
@@ -35,6 +35,7 @@ export function openNode(id) {
     const open = nodeOpen(S, id), done = nodeCleared(S, id); if (!open) return [h('p', t('map.needs')), h('ul', n.pre.filter(p => !nodeCleared(S, p)).map(p => h('li', nodeOpen(S, p) ? t('node.' + p) : '???')))];
     const D = derive(S), foes = nodeFoes(S, id), dg = danger(S, id, D), k = S.nodes[id] ? S.nodes[id].k : 0, nd = needFor(S, id), boss = n.kind !== 'normal', pid = 'r0' + n.r + (n.kind === 'mini' ? '_f' : '_c');
     return [canvasOf(sceneThumb(id, 320, 110), 1, 'cover hero-img'), h('p.lore', t('node.' + id + '.d')), h('div.row.wrap', tag(t('dg.' + dg.k), 'dg' + dg.k), tag(t('map.reclv', { n: n.lv })), n.kind === 'normal' ? tag(t('map.safelv', { n: n.lv + GAP.safe }), S.lv >= n.lv + GAP.safe ? 'ok' : '') : null, n.kind === 'normal' ? tag(done ? t('map.cleared') + ' · ' + n0(k) : t('map.kills', { n: k, m: nd }), done ? 'ok' : '') : done ? tag(t('map.cleared'), 'ok') : null), gapNote(S, n),
+      boss && S.vit.hp < D.hp * MU * 0.9 ? h('div.note.warn', t('map.hurt', { p: pct(Math.floor(100 * S.vit.hp / (D.hp * MU))) })) : null,
       boss ? h('div', foes.map(e => bossBlock(S, e, D)), h('div.note', done ? t('map.rematch') : t('map.pageReward', { x: t('page.' + pid) }))) : h('div', h('p.sm', t('map.pick')), h('div.foes', foes.map((e, i) => foeRow(S, e, n.spawn[i][1]))))];
   }, foot: (m) => { if (!nodeOpen(S, id)) return []; const here = S.run && S.run.node === id && S.run.kind === 'farm' && S.run.phase !== 'stop'; const fire = () => { let r; if (here) { m.close(true); return; } r = begin(S, id); if (r.ok) m.close(true); }, bossOn = S.run && S.run.kind !== 'farm' && S.run.phase === 'fight'; return [btn(t(here ? 'u.continue' : n.kind === 'normal' ? 'map.start' : nodeCleared(S, id) ? 'map.again' : 'map.boss'), () => (bossOn ? confirm(t('leave.boss.t'), t('leave.boss.d'), t('leave.go'), fire) : fire()), { cls: 'gold', 'data-k': 'start' })]; } });
 }

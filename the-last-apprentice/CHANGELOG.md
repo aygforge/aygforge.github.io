@@ -1,5 +1,13 @@
 # Değişiklik günlüğü
 
+## 1.3.0
+
+- **Kendiliğinden kamp kalktı (oyuncu isteği).** Oyun açıkken kampı yalnızca oyuncu kurar; yenilgi sonrası ve boss öncesi de buna dahildir. "Canı bunun altına inince kamp kur" ayarı kaldırıldı. Can %35'in altına inince kamp düğmesi yanıp söner, ilk seferinde kısa bir not çıkar. Yaralıyken boss penceresi uyarır.
+- Yenilgiden sonra çırak %30 canla uyanır ve yola devam eder. Kamp kurulmazsa ya da iksir içilmezse yaralı dövüşür.
+- **Çevrimdışı sefer çok daha az kazandırır (oyuncu isteği).** Oyun kapalıyken ya da arka plandayken yol, 1x hızda oynanan zamanın %20'si kadar ilerler: 8 saat uzakta kalmak 1 saat 36 dakika oynamak kadardır. XP, altın, eşya, ustalık, araştırma, iksir ve ok harcaması birlikte azalır. Süre sınırı (8–24 saat) değişmedi.
+- Çırak yalnızca oyuncu yokken canı %30'un altına inince ya da yenilince kendi dinlenir; yoksa sefer birkaç dakikada biterdi. Oyuncu dönünce bu dinlenme sona erer.
+- GDD'den sapma: GDD'de sefer aktif oyunla aynı hızda ilerler ve dinlenme otomatiktir.
+
 ## 1.2.0
 
 Oyuncu geri bildirimi: oklar görünmüyor, azaldığı anlaşılmıyor ve nereden alınacağı belli değildi.
