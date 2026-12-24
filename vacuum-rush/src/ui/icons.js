@@ -28,6 +28,13 @@ export function iconUrl(n) { let u = cache.get(n); if (!u) { const g = new Pix(3
 /** Icon element markup, s = size in design units. */
 export const icon = (n, s = 24, cls = '') => `<i class="ico ${cls}" style="--s:${s};background-image:var(--i-${n})"></i>`;
 
+/** Joystick art: [base, knob] data URLs. */
+export function stickArt() {
+  const b = new Pix(96, 96, 48, 48, 1); b.E(0, 0, 45, 45, '2b2146', 'f').E(0, 0, 41, 41, '4a3d72', 'f').E(0, 1.5, 38, 38, '392d5c', 'f'); for (let i = 0; i < 4; i++) b.at(0, 0, i * 90, 1, () => b.P([31, -6, 37, 0, 31, 6, 28.6, 3.6, 32.2, 0, 28.6, -3.6], 'fff1dc', 'f')); for (let i = 0; i < 24; i++) if (i % 6) b.at(0, 0, i * 15, 1, () => b.B(32.4, -1, 34.6, 1, 0, '7a6ab0', 'f'));
+  const k = new Pix(56, 56, 28, 28, 1); k.E(0, 2.6, 24, 23.4, 'c04a3c', 'f').E(0, 0, 24, 23, 'ff7f6b', 'f').E(0, 0.8, 18.4, 17.4, 'e5614f', 'f').E(0, 0, 17.6, 16.6, 'ff8f7c', 'f').E(0, -1, 10.4, 9.8, 'd4503f', 'f').E(0, -1, 9, 8.4, 'fff1dc', 'f').E(-14, -13.4, 4.4, 2.6, 'ffd2c4', 'f'); for (let i = 0; i < 6; i++) k.at(0, -1, i * 60, 1, () => k.P([1, -1.2, 3.6, -6.6, 7, -5.2, 3.6, 0.6], 'f0523e', 'f')); k.E(0, -1, 2.4, 2.4, '3b3050', 'f'); k.outline(0.34);
+  return [pixCanvas(b, 2).toDataURL(), pixCanvas(k, 2).toDataURL()];
+}
+
 // Nine-slice frames: [face, rim light, lower edge, outline]
 const FRAMES = { cream: ['fff4e0', 'fffdf6', 'eccfa4', '4a3b5e'], paper: ['fbe6c6', 'fff2dc', 'e4c496', 'd3ad7c'], coral: ['ff7f6b', 'ffab95', 'd4503f', '4a2b40'], teal: ['35b5c4', '7fdfe4', '1f8296', '1f3f58'], gold: ['ffcb3e', 'ffe891', 'd98f1c', '5a3a20'], grape: ['8a6ad8', 'b79cf2', '5f43a8', '35265c'], grey: ['c9c4d2', 'dedae6', 'a39cb0', '77708a'], dark: ['43385c', '5b4e79', '2e2642', '221b34'], green: ['5cc47c', '98e6a6', '34915a', '1f4a3c'], slot: ['f3d9b2', 'e2bf8e', 'fbe9cc', 'cfa56e'] };
 function frameUrl([face, hi, lo, line]) {

@@ -10,7 +10,7 @@ Node.js 22 ile denendi. Derleme ve başsız testler paket kurulumu istemez.
 | Komut | İş |
 |---|---|
 | `npm run build` | `dist/` içine oyunu ve görsel inceleyiciyi, `build/` içine test sürümünü yazar |
-| `npm test` | Kayıtlar, bölümler, fizik, ilerleme, ekonomi, kayıt (32 kontrol, yaklaşık 3 sn) |
+| `npm test` | Kayıtlar, bölümler, fizik, ilerleme, ekonomi, kayıt (33 kontrol, yaklaşık 3 sn) |
 | `npm run sweep` | 200 bölümü gerçek fizikle %100 temizler (`node tests/sweep.mjs zero`: sıfır geliştirme) |
 | `npm run balance` | Reklamsız 6 kampanyayı baştan sona oynar |
 | `npm run e2e` | Tarayıcı testleri (Playwright ve Chromium gerekir). Parçalar: `flow`, `ui0`..`ui3`, `release` |

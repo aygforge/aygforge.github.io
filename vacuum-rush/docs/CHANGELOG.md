@@ -1,5 +1,28 @@
 # Değişiklik günlüğü
 
+## 1.1.0 (24 Aralık 2026)
+Daha güçlü görsel tatmin ve joystick.
+
+### Kontrol
+- Sağ altta joystick var ve varsayılan kontrol bu. Az eğince yavaş, tam eğince en yüksek hız; bırakınca süpürge durur.
+- Ayarlardaki **Kontrol** satırından Joystick, Kaydır veya İzle seçilir. Bilgisayarda WASD ve ok tuşları her zaman çalışır.
+- BİTİR düğmesi joystick modunda sola geçti. Odanın alt kenarı joystickin üstünde kalacak şekilde kayıyor.
+
+### Görsel
+- Zeminde yüzlerce küçük kırıntı var. Emiş alanına girince dönerek süpürgeye akıyorlar. Eşya sayısına, yüzdeye ve coine etkileri yok.
+- Kir daha belirgin, temiz iz daha geniş; genişlik emiş menzilinin %42'si, 22-46 birim arası. Temizlenen bölge çevreye parlatma halkası yayar.
+- Emiş alanında dönen rüzgâr çizgileri, çekilen eşyada gölge izi ve esneme.
+- Yakalamada beyaz çekirdek, halka, ışın ve daha çok parça; süpürge geriye esner ve parlar.
+- Süpürgenin üstünde toplanan coin yazısı, daha büyük uçan coinler.
+- Ara vermeden toplandıkça emiş rengi değişir (5, 10, 18, 30 eşya) ve üstte övgü şeridi çıkar. Ödül çarpanı yoktur.
+- %80, %90 ve %100'de yıldız patlaması; bitişte ağır çekim, havai fişek ve kalan tüm tozun toplanması.
+- Eşyalar bölüm başında zıplayarak belirir; sonuç, geliştirme ve üst çubuk daha canlı.
+- **Ekran sarsıntısı** seçeneği eklendi, kapalı gelir.
+- Azaltılmış hareket açıkken bu efektlerin hareketli olanları kapanır. Kare hızı düşerse süs katmanları kendiliğinden azalır.
+
+### Araçlar
+- Paketleyici, dışa aktarılmamış bir ismin içe aktarılmasını artık derlemede yakalıyor.
+
 ## 1.0.0 (24 Aralık 2026)
 İlk tam sürüm.
 

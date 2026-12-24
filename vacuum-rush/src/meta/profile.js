@@ -8,7 +8,7 @@ import { ST } from '../game/sim.js';
 export const newProfile = (locale = 'en') => ({
   coins: ECO.startCoins, stats: { power: 0, range: 0, speed: 0 }, best: Array(TOTAL_LEVELS).fill(0), clear: Array(TOTAL_LEVELS).fill(0), perfect: Array(TOTAL_LEVELS).fill(0),
   model: 0, autoModel: true, skin: -1, found: {}, gold: {}, daily: { days: {}, high: '' }, endless: { depth: 1, best: 0, perfect: 0, tried: 0 }, receipts: [], lastResult: null, totals: { pieces: 0, runs: 0, secs: 0, earned: 0, spent: 0 }, seenWorld: 1, champion: false, tutorial: false,
-  settings: { locale, chosen: false, quality: 'high', reduced: false, follow: false, haptics: false, hints: true },
+  settings: { locale, chosen: false, quality: 'high', reduced: false, shake: false, control: 'stick', haptics: false, hints: true },
 });
 export const starTotal = (p) => p.best.reduce((a, b) => a + b, 0);
 /** Highest playable campaign level: the first one after an unbroken run of two-star clears. */
@@ -74,7 +74,7 @@ export function validateProfile(p) {
   for (const k of ['found', 'gold']) for (const [i, n] of Object.entries(p[k] || bad(k))) if (!int(+i, 0, OBJECTS.length - 1) || !int(n, 1, 1e12)) bad(k);
   if (!int(p.model, 0, VACUUMS.length - 1) || !int(p.skin, -1, SKINS.length - 1)) bad('machine'); if (!p.daily || typeof p.daily.days !== 'object' || !int(p.endless?.depth, 1, Number.MAX_SAFE_INTEGER)) bad('modes'); if (!Array.isArray(p.receipts) || !p.settings) bad('ledger');
   if (!modelOpen(p, p.model)) p.model = 0; if (!skinOpen(p, p.skin)) p.skin = -1;
-  const d = newProfile(p.settings.locale); for (const k in d) if (p[k] === undefined) p[k] = d[k]; p.settings = { ...d.settings, ...p.settings }; p.totals = { ...d.totals, ...p.totals }; p.endless = { ...d.endless, ...p.endless }; return p;
+  const d = newProfile(p.settings.locale); for (const k in d) if (p[k] === undefined) p[k] = d[k]; p.settings = { ...d.settings, ...p.settings }; delete p.settings.follow; if (!['stick', 'drag', 'follow'].includes(p.settings.control)) p.settings.control = 'stick'; p.totals = { ...d.totals, ...p.totals }; p.endless = { ...d.endless, ...p.endless }; return p;
 }
 /** Optional rewarded placement for a later native build. The web game ships with it unavailable and never shows it. */
 export const rewardAdapter = Object.freeze({ available: false, request: () => Promise.resolve({ granted: false, reason: 'unavailable' }) });

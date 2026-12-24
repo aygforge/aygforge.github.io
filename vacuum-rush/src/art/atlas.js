@@ -31,7 +31,7 @@ export class Atlas {
     if (this.budget <= 0) for (let i = 0; i <= HEADINGS / 2; i++) for (const f of [frame, frame ^ 1]) { s = this.vac.get(`${base}${(dir + i) % HEADINGS}/${f}`) || this.vac.get(`${base}${(dir - i + HEADINGS) % HEADINGS}/${f}`); if (s) return s; }
     return this.#makeMachine(k, model, skin, dir, frame);
   }
-  #makeMachine(k, model, skin, dir, frame) { const t = performance.now(); if (this.vac.size > 200) this.vac.clear(); const g = drawVacuum(model, skin, dir, frame), s = { c: canvasOf(g.w, g.h, g.b), ox: g.ox, oy: g.oy }; this.vac.set(k, s); this.budget -= performance.now() - t; return s; }
+  #makeMachine(k, model, skin, dir, frame) { const t = performance.now(); if (this.vac.size > 200) this.vac.clear(); const g = drawVacuum(model, skin, dir, frame), s = { c: canvasOf(g.w, g.h, g.b), ox: g.ox, oy: g.oy }; s.w = document.createElement('canvas'); s.w.width = g.w; s.w.height = g.h; const q = s.w.getContext('2d'); q.drawImage(s.c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, g.w, g.h); this.vac.set(k, s); this.budget -= performance.now() - t; return s; }
   /** Use idle frame time to finish the current machine's headings. */
   warm(model, skin, near) { if (this.budget <= 5) return; for (let i = 0; i <= HEADINGS / 2; i++) for (const d of [(near + i) % HEADINGS, (near - i + HEADINGS) % HEADINGS]) for (let f = 0; f < 2; f++) { const k = `${model}/${skin}/${d}/${f}`; if (!this.vac.has(k)) { this.#makeMachine(k, model, skin, d, f); return; } } }
 }

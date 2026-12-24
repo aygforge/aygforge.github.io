@@ -135,9 +135,32 @@ h2{font-size:calc(17*var(--u));line-height:1.15;font-weight:900}
 #gate{position:fixed;inset:0;z-index:99;background:#2b8798;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font-weight:800;font-size:20px;line-height:1.5;text-align:center;--u:1px}
 #gate.on{display:flex}#gate .ico{animation:turn 2s ease-in-out infinite}
 @keyframes turn{0%,20%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
-.calm *,.calm{animation-duration:.01s!important;transition-duration:.01s!important}.calm .ribbon .hand{animation:none}
+.calm *,.calm *::before,.calm *::after,.calm{animation-iteration-count:1!important;animation-duration:.01s!important;transition-duration:.01s!important}.calm .ribbon .hand{animation:none}
 .sheen{position:absolute;inset:0}
 
 #stage .wtabs button,#stage [data-a=set]{min-width:44px;min-height:44px}
 
 #stage button.fr,#stage button.opt{min-width:44px;min-height:44px}
+
+/* joystick */
+#stick{position:absolute;right:calc(10*var(--u));bottom:calc(12*var(--u) + var(--sb));width:calc(142*var(--u));height:calc(142*var(--u));display:none;touch-action:none;cursor:grab;border-radius:50%}
+.playing.stickmode #stick{display:block}
+#stick i{position:absolute;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}
+#stick .base{inset:calc(7*var(--u));opacity:.62;transition:opacity .15s}
+#stick .knob{left:50%;top:50%;width:calc(72*var(--u));height:calc(72*var(--u));margin:calc(-36*var(--u)) 0 0 calc(-36*var(--u));opacity:.94;transition:transform .14s cubic-bezier(.2,1.6,.5,1)}
+#stick.on{cursor:grabbing}#stick.on .base{opacity:.74}#stick.on .knob{transition:none;filter:brightness(1.08)}
+.stickmode:not(.calm) #stick.teach .knob{animation:teach 1.5s ease-in-out infinite}#stick.teach.on .knob{animation:none}
+@keyframes teach{0%,100%{transform:translate(calc(-20*var(--u)),0)}50%{transform:translate(calc(20*var(--u)),calc(-8*var(--u)))}}
+.stickmode .hudbot{justify-content:flex-start}
+
+/* extra feedback */
+.prog .bar>b.hot{animation:hot .3s}@keyframes hot{0%{filter:brightness(1.7)}100%{filter:none}}
+.prog b.hot{animation:cnt .22s}@keyframes cnt{40%{transform:scale(1.18)}}.prog .row b{display:inline-block}
+.prog .bar>b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 40%,#ffffffa0 50%,transparent 60%) 0 0/220% 100%;animation:sheen 1.8s linear infinite}@keyframes sheen{from{background-position:160% 0}to{background-position:-60% 0}}
+.pend.bump{animation:pend .22s}@keyframes pend{40%{transform:scale(1.1)}}.pend.bump .ico{animation:bump2 .22s}@keyframes bump2{40%{transform:scale(1.45) rotate(-12deg)}}
+.combo.tierup{animation:tier .4s cubic-bezier(.2,1.8,.4,1)}@keyframes tier{0%{transform:scale(.6)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+.stars3{position:relative}.stars3::before{content:'';position:absolute;left:50%;top:50%;width:calc(230*var(--u));height:calc(230*var(--u));margin:calc(-115*var(--u));background:repeating-conic-gradient(#ffd45c55 0 12deg,transparent 12deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent);animation:rays 14s linear infinite;pointer-events:none}@keyframes rays{to{transform:rotate(1turn)}}
+.stars3 .ico{position:relative}
+.modal [data-a=nextlevel]{animation:beat 1.3s ease-in-out .9s infinite}@keyframes beat{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.035)}}
+.up.bought{animation:buy .38s}@keyframes buy{0%{filter:brightness(1.5)}35%{transform:scale(1.035)}100%{transform:none;filter:none}}.up.bought .ico{animation:spin1 .5s}@keyframes spin1{to{transform:rotate(1turn)}}
+.stars3~*{position:relative}

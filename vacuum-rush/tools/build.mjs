@@ -2,14 +2,14 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export function bundle(entry) {
-  const ids = new Map(), out = [];
+  const ids = new Map(), exported = new Map(), out = [];
   const visit = (file, stack = []) => {
     if (ids.has(file)) return ids.get(file); if (stack.includes(file)) throw new Error('Import cycle: ' + [...stack, file].map((f) => path.basename(f)).join(' > '));
     let s = fs.readFileSync(file, 'utf8'); const head = [], names = [];
-    s = s.replace(/^import\s+([\s\S]*?)\s+from\s+'([^']+)';?[^\S\n]*(\/\/.*)?$/gm, (_, what, from) => { const id = visit(path.resolve(path.dirname(file), from), [...stack, file]); what = what.trim(); head.push(what[0] === '{' ? `const ${what.replace(/\bas\b/g, ':')} = ${id};` : what[0] === '*' ? `const ${what.replace(/^\*\s+as\s+/, '')} = ${id};` : `const ${what} = ${id}.default;`); return ''; });
+    s = s.replace(/^import\s+([\s\S]*?)\s+from\s+'([^']+)';?[^\S\n]*(\/\/.*)?$/gm, (_, what, from) => { const id = visit(path.resolve(path.dirname(file), from), [...stack, file]); what = what.trim(); if (what[0] === '{') for (const n of what.replace(/[{}]/g, '').split(',').map((x) => x.trim().split(/\s/)[0]).filter(Boolean)) if (!exported.get(id).includes(n)) throw new Error(`${path.basename(file)}: '${n}' is not exported by ${from}`); head.push(what[0] === '{' ? `const ${what.replace(/\bas\b/g, ':')} = ${id};` : what[0] === '*' ? `const ${what.replace(/^\*\s+as\s+/, '')} = ${id};` : `const ${what} = ${id}.default;`); return ''; });
     s = s.replace(/^export\s+default\s+/gm, () => { names.push('default: $d'); return 'const $d = '; }).replace(/^export\s+(async\s+)?(const|let|class|function\*?)\s+([A-Za-z_$][\w$]*)/gm, (_, a, k, n) => { names.push(n); return `${a || ''}${k} ${n}`; }).replace(/^export\s*\{([^}]*)\};?/gm, (_, l) => { l.split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => names.push(x)); return ''; });
     if (/^\s*(import|export)\s/m.test(s)) throw new Error('Unhandled module syntax in ' + file);
-    const id = '$' + ids.size; ids.set(file, id); out.push(`// ${path.relative(ROOT, file)}\nconst ${id} = (() => {\n${head.join('\n')}\n${s.trim()}\nreturn { ${names.join(', ')} };\n})();`); return id;
+    const id = '$' + ids.size; ids.set(file, id); exported.set(id, names); out.push(`// ${path.relative(ROOT, file)}\nconst ${id} = (() => {\n${head.join('\n')}\n${s.trim()}\nreturn { ${names.join(', ')} };\n})();`); return id;
   };
   visit(path.join(ROOT, entry)); const js = `(() => {\n'use strict';\n${out.join('\n')}\n})();`; new vm.Script(js, { filename: entry }); return js; // vm.Script only parses: a broken bundle stops the build
 }

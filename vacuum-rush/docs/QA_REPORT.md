@@ -5,12 +5,14 @@
 ## Sonuç
 | Paket | Geçen | Kalan |
 |---|---:|---:|
-| `npm test` | 32 | 0 |
-| `e2e flow` (oynanış, kayıt, modlar) | 21 | 0 |
+| `npm test` | 33 | 0 |
+| `e2e flow` (oynanış, kayıt, modlar, joystick) | 25 | 0 |
 | `e2e ui0..ui3` (8 boyut × 2 dil) | 16 | 0 |
 | `e2e release` (çevrimdışı, masaüstü, inceleyici, bellek) | 4 | 0 |
-| `sweep` normal ve sıfır geliştirme | 400 bölüm oynanışı | 0 |
-| `balance` | 6 kampanya, 1.200 bölüm | 0 |
+| `sweep` normal ve sıfır geliştirme (1.0) | 400 bölüm oynanışı | 0 |
+| `balance` (1.0) | 6 kampanya, 1.200 bölüm | 0 |
+
+1.1 fizik, bölüm ve ekonomi dosyalarını değiştirmedi; bu yüzden `sweep` ve `balance` sonuçları 1.0'dan taşındı, yeniden koşulmadı.
 
 ## Tamamı denenenler
 - 200 bölümün kurulumu, adetleri, erişilebilirliği ve gerçek fizikle %100 temizlenmesi.
@@ -29,9 +31,10 @@
 - İnsan oyuncularla süre ve keyif ölçümü.
 - Çentikli ekranda güvenli alan (kod var, cihazda görülmedi).
 - Titreşim.
+- Joystickin gerçek başparmakla rahatlığı; yalnız benzetilmiş dokunma ile denendi.
 - Ekran okuyucu ile kullanım.
 
 ## Bilinen sınırlar
-- Yavaş işlemci benzetiminde en kalabalık bölüm yüksek ayarda 29 kare/sn (`PERFORMANCE_REPORT.md`).
+- Yavaş işlemci benzetiminde en kalabalık bölüm yüksek ayarda 22-27 kare/sn (`PERFORMANCE_REPORT.md`).
 - Geç dünyaların ilk bölümleri kısa, geliştirmesiz geç bölümler uzun (`BALANCE_REPORT.md`).
 - Çok küçük ekranda sonuç penceresi içerik artınca kaydırılabilir.
