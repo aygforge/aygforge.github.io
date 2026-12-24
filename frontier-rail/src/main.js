@@ -5,7 +5,8 @@ import { draw, routeEdges } from './ui/mapui.js';
 import { buildDemo } from './ui/demo.js';
 import { siteById } from './data/registries.js';
 import { emblem } from './art/icons.js';
-if (__TEST__) Object.assign(globalThis, { A, cmd, siteById, tick, start, hydrate, open, select, setSpeed, goto }); // stripped from the released file
+import { startTool, trackTool } from './ui/build.js';
+if (__TEST__) Object.assign(globalThis, { A, cmd, siteById, tick, start, hydrate, open, select, setSpeed, goto, startTool, trackTool }); // stripped from the released file
 A.draw = draw; A.routeEdges = routeEdges;
 const wait = () => new Promise(r => requestAnimationFrame(() => r()));
 (async () => {
