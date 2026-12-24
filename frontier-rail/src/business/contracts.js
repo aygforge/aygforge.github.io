@@ -8,7 +8,9 @@ const near = (a, b) => hyp(siteById[a].x - siteById[b].x, siteById[a].y - siteBy
 export const limitActive = S => (S.cos[S.me].lic >= 4 ? 6 : 4);
 export function rollOffers(S) { // daily
   S.cons = S.cons.filter(k => !(k.st === 'open' && S.tick >= k.exp) && !(k.st === 'done' || k.st === 'fail' ? S.tick - k.end > 10 * DAY : false));
-  if (S.scn && S.scn.noCon) return; const open = S.cons.filter(k => k.st === 'open'); if (open.length >= 12 || rnd(S.rng, 'eco') > 0.55) return;
+  if (S.scn && S.scn.noCon) return; for (let i = Math.ceil(S.open.length / 2); i > 0; i--) if (S.cons.filter(k => k.st === 'open').length < 12) rollOne(S); // a wider market brings more offers
+}
+function rollOne(S) { if (rnd(S.rng, 'eco') > 0.55) return;
   const L = []; const cs = CITIES.filter(c => S.open.includes(c.region)), fs = FACILITIES.filter(f => S.open.includes(f.region)), lic = Math.max(...Object.values(S.cos).map(c => c.lic)), ok = s => S.conLast[s] === undefined || dayOf(S.tick) - S.conLast[s] >= 7;
   const pair = (r, maxD) => { const a = cs.filter(c => ok(c.id) && (!r || c.role === r)); if (!a.length) return null; const o = a[rndInt(S.rng, 'eco', a.length)], b = cs.filter(c => c !== o && near(c.id, o.id) < maxD); return b.length ? [o.id, b[rndInt(S.rng, 'eco', b.length)].id] : null; };
   const chain = (src, g, to) => { const A = fs.filter(f => src(f)), B = to.filter(s => ok(s)); const P = []; for (const a of A) for (const b of B) if (a.id !== b && near(a.id, b) < 130 && near(a.id, b) > 5) P.push([a.id, b]); return P.length ? P[rndInt(S.rng, 'eco', P.length)] : null; };

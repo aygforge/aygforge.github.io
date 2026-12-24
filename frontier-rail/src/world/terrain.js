@@ -14,7 +14,8 @@ const GEO = {
   C06: { sea: [[[-14, 80], [-14, 68], [8, 67.5], [16, 68], [25, 69.5], [36, 67], [46, 74], [46, 82]]], rivers: [[[62, -4], [50, 10], [49, 26], [56, 36], [58, 52], [54, 64], [56, 76]]], hill: 0.7, mount: 0.24, forest: 0.12, farm: 0.05, canyon: 1,
     valleys: [[[15, 19], [25, 29], [40, 24], [59, 22], [72, 29], [82, 18]], [[25, 29], [32, 43], [44, 51], [58, 46], [71, 42], [72, 29]], [[18, 60], [27, 63], [36, 58], [44, 51]], [[-6, 36], [12, 38], [32, 43]], [[48, -6], [44, 10], [40, 24]], [[18, 60], [20, 48], [32, 43]], [[59, 22], [71, 42]]] },
 };
-const inPoly = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+const inPoly = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const box = (p, m) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of p) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return [a - m, b - m, c + m, d + m]; }, inBox = (b, x, y) => x >= b[0] && y >= b[1] && x <= b[2] && y <= b[3];
 const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); return hyp(px - ax - dx * t, py - ay - dy * t); };
 const lineD = (l, x, y) => { let d = 1e9; for (let i = 1; i < l.length; i++) d = Math.min(d, segD(x, y, l[i - 1][0], l[i - 1][1], l[i][0], l[i][1])); return d; };
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -42,12 +43,13 @@ export function genTerrain(seed) {
   const regAt = (x, y) => { const c = clamp(Math.floor((x + GAP / 2) / (RW + GAP)), 0, 2), r = clamp(Math.floor((y + GAP / 2) / (RH + GAP)), 0, 1); return r * 3 + c; };
   // Water first (tiles), with sites and portals protected.
   const prot = [...SITES.map(s => [s.x, s.y, 6.3]), ...CORRIDORS.flatMap(c => [[c.ax, c.ay, 4], [c.bx, c.by, 4], [(c.ax + c.bx) / 2, (c.ay + c.by) / 2, 5]])];
+  const seaB = seas.map(p => [p, box(p, 1)]), rivB = rivers.map(p => [p, box(p, 5)]); // boxes only skip work, the result is the same
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, cx = x + 0.5, cy = y + 0.5; region[i] = regAt(cx, cy);
     let w = 0;
-    const jx = cx + 0.9 * n(cx, cy, 4, 5), jy = cy + 0.9 * n(cy, cx, 4, 6);
-    for (const p of seas) if (inPoly(p, jx, jy)) { w = T.SEA; break; }
-    if (!w) for (const r of rivers) { let near = false; for (const q of r) if (Math.abs(q[0] - cx) < 5 && Math.abs(q[1] - cy) < 5) { near = true; break; } if (near && lineD(r, cx, cy) < 0.95) { w = T.RIVER; break; } }
+    let jx, jy;
+    for (const [p, b] of seaB) if (inBox(b, cx, cy)) { if (jx === undefined) { jx = cx + 0.9 * n(cx, cy, 4, 5); jy = cy + 0.9 * n(cy, cx, 4, 6); } if (inPoly(p, jx, jy)) { w = T.SEA; break; } }
+    if (!w) for (const [r, b] of rivB) { if (!inBox(b, cx, cy)) continue; let near = false; for (const q of r) if (Math.abs(q[0] - cx) < 5 && Math.abs(q[1] - cy) < 5) { near = true; break; } if (near && lineD(r, cx, cy) < 0.95) { w = T.RIVER; break; } }
     if (w) for (const p of prot) if (hyp(p[0] - cx, p[1] - cy) < p[2]) { w = 0; break; }
     type[i] = w;
   }

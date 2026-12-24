@@ -7,12 +7,12 @@ import { siteById, regById, regionOrigin, RW, RH } from '../data/registries.js';
 import { scnById } from '../modes/scenarios.js';
 const ok = r => { if (!r.ok) throw new Error('demo ' + r.err); return r; };
 export function buildDemo() {
-  const S = newGame({ seed: 5, region: 'C02', rivals: 0, name: 'Frontier Rail' }), me = S.cos.me; me.cash = 1e12; me.lic = 4; // showcase only, never saved or offered to the player
+  const S = newGame({ seed: 1, region: 'C02', rivals: 0, name: 'Frontier Rail' }), me = S.cos.me; me.cash = 1e12; me.lic = 4; // showcase only, never saved or offered to the player
   const st = (site, fam, lvl) => ok(cmd(S, 'station', { site, fam, lvl })).id, tr = (a, b, o) => { const p = ok(previewTrack(S, 'me', { a: { n: a }, b: { n: b }, ...o })), q = p.opts.slice().sort((x, y) => x.grade - y.grade)[0]; return ok(cmd(S, 'track', { a: { n: a }, b: { n: b }, mode: q.mode, ...o })).id; }, rt = (kind, stops, model, n, wag) => { const r = ok(cmd(S, 'route', { kind, stops, model, wag, head: 60 })).id; for (let i = 0; i < n; i++) ok(cmd(S, 'assign', { id: ok(cmd(S, 'buy', { model, wag, at: stops[i % 2 ? stops.length - 1 : 0] })).id, route: r })); };
-  const a = st('C02A', 'P', 3), b = st('C02B', 'P', 2), d = st('C02D', 'P', 2), f = st('F02A', 'F', 2), g = st('F02B', 'F', 2); tr(a, b, { lanes: 2 }); tr(b, d, {}); tr(f, g, {}); rt('regional', [a, b, d], 'P03', 2); rt('freight', [f, g], 'F03', 1, [['INT', 6]]); for (let i = 0; i < 270; i++) tick(S); return S;
+  const a = st('C02A', 'P', 3), b = st('C02B', 'P', 2), d = st('C02D', 'P', 2), f = st('F02A', 'F', 2), g = st('F02B', 'F', 2); tr(a, b, { lanes: 2 }); tr(b, d, {}); tr(f, g, {}); rt('regional', [a, b, d], 'P03', 2); rt('freight', [f, g], 'F03', 1, [['INT', 6]]); for (let i = 0; i < 270 || (i < 700 && !S.tl.some(t => t.segs[0].id === a && t.segs.length > 1)); i++) tick(S); return S; // opens with a train leaving the main station
 }
-let at = 0; A.demoCam = () => { const s = siteById.C02A, z = A.hh < 420 ? 32 : 64; A.scene.focus(s.x - 1.5, s.y + 1.5, z, true); at = 0; };
-A.demoTick = dt => { if (A.S !== A.demo || top()) return; at += dt; if (A.scene.reduced) return; const s = siteById.C02A, k = at * 0.045; A.scene.cam.x = s.x - 1.5 + Math.sin(k) * 5; A.scene.cam.y = s.y + 1.5 + Math.sin(k * 0.7) * 3; };
+let at = 0; A.demoCam = () => { const s = siteById.C02A, z = A.hh < 420 ? 32 : 64; A.scene.focus(s.x - 2.5, s.y + 2.5, z, true); at = 0; };
+A.demoTick = dt => { if (A.S !== A.demo || top()) return; at += dt; if (A.scene.reduced) return; const s = siteById.C02A, k = at * 0.045; A.scene.cam.x = s.x - 2.5 + Math.sin(k) * 5; A.scene.cam.y = s.y + 2.5 + Math.sin(k * 0.7) * 3; };
 const top = () => A.stack.length;
 // Region and scenario pictures: the engine renders the actual opening state into a small canvas, a slice at a time.
 const T = new Map(); let job = null, th = null;
