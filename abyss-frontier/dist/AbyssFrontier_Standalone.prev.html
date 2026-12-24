@@ -20,7 +20,7 @@ img{image-rendering:pixelated;-webkit-user-drag:none}.ic{width:24px;height:24px;
 h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:.01em;line-height:1.15}h2{font-size:21px}h3{font-size:16px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;min-width:46px;padding:0 6px 2px;border:8px solid transparent;border-image:var(--f-blue) 8 fill;font-weight:800;font-size:14.5px;line-height:1.1;color:#fff;text-shadow:0 1px 0 #0d1c40;text-align:center}
-.b.a{border-image-source:var(--f-amber);color:#3a1a0a;text-shadow:0 1px 0 #ffe9a6}.b.g{border-image-source:var(--f-green)}.b.r{border-image-source:var(--f-red)}.b.n{border-image-source:var(--f-grey)}
+.b.a{border-image-source:var(--f-amber);color:#3a1a0a;text-shadow:0 1px 0 #ffe9a6}.b.a .coin{color:#3a1a0a}.b.g{border-image-source:var(--f-green)}.b.r{border-image-source:var(--f-red)}.b.n{border-image-source:var(--f-grey)}
 .b:active{transform:translateY(2px);filter:brightness(1.1)}.b:disabled{border-image-source:var(--f-grey);color:#b9c1da;text-shadow:none;cursor:default;transform:none;filter:none;opacity:.85}.b:disabled img{opacity:.6}
 .b:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .b.sq{width:46px;padding:0;flex:none}.b.big{min-height:60px;font:700 23px/1 var(--serif);letter-spacing:.06em}
@@ -34,6 +34,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .coin{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:16px;color:var(--amber);white-space:nowrap}
 /* menu */
 .menu{justify-content:space-between;align-items:center}.menu .logo{width:min(92%,430px);margin-top:3vh}.menu .col{width:min(82%,320px)}
+.menu>.xs{background:rgba(8,14,40,.6);color:#dfe8ff;width:auto;border-radius:6px;padding:3px 12px}
 /* garage */
 .bay{position:relative;flex:1 1 170px;min-height:104px;overflow:hidden}.bay canvas{width:100%;height:100%;display:block;image-rendering:pixelated}.bay .tag{position:absolute;left:6px;top:4px;text-shadow:0 1px 3px #06102e,0 0 2px #06102e}
 .nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;justify-content:center;font-size:11.5px;border:8px solid transparent;border-image:var(--f-card) 8 fill;margin:0;padding:0}.nav button img{margin-top:-3px;width:24px;height:24px}.dot{position:absolute;right:-2px;top:-4px;min-width:16px;height:16px;border-radius:8px;background:#ef4a4a;color:#fff;font-size:11px;line-height:16px;box-shadow:0 0 0 2px #0b1230;padding:0 4px}
@@ -1694,7 +1695,7 @@ function drawBay(cv, id, lv, t, hp = 1) {
   // dock cradle: rails, clamps and a warm work light
   c.fillStyle = '#141a38'; c.fillRect(0, H2 - 15, W, 15); c.fillStyle = '#3a4774'; c.fillRect(0, H2 - 15, W, 3); c.fillStyle = '#5f74ae'; c.fillRect(0, H2 - 15, W, 1); c.fillStyle = '#c98a3a'; for (let x = 6; x < W; x += 22) { c.fillRect(x, H2 - 9, 11, 3); c.fillStyle = '#c98a3a'; }
   const sc = Math.max(1, Math.min(3, Math.floor(Math.min(H2 / 42, W / 60) * 2) / 2)), sp = shipSprite(id, { scale: sc, lv, frame: Math.floor(t * 5) % 4 }), bob = Math.sin(t * 1.6) * 2.4, x = Math.round(W / 2 - sp.width / 2), y = Math.round((H2 - 14) / 2 - sp.height / 2 + bob);
-  for (const k of [-1, 1]) { const px = W / 2 + k * sc * 11; c.fillStyle = '#141a38'; c.fillRect(px - 5, H2 - 36, 10, 22); c.fillStyle = '#6f82b4'; c.fillRect(px - 4, H2 - 36, 3, 22); c.fillStyle = '#a4b6de'; c.fillRect(px - 7, H2 - 38, 14, 3); }
+  for (const k of [-1, 1]) { const px = W / 2 + k * sc * 11; c.fillStyle = '#141a38'; const cy = Math.min(H2 - 20, Math.round(y - bob + sp.height * 0.7)); c.fillRect(px - 5, cy, 10, H2 - 14 - cy); c.fillStyle = '#6f82b4'; c.fillRect(px - 4, cy, 3, H2 - 14 - cy); c.fillStyle = '#a4b6de'; c.fillRect(px - 7, cy - 2, 14, 3); }
   c.fillStyle = 'rgba(6,10,30,.28)'; c.beginPath(); c.ellipse(W / 2, H2 - 14, sc * 19, 4, 0, 0, 7); c.fill(); c.drawImage(sp, x, y);
   for (let i = 0; i < 9; i++) { const k = (t * 0.35 + i * 0.137) % 1, bx = W / 2 - sc * 17 - k * 22 + Math.sin(t * 2 + i * 3) * 3, by = y + sp.height * 0.52 - k * H2 * 0.6; c.fillStyle = `rgba(220,250,255,${0.7 * (1 - k)})`; const z = 1 + (i % 3); c.fillRect(bx | 0, by | 0, z, z); }
   if (hp < 0.4) for (let i = 0; i < 5; i++) { const k = (t * 0.5 + i * 0.2) % 1; c.fillStyle = `rgba(50,46,62,${0.6 * (1 - k)})`; c.beginPath(); c.arc(W / 2 + Math.sin(i * 9 + t) * 5, y + sp.height * 0.36 - k * 34, 3 + k * 5, 0, 7); c.fill(); }
@@ -1890,7 +1891,7 @@ function render() {
   sheetEl.innerHTML = sheet ? SHEETS[sheet](S, st) : ''; if (sheet && st.sheetWas !== sheet) st.sheetWas = sheet; else if (sheet) { const p = sheetEl.querySelector('.p'); if (p) p.style.animation = 'none'; } if (!sheet) st.sheetWas = null;
   if (scr === 'menu' || scr === 'finale') ensureMenuDive(); $('#rotmsg').textContent = _('Telefonunu dik tut', 'Hold your phone upright'); coach();
 }
-function sizeBay() { const b = $('#bay'); if (!b) return; const r = b.getBoundingClientRect(), k = Math.max(1, Math.min(3, Math.round(r.height / 88))); b.width = Math.max(40, Math.round(r.width / k * 1)); b.height = Math.max(30, Math.round(r.height / k * 1)); if (k < 2) { b.width *= 1; } }
+function sizeBay() { const b = $('#bay'); if (!b) return; const r = b.getBoundingClientRect(), k = Math.max(1, Math.min(3, Math.round(r.height / 88))); b.width = Math.max(40, Math.round(r.width / k)); b.height = Math.max(30, Math.round(r.height / k)); }
 function ensureMenuDive() { if (menuDive) return; const P = E.newProfile(5), id = S.active; P.ships[id].owned = true; P.active = id; P.ships[id].fuel = 50; P.ships[id].lv = { ...S.ships[id].lv }; P.ships[id].hp = E.maxHp(P, id); E.startDive(P, 1001); menuDive = P.dive; menuDive.heading = 'r'; const r = openRuntime(menuDive); view.pad = { top: Math.round($('#app').clientHeight * 0.42), bottom: 10 }; view.open(menuDive, r); }
 
 // ---- dive ---------------------------------------------------------------------------------------
@@ -1922,7 +1923,7 @@ function hud() {
   setT($('#hca'), `${d.cargo.length}/${d.cargoCap}`); $('#hca').className = 'num sm ' + (d.cargo.length >= d.cargoCap ? 're' : '');
   setT($('#hde'), d.scrap ? `${_('Borç', 'Loan')} ${S.loan ? S.loan.left : 0} · ${_('hurda', 'scrap')} ${d.cargo.length * valueOf(d, 'scrap')}` : `${Math.round(depthOf(d))} m`); const re = $('#hre'); if (d.scrap) re.style.display = 'none'; else { setT(re, g ? `${_('Dönüş', 'Return')} ~${f1(need)} L${g.risky ? ' !' : ''}` : _('Açık rota yok: yukarı kaz', 'No open route: dig up')); re.classList.toggle('bad', false); re.style.color = d.fuel < need * 1.15 && d.y > 0 ? 'var(--red)' : ''; }
   setH($('#hq'), d.scrap ? '' : liveQuests(S, d).filter((q) => !q.port).map((q) => `<div class="chip ${q.ok ? 'ok' : q.bad ? 'bad' : ''}">${nm(q.q)} <span class="num">${q.bad ? '' : q.low ? `${q.cur}→${q.max}%` : `${q.cur}/${q.max}${q.unit === 'm' ? ' m' : ''}`}</span></div>`).join(''));
-  for (const i of [0, 1]) { const b = $('#it' + i); if (!b) continue; const a = d.active[i]; b.disabled = !a || !!a.used; setT(b.lastChild, a ? (a.used ? _('Bitti', 'Used') : nm(itemOf(a.id)).split(' ')[0]) : _('Boş', 'Empty')); b.classList.toggle('n', !a); }
+  for (const i of [0, 1]) { const b = $('#it' + i); if (!b) continue; const a = d.active[i]; b.disabled = !a || !!a.used; b.style.visibility = a ? '' : 'hidden'; setT(b.lastChild, a ? (a.used ? _('Bitti', 'Used') : nm(itemOf(a.id)).split(' ')[0]) : _('Boş', 'Empty')); b.classList.toggle('n', !a); }
   const sf = $('#sf'); sf.style.visibility = d.scrap || (d.y === 0 && !d.mv && d.stats.maxDepth > 0) ? 'visible' : 'hidden'; if ($('#gd')) $('#gd').classList.toggle('on', guide);
   // alerts, most urgent first
   let h = ''; const w = d.warn, inz = d.scrap ? null : zoneHere(d); if (w) h = `<div class="w">${signImg(w.type)}${dangerText()[w.type]}</div>`; else if (inz && inz.hot) h = `<div class="w">${signImg(inz.type)}${dangerText()[inz.type]}</div>`; else if (inz && inz.type === 'current') h = `<div class="w soft">${signImg('current')}${dangerText().current}</div>`;
@@ -1985,14 +1986,14 @@ function resumeSaved() { const d = S.dive || S.scrapDive; if (d.status !== 'acti
 // ---- tutorial -----------------------------------------------------------------------------------
 function tutorTick() { const d = run, t = S.tutorial; if (d.scrap || t < 3) return; if (t === 3 && d.cargo.length >= 1) S.tutorial = 4; else if (t === 4 && d.cargo.length >= 4) S.tutorial = 5; if (S.tutorial !== t) { coach(); if (S.tutorial === 5) { guide = view.guide = true; } } }
 function coach() {
-  document.querySelectorAll('.hl').forEach((e) => e.classList.remove('hl')); const t = S.tutorial; let m = '', hl = '', top = 'auto', bottom = 'auto', H = $('#app').clientHeight;
+  document.querySelectorAll('.hl').forEach((e) => e.classList.remove('hl')); const t = S.tutorial; let m = '', hl = '';
   if (t > 0 && t < 99 && !(sheet && !['fuel', 'prep'].includes(sheet))) {
     if (t === 1 && scr === 'garage') { m = sheet === 'fuel' ? _('Hedefi sen seçersin. 25 L ilk dalışa yeter.', 'You choose the target. 25 L is enough for the first dive.') : _('Tank boş, evlat. Önce 25 litre yakıt alalım.', "Tank's empty, kid. Let's buy 25 liters first."); hl = sheet === 'fuel' ? '[data-a=buyfuel]' : '[data-a=fuel]'; }
     else if (t === 2 && scr === 'garage') { m = _('Güzel. Şimdi dalışa geç.', 'Good. Now go for a dive.'); hl = sheet === 'prep' ? '[data-a=dive]' : '[data-a=prep]'; }
     else if (scr === 'dive' && !paused) { if (t === 3) { m = _('Aşağı oku basılı tut, uç kendi kazar. İşaretli madenlere yönel.', 'Hold the down arrow and the drill digs by itself. Aim for the marked ore.'); hl = '.pad'; } else if (t === 4) { m = _('Maden kargoya girdi. Üstte kargo sayısını gör, birkaç tane daha topla.', 'Ore is in the cargo. See the count up top and collect a few more.'); hl = '#hca'; } else if (t === 5) { m = _('Yeşil oklar yüzeye götürür. Satış ancak güvenle çıkınca olur.', 'Green arrows lead to the surface. You only get paid once you surface.'); hl = '#gd'; } }
     else if (t >= 6 && scr === 'garage' && !sheet) { m = _('Kazandığınla ilk yükseltmeni al. Uç güçlenince her blok hızlanır.', 'Spend it on your first upgrade. A stronger drill speeds up every block.'); hl = '[data-a=upgrade]'; }
   }
-  if (!m) { coachEl.innerHTML = ''; return; } if (scr === 'dive') top = 178; else if (sheet) top = 10; else top = 62; coachEl.style.top = `calc(${top}px + var(--sat))`; coachEl.style.bottom = bottom; void H;
+  if (!m) { coachEl.innerHTML = ''; return; } if (scr === 'dive') { coachEl.style.top = 'auto'; coachEl.style.bottom = `calc(${innerHeight < 600 ? 180 : 202}px + var(--sab))`; } else { coachEl.style.top = `calc(${sheet ? 10 : 62}px + var(--sat))`; coachEl.style.bottom = 'auto'; }
   coachEl.innerHTML = `<div class="p"><canvas class="po" id="cpo" width="56" height="56"></canvas><div class="sm">${m}<br><button data-a="skip">${_('Eğitimi geç', 'Skip tutorial')}</button></div></div>`; const h = document.querySelector((sheet ? '#sheet ' : '#ui ') + hl); if (h) h.classList.add('hl');
 }
 
