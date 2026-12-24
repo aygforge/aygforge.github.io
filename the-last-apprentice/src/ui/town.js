@@ -51,16 +51,17 @@ function gearStall(S, V, n, o) {
   back.length ? sect(t('shop.back'), h('div.list', back.map(([s, i]) => h('div.li', h('span.gi.q' + s.it.q, ic('g:' + s.it.b, 1)), h('div.grow', h('b', { cls: 'tq' + s.it.q }, itemName(s.it)), h('p.sm', t('q.' + s.it.q))), btn(n0(s.p * 2), () => act(() => buyBack(S, i), 'coin'), { disabled: S.gold < s.p * 2, 'data-k': 'bb' + i }))))) : null];
 }
 // Goods sold by the piece. Arrows come in bundles, so their buttons show how many arrows you get.
-function goods(S, c, was, packs) {
-  const r = shopRegion(S), buy = (k) => h('button.btn.buy', { disabled: S.gold < c.price * k, onclick: () => act(() => buyItem(S, c.id, k), 'coin'), 'data-k': 'b-' + c.id + k }, '×' + n0((c.pack || 1) * k), h('small', n0(c.price * k)));
+function goods(S, c, was, packs, room) {
+  const r = shopRegion(S), buy = (k) => h('button.btn.buy', { disabled: S.gold < c.price * k || k > (room === undefined ? 999 : room), onclick: () => act(() => buyItem(S, c.id, k), 'coin'), 'data-k': 'b-' + c.id + k }, '×' + n0((c.pack || 1) * k), h('small', n0(c.price * k)));
   return c.r <= r ? h('div.li.cons', ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id), was && c.r > was ? h('em.badge.in', t('town.new')) : null), h('p.sm', t('item.' + c.id + '.d') + ' · ' + t('shop.have', { n: n0(S.items[c.id] || 0) }))), h('div.buys', packs.map(buy))) : h('div.li.dim', ic('u:lock', 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('shop.lock', { x: t('region.r' + (c.r - 1)) }))));
 }
 const wasRegion = (o) => (o.seen == null ? 0 : Math.floor(o.seen / 2));
-const arrowStall = (S, o) => sect(t('u.arrows'), h('p.sm', t('qv.shop', { p: pct(QUIVER.back) })), derive(S).style === 'bow' ? null : h('div.note', t('qv.nobow')), h('div.list', ARROWS.map(id => goods(S, CONSUMABLE[id], wasRegion(o), [1, 10, 50]))));
+const arrowStall = (S, o) => sect(t('u.arrows'), h('p.sm', t('qv.shop', { p: pct(QUIVER.back), c: n0(QUIVER.cap) })), derive(S).style === 'bow' ? null : h('div.note', t('qv.nobow')), quiverBar(S), h('div.list', ARROWS.map(id => { const room = Math.max(0, Math.floor((QUIVER.cap - arrowsLeft(S)) / CONSUMABLE[id].pack)); return goods(S, CONSUMABLE[id], wasRegion(o), room > 5 ? [1, 5, room] : [1, 5], room); })));
+const quiverBar = (S) => bar('gold', Math.min(1, arrowsLeft(S) / QUIVER.cap), t('qv.t') + ' ' + n0(arrowsLeft(S)) + '/' + n0(QUIVER.cap));
 // The quiver: which arrow goes on the string.
 app.quiver = () => {
   const S = app.S, row = (id) => { const on = S.quiver === id, c = CONSUMABLE[id], n = c ? S.items[id] || 0 : arrowsLeft(S); return h('button.foeb.qrow', { 'aria-pressed': String(on), cls: n ? '' : 'dim', onclick: () => { act(() => setQuiver(S, id), 'equip'); m.rebuild(); }, 'data-k': 'qv-' + id }, ic(c ? 'c:' + id : 'u:check', 1), h('div.grow', h('b', c ? t('item.' + id) : t('qv.auto')), h('span.sm', c ? t('item.' + id + '.d') : t('qv.auto.d'))), h('b.cnt', '×' + n0(n))); };
-  const m = modal({ title: t('qv.t'), build: () => [h('p', t('qv.d')), arrowsLeft(S) <= QUIVER.low ? h('div.note.warn', t(arrowsLeft(S) ? 'qv.low' : 'qv.none', { n: arrowsLeft(S) })) : null, h('div.foes', ['auto', ...ARROWS.filter(id => CONSUMABLE[id].r <= shopRegion(S) || S.items[id] > 0)].map(row))],
+  const m = modal({ title: t('qv.t'), build: () => [h('p', t('qv.d')), quiverBar(S), arrowsLeft(S) <= QUIVER.low ? h('div.note.warn', t(arrowsLeft(S) ? 'qv.low' : 'qv.none', { n: arrowsLeft(S) })) : null, h('div.foes', ['auto', ...ARROWS.filter(id => CONSUMABLE[id].r <= shopRegion(S) || S.items[id] > 0)].map(row))],
     foot: () => [btn(t('u.close'), () => m.close()), btn(t('qv.buy'), () => { m.close(true); go('hub'); visit('smith', { tab: 'arrows' }); }, { cls: 'gold', 'data-k': 'qv-buy' })] });
 };
 const bossName = (S, r) => nodeFoes(S, 'r0' + r + '_f')[0];

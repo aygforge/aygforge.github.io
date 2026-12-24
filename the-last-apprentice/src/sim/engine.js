@@ -128,7 +128,7 @@ export function beginWalk(S, R, ev) {
   const D = R.D, v = S.vit, hp = v.hp * 100 / (D.hp * MU), mp = v.mp * 100 / (D.mp * MU);
   const hurt = R.hurt; R.hurt = 0; if (hurt && R.off) return restAlone(S, R, CAMP.afterLoss);
   if (R.wins + R.losses > 0 || R.kind === 'farm') { const id = S.pol.hp && S.tick >= S.potT && hp < S.pol.thr && pickPotion(S, HP_POTS); if (id) { drink(S, R, id, ev); return beginWalk(S, R, ev); } }
-  if (R.off && (hp < CAMP.rest || (D.style === 'staff' && mp < CAMP.lowMp && !(S.pol.mp && pickPotion(S, MP_POTS))))) return restAlone(S, R, CAMP.goal);
+  if (R.off && (hp < CAMP.rest || (D.style !== 'staff' && v.st * 100 < CAMP.tired * D.st * MU) || (D.style === 'staff' && mp < CAMP.lowMp && !(S.pol.mp && pickPotion(S, MP_POTS))))) return restAlone(S, R, CAMP.goal);
   walkOn(S, R, ev);
 }
 function walkOn(S, R, ev) {
@@ -141,7 +141,7 @@ function restAlone(S, R, goal) { startCamp(S, R, goal, null); R.alone = 1; }
 export function startCamp(S, R, goal, ev) {
   const D = R.D = derive(S), v = S.vit, need = (to, have, rate) => Math.max(0, Math.ceil((to - have) / rate));
   R.f = null; R.alone = 0; R.phase = 'camp'; R.campT = S.tick;
-  R.until = S.tick + Math.max(secs(CAMP.min), need(D.hp * MU * goal / 100, v.hp, D.cHp), need(D.mp * MU * minI(goal, D.style === 'staff' ? goal : CAMP.mpGoal) / 100, v.mp, D.cMp));
+  R.until = S.tick + Math.max(secs(CAMP.min), need(D.hp * MU * goal / 100, v.hp, D.cHp), need(D.mp * MU * minI(goal, D.style === 'staff' ? goal : CAMP.mpGoal) / 100, v.mp, D.cMp), need(D.st * MU * CAMP.mpGoal / 100, v.st, D.cSt));
   if (ev) ev.push({ k: 'camp' });
 }
 export function endCamp(S, R, ev) { R.alone = 0; R.D = derive(S); if (ev) ev.push({ k: 'campend' }); walkOn(S, R, ev); }
@@ -351,6 +351,7 @@ function takeArrows(S, R, n, ev) { // returns the arrow used or null; the fracti
   const left = arrowsLeft(S), lvl = left === 0 ? 2 : left <= QUIVER.low ? 1 : 0;
   if (lvl > (R.qw || 0) && ev) ev.push({ k: 'arrows', n: left }); R.qw = lvl; return id;
 }
+export const spectralMp = (D) => Math.round(D.P.spectral * D.mpK); // grows with level like spell costs
 function findArrows(S, f, ev) { // some arrows can be pulled out again after a win
   for (const id in f.used || {}) { S.arR = (S.arR || 0) + f.used[id] * QUIVER.back; const n = Math.floor(S.arR / 100); S.arR -= n * 100; if (n) { S.items[id] = minI(BAG.stack, (S.items[id] || 0) + n); if (ev) ev.push({ k: 'arrback', id, n }); } }
 }
@@ -374,7 +375,7 @@ function heroChoose(S, R, ev) {
     if (c.st && v.st < c.st * MU) continue;
     if (c.mp && !canMp(S, R, c.mp, free)) continue;
     let ammo = null, extraMp = 0;
-    if (c.ar) { const have = !!pickArrow(S, ENEMY[f.id], f.st, c.ar, E.res); if (!have) { if (P.spectral && v.mp >= c.ar * P.spectral * MU) extraMp = c.ar * P.spectral; else continue; } }
+    if (c.ar) { const have = !!pickArrow(S, ENEMY[f.id], f.st, c.ar, E.res); if (!have) { if (P.spectral && v.mp >= c.ar * spectralMp(D) * MU) extraMp = c.ar * spectralMp(D); else continue; } }
     if (c.st) v.st -= c.st * MU; if (c.mp) payMp(S, R, c.mp, free);
     if (c.ar) { if (extraMp) { v.mp -= extraMp * MU; ammo = 'spectral'; } else ammo = takeArrows(S, R, c.ar, ev); }
     H.cds[i] = t + wind + secs(skillCd(D, sk, i)); if (isSpell) H.spell++;
@@ -387,7 +388,7 @@ function heroChoose(S, R, ev) {
   if (D.style === 'blade') { if (v.st >= st.cost.st * MU) v.st -= st.cost.st * MU; else { m = st.tired; tired = true; } }
   else if (D.style === 'bow') {
     const stOk = v.st >= st.cost.st * MU; if (stOk) v.st -= st.cost.st * MU;
-    ammo = takeArrows(S, R, 1, ev); if (!ammo && P.spectral && v.mp >= P.spectral * MU) { v.mp -= P.spectral * MU; ammo = 'spectral'; }
+    ammo = takeArrows(S, R, 1, ev); if (!ammo && P.spectral && v.mp >= spectralMp(D) * MU) { v.mp -= spectralMp(D) * MU; ammo = 'spectral'; }
     if (!ammo || !stOk) { m = st.tired; tired = true; }
   } else {
     spell = true; H.spell++; const free = P.fifthFree && H.spell % 5 === 0, c = st.cost.mp * D.mpK * (1 - (P.mpCost || 0) / 100);
@@ -410,7 +411,7 @@ function heroRelease(S, R, ev) {
   const n = sk ? (sk.shots || 1) : 1, melee = D.style === 'blade' && !a.spell;
   if (i === 0) { if (melee) H.melee++; else if (D.style === 'bow') H.shot++; }
   const am = a.ammo ? CONSUMABLE[a.ammo] : null, own = sk && sk.el !== 'w';
-  const p = { who: 'h', sk: a.sk || null, m: (sk ? sk.m / n : a.m) * (am && am.el && !own ? QUIVER.elem : 1), el: own ? sk.el : a.spell ? 'arcane' : (am && am.el) || STYLES[D.style].el, spell: !!a.spell, nth: melee ? H.melee : H.shot, am: am ? a.ammo : null, mx: i === 0 ? (sk && sk.cd >= 8 ? 2 : 1) : 0 };
+  const p = { who: 'h', sk: a.sk || null, m: (sk ? sk.m / n : a.m) * (am && am.el && !own ? QUIVER.elem : a.ammo === 'spectral' ? QUIVER.spectral : 1), el: own ? sk.el : a.spell ? 'arcane' : (am && am.el) || STYLES[D.style].el, spell: !!a.spell, nth: melee ? H.melee : H.shot, am: am ? a.ammo : null, mx: i === 0 ? (sk && sk.cd >= 8 ? 2 : 1) : 0 };
   if (sk && sk.summon) {
     for (let k = 0; k < sk.summon; k++) f.q.push(Object.assign({}, p, { at: t + 8 + Math.round(k * secs(sk.over) / sk.summon), m: sk.m / sk.summon, mx: k ? 0 : p.mx }));
     if (ev) ev.push({ k: 'release', side: 'h', sk: a.sk, el: p.el, summon: sk.summon }); return;

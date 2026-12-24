@@ -71,10 +71,11 @@ export function derive(S, over) {
   D.base = 0.9 * D[s.attr] + D.wp + (style === 'blade' ? (P.meleeArc || 0) * D.arc : 0);
   D.rHp = Math.round(D.hp * MU * (REGEN.hpPct + (P.hpRegen || 0) / 100) / TPS);
   D.mpK = 1 + MP_SCALE * lvl;
-  D.rMp = Math.round((REGEN.mp + (P.mpRegen || 0)) * D.mpK * MU / TPS);
+  const fo = style === 'staff' ? 1 : REGEN.focus;
+  D.rMp = Math.round((REGEN.mp * fo + (P.mpRegen || 0)) * D.mpK * MU / TPS);
   D.rSt = Math.round(REGEN.st * MU / TPS);
   const per = (v, k, x) => Math.round(v * MU * k * (1 + (x || 0) / 100) / TPS);
-  D.wMp = per(D.mp, REGEN.walkMp); D.wSt = per(D.st, REGEN.walkSt); // on the road
+  D.wMp = per(D.mp, REGEN.walkMp * fo); D.wSt = per(D.st, REGEN.walkSt); // on the road
   D.cHp = per(D.hp, REGEN.campHp, P.campPct); D.cMp = per(D.mp, REGEN.campMp, P.campPct); D.cSt = per(D.st, REGEN.campSt); // at a camp
   D.tHp = per(D.hp, REGEN.townHp); D.tMp = per(D.mp, REGEN.townMp); D.tSt = per(D.st, REGEN.townSt); // in town
   return D;

@@ -23,8 +23,8 @@ const ok = (r) => r && r.ok;
 // An attentive player: looks once a second and makes camp when hurt between fights, or before a boss.
 export function play(S, n) {
   for (let left = n; left > 0; left -= 20) {
-    advance(S, Math.min(20, left), null); const R = S.run; if (!R || R.phase !== 'walk') continue; const D = R.D, hp = S.vit.hp * 100 / (D.hp * MU), mp = S.vit.mp * 100 / (D.mp * MU);
-    if (hp < (R.kind === 'farm' ? 30 : 90) || (D.style === 'staff' && mp < 12 && !MP_POTS.some(id => S.items[id] > 0))) St.camp(S);
+    advance(S, Math.min(20, left), null); const R = S.run; if (!R || R.phase !== 'walk') continue; const D = R.D, hp = S.vit.hp * 100 / (D.hp * MU), mp = S.vit.mp * 100 / (D.mp * MU), st = S.vit.st * 100 / (D.st * MU);
+    if (hp < (R.kind === 'farm' ? 30 : 90) || (D.style !== 'staff' && st < (R.kind === 'farm' ? 15 : 60)) || (D.style === 'staff' && mp < 12 && !MP_POTS.some(id => S.items[id] > 0))) St.camp(S);
   }
 }
 export function manage(B, ev) { // spend points, wear upgrades, shop

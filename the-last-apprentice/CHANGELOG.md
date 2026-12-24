@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## 1.4.0
+
+- **Eski kayıtlar açılmaz (geliştirici isteği).** Kayıt biçimi 3 oldu; 1.3.0 ve öncesinin kayıtları yüklenmez, yuva boş sayılır ve nedenini yazar. O yuvada yeni oyun başlatınca eski kayıt silinir. Ayarlar korunur. Eski kayıtları dönüştüren kod kaldırıldı.
+- **Tayf okları artık kısa bir yedek.** Gizem Sadağı'nda ok başına bedel 2 MP yerine 6 MP'dir ve büyüler gibi seviyeyle artar; tayf oku %25 daha az hasar verir. Dolu mana yaklaşık 13–17 ok eder. Önceden mana hiç azalmıyordu, ok almak gereksizdi.
+- **Sadağın sınırı var:** bütün türler birlikte en çok 500 ok. Tezgâhta 20, 100 ya da dolduracak kadar alınır. Yola çıkarken stoğu tamamlama ayarı artık yalnızca iksir alır; ok kasabadan alınır.
+- **MP yenilenmesi:** kılıç ve yay, dövüşte ve yürürken mananın yalnızca %30'unu geri kazanır. Asanın dövüş ve yol yenilenmesi değişmedi. Kampta saniyede %4 yerine %3, kasabada %10 yerine %5 dolar.
+- **ST yenilenmesi:** dövüşte saniyede 5 yerine 3, yürürken %10 yerine %3, kampta %20 yerine %6, kasabada %25 yerine %8. ST %15'in altına inince kamp düğmesi yanıp söner. Kamp artık ST'yi de tamamlar.
+- Başlık ekranındaki sürüm numarası artık gerçek sürümü gösterir (1.1.0'da kalmıştı).
+- GDD'den sapma: tayf oku bedeli (2 MP), düz MP/ST yenilenmesi ve sınırsız ok taşıma.
+
 ## 1.3.0
 
 - **Kendiliğinden kamp kalktı (oyuncu isteği).** Oyun açıkken kampı yalnızca oyuncu kurar; yenilgi sonrası ve boss öncesi de buna dahildir. "Canı bunun altına inince kamp kur" ayarı kaldırıldı. Can %35'in altına inince kamp düğmesi yanıp söner, ilk seferinde kısa bir not çıkar. Yaralıyken boss penceresi uyarır.

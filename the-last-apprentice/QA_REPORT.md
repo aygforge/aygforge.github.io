@@ -1,4 +1,4 @@
-# Test raporu — 1.3.0
+# Test raporu — 1.4.0
 
 Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emülasyonla yapılan hiçbir ölçüm gerçek cihaz sonucu olarak yazılmadı.
 
@@ -6,7 +6,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 
 | Grup | Sonuç |
 |---|---|
-| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 106 geçti, 0 kaldı |
+| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 108 geçti, 0 kaldı |
 | Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 26 geçti, 0 kaldı |
 | Yerleşim: 15 ekran boyutu × 2 dil | 30 geçti, 0 kaldı |
 | Animasyon görüntüleyici | 5 geçti, 0 kaldı |
@@ -45,7 +45,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 | Kasaba: birine yürü, iksir ve ekipman al, "Yeni" işareti, han odası | Geçti |
 | Oklar: ustadan al, sadakta seç, dövüşte sayı azalır | Geçti |
 | Yol: elle kamp, elle iksir, alışveriş için kasabaya dönüş | Geçti |
-| 1.0.2 kaydının açılması: hiçbir şey kaybolmaz, not bir kez çıkar | Geçti |
+| Eski sürüm kaydı açılmaz; yuvasında başlatılan yeni oyun kalıcıdır | Geçti |
 | Üç yuva ayrı kalır, silme iki onay ister | Geçti |
 | Bozuk kayıt yedekten kurtarılır | Geçti |
 | İkinci sekme devralır, ilk sekme yazmayı bırakır | Geçti |
@@ -73,6 +73,7 @@ Dikey: 360×640, 390×844, 412×915, 430×932, 768×1024. Yatay telefon: 568×25
 - **Çevrimdışı:** aynı tohumla açık oyunla birebir aynı sonuç; 0 sn, 1 dk, 1 sa, 8 sa, 24 sa, 48 sa; geri alınmış saat; yarıda iptal; aynı sürenin iki kez alınamaması; üst üste 3 yenilgi; biten iksir ve oklar.
 - **Yürüyüş:** yere basan ayak zeminle aynı hızda geri gider, havadaki ayak öne savrulur, iki ayak yarım tur farkla çalışır.
 - **Kayıt:** yuvaların ayrılığı, bozuk ana kayıt, değiştirilmiş değer, IndexedDB'siz çalışma, sekme kilidi.
+- **1.4.0:** tayf oklarının tükenmesi, sadak sınırı, ST ve MP yenilenmesi, eski kayıtların açılmaması ve temizlenmesi.
 - **1.3.0:** oyun açıkken hiçbir durumda kendiliğinden kamp kurulmaması, seferin yavaş ilerlemesi ve az kazandırması. Uzun koşu ve kare hızı bu sürümde yinelenmedi; tablodaki kare hızları 1.2.0 ölçümüdür.
 - **1.2.0:** ok harcama ve geri toplama, sadak seçimi, her ok türünün etkisi, uyarılar, satış ve bölge kilidi, 1.1.1 kaydının dönüştürülmesi. Uzun koşu bu sürümde yinelenmedi.
 - **1.1.0:** yolda ve duraklatınca can dolmaması, kamp, han, gezgin tüccar, dükkân malları, seviye farkı, düğüm kademeleri, 1.0.2 kaydının dönüştürülmesi (hem üretilmiş eski biçimli bir kayıtla, hem de gerçek 1.0.2 dosyasında oynanıp yeni sürümde açılan bir kayıtla denendi).

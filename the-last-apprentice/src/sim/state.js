@@ -1,5 +1,5 @@
 // Profile creation and every player action. Each action validates, mutates once and returns {ok, why}.
-import { SCHEMA, MU, STARTER, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, STYLE_IDS, FLOW, SP, SHOP, MEAL, innRoom, innMeal } from '../data/balance.js';
+import { SCHEMA, MU, STARTER, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, STYLE_IDS, FLOW, SP, SHOP, MEAL, innRoom, innMeal, QUIVER } from '../data/balance.js';
 import { NODE, REGIONS } from '../data/world.js';
 import { GEARS, GEAR_TYPES, CONSUMABLE, CONSUMABLES, MATERIAL, SLOTS, HP_POTS, MP_POTS } from '../data/gear.js';
 import { TREE, TREE_NODE } from '../data/skills.js';
@@ -8,7 +8,7 @@ import { CHALLENGES, editionOf, ENEMY, enemyAt } from '../data/enemies.js';
 import { seedStreams, hashStr, rngWeighted, rngInt } from './rng.js';
 import { derive, findItem, bagSize, nodeOpen, nodeCleared, skillUnlocked, styleOf } from './stats.js';
 import { addStack, gainGold, makeItem, rollImprint, checkAch, flushPending, questUpgraded, questOpen } from './progress.js';
-import { beginWalk, startCamp, endCamp, drink, pickPotion, secs } from './engine.js';
+import { beginWalk, startCamp, endCamp, drink, pickPotion, secs, arrowsLeft } from './engine.js';
 
 const OK = { ok: true }, no = (why) => ({ ok: false, why });
 export const startSkill = { blade: 'W01', bow: 'S01', staff: 'A01' };
@@ -102,7 +102,7 @@ export const shopGear = (S) => { const o = [], m = shopRegion(S); for (let r = 1
 export const inTown = (S) => !S.run || S.run.phase === 'stop' || S.run.phase === 'done';
 export function buyItem(S, id, packs, courier) { // couriers bring supplies to the road, for a fee
   const c = CONSUMABLE[id]; packs = Math.max(1, packs | 0); if (!c || c.r > shopRegion(S)) return no('locked'); if (!courier && !inTown(S)) return no('town');
-  const price = Math.ceil(c.price * packs * (courier ? SHOP.courier : 1)); if (S.gold < price) return no('gold'); if ((S.items[id] || 0) + (c.pack || 1) * packs > BAG.stack) return no('stack');
+  const price = Math.ceil(c.price * packs * (courier ? SHOP.courier : 1)); if (S.gold < price) return no('gold'); if ((S.items[id] || 0) + (c.pack || 1) * packs > BAG.stack) return no('stack'); if (c.kind === 'arrow' && arrowsLeft(S) + c.pack * packs > QUIVER.cap) return no('quiver');
   S.gold -= price; addStack(S, id, (c.pack || 1) * packs); return OK;
 }
 export const stockVer = (S) => shopRegion(S) * 2 + (shopFine(S, shopRegion(S)) ? 1 : 0); // changes whenever new goods reach the stalls
@@ -148,7 +148,7 @@ export function useItem(S, id) {
 // optional replenish before a farm starts; never runs mid-session or offline
 export function autoRestock(S) {
   if (!S.pol.auto) return 0; let spent = 0; const r = shopRegion(S), st = styleOf(S), free = () => S.gold - S.pol.reserve;
-  const want = [[r >= 5 ? 'potion_hp_g' : r >= 2 ? 'potion_hp_m' : 'potion_hp_s', 10], [r >= 5 ? 'potion_mp_g' : r >= 2 ? 'potion_mp_m' : 'potion_mp_s', st === 'staff' ? 15 : 3], [S.quiver === 'auto' ? 'arrow_steel' : S.quiver, st === 'bow' ? 200 : 0]];
+  const want = [[r >= 5 ? 'potion_hp_g' : r >= 2 ? 'potion_hp_m' : 'potion_hp_s', 10], [r >= 5 ? 'potion_mp_g' : r >= 2 ? 'potion_mp_m' : 'potion_mp_s', st === 'staff' ? 15 : 3]]; // arrows are bought in person
   for (const [id, n] of want) while ((S.items[id] || 0) < n && free() >= CONSUMABLE[id].price * SHOP.courier) { const g = S.gold; if (!buyItem(S, id, 1, true).ok) break; spent += g - S.gold; }
   return spent;
 }

@@ -46,10 +46,10 @@ app.fire = (ev) => { if (!ev.length) return; app.stage.events(app.S, ev, W); app
 app.challenge = (id, d) => { const r = act(() => startChallenge(app.S, id, d), 'boss'); if (r.ok) { app.stage.clear(); app.syncScene(); go('map'); } };
 
 // ---------- profile lifecycle
-app.create = (i, name, style) => { const S = newProfile(i, name, style); enter(i, S); app.commit(); };
+app.create = (i, name, style) => { if ((app.slotsInfo[i] || {}).old) { deleteSlot(i); app.slotsInfo[i] = {}; } const S = newProfile(i, name, style); enter(i, S); app.commit(); };
 app.load = async (i) => { if (!(await claimLock(i))) { takeover(() => { takeLock(i); app.load(i); }, () => {}); return; } const r = await loadSlot(i); if (!r.S) { toast(t('slot.broken'), 'bad'); return; } if (r.broken) toast(t('slot.recovered'), 'big'); enter(i, r.S); };
 function enter(i, S) {
-  app.S = S; app.slot = i; S.slot = i; app.lost = false; app.memo = {}; app.sigs = {}; app.live = []; app.D = null; app.modals.slice().forEach(m => m.close(true)); takeLock(i); app.set.last = i; app.saveSet(); closeFront(); buildShell(document.getElementById('root')); app.tab = 'hub'; loot = fresh(); queue = []; W = words(); mountStage(); syncMain(S); hud(true); refresh(true, true); last = 0; acc = 0; frozen = true; comeBack(true); if (S.mig) { S.mig = 0; modal({ title: t('mig.t'), build: () => t('mig.d').split('|').map(x => h('p', x)), foot: (m) => [btn(t('u.continue'), () => m.close(), { cls: 'gold', 'data-k': 'migok' })] }); }
+  app.S = S; app.slot = i; S.slot = i; app.lost = false; app.memo = {}; app.sigs = {}; app.live = []; app.D = null; app.modals.slice().forEach(m => m.close(true)); takeLock(i); app.set.last = i; app.saveSet(); closeFront(); buildShell(document.getElementById('root')); app.tab = 'hub'; loot = fresh(); queue = []; W = words(); mountStage(); syncMain(S); hud(true); refresh(true, true); last = 0; acc = 0; frozen = true; comeBack(true);
 }
 app.toTitle = async (gone) => { if (!gone && app.S) { pauseBoss(); app.commit(); await app.flush(); } if (job) job = null; dropLock(); app.modals.slice().forEach(m => m.close(true)); app.S = null; app.slot = -1; app.stage = null; document.getElementById('root').replaceChildren(app.el.layer, app.el.toasts); await readSlots(); title(); };
 async function readSlots() { app.slotsInfo = []; for (let i = 0; i < SLOT_COUNT; i++) app.slotsInfo.push(await loadSlot(i)); }

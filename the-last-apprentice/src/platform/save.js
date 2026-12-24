@@ -30,15 +30,10 @@ async function putPair(main, bak, str, n) { // the previous good record becomes 
 }
 async function del(ks) { if (DB) { try { await idb('readwrite', (s) => { for (const k of ks) s.delete(k); }); } catch (e) { store.lastError = String(e); } } for (const k of ks) { if (LS) LS.removeItem(PRE + k); mem.delete(k); } }
 export function encode(S) { const data = JSON.stringify(S); return JSON.stringify({ v: 1, txn: S.txn, at: S.updated, sum: hashStr(data), data }); }
-export function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !== 1 || typeof e.data !== 'string' || hashStr(e.data) !== e.sum) return null; const S = migrate(JSON.parse(e.data)); return checkSave(S) ? S : null; } catch (x) { return null; } }
+export function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !== 1 || typeof e.data !== 'string' || hashStr(e.data) !== e.sum) return null; const S = JSON.parse(e.data); return checkSave(S) ? S : null; } catch (x) { return null; } }
 
-// Schema 1 (up to 1.0.2) knew one-point tree nodes, resting between fights and a merchant without a town. Nothing earned is taken away.
-export function migrate(S) {
-  if (S && S.pol) delete S.pol.rest; // up to 1.2.0 camps could be made automatically
-  if (S && S.quiver === undefined && S.items) { S.quiver = 'auto'; S.items.arrow_steel = Math.min(9999, (S.items.arrow_steel || 0) + 200); } // up to 1.1.1 arrows ran out without a word: a full quiver to start again
-  if (!S || S.schema !== 1 || !S.pol || !S.stat) return S; S.schema = 2; S.seenShop = {}; S.mealT = 0; S.ped = null; S.respecs = 0; S.stat.camp = 0; S.mig = 1;
-  const R = S.run; if (R && R.phase !== 'stop' && R.phase !== 'done') { R.f = null; R.next = null; R.phase = 'walk'; R.until = S.tick + 64; } return S;
-}
+// A readable save from an earlier schema. It is never opened: its slot counts as free, and starting there clears it.
+export function isOld(str) { try { const e = JSON.parse(str), S = JSON.parse(e.data); return e.v === 1 && hashStr(e.data) === e.sum && S.schema < SCHEMA; } catch (x) { return false; } }
 
 // Shape and bounds. Unknown ids mean the record is not ours or is damaged, so the backup is preferred over guessing.
 export function checkSave(S) {
@@ -66,7 +61,7 @@ export function mirrorSlot(n, S) {
 export async function loadSlot(n) {
   const main = await get(nm(n)), bak = await get(nm(n) + '_bak'), mir = LS && LS.getItem(PRE + nm(n) + '_m'), mdb = DB ? await get(nm(n) + '_m') : null, c = [];
   for (const [src, s] of [['main', main], ['mirror', mir], ['mirror', mdb], ['backup', bak]]) if (s) { const S = decode(s); if (S) c.push({ S, src }); }
-  c.sort((a, b) => b.S.txn - a.S.txn); const any = !!(main || bak || mir || mdb); if (!c.length) return { S: null, broken: any }; return { S: c[0].S, src: c[0].src, broken: !!main && !decode(main) };
+  c.sort((a, b) => b.S.txn - a.S.txn); const any = !!(main || bak || mir || mdb); if (!c.length) { const old = [main, mir, mdb, bak].some(x => x && isOld(x)); return { S: null, old, broken: any && !old }; } return { S: c[0].S, src: c[0].src, broken: !!main && !decode(main) };
 }
 export const flushSaves = () => chain;
 export function deleteSlot(n) { chain = chain.then(() => del([nm(n), nm(n) + '_bak', nm(n) + '_m'])); return chain; }

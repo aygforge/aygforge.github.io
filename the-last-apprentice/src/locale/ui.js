@@ -39,10 +39,10 @@ qv.auto.d|Düşmana belirgin üstünlük sağlayan özel ok varsa o atılır, yo
 qv.buy|Ok al|Buy arrows
 qv.open|Ok seç|Choose arrows
 qv.now|Atılan ok: {x}. Toplam {n} ok.|In use: {x}. {n} arrows in total.
-qv.shop|Yay her atışta ok harcar. Kazandığın dövüşte attığın okların yaklaşık {p} kadarını geri toplarsın.|A bow spends an arrow with every shot. After a win you find about {p} of them again.
+qv.shop|Yay her atışta ok harcar. Kazandığın dövüşte attığın okların yaklaşık {p} kadarını geri toplarsın. Sadak {c} ok alır.|A bow spends an arrow with every shot. After a win you find about {p} of them again. The quiver holds {c}.
 qv.nobow|Şu an yay kuşanmıyorsun. Oklar yalnızca yayla kullanılır.|You are not wielding a bow. Arrows only work with one.
 qv.low|Okların azalıyor: {n} kaldı.|You are running low: {n} arrows left.
-qv.none|Okun bitti! Atışların zayıf, ok becerileri çalışmıyor. Silah ustasından ok al.|Out of arrows! Your shots are weak and arrow skills stop. Buy more from the weaponsmith.
+qv.none|Okun bitti! Atışların zayıfladı. Kasabada silah ustasından ok al.|Out of arrows! Your shots are weaker now. Buy more from the weaponsmith in town.
 a.stage|Savaş sahnesi|Battle scene
 a.battle|Savaş|Battle
 a.dock|Beceriler ve savaş denetimi|Skills and battle controls
@@ -338,7 +338,7 @@ pol.sell|Kendiliğinden sat|Sell automatically
 pol.sell0|Hiçbirini|Nothing
 pol.sell1|Yaygın|Common
 pol.sell2|Yaygın ve sıra dışı|Common and uncommon
-pol.auto|Yola çıkarken stoğu tamamla (ulak ücreti %25)|Restock when setting out (25% courier fee)
+pol.auto|Yola çıkarken iksirleri tamamla (ulak ücreti %25)|Restock potions when setting out (25% courier fee)
 pol.reserve|Dokunulmayacak altın|Gold to keep
 shop.have|Sende {n}|You have {n}
 shop.lock|{x} bossunu yenince gelir.|Arrives after the {x} boss falls.
@@ -496,6 +496,7 @@ why.hub|Bunun için kasabada olmalısın. Önce yoldan dön.|You must be in town
 why.gold|Altın yetersiz.|Not enough gold.
 why.mat|Malzeme yetersiz.|Not enough materials.
 why.bag|Çantada yer yok. Önce yer aç.|Your bag is full. Make room first.
+why.quiver|Sadağın bu kadar oku almaz.|Your quiver cannot hold that many arrows.
 why.stack|Bundan daha fazla taşıyamazsın.|You cannot carry any more of these.
 why.empty|Bundan kalmadı.|You have none left.
 why.locked|Henüz açık değil.|Not open yet.
@@ -522,6 +523,7 @@ title.new|Yeni oyun|New game
 title.offline|Çevrimdışı oynanır|Plays offline
 slot.n|Kayıt {n}|Save {n}
 slot.empty|Boş kayıt|Empty save
+slot.old|Eski kayıt bu sürümde açılmıyor. Yeni bir çırakla baştan başla.|The old save does not open in this version. Start over with a new apprentice.
 slot.new|Yeni bir çırak başlat|Start a new apprentice
 slot.brokenT|Hasarlı kayıt|Damaged save
 slot.broken|Bu kayıt okunamadı. Silip yeniden başlayabilirsin.|This save could not be read. You can delete it and start again.
@@ -582,7 +584,7 @@ help.weapon.d|Kılıç ST harcar ve kalkan taşıyabilir. Yay uzaktan vurur, ok 
 help.dmg|Hasar ve zayıflıklar|Damage and weaknesses
 help.dmg.d|Kılıç POW, yay AIM, asa ARC ile güçlenir. DEF fiziksel, RES büyüsel hasarı azaltır.~Düşmanın zayıf olduğu tür %25 fazla, dirençli olduğu tür %25 az hasar verir.~Düşman güçlü bir saldırı hazırlarken adının altında bir çubuk dolar. İyi zamanlanan güçlü beceriler onu geciktirir ya da keser.|Blades grow with POW, bows with AIM and staves with ARC. DEF reduces physical damage, RES reduces magical damage.~A type the enemy is weak to deals 25% more, one it resists 25% less.~When an enemy prepares a strong attack, a bar fills under its name. A well-timed strong skill can delay or break it.
 help.res|HP, MP ve ST|HP, MP and ST
-help.res.d|Dövüşte ve yolda canın kendiliğinden dolmaz. İksir iç, kamp kur ya da kasabaya dön.~Kampı yalnızca sen kurarsın. Canın azalınca ateş düğmesi yanıp söner; istediğin an basabilirsin: karşındaki düşman gider, canın yavaşça dolar. Boss dövüşünde kamp kurulmaz.~İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden ya da simgesine dokununca içilir.~Yenilgide bir şey kaybetmezsin: çırak az canla uyanır ve yola devam eder, kamp kurmazsan yaralı dövüşür. Üst üste 3 yenilgide durur.|Wounds do not close by themselves in a fight or on the road. Drink a potion, make camp or return to town.~Only you make camp. The fire button flashes when you are badly hurt, and you can press it at any time: the enemy in front of you leaves and your HP slowly fills. There is no camping during a boss fight.~Potions are drunk automatically at the threshold you set, or when you tap them, once every 8 seconds.~You lose nothing in defeat: your apprentice wakes with little HP and walks on, wounded unless you make camp, and stops after three defeats in a row.
+help.res.d|Dövüşte ve yolda canın kendiliğinden dolmaz. İksir iç, kamp kur ya da kasabaya dön.~Kampı yalnızca sen kurarsın. Canın azalınca ateş düğmesi yanıp söner; istediğin an basabilirsin: karşındaki düşman gider, canın yavaşça dolar. Boss dövüşünde kamp kurulmaz.~MP ve ST dövüşürken ve yürürken yavaş dolar. ST biterse kılıç ve yay vuruşları zayıflar; kampta ya da kasabada toparlanırsın.~İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden ya da simgesine dokununca içilir.~Yenilgide bir şey kaybetmezsin: çırak az canla uyanır ve yola devam eder, kamp kurmazsan yaralı dövüşür. Üst üste 3 yenilgide durur.|Wounds do not close by themselves in a fight or on the road. Drink a potion, make camp or return to town.~Only you make camp. The fire button flashes when you are badly hurt, and you can press it at any time: the enemy in front of you leaves and your HP slowly fills. There is no camping during a boss fight.~MP and ST refill slowly while you fight and walk. Out of ST, blade and bow strikes turn weak; recover at camp or in town.~Potions are drunk automatically at the threshold you set, or when you tap them, once every 8 seconds.~You lose nothing in defeat: your apprentice wakes with little HP and walks on, wounded unless you make camp, and stops after three defeats in a row.
 help.pages|Sayfalar|Pages
 help.pages.d|16 sayfa, 16 bekçi. Bekçiyi ilk yendiğinde sayfa kesin düşer; şans yoktur.~Bölüm sayfaları yeni becerileri, parçalar yeni düğümleri açar.|16 pages, 16 guardians. The page always drops on the first win; there is no luck involved.~Chapter pages open new skills, fragments open new nodes.
 help.tree|Bilgi Ağacı|Knowledge Tree
@@ -617,6 +619,7 @@ u.drink|İçmek için dokun|Tap to drink
 hub.b.gear|Çanta|Bag
 camp.make|Kamp kur|Make camp
 camp.hint|Canın azaldı. Toparlanmak için ateş düğmesine bas.|You are badly hurt. Press the fire button to rest.
+camp.tired|Dayanıklılığın (ST) tükendi, vuruşların zayıf. Kamp kurup soluklan.|Your stamina (ST) is spent and your strikes are weak. Make camp and catch your breath.
 camp.up|Yola çık|Break camp
 log.camp|Kamp kuruldu.|You made camp.
 log.campend|Kamp toplandı.|You broke camp.
@@ -667,8 +670,6 @@ mayor.none|Teslim edilecek görev yok.|No quests to hand in.
 chal.locked2|Üç eski düşman seni bekliyor.|Three old enemies are waiting.
 scout.d|Seviyen durağın {n} üstündeyse seni rahat bırakırım: dövüş başına çok az can gider.|If you are {n} levels above a stop, I can leave you there in peace: each fight costs very little HP.
 scout.safe|Rahat|Safe
-mig.t|Oyun yenilendi|The game has changed
-mig.d|Kasaba açıldı: tüccarlar, han ve öğütler artık orada.~Yolda can kendiliğinden dolmuyor. Kamp kur, iksir iç ya da kasabaya dön.~Bilgi Ağacı kademeli oldu. Öğrendiklerin duruyor, yeni SP kazandın ve ilk sıfırlama yine ücretsiz.|The town is open: merchants, the inn and advice are there now.~HP no longer fills by itself on the road. Make camp, drink a potion or return to town.~The Knowledge Tree now has ranks. You keep what you learned, you have new SP, and the first reset is free again.
 why.town|Bunun için kasabada olmalısın.|You must be in town for this.
 why.road|Bunu yolda yapabilirsin.|You can do this on the road.
 why.paused|Önce devam et.|Resume first.

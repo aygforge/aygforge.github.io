@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NGaLz4u9pfTV9LwBw2ODEGQuts7/mvjK+VlerYB+de4='; style-src 'sha256-2SAPs0GbgvLI/zY1o3XLlAjMdmr7R2YIMdNzuPl2fvw='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iRC4g93HE+9HIltRRif1A4Hd+SxjRyekjbHzk3JN13o='; style-src 'sha256-2SAPs0GbgvLI/zY1o3XLlAjMdmr7R2YIMdNzuPl2fvw='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -225,17 +225,18 @@ button.quiv.low b{color:#ffcf5a}button.quiv.none{box-shadow:inset 0 0 0 2px #d84
 // src/data/balance.js
 const M0 = (() => {
 // Every tunable number of the game lives here or in the other data/ files.
-const VERSION = '1.3.0';
-const SCHEMA = 2;
+const VERSION = '1.4.0';
+const SCHEMA = 3; // 1.4.0: earlier saves are not opened, everyone starts over
 const TPS = 20;            // fixed simulation rate
 const MU = 1000;           // milli-units for HP/MP/ST and distance
 
 const HERO_BASE = { hp: 100, mp: 45, st: 70, pow: 10, aim: 10, arc: 10, def: 6, res: 4, crit: 5, critDmg: 1.5 };
 const HERO_GROW = { hp: 7, mp: 3, st: 2, pow: 1, aim: 1, arc: 1, def: 0.7, res: 0.5 };
 // Wounds only close at a camp or in town (shares of the maximum per second); a fight and the road give back no HP.
-const REGEN = { mp: 1.6, st: 5, hpPct: 0, walkMp: 0.02, walkSt: 0.10, campHp: 0.03, campMp: 0.04, campSt: 0.20, townHp: 0.05, townMp: 0.10, townSt: 0.25 };
+// focus: a staff gathers mana as it always did, blades and bows only this share of it on the road. Stamina no longer outpaces what a fight costs.
+const REGEN = { mp: 1.6, st: 3, hpPct: 0, walkMp: 0.02, walkSt: 0.03, focus: 0.3, campHp: 0.03, campMp: 0.03, campSt: 0.06, townHp: 0.05, townMp: 0.05, townSt: 0.08 };
 const MP_SCALE = 0.03;     // spells and flat MP regeneration grow by this share per level, so mana stays a real budget
-const CAMP = { min: 3, goal: 95, mpGoal: 80, lowMp: 12, rest: 30, afterLoss: 90, call: 35, wake: 0.30 };
+const CAMP = { min: 3, goal: 95, mpGoal: 80, lowMp: 12, rest: 30, afterLoss: 90, call: 35, tired: 15, wake: 0.30 };
 // Level gap = hero level - enemy level. Being above a place makes it comfortable, being below makes it deadly.
 const GAP = { out: 0.03, outMin: 0.55, outMax: 1.35, inn: 0.05, innMin: 0.35, innMax: 1.9, xpFrom: 3, xp: 0.10, xpMin: 0.12, xpUp: 0.04, xpMax: 1.2, safe: 6 };
 const gapOut = (g) => Math.min(GAP.outMax, Math.max(GAP.outMin, 1 + GAP.out * g));
@@ -326,7 +327,8 @@ const innMeal = (L) => 12 + 8 * L;
 const MEAL = { dur: 1200, fx: { hpPct: 10 } };
 
 // Arrows: share found again after a win, when to warn, and the edge a special arrow needs before the automatic quiver spends it.
-const QUIVER = { back: 30, low: 40, edge: 1.08, elem: 0.95 };
+// cap: arrows of all kinds together. spectral: damage share of the mana arrows of an empty Arcane Quiver.
+const QUIVER = { cap: 500, spectral: 0.75, back: 30, low: 40, edge: 1.08, elem: 0.95 };
 const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 200 };
 // rate: progress per second away, against a second of play. Everything slows alike: XP, gold, finds, potions and arrows used.
 const OFFLINE = { rate: 0.2, capH: 8, capIII: 12, capT2: 4, capT2Max: 16, capT4: 24 };
@@ -531,7 +533,7 @@ const BRANCHES = ['BOD', 'BLD', 'MRK', 'ARC', 'RST', 'ELM', 'OCC', 'MOB', 'FBD']
 const FX = {
   BOD: [[{ hpPct: 4 }, 5], [{ defPct: 5 }, 5], [{ resPct: 5 }, 5], [{ hpRegen: 0.08 }, 4], [{ thrOpt: 10 }, 1], [{ hpPct: 4 }, 5], [{ block: 3 }, 4], [{ lastStand: 12 }, 3], [{ fastRec: 1 }, 1], [{ unbroken: 1 }, 1]],
   BLD: [[{ powPct: 4 }, 5], [{ stPct: 8 }, 3], [{ crit: 2 }, 4], [{ bladeCharge: 2 }, 5], [{ meleeArc: 0.10 }, 3], [{ third: 10 }, 4], [{ block: 4 }, 4], [{ meleeBleed: 10 }, 3], [{ vsWard: 15 }, 3], [{ oath: 8 }, 3]],
-  MRK: [[{ aimPct: 4 }, 5], [{ arrowSave: 10 }, 3], [{ range: 0.25 }, 3], [{ crit: 2 }, 5], [{ spectral: 2 }, 1], [{ pin: 10 }, 3], [{ pierce: 6 }, 5], [{ fourth: 12 }, 4], [{ critDelay: 0.5 }, 1], [{ critDmg: 0.12 }, 4]],
+  MRK: [[{ aimPct: 4 }, 5], [{ arrowSave: 10 }, 3], [{ range: 0.25 }, 3], [{ crit: 2 }, 5], [{ spectral: 6 }, 1], [{ pin: 10 }, 3], [{ pierce: 6 }, 5], [{ fourth: 12 }, 4], [{ critDelay: 0.5 }, 1], [{ critDmg: 0.12 }, 4]],
   ARC: [[{ arcPct: 4 }, 5], [{ mpPct: 8 }, 5], [{ mpRegen: 0.25 }, 4], [{ mpCost: 4 }, 5], [{ spellPct: 4 }, 5], [{ echo: 5 }, 3], [{ manaWard: 6 }, 4], [{ vsShockSpell: 6 }, 4], [{ fifthFree: 1 }, 1], [{ slot1Cd: 8 }, 3]],
   RST: [[{ healPct: 8 }, 5], [{ hpRegen: 0.05, campPct: 15 }, 4], [{ potPct: 6 }, 5], [{ healCd: 6 }, 4], [{ poisonDur: 15 }, 3], [{ wardPct: 8 }, 4], [{ killHeal: 1 }, 3], [{ cleanse: 1 }, 1], [{ grace: 12 }, 3], [{ everlight: 5 }, 3]],
   ELM: [[{ burnPct: 8 }, 4], [{ procBurn: 6 }, 4], [{ burnTaken: 12 }, 3], [{ vsBurn: 4 }, 4], [{ critSlow: 4 }, 4], [{ iceShell: 4 }, 3], [{ slowDur: 1 }, 3], [{ vsShock: 4 }, 4], [{ procShock: 7 }, 4], [{ twoElem: 7 }, 3]],
@@ -797,10 +799,11 @@ function derive(S, over) {
   D.base = 0.9 * D[s.attr] + D.wp + (style === 'blade' ? (P.meleeArc || 0) * D.arc : 0);
   D.rHp = Math.round(D.hp * MU * (REGEN.hpPct + (P.hpRegen || 0) / 100) / TPS);
   D.mpK = 1 + MP_SCALE * lvl;
-  D.rMp = Math.round((REGEN.mp + (P.mpRegen || 0)) * D.mpK * MU / TPS);
+  const fo = style === 'staff' ? 1 : REGEN.focus;
+  D.rMp = Math.round((REGEN.mp * fo + (P.mpRegen || 0)) * D.mpK * MU / TPS);
   D.rSt = Math.round(REGEN.st * MU / TPS);
   const per = (v, k, x) => Math.round(v * MU * k * (1 + (x || 0) / 100) / TPS);
-  D.wMp = per(D.mp, REGEN.walkMp); D.wSt = per(D.st, REGEN.walkSt); // on the road
+  D.wMp = per(D.mp, REGEN.walkMp * fo); D.wSt = per(D.st, REGEN.walkSt); // on the road
   D.cHp = per(D.hp, REGEN.campHp, P.campPct); D.cMp = per(D.mp, REGEN.campMp, P.campPct); D.cSt = per(D.st, REGEN.campSt); // at a camp
   D.tHp = per(D.hp, REGEN.townHp); D.tMp = per(D.mp, REGEN.townMp); D.tSt = per(D.st, REGEN.townSt); // in town
   return D;
@@ -1184,7 +1187,7 @@ function beginWalk(S, R, ev) {
   const D = R.D, v = S.vit, hp = v.hp * 100 / (D.hp * MU), mp = v.mp * 100 / (D.mp * MU);
   const hurt = R.hurt; R.hurt = 0; if (hurt && R.off) return restAlone(S, R, CAMP.afterLoss);
   if (R.wins + R.losses > 0 || R.kind === 'farm') { const id = S.pol.hp && S.tick >= S.potT && hp < S.pol.thr && pickPotion(S, HP_POTS); if (id) { drink(S, R, id, ev); return beginWalk(S, R, ev); } }
-  if (R.off && (hp < CAMP.rest || (D.style === 'staff' && mp < CAMP.lowMp && !(S.pol.mp && pickPotion(S, MP_POTS))))) return restAlone(S, R, CAMP.goal);
+  if (R.off && (hp < CAMP.rest || (D.style !== 'staff' && v.st * 100 < CAMP.tired * D.st * MU) || (D.style === 'staff' && mp < CAMP.lowMp && !(S.pol.mp && pickPotion(S, MP_POTS))))) return restAlone(S, R, CAMP.goal);
   walkOn(S, R, ev);
 }
 function walkOn(S, R, ev) {
@@ -1197,7 +1200,7 @@ function restAlone(S, R, goal) { startCamp(S, R, goal, null); R.alone = 1; }
 function startCamp(S, R, goal, ev) {
   const D = R.D = derive(S), v = S.vit, need = (to, have, rate) => Math.max(0, Math.ceil((to - have) / rate));
   R.f = null; R.alone = 0; R.phase = 'camp'; R.campT = S.tick;
-  R.until = S.tick + Math.max(secs(CAMP.min), need(D.hp * MU * goal / 100, v.hp, D.cHp), need(D.mp * MU * minI(goal, D.style === 'staff' ? goal : CAMP.mpGoal) / 100, v.mp, D.cMp));
+  R.until = S.tick + Math.max(secs(CAMP.min), need(D.hp * MU * goal / 100, v.hp, D.cHp), need(D.mp * MU * minI(goal, D.style === 'staff' ? goal : CAMP.mpGoal) / 100, v.mp, D.cMp), need(D.st * MU * CAMP.mpGoal / 100, v.st, D.cSt));
   if (ev) ev.push({ k: 'camp' });
 }
 function endCamp(S, R, ev) { R.alone = 0; R.D = derive(S); if (ev) ev.push({ k: 'campend' }); walkOn(S, R, ev); }
@@ -1407,6 +1410,7 @@ function takeArrows(S, R, n, ev) { // returns the arrow used or null; the fracti
   const left = arrowsLeft(S), lvl = left === 0 ? 2 : left <= QUIVER.low ? 1 : 0;
   if (lvl > (R.qw || 0) && ev) ev.push({ k: 'arrows', n: left }); R.qw = lvl; return id;
 }
+const spectralMp = (D) => Math.round(D.P.spectral * D.mpK); // grows with level like spell costs
 function findArrows(S, f, ev) { // some arrows can be pulled out again after a win
   for (const id in f.used || {}) { S.arR = (S.arR || 0) + f.used[id] * QUIVER.back; const n = Math.floor(S.arR / 100); S.arR -= n * 100; if (n) { S.items[id] = minI(BAG.stack, (S.items[id] || 0) + n); if (ev) ev.push({ k: 'arrback', id, n }); } }
 }
@@ -1430,7 +1434,7 @@ function heroChoose(S, R, ev) {
     if (c.st && v.st < c.st * MU) continue;
     if (c.mp && !canMp(S, R, c.mp, free)) continue;
     let ammo = null, extraMp = 0;
-    if (c.ar) { const have = !!pickArrow(S, ENEMY[f.id], f.st, c.ar, E.res); if (!have) { if (P.spectral && v.mp >= c.ar * P.spectral * MU) extraMp = c.ar * P.spectral; else continue; } }
+    if (c.ar) { const have = !!pickArrow(S, ENEMY[f.id], f.st, c.ar, E.res); if (!have) { if (P.spectral && v.mp >= c.ar * spectralMp(D) * MU) extraMp = c.ar * spectralMp(D); else continue; } }
     if (c.st) v.st -= c.st * MU; if (c.mp) payMp(S, R, c.mp, free);
     if (c.ar) { if (extraMp) { v.mp -= extraMp * MU; ammo = 'spectral'; } else ammo = takeArrows(S, R, c.ar, ev); }
     H.cds[i] = t + wind + secs(skillCd(D, sk, i)); if (isSpell) H.spell++;
@@ -1443,7 +1447,7 @@ function heroChoose(S, R, ev) {
   if (D.style === 'blade') { if (v.st >= st.cost.st * MU) v.st -= st.cost.st * MU; else { m = st.tired; tired = true; } }
   else if (D.style === 'bow') {
     const stOk = v.st >= st.cost.st * MU; if (stOk) v.st -= st.cost.st * MU;
-    ammo = takeArrows(S, R, 1, ev); if (!ammo && P.spectral && v.mp >= P.spectral * MU) { v.mp -= P.spectral * MU; ammo = 'spectral'; }
+    ammo = takeArrows(S, R, 1, ev); if (!ammo && P.spectral && v.mp >= spectralMp(D) * MU) { v.mp -= spectralMp(D) * MU; ammo = 'spectral'; }
     if (!ammo || !stOk) { m = st.tired; tired = true; }
   } else {
     spell = true; H.spell++; const free = P.fifthFree && H.spell % 5 === 0, c = st.cost.mp * D.mpK * (1 - (P.mpCost || 0) / 100);
@@ -1466,7 +1470,7 @@ function heroRelease(S, R, ev) {
   const n = sk ? (sk.shots || 1) : 1, melee = D.style === 'blade' && !a.spell;
   if (i === 0) { if (melee) H.melee++; else if (D.style === 'bow') H.shot++; }
   const am = a.ammo ? CONSUMABLE[a.ammo] : null, own = sk && sk.el !== 'w';
-  const p = { who: 'h', sk: a.sk || null, m: (sk ? sk.m / n : a.m) * (am && am.el && !own ? QUIVER.elem : 1), el: own ? sk.el : a.spell ? 'arcane' : (am && am.el) || STYLES[D.style].el, spell: !!a.spell, nth: melee ? H.melee : H.shot, am: am ? a.ammo : null, mx: i === 0 ? (sk && sk.cd >= 8 ? 2 : 1) : 0 };
+  const p = { who: 'h', sk: a.sk || null, m: (sk ? sk.m / n : a.m) * (am && am.el && !own ? QUIVER.elem : a.ammo === 'spectral' ? QUIVER.spectral : 1), el: own ? sk.el : a.spell ? 'arcane' : (am && am.el) || STYLES[D.style].el, spell: !!a.spell, nth: melee ? H.melee : H.shot, am: am ? a.ammo : null, mx: i === 0 ? (sk && sk.cd >= 8 ? 2 : 1) : 0 };
   if (sk && sk.summon) {
     for (let k = 0; k < sk.summon; k++) f.q.push(Object.assign({}, p, { at: t + 8 + Math.round(k * secs(sk.over) / sk.summon), m: sk.m / sk.summon, mx: k ? 0 : p.mx }));
     if (ev) ev.push({ k: 'release', side: 'h', sk: a.sk, el: p.el, summon: sk.summon }); return;
@@ -1605,12 +1609,12 @@ function lose(S, R, ev) {
   R.last = { id: f.id, by: f.lastHit, left: Math.max(0, Math.round(f.e.hp / f.e.max * 100)), dealt: Math.round(f.dealt / MU), taken: Math.round(f.taken / MU), time: Math.round((S.tick - f.t0) / TPS) };
   if (ev) ev.push({ k: 'defeat', id: f.id }); onLose(S, R, ev);
 }
-return { secs, enemyStats, enemyLv, rollEncounter, advance, idleRegen, beginWalk, startCamp, endCamp, giveWard, skillCost, skillCd, chargeTicks, arrowsLeft, arrowWorth, pickArrow, pickPotion, drink };
+return { secs, enemyStats, enemyLv, rollEncounter, advance, idleRegen, beginWalk, startCamp, endCamp, giveWard, skillCost, skillCd, chargeTicks, arrowsLeft, arrowWorth, pickArrow, spectralMp, pickPotion, drink };
 })();
 // src/sim/state.js
 const M10 = (() => {
 // Profile creation and every player action. Each action validates, mutates once and returns {ok, why}.
-const { SCHEMA, MU, STARTER, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, STYLE_IDS, FLOW, SP, SHOP, MEAL, innRoom, innMeal } = M0;
+const { SCHEMA, MU, STARTER, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, STYLE_IDS, FLOW, SP, SHOP, MEAL, innRoom, innMeal, QUIVER } = M0;
 const { NODE, REGIONS } = M1;
 const { GEARS, GEAR_TYPES, CONSUMABLE, CONSUMABLES, MATERIAL, SLOTS, HP_POTS, MP_POTS } = M4;
 const { TREE, TREE_NODE } = M3;
@@ -1619,7 +1623,7 @@ const { CHALLENGES, editionOf, ENEMY, enemyAt } = M2;
 const { seedStreams, hashStr, rngWeighted, rngInt } = M5;
 const { derive, findItem, bagSize, nodeOpen, nodeCleared, skillUnlocked, styleOf } = M7;
 const { addStack, gainGold, makeItem, rollImprint, checkAch, flushPending, questUpgraded, questOpen } = M8;
-const { beginWalk, startCamp, endCamp, drink, pickPotion, secs } = M9;
+const { beginWalk, startCamp, endCamp, drink, pickPotion, secs, arrowsLeft } = M9;
 
 const OK = { ok: true }, no = (why) => ({ ok: false, why });
 const startSkill = { blade: 'W01', bow: 'S01', staff: 'A01' };
@@ -1713,7 +1717,7 @@ const shopGear = (S) => { const o = [], m = shopRegion(S); for (let r = 1; r <= 
 const inTown = (S) => !S.run || S.run.phase === 'stop' || S.run.phase === 'done';
 function buyItem(S, id, packs, courier) { // couriers bring supplies to the road, for a fee
   const c = CONSUMABLE[id]; packs = Math.max(1, packs | 0); if (!c || c.r > shopRegion(S)) return no('locked'); if (!courier && !inTown(S)) return no('town');
-  const price = Math.ceil(c.price * packs * (courier ? SHOP.courier : 1)); if (S.gold < price) return no('gold'); if ((S.items[id] || 0) + (c.pack || 1) * packs > BAG.stack) return no('stack');
+  const price = Math.ceil(c.price * packs * (courier ? SHOP.courier : 1)); if (S.gold < price) return no('gold'); if ((S.items[id] || 0) + (c.pack || 1) * packs > BAG.stack) return no('stack'); if (c.kind === 'arrow' && arrowsLeft(S) + c.pack * packs > QUIVER.cap) return no('quiver');
   S.gold -= price; addStack(S, id, (c.pack || 1) * packs); return OK;
 }
 const stockVer = (S) => shopRegion(S) * 2 + (shopFine(S, shopRegion(S)) ? 1 : 0); // changes whenever new goods reach the stalls
@@ -1759,7 +1763,7 @@ function useItem(S, id) {
 // optional replenish before a farm starts; never runs mid-session or offline
 function autoRestock(S) {
   if (!S.pol.auto) return 0; let spent = 0; const r = shopRegion(S), st = styleOf(S), free = () => S.gold - S.pol.reserve;
-  const want = [[r >= 5 ? 'potion_hp_g' : r >= 2 ? 'potion_hp_m' : 'potion_hp_s', 10], [r >= 5 ? 'potion_mp_g' : r >= 2 ? 'potion_mp_m' : 'potion_mp_s', st === 'staff' ? 15 : 3], [S.quiver === 'auto' ? 'arrow_steel' : S.quiver, st === 'bow' ? 200 : 0]];
+  const want = [[r >= 5 ? 'potion_hp_g' : r >= 2 ? 'potion_hp_m' : 'potion_hp_s', 10], [r >= 5 ? 'potion_mp_g' : r >= 2 ? 'potion_mp_m' : 'potion_mp_s', st === 'staff' ? 15 : 3]]; // arrows are bought in person
   for (const [id, n] of want) while ((S.items[id] || 0) < n && free() >= CONSUMABLE[id].price * SHOP.courier) { const g = S.gold; if (!buyItem(S, id, 1, true).ok) break; spent += g - S.gold; }
   return spent;
 }
@@ -3671,15 +3675,10 @@ async function putPair(main, bak, str, n) { // the previous good record becomes 
 }
 async function del(ks) { if (DB) { try { await idb('readwrite', (s) => { for (const k of ks) s.delete(k); }); } catch (e) { store.lastError = String(e); } } for (const k of ks) { if (LS) LS.removeItem(PRE + k); mem.delete(k); } }
 function encode(S) { const data = JSON.stringify(S); return JSON.stringify({ v: 1, txn: S.txn, at: S.updated, sum: hashStr(data), data }); }
-function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !== 1 || typeof e.data !== 'string' || hashStr(e.data) !== e.sum) return null; const S = migrate(JSON.parse(e.data)); return checkSave(S) ? S : null; } catch (x) { return null; } }
+function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !== 1 || typeof e.data !== 'string' || hashStr(e.data) !== e.sum) return null; const S = JSON.parse(e.data); return checkSave(S) ? S : null; } catch (x) { return null; } }
 
-// Schema 1 (up to 1.0.2) knew one-point tree nodes, resting between fights and a merchant without a town. Nothing earned is taken away.
-function migrate(S) {
-  if (S && S.pol) delete S.pol.rest; // up to 1.2.0 camps could be made automatically
-  if (S && S.quiver === undefined && S.items) { S.quiver = 'auto'; S.items.arrow_steel = Math.min(9999, (S.items.arrow_steel || 0) + 200); } // up to 1.1.1 arrows ran out without a word: a full quiver to start again
-  if (!S || S.schema !== 1 || !S.pol || !S.stat) return S; S.schema = 2; S.seenShop = {}; S.mealT = 0; S.ped = null; S.respecs = 0; S.stat.camp = 0; S.mig = 1;
-  const R = S.run; if (R && R.phase !== 'stop' && R.phase !== 'done') { R.f = null; R.next = null; R.phase = 'walk'; R.until = S.tick + 64; } return S;
-}
+// A readable save from an earlier schema. It is never opened: its slot counts as free, and starting there clears it.
+function isOld(str) { try { const e = JSON.parse(str), S = JSON.parse(e.data); return e.v === 1 && hashStr(e.data) === e.sum && S.schema < SCHEMA; } catch (x) { return false; } }
 
 // Shape and bounds. Unknown ids mean the record is not ours or is damaged, so the backup is preferred over guessing.
 function checkSave(S) {
@@ -3707,7 +3706,7 @@ function mirrorSlot(n, S) {
 async function loadSlot(n) {
   const main = await get(nm(n)), bak = await get(nm(n) + '_bak'), mir = LS && LS.getItem(PRE + nm(n) + '_m'), mdb = DB ? await get(nm(n) + '_m') : null, c = [];
   for (const [src, s] of [['main', main], ['mirror', mir], ['mirror', mdb], ['backup', bak]]) if (s) { const S = decode(s); if (S) c.push({ S, src }); }
-  c.sort((a, b) => b.S.txn - a.S.txn); const any = !!(main || bak || mir || mdb); if (!c.length) return { S: null, broken: any }; return { S: c[0].S, src: c[0].src, broken: !!main && !decode(main) };
+  c.sort((a, b) => b.S.txn - a.S.txn); const any = !!(main || bak || mir || mdb); if (!c.length) { const old = [main, mir, mdb, bak].some(x => x && isOld(x)); return { S: null, old, broken: any && !old }; } return { S: c[0].S, src: c[0].src, broken: !!main && !decode(main) };
 }
 const flushSaves = () => chain;
 function deleteSlot(n) { chain = chain.then(() => del([nm(n), nm(n) + '_bak', nm(n) + '_m'])); return chain; }
@@ -3758,7 +3757,7 @@ function dropLock() {
   if (DB) try { const t = DB.transaction('kv', 'readwrite'); t.objectStore('kv').delete(dk(n)); if (t.commit) t.commit(); } catch (e) { store.lastError = String(e); } // one step, so it still lands while the page closes
 }
 function onLockLost(fn) { onLost = fn; window.addEventListener('storage', (e) => { if (held >= 0 && e.key === lk(held) && !stillMine()) lose(); }); }
-return { PRE, SLOT_COUNT, store, openStore, encode, decode, migrate, checkSave, saveSlot, mirrorSlot, loadSlot, flushSaves, deleteSlot, DEFAULTS, loadSettings, newerSettings, saveSettings, lockFree, claimLock, takeLock, stillMine, dropLock, onLockLost };
+return { PRE, SLOT_COUNT, store, openStore, encode, decode, isOld, checkSave, saveSlot, mirrorSlot, loadSlot, flushSaves, deleteSlot, DEFAULTS, loadSettings, newerSettings, saveSettings, lockFree, claimLock, takeLock, stillMine, dropLock, onLockLost };
 })();
 // src/audio/audio.js
 const M32 = (() => {
@@ -4174,7 +4173,7 @@ for (const k in B) o['branch.' + k] = B[k];
 const T = {
   BOD: ['Dayanıklılık|Toughness|Azami HP +%{v}.|Max HP +{v}%.', 'Taş Deri|Stone Skin|DEF +%{v}.|DEF +{v}%.', 'İrade|Will|RES +%{v}.|RES +{v}%.', 'İkinci Nefes|Second Breath|Savaşta saniyede azami HP’nin %{v} kadarı yenilenir.|Regenerate {v}% of max HP per second in combat.', 'Sağlam Eller|Steady Hands|İksir eşiğini 10 puan yükseltme seçeneği açılır (Sefer ayarları).|Unlocks the option to raise the potion threshold by 10 points (Study settings).', 'Demir Yürek|Iron Heart|Azami HP +%{v}.|Max HP +{v}%.', 'Dayan|Brace|Blok +{v} puan.|Block +{v} points.', 'Son Direniş|Last Stand|HP %25’in altındayken DEF +%{v}.|DEF +{v}% below 25% HP.', 'Toparlanma|Recovery|Yenilgi sonrası toparlanma 15 yerine 8 sn.|Recover in 8s instead of 15s after a defeat.', 'Yıkılmaz|Unbroken|Öldürücü darbeden 1 HP ile kurtulursun (dövüş başına bir kez).|Survive a lethal blow with 1 HP, once per fight.'],
   BLD: ['Kılıç İlmi|Sword Lore|POW +%{v}.|POW +{v}%.', 'Sıkı Kavrayış|Firm Grip|Azami dayanıklılık +%{v}.|Max stamina +{v}%.', 'Bileme|Sharpen|Kritik şansı +{v} puan.|Critical chance +{v} points.', 'Doğru Duruş|Proper Form|Kılıç hazırlığı %{v} kısalır.|Blade charge is {v}% shorter.', 'Büyülü Kılıç|Spellblade|Yakın vuruşlara ARC’nin %{v} kadarı eklenir.|Melee hits add {v}% of your ARC.', 'Yaran Ağız|Cleaving Edge|Her üçüncü yakın vuruş +%{v} hasar.|Every third melee hit deals +{v}%.', 'Siperli Adım|Guarded Step|Blok +{v} puan.|Block +{v} points.', 'Kanama|Hemorrhage|Yakın vuruşlar %{v} olasılıkla kanatır.|Melee hits have a {v}% chance to bleed.', 'Karşı Büyü Kılıcı|Counterspell Blade|Koruma kalkanlarına kılıç hasarı +%{v}.|Blade damage to wards +{v}%.', 'Yemin Çeliği|Oathsteel|HP %75’in üstündeyken yakın vuruş +%{v}.|Melee +{v}% above 75% HP.'],
-  MRK: ['Kartal Göz|Eagle Eye|AIM +%{v}.|AIM +{v}%.', 'Ok Ustalığı|Fletching|Ok tüketimi %{v} azalır.|Use {v}% fewer arrows.', 'Menzil|Range|Yay menzili +{v}.|Bow range +{v}.', 'Tam İsabet|Pinpoint|Kritik şansı +{v} puan.|Critical chance +{v} points.', 'Gizem Sadağı|Arcane Quiver|Ok bitince ok başına 2 MP ile tayf oku atarsın.|Without arrows, shoot spectral ones for 2 MP each.', 'Mıhlayan Atış|Pinning Shot|Oklar %{v} olasılıkla yavaşlatır.|Arrows have a {v}% chance to slow.', 'Delici|Piercing|Oklar düşman DEF’inin %{v} kadarını yok sayar.|Arrows ignore {v}% of enemy DEF.', 'Çift Çekiş|Twin Draw|Her dördüncü atış +%{v} hasar.|Every fourth shot deals +{v}%.', 'Cadı Avcısı|Witchhunter|Kritik ok düşman büyüsünü 0,5 sn geciktirir.|Critical arrows delay an enemy cast by 0.5s.', 'Kusursuz Atış|Perfect Shot|Kritik hasarı +{v}.|Critical damage +{v}.'],
+  MRK: ['Kartal Göz|Eagle Eye|AIM +%{v}.|AIM +{v}%.', 'Ok Ustalığı|Fletching|Ok tüketimi %{v} azalır.|Use {v}% fewer arrows.', 'Menzil|Range|Yay menzili +{v}.|Bow range +{v}.', 'Tam İsabet|Pinpoint|Kritik şansı +{v} puan.|Critical chance +{v} points.', 'Gizem Sadağı|Arcane Quiver|Okun bitince mananla tayf oku atarsın: %25 daha zayıftır, ok başına {v} MP ister ve bu bedel seviyenle artar.|Without arrows you shoot spectral ones from your mana: 25% weaker, {v} MP each, and the cost grows with your level.', 'Mıhlayan Atış|Pinning Shot|Oklar %{v} olasılıkla yavaşlatır.|Arrows have a {v}% chance to slow.', 'Delici|Piercing|Oklar düşman DEF’inin %{v} kadarını yok sayar.|Arrows ignore {v}% of enemy DEF.', 'Çift Çekiş|Twin Draw|Her dördüncü atış +%{v} hasar.|Every fourth shot deals +{v}%.', 'Cadı Avcısı|Witchhunter|Kritik ok düşman büyüsünü 0,5 sn geciktirir.|Critical arrows delay an enemy cast by 0.5s.', 'Kusursuz Atış|Perfect Shot|Kritik hasarı +{v}.|Critical damage +{v}.'],
   ARC: ['Kıvılcım|Spark|ARC +%{v}.|ARC +{v}%.', 'Hazne|Reservoir|Azami MP +%{v}.|Max MP +{v}%.', 'Odaklanma|Focus|MP yenilenmesi +{v}/sn.|MP regeneration +{v}/s.', 'Berrak Büyü|Clear Casting|MP maliyeti −%{v}.|MP costs −{v}%.', 'Büyü Zanaatı|Spellcraft|Büyü hasarı +%{v}.|Spell damage +{v}%.', 'Gizem Yankısı|Arcane Echo|Büyüler %{v} olasılıkla bir kez ücretsiz tekrarlanır.|Spells have a {v}% chance to repeat once for free.', 'Mana Siperi|Mana Ward|Gelen hasarın %{v} kadarı MP’den karşılanır (1 MP = 2 HP).|{v}% of incoming damage is paid with MP (1 MP = 2 HP).', 'Rezonans|Resonance|Şoklu hedeflere büyü hasarı +%{v}.|Spell damage to shocked targets +{v}%.', 'Ayna Büyüsü|Mirror Cast|Her beşinci büyü bedava.|Every fifth spell is free.', 'Bilginin Eli|Scholar’s Hand|Birinci yuvadaki becerinin bekleme süresi −%{v}.|The first skill slot cools down {v}% faster.'],
   RST: ['Şifa|Mend|İyileştirme +%{v}.|Healing +{v}%.', 'Yenilenme|Renewal|Savaşta saniyede azami HP’nin %{v} kadarı yenilenir. Kampta %{w} daha hızlı toparlanırsın.|Regenerate {v}% of max HP per second in combat. Recover {w}% faster at camp.', 'Ot Bilgisi|Herb Lore|İksirler %{v} daha etkili.|Potions are {v}% stronger.', 'Şifa Nabzı|Healing Pulse|İyileştirme becerisi bekleme süresi −%{v}.|Healing skill cooldown −{v}%.', 'Arı Kan|Pure Blood|Üzerindeki zehir %{v} daha kısa sürer.|Poison on you lasts {v}% less.', 'Siper Zanaatı|Wardcraft|Koruma kalkanların +%{v}.|Your wards are {v}% stronger.', 'Ruh Bağı|Soul Thread|Her galibiyette azami HP’nin %{v} kadarı iyileşir.|Each kill heals {v}% of max HP.', 'Arındırma|Cleanse|Her dövüşte ilk lanet silinir.|The first curse in each fight is removed.', 'İnayet|Grace|HP %30’un altındayken aldığın iyileştirme +%{v}.|Healing received below 30% HP is {v}% stronger.', 'Sönmez Işık|Everlight|HP %60’ın altındayken 30 sn’de bir %{v} HP iyileşir.|Below 60% HP, heal {v}% of max HP every 30s.'],
   ELM: ['Kor|Ember|Yanma hasarı +%{v}.|Burn damage +{v}%.', 'Alev Damgası|Flame Brand|Vuruşlar %{v} olasılıkla yakar.|Hits have a {v}% chance to burn.', 'Ateşe Dayanıklı|Fireproof|Aldığın yanma hasarı −%{v}.|Burn damage taken −{v}%.', 'Kül Odağı|Ash Focus|Yanan hedeflere hasar +%{v}.|Damage to burning targets +{v}%.', 'Ayaz Isırığı|Frostbite|Yavaşlamış hedefe kritik şansı +{v} puan.|Critical chance against slowed targets +{v} points.', 'Buz Kabuğu|Ice Shell|Yavaşlattığında azami HP’nin %{v} kadarı koruma kalkanı (8 sn bekleme).|Slowing an enemy grants a ward worth {v}% of max HP (8s cooldown).', 'Derin Ayaz|Deep Freeze|Yavaşlatmaların {v} sn uzun sürer.|Your slows last {v}s longer.', 'Fırtına Kanalı|Storm Channel|Şoklu hedeflere hasar +%{v}.|Damage to shocked targets +{v}%.', 'Yıldırım Bağı|Lightning Link|Vuruşlar %{v} olasılıkla şok bırakır.|Hits have a {v}% chance to shock.', 'Element Ustası|Elemental Master|Hedefte iki farklı element etkisi varsa hasar +%{v}.|Damage +{v}% if the target has two different elemental effects.'],
@@ -4305,10 +4304,10 @@ qv.auto.d|Düşmana belirgin üstünlük sağlayan özel ok varsa o atılır, yo
 qv.buy|Ok al|Buy arrows
 qv.open|Ok seç|Choose arrows
 qv.now|Atılan ok: {x}. Toplam {n} ok.|In use: {x}. {n} arrows in total.
-qv.shop|Yay her atışta ok harcar. Kazandığın dövüşte attığın okların yaklaşık {p} kadarını geri toplarsın.|A bow spends an arrow with every shot. After a win you find about {p} of them again.
+qv.shop|Yay her atışta ok harcar. Kazandığın dövüşte attığın okların yaklaşık {p} kadarını geri toplarsın. Sadak {c} ok alır.|A bow spends an arrow with every shot. After a win you find about {p} of them again. The quiver holds {c}.
 qv.nobow|Şu an yay kuşanmıyorsun. Oklar yalnızca yayla kullanılır.|You are not wielding a bow. Arrows only work with one.
 qv.low|Okların azalıyor: {n} kaldı.|You are running low: {n} arrows left.
-qv.none|Okun bitti! Atışların zayıf, ok becerileri çalışmıyor. Silah ustasından ok al.|Out of arrows! Your shots are weak and arrow skills stop. Buy more from the weaponsmith.
+qv.none|Okun bitti! Atışların zayıfladı. Kasabada silah ustasından ok al.|Out of arrows! Your shots are weaker now. Buy more from the weaponsmith in town.
 a.stage|Savaş sahnesi|Battle scene
 a.battle|Savaş|Battle
 a.dock|Beceriler ve savaş denetimi|Skills and battle controls
@@ -4604,7 +4603,7 @@ pol.sell|Kendiliğinden sat|Sell automatically
 pol.sell0|Hiçbirini|Nothing
 pol.sell1|Yaygın|Common
 pol.sell2|Yaygın ve sıra dışı|Common and uncommon
-pol.auto|Yola çıkarken stoğu tamamla (ulak ücreti %25)|Restock when setting out (25% courier fee)
+pol.auto|Yola çıkarken iksirleri tamamla (ulak ücreti %25)|Restock potions when setting out (25% courier fee)
 pol.reserve|Dokunulmayacak altın|Gold to keep
 shop.have|Sende {n}|You have {n}
 shop.lock|{x} bossunu yenince gelir.|Arrives after the {x} boss falls.
@@ -4762,6 +4761,7 @@ why.hub|Bunun için kasabada olmalısın. Önce yoldan dön.|You must be in town
 why.gold|Altın yetersiz.|Not enough gold.
 why.mat|Malzeme yetersiz.|Not enough materials.
 why.bag|Çantada yer yok. Önce yer aç.|Your bag is full. Make room first.
+why.quiver|Sadağın bu kadar oku almaz.|Your quiver cannot hold that many arrows.
 why.stack|Bundan daha fazla taşıyamazsın.|You cannot carry any more of these.
 why.empty|Bundan kalmadı.|You have none left.
 why.locked|Henüz açık değil.|Not open yet.
@@ -4788,6 +4788,7 @@ title.new|Yeni oyun|New game
 title.offline|Çevrimdışı oynanır|Plays offline
 slot.n|Kayıt {n}|Save {n}
 slot.empty|Boş kayıt|Empty save
+slot.old|Eski kayıt bu sürümde açılmıyor. Yeni bir çırakla baştan başla.|The old save does not open in this version. Start over with a new apprentice.
 slot.new|Yeni bir çırak başlat|Start a new apprentice
 slot.brokenT|Hasarlı kayıt|Damaged save
 slot.broken|Bu kayıt okunamadı. Silip yeniden başlayabilirsin.|This save could not be read. You can delete it and start again.
@@ -4848,7 +4849,7 @@ help.weapon.d|Kılıç ST harcar ve kalkan taşıyabilir. Yay uzaktan vurur, ok 
 help.dmg|Hasar ve zayıflıklar|Damage and weaknesses
 help.dmg.d|Kılıç POW, yay AIM, asa ARC ile güçlenir. DEF fiziksel, RES büyüsel hasarı azaltır.~Düşmanın zayıf olduğu tür %25 fazla, dirençli olduğu tür %25 az hasar verir.~Düşman güçlü bir saldırı hazırlarken adının altında bir çubuk dolar. İyi zamanlanan güçlü beceriler onu geciktirir ya da keser.|Blades grow with POW, bows with AIM and staves with ARC. DEF reduces physical damage, RES reduces magical damage.~A type the enemy is weak to deals 25% more, one it resists 25% less.~When an enemy prepares a strong attack, a bar fills under its name. A well-timed strong skill can delay or break it.
 help.res|HP, MP ve ST|HP, MP and ST
-help.res.d|Dövüşte ve yolda canın kendiliğinden dolmaz. İksir iç, kamp kur ya da kasabaya dön.~Kampı yalnızca sen kurarsın. Canın azalınca ateş düğmesi yanıp söner; istediğin an basabilirsin: karşındaki düşman gider, canın yavaşça dolar. Boss dövüşünde kamp kurulmaz.~İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden ya da simgesine dokununca içilir.~Yenilgide bir şey kaybetmezsin: çırak az canla uyanır ve yola devam eder, kamp kurmazsan yaralı dövüşür. Üst üste 3 yenilgide durur.|Wounds do not close by themselves in a fight or on the road. Drink a potion, make camp or return to town.~Only you make camp. The fire button flashes when you are badly hurt, and you can press it at any time: the enemy in front of you leaves and your HP slowly fills. There is no camping during a boss fight.~Potions are drunk automatically at the threshold you set, or when you tap them, once every 8 seconds.~You lose nothing in defeat: your apprentice wakes with little HP and walks on, wounded unless you make camp, and stops after three defeats in a row.
+help.res.d|Dövüşte ve yolda canın kendiliğinden dolmaz. İksir iç, kamp kur ya da kasabaya dön.~Kampı yalnızca sen kurarsın. Canın azalınca ateş düğmesi yanıp söner; istediğin an basabilirsin: karşındaki düşman gider, canın yavaşça dolar. Boss dövüşünde kamp kurulmaz.~MP ve ST dövüşürken ve yürürken yavaş dolar. ST biterse kılıç ve yay vuruşları zayıflar; kampta ya da kasabada toparlanırsın.~İksirler 8 saniyede bir, belirlediğin eşikte kendiliğinden ya da simgesine dokununca içilir.~Yenilgide bir şey kaybetmezsin: çırak az canla uyanır ve yola devam eder, kamp kurmazsan yaralı dövüşür. Üst üste 3 yenilgide durur.|Wounds do not close by themselves in a fight or on the road. Drink a potion, make camp or return to town.~Only you make camp. The fire button flashes when you are badly hurt, and you can press it at any time: the enemy in front of you leaves and your HP slowly fills. There is no camping during a boss fight.~MP and ST refill slowly while you fight and walk. Out of ST, blade and bow strikes turn weak; recover at camp or in town.~Potions are drunk automatically at the threshold you set, or when you tap them, once every 8 seconds.~You lose nothing in defeat: your apprentice wakes with little HP and walks on, wounded unless you make camp, and stops after three defeats in a row.
 help.pages|Sayfalar|Pages
 help.pages.d|16 sayfa, 16 bekçi. Bekçiyi ilk yendiğinde sayfa kesin düşer; şans yoktur.~Bölüm sayfaları yeni becerileri, parçalar yeni düğümleri açar.|16 pages, 16 guardians. The page always drops on the first win; there is no luck involved.~Chapter pages open new skills, fragments open new nodes.
 help.tree|Bilgi Ağacı|Knowledge Tree
@@ -4883,6 +4884,7 @@ u.drink|İçmek için dokun|Tap to drink
 hub.b.gear|Çanta|Bag
 camp.make|Kamp kur|Make camp
 camp.hint|Canın azaldı. Toparlanmak için ateş düğmesine bas.|You are badly hurt. Press the fire button to rest.
+camp.tired|Dayanıklılığın (ST) tükendi, vuruşların zayıf. Kamp kurup soluklan.|Your stamina (ST) is spent and your strikes are weak. Make camp and catch your breath.
 camp.up|Yola çık|Break camp
 log.camp|Kamp kuruldu.|You made camp.
 log.campend|Kamp toplandı.|You broke camp.
@@ -4933,8 +4935,6 @@ mayor.none|Teslim edilecek görev yok.|No quests to hand in.
 chal.locked2|Üç eski düşman seni bekliyor.|Three old enemies are waiting.
 scout.d|Seviyen durağın {n} üstündeyse seni rahat bırakırım: dövüş başına çok az can gider.|If you are {n} levels above a stop, I can leave you there in peace: each fight costs very little HP.
 scout.safe|Rahat|Safe
-mig.t|Oyun yenilendi|The game has changed
-mig.d|Kasaba açıldı: tüccarlar, han ve öğütler artık orada.~Yolda can kendiliğinden dolmuyor. Kamp kur, iksir iç ya da kasabaya dön.~Bilgi Ağacı kademeli oldu. Öğrendiklerin duruyor, yeni SP kazandın ve ilk sıfırlama yine ücretsiz.|The town is open: merchants, the inn and advice are there now.~HP no longer fills by itself on the road. Make camp, drink a potion or return to town.~The Knowledge Tree now has ranks. You keep what you learned, you have new SP, and the first reset is free again.
 why.town|Bunun için kasabada olmalısın.|You must be in town for this.
 why.road|Bunu yolda yapabilirsin.|You can do this on the road.
 why.paused|Önce devam et.|Resume first.
@@ -5130,7 +5130,7 @@ function hud(full) {
   if ($.belt.__s !== bs) { $.belt.__s = bs; const q = (i, n, l, k) => h(k ? 'button.bq.drink' : 'span.bq', { cls: n === 0 ? 'zero' : '', title: k ? l + ' · ' + t('u.drink') : l, 'aria-label': l + ': ' + n + (k ? '. ' + t('u.drink') : ''), 'data-k': k ? 'dr-' + k : null, onclick: k ? () => drinkNow(k) : null }, ic(i, 1), k ? h('i.cd') : null, h('b', n > 999 ? n1(Math.floor(n / 100) / 10) + 'K' : n0(n))); $.belt.replaceChildren(q('c:potion_hp_s', hpn, t('u.hpPots'), 'hp'), q('c:potion_mp_s', mpn, t('u.mpPots'), 'mp'), ...(arr ? [h('button.bq.quiv', { cls: arrowsLeft(S) === 0 ? 'none' : arrowsLeft(S) <= QUIVER.low ? 'low' : '', title: t('qv.t'), 'aria-label': t('qv.t') + ': ' + t('item.' + arr) + ' ' + ar, 'data-k': 'quiver', onclick: () => app.quiver() }, ic('c:' + arr, 1), h('b', ar > 999 ? n1(Math.floor(ar / 100) / 10) + 'K' : n0(ar)))] : [])); }
   const pcd = R && S.potT > T0 ? (S.potT - T0) / (FLOW.potionCd * TPS) : 0; for (const e of $.belt.querySelectorAll('.cd')) setVar(e, '--v', Math.min(1, pcd));
   const cp = !!(R && R.phase === 'camp'), live2 = !!R && R.phase !== 'stop' && R.phase !== 'done'; $.app.classList.toggle('intown', !live2); show($.plates, !R);
-  const want = live2 && !cp && !R.paused && R.phase !== 'dead' && !(R.kind !== 'farm' && R.phase === 'fight') && S.vit.hp < D.hp * MU * CAMP.call / 100; if ($.bCamp.__w !== want) { $.bCamp.__w = want; $.bCamp.classList.toggle('want', want); if (want && !S.tut._camp) { S.tut._camp = 1; toast(t('camp.hint'), 'big', 'u:camp'); } }
+  const spent = live2 && D.style !== 'staff' && S.vit.st < D.st * MU * CAMP.tired / 100, want = live2 && !cp && !R.paused && R.phase !== 'dead' && !(R.kind !== 'farm' && R.phase === 'fight') && (spent || S.vit.hp < D.hp * MU * CAMP.call / 100); if ($.bCamp.__w !== want) { $.bCamp.__w = want; $.bCamp.classList.toggle('want', want); const hk = spent ? '_tired' : '_camp'; if (want && !S.tut[hk]) { S.tut[hk] = 1; toast(t(spent ? 'camp.tired' : 'camp.hint'), 'big', 'u:camp'); } }
  
   const ps = !!(R && R.paused), key = cp + '' + live2 + ps + '|' + app.set.speed + '|' + !!R + document.documentElement.lang; if ($.dock.__s !== key) { $.dock.__s = key; $.bPause.replaceChildren(h('span.gl.' + (ps ? 'play' : 'pause'))); $.bPause.setAttribute('aria-label', t(ps ? 'u.resume' : 'u.pause')); $.bPause.title = t(ps ? 'u.resume' : 'u.pause'); $.bSpeed.textContent = app.set.speed + '×'; $.bSpeed.setAttribute('aria-label', t('u.speed') + ' ' + app.set.speed + '×'); $.bSpeed.title = t('u.speed'); $.bLeave.replaceChildren(h('span.gl.leave')); $.bLeave.setAttribute('aria-label', t('u.leave')); $.bLeave.title = t('u.leave'); $.bPause.disabled = $.bLeave.disabled = !R; $.bCamp.disabled = !live2; $.bCamp.replaceChildren(ic('u:camp', 1)); $.bCamp.setAttribute('aria-pressed', String(cp)); $.bCamp.title = t(cp ? 'camp.up' : 'camp.make'); $.bCamp.setAttribute('aria-label', $.bCamp.title); }
   bannerFor(S, R); setText($.gold, n0(S.gold)); setText($.dust, n0(S.dust)); show($.dust, S.dust > 0 || S.ed > 1);
@@ -5364,16 +5364,17 @@ function gearStall(S, V, n, o) {
   back.length ? sect(t('shop.back'), h('div.list', back.map(([s, i]) => h('div.li', h('span.gi.q' + s.it.q, ic('g:' + s.it.b, 1)), h('div.grow', h('b', { cls: 'tq' + s.it.q }, itemName(s.it)), h('p.sm', t('q.' + s.it.q))), btn(n0(s.p * 2), () => act(() => buyBack(S, i), 'coin'), { disabled: S.gold < s.p * 2, 'data-k': 'bb' + i }))))) : null];
 }
 // Goods sold by the piece. Arrows come in bundles, so their buttons show how many arrows you get.
-function goods(S, c, was, packs) {
-  const r = shopRegion(S), buy = (k) => h('button.btn.buy', { disabled: S.gold < c.price * k, onclick: () => act(() => buyItem(S, c.id, k), 'coin'), 'data-k': 'b-' + c.id + k }, '×' + n0((c.pack || 1) * k), h('small', n0(c.price * k)));
+function goods(S, c, was, packs, room) {
+  const r = shopRegion(S), buy = (k) => h('button.btn.buy', { disabled: S.gold < c.price * k || k > (room === undefined ? 999 : room), onclick: () => act(() => buyItem(S, c.id, k), 'coin'), 'data-k': 'b-' + c.id + k }, '×' + n0((c.pack || 1) * k), h('small', n0(c.price * k)));
   return c.r <= r ? h('div.li.cons', ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id), was && c.r > was ? h('em.badge.in', t('town.new')) : null), h('p.sm', t('item.' + c.id + '.d') + ' · ' + t('shop.have', { n: n0(S.items[c.id] || 0) }))), h('div.buys', packs.map(buy))) : h('div.li.dim', ic('u:lock', 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('shop.lock', { x: t('region.r' + (c.r - 1)) }))));
 }
 const wasRegion = (o) => (o.seen == null ? 0 : Math.floor(o.seen / 2));
-const arrowStall = (S, o) => sect(t('u.arrows'), h('p.sm', t('qv.shop', { p: pct(QUIVER.back) })), derive(S).style === 'bow' ? null : h('div.note', t('qv.nobow')), h('div.list', ARROWS.map(id => goods(S, CONSUMABLE[id], wasRegion(o), [1, 10, 50]))));
+const arrowStall = (S, o) => sect(t('u.arrows'), h('p.sm', t('qv.shop', { p: pct(QUIVER.back), c: n0(QUIVER.cap) })), derive(S).style === 'bow' ? null : h('div.note', t('qv.nobow')), quiverBar(S), h('div.list', ARROWS.map(id => { const room = Math.max(0, Math.floor((QUIVER.cap - arrowsLeft(S)) / CONSUMABLE[id].pack)); return goods(S, CONSUMABLE[id], wasRegion(o), room > 5 ? [1, 5, room] : [1, 5], room); })));
+const quiverBar = (S) => bar('gold', Math.min(1, arrowsLeft(S) / QUIVER.cap), t('qv.t') + ' ' + n0(arrowsLeft(S)) + '/' + n0(QUIVER.cap));
 // The quiver: which arrow goes on the string.
 app.quiver = () => {
   const S = app.S, row = (id) => { const on = S.quiver === id, c = CONSUMABLE[id], n = c ? S.items[id] || 0 : arrowsLeft(S); return h('button.foeb.qrow', { 'aria-pressed': String(on), cls: n ? '' : 'dim', onclick: () => { act(() => setQuiver(S, id), 'equip'); m.rebuild(); }, 'data-k': 'qv-' + id }, ic(c ? 'c:' + id : 'u:check', 1), h('div.grow', h('b', c ? t('item.' + id) : t('qv.auto')), h('span.sm', c ? t('item.' + id + '.d') : t('qv.auto.d'))), h('b.cnt', '×' + n0(n))); };
-  const m = modal({ title: t('qv.t'), build: () => [h('p', t('qv.d')), arrowsLeft(S) <= QUIVER.low ? h('div.note.warn', t(arrowsLeft(S) ? 'qv.low' : 'qv.none', { n: arrowsLeft(S) })) : null, h('div.foes', ['auto', ...ARROWS.filter(id => CONSUMABLE[id].r <= shopRegion(S) || S.items[id] > 0)].map(row))],
+  const m = modal({ title: t('qv.t'), build: () => [h('p', t('qv.d')), quiverBar(S), arrowsLeft(S) <= QUIVER.low ? h('div.note.warn', t(arrowsLeft(S) ? 'qv.low' : 'qv.none', { n: arrowsLeft(S) })) : null, h('div.foes', ['auto', ...ARROWS.filter(id => CONSUMABLE[id].r <= shopRegion(S) || S.items[id] > 0)].map(row))],
     foot: () => [btn(t('u.close'), () => m.close()), btn(t('qv.buy'), () => { m.close(true); go('hub'); visit('smith', { tab: 'arrows' }); }, { cls: 'gold', 'data-k': 'qv-buy' })] });
 };
 const bossName = (S, r) => nodeFoes(S, 'r0' + r + '_f')[0];
@@ -5616,7 +5617,7 @@ const M49 = (() => {
 // Everything around the game: title, save slots, opening, endings, credits, settings, help.
 const { h, t, ic, n0, dur, btn, kv, tag, sect, setLang, lang, canvasOf } = M39;
 const { app, modal, confirm, toast, go, roman, refresh, hud, buildShell, log } = M40;
-const { STYLE_IDS, TPS } = M0;
+const { STYLE_IDS, TPS, VERSION } = M0;
 const { NODE, REGIONS } = M1;
 const { TUTORIALS } = M6;
 const { bookCanvas } = M46;
@@ -5637,8 +5638,8 @@ function backdrop(id) { const s = sceneOf(id), c = document.createElement('canva
 
 function title() {
   playMusic('title'); playAmbience('hub'); const L = app.slotsInfo || [], last = L[app.set.last] && L[app.set.last].S ? app.set.last : L.findIndex(x => x.S);
-  const slot = (i) => { const x = L[i] || {}, S = x.S; return h('div.slotc', { cls: S ? '' : 'free' }, h('button.slotm', { onclick: () => { unlockAudio(); S ? app.load(i) : x.broken ? toast(t('slot.broken'), 'bad') : opening(i); }, 'data-k': 'slot' + i, 'aria-label': t('slot.n', { n: i + 1 }) + ': ' + (S ? S.name : t('slot.empty')) }, h('em', i + 1), S ? h('div.grow', h('b', S.name), h('p.sm', t('u.lv') + ' ' + S.lv + ' · ' + t('u.edition') + ' ' + roman(S.ed) + ' · ' + t('style.' + S.path)), h('p.sm', t('region.r' + Math.max(1, ...Object.keys(S.nodes).map(k => NODE[k].r))) + ' · ' + dur(S.stat.ticks / TPS)), x.src === 'backup' ? h('p.sm.dn', t('slot.backup')) : null) : h('div.grow', h('b', t(x.broken ? 'slot.brokenT' : 'slot.empty')), h('p.sm', t(x.broken ? 'slot.broken' : 'slot.new')))), S || x.broken ? h('button.btn.sq.del', { onclick: () => del(i, S), 'aria-label': t('slot.del') + ' ' + (i + 1), 'data-k': 'del' + i }, h('span.gl.trash')) : null); };
-  mount(h('div.front.title', backdrop('hub'), h('div.veil'), h('div.ftc', h('div.tl', h('div.studio', 'AygForge Studios'), bookCanvas(1.75), h('h1', 'The Last Apprentice'), h('p.tag2', t('title.sub'))), h('div.tl', last >= 0 ? btn(t('title.go'), () => { unlockAudio(); app.load(last); }, { cls: 'gold huge', 'data-k': 'go' }, null) : btn(t('title.new'), () => { unlockAudio(); opening(0); }, { cls: 'gold huge', 'data-k': 'go' }), h('div.slotsf', Array.from({ length: SLOT_COUNT }, (_, i) => slot(i))), h('div.row.center', langBtn(() => { title(); }), btn(t('hub.b.settings'), settings, { 'data-k': 'set' }), btn(t('hub.b.help'), help, { 'data-k': 'help' }), canFullscreen() && matchMedia('(pointer:coarse)').matches ? fullBtn() : null), h('p.ver', 'v1.1.0 · ' + t('title.offline'))))));
+  const slot = (i) => { const x = L[i] || {}, S = x.S; return h('div.slotc', { cls: S ? '' : 'free' }, h('button.slotm', { onclick: () => { unlockAudio(); S ? app.load(i) : x.broken ? toast(t('slot.broken'), 'bad') : opening(i); }, 'data-k': 'slot' + i, 'aria-label': t('slot.n', { n: i + 1 }) + ': ' + (S ? S.name : t('slot.empty')) }, h('em', i + 1), S ? h('div.grow', h('b', S.name), h('p.sm', t('u.lv') + ' ' + S.lv + ' · ' + t('u.edition') + ' ' + roman(S.ed) + ' · ' + t('style.' + S.path)), h('p.sm', t('region.r' + Math.max(1, ...Object.keys(S.nodes).map(k => NODE[k].r))) + ' · ' + dur(S.stat.ticks / TPS)), x.src === 'backup' ? h('p.sm.dn', t('slot.backup')) : null) : h('div.grow', h('b', t(x.broken ? 'slot.brokenT' : 'slot.empty')), h('p.sm', t(x.broken ? 'slot.broken' : x.old ? 'slot.old' : 'slot.new')))), S || x.broken ? h('button.btn.sq.del', { onclick: () => del(i, S), 'aria-label': t('slot.del') + ' ' + (i + 1), 'data-k': 'del' + i }, h('span.gl.trash')) : null); };
+  mount(h('div.front.title', backdrop('hub'), h('div.veil'), h('div.ftc', h('div.tl', h('div.studio', 'AygForge Studios'), bookCanvas(1.75), h('h1', 'The Last Apprentice'), h('p.tag2', t('title.sub'))), h('div.tl', last >= 0 ? btn(t('title.go'), () => { unlockAudio(); app.load(last); }, { cls: 'gold huge', 'data-k': 'go' }, null) : btn(t('title.new'), () => { unlockAudio(); opening(0); }, { cls: 'gold huge', 'data-k': 'go' }), h('div.slotsf', Array.from({ length: SLOT_COUNT }, (_, i) => slot(i))), h('div.row.center', langBtn(() => { title(); }), btn(t('hub.b.settings'), settings, { 'data-k': 'set' }), btn(t('hub.b.help'), help, { 'data-k': 'help' }), canFullscreen() && matchMedia('(pointer:coarse)').matches ? fullBtn() : null), h('p.ver', 'v' + VERSION + ' · ' + t('title.offline'))))));
 }
 function del(i, S) { confirm(t('slot.del'), t('slot.del1', { x: S ? S.name : String(i + 1) }), t('slot.delGo'), () => confirm(t('slot.del2T'), t('slot.del2'), t('slot.delYes'), async () => { await app.erase(i); title(); toast(t('slot.gone')); }, 'red'), 'red'); }
 
@@ -5728,10 +5729,10 @@ app.fire = (ev) => { if (!ev.length) return; app.stage.events(app.S, ev, W); app
 app.challenge = (id, d) => { const r = act(() => startChallenge(app.S, id, d), 'boss'); if (r.ok) { app.stage.clear(); app.syncScene(); go('map'); } };
 
 // ---------- profile lifecycle
-app.create = (i, name, style) => { const S = newProfile(i, name, style); enter(i, S); app.commit(); };
+app.create = (i, name, style) => { if ((app.slotsInfo[i] || {}).old) { deleteSlot(i); app.slotsInfo[i] = {}; } const S = newProfile(i, name, style); enter(i, S); app.commit(); };
 app.load = async (i) => { if (!(await claimLock(i))) { takeover(() => { takeLock(i); app.load(i); }, () => {}); return; } const r = await loadSlot(i); if (!r.S) { toast(t('slot.broken'), 'bad'); return; } if (r.broken) toast(t('slot.recovered'), 'big'); enter(i, r.S); };
 function enter(i, S) {
-  app.S = S; app.slot = i; S.slot = i; app.lost = false; app.memo = {}; app.sigs = {}; app.live = []; app.D = null; app.modals.slice().forEach(m => m.close(true)); takeLock(i); app.set.last = i; app.saveSet(); closeFront(); buildShell(document.getElementById('root')); app.tab = 'hub'; loot = fresh(); queue = []; W = words(); mountStage(); syncMain(S); hud(true); refresh(true, true); last = 0; acc = 0; frozen = true; comeBack(true); if (S.mig) { S.mig = 0; modal({ title: t('mig.t'), build: () => t('mig.d').split('|').map(x => h('p', x)), foot: (m) => [btn(t('u.continue'), () => m.close(), { cls: 'gold', 'data-k': 'migok' })] }); }
+  app.S = S; app.slot = i; S.slot = i; app.lost = false; app.memo = {}; app.sigs = {}; app.live = []; app.D = null; app.modals.slice().forEach(m => m.close(true)); takeLock(i); app.set.last = i; app.saveSet(); closeFront(); buildShell(document.getElementById('root')); app.tab = 'hub'; loot = fresh(); queue = []; W = words(); mountStage(); syncMain(S); hud(true); refresh(true, true); last = 0; acc = 0; frozen = true; comeBack(true);
 }
 app.toTitle = async (gone) => { if (!gone && app.S) { pauseBoss(); app.commit(); await app.flush(); } if (job) job = null; dropLock(); app.modals.slice().forEach(m => m.close(true)); app.S = null; app.slot = -1; app.stage = null; document.getElementById('root').replaceChildren(app.el.layer, app.el.toasts); await readSlots(); title(); };
 async function readSlots() { app.slotsInfo = []; for (let i = 0; i < SLOT_COUNT; i++) app.slotsInfo.push(await loadSlot(i)); }

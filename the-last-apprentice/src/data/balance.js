@@ -1,15 +1,16 @@
 // Every tunable number of the game lives here or in the other data/ files.
-export const VERSION = '1.3.0';
-export const SCHEMA = 2;
+export const VERSION = '1.4.0';
+export const SCHEMA = 3; // 1.4.0: earlier saves are not opened, everyone starts over
 export const TPS = 20;            // fixed simulation rate
 export const MU = 1000;           // milli-units for HP/MP/ST and distance
 
 export const HERO_BASE = { hp: 100, mp: 45, st: 70, pow: 10, aim: 10, arc: 10, def: 6, res: 4, crit: 5, critDmg: 1.5 };
 export const HERO_GROW = { hp: 7, mp: 3, st: 2, pow: 1, aim: 1, arc: 1, def: 0.7, res: 0.5 };
 // Wounds only close at a camp or in town (shares of the maximum per second); a fight and the road give back no HP.
-export const REGEN = { mp: 1.6, st: 5, hpPct: 0, walkMp: 0.02, walkSt: 0.10, campHp: 0.03, campMp: 0.04, campSt: 0.20, townHp: 0.05, townMp: 0.10, townSt: 0.25 };
+// focus: a staff gathers mana as it always did, blades and bows only this share of it on the road. Stamina no longer outpaces what a fight costs.
+export const REGEN = { mp: 1.6, st: 3, hpPct: 0, walkMp: 0.02, walkSt: 0.03, focus: 0.3, campHp: 0.03, campMp: 0.03, campSt: 0.06, townHp: 0.05, townMp: 0.05, townSt: 0.08 };
 export const MP_SCALE = 0.03;     // spells and flat MP regeneration grow by this share per level, so mana stays a real budget
-export const CAMP = { min: 3, goal: 95, mpGoal: 80, lowMp: 12, rest: 30, afterLoss: 90, call: 35, wake: 0.30 };
+export const CAMP = { min: 3, goal: 95, mpGoal: 80, lowMp: 12, rest: 30, afterLoss: 90, call: 35, tired: 15, wake: 0.30 };
 // Level gap = hero level - enemy level. Being above a place makes it comfortable, being below makes it deadly.
 export const GAP = { out: 0.03, outMin: 0.55, outMax: 1.35, inn: 0.05, innMin: 0.35, innMax: 1.9, xpFrom: 3, xp: 0.10, xpMin: 0.12, xpUp: 0.04, xpMax: 1.2, safe: 6 };
 export const gapOut = (g) => Math.min(GAP.outMax, Math.max(GAP.outMin, 1 + GAP.out * g));
@@ -100,7 +101,8 @@ export const innMeal = (L) => 12 + 8 * L;
 export const MEAL = { dur: 1200, fx: { hpPct: 10 } };
 
 // Arrows: share found again after a win, when to warn, and the edge a special arrow needs before the automatic quiver spends it.
-export const QUIVER = { back: 30, low: 40, edge: 1.08, elem: 0.95 };
+// cap: arrows of all kinds together. spectral: damage share of the mana arrows of an empty Arcane Quiver.
+export const QUIVER = { cap: 500, spectral: 0.75, back: 30, low: 40, edge: 1.08, elem: 0.95 };
 export const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 200 };
 // rate: progress per second away, against a second of play. Everything slows alike: XP, gold, finds, potions and arrows used.
 export const OFFLINE = { rate: 0.2, capH: 8, capIII: 12, capT2: 4, capT2Max: 16, capT4: 24 };

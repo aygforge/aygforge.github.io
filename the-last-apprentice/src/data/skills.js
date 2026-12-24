@@ -34,7 +34,7 @@ export const BRANCHES = ['BOD', 'BLD', 'MRK', 'ARC', 'RST', 'ELM', 'OCC', 'MOB',
 const FX = {
   BOD: [[{ hpPct: 4 }, 5], [{ defPct: 5 }, 5], [{ resPct: 5 }, 5], [{ hpRegen: 0.08 }, 4], [{ thrOpt: 10 }, 1], [{ hpPct: 4 }, 5], [{ block: 3 }, 4], [{ lastStand: 12 }, 3], [{ fastRec: 1 }, 1], [{ unbroken: 1 }, 1]],
   BLD: [[{ powPct: 4 }, 5], [{ stPct: 8 }, 3], [{ crit: 2 }, 4], [{ bladeCharge: 2 }, 5], [{ meleeArc: 0.10 }, 3], [{ third: 10 }, 4], [{ block: 4 }, 4], [{ meleeBleed: 10 }, 3], [{ vsWard: 15 }, 3], [{ oath: 8 }, 3]],
-  MRK: [[{ aimPct: 4 }, 5], [{ arrowSave: 10 }, 3], [{ range: 0.25 }, 3], [{ crit: 2 }, 5], [{ spectral: 2 }, 1], [{ pin: 10 }, 3], [{ pierce: 6 }, 5], [{ fourth: 12 }, 4], [{ critDelay: 0.5 }, 1], [{ critDmg: 0.12 }, 4]],
+  MRK: [[{ aimPct: 4 }, 5], [{ arrowSave: 10 }, 3], [{ range: 0.25 }, 3], [{ crit: 2 }, 5], [{ spectral: 6 }, 1], [{ pin: 10 }, 3], [{ pierce: 6 }, 5], [{ fourth: 12 }, 4], [{ critDelay: 0.5 }, 1], [{ critDmg: 0.12 }, 4]],
   ARC: [[{ arcPct: 4 }, 5], [{ mpPct: 8 }, 5], [{ mpRegen: 0.25 }, 4], [{ mpCost: 4 }, 5], [{ spellPct: 4 }, 5], [{ echo: 5 }, 3], [{ manaWard: 6 }, 4], [{ vsShockSpell: 6 }, 4], [{ fifthFree: 1 }, 1], [{ slot1Cd: 8 }, 3]],
   RST: [[{ healPct: 8 }, 5], [{ hpRegen: 0.05, campPct: 15 }, 4], [{ potPct: 6 }, 5], [{ healCd: 6 }, 4], [{ poisonDur: 15 }, 3], [{ wardPct: 8 }, 4], [{ killHeal: 1 }, 3], [{ cleanse: 1 }, 1], [{ grace: 12 }, 3], [{ everlight: 5 }, 3]],
   ELM: [[{ burnPct: 8 }, 4], [{ procBurn: 6 }, 4], [{ burnTaken: 12 }, 3], [{ vsBurn: 4 }, 4], [{ critSlow: 4 }, 4], [{ iceShell: 4 }, 3], [{ slowDur: 1 }, 3], [{ vsShock: 4 }, 4], [{ procShock: 7 }, 4], [{ twoElem: 7 }, 3]],

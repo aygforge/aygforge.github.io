@@ -1,5 +1,5 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { hero, St, advance, clone, until, facts } from './kit.mjs';
-import { ARROWS, CONSUMABLE } from '../src/data/gear.js'; import { ENEMY } from '../src/data/enemies.js'; import { pickArrow, arrowWorth, arrowsLeft, enemyStats } from '../src/sim/engine.js'; import { decode, checkSave } from '../src/platform/save.js'; import { QUIVER } from '../src/data/balance.js'; import { hashStr } from '../src/sim/rng.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { hero, St, advance, clone, until, derive, MU } from './kit.mjs';
+import { ARROWS, CONSUMABLE } from '../src/data/gear.js'; import { ENEMY } from '../src/data/enemies.js'; import { pickArrow, arrowWorth, arrowsLeft, enemyStats } from '../src/sim/engine.js'; import { checkSave } from '../src/platform/save.js'; import { QUIVER } from '../src/data/balance.js';
 const none = Object.fromEntries(ARROWS.map(a => [a, 0])), bow = (items, o = {}) => hero({ style: 'bow', lv: 30, regions: 4, tier: 4, q: 2, seed: 'ar', items: { ...none, ...items }, ...o });
 const at = (S, id, n = 1) => pickArrow(S, ENEMY[id], enemyStats(S, id, { id, lv: S.lv }), n);
 test('every shot spends an arrow and part of them is found again', () => {
@@ -23,11 +23,13 @@ test('running low and running out are announced once each', () => {
   const S = bow({ arrow_steel: 60 }), ev = []; St.startRun(S, 'r02_a'); until(S, s => arrowsLeft(s) === 0, 20 * 1200, ev); advance(S, 200, ev); const w = ev.filter(e => e.k === 'arrows'); assert.ok(w.length >= 2 && w.length <= 6, String(w.length)); assert.ok(w[0].n > 0 && w[0].n <= QUIVER.low); assert.ok(w.some(x => x.n === 0));
 });
 test('swords and staves spend no arrows', () => { for (const style of ['blade', 'staff']) { const S = bow({ arrow_steel: 100 }, { style }); St.startRun(S, 'r04_a'); advance(S, 2400, null); assert.equal(S.items.arrow_steel, 100); } });
-test('shop: price, bundle, unlock by region, courier buys the chosen kind', () => {
+test('shop: price, bundle, unlock by region, the quiver has a limit', () => {
   const S = bow({}, { gold: 1000, lv: 5, regions: 0, tier: 1 }); assert.ok(St.buyItem(S, 'arrow_barbed', 1).ok); assert.equal(S.items.arrow_barbed, 20); assert.equal(S.gold, 980); assert.equal(St.buyItem(S, 'arrow_storm', 1).ok, false);
-  S.gold = 9000; S.pol.auto = true; St.setQuiver(S, 'arrow_barbed'); St.autoRestock(S); assert.equal(S.items.arrow_barbed, 200); assert.equal(S.items.arrow_steel, 0);
+  S.gold = 9000; S.pol.auto = true; St.setQuiver(S, 'arrow_barbed'); St.autoRestock(S); assert.equal(S.items.arrow_barbed, 20, 'couriers bring potions only'); assert.ok(St.buyItem(S, 'arrow_barbed', 24).ok); assert.equal(St.buyItem(S, 'arrow_steel', 1).why, 'quiver'); assert.equal(arrowsLeft(S), QUIVER.cap);
 });
-test('a save from 1.1.1 gets a quiver and keeps its arrows; nonsense is refused', () => {
-  const S = clone(bow({ arrow_steel: 7, arrow_silver: 3 })); delete S.quiver; for (const a of ARROWS) if (!S.items[a]) delete S.items[a]; const data = JSON.stringify(S), R = decode(JSON.stringify({ v: 1, sum: hashStr(data), data })); assert.equal(R.quiver, 'auto'); assert.equal(R.items.arrow_steel, 207); assert.equal(R.items.arrow_silver, 3);
-  R.quiver = 'potion_hp_s'; assert.equal(checkSave(R), false); St.setQuiver(R, 'arrow_steel'); assert.equal(checkSave(R), true); const U = clone(R); St.startRun(R, 'r04_a'); St.startRun(U, 'r04_a'); advance(R, 1200, null); advance(U, 1200, null); assert.deepEqual(facts(U), facts(R));
+test('a nonsense choice of arrow is refused by the save check', () => { const S = clone(bow({ arrow_steel: 90 })); assert.equal(checkSave(S), true); S.quiver = 'potion_hp_s'; assert.equal(checkSave(S), false); delete S.quiver; assert.equal(checkSave(S), false); });
+test('spectral arrows are a short reserve: weaker, and the mana for them runs out', () => {
+  const run = (o) => { const S = bow(o, { lv: 34, upto: 'r04_c', tree: ['MRK1', 'MRK2', 'MRK3', 'MRK4', 'MRK5'] }), ev = []; S.bar = [null, null, null]; S.pol.mp = false; St.startRun(S, 'r04_a'); for (let i = 0; i < 20 * 240; i++) { S.vit.hp = derive(S).hp * MU; advance(S, 1, ev); } return { S, shots: ev.filter(e => e.k === 'release' && e.side === 'h') }; };
+  const none = run({}), n = none.shots.filter(e => e.ammo === 'spectral').length; assert.ok(n >= 8 && n < none.shots.length * 0.5, n + ' of ' + none.shots.length); assert.ok(run({ arrow_steel: 500 }).S.stat.kills > none.S.stat.kills * 1.25);
 });
+test('a blade tires in a long stay, mana does not refill itself for a bow', () => { for (const style of ['blade', 'bow']) { const S = bow({ arrow_steel: 500 }, { style }); S.bar = [null, null, null]; St.startRun(S, 'r04_a'); S.vit.mp = 0; for (let i = 0; i < 20 * 120; i++) { S.vit.hp = derive(S).hp * MU; advance(S, 1, null); } const D = derive(S); if (style === 'blade') assert.ok(S.vit.st < D.st * MU * 0.5, 'st ' + S.vit.st / D.st / MU); assert.ok(S.vit.mp < D.mp * MU * 0.8, style); } });
