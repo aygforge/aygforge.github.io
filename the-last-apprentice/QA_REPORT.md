@@ -72,7 +72,7 @@ Dikey: 360×640, 390×844, 412×915, 430×932, 768×1024. Yatay telefon: 568×25
 - **Çevrimdışı:** aynı tohumla açık oyunla birebir aynı sonuç; 0 sn, 1 dk, 1 sa, 8 sa, 24 sa, 48 sa; geri alınmış saat; yarıda iptal; aynı sürenin iki kez alınamaması; üst üste 3 yenilgi; biten iksir ve oklar.
 - **Yürüyüş:** yere basan ayak zeminle aynı hızda geri gider, havadaki ayak öne savrulur, iki ayak yarım tur farkla çalışır.
 - **Kayıt:** yuvaların ayrılığı, bozuk ana kayıt, değiştirilmiş değer, IndexedDB'siz çalışma, sekme kilidi.
-- **1.1.0:** yolda ve duraklatınca can dolmaması, kamp, han, gezgin tüccar, dükkân malları, seviye farkı, düğüm kademeleri, 1.0.2 kaydının dönüştürülmesi (test, 1.1.0 kaydından üretilmiş eski biçimli bir kayıtla yapıldı).
+- **1.1.0:** yolda ve duraklatınca can dolmaması, kamp, han, gezgin tüccar, dükkân malları, seviye farkı, düğüm kademeleri, 1.0.2 kaydının dönüştürülmesi (hem üretilmiş eski biçimli bir kayıtla, hem de gerçek 1.0.2 dosyasında oynanıp yeni sürümde açılan bir kayıtla denendi).
 
 ## Animasyon görüntüleyici
 
@@ -92,7 +92,7 @@ Ekran kartı olmayan bir sunucuda, yazılımla çizilerek ölçüldü. Gerçek c
 Soğuk açılış: 179 ms; işlemci 4× yavaşken 778 ms
 24 saatlik sefer hesabı: 584 ms (11.6 sa, 4084 savaş); işlemci 4× yavaşken 2779 ms (11.6 sa, 4084 savaş)
 
-@@SMOKE@@
+**Uzun koşu (1.1.0):** 10,2 dakika, 2x hızda, 14 durak, 36.630 ölçülen kare. Hata yok. Kare süresinin medyanı en çok 16,7 ms, %95'i en çok 16,8 ms, en kötü kare 233 ms. JS belleği en çok 11 MB, sprite önbelleği en çok 94 MB.
 
 **Uzun koşu (1.0.1, eski sürüm):** 10,2 dakika, 2x hızda, 14 durak, 36.634 kare. Hata yok. Kare süresinin medyanı en çok 16,7 ms, %95'i en çok 16,8 ms, en kötü kare 217 ms. JS belleği 11 MB civarında sabit kaldı. Sprite önbelleği en çok 96 MB oldu.
 
@@ -106,6 +106,6 @@ Soğuk açılış: 179 ms; işlemci 4× yavaşken 778 ms
 | P2 | Otomatik oyuncu ilk kampanyayı kılıçla 11,4, yayla 13,0, asayla 14,1, hibritle 16,4 saatte bitiriyor; hedef 15–25 saatti. İnsan oyuncuda daha uzun sürmesi beklenir, ölçülmedi. |
 | P2 | Final bossu ortalama 6,3 denemeye kadar çıkıyor. Kilitlenme yok; oyuncu araya ekipman ve seviye çalışması koyuyor. |
 | P2 | Yeni zorluk insan oyuncuyla ölçülmedi. Bütün denge sayıları otomatik oyuncudan gelir. |
-| P3 | Yeni bir durak ya da düşman ilk çizildiğinde tek bir kare 100–220 ms sürebiliyor. |
+| P3 | Yeni bir durak ya da düşman ilk çizildiğinde tek bir kare 100–240 ms sürebiliyor. |
 
 P0: oyun açılmaz ya da kayıt kaybolur. P1: ilerleme durur. P2: rahatsız eder, oyun sürer. P3: küçük kusur.
