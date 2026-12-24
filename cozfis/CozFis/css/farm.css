@@ -1,0 +1,23 @@
+/* Başak Kasabası (src/farm) */
+.fmwallet{display:flex;gap:1em;align-items:center;justify-content:flex-end;font-weight:700;margin:.1em 0 .4em}
+.fmwallet img{margin-right:.2em}
+.fmhello{display:flex;gap:.8em;align-items:center}.fmhello p{margin:0}
+.fmguide .opt small,.fmkit .opt small{line-height:1.2}
+.fmneed{display:flex;flex-wrap:wrap;gap:.15em .7em;font-size:.86em;margin-top:.15em}
+.fmneed span{white-space:nowrap;display:inline-flex;align-items:center;gap:.2em}
+.fmneed img.mini{height:1em;width:auto}
+.fmneed.big{font-size:1em;gap:.5em 1.1em}
+.fmrec .fmgo{display:flex;flex-direction:column;gap:.25em;align-items:flex-end;white-space:nowrap}
+.fmrec.on{background:#ffeeb8}
+.fmdishes{display:flex;flex-wrap:wrap;gap:.3em .6em;margin-top:.2em}.fmdishes span{display:inline-flex;align-items:center;gap:.15em}.fmdishes i{font-style:normal;font-size:.8em;font-weight:700;color:#8a4a10}
+.fmplot{height:calc(var(--u)*34px);width:auto}
+.fmfish img{max-width:100%;height:auto;max-height:calc(var(--u)*30px);object-fit:contain}
+.fmres{text-align:center}.fmres p{margin:.25em 0}.fmscore{font-size:1.7em;font-weight:800;color:#8a4a10}.fmstars img{margin:0 .1em}
+.fmcook{text-align:center;min-width:min(70vw,calc(var(--u)*300px))}
+.fmbar{position:relative;height:calc(var(--u)*20px);min-height:26px;background:#6a4a3a;border:2px solid #2a1424;border-radius:4px;margin:.5em 0}
+.fmbar .z{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#4aa85a,#f6d84a 40%,#f6d84a 60%,#4aa85a)}
+.fmbar .m{position:absolute;top:-5px;bottom:-5px;width:6px;margin-left:-3px;background:#c8303e;border:1px solid #fff}
+.fmarrow{font-size:1.4em;color:#fff;line-height:1}
+.fmp .opt{text-align:center;align-items:center}.fmp .opt b,.fmp .opt small{text-align:center}
+.fmp .opt .btn{margin-top:auto}
+.fmres{min-width:min(60vw,calc(var(--u)*230px))}

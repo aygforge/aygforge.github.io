@@ -59,7 +59,7 @@ const CozFisMonetization = (() => {
   const owns = id => iap.owned.includes(id);
   function adsRemoved() { const m = mon(); return owns(PRODUCT.removeAds) || state.adsRemoved || !!(m && m.iap.removeAds); }
   // v0.5.7: enerji reklamı iskelede/teknede de (olta atılmamışken) izlenebilir; üst çubuktaki düğme enerji azalınca çıkar
-  const ENERGY_SCENES = ['Town', 'Home', 'PierFishing', 'BoatFishing', 'WinterTown', 'WinterBay'];
+  const ENERGY_SCENES = ['Town', 'Home', 'PierFishing', 'BoatFishing', 'WinterTown', 'WinterBay', 'FarmTown', 'FarmLake'];
   const safeEnergy = () => !!(S && ENERGY_SCENES.includes(Game.sceneName) && !UI.modal && !Game.photo && !(Fishing.ctx && Fishing.locked && Fishing.locked()) && S.energy < Energy.cap());
   const LOW_ENERGY = 50;
   const lowEnergy = () => !!(S && (S.energy <= LOW_ENERGY || (typeof rodOf === 'function' && S.energy < rodOf().energy)));
@@ -224,7 +224,7 @@ const CozFisMonetization = (() => {
     await exclusive(async () => { try { await P.privacyOptions(); } catch (_) { UI.toastNow(t('unavailable'), 'info'); } });
   }
   /* ---------- interstitial: return to town ---------- */
-  const FISH_SCENES = ['PierFishing', 'BoatFishing', 'WinterBay'], TOWN_SCENES = ['Town', 'WinterTown'];
+  const FISH_SCENES = ['PierFishing', 'BoatFishing', 'WinterBay', 'FarmLake'], TOWN_SCENES = ['Town', 'WinterTown', 'FarmTown'];
   let active = 0, lastInter = 0, lastReward = -Infinity;             // active (unpaused) seconds since launch
   function interAllowed(from, to) {
     const m = mon(); if (!P || !m || !state.enabled || !state.interReady || busy || adsRemoved()) return false;

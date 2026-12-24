@@ -19,6 +19,7 @@ step "VC13 event + monetization logic" node tests/production-vc13-unit.js
 step "Yılbaşı etkinliği günlük tempo" node tests/wf27-pace.js
 step "kasaba haritası"              node tests/town-map.js
 step "gerçek zaman (enerji, gün, ışık, şenlik, filo)" node tests/realtime.js
+step "Başak Kasabası (yeni kasaba)"   node tests/farm-town.js
 step "reklam ve Premium akışı"     node tests/ads-flow.js
 step "gece: karakter ışıkların önünde" node tests/night-front.js
 step "performans"                node tests/perf.js --runs 3

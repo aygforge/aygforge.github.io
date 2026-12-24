@@ -493,7 +493,7 @@ const Waterfront = (() => {
       p.rect(u-1,y+12,3,2,border);
     }
   }
-  function room(p){
+  function room(p,posts=[0,192,389,629,945],plain=false){
     const w=p.w;
     p.rect(0,0,w,272,'#edb976');
     for(let j=0;j<20;j++){
@@ -511,7 +511,7 @@ const Waterfront = (() => {
     p.rect(0,0,w,63,oak);
     for(let y=0;y<60;y+=13)beam(p,0,y,w,13,'#7d4533');
     p.rect(0,61,w,8,'#bf8456');p.rect(0,69,w,4,'#da9f65');
-    for(const x of [0,192,389,629,945]){
+    for(const x of posts){
       for(let j=0;j<9;j++){
         p.line(x+4,99-j,x-31,64-j,oak);p.line(x+10,99-j,x+45,64-j,oak);
       }
@@ -528,6 +528,7 @@ const Waterfront = (() => {
       }
     }
     p.rect(0,272,w,4,'#77432e');
+    if(plain)return;
     for(const [x,len] of [[22,77],[109,76],[287,92],[388,80],[478,140],[677,60],[755,91],[848,108]])
       p.ellipse(x+len/2,274,len/2+4,4,'#67382b');
     rug(p,114,284,160,'#b94e37');rug(p,358,284,216,'#28616b');rug(p,688,284,216,'#326f68');
@@ -694,7 +695,7 @@ const Waterfront = (() => {
     lamp(p,661,165,14);planter(p,650,272,24,s);
   }
   function home(s){
-    const p=new PB(HOME_W,LH);
+    const p=new PB(HOME_ART_W,LH);
     room(p);windowBay(p,s);wardrobe(p);chest(p);exitDoor(p);hutch(p);desk(p);bed(p);homeCorner(p,s);
     // Işık kuşakları da tek sefer hesaplanır. Düz yüzeylerde az sayıda ton kullan.
     const tint=new Map();
@@ -749,5 +750,5 @@ const Waterfront = (() => {
     g.fillStyle=ink;g.fillRect(x-11,y-9,22,18);g.fillRect(x-9,y-11,18,22);
     g.fillStyle=deep;g.fillRect(x-9,y-9,18,18);g.drawImage(iconCanvas(icon),x-8,y-8);
   }
-  return {beam,box,panel,roof,facade,door,pane,canopy,sign,front,outfitter,bakery,embers,market,boutique,yard,goods,cafe,restaurant,marketUpgrade,home,corner,decorY,mount,badge};
+  return {beam,box,panel,roof,facade,door,pane,canopy,sign,front,outfitter,bakery,embers,market,boutique,yard,goods,cafe,restaurant,marketUpgrade,home,room,corner,decorY,mount,badge};
 })();

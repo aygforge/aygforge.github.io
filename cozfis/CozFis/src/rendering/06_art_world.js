@@ -328,7 +328,7 @@ const HOME_SPOTS = {
   door: { x: 240, w: 40, get name() { return _t('world.kasabaya_cik'); }, set name(v) { _sv(this, "name", v); }, icon: 'exit' }, trophy: { x: 330, w: 50, get name() { return _t('world.kupa_dolabi'); }, set name(v) { _sv(this, "name", v); }, icon: 'cup_1' }, desk: { x: 420, w: 60, get name() { return _t('world.istatistikler_ansiklopedi'); }, set name(v) { _sv(this, "name", v); }, icon: 'book' }
 };
 const DECOR_POS = { wall: [298, 97], shelf: [350, 125], table: [435, 190], window: [457, 130], board: [138, 113] };
-const HOME_W = 960;
+const HOME_ART_W = 960, HOME_W = 1240;   // 960–1240: mutfak (src/farm/farm.scenes.js)
 function genHome(season) { return Waterfront.home(season); }
 const homeArt = season => Atlas.get('home:' + season, () => genHome(season));
 

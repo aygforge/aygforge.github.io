@@ -434,6 +434,7 @@ Game.scenes.Home = {
   render(g, dt) {
     g.save(); g.translate(-this.cam, 0);
     g.drawImage(homeArt(World.season()), 0, 0);
+    if (window.FarmKitchen) FarmKitchen.draw(g);
     for (const k in DECOR_POS) {
       const id = S.home.decor[k];
       const [x, y] = DECOR_POS[k];

@@ -49,6 +49,13 @@
   "src/scenes/11_light.js",
  "src/ui/town_map.js",
  "src/shop/noel_pack.js",
+ "src/farm/farm.config.js",
+ "src/farm/farm.icons.js",
+ "src/farm/farm.js",
+ "src/farm/farm.art.js",
+ "src/farm/farm.scenes.js",
+ "src/farm/farm.games.js",
+ "src/farm/farm.ui.js",
  "src/platform/android.js",
  "src/platform/monetization.js",
  "src/core/start.js"

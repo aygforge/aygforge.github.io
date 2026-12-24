@@ -1,3 +1,13 @@
+# v0.7.0 (VC24) — Yeni kasaba: Başak Kasabası · 24.12.2026
+
+- Evin solundaki yoldan gidilen kalıcı tarım kasabası (ücretsiz, hep açık). 4560 birim genişlik (ilk kasaba 2960), 18 nokta, gündüz/akşam/gece görünümü, dokununca koşarak götüren rehber. Yılbaşı kasabasına dokunulmadı.
+- Dükkânlar: manav, mandıra, değirmen (27 malzeme, günün indirimi), kafe (günde 2 ikram), ev eşyası, giyim, çiçekçi, kitapçı. 18 dekor, 6 kıyafet, 5 şapka; ilk kasabada satılmaz.
+- Yemek: eve ocak, taş fırın, buzdolabı, döküm tava. Evin sağına mutfak eklendi. Günde 2 yemek, 27 tarif (13–42 enerji, zamanlama yıldızı +%20'ye kadar, günün yemeği +5). Enerji 200'ü aşacaksa pişmez, malzeme harcanmaz.
+- 6 mini oyun: elma toplama, süt sağma, yumurta eşleştirme, köstebek kovalama, traktörle hasat, teneke devirme. Oyun başına günde 3 ödül, sonrası rekor için. Biletlerle panayır ödülleri.
+- Göl: 3 nokta, 6 balık (tatlı su levreği, alabalık, sazan, turna, yayın, altın sazan) ve göl defteri. Ansiklopedi, trofe ve başarımlara karışmaz.
+- Bahçe (4–6 tarla, gerçek saatle büyür) ve günlük köy siparişi.
+- Eski kayıtlar değişmeden açılır; yeni alan (`S.farm`) ilk kullanımda oluşur. Kod `src/farm/`, metinler `tools/i18n/vc24-texts.js`, test `tests/farm-town.js`. Gerçek cihazda denenmedi.
+
 # v0.6.2 (VC23) — Gece daha aydınlık karakterler · 24.12.2026
 
 - Kasabada gece karakter ve kasabalılar biraz daha aydınlık; koyu arka planda seçiliyorlar.
