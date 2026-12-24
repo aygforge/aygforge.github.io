@@ -9,7 +9,7 @@
     "test": "node tests/run.mjs",
     "sweep": "node tests/sweep.mjs",
     "balance": "node tests/balance.mjs",
-    "e2e": "node tests/e2e.mjs",
-    "shots": "node tools/screenshots.mjs"
+    "e2e": "node tests/e2e.cjs",
+    "shots": "node tools/screenshots.cjs"
   }
 }

@@ -19,17 +19,16 @@ export class View {
   constructor(canvas, atlas) {
     this.cv = canvas; this.ctx = canvas.getContext('2d', { alpha: false }); this.atlas = atlas; this.buf = document.createElement('canvas'); this.g = this.buf.getContext('2d', { alpha: false });
     this.parts = []; this.maxParts = QUALITY.high; this.reduced = false; this.safe = { top: 70, bottom: 20 }; this.cam = { x: 0, y: 0 }; this.time = 0; this.coinTarget = null; this.rng = makeRng(7); this.shine = -1;
-    this.stamp = this.#disc(Math.round(17 * ART)); this.wallpaper = this.g.createPattern(this.#motif(), 'repeat');
+    this.wallpaper = this.g.createPattern(this.#motif(), 'repeat');
   }
   #motif() { const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.06)'; for (const [x, y] of [[12, 12], [36, 36]]) { for (let i = -7; i <= 7; i++) { const w = 7 - Math.abs(i); g.fillRect(x - w, y + i, w * 2 + 1, 1); } } return c; }
-  #disc(r) { const c = document.createElement('canvas'); c.width = c.height = r * 2; const g = c.getContext('2d'); for (let y = -r; y < r; y++) { const w = Math.floor(Math.sqrt(r * r - (y + 0.5) ** 2)); g.fillRect(r - w, r + y, w * 2, 1); } return c; }
   resize(cssW, cssH, dpr) {
     this.cssW = cssW; this.cssH = cssH; const L = this.level, asp = cssH / cssW, roomW = L ? L.w + WALL.side * 2 + 8 : 340;
     let w = roomW <= 348 ? Math.max(316, roomW) : 322; if (w * asp < 540) w = clamp(540 / asp, w, Math.max(w, Math.min(roomW, 560)));
-    this.unit = cssW / w; const aw = Math.ceil(w * ART), ah = Math.ceil(w * asp * ART), k = clamp(Math.ceil((cssW * dpr) / aw - 0.35), 1, 3);
+    this.unit = cssW / w; const aw = Math.ceil(w * ART), ah = Math.ceil(w * asp * ART), k = this.lite ? 1 : clamp(Math.ceil((cssW * dpr) / aw - 0.35), 1, 3);
     this.aw = aw; this.ah = ah; this.k = k; if (this.buf.width !== aw + 1 || this.buf.height !== ah + 1) { this.buf.width = aw + 1; this.buf.height = ah + 1; }
     if (this.cv.width !== aw * k || this.cv.height !== ah * k) { this.cv.width = aw * k; this.cv.height = ah * k; }
-    this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px'; if (this.sim) this.#camera(1);
+    this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px'; this.cv.style.imageRendering = this.lite ? 'pixelated' : 'auto'; if (this.sim) this.#camera(1);
   }
   load(sim, skin, clean) {
     this.sim = sim; this.level = sim.level; this.skin = skin; this.parts.length = 0; this.shine = -1; this.combo = 0;
@@ -44,13 +43,14 @@ export class View {
   #dust(clean) {
     const L = this.level, w = Math.ceil(L.w * ART), h = Math.ceil(L.h * ART), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), d = new Uint32Array(im.data.buffer);
     const ox = Math.round(WALL.side * ART), oy = Math.round(WALL.top * ART); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (this.mask[(y + oy) * this.maskW + x + ox]) continue; const n = hash2(x, y, 31), s = hash2(x >> 1, y >> 1, 32), v = hash2(x >> 5, y >> 5, 33); d[y * w + x] = n > 0.985 ? 0x70485868 : n < 0.012 ? 0x80d8e8f0 : s > 0.86 ? 0x58687c94 : v > 0.6 ? 0x46708298 : 0x3a7c8c9e; }
-    g.putImageData(im, 0, 0); g.globalCompositeOperation = 'destination-out'; this.dust = g; this.dustC = c;
+    g.putImageData(im, 0, 0); const F = document.createElement('canvas'); F.width = this.bg.width; F.height = this.bg.height; const f = F.getContext('2d', { alpha: false }); f.drawImage(this.bg, 0, 0); f.drawImage(c, ox, oy); f.fillStyle = f.createPattern(this.bg, 'no-repeat'); this.floor = F; this.fg = f; this.ox = ox; this.oy = oy; this.dw = w; this.dh = h;
     this.gw = Math.ceil(L.w / 10); this.gh = Math.ceil(L.h / 10); this.clean = new Uint8Array(this.gw * this.gh);
-    if (clean) for (let i = 0; i < this.clean.length; i++) if (clean[i] === '1') { this.clean[i] = 1; g.drawImage(this.stamp, Math.round(((i % this.gw) + 0.5) * 10 * ART - this.stamp.width / 2), Math.round((Math.floor(i / this.gw) + 0.5) * 10 * ART - this.stamp.height / 2)); }
+    if (clean) for (let i = 0; i < this.clean.length; i++) if (clean[i] === '1') { this.clean[i] = 1; this.#polish(((i % this.gw) + 0.5) * 10, (Math.floor(i / this.gw) + 0.5) * 10); }
     this.wipe(this.sim.vac.x, this.sim.vac.y);
   }
   cleanString() { return Array.from(this.clean).join(''); }
-  wipe(x, y) { const s = this.stamp; this.dust.drawImage(s, Math.round(x * ART - s.width / 2), Math.round(y * ART - s.height / 2)); const i = Math.floor(x / 10), j = Math.floor(y / 10); if (i >= 0 && j >= 0 && i < this.gw && j < this.gh) this.clean[j * this.gw + i] = 1; this.wx = x; this.wy = y; }
+  #polish(x, y) { const f = this.fg, r = 17 * ART, X = Math.round(x * ART) + this.ox, Y = Math.round(y * ART) + this.oy; f.beginPath(); for (let j = -r; j < r; j += 1.5) { const w = Math.round(Math.sqrt(Math.max(0, r * r - j * j))), a = Math.max(this.ox, X - w), b = Math.min(this.ox + this.dw, X + w), q = Math.round(Y + j), e = Math.round(Y + j + 1.5); if (b > a && q >= this.oy && e <= this.oy + this.dh) f.rect(a, q, b - a, e - q); } f.fill(); }
+  wipe(x, y) { this.#polish(x, y); const i = Math.floor(x / 10), j = Math.floor(y / 10); if (i >= 0 && j >= 0 && i < this.gw && j < this.gh) this.clean[j * this.gw + i] = 1; this.wx = x; this.wy = y; }
   #dir(a) { return ((Math.round((a / TAU) * HEADINGS) % HEADINGS) + HEADINGS) % HEADINGS; }
   #rot(e, r) { return (((e.base + Math.round((r / TAU) * ANGLES)) % ANGLES) + ANGLES) % ANGLES; }
   #camera(k, x = this.sim.vac.x, y = this.sim.vac.y) {
@@ -72,13 +72,13 @@ export class View {
   }
   celebrate() { this.shine = 0; if (this.reduced) return; const L = this.level, r = this.rng; for (let i = 0; i < 70; i++) { this.emit(this.cam.x + r() * this.aw / ART, this.cam.y + r() * 40 - 30, r.range(-30, 30), r.range(20, 80), r.range(1.2, 2.4), r.pick(['ff8a7a', 'ffd45c', '4fc4d8', 'a4dc6c', 'b48af0', 'ffffff']), 'confetti', 2); const p = this.parts[this.parts.length - 1]; if (p) { p.g = 26; p.d = 0.6; } } }
   draw(alpha, dt, opt = {}) {
-    const S = this.sim, g = this.g, L = this.level, V = S.vac, at = this.atlas; this.time += dt; at.budget = 5;
+    const S = this.sim, g = this.g, L = this.level, V = S.vac, at = this.atlas; this.time += dt; at.budget = this.lite || dt > 0.022 ? 2 : 5; // a busy frame rasters fewer new sprites
     const vx = lerp(V.px, V.x, alpha), vy = lerp(V.py, V.y, alpha), va = V.pa + wrapAngle(V.a - V.pa) * alpha;
     this.#camera(1 - Math.exp(-dt * 6.5), vx + V.vx * 0.16, vy + V.vy * 0.16);
     const cx = this.cam.x * ART, cy = this.cam.y * ART, ix = Math.floor(cx), iy = Math.floor(cy), W = this.aw, H = this.ah, sx = (x) => Math.round(x * ART) - ix, sy = (y) => Math.round(y * ART) - iy;
     if (Math.hypot(vx - (this.wx ?? -99), vy - (this.wy ?? -99)) > 3) { const n = Math.min(6, Math.ceil(Math.hypot(vx - this.wx, vy - this.wy) / 6)), ox = this.wx, oy = this.wy; for (let i = 1; i <= n; i++) this.wipe(lerp(ox, vx, i / n), lerp(oy, vy, i / n)); if (!this.reduced && this.rng() < 0.2) this.emit(vx + this.rng.range(-13, 13), vy + this.rng.range(-6, 13), 0, 0, 0.5, 'ffffff', 'glint', 2); }
-    g.fillStyle = '#' + this.outer; g.fillRect(0, 0, W + 1, H + 1); g.fillStyle = 'rgba(30,20,50,.42)'; g.fillRect(0, 0, W + 1, H + 1); g.save(); g.translate(-(ix % 48) - 48, -(iy % 48) - 48); g.fillStyle = this.wallpaper; g.fillRect(0, 0, W + 145, H + 145); g.restore();
-    g.drawImage(this.bg, -WALL.side * ART - ix, -WALL.top * ART - iy); g.drawImage(this.dustC, -ix, -iy);
+    const bx = this.ox + ix, by = this.oy + iy; if (bx < 0 || by < 0 || bx + W + 1 > this.floor.width || by + H + 1 > this.floor.height) { g.fillStyle = '#' + this.outer; g.fillRect(0, 0, W + 1, H + 1); g.fillStyle = 'rgba(30,20,50,.42)'; g.fillRect(0, 0, W + 1, H + 1); g.save(); g.translate(-(ix % 48) - 48, -(iy % 48) - 48); g.fillStyle = this.wallpaper; g.fillRect(0, 0, W + 145, H + 145); g.restore(); }
+    g.drawImage(this.floor, -bx, -by);
     // Suction field: ring plus inward swirl dots.
     const R = S.eq.range * ART, X = sx(vx), Y = sy(vy), tm = this.time, busy = S.active.length;
     g.fillStyle = 'rgba(255,255,255,.10)'; this.#ellipse(g, X, Y, R, R); g.fillStyle = 'rgba(255,255,255,.75)';
@@ -104,7 +104,7 @@ export class View {
     if (!drawn) this.#machine(X, Y, va, V, S);
     if (opt.hint) this.#hint(list, sx, sy, vx, vy);
     this.#particles(dt, sx, sy);
-    if (this.shine >= 0) { this.shine += dt * 1.25; const q = this.shine * (this.dustC.width + this.dustC.height * 0.5) - 20, D = this.dust; D.beginPath(); D.moveTo(0, 0); D.lineTo(q, 0); D.lineTo(q - this.dustC.height * 0.5, this.dustC.height); D.lineTo(0, this.dustC.height); D.fill(); const p = this.shine * (W + H * 0.5 + 120) - 60; g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(p, 0); g.lineTo(p + 44, 0); g.lineTo(p + 44 - H * 0.5, H); g.lineTo(p - H * 0.5, H); g.fill(); if (this.shine > 1.3) this.shine = -1; }
+    if (this.shine >= 0) { this.shine += dt * 1.25; const q = this.shine * (this.dw + this.dh * 0.5) - 20, D = this.fg; D.save(); D.beginPath(); D.rect(this.ox, this.oy, this.dw, this.dh); D.clip(); D.beginPath(); D.moveTo(this.ox, this.oy); D.lineTo(this.ox + q, this.oy); D.lineTo(this.ox + q - this.dh * 0.5, this.oy + this.dh); D.lineTo(this.ox, this.oy + this.dh); D.fill(); D.restore(); const p = this.shine * (W + H * 0.5 + 120) - 60; g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(p, 0); g.lineTo(p + 44, 0); g.lineTo(p + 44 - H * 0.5, H); g.lineTo(p - H * 0.5, H); g.fill(); if (this.shine > 1.3) this.shine = -1; }
     const c = this.ctx, k = this.k; c.imageSmoothingEnabled = false; c.drawImage(this.buf, -Math.round((cx - ix) * k), -Math.round((cy - iy) * k), (W + 1) * k, (H + 1) * k); this.lastList = list.length;
   }
   #ellipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }

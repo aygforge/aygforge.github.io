@@ -44,14 +44,15 @@ h2{font-size:calc(17*var(--u));line-height:1.15;font-weight:900}
 .cta .sub{font-size:calc(13.5*var(--u));font-weight:800;margin:0;color:#7a1f1a;color:#fff;text-shadow:0 1px 0 #a83a2c;white-space:nowrap}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(6*var(--u))}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:calc(6*var(--u))}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1*var(--u));min-height:calc(70*var(--u));font-size:calc(12.5*var(--u));font-weight:800;position:relative}
-.tile>*{margin:0 calc(-9*var(--u))}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1*var(--u));min-height:calc(70*var(--u));font-size:calc(11.5*var(--u));letter-spacing:-.015em;font-weight:800;position:relative}
+.tile{overflow:visible;padding-left:0!important;padding-right:0!important}
+.tile>*{margin:0 calc(-4*var(--u))}
 .wcard{display:flex;align-items:center;gap:calc(8*var(--u));text-align:left;min-height:calc(56*var(--u));font-size:calc(12*var(--u));line-height:1.15}
 .wcard>*{margin:calc(-6*var(--u)) 0 calc(-3*var(--u))}.wcard .ico:first-child{margin-left:calc(-4*var(--u))}.wcard b{font-size:calc(14*var(--u));display:block}
 .dot{position:absolute;right:calc(-8*var(--u));top:calc(-9*var(--u));margin:0!important;width:calc(14*var(--u));height:calc(14*var(--u));border-radius:50%;background:#ff5a47;border:calc(2.5*var(--u)) solid #fff}
 /* worlds */
 .world{display:block;width:100%;text-align:left;margin-bottom:calc(9*var(--u));position:relative}
-.world .in{margin:calc(-7*var(--u)) calc(-7*var(--u)) calc(-2*var(--u));display:flex;gap:calc(10*var(--u));align-items:center}
+.world .in{margin:calc(-7*var(--u)) 0 calc(-2*var(--u)) calc(-7*var(--u));display:flex;gap:calc(10*var(--u));align-items:center}
 .thumb{width:calc(116*var(--u));height:calc(78*var(--u));border-radius:calc(6*var(--u));flex:none;image-rendering:pixelated;background:#cbb999;object-fit:cover;display:block;box-shadow:inset 0 0 0 2px #3b305030}
 .locked .thumb{filter:grayscale(.75) brightness(.72)}
 .world .lk{position:absolute;left:calc(41*var(--u));top:calc(22*var(--u))}
@@ -136,3 +137,7 @@ h2{font-size:calc(17*var(--u));line-height:1.15;font-weight:900}
 @keyframes turn{0%,20%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
 .calm *,.calm{animation-duration:.01s!important;transition-duration:.01s!important}.calm .ribbon .hand{animation:none}
 .sheen{position:absolute;inset:0}
+
+#stage .wtabs button,#stage [data-a=set]{min-width:44px;min-height:44px}
+
+#stage button.fr,#stage button.opt{min-width:44px;min-height:44px}

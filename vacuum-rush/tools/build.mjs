@@ -1,5 +1,5 @@
 // Zero-dependency bundler: every ES module becomes a scoped factory inside one inline script.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export function bundle(entry) {
   const ids = new Map(), out = [];
@@ -11,7 +11,7 @@ export function bundle(entry) {
     if (/^\s*(import|export)\s/m.test(s)) throw new Error('Unhandled module syntax in ' + file);
     const id = '$' + ids.size; ids.set(file, id); out.push(`// ${path.relative(ROOT, file)}\nconst ${id} = (() => {\n${head.join('\n')}\n${s.trim()}\nreturn { ${names.join(', ')} };\n})();`); return id;
   };
-  visit(path.join(ROOT, entry)); return `(() => {\n'use strict';\n${out.join('\n')}\n})();`;
+  visit(path.join(ROOT, entry)); const js = `(() => {\n'use strict';\n${out.join('\n')}\n})();`; new vm.Script(js, { filename: entry }); return js; // vm.Script only parses: a broken bundle stops the build
 }
 const page = (title, js, css) => `<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">

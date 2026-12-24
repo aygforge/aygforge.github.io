@@ -1,0 +1,96 @@
+{
+ "env": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "node": "v22.24.0"
+ },
+ "bootMs": [
+  249,
+  250,
+  258,
+  267,
+  268
+ ],
+ "rows": [
+  {
+   "name": "L200 high",
+   "pieces": 386,
+   "enterMs": 159,
+   "frames": 481,
+   "fps": 60.1,
+   "frameP50": 16.7,
+   "frameP95": 16.8,
+   "workP50": 3.1,
+   "workP95": 6.6,
+   "workMax": 10,
+   "droppedTicks": 0,
+   "sprites": 571,
+   "heapMB": 35.6,
+   "errors": 0
+  },
+  {
+   "name": "L200 low",
+   "pieces": 386,
+   "enterMs": 179,
+   "frames": 480,
+   "fps": 60,
+   "frameP50": 16.7,
+   "frameP95": 16.7,
+   "workP50": 3.2,
+   "workP95": 6.1,
+   "workMax": 12.3,
+   "droppedTicks": 0,
+   "sprites": 569,
+   "heapMB": 37.8,
+   "errors": 0
+  },
+  {
+   "name": "L200 high, CPU 4x slower",
+   "pieces": 386,
+   "enterMs": 686,
+   "frames": 221,
+   "fps": 27.6,
+   "frameP50": 33.3,
+   "frameP95": 66.7,
+   "workP50": 15.6,
+   "workP95": 42.1,
+   "workMax": 114.4,
+   "droppedTicks": 3,
+   "sprites": 487,
+   "heapMB": 33.5,
+   "errors": 0
+  },
+  {
+   "name": "L200 low, CPU 4x slower",
+   "pieces": 386,
+   "enterMs": 738,
+   "frames": 328,
+   "fps": 41,
+   "frameP50": 16.7,
+   "frameP95": 50,
+   "workP50": 15.9,
+   "workP95": 34.6,
+   "workMax": 67,
+   "droppedTicks": 0,
+   "sprites": 533,
+   "heapMB": 33.5,
+   "errors": 0
+  },
+  {
+   "name": "L1 high",
+   "pieces": 30,
+   "enterMs": 95,
+   "frames": 480,
+   "fps": 60,
+   "frameP50": 16.7,
+   "frameP95": 16.7,
+   "workP50": 1.6,
+   "workP95": 3.5,
+   "workMax": 8.5,
+   "droppedTicks": 0,
+   "sprites": 389,
+   "heapMB": 15.4,
+   "errors": 0
+  }
+ ]
+}

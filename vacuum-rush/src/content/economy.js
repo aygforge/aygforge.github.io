@@ -13,7 +13,7 @@ export const ECO = {
     speed: (l) => Math.ceil(16 * Math.pow(1 + l / 8, 1.6)),
   },
   worldCoin: (w) => 1 + 0.1 * (w - 1),
-  worldMass: (w) => 1 + 0.24 * (w - 1),
+  worldMass: (w) => 1 + 0.24 * (w - 1) + 0.022 * (w - 1) ** 2, // the squared term keeps late rooms from ending too fast
   goldFactor: 3,
   replay: 0.65,
   goldenBonus: 0.3,
