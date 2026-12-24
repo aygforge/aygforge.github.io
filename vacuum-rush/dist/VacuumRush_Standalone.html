@@ -97,7 +97,7 @@ h2{font-size:calc(17*var(--u));line-height:1.15;font-weight:900}
 @keyframes drop{from{transform:translateY(calc(-24*var(--u))) scale(.94);opacity:0}}
 .modal .in{overflow-y:auto;scrollbar-width:none;touch-action:pan-y;display:flex;flex-direction:column;gap:calc(9*var(--u));text-align:center}
 .modal .in::-webkit-scrollbar{display:none}
-.modal .in>.big{align-self:center;height:auto}
+.modal .in>.big{align-self:center;height:auto}.modal .in>.ico{align-self:center}
 .modal .in>*{flex:none}
 .stars3{display:flex;justify-content:center;align-items:flex-end;gap:calc(2*var(--u));height:calc(70*var(--u))}
 .stars3 .ico:nth-child(2){margin-bottom:calc(8*var(--u))}
@@ -137,7 +137,7 @@ h2{font-size:calc(17*var(--u));line-height:1.15;font-weight:900}
 .toasts{position:absolute;left:0;right:0;bottom:calc(92*var(--u) + var(--sb));display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u));pointer-events:none;z-index:50;padding:0 calc(16*var(--u))}
 .toast{color:#fff;font-size:calc(14*var(--u));font-weight:800;text-align:center;animation:in .2s;max-width:100%}
 .toast>*{margin:calc(-5*var(--u)) 0 calc(-2*var(--u))}
-#gate{position:fixed;inset:0;z-index:99;background:#2b8798;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font-weight:800;font-size:16px;text-align:center;--u:1px}
+#gate{position:fixed;inset:0;z-index:99;background:#2b8798;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font-weight:800;font-size:20px;line-height:1.5;text-align:center;--u:1px}
 #gate.on{display:flex}#gate .ico{animation:turn 2s ease-in-out infinite}
 @keyframes turn{0%,20%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
 .calm *,.calm{animation-duration:.01s!important;transition-duration:.01s!important}.calm .ribbon .hand{animation:none}
@@ -2257,7 +2257,7 @@ class View {
     this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px'; this.cv.style.imageRendering = this.lite ? 'pixelated' : 'auto'; if (this.sim) this.#camera(1);
   }
   load(sim, skin, clean) {
-    this.sim = sim; this.level = sim.level; this.skin = skin; this.parts.length = 0; this.shine = -1; this.combo = 0;
+    this.sim = sim; this.level = sim.level; this.skin = skin; this.parts.length = 0; this.coins = []; this.coinDebt = 0; this.shine = -1; this.combo = 0;
     const room = paintRoom(sim.level), c = document.createElement('canvas'); c.width = room.w; c.height = room.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(room.b.buffer), room.w, room.h), 0, 0); this.bg = c; this.mask = room.mask; this.maskW = room.w;
     sim.ents.forEach((e, i) => { const a = sim.level.objs[i].a; e.base = e.def.flat ? Math.floor(a * ANGLES) : 0; e.lift = 0; });
     this.#dust(clean); this.outer = WORLDS[sim.level.world - 1].trim[1];
@@ -2293,7 +2293,7 @@ class View {
       const [cols, grav, drag, kind] = BURST[v.e.def.mat] || BURST.plastic, n = Math.round((this.maxParts >= 90 ? 3 : 2) + v.e.def.group * 1.4), a = this.sim.vac.a;
       for (let i = 0; i < n; i++) { const q = a + r.range(-1.25, 1.25), s = r.range(34, 95); this.emit(v.x, v.y, Math.cos(q) * s, Math.sin(q) * s - 18, r.range(0.25, 0.5), v.e.gold ? ['ffe27a', 'fff6c8', 'f7b93c'][i % 3] : cols[i % 3], kind, i & 1 ? 1 : 2); const p = this.parts[this.parts.length - 1]; if (p) { p.g = grav; p.d = drag; } }
       if (!this.reduced && (v.e.gold || v.e.def.group > 1)) this.emit(v.x, v.y, 0, 0, 0.3, v.e.gold ? 'ffd23c' : 'ffffff', 'ring', 8 + v.e.r);
-      this.coinDebt = (this.coinDebt || 0) + v.e.coin;
+      this.coinDebt = (this.coinDebt || 0) + 1;
     }
   }
   celebrate() { this.shine = 0; if (this.reduced) return; const L = this.level, r = this.rng; for (let i = 0; i < 70; i++) { this.emit(this.cam.x + r() * this.aw / ART, this.cam.y + r() * 40 - 30, r.range(-30, 30), r.range(20, 80), r.range(1.2, 2.4), r.pick(['ff8a7a', 'ffd45c', '4fc4d8', 'a4dc6c', 'b48af0', 'ffffff']), 'confetti', 2); const p = this.parts[this.parts.length - 1]; if (p) { p.g = 26; p.d = 0.6; } } }
@@ -2330,8 +2330,17 @@ class View {
     if (!drawn) this.#machine(X, Y, va, V, S);
     if (opt.hint) this.#hint(list, sx, sy, vx, vy);
     this.#particles(dt, sx, sy);
+    this.#coins(dt, X, Y);
     if (this.shine >= 0) { this.shine += dt * 1.25; const q = this.shine * (this.dw + this.dh * 0.5) - 20, D = this.fg; D.save(); D.beginPath(); D.rect(this.ox, this.oy, this.dw, this.dh); D.clip(); D.beginPath(); D.moveTo(this.ox, this.oy); D.lineTo(this.ox + q, this.oy); D.lineTo(this.ox + q - this.dh * 0.5, this.oy + this.dh); D.lineTo(this.ox, this.oy + this.dh); D.fill(); D.restore(); const p = this.shine * (W + H * 0.5 + 120) - 60; g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(p, 0); g.lineTo(p + 44, 0); g.lineTo(p + 44 - H * 0.5, H); g.lineTo(p - H * 0.5, H); g.fill(); if (this.shine > 1.3) this.shine = -1; }
     const c = this.ctx, k = this.k; c.imageSmoothingEnabled = false; c.drawImage(this.buf, -Math.round((cx - ix) * k), -Math.round((cy - iy) * k), (W + 1) * k, (H + 1) * k); this.lastList = list.length;
+  }
+  /** One small coin per 0.1 s of captures travels to the pending counter; purely visual. */
+  #coins(dt, X, Y) {
+    const g = this.g, T = this.coinTarget, q = this.coins; if (!T || this.reduced) { this.coinDebt = 0; return; } this.coinWait = (this.coinWait || 0) - dt;
+    if (this.coinDebt && this.coinWait <= 0) { if (q.length < 8) q.push({ x: X, y: Y - 14, t: 0 }); this.coinDebt = 0; this.coinWait = 0.1; }
+    const tx = (T[0] / this.unit) * ART, ty = (T[1] / this.unit) * ART; let w = 0;
+    for (const c of q) { c.t += dt / 0.55; if (c.t >= 1) continue; q[w++] = c; const u = c.t * c.t, x = Math.round(lerp(c.x, tx, u) + Math.sin(c.t * Math.PI) * 18), y = Math.round(lerp(c.y, ty, u) - Math.sin(c.t * Math.PI) * 16), h = Math.abs(Math.cos(c.t * 9)) > 0.4 ? 4 : 2; g.fillStyle = '#8a4b1c'; g.fillRect(x - h - 1, y - 4, h * 2 + 2, 9); g.fillRect(x - h, y - 5, h * 2, 11); g.fillStyle = '#ffc93c'; g.fillRect(x - h, y - 4, h * 2, 9); g.fillStyle = '#fff0a8'; g.fillRect(x - h + 1, y - 3, 1, 5); }
+    q.length = w;
   }
   #ellipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
   #machine(X, Y, a, V, S) {
@@ -2544,7 +2553,7 @@ const T = {
   cleanDone: ['TEMİZLENDİ!', 'CLEANED UP!'], good: ['İYİ İŞ!', 'NICE WORK!'], objects: ['Toplanan eşyalar', 'Collected pieces'], replayNote: ['tekrar x0,65', 'replay x0.65'], goldBonus: ['Altın Temizlik bonusu', 'Golden Clean-up bonus'], megaBonus: ['Mega Temizlik bonusu', 'Mega Clean-up bonus'], firstClear: ['İlk temizlik bonusu', 'First clear bonus'], firstPerfect: ['İlk tertemiz bonusu', 'First spotless bonus'], dailyBonus: ['Günlük bonus', 'Daily bonus'], total: ['Toplam', 'Total'], next: ['SONRAKİ BÖLÜM', 'NEXT LEVEL'], nextFloor: ['SONRAKİ KAT', 'NEXT FLOOR'], again: ['TEKRAR', 'REPLAY'], map: ['HARİTA', 'MAP'], home: ['ANA MENÜ', 'HOME'], need90: ['Sonraki bölüm için %90 gerekli', 'Reach 90% for the next level'], newFinds: ['{0} yeni eşya', '{0} new finds'], newMachine: ['YENİ MAKİNE!', 'NEW MACHINE!'], newSkin: ['Yeni kaplama: {0}', 'New livery: {0}'], newWorld: ['Yeni dünya: {0}', 'New world: {0}'], dailyNow: ['Günlük Temizlik açıldı', 'Daily Clean-up is open'], equipped: ['Kullanımda', 'Equipped'], great: ['HARİKA', 'GREAT'], tryUp: ['İlk coinlerinle süpürgeni güçlendirebilirsin.', 'Use your first coins to boost your vacuum.'],
   power: ['Güç', 'Power'], range: ['Menzil', 'Range'], speed: ['Hız', 'Speed'], powerTip: ['Ağır eşyaları daha hızlı çeker', 'Pulls heavy pieces faster'], rangeTip: ['Emiş alanını genişletir', 'Widens the suction field'], speedTip: ['Süpürge daha hızlı gider', 'The vacuum drives faster'], lv: ['Sv. {0}', 'Lv. {0}'], max: ['EN ÜST', 'MAX'], buy5: ['5 birden', 'Buy 5'], short: ['{0} coin eksik', '{0} coins short'], bought: ['{0} yükseltildi', '{0} upgraded'], upNote: ['Yükseltmeler sonraki bölümde etkili olur.', 'Upgrades apply from your next level.'], upNoteRun: ['Yarım kalan bölüm eski gücüyle sürer.', 'Your unfinished level keeps its old stats.'],
   tabMachines: ['Makineler', 'Machines'], tabSkins: ['Kaplamalar', 'Liveries'], equip: ['KULLAN', 'EQUIP'], unlockAt: ['{0}. bölümü %90 temizle', 'Clean 90% of level {0}'], unlockStars: ['{0} yıldız', '{0} stars'], factory: ['Fabrika boyası', 'Factory paint'], skinNote: ['Kaplamalar yalnızca görünümü değiştirir.', 'Liveries only change the look.'], autoEquip: ['Yeni makineyi otomatik kullan', 'Auto-equip new machines'],
-  unknown: ['Keşfedilmedi', 'Not found yet'], foundIn: ['{0}. dünyada ara', 'Look in world {0}'], captured: ['{0} kez toplandı', 'Collected {0} times'], goldVar: ['Altın sürüm', 'Gold version'], goldMissing: ['Altın sürümü {0}. veya {1}. bölümde', 'Gold version in level {0} or {1}'], goldFound: ['Altın sürümü bulundu', 'Gold version found'], pieceLevels: ['{0}-{1}. bölümler', 'Levels {0}-{1}'],
+  unknown: ['Keşfedilmedi', 'Not found yet'], firstPower: ['İlk geliştirme: Güç ile eşyalar daha hızlı gelir', 'First upgrade: Power pulls pieces in faster'], captured: ['{0} kez toplandı', 'Collected {0} times'], goldVar: ['Altın sürüm', 'Gold version'], goldMissing: ['Altın sürümü {0}. veya {1}. bölümde', 'Gold version in level {0} or {1}'], goldFound: ['Altın sürümü bulundu', 'Gold version found'], pieceLevels: ['{0}-{1}. bölümler', 'Levels {0}-{1}'],
   todays: ['Bugünün odası', "Today's room"], dailyInfo: ['%90 temizle: 1,4 kat coin ve {0} bonus', 'Clean 90%: 1.4x coins plus {0} bonus'], practice: ['Alıştırma turu 0,65 kat coin verir.', 'Practice runs pay 0.65x coins.'], reset: ['Yeni oda her gün {0} yerel saatinde (00:00 UTC)', 'New room daily at {0} local time (00:00 UTC)'], clockBack: ['Cihaz tarihi geride. Ödül, son oynadığın günden sonra yeniden açılır.', 'Your device date is behind. Rewards return after your last played day.'], dailyDone: ['{0} günlük temizlik tamamlandı', '{0} daily clean-ups done'],
   endlessInfo: ['Her katta yeni oda. %90 temizle, bir üst kata çık.', 'A new room on every floor. Clean 90% to move up.'], bestFloor: ['En yüksek kat: {0}', 'Highest floor: {0}'], perfectFloor: ['En yüksek tertemiz kat: {0}', 'Highest spotless floor: {0}'], none: ['henüz yok', 'none yet'],
   language: ['Dil', 'Language'], quality: ['Grafik', 'Graphics'], low: ['Düşük', 'Low'], med: ['Orta', 'Medium'], high: ['Yüksek', 'High'], reduced: ['Azaltılmış hareket', 'Reduced motion'], follow: ['Süpürge parmağı izlesin', 'Vacuum follows finger'], haptics: ['Titreşim', 'Vibration'], fullscreen: ['Tam ekran', 'Full screen'], saveNow: ['ŞİMDİ KAYDET', 'SAVE NOW'], saved: ['Kaydedildi {0}', 'Saved {0}'], saveFail: ['Kayıt yapılamadı', 'Could not save'], saveBusy: ['Kaydediliyor', 'Saving'], saveLocked: ['Bu sekmede kayıt kapalı', 'Saving is off in this tab'], resetAll: ['İLERLEMEYİ SİL', 'ERASE PROGRESS'], resetAsk: ['Tüm ilerleme silinsin mi?', 'Erase all progress?'], resetSub: ['Yıldızlar, coinler ve koleksiyon kalıcı olarak silinir.', 'Stars, coins and collection are removed for good.'], resetAsk2: ['Son kez soruyoruz', 'Last check'], resetSub2: ['Bu işlem geri alınamaz.', 'This cannot be undone.'], erase: ['SİL', 'ERASE'], about: ['Ayg Forge Studios. Çevrimdışı çalışır, kişisel veri toplamaz. İlerleme yalnızca bu cihazda saklanır.', 'Ayg Forge Studios. Works offline and collects no personal data. Progress stays on this device.'],
@@ -2749,7 +2758,7 @@ function result(r, p) {
   return modal('', `${big(r.stars === 3 ? t('perfect') : r.stars === 2 ? t('cleanDone') : t('good'), 21, r.stars === 3 ? '#ffcb3e' : '#7fe0d8', INK, 3.6, 2.4)}<div class="stars3">${[1, 2, 3].map((i) => `<i class="ico ${i <= r.stars ? 'hit' : ''}" style="--s:${i === 2 ? 66 : 54};animation-delay:${0.15 + i * 0.16}s;background-image:var(--i-${i <= r.stars ? 'star' : 'starOff'})"></i>`).join('')}</div>
   <div class="lines fr f-paper">${line(`${t('objects')} ${r.captured}/${r.pieces}${r.replay ? ` <span class="xs muted">(${t('replayNote')})</span>` : ''}`, '+' + num(r.base))}${r.golden ? line(t(r.local === 5 ? 'goldBonus' : 'megaBonus'), '+' + num(r.golden)) : ''}${r.advance ? line(t('firstClear'), '+' + num(r.advance)) : ''}${r.perfect ? line(t('firstPerfect'), '+' + num(r.perfect)) : ''}${r.daily ? line(t('dailyBonus'), '+' + num(r.daily)) : ''}<div class="row sp tot"><span>${t('total')}</span><span class="row" style="gap:calc(4*var(--u))">${icon('coin', 22)}<span data-count="${r.total}">+${num(r.total)}</span></span></div></div>
   ${finds.length ? `<div><div class="sm" style="font-weight:900">${t('newFinds', r.fresh.length)}</div><div class="finds">${finds.map((k) => { const o = OBJECTS[k]; return objectImg(o.world, o.rank, false, 34); }).join('')}</div></div>` : ''}${r.freshGold.length ? `<div class="row" style="justify-content:center">${objectImg(OBJECTS[r.freshGold[0]].world, 19, true, 34)}<b class="sm">${t('goldFound')}</b></div>` : ''}
-  ${news.map(([i, s]) => `<div class="row sm" style="justify-content:center">${icon(i, 22)}<b>${s}</b></div>`).join('')}${r.mode === 'level' && r.stars < 2 ? `<div class="sm" style="color:#b8402f">${t('need90')}</div>` : ''}
+  ${news.map(([i, s]) => `<div class="row sm" style="justify-content:center">${icon(i, 22)}<b>${s}</b></div>`).join('')}${r.mode === 'level' && r.stars < 2 ? `<div class="sm" style="color:#b8402f">${t('need90')}</div>` : ''}${r.mode === 'level' && r.ref === 1 && !p.stats.power && !p.stats.range && !p.stats.speed ? `<div class="row sm" style="justify-content:center">${icon('power', 24)}<b>${t('firstPower')}</b></div>` : ''}
   ${next ? btn('coral', 'nextlevel', t(r.mode === 'level' ? 'next' : 'nextFloor'), { h: 15 }) : btn('coral', 'replay', t('again'), { h: 15, icon: 'redo' })}<div class="grid2">${btn('green', 'upgrade', t('upgrade'), { h: 10.5 })}${btn('teal', r.mode === 'level' ? 'resultmap' : 'home', t(r.mode === 'level' ? 'map' : 'home'), { h: 10.5 })}</div>${next && r.stars < 3 ? btn('grey', 'replay', t('again'), { h: 10.5 }) : ''}`);
 }
 function unlock(i, p) { const v = VACUUMS[i]; return modal(t('newMachine'), `<div style="display:flex;justify-content:center;padding:calc(8*var(--u)) 0">${machineImg(i, -1, 124)}</div><h2>${name(v)}</h2><div class="sm muted">${t('power')} x${num1(v.power)} · ${t('range')} +${v.range} · ${t('speed')} x${num1(v.speed)}</div>${btn('coral', 'closemodal', t('great'), { h: 16 })}`); }
@@ -2864,14 +2873,14 @@ class App {
   // ---- play
   makeLevel(mode, ref) { return mode === 'level' ? buildLevel(ref) : mode === 'daily' ? buildDaily(ref.slice(0, 10), this.dailyWorld(ref)) : buildEndless(ref); }
   dailyWorld() { return this.meta?.maxWorld || P.maxWorld(this.p); }
-  startDemo() { const id = P.highestLevel(this.p), lv = buildLevel(Math.min(200, Math.max(id, 2))); this.demo = new Sim(lv, equipment({ power: 40, range: 30, speed: 0 }, this.p.model)); this.bot = new Bot(this.demo, 'slow'); this.view.maxParts = 40; this.view.load(this.demo, this.p.skin); }
+  startDemo() { this.view.coinTarget = null; const id = P.highestLevel(this.p), lv = buildLevel(Math.min(200, Math.max(id, 2))); this.demo = new Sim(lv, equipment({ power: 40, range: 30, speed: 0 }, this.p.model)); this.bot = new Bot(this.demo, 'slow'); this.view.maxParts = 40; this.view.load(this.demo, this.p.skin); }
   request(mode, ref) { if (this.att && this.att.snap.e.some((e) => e.length === 1)) { this.pendingStart = [mode, ref]; const s = this.restoreSim(this.att, true); this.setOver(S.confirm(t('runWarn'), t('runWarnSub', num(P.rewards(this.p, this.att.meta, s).base)), t('goBack'), 'continue', t('startNew'), 'startpending'), 'warn'); return; } this.start(mode, ref); }
   start(mode, ref) { const at = P.newAttempt(this.p, mode, ref, this.now()); at.maxWorld = P.maxWorld(this.p); this.meta = at; const sim = new Sim(this.makeLevel(mode, ref), equipment(at.stats, at.model)); this.enter(at, sim, null); this.commit(); }
   restoreSim(a) { const keep = this.meta; this.meta = a.meta; const lv = this.makeLevel(a.meta.mode, a.meta.ref); this.meta = keep; return Sim.restore(lv, equipment(a.meta.stats, a.meta.model), a.snap); }
   resumeSaved() { const a = this.att; try { const sim = this.restoreSim(a); this.meta = a.meta; this.enter(a.meta, sim, a.clean); } catch { this.att = null; this.commit(); this.toast(t('damaged'), 'warn'); this.show('home'); } }
   enter(at, sim, clean) {
     this.closeOver(); this.demo = null; this.meta = at; this.sim = sim; this.mode = 'play'; this.paused = false; this.done = false; this.acc = 0; this.saveT = 0; this.combo = 0; this.finishOn = false; this.marks = sim.stars; this.applySettings(); this.setUI(S.hud(sim, at), 'play'); this.h = Object.fromEntries([...this.ui.querySelectorAll('[data-h]')].map((e) => [e.dataset.h, e]));
-    this.safeArea(); this.view.load(sim, at.skin, clean); this.prep = this.view.prepare(); this.input.clear(); this.input.enabled = true; this.input.used = 0; const run = () => { if (this.prep && !this.prep.next().done) this.queue.push(run); }; run();
+    const pr = this.h.pend.getBoundingClientRect(), sr = this.stage.getBoundingClientRect(); this.view.coinTarget = [pr.left - sr.left + pr.width / 2, pr.top - sr.top + pr.height / 2]; this.safeArea(); this.view.load(sim, at.skin, clean); this.prep = this.view.prepare(); this.input.clear(); this.input.enabled = true; this.input.used = 0; const run = () => { if (this.prep && !this.prep.next().done) this.queue.push(run); }; run();
     this.updateHud(true); this.tut = !this.p.tutorial && at.mode === 'level' && at.ref === 1; if (this.tut) this.h.msg.innerHTML = S.ribbon(matchMedia('(pointer: coarse)').matches ? t('drag') : t('dragKeys'), 'hand', 'teal', 'hand');
     if (sim.captured >= sim.total) { this.done = true; this.doneT = 0.2; }
   }
@@ -2910,7 +2919,7 @@ class App {
   conflict() { this.paused = true; this.input.enabled = false; this.setOver(S.confirm(t('otherTab'), t('otherTabSub'), t('useHere'), 'reload', '', 'noop').replace(/<button class="btn fr f-teal[\s\S]*?<\/button>/, ''), 'conflict'); }
   // ---- screens
   setUI(html, id) { this.ui.innerHTML = html; this.screen = id; this.thumbs(); }
-  setOver(html, id) { this.over.innerHTML = html; this.modal = id; this.thumbs(); }
+  setOver(html, id) { const had = !!this.over.firstElementChild; this.over.innerHTML = html; if (had && this.over.firstElementChild) this.over.firstElementChild.style.animation = 'none'; this.modal = id; this.thumbs(); }
   closeOver() { this.over.innerHTML = ''; this.modal = null; }
   thumbs() { for (const e of this.root.querySelectorAll('img[data-thumb]:not([src])')) { const w = +e.dataset.thumb; this.queue.push(() => { if (e.isConnected) e.src = worldThumb(w); }); } }
   toast(text, ic, color = 'dark') { const T = this.$('#toasts'); if (T.childElementCount > 1) T.firstElementChild.remove(); const d = document.createElement('div'); d.className = `toast row fr f-${color}`; d.innerHTML = `${ic ? icon(ic, 24) : ''}<span>${text}</span>`; T.append(d); setTimeout(() => d.remove(), 2400); }

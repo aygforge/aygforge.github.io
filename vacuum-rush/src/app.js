@@ -59,14 +59,14 @@ export class App {
   // ---- play
   makeLevel(mode, ref) { return mode === 'level' ? buildLevel(ref) : mode === 'daily' ? buildDaily(ref.slice(0, 10), this.dailyWorld(ref)) : buildEndless(ref); }
   dailyWorld() { return this.meta?.maxWorld || P.maxWorld(this.p); }
-  startDemo() { const id = P.highestLevel(this.p), lv = buildLevel(Math.min(200, Math.max(id, 2))); this.demo = new Sim(lv, equipment({ power: 40, range: 30, speed: 0 }, this.p.model)); this.bot = new Bot(this.demo, 'slow'); this.view.maxParts = 40; this.view.load(this.demo, this.p.skin); }
+  startDemo() { this.view.coinTarget = null; const id = P.highestLevel(this.p), lv = buildLevel(Math.min(200, Math.max(id, 2))); this.demo = new Sim(lv, equipment({ power: 40, range: 30, speed: 0 }, this.p.model)); this.bot = new Bot(this.demo, 'slow'); this.view.maxParts = 40; this.view.load(this.demo, this.p.skin); }
   request(mode, ref) { if (this.att && this.att.snap.e.some((e) => e.length === 1)) { this.pendingStart = [mode, ref]; const s = this.restoreSim(this.att, true); this.setOver(S.confirm(t('runWarn'), t('runWarnSub', num(P.rewards(this.p, this.att.meta, s).base)), t('goBack'), 'continue', t('startNew'), 'startpending'), 'warn'); return; } this.start(mode, ref); }
   start(mode, ref) { const at = P.newAttempt(this.p, mode, ref, this.now()); at.maxWorld = P.maxWorld(this.p); this.meta = at; const sim = new Sim(this.makeLevel(mode, ref), equipment(at.stats, at.model)); this.enter(at, sim, null); this.commit(); }
   restoreSim(a) { const keep = this.meta; this.meta = a.meta; const lv = this.makeLevel(a.meta.mode, a.meta.ref); this.meta = keep; return Sim.restore(lv, equipment(a.meta.stats, a.meta.model), a.snap); }
   resumeSaved() { const a = this.att; try { const sim = this.restoreSim(a); this.meta = a.meta; this.enter(a.meta, sim, a.clean); } catch { this.att = null; this.commit(); this.toast(t('damaged'), 'warn'); this.show('home'); } }
   enter(at, sim, clean) {
     this.closeOver(); this.demo = null; this.meta = at; this.sim = sim; this.mode = 'play'; this.paused = false; this.done = false; this.acc = 0; this.saveT = 0; this.combo = 0; this.finishOn = false; this.marks = sim.stars; this.applySettings(); this.setUI(S.hud(sim, at), 'play'); this.h = Object.fromEntries([...this.ui.querySelectorAll('[data-h]')].map((e) => [e.dataset.h, e]));
-    this.safeArea(); this.view.load(sim, at.skin, clean); this.prep = this.view.prepare(); this.input.clear(); this.input.enabled = true; this.input.used = 0; const run = () => { if (this.prep && !this.prep.next().done) this.queue.push(run); }; run();
+    const pr = this.h.pend.getBoundingClientRect(), sr = this.stage.getBoundingClientRect(); this.view.coinTarget = [pr.left - sr.left + pr.width / 2, pr.top - sr.top + pr.height / 2]; this.safeArea(); this.view.load(sim, at.skin, clean); this.prep = this.view.prepare(); this.input.clear(); this.input.enabled = true; this.input.used = 0; const run = () => { if (this.prep && !this.prep.next().done) this.queue.push(run); }; run();
     this.updateHud(true); this.tut = !this.p.tutorial && at.mode === 'level' && at.ref === 1; if (this.tut) this.h.msg.innerHTML = S.ribbon(matchMedia('(pointer: coarse)').matches ? t('drag') : t('dragKeys'), 'hand', 'teal', 'hand');
     if (sim.captured >= sim.total) { this.done = true; this.doneT = 0.2; }
   }
@@ -105,7 +105,7 @@ export class App {
   conflict() { this.paused = true; this.input.enabled = false; this.setOver(S.confirm(t('otherTab'), t('otherTabSub'), t('useHere'), 'reload', '', 'noop').replace(/<button class="btn fr f-teal[\s\S]*?<\/button>/, ''), 'conflict'); }
   // ---- screens
   setUI(html, id) { this.ui.innerHTML = html; this.screen = id; this.thumbs(); }
-  setOver(html, id) { this.over.innerHTML = html; this.modal = id; this.thumbs(); }
+  setOver(html, id) { const had = !!this.over.firstElementChild; this.over.innerHTML = html; if (had && this.over.firstElementChild) this.over.firstElementChild.style.animation = 'none'; this.modal = id; this.thumbs(); }
   closeOver() { this.over.innerHTML = ''; this.modal = null; }
   thumbs() { for (const e of this.root.querySelectorAll('img[data-thumb]:not([src])')) { const w = +e.dataset.thumb; this.queue.push(() => { if (e.isConnected) e.src = worldThumb(w); }); } }
   toast(text, ic, color = 'dark') { const T = this.$('#toasts'); if (T.childElementCount > 1) T.firstElementChild.remove(); const d = document.createElement('div'); d.className = `toast row fr f-${color}`; d.innerHTML = `${ic ? icon(ic, 24) : ''}<span>${text}</span>`; T.append(d); setTimeout(() => d.remove(), 2400); }

@@ -31,7 +31,7 @@ export class View {
     this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px'; this.cv.style.imageRendering = this.lite ? 'pixelated' : 'auto'; if (this.sim) this.#camera(1);
   }
   load(sim, skin, clean) {
-    this.sim = sim; this.level = sim.level; this.skin = skin; this.parts.length = 0; this.shine = -1; this.combo = 0;
+    this.sim = sim; this.level = sim.level; this.skin = skin; this.parts.length = 0; this.coins = []; this.coinDebt = 0; this.shine = -1; this.combo = 0;
     const room = paintRoom(sim.level), c = document.createElement('canvas'); c.width = room.w; c.height = room.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(room.b.buffer), room.w, room.h), 0, 0); this.bg = c; this.mask = room.mask; this.maskW = room.w;
     sim.ents.forEach((e, i) => { const a = sim.level.objs[i].a; e.base = e.def.flat ? Math.floor(a * ANGLES) : 0; e.lift = 0; });
     this.#dust(clean); this.outer = WORLDS[sim.level.world - 1].trim[1];
@@ -67,7 +67,7 @@ export class View {
       const [cols, grav, drag, kind] = BURST[v.e.def.mat] || BURST.plastic, n = Math.round((this.maxParts >= 90 ? 3 : 2) + v.e.def.group * 1.4), a = this.sim.vac.a;
       for (let i = 0; i < n; i++) { const q = a + r.range(-1.25, 1.25), s = r.range(34, 95); this.emit(v.x, v.y, Math.cos(q) * s, Math.sin(q) * s - 18, r.range(0.25, 0.5), v.e.gold ? ['ffe27a', 'fff6c8', 'f7b93c'][i % 3] : cols[i % 3], kind, i & 1 ? 1 : 2); const p = this.parts[this.parts.length - 1]; if (p) { p.g = grav; p.d = drag; } }
       if (!this.reduced && (v.e.gold || v.e.def.group > 1)) this.emit(v.x, v.y, 0, 0, 0.3, v.e.gold ? 'ffd23c' : 'ffffff', 'ring', 8 + v.e.r);
-      this.coinDebt = (this.coinDebt || 0) + v.e.coin;
+      this.coinDebt = (this.coinDebt || 0) + 1;
     }
   }
   celebrate() { this.shine = 0; if (this.reduced) return; const L = this.level, r = this.rng; for (let i = 0; i < 70; i++) { this.emit(this.cam.x + r() * this.aw / ART, this.cam.y + r() * 40 - 30, r.range(-30, 30), r.range(20, 80), r.range(1.2, 2.4), r.pick(['ff8a7a', 'ffd45c', '4fc4d8', 'a4dc6c', 'b48af0', 'ffffff']), 'confetti', 2); const p = this.parts[this.parts.length - 1]; if (p) { p.g = 26; p.d = 0.6; } } }
@@ -104,8 +104,17 @@ export class View {
     if (!drawn) this.#machine(X, Y, va, V, S);
     if (opt.hint) this.#hint(list, sx, sy, vx, vy);
     this.#particles(dt, sx, sy);
+    this.#coins(dt, X, Y);
     if (this.shine >= 0) { this.shine += dt * 1.25; const q = this.shine * (this.dw + this.dh * 0.5) - 20, D = this.fg; D.save(); D.beginPath(); D.rect(this.ox, this.oy, this.dw, this.dh); D.clip(); D.beginPath(); D.moveTo(this.ox, this.oy); D.lineTo(this.ox + q, this.oy); D.lineTo(this.ox + q - this.dh * 0.5, this.oy + this.dh); D.lineTo(this.ox, this.oy + this.dh); D.fill(); D.restore(); const p = this.shine * (W + H * 0.5 + 120) - 60; g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(p, 0); g.lineTo(p + 44, 0); g.lineTo(p + 44 - H * 0.5, H); g.lineTo(p - H * 0.5, H); g.fill(); if (this.shine > 1.3) this.shine = -1; }
     const c = this.ctx, k = this.k; c.imageSmoothingEnabled = false; c.drawImage(this.buf, -Math.round((cx - ix) * k), -Math.round((cy - iy) * k), (W + 1) * k, (H + 1) * k); this.lastList = list.length;
+  }
+  /** One small coin per 0.1 s of captures travels to the pending counter; purely visual. */
+  #coins(dt, X, Y) {
+    const g = this.g, T = this.coinTarget, q = this.coins; if (!T || this.reduced) { this.coinDebt = 0; return; } this.coinWait = (this.coinWait || 0) - dt;
+    if (this.coinDebt && this.coinWait <= 0) { if (q.length < 8) q.push({ x: X, y: Y - 14, t: 0 }); this.coinDebt = 0; this.coinWait = 0.1; }
+    const tx = (T[0] / this.unit) * ART, ty = (T[1] / this.unit) * ART; let w = 0;
+    for (const c of q) { c.t += dt / 0.55; if (c.t >= 1) continue; q[w++] = c; const u = c.t * c.t, x = Math.round(lerp(c.x, tx, u) + Math.sin(c.t * Math.PI) * 18), y = Math.round(lerp(c.y, ty, u) - Math.sin(c.t * Math.PI) * 16), h = Math.abs(Math.cos(c.t * 9)) > 0.4 ? 4 : 2; g.fillStyle = '#8a4b1c'; g.fillRect(x - h - 1, y - 4, h * 2 + 2, 9); g.fillRect(x - h, y - 5, h * 2, 11); g.fillStyle = '#ffc93c'; g.fillRect(x - h, y - 4, h * 2, 9); g.fillStyle = '#fff0a8'; g.fillRect(x - h + 1, y - 3, 1, 5); }
+    q.length = w;
   }
   #ellipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
   #machine(X, Y, a, V, S) {
