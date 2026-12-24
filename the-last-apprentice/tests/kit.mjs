@@ -11,6 +11,7 @@ export function hero(o = {}) { // {style, seed, lv, regions, tier, q, k, tree, e
   if (o.tree) for (const n of TREE) if (o.tree === 'all' || o.tree.includes(n.id)) S.tree[n.id] = o.tree === 'all' ? n.max : 1;
   if (o.build) { S.bossSp = Math.max(S.bossSp, o.regions || 0); for (let pass = 0; pass < 3; pass++) for (const id of o.build.split(' ')) if (!S.tree[id]) St.allocNode(S, id); }
   if (o.bar) S.bar = o.bar.concat([null, null, null]).slice(0, 3); for (const k in o.items || {}) S.items[k] = o.items[k];
+  if (o.quiver) S.quiver = o.quiver;
   const D = derive(S); S.vit = { hp: D.hp * MU, mp: D.mp * MU, st: D.st * MU }; St.syncMain(S); return S;
 }
 export function showcase(S) { // a lived-in journal: research, collection, imprints

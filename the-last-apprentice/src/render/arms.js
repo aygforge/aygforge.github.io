@@ -65,8 +65,12 @@ export function drawBow(g, T, o) {
   const b = BOWS[T], pull = (o && o.pull) || 0, sx = b.tip[0] - 1, col = hex('#e8dfc8'); g.path([[sx, -b.tip[1]], [sx - pull, 0], [sx, b.tip[1]]], col); b.d(g);
   if (o && o.arrow) drawArrow(g, sx - pull, 0, o.arrow);
 }
+// kind -> shaft, head, feathers, glow
+export const ARROW_COL = { steel: ['#a87c4c', '#aab4c6', '#c8475a'], barbed: ['#8a6038', '#c8c0b0', '#8a3a3a'], frost: ['#8aa8c0', '#c8f2ff', '#5fb4e0', '#a8e4ff'], fire: ['#8a5030', '#ffd060', '#e0602a', '#ff7a2c'], pierce: ['#6a6478', '#5a6888', '#d8b04a'], venom: ['#6a7a3a', '#a8e860', '#4f8a34', '#8ddf59'], silver: ['#b8a888', '#f2f6ff', '#e4e8f4'], storm: ['#7a80a0', '#fff6a0', '#d8b830', '#ffe04a'], spectral: ['#b9a0ff', '#efe4ff', '#d6c4ff'] };
 export function drawArrow(g, x, y, kind) {
-  const shaft = kind === 'spectral' ? '#b9a0ff' : '#a87c4c', head = kind === 'silver' ? '#f2f6ff' : kind === 'spectral' ? '#efe4ff' : '#aab4c6', fl = kind === 'spectral' ? '#d6c4ff' : '#c8475a';
-  g.line(x, y, x + 21, y, shaft); g.poly([[x + 20, y - 1.8], [x + 25, y + 0.5], [x + 20, y + 2.4]], head, { bev: 0.6 }); g.px(x + 1, y - 1, fl).px(x + 2, y - 1, fl).px(x + 1, y + 1, fl).px(x + 2, y + 1, fl);
+  const [shaft, head, fl, glow] = ARROW_COL[kind] || ARROW_COL.steel; if (glow) for (const [a, b] of [[17, -3], [14, 3], [20, 4]]) g.px(x + a, y + b, glow);
+  g.line(x, y, x + 21, y, shaft); if (kind === 'pierce') g.poly([[x + 17, y - 1.2], [x + 27, y + 0.5], [x + 17, y + 1.8]], head, { bev: 0.6 }); else g.poly([[x + 20, y - 1.8], [x + 25, y + 0.5], [x + 20, y + 2.4]], head, { bev: 0.6 });
+  if (kind === 'barbed') g.line(x + 19, y - 3, x + 22, y - 1, head).line(x + 19, y + 4, x + 22, y + 2, head); g.px(x + 1, y - 1, fl).px(x + 2, y - 1, fl).px(x + 1, y + 1, fl).px(x + 2, y + 1, fl);
 }
+
 

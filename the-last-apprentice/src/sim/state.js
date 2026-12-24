@@ -20,7 +20,7 @@ export function newProfile(slot, name, style, seed) {
     ed: 1, edDone: [0, 0, 0, 0], dustEd: [0, 0, 0, 0], fin: 0, path: style, dust: 0, mem: {}, chal: {}, chalEd: {}, chalRep: 0,
     mastMax: { blade: 1, bow: 1, staff: 1 }, res: {}, kills: {}, coll: { gear: {}, imp: {}, pages: {} }, ach: {}, qlog: {}, story: {}, tut: {}, tick: 0, uidn: 0, paid: 0,
     stat: { ticks: 0, kills: 0, deaths: 0, xp: 0, gold: 0, gear: 0, sold: 0, mats: 0, potions: 0, arrows: 0, offline: 0 },
-    pol: { thr: 35, hp: true, mp: true, cure: true, ward: true, big: false, steady: false, rest: 30, sell: 0, fallback: null, auto: false, reserve: 100, mode: 'xp' },
+    pol: { thr: 35, hp: true, mp: true, cure: true, ward: true, big: false, steady: false, rest: 30, sell: 0, fallback: null, auto: false, reserve: 100, mode: 'xp' }, quiver: 'auto',
     report: null, newPages: [],
   };
   resetEdition(S, style); return S;
@@ -136,6 +136,8 @@ export function quaff(S, kind, ev) { // kind: 'hp' | 'mp'
   const R = S.run; if (!R || inTown(S) || R.phase === 'dead' || !R.D) return no('road'); if (R.paused) return no('paused'); if (S.tick < S.potT) return no('cd');
   const id = pickPotion(S, kind === 'hp' ? HP_POTS : MP_POTS); if (!id) return no('nopot'); if (S.vit[kind] >= R.D[kind] * MU) return no('full'); drink(S, R, id, ev); return OK;
 }
+// Which arrow goes on the string: 'auto' or one kind. Allowed at any time, it changes no stats.
+export function setQuiver(S, id) { if (id !== 'auto' && !(CONSUMABLE[id] && CONSUMABLE[id].kind === 'arrow')) return no('missing'); S.quiver = id; return OK; }
 export function sellMat(S, id, n) { const m = MATERIAL[id]; n = Math.min(n, S.items[id] || 0); if (!m || n <= 0) return no('missing'); S.items[id] -= n; gainGold(S, m.sell * n); return { ok: true, p: m.sell * n }; }
 export function useItem(S, id) {
   const c = CONSUMABLE[id]; if (!c || !(S.items[id] > 0)) return no('missing'); if (S.run && S.run.phase === 'fight') return no('fight');
@@ -146,7 +148,7 @@ export function useItem(S, id) {
 // optional replenish before a farm starts; never runs mid-session or offline
 export function autoRestock(S) {
   if (!S.pol.auto) return 0; let spent = 0; const r = shopRegion(S), st = styleOf(S), free = () => S.gold - S.pol.reserve;
-  const want = [[r >= 5 ? 'potion_hp_g' : r >= 2 ? 'potion_hp_m' : 'potion_hp_s', 10], [r >= 5 ? 'potion_mp_g' : r >= 2 ? 'potion_mp_m' : 'potion_mp_s', st === 'staff' ? 15 : 3], ['arrow_steel', st === 'bow' ? 200 : 0]];
+  const want = [[r >= 5 ? 'potion_hp_g' : r >= 2 ? 'potion_hp_m' : 'potion_hp_s', 10], [r >= 5 ? 'potion_mp_g' : r >= 2 ? 'potion_mp_m' : 'potion_mp_s', st === 'staff' ? 15 : 3], [S.quiver === 'auto' ? 'arrow_steel' : S.quiver, st === 'bow' ? 200 : 0]];
   for (const [id, n] of want) while ((S.items[id] || 0) < n && free() >= CONSUMABLE[id].price * SHOP.courier) { const g = S.gold; if (!buyItem(S, id, 1, true).ok) break; spent += g - S.gold; }
   return spent;
 }

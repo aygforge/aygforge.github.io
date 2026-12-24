@@ -85,6 +85,7 @@ app.onEvents = (ev) => {
     case 'cast': if (e.side === 'h') feed(t('skill.' + e.sk), 'sk', 's:' + e.sk); break;
     case 'miss': sfx('miss'); break; case 'ward': if (e.side === 'h') sfx('ward'); break; case 'wardbreak': sfx('wardbreak'); break; case 'heal': if (e.side === 'h') { sfx('heal'); } break;
     case 'potion': sfx('potion'); log(t('log.potion', { x: t('item.' + e.id) }), 'up'); break; case 'unbroken': log(t('w.unbroken'), 'up'); break; case 'interrupt': case 'delay': sfx('no', 0.4); break;
+    case 'arrows': toast(t(e.n ? 'qv.low' : 'qv.none', { n: e.n }), 'bad', 'c:arrow_steel'); break; case 'arrback': feed('+' + e.n + ' ' + t('item.' + e.id), 'mt', 'c:' + e.id); break;
     case 'phase': toast(t('phase', { n: e.n + 1 }), 'say'); sfx('phase'); break;
     case 'reward': sfx('coin', 0.7); loot.xp += e.xp; loot.gold += e.gold; feed('+' + n0(e.xp) + ' XP · +' + n0(e.gold) + ' ' + t('u.gold').toLowerCase(), 'gd'); dirty = true; break;
     case 'mat': feed('+' + e.n + ' ' + t('item.' + e.id), 'mt', 'c:' + e.id); loot.items.push({ k: 'mat', id: e.id, n: e.n }); break;

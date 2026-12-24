@@ -1,11 +1,11 @@
 // Deterministic 20 Hz combat state machine. Everything it needs lives in the save object S,
 // so a reload resumes the same fight and the offline runner uses exactly this code.
 // Quiet spans are skipped event-to-event; all regen is integer milli-units so a skip of n ticks equals n single ticks.
-import { TPS, MU, STYLES, MOVE, FLOW, STATUS, CAPS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, CAMP, EARLY, early, gapOut, gapIn } from '../data/balance.js';
+import { TPS, MU, STYLES, MOVE, FLOW, STATUS, CAPS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, CAMP, QUIVER, BAG, EARLY, early, gapOut, gapIn } from '../data/balance.js';
 import { ENEMY, MUTATIONS, MUTATION_IDS, ELITE, editionOf, CHALLENGES, CHAL_DIFF, enemyAt } from '../data/enemies.js';
 import { SKILL } from '../data/skills.js';
 import { NODE, BOON } from '../data/world.js';
-import { CONSUMABLE, HP_POTS, MP_POTS } from '../data/gear.js';
+import { CONSUMABLE, ARROWS, HP_POTS, MP_POTS } from '../data/gear.js';
 import { rngNext, rngInt, rngWeighted } from './rng.js';
 import { derive, researchBonus, skillUsable } from './stats.js';
 import { onWin, onLose, onAction, seeEnemy } from './progress.js';
@@ -224,9 +224,10 @@ function heroHit(S, R, p, ev) {
   const cls = isPhys(el) ? 'phys' : 'mag';
   let def = cls === 'phys' ? f.st.def : f.st.res;
   if (bow && P.pierce) def *= 1 - P.pierce / 100;
+  if (p.am && cls === 'phys' && CONSUMABLE[p.am].pierce) def *= 1 - CONSUMABLE[p.am].pierce / 100;
   let crit = false; const cc = minI(CAPS.crit, D.crit + (slowed ? P.critSlow || 0 : 0));
   if (rngNext(rs, 'c') * 100 < cc) crit = true;
-  let base = D.base * gapOut(D.L - f.st.lv); if (p.silver) base *= 1 + CONSUMABLE.arrow_silver.bonus / 100;
+  let base = D.base * gapOut(D.L - f.st.lv); const am = p.am ? CONSUMABLE[p.am] : null; if (am && am.vs && e.tags.some(x => am.vs.includes(x))) base *= 1 + am.bonus / 100;
   let d = base * p.m * Math.max(0.1, 1 + add / 100) * (crit ? D.critDmg : 1) * (w ? 1.25 : r ? 0.75 : 1) * Math.max(1 - CAPS.mitigation, 100 / (100 + def));
   if (tr.adapt) { if (E.last === cls) d *= 1 - tr.adapt; E.last = cls; }
   if (shocked) { d *= 1 + STATUS.shock.pct; if (--E.sts.shock.n <= 0) delete E.sts.shock; }
@@ -250,6 +251,7 @@ function heroHit(S, R, p, ev) {
   if (!p.echo) {
     if (sk && sk.hit) for (const [st, n] of sk.hit) applyStatus(S, R, 'e', st, d, n, ev);
     for (const st of ['burn', 'slow', 'poison', 'shock', 'curse']) { let ch = D.procs[st] + (st === 'slow' && bow ? P.pin || 0 : 0); if (ch > 0 && rngNext(rs, 'c') * 100 < ch) applyStatus(S, R, 'e', st, d, 1, ev); }
+    if (am && am.hit && rngNext(rs, 'c') * 100 < am.hit[1]) applyStatus(S, R, 'e', am.hit[0], d, 1, ev);
     if (melee && P.meleeBleed && rngNext(rs, 'c') * 100 < P.meleeBleed) applyStatus(S, R, 'e', 'bleed', d, 1, ev);
   }
   if (E.act && E.act.cast && !E.act.delayed) {
@@ -324,15 +326,31 @@ export function chargeTicks(S, R) {
   if (R.f.o.mut === 'hollow') c *= 1.1;
   return Math.max(8, secs(c));
 }
-function takeArrows(S, D, n) { // returns 'steel' | 'silver' | null; fractional saver keeps consumption deterministic
-  const e = S.items, tag = S.run && S.run.f ? ENEMY[S.run.f.id].tags : [];
-  const silver = tag.some(x => CONSUMABLE.arrow_silver.vs.includes(x));
-  const order = silver ? ['arrow_silver', 'arrow_steel'] : ['arrow_steel', 'arrow_silver'];
-  for (const id of order) if ((e[id] || 0) >= n) {
+// ---------- arrows
+export const arrowsLeft = (S) => ARROWS.reduce((a, id) => a + (S.items[id] || 0), 0);
+// How much a plain shot with this arrow is worth against a foe, relative to its base damage. Also used by the estimates.
+export function arrowWorth(id, e, st, res) {
+  const c = CONSUMABLE[id], el = c.el || 'phys', r = res ? res === el : e.res.includes(el);
+  return (c.el ? QUIVER.elem : 1) * (c.vs && e.tags.some(x => c.vs.includes(x)) ? 1 + c.bonus / 100 : 1) * (e.weak.includes(el) ? 1.25 : r ? 0.75 : 1) * Math.max(1 - CAPS.mitigation, 100 / (100 + (c.el ? st.res : st.def * (1 - (c.pierce || 0) / 100))));
+}
+// The player's choice first, then steel, then the cheapest. Left on automatic, a special arrow goes out only where it clearly beats steel.
+export function pickArrow(S, e, st, n, res) {
+  const has1 = (id) => (S.items[id] || 0) >= n, q = S.quiver;
+  if (q && q !== 'auto' && has1(q)) return q;
+  if (!q || q === 'auto') { let best = null, w = 0; for (const id of ARROWS) if (has1(id)) { const x = arrowWorth(id, e, st, res) / (id === 'arrow_steel' ? 1 : QUIVER.edge); if (x > w) { w = x; best = id; } } if (best && (w > arrowWorth('arrow_steel', e, st, res) || !has1('arrow_steel'))) return best; }
+  if (has1('arrow_steel')) return 'arrow_steel'; let c = null; for (const id of ARROWS) if (has1(id) && (!c || CONSUMABLE[id].price < CONSUMABLE[c].price)) c = id; return c;
+}
+function takeArrows(S, R, n, ev) { // returns the arrow used or null; the fractional saver keeps consumption deterministic
+  const D = R.D, f = R.f, id = pickArrow(S, ENEMY[f.id], f.st, n, f.e.res);
+  if (id) {
     S.arF = (S.arF || 0) + Math.round(n * (100 - minI(60, D.P.arrowSave || 0))); const use = Math.floor(S.arF / 100); S.arF -= use * 100;
-    e[id] -= use; S.stat.arrows += use; return silver && id === 'arrow_silver' ? 'silver' : 'steel';
+    S.items[id] -= use; S.stat.arrows += use; if (use) { const u = f.used || (f.used = {}); u[id] = (u[id] || 0) + use; }
   }
-  return null;
+  const left = arrowsLeft(S), lvl = left === 0 ? 2 : left <= QUIVER.low ? 1 : 0;
+  if (lvl > (R.qw || 0) && ev) ev.push({ k: 'arrows', n: left }); R.qw = lvl; return id;
+}
+function findArrows(S, f, ev) { // some arrows can be pulled out again after a win
+  for (const id in f.used || {}) { S.arR = (S.arR || 0) + f.used[id] * QUIVER.back; const n = Math.floor(S.arR / 100); S.arR -= n * 100; if (n) { S.items[id] = minI(BAG.stack, (S.items[id] || 0) + n); if (ev) ev.push({ k: 'arrback', id, n }); } }
 }
 function payMp(S, R, mp, free) {
   if (free) return true; const c = Math.round(mp * MU), v = S.vit;
@@ -354,9 +372,9 @@ function heroChoose(S, R, ev) {
     if (c.st && v.st < c.st * MU) continue;
     if (c.mp && !canMp(S, R, c.mp, free)) continue;
     let ammo = null, extraMp = 0;
-    if (c.ar) { const have = Math.max(S.items.arrow_steel || 0, S.items.arrow_silver || 0) >= c.ar; if (!have) { if (P.spectral && v.mp >= c.ar * P.spectral * MU) extraMp = c.ar * P.spectral; else continue; } }
+    if (c.ar) { const have = !!pickArrow(S, ENEMY[f.id], f.st, c.ar, E.res); if (!have) { if (P.spectral && v.mp >= c.ar * P.spectral * MU) extraMp = c.ar * P.spectral; else continue; } }
     if (c.st) v.st -= c.st * MU; if (c.mp) payMp(S, R, c.mp, free);
-    if (c.ar) { if (extraMp) { v.mp -= extraMp * MU; ammo = 'spectral'; } else ammo = takeArrows(S, D, c.ar); }
+    if (c.ar) { if (extraMp) { v.mp -= extraMp * MU; ammo = 'spectral'; } else ammo = takeArrows(S, R, c.ar, ev); }
     H.cds[i] = t + wind + secs(skillCd(D, sk, i)); if (isSpell) H.spell++;
     const n = sk.shots || 1, hits = []; for (let k = 0; k < n; k++) hits.push(t + wind + k * 3);
     H.act = { kind: 'skill', sk: id, t0: t, hits, k: 0, end: hits[n - 1] + rec, ammo, w: wind, spell: isSpell };
@@ -367,7 +385,7 @@ function heroChoose(S, R, ev) {
   if (D.style === 'blade') { if (v.st >= st.cost.st * MU) v.st -= st.cost.st * MU; else { m = st.tired; tired = true; } }
   else if (D.style === 'bow') {
     const stOk = v.st >= st.cost.st * MU; if (stOk) v.st -= st.cost.st * MU;
-    ammo = takeArrows(S, D, 1); if (!ammo && P.spectral && v.mp >= P.spectral * MU) { v.mp -= P.spectral * MU; ammo = 'spectral'; }
+    ammo = takeArrows(S, R, 1, ev); if (!ammo && P.spectral && v.mp >= P.spectral * MU) { v.mp -= P.spectral * MU; ammo = 'spectral'; }
     if (!ammo || !stOk) { m = st.tired; tired = true; }
   } else {
     spell = true; H.spell++; const free = P.fifthFree && H.spell % 5 === 0, c = st.cost.mp * D.mpK * (1 - (P.mpCost || 0) / 100);
@@ -389,7 +407,8 @@ function heroRelease(S, R, ev) {
   if (sk && !sk.m) { if (ev) ev.push({ k: 'release', side: 'h', sk: a.sk }); return; }
   const n = sk ? (sk.shots || 1) : 1, melee = D.style === 'blade' && !a.spell;
   if (i === 0) { if (melee) H.melee++; else if (D.style === 'bow') H.shot++; }
-  const p = { who: 'h', sk: a.sk || null, m: sk ? sk.m / n : a.m, el: sk && sk.el !== 'w' ? sk.el : (a.spell ? 'arcane' : STYLES[D.style].el), spell: !!a.spell, nth: melee ? H.melee : H.shot, silver: a.ammo === 'silver', mx: i === 0 ? (sk && sk.cd >= 8 ? 2 : 1) : 0 };
+  const am = a.ammo ? CONSUMABLE[a.ammo] : null, own = sk && sk.el !== 'w';
+  const p = { who: 'h', sk: a.sk || null, m: (sk ? sk.m / n : a.m) * (am && am.el && !own ? QUIVER.elem : 1), el: own ? sk.el : a.spell ? 'arcane' : (am && am.el) || STYLES[D.style].el, spell: !!a.spell, nth: melee ? H.melee : H.shot, am: am ? a.ammo : null, mx: i === 0 ? (sk && sk.cd >= 8 ? 2 : 1) : 0 };
   if (sk && sk.summon) {
     for (let k = 0; k < sk.summon; k++) f.q.push(Object.assign({}, p, { at: t + 8 + Math.round(k * secs(sk.over) / sk.summon), m: sk.m / sk.summon, mx: k ? 0 : p.mx }));
     if (ev) ev.push({ k: 'release', side: 'h', sk: a.sk, el: p.el, summon: sk.summon }); return;
@@ -518,7 +537,7 @@ function win(S, R, ev) {
   if (D.P.killHeal) healHero(S, R, D.hp * MU * D.P.killHeal / 100, ev, 'kill');
   if (D.P.curseKill && cursed) { healHero(S, R, D.hp * MU * D.P.curseKill / 100, ev, 'kill'); S.vit.mp = minI(D.mp * MU, S.vit.mp + Math.round(D.mp * MU * D.P.curseKill / 100)); }
   if (D.P.momentum) S.momT = S.tick + secs(FLOW.walk + FLOW.victory + 5); // covers the walk so the 5 s apply in combat
-  R.loss = 0; R.phase = 'win'; R.until = S.tick + secs(FLOW.victory); R.wins++;
+  findArrows(S, f, ev); R.loss = 0; R.phase = 'win'; R.until = S.tick + secs(FLOW.victory); R.wins++;
   if (ev) ev.push({ k: 'kill', id: f.id });
   onWin(S, R, ev); R.D = derive(S);
 }

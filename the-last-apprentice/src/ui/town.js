@@ -1,14 +1,15 @@
 // The town screen: name plates over the people in the scene, their shops and talks, and the panel that lists it all.
 import { h, t, ic, canvasOf, n0, pct, btn, bar, tag, sect, dur } from './dom.js';
 import { app, go, modal, act, toast, refresh, live, setText, roman, claimable, confirm, leave, stockNew } from './shell.js';
-import { TPS, MU, GAP, MEAL, SHOP, UPGRADE, xpToNext, MAX_LEVEL, innRoom, innMeal } from '../data/balance.js';
+import { TPS, MU, GAP, MEAL, SHOP, QUIVER, UPGRADE, xpToNext, MAX_LEVEL, innRoom, innMeal } from '../data/balance.js';
 import { NODES } from '../data/world.js';
 import { NPCS, NPC } from '../data/town.js';
 import { MAIN_QUESTS, TUTORIALS } from '../data/meta.js';
-import { GEARS, CONSUMABLES, SLOTS } from '../data/gear.js';
+import { GEARS, CONSUMABLES, CONSUMABLE, ARROWS, SLOTS } from '../data/gear.js';
 import { derive, powerScore, itemScore, equipped, nodeOpen, nodeCleared } from '../sim/stats.js';
 import { questProgress, needFor } from '../sim/progress.js';
-import { spFree, spTotal, studyOpen, inTown, shopRegion, shopFine, gearPrice, buyItem, buyGear, buyPed, buyBack, peddler, rentRoom, eatMeal, respecPrice, stockVer } from '../sim/state.js';
+import { spFree, spTotal, studyOpen, inTown, shopRegion, shopFine, gearPrice, buyItem, buyGear, buyPed, buyBack, peddler, rentRoom, eatMeal, respecPrice, stockVer, setQuiver } from '../sim/state.js';
+import { arrowsLeft } from '../sim/engine.js';
 import { npcFrame } from '../render/cache.js';
 import { danger, nodeFoes } from './calc.js';
 import { heroPortrait, nextNode, tutStep, TUTGO, letters, reportPanel, studyPanel, begin, safeFarm } from './home.js';
@@ -24,14 +25,14 @@ export function mountTown() {
   st.onTown = () => { const u = st.unit(), y = Math.round(st.groundCss()), W = app.el.canvas.clientWidth, now = news; box.style.setProperty('--ph', Math.round(54 * u) + 'px'); for (const [n, e] of L) { const X = Math.round(st.toScreen(n.x)), off = X < 20 || X > W - 20, w = off ? 0 : (e.__w = e.__w || (e.offsetWidth ? Math.ceil(e.offsetWidth / 2) + 2 : 0)), x = Math.min(W - w, Math.max(w, X)), k = off ? 'x' : x + ',' + y; if (e.__p !== k) { e.__p = k; e.hidden = off; if (!off) e.style.transform = 'translate(-50%,-100%) translate(' + x + 'px,' + y + 'px)'; } const b = now(app.S, n.id); if (e.__n !== b) { e.__n = b; e.__w = 0; e.classList.toggle('news', b); } } };
 }
 // Walk over, then talk. From the road the way leads back first.
-export function visit(id) {
-  const S = app.S; if (!inTown(S) && id !== 'scout') { confirm(t('town.backT'), t('town.backD'), t('town.back'), () => leave(() => visit(id))); return; }
-  if (S.run && S.run.phase === 'stop') { leave(() => visit(id)); return; } if (!npcHere(S, NPC[id])) { toast(t('town.notyet', { x: t('region.r1') })); return; }
-  const open = () => { if (app.S === S && !app.modals.length && (inTown(S) || id === 'scout')) npcPanel(id); }; if (S.run) open(); else app.stage.walkTo(NPC[id].x - 36, open);
+export function visit(id, o) {
+  const S = app.S; if (!inTown(S) && id !== 'scout') { confirm(t('town.backT'), t('town.backD'), t('town.back'), () => leave(() => visit(id, o))); return; }
+  if (S.run && S.run.phase === 'stop') { leave(() => visit(id, o)); return; } if (!npcHere(S, NPC[id])) { toast(t('town.notyet', { x: t('region.r1') })); return; }
+  const open = () => { if (app.S === S && !app.modals.length && (inTown(S) || id === 'scout')) npcPanel(id, o); }; if (S.run) open(); else app.stage.walkTo(NPC[id].x - 36, open);
 }
 const mood = (S) => (S.fin ? 3 : shopRegion(S) >= 5 ? 2 : shopRegion(S) >= 2 ? 1 : 0);
-export function npcPanel(id) {
-  const S = app.S, n = NPC[id], V = { T: shopRegion(S), q: 0 }, fresh = stockNew(S, id); S.tut.town = 1; if (n.gear && fresh && S.seenShop[id] % 2 === 0 && shopFine(S, V.T) && S.seenShop[id] === stockVer(S) - 1) V.q = 1;
+export function npcPanel(id, o) {
+  const S = app.S, n = NPC[id], V = { T: shopRegion(S), q: 0, tab: (o && o.tab) || (id === 'smith' && derive(S).style === 'bow' && arrowsLeft(S) <= QUIVER.low * 2 ? 'arrows' : 'gear') }, fresh = stockNew(S, id); S.tut.town = 1; if (n.gear && fresh && S.seenShop[id] % 2 === 0 && shopFine(S, V.T) && S.seenShop[id] === stockVer(S) - 1) V.q = 1;
   const seen = S.seenShop[id]; if (['alch', 'smith', 'tailor'].includes(id)) S.seenShop[id] = stockVer(S); if (id === 'peddler') peddler(S).nw = 0; const m0 = mood(S); let m = null; V.re = () => m.rebuild();
   m = modal({ title: t('npc.' + id), cls: 'npc', onclose: () => refresh(true), build: () => [h('div.talk', h('div.npcp', npcPic(id, 2)), h('div.grow', h('p.sm', t('npc.' + id + '.r')), h('p.say', '“' + t('npc.' + id + '.' + m0) + '”'))), ...BODY[id](S, V, n, { fresh, seen, close: () => m.close(true) })] });
 }
@@ -40,17 +41,31 @@ const scoreOf = (S) => { const P0 = powerScore(derive(S)); return (it) => itemSc
 const delta = (d) => h('span', { cls: d > 0 ? 'up' : 'dn' }, t('u.power') + ' ' + (d > 0 ? '▲ +' : d < 0 ? '▼ −' : '= ') + n0(Math.abs(d)));
 function gearStall(S, V, n, o) {
   const r = shopRegion(S), T = V.T, fine = shopFine(S, T), q = fine ? V.q : 0, sc = scoreOf(S), worn = SLOTS.map(s => equipped(S)[s]).filter(i => i && n.gear.includes(GEARS[i.b].type)), back = S.sold.map((s, i) => [s, i]).filter(x => n.gear.includes(GEARS[x[0].it.b].type));
-  return [purse(S), sect(t('shop.gear'), h('div.filters', { 'data-scroll': 'st' }, NODES.filter(x => x.s === 'a' && x.r <= r).map(x => h('button.chipb', { 'aria-pressed': String(x.r === T), onclick: () => { V.T = x.r; V.re(); }, 'data-k': 't-' + x.r }, roman(x.r) + ' · ' + t('region.r' + x.r), o.fresh && x.r === r ? h('em.badge.in', t('town.new')) : null))),
+  const top = n.id === 'smith' ? h('div.filters.tabs2', [['gear', 'shop.gear'], ['arrows', 'u.arrows']].map(([k, l]) => h('button.chipb', { 'aria-pressed': String(V.tab === k), onclick: () => { V.tab = k; V.re(); }, 'data-k': 'tab-' + k }, t(l), k === 'arrows' ? h('em.cntb', ' ' + n0(arrowsLeft(S))) : null))) : null;
+  if (V.tab === 'arrows' && n.id === 'smith') return [purse(S), top, arrowStall(S, o)];
+  return [purse(S), top, sect(t('shop.gear'), h('div.filters', { 'data-scroll': 'st' }, NODES.filter(x => x.s === 'a' && x.r <= r).map(x => h('button.chipb', { 'aria-pressed': String(x.r === T), onclick: () => { V.T = x.r; V.re(); }, 'data-k': 't-' + x.r }, roman(x.r) + ' · ' + t('region.r' + x.r), o.fresh && x.r === r ? h('em.badge.in', t('town.new')) : null))),
     h('div.filters', h('button.chipb', { 'aria-pressed': String(q === 0), onclick: () => { V.q = 0; V.re(); }, 'data-k': 'q0' }, t('q.0')), h('button.chipb', { 'aria-pressed': String(q === 1), disabled: !fine, onclick: () => { V.q = 1; V.re(); }, 'data-k': 'q1' }, t('q.1'))), fine ? null : h('p.sm', t('shop.fine', { x: t('node.r0' + T + '_e') })),
     h('div.list', n.gear.map(ty => { const b = 'r0' + T + '_' + ty, p = gearPrice(T, q), d = sc({ u: 0, b, q, k: 0, im: null }); return h('div.li', h('span.gi.q' + q, ic('g:' + b, 1)), h('div.grow', h('b', { cls: 'tq' + q }, t('gear.' + b)), h('p.sm', t('type.' + ty) + ' · ' + t('gear.reclv', { n: GEARS[b].lv }) + ' · ', delta(d))), btn(n0(p), () => act((ev) => buyGear(S, b, ev, q), 'coin'), { cls: d > 0 && S.gold >= p ? 'gold' : '', disabled: S.gold < p, 'data-k': 'g-' + b })); })),
     r < 8 ? h('p.sm.next', ic('u:lock', 0.75), t('shop.next', { x: t('enemy.' + bossName(S, r)) })) : null),
   worn.length ? sect(t('town.upg'), h('p.sm', t('gear.upgd', { p: pct(UPGRADE.per * 100) })), h('div.list', worn.map(i => h('div.li', h('span.gi.q' + i.q, ic('g:' + i.b, 1)), h('div.grow', h('b', { cls: 'tq' + i.q }, itemName(i)), h('p.sm', t('q.' + i.q) + (i.k >= UPGRADE.max ? ' · ' + t('u.max') : ''))), btn(t('gear.upgrade'), () => openItem(i.u), { 'data-k': 'up-' + i.u }))))) : null,
   back.length ? sect(t('shop.back'), h('div.list', back.map(([s, i]) => h('div.li', h('span.gi.q' + s.it.q, ic('g:' + s.it.b, 1)), h('div.grow', h('b', { cls: 'tq' + s.it.q }, itemName(s.it)), h('p.sm', t('q.' + s.it.q))), btn(n0(s.p * 2), () => act(() => buyBack(S, i), 'coin'), { disabled: S.gold < s.p * 2, 'data-k': 'bb' + i }))))) : null];
 }
+// Goods sold by the piece. Arrows come in bundles, so their buttons show how many arrows you get.
+function goods(S, c, was, packs) {
+  const r = shopRegion(S), buy = (k) => h('button.btn.buy', { disabled: S.gold < c.price * k, onclick: () => act(() => buyItem(S, c.id, k), 'coin'), 'data-k': 'b-' + c.id + k }, '×' + n0((c.pack || 1) * k), h('small', n0(c.price * k)));
+  return c.r <= r ? h('div.li.cons', ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id), was && c.r > was ? h('em.badge.in', t('town.new')) : null), h('p.sm', t('item.' + c.id + '.d') + ' · ' + t('shop.have', { n: n0(S.items[c.id] || 0) }))), h('div.buys', packs.map(buy))) : h('div.li.dim', ic('u:lock', 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('shop.lock', { x: t('region.r' + (c.r - 1)) }))));
+}
+const wasRegion = (o) => (o.seen == null ? 0 : Math.floor(o.seen / 2));
+const arrowStall = (S, o) => sect(t('u.arrows'), h('p.sm', t('qv.shop', { p: pct(QUIVER.back) })), derive(S).style === 'bow' ? null : h('div.note', t('qv.nobow')), h('div.list', ARROWS.map(id => goods(S, CONSUMABLE[id], wasRegion(o), [1, 10, 50]))));
+// The quiver: which arrow goes on the string.
+app.quiver = () => {
+  const S = app.S, row = (id) => { const on = S.quiver === id, c = CONSUMABLE[id], n = c ? S.items[id] || 0 : arrowsLeft(S); return h('button.foeb.qrow', { 'aria-pressed': String(on), cls: n ? '' : 'dim', onclick: () => { act(() => setQuiver(S, id), 'equip'); m.rebuild(); }, 'data-k': 'qv-' + id }, ic(c ? 'c:' + id : 'u:check', 1), h('div.grow', h('b', c ? t('item.' + id) : t('qv.auto')), h('span.sm', c ? t('item.' + id + '.d') : t('qv.auto.d'))), h('b.cnt', '×' + n0(n))); };
+  const m = modal({ title: t('qv.t'), build: () => [h('p', t('qv.d')), arrowsLeft(S) <= QUIVER.low ? h('div.note.warn', t(arrowsLeft(S) ? 'qv.low' : 'qv.none', { n: arrowsLeft(S) })) : null, h('div.foes', ['auto', ...ARROWS.filter(id => CONSUMABLE[id].r <= shopRegion(S) || S.items[id] > 0)].map(row))],
+    foot: () => [btn(t('u.close'), () => m.close()), btn(t('qv.buy'), () => { m.close(true); go('hub'); visit('smith', { tab: 'arrows' }); }, { cls: 'gold', 'data-k': 'qv-buy' })] });
+};
 const bossName = (S, r) => nodeFoes(S, 'r0' + r + '_f')[0];
 const BODY = {
-  alch: (S, V, n, o) => { const r = shopRegion(S), was = o.seen == null ? 0 : Math.floor(o.seen / 2), buy = (c, k) => h('button.btn.buy', { disabled: S.gold < c.price * k, onclick: () => act(() => buyItem(S, c.id, k), 'coin'), 'data-k': 'b-' + c.id + k }, '×' + n0((c.pack || 1) * k), h('small', n0(c.price * k)));
-    return [purse(S), h('div.list', CONSUMABLES.map(c => c.r <= r ? h('div.li.cons', ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id), was && c.r > was ? h('em.badge.in', t('town.new')) : null), h('p.sm', t('item.' + c.id + '.d') + ' · ' + t('shop.have', { n: n0(S.items[c.id] || 0) }))), h('div.buys', buy(c, 1), buy(c, 5), buy(c, 20))) : h('div.li.dim', ic('u:lock', 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('shop.lock', { x: t('region.r' + (c.r - 1)) }))))))]; },
+  alch: (S, V, n, o) => [purse(S), h('div.list', CONSUMABLES.filter(c => c.kind !== 'arrow').map(c => goods(S, c, wasRegion(o), [1, 5, 20])))],
   smith: gearStall, tailor: gearStall,
   peddler: (S) => { const P = peddler(S), sc = scoreOf(S); return [purse(S), h('p.sm', t('ped.d')), h('div.list', P.list.map((it, i) => { if (!it) return h('div.li.dim', h('span.gi', '—'), h('div.grow', h('b', t('ped.sold')))); const p = gearPrice(GEARS[it.b].T, it.q), d = sc(it); return h('div.li', h('span.gi.q' + it.q, ic('g:' + it.b, 1)), h('div.grow', h('b', { cls: 'tq' + it.q }, itemName(it)), h('p.sm', t('q.' + it.q) + ' · ' + t('type.' + GEARS[it.b].type) + ' · ', delta(d)), it.im ? h('p.sm.impt', ic('im:' + it.im, 0.75), t('imp.' + it.im) + ': ' + t('imp.' + it.im + '.d')) : null), btn(n0(p), () => { const buy = () => act((ev) => buyPed(S, i, ev), 'coin'); if (it.q >= 2) confirm(t('ped.t'), t('ped.sure', { x: itemName(it), q: t('q.' + it.q), p: n0(p) }), t('ped.buy'), buy); else buy(); }, { cls: d > 0 && S.gold >= p ? 'gold' : '', disabled: S.gold < p, 'data-k': 'pd' + i })); })), live(h('p.sm'), (e) => setText(e, t('ped.left', { x: dur(Math.max(0, P.t - S.tick) / TPS) })))]; },
   inn: (S, V, n, o) => { const D = derive(S), full = S.vit.hp >= D.hp * MU && S.vit.mp >= D.mp * MU, room = innRoom(S.lv), meal = innMeal(S.lv); return [purse(S), live(bar('ok', 0, ''), (e) => { const v = S.vit.hp / (D.hp * MU); e.firstChild.style.setProperty('--v', Math.min(1, v)); if (!e.lastChild || e.lastChild === e.firstChild) e.append(h('b')); setText(e.lastChild, 'HP ' + n0(Math.floor(S.vit.hp / MU)) + '/' + n0(D.hp)); }), h('p.sm', t('inn.d')), h('div.list',

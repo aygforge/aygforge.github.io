@@ -67,12 +67,20 @@ export const CONSUMABLES = [
   { id: 'potion_mp_g', kind: 'potion', mp: 60, price: 95, r: 5 },
   { id: 'potion_antidote', kind: 'potion', cure: 'poison', price: 40, r: 3 },
   { id: 'potion_ward', kind: 'potion', ward: 20, price: 90, r: 4 },
+  // el: damage element of plain shots, hit: [status, chance %], pierce: % of DEF ignored, bonus: % against the families in vs
   { id: 'arrow_steel', kind: 'arrow', pack: 20, price: 12, r: 1 },
-  { id: 'arrow_silver', kind: 'arrow', pack: 20, price: 35, r: 4, bonus: 5, vs: ['arcane', 'undead'] },
+  { id: 'arrow_barbed', kind: 'arrow', pack: 20, price: 20, r: 1, hit: ['bleed', 18] },
+  { id: 'arrow_frost', kind: 'arrow', pack: 20, price: 26, r: 2, el: 'frost', hit: ['slow', 15] },
+  { id: 'arrow_fire', kind: 'arrow', pack: 20, price: 32, r: 3, el: 'fire', hit: ['burn', 15] },
+  { id: 'arrow_pierce', kind: 'arrow', pack: 20, price: 30, r: 3, pierce: 40 },
+  { id: 'arrow_venom', kind: 'arrow', pack: 20, price: 38, r: 4, el: 'venom', hit: ['poison', 20] },
+  { id: 'arrow_silver', kind: 'arrow', pack: 20, price: 35, r: 4, bonus: 20, vs: ['arcane', 'undead'] },
+  { id: 'arrow_storm', kind: 'arrow', pack: 20, price: 46, r: 5, el: 'shock', hit: ['shock', 15] },
   { id: 'elixir_study', kind: 'elixir', xp: 10, dur: 300, price: 80, r: 3 },
   { id: 'scroll_recovery', kind: 'scroll', price: 100, r: 2 },
 ];
 export const CONSUMABLE = {}; for (const c of CONSUMABLES) CONSUMABLE[c.id] = c;
+export const ARROWS = CONSUMABLES.filter(c => c.kind === 'arrow').map(c => c.id);
 export const HP_POTS = ['potion_hp_s', 'potion_hp_m', 'potion_hp_g'];
 export const MP_POTS = ['potion_mp_s', 'potion_mp_m', 'potion_mp_g'];
 export const MATERIALS = REGIONS.map(R => ({ id: R.mat, r: R.n, sell: 3 * R.n }));

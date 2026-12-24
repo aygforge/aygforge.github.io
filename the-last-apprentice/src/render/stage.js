@@ -15,7 +15,7 @@ const cl = (v, a, b) => (v < a ? a : v > b ? b : v), floor = Math.floor;
 export const QUALITY = { low: { cache: 24e6, part: 0.35, light: 0, dpr: 1 }, medium: { cache: 48e6, part: 0.7, light: 0.7, dpr: 1.5 }, high: { cache: 96e6, part: 1, light: 1, dpr: 2 } };
 export function lookOf(S) {
   const e = equipped(S), T = (s) => (e[s] ? GEARS[e[s].b].T : 0), st = styleOf(S);
-  return { style: st, main: T('main') || 1, off: e.off ? { type: GEARS[e.off.b].type, T: T('off') } : null, head: T('head'), body: T('body') || 1, legs: T('legs') || 1, boots: T('boots') || 1, charm: T('charm'), ring: T('ring'), arrow: (S.items.arrow_silver > 0 && !(S.items.arrow_steel > 0)) ? 'silver' : 'steel' };
+  return { style: st, main: T('main') || 1, off: e.off ? { type: GEARS[e.off.b].type, T: T('off') } : null, head: T('head'), body: T('body') || 1, legs: T('legs') || 1, boots: T('boots') || 1, charm: T('charm'), ring: T('ring'), arrow: st === 'bow' && S.quiver && S.quiver !== 'auto' && S.items[S.quiver] > 0 ? S.quiver.slice(6) : 'steel' };
 }
 let vs = 12345; const rnd = () => { vs = Math.imul(vs ^ vs >>> 15, 2246822507) + 0x9e3779b9 | 0; return ((vs ^ vs >>> 13) >>> 0) / 4294967296; };
 
@@ -54,7 +54,7 @@ export function createStage(cv) {
       case 'release':
         if (e.side === 'h') { const k = e.sk && SKFX[e.sk]; if (k && k.R) k.R(s); if (e.summon) { for (let i = 0; i < e.summon; i++) s.proj.push({ sp: projSprite('imp'), t0: s.clock + 0.4 + i, dur: 0.42, from: 'pet', to: 'e', el: 'arcane', arc: 14 }); break; }
           if (k && k.pre === 'meteor') { s.fx('meteor', Math.max(0.12, (e.tv || 1) / TPS), s.E, { el: 'fire' }); break; } if (k && k.pre === 'chain') { s.list.push({ fn: 'chain', t0: s.clock, dur: 0.3, x: 0, y: 0, wx: s.cam, C: ELC.shock, s: 3 }); break; }
-          if (e.tv) s.proj.push({ sp: e.style === 'bow' && !e.spell ? projSprite('arrow', e.ammo === 'silver' ? 'silver' : e.ammo === 'spectral' ? 'spectral' : 'steel') : projSprite(PJ[e.el] || 'arcane'), t0: s.clock, dur: Math.max(0.06, e.tv / TPS), from: 'h', to: 'e', el: e.el, big: !!e.sk }); }
+          if (e.tv) s.proj.push({ sp: e.style === 'bow' && !e.spell ? projSprite('arrow', (e.ammo || 'steel').replace('arrow_', '')) : projSprite(PJ[e.el] || 'arcane'), t0: s.clock, dur: Math.max(0.06, e.tv / TPS), from: 'h', to: 'e', el: e.el, big: !!e.sk }); }
         else if (e.tv) { const en = f && ENEMY[f.id]; s.proj.push({ sp: projSprite(en && en.r === 8 && e.el === 'arcane' ? 'ink' : PJ[e.el] || 'phys'), t0: s.clock, dur: Math.max(0.06, e.tv / TPS), from: 'e', to: 'h', el: e.el }); }
         if (e.side === 'e' && e.sp) { const el = e.el; if (e.sp === 'nova') s.fx('wave', 0.6, s.E, { el: el === 'phys' ? 'arcane' : el, r: 150 }); if (e.sp === 'heavy') { s.fx('crack', 0.8, s.HF, { el }); s.shake(4); } if (e.sp === 'leap') { s.fx('ring', 0.4, s.HF, { r: 44, el: 'phys' }); s.shake(3); } if (e.sp === 'silence') s.fx('wave', 0.7, s.E, { el: 'arcane', r: 110 }); if (e.sp === 'heal') s.fx('motes', 1, s.E, { el: 'heal', n: 16, plus: 1 }); if (e.sp === 'guard') s.fx('shield', 0.6, s.E, { el: 'holy' }); if (e.sp === 'reflect') s.fx('mirror', 0.6, s.E, { el: 'frost' }); }
         break;

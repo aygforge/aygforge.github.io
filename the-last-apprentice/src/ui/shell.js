@@ -1,14 +1,14 @@
 // Application frame: stage, HUD, dock, navigation, panels with change signatures, modals and notices.
 import { h, t, ic, n0, n1, dur, btn, bar } from './dom.js';
 import { sfx } from '../audio/audio.js';
-import { MU, TPS, GAP, FLOW, xpToNext, MAX_LEVEL } from '../data/balance.js';
+import { MU, TPS, GAP, FLOW, QUIVER, xpToNext, MAX_LEVEL } from '../data/balance.js';
 import { ENEMY, editionOf } from '../data/enemies.js';
 import { NODE } from '../data/world.js';
 import { SKILL } from '../data/skills.js';
-import { HP_POTS, MP_POTS } from '../data/gear.js';
+import { HP_POTS, MP_POTS, ARROWS } from '../data/gear.js';
 import { derive } from '../sim/stats.js';
 import { needFor, questProgress, questOpen } from '../sim/progress.js';
-import { enemyLv } from '../sim/engine.js';
+import { enemyLv, pickArrow, arrowsLeft } from '../sim/engine.js';
 import { spFree, retreat, setPaused, startRun, stockVer, quaff, camp } from '../sim/state.js';
 import { QUESTS } from '../data/meta.js';
 export const app = { S: null, slot: -1, set: null, stage: null, tab: 'hub', subs: { gear: 'items', grim: 'pages', jour: 'quests' }, screens: {}, live: [], modals: [], down: false, stale: false, sigs: {}, memo: {}, commit() {}, onEvents() {}, el: {} };
@@ -42,6 +42,8 @@ export function toggleSpeed() { app.set.speed = app.set.speed === 2 ? 1 : 2; sfx
 // Camp is a toggle; a flask can be drunk by hand at any moment of a run. Both report through the same events as the engine.
 const own = (r, ev) => { if (!r.ok) { toast(t('why.' + r.why), r.why === 'full' || r.why === 'cd' ? '' : 'bad'); sfx('no'); return; } app.fire(ev); app.commit(); hud(true); };
 export function toggleCamp() { const S = app.S; if (!S || !S.run) return; const ev = []; own(camp(S, ev), ev); }
+// The arrow the next shot will use; without a foe, the player's choice.
+export function nowArrow(S) { const f = S.run && S.run.f; return (f && f.st && ENEMY[f.id] ? pickArrow(S, ENEMY[f.id], f.st, 1, f.e.res) : S.quiver !== 'auto' && S.items[S.quiver] ? S.quiver : ARROWS.find(id => S.items[id] > 0)) || 'arrow_steel'; }
 export function drinkNow(k) { const S = app.S; if (!S) return; const ev = []; own(quaff(S, k, ev), ev); }
 export const stockNew = (S, id) => (id === 'peddler' ? !!(S.ped && S.ped.nw) : ['alch', 'smith', 'tailor'].includes(id) ? (S.seenShop[id] || 2) !== stockVer(S) : false);
 export function leave(then) { const S = app.S, R = S && S.run; if (!R) return; const stop = () => { retreat(S); app.stage.clear(); sfx('tab'); app.commit(); app.syncScene(); if (app.tab === 'map') go('hub'); refresh(true); hud(true); if (typeof then === 'function') then(); }; if (R.kind !== 'farm' && (R.phase === 'fight' || R.phase === 'walk')) confirm(t('leave.boss.t'), t('leave.boss.d'), t('leave.go'), stop); else stop(); }
@@ -81,8 +83,8 @@ export function hud(full) {
   // dock
   const slots = editionOf(S.ed).slots, sg = S.bar.slice(0, slots).join() + slots + (D.style || ''); if ($.slots.__s !== sg) { $.slots.__s = sg; $.slots.replaceChildren(...S.bar.slice(0, slots).map((id, i) => (cdState[i] = h('button.slot', { onclick: () => { sfx('ui'); go('grim', 'skills'); }, 'aria-label': id ? t('skill.' + id) : t('u.emptySlot'), title: id ? t('skill.' + id) : t('u.emptySlot') }, id ? ic('s:' + id, 1) : h('span.plus', '+'), h('i.cd'), h('b'))))); }
   for (let i = 0; i < slots; i++) { const e = cdState[i], id = S.bar[i]; if (!e || !id) continue; const sk = SKILL[id], left = f ? Math.max(0, f.h.cds[i] - T0) : 0; setVar(e.children[1], '--v', Math.min(1, left / (sk.cd * TPS))); setText(e.children[2], left > 0 ? String(Math.ceil(left / TPS)) : ''); e.classList.toggle('off', sk.style !== 'any' && sk.style !== D.style); }
-  const hpn = HP_POTS.reduce((a, k) => a + (S.items[k] || 0), 0), mpn = MP_POTS.reduce((a, k) => a + (S.items[k] || 0), 0), ar = (S.items.arrow_steel || 0) + (S.items.arrow_silver || 0), bs = [hpn, mpn, D.style === 'bow' ? ar : -1].join() + document.documentElement.lang;
-  if ($.belt.__s !== bs) { $.belt.__s = bs; const q = (i, n, l, k) => h(k ? 'button.bq.drink' : 'span.bq', { cls: n === 0 ? 'zero' : '', title: k ? l + ' · ' + t('u.drink') : l, 'aria-label': l + ': ' + n + (k ? '. ' + t('u.drink') : ''), 'data-k': k ? 'dr-' + k : null, onclick: k ? () => drinkNow(k) : null }, ic(i, 1), k ? h('i.cd') : null, h('b', n > 999 ? n1(Math.floor(n / 100) / 10) + 'K' : n0(n))); $.belt.replaceChildren(q('c:potion_hp_s', hpn, t('u.hpPots'), 'hp'), q('c:potion_mp_s', mpn, t('u.mpPots'), 'mp'), ...(D.style === 'bow' ? [q('c:arrow_steel', ar, t('u.arrows'))] : [])); }
+  const hpn = HP_POTS.reduce((a, k) => a + (S.items[k] || 0), 0), mpn = MP_POTS.reduce((a, k) => a + (S.items[k] || 0), 0), arr = D.style === 'bow' ? nowArrow(S) : null, ar = arr ? S.items[arr] || 0 : 0, bs = [hpn, mpn, arr, ar].join() + document.documentElement.lang;
+  if ($.belt.__s !== bs) { $.belt.__s = bs; const q = (i, n, l, k) => h(k ? 'button.bq.drink' : 'span.bq', { cls: n === 0 ? 'zero' : '', title: k ? l + ' · ' + t('u.drink') : l, 'aria-label': l + ': ' + n + (k ? '. ' + t('u.drink') : ''), 'data-k': k ? 'dr-' + k : null, onclick: k ? () => drinkNow(k) : null }, ic(i, 1), k ? h('i.cd') : null, h('b', n > 999 ? n1(Math.floor(n / 100) / 10) + 'K' : n0(n))); $.belt.replaceChildren(q('c:potion_hp_s', hpn, t('u.hpPots'), 'hp'), q('c:potion_mp_s', mpn, t('u.mpPots'), 'mp'), ...(arr ? [h('button.bq.quiv', { cls: arrowsLeft(S) === 0 ? 'none' : arrowsLeft(S) <= QUIVER.low ? 'low' : '', title: t('qv.t'), 'aria-label': t('qv.t') + ': ' + t('item.' + arr) + ' ' + ar, 'data-k': 'quiver', onclick: () => app.quiver() }, ic('c:' + arr, 1), h('b', ar > 999 ? n1(Math.floor(ar / 100) / 10) + 'K' : n0(ar)))] : [])); }
   const pcd = R && S.potT > T0 ? (S.potT - T0) / (FLOW.potionCd * TPS) : 0; for (const e of $.belt.querySelectorAll('.cd')) setVar(e, '--v', Math.min(1, pcd));
   const cp = !!(R && R.phase === 'camp'), live2 = !!R && R.phase !== 'stop' && R.phase !== 'done'; $.app.classList.toggle('intown', !live2); show($.plates, !R);
   const ps = !!(R && R.paused), key = cp + '' + live2 + ps + '|' + app.set.speed + '|' + !!R + document.documentElement.lang; if ($.dock.__s !== key) { $.dock.__s = key; $.bPause.replaceChildren(h('span.gl.' + (ps ? 'play' : 'pause'))); $.bPause.setAttribute('aria-label', t(ps ? 'u.resume' : 'u.pause')); $.bPause.title = t(ps ? 'u.resume' : 'u.pause'); $.bSpeed.textContent = app.set.speed + '×'; $.bSpeed.setAttribute('aria-label', t('u.speed') + ' ' + app.set.speed + '×'); $.bSpeed.title = t('u.speed'); $.bLeave.replaceChildren(h('span.gl.leave')); $.bLeave.setAttribute('aria-label', t('u.leave')); $.bLeave.title = t('u.leave'); $.bPause.disabled = $.bLeave.disabled = !R; $.bCamp.disabled = !live2; $.bCamp.replaceChildren(ic('u:camp', 1)); $.bCamp.setAttribute('aria-pressed', String(cp)); $.bCamp.title = t(cp ? 'camp.up' : 'camp.make'); $.bCamp.setAttribute('aria-label', $.bCamp.title); }

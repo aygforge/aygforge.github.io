@@ -34,6 +34,7 @@ export function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !==
 
 // Schema 1 (up to 1.0.2) knew one-point tree nodes, resting between fights and a merchant without a town. Nothing earned is taken away.
 export function migrate(S) {
+  if (S && S.quiver === undefined && S.items) { S.quiver = 'auto'; S.items.arrow_steel = Math.min(9999, (S.items.arrow_steel || 0) + 200); } // up to 1.1.1 arrows ran out without a word: a full quiver to start again
   if (!S || S.schema !== 1 || !S.pol || !S.stat) return S; S.schema = 2; S.pol.rest = S.pol.rest ? 30 : 0; S.seenShop = {}; S.mealT = 0; S.ped = null; S.respecs = 0; S.stat.camp = 0; S.mig = 1;
   const R = S.run; if (R && R.phase !== 'stop' && R.phase !== 'done') { R.f = null; R.next = null; R.phase = 'walk'; R.until = S.tick + 64; } return S;
 }
@@ -48,6 +49,7 @@ export function checkSave(S) {
   const it = (i) => obj(i) && GEARS[i.b] && num(i.u, 1, 1e9) && num(i.q, 0, 4) && num(i.k, 0, 5) && (i.im === null || IMPRINT[i.im]); if (![...S.bag, ...S.inbox, ...S.pending].every(it)) return false;
   if (new Set([...S.bag, ...S.inbox, ...S.pending].map(i => i.u)).size !== S.bag.length + S.inbox.length + S.pending.length) return false;
   for (const k in S.items) if (!(CONSUMABLE[k] || MATERIAL[k]) || !num(S.items[k], 0, 1e6)) return false;
+  if (S.quiver !== 'auto' && !(CONSUMABLE[S.quiver] && CONSUMABLE[S.quiver].kind === 'arrow')) return false;
   for (const k of SLOTS) if (S.eq[k] && !S.bag.some(i => i.u === S.eq[k])) return false;
   if (!obj(S.vit) || !num(S.vit.hp, 0, 1e9 * MU) || !obj(S.rng) || !obj(S.pol) || !obj(S.stat) || !obj(S.mast) || !STYLE_IDS.every(k => S.mast[k] && num(S.mast[k].lv, 1, 50))) return false;
   if (S.run && (!NODE[S.run.node] || !['farm', 'boss', 'chal'].includes(S.run.kind))) return false;

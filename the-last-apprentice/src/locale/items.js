@@ -51,8 +51,14 @@ it('potion_mp_m', 'Orta MP İksiri', 'Medium MP Potion', 'Azami MP’nin %45’i
 it('potion_mp_g', 'Büyük MP İksiri', 'Greater MP Potion', 'Azami MP’nin %60’ını geri verir.', 'Restores 60% of max MP.');
 it('potion_antidote', 'Panzehir', 'Antidote', 'Üzerindeki zehri siler. 2 yük zehirde kendiliğinden içilir.', 'Removes poison. Drunk automatically at 2 poison stacks.');
 it('potion_ward', 'Koruma Toniği', 'Ward Tonic', 'Azami HP’nin %20’si kadar koruma kalkanı. Bosslarda kendiliğinden içilir.', 'A ward worth 20% of max HP. Drunk automatically against bosses.');
-it('arrow_steel', 'Çelik Ok', 'Steel Arrow', 'Yay saldırılarının cephanesi. Biterse zayıf kısa oklar atılır.', 'Ammunition for bow attacks. Without it you shoot weak short arrows.');
-it('arrow_silver', 'Gümüş Ok', 'Silver Arrow', 'Gizemli ve ölümsüz hedeflere %5 fazla ham hasar; onlara karşı önce bunlar atılır.', '5% more raw damage to arcane and undead targets, and used first against them.');
+it('arrow_steel', 'Çelik Ok', 'Steel Arrow', 'Sade ve ucuz. Her yayın ekmeği.', 'Plain and cheap. The daily bread of every bow.');
+it('arrow_barbed', 'Dikenli Ok', 'Barbed Arrow', '%18 olasılıkla kanatır.', '18% chance to cause bleeding.');
+it('arrow_frost', 'Ayaz Oku', 'Frost Arrow', 'Ayaz hasarı verir, %15 olasılıkla yavaşlatır.', 'Deals frost damage, 15% chance to slow.');
+it('arrow_fire', 'Kor Ok', 'Ember Arrow', 'Ateş hasarı verir, %15 olasılıkla yakar.', 'Deals fire damage, 15% chance to burn.');
+it('arrow_pierce', 'Zırh Delen Ok', 'Piercing Arrow', 'Hedefin DEF değerinin %40’ını yok sayar.', 'Ignores 40% of the target’s DEF.');
+it('arrow_venom', 'Zehirli Ok', 'Venom Arrow', 'Zehir hasarı verir, %20 olasılıkla zehirler.', 'Deals venom damage, 20% chance to poison.');
+it('arrow_silver', 'Gümüş Ok', 'Silver Arrow', 'Gizemli ve ölümsüz düşmanlara %20 fazla hasar verir.', '20% more damage to arcane and undead foes.');
+it('arrow_storm', 'Yıldırım Oku', 'Lightning Arrow', 'Şok hasarı verir, %15 olasılıkla şoklar.', 'Deals shock damage, 15% chance to shock.');
 it('elixir_study', 'Çalışma İksiri', 'Study Elixir', '5 dakika savaş süresi boyunca XP +%10. Dövüş dışında kullanılır.', 'XP +10% for 5 minutes of combat time. Use it between fights.');
 it('scroll_recovery', 'Toparlanma Parşömeni', 'Recovery Scroll', 'HP, MP ve ST’yi doldurur. Dövüş dışında, 60 sn bekleme.', 'Fully restores HP, MP and ST. Between fights only, 60s cooldown.');
 [['road_herbs', 'Yol Otları', 'Road Herbs'], ['ash_essence', 'Kül Özü', 'Ash Essence'], ['bog_resin', 'Batak Reçinesi', 'Bog Resin'], ['frost_shard', 'Ayaz Kırığı', 'Frost Shard'], ['storm_coil', 'Fırtına Bobini', 'Storm Coil'], ['echo_dust', 'Yankı Tozu', 'Echo Dust'], ['mirror_splinter', 'Ayna Kıymığı', 'Mirror Splinter'], ['archive_ink', 'Arşiv Mürekkebi', 'Archive Ink']].forEach(([id, tr, en], i) => { o['item.mat_' + id] = [tr, en]; o['item.mat_' + id + '.d'] = [`${i + 1}. bölge ekipmanını +3 ve üstüne yükseltmek için kullanılır.`, `Used to upgrade region ${i + 1} gear to +3 and above.`]; });

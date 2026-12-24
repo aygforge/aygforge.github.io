@@ -32,6 +32,17 @@ u.hpPots|HP iksirleri|HP potions
 u.mpPots|MP iksirleri|MP potions
 u.arrows|Oklar|Arrows
 u.arrow|ok|arrow(s)
+qv.t|Sadak|Quiver
+qv.d|Her atış bir ok harcar. Seçtiğin ok biterse çelik oka geçilir; hiç ok kalmazsa atışlar zayıflar ve ok isteyen beceriler çalışmaz.|Every shot spends an arrow. If your choice runs out, steel is used; with no arrows at all your shots are weak and arrow skills stop.
+qv.auto|Duruma göre|By situation
+qv.auto.d|Düşmana belirgin üstünlük sağlayan özel ok varsa o atılır, yoksa çelik ok.|Uses a special arrow where it clearly helps against the foe, otherwise steel.
+qv.buy|Ok al|Buy arrows
+qv.open|Ok seç|Choose arrows
+qv.now|Atılan ok: {x}. Toplam {n} ok.|In use: {x}. {n} arrows in total.
+qv.shop|Yay her atışta ok harcar. Kazandığın dövüşte attığın okların yaklaşık {p} kadarını geri toplarsın.|A bow spends an arrow with every shot. After a win you find about {p} of them again.
+qv.nobow|Şu an yay kuşanmıyorsun. Oklar yalnızca yayla kullanılır.|You are not wielding a bow. Arrows only work with one.
+qv.low|Okların azalıyor: {n} kaldı.|You are running low: {n} arrows left.
+qv.none|Okun bitti! Atışların zayıf, ok becerileri çalışmıyor. Silah ustasından ok al.|Out of arrows! Your shots are weak and arrow skills stop. Buy more from the weaponsmith.
 a.stage|Savaş sahnesi|Battle scene
 a.battle|Savaş|Battle
 a.dock|Beceriler ve savaş denetimi|Skills and battle controls
@@ -227,6 +238,7 @@ map.rematch|Tekrar dövüşlerde ganimet düşer, XP ve altın azalır.|Rematche
 study.t|Çalışma Seferi|Study Expedition
 study.d|Oyun kapalıyken ya da arka plandayken çırak aynı kurallarla savaşmayı sürdürür. En çok {h} saat birikir.|While the game is closed or in the background, your apprentice keeps fighting by the same rules. Up to {h} hours are counted.
 study.node|Durak|Stop
+study.arrows|Sadağında {n} ok var. Bir saatlik sefer yaklaşık {h} ok harcar.|You carry {n} arrows. An hour of study uses about {h}.
 study.mode|Rapor odağı|Report focus
 study.m.xp|XP|XP
 study.m.gold|Altın|Gold
@@ -687,14 +699,14 @@ npc.mayor.2|Bu kadar flama olunca ip yetmedi. Güzel dert.|So many banners that 
 npc.mayor.3|Kasaba seni unutmayacak. Pano yine de boş durmuyor.|The town will not forget you. The board never stays empty, though.
 npc.alch|Wren|Wren
 npc.alch.r|Simyacı|Alchemist
-npc.alch.w|İksirler, oklar|Potions, arrows
+npc.alch.w|İksirler, tonikler|Potions, tonics
 npc.alch.0|Kırmızı olan can, mavi olan mana. Karıştırma, bir kez denedim.|Red is for health and blue is for mana. Do not mix them. I tried once.
 npc.alch.1|Kül Tarlaları’ndan yeni otlar geldi. Şişeler büyüdü.|New herbs came from the Ember Fields. The bottles got bigger.
 npc.alch.2|Zehir, ayaz, yıldırım. Hepsine bir şişem var. Neredeyse hepsine.|Venom, frost, lightning. I have a bottle for each. Almost each.
 npc.alch.3|Son şişeyi sana sakladım. Boşunu geri getir.|I saved the last bottle for you. Bring the empty one back.
 npc.smith|Torvak|Torvak
 npc.smith.r|Silah ustası|Weaponsmith
-npc.smith.w|Kılıç, yay, asa, kalkan|Blades, bows, staves, shields
+npc.smith.w|Silah, kalkan, ok|Weapons, shields, arrows
 npc.smith.0|Elindeki şey kapı mandalı mı? Gel, sana silah göstereyim.|Is that a door latch in your hand? Come, let me show you a weapon.
 npc.smith.1|Getirdiğin metal iyi çınlıyor. Tezgâha yenilerini koydum.|The metal you bring rings true. I put new pieces on the bench.
 npc.smith.2|Bu örs böyle işi son kez Edrin gençken gördü.|This anvil last saw work like this when Edrin was young.

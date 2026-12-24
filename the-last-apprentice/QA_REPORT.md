@@ -1,4 +1,4 @@
-# Test raporu — 1.1.1
+# Test raporu — 1.2.0
 
 Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emülasyonla yapılan hiçbir ölçüm gerçek cihaz sonucu olarak yazılmadı.
 
@@ -6,8 +6,8 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 
 | Grup | Sonuç |
 |---|---|
-| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 96 geçti, 0 kaldı |
-| Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 25 geçti, 0 kaldı |
+| Veri, kural, çevrimdışı ve kayıt testleri (Node) | 104 geçti, 0 kaldı |
+| Tarayıcı akışları, bitmiş dosya üzerinde `file://` ile | 26 geçti, 0 kaldı |
 | Yerleşim: 15 ekran boyutu × 2 dil | 30 geçti, 0 kaldı |
 | Animasyon görüntüleyici | 5 geçti, 0 kaldı |
 | Kampanya: 4 yapı × 3 tohum × 4 Edition | 48/48 bitti |
@@ -43,6 +43,7 @@ Sonuçlar üç türdür: **geçti**, **kaldı**, **henüz test edilmedi**. Emül
 | Ödül düğmelerine çift tıklama | Geçti |
 | Bilgi ağacı ve beceriler: öğren, yerleştir, sıfırla | Geçti |
 | Kasaba: birine yürü, iksir ve ekipman al, "Yeni" işareti, han odası | Geçti |
+| Oklar: ustadan al, sadakta seç, dövüşte sayı azalır | Geçti |
 | Yol: elle kamp, elle iksir, alışveriş için kasabaya dönüş | Geçti |
 | 1.0.2 kaydının açılması: hiçbir şey kaybolmaz, not bir kez çıkar | Geçti |
 | Üç yuva ayrı kalır, silme iki onay ister | Geçti |
@@ -72,6 +73,7 @@ Dikey: 360×640, 390×844, 412×915, 430×932, 768×1024. Yatay telefon: 568×25
 - **Çevrimdışı:** aynı tohumla açık oyunla birebir aynı sonuç; 0 sn, 1 dk, 1 sa, 8 sa, 24 sa, 48 sa; geri alınmış saat; yarıda iptal; aynı sürenin iki kez alınamaması; üst üste 3 yenilgi; biten iksir ve oklar.
 - **Yürüyüş:** yere basan ayak zeminle aynı hızda geri gider, havadaki ayak öne savrulur, iki ayak yarım tur farkla çalışır.
 - **Kayıt:** yuvaların ayrılığı, bozuk ana kayıt, değiştirilmiş değer, IndexedDB'siz çalışma, sekme kilidi.
+- **1.2.0:** ok harcama ve geri toplama, sadak seçimi, her ok türünün etkisi, uyarılar, satış ve bölge kilidi, 1.1.1 kaydının dönüştürülmesi. Uzun koşu bu sürümde yinelenmedi.
 - **1.1.0:** yolda ve duraklatınca can dolmaması, kamp, han, gezgin tüccar, dükkân malları, seviye farkı, düğüm kademeleri, 1.0.2 kaydının dönüştürülmesi (hem üretilmiş eski biçimli bir kayıtla, hem de gerçek 1.0.2 dosyasında oynanıp yeni sürümde açılan bir kayıtla denendi).
 
 ## Animasyon görüntüleyici
@@ -84,13 +86,13 @@ Ekran kartı olmayan bir sunucuda, yazılımla çizilerek ölçüldü. Gerçek c
 
 | Sahne | FPS | Kare süresi medyan ms | %95 | En kötü | JS bellek MB |
 |---|---|---|---|---|---|
-| 390×844 @3x, R1 farm | 60 | 16.7 | 16.7 | 17 | 10.5 |
-| 390×844 @3x, R8 son boss | 60 | 16.7 | 16.8 | 17 | 6.6 |
-| 1920×1080, R5 boss | 60 | 16.7 | 16.7 | 17 | 11.1 |
-| 390×844 @3x, R8 son boss, işlemci 4× yavaş | 58 | 16.7 | 16.8 | 67 | 7.7 |
+| 390×844 @3x, R1 farm | 60 | 16.7 | 16.7 | 17 | 9.4 |
+| 390×844 @3x, R8 son boss | 60 | 16.7 | 16.7 | 17 | 6.7 |
+| 1920×1080, R5 boss | 60 | 16.7 | 16.8 | 17 | 7.1 |
+| 390×844 @3x, R8 son boss, işlemci 4× yavaş | 54 | 16.7 | 33.3 | 67 | 7.8 |
 
-Soğuk açılış: 179 ms; işlemci 4× yavaşken 778 ms
-24 saatlik sefer hesabı: 584 ms (11.6 sa, 4084 savaş); işlemci 4× yavaşken 2779 ms (11.6 sa, 4084 savaş)
+Soğuk açılış: 187 ms; işlemci 4× yavaşken 863 ms
+24 saatlik sefer hesabı: 1084 ms (11.6 sa, 4084 savaş); işlemci 4× yavaşken 4035 ms (11.6 sa, 4084 savaş)
 
 **Uzun koşu (1.1.0):** 10,2 dakika, 2x hızda, 14 durak, 36.630 ölçülen kare. Hata yok. Kare süresinin medyanı en çok 16,7 ms, %95'i en çok 16,8 ms, en kötü kare 233 ms. JS belleği en çok 11 MB, sprite önbelleği en çok 94 MB.
 

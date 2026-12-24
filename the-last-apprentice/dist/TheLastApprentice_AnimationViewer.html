@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LndLno/XB5L55VId3fe2LzJZ+uuMMPrAbdcB0Oejjv8='; style-src 'sha256-wKNkQ3E/XxJEggmoT5rJuXhtU8JEMaQ1gKAx5JzXFbk='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+s0Xta31GrUo/ZoPWiGpaqMVPSjFiRdR8rS1OfqpT0Q='; style-src 'sha256-MTg71qrMrRByHQQXACaqWzMd6oK1r7AWIfhkycq00NY='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -211,6 +211,9 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 @media (hover:hover) and (min-width:760px) and (min-height:640px){.filters,.regions{flex-wrap:wrap;overflow:visible}}
 @media (prefers-reduced-motion:reduce){.navb,.toast,.reveal .ic{animation:none!important}}
 .boot .bar{width:min(280px,80%)}
+
+button.quiv.low b{color:#ffcf5a}button.quiv.none{box-shadow:inset 0 0 0 2px #d8485a}button.quiv.none b{color:#ff8a94}.qrow{width:100%;text-align:left}.qrow.dim .ic{opacity:.45}.tabs2{margin:0 0 6px;padding:0}.cntb{font-style:normal;color:var(--gold)}
+@media (max-width:460px){.li.cons{flex-wrap:wrap}.li.cons>.grow{flex:1 1 calc(100% - 60px)}.li.cons>.buys{width:100%}.li.cons .btn.buy{flex:1}}
 .viewer{position:absolute;inset:0;display:grid;grid-template-columns:320px 1fr}.vside{overflow-y:auto;padding:12px;background:var(--p1);display:flex;flex-direction:column;gap:8px}.vmain{overflow-y:auto;padding:12px 16px;min-width:0}.vcv{width:100%;max-width:900px;height:auto;image-rendering:pixelated;display:block;margin:10px 0}.vinfo{color:var(--dim);margin-bottom:8px}.vst{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.vst>div{background:var(--p2);text-align:center}.vic{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:8px 0 18px}.vic>div{background:var(--p1);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.vic small{font-size:11px;line-height:1.15}
 @media (max-width:760px){.viewer{grid-template-columns:1fr;grid-template-rows:42% 1fr}}
 </style>
@@ -562,17 +565,25 @@ const CONSUMABLES = [
   { id: 'potion_mp_g', kind: 'potion', mp: 60, price: 95, r: 5 },
   { id: 'potion_antidote', kind: 'potion', cure: 'poison', price: 40, r: 3 },
   { id: 'potion_ward', kind: 'potion', ward: 20, price: 90, r: 4 },
+  // el: damage element of plain shots, hit: [status, chance %], pierce: % of DEF ignored, bonus: % against the families in vs
   { id: 'arrow_steel', kind: 'arrow', pack: 20, price: 12, r: 1 },
-  { id: 'arrow_silver', kind: 'arrow', pack: 20, price: 35, r: 4, bonus: 5, vs: ['arcane', 'undead'] },
+  { id: 'arrow_barbed', kind: 'arrow', pack: 20, price: 20, r: 1, hit: ['bleed', 18] },
+  { id: 'arrow_frost', kind: 'arrow', pack: 20, price: 26, r: 2, el: 'frost', hit: ['slow', 15] },
+  { id: 'arrow_fire', kind: 'arrow', pack: 20, price: 32, r: 3, el: 'fire', hit: ['burn', 15] },
+  { id: 'arrow_pierce', kind: 'arrow', pack: 20, price: 30, r: 3, pierce: 40 },
+  { id: 'arrow_venom', kind: 'arrow', pack: 20, price: 38, r: 4, el: 'venom', hit: ['poison', 20] },
+  { id: 'arrow_silver', kind: 'arrow', pack: 20, price: 35, r: 4, bonus: 20, vs: ['arcane', 'undead'] },
+  { id: 'arrow_storm', kind: 'arrow', pack: 20, price: 46, r: 5, el: 'shock', hit: ['shock', 15] },
   { id: 'elixir_study', kind: 'elixir', xp: 10, dur: 300, price: 80, r: 3 },
   { id: 'scroll_recovery', kind: 'scroll', price: 100, r: 2 },
 ];
 const CONSUMABLE = {}; for (const c of CONSUMABLES) CONSUMABLE[c.id] = c;
+const ARROWS = CONSUMABLES.filter(c => c.kind === 'arrow').map(c => c.id);
 const HP_POTS = ['potion_hp_s', 'potion_hp_m', 'potion_hp_g'];
 const MP_POTS = ['potion_mp_s', 'potion_mp_m', 'potion_mp_g'];
 const MATERIALS = REGIONS.map(R => ({ id: R.mat, r: R.n, sell: 3 * R.n }));
 const MATERIAL = {}; for (const m of MATERIALS) MATERIAL[m.id] = m;
-return { SLOTS, GEAR_TYPES, TYPE_SLOT, baseStats, FLAT_STATS, DECI_STATS, GEAR, GEARS, IMPRINTS, IMPRINT, CONSUMABLES, CONSUMABLE, HP_POTS, MP_POTS, MATERIALS, MATERIAL };
+return { SLOTS, GEAR_TYPES, TYPE_SLOT, baseStats, FLAT_STATS, DECI_STATS, GEAR, GEARS, IMPRINTS, IMPRINT, CONSUMABLES, CONSUMABLE, ARROWS, HP_POTS, MP_POTS, MATERIALS, MATERIAL };
 })();
 // src/locale/items.js
 const M4 = (() => {
@@ -629,8 +640,14 @@ it('potion_mp_m', 'Orta MP İksiri', 'Medium MP Potion', 'Azami MP’nin %45’i
 it('potion_mp_g', 'Büyük MP İksiri', 'Greater MP Potion', 'Azami MP’nin %60’ını geri verir.', 'Restores 60% of max MP.');
 it('potion_antidote', 'Panzehir', 'Antidote', 'Üzerindeki zehri siler. 2 yük zehirde kendiliğinden içilir.', 'Removes poison. Drunk automatically at 2 poison stacks.');
 it('potion_ward', 'Koruma Toniği', 'Ward Tonic', 'Azami HP’nin %20’si kadar koruma kalkanı. Bosslarda kendiliğinden içilir.', 'A ward worth 20% of max HP. Drunk automatically against bosses.');
-it('arrow_steel', 'Çelik Ok', 'Steel Arrow', 'Yay saldırılarının cephanesi. Biterse zayıf kısa oklar atılır.', 'Ammunition for bow attacks. Without it you shoot weak short arrows.');
-it('arrow_silver', 'Gümüş Ok', 'Silver Arrow', 'Gizemli ve ölümsüz hedeflere %5 fazla ham hasar; onlara karşı önce bunlar atılır.', '5% more raw damage to arcane and undead targets, and used first against them.');
+it('arrow_steel', 'Çelik Ok', 'Steel Arrow', 'Sade ve ucuz. Her yayın ekmeği.', 'Plain and cheap. The daily bread of every bow.');
+it('arrow_barbed', 'Dikenli Ok', 'Barbed Arrow', '%18 olasılıkla kanatır.', '18% chance to cause bleeding.');
+it('arrow_frost', 'Ayaz Oku', 'Frost Arrow', 'Ayaz hasarı verir, %15 olasılıkla yavaşlatır.', 'Deals frost damage, 15% chance to slow.');
+it('arrow_fire', 'Kor Ok', 'Ember Arrow', 'Ateş hasarı verir, %15 olasılıkla yakar.', 'Deals fire damage, 15% chance to burn.');
+it('arrow_pierce', 'Zırh Delen Ok', 'Piercing Arrow', 'Hedefin DEF değerinin %40’ını yok sayar.', 'Ignores 40% of the target’s DEF.');
+it('arrow_venom', 'Zehirli Ok', 'Venom Arrow', 'Zehir hasarı verir, %20 olasılıkla zehirler.', 'Deals venom damage, 20% chance to poison.');
+it('arrow_silver', 'Gümüş Ok', 'Silver Arrow', 'Gizemli ve ölümsüz düşmanlara %20 fazla hasar verir.', '20% more damage to arcane and undead foes.');
+it('arrow_storm', 'Yıldırım Oku', 'Lightning Arrow', 'Şok hasarı verir, %15 olasılıkla şoklar.', 'Deals shock damage, 15% chance to shock.');
 it('elixir_study', 'Çalışma İksiri', 'Study Elixir', '5 dakika savaş süresi boyunca XP +%10. Dövüş dışında kullanılır.', 'XP +10% for 5 minutes of combat time. Use it between fights.');
 it('scroll_recovery', 'Toparlanma Parşömeni', 'Recovery Scroll', 'HP, MP ve ST’yi doldurur. Dövüş dışında, 60 sn bekleme.', 'Fully restores HP, MP and ST. Between fights only, 60s cooldown.');
 [['road_herbs', 'Yol Otları', 'Road Herbs'], ['ash_essence', 'Kül Özü', 'Ash Essence'], ['bog_resin', 'Batak Reçinesi', 'Bog Resin'], ['frost_shard', 'Ayaz Kırığı', 'Frost Shard'], ['storm_coil', 'Fırtına Bobini', 'Storm Coil'], ['echo_dust', 'Yankı Tozu', 'Echo Dust'], ['mirror_splinter', 'Ayna Kıymığı', 'Mirror Splinter'], ['archive_ink', 'Arşiv Mürekkebi', 'Archive Ink']].forEach(([id, tr, en], i) => { o['item.mat_' + id] = [tr, en]; o['item.mat_' + id + '.d'] = [`${i + 1}. bölge ekipmanını +3 ve üstüne yükseltmek için kullanılır.`, `Used to upgrade region ${i + 1} gear to +3 and above.`]; });
@@ -794,6 +811,17 @@ u.hpPots|HP iksirleri|HP potions
 u.mpPots|MP iksirleri|MP potions
 u.arrows|Oklar|Arrows
 u.arrow|ok|arrow(s)
+qv.t|Sadak|Quiver
+qv.d|Her atış bir ok harcar. Seçtiğin ok biterse çelik oka geçilir; hiç ok kalmazsa atışlar zayıflar ve ok isteyen beceriler çalışmaz.|Every shot spends an arrow. If your choice runs out, steel is used; with no arrows at all your shots are weak and arrow skills stop.
+qv.auto|Duruma göre|By situation
+qv.auto.d|Düşmana belirgin üstünlük sağlayan özel ok varsa o atılır, yoksa çelik ok.|Uses a special arrow where it clearly helps against the foe, otherwise steel.
+qv.buy|Ok al|Buy arrows
+qv.open|Ok seç|Choose arrows
+qv.now|Atılan ok: {x}. Toplam {n} ok.|In use: {x}. {n} arrows in total.
+qv.shop|Yay her atışta ok harcar. Kazandığın dövüşte attığın okların yaklaşık {p} kadarını geri toplarsın.|A bow spends an arrow with every shot. After a win you find about {p} of them again.
+qv.nobow|Şu an yay kuşanmıyorsun. Oklar yalnızca yayla kullanılır.|You are not wielding a bow. Arrows only work with one.
+qv.low|Okların azalıyor: {n} kaldı.|You are running low: {n} arrows left.
+qv.none|Okun bitti! Atışların zayıf, ok becerileri çalışmıyor. Silah ustasından ok al.|Out of arrows! Your shots are weak and arrow skills stop. Buy more from the weaponsmith.
 a.stage|Savaş sahnesi|Battle scene
 a.battle|Savaş|Battle
 a.dock|Beceriler ve savaş denetimi|Skills and battle controls
@@ -989,6 +1017,7 @@ map.rematch|Tekrar dövüşlerde ganimet düşer, XP ve altın azalır.|Rematche
 study.t|Çalışma Seferi|Study Expedition
 study.d|Oyun kapalıyken ya da arka plandayken çırak aynı kurallarla savaşmayı sürdürür. En çok {h} saat birikir.|While the game is closed or in the background, your apprentice keeps fighting by the same rules. Up to {h} hours are counted.
 study.node|Durak|Stop
+study.arrows|Sadağında {n} ok var. Bir saatlik sefer yaklaşık {h} ok harcar.|You carry {n} arrows. An hour of study uses about {h}.
 study.mode|Rapor odağı|Report focus
 study.m.xp|XP|XP
 study.m.gold|Altın|Gold
@@ -1449,14 +1478,14 @@ npc.mayor.2|Bu kadar flama olunca ip yetmedi. Güzel dert.|So many banners that 
 npc.mayor.3|Kasaba seni unutmayacak. Pano yine de boş durmuyor.|The town will not forget you. The board never stays empty, though.
 npc.alch|Wren|Wren
 npc.alch.r|Simyacı|Alchemist
-npc.alch.w|İksirler, oklar|Potions, arrows
+npc.alch.w|İksirler, tonikler|Potions, tonics
 npc.alch.0|Kırmızı olan can, mavi olan mana. Karıştırma, bir kez denedim.|Red is for health and blue is for mana. Do not mix them. I tried once.
 npc.alch.1|Kül Tarlaları’ndan yeni otlar geldi. Şişeler büyüdü.|New herbs came from the Ember Fields. The bottles got bigger.
 npc.alch.2|Zehir, ayaz, yıldırım. Hepsine bir şişem var. Neredeyse hepsine.|Venom, frost, lightning. I have a bottle for each. Almost each.
 npc.alch.3|Son şişeyi sana sakladım. Boşunu geri getir.|I saved the last bottle for you. Bring the empty one back.
 npc.smith|Torvak|Torvak
 npc.smith.r|Silah ustası|Weaponsmith
-npc.smith.w|Kılıç, yay, asa, kalkan|Blades, bows, staves, shields
+npc.smith.w|Silah, kalkan, ok|Weapons, shields, arrows
 npc.smith.0|Elindeki şey kapı mandalı mı? Gel, sana silah göstereyim.|Is that a door latch in your hand? Come, let me show you a weapon.
 npc.smith.1|Getirdiğin metal iyi çınlıyor. Tezgâha yenilerini koydum.|The metal you bring rings true. I put new pieces on the bench.
 npc.smith.2|Bu örs böyle işi son kez Edrin gençken gördü.|This anvil last saw work like this when Edrin was young.
@@ -1759,11 +1788,14 @@ function drawBow(g, T, o) {
   const b = BOWS[T], pull = (o && o.pull) || 0, sx = b.tip[0] - 1, col = hex('#e8dfc8'); g.path([[sx, -b.tip[1]], [sx - pull, 0], [sx, b.tip[1]]], col); b.d(g);
   if (o && o.arrow) drawArrow(g, sx - pull, 0, o.arrow);
 }
+// kind -> shaft, head, feathers, glow
+const ARROW_COL = { steel: ['#a87c4c', '#aab4c6', '#c8475a'], barbed: ['#8a6038', '#c8c0b0', '#8a3a3a'], frost: ['#8aa8c0', '#c8f2ff', '#5fb4e0', '#a8e4ff'], fire: ['#8a5030', '#ffd060', '#e0602a', '#ff7a2c'], pierce: ['#6a6478', '#5a6888', '#d8b04a'], venom: ['#6a7a3a', '#a8e860', '#4f8a34', '#8ddf59'], silver: ['#b8a888', '#f2f6ff', '#e4e8f4'], storm: ['#7a80a0', '#fff6a0', '#d8b830', '#ffe04a'], spectral: ['#b9a0ff', '#efe4ff', '#d6c4ff'] };
 function drawArrow(g, x, y, kind) {
-  const shaft = kind === 'spectral' ? '#b9a0ff' : '#a87c4c', head = kind === 'silver' ? '#f2f6ff' : kind === 'spectral' ? '#efe4ff' : '#aab4c6', fl = kind === 'spectral' ? '#d6c4ff' : '#c8475a';
-  g.line(x, y, x + 21, y, shaft); g.poly([[x + 20, y - 1.8], [x + 25, y + 0.5], [x + 20, y + 2.4]], head, { bev: 0.6 }); g.px(x + 1, y - 1, fl).px(x + 2, y - 1, fl).px(x + 1, y + 1, fl).px(x + 2, y + 1, fl);
+  const [shaft, head, fl, glow] = ARROW_COL[kind] || ARROW_COL.steel; if (glow) for (const [a, b] of [[17, -3], [14, 3], [20, 4]]) g.px(x + a, y + b, glow);
+  g.line(x, y, x + 21, y, shaft); if (kind === 'pierce') g.poly([[x + 17, y - 1.2], [x + 27, y + 0.5], [x + 17, y + 1.8]], head, { bev: 0.6 }); else g.poly([[x + 20, y - 1.8], [x + 25, y + 0.5], [x + 20, y + 2.4]], head, { bev: 0.6 });
+  if (kind === 'barbed') g.line(x + 19, y - 3, x + 22, y - 1, head).line(x + 19, y + 4, x + 22, y + 2, head); g.px(x + 1, y - 1, fl).px(x + 2, y - 1, fl).px(x + 1, y + 1, fl).px(x + 2, y + 1, fl);
 }
-return { bladeTip, staffTip, drawBlade, drawStaff, drawShield, drawFocus, drawBow, drawArrow };
+return { bladeTip, staffTip, drawBlade, drawStaff, drawShield, drawFocus, drawBow, ARROW_COL, drawArrow };
 })();
 // src/render/hero.js
 const M11 = (() => {
@@ -2880,7 +2912,7 @@ const NODEI = { BOD: ['heart', 'pillar', 'crown', 'wing', 'fist', 'helm', 'shiel
 const NODEC = { BOD4: '#e4f0ff', BOD8: '#ff7a4a', BOD9: '#8df0a0', BLD6: '#dfe8f6', BLD8: '#d23f50', RST5: '#8df0c0', RST4: '#8df0a0', RST10: '#fff0b0', ELM2: '#ff9a5a', ELM3: '#c86a4a', ELM4: '#ff8a3a', ELM5: '#a8e4ff', ELM6: '#a8e4ff', ELM8: '#ffe04a', ELM9: '#ffe04a', OCC3: '#b070d8', OCC4: '#9a3a8a', OCC5: '#a080c8', OCC6: '#a83a6a', MOB6: '#8a80c8', MOB7: '#8fdcff', FBD5: '#6a4a7a', FBD8: '#d23f6a' };
 function nodeIcon(id) { const n = TREE_NODE[id], c = BRANCH_COL[n.b]; const g = tile(26, '#1c1730', c); const m = new Pix(26, 26); m.push(13, 13, 0, 0.78); Y[NODEI[n.b][n.i - 1]](m, NODEC[id] || (['BLD', 'BOD'].includes(n.b) ? null : c)); m.pop(); m.finish(); for (let i = 0; i < m.c.length; i++) if (m.c[i]) g.c[i] = m.c[i]; for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) { const e = Math.min(x, y, 25 - x, 25 - y), k = x + y < 3 || 25 - x + y < 3 || x + 25 - y < 3 || 50 - x - y < 3; if (k) g.c[y * 26 + x] = 0; } return g; }
 // ---------- items and small icons
-const CONS = { potion_hp_s: g => { g.push(0, 2, 0, 0.8); Y.potion(g, '#e0485a'); g.pop(); }, potion_hp_m: g => Y.potion(g, '#e0485a'), potion_hp_g: g => { Y.potion(g, '#ff3a5a'); glyph(g, 'heart', '#ffd0d0', 0, 5, 0.36); g.rect(-5, -7, 10, 2, GOLDI, { bev: 0.6 }); }, potion_mp_s: g => { g.push(0, 2, 0, 0.8); Y.potion(g, '#4a7ae0'); g.pop(); }, potion_mp_m: g => Y.potion(g, '#4a7ae0'), potion_mp_g: g => { Y.potion(g, '#3a6aff'); glyph(g, 'star', '#e0f0ff', 0, 5, 0.42); g.rect(-5, -7, 10, 2, GOLDI, { bev: 0.6 }); }, potion_antidote: g => { Y.vial(g, '#8ddf59'); glyph(g, 'leaf', null, 6, 6, 0.5); }, potion_ward: g => { Y.flask(g, '#8fb8ff'); glyph(g, 'shield', null, 0, 7, 0.4); }, arrow_steel: g => Y.arrows(g, STEEL), arrow_silver: g => { Y.arrows(g, '#f0f6ff'); glyph(g, 'star', '#ffffff', 9, -9, 0.45); }, elixir_study: g => { Y.flask(g, '#ffd070'); glyph(g, 'book', null, 0, 7, 0.42); }, scroll_recovery: g => { Y.scroll(g); glyph(g, 'plus', '#e0485a', 5, 5, 0.44); } };
+const CONS = { potion_hp_s: g => { g.push(0, 2, 0, 0.8); Y.potion(g, '#e0485a'); g.pop(); }, potion_hp_m: g => Y.potion(g, '#e0485a'), potion_hp_g: g => { Y.potion(g, '#ff3a5a'); glyph(g, 'heart', '#ffd0d0', 0, 5, 0.36); g.rect(-5, -7, 10, 2, GOLDI, { bev: 0.6 }); }, potion_mp_s: g => { g.push(0, 2, 0, 0.8); Y.potion(g, '#4a7ae0'); g.pop(); }, potion_mp_m: g => Y.potion(g, '#4a7ae0'), potion_mp_g: g => { Y.potion(g, '#3a6aff'); glyph(g, 'star', '#e0f0ff', 0, 5, 0.42); g.rect(-5, -7, 10, 2, GOLDI, { bev: 0.6 }); }, potion_antidote: g => { Y.vial(g, '#8ddf59'); glyph(g, 'leaf', null, 6, 6, 0.5); }, potion_ward: g => { Y.flask(g, '#8fb8ff'); glyph(g, 'shield', null, 0, 7, 0.4); }, arrow_steel: g => Y.arrows(g, STEEL), arrow_barbed: g => { Y.arrows(g, '#c8c0b0'); glyph(g, 'drop', '#d23f50', 9, 8, 0.5); }, arrow_frost: g => { Y.arrows(g, '#a8e4ff'); glyph(g, 'snow', null, 9, 8, 0.5); }, arrow_fire: g => { Y.arrows(g, '#ffb040'); glyph(g, 'flame', null, 9, 7, 0.55); }, arrow_pierce: g => { Y.arrows(g, '#5a6888'); glyph(g, 'target', null, 9, 8, 0.45); }, arrow_venom: g => { Y.arrows(g, '#8ddf59'); glyph(g, 'skull', '#a8e07a', 9, 8, 0.45); }, arrow_storm: g => { Y.arrows(g, '#ffe36a'); glyph(g, 'bolt', null, 9, 7, 0.55); }, arrow_silver: g => { Y.arrows(g, '#f0f6ff'); glyph(g, 'star', '#ffffff', 9, -9, 0.45); }, elixir_study: g => { Y.flask(g, '#ffd070'); glyph(g, 'book', null, 0, 7, 0.42); }, scroll_recovery: g => { Y.scroll(g); glyph(g, 'plus', '#e0485a', 5, 5, 0.44); } };
 const MATI = { mat_road_herbs: g => { for (const [x, a, c] of [[-4, -0.4, '#7fae5a'], [0, 0, '#8fc06a'], [4, 0.4, '#6f9a4c']]) { g.push(x, 8, a); g.line(0, 2, 0, -14, '#5f7a3a', 2); for (const y of [-4, -9, -14]) { g.ell(-3, y, 3, 1.9, c); g.ell(3.4, y - 1, 3, 1.9, c); } g.pop(); } g.rect(-5, 5, 10, 3, '#c9b38a', { bev: 0.9 }); }, mat_ash_essence: g => { g.ell(0, 6, 11, 5, '#6a5a60'); g.ell(-2, 3, 7, 4, '#85747a'); glyph(g, 'flame', null, 1, -4, 0.6); }, mat_bog_resin: g => { g.ell(-3, 2, 7.4, 8, '#c08a3a'); g.ell(5, 5, 5, 5.4, '#d8a84a'); g.ell(-5, -1, 2, 3, '#fff0b0', { lo: 3 }); g.line(-3, 4, 0, 1, '#5a3a20'); g.px(5, 5, '#5a3a20').px(6, 6, '#5a3a20'); }, mat_frost_shard: g => PROPS.crystal(g, 0, 11, 0.9, () => 0.5, { c: '#a8e0f8', d: '#e4f8ff' }), mat_storm_coil: g => { g.rect(-3, -11, 6, 22, '#5a688e', { bev: 1.4 }); for (let i = 0; i < 6; i++) g.rect(-7, -9 + i * 3.4, 14, 2, '#d8a855', { bev: 0.8 }); g.path([[7, -11], [11, -8], [8, -5], [12, -2]], '#ffe36a', 2); }, mat_echo_dust: g => { g.ell(0, 6, 10, 5.4, '#a898c8'); g.ell(1, 3, 6, 3.4, '#c8b8e8'); for (const [x, y] of [[-7, -4], [-1, -9], [5, -6], [8, -1], [-3, -3], [2, -12]]) g.ell(x, y, 1.5, 1.5, '#efe4ff', { lo: 3 }); }, mat_mirror_splinter: g => { g.poly([[-9, 8], [-4, -12], [1, -4], [0, 11]], '#c8eef8', { bev: 1.6, hi: 5 }); g.poly([[3, 11], [4, -7], [10, 2], [8, 9]], '#f0c0e4', { bev: 1.6, hi: 5 }); g.line(-6, 5, -4, -6, '#ffffff'); }, mat_archive_ink: g => { g.poly([[-9, 11], [-10, 1], [-5, -3], [5, -3], [10, 1], [9, 11]], '#3a3270', { bev: 2.4 }); g.rect(-5, -8, 10, 5, '#8a7ac0', { bev: 1.2 }); g.rect(-6, -11, 12, 3.4, GOLDI, { bev: 1 }); g.path([[0, 1], [3, 4], [0, 8], [-3, 4], [0, 1]], GOLDI); } };
 const IMPI = { ember: ['flame'], frost: ['snow'], venom: ['drop', '#8ddf59'], storm: ['bolt'], silence: ['moon', '#c8b8e8'], focus: ['target'], guard: ['shield'], fleet: ['boot'], vital: ['heart'], scholar: ['book'], hunter: ['skull'], blood: ['drop'], precision: ['eye'], aegis: ['ward'], clean: ['leaf'], thorns: ['thorn'], renewal: ['plus'], echo: ['echo'], dread: ['ghost'], haste: ['wing'], fortitude: ['pillar'], resolve: ['fist'], ledger: ['coin'], forbidden: ['seal', '#8a2a5a'] };
 const STI = { arc: ['star', '#c8a0ff'], bleed: ['drop', '#d23f50'], burn: ['flame'], poison: ['skull', '#a8e07a'], slow: ['snow'], shock: ['bolt'], curse: ['eye', '#b050e0'], ward: ['shield', '#6a9ae8'], haste: ['wing'], buff: ['up'], stun: ['spiral', '#ffe07a'], delay: ['hour'], evade: ['foot'], guard: ['shield', '#a8a4b0'], echo: ['echo'], rage: ['fist', '#e0604a'], regen: ['plus'], reflect: ['mirror'] };
@@ -3237,7 +3269,7 @@ return { ENEMIES, ENEMY, NORMALS, MINIS, MAINS, FORMS, enemyAt, bossAt, MUTATION
 // src/data/balance.js
 const M28 = (() => {
 // Every tunable number of the game lives here or in the other data/ files.
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 const SCHEMA = 2;
 const TPS = 20;            // fixed simulation rate
 const MU = 1000;           // milli-units for HP/MP/ST and distance
@@ -3337,9 +3369,11 @@ const innRoom = (L) => 4 + 3 * L;
 const innMeal = (L) => 12 + 8 * L;
 const MEAL = { dur: 1200, fx: { hpPct: 10 } };
 
-const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 60 };
+// Arrows: share found again after a win, when to warn, and the edge a special arrow needs before the automatic quiver spends it.
+const QUIVER = { back: 30, low: 40, edge: 1.08, elem: 0.95 };
+const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 200 };
 const OFFLINE = { capH: 8, capIII: 12, capT2: 4, capT2Max: 16, capT4: 24 };
-return { VERSION, SCHEMA, TPS, MU, HERO_BASE, HERO_GROW, REGEN, MP_SCALE, CAMP, GAP, gapOut, gapIn, gapXp, MAX_LEVEL, XP_PACE, xpToNext, masteryToNext, CAPS, STYLES, STYLE_IDS, MOVE, FLOW, STATUS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, EARLY, early, DROPS, RARITIES, RARITY_MUL, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, SP, SHOP, innRoom, innMeal, MEAL, STARTER, OFFLINE };
+return { VERSION, SCHEMA, TPS, MU, HERO_BASE, HERO_GROW, REGEN, MP_SCALE, CAMP, GAP, gapOut, gapIn, gapXp, MAX_LEVEL, XP_PACE, xpToNext, masteryToNext, CAPS, STYLES, STYLE_IDS, MOVE, FLOW, STATUS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, EARLY, early, DROPS, RARITIES, RARITY_MUL, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, SP, SHOP, innRoom, innMeal, MEAL, QUIVER, STARTER, OFFLINE };
 })();
 // src/render/fx.js
 const M29 = (() => {

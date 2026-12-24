@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R8oOTIxIjQQK+AB6zkDgOKHM9wVQ1INJF7ZEaJhh+yU='; style-src 'sha256-Mby6IL/NBg26aodWb1BVUnhP1xOjgf903YdWXbi4gJ4='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KxF8ZjALtoOXakxIcear1v1nvmbf5I1c8nUv2MTP/Ws='; style-src 'sha256-wqMDNwKxtd0orq5QWcdtvAoJlLy1q+DkzQTr9Lt1me0='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120e20">
 <meta name="referrer" content="no-referrer">
@@ -211,6 +211,9 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 @media (hover:hover) and (min-width:760px) and (min-height:640px){.filters,.regions{flex-wrap:wrap;overflow:visible}}
 @media (prefers-reduced-motion:reduce){.navb,.toast,.reveal .ic{animation:none!important}}
 .boot .bar{width:min(280px,80%)}
+
+button.quiv.low b{color:#ffcf5a}button.quiv.none{box-shadow:inset 0 0 0 2px #d8485a}button.quiv.none b{color:#ff8a94}.qrow{width:100%;text-align:left}.qrow.dim .ic{opacity:.45}.tabs2{margin:0 0 6px;padding:0}.cntb{font-style:normal;color:var(--gold)}
+@media (max-width:460px){.li.cons{flex-wrap:wrap}.li.cons>.grow{flex:1 1 calc(100% - 60px)}.li.cons>.buys{width:100%}.li.cons .btn.buy{flex:1}}
 </style>
 </head>
 <body>
@@ -221,7 +224,7 @@ details.sect{display:block}details.sect>summary{min-height:28px;display:flex;ali
 // src/data/balance.js
 const M0 = (() => {
 // Every tunable number of the game lives here or in the other data/ files.
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 const SCHEMA = 2;
 const TPS = 20;            // fixed simulation rate
 const MU = 1000;           // milli-units for HP/MP/ST and distance
@@ -321,9 +324,11 @@ const innRoom = (L) => 4 + 3 * L;
 const innMeal = (L) => 12 + 8 * L;
 const MEAL = { dur: 1200, fx: { hpPct: 10 } };
 
-const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 60 };
+// Arrows: share found again after a win, when to warn, and the edge a special arrow needs before the automatic quiver spends it.
+const QUIVER = { back: 30, low: 40, edge: 1.08, elem: 0.95 };
+const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 200 };
 const OFFLINE = { capH: 8, capIII: 12, capT2: 4, capT2Max: 16, capT4: 24 };
-return { VERSION, SCHEMA, TPS, MU, HERO_BASE, HERO_GROW, REGEN, MP_SCALE, CAMP, GAP, gapOut, gapIn, gapXp, MAX_LEVEL, XP_PACE, xpToNext, masteryToNext, CAPS, STYLES, STYLE_IDS, MOVE, FLOW, STATUS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, EARLY, early, DROPS, RARITIES, RARITY_MUL, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, SP, SHOP, innRoom, innMeal, MEAL, STARTER, OFFLINE };
+return { VERSION, SCHEMA, TPS, MU, HERO_BASE, HERO_GROW, REGEN, MP_SCALE, CAMP, GAP, gapOut, gapIn, gapXp, MAX_LEVEL, XP_PACE, xpToNext, masteryToNext, CAPS, STYLES, STYLE_IDS, MOVE, FLOW, STATUS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, EARLY, early, DROPS, RARITIES, RARITY_MUL, BAG, UPGRADE, upgradeGold, upgradeMats, sellPrice, merchantPrice, respecCost, SP, SHOP, innRoom, innMeal, MEAL, QUIVER, STARTER, OFFLINE };
 })();
 // src/data/world.js
 const M1 = (() => {
@@ -628,17 +633,25 @@ const CONSUMABLES = [
   { id: 'potion_mp_g', kind: 'potion', mp: 60, price: 95, r: 5 },
   { id: 'potion_antidote', kind: 'potion', cure: 'poison', price: 40, r: 3 },
   { id: 'potion_ward', kind: 'potion', ward: 20, price: 90, r: 4 },
+  // el: damage element of plain shots, hit: [status, chance %], pierce: % of DEF ignored, bonus: % against the families in vs
   { id: 'arrow_steel', kind: 'arrow', pack: 20, price: 12, r: 1 },
-  { id: 'arrow_silver', kind: 'arrow', pack: 20, price: 35, r: 4, bonus: 5, vs: ['arcane', 'undead'] },
+  { id: 'arrow_barbed', kind: 'arrow', pack: 20, price: 20, r: 1, hit: ['bleed', 18] },
+  { id: 'arrow_frost', kind: 'arrow', pack: 20, price: 26, r: 2, el: 'frost', hit: ['slow', 15] },
+  { id: 'arrow_fire', kind: 'arrow', pack: 20, price: 32, r: 3, el: 'fire', hit: ['burn', 15] },
+  { id: 'arrow_pierce', kind: 'arrow', pack: 20, price: 30, r: 3, pierce: 40 },
+  { id: 'arrow_venom', kind: 'arrow', pack: 20, price: 38, r: 4, el: 'venom', hit: ['poison', 20] },
+  { id: 'arrow_silver', kind: 'arrow', pack: 20, price: 35, r: 4, bonus: 20, vs: ['arcane', 'undead'] },
+  { id: 'arrow_storm', kind: 'arrow', pack: 20, price: 46, r: 5, el: 'shock', hit: ['shock', 15] },
   { id: 'elixir_study', kind: 'elixir', xp: 10, dur: 300, price: 80, r: 3 },
   { id: 'scroll_recovery', kind: 'scroll', price: 100, r: 2 },
 ];
 const CONSUMABLE = {}; for (const c of CONSUMABLES) CONSUMABLE[c.id] = c;
+const ARROWS = CONSUMABLES.filter(c => c.kind === 'arrow').map(c => c.id);
 const HP_POTS = ['potion_hp_s', 'potion_hp_m', 'potion_hp_g'];
 const MP_POTS = ['potion_mp_s', 'potion_mp_m', 'potion_mp_g'];
 const MATERIALS = REGIONS.map(R => ({ id: R.mat, r: R.n, sell: 3 * R.n }));
 const MATERIAL = {}; for (const m of MATERIALS) MATERIAL[m.id] = m;
-return { SLOTS, GEAR_TYPES, TYPE_SLOT, baseStats, FLAT_STATS, DECI_STATS, GEAR, GEARS, IMPRINTS, IMPRINT, CONSUMABLES, CONSUMABLE, HP_POTS, MP_POTS, MATERIALS, MATERIAL };
+return { SLOTS, GEAR_TYPES, TYPE_SLOT, baseStats, FLAT_STATS, DECI_STATS, GEAR, GEARS, IMPRINTS, IMPRINT, CONSUMABLES, CONSUMABLE, ARROWS, HP_POTS, MP_POTS, MATERIALS, MATERIAL };
 })();
 // src/sim/rng.js
 const M5 = (() => {
@@ -1042,11 +1055,11 @@ const M9 = (() => {
 // Deterministic 20 Hz combat state machine. Everything it needs lives in the save object S,
 // so a reload resumes the same fight and the offline runner uses exactly this code.
 // Quiet spans are skipped event-to-event; all regen is integer milli-units so a skip of n ticks equals n single ticks.
-const { TPS, MU, STYLES, MOVE, FLOW, STATUS, CAPS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, CAMP, EARLY, early, gapOut, gapIn } = M0;
+const { TPS, MU, STYLES, MOVE, FLOW, STATUS, CAPS, REGION_BASE, TYPE_MUL, BOSS_MUL, TUNE, CAMP, QUIVER, BAG, EARLY, early, gapOut, gapIn } = M0;
 const { ENEMY, MUTATIONS, MUTATION_IDS, ELITE, editionOf, CHALLENGES, CHAL_DIFF, enemyAt } = M2;
 const { SKILL } = M3;
 const { NODE, BOON } = M1;
-const { CONSUMABLE, HP_POTS, MP_POTS } = M4;
+const { CONSUMABLE, ARROWS, HP_POTS, MP_POTS } = M4;
 const { rngNext, rngInt, rngWeighted } = M5;
 const { derive, researchBonus, skillUsable } = M7;
 const { onWin, onLose, onAction, seeEnemy } = M8;
@@ -1265,9 +1278,10 @@ function heroHit(S, R, p, ev) {
   const cls = isPhys(el) ? 'phys' : 'mag';
   let def = cls === 'phys' ? f.st.def : f.st.res;
   if (bow && P.pierce) def *= 1 - P.pierce / 100;
+  if (p.am && cls === 'phys' && CONSUMABLE[p.am].pierce) def *= 1 - CONSUMABLE[p.am].pierce / 100;
   let crit = false; const cc = minI(CAPS.crit, D.crit + (slowed ? P.critSlow || 0 : 0));
   if (rngNext(rs, 'c') * 100 < cc) crit = true;
-  let base = D.base * gapOut(D.L - f.st.lv); if (p.silver) base *= 1 + CONSUMABLE.arrow_silver.bonus / 100;
+  let base = D.base * gapOut(D.L - f.st.lv); const am = p.am ? CONSUMABLE[p.am] : null; if (am && am.vs && e.tags.some(x => am.vs.includes(x))) base *= 1 + am.bonus / 100;
   let d = base * p.m * Math.max(0.1, 1 + add / 100) * (crit ? D.critDmg : 1) * (w ? 1.25 : r ? 0.75 : 1) * Math.max(1 - CAPS.mitigation, 100 / (100 + def));
   if (tr.adapt) { if (E.last === cls) d *= 1 - tr.adapt; E.last = cls; }
   if (shocked) { d *= 1 + STATUS.shock.pct; if (--E.sts.shock.n <= 0) delete E.sts.shock; }
@@ -1291,6 +1305,7 @@ function heroHit(S, R, p, ev) {
   if (!p.echo) {
     if (sk && sk.hit) for (const [st, n] of sk.hit) applyStatus(S, R, 'e', st, d, n, ev);
     for (const st of ['burn', 'slow', 'poison', 'shock', 'curse']) { let ch = D.procs[st] + (st === 'slow' && bow ? P.pin || 0 : 0); if (ch > 0 && rngNext(rs, 'c') * 100 < ch) applyStatus(S, R, 'e', st, d, 1, ev); }
+    if (am && am.hit && rngNext(rs, 'c') * 100 < am.hit[1]) applyStatus(S, R, 'e', am.hit[0], d, 1, ev);
     if (melee && P.meleeBleed && rngNext(rs, 'c') * 100 < P.meleeBleed) applyStatus(S, R, 'e', 'bleed', d, 1, ev);
   }
   if (E.act && E.act.cast && !E.act.delayed) {
@@ -1365,15 +1380,31 @@ function chargeTicks(S, R) {
   if (R.f.o.mut === 'hollow') c *= 1.1;
   return Math.max(8, secs(c));
 }
-function takeArrows(S, D, n) { // returns 'steel' | 'silver' | null; fractional saver keeps consumption deterministic
-  const e = S.items, tag = S.run && S.run.f ? ENEMY[S.run.f.id].tags : [];
-  const silver = tag.some(x => CONSUMABLE.arrow_silver.vs.includes(x));
-  const order = silver ? ['arrow_silver', 'arrow_steel'] : ['arrow_steel', 'arrow_silver'];
-  for (const id of order) if ((e[id] || 0) >= n) {
+// ---------- arrows
+const arrowsLeft = (S) => ARROWS.reduce((a, id) => a + (S.items[id] || 0), 0);
+// How much a plain shot with this arrow is worth against a foe, relative to its base damage. Also used by the estimates.
+function arrowWorth(id, e, st, res) {
+  const c = CONSUMABLE[id], el = c.el || 'phys', r = res ? res === el : e.res.includes(el);
+  return (c.el ? QUIVER.elem : 1) * (c.vs && e.tags.some(x => c.vs.includes(x)) ? 1 + c.bonus / 100 : 1) * (e.weak.includes(el) ? 1.25 : r ? 0.75 : 1) * Math.max(1 - CAPS.mitigation, 100 / (100 + (c.el ? st.res : st.def * (1 - (c.pierce || 0) / 100))));
+}
+// The player's choice first, then steel, then the cheapest. Left on automatic, a special arrow goes out only where it clearly beats steel.
+function pickArrow(S, e, st, n, res) {
+  const has1 = (id) => (S.items[id] || 0) >= n, q = S.quiver;
+  if (q && q !== 'auto' && has1(q)) return q;
+  if (!q || q === 'auto') { let best = null, w = 0; for (const id of ARROWS) if (has1(id)) { const x = arrowWorth(id, e, st, res) / (id === 'arrow_steel' ? 1 : QUIVER.edge); if (x > w) { w = x; best = id; } } if (best && (w > arrowWorth('arrow_steel', e, st, res) || !has1('arrow_steel'))) return best; }
+  if (has1('arrow_steel')) return 'arrow_steel'; let c = null; for (const id of ARROWS) if (has1(id) && (!c || CONSUMABLE[id].price < CONSUMABLE[c].price)) c = id; return c;
+}
+function takeArrows(S, R, n, ev) { // returns the arrow used or null; the fractional saver keeps consumption deterministic
+  const D = R.D, f = R.f, id = pickArrow(S, ENEMY[f.id], f.st, n, f.e.res);
+  if (id) {
     S.arF = (S.arF || 0) + Math.round(n * (100 - minI(60, D.P.arrowSave || 0))); const use = Math.floor(S.arF / 100); S.arF -= use * 100;
-    e[id] -= use; S.stat.arrows += use; return silver && id === 'arrow_silver' ? 'silver' : 'steel';
+    S.items[id] -= use; S.stat.arrows += use; if (use) { const u = f.used || (f.used = {}); u[id] = (u[id] || 0) + use; }
   }
-  return null;
+  const left = arrowsLeft(S), lvl = left === 0 ? 2 : left <= QUIVER.low ? 1 : 0;
+  if (lvl > (R.qw || 0) && ev) ev.push({ k: 'arrows', n: left }); R.qw = lvl; return id;
+}
+function findArrows(S, f, ev) { // some arrows can be pulled out again after a win
+  for (const id in f.used || {}) { S.arR = (S.arR || 0) + f.used[id] * QUIVER.back; const n = Math.floor(S.arR / 100); S.arR -= n * 100; if (n) { S.items[id] = minI(BAG.stack, (S.items[id] || 0) + n); if (ev) ev.push({ k: 'arrback', id, n }); } }
 }
 function payMp(S, R, mp, free) {
   if (free) return true; const c = Math.round(mp * MU), v = S.vit;
@@ -1395,9 +1426,9 @@ function heroChoose(S, R, ev) {
     if (c.st && v.st < c.st * MU) continue;
     if (c.mp && !canMp(S, R, c.mp, free)) continue;
     let ammo = null, extraMp = 0;
-    if (c.ar) { const have = Math.max(S.items.arrow_steel || 0, S.items.arrow_silver || 0) >= c.ar; if (!have) { if (P.spectral && v.mp >= c.ar * P.spectral * MU) extraMp = c.ar * P.spectral; else continue; } }
+    if (c.ar) { const have = !!pickArrow(S, ENEMY[f.id], f.st, c.ar, E.res); if (!have) { if (P.spectral && v.mp >= c.ar * P.spectral * MU) extraMp = c.ar * P.spectral; else continue; } }
     if (c.st) v.st -= c.st * MU; if (c.mp) payMp(S, R, c.mp, free);
-    if (c.ar) { if (extraMp) { v.mp -= extraMp * MU; ammo = 'spectral'; } else ammo = takeArrows(S, D, c.ar); }
+    if (c.ar) { if (extraMp) { v.mp -= extraMp * MU; ammo = 'spectral'; } else ammo = takeArrows(S, R, c.ar, ev); }
     H.cds[i] = t + wind + secs(skillCd(D, sk, i)); if (isSpell) H.spell++;
     const n = sk.shots || 1, hits = []; for (let k = 0; k < n; k++) hits.push(t + wind + k * 3);
     H.act = { kind: 'skill', sk: id, t0: t, hits, k: 0, end: hits[n - 1] + rec, ammo, w: wind, spell: isSpell };
@@ -1408,7 +1439,7 @@ function heroChoose(S, R, ev) {
   if (D.style === 'blade') { if (v.st >= st.cost.st * MU) v.st -= st.cost.st * MU; else { m = st.tired; tired = true; } }
   else if (D.style === 'bow') {
     const stOk = v.st >= st.cost.st * MU; if (stOk) v.st -= st.cost.st * MU;
-    ammo = takeArrows(S, D, 1); if (!ammo && P.spectral && v.mp >= P.spectral * MU) { v.mp -= P.spectral * MU; ammo = 'spectral'; }
+    ammo = takeArrows(S, R, 1, ev); if (!ammo && P.spectral && v.mp >= P.spectral * MU) { v.mp -= P.spectral * MU; ammo = 'spectral'; }
     if (!ammo || !stOk) { m = st.tired; tired = true; }
   } else {
     spell = true; H.spell++; const free = P.fifthFree && H.spell % 5 === 0, c = st.cost.mp * D.mpK * (1 - (P.mpCost || 0) / 100);
@@ -1430,7 +1461,8 @@ function heroRelease(S, R, ev) {
   if (sk && !sk.m) { if (ev) ev.push({ k: 'release', side: 'h', sk: a.sk }); return; }
   const n = sk ? (sk.shots || 1) : 1, melee = D.style === 'blade' && !a.spell;
   if (i === 0) { if (melee) H.melee++; else if (D.style === 'bow') H.shot++; }
-  const p = { who: 'h', sk: a.sk || null, m: sk ? sk.m / n : a.m, el: sk && sk.el !== 'w' ? sk.el : (a.spell ? 'arcane' : STYLES[D.style].el), spell: !!a.spell, nth: melee ? H.melee : H.shot, silver: a.ammo === 'silver', mx: i === 0 ? (sk && sk.cd >= 8 ? 2 : 1) : 0 };
+  const am = a.ammo ? CONSUMABLE[a.ammo] : null, own = sk && sk.el !== 'w';
+  const p = { who: 'h', sk: a.sk || null, m: (sk ? sk.m / n : a.m) * (am && am.el && !own ? QUIVER.elem : 1), el: own ? sk.el : a.spell ? 'arcane' : (am && am.el) || STYLES[D.style].el, spell: !!a.spell, nth: melee ? H.melee : H.shot, am: am ? a.ammo : null, mx: i === 0 ? (sk && sk.cd >= 8 ? 2 : 1) : 0 };
   if (sk && sk.summon) {
     for (let k = 0; k < sk.summon; k++) f.q.push(Object.assign({}, p, { at: t + 8 + Math.round(k * secs(sk.over) / sk.summon), m: sk.m / sk.summon, mx: k ? 0 : p.mx }));
     if (ev) ev.push({ k: 'release', side: 'h', sk: a.sk, el: p.el, summon: sk.summon }); return;
@@ -1559,7 +1591,7 @@ function win(S, R, ev) {
   if (D.P.killHeal) healHero(S, R, D.hp * MU * D.P.killHeal / 100, ev, 'kill');
   if (D.P.curseKill && cursed) { healHero(S, R, D.hp * MU * D.P.curseKill / 100, ev, 'kill'); S.vit.mp = minI(D.mp * MU, S.vit.mp + Math.round(D.mp * MU * D.P.curseKill / 100)); }
   if (D.P.momentum) S.momT = S.tick + secs(FLOW.walk + FLOW.victory + 5); // covers the walk so the 5 s apply in combat
-  R.loss = 0; R.phase = 'win'; R.until = S.tick + secs(FLOW.victory); R.wins++;
+  findArrows(S, f, ev); R.loss = 0; R.phase = 'win'; R.until = S.tick + secs(FLOW.victory); R.wins++;
   if (ev) ev.push({ k: 'kill', id: f.id });
   onWin(S, R, ev); R.D = derive(S);
 }
@@ -1569,7 +1601,7 @@ function lose(S, R, ev) {
   R.last = { id: f.id, by: f.lastHit, left: Math.max(0, Math.round(f.e.hp / f.e.max * 100)), dealt: Math.round(f.dealt / MU), taken: Math.round(f.taken / MU), time: Math.round((S.tick - f.t0) / TPS) };
   if (ev) ev.push({ k: 'defeat', id: f.id }); onLose(S, R, ev);
 }
-return { secs, enemyStats, enemyLv, rollEncounter, advance, idleRegen, beginWalk, startCamp, endCamp, giveWard, skillCost, skillCd, chargeTicks, pickPotion, drink };
+return { secs, enemyStats, enemyLv, rollEncounter, advance, idleRegen, beginWalk, startCamp, endCamp, giveWard, skillCost, skillCd, chargeTicks, arrowsLeft, arrowWorth, pickArrow, pickPotion, drink };
 })();
 // src/sim/state.js
 const M10 = (() => {
@@ -1595,7 +1627,7 @@ function newProfile(slot, name, style, seed) {
     ed: 1, edDone: [0, 0, 0, 0], dustEd: [0, 0, 0, 0], fin: 0, path: style, dust: 0, mem: {}, chal: {}, chalEd: {}, chalRep: 0,
     mastMax: { blade: 1, bow: 1, staff: 1 }, res: {}, kills: {}, coll: { gear: {}, imp: {}, pages: {} }, ach: {}, qlog: {}, story: {}, tut: {}, tick: 0, uidn: 0, paid: 0,
     stat: { ticks: 0, kills: 0, deaths: 0, xp: 0, gold: 0, gear: 0, sold: 0, mats: 0, potions: 0, arrows: 0, offline: 0 },
-    pol: { thr: 35, hp: true, mp: true, cure: true, ward: true, big: false, steady: false, rest: 30, sell: 0, fallback: null, auto: false, reserve: 100, mode: 'xp' },
+    pol: { thr: 35, hp: true, mp: true, cure: true, ward: true, big: false, steady: false, rest: 30, sell: 0, fallback: null, auto: false, reserve: 100, mode: 'xp' }, quiver: 'auto',
     report: null, newPages: [],
   };
   resetEdition(S, style); return S;
@@ -1711,6 +1743,8 @@ function quaff(S, kind, ev) { // kind: 'hp' | 'mp'
   const R = S.run; if (!R || inTown(S) || R.phase === 'dead' || !R.D) return no('road'); if (R.paused) return no('paused'); if (S.tick < S.potT) return no('cd');
   const id = pickPotion(S, kind === 'hp' ? HP_POTS : MP_POTS); if (!id) return no('nopot'); if (S.vit[kind] >= R.D[kind] * MU) return no('full'); drink(S, R, id, ev); return OK;
 }
+// Which arrow goes on the string: 'auto' or one kind. Allowed at any time, it changes no stats.
+function setQuiver(S, id) { if (id !== 'auto' && !(CONSUMABLE[id] && CONSUMABLE[id].kind === 'arrow')) return no('missing'); S.quiver = id; return OK; }
 function sellMat(S, id, n) { const m = MATERIAL[id]; n = Math.min(n, S.items[id] || 0); if (!m || n <= 0) return no('missing'); S.items[id] -= n; gainGold(S, m.sell * n); return { ok: true, p: m.sell * n }; }
 function useItem(S, id) {
   const c = CONSUMABLE[id]; if (!c || !(S.items[id] > 0)) return no('missing'); if (S.run && S.run.phase === 'fight') return no('fight');
@@ -1721,7 +1755,7 @@ function useItem(S, id) {
 // optional replenish before a farm starts; never runs mid-session or offline
 function autoRestock(S) {
   if (!S.pol.auto) return 0; let spent = 0; const r = shopRegion(S), st = styleOf(S), free = () => S.gold - S.pol.reserve;
-  const want = [[r >= 5 ? 'potion_hp_g' : r >= 2 ? 'potion_hp_m' : 'potion_hp_s', 10], [r >= 5 ? 'potion_mp_g' : r >= 2 ? 'potion_mp_m' : 'potion_mp_s', st === 'staff' ? 15 : 3], ['arrow_steel', st === 'bow' ? 200 : 0]];
+  const want = [[r >= 5 ? 'potion_hp_g' : r >= 2 ? 'potion_hp_m' : 'potion_hp_s', 10], [r >= 5 ? 'potion_mp_g' : r >= 2 ? 'potion_mp_m' : 'potion_mp_s', st === 'staff' ? 15 : 3], [S.quiver === 'auto' ? 'arrow_steel' : S.quiver, st === 'bow' ? 200 : 0]];
   for (const [id, n] of want) while ((S.items[id] || 0) < n && free() >= CONSUMABLE[id].price * SHOP.courier) { const g = S.gold; if (!buyItem(S, id, 1, true).ok) break; spent += g - S.gold; }
   return spent;
 }
@@ -1764,7 +1798,7 @@ function beginRevision(S, style, ev) {
   if (!canRevise(S)) return no('final'); const g = dustPreview(S), e = Math.min(4, S.ed);
   S.dust += g; S.dustEd[e - 1] = 1; S.ed++; resetEdition(S, style || S.path); checkAch(S, ev); return { ok: true, dust: g };
 }
-return { startSkill, newProfile, resetEdition, spTotal, spSpent, spFree, rankOf, nodeState, allocNode, respecPrice, respec, setBar, clampVit, equip, unequip, toggleLock, isEquipped, sellItem, sellMany, buyBack, takeInbox, upgradeCost, upgrade, shopRegion, shopItems, shopGear, inTown, buyItem, stockVer, shopFine, gearPrice, buyGear, peddler, buyPed, rentRoom, eatMeal, camp, quaff, sellMat, useItem, autoRestock, startRun, chalOpen, startChallenge, retreat, setPaused, studyOpen, acceptQuest, syncMain, memState, buyMem, dustPreview, canRevise, beginRevision };
+return { startSkill, newProfile, resetEdition, spTotal, spSpent, spFree, rankOf, nodeState, allocNode, respecPrice, respec, setBar, clampVit, equip, unequip, toggleLock, isEquipped, sellItem, sellMany, buyBack, takeInbox, upgradeCost, upgrade, shopRegion, shopItems, shopGear, inTown, buyItem, stockVer, shopFine, gearPrice, buyGear, peddler, buyPed, rentRoom, eatMeal, camp, quaff, setQuiver, sellMat, useItem, autoRestock, startRun, chalOpen, startChallenge, retreat, setPaused, studyOpen, acceptQuest, syncMain, memState, buyMem, dustPreview, canRevise, beginRevision };
 })();
 // src/sim/offline.js
 const M11 = (() => {
@@ -2078,11 +2112,14 @@ function drawBow(g, T, o) {
   const b = BOWS[T], pull = (o && o.pull) || 0, sx = b.tip[0] - 1, col = hex('#e8dfc8'); g.path([[sx, -b.tip[1]], [sx - pull, 0], [sx, b.tip[1]]], col); b.d(g);
   if (o && o.arrow) drawArrow(g, sx - pull, 0, o.arrow);
 }
+// kind -> shaft, head, feathers, glow
+const ARROW_COL = { steel: ['#a87c4c', '#aab4c6', '#c8475a'], barbed: ['#8a6038', '#c8c0b0', '#8a3a3a'], frost: ['#8aa8c0', '#c8f2ff', '#5fb4e0', '#a8e4ff'], fire: ['#8a5030', '#ffd060', '#e0602a', '#ff7a2c'], pierce: ['#6a6478', '#5a6888', '#d8b04a'], venom: ['#6a7a3a', '#a8e860', '#4f8a34', '#8ddf59'], silver: ['#b8a888', '#f2f6ff', '#e4e8f4'], storm: ['#7a80a0', '#fff6a0', '#d8b830', '#ffe04a'], spectral: ['#b9a0ff', '#efe4ff', '#d6c4ff'] };
 function drawArrow(g, x, y, kind) {
-  const shaft = kind === 'spectral' ? '#b9a0ff' : '#a87c4c', head = kind === 'silver' ? '#f2f6ff' : kind === 'spectral' ? '#efe4ff' : '#aab4c6', fl = kind === 'spectral' ? '#d6c4ff' : '#c8475a';
-  g.line(x, y, x + 21, y, shaft); g.poly([[x + 20, y - 1.8], [x + 25, y + 0.5], [x + 20, y + 2.4]], head, { bev: 0.6 }); g.px(x + 1, y - 1, fl).px(x + 2, y - 1, fl).px(x + 1, y + 1, fl).px(x + 2, y + 1, fl);
+  const [shaft, head, fl, glow] = ARROW_COL[kind] || ARROW_COL.steel; if (glow) for (const [a, b] of [[17, -3], [14, 3], [20, 4]]) g.px(x + a, y + b, glow);
+  g.line(x, y, x + 21, y, shaft); if (kind === 'pierce') g.poly([[x + 17, y - 1.2], [x + 27, y + 0.5], [x + 17, y + 1.8]], head, { bev: 0.6 }); else g.poly([[x + 20, y - 1.8], [x + 25, y + 0.5], [x + 20, y + 2.4]], head, { bev: 0.6 });
+  if (kind === 'barbed') g.line(x + 19, y - 3, x + 22, y - 1, head).line(x + 19, y + 4, x + 22, y + 2, head); g.px(x + 1, y - 1, fl).px(x + 2, y - 1, fl).px(x + 1, y + 1, fl).px(x + 2, y + 1, fl);
 }
-return { bladeTip, staffTip, drawBlade, drawStaff, drawShield, drawFocus, drawBow, drawArrow };
+return { bladeTip, staffTip, drawBlade, drawStaff, drawShield, drawFocus, drawBow, ARROW_COL, drawArrow };
 })();
 // src/render/hero.js
 const M15 = (() => {
@@ -3083,7 +3120,7 @@ const NODEI = { BOD: ['heart', 'pillar', 'crown', 'wing', 'fist', 'helm', 'shiel
 const NODEC = { BOD4: '#e4f0ff', BOD8: '#ff7a4a', BOD9: '#8df0a0', BLD6: '#dfe8f6', BLD8: '#d23f50', RST5: '#8df0c0', RST4: '#8df0a0', RST10: '#fff0b0', ELM2: '#ff9a5a', ELM3: '#c86a4a', ELM4: '#ff8a3a', ELM5: '#a8e4ff', ELM6: '#a8e4ff', ELM8: '#ffe04a', ELM9: '#ffe04a', OCC3: '#b070d8', OCC4: '#9a3a8a', OCC5: '#a080c8', OCC6: '#a83a6a', MOB6: '#8a80c8', MOB7: '#8fdcff', FBD5: '#6a4a7a', FBD8: '#d23f6a' };
 function nodeIcon(id) { const n = TREE_NODE[id], c = BRANCH_COL[n.b]; const g = tile(26, '#1c1730', c); const m = new Pix(26, 26); m.push(13, 13, 0, 0.78); Y[NODEI[n.b][n.i - 1]](m, NODEC[id] || (['BLD', 'BOD'].includes(n.b) ? null : c)); m.pop(); m.finish(); for (let i = 0; i < m.c.length; i++) if (m.c[i]) g.c[i] = m.c[i]; for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) { const e = Math.min(x, y, 25 - x, 25 - y), k = x + y < 3 || 25 - x + y < 3 || x + 25 - y < 3 || 50 - x - y < 3; if (k) g.c[y * 26 + x] = 0; } return g; }
 // ---------- items and small icons
-const CONS = { potion_hp_s: g => { g.push(0, 2, 0, 0.8); Y.potion(g, '#e0485a'); g.pop(); }, potion_hp_m: g => Y.potion(g, '#e0485a'), potion_hp_g: g => { Y.potion(g, '#ff3a5a'); glyph(g, 'heart', '#ffd0d0', 0, 5, 0.36); g.rect(-5, -7, 10, 2, GOLDI, { bev: 0.6 }); }, potion_mp_s: g => { g.push(0, 2, 0, 0.8); Y.potion(g, '#4a7ae0'); g.pop(); }, potion_mp_m: g => Y.potion(g, '#4a7ae0'), potion_mp_g: g => { Y.potion(g, '#3a6aff'); glyph(g, 'star', '#e0f0ff', 0, 5, 0.42); g.rect(-5, -7, 10, 2, GOLDI, { bev: 0.6 }); }, potion_antidote: g => { Y.vial(g, '#8ddf59'); glyph(g, 'leaf', null, 6, 6, 0.5); }, potion_ward: g => { Y.flask(g, '#8fb8ff'); glyph(g, 'shield', null, 0, 7, 0.4); }, arrow_steel: g => Y.arrows(g, STEEL), arrow_silver: g => { Y.arrows(g, '#f0f6ff'); glyph(g, 'star', '#ffffff', 9, -9, 0.45); }, elixir_study: g => { Y.flask(g, '#ffd070'); glyph(g, 'book', null, 0, 7, 0.42); }, scroll_recovery: g => { Y.scroll(g); glyph(g, 'plus', '#e0485a', 5, 5, 0.44); } };
+const CONS = { potion_hp_s: g => { g.push(0, 2, 0, 0.8); Y.potion(g, '#e0485a'); g.pop(); }, potion_hp_m: g => Y.potion(g, '#e0485a'), potion_hp_g: g => { Y.potion(g, '#ff3a5a'); glyph(g, 'heart', '#ffd0d0', 0, 5, 0.36); g.rect(-5, -7, 10, 2, GOLDI, { bev: 0.6 }); }, potion_mp_s: g => { g.push(0, 2, 0, 0.8); Y.potion(g, '#4a7ae0'); g.pop(); }, potion_mp_m: g => Y.potion(g, '#4a7ae0'), potion_mp_g: g => { Y.potion(g, '#3a6aff'); glyph(g, 'star', '#e0f0ff', 0, 5, 0.42); g.rect(-5, -7, 10, 2, GOLDI, { bev: 0.6 }); }, potion_antidote: g => { Y.vial(g, '#8ddf59'); glyph(g, 'leaf', null, 6, 6, 0.5); }, potion_ward: g => { Y.flask(g, '#8fb8ff'); glyph(g, 'shield', null, 0, 7, 0.4); }, arrow_steel: g => Y.arrows(g, STEEL), arrow_barbed: g => { Y.arrows(g, '#c8c0b0'); glyph(g, 'drop', '#d23f50', 9, 8, 0.5); }, arrow_frost: g => { Y.arrows(g, '#a8e4ff'); glyph(g, 'snow', null, 9, 8, 0.5); }, arrow_fire: g => { Y.arrows(g, '#ffb040'); glyph(g, 'flame', null, 9, 7, 0.55); }, arrow_pierce: g => { Y.arrows(g, '#5a6888'); glyph(g, 'target', null, 9, 8, 0.45); }, arrow_venom: g => { Y.arrows(g, '#8ddf59'); glyph(g, 'skull', '#a8e07a', 9, 8, 0.45); }, arrow_storm: g => { Y.arrows(g, '#ffe36a'); glyph(g, 'bolt', null, 9, 7, 0.55); }, arrow_silver: g => { Y.arrows(g, '#f0f6ff'); glyph(g, 'star', '#ffffff', 9, -9, 0.45); }, elixir_study: g => { Y.flask(g, '#ffd070'); glyph(g, 'book', null, 0, 7, 0.42); }, scroll_recovery: g => { Y.scroll(g); glyph(g, 'plus', '#e0485a', 5, 5, 0.44); } };
 const MATI = { mat_road_herbs: g => { for (const [x, a, c] of [[-4, -0.4, '#7fae5a'], [0, 0, '#8fc06a'], [4, 0.4, '#6f9a4c']]) { g.push(x, 8, a); g.line(0, 2, 0, -14, '#5f7a3a', 2); for (const y of [-4, -9, -14]) { g.ell(-3, y, 3, 1.9, c); g.ell(3.4, y - 1, 3, 1.9, c); } g.pop(); } g.rect(-5, 5, 10, 3, '#c9b38a', { bev: 0.9 }); }, mat_ash_essence: g => { g.ell(0, 6, 11, 5, '#6a5a60'); g.ell(-2, 3, 7, 4, '#85747a'); glyph(g, 'flame', null, 1, -4, 0.6); }, mat_bog_resin: g => { g.ell(-3, 2, 7.4, 8, '#c08a3a'); g.ell(5, 5, 5, 5.4, '#d8a84a'); g.ell(-5, -1, 2, 3, '#fff0b0', { lo: 3 }); g.line(-3, 4, 0, 1, '#5a3a20'); g.px(5, 5, '#5a3a20').px(6, 6, '#5a3a20'); }, mat_frost_shard: g => PROPS.crystal(g, 0, 11, 0.9, () => 0.5, { c: '#a8e0f8', d: '#e4f8ff' }), mat_storm_coil: g => { g.rect(-3, -11, 6, 22, '#5a688e', { bev: 1.4 }); for (let i = 0; i < 6; i++) g.rect(-7, -9 + i * 3.4, 14, 2, '#d8a855', { bev: 0.8 }); g.path([[7, -11], [11, -8], [8, -5], [12, -2]], '#ffe36a', 2); }, mat_echo_dust: g => { g.ell(0, 6, 10, 5.4, '#a898c8'); g.ell(1, 3, 6, 3.4, '#c8b8e8'); for (const [x, y] of [[-7, -4], [-1, -9], [5, -6], [8, -1], [-3, -3], [2, -12]]) g.ell(x, y, 1.5, 1.5, '#efe4ff', { lo: 3 }); }, mat_mirror_splinter: g => { g.poly([[-9, 8], [-4, -12], [1, -4], [0, 11]], '#c8eef8', { bev: 1.6, hi: 5 }); g.poly([[3, 11], [4, -7], [10, 2], [8, 9]], '#f0c0e4', { bev: 1.6, hi: 5 }); g.line(-6, 5, -4, -6, '#ffffff'); }, mat_archive_ink: g => { g.poly([[-9, 11], [-10, 1], [-5, -3], [5, -3], [10, 1], [9, 11]], '#3a3270', { bev: 2.4 }); g.rect(-5, -8, 10, 5, '#8a7ac0', { bev: 1.2 }); g.rect(-6, -11, 12, 3.4, GOLDI, { bev: 1 }); g.path([[0, 1], [3, 4], [0, 8], [-3, 4], [0, 1]], GOLDI); } };
 const IMPI = { ember: ['flame'], frost: ['snow'], venom: ['drop', '#8ddf59'], storm: ['bolt'], silence: ['moon', '#c8b8e8'], focus: ['target'], guard: ['shield'], fleet: ['boot'], vital: ['heart'], scholar: ['book'], hunter: ['skull'], blood: ['drop'], precision: ['eye'], aegis: ['ward'], clean: ['leaf'], thorns: ['thorn'], renewal: ['plus'], echo: ['echo'], dread: ['ghost'], haste: ['wing'], fortitude: ['pillar'], resolve: ['fist'], ledger: ['coin'], forbidden: ['seal', '#8a2a5a'] };
 const STI = { arc: ['star', '#c8a0ff'], bleed: ['drop', '#d23f50'], burn: ['flame'], poison: ['skull', '#a8e07a'], slow: ['snow'], shock: ['bolt'], curse: ['eye', '#b050e0'], ward: ['shield', '#6a9ae8'], haste: ['wing'], buff: ['up'], stun: ['spiral', '#ffe07a'], delay: ['hour'], evade: ['foot'], guard: ['shield', '#a8a4b0'], echo: ['echo'], rage: ['fist', '#e0604a'], regen: ['plus'], reflect: ['mirror'] };
@@ -3412,7 +3449,7 @@ const cl = (v, a, b) => (v < a ? a : v > b ? b : v), floor = Math.floor;
 const QUALITY = { low: { cache: 24e6, part: 0.35, light: 0, dpr: 1 }, medium: { cache: 48e6, part: 0.7, light: 0.7, dpr: 1.5 }, high: { cache: 96e6, part: 1, light: 1, dpr: 2 } };
 function lookOf(S) {
   const e = equipped(S), T = (s) => (e[s] ? GEARS[e[s].b].T : 0), st = styleOf(S);
-  return { style: st, main: T('main') || 1, off: e.off ? { type: GEARS[e.off.b].type, T: T('off') } : null, head: T('head'), body: T('body') || 1, legs: T('legs') || 1, boots: T('boots') || 1, charm: T('charm'), ring: T('ring'), arrow: (S.items.arrow_silver > 0 && !(S.items.arrow_steel > 0)) ? 'silver' : 'steel' };
+  return { style: st, main: T('main') || 1, off: e.off ? { type: GEARS[e.off.b].type, T: T('off') } : null, head: T('head'), body: T('body') || 1, legs: T('legs') || 1, boots: T('boots') || 1, charm: T('charm'), ring: T('ring'), arrow: st === 'bow' && S.quiver && S.quiver !== 'auto' && S.items[S.quiver] > 0 ? S.quiver.slice(6) : 'steel' };
 }
 let vs = 12345; const rnd = () => { vs = Math.imul(vs ^ vs >>> 15, 2246822507) + 0x9e3779b9 | 0; return ((vs ^ vs >>> 13) >>> 0) / 4294967296; };
 
@@ -3451,7 +3488,7 @@ function createStage(cv) {
       case 'release':
         if (e.side === 'h') { const k = e.sk && SKFX[e.sk]; if (k && k.R) k.R(s); if (e.summon) { for (let i = 0; i < e.summon; i++) s.proj.push({ sp: projSprite('imp'), t0: s.clock + 0.4 + i, dur: 0.42, from: 'pet', to: 'e', el: 'arcane', arc: 14 }); break; }
           if (k && k.pre === 'meteor') { s.fx('meteor', Math.max(0.12, (e.tv || 1) / TPS), s.E, { el: 'fire' }); break; } if (k && k.pre === 'chain') { s.list.push({ fn: 'chain', t0: s.clock, dur: 0.3, x: 0, y: 0, wx: s.cam, C: ELC.shock, s: 3 }); break; }
-          if (e.tv) s.proj.push({ sp: e.style === 'bow' && !e.spell ? projSprite('arrow', e.ammo === 'silver' ? 'silver' : e.ammo === 'spectral' ? 'spectral' : 'steel') : projSprite(PJ[e.el] || 'arcane'), t0: s.clock, dur: Math.max(0.06, e.tv / TPS), from: 'h', to: 'e', el: e.el, big: !!e.sk }); }
+          if (e.tv) s.proj.push({ sp: e.style === 'bow' && !e.spell ? projSprite('arrow', (e.ammo || 'steel').replace('arrow_', '')) : projSprite(PJ[e.el] || 'arcane'), t0: s.clock, dur: Math.max(0.06, e.tv / TPS), from: 'h', to: 'e', el: e.el, big: !!e.sk }); }
         else if (e.tv) { const en = f && ENEMY[f.id]; s.proj.push({ sp: projSprite(en && en.r === 8 && e.el === 'arcane' ? 'ink' : PJ[e.el] || 'phys'), t0: s.clock, dur: Math.max(0.06, e.tv / TPS), from: 'e', to: 'h', el: e.el }); }
         if (e.side === 'e' && e.sp) { const el = e.el; if (e.sp === 'nova') s.fx('wave', 0.6, s.E, { el: el === 'phys' ? 'arcane' : el, r: 150 }); if (e.sp === 'heavy') { s.fx('crack', 0.8, s.HF, { el }); s.shake(4); } if (e.sp === 'leap') { s.fx('ring', 0.4, s.HF, { r: 44, el: 'phys' }); s.shake(3); } if (e.sp === 'silence') s.fx('wave', 0.7, s.E, { el: 'arcane', r: 110 }); if (e.sp === 'heal') s.fx('motes', 1, s.E, { el: 'heal', n: 16, plus: 1 }); if (e.sp === 'guard') s.fx('shield', 0.6, s.E, { el: 'holy' }); if (e.sp === 'reflect') s.fx('mirror', 0.6, s.E, { el: 'frost' }); }
         break;
@@ -3634,6 +3671,7 @@ function decode(str) { try { const e = JSON.parse(str); if (!e || e.v !== 1 || t
 
 // Schema 1 (up to 1.0.2) knew one-point tree nodes, resting between fights and a merchant without a town. Nothing earned is taken away.
 function migrate(S) {
+  if (S && S.quiver === undefined && S.items) { S.quiver = 'auto'; S.items.arrow_steel = Math.min(9999, (S.items.arrow_steel || 0) + 200); } // up to 1.1.1 arrows ran out without a word: a full quiver to start again
   if (!S || S.schema !== 1 || !S.pol || !S.stat) return S; S.schema = 2; S.pol.rest = S.pol.rest ? 30 : 0; S.seenShop = {}; S.mealT = 0; S.ped = null; S.respecs = 0; S.stat.camp = 0; S.mig = 1;
   const R = S.run; if (R && R.phase !== 'stop' && R.phase !== 'done') { R.f = null; R.next = null; R.phase = 'walk'; R.until = S.tick + 64; } return S;
 }
@@ -3648,6 +3686,7 @@ function checkSave(S) {
   const it = (i) => obj(i) && GEARS[i.b] && num(i.u, 1, 1e9) && num(i.q, 0, 4) && num(i.k, 0, 5) && (i.im === null || IMPRINT[i.im]); if (![...S.bag, ...S.inbox, ...S.pending].every(it)) return false;
   if (new Set([...S.bag, ...S.inbox, ...S.pending].map(i => i.u)).size !== S.bag.length + S.inbox.length + S.pending.length) return false;
   for (const k in S.items) if (!(CONSUMABLE[k] || MATERIAL[k]) || !num(S.items[k], 0, 1e6)) return false;
+  if (S.quiver !== 'auto' && !(CONSUMABLE[S.quiver] && CONSUMABLE[S.quiver].kind === 'arrow')) return false;
   for (const k of SLOTS) if (S.eq[k] && !S.bag.some(i => i.u === S.eq[k])) return false;
   if (!obj(S.vit) || !num(S.vit.hp, 0, 1e9 * MU) || !obj(S.rng) || !obj(S.pol) || !obj(S.stat) || !obj(S.mast) || !STYLE_IDS.every(k => S.mast[k] && num(S.mast[k].lv, 1, 50))) return false;
   if (S.run && (!NODE[S.run.node] || !['farm', 'boss', 'chal'].includes(S.run.kind))) return false;
@@ -4083,8 +4122,14 @@ it('potion_mp_m', 'Orta MP İksiri', 'Medium MP Potion', 'Azami MP’nin %45’i
 it('potion_mp_g', 'Büyük MP İksiri', 'Greater MP Potion', 'Azami MP’nin %60’ını geri verir.', 'Restores 60% of max MP.');
 it('potion_antidote', 'Panzehir', 'Antidote', 'Üzerindeki zehri siler. 2 yük zehirde kendiliğinden içilir.', 'Removes poison. Drunk automatically at 2 poison stacks.');
 it('potion_ward', 'Koruma Toniği', 'Ward Tonic', 'Azami HP’nin %20’si kadar koruma kalkanı. Bosslarda kendiliğinden içilir.', 'A ward worth 20% of max HP. Drunk automatically against bosses.');
-it('arrow_steel', 'Çelik Ok', 'Steel Arrow', 'Yay saldırılarının cephanesi. Biterse zayıf kısa oklar atılır.', 'Ammunition for bow attacks. Without it you shoot weak short arrows.');
-it('arrow_silver', 'Gümüş Ok', 'Silver Arrow', 'Gizemli ve ölümsüz hedeflere %5 fazla ham hasar; onlara karşı önce bunlar atılır.', '5% more raw damage to arcane and undead targets, and used first against them.');
+it('arrow_steel', 'Çelik Ok', 'Steel Arrow', 'Sade ve ucuz. Her yayın ekmeği.', 'Plain and cheap. The daily bread of every bow.');
+it('arrow_barbed', 'Dikenli Ok', 'Barbed Arrow', '%18 olasılıkla kanatır.', '18% chance to cause bleeding.');
+it('arrow_frost', 'Ayaz Oku', 'Frost Arrow', 'Ayaz hasarı verir, %15 olasılıkla yavaşlatır.', 'Deals frost damage, 15% chance to slow.');
+it('arrow_fire', 'Kor Ok', 'Ember Arrow', 'Ateş hasarı verir, %15 olasılıkla yakar.', 'Deals fire damage, 15% chance to burn.');
+it('arrow_pierce', 'Zırh Delen Ok', 'Piercing Arrow', 'Hedefin DEF değerinin %40’ını yok sayar.', 'Ignores 40% of the target’s DEF.');
+it('arrow_venom', 'Zehirli Ok', 'Venom Arrow', 'Zehir hasarı verir, %20 olasılıkla zehirler.', 'Deals venom damage, 20% chance to poison.');
+it('arrow_silver', 'Gümüş Ok', 'Silver Arrow', 'Gizemli ve ölümsüz düşmanlara %20 fazla hasar verir.', '20% more damage to arcane and undead foes.');
+it('arrow_storm', 'Yıldırım Oku', 'Lightning Arrow', 'Şok hasarı verir, %15 olasılıkla şoklar.', 'Deals shock damage, 15% chance to shock.');
 it('elixir_study', 'Çalışma İksiri', 'Study Elixir', '5 dakika savaş süresi boyunca XP +%10. Dövüş dışında kullanılır.', 'XP +10% for 5 minutes of combat time. Use it between fights.');
 it('scroll_recovery', 'Toparlanma Parşömeni', 'Recovery Scroll', 'HP, MP ve ST’yi doldurur. Dövüş dışında, 60 sn bekleme.', 'Fully restores HP, MP and ST. Between fights only, 60s cooldown.');
 [['road_herbs', 'Yol Otları', 'Road Herbs'], ['ash_essence', 'Kül Özü', 'Ash Essence'], ['bog_resin', 'Batak Reçinesi', 'Bog Resin'], ['frost_shard', 'Ayaz Kırığı', 'Frost Shard'], ['storm_coil', 'Fırtına Bobini', 'Storm Coil'], ['echo_dust', 'Yankı Tozu', 'Echo Dust'], ['mirror_splinter', 'Ayna Kıymığı', 'Mirror Splinter'], ['archive_ink', 'Arşiv Mürekkebi', 'Archive Ink']].forEach(([id, tr, en], i) => { o['item.mat_' + id] = [tr, en]; o['item.mat_' + id + '.d'] = [`${i + 1}. bölge ekipmanını +3 ve üstüne yükseltmek için kullanılır.`, `Used to upgrade region ${i + 1} gear to +3 and above.`]; });
@@ -4248,6 +4293,17 @@ u.hpPots|HP iksirleri|HP potions
 u.mpPots|MP iksirleri|MP potions
 u.arrows|Oklar|Arrows
 u.arrow|ok|arrow(s)
+qv.t|Sadak|Quiver
+qv.d|Her atış bir ok harcar. Seçtiğin ok biterse çelik oka geçilir; hiç ok kalmazsa atışlar zayıflar ve ok isteyen beceriler çalışmaz.|Every shot spends an arrow. If your choice runs out, steel is used; with no arrows at all your shots are weak and arrow skills stop.
+qv.auto|Duruma göre|By situation
+qv.auto.d|Düşmana belirgin üstünlük sağlayan özel ok varsa o atılır, yoksa çelik ok.|Uses a special arrow where it clearly helps against the foe, otherwise steel.
+qv.buy|Ok al|Buy arrows
+qv.open|Ok seç|Choose arrows
+qv.now|Atılan ok: {x}. Toplam {n} ok.|In use: {x}. {n} arrows in total.
+qv.shop|Yay her atışta ok harcar. Kazandığın dövüşte attığın okların yaklaşık {p} kadarını geri toplarsın.|A bow spends an arrow with every shot. After a win you find about {p} of them again.
+qv.nobow|Şu an yay kuşanmıyorsun. Oklar yalnızca yayla kullanılır.|You are not wielding a bow. Arrows only work with one.
+qv.low|Okların azalıyor: {n} kaldı.|You are running low: {n} arrows left.
+qv.none|Okun bitti! Atışların zayıf, ok becerileri çalışmıyor. Silah ustasından ok al.|Out of arrows! Your shots are weak and arrow skills stop. Buy more from the weaponsmith.
 a.stage|Savaş sahnesi|Battle scene
 a.battle|Savaş|Battle
 a.dock|Beceriler ve savaş denetimi|Skills and battle controls
@@ -4443,6 +4499,7 @@ map.rematch|Tekrar dövüşlerde ganimet düşer, XP ve altın azalır.|Rematche
 study.t|Çalışma Seferi|Study Expedition
 study.d|Oyun kapalıyken ya da arka plandayken çırak aynı kurallarla savaşmayı sürdürür. En çok {h} saat birikir.|While the game is closed or in the background, your apprentice keeps fighting by the same rules. Up to {h} hours are counted.
 study.node|Durak|Stop
+study.arrows|Sadağında {n} ok var. Bir saatlik sefer yaklaşık {h} ok harcar.|You carry {n} arrows. An hour of study uses about {h}.
 study.mode|Rapor odağı|Report focus
 study.m.xp|XP|XP
 study.m.gold|Altın|Gold
@@ -4903,14 +4960,14 @@ npc.mayor.2|Bu kadar flama olunca ip yetmedi. Güzel dert.|So many banners that 
 npc.mayor.3|Kasaba seni unutmayacak. Pano yine de boş durmuyor.|The town will not forget you. The board never stays empty, though.
 npc.alch|Wren|Wren
 npc.alch.r|Simyacı|Alchemist
-npc.alch.w|İksirler, oklar|Potions, arrows
+npc.alch.w|İksirler, tonikler|Potions, tonics
 npc.alch.0|Kırmızı olan can, mavi olan mana. Karıştırma, bir kez denedim.|Red is for health and blue is for mana. Do not mix them. I tried once.
 npc.alch.1|Kül Tarlaları’ndan yeni otlar geldi. Şişeler büyüdü.|New herbs came from the Ember Fields. The bottles got bigger.
 npc.alch.2|Zehir, ayaz, yıldırım. Hepsine bir şişem var. Neredeyse hepsine.|Venom, frost, lightning. I have a bottle for each. Almost each.
 npc.alch.3|Son şişeyi sana sakladım. Boşunu geri getir.|I saved the last bottle for you. Bring the empty one back.
 npc.smith|Torvak|Torvak
 npc.smith.r|Silah ustası|Weaponsmith
-npc.smith.w|Kılıç, yay, asa, kalkan|Blades, bows, staves, shields
+npc.smith.w|Silah, kalkan, ok|Weapons, shields, arrows
 npc.smith.0|Elindeki şey kapı mandalı mı? Gel, sana silah göstereyim.|Is that a door latch in your hand? Come, let me show you a weapon.
 npc.smith.1|Getirdiğin metal iyi çınlıyor. Tezgâha yenilerini koydum.|The metal you bring rings true. I put new pieces on the bench.
 npc.smith.2|Bu örs böyle işi son kez Edrin gençken gördü.|This anvil last saw work like this when Edrin was young.
@@ -4982,14 +5039,14 @@ const M40 = (() => {
 // Application frame: stage, HUD, dock, navigation, panels with change signatures, modals and notices.
 const { h, t, ic, n0, n1, dur, btn, bar } = M39;
 const { sfx } = M32;
-const { MU, TPS, GAP, FLOW, xpToNext, MAX_LEVEL } = M0;
+const { MU, TPS, GAP, FLOW, QUIVER, xpToNext, MAX_LEVEL } = M0;
 const { ENEMY, editionOf } = M2;
 const { NODE } = M1;
 const { SKILL } = M3;
-const { HP_POTS, MP_POTS } = M4;
+const { HP_POTS, MP_POTS, ARROWS } = M4;
 const { derive } = M7;
 const { needFor, questProgress, questOpen } = M8;
-const { enemyLv } = M9;
+const { enemyLv, pickArrow, arrowsLeft } = M9;
 const { spFree, retreat, setPaused, startRun, stockVer, quaff, camp } = M10;
 const { QUESTS } = M6;
 const app = { S: null, slot: -1, set: null, stage: null, tab: 'hub', subs: { gear: 'items', grim: 'pages', jour: 'quests' }, screens: {}, live: [], modals: [], down: false, stale: false, sigs: {}, memo: {}, commit() {}, onEvents() {}, el: {} };
@@ -5023,6 +5080,8 @@ function toggleSpeed() { app.set.speed = app.set.speed === 2 ? 1 : 2; sfx('ui');
 // Camp is a toggle; a flask can be drunk by hand at any moment of a run. Both report through the same events as the engine.
 const own = (r, ev) => { if (!r.ok) { toast(t('why.' + r.why), r.why === 'full' || r.why === 'cd' ? '' : 'bad'); sfx('no'); return; } app.fire(ev); app.commit(); hud(true); };
 function toggleCamp() { const S = app.S; if (!S || !S.run) return; const ev = []; own(camp(S, ev), ev); }
+// The arrow the next shot will use; without a foe, the player's choice.
+function nowArrow(S) { const f = S.run && S.run.f; return (f && f.st && ENEMY[f.id] ? pickArrow(S, ENEMY[f.id], f.st, 1, f.e.res) : S.quiver !== 'auto' && S.items[S.quiver] ? S.quiver : ARROWS.find(id => S.items[id] > 0)) || 'arrow_steel'; }
 function drinkNow(k) { const S = app.S; if (!S) return; const ev = []; own(quaff(S, k, ev), ev); }
 const stockNew = (S, id) => (id === 'peddler' ? !!(S.ped && S.ped.nw) : ['alch', 'smith', 'tailor'].includes(id) ? (S.seenShop[id] || 2) !== stockVer(S) : false);
 function leave(then) { const S = app.S, R = S && S.run; if (!R) return; const stop = () => { retreat(S); app.stage.clear(); sfx('tab'); app.commit(); app.syncScene(); if (app.tab === 'map') go('hub'); refresh(true); hud(true); if (typeof then === 'function') then(); }; if (R.kind !== 'farm' && (R.phase === 'fight' || R.phase === 'walk')) confirm(t('leave.boss.t'), t('leave.boss.d'), t('leave.go'), stop); else stop(); }
@@ -5062,8 +5121,8 @@ function hud(full) {
   // dock
   const slots = editionOf(S.ed).slots, sg = S.bar.slice(0, slots).join() + slots + (D.style || ''); if ($.slots.__s !== sg) { $.slots.__s = sg; $.slots.replaceChildren(...S.bar.slice(0, slots).map((id, i) => (cdState[i] = h('button.slot', { onclick: () => { sfx('ui'); go('grim', 'skills'); }, 'aria-label': id ? t('skill.' + id) : t('u.emptySlot'), title: id ? t('skill.' + id) : t('u.emptySlot') }, id ? ic('s:' + id, 1) : h('span.plus', '+'), h('i.cd'), h('b'))))); }
   for (let i = 0; i < slots; i++) { const e = cdState[i], id = S.bar[i]; if (!e || !id) continue; const sk = SKILL[id], left = f ? Math.max(0, f.h.cds[i] - T0) : 0; setVar(e.children[1], '--v', Math.min(1, left / (sk.cd * TPS))); setText(e.children[2], left > 0 ? String(Math.ceil(left / TPS)) : ''); e.classList.toggle('off', sk.style !== 'any' && sk.style !== D.style); }
-  const hpn = HP_POTS.reduce((a, k) => a + (S.items[k] || 0), 0), mpn = MP_POTS.reduce((a, k) => a + (S.items[k] || 0), 0), ar = (S.items.arrow_steel || 0) + (S.items.arrow_silver || 0), bs = [hpn, mpn, D.style === 'bow' ? ar : -1].join() + document.documentElement.lang;
-  if ($.belt.__s !== bs) { $.belt.__s = bs; const q = (i, n, l, k) => h(k ? 'button.bq.drink' : 'span.bq', { cls: n === 0 ? 'zero' : '', title: k ? l + ' · ' + t('u.drink') : l, 'aria-label': l + ': ' + n + (k ? '. ' + t('u.drink') : ''), 'data-k': k ? 'dr-' + k : null, onclick: k ? () => drinkNow(k) : null }, ic(i, 1), k ? h('i.cd') : null, h('b', n > 999 ? n1(Math.floor(n / 100) / 10) + 'K' : n0(n))); $.belt.replaceChildren(q('c:potion_hp_s', hpn, t('u.hpPots'), 'hp'), q('c:potion_mp_s', mpn, t('u.mpPots'), 'mp'), ...(D.style === 'bow' ? [q('c:arrow_steel', ar, t('u.arrows'))] : [])); }
+  const hpn = HP_POTS.reduce((a, k) => a + (S.items[k] || 0), 0), mpn = MP_POTS.reduce((a, k) => a + (S.items[k] || 0), 0), arr = D.style === 'bow' ? nowArrow(S) : null, ar = arr ? S.items[arr] || 0 : 0, bs = [hpn, mpn, arr, ar].join() + document.documentElement.lang;
+  if ($.belt.__s !== bs) { $.belt.__s = bs; const q = (i, n, l, k) => h(k ? 'button.bq.drink' : 'span.bq', { cls: n === 0 ? 'zero' : '', title: k ? l + ' · ' + t('u.drink') : l, 'aria-label': l + ': ' + n + (k ? '. ' + t('u.drink') : ''), 'data-k': k ? 'dr-' + k : null, onclick: k ? () => drinkNow(k) : null }, ic(i, 1), k ? h('i.cd') : null, h('b', n > 999 ? n1(Math.floor(n / 100) / 10) + 'K' : n0(n))); $.belt.replaceChildren(q('c:potion_hp_s', hpn, t('u.hpPots'), 'hp'), q('c:potion_mp_s', mpn, t('u.mpPots'), 'mp'), ...(arr ? [h('button.bq.quiv', { cls: arrowsLeft(S) === 0 ? 'none' : arrowsLeft(S) <= QUIVER.low ? 'low' : '', title: t('qv.t'), 'aria-label': t('qv.t') + ': ' + t('item.' + arr) + ' ' + ar, 'data-k': 'quiver', onclick: () => app.quiver() }, ic('c:' + arr, 1), h('b', ar > 999 ? n1(Math.floor(ar / 100) / 10) + 'K' : n0(ar)))] : [])); }
   const pcd = R && S.potT > T0 ? (S.potT - T0) / (FLOW.potionCd * TPS) : 0; for (const e of $.belt.querySelectorAll('.cd')) setVar(e, '--v', Math.min(1, pcd));
   const cp = !!(R && R.phase === 'camp'), live2 = !!R && R.phase !== 'stop' && R.phase !== 'done'; $.app.classList.toggle('intown', !live2); show($.plates, !R);
   const ps = !!(R && R.paused), key = cp + '' + live2 + ps + '|' + app.set.speed + '|' + !!R + document.documentElement.lang; if ($.dock.__s !== key) { $.dock.__s = key; $.bPause.replaceChildren(h('span.gl.' + (ps ? 'play' : 'pause'))); $.bPause.setAttribute('aria-label', t(ps ? 'u.resume' : 'u.pause')); $.bPause.title = t(ps ? 'u.resume' : 'u.pause'); $.bSpeed.textContent = app.set.speed + '×'; $.bSpeed.setAttribute('aria-label', t('u.speed') + ' ' + app.set.speed + '×'); $.bSpeed.title = t('u.speed'); $.bLeave.replaceChildren(h('span.gl.leave')); $.bLeave.setAttribute('aria-label', t('u.leave')); $.bLeave.title = t('u.leave'); $.bPause.disabled = $.bLeave.disabled = !R; $.bCamp.disabled = !live2; $.bCamp.replaceChildren(ic('u:camp', 1)); $.bCamp.setAttribute('aria-pressed', String(cp)); $.bCamp.title = t(cp ? 'camp.up' : 'camp.make'); $.bCamp.setAttribute('aria-label', $.bCamp.title); }
@@ -5099,7 +5158,7 @@ function keys(e) {
   if (!m && app.S && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) { const i = '12345'.indexOf(e.key); if (i >= 0 && e.key) { go(TABS[i][0]); } else if (e.key === 'p' || e.key === 'P') togglePause(); else if (e.key === 'c' || e.key === 'C') toggleCamp(); else if (e.key === 'h' || e.key === 'H') drinkNow('hp'); else if (e.key === 'm' || e.key === 'M') drinkNow('mp'); }
 }
 function act(fn, snd) { const ev = [], r = fn(ev) || { ok: true }; if (!r.ok) { toast(t('why.' + r.why), 'bad'); sfx('no'); return r; } sfx(snd || 'ui'); if (ev.length) app.onEvents(ev); app.commit(); app.syncLook(); refresh(true); hud(true); return r; }
-return { app, roman, TABS, live, setText, buildShell, paused, togglePause, toggleSpeed, toggleCamp, drinkNow, stockNew, leave, go, curScreen, refresh, claimable, markSide, badges, hud, gapCls, EL_IC, tickLive, feed, log, toast, modal, confirm, keys, act };
+return { app, roman, TABS, live, setText, buildShell, paused, togglePause, toggleSpeed, toggleCamp, nowArrow, drinkNow, stockNew, leave, go, curScreen, refresh, claimable, markSide, badges, hud, gapCls, EL_IC, tickLive, feed, log, toast, modal, confirm, keys, act };
 })();
 // src/ui/calc.js
 const M41 = (() => {
@@ -5109,14 +5168,15 @@ const { NODE } = M1;
 const { ENEMY, enemyAt, bossAt, editionOf } = M2;
 const { SKILL } = M3;
 const { derive } = M7;
-const { enemyStats } = M9;
+const { enemyStats, pickArrow, arrowWorth } = M9;
 const { HP_POTS, CONSUMABLE } = M4;
 const nodeFoes = (S, id) => { const n = NODE[id]; return n.kind === 'normal' ? n.spawn.map(x => enemyAt(n.r, x[0]).id) : [n.kind === 'mini' ? bossAt(n.r, 'mini').id : n.r === 8 ? editionOf(S.ed).boss : bossAt(n.r, 'main').id]; };
 // lv: level of the place; the gap to the hero works exactly as in the engine
 function matchup(S, eid, o, D0, lv) {
   const D = D0 || derive(S), st = STYLES[D.style], e = ENEMY[eid], gap = lv == null ? 0 : S.lv - lv, E = enemyStats(S, eid, { lv, ...o }), T = st.charge * D.charge / (1 + D.haste / 100), phys = D.style !== 'staff';
-  let sk = 1; for (const id of S.bar.slice(0, editionOf(S.ed).slots)) if (id && SKILL[id].m && (SKILL[id].style === 'any' || SKILL[id].style === D.style)) sk += Math.max(0, SKILL[id].m - 1) * T / Math.max(T, SKILL[id].cd); const el = phys ? 'phys' : 'arcane', w = e.weak.includes(el) ? 1.25 : e.res.includes(el) ? 0.75 : 1;
-  const dps = gapOut(gap) * D.base * (1 + D.dmg / 100) * (1 + D.crit / 100 * (D.critDmg - 1)) / T * sk * w * Math.max(0.25, 100 / (100 + (phys ? E.def : E.res))) * (1 - (E.tr.evade || 0) / 100);
+  let sk = 1; for (const id of S.bar.slice(0, editionOf(S.ed).slots)) if (id && SKILL[id].m && (SKILL[id].style === 'any' || SKILL[id].style === D.style)) sk += Math.max(0, SKILL[id].m - 1) * T / Math.max(T, SKILL[id].cd); const el = phys ? 'phys' : 'arcane', w = e.weak.includes(el) ? 1.25 : e.res.includes(el) ? 0.75 : 1, ar = D.style === 'bow' ? pickArrow(S, e, E, 1) : null;
+  const hitK = D.style === 'bow' ? (ar ? arrowWorth(ar, e, E) : st.tired * arrowWorth('arrow_steel', e, E)) : w * Math.max(0.25, 100 / (100 + (phys ? E.def : E.res)));
+  const dps = gapOut(gap) * D.base * (1 + D.dmg / 100) * (1 + D.crit / 100 * (D.critDmg - 1)) / T * sk * hitK * (1 - (E.tr.evade || 0) / 100);
   const ph = e.el === 'phys', eb = gapIn(gap) * E.atk * Math.max(0.25, 100 / (100 + (ph ? D.def : D.res))) * (1 - D.evade / 100) * (ph ? 1 - D.block / 200 : 1) / E.int * (e.kind === 'normal' ? 1.1 : 1.3); let hp = D.hp;
   if (e.kind !== 'normal') { let n = 0; for (const id of HP_POTS) n += Math.min(4, S.items[id] || 0) * CONSUMABLE[id].hp / 100; hp *= 1 + Math.min(1.3, n) * 0.8; } const tk = E.hp / dps, td = hp / Math.max(0.1, eb - D.rHp / 50); return { tk, td, ratio: td < 0 ? 99 : td / tk };
 }
@@ -5128,9 +5188,10 @@ return { nodeFoes, matchup, danger, gapFacts };
 // src/ui/home.js
 const M42 = (() => {
 // Study Expedition, offline report, run results.
+const { arrowsLeft } = M9;
 const { h, t, ic, canvasOf, n0, n1, pct, dur, btn, bar, kv, tag, sect } = M39;
 const { app, go, modal, act, toast, refresh, roman } = M40;
-const { MU, TPS, GAP } = M0;
+const { MU, TPS, GAP, STYLES, QUIVER } = M0;
 const { NODE, NODES } = M1;
 const { ENEMY } = M2;
 const { TUTORIALS } = M6;
@@ -5156,9 +5217,11 @@ function letters() { const S = app.S, n = Math.min(5, S.ed); modal({ title: t('h
 const safeFarm = (S) => NODES.filter(n => n.kind === 'normal' && nodeOpen(S, n.id) && S.lv >= n.lv + GAP.safe).pop() || null;
 function studyPanel(pick) {
   const S = app.S, R0 = S.run && S.run.kind === 'farm' ? S.run : null, farms = () => NODES.filter(n => n.kind === 'normal' && nodeOpen(S, n.id)); let node = R0 ? R0.node : pick || (safeFarm(S) || farms()[0] || {}).id; S.tut.study = 1;
+  const D0 = derive(S), perH = Math.round(3600 * 0.55 / (STYLES.bow.charge * D0.charge / (1 + D0.haste / 100)) * (1 - Math.min(60, D0.P.arrowSave || 0) / 100) * (1 - QUIVER.back / 100) / 50) * 50; // rough: about half of the time is spent shooting
   const sel = (label, val, opts, fn, k) => h('label.fld', h('span', label), h('select', { onchange: (e) => fn(e.target.value), 'data-k': k }, opts.map(([v, l]) => h('option', { value: v, selected: String(v) === String(val) }, l)))), P = S.pol, save = () => { app.commit(); m.rebuild(); };
   const m = modal({ title: t('study.t'), build: () => { const cap = offlineCapH(S), dg = danger(S, node), lastBad = S.run && S.run.node === node && S.run.loss >= 2; return [h('p', t('study.d', { h: cap })),
     sel(t('study.node'), node, farms().map(n => [n.id, t('region.r' + n.r) + ' · ' + t('node.' + n.id)]).reverse(), v => { node = v; m.rebuild(); }, 's1'), h('div.row', tag(t('dg.' + dg.k), 'dg' + dg.k), lastBad ? tag(t('study.risk'), 'dg3') : null, tag(t('map.reclv', { n: NODE[node].lv }))), S.lv >= NODE[node].lv + GAP.safe ? h('div.note.good', t('study.safe')) : h('div.note.warn', t('study.unsafe', { n: NODE[node].lv + GAP.safe, x: safeFarm(S) ? t('node.' + safeFarm(S).id) : '—' })),
+    D0.style === 'bow' ? h('div.note', { cls: arrowsLeft(S) < perH ? 'warn' : '' }, t('study.arrows', { n: n0(arrowsLeft(S)), h: n0(perH) })) : null,
     sel(t('study.mode'), P.mode, ['xp', 'gold', 'research', 'loot'].map(x => [x, t('study.m.' + x)]), v => { P.mode = v; save(); }, 's3'), h('p.sm', t('study.modeNote')),
     sel(t('pol.thr'), P.thr, [25, 35, 50].map(x => [x, pct(x)]), v => { P.thr = +v; save(); }, 's4'), sel(t('pol.rest'), P.rest, [0, 20, 30, 50, 70].map(x => [x, x ? pct(x) : t('pol.norest')]), v => { P.rest = +v; save(); }, 's8'), sel(t('pol.sell'), P.sell, [[0, t('pol.sell0')], [1, t('pol.sell1')], [2, t('pol.sell2')]], v => { P.sell = +v; save(); }, 's5'), sel(t('study.fallback'), P.fallback || '', [['', t('study.nofb')], ...farms().map(n => [n.id, t('node.' + n.id)])], v => { P.fallback = v || null; save(); }, 's6'), sel(t('pol.reserve'), P.reserve, [0, 100, 500, 2000, 10000].map(x => [x, n0(x)]), v => { P.reserve = +v; save(); }, 's7'), h('div.note', t('study.rules'))]; },
     foot: () => [btn(t('u.close'), () => m.close()), btn(t(R0 && R0.node === node ? 'study.apply' : 'study.go'), () => { let r; if (S.run && S.run.kind === 'farm' && S.run.node === node && S.run.phase !== 'stop') { S.run.exp = true; S.run.paused = false; r = act(() => ({ ok: true })); } else r = begin(S, node, { exp: true }); if (r.ok) { m.close(); toast(t('study.on', { h: offlineCapH(S) }), 'big', 'u:study'); } }, { cls: 'gold', 'data-k': 'sgo' })] });
@@ -5187,6 +5250,7 @@ return { heroCrop, heroPortrait, nextNode, tutStep, tutDone, tutCheck, TUTGO, be
 // src/ui/gear.js
 const M43 = (() => {
 // Bag, supplies and automation, inbox, item sheet.
+const { arrowsLeft } = M9;
 const { h, t, ic, n0, n1, pct, btn, kv, tag, sect, dur } = M39;
 const { app, modal, act, refresh, go, toast, live, setText, confirm, roman } = M40;
 const { GEARS, SLOTS, CONSUMABLES, CONSUMABLE, MATERIALS, MATERIAL, IMPRINT } = M4;
@@ -5228,10 +5292,10 @@ function openItem(u) {
 const inbox = { sig: (S) => S.inbox.length + '|' + S.pending.length + '|' + S.bag.length, build: (S) => [h('p', t('inbox.d', { n: BAG.inbox })), S.pending.length ? h('div.note', t('inbox.pending', { n: S.pending.length }), btn(t('inbox.try'), () => act(() => { flushPending(S); return { ok: true }; }))) : null, S.inbox.length ? h('div.items', S.inbox.map(it => tile(S, it, () => openItem(it.u)))) : h('div.empty', h('p', t('inbox.empty')))] };
 
 const supply = {
-  sig: (S) => JSON.stringify(S.items) + JSON.stringify(S.pol) + (S.xpT > S.tick) + (S.scT > S.tick),
+  sig: (S) => S.quiver + JSON.stringify(S.items) + JSON.stringify(S.pol) + (S.xpT > S.tick) + (S.scT > S.tick),
   build: (S) => {
     const P = S.pol, D = derive(S), tg = (k, l) => h('label.chk', h('input', { type: 'checkbox', checked: P[k], onchange: (e) => { P[k] = e.target.checked; app.commit(); }, 'data-k': 'p-' + k }), h('span', t(l))), sel = (k, l, opts) => h('label.fld', h('span', t(l)), h('select', { onchange: (e) => { P[k] = +e.target.value; app.commit(); }, 'data-k': 'p-' + k }, opts.map(([v, x]) => h('option', { value: v, selected: P[k] === v }, x))));
-    return [sect(t('sup.cons'), h('div.list', CONSUMABLES.map(c => h('div.li', { cls: S.items[c.id] ? '' : 'dim' }, ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('item.' + c.id + '.d')), c.kind === 'elixir' && S.xpT > S.tick ? live(h('p.sm.up'), e => setText(e, t('sup.left', { x: dur(Math.max(0, S.xpT - S.tick) / TPS) }))) : null, c.kind === 'scroll' && S.scT > S.tick ? live(h('p.sm'), e => setText(e, t('sup.cd', { x: dur(Math.max(0, S.scT - S.tick) / TPS) }))) : null), h('b.cnt', '×' + n0(S.items[c.id] || 0)), ['elixir', 'scroll'].includes(c.kind) ? btn(t('sup.use'), () => act(() => useItem(S, c.id), 'potion'), { disabled: !S.items[c.id], 'data-k': 'u-' + c.id }) : null)))),
+    return [D.style === 'bow' ? sect(t('qv.t'), h('div.row', h('p.grow', t('qv.now', { x: S.quiver === 'auto' ? t('qv.auto') : t('item.' + S.quiver), n: n0(arrowsLeft(S)) })), btn(t('qv.open'), () => app.quiver(), { cls: 'gold', 'data-k': 'qv-open' }))) : null, sect(t('sup.cons'), h('div.list', CONSUMABLES.map(c => h('div.li', { cls: S.items[c.id] ? '' : 'dim' }, ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('item.' + c.id + '.d')), c.kind === 'elixir' && S.xpT > S.tick ? live(h('p.sm.up'), e => setText(e, t('sup.left', { x: dur(Math.max(0, S.xpT - S.tick) / TPS) }))) : null, c.kind === 'scroll' && S.scT > S.tick ? live(h('p.sm'), e => setText(e, t('sup.cd', { x: dur(Math.max(0, S.scT - S.tick) / TPS) }))) : null), h('b.cnt', '×' + n0(S.items[c.id] || 0)), ['elixir', 'scroll'].includes(c.kind) ? btn(t('sup.use'), () => act(() => useItem(S, c.id), 'potion'), { disabled: !S.items[c.id], 'data-k': 'u-' + c.id }) : null)))),
       sect(t('sup.mats'), h('div.list', MATERIALS.map(m => h('div.li', { cls: S.items[m.id] ? '' : 'dim' }, ic('c:' + m.id, 1), h('div.grow', h('b', t('item.' + m.id)), h('p.sm', t('item.' + m.id + '.d'))), h('b.cnt', '×' + n0(S.items[m.id] || 0)), S.items[m.id] ? btn(t('gear.sell') + ' ×1', () => act(() => sellMat(S, m.id, 1), 'coin'), { 'data-k': 'm-' + m.id }) : null)))),
       sect(t('pol.t'), h('p.sm', t('pol.d')), sel('thr', 'pol.thr', [25, 35, 50].map(x => [x, pct(x)])), tg('hp', 'pol.hp'), tg('mp', 'pol.mp'), tg('cure', 'pol.cure'), tg('ward', 'pol.ward'), tg('big', 'pol.big'), D.P.thrOpt ? tg('steady', 'pol.steady') : null, sel('rest', 'pol.rest', [0, 20, 30, 50, 70].map(x => [x, x ? pct(x) : t('pol.norest')])), sel('sell', 'pol.sell', [[0, t('pol.sell0')], [1, t('pol.sell1')], [2, t('pol.sell2')]]), tg('auto', 'pol.auto'), sel('reserve', 'pol.reserve', [0, 100, 500, 2000, 10000].map(x => [x, n0(x)])))];
   },
@@ -5243,14 +5307,15 @@ const M44 = (() => {
 // The town screen: name plates over the people in the scene, their shops and talks, and the panel that lists it all.
 const { h, t, ic, canvasOf, n0, pct, btn, bar, tag, sect, dur } = M39;
 const { app, go, modal, act, toast, refresh, live, setText, roman, claimable, confirm, leave, stockNew } = M40;
-const { TPS, MU, GAP, MEAL, SHOP, UPGRADE, xpToNext, MAX_LEVEL, innRoom, innMeal } = M0;
+const { TPS, MU, GAP, MEAL, SHOP, QUIVER, UPGRADE, xpToNext, MAX_LEVEL, innRoom, innMeal } = M0;
 const { NODES } = M1;
 const { NPCS, NPC } = M25;
 const { MAIN_QUESTS, TUTORIALS } = M6;
-const { GEARS, CONSUMABLES, SLOTS } = M4;
+const { GEARS, CONSUMABLES, CONSUMABLE, ARROWS, SLOTS } = M4;
 const { derive, powerScore, itemScore, equipped, nodeOpen, nodeCleared } = M7;
 const { questProgress, needFor } = M8;
-const { spFree, spTotal, studyOpen, inTown, shopRegion, shopFine, gearPrice, buyItem, buyGear, buyPed, buyBack, peddler, rentRoom, eatMeal, respecPrice, stockVer } = M10;
+const { spFree, spTotal, studyOpen, inTown, shopRegion, shopFine, gearPrice, buyItem, buyGear, buyPed, buyBack, peddler, rentRoom, eatMeal, respecPrice, stockVer, setQuiver } = M10;
+const { arrowsLeft } = M9;
 const { npcFrame } = M27;
 const { danger, nodeFoes } = M41;
 const { heroPortrait, nextNode, tutStep, TUTGO, letters, reportPanel, studyPanel, begin, safeFarm } = M42;
@@ -5266,14 +5331,14 @@ function mountTown() {
   st.onTown = () => { const u = st.unit(), y = Math.round(st.groundCss()), W = app.el.canvas.clientWidth, now = news; box.style.setProperty('--ph', Math.round(54 * u) + 'px'); for (const [n, e] of L) { const X = Math.round(st.toScreen(n.x)), off = X < 20 || X > W - 20, w = off ? 0 : (e.__w = e.__w || (e.offsetWidth ? Math.ceil(e.offsetWidth / 2) + 2 : 0)), x = Math.min(W - w, Math.max(w, X)), k = off ? 'x' : x + ',' + y; if (e.__p !== k) { e.__p = k; e.hidden = off; if (!off) e.style.transform = 'translate(-50%,-100%) translate(' + x + 'px,' + y + 'px)'; } const b = now(app.S, n.id); if (e.__n !== b) { e.__n = b; e.__w = 0; e.classList.toggle('news', b); } } };
 }
 // Walk over, then talk. From the road the way leads back first.
-function visit(id) {
-  const S = app.S; if (!inTown(S) && id !== 'scout') { confirm(t('town.backT'), t('town.backD'), t('town.back'), () => leave(() => visit(id))); return; }
-  if (S.run && S.run.phase === 'stop') { leave(() => visit(id)); return; } if (!npcHere(S, NPC[id])) { toast(t('town.notyet', { x: t('region.r1') })); return; }
-  const open = () => { if (app.S === S && !app.modals.length && (inTown(S) || id === 'scout')) npcPanel(id); }; if (S.run) open(); else app.stage.walkTo(NPC[id].x - 36, open);
+function visit(id, o) {
+  const S = app.S; if (!inTown(S) && id !== 'scout') { confirm(t('town.backT'), t('town.backD'), t('town.back'), () => leave(() => visit(id, o))); return; }
+  if (S.run && S.run.phase === 'stop') { leave(() => visit(id, o)); return; } if (!npcHere(S, NPC[id])) { toast(t('town.notyet', { x: t('region.r1') })); return; }
+  const open = () => { if (app.S === S && !app.modals.length && (inTown(S) || id === 'scout')) npcPanel(id, o); }; if (S.run) open(); else app.stage.walkTo(NPC[id].x - 36, open);
 }
 const mood = (S) => (S.fin ? 3 : shopRegion(S) >= 5 ? 2 : shopRegion(S) >= 2 ? 1 : 0);
-function npcPanel(id) {
-  const S = app.S, n = NPC[id], V = { T: shopRegion(S), q: 0 }, fresh = stockNew(S, id); S.tut.town = 1; if (n.gear && fresh && S.seenShop[id] % 2 === 0 && shopFine(S, V.T) && S.seenShop[id] === stockVer(S) - 1) V.q = 1;
+function npcPanel(id, o) {
+  const S = app.S, n = NPC[id], V = { T: shopRegion(S), q: 0, tab: (o && o.tab) || (id === 'smith' && derive(S).style === 'bow' && arrowsLeft(S) <= QUIVER.low * 2 ? 'arrows' : 'gear') }, fresh = stockNew(S, id); S.tut.town = 1; if (n.gear && fresh && S.seenShop[id] % 2 === 0 && shopFine(S, V.T) && S.seenShop[id] === stockVer(S) - 1) V.q = 1;
   const seen = S.seenShop[id]; if (['alch', 'smith', 'tailor'].includes(id)) S.seenShop[id] = stockVer(S); if (id === 'peddler') peddler(S).nw = 0; const m0 = mood(S); let m = null; V.re = () => m.rebuild();
   m = modal({ title: t('npc.' + id), cls: 'npc', onclose: () => refresh(true), build: () => [h('div.talk', h('div.npcp', npcPic(id, 2)), h('div.grow', h('p.sm', t('npc.' + id + '.r')), h('p.say', '“' + t('npc.' + id + '.' + m0) + '”'))), ...BODY[id](S, V, n, { fresh, seen, close: () => m.close(true) })] });
 }
@@ -5282,17 +5347,31 @@ const scoreOf = (S) => { const P0 = powerScore(derive(S)); return (it) => itemSc
 const delta = (d) => h('span', { cls: d > 0 ? 'up' : 'dn' }, t('u.power') + ' ' + (d > 0 ? '▲ +' : d < 0 ? '▼ −' : '= ') + n0(Math.abs(d)));
 function gearStall(S, V, n, o) {
   const r = shopRegion(S), T = V.T, fine = shopFine(S, T), q = fine ? V.q : 0, sc = scoreOf(S), worn = SLOTS.map(s => equipped(S)[s]).filter(i => i && n.gear.includes(GEARS[i.b].type)), back = S.sold.map((s, i) => [s, i]).filter(x => n.gear.includes(GEARS[x[0].it.b].type));
-  return [purse(S), sect(t('shop.gear'), h('div.filters', { 'data-scroll': 'st' }, NODES.filter(x => x.s === 'a' && x.r <= r).map(x => h('button.chipb', { 'aria-pressed': String(x.r === T), onclick: () => { V.T = x.r; V.re(); }, 'data-k': 't-' + x.r }, roman(x.r) + ' · ' + t('region.r' + x.r), o.fresh && x.r === r ? h('em.badge.in', t('town.new')) : null))),
+  const top = n.id === 'smith' ? h('div.filters.tabs2', [['gear', 'shop.gear'], ['arrows', 'u.arrows']].map(([k, l]) => h('button.chipb', { 'aria-pressed': String(V.tab === k), onclick: () => { V.tab = k; V.re(); }, 'data-k': 'tab-' + k }, t(l), k === 'arrows' ? h('em.cntb', ' ' + n0(arrowsLeft(S))) : null))) : null;
+  if (V.tab === 'arrows' && n.id === 'smith') return [purse(S), top, arrowStall(S, o)];
+  return [purse(S), top, sect(t('shop.gear'), h('div.filters', { 'data-scroll': 'st' }, NODES.filter(x => x.s === 'a' && x.r <= r).map(x => h('button.chipb', { 'aria-pressed': String(x.r === T), onclick: () => { V.T = x.r; V.re(); }, 'data-k': 't-' + x.r }, roman(x.r) + ' · ' + t('region.r' + x.r), o.fresh && x.r === r ? h('em.badge.in', t('town.new')) : null))),
     h('div.filters', h('button.chipb', { 'aria-pressed': String(q === 0), onclick: () => { V.q = 0; V.re(); }, 'data-k': 'q0' }, t('q.0')), h('button.chipb', { 'aria-pressed': String(q === 1), disabled: !fine, onclick: () => { V.q = 1; V.re(); }, 'data-k': 'q1' }, t('q.1'))), fine ? null : h('p.sm', t('shop.fine', { x: t('node.r0' + T + '_e') })),
     h('div.list', n.gear.map(ty => { const b = 'r0' + T + '_' + ty, p = gearPrice(T, q), d = sc({ u: 0, b, q, k: 0, im: null }); return h('div.li', h('span.gi.q' + q, ic('g:' + b, 1)), h('div.grow', h('b', { cls: 'tq' + q }, t('gear.' + b)), h('p.sm', t('type.' + ty) + ' · ' + t('gear.reclv', { n: GEARS[b].lv }) + ' · ', delta(d))), btn(n0(p), () => act((ev) => buyGear(S, b, ev, q), 'coin'), { cls: d > 0 && S.gold >= p ? 'gold' : '', disabled: S.gold < p, 'data-k': 'g-' + b })); })),
     r < 8 ? h('p.sm.next', ic('u:lock', 0.75), t('shop.next', { x: t('enemy.' + bossName(S, r)) })) : null),
   worn.length ? sect(t('town.upg'), h('p.sm', t('gear.upgd', { p: pct(UPGRADE.per * 100) })), h('div.list', worn.map(i => h('div.li', h('span.gi.q' + i.q, ic('g:' + i.b, 1)), h('div.grow', h('b', { cls: 'tq' + i.q }, itemName(i)), h('p.sm', t('q.' + i.q) + (i.k >= UPGRADE.max ? ' · ' + t('u.max') : ''))), btn(t('gear.upgrade'), () => openItem(i.u), { 'data-k': 'up-' + i.u }))))) : null,
   back.length ? sect(t('shop.back'), h('div.list', back.map(([s, i]) => h('div.li', h('span.gi.q' + s.it.q, ic('g:' + s.it.b, 1)), h('div.grow', h('b', { cls: 'tq' + s.it.q }, itemName(s.it)), h('p.sm', t('q.' + s.it.q))), btn(n0(s.p * 2), () => act(() => buyBack(S, i), 'coin'), { disabled: S.gold < s.p * 2, 'data-k': 'bb' + i }))))) : null];
 }
+// Goods sold by the piece. Arrows come in bundles, so their buttons show how many arrows you get.
+function goods(S, c, was, packs) {
+  const r = shopRegion(S), buy = (k) => h('button.btn.buy', { disabled: S.gold < c.price * k, onclick: () => act(() => buyItem(S, c.id, k), 'coin'), 'data-k': 'b-' + c.id + k }, '×' + n0((c.pack || 1) * k), h('small', n0(c.price * k)));
+  return c.r <= r ? h('div.li.cons', ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id), was && c.r > was ? h('em.badge.in', t('town.new')) : null), h('p.sm', t('item.' + c.id + '.d') + ' · ' + t('shop.have', { n: n0(S.items[c.id] || 0) }))), h('div.buys', packs.map(buy))) : h('div.li.dim', ic('u:lock', 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('shop.lock', { x: t('region.r' + (c.r - 1)) }))));
+}
+const wasRegion = (o) => (o.seen == null ? 0 : Math.floor(o.seen / 2));
+const arrowStall = (S, o) => sect(t('u.arrows'), h('p.sm', t('qv.shop', { p: pct(QUIVER.back) })), derive(S).style === 'bow' ? null : h('div.note', t('qv.nobow')), h('div.list', ARROWS.map(id => goods(S, CONSUMABLE[id], wasRegion(o), [1, 10, 50]))));
+// The quiver: which arrow goes on the string.
+app.quiver = () => {
+  const S = app.S, row = (id) => { const on = S.quiver === id, c = CONSUMABLE[id], n = c ? S.items[id] || 0 : arrowsLeft(S); return h('button.foeb.qrow', { 'aria-pressed': String(on), cls: n ? '' : 'dim', onclick: () => { act(() => setQuiver(S, id), 'equip'); m.rebuild(); }, 'data-k': 'qv-' + id }, ic(c ? 'c:' + id : 'u:check', 1), h('div.grow', h('b', c ? t('item.' + id) : t('qv.auto')), h('span.sm', c ? t('item.' + id + '.d') : t('qv.auto.d'))), h('b.cnt', '×' + n0(n))); };
+  const m = modal({ title: t('qv.t'), build: () => [h('p', t('qv.d')), arrowsLeft(S) <= QUIVER.low ? h('div.note.warn', t(arrowsLeft(S) ? 'qv.low' : 'qv.none', { n: arrowsLeft(S) })) : null, h('div.foes', ['auto', ...ARROWS.filter(id => CONSUMABLE[id].r <= shopRegion(S) || S.items[id] > 0)].map(row))],
+    foot: () => [btn(t('u.close'), () => m.close()), btn(t('qv.buy'), () => { m.close(true); go('hub'); visit('smith', { tab: 'arrows' }); }, { cls: 'gold', 'data-k': 'qv-buy' })] });
+};
 const bossName = (S, r) => nodeFoes(S, 'r0' + r + '_f')[0];
 const BODY = {
-  alch: (S, V, n, o) => { const r = shopRegion(S), was = o.seen == null ? 0 : Math.floor(o.seen / 2), buy = (c, k) => h('button.btn.buy', { disabled: S.gold < c.price * k, onclick: () => act(() => buyItem(S, c.id, k), 'coin'), 'data-k': 'b-' + c.id + k }, '×' + n0((c.pack || 1) * k), h('small', n0(c.price * k)));
-    return [purse(S), h('div.list', CONSUMABLES.map(c => c.r <= r ? h('div.li.cons', ic('c:' + c.id, 1), h('div.grow', h('b', t('item.' + c.id), was && c.r > was ? h('em.badge.in', t('town.new')) : null), h('p.sm', t('item.' + c.id + '.d') + ' · ' + t('shop.have', { n: n0(S.items[c.id] || 0) }))), h('div.buys', buy(c, 1), buy(c, 5), buy(c, 20))) : h('div.li.dim', ic('u:lock', 1), h('div.grow', h('b', t('item.' + c.id)), h('p.sm', t('shop.lock', { x: t('region.r' + (c.r - 1)) }))))))]; },
+  alch: (S, V, n, o) => [purse(S), h('div.list', CONSUMABLES.filter(c => c.kind !== 'arrow').map(c => goods(S, c, wasRegion(o), [1, 5, 20])))],
   smith: gearStall, tailor: gearStall,
   peddler: (S) => { const P = peddler(S), sc = scoreOf(S); return [purse(S), h('p.sm', t('ped.d')), h('div.list', P.list.map((it, i) => { if (!it) return h('div.li.dim', h('span.gi', '—'), h('div.grow', h('b', t('ped.sold')))); const p = gearPrice(GEARS[it.b].T, it.q), d = sc(it); return h('div.li', h('span.gi.q' + it.q, ic('g:' + it.b, 1)), h('div.grow', h('b', { cls: 'tq' + it.q }, itemName(it)), h('p.sm', t('q.' + it.q) + ' · ' + t('type.' + GEARS[it.b].type) + ' · ', delta(d)), it.im ? h('p.sm.impt', ic('im:' + it.im, 0.75), t('imp.' + it.im) + ': ' + t('imp.' + it.im + '.d')) : null), btn(n0(p), () => { const buy = () => act((ev) => buyPed(S, i, ev), 'coin'); if (it.q >= 2) confirm(t('ped.t'), t('ped.sure', { x: itemName(it), q: t('q.' + it.q), p: n0(p) }), t('ped.buy'), buy); else buy(); }, { cls: d > 0 && S.gold >= p ? 'gold' : '', disabled: S.gold < p, 'data-k': 'pd' + i })); })), live(h('p.sm'), (e) => setText(e, t('ped.left', { x: dur(Math.max(0, P.t - S.tick) / TPS) })))]; },
   inn: (S, V, n, o) => { const D = derive(S), full = S.vit.hp >= D.hp * MU && S.vit.mp >= D.mp * MU, room = innRoom(S.lv), meal = innMeal(S.lv); return [purse(S), live(bar('ok', 0, ''), (e) => { const v = S.vit.hp / (D.hp * MU); e.firstChild.style.setProperty('--v', Math.min(1, v)); if (!e.lastChild || e.lastChild === e.firstChild) e.append(h('b')); setText(e.lastChild, 'HP ' + n0(Math.floor(S.vit.hp / MU)) + '/' + n0(D.hp)); }), h('p.sm', t('inn.d')), h('div.list',
@@ -5680,6 +5759,7 @@ app.onEvents = (ev) => {
     case 'cast': if (e.side === 'h') feed(t('skill.' + e.sk), 'sk', 's:' + e.sk); break;
     case 'miss': sfx('miss'); break; case 'ward': if (e.side === 'h') sfx('ward'); break; case 'wardbreak': sfx('wardbreak'); break; case 'heal': if (e.side === 'h') { sfx('heal'); } break;
     case 'potion': sfx('potion'); log(t('log.potion', { x: t('item.' + e.id) }), 'up'); break; case 'unbroken': log(t('w.unbroken'), 'up'); break; case 'interrupt': case 'delay': sfx('no', 0.4); break;
+    case 'arrows': toast(t(e.n ? 'qv.low' : 'qv.none', { n: e.n }), 'bad', 'c:arrow_steel'); break; case 'arrback': feed('+' + e.n + ' ' + t('item.' + e.id), 'mt', 'c:' + e.id); break;
     case 'phase': toast(t('phase', { n: e.n + 1 }), 'say'); sfx('phase'); break;
     case 'reward': sfx('coin', 0.7); loot.xp += e.xp; loot.gold += e.gold; feed('+' + n0(e.xp) + ' XP · +' + n0(e.gold) + ' ' + t('u.gold').toLowerCase(), 'gd'); dirty = true; break;
     case 'mat': feed('+' + e.n + ' ' + t('item.' + e.id), 'mt', 'c:' + e.id); loot.items.push({ k: 'mat', id: e.id, n: e.n }); break;

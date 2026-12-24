@@ -1,5 +1,18 @@
 # Değişiklik günlüğü
 
+## 1.2.0
+
+Oyuncu geri bildirimi: oklar görünmüyor, azaldığı anlaşılmıyor ve nereden alınacağı belli değildi.
+
+- **Sekiz ok türü.** Çelik (sade), Dikenli (kanatır), Ayaz (yavaşlatır), Kor (yakar), Zırh Delen (DEF'in %40'ını yok sayar), Zehirli (zehirler), Gümüş (gizemli ve ölümsüzlere +%20), Yıldırım (şoklar). Ayaz, Kor, Zehirli ve Yıldırım kendi elementiyle vurur; düşmanın zayıflığı ve direnci hesaba girer. Yeni türler bölgeler ilerledikçe satışa çıkar. Her okun kendi çizimi ve simgesi var.
+- **Oklar Silah ustasında.** Torvak'ın "Oklar" sekmesinde 20, 200 ya da 1.000'lik desteler satılır. Simyacı artık ok satmaz.
+- **Sadak.** Savaş düğmelerinin yanında atılan okun simgesi ve sayısı durur, her atışta azalır. Dokununca ok seçilir. "Duruma göre" seçiliyse özel ok yalnızca belirgin üstünlük sağladığı düşmana atılır.
+- Kazanılan dövüşte atılan okların yaklaşık %30'u geri toplanır. 40 ok kalınca ve ok bitince uyarı çıkar. Sefer penceresi eldeki oku ve saatlik tahmini harcamayı gösterir.
+- "Yola çıkarken stoğu tamamla" ayarı seçili ok türünü alır.
+- Başlangıçta 200 çelik ok verilir (önce 60). Eski kayıtlara bir kez 200 çelik ok eklenir, eldeki oklar korunur.
+- Tehlike tahmini sadaktaki oku hesaba katar.
+- GDD'den sapma: GDD'de iki ok türü ve toplam 12 sarf eşyası var; şimdi sekiz ok türü ve 18 sarf eşyası var. Gümüş okun bonusu %5 yerine %20. Okların geri toplanması GDD'de yok.
+
 ## 1.1.1
 
 - **Düşman seçimi kaldırıldı (oyuncu isteği).** Bir durakta karşına kimin çıkacağı her dövüşte durağın yüzdelerine göre rastgele belirlenir. Durak penceresi düşmanları ve gelme oranlarını bilgi olarak gösterir; Çalışma Seferi'ndeki "Hedef" seçeneği ve yaratık sayfasındaki "Bunu avla" düğmesi de kalktı.

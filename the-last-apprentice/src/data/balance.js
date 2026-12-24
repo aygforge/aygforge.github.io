@@ -1,5 +1,5 @@
 // Every tunable number of the game lives here or in the other data/ files.
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';
 export const SCHEMA = 2;
 export const TPS = 20;            // fixed simulation rate
 export const MU = 1000;           // milli-units for HP/MP/ST and distance
@@ -99,5 +99,7 @@ export const innRoom = (L) => 4 + 3 * L;
 export const innMeal = (L) => 12 + 8 * L;
 export const MEAL = { dur: 1200, fx: { hpPct: 10 } };
 
-export const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 60 };
+// Arrows: share found again after a win, when to warn, and the edge a special arrow needs before the automatic quiver spends it.
+export const QUIVER = { back: 30, low: 40, edge: 1.08, elem: 0.95 };
+export const STARTER = { potion_hp_s: 5, potion_mp_s: 5, arrow_steel: 200 };
 export const OFFLINE = { capH: 8, capIII: 12, capT2: 4, capT2Max: 16, capT4: 24 };
