@@ -1,0 +1,13 @@
+{
+  "name": "abyss-frontier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Abyss Frontier - AygForge, offline submarine mining game (HTML5 Canvas)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/run.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "package": "node scripts/package.mjs"
+  }
+}

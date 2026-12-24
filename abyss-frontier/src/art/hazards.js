@@ -1,0 +1,37 @@
+// Hazard visuals. Each reads the very same zone rect and timers the sim uses, so what you see is what hurts.
+import { Buf, ramp, LRU } from './px.js';
+import { TP } from './terrain.js';
+import { ventState, pulseState } from '../sim/dive.js';
+export const HZ = { current: '#7fe9ff', pressure: '#c9a2ff', crack: '#ffc05a', quake: '#ffc05a', gas: '#c6f24e', vent: '#ff8a3a', pulse: '#ff5a5a', ring: '#ff9df0' };
+const cache = new LRU(40);
+const S = { d: ramp('#1a1730', '#1a1730'), y: ramp('#b56a1c', '#ffc23d', '#ffe89a') };
+const GL = {
+  current: (l) => { for (const y of [7, 11]) { l.line(4, y, 11, y, 1.5, S.d, 0, { flat: 1 }); l.line(9, y - 2, 11.5, y, 1.5, S.d, 0, { flat: 1 }); } }, pressure: (l) => { l.line(8, 3, 8, 7, 1.6, S.d, 0, { flat: 1 }); l.line(8, 9, 8, 13, 1.6, S.d, 0, { flat: 1 }); l.line(6, 5, 8, 7, 1.4, S.d, 0, { flat: 1 }); l.line(10, 5, 8, 7, 1.4, S.d, 0, { flat: 1 }); l.line(6, 11, 8, 9, 1.4, S.d, 0, { flat: 1 }); l.line(10, 11, 8, 9, 1.4, S.d, 0, { flat: 1 }); },
+  crack: (l) => { l.line(7, 3, 9, 7, 1.6, S.d, 0, { flat: 1 }); l.line(9, 7, 6, 9, 1.6, S.d, 0, { flat: 1 }); l.line(6, 9, 9, 13, 1.6, S.d, 0, { flat: 1 }); }, quake: (l) => { l.poly([[5, 5], [8, 3], [11, 5], [10, 9], [6, 9]], S.d, 0); l.line(6, 11, 6, 13, 1.4, S.d, 0, { flat: 1 }); l.line(10, 11, 10, 13, 1.4, S.d, 0, { flat: 1 }); },
+  gas: (l) => { l.ball(6, 8, 2.6, 2.4, S.d); l.ball(10, 7, 2.8, 2.6, S.d); l.ball(8, 10, 2.6, 2, S.d); }, vent: (l) => { l.poly([[8, 2.5], [11.5, 8], [10.5, 12], [5.5, 12], [4.5, 8]], S.d, 0); l.ball(8, 10, 1.5, 2, S.y); }, pulse: (l) => { l.ball(8, 8, 2, 2, S.d); for (let i = 0; i < 6; i++) { const a = i * 1.047; l.line(8 + Math.cos(a) * 3.4, 8 + Math.sin(a) * 3.4, 8 + Math.cos(a) * 5, 8 + Math.sin(a) * 5, 1.4, S.d, 0, { flat: 1 }); } }, ring: (l) => { l.ball(8, 8, 5, 5, S.d); l.ball(8, 8, 3.4, 3.4, S.y); l.ball(8, 8, 1.6, 1.6, S.d); },
+};
+export function signBuf(type) { return cache.get('s' + type, () => { const b = new Buf(18, 18); b.layer((l) => { l.poly([[9, 0.6], [17.4, 9], [9, 17.4], [0.6, 9]], S.y, 0.62, { g: [0.5, 1, -0.3] }); }, 0.85); const q = new Buf(16, 16); GL[type](q); b.draw(q, 1, 1); return b.canvas(); }); }
+const puff = (rad, r, a) => cache.get('p' + rad + r[0], () => { const b = new Buf(rad * 2 + 2, rad * 2 + 2); b.ball(rad + 1, rad + 1, rad, rad, r, { a, dith: 0.8 }); return b.canvas(); });
+const GAS = ramp('#3c7a2c', '#6fb534', '#b4e04a'), FIRE = ramp('#a02418', '#ec5a1e', '#ffa62e', '#fff0a0'), rockR = ramp('#262846', '#454870', '#70749c', '#a4a9c8');
+const rock = () => cache.get('rock', () => { const b = new Buf(26, 24); b.layer((l) => { l.poly([[4, 8], [10, 2], [19, 3], [24, 11], [20, 20], [10, 22], [3, 16]], rockR, 0.56, { g: [0.6, 1, -0.35] }); l.poly([[4, 8], [10, 2], [13, 9], [8, 13]], rockR, 0.85); }, 0.7); return b.canvas(); });
+
+export function drawHazards(c, g, d, ox, oy, W, H, t, low) {
+  const time = d.tick / 30;
+  for (const z of g.zones) {
+    const x = z.x * TP - ox, y = z.y * TP - oy, w = z.w * TP, h = z.h * TP; if (x > W || y > H || x + w < 0 || y + h < 0) continue;
+    const st = d.zt[z.id] || {}, col = HZ[z.type]; let hot = 0;
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    if (z.type === 'current') { c.fillStyle = 'rgba(90,220,255,.13)'; c.fillRect(x, y, w, h); c.fillStyle = 'rgba(190,245,255,.6)'; for (let i = 0; i < z.w * z.h; i++) { const py = y + ((i * 47) % h), px = x + ((i * 83 + t * (34 + (i % 4) * 9)) % (w + 30)) - 20; c.fillRect(px | 0, py | 0, 12 + (i % 3) * 5, 1); if (i % 4 === 0) { c.fillRect((px + 14) | 0, (py - 1) | 0, 2, 1); c.fillRect((px + 14) | 0, (py + 1) | 0, 2, 1); } } }
+    else if (z.type === 'pressure') { c.fillStyle = 'rgba(150,100,255,.17)'; c.fillRect(x, y, w, h); for (let i = 0; i < 3; i++) { const k = ((t * 0.5 + i / 3) % 1); ringPx(c, x + w / 2, y + h / 2, (1 - k) * w * 0.62, (1 - k) * h * 0.62, `rgba(214,184,255,${0.15 + k * 0.5})`); } hot = st.in > 1; }
+    else if (z.type === 'crack' || z.type === 'quake') { const q = st.warn > 0 ? Math.sin(t * 60) * 1.5 : 0; c.fillStyle = z.type === 'crack' ? 'rgba(255,170,60,.13)' : 'rgba(255,190,90,.08)'; c.fillRect(x, y, w, h); c.strokeStyle = z.type === 'crack' ? 'rgba(255,196,96,.85)' : 'rgba(30,22,40,.8)'; c.lineWidth = z.type === 'crack' ? 1 : 2; for (let i = 0; i < z.w; i++) { c.beginPath(); let px = x + i * TP + 9 + q, py = y; c.moveTo(px, py); for (let k = 0; k < z.h * 3; k++) { px += (((i * 7 + k * 13 + z.id * 5) % 11) - 5) * 1.5; py += 11; c.lineTo(px | 0, py | 0); } c.stroke(); } hot = st.in > 0.8; }
+    else if (z.type === 'gas') { c.fillStyle = 'rgba(140,210,60,.2)'; c.fillRect(x, y, w, h); const n = low ? 5 : z.w * z.h; for (let i = 0; i < n; i++) { const r = 9 + (i % 3) * 5, p = puff(r, GAS, 105), px = x + ((i * 61 + Math.sin(t * 0.7 + i) * 16 + t * 5) % (w + 20)) - 10, py = y + ((i * 43 + Math.cos(t * 0.6 + i * 2) * 9) % h); c.drawImage(p, (px - r) | 0, (py - r) | 0); } hot = st.in > 0.8; }
+    else if (z.type === 'vent') { const v = ventState(z, time); c.fillStyle = v.s === 'on' ? 'rgba(255,90,20,.42)' : v.s === 'warn' ? `rgba(255,140,40,${0.12 + v.k * 0.26})` : 'rgba(255,110,40,.09)'; c.fillRect(x, y, w, h); for (let i = 0; i < z.w; i++) { const bx = x + i * TP + 16; c.fillStyle = v.s === 'off' ? '#a63a1e' : '#ffb347'; c.fillRect(bx - 7, y + h - 3, 14, 3); c.fillStyle = '#ffe9a0'; if (v.s !== 'off') c.fillRect(bx - 4, y + h - 2, 8, 2); if (v.s === 'on') for (let k = 0; k < z.h * 3; k++) { const r = 5 + ((k + i) % 3) * 3, p = puff(r, FIRE, 210), yy = y + h - ((k * 17 + t * 190) % (h + 14)); c.drawImage(p, (bx - r + Math.sin(t * 9 + k * 2) * 6) | 0, (yy - r) | 0); } else if (v.s === 'warn') for (let k = 0; k < 3; k++) { c.fillStyle = '#ffcf6a'; c.fillRect((bx - 5 + k * 5) | 0, (y + h - ((t * 60 + k * 21 + i * 9) % (h * v.k + 6))) | 0, 1, 3); } } hot = v.s !== 'off'; }
+    else if (z.type === 'pulse') { const v = pulseState(z, time); c.fillStyle = v.s === 'warn' ? `rgba(255,70,60,${0.15 + v.k * 0.4})` : 'rgba(255,80,60,.07)'; c.fillRect(x, y, w, h); if (v.s === 'warn') for (let i = 0; i < 3; i++) { const k = (v.k * 1.4 + i * 0.3) % 1; ringPx(c, x + w / 2, y + h / 2, (1 - k) * w * 0.7, (1 - k) * h * 0.7, '#ffd0a0'); } else ringPx(c, x + w / 2, y + h / 2, 10 + Math.sin(t * 2) * 2, 8 + Math.sin(t * 2) * 2, 'rgba(255,140,110,.8)'); hot = v.s === 'warn'; }
+    else if (z.type === 'ring') { const s = Math.min(1, (st.in || 0) / 20); c.fillStyle = `rgba(${120 + s * 135 | 0},70,${200 - s * 60 | 0},${0.15 + s * 0.22})`; c.fillRect(x, y, w, h); for (let i = 0; i < 4; i++) { const k = (t * (0.22 + s * 0.5) + i / 4) % 1; ringPx(c, x + w / 2, y + h / 2, k * w * 0.66, k * h * 0.66, `rgba(255,170,244,${0.85 - k * 0.7})`); } hot = st.in > 0.8; }
+    c.restore();
+    c.strokeStyle = col; c.globalAlpha = hot ? 0.95 : 0.6; c.lineWidth = 1; c.setLineDash(hot ? [6, 3] : [4, 5]); c.lineDashOffset = -t * (hot ? 14 : 4); c.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); c.setLineDash([]); c.globalAlpha = 1;
+    c.drawImage(signBuf(z.type), (x + w / 2 - 9) | 0, (y - 9 + (hot ? Math.round(Math.sin(t * 10)) : 0)) | 0);
+    if (z.type === 'quake' && st.warn > 0) { const k = 1 - st.warn / 1.2, tx = st.tx * TP - ox + 16, ty = st.ty * TP - oy + 16; c.strokeStyle = '#ff6a4a'; c.lineWidth = 2; c.strokeRect(tx - 15, ty - 15, 30, 30); c.drawImage(rock(), (tx - 13) | 0, (ty - 12 - (1 - k * k) * 90) | 0); }
+  }
+}
+function ringPx(c, x, y, rx, ry, col) { if (rx < 2 || ry < 2) return; c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.stroke(); }
