@@ -88,7 +88,9 @@ Ekran kartı olmayan bir sunucuda, yazılımla çizilerek ölçüldü. Gerçek c
 Soğuk açılış: 169 ms; işlemci 4× yavaşken 693 ms
 24 saatlik sefer hesabı: 525 ms (10.6 sa, 4084 savaş); işlemci 4× yavaşken 2502 ms (10.6 sa, 4084 savaş)
 
-**Uzun koşu:** 31,4 dakika, 2x hızda, 43 durak arasında geçişle, 112.472 kare. Hata yok. Kare süresinin medyanı 16,7 ms, her örnekte %95'i en çok 16,8 ms, en kötü kare 183 ms. JS belleği 11–14 MB arasında kaldı. Sprite önbelleği 96 MB sınırına ulaşınca orada durdu ve 3.481 eski kareyi attı.
+**Uzun koşu (1.0.1):** 10,2 dakika, 2x hızda, 14 durak, 36.634 kare. Hata yok. Kare süresinin medyanı en çok 16,7 ms, %95'i en çok 16,8 ms, en kötü kare 217 ms. JS belleği 11 MB civarında sabit kaldı. Sprite önbelleği en çok 96 MB oldu.
+
+**Uzun koşu (1.0.0, yeniden yapılmadı):** 31,4 dakika, 2x hızda, 43 durak arasında geçişle, 112.472 kare. Hata yok. Kare süresinin medyanı 16,7 ms, her örnekte %95'i en çok 16,8 ms, en kötü kare 183 ms. JS belleği 11–14 MB arasında kaldı. Sprite önbelleği 96 MB sınırına ulaşınca orada durdu ve 3.481 eski kareyi attı.
 
 ## Bilinen sorunlar
 
@@ -97,6 +99,6 @@ Soğuk açılış: 169 ms; işlemci 4× yavaşken 693 ms
 | P2 | Gizli pencerede `file://` ile açılan oyun kaydı kaybedebilir. Tarayıcının davranışıdır; normal pencerede kayıt korunur. |
 | P2 | Yay (11,3 sa) ve asa (14,2 sa) yapıları otomatik oyuncuyla 15–25 saatlik hedefin altında bitiyor. İnsan oyuncuda daha uzun sürmesi beklenir, ölçülmedi. |
 | P2 | Final bossu geç oyunda ortalama 6–21 deneme istiyor. Kilitlenme yok; oyuncu araya ekipman ve seviye çalışması koyuyor. |
-| P3 | Yeni bir durak ya da düşman ilk çizildiğinde tek bir kare 100–180 ms sürebiliyor. |
+| P3 | Yeni bir durak ya da düşman ilk çizildiğinde tek bir kare 100–220 ms sürebiliyor. |
 
 P0: oyun açılmaz ya da kayıt kaybolur. P1: ilerleme durur. P2: rahatsız eder, oyun sürer. P3: küçük kusur.
