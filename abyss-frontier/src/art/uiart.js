@@ -35,11 +35,12 @@ const I = {
 const cache = new LRU(300), urls = {};
 export function icon(id) { return cache.get('ic' + id, () => { const b = new Buf(24, 24); b.layer((l) => I[id](l), 0.8); return b.canvas(); }); }
 const url = (k, f) => (urls[k] = urls[k] || f().toDataURL());
-export const ic = (id, cls = '') => `<img class="ic ${cls}" alt="" draggable="false" src="${url('ic' + id, () => icon(id))}">`;
-export const oreImg = (id, cls = '') => `<img class="ic ${cls}" alt="" draggable="false" src="${url('o' + id, () => (id.endsWith('_oil') ? oilIcon(id) : id === 'scrap' ? icon('gear') : oreIcon(id)))}">`;
-export const plateImg = (id, dim) => `<img class="plate${dim ? ' dim' : ''}" alt="" draggable="false" src="${url('p' + id, () => orePlate(id))}">`;
-export const signImg = (id) => `<img class="ic" alt="" draggable="false" src="${url('s' + id, () => signBuf(id))}">`;
-export const shipImg = (id, lv, cls = '', dim) => `<img class="shipimg ${cls}${dim ? ' dim' : ''}" alt="" draggable="false" src="${url('sh' + id + [lv.drill >= 10, lv.drill >= 7, lv.drill >= 4, lv.tank > 4, lv.hull > 4, lv.speed > 4], () => shipSprite(id, { scale: 2, lv }))}">`;
+// Icons are background images on a neutral element: on an <img>, Android's long press opens a copy/download menu.
+export const ic = (id, cls = '') => `<x-i class="ic ${cls}" style="background-image:url(${url('ic' + id, () => icon(id))})"></x-i>`;
+export const oreImg = (id, cls = '') => `<x-i class="ic ${cls}" style="background-image:url(${url('o' + id, () => (id.endsWith('_oil') ? oilIcon(id) : id === 'scrap' ? icon('gear') : oreIcon(id)))})"></x-i>`;
+export const plateImg = (id, dim) => `<x-i class="plate${dim ? ' dim' : ''}" style="background-image:url(${url('p' + id, () => orePlate(id))})"></x-i>`;
+export const signImg = (id) => `<x-i class="ic" style="background-image:url(${url('s' + id, () => signBuf(id))})"></x-i>`;
+export const shipImg = (id, lv, cls = '', dim) => `<x-i class="shipimg ${cls}${dim ? ' dim' : ''}" style="background-image:url(${url('sh' + id + [lv.drill >= 10, lv.drill >= 7, lv.drill >= 4, lv.tank > 4, lv.hull > 4, lv.speed > 4], () => shipSprite(id, { scale: 2, lv }))})"></x-i>`;
 
 // ---- 9-slice frames
 function frame(fill, edge, hi, lo, o = {}) { const n = 24, b = new Buf(n, n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = Math.min(x, n - 1 - x), dy = Math.min(y, n - 1 - y), r = 5; let d = Math.min(dx, dy); if (dx < r && dy < r) d = r - Math.hypot(r - dx, r - dy) + 0.2; if (d < 0) continue; let c; if (d < 1) c = [12, 14, 34]; else if (d < 2.2) c = edge; else if (d < 3.2) c = y < n / 2 ? hi : lo; else { c = fill; if (o.grad) c = mix(fill, y < n / 2 ? hi : lo, y < 9 ? 0.16 : y > 15 ? 0.2 : 0); } if (o.foot && y >= n - 5 && d >= 1) c = mix(lo, [10, 10, 28], y >= n - 3 ? 0.35 : 0.1); b.set(x, y, c); } if (o.rivet) for (const [x, y] of [[4, 4], [19, 4], [4, 19], [19, 19]]) { b.set(x, y, hi); b.set(x + 1, y, edge); b.set(x, y + 1, edge); b.set(x + 1, y + 1, lo); } return b.canvas(); }

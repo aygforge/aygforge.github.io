@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.0.1
+- Android'de yön tuşuna basılı tutunca açılan "Görseli kopyala / İndir / Paylaş" menüsü giderildi: simgeler artık görsel öğesi değil, dalışta uzun basma hareketi engelleniyor.
+
 ## 1.0.0
 - 5 bölge (kendi mağara yapısı, tehlikesi ve paleti), 5 denizaltı, 25 maden, 3 petrol türü, 8 eşya, 4×10 yükseltme.
 - 75 sabit görev, 3'lü pencere, usta ödülleri, 20 başarı, günlük, hurda alanı ve yakıt borcu, final.

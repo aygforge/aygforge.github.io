@@ -1,10 +1,10 @@
-# QA raporu – 1.0.0
+# QA raporu – 1.0.1
 
 Yeniden üretmek için `npm run verify`. Ham çıktı `test-results.json` içindedir.
 
 ## Sonuç
 
-79 testin 79'u geçti: 47 motor testi (Node), 32 tarayıcı testi (Chromium, `file://` üzerinden gerçek `dist` dosyası). Tarayıcı ekranları emülasyondur, fiziksel cihaz değildir.
+80 testin 80'i geçti: 47 motor testi (Node), 33 tarayıcı testi (Chromium, `file://` üzerinden gerçek `dist` dosyası). Tarayıcı ekranları emülasyondur, fiziksel cihaz değildir.
 
 | Kapı | Nasıl doğrulandı |
 |---|---|
@@ -17,7 +17,7 @@ Yeniden üretmek için `npm run verify`. Ham çıktı `test-results.json` içind
 | Tekrar | Dalış ve hurda hesabı tekrarlanınca veya eski kayıt geri konunca ikinci ödeme yok |
 | Kayıt | Bozuk/yarım dosyada yedek yuva, geçersiz değerlerin sınırlanması, dalış ortasında yeniden yüklemede aynı sonuç |
 | Zaman | 30, 60, 120 FPS ve düzensiz karelerde aynı dalış; uzun duraklama en çok 5 adım |
-| Tarayıcı | Sıfırdan yakıt → dalış → satış → yükseltme → yeniden yükleme; 5 bölgede dokunmayla gidiş dönüş ve satış; hurda alanı; gizli sekme; yatay kapı |
+| Tarayıcı | Sıfırdan yakıt → dalış → satış → yükseltme → yeniden yükleme; 5 bölgede dokunmayla gidiş dönüş ve satış; hurda alanı; gizli sekme; yatay kapı; basılı tutarken sistem menüsü açılmaması |
 | Düzen | 320×568, 360×640, 390×844, 412×915, 768×1024 × TR/EN: taşma yok, düğmeler en az 44 px |
 | Yayın dosyası | Dış adres, ağ isteği, gömülü görsel/yazı tipi, emoji, hata ayıklama kapısı veya sahte reklam yok |
 
@@ -25,7 +25,7 @@ Yeniden üretmek için `npm run verify`. Ham çıktı `test-results.json` içind
 
 ## Test edilmedi
 
-- Fiziksel Android/iOS cihaz. Kare hızı hedefi (60 FPS) **ölçülmedi**.
+- Fiziksel Android/iOS cihazda sistemli test. 1.0.0'ı bir Android telefonda oyun sahibi açıp oynadı ve uzun basma menüsünü bildirdi; 1.0.1 düzeltmesi yalnız Chromium'da dokunma emülasyonuyla doğrulandı. Kare hızı hedefi (60 FPS) **ölçülmedi**.
 - Safari/WebKit ve Firefox.
 - İnsan oyuncu denemesi. 75 görevin tamamı bot ve motor testleriyle doğrulandı, elle oynanmadı.
 - Gerçek reklam SDK'sı. Yalnız SDK yokken ödül verilmediği doğrulandı.
