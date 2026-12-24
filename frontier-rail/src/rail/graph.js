@@ -83,7 +83,7 @@ export function findPath(S, from, to, p, fromEnd = -1) {
   let out = null;
   if (res) {
     const steps = []; let k = res, km = 0, grade = 0, tol = 0, own = null;
-    while (k) { const { l, k: pk } = prev[k]; steps.push({ e: l.e, d: l.d, to: l.to, toEnd: l.toEnd, end: l.end }); const e = S.edges[l.e]; km += geo(e).L; grade = Math.max(grade, e.grade); if (e.owner !== p.co) { tol += geo(e).L; own = e.owner; } k = pk; }
+    while (k) { const { l, k: pk } = prev[k]; steps.push({ e: l.e, d: l.d, to: l.to, toEnd: l.toEnd, end: l.end }); const e = S.edges[l.e]; km += geo(e).L; const mid = S.nodes[l.to]; if (k !== res && mid.t === 'sd') km += geo(mid).L; grade = Math.max(grade, e.grade); if (e.owner !== p.co) { tol += geo(e).L; own = e.owner; } k = pk; }
     steps.reverse(); out = { steps, km, min: dist[res] + 3, rev: S.rev, grade, tol, own };
   }
   c.m.set(key, out); return out;
