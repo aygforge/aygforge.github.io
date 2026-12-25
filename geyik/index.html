@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dere kenarında geyik</title>
-<meta name="claude:search" content="Dikey telefon ekranı için izometrik, pikselli bir orman sahnesi. Geyik dereye iner, su içer; bazen kendi ürküp kaçar, bazen bir aslan onu kovalar. Alttaki canlılık kaydırıcısı ormanı çatlak topraktan gür ormana kadar değiştirir. Three.js ile koddan üretilmiş low-poly animasyon. Deer and lion at a forest stream, isometric pixel art.">
+<meta name="claude:search" content="Dikey telefon ekranı için izometrik, pikselli bir orman sahnesi. Canlılık kaydırıcısı çatlak topraktan gür ormana uzanır; her evrenin kendi hayvanları ve olayları var: dereden su içen geyik, onu kovalayan aslan, palamut çalan sincap, kapışan akrep ile kırkayak, kayada güneşlenen kertenkele, kuşlar, kelebekler, toz hortumu. Three.js ile koddan üretilmiş low-poly animasyon. Isometric pixel art forest ecosystem: deer, lion, squirrels, scorpion, centipede, lizard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14160f">
 <style>
@@ -23,7 +23,7 @@ input:focus-visible{outline:3px solid #b4531f;outline-offset:-4px}
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="Orman deresinde su içen geyik"></canvas>
+<canvas id="c" role="img" aria-label="Dere kenarındaki ormanda hayvanların günü"></canvas>
 <label class="panel" for="vit"><span>Canlılık</span><input id="vit" type="range" min="0" max="100" step="1" value="70"><output id="vitOut" for="vit">70</output></label>
 
 <!-- three.js r180, gömülü -->
@@ -3874,8 +3874,8 @@ void main() {
 /* ------------------------------------------------------------------
    Eksenler: x = ekranda sağ, z = izleyiciye doğru, y = yukarı.
    Kamera 30° yükseklikte ortografik (2:1 piksel izometrisi) ve sabit.
-   Bölümler: 1 çekirdek, 2 dünya, 3 iskelet, 4 türler, 5 davranışlar,
-   6 olaylar, 7 sahne. Yeni olay için 6'ya, yeni hayvan için 4'e bakın.
+   Bölümler: 1 çekirdek, 2 dünya, 3–4 iskeletler, 5 türler, 6–7 davranışlar,
+   8 olaylar, 9 arka plan, 10 sahne. Yeni olay için 8'e, yeni hayvan için 5'e bakın.
 ------------------------------------------------------------------- */
 THREE.ColorManagement.enabled = false;          // renkler doğrudan palet değeri
 const { Vector3: V3, Matrix4: M4 } = THREE;
@@ -4159,7 +4159,8 @@ function groundY(x, z) {
 ------------------------------------------------------------------- */
 const World = {
   solids: new THREE.Group(), airy: new THREE.Group(), bedRocks: new THREE.Group(), trees: [], lush: [],
-  water: null, level: WATER_Y, vitality: 70,
+  water: null, level: WATER_Y, vitality: 70, goal: 70,        // goal: kaydırıcının gösterdiği hedef
+  perch: { raw: () => -1, soft: () => -1 },
   /* patikalar: [x, z] ara noktaları. Kadraj x = ±6.25 arasında. */
   paths: {
     sagOrman:    [[9.0, -10.7], [7.2, -10.5], [5.6, -10.8], [2.8, -10.2], [.6, -8.4]],
@@ -4167,11 +4168,16 @@ const World = {
     solAciklik:  [[-2.7, -3.5], [-4.5, -6.6]],
     solOrman:    [[-4.6, -10.4], [-1.5, -14.5], [3.0, -16.1], [6.4, -16.2], [10, -15.9]],
     dereOtesi:   [[2.75, 3.1], [2.0, 6.4], [.1, 10.2]],
+    kutukTuru:   [[2.4, -2.5], [3.8, -2.35], [5.0, -3.2], [4.2, -4.5], [2.8, -4.7], [.8, -4.6]],
+    sagOrmanaDonus: [[.6, -8.4], [2.8, -10.2], [5.6, -10.8], [9.0, -10.7]],
     onCamlar:    [[-1.8, 13.0], [-5.2, 13.2], [-10, 13.8]],
   },
   /* su kenarında durulacak yer ve bakış yönü */
   spots: { suKenari: { x: BEACH_X, z: 0, h: Math.atan2(.78, .62) } },
   lanes: [[2.75, 3.1], [2.3, 4.8], [2.0, 6.4], [1.1, 8.3], [.1, 10.2], [-.9, 11.7], [-1.8, 13.0], [-3.5, 13.1], [-5.2, 13.2], [-8, 13.6]],
+  /* sürünenlerin bastığı yüzey: zemin ya da güneşlenme kayası. bodyY yumuşatılmışı */
+  footY(x, z) { return Math.max(groundY(x, z), this.perch.raw(x, z)); },
+  bodyY(x, z) { return Math.max(groundY(x, z), this.perch.soft(x, z)); },
   surfaceY(x, z) { return Math.max(groundY(x, z), U.uWet.value > .3 ? this.level : -9); },
   outside(x) { return Math.abs(x) > 8.5; },          // en iri hayvan bile kadrajda görünmez
   inStream(x, z, pad = 0) { return Math.abs(z - streamZ(x)) < streamH(x) + pad; },
@@ -4343,6 +4349,18 @@ function rock(k) {
     const z = streamZ(x) + o; add(x, z, s, i % 4, WATER_Y - .03, B); U.uRocks.value[i].set(x, z, s);
   });
   L.forEach((l, i) => instances(World.solids, kinds[i], mat(ID.rock), l));
+  /* büyük kayanın yükseklik haritası: üstüne tırmanılabilsin */
+  { const g = kinds[1].attributes.position, o = L[1][0], n = 64, w = 4, c = Math.cos(o.ry), s = Math.sin(o.ry), H = new Float32Array(n * n).fill(-1), tri = [];
+    for (let i = 0; i < g.count; i++) { const x = g.getX(i) * o.s, z = g.getZ(i) * o.s; tri.push([o.x + x * c + z * s, o.y + g.getY(i) * o.s, o.z - x * s + z * c]); }
+    const cell = i => (i / (n - 1) - .5) * w;
+    for (let t = 0; t < tri.length; t += 3) { const [a, b, d] = tri.slice(t, t + 3), D = (b[2] - d[2]) * (a[0] - d[0]) + (d[0] - b[0]) * (a[2] - d[2]); if (Math.abs(D) < 1e-6) continue;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = o.x + cell(i), z = o.z + cell(j), u = ((b[2] - d[2]) * (x - d[0]) + (d[0] - b[0]) * (z - d[2])) / D, v = ((d[2] - a[2]) * (x - d[0]) + (a[0] - d[0]) * (z - d[2])) / D;
+        if (u >= 0 && v >= 0 && u + v <= 1) H[j * n + i] = Math.max(H[j * n + i], u * a[1] + v * b[1] + (1 - u - v) * d[1]); } }
+    const pass = (A, r, f) => A.map((_, k) => { const i = k % n, j = k / n | 0; let m = f ? 0 : -9, q = 0; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (x * x + y * y > r * r + 1) continue; const h = Math.max(0, A[clamp(j + y, 0, n - 1) * n + clamp(i + x, 0, n - 1)]); if (f) { m += h; q++; } else m = Math.max(m, h); } return f ? m / q : m; });
+    const S = pass(pass(pass(H, 2), 4, 1), 3, 1);
+    const read = A => (x, z) => { const i = ((x - o.x) / w + .5) * (n - 1), j = ((z - o.z) / w + .5) * (n - 1); if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) return -1;
+      const a = i | 0, b = j | 0, k = b * n + a, u = i - a; return lerp(lerp(A[k], A[k + 1], u), lerp(A[k + n], A[k + n + 1], u), j - b); };
+    World.perch = { x: o.x, z: o.z, raw: read(H), soft: read(S) }; }
   World.solids.add(World.bedRocks);                // su çekildikçe yatağa oturur
   B.forEach((l, i) => instances(World.bedRocks, kinds[i], mat(ID.rock), l));
 }
@@ -4413,7 +4431,7 @@ function rock(k) {
 }
 </script>
 
-<!-- ================= 3. İSKELET: ölçüleri dışarıdan alan dört ayaklı ================= -->
+<!-- ================= 3. İSKELET A: ölçüleri dışarıdan alan dört ayaklı ================= -->
 <script>
 'use strict';
 /* ------------------------------------------------------------------
@@ -4462,7 +4480,7 @@ function knee(A, B, l1, l2, dir, out) {          // iki kemikli çözüm; B gere
 class Quadruped {
   constructor(spec) {
     this.spec = spec; this.group = new THREE.Group(); this.group.scale.setScalar(spec.scale);
-    this.muzzle = new V3(); this.sipLift = 0;
+    this.muzzle = new V3(); this.hold = new V3(); this.sipLift = 0;
     const C = spec.colors, G = this.group, L = spec.legs, part = g => { const m = new THREE.Mesh(g, furMat);
       m.frustumCulled = false; m.matrixAutoUpdate = false; G.add(m); return m; };
 
@@ -4510,15 +4528,17 @@ class Quadruped {
     });
   }
 
-  /* s: { t, x, z, h, gB, gF, w, g, walk, drink, alert, run, turn, crouch, stalk, look, tail, sip, air, airPitch, foot(i, out) } */
+  paw(H, f, side, l, out) { return out.copy(H).addScaledVector(f, .17).addScaledVector(UP, -.10).addScaledVector(side, -l.side * (this.spec.legs.hipX - .03)); }
+
+  /* s: { t, x, z, h, gB, gF, w, g, walk, drink, alert, run, turn, crouch, stalk, sit, dig, look, tail, sip, air, airPitch, foot(i, out) } */
   update(s) {
-    const { spec, neckN } = this, D = spec.scale, L = spec.legs, M = spec.move, { t, w, g, walk, drink, alert, run, turn, crouch, stalk } = s;
+    const { spec, neckN } = this, D = spec.scale, L = spec.legs, M = spec.move, { t, w, g, walk, drink, alert, run, turn, crouch, stalk, sit = 0, dig = 0 } = s;
     const f = fwd(s.h), side = new V3(f.z, 0, -f.x), idle = 1 - run, hipY = L.hipY, hipZ = L.hipZ;
 
     /* gövde kanalları */
     const flex  = run * M.flex * Math.cos(g + .3) + turn * .10;
     const pMid  = run * M.pitch * Math.sin(g - .35) + s.airPitch;
-    const pHip  = M.drinkPitch * drink + M.rear * turn - .05 * crouch + walk * .012 * Math.sin(w * 2 + 1);
+    const pHip  = M.drinkPitch * drink + M.rear * turn - .05 * crouch + walk * .012 * Math.sin(w * 2 + 1) + (M.sit || 0) * sit;
     const roll  = walk * .028 * Math.sin(w) + turn * -.10;
     const bob   = walk * .013 * Math.sin(w * 2 - .6) + run * (M.runBob * Math.sin(2 * g - 2.95) - .02) + M.lift - .07 * crouch - .02 * drink
                 - M.stalkDrop * stalk + s.air + idle * .004 * Math.sin(t * 2.1);
@@ -4539,7 +4559,7 @@ class Quadruped {
 
     /* boyun: açılar kökten uca karışır, uzunluk sabit kalır */
     const N = spec.neck, sip = drink > .99 ? Math.sin(s.sip * 5.2) : 0, nod = walk * .055 * M.nod * Math.sin(w * 2 + .4), look = s.look + walk * .16 * Math.sin(t * .9) * (1 - stalk);
-    const mixPose = i => lerp(N.stand[i], N.drink[i] + (i < 2 ? this.sipLift : 0), drink) + alert * N.alert[i] + run * N.run[i] + stalk * N.stalk[i];
+    const mixPose = i => lerp(N.stand[i], N.drink[i] + (i < 2 ? this.sipLift : 0), drink) + alert * N.alert[i] + run * N.run[i] + stalk * N.stalk[i] + (sit ? sit * N.sit[i] : 0);
     const e0 = mixPose(0) + nod + run * .16 * Math.sin(g + 2.3) + turn * .15 - crouch * .12 + ph * .5 + pMid * .4;
     const e1 = mixPose(1) + nod * .5 + run * .10 * Math.sin(g + 2.0) + turn * .1;
     const eh = mixPose(2) - nod * .8 + sip * .022 + turn * .1;
@@ -4587,7 +4607,9 @@ class Quadruped {
 
     /* bacaklar: toynak basma noktasına kilitli, eklemler ters kinematikle */
     this.legs.forEach((l, i) => {
-      const F = new V3(), fold = s.foot(i, F), H = B(l.side * L.hipX, hipY, l.front ? hipZ : -hipZ, new V3()), J = new V3();
+      const F = new V3(); let fold = s.foot(i, F); const H = B(l.side * L.hipX, hipY, l.front ? hipZ : -hipZ, new V3()), J = new V3();
+      if (l.front && sit > 0) { F.lerp(this.paw(H, f, side, l, new V3()), sit); fold = lerp(fold, .5, sit); }   // oturunca ön ayaklar göğüste
+      if (l.front && dig > 0) { const q = t * 21 + i * Math.PI, u = Math.max(0, Math.sin(q)); F.addScaledVector(f, dig * .10 * Math.cos(q)).addScaledVector(UP, dig * .12 * u); fold = Math.max(fold, dig * u); }
       const rel = (F.x - H.x) * f.x + (F.z - H.z) * f.z;
       const pd = f.clone().multiplyScalar(lerp(L.toe, -.92, fold)).addScaledVector(UP, lerp(-.95, -.40, fold)).normalize();
       const T = F.clone().addScaledVector(pd, -L.pastern);
@@ -4601,12 +4623,118 @@ class Quadruped {
         place(l.a, H, K, side); place(l.b, K, J, side); place(l.c, J, T, side);
       }
       place(l.d, T, T.clone().addScaledVector(pd, L.pastern), side);
+      if (i === 3) this.hold.copy(T).addScaledVector(side, L.hipX - .03).addScaledVector(f, .05);   // iki ön ayağın arası
     });
   }
 }
 </script>
 
-<!-- ================= 4. TÜRLER: yalnızca ölçü, renk ve duruş ================= -->
+<!-- ================= 4. İSKELET B: eklembacaklılar ve sürünenler ================= -->
+<script>
+'use strict';
+/* ------------------------------------------------------------------
+   Crawler: eklembacaklılar ve sürünenler. Dört ayaklı iskeletle ortak
+   yanı yok; gövde, baştan kuyruğa uzaklıkla (d) tarif edilir:
+     spine 'rigid'  sert gövde, her yöne kayabilir (akrep)
+     spine 'chain'  omurga başın geçtiği izi takip eder (kırkayak, kertenkele)
+   İki bacak çifti de on dört çift de aynı koddan çıkar.
+------------------------------------------------------------------- */
+const legMat = mat(ID.soft, { def: 'NOSELF' });       // ince uzuvlar konturda boğulmasın
+/* tek çizimde çok sayıda ince çubuk: bacak, kıskaç, duyarga */
+class Rods {
+  constructor(group, colors, sides = 4, material = furMat) {
+    this.m = sides; const T = new Tris(), z = [0, 0, 0];
+    for (const c of colors) for (let j = 0; j < sides; j++) T.quad(z, z, z, z, tone(c, .92 + .12 * (j % 2)));
+    this.geo = T.geom(); const m = new THREE.Mesh(this.geo, material); m.frustumCulled = false; group.add(m); this.k = 0;
+  }
+  begin() { this.k = 0; }
+  add(A, B, ra, rb) {
+    const a = this.geo.attributes.position.array, m = this.m; let k = this.k * m * 18; this.k++;
+    _a.subVectors(B, A).normalize(); _b.crossVectors(Math.abs(_a.y) > .95 ? _r : UP, _a).normalize(); _c.crossVectors(_a, _b);
+    const put = (P, r, j) => { const q = (j + .5) / m * TAU, c = Math.cos(q) * r, s = Math.sin(q) * r;
+      a[k++] = P.x + _b.x * c + _c.x * s; a[k++] = P.y + _b.y * c + _c.y * s; a[k++] = P.z + _b.z * c + _c.z * s; };
+    for (let j = 0; j < m; j++) { put(A, ra, j); put(A, ra, j + 1); put(B, rb, j + 1); put(A, ra, j); put(B, rb, j + 1); put(B, rb, j); }
+  }
+  end() { this.geo.attributes.position.needsUpdate = true; }
+}
+const _r = new V3(1, 0, 0);
+
+class Crawler {
+  constructor(spec) {
+    this.spec = spec; this.group = new THREE.Group(); this.muzzle = new V3(); const G = this.group, L = spec.legs;
+    this.skin = new Skin(G, spec.rings.length, 8, spec.color);
+    const rods = [], thin = []; this.count = L.pairs.length;
+    for (let i = 0; i < L.pairs.length; i++) for (let s = 0; s < 2; s++) thin.push(L.colors[0], L.colors[1]);
+    for (const c of spec.eyes ? [1, 1] : []) rods.push(spec.eyes.color);
+    if (spec.claws) for (let s = 0; s < 2; s++) rods.push(...[0, 0, 1, 1, 2, 2].map(i => spec.claws.colors[i]));
+    if (spec.feelers) for (let i = 0; i < spec.feelers.length * 2 * 4; i++) thin.push(spec.feelers[i >> 3].color);
+    this.rods = new Rods(G, rods, 5); this.thin = new Rods(G, thin, 4, legMat);
+    if (spec.sting) this.sting = new Skin(G, spec.sting.rings.length, 6, spec.sting.color);
+  }
+
+  /* s: { t, dist, at(d) → [x, z, yön x, yön z] omurga izi, y(x, z) yüzey, v hız (0–1), threat, rear, bow, strike, grip, reach, press, lift, head, foot(i, yan, out) } */
+  update(s) {
+    const { spec, rods, thin } = this, L = spec.legs, t = s.t;
+    /* omurganın d uzaklığındaki noktası */
+    const rearLen = spec.rearLength || 1, C = (d, o = new V3()) => {
+      const k = Math.max(0, 1 - Math.max(0, d) / rearLen), [x, z, hx, hz] = s.at(d + k * k * s.rear * .35);
+      const w = Math.sin(s.dist * spec.wave[0] - d * spec.wave[1]) * spec.wave[2] * Math.min(1, s.v) + k * k * s.bow * spec.bowReach + Math.sin(t * 2.3) * k * k * s.rear * .10;
+      return o.set(x + hz * w, s.y(x, z) + spec.height * (1 - .55 * s.press * (d < spec.pressTo ? 1 : 0)) + Math.pow(k, 1.5) * (s.rear * spec.rearHeight + s.head) + s.lift, z - hx * w);
+    };
+    const a = new V3(), b = new V3(), frame = d => {
+      const F = C(d - .05, a).sub(C(d + .05, b)).normalize().clone(), S = new V3().crossVectors(UP, F).normalize();
+      return { c: C(d), F, S, U: new V3().crossVectors(F, S) };
+    };
+    const pt = (f, x, y, z) => f.c.clone().addScaledVector(f.S, x).addScaledVector(f.U, y).addScaledVector(f.F, z);
+    spec.rings.forEach(([d, y, rx, ry], i) => { const f = frame(d);
+      for (let j = 0; j < 8; j++) { const q = (j + .5) / 8 * TAU; this.skin.v[i * 8 + j].copy(pt(f, Math.cos(q) * rx, y + Math.sin(q) * ry, 0)); } });
+    this.skin.flush(); rods.begin(); thin.begin();
+
+    /* bacaklar: uç, basma noktasında; kalkmış ön bölümde boşlukta kıpırdar */
+    const F = new V3(), J = new V3();
+    L.pairs.forEach((p, i) => { const f = frame(p.d), up = Math.pow(Math.max(0, 1 - p.d / rearLen), 1.5) * s.rear, air = clamp(up * 3);
+      for (let k = 0; k < 2; k++) { const x = k ? -1 : 1, H = pt(f, x * p.x, L.hip, 0); s.foot(i, k, F);
+        if (air > 0) F.lerp(pt(f, x * p.out * .8, -.10 + .05 * Math.sin(t * 11 + i * 1.3 + k * 2), .10 + .05 * Math.cos(t * 9 + i)), air);
+        const bend = f.S.clone().multiplyScalar(x * L.bend[0]).addScaledVector(UP, L.bend[1]).addScaledVector(f.F, L.bend[2] * (p.fwd >= 0 ? 1 : -1));
+        knee(H, F, p.l1 || L.upper, p.l2 || L.lower, bend, J); thin.add(H, J, L.r[0], L.r[1]); thin.add(J, F, L.r[1], L.r[2]); } });
+
+    if (spec.eyes) { const E = spec.eyes, f = frame(E.d); for (const x of [1, -1]) rods.add(pt(f, x * E.x, E.y, -E.r), pt(f, x * E.x, E.y, E.r), E.r, E.r); }
+
+    /* kıskaçlar: tehditte kalkıp açılır, kavramada öne kapanır */
+    if (spec.claws) { const K = spec.claws, f = frame(K.d);
+      for (const x of [1, -1]) {
+        const th = s.threat, gr = s.grip, wob = Math.sin(t * 3.1 + x) * .03 * th, n = K.size;
+        const S0 = pt(f, x * K.x, .02, 0), E1 = pt(f, x * (K.x + .20 * n + .06 * th - .05 * gr), .08 + .15 * th, .15 * n + .05 * gr);
+        const W = pt(f, x * (K.x + .16 * n + .13 * th - .13 * gr), .05 + .30 * th - .12 * gr + wob, .42 * n - .08 * th + .20 * gr + s.reach);
+        const aim = f.F.clone().addScaledVector(f.S, x * (-.30 + .35 * th - .25 * gr)).addScaledVector(UP, .45 * th - .15 * gr).normalize(), side = new V3().crossVectors(UP, aim).normalize();
+        const P = W.clone().addScaledVector(aim, .20 * n), op = .10 + .34 * th * (1 - gr) + .20 * Math.max(0, Math.sin(t * 9 + x)) * gr;
+        rods.add(S0, E1, .045 * n, .05 * n); rods.add(E1, W, .05 * n, .06 * n);
+        rods.add(W, W.clone().lerp(P, .5), .06 * n, .115 * n); rods.add(W.clone().lerp(P, .5), P, .115 * n, .085 * n);
+        for (const q of [1, -1]) { const B = P.clone().addScaledVector(side, q * .05 * n); rods.add(B, B.clone().addScaledVector(aim, .22 * n).addScaledVector(side, q * op * .22 * n), .042 * n, .010); }
+      } }
+
+    /* duyarga ve arka çift: dört boğumlu, dalgalanan kıllar */
+    for (const Q of spec.feelers || []) { const f = frame(Q.d);
+      for (const x of [1, -1]) { let p = pt(f, x * Q.x, Q.y, 0), an = Q.spread, r = Q.r;
+        for (let i = 0; i < 4; i++) { an += Q.curl + Math.sin(t * Q.speed + i * .9 + x * 1.7) * Q.wag;
+          const n = p.clone().addScaledVector(f.S, x * Math.sin(an) * Q.step).addScaledVector(f.F, Math.cos(an) * Q.step).addScaledVector(UP, Q.rise[0] + Q.rise[1] * i + s.rear * .04);
+          thin.add(p, n, r, r * .75); r *= .75; p = n; } } }
+    rods.end(); thin.end();
+
+    /* iğne kuyruk: sırtın üstünden öne kıvrılır; strike ile ileri savrulur */
+    if (this.sting) { const K = spec.sting, f = frame(K.d), k = s.strike, sway = Math.sin(t * 2.7) * .10 * s.threat; let p = pt(f, 0, .02, 0), e = Math.PI + lerp(-.55, -.95, s.threat) - .75 * k;
+      K.rings.forEach(([step, rad, turn], i) => {
+        e -= turn * lerp(lerp(.72, 1.02, s.threat), .46, k);
+        const d = f.F.clone().multiplyScalar(Math.cos(e)).addScaledVector(UP, Math.sin(e)).addScaledVector(f.S, sway * i * .08).normalize();
+        p = p.clone().addScaledVector(d, step * (1 + .30 * k)); const S = f.S, u = new V3().crossVectors(d, S).normalize();
+        for (let j = 0; j < 6; j++) { const q = j / 6 * TAU; this.sting.v[i * 6 + j].copy(p).addScaledVector(S, Math.cos(q) * rad).addScaledVector(u, Math.sin(q) * rad); }
+      }); this.sting.flush(); }
+    this.muzzle.copy(C(0));
+  }
+}
+</script>
+
+<!-- ================= 5. TÜRLER: yalnızca ölçü, renk ve duruş ================= -->
 <script>
 'use strict';
 /* ------------------------------------------------------------------
@@ -4669,10 +4797,68 @@ const SPECIES = {
     move: { flex: .46, pitch: .13, runBob: .06, lift: .02, drinkPitch: -.16, rear: .24, stalkDrop: .10, nod: .5, leap: .40 },
     gait: { walkSpeed: 1.45, walkCycle: 1.10, duty: .66, runSpeed: 7.6, gallop: .50 },
   },
+
+  /* sincap: aynı iskelet; kısa bacak, sırtın üstüne kıvrılan kabarık kuyruk. sit: arka ayaklar üstünde oturma */
+  sincap: {
+    scale: .98,
+    colors: { coat: hex(0xb8622f), back: hex(0x934a24), belly: hex(0xf0dcb4), rump: hex(0xb8622f), muzzle: hex(0xe9c79a),
+              leg: hex(0xa5552a), hoof: hex(0x5c321d), dark: hex(0x24170f) },
+    torso: [[-.36,.30,.03,.04],[-.32,.30,.115,.120],[-.20,.315,.160,.175],[-.05,.315,.150,.160],[.08,.310,.125,.140],
+            [.18,.315,.115,.130],[.27,.330,.090,.105],[.34,.350,.050,.06]],
+    legs: { hipX: .085, hipY: .30, hipZ: .20, arm: .165, fore: .135, thigh: .145, shank: .130, cannon: .095, pastern: .055,
+            thighAngle: .62, toe: 1.1, girth: .72, foot: [1.2, 1.5] },
+    neck: { base: [0, .35, .27], length: .11, reach: .20, root: [.085, .105], tip: [.075, .085],
+            stand: [.55, .40, -.10], drink: [-.55, -.95, -.75], alert: [.30, .30, .05], run: [-.25, -.25, .05], stalk: [-.35, -.30, .05], sit: [-.55, -.55, -.05] },
+    head: {
+      rings: [[-.08,.02,.05,.055],[-.03,.025,.095,.095],[.05,.015,.092,.090],[.11,-.010,.062,.062],[.165,-.022,.040,.038],[.18,-.020,.022,.02]],
+      eye: [.086, .040, .055], mouth: [.19, -.035], ear: { at: [.05, .095, -.01], size: .55, rise: 1.05 },
+    },
+    tail: { base: [0, .36, -.33], step: .125, rx: [.045,.095,.130,.145,.140,.105,.030], ry: [.045,.100,.145,.165,.155,.110,.030],
+            rest: [.62, .33], raised: [.42, .05], flare: -.12, flick: 1.3, color: (i, a) => a > .5 ? hex(0xd9894a) : i > 3 ? hex(0xc97a42) : hex(0xa5552a) },
+    move: { flex: .30, pitch: .20, runBob: .05, lift: 0, drinkPitch: -.24, rear: .25, stalkDrop: .02, nod: .4, leap: .3, sit: .92 },
+    gait: { walkSpeed: 2.0, walkCycle: .36, duty: .56, runSpeed: 5.4, gallop: .34, quick: .6, steer: 6.5, ahead: .75 },
+  },
+
+  /* ---- B iskeleti. d: burundan geriye uzaklık (dünya birimi) ----
+     rings [d, y, yarı en, yarı boy]; legs.pairs [d, kökün x'i, basma genişliği, ileri kayma] */
+  akrep: {
+    iskelet: 'Crawler', spine: 'rigid', height: .24, rearLength: 1, rearHeight: 0, bowReach: 0, pressTo: 0, wave: [0, 0, 0], ayak: .30,
+    rings: [[0,-.01,.05,.035],[.05,0,.155,.085],[.20,.015,.215,.120],[.36,.02,.235,.135],[.40,.02,.215,.120],[.54,.02,.245,.140],[.58,.02,.222,.125],[.71,.02,.225,.130],[.75,.02,.195,.115],[.87,.015,.180,.105],[.98,0,.09,.07],[1.02,0,.03,.03]],
+    color: (i, a) => { const seam = i === 3 || i === 5 || i === 7, top = a > .08 && a < .42; return tone(hex(i < 3 ? 0x5e3524 : 0x6d3d27), (top ? 1.22 : a > .5 ? .72 : 1) * (seam ? .62 : 1)); },
+    eyes: { d: .14, x: .055, y: .125, r: .020, color: hex(0x1a100c) },
+    legs: { pairs: [{ d: .18, x: .18, out: .56, fwd: .26 }, { d: .29, x: .20, out: .66, fwd: .09 }, { d: .40, x: .20, out: .68, fwd: -.12 }, { d: .52, x: .19, out: .60, fwd: -.36 }],
+            hip: -.02, upper: .34, lower: .42, bend: [.35, 1, 0], r: [.042, .034, .014], colors: [hex(0x9a5a34), hex(0xb57342)] },
+    claws: { d: .10, x: .16, size: 1.02, colors: [hex(0x7a4529), hex(0x8c4a28), hex(0x5e3222)] },
+    sting: { d: .97, rings: [[0,.085,0],[.12,.092,.34],[.05,.070,.05],[.13,.088,.42],[.05,.066,.05],[.13,.082,.46],[.05,.062,.05],[.14,.076,.50],[.05,.056,.05],[.10,.095,.50],[.09,.070,.30],[.09,.028,.35],[.10,.006,.35]],
+             color: (i, a) => tone(hex(i > 8 ? 0x3a1f16 : 0x7a4529), (a > .5 ? 1.15 : .85) * (i % 2 && i < 9 ? .70 : 1)) },
+    gait: { walkSpeed: 1.5, runSpeed: 3.4, stride: .46, duty: .60, lift: .13, phase: (i, s) => i * .5 + s * .5 + i * .06 },
+  },
+
+  kirkayak: {
+    iskelet: 'Crawler', spine: 'chain', height: .15, rearLength: .95, rearHeight: .62, bowReach: .34, pressTo: 0, wave: [2.6, 2.6, .07], ayak: .8,
+    rings: [[0,0,.05,.04],[.05,.005,.115,.075],[.17,.01,.125,.085],...Array.from({ length: 13 }, (_, i) => { const d = .21 + i * .185, w = .135 * (1 - .30 * (i / 12) ** 2); return [[d, .01, w * .80, .078], [d + .10, .015, w, .095]]; }).flat(),[2.66,0,.05,.05]],
+    color: (i, a) => { const top = a > .06 && a < .44; return i < 2 ? tone(hex(0xb5482a), top ? 1.1 : .8) : tone(hex(i % 2 ? 0x3f2a2b : 0x57383a), top ? (a > .18 && a < .32 ? 1.45 : 1.1) : .65); },
+    eyes: { d: .06, x: .075, y: .055, r: .020, color: hex(0x16100e) },
+    legs: { pairs: Array.from({ length: 14 }, (_, i) => ({ d: .24 + i * .18, x: .09, out: .36 - .05 * Math.abs(i - 6) / 7 + (i === 13 ? .02 : 0), fwd: .07 - i * .012 })),
+            hip: -.02, upper: .17, lower: .22, bend: [.5, 1, 0], r: [.030, .024, .012], colors: [hex(0xc7682f), hex(0xdb8a3f)] },
+    feelers: [{ d: .03, x: .05, y: .04, spread: .28, curl: .10, r: .022, step: .15, speed: 5, wag: .20, rise: [.05, -.03], color: hex(0xc7682f) },
+              { d: 2.62, x: .05, y: 0, spread: 2.75, curl: .03, r: .024, step: .13, speed: 2, wag: .06, rise: [.02, -.015], color: hex(0xb5482a) }],
+    gait: { walkSpeed: 1.9, runSpeed: 5.0, stride: .42, duty: .55, lift: .07, phase: (i, s) => i * .17 + s * .5 },
+  },
+
+  kertenkele: {
+    iskelet: 'Crawler', spine: 'chain', height: .20, rearLength: .54, rearHeight: .24, bowReach: .34, pressTo: 1.2, wave: [3.4, 3.4, .10], ayak: .6,
+    rings: [[0,-.02,.035,.030],[.05,-.01,.092,.060],[.17,.01,.138,.098],[.29,.01,.130,.092],[.38,0,.096,.085],[.52,0,.140,.105],[.74,0,.172,.112],[.95,0,.158,.108],[1.12,-.01,.102,.085],[1.32,-.03,.076,.066],[1.62,-.07,.052,.048],[1.95,-.11,.031,.031],[2.28,-.13,.008,.008]],
+    color: (i, a) => { const top = a > .04 && a < .46, mid = a > .17 && a < .33; return i < 3 ? tone(hex(0xa8693a), top ? 1 : 1.2) : tone(hex(!top ? 0xd8b878 : mid ? (i % 2 ? 0x3f4a35 : 0x5f6b46) : 0x77804f), a > .5 ? 1 : 1.02); },
+    eyes: { d: .14, x: .108, y: .058, r: .028, color: hex(0x1d140d) },
+    legs: { pairs: [{ d: .51, x: .11, out: .36, fwd: .16 }, { d: 1.07, x: .10, out: .38, fwd: -.02 }],
+            hip: -.01, upper: .23, lower: .23, bend: [.6, .9, 0], r: [.050, .042, .032], colors: [hex(0x6d7548), hex(0x565f3c)] },
+    gait: { walkSpeed: 1.7, runSpeed: 6.2, stride: .74, duty: .52, lift: .10, phase: (i, s) => i * .5 + s * .5 },
+  },
 };
 </script>
 
-<!-- ================= 5. DAVRANIŞLAR: yürü, iç, etrafa bak, kaç, kovala, kaybol ================= -->
+<!-- ================= 6. DAVRANIŞLAR A: dört ayaklılar ================= -->
 <script>
 'use strict';
 /* ------------------------------------------------------------------
@@ -4682,11 +4868,11 @@ const SPECIES = {
      feet    her ayağın basma takvimi     marks  davranış başlangıçları
 ------------------------------------------------------------------- */
 const RATE = 240;
-class Take {
+/* her iskeletin ortak zaman çizelgesi: işaretler ve niyet kanalları */
+class Timeline {
   constructor(body, cast) {
     this.body = body; this.spec = body.spec; this.cast = cast; this.t = .6;
-    this.segs = []; this.keys = {}; this.feet = [[], [], [], []]; this.walks = []; this.phase = []; this.leaps = [];
-    this.marks = {}; this.fx = { sips: [], drops: [], puffs: [] };
+    this.segs = []; this.keys = {}; this.marks = {}; this.fx = { sips: [], drops: [], puffs: [], props: [] };
   }
   /* 'geyik.kac-0.35' → saniye */
   when(v) {
@@ -4695,10 +4881,15 @@ class Take {
     if (!T || !(m[2] in T.marks)) throw new Error('Bilinmeyen zaman işareti: ' + v);
     return T.marks[m[2]] + (m[3] ? +m[3].replace(/\s/g, '') : 0);
   }
-  mark(name) { this.marks[name] ??= this.t; }
+  /* aynı davranışın tekrarı: yuru, yuru2, yuru3 */
+  mark(name) { let n = name, i = 2; while (n in this.marks) n = name + i++; this.marks[n] = this.t; }
   key(ch, ...pts) { (this.keys[ch] ??= []).push(...pts); }
   val(ch, t) { const k = this.keys[ch]; return k ? kf(t, k) : 0; }
   last(ch) { const k = this.keys[ch]; return k ? k[k.length - 1][1] : 0; }
+}
+
+class Take extends Timeline {
+  constructor(body, cast) { super(body, cast); this.feet = [[], [], [], []]; this.walks = []; this.phase = []; this.leaps = []; }
   pose(t) { let s = this.segs[0]; for (const q of this.segs) if (q.t0 <= t) s = q; return s.at(t); }
   /* i. ayağın t anındaki gövdeye göre doğal basma yeri */
   footAt(t, i, dz = 0, dx = 0) {
@@ -4740,8 +4931,8 @@ class Take {
   air(t) { for (const l of this.leaps) if (t > l.t0 && t < l.t1) return this.spec.move.leap * Math.pow(Math.sin(Math.PI * (t - l.t0) / (l.t1 - l.t0)), 1.3); return 0; }
   signal(t) {
     const p = this.pose(t), g = this.ground(t), W = this.walks.reduce((a, b) => b.t0 <= t || !a ? b : a, null), v = c => this.val(c, t);
-    return { t, ...p, gB: g[0], gF: g[1], w: W ? (t - W.t0) / this.spec.gait.walkCycle * TAU : 0, g: this.phi(t) * TAU,
-      walk: v('walk'), drink: v('drink'), alert: v('alert'), run: v('run'), turn: v('turn'), crouch: v('crouch'), stalk: v('stalk'),
+    return { t, ...p, gB: g[0], gF: g[1], w: W ? (t - W.t0) / W.C * TAU : 0, g: this.phi(t) * TAU,
+      walk: v('walk'), drink: v('drink'), alert: v('alert'), run: v('run'), turn: v('turn'), crouch: v('crouch'), stalk: v('stalk'), sit: v('sit'), dig: v('dig'),
       look: v('look'), tail: v('tail'), sip: t - (this.sipAt || 0), air: this.air(t), airPitch: v('airPitch'), foot: (i, o) => this.foot(i, t, o) };
   }
   play(t) {                                      // iskeleti t anına getir
@@ -4751,35 +4942,35 @@ class Take {
 
   /* ---- koşu: yol önce adım adım simüle edilir, dörtnal sonra üstüne oturtulur ---- */
   startRun(to) {
-    const T = this.t, G = this.spec.gait, D = this.spec.scale, p = this.pose(T), f = fwd(p.h), r = this.spec.legs.hipZ * D;
+    const T = this.t, G = this.spec.gait, q = G.quick || 1, D = this.spec.scale, p = this.pose(T), f = fwd(p.h), r = this.spec.legs.hipZ * D;
     const x = p.x - f.x * r, z = p.z - f.z * r; let d = Math.atan2(to[0] - x, to[1] - z) - p.h; d -= Math.round(d / TAU) * TAU;
     const pivot = Math.abs(d) > 1.2;             // büyük açıda arka ayaklar üstünde döner, küçükte doğrudan fırlar
     if (pivot && d < 0) d += TAU;
     const R = this.run = { T, x, z, h: p.h, h0: p.h, h1: p.h + d, pts: [], pivot, v: 0 };
-    this.key('crouch', [T - .34, 0], [T - .06, 1], [T + .16, 0]);
-    this.key('alert', [T - .05, this.last('alert')], [T + .25, 0]); this.key('stalk', [T, this.last('stalk')], [T + .4, 0]);
-    this.key('look', [T, this.last('look')], [T + .2, this.last('look') * .909], [T + .75, 0]);
-    this.key('tail', [T - .1, this.last('tail') && .5], [T + .2, 1]);
+    this.key('crouch', [T - .34 * q, 0], [T - .06 * q, 1], [T + .16 * q, 0]);
+    this.key('alert', [T - .05 * q, this.last('alert')], [T + .25 * q, 0]); this.key('stalk', [T, this.last('stalk')], [T + .4 * q, 0]);
+    this.key('look', [T, this.last('look')], [T + .2 * q, this.last('look') * .909], [T + .75 * q, 0]);
+    this.key('tail', [T - .1 * q, this.last('tail') && .5], [T + .2 * q, 1]);
     if (pivot) {
-      this.key('turn', [T - .16, 0], [T + .22, 1], [T + .58, 0]); this.key('run', [T + .45, 0], [T + 1.0, 1]);
-      this.feet.forEach((S, i) => { S[S.length - 1].b = T + [.17, .27, .0, .04][i]; });
-      this.phase = [[T + .66, 0]];
+      this.key('turn', [T - .16 * q, 0], [T + .22 * q, 1], [T + .58 * q, 0]); this.key('run', [T + .45 * q, 0], [T + 1.0 * q, 1]);
+      this.feet.forEach((S, i) => { S[S.length - 1].b = T + [.17, .27, .0, .04][i] * q; });
+      this.phase = [[T + .66 * q, 0]];
     } else {
-      this.key('turn', [T - .12, 0], [T + .20, .75], [T + .48, 0]); this.key('run', [T + .18, 0], [T + .60, 1]);
-      this.feet.forEach((S, i) => { S[S.length - 1].b = T + [.27, .31, .0, .04][i]; });
-      this.phase = [[T + .29, .25]];
+      this.key('turn', [T - .12 * q, 0], [T + .20 * q, .75], [T + .48 * q, 0]); this.key('run', [T + .18 * q, 0], [T + .60 * q, 1]);
+      this.feet.forEach((S, i) => { S[S.length - 1].b = T + [.27, .31, .0, .04][i] * q; });
+      this.phase = [[T + .29 * q, .25]];
     }
-    this.segs.push({ t0: T, at: t => { const P = R.pts, k = clamp((t - T) * RATE, 0, P.length - 1.001), i = k | 0, q = k - i, a = P[i], b = P[i + 1];
-      return { x: lerp(a[0], b[0], q), z: lerp(a[1], b[1], q), h: lerp(a[2], b[2], q) }; } });
+    this.segs.push({ t0: T, at: t => { const P = R.pts, k = clamp((t - T) * RATE, 0, P.length - 1.001), i = k | 0, u = k - i, a = P[i], b = P[i + 1];
+      return { x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), h: lerp(a[2], b[2], u) }; } });
   }
   /* aim(x, z, t) bir sonraki hedef noktayı, bitince null döndürür; pace hız çarpanı */
   runOn(aim, pace = () => 1) {
-    const R = this.run, G = this.spec.gait, r = this.spec.legs.hipZ * this.spec.scale, turn = R.pivot ? .8 : .34;
+    const R = this.run, G = this.spec.gait, r = this.spec.legs.hipZ * this.spec.scale, q = G.quick || 1, turn = (R.pivot ? .8 : .34) * q, steer = G.steer || 2.4;
     for (let n = 0; n < RATE * 12; n++) {
       const t = R.pts.length / RATE, to = aim(R.x, R.z, R.T + t); if (!to) break;
-      R.v = G.runSpeed * (R.pivot ? ss(.42, 1.5, t) : ss(.05, .46, t)) * pace(R.T + t, R);
+      R.v = G.runSpeed * (R.pivot ? ss(.42 * q, 1.5 * q, t) : ss(.05 * q, .46 * q, t)) * pace(R.T + t, R);
       if (t < turn) R.h = lerp(R.h0, R.h1, ss(0, turn, t));
-      else { let e = Math.atan2(to[0] - R.x, to[1] - R.z) - R.h; e -= Math.round(e / TAU) * TAU; R.h += clamp(e * 5, -2.4, 2.4) / RATE; }
+      else { let e = Math.atan2(to[0] - R.x, to[1] - R.z) - R.h; e -= Math.round(e / TAU) * TAU; R.h += clamp(e * 5 * steer / 2.4, -steer, steer) / RATE; }
       R.x += Math.sin(R.h) * R.v / RATE; R.z += Math.cos(R.h) * R.v / RATE;
       R.pts.push([R.x + Math.sin(R.h) * r, R.z + Math.cos(R.h) * r, R.h]);
     }
@@ -4806,8 +4997,8 @@ class Take {
         this.key('airPitch', [up - .14, 0], [up + .08, .20], [down, -.17], [down + .24, 0]); tin = null;
       } });
     /* basma takvimi */
-    if (R.pivot) this.feet.forEach((S, i) => { const [a, b] = [[.35, .80], [.45, .88], [.42, .55], [.47, .62]][i];
-      S.push({ a: R.T + a, b: R.T + b, p: this.footAt(R.T + (a + b) / 2, i), run: true }); });
+    const q = G.quick || 1; if (R.pivot) this.feet.forEach((S, i) => { const [a, b] = [[.35, .80], [.45, .88], [.42, .55], [.47, .62]][i];
+      S.push({ a: R.T + a * q, b: R.T + b * q, p: this.footAt(R.T + (a + b) / 2 * q, i), run: true }); });
     const end = this.t + (stop ? G.gallop * .55 : .3);
     this.feet.forEach((S, i) => { const front = i > 1, ph = [0, .08, .43, .55][i];
       for (let k = front ? 0 : 1; k < 60; k++) {
@@ -4819,12 +5010,15 @@ class Take {
       for (const s of S) if (s.run && s.a > R.T) this.fx.puffs.push({ t: s.a, x: s.p.x * D, y: s.p.y * D, z: s.p.z * D }); });
     this.run = null;
   }
+  finish() {
+    this.endRun(); for (const d of this.fx.drops) { this.play(d.t); Object.assign(d, this.body.muzzle.clone().multiplyScalar(this.spec.scale)); }
+  }
   settle() { this.endRun(true); }                // koşudan sakin bir davranışa geçiş
 }
 
 /* patika adları ya da [x, z] noktalarını tek listede topla */
 const route = yol => [].concat(yol).flatMap(n => typeof n === 'string' ? World.paths[n] : [n]);
-const follow = pts => { let i = 0; return (x, z) => { while (i < pts.length && Math.hypot(pts[i][0] - x, pts[i][1] - z) < 1.6) i++; return pts[i] || null; }; };
+const follow = (pts, near = 1.6) => { let i = 0; return (x, z) => { while (i < pts.length && Math.hypot(pts[i][0] - x, pts[i][1] - z) < near) i++; return pts[i] || null; }; };
 
 /* ==================================================================
    Hazır davranışlar. Her biri (take, seçenekler) alır.
@@ -4834,7 +5028,7 @@ const BEHAVIORS = {
      hiz; sinsi: 0–1; varis: bu ana yetişecek şekilde yola çık */
   yuru(k, { yol = [], hedef, hiz, sinsi = 0, varis, bak }) {
     k.settle();
-    const G = k.spec.gait, V = hiz || G.walkSpeed, C = G.walkCycle, DEC = 1.5, D = k.spec.scale, L = k.spec.legs, first = !k.segs.length;
+    const G = k.spec.gait, V = hiz || G.walkSpeed, C = G.walkCycle * Math.min(1, G.walkSpeed / V), DEC = 1.5, D = k.spec.scale, L = k.spec.legs, first = !k.segs.length;
     const P = route(yol).map(p => [...p]); let h;
     if (!first) { const p = k.pose(k.t); P.unshift([p.x, p.z]); }
     if (hedef) {                                 // ön ayaklar hedefte duracak
@@ -4859,7 +5053,7 @@ const BEHAVIORS = {
       if (h0 !== null) { let d = H - h0; d -= Math.round(d / TAU) * TAU; H = h0 + d * ss(0, .9, t - T0); }
       return { x: p.x, z: p.z, h: H };
     } });
-    k.walks.push({ t0: T0 }); k.key('walk', [T0 - (first ? 1 : 0), 0], [T0 + (first ? 0 : .4), 1], [T1 - .9, 1], [T1 + .5, 0]);
+    k.walks.push({ t0: T0, C }); k.key('walk', [T0 - (first ? 1 : 0), 0], [T0 + (first ? 0 : .4), 1], [T1 - .9, 1], [T1 + .5, 0]);
     if (sinsi || k.last('stalk')) k.key('stalk', [T0, first ? sinsi : k.last('stalk')], [T0 + .6, sinsi]);
     const off = [0, .5, .25, .75], splay = [.02, -.10, .20, -.03], wide = [.01, .01, .06, .06];   // sol arka, sol ön, sağ arka, sağ ön
     if (!first) k.feet.forEach(S => { S[S.length - 1].b = Math.min(S[S.length - 1].b, T0); });
@@ -4902,7 +5096,7 @@ const BEHAVIORS = {
   bekle(k, { sure = 1, kadar }) { k.settle(); k.mark('bekle'); k.t = kadar !== undefined ? Math.max(k.t, k.when(kadar)) : k.t + sure; },
 
   /* ürküp yol boyunca dörtnala uzaklaş; yol dereyi kesiyorsa üstünden atlar */
-  kac(k, { yol }) { k.mark('kac'); const P = route(yol); if (!k.run) k.startRun(P[0]); k.runOn(follow(P)); },
+  kac(k, { yol }) { k.mark('kac'); const P = route(yol); if (!k.run) k.startRun(P[0]); k.runOn(follow(P, k.spec.gait.ahead)); },
 
   /* hedef oyuncunun izini sür; mesafe: bundan fazla yaklaşma */
   kovala(k, { hedef, mesafe = 2.4 }) {
@@ -4910,39 +5104,216 @@ const BEHAVIORS = {
     const H = k.cast[hedef], T = H.marks.kac, trail = []; for (let t = T; t < H.end; t += .03) { const p = H.pose(t); trail.push([p.x, p.z]); }
     const e = H.pose(H.end); for (let i = 1; i < 45; i++) trail.push([e.x + Math.sin(e.h) * i * .1, e.z + Math.cos(e.h) * i * .1]);   // av çıktıktan sonra da sür
     if (!k.run) k.startRun(trail[0]); let i = 0;
-    k.runOn((x, z) => { if (World.outside(x)) return null; while (i < trail.length && Math.hypot(trail[i][0] - x, trail[i][1] - z) < 1.7) i++; return trail[i] || null; },
+    k.runOn((x, z) => { if (World.outside(x)) return null; while (i < trail.length && Math.hypot(trail[i][0] - x, trail[i][1] - z) < (k.spec.gait.ahead || 1.7)) i++; return trail[i] || null; },
       (t, R) => { const p = H.pose(t); return clamp(1 + (Math.hypot(p.x - R.x, p.z - R.z) - mesafe - 1.6) * .25, .80, 1); });
   },
 
+  /* arka ayaklar üstünde otur, etrafı kolla; palamut: ağzındakini ön ayaklarına alıp kemir */
+  otur(k, { sure = 2, palamut, yonler = [.5, -.4] }) {
+    k.settle(); k.mark('otur'); const T = k.t, e = T + sure, dt = (sure - .7) / yonler.length;
+    k.key('sit', [T, 0], [T + .32, 1], [e - .30, 1], [e, 0]); k.key('tail', [T, k.last('tail')], [T + .4, 0]);
+    yonler.forEach((y, i) => k.key('look', [T + .4 + i * dt, k.last('look')], [T + .52 + i * dt, y])); k.key('look', [e - .3, k.last('look')], [e, 0]);
+    if (palamut) k.fx.props.push({ t: T + .34, on: 'el', k }, { t: e - .28, on: 'agiz', k });
+    k.t = e;
+  },
+  /* ön ayaklarla eşele: gom palamudu bırakıp örter, cikar bulup ağzına alır */
+  gom(k, { sure = 2.4 }) { k.mark('gom'); kaz(k, sure, .45, 'yer'); },
+  cikar(k, { sure = 1.6 }) { k.mark('cikar'); kaz(k, sure, .72, 'agiz'); },
+  /* oyuncunun ağzında eşya ile başlaması */
+  tasi(k) { k.fx.props.push({ t: 0, on: 'agiz', k }); },
+
   /* kadrajdan ya da ağaçların arkasına çıkıp sahneden ayrıl; koşuyorsa koşarak, değilse yürüyerek */
-  kaybol(k, { yol } = {}) { k.mark('kaybol'); if (yol) { if (k.run) k.runOn(follow(route(yol))); else BEHAVIORS.yuru(k, { yol }); } },
+  kaybol(k, { yol } = {}) { k.mark('kaybol'); if (yol) { if (k.run) k.runOn(follow(route(yol), k.spec.gait.ahead)); else BEHAVIORS.yuru(k, { yol }); } },
 };
 
-/* senaryoyu oynatılabilir Take'e çevir */
-function compile(body, script, cast) {
-  const k = new Take(body, cast);
-  for (const [name, opts = {}] of script) {
-    if (!BEHAVIORS[name]) throw new Error('Bilinmeyen davranış: ' + name);
-    BEHAVIORS[name](k, opts);
+function kaz(k, sure, an, nerede) {
+  k.settle(); const T = k.t, e = T + sure, D = k.spec.scale; if (k.last('stalk')) k.key('stalk', [T, k.last('stalk')], [T + .3, 0]);
+  k.key('drink', [T, 0], [T + .25, .92], [e - .25, .92], [e, 0]);
+  k.key('dig', [T + .2, 0], [T + .32, 1], [T + sure * an - .1, 1], [T + sure * an, 0], [T + sure * an + .22, 0], [T + sure * an + .3, .8], [e - .35, .8], [e - .25, 0]);
+  const p = k.pose(T + .5), f = fwd(p.h), r = (k.spec.legs.hipZ + .26) * D, x = p.x + f.x * r, z = p.z + f.z * r;
+  k.fx.props.push({ t: T + sure * an, on: nerede, k, x, z }, { t: T + .3, mound: nerede === 'yer' ? 1 : .45, x, z, dur: sure - .5 });
+  if (nerede === 'yer') k.fx.props.push({ t: e - .7, on: 'gomulu', k });
+  for (let q = T + .3; q < e - .4; q += .16) k.fx.puffs.push({ t: q, x: x - f.x * .1, y: 0, z: z - f.z * .1, k: .7 });
+  k.t = e;
+}
+Quadruped.Take = Take; Quadruped.acts = BEHAVIORS;
+
+/* Senaryoları oynatılabilir Take'lere çevir. Başka bir oyuncunun anına bağlı
+   davranış ('sahip.gom+1', hedef: 'geyik') o an belli olana dek bekletilir;
+   böylece oyuncular birbirine karşılıklı bağlanabilir. */
+function compileAll(cast, bodies) {
+  const takes = {}, left = {};
+  for (const who in cast) { takes[who] = new bodies[who].constructor.Take(bodies[who], takes); left[who] = [...cast[who].senaryo]; }
+  const ready = o => Object.values(o).every(v => typeof v !== 'string' || !(v.split('.')[0] in takes) || (v.includes('.') ? /^\w+\.(\w+)/.exec(v)[1] in takes[v.split('.')[0]].marks : !left[v] || o.bak === v));
+  for (let moved = true; moved;) {
+    moved = false;
+    for (const who in left) { const k = takes[who], S = left[who];
+      while (S.length && ready(S[0][1] || {})) { const [name, opts = {}] = S.shift(), act = k.body.constructor.acts[name];
+        if (!act) throw new Error('Bilinmeyen davranış: ' + name); act(k, opts); moved = true; }
+      if (!S.length) { k.finish(); k.end = k.t; delete left[who]; moved = true; } }
   }
-  k.endRun(); k.end = k.t;
-  for (const d of k.fx.drops) { k.play(d.t); Object.assign(d, k.body.muzzle.clone().multiplyScalar(k.spec.scale)); }
-  return k;
+  if (Object.keys(left).length) throw new Error('Oyuncular birbirini bekliyor ya da işaret yok: ' + JSON.stringify(left));
+  return takes;
 }
 </script>
 
-<!-- ================= 6. OLAYLAR: davranışları sırayla dizen veri ================= -->
+<!-- ================= 7. DAVRANIŞLAR B: eklembacaklılar ve sürünenler ================= -->
 <script>
 'use strict';
 /* ------------------------------------------------------------------
-   Olay = oyuncular + her birinin senaryosu: [davranış, seçenekler].
-   Oyuncular yazıldıkları sırayla hazırlanır; sonraki, öncekinin
-   anlarına bağlanabilir: 'geyik.kac-0.35' = geyiğin kaçışından
-   0,35 sn önce. pay: olay bitince yenisine kadar sakin süre (sn).
+   Crawl: B iskeletinin bir olaydaki hareketi. Parça parça yol (segs) ve
+   niyet kanalları (keys) tutar. Bacak evresi zamana değil kat edilen
+   mesafeye bağlı: hayvan durunca bacaklar da durur, basılan yer kaymaz.
+------------------------------------------------------------------- */
+class Crawl extends Timeline {
+  constructor(body, cast) { super(body, cast); this.chain = this.spec.spine === 'chain'; this.home = new Map(); }
+
+  /* yol: noktalardan geçen eğri, 3B uzunluğuyla (kayaya tırmanırken boyu uzamasın) */
+  static trail(pts, before = []) {
+    const c = pts.length > 1 ? new THREE.CatmullRomCurve3(pts.map(p => new V3(p[0], 0, p[1])), false, 'centripetal') : null, n = c ? Math.ceil(c.getLength() / .03) : 0;
+    let P = before.map(p => [p[0], p[1]]); for (let i = before.length ? 1 : 0; i <= n; i++) { const q = c.getPointAt(i / n); P.push([q.x, q.z]); }
+    /* keskin köşeleri yuvarla; geride kalan ize dokunma */
+    for (let k = 0, o = Math.max(1, before.length - 1); k < 3; k++) P = P.map((p, i) => { const r = Math.min(12, i - o, P.length - 1 - i); if (r < 1) return p; let x = 0, z = 0; for (let j = -r; j <= r; j++) { x += P[i + j][0]; z += P[i + j][1]; } return [x / (2 * r + 1), z / (2 * r + 1)]; });
+    const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], World.bodyY(...P[i]) - World.bodyY(...P[i - 1])));
+    return { P, S, start: before.length ? S[before.length - 1] : 0, end: S[S.length - 1] };
+  }
+  static along({ P, S }, s) {                    // [x, z, yön x, yön z]; uçlarda düz devam eder
+    let a = 0, b = S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; S[m] <= s ? a = m : b = m; }
+    const l = S[b] - S[a] || 1, u = (s - S[a]) / l, dx = P[b][0] - P[a][0], dz = P[b][1] - P[a][1], q = Math.hypot(dx, dz) || 1;
+    return [P[a][0] + dx * u, P[a][1] + dz * u, dx / q, dz / q];
+  }
+  seg(t) { let s = this.segs[0]; for (const q of this.segs) if (q.t0 <= t) s = q; return s; }
+  at(t, d) {
+    const g = this.seg(t); if (g.trail && this.chain) return Crawl.along(g.trail, g.s(t) - d);
+    const p = g.at(t), x = Math.sin(p.h), z = Math.cos(p.h); return [p.x - x * d, p.z - z * d, x, z];
+  }
+  pose(t) { const [x, z, a, b] = this.at(t, 0); return { x, z, h: Math.atan2(a, b) }; }
+  to(ch, v, dur = .3, t = this.t) { if (this.last(ch) !== v) this.key(ch, [t, this.last(ch)], [t + dur, v]); }
+  calm(dur = .35) { for (const c of Object.keys(this.keys)) if (c !== 'lift') this.to(c, 0, dur); }
+
+  /* noktalar boyunca ilerle; V hız, acc/dec hızlanma ve yavaşlama süresi */
+  travel(pts, V, acc = .25, dec = .4) {
+    const T0 = this.t, first = !this.segs.length; let before = [];
+    if (first) { const [a, b] = pts, l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 4; i >= 0; i--) before.push([a[0] - (b[0] - a[0]) / l * i, a[1] - (b[1] - a[1]) / l * i]); acc = 0; }
+    else { for (let i = 60; i >= 0; i--) { const q = this.at(T0, i * .06); before.push([q[0], q[1]]); } const [x, z, a, b] = this.at(T0, 0), r = this.chain ? .45 : .05; pts = [before[60], [x + a * r, z + b * r], ...pts]; }   // gövde kırılmadan kıvrılsın
+    const tr = Crawl.trail(pts, before), L = tr.end - tr.start, dur = L / V + (acc + dec) / 2, T1 = T0 + dur;
+    const s = t => { const u = clamp(t - T0, 0, dur); let q = u < acc ? V * u * u / (2 * acc) : V * (u - acc / 2);
+      if (u > dur - dec) { const e = u - (dur - dec); q = V * (dur - dec - acc / 2 + e - e * e / (2 * dec)); } return tr.start + q; };
+    const h0 = first ? null : this.pose(T0).h;
+    this.segs.push({ t0: T0, trail: tr, s, at: t => { const [x, z, a, b] = Crawl.along(tr, s(t)); let h = Math.atan2(a, b);
+      if (h0 !== null) { let d = h - h0; d -= Math.round(d / TAU) * TAU; h = h0 + d * ss(0, .5, t - T0); } return { x, z, h }; } });
+    this.t = T1;
+  }
+
+  /* bütün olay boyunca kat edilen mesafe tablosu; ayaklar buna göre basar */
+  finish() {
+    const T0 = this.T0 = this.segs[0].t0, n = Math.ceil((this.t - T0) * 120) + 2, d = this.spec.ayak; let p = this.at(T0, d), m = 0; this.M = [0];
+    for (let i = 1; i < n; i++) { const q = this.at(T0 + i / 120, d); let a = Math.atan2(q[2], q[3]) - Math.atan2(p[2], p[3]); a -= Math.round(a / TAU) * TAU;
+      const st = Math.hypot(q[0] - p[0], q[1] - p[1], World.bodyY(q[0], q[1]) - World.bodyY(p[0], p[1])); m += st + (this.chain ? 0 : Math.abs(a) * .4); this.M.push(m); p = q; }
+  }
+  dist(t) { const k = clamp((t - this.T0) * 120, 0, this.M.length - 1.001), i = k | 0; return lerp(this.M[i], this.M[i + 1], k - i); }
+  timeOf(m) { const M = this.M; let a = 0, b = M.length - 1; if (m <= 0) return this.T0; if (m >= M[b]) return this.T0 + b / 120;
+    while (b - a > 1) { const c = (a + b) >> 1; M[c] <= m ? a = c : b = c; } return this.T0 + (a + (m - M[a]) / (M[b] - M[a] || 1)) / 120; }
+  step(i, side, k, off) {                        // i. çiftin k. basma yeri
+    const key = (i * 2 + side) * 1e5 + k; let p = this.home.get(key); if (p) return p;
+    const G = this.spec.gait, L = this.spec.legs.pairs[i], t = this.timeOf((k + G.duty / 2 - off) * G.stride), [x, z, a, b] = this.at(t, L.d), s = side ? -1 : 1;
+    const X = x + b * s * L.out + a * L.fwd, Z = z - a * s * L.out + b * L.fwd; p = new V3(X, World.footY(X, Z), Z); this.home.set(key, p); return p;
+  }
+  signal(t) {
+    const G = this.spec.gait, D = this.dist(t), sp = Math.min(1, (this.dist(t + .05) - this.dist(t - .05)) / .1 / (G.walkSpeed * .7)), lift = this.val('lift', t), v = c => this.val(c, t);
+    return { t, dist: D, v: sp, at: d => this.at(t, d), y: (x, z) => World.bodyY(x, z), lift, threat: v('threat'), rear: v('rear'), bow: v('bow'), strike: v('strike'), grip: v('grip'), reach: v('reach'),
+      press: v('press'), head: v('head'), foot: (i, side, out) => {
+        const off = ((G.phase(i, side) % 1) + 1) % 1, q = D / G.stride + off, k = Math.floor(q), u = q - k, A = this.step(i, side, k, off);
+        if (u < G.duty) out.copy(A); else { const w = (u - G.duty) / (1 - G.duty), B = this.step(i, side, k + 1, off); out.lerpVectors(A, B, ss(0, 1, w)); out.y += G.lift * Math.sin(Math.PI * w) * sp; }
+        if (lift < 0) out.y += lift; return out; } };
+  }
+  play(t) { this.body.update(this.signal(t)); }
+  dust(t, n, r) { const p = this.at(t, .5); for (let i = 0; i < n; i++) { const a = i / n * TAU + t; const x = p[0] + Math.sin(a) * r, z = p[1] + Math.cos(a) * r; this.fx.puffs.push({ t: t + (i % 3) * .05, x, y: World.footY(x, z), z }); } }
+}
+
+const CRAWL_BEHAVIORS = {
+  /* yol boyunca yürü; mola için araya bekle konur */
+  yuru(k, { yol, hiz }) { k.mark('yuru'); k.calm(); k.travel(route(yol), hiz || k.spec.gait.walkSpeed); },
+  bekle(k, { sure = 1, kadar }) { k.mark('bekle'); k.t = kadar !== undefined ? Math.max(k.t, k.when(kadar)) : k.t + sure; },
+
+  /* toprağın altından çık / toprağa gömül. yer verilirse olay burada başlar */
+  cik(k, { yer, yon = 0, kadar, sure = .9 }) {
+    if (kadar !== undefined) k.t = k.when(kadar); k.mark('cik'); const T = k.t;
+    if (yer) k.segs.push({ t0: T, at: () => ({ x: yer[0], z: yer[1], h: yon }) });
+    k.key('lift', [T, -.75], [T + sure * .55, -.18], [T + sure, 0]); k.to('threat', .8, sure);
+    for (let i = 0; i < 5; i++) k.dust(T + i * .13, 7, .35 + i * .08); k.t = T + sure;
+  },
+  gomul(k, { sure = 1.2 } = {}) { k.mark('gomul'); const T = k.t; k.calm(.5); k.key('lift', [T + .2, 0], [T + sure, -1.5]); for (let i = 0; i < 6; i++) k.dust(T + .2 + i * .14, 7, .65 - i * .06); k.t = T + sure; },
+
+  /* gövdesini kaldırıp gözdağı ver */
+  tehdit(k, { sure = 1.5, egil = .5 }) {
+    k.mark('tehdit'); const T = k.t; k.to('threat', 1, .3); k.to('rear', 1, .45);
+    if (k.chain) for (let q = T + .5, s = 1; q < T + sure - .25; q += .42, s = -s) k.key('bow', [q, k.last('bow')], [q + .4, s * egil]);
+    k.t = T + sure;
+  },
+  /* sert gövde: olduğu yerde hedefe dönük kal; hamle: başlangıçtan kaç saniye sonra ileri atılacağı */
+  izle(k, { hedef, kadar, sure = 2, hamle = [], bak = .3, ileri = .55 }) {
+    k.mark('izle'); const T = k.t, H = k.cast[hedef], p0 = k.pose(T), end = kadar !== undefined ? k.when(kadar) : T + sure, R = [p0.h]; k.to('threat', 1, .3);
+    for (let i = 1; i <= (end - T) * 120 + 2; i++) { const q = H.at(T + i / 120, bak); let e = Math.atan2(q[0] - p0.x, q[1] - p0.z) - R[i - 1]; e -= Math.round(e / TAU) * TAU; R.push(R[i - 1] + clamp(e * 6, -3.2, 3.2) / 120); }
+    const at = t => { const h = R[clamp(Math.round((t - T) * 120), 0, R.length - 1)]; let o = 0; for (const a of hamle) o += ileri * kf(t - T - a, [[0, 0], [.16, 1], [.30, .9], [.75, 0]]); return { x: p0.x + Math.sin(h) * o, z: p0.z + Math.cos(h) * o, h }; };
+    for (const a of hamle) k.key('strike', [T + a - .12, 0], [T + a + .13, 1], [T + a + .24, 1], [T + a + .6, 0]);
+    k.segs.push({ t0: T, at }); k.t = end;
+  },
+  /* zincir gövde: merkezin çevresine dolan. tur: kaç tur (+ sola), r yarıçap */
+  saril(k, { merkez: [x, z], r = .95, tur = 1, hiz }) {
+    k.mark('saril'); k.calm(.2); const p = k.pose(k.t), a0 = Math.atan2(p.x - x, p.z - z), r0 = Math.hypot(p.x - x, p.z - z), n = Math.ceil(Math.abs(tur) * 14), P = [];
+    for (let i = 2; i <= n; i++) { const u = i / n, a = a0 + tur * TAU * u, q = lerp(r0, r, ss(0, .45, u)); P.push([x + Math.sin(a) * q, z + Math.cos(a) * q]); }
+    k.travel(P, hiz || k.spec.gait.runSpeed * .8, .2, .3);
+  },
+  /* boğuş: zincir gövde sıkıp ısırır, sert gövde kıskaçla kavrayıp iğne vurur (vur: anlar) */
+  kapis(k, { sure = 2.5, hedef, vur = [], egil = -.7 }) {
+    k.mark('kapis'); const T = k.t, end = T + sure;
+    if (k.chain) { k.to('rear', .42, .25); for (let q = T + .2, s = 1; q < end - .3; q += .24, s = -s) k.key('bow', [q, k.last('bow')], [q + .22, egil * (s > 0 ? 1 : .45)]);
+      const g = k.seg(T), s0 = g.s(T); k.segs.push({ t0: T, trail: g.trail, s: t => s0 + .11 * Math.sin((t - T) * 7.5) * ss(0, .3, t - T) * (1 - ss(sure - .3, sure, t - T)), at: g.at }); }
+    else { k.to('grip', 1, .25); k.to('threat', .75, .2); const p0 = k.pose(T), H = k.cast[hedef];
+      for (const a of vur) k.key('strike', [T + a - .2, 0], [T + a, 1], [T + a + .14, 1], [T + a + .5, 0]);
+      k.segs.push({ t0: T, at: t => { const u = t - T, e = ss(0, .3, u) * (1 - ss(sure - .3, sure, u)); return { x: p0.x + .09 * e * Math.sin(u * 8.3), z: p0.z + .07 * e * Math.sin(u * 6.1 + 1), h: p0.h + .20 * e * Math.sin(u * 5.2) }; } }); }
+    for (let q = T + .15; q < end; q += .22) k.dust(q, 3, .75); k.t = end;
+    if (!k.chain) k.to('grip', 0, .3);
+  },
+
+  /* karnını sıcak taşa yapıştır, başını kaldır; arada şınav çeker */
+  guneslen(k, { sure = 6 }) {
+    k.mark('guneslen'); const T = k.t; k.to('press', 1, .6); k.key('head', [T + .3, 0], [T + 1.1, .16]);
+    k.key('bow', [T + 1.6, 0], [T + 2.0, .45], [T + 3.0, .45], [T + 3.4, -.15]);
+    for (const a of [sure * .58, sure * .58 + .55, sure * .58 + 1.1]) { k.key('press', [T + a, 1], [T + a + .2, 0], [T + a + .3, 0], [T + a + .5, 1]); k.key('rear', [T + a, 0], [T + a + .2, .45], [T + a + .3, .45], [T + a + .5, 0]); }
+    k.t = T + sure;
+  },
+  etrafaBak(k, { sure = 1.5, yonler = [.8, -.6] }) {
+    k.mark('etrafaBak'); const T = k.t, dt = (sure - .2) / yonler.length; k.to('press', .25, .2); k.to('rear', .55, .2);
+    yonler.forEach((y, i) => k.key('bow', [T + .1 + i * dt, k.last('bow')], [T + .24 + i * dt, y])); k.t = T + sure;
+  },
+  kac(k, { yol, hiz }) {
+    k.mark('kac'); k.calm(.18); const T = k.t; k.travel(route(yol), hiz || k.spec.gait.runSpeed, .14, .01);
+    for (let q = T + .05; q < k.t; q += .10) { const p = k.at(q, .9); k.fx.puffs.push({ t: q, x: p[0], y: World.footY(p[0], p[1]), z: p[1] }); }
+  },
+  kaybol(k, { yol } = {}) { k.mark('kaybol'); if (yol) k.travel(route(yol), k.spec.gait.walkSpeed); },
+};
+Crawler.Take = Crawl; Crawler.acts = CRAWL_BEHAVIORS;
+</script>
+
+<!-- ================= 8. OLAYLAR: davranışları sırayla dizen veri ================= -->
+<script>
+'use strict';
+/* ------------------------------------------------------------------
+   Olay = canlılık aralığı + oyuncular + her birinin senaryosu.
+     canlilik  [en az, en çok]; yönetmen yalnızca buna uyanları seçer.
+               Her değerde en az iki olay bulunsun ki tekrar olmasın.
+     pay       olay bitince yenisine kadar sakin süre (sn)
+     senaryo   [davranış, seçenekler] listesi
+     fon       olayın bir anında çağrılan arka plan hareketi
+   Oyuncular birbirinin anlarına bağlanabilir: 'geyik.kac-0.35' =
+   geyiğin kaçışından 0,35 sn önce. Tekrarlanan davranışın ikincisi
+   yuru2, üçüncüsü yuru3 adını alır.
 ------------------------------------------------------------------- */
 const EVENTS = {
   /* (a) su içer, kendi kendine ürker, kaçar */
-  urkme: { pay: 5, oyuncular: {
+  urkme: { canlilik: [15, 100], pay: 5, oyuncular: {
     geyik: { tur: 'geyik', senaryo: [
       ['yuru',      { yol: ['sagOrman', 'ormanAgzi'], hedef: 'suKenari' }],
       ['ic',        { sure: 5.2 }],
@@ -4953,7 +5324,7 @@ const EVENTS = {
   } },
 
   /* (b) aynı başlangıç; aslan iz sürüp çıkar, geyik derenin üstünden atlar */
-  aslan: { pay: 5, oyuncular: {
+  aslan: { canlilik: [25, 100], pay: 5, oyuncular: {
     geyik: { tur: 'geyik', senaryo: [
       ['yuru',      { yol: ['sagOrman', 'ormanAgzi'], hedef: 'suKenari' }],
       ['ic',        { sure: 5.2 }],
@@ -4968,14 +5339,179 @@ const EVENTS = {
       ['kaybol'],
     ] },
   } },
+
+  /* (c) kurak: toprağa gömülü akrep, üstüne gelen kırkayağın önüne çıkar */
+  akrep: { canlilik: [0, 30], pay: 4, oyuncular: {
+    kirkayak: { tur: 'kirkayak', senaryo: [
+      ['yuru',   { yol: [[-8.5, -1.9], [-6.2, -2.5], [-4.2, -1.5], [-2.9, -2.2], [-1.6, -1.6]] }],
+      ['tehdit', { sure: 2.3 }],
+      ['yuru',   { yol: [[-1.0, -2.5], [-.5, -3.5], [.6, -4.2], [1.9, -4.0], [2.6, -3.1], [2.3, -2.4]], hiz: 3.0 }],
+      ['tehdit', { sure: 1.3 }],
+      ['saril',  { merkez: [.7, -1.5], r: .98, tur: -.85 }],
+      ['kapis',  { sure: 3.0 }],
+      ['kac',    { yol: [[1.7, -3.1], [.7, -4.0], [-1.0, -3.6], [-3.4, -2.3], [-5.4, -2.3], [-9.5, -1.5]] }],
+      ['kaybol', { yol: [[-13, -1.2]] }],
+    ] },
+    akrep: { tur: 'akrep', senaryo: [
+      ['cik',    { yer: [.7, -1.5], yon: -1.57, kadar: 'kirkayak.tehdit-0.75' }],
+      ['izle',   { hedef: 'kirkayak', kadar: 'kirkayak.kapis', hamle: [1.0, 2.9] }],
+      ['kapis',  { hedef: 'kirkayak', sure: 2.9, vur: [.7, 1.6, 2.55] }],
+      ['izle',   { hedef: 'kirkayak', sure: 1.9, hamle: [.45] }],
+      ['gomul',  { sure: 1.3 }],
+    ] },
+  } },
+
+  /* (d) kurak: kertenkele kayada güneşlenir, üstünden geçen gölgeden kaçar */
+  kertenkele: { canlilik: [0, 30], pay: 4, oyuncular: {
+    kertenkele: { tur: 'kertenkele', senaryo: [
+      ['yuru',      { yol: [[8.6, 8.4], [7.2, 8.0], [5.6, 8.0]] }],
+      ['bekle',     { sure: .7 }],
+      ['yuru',      { yol: [[4.7, 8.5], [4.0, 9.2], [3.05, 9.75]] }],
+      ['guneslen',  { sure: 6.5 }],
+      ['etrafaBak', { sure: 1.2, yonler: [.8, -.7] }],
+      ['kac',       { yol: [[2.0, 9.5], [.9, 9.9], [-.6, 10.6], [-2.2, 10.3], [-3.6, 10.2], [-6.0, 12.4], [-10, 12.2]] }],
+      ['kaybol'],
+    ] },
+  }, fon: [['kus', { an: 'kertenkele.etrafaBak-0.9', yirtici: [3.05, 9.75] }]] },
+
+  /* (e) yeşil: sincap palamut gömer, ikincisi çalar, kütüğün çevresinde kovalaşırlar */
+  sincap: { canlilik: [55, 100], pay: 5, oyuncular: {
+    sahip: { tur: 'sincap', senaryo: [
+      ['tasi'],
+      ['yuru',      { yol: ['sagOrman', 'ormanAgzi', [-.9, -3.6], [-.45, -2.4]], hiz: 2.6 }],
+      ['otur',      { sure: 2.6, palamut: 1, yonler: [.7, -.5] }],
+      ['gom',       { sure: 2.6 }],
+      ['yuru',      { yol: [[-.6, -1.2], [-1.7, -.8], [-2.7, -1.3]] }],
+      ['otur',      { sure: 1.5, yonler: [-.4, .3] }],
+      ['bekle',     { kadar: 'hirsiz.kac-0.70' }],
+      ['etrafaBak', { sure: .75, yonler: [.9] }],
+      ['kovala',    { hedef: 'hirsiz', mesafe: 1.0 }],
+      ['kaybol'],
+    ] },
+    hirsiz: { tur: 'sincap', senaryo: [
+      ['yuru',      { yol: ['sagOrman', [-.5, -6.3], [.6, -5.0], [2.4, -4.5]], bak: 'sahip', varis: 'sahip.gom+0.3', hiz: 2.6 }],
+      ['otur',      { sure: 1.6, yonler: [.2] }],
+      ['bekle',     { kadar: 'sahip.yuru2+1.0' }],
+      ['yuru',      { yol: [[1.7, -3.2], [.18, -2.2]], sinsi: 1 }],
+      ['cikar',     { sure: 1.5 }],
+      ['kac',       { yol: ['kutukTuru', 'ormanAgzi'] }],
+      ['kaybol',    { yol: 'sagOrmanaDonus' }],
+    ] },
+  } },
 };
 </script>
 
-<!-- ================= 7. SAHNE: efektler, çizim, yönetmen, kaydırıcı ================= -->
+<!-- ================= 9. ARKA PLAN: kuş, kelebek, toz hortumu ================= -->
+<script>
+'use strict';
+/* ------------------------------------------------------------------
+   Olaylardan bağımsız küçük hareketler. Kendi saatleriyle, olay
+   sürerken de ara sıra başlarlar. Bir olay belli bir anda birini
+   çağırabilir (bkz. olaylardaki fon). Oyunculara dokunmazlar.
+     canlilik [en az, en çok]   kur → rastgele ayrıntılar   ciz → u: 0–1
+------------------------------------------------------------------- */
+const softMat = mat(ID.soft, { def: 'FLATUP' });
+const mesh = (T, m, parent) => { const o = new THREE.Mesh(T.geom(), m); o.frustumCulled = false; parent.add(o); return o; };
+const roll = (a, b) => a + Math.random() * (b - a);
+
+/* iki parçalı kanatlarıyla kuş; kanat açıklığı ≈ 1.2 */
+class Bird {
+  constructor(body, wing, tip, parent) {
+    const G = this.group = new THREE.Group(), T = new Tris(); parent.add(G); G.visible = false;
+    stick(T, [0,0,-.26], [0,.02,.05], .035, .085, 5, body); stick(T, [0,.02,.05], [0,.05,.25], .085, .045, 5, body);
+    T.tri([-.09,0,-.44], [.09,0,-.44], [0,.01,-.18], tip); T.tri([-.02,.05,.24], [.02,.05,.24], [0,.03,.34], hex(0xc98a3a)); mesh(T, furMat, G);
+    this.wings = [1, -1].map(s => { const A = new THREE.Group(), B = new THREE.Group(), I = new Tris(), O = new Tris();
+      I.quad([0,0,.12], [s*.30,0,.15], [s*.30,0,-.12], [0,0,-.12], wing); O.quad([0,0,.15], [s*.32,0,-.02], [s*.30,0,-.12], [0,0,-.12], tip);
+      mesh(I, furMat, A); mesh(O, furMat, B); B.position.x = s * .30; A.add(B); A.position.y = .06; G.add(A); return { A, B, s }; });
+  }
+  pose(x, y, z, h, bank, q, amp, size) {
+    const G = this.group; G.visible = true; G.position.set(x, y, z); G.rotation.set(0, h, bank, 'YXZ'); G.scale.setScalar(size);
+    for (const { A, B, s } of this.wings) { A.rotation.z = s * (.12 + amp * Math.sin(q)); B.rotation.z = s * (-.10 + amp * .9 * Math.sin(q - .9)); }
+  }
+}
+
+const Ambient = {
+  group: new THREE.Group(), shadowed: new THREE.Group(), live: [], next: 4, last: '',
+  hide() { for (const g of [this.group, this.shadowed]) g.children.forEach(o => o.visible = false); },
+  start(name, t0, opts = {}) { const A = AMBIENT[name], s = { ...A.kur(opts), ...opts }; this.live.push({ A, t0, s, name }); this.last = name; return s; },
+  reset(now) { this.live = []; this.next = now + 4; },
+  update(now) {
+    this.hide(); this.live = this.live.filter(l => now < l.t0 + l.s.sure);
+    if (now >= this.next) { const n = pick(AMBIENT, this.last); if (n && !this.live.length) this.next = now + this.start(n, now).sure + roll(5, 12); else this.next = now + 2; }
+    for (const { A, t0, s } of this.live) if (now >= t0) A.ciz(s, (now - t0) / s.sure, now - t0);
+  },
+};
+
+/* canlılığa uyanlardan rastgele biri; başka seçenek varken sonuncusu gelmez */
+function pick(table, last, v = World.goal) {
+  const fit = Object.keys(table).filter(n => v >= table[n].canlilik[0] && v <= table[n].canlilik[1]), other = fit.filter(n => n !== last), from = other.length ? other : fit;
+  return from[Math.floor(Math.random() * from.length)];
+}
+
+const AMBIENT = {
+  /* yeşilde küçük sürü, kurakta tek tük koyu kuş; yirtici: alçaktan süzülür, gölgesi verilen noktadan geçer */
+  kus: {
+    canlilik: [0, 100],
+    pale: Array.from({ length: 5 }, () => new Bird(hex(0xd9cdb0), hex(0xf0e6cc), hex(0x8c8272), Ambient.group)),
+    dark: Array.from({ length: 2 }, () => new Bird(hex(0x43342b), hex(0x54433a), hex(0x2e2420), Ambient.group)),
+    hunter: new Bird(hex(0x5a3f2c), hex(0x7d5a3c), hex(0x3a2a20), Ambient.shadowed),
+    kur({ yirtici }) { const dry = World.vitality < 35, d = Math.random() < .5 ? 1 : -1;
+      return { dry, d, sure: yirtici ? 3.2 : roll(5, 6.5), n: dry ? 1 + (Math.random() < .5) : 3 + Math.floor(roll(0, 3)), z: roll(1, 15), rise: roll(-4, 4), q: roll(0, 9), arc: roll(-1.2, 1.2) }; },
+    ciz(s, u, t) {
+      if (s.yirtici) { const [x, z] = s.yirtici, h = 3.4, l = (u - .42) * 26; return this.hunter.pose(x - 1.809 * h + l, h + 1.4 * (u - .42) ** 2, z + .638 * h - l * .12, 1.45, .10 * Math.sin(t * 1.3), t * 9, u < .22 || u > .75 ? .55 : .06, 1.7); }
+      const flock = s.dry ? this.dark : this.pale;
+      for (let i = 0; i < s.n; i++) { const r = Math.ceil(i / 2), k = i % 2 ? 1 : -1, lag = r * .75, w = i * 1.7 + s.q, x = s.d * (-9.2 + 21 * u - lag), p = 2 * u - 1;
+        const glide = ss(-.2, .5, Math.sin(t * .9 + i * .35 + s.q));
+        flock[i].pose(x, 6 + .18 * Math.sin(t * 1.7 + w), s.z + s.rise * p + s.arc * p * p * 2 + k * r * .8 + .12 * Math.sin(t * 1.1 + w), s.d * (Math.PI / 2 + s.rise * .08 + s.arc * p * .15), -s.d * s.arc * .15, t * (s.dry ? 7 : 11) + w, lerp(.75, .10, glide), s.dry ? 1.25 : .82); }
+    },
+  },
+
+  /* çiçekten kalkan iki kelebek */
+  kelebek: {
+    canlilik: [48, 100],
+    list: [[0xf1e2b4, 0xd9a548], [0xd8823c, 0x5a3322], [0xa9bcc4, 0x5f7480]].map(([a, b]) => { const G = new THREE.Group(); Ambient.group.add(G); G.visible = false;
+      const wing = [1, -1].map(s => { const T = new Tris(); T.quad([0,0,.02], [s*.15,0,.15], [s*.17,0,.02], [0,0,-.02], hex(a)); T.quad([0,0,.01], [s*.13,0,-.01], [s*.09,0,-.13], [0,0,-.05], hex(b)); return mesh(T, softMat, G); });
+      const T = new Tris(); stick(T, [0,0,-.07], [0,0,.08], .016, .016, 3, hex(0x33261d)); mesh(T, softMat, G); return { G, wing }; }),
+    kur() { const c = Math.floor(roll(0, 3)); return { sure: roll(10, 14), c, x: roll(-3.6, 2.6), z: Math.random() < .3 ? roll(-3.4, -1.4) : roll(6.5, 13), dx: roll(-2.4, 2.4), dz: roll(-2, 2), q: roll(0, 9) }; },
+    ciz(s, u, t) {
+      const on = ss(0, .05, u) * (1 - ss(.95, 1, u)) * ss(42, 50, World.vitality), up = ss(0, .12, u) * (1 - ss(.86, 1, u));
+      for (let i = 0; i < 2; i++) { const { G, wing } = this.list[(s.c + i) % 3], at = t => { const v = t * .9 + s.q + i * .55, w = clamp(t / s.sure);
+          return [s.x + s.dx * w + up * (.8 * Math.sin(v) + .35 * Math.sin(v * 2.3 + i * 2)), .22 + up * (.75 + .30 * Math.sin(v * 1.7 + i) + .10 * Math.sin(t * 7 + i * 3)), s.z + s.dz * w + up * (.7 * Math.cos(v * .8) + .3 * Math.sin(v * 1.9 + i)) + i * .3]; };
+        const a = at(t), b = at(t + .05); G.visible = on > .01; G.position.set(...a); G.scale.setScalar(on * 1.35); G.rotation.set(.25, Math.atan2(b[0] - a[0], b[2] - a[2]), 0, 'YXZ');
+        const f = .25 + .95 * Math.abs(Math.sin(t * 9.5 + i)) * (.35 + .65 * up); wing[0].rotation.z = f; wing[1].rotation.z = -f; }
+    },
+  },
+
+  /* toz hortumu: dönen şeritler ve taneler */
+  hortum: {
+    canlilik: [0, 30],
+    geo: (() => { const T = new Tris(), z = [0, 0, 0]; for (let i = 0; i < 60; i++) for (let j = 0; j < 7; j++) T.quad(z, z, z, z, tone(hex([0xecd5a8, 0xd2ab74, 0x9a784e][i % 3]), .95 + .1 * (i % 2)));
+      const m = mesh(T, softMat, Ambient.group); m.visible = false; Ambient.devil = m; return m.geometry; })(),
+    bits: Array.from({ length: 34 }, (_, i) => { const T = new Tris(), r = .055 + .04 * (i % 3); T.quad([-r,-r,0], [r,-r,0], [r,r,0], [-r,r,0], hex(i % 4 ? 0xcfae7c : 0x8d6c48)); const o = mesh(T, softMat, Ambient.group); o.visible = false; return o; }),
+    kur() { const d = Math.random() < .5 ? 1 : -1, up = Math.random() < .5; return { sure: roll(8, 11), d, z: up ? roll(-3.6, -2) : roll(7, 13), dz: roll(-1.2, 1.2), q: roll(0, 9), H: roll(3.2, 4.2) }; },
+    ciz(s, u, t) {
+      const k = ss(0, .16, u) * (1 - ss(.80, 1, u)) * (1 - ss(28, 36, World.vitality)); if (k < .02) return;
+      const X = s.d * lerp(-5.2, 5.2, u) + .5 * Math.sin(t * .8 + s.q), Z = s.z + s.dz * u + .4 * Math.sin(t * .55 + s.q), Y = groundY(X, Z), H = s.H * k;
+      const spin = h => t * lerp(9, 5, h), rad = h => (.16 + .28 * h + .72 * h * h) * lerp(.5, 1, k), sway = h => .22 * h * Math.sin(t * 2.2 - h * 3);
+      const at = (h, a, r = 1) => [X + sway(h) + Math.cos(a) * rad(h) * r, Y + .04 + h * H, Z + Math.sin(a) * rad(h) * r + sway(h) * .4];
+      Ambient.devil.visible = true; const P = this.geo.attributes.position, A = P.array; let n = 0;
+      for (let i = 0; i < 60; i++) { const h = Math.pow((i / 60 + t * .10) % 1, .85), a0 = spin(h) + i * 2.4, w = (.075 + .075 * Math.sin(Math.PI * h)) * (i % 3 === 2 ? .6 : 1) * k, l = 2.5 * Math.sin(Math.PI * Math.min(1, h * 1.05 + .08));
+        for (let j = 0; j < 7; j++) { const q = [0, 1].map(e => { const f = (j + e) / 7, th = w * Math.sin(Math.PI * clamp(f * .96 + .02)); const p = at(h + f * .05, a0 + f * l); return [[p[0], p[1] - th, p[2]], [p[0], p[1] + th, p[2]]]; });
+          for (const v of [q[0][0], q[1][0], q[1][1], q[0][0], q[1][1], q[0][1]]) { A[n++] = v[0]; A[n++] = v[1]; A[n++] = v[2]; } } }
+      P.needsUpdate = true;
+      this.bits.forEach((o, i) => { const low = i < 12, c = (i * .618 + t * (low ? .5 : .22)) % 1, a = spin(low ? 0 : c) * .8 + i * 2.1; o.visible = true;
+        if (low) o.position.set(X + Math.cos(a) * (.25 + c * .7), Y + .05 + .22 * c, Z + Math.sin(a) * (.25 + c * .7)); else o.position.set(...at(c, a, 1.25));
+        o.rotation.z = a; o.scale.setScalar(k * Math.sin(Math.PI * c) * (low ? 1.2 : 1)); });
+    },
+  },
+};
+</script>
+
+<!-- ================= 10. SAHNE: efektler, çizim, yönetmen, kaydırıcı ================= -->
 <script>
 'use strict';
 const scene = new THREE.Scene(), actors = new THREE.Group();
-scene.add(World.solids, World.airy, actors);     // solids: durağan gölge düşürenler
+scene.add(World.solids, World.airy, actors, Ambient.group); actors.add(Ambient.shadowed);     // solids: durağan gölge düşürenler
 
 /* ---------- efektler: halkalar, damlalar, toz ---------- */
 const Effects = (() => {
@@ -4985,9 +5521,15 @@ const Effects = (() => {
     for (let i = 0; i < p.count; i += 3) T.tri(...[0, 1, 2].map(k => [p.getX(i+k), p.getY(i+k), p.getZ(i+k)]), c);
     const o = new THREE.Mesh(T.geom(), m); o.frustumCulled = false; World.airy.add(o); return o; });
   const drops = bits(8, .035, hex(0xe6ead8)), puffs = bits(96, .13, hex(0xb39a6e));
-  let D = [], P = [], S = [];
+  /* eşya: palamut ve eşelenen toprak */
+  const nut = new THREE.Group(); { const T = new Tris(), c = hex(0xb9823f), d = hex(0x5d4028), R = [[-.11,.012],[-.07,.055],[0,.078],[.045,.074]].map(([y, r]) => ring(0, y, 0, r, r, 6)), K = [[.03,.094],[.075,.080],[.105,.03],[.15,.014]].map(([y, r]) => ring(0, y, 0, r, r, 6));
+    T.loft(R, (i, j) => tone(c, .9 + .2 * (j % 2))); T.loft(K, (i, j) => tone(d, .9 + .2 * (j % 2))); const o = new THREE.Mesh(T.geom(), furMat); o.frustumCulled = false; nut.add(o); World.airy.add(nut); }
+  const mound = (() => { const T = new Tris(), c = hex(0x7a5c3d); T.loft([ring(0,-.02,0,.30,.24,7), ring(.02,.07,0,.19,.15,7,.3), ring(0,.12,0,.05,.05,7)], (i, j) => tone(c, .85 + .1 * ((i + j * 2) % 4))); const o = new THREE.Mesh(T.geom(), mat(ID.rock)); o.frustumCulled = false; World.airy.add(o); return o; })();
+  let D = [], P = [], S = [], N = [], M = [];
+  const hold = (r, t, o) => { const k = r.k; if (r.on === 'yer') return o.set(r.x, .07, r.z); if (r.on === 'gomulu') return o.copy(nut.position).setY(-.25); return o.copy(r.on === 'el' ? k.body.hold : k.body.muzzle).multiplyScalar(k.spec.scale); };
   return {
     load(takes) {
+      const E = takes.flatMap(k => k.fx.props).sort((a, b) => a.t - b.t); N = E.filter(r => r.on); M = E.filter(r => r.mound);
       D = takes.flatMap(k => k.fx.drops); P = takes.flatMap(k => k.fx.puffs).sort((a, b) => a.t - b.t);
       S = takes.flatMap(k => k.fx.sips).concat(D.map(d => ({ t: d.t + Math.sqrt(Math.max(0, d.y - WATER_Y) / 4.5), x: d.x, z: d.z, life: .75, k: .55 })));
     },
@@ -4997,11 +5539,15 @@ const Effects = (() => {
         const q = t - d.t, y = d.y - 4.5 * q * q; o.visible = q > 0 && y > World.surfaceY(d.x, d.z) && U.uWet.value > .3; o.position.set(d.x, y, d.z); });
       const live = S.filter(r => t > r.t && t - r.t < r.life && wet(r)).slice(-10);
       U.uRip.value.forEach((v, i) => { const r = live[i]; r ? v.set(r.x, r.z, (t - r.t) * r.k) : v.set(0, 0, -1); });
+      const n = N.filter(r => r.t <= t), r = n[n.length - 1], b = n[n.length - 2]; nut.visible = !!r && t < r.k.end && t >= r.k.segs[0].t0;
+      if (nut.visible) { const p = hold(r, t, new V3()); if (b && t - r.t < .16) p.lerp(hold(b, t, new V3()), 1 - ss(0, .16, t - r.t)); nut.position.copy(p); nut.rotation.set(r.on === 'yer' ? 1.3 : .2, 0, r.on === 'agiz' ? 1.4 : .3); }
+      const m = M.filter(r => r.t <= t), q = m[m.length - 1]; mound.visible = !!q;
+      if (q) { const h = lerp(m.length > 1 ? m[m.length - 2].mound : 0, q.mound, ss(0, q.dur, t - q.t)); const c = q.mound < 1 && m.length > 1 ? m[m.length - 2] : q; mound.position.set(c.x, 0, c.z); mound.scale.set(.6 + .4 * h, h, .6 + .4 * h); }
       puffs.forEach(o => o.visible = false);
       P.forEach((s, j) => { const q = (t - s.t) / .55; if (q <= 0 || q >= 1) return;
         for (let e = 0; e < 2; e++) { const i = j * 2 + e, o = puffs[i % 96], k = (e ? 1 : -1) * .16; o.visible = true;
           o.position.set(s.x + k * (.5 + q), s.y + .06 + q * .22, s.z + .05 + (i % 3) * .04);
-          o.scale.setScalar(Math.sin(Math.PI * Math.pow(q, .55)) * (.75 + (i * 7 % 5) * .12)); o.rotation.set(i, q * 2, i * 2); } });
+          o.scale.setScalar((s.k || 1) * Math.sin(Math.PI * Math.pow(q, .55)) * (.75 + (i * 7 % 5) * .12)); o.rotation.set(i, q * 2, i * 2); } });
     },
   };
 })();
@@ -5028,7 +5574,7 @@ U.tS.value = shadowS.depthTexture; U.tD.value = shadowD.depthTexture;
 const light = c => { c.updateMatrixWorld(); return new M4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); };
 
 function shadowPass(target, camera, group) {
-  const G = [World.solids, World.airy, actors]; G.forEach(g => g.visible = g === group);
+  const G = [World.solids, World.airy, actors, Ambient.group]; G.forEach(g => g.visible = g === group);
   scene.overrideMaterial = depthMat; renderer.setRenderTarget(target); renderer.render(scene, camera);
   scene.overrideMaterial = null; G.forEach(g => g.visible = true);
 }
@@ -5086,20 +5632,26 @@ resize(); addEventListener('resize', resize);
 /* ==================================================================
    Yönetmen: olay seçer, oyuncuları hazırlar, oynatır
 =================================================================== */
+const SKELETONS = { Quadruped, Crawler };
 const Director = {
-  bodies: {}, takes: {}, name: '', end: 0, start: 0,
+  bodies: {}, takes: {}, cues: [], name: '', end: 0, start: 0,
   play(name, now = 0) {
-    const ev = EVENTS[name]; this.name = name; this.start = now; this.takes = {};
+    const ev = EVENTS[name]; this.name = name; this.start = now; const cast = {};
     for (const [who, a] of Object.entries(ev.oyuncular)) {
       const id = a.tur + ':' + who; let b = this.bodies[id];
-      if (!b) { b = this.bodies[id] = new Quadruped(SPECIES[a.tur]); actors.add(b.group); }
-      this.takes[who] = compile(b, a.senaryo, this.takes);
+      if (!b) { b = this.bodies[id] = new SKELETONS[SPECIES[a.tur].iskelet || 'Quadruped'](SPECIES[a.tur]); actors.add(b.group); }
+      cast[who] = b;
     }
+    this.takes = compileAll(ev.oyuncular, cast); const clockOf = new Timeline({}, this.takes);
+    this.cues = (ev.fon || []).map(([ad, { an, ...o }]) => ({ t: clockOf.when(an), ad, o }));
     const all = Object.values(this.takes); this.end = Math.max(...all.map(k => k.end)) + ev.pay; Effects.load(all);
   },
-  random(now) { const n = Object.keys(EVENTS); this.play(n[Math.floor(Math.random() * n.length)], now); },
+  random(now) { const n = pick(EVENTS, this.name); if (n) this.play(n, now); return !!n; },   // canlılığa uyan, öncekinden farklı
+  fits() { const [a, b] = EVENTS[this.name].canlilik; return World.goal >= a && World.goal <= b; },
+  busy(t) { return Object.values(this.takes).some(k => t >= k.segs[0].t0 && t < k.end && Math.abs(k.pose(t).x) < 6.9); },   // kadrajda hayvan var mı
   update(now) {
-    let t = now - this.start; if (!this.name || t > this.end) { this.random(now); t = 0; }
+    let t = now - this.start; if (!this.name || t > this.end || (!this.fits() && !this.busy(t))) { this.random(now); t = now - this.start; }
+    while (this.cues.length && t >= this.cues[0].t) { const c = this.cues.shift(); Ambient.start(c.ad, this.start + c.t, c.o); }
     this.show(t);
   },
   show(t) {                                      // olayın t. saniyesi
@@ -5127,9 +5679,9 @@ const readVit = () => { vitOut.textContent = vit.value; }; vit.addEventListener(
 let clock = 0, last = 0;
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); clock += dt; last = now;   // sekme gizlenince olay atlamasın
-  const d = +vit.value - World.vitality;
+  World.goal = +vit.value; const d = World.goal - World.vitality;
   if (d) World.setVitality(Math.abs(d) < .15 ? +vit.value : World.vitality + d * (1 - Math.exp(-dt * 5)));   // yumuşak geçiş
-  Director.update(clock); draw(clock); requestAnimationFrame(tick);
+  Director.update(clock); Ambient.update(clock); draw(clock); requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 </script>
