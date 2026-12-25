@@ -11,8 +11,25 @@ html,body{margin:0;height:100%;background:#14160f;overflow:hidden}
 body{display:grid;place-items:center;height:100dvh}
 canvas{display:block;image-rendering:pixelated;touch-action:none}
 .panel{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100vw - 20px),calc(56.25dvh - 20px),420px);
-  box-sizing:border-box;display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;background:#bfae84;color:#33271a;
+  box-sizing:border-box;padding:0 12px;background:#bfae84;color:#33271a;
   border:3px solid #7d4f22;box-shadow:0 0 0 2px #2e2013,0 5px 0 2px rgba(20,16,10,.45);font:700 15px/1 ui-monospace,Menlo,Consolas,monospace}
+label{display:flex;align-items:center;gap:12px;height:40px}
+.ust{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:2px solid #a08a5c}
+#oynayan{flex:1;min-width:0;padding:5px 0;font-size:11px;font-weight:400;line-height:1.35}
+#oynayan p{margin:0;padding-left:12px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#oynayan p::before{content:"";position:absolute;left:0;top:.38em;width:7px;height:7px;background:#5c6d33}
+@media (max-width:439px),(max-height:781px){#oynayan span{display:none}}
+#oynayan .seyrek::before{background:#a8641f}#oynayan .nadir::before{background:#8c2f24}
+button{font:inherit;font-size:13px;color:#33271a;background:#efe4c4;border:2px solid #33271a;border-radius:0;cursor:pointer;touch-action:manipulation}
+#ac{height:34px;padding:0 10px;position:relative}#ac::after{content:"";position:absolute;inset:-6px}
+#ac[aria-expanded=true]{background:#33271a;color:#efe4c4}
+#liste{position:absolute;left:-3px;right:-3px;bottom:calc(100% + 8px);max-height:min(62dvh,520px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:2px 10px 12px;background:#bfae84;border:3px solid #7d4f22;box-shadow:0 0 0 2px #2e2013}
+#liste h2{margin:12px 0 6px;font-size:12px;border-left:8px solid #5c6d33;padding-left:8px}#liste .seyrek{border-color:#a8641f}#liste .nadir{border-color:#8c2f24}
+.izgara{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.izgara button{min-height:46px;padding:6px 8px;text-align:left;line-height:1.2;font-size:12px}
+.izgara small{display:block;margin-top:3px;font-size:10px;font-weight:400}
+.izgara .disi{background:#cfc09a;border-style:dashed}
+.izgara button:hover{background:#fff6dc}button:focus-visible{outline:3px solid #b4531f;outline-offset:1px}
 output{width:3ch;text-align:right}
 input{flex:1;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
 input::-webkit-slider-runnable-track{height:10px;background:linear-gradient(90deg,#b98a55,#a8935a 40%,#6f7f3f 70%,#3f6a35);border:2px solid #33271a}
@@ -24,7 +41,11 @@ input:focus-visible{outline:3px solid #b4531f;outline-offset:-4px}
 </head>
 <body>
 <canvas id="c" role="img" aria-label="Dere kenarındaki ormanda hayvanların günü"></canvas>
-<label class="panel" for="vit"><span>Canlılık</span><input id="vit" type="range" min="0" max="100" step="1" value="70"><output id="vitOut" for="vit">70</output></label>
+<section class="panel" aria-label="Test paneli">
+  <div id="liste" hidden></div>
+  <div class="ust"><div id="oynayan" aria-live="off"></div><button id="ac" type="button" aria-expanded="false" aria-controls="liste">Olaylar</button></div>
+  <label for="vit"><span>Canlılık</span><input id="vit" type="range" min="0" max="100" step="1" value="70"><output id="vitOut" for="vit">70</output></label>
+</section>
 
 <!-- three.js r180, gömülü -->
 <script>var THREE=(()=>{var ia=Object.defineProperty;var _c=Object.getOwnPropertyDescriptor;var xc=Object.getOwnPropertyNames;var vc=Object.prototype.hasOwnProperty;var yc=(i,t)=>{for(var e in t)ia(i,e,{get:t[e],enumerable:!0})},Mc=(i,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let s of xc(t))!vc.call(i,s)&&s!==e&&ia(i,s,{get:()=>t[s],enumerable:!(n=_c(t,s))||n.enumerable});return i};var Sc=i=>Mc(ia({},"__esModule",{value:!0}),i);var Lp={};yc(Lp,{BufferAttribute:()=>ge,BufferGeometry:()=>Je,CatmullRomCurve3:()=>$i,Color:()=>Ht,ColorManagement:()=>zt,DepthTexture:()=>Hn,DoubleSide:()=>Ve,Euler:()=>Be,FrontSide:()=>qe,GLSL3:()=>rs,Group:()=>un,IcosahedronGeometry:()=>Ki,InstancedBufferAttribute:()=>kn,InstancedMesh:()=>Yi,Matrix4:()=>jt,Mesh:()=>xe,NearestFilter:()=>_e,OrthographicCamera:()=>xi,PlaneGeometry:()=>Gn,Quaternion:()=>Ze,Scene:()=>qi,ShaderMaterial:()=>Le,UnsignedIntType:()=>nn,Vector2:()=>Vt,Vector3:()=>N,Vector4:()=>ie,WebGLRenderTarget:()=>Oe,WebGLRenderer:()=>jr});/**
@@ -3875,7 +3896,8 @@ void main() {
    Eksenler: x = ekranda sağ, z = izleyiciye doğru, y = yukarı.
    Kamera 30° yükseklikte ortografik (2:1 piksel izometrisi) ve sabit.
    Bölümler: 1 çekirdek, 2 dünya, 3–4 iskeletler, 5 türler, 6–7 davranışlar,
-   8 olaylar, 9 arka plan, 10 sahne. Yeni olay için 8'e, yeni hayvan için 5'e bakın.
+   8 olaylar, 9 arka plan, 10 sahne, 11 yönetmen, 12 test paneli.
+   Yeni olay için 8'e, yeni hayvan için 5'e bakın.
 ------------------------------------------------------------------- */
 THREE.ColorManagement.enabled = false;          // renkler doğrudan palet değeri
 const { Vector3: V3, Matrix4: M4 } = THREE;
@@ -3904,6 +3926,15 @@ const hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 const tone = (c, k) => c.map(v => v * k);
 /* kendi tohumuyla çalış: ana rastgele diziyi bozmadan yeni şey eklemek için */
 const seeded = (n, fn) => { const keep = seed; seed = n; const r = fn(); seed = keep; return r; };
+/* olayların zarı: aynı tohum aynı olayı üretir */
+class Zar {
+  constructor(seed = Math.random() * 4294967296) { this.seed = seed >>> 0; this.s = this.seed; }
+  r() { this.s = (this.s + 0x6D2B79F5) | 0; let t = Math.imul(this.s ^ this.s >>> 15, 1 | this.s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  arasi(a, b) { return a + this.r() * (b - a); }
+  biri(L) { return L[Math.floor(this.r() * L.length)]; }
+  olur(p) { return this.r() < p; }
+  tart(L, w) { let q = this.r() * L.reduce((s, x) => s + w(x), 0); for (const x of L) if ((q -= w(x)) < 0) return x; return L[L.length - 1]; }
+}
 const mixc = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 /* anahtar kareler: [zaman, değer] listesi, yumuşak geçiş */
 const kf = (t, k) => {
@@ -3921,8 +3952,8 @@ const ID = { ground: 0, tree: 1, rock: 2, deer: 3, water: 4, soft: 5 };
 const U = {
   uTime: { value: 0 }, uSun: { value: SUN },
   uVit: { value: .7 }, uWet: { value: 1 },        // canlılık 0–1, derenin genişliği 0–1
-  tS: { value: null }, tD: { value: null },
-  uSM: { value: new M4() }, uDM: { value: new M4() },
+  tS: { value: null }, tD: { value: [null, null, null] },      // tD: aynı anda oynayan üç olayın gölgesi
+  uSM: { value: new M4() }, uDM: { value: [new M4(), new M4(), new M4()] },
   uRip: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0, 0, -1)) },
   uRocks: { value: Array.from({ length: 6 }, () => new THREE.Vector3(99, 99, .1)) },
 };
@@ -3978,7 +4009,7 @@ void main(){
 const FRAG = `
 precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) out vec4 oC; layout(location=1) out vec4 oN;
-in vec3 vC,vW; uniform vec3 uSun; uniform sampler2D tS,tD; uniform mat4 uSM,uDM;
+in vec3 vC,vW; uniform vec3 uSun; uniform sampler2D tS,tD[3]; uniform mat4 uSM,uDM[3];
 uniform float uTime,uId,uVit,uWet; uniform vec3 uRip[10],uRocks[6];
 ${NOISE}
 float sh(sampler2D t,mat4 m,vec3 p){ vec3 q=(m*vec4(p,1.)).xyz*.5+.5;
@@ -4076,7 +4107,7 @@ void main(){
   vec3 q=vW+n*.05+uSun*.04;
   float l=sh(tS,uSM,q);
   #ifndef NOSELF
-    l*=sh(tD,uDM,q);
+    l*=sh(tD[0],uDM[0],q)*sh(tD[1],uDM[1],q)*sh(tD[2],uDM[2],q);
   #endif
   float k=min(max(dot(n,uSun),0.),.72);
   vec3 L=mix(vec3(.45,.47,.55),vec3(.60,.62,.68),n.y*.5+.5)+vec3(.98,.88,.70)*k*l;
@@ -4163,14 +4194,14 @@ const World = {
   perch: { raw: () => -1, soft: () => -1 },
   /* patikalar: [x, z] ara noktaları. Kadraj x = ±6.25 arasında. */
   paths: {
-    sagOrman:    [[9.0, -10.7], [7.2, -10.5], [5.6, -10.8], [2.8, -10.2], [.6, -8.4]],
     ormanAgzi:   [[-1.0, -5.0]],
-    solAciklik:  [[-2.7, -3.5], [-4.5, -6.6]],
-    solOrman:    [[-4.6, -10.4], [-1.5, -14.5], [3.0, -16.1], [6.4, -16.2], [10, -15.9]],
     dereOtesi:   [[2.75, 3.1], [2.0, 6.4], [.1, 10.2]],
-    kutukTuru:   [[2.4, -2.5], [3.8, -2.35], [5.0, -3.2], [4.2, -4.5], [2.8, -4.7], [.8, -4.6]],
+    /* geniş kaçış yolları */
+    solKiyi: [[-1.2, -2.2], [-4.4, -2.5], [-7.5, -2.3], [-11, -2.0]],
+    sagCayir: [[3.4, 3.6], [5.6, 5.0], [10.5, 5.2]],
+    onCayir: [[-1.2, 11.9], [-4.4, 12.9], [-7.5, 13.0], [-11, 13.0]],
+    kutukTuru:   [[2.4, -2.5], [3.8, -2.4], [4.72, -2.95], [4.62, -3.6], [3.8, -4.1], [2.5, -4.35], [.8, -4.6]],
     sagOrmanaDonus: [[.6, -8.4], [2.8, -10.2], [5.6, -10.8], [9.0, -10.7]],
-    onCamlar:    [[-1.8, 13.0], [-5.2, 13.2], [-10, 13.8]],
   },
   /* su kenarında durulacak yer ve bakış yönü */
   spots: { suKenari: { x: BEACH_X, z: 0, h: Math.atan2(.78, .62) } },
@@ -4178,6 +4209,29 @@ const World = {
   /* sürünenlerin bastığı yüzey: zemin ya da güneşlenme kayası. bodyY yumuşatılmışı */
   footY(x, z) { return Math.max(groundY(x, z), this.perch.raw(x, z)); },
   bodyY(x, z) { return Math.max(groundY(x, z), this.perch.soft(x, z)); },
+  /* Bölgeler: olaylar buralara dağılır. x, z: gezinme alanı; kapi: kadraj dışından içeri yollar
+     (duz: kıyıdaki açıklık, sürünenler yalnızca oradan); halka: kovalamaca turu */
+  zones: {
+    ust:    { ad: 'üst çayır', x: [-3.2, 1.3], z: [-3.9, -1.4], kapi: {
+      sag: [[9.2, -10.7], [7.2, -10.5], [5.6, -10.8], [2.8, -10.2], [.6, -8.4], [-1.0, -5.0]],
+      sol: [[10, -15.9], [6.4, -16.2], [3.0, -16.1], [-1.5, -14.5], [-4.6, -10.4], [-4.5, -6.6], [-2.9, -4.0]],
+      duz: [[-10.5, -1.8], [-7.8, -2.1], [-6.2, -2.4], [-4.2, -2.3]] } },
+    altSag: { ad: 'sağ çayır', x: [2.9, 4.9], z: [4.0, 6.2], kapi: { sag: [[9.6, 4.2], [7.6, 4.6], [5.9, 5.0]] },
+      halka: [[3.2, 6.7], [4.6, 6.6], [5.4, 5.4], [4.7, 4.0], [3.3, 3.9], [2.5, 5.2], [3.3, 6.4]] },
+    altSol: { ad: 'sol çayır', x: [-1.7, 1.5], z: [10.0, 13.3], kapi: {
+      sol: [[-10.4, 13.9], [-7.8, 13.6], [-5.2, 13.2], [-3.0, 13.3]], sag: [[10.4, 13.9], [7.6, 13.9], [5.0, 13.8], [2.8, 13.4]] },
+      halka: [[.5, 10.4], [1.3, 9.2], [1.1, 7.0], [-.4, 5.9], [-2.2, 6.9], [-3.9, 8.2], [-3.6, 9.8], [-1.6, 10.2]] },
+  },
+  /* yaprak varken orman derininden başlamak yeter, çıplak ağaçta kadrajın dışından gelinir */
+  kapi(yer, ad, canli = 0) { const P = this.zones[yer].kapi[ad]; return ad === 'sol' && yer === 'ust' && canli > 60 ? P.slice(2) : P; },
+  /* su kenarında durulacak yer; yanda(i): yanına sokulan i. yavrunun yeri */
+  kiyi(x, h) { return { x, z: streamZ(x) - streamH(x) - .42, h, yanda: i => World.kiyi(x - .15 - .85 * i, h) }; },
+  /* engeller [x, z, r]; genç ağaçlar 70'in üstünde sayılır */
+  engel: [], genc: [],
+  bosluk(x, z, kaya = true) {                    // en yakın engelin kenarına uzaklık (en çok 2)
+    let m = 2; const f = L => { for (const e of L) { const X = e[0] - x, Z = e[1] - z, n = m + e[2]; if (X < n && X > -n && Z < n && Z > -n && (kaya || !e[3])) m = Math.min(m, Math.sqrt(X * X + Z * Z) - e[2]); } };
+    f(this.engel); if (this.goal > 70) f(this.genc); return m;
+  },
   surfaceY(x, z) { return Math.max(groundY(x, z), U.uWet.value > .3 ? this.level : -9); },
   outside(x) { return Math.abs(x) > 8.5; },          // en iri hayvan bile kadrajda görünmez
   inStream(x, z, pad = 0) { return Math.abs(z - streamZ(x)) < streamH(x) + pad; },
@@ -4298,6 +4352,7 @@ function pine(tiers, H, R) {
   add(5.7, 18.6, .92, 0); add(-9.4, 10.6, 1.05, 3); add(-10.6, 13.0, 1.1, 1);
   add(-8.2, 20.5, 1, 1); add(4.4, 22.4, .8, 2); add(-2.5, 24, .9, 0);
   lists.forEach((l, i) => instances(World.solids, kinds[i], mat(ID.tree, { sway: .0016 }), l));
+  for (const o of World.trees) World.engel.push([o.x, o.z, .16 * o.s]);
   // 70'in üstünde aralardan yükselen genç çamlar
   const young = kinds.map(() => []), all = [...World.trees];
   seeded(4242, () => {
@@ -4311,6 +4366,9 @@ function pine(tiers, H, R) {
       all.push(o); young[i % 4].push(o);
     }
   });
+  /* yeni kapıları kapatan gençleri çıkar (ormandan gelenler zaten açık) */
+  const { ust, altSag, altSol } = World.zones, yollar = [ust.kapi.duz, ...Object.values(altSag.kapi), ...Object.values(altSol.kapi)].flatMap(line);
+  young.forEach((l, i) => { young[i] = l.filter(o => offTrack(o.x, o.z, yollar) > .7); for (const o of young[i]) World.genc.push([o.x, o.z, .13 * o.s]); });
   young.forEach((l, i) => { const g = kinds[i].clone(), a = g.attributes.aPart.array.slice();
     for (let j = 0; j < a.length; j += 3) if (a[j] === PART.dead) g.attributes.position.array.fill(0, j * 3, j * 3 + 9);
     g.setAttribute('aPart', new THREE.BufferAttribute(a.fill(PART.plant), 1));
@@ -4333,7 +4391,7 @@ function rock(k) {
 }
 {
   const kinds = [rock(0), rock(1), rock(1), rock(0)], L = kinds.map(() => []), B = kinds.map(() => []);
-  const add = (x, z, s, k, y = groundY(x, z), to = L) => to[k].push({ x, y: y + s * .1, z, s, ry: rnd(TAU), c: tone([1.02, 1, .96], rnd(.9, 1.06)) });
+  const add = (x, z, s, k, y = groundY(x, z), to = L) => { if (s >= .3 && to === L) World.engel.push([x, z, s * .92, World.engel.kaya ? 0 : World.engel.kaya = 1]); to[k].push({ x, y: y + s * .1, z, s, ry: rnd(TAU), c: tone([1.02, 1, .96], rnd(.9, 1.06)) }); };   // ilk kaya (güneşlenme taşı) işaretli: üstüne çıkılır
   // çayırdaki ana kaya kümesi
   add(3.5, 9.7, 1.08, 1); add(4.95, 10.9, .72, 2); add(2.35, 11.0, .46, 0); add(5.35, 9.1, .42, 3); add(3.6, 11.9, .24, 0);
   add(-3.4, 11.5, .52, 2); add(-2.75, 12.2, .25, 0); add(.3, 16.2, .58, 1); add(1.25, 16.9, .28, 3); add(-1.2, 19.8, .5, 2);
@@ -4379,6 +4437,7 @@ function rock(k) {
   S.loft([r0, ring(0, .14, 0, .32, .32, 8), r1], (i, j) => tone(bark, .85 + .09 * ((j * 3 + i) % 4)));
   for (let j = 0; j < 8; j++) S.tri([0, .4, 0], r1[j], r1[(j+1)%8], cut);
   const st = new THREE.Mesh(S.geom(), mat(ID.rock)); st.position.set(3.9, 0, -3.4); World.solids.add(st);
+  World.engel.push([3.9, -3.4, .36], ...[0, .6, 1.2, 1.8, 2.4].map(d => [-2.1 + d * .814, 8.7 - d * .581, .27]));
 }
 
 /* ot öbekleri, sazlar, çiçekler, eğrelti */
@@ -4485,8 +4544,8 @@ class Quadruped {
       m.frustumCulled = false; m.matrixAutoUpdate = false; G.add(m); return m; };
 
     /* gövde, boyun, kuyruk. Açı: 0 = yan, .25 = sırt, .75 = karın */
-    this.torso = new Skin(G, spec.torso.length, 10, (i, a) => i === 0 ? C.rump : i === 1 && a > .06 && a < .44 ? C.back
-      : a > .58 && a < .92 ? C.belly : a > .13 && a < .37 ? C.back : C.coat);
+    this.torso = new Skin(G, spec.torso.length, 10, (i, a, j) => i === 0 ? C.rump : i === 1 && a > .06 && a < .44 ? C.back
+      : a > .58 && a < .92 ? C.belly : spec.benek && (i * 3 + j * 5) % 4 === 0 ? C.spot : a > .13 && a < .37 ? C.back : C.coat);
     this.neckN = 6;
     this.neck = new Skin(G, this.neckN + 1, 8, (i, a) => a > .62 && a < .88 ? mixc(C.coat, C.belly, i > 2 ? .8 : .45) : a > .12 && a < .38 ? C.back : C.coat);
     if (spec.mane) this.mane = new Skin(G, spec.mane.rings.length, 14, spec.mane.color);
@@ -4581,9 +4640,9 @@ class Quadruped {
       });
       this.mane.flush();
     }
-    const hd = dir(eh, look), hs = new V3(Math.cos(s.h + look), 0, -Math.sin(s.h + look)), hu = hd.clone().cross(hs), [mz, my] = spec.head.mouth;
-    this.head.matrix.makeBasis(hs, hu, hd).setPosition(c.addScaledVector(hd, .015));
-    this.muzzle.copy(c).addScaledVector(hd, mz).addScaledVector(hu, my);
+    const hd = dir(eh, look), hs = new V3(Math.cos(s.h + look), 0, -Math.sin(s.h + look)), hu = hd.clone().cross(hs), [mz, my] = spec.head.mouth, hk = spec.head.k || 1;
+    this.muzzle.copy(c.addScaledVector(hd, .015)).addScaledVector(hd, mz * hk).addScaledVector(hu, my * hk);
+    this.head.matrix.makeBasis(hs.multiplyScalar(hk), hu.multiplyScalar(hk), hd.multiplyScalar(hk)).setPosition(c);
 
     /* kulaklar: arada bir seğirir, tehlikede dikilir, koşarken yatar */
     this.ears.forEach((e, i) => {
@@ -4626,6 +4685,7 @@ class Quadruped {
       if (i === 3) this.hold.copy(T).addScaledVector(side, L.hipX - .03).addScaledVector(f, .05);   // iki ön ayağın arası
     });
   }
+  wear(spec) { this.spec = spec; this.group.scale.setScalar(spec.scale); }   // aynı türden başka boyda bir birey
 }
 </script>
 
@@ -4731,6 +4791,7 @@ class Crawler {
       }); this.sting.flush(); }
     this.muzzle.copy(C(0));
   }
+  wear(spec) { this.spec = spec; this.group.scale.setScalar(spec.scale || 1); }
 }
 </script>
 
@@ -4822,7 +4883,7 @@ const SPECIES = {
   /* ---- B iskeleti. d: burundan geriye uzaklık (dünya birimi) ----
      rings [d, y, yarı en, yarı boy]; legs.pairs [d, kökün x'i, basma genişliği, ileri kayma] */
   akrep: {
-    iskelet: 'Crawler', spine: 'rigid', height: .24, rearLength: 1, rearHeight: 0, bowReach: 0, pressTo: 0, wave: [0, 0, 0], ayak: .30,
+    iskelet: 'Crawler', boy: [[-.45, .30], [.15, .40], [.75, .34]], spine: 'rigid', height: .24, rearLength: 1, rearHeight: 0, bowReach: 0, pressTo: 0, wave: [0, 0, 0], ayak: .30,
     rings: [[0,-.01,.05,.035],[.05,0,.155,.085],[.20,.015,.215,.120],[.36,.02,.235,.135],[.40,.02,.215,.120],[.54,.02,.245,.140],[.58,.02,.222,.125],[.71,.02,.225,.130],[.75,.02,.195,.115],[.87,.015,.180,.105],[.98,0,.09,.07],[1.02,0,.03,.03]],
     color: (i, a) => { const seam = i === 3 || i === 5 || i === 7, top = a > .08 && a < .42; return tone(hex(i < 3 ? 0x5e3524 : 0x6d3d27), (top ? 1.22 : a > .5 ? .72 : 1) * (seam ? .62 : 1)); },
     eyes: { d: .14, x: .055, y: .125, r: .020, color: hex(0x1a100c) },
@@ -4835,7 +4896,7 @@ const SPECIES = {
   },
 
   kirkayak: {
-    iskelet: 'Crawler', spine: 'chain', height: .15, rearLength: .95, rearHeight: .62, bowReach: .34, pressTo: 0, wave: [2.6, 2.6, .07], ayak: .8,
+    iskelet: 'Crawler', boy: [[0, .22], [.55, .26], [1.1, .26], [1.65, .26], [2.2, .24]], spine: 'chain', height: .15, rearLength: .95, rearHeight: .62, bowReach: .34, pressTo: 0, wave: [2.6, 2.6, .07], ayak: .8,
     rings: [[0,0,.05,.04],[.05,.005,.115,.075],[.17,.01,.125,.085],...Array.from({ length: 13 }, (_, i) => { const d = .21 + i * .185, w = .135 * (1 - .30 * (i / 12) ** 2); return [[d, .01, w * .80, .078], [d + .10, .015, w, .095]]; }).flat(),[2.66,0,.05,.05]],
     color: (i, a) => { const top = a > .06 && a < .44; return i < 2 ? tone(hex(0xb5482a), top ? 1.1 : .8) : tone(hex(i % 2 ? 0x3f2a2b : 0x57383a), top ? (a > .18 && a < .32 ? 1.45 : 1.1) : .65); },
     eyes: { d: .06, x: .075, y: .055, r: .020, color: hex(0x16100e) },
@@ -4847,7 +4908,7 @@ const SPECIES = {
   },
 
   kertenkele: {
-    iskelet: 'Crawler', spine: 'chain', height: .20, rearLength: .54, rearHeight: .24, bowReach: .34, pressTo: 1.2, wave: [3.4, 3.4, .10], ayak: .6,
+    iskelet: 'Crawler', boy: [[.1, .20], [.6, .30], [1.1, .28], [1.7, .10]], spine: 'chain', height: .20, rearLength: .54, rearHeight: .24, bowReach: .34, pressTo: 1.2, wave: [3.4, 3.4, .10], ayak: .6,
     rings: [[0,-.02,.035,.030],[.05,-.01,.092,.060],[.17,.01,.138,.098],[.29,.01,.130,.092],[.38,0,.096,.085],[.52,0,.140,.105],[.74,0,.172,.112],[.95,0,.158,.108],[1.12,-.01,.102,.085],[1.32,-.03,.076,.066],[1.62,-.07,.052,.048],[1.95,-.11,.031,.031],[2.28,-.13,.008,.008]],
     color: (i, a) => { const top = a > .04 && a < .46, mid = a > .17 && a < .33; return i < 3 ? tone(hex(0xa8693a), top ? 1 : 1.2) : tone(hex(!top ? 0xd8b878 : mid ? (i % 2 ? 0x3f4a35 : 0x5f6b46) : 0x77804f), a > .5 ? 1 : 1.02); },
     eyes: { d: .14, x: .108, y: .058, r: .028, color: hex(0x1d140d) },
@@ -4856,6 +4917,28 @@ const SPECIES = {
     gait: { walkSpeed: 1.7, runSpeed: 6.2, stride: .74, duty: .52, lift: .10, phase: (i, s) => i * .5 + s * .5 },
   },
 };
+
+/* ------------------------------------------------------------------
+   Aynı türün yavrusu ve dişisi: ölçü ve orandan türetilir, yeni tür
+   değildir. birey() her olay için boyu ve temposu biraz farklı bir
+   hayvan verir.
+------------------------------------------------------------------- */
+const turet = (S, k, o) => ({ ...S, ...o, scale: (S.scale || 1) * k, gait: { ...S.gait, ...o.gait }, ...(S.head ? { head: { ...S.head, ...o.head }, neck: { ...S.neck, ...o.neck }, legs: { ...S.legs, ...o.legs }, tail: { ...S.tail, ...o.tail }, colors: { ...S.colors, ...o.colors } } : {}) });
+const kucuk = (S, k) => ({ walkCycle: S.gait.walkCycle * k, gallop: S.gait.gallop * k, quick: (S.gait.quick || 1) * k });
+const VARYANT = {
+  'geyik-disi': turet(SPECIES.geyik, .93, { head: { extras: null, k: .98 }, colors: { coat: hex(0xb07c4e) } }),
+  'geyik-yavru': turet(SPECIES.geyik, .60, { benek: 1, head: { extras: null, k: 1.26 }, colors: { coat: hex(0xb87d49), spot: hex(0xe6cda0) }, neck: { length: .47 }, legs: { girth: 1.12 }, tail: { flick: 1.6 }, gait: kucuk(SPECIES.geyik, .72),
+    torso: SPECIES.geyik.torso.map(([z, y, a, b]) => [z * .95, y + .012, a * .96, b * .88]) }),
+  'aslan-disi': turet(SPECIES.aslan, .93, { mane: null, head: { k: 1.02 } }),
+  'aslan-yavru': turet(SPECIES.aslan, .52, { mane: null, benek: 1, head: { k: 1.32, ear: { ...SPECIES.aslan.head.ear, size: .74 } }, colors: { coat: hex(0xd1a562), spot: hex(0xb58a4c) }, legs: { girth: 1.5 }, gait: kucuk(SPECIES.aslan, .66), tail: { color: i => i > 4 ? hex(0x6a4630) : hex(0xc49754) } }),
+  'sincap-yavru': turet(SPECIES.sincap, .66, { head: { k: 1.18 }, colors: { coat: hex(0xc56d36) }, gait: kucuk(SPECIES.sincap, .8), tail: { rx: SPECIES.sincap.tail.rx.map(v => v * .82), ry: SPECIES.sincap.tail.ry.map(v => v * .82) } }),
+  'akrep-yavru': turet(SPECIES.akrep, .55, {}), 'kirkayak-yavru': turet(SPECIES.kirkayak, .58, {}), 'kertenkele-yavru': turet(SPECIES.kertenkele, .56, {}),
+};
+function birey({ tur, yavru, disi, boy = 1 }, z) {
+  const key = tur + (yavru ? '-yavru' : disi ? '-disi' : ''), S = VARYANT[key] || SPECIES[tur], s = Object.create(S), G = S.gait, h = z.arasi(.88, 1.14);
+  s.key = key; s.scale = (S.scale || 1) * boy * z.arasi(.93, 1.09); s.gait = { ...G, walkSpeed: G.walkSpeed * h, runSpeed: G.runSpeed * z.arasi(.96, 1.04) };
+  if (G.walkCycle) s.gait.walkCycle = G.walkCycle / Math.sqrt(h); return s;
+}
 </script>
 
 <!-- ================= 6. DAVRANIŞLAR A: dört ayaklılar ================= -->
@@ -4873,6 +4956,7 @@ class Timeline {
   constructor(body, cast) {
     this.body = body; this.spec = body.spec; this.cast = cast; this.t = .6;
     this.segs = []; this.keys = {}; this.marks = {}; this.fx = { sips: [], drops: [], puffs: [], props: [] };
+    this.log = []; this.son = this.t;             // yapılanların dökümü: yavrular bunu izler
   }
   /* 'geyik.kac-0.35' → saniye */
   when(v) {
@@ -4882,7 +4966,7 @@ class Timeline {
     return T.marks[m[2]] + (m[3] ? +m[3].replace(/\s/g, '') : 0);
   }
   /* aynı davranışın tekrarı: yuru, yuru2, yuru3 */
-  mark(name) { let n = name, i = 2; while (n in this.marks) n = name + i++; this.marks[n] = this.t; }
+  mark(name) { let n = name, i = 2; while (n in this.marks) n = name + i++; this.marks[n] = this.son = this.t; }
   key(ch, ...pts) { (this.keys[ch] ??= []).push(...pts); }
   val(ch, t) { const k = this.keys[ch]; return k ? kf(t, k) : 0; }
   last(ch) { const k = this.keys[ch]; return k ? k[k.length - 1][1] : 0; }
@@ -4890,6 +4974,8 @@ class Timeline {
 
 class Take extends Timeline {
   constructor(body, cast) { super(body, cast); this.feet = [[], [], [], []]; this.walks = []; this.phase = []; this.leaps = []; }
+  /* gövdenin kapladığı daireler (t anında): çarpışma denetimi için [x, z, r] */
+  govde(t) { const p = this.pose(t), D = this.spec.scale, q = this.spec.legs.hipZ * D, f = fwd(p.h), r = .21 * D; return [-1.2, 0, 1.2, 2.2].map(k => [p.x + f.x * q * k, p.z + f.z * q * k, r]); }
   pose(t) { let s = this.segs[0]; for (const q of this.segs) if (q.t0 <= t) s = q; return s.at(t); }
   /* i. ayağın t anındaki gövdeye göre doğal basma yeri */
   footAt(t, i, dz = 0, dx = 0) {
@@ -4936,7 +5022,7 @@ class Take extends Timeline {
       look: v('look'), tail: v('tail'), sip: t - (this.sipAt || 0), air: this.air(t), airPitch: v('airPitch'), foot: (i, o) => this.foot(i, t, o) };
   }
   play(t) {                                      // iskeleti t anına getir
-    if (this.sip) { const { wet, dry, bed, x, z } = this.sip; this.body.sipLift = lerp(dry, wet, clamp((World.surfaceY(x, z) - bed) / (WATER_Y - bed))); }
+    if (this.dips) { let q = this.dips[0]; for (const d of this.dips) if (d.t0 <= t) q = d; const { wet, dry, bed, x, z } = q; this.body.sipLift = wet === undefined ? dry : lerp(dry, wet, clamp((World.surfaceY(x, z) - bed) / (WATER_Y - bed))); }
     this.body.update(this.signal(t));
   }
 
@@ -5023,17 +5109,41 @@ const follow = (pts, near = 1.6) => { let i = 0; return (x, z) => { while (i < p
 /* ==================================================================
    Hazır davranışlar. Her biri (take, seçenekler) alır.
 =================================================================== */
+const wrap = a => a - Math.round(a / TAU) * TAU;
+/* yürürken ve olduğu yerde dönerken ayakların basma takvimi */
+function adimla(k, T0, T1, C, first, hedef) {
+  const G = k.spec.gait, off = [0, .5, .25, .75], splay = [.02, -.10, .20, -.03], wide = [.01, .01, .06, .06];   // sol arka, sol ön, sağ arka, sağ ön
+  if (!first) k.feet.forEach(S => {               // başlamamış adımları sil, havadaki ayak önce bassın
+    while (S.length > 1 && S[S.length - 1].a > T0 && S[S.length - 2].b >= T0) S.pop();
+    const l = S[S.length - 1]; l.b = l.a > T0 ? l.a + .06 : Math.min(l.b, T0); });
+  k.feet.forEach((S, i) => {
+    for (let n = first ? -2 : 0; ; n++) {
+      const mid = T0 + (n + off[i]) * C; if (mid > T1 + C * .72) break;
+      const last = hedef && mid > T1 - C * .28; let a = Math.max(mid - G.duty / 2 * C, first ? -9 : T0 + .2), l = S[S.length - 1], p = k.footAt(mid, i, last ? splay[i] : 0, last ? wide[i] : 0);
+      if (!first && mid <= T0) continue;
+      if (!first && l.p.distanceTo(p) >= .035 && a < l.b + .16) { a = l.b + .16; if (a > mid + G.duty / 2 * C - .05) continue; }
+      if (l && l.p.distanceTo(p) >= .035 && a - l.b > (1 - G.duty) * C) l.b = a - (1 - G.duty) * C;
+      if (l && l.p.distanceTo(p) < .035) l.b = Math.max(l.b, mid + G.duty / 2 * C); else S.push({ a, b: mid + G.duty / 2 * C, p });
+    }
+  });
+}
+
 const BEHAVIORS = {
-  /* yol: patika(lar) ya da [x, z] noktaları; hedef: World.spots adı; bak: durunca dönülecek oyuncu;
-     hiz; sinsi: 0–1; varis: bu ana yetişecek şekilde yola çık */
-  yuru(k, { yol = [], hedef, hiz, sinsi = 0, varis, bak }) {
+  /* yol: patika(lar) ya da [x, z] noktaları; hedef: World.spots adı ya da { x, z, h }; bak: durunca dönülecek oyuncu;
+     hiz; sinsi: 0–1; varis: bu ana yetişecek şekilde yola çık;
+     don: ters yöne giderken dönüş tarafı (1: sola) */
+  yuru(k, { yol = [], hedef, hiz, sinsi = 0, varis, bak, don }) {
     k.settle();
-    const G = k.spec.gait, V = hiz || G.walkSpeed, C = G.walkCycle * Math.min(1, G.walkSpeed / V), DEC = 1.5, D = k.spec.scale, L = k.spec.legs, first = !k.segs.length;
-    const P = route(yol).map(p => [...p]); let h;
-    if (!first) { const p = k.pose(k.t); P.unshift([p.x, p.z]); }
+    const G = k.spec.gait, C = G.walkCycle * Math.min(1, G.walkSpeed / (hiz || G.walkSpeed)), DEC = 1.5, D = k.spec.scale, L = k.spec.legs, first = !k.segs.length;
+    const P = route(yol).map(p => [...p]); let h, V = hiz || G.walkSpeed;
+    if (!first) { let p = k.pose(k.t); const to = P[0] || (hedef.x ? [hedef.x, hedef.z - .8] : [p.x, p.z]), d = wrap(Math.atan2(to[0] - p.x, to[1] - p.z) - p.h);
+      if (Math.abs(d) > .9) { BEHAVIORS.don(k, { yon: p.h + d, taraf: don }); p = k.pose(k.t); } P.unshift([p.x, p.z]); }   // ters yöne gidecekse önce dönsün
+    let sonra;
     if (hedef) {                                 // ön ayaklar hedefte duracak
-      const s = World.spots[hedef], f = fwd(h = s.h), r = (L.hipZ + .13) * D, x = s.x - f.x * r, z = s.z - f.z * r;
-      P.push([x - 1.55, z - 1.65], [x, z]);
+      const s = World.spots[hedef] || hedef, f = fwd(h = s.h), r = (L.hipZ + .13) * D, x = s.x - f.x * r, z = s.z - f.z * r;
+      const q = P[P.length - 1], R = L.hipZ * D * .8, X = x - f.x * R, Z = z - f.z * R, h1 = Math.atan2(X - q[0], Z - q[1]), m = Math.min(1, .27 * Math.hypot(x - q[0], z - q[1]));
+      if (first || Math.abs(wrap(h - h1)) < .45) P.push([x - 1.55 * m, z - 1.65 * m], [x, z]);
+      else { P.push([X + Math.sin(h1) * R, Z + Math.cos(h1) * R]); sonra = h; h = h1; }   // yandan geliyorsa varınca suya döner
     } else {
       let [a, b] = P.slice(-2);                  // bak verildiyse o oyuncuya dönük dur, yoksa yol yönünde
       if (bak) { const q = k.cast[bak].pose(k.when(varis ?? k.t)); a = b; b = [q.x, q.z]; }
@@ -5042,7 +5152,7 @@ const BEHAVIORS = {
     const e = P[P.length - 1]; P.push([e[0] + 1.6 * Math.sin(h), e[1] + 1.6 * Math.cos(h)]);
     const curve = new THREE.CatmullRomCurve3(P.map(p => new V3(p[0], 0, p[1])), false, 'centripetal');
     curve.arcLengthDivisions = 100 * (P.length - 1);
-    const len = curve.getLengths()[100 * (P.length - 2)], total = curve.getLength(), ACC = first ? 0 : .8, dur = len / V + (DEC + ACC) / 2;   // duruyorsa hızlanarak başlar
+    const len = curve.getLengths()[100 * (P.length - 2)], total = curve.getLength(), ACC = first ? 0 : .8; V = Math.min(V, 2 * len / (DEC + ACC)); const dur = len / V + (DEC + ACC) / 2;   // duruyorsa hızlanarak başlar
     if (varis !== undefined) k.t = Math.max(k.t, k.when(varis) - dur);
     k.mark('yuru');
     const T0 = k.t, T1 = T0 + dur, h0 = first ? null : k.pose(T0).h;
@@ -5055,18 +5165,16 @@ const BEHAVIORS = {
     } });
     k.walks.push({ t0: T0, C }); k.key('walk', [T0 - (first ? 1 : 0), 0], [T0 + (first ? 0 : .4), 1], [T1 - .9, 1], [T1 + .5, 0]);
     if (sinsi || k.last('stalk')) k.key('stalk', [T0, first ? sinsi : k.last('stalk')], [T0 + .6, sinsi]);
-    const off = [0, .5, .25, .75], splay = [.02, -.10, .20, -.03], wide = [.01, .01, .06, .06];   // sol arka, sol ön, sağ arka, sağ ön
-    if (!first) k.feet.forEach(S => { S[S.length - 1].b = Math.min(S[S.length - 1].b, T0); });
-    k.feet.forEach((S, i) => {
-      for (let n = first ? -2 : 0; ; n++) {
-        const mid = T0 + (n + off[i]) * C; if (mid > T1 + C * .72) break;
-        const last = hedef && mid > T1 - C * .28, a = Math.max(mid - G.duty / 2 * C, first ? -9 : T0 + .2), l = S[S.length - 1], p = k.footAt(mid, i, last ? splay[i] : 0, last ? wide[i] : 0);
-        if (!first && mid <= T0) continue;
-        if (l && l.p.distanceTo(p) >= .035 && a - l.b > (1 - G.duty) * C) l.b = a - (1 - G.duty) * C;
-        if (l && l.p.distanceTo(p) < .035) l.b = Math.max(l.b, mid + G.duty / 2 * C); else S.push({ a, b: mid + G.duty / 2 * C, p });
-      }
-    });
-    k.t = T1;
+    adimla(k, T0, T1, C, first, hedef && sonra === undefined);
+    k.t = T1; if (sonra !== undefined) BEHAVIORS.don(k, { yon: sonra });
+  },
+
+  /* olduğu yerde, arka ayaklarının çevresinde dön */
+  don(k, { yon, taraf }) {
+    k.settle(); k.mark('don'); const T = k.t, p = k.pose(T), G = k.spec.gait, d = taraf && wrap(yon - p.h) * taraf < 0 ? wrap(yon - p.h) + taraf * TAU : wrap(yon - p.h), dur = Math.max(.6, Math.abs(d) * .95) * Math.max(.35, G.walkCycle / 1.12), r = k.spec.legs.hipZ * k.spec.scale * .8;
+    const X = p.x - Math.sin(p.h) * r, Z = p.z - Math.cos(p.h) * r, C = G.walkCycle * .72, e = Math.min(.25, dur * .25);
+    k.segs.push({ t0: T, at: t => { const h = p.h + d * ss(0, 1, (t - T) / dur); return { x: X + Math.sin(h) * r, z: Z + Math.cos(h) * r, h }; } });
+    k.walks.push({ t0: T, C }); k.key('walk', [T, k.last('walk')], [T + e, .45], [T + dur - e, .45], [T + dur + e, 0]); adimla(k, T, T + dur, C, false); k.t = T + dur;
   },
 
   /* sure: ağız sudayken geçen süre. Dere kuruysa yatağı koklar */
@@ -5075,13 +5183,18 @@ const BEHAVIORS = {
     k.key('drink', [a, 0], [b, 1], [c, 1], [c + .5, 0]);
     k.sipAt = b; k.t = c;
     /* ağız yüzeye tam değsin: biri dolu dere, biri kuru yatak için iki çözüm */
-    const solve = y => { let lo = -.9, hi = .9; for (let i = 0; i < 22; i++) { k.body.sipLift = (lo + hi) / 2; k.body.update(k.signal(b + Math.min(2, sure / 2)));
-      k.body.muzzle.y * k.spec.scale > y(k.body.muzzle) - .02 ? hi = k.body.sipLift : lo = k.body.sipLift; } return k.body.sipLift; };
-    const D = k.spec.scale, bed = m => groundY(m.x * D, m.z * D);
-    k.sip = { wet: solve(() => WATER_Y) }; const m = k.body.muzzle.clone().multiplyScalar(D);
-    k.sip.dry = solve(bed); k.sip.bed = groundY(m.x, m.z); k.sip.x = m.x; k.sip.z = m.z;
+    const D = k.spec.scale, at = b + Math.min(2, sure / 2), q = { t0: T, wet: egil(k, at, () => WATER_Y) }, m = k.body.muzzle.clone().multiplyScalar(D);
+    q.dry = egil(k, at, m => groundY(m.x * D, m.z * D)); q.bed = groundY(m.x, m.z); q.x = m.x; q.z = m.z; (k.dips ??= []).push(q);
     for (let t = b - .15; t < c; t += .85) k.fx.sips.push({ t, x: m.x, z: m.z, life: 2, k: 1 });
     k.fx.drops.push(...[0, 1, 2, 3, 4].map(i => ({ t: c + .16 + i * .26 })));
+  },
+
+  /* otla: başını yere indirip birkaç lokma alır, arada doğrulup çiğner */
+  otla(k, { sure = 6 }) {
+    k.settle(); k.mark('otla'); const T = k.t, D = k.spec.scale, n = Math.max(1, Math.floor(sure / 3.1)), l = sure / n; k.sipAt = T;
+    for (let i = 0; i < n; i++) { const a = T + i * l, b = a + l; k.key('drink', [a + .2, 0], [a + 1.3, .985], [b - .9, .985], [b - .1, 0]);
+      const y = i % 2 ? -.35 : .35; k.key('look', [a + 1.2, k.last('look')], [a + 1.9, y], [b - 1, -y * .6], [b - .2, i < n - 1 ? y * 1.6 : 0]); }
+    (k.dips ??= []).push({ t0: T, dry: egil(k, T + 1.35, m => groundY(m.x * D, m.z * D) / D + .03) }); k.t = T + sure;
   },
 
   /* yonler: sırayla bakılan açılar (radyan, + sağ omuz) */
@@ -5098,13 +5211,13 @@ const BEHAVIORS = {
   /* ürküp yol boyunca dörtnala uzaklaş; yol dereyi kesiyorsa üstünden atlar */
   kac(k, { yol }) { k.mark('kac'); const P = route(yol); if (!k.run) k.startRun(P[0]); k.runOn(follow(P, k.spec.gait.ahead)); },
 
-  /* hedef oyuncunun izini sür; mesafe: bundan fazla yaklaşma */
-  kovala(k, { hedef, mesafe = 2.4 }) {
+  /* hedef oyuncunun izini sür; mesafe: bundan fazla yaklaşma; birak: kaç saniye sonra vazgeçer */
+  kovala(k, { hedef, mesafe = 2.4, birak = 99 }) {
     k.mark('kovala');
     const H = k.cast[hedef], T = H.marks.kac, trail = []; for (let t = T; t < H.end; t += .03) { const p = H.pose(t); trail.push([p.x, p.z]); }
     const e = H.pose(H.end); for (let i = 1; i < 45; i++) trail.push([e.x + Math.sin(e.h) * i * .1, e.z + Math.cos(e.h) * i * .1]);   // av çıktıktan sonra da sür
     if (!k.run) k.startRun(trail[0]); let i = 0;
-    k.runOn((x, z) => { if (World.outside(x)) return null; while (i < trail.length && Math.hypot(trail[i][0] - x, trail[i][1] - z) < (k.spec.gait.ahead || 1.7)) i++; return trail[i] || null; },
+    const son = k.t + birak; k.runOn((x, z, t) => { if (World.outside(x) || t > son) return null; while (i < trail.length && Math.hypot(trail[i][0] - x, trail[i][1] - z) < (k.spec.gait.ahead || 1.7)) i++; return trail[i] || null; },
       (t, R) => { const p = H.pose(t); return clamp(1 + (Math.hypot(p.x - R.x, p.z - R.z) - mesafe - 1.6) * .25, .80, 1); });
   },
 
@@ -5126,6 +5239,9 @@ const BEHAVIORS = {
   kaybol(k, { yol } = {}) { k.mark('kaybol'); if (yol) { if (k.run) k.runOn(follow(route(yol), k.spec.gait.ahead)); else BEHAVIORS.yuru(k, { yol }); } },
 };
 
+/* ağzın yüzeye değdiği boyun açısı */
+function egil(k, t, y) { let lo = -.9, hi = .9; for (let i = 0; i < 22; i++) { k.body.sipLift = (lo + hi) / 2; k.body.update(k.signal(t));
+  k.body.muzzle.y * k.spec.scale > y(k.body.muzzle) - .02 ? hi = k.body.sipLift : lo = k.body.sipLift; } return k.body.sipLift; }
 function kaz(k, sure, an, nerede) {
   k.settle(); const T = k.t, e = T + sure, D = k.spec.scale; if (k.last('stalk')) k.key('stalk', [T, k.last('stalk')], [T + .3, 0]);
   k.key('drink', [T, 0], [T + .25, .92], [e - .25, .92], [e, 0]);
@@ -5141,20 +5257,55 @@ Quadruped.Take = Take; Quadruped.acts = BEHAVIORS;
 /* Senaryoları oynatılabilir Take'lere çevir. Başka bir oyuncunun anına bağlı
    davranış ('sahip.gom+1', hedef: 'geyik') o an belli olana dek bekletilir;
    böylece oyuncular birbirine karşılıklı bağlanabilir. */
-function compileAll(cast, bodies) {
-  const takes = {}, left = {};
+function* compileSteps(cast, bodies, takes = {}) {     // her adımda bir durak: hazırlık karelere yayılabilsin
+  const left = {};
   for (const who in cast) { takes[who] = new bodies[who].constructor.Take(bodies[who], takes); left[who] = [...cast[who].senaryo]; }
   const ready = o => Object.values(o).every(v => typeof v !== 'string' || !(v.split('.')[0] in takes) || (v.includes('.') ? /^\w+\.(\w+)/.exec(v)[1] in takes[v.split('.')[0]].marks : !left[v] || o.bak === v));
   for (let moved = true; moved;) {
     moved = false;
     for (const who in left) { const k = takes[who], S = left[who];
-      while (S.length && ready(S[0][1] || {})) { const [name, opts = {}] = S.shift(), act = k.body.constructor.acts[name];
-        if (!act) throw new Error('Bilinmeyen davranış: ' + name); act(k, opts); moved = true; }
-      if (!S.length) { k.finish(); k.end = k.t; delete left[who]; moved = true; } }
+      while (S.length && ready(S[0][1] || {})) { const [name, opts = {}] = S.shift(); moved = true;
+        if (name[0] === '#') { k.mark(name.slice(1)); continue; }          // parça işareti: giris, oyalanma, surpriz, cikis
+        act(k, name, opts); yield; }
+      if (!S.length) { k.finish(); k.end = k.t; delete left[who]; moved = true; yield; } }
   }
   if (Object.keys(left).length) throw new Error('Oyuncular birbirini bekliyor ya da işaret yok: ' + JSON.stringify(left));
   return takes;
 }
+function act(k, name, o) {
+  const f = k.body.constructor.acts[name]; if (!f) throw new Error('Bilinmeyen davranış: ' + name);
+  f(k, o); k.log.push({ name, o, t0: k.son, t1: k.t, kosu: name === 'kac' || name === 'kovala' || !!k.run });
+}
+function compileAll(cast, bodies) { const g = compileSteps(cast, bodies); for (;;) { const q = g.next(); if (q.done) return q.value; } }
+
+/* ------------------------------------------------------------------
+   Yavru: bir büyüğün dökümünü okuyup peşinden gider. sira: kaçıncı
+   yavru, ara: aralık. İki iskelette de çalışır.
+------------------------------------------------------------------- */
+function pesinden(k, { hedef, sira = 1, ara = 2.2, gec = 0 }) {
+  const L = k.cast[hedef], yan = sira % 2 ? 1 : -1, n = L.log.length, on = L.log.map(a => a.t1 - a.t0 > .05);
+  let bas = true;
+  L.log.forEach((a, i) => {
+    if (bas && a.kosu && on[i]) throw new Error('yavru sahneye giremeden koşu başladı');      // kurgu atılır, yenisi çekilir
+    if (!on[i] || k.gitti) return;
+    if (/yuru|kac|kovala|kaybol/.test(a.name)) {
+      const iz = []; let s = 0, p = null; for (let t = a.t0; t <= a.t1 + 1e-6; t += .05) { const q = L.pose(t); if (p) s += Math.hypot(q.x - p.x, q.z - p.z); p = q; iz.push([q.x, q.z, s, q.h]); }
+      const cikis = Math.abs(p.x) > 7.4 && i >= n - 2, V = s / Math.max(.5, a.t1 - a.t0), kes = cikis ? s : s - ara * sira; if (cikis && i === n - 1) k.gitti = true;
+      const P = []; let at = bas ? -1 : 1.2; for (const q of iz) if (q[2] >= at && q[2] <= kes) { P.push([q[0], q[1]]); at = q[2] + .8; }
+      if (a.o.hedef && a.o.hedef.yanda) { const y = a.o.hedef.yanda(sira); while (P.length > 2 && Math.hypot(P[P.length - 1][0] - y.x, P[P.length - 1][1] - y.z) < 3) P.pop(); wait(a.t0 + (bas ? ara * sira / V : .5 * sira) + gec); act(k, 'yuru', { yol: P, hedef: y, hiz: V * 1.04 }); bas = false; return; }
+      if (!P.length || (bas && P.length < 2)) return;
+      if (!cikis && P.length > 1) { const q = P[P.length - 1], h = p.h; q[0] += Math.cos(h) * yan * ara * .2; q[1] -= Math.sin(h) * yan * ara * .2; }
+      if (a.kosu) { wait(a.t0 + .10 * sira + gec * 2.5); act(k, a.name === 'kaybol' && k.run ? 'kaybol' : 'kac', { yol: P }); }
+      else { wait(a.t0 + (bas ? ara * sira / V : a.o.don ? 2.6 * sira - 1.2 : .45 * sira) + gec); act(k, 'yuru', { yol: P, hiz: V * 1.06, don: a.o.don }); }
+      bas = false;
+    } else if (!bas && k.body.constructor.acts[a.name] && /ic|otla|etrafaBak|otur/.test(a.name) && a.t1 - k.t > 1.4) {
+      wait(a.t0 + .3 * sira); const sure = Math.max(1, (a.t1 - k.t) * .8 - (a.name === 'ic' ? 1.6 : 0));
+      act(k, a.name, a.name === 'etrafaBak' || a.name === 'otur' ? { sure, yonler: [.7 * yan, -.4 * yan] } : { sure });
+    }
+  });
+  function wait(t) { if (t > k.t) act(k, 'bekle', { kadar: t }); }
+}
+BEHAVIORS.pesinden = pesinden;
 </script>
 
 <!-- ================= 7. DAVRANIŞLAR B: eklembacaklılar ve sürünenler ================= -->
@@ -5166,7 +5317,7 @@ function compileAll(cast, bodies) {
    mesafeye bağlı: hayvan durunca bacaklar da durur, basılan yer kaymaz.
 ------------------------------------------------------------------- */
 class Crawl extends Timeline {
-  constructor(body, cast) { super(body, cast); this.chain = this.spec.spine === 'chain'; this.home = new Map(); }
+  constructor(body, cast) { super(body, cast); this.size = this.spec.scale || 1; this.chain = this.spec.spine === 'chain'; this.home = new Map(); }
 
   /* yol: noktalardan geçen eğri, 3B uzunluğuyla (kayaya tırmanırken boyu uzamasın) */
   static trail(pts, before = []) {
@@ -5182,6 +5333,7 @@ class Crawl extends Timeline {
     const l = S[b] - S[a] || 1, u = (s - S[a]) / l, dx = P[b][0] - P[a][0], dz = P[b][1] - P[a][1], q = Math.hypot(dx, dz) || 1;
     return [P[a][0] + dx * u, P[a][1] + dz * u, dx / q, dz / q];
   }
+  govde(t) { const D = this.size, b = this.spec.boy; return b.map(([d, r]) => { const p = this.at(t, d * D); return [p[0], p[1], r * D]; }); }
   seg(t) { let s = this.segs[0]; for (const q of this.segs) if (q.t0 <= t) s = q; return s; }
   at(t, d) {
     const g = this.seg(t); if (g.trail && this.chain) return Crawl.along(g.trail, g.s(t) - d);
@@ -5195,19 +5347,22 @@ class Crawl extends Timeline {
   travel(pts, V, acc = .25, dec = .4) {
     const T0 = this.t, first = !this.segs.length; let before = [];
     if (first) { const [a, b] = pts, l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 4; i >= 0; i--) before.push([a[0] - (b[0] - a[0]) / l * i, a[1] - (b[1] - a[1]) / l * i]); acc = 0; }
-    else { for (let i = 60; i >= 0; i--) { const q = this.at(T0, i * .06); before.push([q[0], q[1]]); } const [x, z, a, b] = this.at(T0, 0), r = this.chain ? .45 : .05; pts = [before[60], [x + a * r, z + b * r], ...pts]; }   // gövde kırılmadan kıvrılsın
+    else { for (let i = 60; i >= 0; i--) { const q = this.at(T0, i * .06); before.push([q[0], q[1]]); } const [x, z, a, b] = this.at(T0, 0), r = this.chain ? .45 : .05;
+      const h = Math.atan2(a, b), d = wrap(Math.atan2(pts[0][0] - x, pts[0][1] - z) - h), R = .5 * this.size, y = Math.sign(d), X = x + b * y * R, Z = z - a * y * R;      // geriye gidecekse yay çizerek döner
+      const yay = this.chain && Math.abs(d) > 1.7 ? [.8, 1.6, 2.4].filter(q => q < Math.abs(d) + .5).map(q => [X - Math.cos(h + y * q) * y * R, Z + Math.sin(h + y * q) * y * R]) : [[x + a * r, z + b * r]];
+      pts = [before[60], ...yay, ...pts]; }                                      // gövde kırılmadan kıvrılsın
     const tr = Crawl.trail(pts, before), L = tr.end - tr.start, dur = L / V + (acc + dec) / 2, T1 = T0 + dur;
     const s = t => { const u = clamp(t - T0, 0, dur); let q = u < acc ? V * u * u / (2 * acc) : V * (u - acc / 2);
       if (u > dur - dec) { const e = u - (dur - dec); q = V * (dur - dec - acc / 2 + e - e * e / (2 * dec)); } return tr.start + q; };
-    const h0 = first ? null : this.pose(T0).h;
+    const h0 = first ? null : this.pose(T0).h, hT = q => { const p = Crawl.along(tr, s(q)); return Math.atan2(p[2], p[3]); }, d0 = first ? 0 : wrap(hT(T0 + .3) - h0), sure = Math.max(.5, (Math.abs(d0) - .4) * .36);
     this.segs.push({ t0: T0, trail: tr, s, at: t => { const [x, z, a, b] = Crawl.along(tr, s(t)); let h = Math.atan2(a, b);
-      if (h0 !== null) { let d = h - h0; d -= Math.round(d / TAU) * TAU; h = h0 + d * ss(0, .5, t - T0); } return { x, z, h }; } });
+      if (h0 !== null) h = h0 + (d0 + wrap(h - h0 - d0)) * ss(0, sure, t - T0); return { x, z, h }; } });
     this.t = T1;
   }
 
   /* bütün olay boyunca kat edilen mesafe tablosu; ayaklar buna göre basar */
   finish() {
-    const T0 = this.T0 = this.segs[0].t0, n = Math.ceil((this.t - T0) * 120) + 2, d = this.spec.ayak; let p = this.at(T0, d), m = 0; this.M = [0];
+    const T0 = this.T0 = this.segs[0].t0, n = Math.ceil((this.t - T0) * 120) + 2, d = this.spec.ayak * this.size; let p = this.at(T0, d), m = 0; this.M = [0];
     for (let i = 1; i < n; i++) { const q = this.at(T0 + i / 120, d); let a = Math.atan2(q[2], q[3]) - Math.atan2(p[2], p[3]); a -= Math.round(a / TAU) * TAU;
       const st = Math.hypot(q[0] - p[0], q[1] - p[1], World.bodyY(q[0], q[1]) - World.bodyY(p[0], p[1])); m += st + (this.chain ? 0 : Math.abs(a) * .4); this.M.push(m); p = q; }
   }
@@ -5216,16 +5371,16 @@ class Crawl extends Timeline {
     while (b - a > 1) { const c = (a + b) >> 1; M[c] <= m ? a = c : b = c; } return this.T0 + (a + (m - M[a]) / (M[b] - M[a] || 1)) / 120; }
   step(i, side, k, off) {                        // i. çiftin k. basma yeri
     const key = (i * 2 + side) * 1e5 + k; let p = this.home.get(key); if (p) return p;
-    const G = this.spec.gait, L = this.spec.legs.pairs[i], t = this.timeOf((k + G.duty / 2 - off) * G.stride), [x, z, a, b] = this.at(t, L.d), s = side ? -1 : 1;
-    const X = x + b * s * L.out + a * L.fwd, Z = z - a * s * L.out + b * L.fwd; p = new V3(X, World.footY(X, Z), Z); this.home.set(key, p); return p;
+    const G = this.spec.gait, L = this.spec.legs.pairs[i], t = this.timeOf((k + G.duty / 2 - off) * G.stride * this.size), D = this.size, [x, z, a, b] = this.at(t, L.d * D), s = (side ? -1 : 1) * D;
+    const X = x + b * s * L.out + a * L.fwd * D, Z = z - a * s * L.out + b * L.fwd * D; p = new V3(X, World.footY(X, Z), Z); this.home.set(key, p); return p;
   }
   signal(t) {
-    const G = this.spec.gait, D = this.dist(t), sp = Math.min(1, (this.dist(t + .05) - this.dist(t - .05)) / .1 / (G.walkSpeed * .7)), lift = this.val('lift', t), v = c => this.val(c, t);
-    return { t, dist: D, v: sp, at: d => this.at(t, d), y: (x, z) => World.bodyY(x, z), lift, threat: v('threat'), rear: v('rear'), bow: v('bow'), strike: v('strike'), grip: v('grip'), reach: v('reach'),
+    const G = this.spec.gait, S = this.size, D = this.dist(t) / S, sp = Math.min(1, (this.dist(t + .05) - this.dist(t - .05)) / .1 / (G.walkSpeed * .7)), lift = this.val('lift', t), v = c => this.val(c, t);
+    return { t, dist: D, v: sp, at: d => { const p = this.at(t, d * S); return [p[0] / S, p[1] / S, p[2], p[3]]; }, y: (x, z) => World.bodyY(x * S, z * S) / S, lift, threat: v('threat'), rear: v('rear'), bow: v('bow'), strike: v('strike'), grip: v('grip'), reach: v('reach'),
       press: v('press'), head: v('head'), foot: (i, side, out) => {
         const off = ((G.phase(i, side) % 1) + 1) % 1, q = D / G.stride + off, k = Math.floor(q), u = q - k, A = this.step(i, side, k, off);
-        if (u < G.duty) out.copy(A); else { const w = (u - G.duty) / (1 - G.duty), B = this.step(i, side, k + 1, off); out.lerpVectors(A, B, ss(0, 1, w)); out.y += G.lift * Math.sin(Math.PI * w) * sp; }
-        if (lift < 0) out.y += lift; return out; } };
+        if (u < G.duty) out.copy(A); else { const w = (u - G.duty) / (1 - G.duty), B = this.step(i, side, k + 1, off); out.lerpVectors(A, B, ss(0, 1, w)); out.y += G.lift * S * Math.sin(Math.PI * w) * sp; }
+        if (lift < 0) out.y += lift * S; return out.divideScalar(S); } };
   }
   play(t) { this.body.update(this.signal(t)); }
   dust(t, n, r) { const p = this.at(t, .5); for (let i = 0; i < n; i++) { const a = i / n * TAU + t; const x = p[0] + Math.sin(a) * r, z = p[1] + Math.cos(a) * r; this.fx.puffs.push({ t: t + (i % 3) * .05, x, y: World.footY(x, z), z }); } }
@@ -5252,9 +5407,9 @@ const CRAWL_BEHAVIORS = {
     k.t = T + sure;
   },
   /* sert gövde: olduğu yerde hedefe dönük kal; hamle: başlangıçtan kaç saniye sonra ileri atılacağı */
-  izle(k, { hedef, kadar, sure = 2, hamle = [], bak = .3, ileri = .55 }) {
+  izle(k, { hedef, nokta, kadar, sure = 2, hamle = [], bak = .3, ileri = .55 }) {
     k.mark('izle'); const T = k.t, H = k.cast[hedef], p0 = k.pose(T), end = kadar !== undefined ? k.when(kadar) : T + sure, R = [p0.h]; k.to('threat', 1, .3);
-    for (let i = 1; i <= (end - T) * 120 + 2; i++) { const q = H.at(T + i / 120, bak); let e = Math.atan2(q[0] - p0.x, q[1] - p0.z) - R[i - 1]; e -= Math.round(e / TAU) * TAU; R.push(R[i - 1] + clamp(e * 6, -3.2, 3.2) / 120); }
+    for (let i = 1; i <= (end - T) * 120 + 2; i++) { const q = nokta || H.at(T + i / 120, bak); let e = Math.atan2(q[0] - p0.x, q[1] - p0.z) - R[i - 1]; e -= Math.round(e / TAU) * TAU; R.push(R[i - 1] + clamp(e * 6, -3.2, 3.2) / 120); }
     const at = t => { const h = R[clamp(Math.round((t - T) * 120), 0, R.length - 1)]; let o = 0; for (const a of hamle) o += ileri * kf(t - T - a, [[0, 0], [.16, 1], [.30, .9], [.75, 0]]); return { x: p0.x + Math.sin(h) * o, z: p0.z + Math.cos(h) * o, h }; };
     for (const a of hamle) k.key('strike', [T + a - .12, 0], [T + a + .13, 1], [T + a + .24, 1], [T + a + .6, 0]);
     k.segs.push({ t0: T, at }); k.t = end;
@@ -5294,6 +5449,7 @@ const CRAWL_BEHAVIORS = {
   },
   kaybol(k, { yol } = {}) { k.mark('kaybol'); if (yol) k.travel(route(yol), k.spec.gait.walkSpeed); },
 };
+CRAWL_BEHAVIORS.pesinden = pesinden;
 Crawler.Take = Crawl; Crawler.acts = CRAWL_BEHAVIORS;
 </script>
 
@@ -5301,104 +5457,226 @@ Crawler.Take = Crawl; Crawler.acts = CRAWL_BEHAVIORS;
 <script>
 'use strict';
 /* ------------------------------------------------------------------
-   Olay = canlılık aralığı + oyuncular + her birinin senaryosu.
-     canlilik  [en az, en çok]; yönetmen yalnızca buna uyanları seçer.
-               Her değerde en az iki olay bulunsun ki tekrar olmasın.
-     pay       olay bitince yenisine kadar sakin süre (sn)
-     senaryo   [davranış, seçenekler] listesi
-     fon       olayın bir anında çağrılan arka plan hareketi
-   Oyuncular birbirinin anlarına bağlanabilir: 'geyik.kac-0.35' =
-   geyiğin kaçışından 0,35 sn önce. Tekrarlanan davranışın ikincisi
-   yuru2, üçüncüsü yuru3 adını alır.
+   Olay = dört parça: giris → oyalanma → surpriz → cikis. Her parçanın
+   birkaç seçeneği vardır; yönetmen her seferinde birer tane çeker.
+     ad, siklik   'sik' | 'seyrek' | 'nadir'
+     canlilik     [en az, en çok]
+     yer          oynayabileceği bölgeler (World.zones); biri seçilir
+     oyuncular    rol → { tur, disi, yavru }; c => {...} de olabilir
+     yavru        { kim, sans, sayi }: o oyuncunun peşine yavru takılma olasılığı
+   Seçenek = c => ({ rol: [[davranış, ayar], ...] }) ya da
+     { yap, telas, bolge, ek, fon, uyar, agirlik }
+     telas  sonrasında koşarak kaçılır      ek   o an katılan oyuncular
+     bolge  fazladan girilen bölgeler       uyar bu seçenek ne zaman olabilir
+   c (bkz. Kurgu) rastgele ama denetimli değerler verir: c.giris(), c.cikis(),
+   c.nokta(), c.su(), c.arasi(a, b), c.git(yol). Parça başlangıçları işarettir:
+   'geyik.surpriz-0.5' = geyiğin sürprizinden 0,5 sn önce.
 ------------------------------------------------------------------- */
+const SIKLIK = { sik: { ad: 'Sık', pay: 10, dinlen: 35 }, seyrek: { ad: 'Seyrek', pay: 3, dinlen: 110 }, nadir: { ad: 'Çok nadir', pay: .45, dinlen: 420 } };
+
+/* birden çok olayda kullanılan seçenekler; rol = kimin yaptığı */
+const kapidan = (rol, ...son) => c => ({ [rol]: [['yuru', { yol: [...c.giris(), c.nokta()] }], ...son] });
+const gider = rol => c => ({ [rol]: [c.git(c.cikis()), ['kaybol']] });
+const bakinir = rol => c => ({ [rol]: [['etrafaBak', { sure: c.arasi(1.4, 2.6), yonler: c.bakis() }]] });
+const dolasir = rol => c => ({ [rol]: [['yuru', { yol: [c.nokta()] }]] });
+const golge = rol => ({ telas: 1, yap: c => ({ [rol]: [['etrafaBak', { sure: c.arasi(.9, 1.5), yonler: c.bakis() }]] }), fon: [['kus', { an: rol + '.surpriz-0.7', yirtici: rol }]] });
+const urker = rol => ({ telas: 1, yap: c => ({ [rol]: [['etrafaBak', { sure: c.arasi(1.3, 2.4), yonler: c.bakis() }]] }) });
+const pusu = (yon, c, birak) => [
+  ['yuru', { yol: [...World.kapi('ust', yon).slice(0, -1), yon === 'sag' ? c.p(-.85, -5.7, .25) : c.p(-3.6, -5.2, .25)], bak: 'geyik', sinsi: 1, varis: 'geyik.surpriz+0.1' }],
+  ['bekle', { kadar: 'geyik.cikis-' + c.arasi(.05, .25).toFixed(2) }],
+  ['kovala', { hedef: 'geyik', mesafe: c.arasi(3.0, 3.7), birak }],
+  ...(birak < 9 ? [['etrafaBak', { sure: 1.6, yonler: [.5, -.4] }], ['yuru', { yol: World.kapi('ust', 'sag').slice().reverse() }]] : []), ['kaybol']];
+
 const EVENTS = {
-  /* (a) su içer, kendi kendine ürker, kaçar */
-  urkme: { canlilik: [15, 100], pay: 5, oyuncular: {
-    geyik: { tur: 'geyik', senaryo: [
-      ['yuru',      { yol: ['sagOrman', 'ormanAgzi'], hedef: 'suKenari' }],
-      ['ic',        { sure: 5.2 }],
-      ['etrafaBak', { sure: 2, yonler: [-.95, .55] }],
-      ['kac',       { yol: 'solAciklik' }],
-      ['kaybol',    { yol: 'solOrman' }],
-    ] },
-  } },
+  /* ---------------- geyik ---------------- */
+  su: { ad: 'Geyik su içer', siklik: 'sik', canlilik: [15, 100], yer: ['ust'], yavru: { kim: 'geyik', sans: .3, sayi: [1, 2] },
+    oyuncular: c => ({ geyik: { tur: 'geyik', disi: c.yavru || c.olur(.35) } }),
+    giris: {
+      'ormandan':        c => ({ geyik: [['yuru', { yol: c.giris(), hedef: c.su() }]] }),
+      'önce otlar':      { uyar: c => c.canli > 35, yap: c => ({ geyik: [['yuru', { yol: [...c.giris(), c.nokta()] }], ['otla', { sure: c.arasi(3, 5) }], ['yuru', { hedef: c.su() }]] }) },
+    },
+    oyalanma: {
+      'uzun uzun içer':  c => ({ geyik: [['ic', { sure: c.arasi(3.8, 6.2) }]] }),
+      'iki kez içer':    c => ({ geyik: [['ic', { sure: c.arasi(1.8, 2.8) }], ['etrafaBak', { sure: c.arasi(1.2, 2), yonler: c.bakis() }], ['ic', { sure: c.arasi(1.6, 3) }]] }),
+    },
+    surpriz: { 'kendi kendine ürker': urker('geyik'), 'üstünden gölge geçer': golge('geyik'), 'yanlış alarm': bakinir('geyik') },
+    cikis: {
+      'ormana':          c => ({ geyik: [c.git(c.cikis()), ['kaybol']] }),
+      'derenin üstünden': { uyar: c => c.telas, agirlik: .6, bolge: ['altSol', 'altSag'], yap: c => ({ geyik: [['kac', { yol: 'dereOtesi' }], ['kaybol', { yol: c.z.biri(['onCayir', 'sagCayir']) }]] }) },
+      'kıyıdan sola':    { uyar: c => c.telas, agirlik: .6, yap: c => ({ geyik: [['kac', { yol: 'solKiyi' }], ['kaybol']] }) },
+    } },
 
-  /* (b) aynı başlangıç; aslan iz sürüp çıkar, geyik derenin üstünden atlar */
-  aslan: { canlilik: [25, 100], pay: 5, oyuncular: {
-    geyik: { tur: 'geyik', senaryo: [
-      ['yuru',      { yol: ['sagOrman', 'ormanAgzi'], hedef: 'suKenari' }],
-      ['ic',        { sure: 5.2 }],
-      ['etrafaBak', { sure: 2, yonler: [-.95, 1.45] }],
-      ['kac',       { yol: 'dereOtesi' }],
-      ['kaybol',    { yol: 'onCamlar' }],
-    ] },
-    aslan: { tur: 'aslan', senaryo: [
-      ['yuru',      { yol: ['sagOrman', [-.85, -5.7]], bak: 'geyik', sinsi: 1, varis: 'geyik.etrafaBak+0.1' }],
-      ['bekle',     { kadar: 'geyik.kac-0.15' }],
-      ['kovala',    { hedef: 'geyik', mesafe: 3.2 }],
-      ['kaybol'],
-    ] },
-  } },
+  otlama: { ad: 'Geyik otlar', siklik: 'sik', canlilik: [35, 100], yer: ['altSag', 'altSol', 'ust'], yavru: { kim: 'geyik', sans: .4, sayi: [1, 2] },
+    oyuncular: c => ({ geyik: { tur: 'geyik', disi: c.yavru || c.olur(.35) } }),
+    giris: { 'kapıdan': kapidan('geyik') },
+    oyalanma: {
+      'bir yerde otlar': c => ({ geyik: [['otla', { sure: c.arasi(5, 9) }]] }),
+      'yer değiştirir':  c => ({ geyik: [['otla', { sure: c.arasi(3, 5) }], ['yuru', { yol: [c.nokta()] }], ['otla', { sure: c.arasi(3, 5) }]] }),
+      'bakınıp otlar':   c => ({ geyik: [['etrafaBak', { sure: 1.6, yonler: c.bakis() }], ['otla', { sure: c.arasi(4, 7) }]] }),
+    },
+    surpriz: { 'ürker': urker('geyik'), 'üstünden gölge geçer': golge('geyik'), 'sakin kalır': bakinir('geyik') },
+    cikis: { 'uzaklaşır': gider('geyik') } },
 
-  /* (c) kurak: toprağa gömülü akrep, üstüne gelen kırkayağın önüne çıkar */
-  akrep: { canlilik: [0, 30], pay: 4, oyuncular: {
-    kirkayak: { tur: 'kirkayak', senaryo: [
-      ['yuru',   { yol: [[-8.5, -1.9], [-6.2, -2.5], [-4.2, -1.5], [-2.9, -2.2], [-1.6, -1.6]] }],
-      ['tehdit', { sure: 2.3 }],
-      ['yuru',   { yol: [[-1.0, -2.5], [-.5, -3.5], [.6, -4.2], [1.9, -4.0], [2.6, -3.1], [2.3, -2.4]], hiz: 3.0 }],
-      ['tehdit', { sure: 1.3 }],
-      ['saril',  { merkez: [.7, -1.5], r: .98, tur: -.85 }],
-      ['kapis',  { sure: 3.0 }],
-      ['kac',    { yol: [[1.7, -3.1], [.7, -4.0], [-1.0, -3.6], [-3.4, -2.3], [-5.4, -2.3], [-9.5, -1.5]] }],
-      ['kaybol', { yol: [[-13, -1.2]] }],
-    ] },
-    akrep: { tur: 'akrep', senaryo: [
-      ['cik',    { yer: [.7, -1.5], yon: -1.57, kadar: 'kirkayak.tehdit-0.75' }],
-      ['izle',   { hedef: 'kirkayak', kadar: 'kirkayak.kapis', hamle: [1.0, 2.9] }],
-      ['kapis',  { hedef: 'kirkayak', sure: 2.9, vur: [.7, 1.6, 2.55] }],
-      ['izle',   { hedef: 'kirkayak', sure: 1.9, hamle: [.45] }],
-      ['gomul',  { sure: 1.3 }],
-    ] },
-  } },
+  aslan: { ad: 'Aslan pusuda', siklik: 'seyrek', canlilik: [25, 100], yer: ['ust'],
+    oyuncular: c => ({ geyik: { tur: 'geyik', disi: c.olur(.4) } }),
+    giris: { 'ormandan': c => ({ geyik: [['yuru', { yol: c.giris(), hedef: c.su() }]] }) },
+    oyalanma: {
+      'uzun uzun içer':  c => ({ geyik: [['ic', { sure: c.arasi(4, 6) }]] }),
+      'iki kez içer':    c => ({ geyik: [['ic', { sure: c.arasi(1.8, 2.6) }], ['etrafaBak', { sure: 1.4, yonler: c.bakis() }], ['ic', { sure: c.arasi(1.8, 2.6) }]] }),
+    },
+    surpriz: Object.fromEntries([['sağdan pusu', 'sag', 99], ['soldan pusu', 'sol', 99], ['aslan vazgeçer', 'sag', 1]].map(([ad, yon, b]) => [ad, {
+      telas: 1, ek: c => ({ aslan: { tur: 'aslan', disi: c.olur(.5) } }),
+      yap: c => { c.aslan = yon; return { geyik: [['etrafaBak', { sure: c.arasi(1.7, 2.3), yonler: [c.arasi(-1, -.7), 1.45] }]], aslan: pusu(yon, c, b < 9 ? c.arasi(.5, .8) : b) }; } }])),
+    cikis: {
+      'derenin üstünden': { bolge: ['altSol', 'altSag'], yap: c => ({ geyik: [['kac', { yol: 'dereOtesi' }], ['kaybol', { yol: 'onCayir' }]] }) },
+      'dereden sağ çayıra': { bolge: ['altSag'], yap: c => ({ geyik: [['kac', { yol: 'sagCayir' }], ['kaybol']] }) },
+      'kıyıdan sola':    { uyar: c => c.aslan === 'sag', yap: c => ({ geyik: [['kac', { yol: 'solKiyi' }], ['kaybol']] }) },
+    } },
 
-  /* (d) kurak: kertenkele kayada güneşlenir, üstünden geçen gölgeden kaçar */
-  kertenkele: { canlilik: [0, 30], pay: 4, oyuncular: {
-    kertenkele: { tur: 'kertenkele', senaryo: [
-      ['yuru',      { yol: [[8.6, 8.4], [7.2, 8.0], [5.6, 8.0]] }],
-      ['bekle',     { sure: .7 }],
-      ['yuru',      { yol: [[4.7, 8.5], [4.0, 9.2], [3.05, 9.75]] }],
-      ['guneslen',  { sure: 6.5 }],
-      ['etrafaBak', { sure: 1.2, yonler: [.8, -.7] }],
-      ['kac',       { yol: [[2.0, 9.5], [.9, 9.9], [-.6, 10.6], [-2.2, 10.3], [-3.6, 10.2], [-6.0, 12.4], [-10, 12.2]] }],
-      ['kaybol'],
-    ] },
-  }, fon: [['kus', { an: 'kertenkele.etrafaBak-0.9', yirtici: [3.05, 9.75] }]] },
+  suru: { ad: 'Geyik göçü', siklik: 'nadir', canlilik: [40, 100], yer: ['altSol'], ara: 2.6, yavru: { kim: 'geyik', sans: 1, sayi: [1, 1], sira: 3 },
+    oyuncular: { geyik: { tur: 'geyik' }, ikinci: { tur: 'geyik', disi: 1, pesinden: ['geyik', 1] }, ucuncu: { tur: 'geyik', disi: 1, pesinden: ['geyik', 2] } },
+    giris: { 'sıra sıra girer': kapidan('geyik') },
+    oyalanma: { 'otlayarak': c => ({ geyik: [['otla', { sure: c.arasi(5, 8) }]] }), 'kısa mola': bakinir('geyik') },
+    surpriz: { 'hepsi koşar': golge('geyik'), 'sakin geçer': bakinir('geyik') },
+    cikis: { 'karşı yana': c => ({ geyik: [c.git(c.cikis(1)), ['kaybol']] }) } },
 
-  /* (e) yeşil: sincap palamut gömer, ikincisi çalar, kütüğün çevresinde kovalaşırlar */
-  sincap: { canlilik: [55, 100], pay: 5, oyuncular: {
-    sahip: { tur: 'sincap', senaryo: [
-      ['tasi'],
-      ['yuru',      { yol: ['sagOrman', 'ormanAgzi', [-.9, -3.6], [-.45, -2.4]], hiz: 2.6 }],
-      ['otur',      { sure: 2.6, palamut: 1, yonler: [.7, -.5] }],
-      ['gom',       { sure: 2.6 }],
-      ['yuru',      { yol: [[-.6, -1.2], [-1.7, -.8], [-2.7, -1.3]] }],
-      ['otur',      { sure: 1.5, yonler: [-.4, .3] }],
-      ['bekle',     { kadar: 'hirsiz.kac-0.70' }],
-      ['etrafaBak', { sure: .75, yonler: [.9] }],
-      ['kovala',    { hedef: 'hirsiz', mesafe: 1.0 }],
-      ['kaybol'],
-    ] },
-    hirsiz: { tur: 'sincap', senaryo: [
-      ['yuru',      { yol: ['sagOrman', [-.5, -6.3], [.6, -5.0], [2.4, -4.5]], bak: 'sahip', varis: 'sahip.gom+0.3', hiz: 2.6 }],
-      ['otur',      { sure: 1.6, yonler: [.2] }],
-      ['bekle',     { kadar: 'sahip.yuru2+1.0' }],
-      ['yuru',      { yol: [[1.7, -3.2], [.18, -2.2]], sinsi: 1 }],
-      ['cikar',     { sure: 1.5 }],
-      ['kac',       { yol: ['kutukTuru', 'ormanAgzi'] }],
-      ['kaybol',    { yol: 'sagOrmanaDonus' }],
-    ] },
-  } },
+  /* ---------------- aslan ---------------- */
+  aslanGezi: { ad: 'Aslan dolaşır', siklik: 'seyrek', canlilik: [20, 100], yer: ['ust', 'altSol'],
+    oyuncular: c => ({ aslan: { tur: 'aslan', disi: c.olur(.5) } }),
+    giris: { 'kapıdan': kapidan('aslan') },
+    oyalanma: {
+      'su içer':         { uyar: c => c.yer === 'ust', agirlik: 2, yap: c => ({ aslan: [['yuru', { hedef: c.su() }], ['ic', { sure: c.arasi(3, 5) }]] }) },
+      'etrafı kollar':   c => ({ aslan: [['etrafaBak', { sure: c.arasi(2, 3.2), yonler: c.bakis() }], ['bekle', { sure: c.arasi(.5, 1.5) }]] }),
+    },
+    surpriz: { 'iz sürer': { uyar: c => c.yer !== 'ust', yap: c => ({ aslan: [['yuru', { yol: [c.nokta()], sinsi: 1 }], ['etrafaBak', { sure: 1.6, yonler: c.bakis() }]] }) }, 'durup bakar': bakinir('aslan') },
+    cikis: { 'uzaklaşır': gider('aslan') } },
+
+  aslanAile: { ad: 'Aslan ailesi suda', siklik: 'nadir', canlilik: [40, 100], yer: ['ust'], ara: 2.3, yavru: { kim: 'aslan', sans: 1, sayi: [2, 2] },
+    oyuncular: { aslan: { tur: 'aslan', disi: 1 } },
+    giris: { 'ormandan': c => ({ aslan: [['yuru', { yol: c.giris(), hedef: c.su() }]] }) },
+    oyalanma: { 'birlikte içer': c => ({ aslan: [['ic', { sure: c.arasi(5, 7) }]] }) },
+    surpriz: { 'anne bakınır': bakinir('aslan') },
+    cikis: { 'ormana döner': gider('aslan') } },
+
+  /* ---------------- sincap ---------------- */
+  sincapGom: { ad: 'Sincap palamut gömer', siklik: 'sik', canlilik: [50, 100], yer: ['ust', 'altSag', 'altSol'], yavru: { kim: 'sincap', sans: .3, sayi: [1, 2] },
+    oyuncular: { sincap: { tur: 'sincap' } }, ara: 1.25,
+    giris: { 'ağzında palamutla': c => ({ sincap: [['tasi'], ['yuru', { yol: [...c.giris(), c.nokta()], hiz: c.arasi(2.2, 2.8) }]] }) },
+    oyalanma: { 'oturup kemirir': c => ({ sincap: [['otur', { sure: c.arasi(2, 4), palamut: 1, yonler: c.bakis(.7) }]] }), 'acele eder': c => ({ sincap: [['bekle', { sure: c.arasi(.2, .6) }]] }) },
+    surpriz: {
+      'gömer':           { agirlik: 2, yap: c => ({ sincap: [['gom', { sure: c.arasi(2.3, 3) }], ['otur', { sure: 1.5, yonler: c.bakis(.6) }]] }) },
+      'yer beğenmez':    c => ({ sincap: [['etrafaBak', { sure: 1, yonler: c.bakis() }], ['yuru', { yol: [c.nokta()], hiz: 2.6 }], ['gom', { sure: c.arasi(2.3, 3) }]] }),
+      'ürküp vazgeçer':  urker('sincap'),
+    },
+    cikis: { 'ormana': gider('sincap') } },
+
+  sincapOyun: { ad: 'Sincap kovalamacası', siklik: 'sik', canlilik: [50, 100], yer: ['altSol', 'altSag'],
+    oyuncular: c => ({ kacan: { tur: 'sincap', yavru: c.olur(.35) }, kovalayan: { tur: 'sincap' } }),
+    giris: { 'peş peşe': c => ({ kacan: [['yuru', { yol: [...c.giris(), c.nokta()], hiz: 2.5 }]], kovalayan: [['bekle', { sure: c.arasi(1.2, 2) }], ['yuru', { yol: [...c.giris(), c.nokta()], hiz: 2.5 }]] }) },
+    oyalanma: { 'oturup bakışırlar': c => ({ kacan: [['otur', { sure: c.arasi(3.4, 4.6), yonler: c.bakis(.7) }]], kovalayan: [['otur', { sure: 1.4, yonler: c.bakis(.7) }]] }) },
+    surpriz: { 'tur atarlar': c => ({ kacan: [['kac', { yol: c.halka() }]], kovalayan: [['bekle', { kadar: 'kacan.kac+0.45' }], ['kovala', { hedef: 'kacan', mesafe: c.arasi(1.5, 2.1) }], ['kaybol']] }) },
+    cikis: { 'ormana dalarlar': c => ({ kacan: [['kac', { yol: c.cikis() }], ['kaybol']] }) } },
+
+  sincapHirsiz: { ad: 'Palamut hırsızı', siklik: 'seyrek', canlilik: [55, 100], yer: ['ust'],
+    oyuncular: c => ({ sahip: { tur: 'sincap' }, hirsiz: { tur: 'sincap', yavru: c.olur(.3) } }),
+    giris: { 'ağzında palamutla': c => { c.sakla = c.p(-.45, -2.4, .3); return { sahip: [['tasi'], ['yuru', { yol: [...World.kapi('ust', 'sag'), [-.9, -3.6], c.sakla], hiz: c.arasi(2.4, 2.8) }]] }; } },
+    oyalanma: {
+      'kemirip gömer':   c => ({ sahip: [['otur', { sure: c.arasi(2, 3.2), palamut: 1, yonler: c.bakis(.6) }], ['gom', { sure: c.arasi(2.3, 2.9) }]] }),
+      'hemen gömer':     c => ({ sahip: [['gom', { sure: c.arasi(2.3, 2.9) }]] }),
+    },
+    surpriz: { 'hırsız çalar': c => { const [x, z] = c.sakla; return {
+      sahip: [['yuru', { yol: [[x - .15, z + 1.2], [x - 1.25, z + 1.6], c.p(x - 2.25, z + 1.1, .25)] }], ['otur', { sure: 1.5, yonler: [-.4, .3] }], ['bekle', { kadar: 'hirsiz.kac-0.70' }], ['etrafaBak', { sure: .75, yonler: [.9] }], ['kovala', { hedef: 'hirsiz', mesafe: 1.0 }], ['kaybol']],
+      hirsiz: [['yuru', { yol: [...World.kapi('ust', 'sag').slice(0, -1), [-.5, -6.3], [.6, -5.0], c.p(2.2, -4.25, .15)], bak: 'sahip', varis: 'sahip.gom+0.3', hiz: 2.6 }], ['otur', { sure: c.arasi(1.3, 2), yonler: [.2] }], ['bekle', { kadar: 'sahip.surpriz+1.0' }],
+        ['yuru', { yol: [[x + 2.15, z - .8], [x + .63, z + .2]], sinsi: 1 }], ['cikar', { sure: 1.5 }]] }; } },
+    cikis: {
+      'kütüğün çevresinden': c => ({ hirsiz: [['kac', { yol: ['kutukTuru', 'ormanAgzi'] }], ['kaybol', { yol: 'sagOrmanaDonus' }]] }),
+      'doğruca ormana':  c => ({ hirsiz: [['kac', { yol: [[1.6, -3.4], [.4, -4.5], [-.6, -5.4]] }], ['kaybol', { yol: 'sagOrmanaDonus' }]] }),
+    } },
+
+  /* ---------------- kurak evre ---------------- */
+  kertenkele: { ad: 'Kertenkele güneşlenir', siklik: 'sik', canlilik: [0, 38], yer: ['altSag'],
+    oyuncular: { kertenkele: { tur: 'kertenkele' } },
+    giris: { 'kesik kesik gelir': c => ({ kertenkele: [['yuru', { yol: [[8.8, 8.4], [7.2, 8.0], c.p(5.6, 8.0, .15)] }], ['bekle', { sure: c.arasi(.4, 1.6) }], ['yuru', { yol: [[4.7, 8.5], [4.0, 9.2], c.p(3.1, 9.72, .08)] }]] }) },
+    oyalanma: { 'uzun uzun güneşlenir': c => ({ kertenkele: [['guneslen', { sure: c.arasi(6, 9) }]] }), 'kısa mola': c => ({ kertenkele: [['guneslen', { sure: c.arasi(4.6, 5.4) }]] }) },
+    surpriz: { 'üstünden gölge geçer': { ...golge('kertenkele'), agirlik: 2 }, 'sakin kalır': bakinir('kertenkele') },
+    cikis: {
+      'sola kaçar':      { bolge: ['altSol'], yap: c => ({ kertenkele: [c.git([[2.0, 9.5], [.9, 9.9], c.p(-.6, 10.6, .3), [-2.2, 10.3], [-3.9, 10.2], [-6.0, 12.4], [-10, 12.2]]), ['kaybol']] }) },
+      'geldiği yere':    c => ({ kertenkele: [c.git([[3.9, 9.0], [4.8, 8.3], [6.6, 8.0], [9.6, 8.5]]), ['kaybol']] }),
+    } },
+
+  kertenkeleAile: { ad: 'Kertenkele ailesi', siklik: 'seyrek', canlilik: [0, 40], yer: ['altSol'], ara: 2.3, yavru: { kim: 'anne', sans: 1, sayi: [1, 3] },
+    oyuncular: { anne: { tur: 'kertenkele' } },
+    giris: { 'kapıdan': kapidan('anne') },
+    oyalanma: { 'bakınır': bakinir('anne'), 'dolaşır': c => ({ anne: [['etrafaBak', { sure: 1.2, yonler: c.bakis() }], ['yuru', { yol: [c.nokta()] }], ['bekle', { sure: c.arasi(.6, 1.6) }]] }) },
+    surpriz: { 'üstünden gölge geçer': golge('anne'), 'sakin kalır': bakinir('anne') },
+    cikis: { 'uzaklaşır': gider('anne') } },
+
+  akrepGezi: { ad: 'Akrep avlanır', siklik: 'sik', canlilik: [0, 34], yer: ['ust', 'altSol'], ara: 2.1, yavru: { kim: 'akrep', sans: .3, sayi: [1, 2] },
+    oyuncular: { akrep: { tur: 'akrep' } },
+    giris: { 'topraktan çıkar': { uyar: c => !c.yavru, yap: c => ({ akrep: [['cik', { yer: c.nokta(), yon: c.arasi(-2.4, 2.4) }]] }) }, 'yürüyerek gelir': kapidan('akrep') },
+    oyalanma: { 'dolanır': c => ({ akrep: [['bekle', { sure: c.arasi(.5, 1.4) }], ['yuru', { yol: [c.nokta()] }], ['bekle', { sure: c.arasi(.6, 1.6) }]] }), 'pusuya yatar': c => ({ akrep: [['bekle', { sure: c.arasi(2.5, 4) }]] }) },
+    surpriz: { 'boşluğa iğne sallar': c => ({ akrep: [['tehdit', { sure: c.arasi(.8, 1.4) }], ['izle', { nokta: c.nokta(), sure: 2.2, hamle: [.5, 1.3] }]] }), 'yön değiştirir': dolasir('akrep') },
+    cikis: { 'gömülür': { uyar: c => !c.yavru, yap: c => ({ akrep: [['gomul', { sure: 1.3 }]] }) }, 'yürüyüp gider': gider('akrep') } },
+
+  kirkayakGezi: { ad: 'Kırkayak geçer', siklik: 'sik', canlilik: [0, 34], yer: ['ust', 'altSol'], ara: 2.8, yavru: { kim: 'kirkayak', sans: .3, sayi: [1, 1] },
+    oyuncular: { kirkayak: { tur: 'kirkayak' } },
+    giris: { 'kıvrılarak gelir': kapidan('kirkayak') },
+    oyalanma: { 'dolanır': c => ({ kirkayak: [['yuru', { yol: [c.nokta()] }]] }), 'toprağı yoklar': c => ({ kirkayak: [['bekle', { sure: c.arasi(1, 2.2) }]] }) },
+    surpriz: { 'dikilip gözdağı verir': c => ({ kirkayak: [['tehdit', { sure: c.arasi(1.6, 2.6) }]] }), 'ürküp hızlanır': { telas: 1, yap: c => ({ kirkayak: [['bekle', { sure: .4 }]] }) } },
+    cikis: { 'uzaklaşır': gider('kirkayak') } },
+
+  kapisma: { ad: 'Akrep ile kırkayak', siklik: 'seyrek', canlilik: [0, 30], yer: ['ust'], temas: 1,
+    oyuncular: { kirkayak: { tur: 'kirkayak' }, akrep: { tur: 'akrep' } },
+    giris: { 'karşılaşırlar': c => { const [x, z] = c.orta = c.p(.7, -1.5, .3); return {
+      kirkayak: [['yuru', { yol: [[-8.8, -1.9], [-6.2, -2.5], c.p(-4.2, -1.7, .3), c.p(-2.9, -2.1, .3), [x - 2.3, z - .1]] }]],
+      akrep: [['cik', { yer: [x, z], yon: -1.57, kadar: 'kirkayak.oyalanma-0.75' }]] }; } },
+    oyalanma: {
+      'çevresinde döner': c => { const [x, z] = c.orta; c.tur = -.85; return {
+        kirkayak: [['tehdit', { sure: c.arasi(1.8, 2.6) }], ['yuru', { yol: [[x - 1.7, z - 1], [x - 1.2, z - 2], [x - .1, z - 2.7], [x + 1.2, z - 2.5], [x + 1.9, z - 1.6], [x + 1.6, z - .9]], hiz: 3 }], ['tehdit', { sure: c.arasi(.9, 1.5) }]],
+        akrep: [['izle', { hedef: 'kirkayak', kadar: 'kirkayak.saril', hamle: [1, 2.9] }]] }; },
+      'doğrudan saldırır': c => { c.tur = .74; return { kirkayak: [['tehdit', { sure: c.arasi(2.2, 3.2) }]], akrep: [['izle', { hedef: 'kirkayak', kadar: 'kirkayak.saril', hamle: [1.1] }]] }; },
+    },
+    surpriz: { 'iğne tutar': { telas: 1, yap: c => ({ kirkayak: [['saril', { merkez: c.orta, r: .98, tur: c.tur }], ['kapis', { sure: 3 }]],
+        akrep: [['izle', { hedef: 'kirkayak', kadar: 'kirkayak.kapis' }], ['kapis', { sure: 2.9, vur: [.7, 1.6, 2.55] }], ['izle', { hedef: 'kirkayak', sure: 1.9, hamle: [.45] }], ['gomul', { sure: 1.3 }]] }) },
+      'akrep pes eder':  c => ({ kirkayak: [['saril', { merkez: c.orta, r: .98, tur: c.tur }], ['kapis', { sure: 2.4 }], ['tehdit', { sure: 1.8 }]],
+        akrep: [['izle', { hedef: 'kirkayak', kadar: 'kirkayak.kapis' }], ['kapis', { sure: 2.2, vur: [.8] }], ['gomul', { sure: 1 }]] }) },
+    cikis: { 'sola gider': c => { const [x, z] = c.orta; return { kirkayak: [c.git([...(c.tur < 0 ? [[x + 1, z - 1.6], [x, z - 2.5]] : []), [x - 1.7, z - 2.1], [-3.4, -2.3], [-5.4, -2.3], [-9.5, -1.5], [-13, -1.2]]), ['kaybol']] }; } } },
+
+  duello: { ad: 'Akrep düellosu', siklik: 'nadir', canlilik: [0, 30], yer: ['ust', 'altSol'], temas: 1,
+    oyuncular: { akrep: { tur: 'akrep' }, rakip: { tur: 'akrep' } },
+    giris: { 'rakip gelir': c => { const G = c.giris(), [a, b] = G.slice(-2), m = c.orta = c.nokta(), h = Math.atan2(b[0] - m[0], b[1] - m[1]), at = d => [m[0] + Math.sin(h) * d, m[1] + Math.cos(h) * d]; c.rakip = at(1.15);
+      return { rakip: [['yuru', { yol: [...G, at(2.2), at(1.15)] }]], akrep: [['cik', { yer: m, yon: h, kadar: 'rakip.oyalanma-2.6' }], ['tehdit', { sure: 1.7 }]] }; } },
+    oyalanma: { 'gözdağı': c => ({ rakip: [['tehdit', { sure: c.arasi(1.4, 2) }], ['izle', { nokta: c.orta, sure: 2, hamle: [.4, 1.3] }]], akrep: [['izle', { nokta: c.rakip, kadar: 'rakip.surpriz', hamle: [.9, 2.2], ileri: .25 }]] }) },
+    surpriz: { 'kıskaç kıskaca': c => ({ rakip: [['kapis', { sure: 3, vur: [.9, 2.2] }]], akrep: [['kapis', { sure: 3, vur: [1.5, 2.7] }]] }) },
+    cikis: { 'yenilen kaçar': c => ({ rakip: [['kac', { yol: c.cikis() }], ['kaybol']], akrep: [['tehdit', { sure: 1.8 }], ['gomul', { sure: 1.3 }]] }) } },
+
+  katar: { ad: 'Kırkayak katarı', siklik: 'nadir', canlilik: [0, 32], yer: ['altSol'], ara: 2.6, yavru: { kim: 'anne', sans: 1, sayi: [3, 3] },
+    oyuncular: { anne: { tur: 'kirkayak' } },
+    giris: { 'sıra sıra girer': kapidan('anne') },
+    oyalanma: { 'yolu yoklar': c => ({ anne: [['bekle', { sure: c.arasi(.8, 1.6) }]] }) },
+    surpriz: { 'anne dikilir': c => ({ anne: [['tehdit', { sure: c.arasi(1.4, 2.2) }]] }), 'sakin geçer': c => ({ anne: [['bekle', { sure: .5 }]] }) },
+    cikis: { 'karşı yana': c => ({ anne: [c.git(c.cikis(1)), ['kaybol']] }) } },
 };
+
+/* Bir olayın bir seferliğine kurgusu: bölge, kapı, noktalar ve ölçüler buradan çekilir */
+class Kurgu {
+  constructor(ev, z, yer, canli) { this.z = z; this.yer = yer; this.canli = canli; this.surunen = SPECIES[Object.values(typeof ev.oyuncular === 'function' ? ev.oyuncular(this) : ev.oyuncular)[0].tur].iskelet === 'Crawler'; this.telas = 0; }
+  arasi(a, b) { return this.z.arasi(a, b); }
+  olur(p) { return this.z.olur(p); }
+  p(x, z, o = .3) { return [x + this.arasi(-o, o), z + this.arasi(-o, o)]; }
+  bakis(k = 1) { const s = this.olur(.5) ? 1 : -1; return [s * this.arasi(.5, 1.05) * k, -s * this.arasi(.35, .9) * k]; }
+  kapilar() { return Object.keys(World.zones[this.yer].kapi).filter(n => !this.surunen || this.yer !== 'ust' || n === 'duz'); }
+  oynat(P) { return P.map((p, i) => i && i < P.length - 1 ? this.p(p[0], p[1], .13) : p); }
+  giris() { this.gelen ??= this.z.biri(this.kapilar()); return this.oynat(World.kapi(this.yer, this.gelen, this.canli)); }
+  /* çoğunlukla başka kapıdan çıkar; karsi: kesinlikle başka */
+  cikis(karsi) { const K = this.kapilar(), o = K.filter(n => n !== this.gelen); return this.oynat(World.kapi(this.yer, o.length && (karsi || this.yavru || this.olur(.65)) ? this.z.biri(o) : this.gelen || this.z.biri(K))).reverse(); }
+  /* bölgede, engellerden ve son noktadan uzak rastgele yer; peşinde yavru varsa geri dönmez */
+  nokta() { const { x, z } = World.zones[this.yer], s = this.son || World.kapi(this.yer, this.gelen || this.kapilar()[0]).slice(-1)[0], e = this.once; let q; for (let i = 0; i < 40; i++) { q = [this.arasi(...x), this.arasi(...z)]; if (World.bosluk(q[0], q[1]) > .95 && Math.hypot(q[0] - s[0], q[1] - s[1]) > 1.3 && [.25, .5, .75].every(u => World.bosluk(lerp(s[0], q[0], u), lerp(s[1], q[1], u)) > .6) && !(this.yavru && e && (q[0] - s[0]) * (s[0] - e[0]) + (q[1] - s[1]) * (s[1] - e[1]) < 0)) break; } this.once = s; return this.son = q; }
+  su() { this.suda = 1; return this.kiyida ??= World.kiyi(this.yavru ? this.arasi(1.5, 2.2) : this.arasi(1.05, 1.95), .9 + this.arasi(-.12, .12)); }
+  /* kovalamaca turu */
+  halka() { const P = World.zones[this.yer].halka.map(p => this.p(p[0], p[1], .15)); return this.olur(.5) ? P : P.reverse(); }
+  git(yol) { return this.telas ? ['kac', { yol }] : ['yuru', this.yavru && this.suda ? { yol, don: 1 } : { yol }]; }
+}
 </script>
 
 <!-- ================= 9. ARKA PLAN: kuş, kelebek, toz hortumu ================= -->
@@ -5433,11 +5711,14 @@ class Bird {
 const Ambient = {
   group: new THREE.Group(), shadowed: new THREE.Group(), live: [], next: 4, last: '',
   hide() { for (const g of [this.group, this.shadowed]) g.children.forEach(o => o.visible = false); },
-  start(name, t0, opts = {}) { const A = AMBIENT[name], s = { ...A.kur(opts), ...opts }; this.live.push({ A, t0, s, name }); this.last = name; return s; },
+  start(name, t0, opts = {}) {
+    const A = AMBIENT[name]; let l; for (let i = 0; i < 8; i++) { l = { A, t0, s: { ...A.kur(opts), ...opts }, name }; if (!A.yer || !Director.sahneler.some(o => Director.degdi(o, l))) break; l = null; }
+    if (!l) return null; this.live.push(l); this.last = name; return l.s;      // hayvanların yolunu kesecekse hiç başlamaz
+  },
   reset(now) { this.live = []; this.next = now + 4; },
   update(now) {
     this.hide(); this.live = this.live.filter(l => now < l.t0 + l.s.sure);
-    if (now >= this.next) { const n = pick(AMBIENT, this.last); if (n && !this.live.length) this.next = now + this.start(n, now).sure + roll(5, 12); else this.next = now + 2; }
+    if (now >= this.next) { const n = pick(AMBIENT, this.last); const s = n && !this.live.length && this.start(n, now); if (s) this.next = now + s.sure + roll(5, 12); else this.next = now + 2; }
     for (const { A, t0, s } of this.live) if (now >= t0) A.ciz(s, (now - t0) / s.sure, now - t0);
   },
 };
@@ -5489,9 +5770,10 @@ const AMBIENT = {
       const m = mesh(T, softMat, Ambient.group); m.visible = false; Ambient.devil = m; return m.geometry; })(),
     bits: Array.from({ length: 34 }, (_, i) => { const T = new Tris(), r = .055 + .04 * (i % 3); T.quad([-r,-r,0], [r,-r,0], [r,r,0], [-r,r,0], hex(i % 4 ? 0xcfae7c : 0x8d6c48)); const o = mesh(T, softMat, Ambient.group); o.visible = false; return o; }),
     kur() { const d = Math.random() < .5 ? 1 : -1, up = Math.random() < .5; return { sure: roll(8, 11), d, z: up ? roll(-3.6, -2) : roll(7, 13), dz: roll(-1.2, 1.2), q: roll(0, 9), H: roll(3.2, 4.2) }; },
+    yer(s, t) { const u = t / s.sure; return [s.d * lerp(-5.2, 5.2, u) + .5 * Math.sin(t * .8 + s.q), s.z + s.dz * u + .4 * Math.sin(t * .55 + s.q), .75]; },
     ciz(s, u, t) {
       const k = ss(0, .16, u) * (1 - ss(.80, 1, u)) * (1 - ss(28, 36, World.vitality)); if (k < .02) return;
-      const X = s.d * lerp(-5.2, 5.2, u) + .5 * Math.sin(t * .8 + s.q), Z = s.z + s.dz * u + .4 * Math.sin(t * .55 + s.q), Y = groundY(X, Z), H = s.H * k;
+      const [X, Z] = this.yer(s, t), Y = groundY(X, Z), H = s.H * k;
       const spin = h => t * lerp(9, 5, h), rad = h => (.16 + .28 * h + .72 * h * h) * lerp(.5, 1, k), sway = h => .22 * h * Math.sin(t * 2.2 - h * 3);
       const at = (h, a, r = 1) => [X + sway(h) + Math.cos(a) * rad(h) * r, Y + .04 + h * H, Z + Math.sin(a) * rad(h) * r + sway(h) * .4];
       Ambient.devil.visible = true; const P = this.geo.attributes.position, A = P.array; let n = 0;
@@ -5507,14 +5789,15 @@ const AMBIENT = {
 };
 </script>
 
-<!-- ================= 10. SAHNE: efektler, çizim, yönetmen, kaydırıcı ================= -->
+<!-- ================= 10. SAHNE: efektler ve çizim ================= -->
 <script>
 'use strict';
+const YUVA = 3;                                   // aynı anda en çok kaç olay
 const scene = new THREE.Scene(), actors = new THREE.Group();
 scene.add(World.solids, World.airy, actors, Ambient.group); actors.add(Ambient.shadowed);     // solids: durağan gölge düşürenler
 
 /* ---------- efektler: halkalar, damlalar, toz ---------- */
-const Effects = (() => {
+const makeEffects = () => {                       // her olay yuvasının kendi efekt havuzu var
   const m = mat(ID.soft, { def: 'FLATUP' });
   const bits = (n, r, c) => Array.from({ length: n }, () => {
     const T = new Tris(), g = new THREE.IcosahedronGeometry(r, 0), p = g.attributes.position;
@@ -5527,18 +5810,18 @@ const Effects = (() => {
   const mound = (() => { const T = new Tris(), c = hex(0x7a5c3d); T.loft([ring(0,-.02,0,.30,.24,7), ring(.02,.07,0,.19,.15,7,.3), ring(0,.12,0,.05,.05,7)], (i, j) => tone(c, .85 + .1 * ((i + j * 2) % 4))); const o = new THREE.Mesh(T.geom(), mat(ID.rock)); o.frustumCulled = false; World.airy.add(o); return o; })();
   let D = [], P = [], S = [], N = [], M = [];
   const hold = (r, t, o) => { const k = r.k; if (r.on === 'yer') return o.set(r.x, .07, r.z); if (r.on === 'gomulu') return o.copy(nut.position).setY(-.25); return o.copy(r.on === 'el' ? k.body.hold : k.body.muzzle).multiplyScalar(k.spec.scale); };
-  return {
+  const E = {
     load(takes) {
       const E = takes.flatMap(k => k.fx.props).sort((a, b) => a.t - b.t); N = E.filter(r => r.on); M = E.filter(r => r.mound);
       D = takes.flatMap(k => k.fx.drops); P = takes.flatMap(k => k.fx.puffs).sort((a, b) => a.t - b.t);
       S = takes.flatMap(k => k.fx.sips).concat(D.map(d => ({ t: d.t + Math.sqrt(Math.max(0, d.y - WATER_Y) / 4.5), x: d.x, z: d.z, life: .75, k: .55 })));
     },
+    clear() { this.load([]); this.update(0); },
+    /* t: olayın saniyesi. O an sudaki halkaları döndürür */
     update(t) {
       const wet = q => World.surfaceY(q.x, q.z) > groundY(q.x, q.z) + .01;
       drops.forEach((o, i) => { const d = D[i]; if (!d) { o.visible = false; return; }
         const q = t - d.t, y = d.y - 4.5 * q * q; o.visible = q > 0 && y > World.surfaceY(d.x, d.z) && U.uWet.value > .3; o.position.set(d.x, y, d.z); });
-      const live = S.filter(r => t > r.t && t - r.t < r.life && wet(r)).slice(-10);
-      U.uRip.value.forEach((v, i) => { const r = live[i]; r ? v.set(r.x, r.z, (t - r.t) * r.k) : v.set(0, 0, -1); });
       const n = N.filter(r => r.t <= t), r = n[n.length - 1], b = n[n.length - 2]; nut.visible = !!r && t < r.k.end && t >= r.k.segs[0].t0;
       if (nut.visible) { const p = hold(r, t, new V3()); if (b && t - r.t < .16) p.lerp(hold(b, t, new V3()), 1 - ss(0, .16, t - r.t)); nut.position.copy(p); nut.rotation.set(r.on === 'yer' ? 1.3 : .2, 0, r.on === 'agiz' ? 1.4 : .3); }
       const m = M.filter(r => r.t <= t), q = m[m.length - 1]; mound.visible = !!q;
@@ -5548,9 +5831,12 @@ const Effects = (() => {
         for (let e = 0; e < 2; e++) { const i = j * 2 + e, o = puffs[i % 96], k = (e ? 1 : -1) * .16; o.visible = true;
           o.position.set(s.x + k * (.5 + q), s.y + .06 + q * .22, s.z + .05 + (i % 3) * .04);
           o.scale.setScalar((s.k || 1) * Math.sin(Math.PI * Math.pow(q, .55)) * (.75 + (i * 7 % 5) * .12)); o.rotation.set(i, q * 2, i * 2); } });
+      return S.filter(r => t > r.t && t - r.t < r.life && wet(r)).map(r => [r.x, r.z, (t - r.t) * r.k]);
     },
   };
-})();
+  E.clear(); return E;
+};
+const Effects = Array.from({ length: YUVA }, makeEffects);
 
 /* ==================================================================
    Çizim: gölge haritaları → düşük çözünürlüklü sahne → kontur + kâğıt
@@ -5567,10 +5853,11 @@ const LOOK = new V3(0, 0, .5);
 cam.position.copy(LOOK).add(new V3(0, Math.sin(ELEV), Math.cos(ELEV)).multiplyScalar(70)); cam.lookAt(LOOK);
 
 
-const sunCam = new THREE.OrthographicCamera(-36, 36, 22, -22, 1, 90), actorCam = new THREE.OrthographicCamera(-5.2, 5.2, 5.2, -5.2, 1, 40);
+const sunCam = new THREE.OrthographicCamera(-36, 36, 22, -22, 1, 90), actorCams = Effects.map(() => new THREE.OrthographicCamera(-5.2, 5.2, 5.2, -5.2, 1, 40));
 sunCam.position.set(-2, 0, -4).addScaledVector(SUN, 45); sunCam.lookAt(-2, 0, -4);
-const shadowS = depthTarget(4096, 2048), shadowD = depthTarget(1024, 1024);
-U.tS.value = shadowS.depthTexture; U.tD.value = shadowD.depthTexture;
+const shadowS = depthTarget(4096, 2048), shadowD = Effects.map(() => depthTarget(1024, 1024));
+U.tS.value = shadowS.depthTexture; U.tD.value = shadowD.map(d => d.depthTexture);
+const BOS = new M4().makeTranslation(9, 9, 9);      // boş yuvanın gölge haritası hiç okunmasın
 const light = c => { c.updateMatrixWorld(); return new M4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); };
 
 function shadowPass(target, camera, group) {
@@ -5629,59 +5916,191 @@ function resize() {
 
 resize(); addEventListener('resize', resize);
 
-/* ==================================================================
-   Yönetmen: olay seçer, oyuncuları hazırlar, oynatır
-=================================================================== */
-const SKELETONS = { Quadruped, Crawler };
-const Director = {
-  bodies: {}, takes: {}, cues: [], name: '', end: 0, start: 0,
-  play(name, now = 0) {
-    const ev = EVENTS[name]; this.name = name; this.start = now; const cast = {};
-    for (const [who, a] of Object.entries(ev.oyuncular)) {
-      const id = a.tur + ':' + who; let b = this.bodies[id];
-      if (!b) { b = this.bodies[id] = new SKELETONS[SPECIES[a.tur].iskelet || 'Quadruped'](SPECIES[a.tur]); actors.add(b.group); }
-      cast[who] = b;
-    }
-    this.takes = compileAll(ev.oyuncular, cast); const clockOf = new Timeline({}, this.takes);
-    this.cues = (ev.fon || []).map(([ad, { an, ...o }]) => ({ t: clockOf.when(an), ad, o }));
-    const all = Object.values(this.takes); this.end = Math.max(...all.map(k => k.end)) + ev.pay; Effects.load(all);
-  },
-  random(now) { const n = pick(EVENTS, this.name); if (n) this.play(n, now); return !!n; },   // canlılığa uyan, öncekinden farklı
-  fits() { const [a, b] = EVENTS[this.name].canlilik; return World.goal >= a && World.goal <= b; },
-  busy(t) { return Object.values(this.takes).some(k => t >= k.segs[0].t0 && t < k.end && Math.abs(k.pose(t).x) < 6.9); },   // kadrajda hayvan var mı
-  update(now) {
-    let t = now - this.start; if (!this.name || t > this.end || (!this.fits() && !this.busy(t))) { this.random(now); t = now - this.start; }
-    while (this.cues.length && t >= this.cues[0].t) { const c = this.cues.shift(); Ambient.start(c.ad, this.start + c.t, c.o); }
-    this.show(t);
-  },
-  show(t) {                                      // olayın t. saniyesi
-    for (const b of Object.values(this.bodies)) b.group.visible = false;
-    const on = Object.values(this.takes).filter(k => t >= k.segs[0].t0 && t < k.end);
-    let x = 0, z = 0; for (const k of on) { k.play(t); k.body.group.visible = true; const p = k.pose(t); x += p.x / on.length; z += p.z / on.length; }
-    actorCam.position.set(x, .7, z).addScaledVector(SUN, 20); actorCam.lookAt(x, .7, z); U.uDM.value.copy(light(actorCam));
-    Effects.update(t);
-  },
-};
-
 function draw(time) {
   U.uTime.value = time;
   if (World.dirty) { shadowPass(shadowS, sunCam, World.solids); World.dirty = false; }   // yalnızca canlılık değişince
-  shadowPass(shadowD, actorCam, actors);
+  /* her olay kendi gölge haritasına, yalnızca kendi oyuncularıyla */
+  for (let i = 0; i < YUVA; i++) { const o = Director.sahneler.find(o => o.yuva === i); if (!o || !o.gorunen.length) { U.uDM.value[i].copy(BOS); continue; }
+    for (const b of Director.govdeler) b.group.visible = o.gorunen.includes(b); U.uDM.value[i].copy(light(actorCams[i])); shadowPass(shadowD[i], actorCams[i], actors); }
+  for (const b of Director.govdeler) b.group.visible = !!b.acik;
   renderer.setRenderTarget(frame); renderer.render(scene, cam);
   renderer.setRenderTarget(null); renderer.render(postScene, cam);
 }
-U.uSM.value.copy(light(sunCam)); World.setVitality(70);
+</script>
 
-/* ---------- canlılık kaydırıcısı (test) ---------- */
-const vit = document.getElementById('vit'), vitOut = document.getElementById('vitOut');
-const readVit = () => { vitOut.textContent = vit.value; }; vit.addEventListener('input', readVit); readVit();
+<!-- ================= 11. YÖNETMEN: seçer, kurgular, denetler, oynatır ================= -->
+<script>
+'use strict';
+/* ------------------------------------------------------------------
+   Yönetmen. En çok üç olay yan yana yaşar, her biri kendi bölgesinde.
+   Hazırlık: olayı seç → parçalarını çek → bütün hareketi önceden
+   hesapla → engellere, dereye ve öteki olayların hayvanlarına karşı
+   an be an denetle. Çarpışma varsa at, yeniden çek. İş karelere
+   bölünür (adım adım çalışan üreteç), görüntü takılmaz.
+------------------------------------------------------------------- */
+const SKELETONS = { Quadruped, Crawler }, PARCALAR = ['giris', 'oyalanma', 'surpriz', 'cikis'], IZ = 16;   // iz: saniyede kaç gövde örneği
+const PARCA_ADI = { giris: 'giriş', oyalanma: 'oyalanma', surpriz: 'sürpriz', cikis: 'çıkış' };
+
+const Director = {
+  sahneler: [], havuz: {}, govdeler: [], is: null, sira: null, bekle: 0, hedef: 2, otomatik: true, zar: new Zar(),
+  gecmis: [], gorulen: {}, sonSecim: {}, sayac: { deneme: 0, carpisma: 0, engel: 0, hata: 0 },
+
+  /* ---- seçim ---- */
+  uyar(n) { const [a, b] = EVENTS[n].canlilik; return World.goal >= a && World.goal <= b; },
+  /* canlılığa uyan, son üç olayda ve dinlenme süresinde olmayanlardan sıklığa göre */
+  sec(now) {
+    const dolu = new Set(this.sahneler.flatMap(o => o.bolge)), bos = n => EVENTS[n].yer.some(y => !dolu.has(y));
+    const L = Object.keys(EVENTS).filter(n => this.uyar(n) && bos(n) && !this.sahneler.some(o => o.name === n)), son = this.gecmis.slice(-3);
+    const T = L.filter(n => !son.includes(n) && now - (this.gorulen[n] ?? -1e9) > SIKLIK[EVENTS[n].siklik].dinlen);
+    if (T.length) return this.zar.tart(T, n => SIKLIK[EVENTS[n].siklik].pay);
+    if (this.sahneler.length) return null;       // sahne zaten canlı, acele yok
+    return L.filter(n => n !== son[son.length - 1] && EVENTS[n].siklik !== 'nadir').sort((a, b) => (this.gorulen[a] ?? -1e9) - (this.gorulen[b] ?? -1e9))[0] || L[0] || null;   // en uzun süredir görülmeyen
+  },
+
+  /* ---- kurgu: parçaları çek, oyuncuları ve senaryoyu yaz ---- */
+  kur(name, z, yer) {
+    const ev = EVENTS[name], c = new Kurgu(ev, z, yer, World.goal), al = v => typeof v === 'function' ? v(c) : v, y = ev.yavru;
+    const sayi = y && z.olur(y.sans) ? Math.round(z.arasi(...y.sayi)) : 0; c.yavru = sayi > 0;
+    const O = Object.fromEntries(Object.entries(al(ev.oyuncular)).map(([k, v]) => [k, { ...v }])), S = Object.fromEntries(Object.keys(O).map(k => [k, []]));
+    const secim = {}, fon = [], bolge = new Set([yer]);
+    for (const P of PARCALAR) {
+      const son = this.sonSecim[name + '.' + P], A = Object.entries(ev[P]).map(([ad, o]) => [ad, typeof o === 'function' ? { yap: o } : o]).filter(([, o]) => !o.uyar || o.uyar(c));
+      if (!A.length) return null;
+      const [ad, o] = z.tart(A, ([ad, o]) => (o.agirlik || 1) * (ad === son && A.length > 1 ? .25 : 1)); secim[P] = ad;   // geçen seferki seçenek geri planda
+      if (o.telas !== undefined) c.telas = o.telas; if (o.bolge) o.bolge.forEach(b => bolge.add(b)); if (o.fon) fon.push(...o.fon);
+      if (o.ek) for (const [k, v] of Object.entries(al(o.ek))) { O[k] = { ...v }; S[k] = []; }
+      for (const [k, L] of Object.entries(o.yap(c))) S[k].push(['#' + P], ...L);
+    }
+    for (const [k, v] of Object.entries(O)) if (v.pesinden) S[k] = [['pesinden', { hedef: v.pesinden[0], sira: v.pesinden[1], ara: ev.ara }]];
+    for (let i = 0; i < sayi; i++) { O['yavru' + (i + 1)] = { tur: O[y.kim].tur, yavru: 1 }; S['yavru' + (i + 1)] = [['pesinden', { hedef: y.kim, sira: i + (y.sira || 1), ara: ev.ara, gec: z.arasi(0, .4) }]]; }
+    return { name, ev, secim, fon, bolge: [...bolge], yavru: sayi, cast: Object.fromEntries(Object.keys(O).map(k => [k, { ...O[k], spec: birey(O[k], z), senaryo: S[k] }])) };
+  },
+
+  /* boşta gövde ver: aynı türden bir model farklı boylarda yeniden kullanılır */
+  govde(spec) {
+    const L = this.havuz[spec.key] ??= []; let b = L.find(b => !b.dolu);
+    if (!b) { b = new SKELETONS[spec.iskelet || 'Quadruped'](spec); L.push(b); this.govdeler.push(b); actors.add(b.group); b.group.visible = false; }
+    b.dolu = true; b.acik = false; b.wear(spec); return b;
+  },
+  birak(o) { for (const k of Object.values(o.takes)) { k.body.dolu = k.body.acik = false; k.body.group.visible = false; } if (o.yuva !== undefined) Effects[o.yuva].clear(); },
+
+  /* ---- hazırlık: adım adım; sonunda sahne ya da null. yalniz: öteki olayları yok say ---- */
+  *hazirla(name, basla, { tohum = this.zar.r() * 4294967296, yalniz = false, yer } = {}) {
+    const z = new Zar(tohum), dolu = this.sahneler.flatMap(o => o.bolge), Y = EVENTS[name].yer.filter(y => !dolu.includes(y));
+    const o = this.kur(name, z, yer || z.biri(Y.length ? Y : EVENTS[name].yer)); this.sayac.deneme++;
+    if (!o) return null; o.tohum = z.seed;
+    if (!yalniz && o.bolge.some(b => dolu.includes(b))) return null;
+    const B = {}; for (const k in o.cast) B[k] = this.govde(o.cast[k].spec); o.takes = {}; let ok = false;
+    for (const k in o.cast) o.takes[k] = { body: B[k] };                   // yarım kalırsa gövdeler geri verilebilsin
+    try {
+      const T = {}; yield* compileSteps(o.cast, B, T); o.takes = T; const K = Object.values(T); yield;
+      let bas = 1e9; for (const k of K) { const n = Math.ceil((k.end - k.segs[0].t0) * IZ) + 1; k.iz = []; for (let i = 0; i < n; i++) { const G = k.govde(k.segs[0].t0 + i / IZ); k.iz.push(G); if (bas > k.segs[0].t0 + i / IZ && Math.abs(G[G.length > 2 ? 1 : 0][0]) < 6.9) bas = k.segs[0].t0 + i / IZ; if (i % 40 === 39) yield; } }
+      o.start = basla - Math.max(0, bas - .35); o.end = Math.max(...K.map(k => k.end)); o.surum = 0;   // kadraja girişten az önce başla
+      const neden = yield* this.engelli(K, o); yield; if (neden) { this.sayac.engel++; o.neden = neden; } else {
+        ok = true; o.carpan = []; for (const q of this.sahneler) { if (yield* this.carpisir(o, q)) { ok = yalniz; o.carpan.push(q); this.sayac.carpisma++; } yield; }
+        for (const l of Ambient.live) if (l.A.yer && this.degdi(o, l)) ok = yalniz; }
+    } catch (e) { this.sayac.hata++; this.sonHata = name + ' ' + JSON.stringify(o.secim) + ' ' + e.message; ok = false; }
+    this.sonDeneme = o; if (!ok) { this.birak(o); return null; }
+    o.fon = o.fon.map(([ad, { an, ...q }]) => { const t = new Timeline({ spec: {} }, o.takes).when(an); if (typeof q.yirtici === 'string') { const p = o.takes[q.yirtici].pose(t + 1); q.yirtici = [p.x, p.z]; } return { t, ad, q }; });
+    o.oncu = o.takes[Object.keys(o.takes)[0]]; return o;
+  },
+  daire(k, t) { const i = Math.round((t - k.segs[0].t0) * IZ); return k.iz[i]; },
+  /* ağaç (ormanın görünmeyen derini hariç), kaya, dere; aynı olayın oyuncuları birbirine; sonunda kadraj dışında mı */
+  *engelli(K, o) {
+    for (const k of K) { const kara = !!k.leaps, r0 = k.segs[0].t0; let e = null;
+      for (let i = 0; i < k.iz.length; i++) { const t = r0 + i / IZ, G = k.iz[i]; if (i % 60 === 59) yield;
+        if (e && G.every(([x, z], j) => x === e[j][0] && z === e[j][1])) continue; e = G;        // duruyor
+        for (const [x, z, r] of G) if (Math.abs(x) < 6.8 && z < 26 && z > -12 && World.bosluk(x, z, kara) < r * .75) return 'engel ' + [x, z].map(v => v.toFixed(1));
+        const [x, z] = G[G.length > 2 ? 1 : 0]; if (Math.abs(x) < 6.8 && World.inStream(x, z, -.1) && !(kara && k.leaps.some(l => t > l.t0 - .15 && t < l.t1 + .15))) return 'dere ' + [x, z].map(v => v.toFixed(1)); }
+      const s = k.iz[k.iz.length - 1]; if (s.some(q => Math.abs(q[0]) < 6.4) && !(k.last('lift') < -.4)) return 'sahnede kaldı'; }
+    if (!o.ev.temas) for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) { if (this.yakin(K[a], K[b], 0, 0, 1)) return 'kendi oyuncuları'; yield; }
+    return null;
+  },
+  /* iki hayvan aynı anda aynı yerde mi; da, db: çizelgelerin mutlak başlangıcı */
+  yakin(A, B, da, db, k = 1, pay = 0) {
+    const t0 = Math.max(da + A.segs[0].t0, db + B.segs[0].t0), t1 = Math.min(da + A.end, db + B.end);
+    for (let t = t0; t < t1; t += 1 / IZ) { const P = this.daire(A, t - da), Q = this.daire(B, t - db); if (!P || !Q) continue;
+      const u = P[1] || P[0], v = Q[1] || Q[0]; if (Math.abs(u[0] - v[0]) + Math.abs(u[1] - v[1]) > 9 || Math.abs(u[0]) > 7.5) continue;
+      for (const p of P) for (const q of Q) { const m = (p[2] + q[2]) * k + pay; if ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < m * m) return true; } }
+    return false;
+  },
+  *carpisir(o, q) { for (const a of Object.values(o.takes)) for (const b of Object.values(q.takes)) { if (this.yakin(a, b, o.start, q.start, 1, .15)) return true; yield; } return false; },
+  /* toz hortumu gibi gezen arka plan hareketine değiyor mu */
+  degdi(o, l) { return Object.values(o.takes).some(k => k.iz.some((G, i) => { const t = o.start + k.segs[0].t0 + i / IZ - l.t0; if (i % 3 || t < 0 || t > l.s.sure) return false; const [x, z, r] = l.A.yer(l.s, t); return G.some(g => Math.hypot(g[0] - x, g[1] - z) < g[2] + r); })); },
+
+  /* ---- sahneye al, oynat, uğurla ---- */
+  al(o, now, elle) {
+    o.yuva = [0, 1, 2].find(i => !this.sahneler.some(q => q.yuva === i)); o.elle = elle; o.gorunen = []; Effects[o.yuva].load(Object.values(o.takes)); this.sahneler.push(o);
+    for (const P of PARCALAR) this.sonSecim[o.name + '.' + P] = o.secim[P];
+    this.gecmis.push(o.name); if (this.gecmis.length > 40) this.gecmis.shift(); this.gorulen[o.name] = o.start + o.end;
+    this.hedef = this.zar.biri([1, 2, 2, 3, 3, 3]); this.bekle = now + this.zar.arasi(1.5, 6); return o;
+  },
+  cikar(o) { this.sahneler = this.sahneler.filter(q => q !== o); this.birak(o); },
+  *plan(now) {
+    const name = this.sec(now); if (!name) { this.bekle = now + 1; return null; }
+    for (let i = 0; i < 8; i++) { const o = yield* this.hazirla(name, this.simdi + .3); if (o) return o; yield; }
+    this.gecmis.push(name); this.bekle = now + 1; return null;                   // yer bulunamadı, sıra başkasında
+  },
+  /* elle başlat: önce ötekilerin yanına sığdır, olmazsa çakışanları kaldır */
+  tetikle(name) {
+    const kos = g => { for (;;) { const q = g.next(); if (q.done) return q.value; } }, now = this.simdi; this.iptal(); let o = null;
+    for (let i = 0; i < 6 && !o && this.sahneler.length < YUVA; i++) o = kos(this.hazirla(name, now + .1));
+    for (let i = 0; i < 30 && !o; i++) o = kos(this.hazirla(name, now + .1, { yalniz: true }));
+    if (!o) return null; for (const q of o.carpan) this.cikar(q);
+    if (this.sahneler.length >= YUVA) this.cikar(this.sahneler[0]);
+    return this.al(o, now, true);
+  },
+  iptal() { if (this.is) { this.is = null; for (const b of this.govdeler) if (b.dolu && !this.sahneler.some(o => Object.values(o.takes).some(k => k.body === b))) b.dolu = false; } },
+  kadrajda(o, now) { const t = now - o.start; return Object.values(o.takes).some(k => t >= k.segs[0].t0 && t < k.end && Math.abs(k.pose(t).x) < 6.9); },
+  update(now) {
+    this.simdi = now;
+    for (const o of [...this.sahneler]) { const bitti = now > o.start + o.end, uymaz = !o.elle && !this.uyar(o.name) && !this.kadrajda(o, now);
+      if (bitti || uymaz) { this.cikar(o); if (!this.sahneler.length) this.bekle = uymaz ? now : Math.max(now + this.zar.arasi(1, 3), Math.min(this.bekle, now + 3)); } }
+    if (!this.is && this.otomatik && now >= this.bekle && this.sahneler.length < Math.min(YUVA, this.hedef)) this.is = this.plan(now);
+    if (this.is) { const son = performance.now() + 3; do { const q = this.is.next(); if (q.done) { this.is = null; if (q.value) this.al(q.value, now); break; } } while (performance.now() < son); }
+    this.show(now);
+  },
+  show(now) {
+    for (const b of this.govdeler) b.acik = b.group.visible = false; const halka = [];
+    for (const o of this.sahneler) { const t = now - o.start, on = Object.values(o.takes).filter(k => t >= k.segs[0].t0 && t < k.end); o.gorunen = on.map(k => k.body);
+      while (o.fon.length && t >= o.fon[0].t) { const f = o.fon.shift(); Ambient.start(f.ad, o.start + f.t, f.q); }
+      let x = 0, z = 0; for (const k of on) { k.play(t); k.body.acik = k.body.group.visible = true; const p = k.pose(t); x += p.x / on.length; z += p.z / on.length; }
+      const cam = actorCams[o.yuva]; cam.position.set(x, .7, z).addScaledVector(SUN, 20); cam.lookAt(x, .7, z); halka.push(...Effects[o.yuva].update(t)); }
+    U.uRip.value.forEach((v, i) => { const q = halka[halka.length - 1 - i]; q ? v.set(...q) : v.set(0, 0, -1); });
+  },
+  /* panel için: olayın adı ve o an oynayan parça */
+  durum(o, now) { const m = o.oncu.marks, t = now - o.start; let P = PARCALAR[0]; for (const q of PARCALAR) if (m[q] !== undefined && m[q] <= t) P = q; return { ad: o.ev.ad + (o.yavru && !/aile|katar/i.test(o.ev.ad) ? ' + yavru' : ''), siklik: o.ev.siklik, parca: PARCA_ADI[P], secenek: o.secim[P] }; },
+};
+U.uSM.value.copy(light(sunCam)); World.setVitality(70);
+</script>
+
+<!-- ================= 12. TEST PANELİ ve ana döngü ================= -->
+<script>
+'use strict';
+/* kaydırıcı, oynayan olaylar ve elle tetikleme listesi */
+const $ = id => document.getElementById(id), vit = $('vit'), vitOut = $('vitOut'), liste = $('liste'), ac = $('ac'), oynayan = $('oynayan');
+const readVit = () => { vitOut.textContent = vit.value; World.goal = +vit.value; for (const b of liste.querySelectorAll('button')) b.classList.toggle('disi', !Director.uyar(b.dataset.olay)); };
+for (const s in SIKLIK) {
+  const h = document.createElement('h2'); h.textContent = SIKLIK[s].ad; h.className = s; liste.append(h); const g = document.createElement('div'); g.className = 'izgara'; liste.append(g);
+  for (const [n, e] of Object.entries(EVENTS)) if (e.siklik === s) { const b = document.createElement('button'), k = document.createElement('small'); b.type = 'button'; b.dataset.olay = n; b.textContent = e.ad; k.textContent = 'canlılık ' + e.canlilik.join('–'); b.append(k); g.append(b); }
+}
+const listeAc = v => { liste.hidden = !v; ac.setAttribute('aria-expanded', v); };
+ac.addEventListener('click', () => listeAc(liste.hidden)); vit.addEventListener('input', readVit); readVit();
+liste.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; listeAc(false); if (!Director.tetikle(b.dataset.olay)) oynayan.textContent = 'Yer bulunamadı, bir daha dene'; });
+addEventListener('keydown', e => { if (e.key === 'Escape') listeAc(false); });
+let yazi = '';
+function panel(now) {
+  const L = Director.sahneler.map(o => Director.durum(o, now)), y = JSON.stringify(L); if (y === yazi) return; yazi = y; oynayan.textContent = '';
+  if (!L.length) oynayan.textContent = 'Sıradaki olay hazırlanıyor';
+  for (const d of L) { const p = document.createElement('p'), b = document.createElement('b'); p.className = d.siklik; b.textContent = d.ad; const q = document.createElement('span'); q.textContent = ': ' + d.secenek; p.title = d.parca + ': ' + d.secenek; p.append(b, ' ' + d.parca, q); oynayan.append(p); }
+}
 
 let clock = 0, last = 0;
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); clock += dt; last = now;   // sekme gizlenince olay atlamasın
-  World.goal = +vit.value; const d = World.goal - World.vitality;
-  if (d) World.setVitality(Math.abs(d) < .15 ? +vit.value : World.vitality + d * (1 - Math.exp(-dt * 5)));   // yumuşak geçiş
-  Director.update(clock); Ambient.update(clock); draw(clock); requestAnimationFrame(tick);
+  const d = World.goal - World.vitality;
+  if (d) World.setVitality(Math.abs(d) < .15 ? World.goal : World.vitality + d * (1 - Math.exp(-dt * 5)));   // yumuşak geçiş
+  Director.update(clock); Ambient.update(clock); panel(clock); draw(clock); requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 </script>
