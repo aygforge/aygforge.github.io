@@ -26,7 +26,7 @@ const root=path.resolve(__dirname,'..'),OUT=process.env.SHOTS;
     check(lang+': işaretler taşmıyor / çakışmıyor',!bad.length,bad);
     if(OUT) await p.screenshot({path:path.join(OUT,'map_'+lang+'.png')});
   }
-  const ids=await p.evaluate(()=>TOWN_DOORS.map(d=>d.id));
+  const ids=await p.evaluate(()=>TOWN_DOORS.filter(d=>!(ComingSoon.farm&&d.id==='farmroad')).map(d=>d.id)); // kapalı durak: tests/coming-soon.js
   for(const id of ids){
     await open();const loc=p.locator(`.tmap [data-id="${id}"]`);assert.equal(await loc.count(),1,id+' haritada yok');
     await loc.tap();const r=await arrive();check(`${id}: varış (${r.sec.toFixed(1)} sn)`,r.near===id&&r.sec<16&&!r.run,r);

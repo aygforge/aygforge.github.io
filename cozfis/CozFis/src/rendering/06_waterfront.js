@@ -750,5 +750,5 @@ const Waterfront = (() => {
     g.fillStyle=ink;g.fillRect(x-11,y-9,22,18);g.fillRect(x-9,y-11,18,22);
     g.fillStyle=deep;g.fillRect(x-9,y-9,18,18);g.drawImage(iconCanvas(icon),x-8,y-8);
   }
-  return {beam,box,panel,roof,facade,door,pane,canopy,sign,front,outfitter,bakery,embers,market,boutique,yard,goods,cafe,restaurant,marketUpgrade,home,room,corner,decorY,mount,badge};
+  return {displayRod,rug,windowBay,lamp,planter,beam,box,panel,roof,facade,door,pane,canopy,sign,front,outfitter,bakery,embers,market,boutique,yard,goods,cafe,restaurant,marketUpgrade,home,room,corner,decorY,mount,badge};
 })();

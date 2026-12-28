@@ -1,0 +1,56 @@
+/* Kıyı Hikâyeleri / Pusula Adaları (VC25–27) */
+#sceneui>.cpLoc{position:absolute;right:5%;top:11%;padding:.4em .8em;color:#fff2c1;background:#123746eb;border:2px solid #49868b;border-radius:5px;font-weight:bold;pointer-events:none}
+#bottom .cpHub{background:#1f716a;color:#fff4c9;border-color:#103743;padding:.26em .5em;gap:.25em}
+.cpGrid,.cpNav,.cpRow,.cpTiles,.cpSplit,.cpProfile,.cpStory{display:flex;align-items:center;gap:.55em}
+.cpNav,.cpTiles,.cpGrid{flex-wrap:wrap;justify-content:center}
+.cpNav .btn,.cpGrid .btn{padding:.4em .72em}
+.cpGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.cpCard{position:relative;background:#fffae8;border:2px solid #d2aa73;box-shadow:0 2px #ab734d40;border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:.36em;padding:.6em .32em;min-width:0;overflow-wrap:anywhere}
+.cpCard img.hero{height:4.1em;width:98%;object-fit:contain}
+.cpCard small,.cpRow small{display:block;color:#694530;font-size:.91em}
+.cpCard.cpOwn{background:#e5f3d2;border-color:#75a380}
+.cpRow,.cpStory{background:#fff9df;border:1px solid #cda264;border-radius:5px;padding:.6em;margin:.5em 0}
+.cpRow>div,.cpStory>div{flex:1}
+.cpRow .pix{max-width:9em;object-fit:contain}
+.cpStory{background:#1e5259;color:#fff4cf;border:2px solid #173840;line-height:1.45}
+.cpStory b{color:#ffcf68}.cpStory img{width:4.3em;max-height:5em}
+.cpMap{width:60%;position:relative;border:3px solid #6e4029;border-radius:8px;overflow:hidden;box-shadow:0 2px #ac7543}
+.cpMap>img{display:block;width:100%}
+.cpMap button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:.94em;background:#133747ef;color:#fff8d3;border:2px solid #659d9b;min-height:2.7em;padding:.25em .55em;border-radius:5px;font-weight:bold}
+.cpMap button.on,.cp .on,.cpProfile .on{color:#fff3ba;background:#176253;border-color:#ffc757}
+.cpMap button img{width:1.3em;vertical-align:middle}
+.cpSide{flex:1;text-align:center;line-height:1.35}.cpSide h3{color:#1e5259;font-size:1.24em;margin:.3em 0}
+.cpSide p{margin:.55em 0}.cpSide .btn{margin:.15em}.cpSplit{gap:1em}.cp .foot{justify-content:center}
+.cpProfile>div:last-child{flex:1}.cpProfile>div:first-child{width:24%;text-align:center}.cpProfile .cc{display:flex;align-items:center;gap:8px;margin:.45em 0}.cpProfile .cc span{min-width:5em;font-weight:bold}.cpProfile .opts{display:flex;flex-wrap:wrap;gap:.36em}
+.cpProfile .pix{max-height:10em}
+.cp .body{padding:.65em .9em}.cp .cpNav .btn{min-height:2.55em}.cpNum{font-weight:bold;color:#fff0aa;white-space:nowrap}
+.cp .cpHero{display:flex;gap:1em;align-items:center;justify-content:center;padding:.5em;background:#224754;color:#fff4c9;border:2px solid #133440;border-radius:6px}
+.cpHero .pix{max-height:7em}.cpHero .cpNav{justify-content:flex-start}
+.cp .cpStrip{display:flex;align-items:center;justify-content:space-between;gap:.4em;margin-bottom:.55em}
+.cp .cpStrip .btn{flex:1}.cpShip{height:5em}.cp .cpWide{grid-column:span 2}
+@media(max-width:740px){.cpMap button{font-size:.82em}.cp .body{padding:.4em}.cp .cpNav{gap:.26em}.cp .cpNav .btn{font-size:.91em}.cpGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#bottom .cpHub span{display:none}.cpSplit{gap:.4em}}
+#frame #bottom .btn.cpHub{background:#19635e!important;color:#fff3c9!important;border-color:#113d41!important}
+.cpProfile>div:first-child{position:sticky;top:0;align-self:start}
+.cpProfile .pix{max-height:24vh;width:auto}
+.cpMap{width:min(59%,111vh)}
+.cpSide p:last-child{font-size:.9em}
+.cpSplit{justify-content:center}
+@media(max-height:360px){.cpMap{width:min(57%,100vh)}.cpMap button{font-size:.8em}.cpStrip .btn{min-height:2.2em}.cpSide p{margin:.2em 0}}
+#frame #bottom .btn.cpHub{border-image:none!important;border:3px solid #113d41!important;box-shadow:inset 0 0 0 1px #84bc92}
+.cpHint{font-weight:600;padding:.75em;background:#f9e6c5;border-left:4px solid #2c7367;line-height:1.4;margin:.6em 0}
+.cpOven{text-align:center;padding:.4em;background:#fff0cf;border-radius:6px}
+.cpOven .hero{width:3em;vertical-align:middle;margin-right:1em}
+.cpOven p{margin:.25em}
+.cpHeat{height:1.4em;position:relative;background:linear-gradient(90deg,#a84138,#ec9e46 37%,#36765b 37% 63%,#ec9e46 63%,#a84138);border-radius:4px;border:2px solid #50333a;margin:1em auto;width:86%}
+.cpHeat i{position:absolute;top:-5px;bottom:-5px;width:6px;border-radius:2px;background:white;border:1px solid #132336;transform:translateX(-50%)}
+#bottom.kiyiBar .bc{display:flex;gap:5px;align-items:center}
+#bottom.kiyiBar .bc .btn{padding:.38em .68em;max-width:15em}
+@media(max-width:750px){#bottom.kiyiBar .btn:not(.mv){font-size:1em;max-width:11em;padding:.28em .46em}}
+#frame .cp .cpGrid .btn.cpVisit{display:flex;flex-direction:column;align-items:stretch;gap:.32em;white-space:normal;line-height:1.2;padding:.4em;min-width:0}
+.cpVisit img{width:100%;max-height:none;image-rendering:pixelated;border-radius:3px}
+.cpVisit small{font-weight:500}
+.cpMirror{display:grid;grid-template-columns: minmax(0,2.2fr) minmax(11em,1fr);gap:1em;align-items:center}
+.cpMirror canvas{width:100%;max-height:51vh;image-rendering:pixelated;object-fit:contain}
+.cpMirror>div:last-child{display:flex;flex-direction:column;gap:.6em;text-align:center;align-items:stretch}
+.cpMirror b{font-size:1.1em}.cpMirror .btn{min-height:2.6em}
+.cpMirror .cpNav button{min-width:4em}

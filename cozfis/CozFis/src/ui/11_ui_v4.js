@@ -25,7 +25,7 @@ Object.assign(UI, {
     const s = Stories.st(npc); const D = V4.stories[npc];
     if (s.stage === 0) return _t('ui4.n_n_acilma_n', [img('story', 1, 'ic'), esc(D.title), esc(D.unlock)]);
     if (s.stage === 4) return _t('ui4.n_n_tamamlandi_gun_n', [img('story', 1, 'ic'), esc(D.title), s.done]);
-    const talk = Stories.canTalk(npc) && (npc !== 'bora' || Game.sceneName === 'Town');
+    const talk = Stories.canTalk(npc) && (npc !== 'bora' || inTownLike());
     return _t('ui4.n_n_asama_n_3', [img('story', 2), esc(D.title), s.stage, esc(Stories.goal(npc)), talk ? `<div class="btns left"><button class="btn g sm" data-a="storyTalk" data-npc="${npc}">${npc === 'mert' && s.stage === 1 ? _t('ui4.konus_ve_geziye_davet_et') : _t('ui4.konus')}</button></div>` : '']);
   },
   shoreBar(sc) {

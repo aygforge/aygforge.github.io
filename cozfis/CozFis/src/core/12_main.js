@@ -127,7 +127,7 @@ function startFromState() {
   if (S.trip && !(S.scene === 'BoatFishing' && S.boats.active === S.trip.boat && S.trip.day === S.day && S.regionId)) staleRep = Trips.end();
   if (S.trip) S.regionId = Trips.cur();
   Energy.sync();
-  const sc = S.scene;
+  const sc = S.scene; if (!staleRep && !S.trip && Compass.resume()) return;
   if(sc==='WinterTown'||sc==='WinterBay') S.townX=WINTER_FEST_2027_CONFIG.eventTown.berth.x;
   if (sc === 'BoatFishing' && S.boats.active && S.regionId && !Fleet.onMission(S.boats.active)) go('BoatFishing', { rid: S.regionId });
   else if (sc === 'PierFishing') go('PierFishing', {});
@@ -137,7 +137,7 @@ function startFromState() {
 }
 function beginNewGame(look) {
   Save.keepPrevious();
-  S = newState({ name: look.name, body: look.body, skin: look.skin, hair: look.hair, hairColor: look.hairColor, outfit: look.outfit, hat: look.hat });
+  S = newState({ name: look.name, gender: look.gender||"m", body: look.body, skin: look.skin, hair: look.hair, hairColor: look.hairColor, outfit: look.outfit, hat: look.hat });
   RT.bind(); S.rt.intro = 1; World.startDay(); S.scene = 'Town'; Save.now(); Save.backup(); UI._hasSave = true; UI._saveErr = null;
   for (const k in UI.npcLines) delete UI.npcLines[k];
   go('Town', { at: 'home' });
@@ -226,7 +226,7 @@ const QA = {
       T('7b. İlan süresi: gün 10\'da 2 günlük ilan gün 10–11 aktif, gün 12 düşer', () => { fresh(); S.day = 10; S.orders = [{ id: 'oX', customerId: 'nihat', fishId: 'kefal', requestedTotal: 5, delivered: 0, unitPrice: 24, bonus: .1, createdDay: 10, expiresAtDayExclusive: 12, tag: null }]; const a10 = Orders.active().length; S.day = 11; const a11 = Orders.active().length; S.day = 12; const a12 = Orders.active().filter(o => o.id === 'oX').length; return a10 === 1 && a11 === 1 && a12 === 0; });
       T('8a. Favori tür toplu satışta korunur', () => { fresh(); Inv.add('bag', 'sardalya', 5); Inv.add('bag', 'kefal', 2); S.favorites.sardalya = true; Market.sellAll(['bag'], false); return Inv.count(['bag'], 'sardalya') === 5 && Inv.count(['bag'], 'kefal') === 0; });
       T('8b. Halde daha iyi ilan uyarısı', () => { fresh(); S.orders = [{ id: 'oY', customerId: 'bahar', fishId: 'kefal', requestedTotal: 10, delivered: 0, unitPrice: 26, bonus: .2, createdDay: 1, expiresAtDayExclusive: 3, tag: null }]; const b = Market.betterOffer('kefal'); return !!b && b.unitPrice === 26 && !Market.betterOffer('sardalya'); });
-      T('9a. 4 tekne fiyatı 105.200, gövde yükseltmeleri 84.810, ana yatırım 277.650', () => { const b = sum(BOATS.map(x => x.price)); const u = sum(BOATS.map(x => sum(Object.values(x.upgrades)))); const rods = sum(RODS.map(r => r.price)), lmh = sum(LINES.map(r => r.price)) + sum(REELS.map(r => r.price)) + sum(HOOKS.map(r => r.price)), bag = sum(INVC.bag.map(x => x[2])), aut = sum(AUTOS.map(a => a.price)), ch = sum(INVC.home_chest.map(x => x[2])); const tot = b + u + rods + lmh + bag + aut + ch; return { ok: b === 105200 && u === 84810 && tot === 277650, info: [b, u, tot].join(' / ') }; });
+      T('9a. 4 tekne fiyatı 105.200, gövde yükseltmeleri 84.810, ana yatırım 277.650', () => { const original=BOATS.slice(0,4); const b = sum(original.map(x => x.price)); const u = sum(original.map(x => sum(Object.values(x.upgrades)))); const rods = sum(RODS.slice(0,5).map(r => r.price)), lmh = sum(LINES.map(r => r.price)) + sum(REELS.map(r => r.price)) + sum(HOOKS.map(r => r.price)), bag = sum(INVC.bag.map(x => x[2])), aut = sum(AUTOS.map(a => a.price)), ch = sum(INVC.home_chest.map(x => x[2])); const tot = b + u + rods + lmh + bag + aut + ch; return { ok: b === 105200 && u === 84810 && tot === 277650, info: [b, u, tot].join(' / ') }; });
       T('9b. Satın alınan tekneler, tüm basamaklar ve bölge kilitleri işlevsel', () => {
         fresh(); S.cash = 1e7; const steps = []; Boats.buy('coastal_skiff'); steps.push(Boats.reach('yesil_koy', 'coastal_skiff').ok && !Boats.reach('kayalik_adalar', 'coastal_skiff').ok);
         Boats.buyUpgrade('coastal_skiff', 'storage_12'); steps.push(!S.boats.byId.coastal_skiff.ups.storage_12); Boats.buyUpgrade('coastal_skiff', 'storage_9'); Boats.buyUpgrade('coastal_skiff', 'storage_12'); steps.push(Boats.stats('coastal_skiff').storage === 12);
@@ -234,10 +234,13 @@ const QA = {
         Boats.buy('motorboat'); steps.push(Boats.reach('serin_akintilar', 'motorboat').ok && !Boats.reach('sisli_kuzey', 'motorboat').ok); Boats.buyUpgrade('motorboat', 'motor_III'); Boats.buyUpgrade('motorboat', 'navigation_I'); steps.push(Boats.reach('sisli_kuzey', 'motorboat').ok);
         Boats.buy('cabin'); steps.push(Boats.reach('sisli_kuzey', 'cabin').ok && !Boats.reach('gunes_adalari', 'cabin').ok); Boats.buyUpgrade('cabin', 'motor_IV'); steps.push(Boats.reach('gunes_adalari', 'cabin').ok);
         Boats.buy('offshore'); steps.push(Boats.reach('gunes_adalari', 'offshore').ok && !Boats.reach('derin_mavi', 'offshore').ok); Boats.buyUpgrade('offshore', 'motor_V'); steps.push(!Boats.reach('derin_mavi', 'offshore').ok); Boats.buyUpgrade('offshore', 'navigation_II'); steps.push(Boats.reach('derin_mavi', 'offshore').ok);
-        for (const b of BOATS) for (const u of BOAT_INFO[b.id].ups) { Boats.buyUpgrade(b.id, u.key); }
+        for (const b of BOATS) {if(!Boats.owned(b.id))steps.push(Boats.buy(b.id).ok);for (const u of BOAT_INFO[b.id].ups) { Boats.buyUpgrade(b.id, u.key); steps.push(!!S.boats.byId[b.id].ups[u.key]); }}
         steps.push(BOATS.every(b => Boats.stats(b.id).storage === b.max_storage)); steps.push(Object.keys(S.world.unlocked).length === 7); steps.push(REGIONS.every(r => r.spot_ids.length === 3 && r.spot_ids.every(s => SPOTS[s] && SPOTS[s].region_id === r.id)));
         return { ok: steps.every(Boolean), info: steps.map(x => x ? 1 : 0).join('') };
       });
+      T('VC25. Üç yeni tekne ve üç olta',()=>sum(BOATS.slice(4).map(x=>x.price))===68600&&sum(RODS.slice(5).map(x=>x.price))===20820&&sum(BOATS.slice(4).map(x=>sum(Object.values(x.upgrades))))===44130);
+      T('VC25. Ada türleri ve av noktaları',()=>{fresh();let all=new Set();for(let id of Compass.spots){let list=Selector.weights(id,{rodPower:5,bait:'basic'}).list;if(list.length!==4||Math.abs(sum(list.map(f=>f.p))-1)>.00001)return false;for(let f of list)all.add(fishSprite(f.id).toDataURL())}return Compass.spots.length===15&&all.size===20});
+      T('VC25. Mobilyalar ve kayıt',()=>{fresh();let items=Array.from({length:24},(_,i)=>Compass.item(i).toDataURL());let a=Save.unpack(Save.pack(S));return a.ok&&new Set(items).size===24&&a.state.compass.owned.length===6});
       T('9c. Yer değiştirme tür havuzunu gerçekten değiştirir', () => { fresh(); const a = Selector.weights('koy_giris', { rodPower: 5 }).list.map(x => x.id + x.p.toFixed(3)).join(); const b = Selector.weights('koy_derin', { rodPower: 5 }).list.map(x => x.id + x.p.toFixed(3)).join(); return a !== b; });
       T('10. Otomatik cihaz aktarımı kopyalanmaz; global yükseltmeler', () => {
         fresh(); S.cash = 1e6; Boats.buy('coastal_skiff'); Boats.buy('motorboat'); Auto.buy('auto1'); const m1 = S.auto.devices.auto1.boat === 'coastal_skiff';

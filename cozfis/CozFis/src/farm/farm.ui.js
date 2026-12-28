@@ -33,8 +33,22 @@
   };
 
   /* ================= rehber: dokununca oraya koşar ================= */
+  // Aynı dildeki sokak çiziminden küçültülmüş kart. Tuşun metni ve yönlendirmesi değişmez.
+  const miniature=id=>Atlas.url('farm:map:'+I18N.lang+':'+id,()=>{
+    const A=FarmArt,sp=A.building(id),[canvas,g]=mkCanvas(256,122);
+    g.imageSmoothingEnabled=false;
+    g.fillStyle='#a2d9e0';g.fillRect(0,0,256,122);
+    g.drawImage(A.far(),Math.floor(ptOf(id).x*.16),5,380,185,0,15,256,106);
+    g.drawImage(A.mid(),Math.floor(ptOf(id).x*.4),0,320,100,0,68,256,52);
+    g.drawImage(A.ground(),0,0,500,50,0,111,256,26);
+    for(const x of [1,184])g.drawImage(A.treeSprite(0),0,172,96,125,x,32,72,84);
+    const scale=id==='mill'?.423:id==='barn'?.475:Math.min(160/sp.width,.548),dx=Math.round(128-sp.width*scale*.5);
+    g.save();g.translate(dx,114);g.scale(scale,scale);g.drawImage(sp,0,-296);
+    if(id==='mill')A.blades(g,90,-192,1);
+    g.restore();return canvas;
+  });
   UI.P.FarmGuide = function (a) {
-    const g = (k) => `<h4>${e(T('kind.' + k))}</h4><div class="optgrid fmguide">${C.points.filter(p => p.kind === k).map(p => `<button class="opt" data-a="farmGo" data-id="${p.id}">${img(p.icon, 2)}<b>${e(pt(p.id))}</b><small>${e(T('ptd.' + p.id))}</small></button>`).join('')}</div>`;
+    const g = (k) => `<h4>${e(T('kind.' + k))}</h4><div class="optgrid fmguide">${C.points.filter(p => p.kind === k).map(p => `<button class="opt" data-a="farmGo" data-id="${p.id}"><img class="fmplace" alt="" src="${miniature(p.id)}"><b>${e(pt(p.id))}</b><small>${e(T('ptd.' + p.id))}</small></button>`).join('')}</div>`;
     return { title: T('town'), icon: 'farm_town', cls: 'wide fmp', html: (a && a.hello ? `<div class="evbox fmhello">${img('farm_town', 3)}<p>${e(T('hello'))}</p></div>` : `<p class="small">${e(T('guide_hint'))}</p>`) + wallet() + g('shop') + g('game') + g('nature') };
   };
   UI.A.farmGo = d => { const p = ptOf(d.id); if (Game.sceneName !== 'FarmTown' || !p) return; UI.closePanel(); Game.scene.input(0); Game.scene.walkTo(p.x, () => Game.scene.interact(p), 420); };
@@ -68,7 +82,7 @@
   UI.P.FarmWear = function () { return { title: pt('wear'), icon: 'farm_cowboy', cls: 'wide fmp', html: say('wear') + wallet() + `<h4>${e(T('outfits'))}</h4>` + wares(w => w.kind === 'outfit' && !w.tickets) + `<h4>${e(T('hats'))}</h4>` + wares(w => w.kind === 'hat' && !w.tickets) }; };
   UI.P.FarmFlowers = function () { return { title: pt('flowers'), icon: 'farm_flower', cls: 'wide fmp', html: say('flowers') + wallet() + wares(w => w.shop === 'flowers') + `<p class="small dim">${e(T('decor_note'))}</p>` }; };
   UI.P.FarmBooks = function () {
-    return { title: pt('books'), icon: 'farm_cookbook', cls: 'wide fmp', html: say('books') + wallet() + C.books.map(b => { const l = C.recipes.filter(r => r.book === b.id), own = !!Farm.st().books[b.id]; return `<div class="row fmbook">${img('farm_cookbook', 3)}<div class="grow"><b>${e(T('book.' + b.id))}</b> <small class="dim">${e(T('n_recipes', [l.length]))}</small><div class="fmdishes">${l.map(r => `<span title="${e(T('dish.' + r.id))}">${img('dish_' + r.id, 2)}<i>+${r.e}</i></span>`).join('')}</div></div>${own ? `<b class="ok">${img('check', 1, 'ic')}</b>` : btn('farmBook', coin(b.price), { c: 'g sm', d: { id: b.id }, off: S.cash < b.price })}</div>`; }).join('') };
+    return { title: pt('books'), icon: 'farm_cookbook', cls: 'wide fmp', html: say('books') + wallet() + C.books.map(b => { const l = C.recipes.filter(r => r.book === b.id), own = !!Farm.st().books[b.id]; return `<div class="row fmbook">${img('farm_book_'+b.id, 3)}<div class="grow"><b>${e(T('book.' + b.id))}</b> <small class="dim">${e(T('n_recipes', [l.length]))}</small><div class="fmdishes">${l.map(r => `<span title="${e(T('dish.' + r.id))}">${img('dish_' + r.id, 2)}<i>+${r.e}</i></span>`).join('')}</div></div>${own ? `<b class="ok">${img('check', 1, 'ic')}</b>` : btn('farmBook', coin(b.price), { c: 'g sm', d: { id: b.id }, off: S.cash < b.price })}</div>`; }).join('') };
   };
   UI.A.farmBook = function (d) { const b = C.books.find(x => x.id === d.id), nm = T('book.' + b.id); this.confirm({ title: nm, icon: 'farm_cookbook', price: b.price, text: T('book_desc'), ok: T('buy'), onOk: () => done(K.buyBook(b.id), T('bought', [nm]), 'farm_cookbook') }); };
 
@@ -102,7 +116,7 @@
     const L = Farm.Lake, al = Farm.st().album, st = L.stock(), sum2 = sum(st.map(([f, n]) => FISH[f].base_price * n));
     return { title: pt('lake'), icon: 'farm_lake', cls: 'wide fmp', html: `<div class="row">${img('farm_lake', 3)}<div class="grow"><b>${e(T('lake_go_t'))}</b><br><small>${e(T('lake_go_d'))}</small></div>${btn('farmFish', `${img('cast', 1, 'ic')} ${e(T('lake_go'))}`, { c: 'g' })}</div>
       <div class="row">${img('coin', 2)}<div class="grow"><b>${e(T('lake_sell_t'))}</b><br><small>${st.length ? st.map(([f, n]) => `${e(FISH[f].name_tr)} ×${n}`).join(', ') : e(T('no_lake_fish'))}</small></div>${btn('farmLakeSell', `${e(T('sell'))} ${coin(sum2)}`, { off: !st.length })}</div>
-      <h4>${e(T('album', [L.found(), L.FISH.length]))}</h4><div class="optgrid">${L.FISH.map(f => { const a = al[f]; return `<div class="opt fmfish">${a ? fishImgAlways(f, 1) : `<img class="pix" src="${Atlas.url('farm:sil:' + f, () => fishPB(f).silhouette('#3a4a5a'), 1)}" alt="">`}<b>${a ? e(FISH[f].name_tr) : '???'}</b><small>${a ? e(T('album_row', [a.n, num1(a.cm), FISH[f].base_price])) : e(T('fishhint.' + f))}</small></div>`; }).join('')}</div>` };
+      <h4>${e(T('album', [L.found(), L.FISH.length]))}</h4><div class="optgrid">${L.FISH.map(f => { const a = al[f]; return `<div class="opt fmfish">${a ? fishImgAlways(f, 2) : `<img class="pix" src="${Atlas.url('farm:sil:' + f, () => fishPB(f).silhouette('#3a4a5a'), 2)}" alt="">`}<b>${a ? e(FISH[f].name_tr) : '???'}</b><small>${a ? e(T('album_row', [a.n, num1(a.cm), FISH[f].base_price])) : e(T('fishhint.' + f))}</small></div>`; }).join('')}</div>` };
   };
   const num1 = v => String(Math.round(v * 10) / 10).replace('.', I18N.num.dec);
   UI.A.farmFish = () => go('FarmLake', { spot: 1 });
@@ -163,7 +177,7 @@
   /* ================= göl çubuğu, sahne dönüşleri ================= */
   { const _fu = UI.fishBarUpdate.bind(UI);
     UI.fishBarUpdate = function () {
-      _fu(); if (Game.sceneName !== 'FarmLake') return; const sc = Game.scene, bl = this.bottom.querySelector('.bl'); if (!bl || !sc) return; const ready = Fishing.phase === 'READY', ids = Farm.Lake.SPOT_IDS, names = [sc.idx > 0 ? SPOTS[ids[sc.idx - 1]].name : null, sc.idx < 2 ? SPOTS[ids[sc.idx + 1]].name : null];
+      _fu(); if (Game.sceneName !== 'FarmLake') return; const sc = Game.scene, bl = this.bottom.querySelector('.bl'); if (!bl || !sc) return; const ready = Fishing.phase === 'READY', ids = sc.isles || Farm.Lake.SPOT_IDS, names = [sc.idx > 0 ? SPOTS[ids[sc.idx - 1]].name : null, sc.idx < 2 ? SPOTS[ids[sc.idx + 1]].name : null];
       bl.querySelectorAll('[data-hold]').forEach(b => { const d = +b.dataset.hold, nm = ready ? names[d < 0 ? 0 : 1] : null, key = 'L' + ready + (nm || ''); if (b._fm === key) return; b._fm = key; b._v5 = null; b.classList.toggle('v5spot', !!nm); b.innerHTML = nm ? (d < 0 ? `${img('left', 2)}<span class="v5s">${e(nm)}</span>` : `<span class="v5s">${e(nm)}</span>${img('right', 2)}`) : img(d < 0 ? 'left' : 'right', 2); });
     }; }
   { const _fb = UI.fishBar.bind(UI); UI.fishBar = function (sc) { _fb(sc); if (Game.sceneName === 'FarmLake') this.fishBarUpdate(); }; }

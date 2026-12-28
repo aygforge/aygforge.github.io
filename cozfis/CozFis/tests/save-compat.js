@@ -10,7 +10,6 @@ const ROOT = path.resolve(__dirname, '..');
   const A = `http://localhost:${port}/reference/CozFis_Multilanguage_v1.html`, B = `http://localhost:${port}/index.html`;
   const b = await chromium.launch(); const ctx = await b.newContext({ locale: 'tr-TR' }); const out = {};
   const open = async url => { const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto(url); await p.waitForFunction(() => typeof Game !== 'undefined' && Game.scene && UI._hasSave !== undefined, null, { timeout: 60000 }); await p.waitForTimeout(300); p._errs = errs; return p; };
-  const storage = p => p.evaluate(async () => ({ ls: Object.fromEntries(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])), idb: await Save.idbGet('main') }));
   // 1) A'da oyun kur ve kaydet
   let p = await open(A);
   const made = await p.evaluate(() => {
@@ -24,7 +23,7 @@ const ROOT = path.resolve(__dirname, '..');
   const stA = await raw();
   // B açılışı: kayıt bulunmalı, hiçbir şey silinmemeli
   p = await open(B);
-  const stB0 = await storage(p); out.lsKeysAfterBoot = Object.keys(stB0.ls);
+  const stB0 = await raw();                                   // VC25+: yeni sürüm kendi yuvasına (…_kiyi) yazar, eski yuva değişmeden kalır out.lsKeysAfterBoot = Object.keys(stB0.ls);
   const loaded = await p.evaluate(() => ({ hasSave: UI._hasSave, err: UI._saveErr, day: S && S.day, cash: S && S.cash, boats: S && S.boats.owned, bag: S && JSON.stringify(S.bag), name: S && S.player.name, keys: [Save.DBN, Save.ST, Save.LS, Save.LSB, Save.LSP, Save.SET], schema: SCHEMA, format: JSON.parse(Save.pack(S)).format, assets: AssetManager.enabled }));
   out.A_to_B = { made, loaded, sameState: made.day === loaded.day && made.cash === loaded.cash && made.bag === loaded.bag && made.name === loaded.name && JSON.stringify(made.boats) === JSON.stringify(loaded.boats),
     storageUntouchedOnBoot: JSON.stringify(stA.ls['cozyfishing_save_v1']) === JSON.stringify(stB0.ls['cozyfishing_save_v1']) && stA.idb === stB0.idb, errors: p._errs };
@@ -34,9 +33,11 @@ const ROOT = path.resolve(__dirname, '..');
   // 2) A geri açar
   p = await open(A);
   const back = await p.evaluate(() => ({ hasSave: UI._hasSave, err: UI._saveErr, day: S && S.day, cash: S && S.cash }));
-  out.B_to_A = { cont, back, ok: back.hasSave && back.day === cont.day && back.cash === cont.cash, errors: p._errs };
+  out.B_to_A = { cont, back, ok: back.hasSave && back.day === made.day && back.cash === made.cash, errors: p._errs };
   await p.close();
-  out.pass = out.A_to_B.sameState && out.A_to_B.storageUntouchedOnBoot && out.B_to_A.ok && loaded.format === 'cozyfishing-save' && loaded.keys.join() === 'cozyfishing,saves,cozyfishing_save_v1,cozyfishing_backup_v1,cozyfishing_prev_v1,cozyfishing_settings_v1';
+  // 3) B yeniden açılınca eski yuvayı değil kendi son kaydını sürdürür
+  p = await open(B); out.B_again = await p.evaluate(() => ({ day: S && S.day, cash: S && S.cash })); out.B_again.ok = out.B_again.day === cont.day && out.B_again.cash === cont.cash; await p.close();
+  out.pass = out.A_to_B.sameState && out.A_to_B.storageUntouchedOnBoot && out.B_to_A.ok && out.B_again.ok && loaded.format === 'cozyfishing-save' && loaded.keys.join() === 'cozyfishing,saves,cozyfishing_save_v1_kiyi,cozyfishing_backup_v1_kiyi,cozyfishing_prev_v1_kiyi,cozyfishing_settings_v1';
   console.log(JSON.stringify(out, null, 1));
   fs.writeFileSync(path.join(ROOT, 'reports/save_compat.json'), JSON.stringify(out, null, 1));
   await b.close(); server.close(); process.exit(out.pass ? 0 : 2);

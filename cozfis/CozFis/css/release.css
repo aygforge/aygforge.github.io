@@ -1,0 +1,15 @@
+/* Henüz açılmamış bölgelerin düğmeleri (src/release/coming_soon.js) */
+#frame .btn.soon,
+.soon-farm #frame .tmpin[data-id="farmroad"],
+.soon-isles #frame #bottom .btn[data-a="cp"][data-c="atlas"],
+.soon-isles #frame .btn[data-a="cp"][data-c="page"][data-i="atlas"]{background:#d3ccbd!important;color:#6f675b!important;border-color:#8d8577!important;box-shadow:none!important;text-shadow:none!important;border-image:none!important;opacity:.86}
+#frame .btn.soon img,
+.soon-farm #frame .tmpin[data-id="farmroad"] img,
+.soon-isles #frame #bottom .btn[data-a="cp"][data-c="atlas"] img,
+.soon-isles #frame .btn[data-a="cp"][data-c="page"][data-i="atlas"] img{filter:grayscale(1);opacity:.55}
+/* ada içi alt bağlantılar: soluk göstermek yerine gizlenir */
+.soon-isles #frame .btn[data-a="cp"][data-c="page"][data-i="log"],
+.soon-isles .btn[data-a="cp"][data-c="district"],
+.soon-isles .btn[data-a="cp"][data-c="reef"],
+.soon-isles .win .body .btn[data-a="cp"][data-c="atlas"],
+.soon-isles #frame .win:not(.tmap) .body .btn[data-a="cp"][data-c="page"][data-i="atlas"]{display:none}

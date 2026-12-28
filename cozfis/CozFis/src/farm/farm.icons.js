@@ -149,6 +149,182 @@
   { const _pp = portraitPB; portraitPB = function (look) { const pb = _pp(look), f = PORT[look.hat]; if (f) { f(pb); pb.outline(null, .55); } return pb; }; }
   ic('farm_cowboy', p => HAT.farm_cowboy((x, y, c) => p.set(x - 1, y + 5, c)));
 
+  // Tek terzi katmanı hem hareketli figüre hem de dükkân portresine uygulanır.
+  const maple='#974a33', navy='#254152', ivory='#fff0c7', jade='#267564', brass='#fbc14b', pink='#dc5663';
+  const badges={
+    rosa:[jade,'#eb5532'],oscar:['#376586',ivory],chloe:['#873d32',ivory],bruno:['#433543',brass],
+    stella:['#97412f','#9fd3c9'],iris:['#df7182',ivory],felix:[navy,brass],otto:['#876344',ivory],
+    luna:['#672944',brass],martin:[jade,brass]
+  };
+  const jobs=new WeakMap(Object.entries(C.npcs).map(([name,n])=>[n.look.outfit,name]));
+  const rosette=(p,x,y,c)=>{for(const d of [-1,1]){E(p,x+2*d,y,2,2,c);E(p,x,y+2*d,2,2,c);}E(p,x,y,1.6,1.6,brass);};
+  const suits={
+    farm_gingham:['#345783',ivory],farm_overalls:['#315747',brass],farm_floral:[pink,'#fff9dd'],
+    farm_knitvest:['#7a402f','#ecb870'],farm_denim:['#26456d','#99c0d2'],farm_champion:['#a72d3b',brass]
+  };
+  const hatLines={
+    farm_cowboy:['#71381f','#ffda73'],farm_strawbow:['#be7f35','#fff6bd'],farm_sunhat:['#df8667',ivory],
+    farm_bluebandana:['#22477a','#a4e3eb'],farm_cornhat:['#348060','#fff3b5']
+  };
+  for(const k in HAT){
+    const old=HAT[k],original=PORT[k],[a,b]=hatLines[k];
+    HAT[k]=P=>{
+      old(P);
+      if(k==='farm_cornhat'){P(8,2,b);P(9,3,b);P(7,4,brass);P(4,3,a);P(11,4,a);}
+      else if(k==='farm_bluebandana'){P(4,6,a);P(3,7,b);P(11,2,b);P(8,4,b);}
+      else{for(let j=3;j<14;j++)P(j,5,a);P(4,4,b);P(5,4,b);P(6,1,b);P(7,1,b);P(10,3,brass);}
+    };
+    PORT[k]=p=>{
+      original(p);
+      if(k==='farm_cornhat'){
+        for(let j=0;j<4;j++){R(p,16+j*2,3+j%2*2,1,3,b);L(p,10+j,5,14+j,10,j%2?a:jade);}
+      }else if(k==='farm_bluebandana'){
+        for(let x=12;x<31;x+=6){L(p,x,5,x+2,7,b);L(p,x+2,7,x+4,5,b);}R(p,10,10,17,1,a);
+      }else{
+        for(let j=4;j<=34;j+=3)R(p,j,10,2,1,j%2?b:a);
+        R(p,12,5,9,1,b);
+        if(k==='farm_cowboy'){R(p,15,7,10,2,a);R(p,20,6,4,4,b);R(p,21,7,2,2,jade);}
+        if(k==='farm_strawbow')R(p,27,7,4,3,brass);
+        if(k==='farm_sunhat')rosette(p,28,8,brass);
+      }
+    };
+  }
+  function cloth(p,l,y){
+    const name=jobs.get(l.outfit),id=l.outfit,dye=badges[name]||suits[id];if(!dye)return;
+    const [a,b]=dye;
+    R(p,6,14+y,2,1,b);R(p,7,15+y,2,1,a);R(p,6,19,3,2,a);p.set(7,19,b);
+    if(name){
+      if(name==='felix'){R(p,7,6+y,6,1,navy);p.set(9,6+y,ivory);p.set(7,17,brass);}
+      if(name==='luna'||name==='iris'||name==='chloe'){R(p,5,4+y,2,2,b);p.set(6,5+y,pink);p.set(5,9+y,brass);}
+      if(name==='martin'||name==='bruno'){R(p,6,16,1,5,maple);R(p,7,16,1,3,'#aac0b5');}
+      if(name==='otto'||name==='oscar')R(p,5,21,7,1,a);
+      if(name==='stella'||name==='rosa'){R(p,6,15+y,4,1,a);R(p,6,16+y,1,2,b);}
+    }else{
+      R(p,5,21,7,1,a);R(p,10,21,2,1,b);
+      R(p,6,17,2,1,b);
+      if(id==='farm_overalls'||id==='farm_denim'){R(p,6,16,1,5,a);R(p,7,16,1,5,b);R(p,5,18,4,2,a);p.set(6,18,brass);}
+      if(id==='farm_gingham'){R(p,6,15,1,6,a);R(p,5,18,6,1,a);p.set(6,18,b);}
+      if(id==='farm_knitvest')for(let j=0;j<3;j++){p.set(6,15+j*2,b);p.set(7,16+j*2,b);}
+      if(id==='farm_floral'){R(p,5,16,3,1,pink);R(p,6,15,1,3,pink);p.set(6,16,brass);R(p,5,20,7,1,jade);}
+      if(id==='farm_champion'){L(p,5,14,11,20,a);L(p,5,15,10,20,ivory);R(p,5,16,3,3,brass);p.set(6,17,a);}
+    }
+  }
+  function portraitTrim(p,l){
+    const name=jobs.get(l.outfit),id=l.outfit,dye=badges[name]||suits[id];if(!dye)return;
+    const [a,b]=dye;
+    for(const d of [-1,1]){
+      const x=20+d*7;L(p,x,32,20,37,a);L(p,x+d,32,20+d,38,b);
+      if(name==='oscar'||name==='martin'||name==='bruno'||id==='farm_overalls'){
+        R(p,x-1,32,4,8,a);R(p,x,32,1,8,b);R(p,x,35,2,2,brass);
+      }
+    }
+    if(name==='felix'){
+      for(const x of [16,25]){for(let i=0;i<30;i++)p.set(x+Math.round(Math.cos(i*.21)*4),18+Math.round(Math.sin(i*.21)*4),navy);R(p,x-2,16,2,1,ivory);}
+      R(p,19,17,3,1,navy);R(p,12,35,3,5,maple);R(p,15,36,2,4,ivory);
+    }
+    if(name==='otto'||name==='stella'||name==='bruno'){R(p,12,32,16,2,a);Q(p,[[14,33],[26,33],[21,38]],a);R(p,20,35,2,2,b);}
+    if(name==='iris'||name==='chloe'||name==='rosa'||name==='luna'){rosette(p,10,12,name==='iris'?ivory:name==='luna'?brass:pink);R(p,10,21,2,3,brass);}
+    if(name==='luna'||name==='martin'||name==='stella')rosette(p,28,36,b);
+    if(name==='chloe'){R(p,12,35,5,3,ivory);R(p,17,35,2,2,ivory);R(p,13,35,3,1,maple);}
+    if(id==='farm_gingham'||id==='farm_denim')for(let x=9;x<32;x+=5)R(p,x,35,1,5,a);
+    if(id==='farm_floral'){rosette(p,10,36,pink);rosette(p,28,35,ivory);}
+    if(id==='farm_knitvest')for(let i=0;i<5;i++){L(p,9+i*4,36,11+i*4,39,b);L(p,11+i*4,39,13+i*4,36,b);}
+    if(id==='farm_champion'){R(p,17,34,7,6,a);E(p,20,37,3,3,brass);p.set(19,36,ivory);}
+  }
+  Object.assign(Tailor,{farmCloth:cloth,farmPortrait:portraitTrim});
+
+  // Küçük ürünler. Boya yalnızca dolu piksellerde çalışır. Palet dönüşümü ilk kullanımda saklanır.
+  const deep='#283948', copper='#a44030',vanilla='#fff2d4',butter='#ffc759',herb='#39764d';
+  function paint(p){
+    const memo=new Map();
+    for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++){
+      const v=p.get(x,y);if(!v)continue;
+      const k=(!p.has(x,y+1)?-2:!p.has(x+1,y)?-1:!p.has(x,y-1)?2:!p.has(x-1,y)?1:0);
+      if(!k)continue;
+      const id=v*8+k;let c=memo.get(id);
+      if(c==null){c=U32(k<0?dark(u32hex(v),-.155*k):light(u32hex(v),.11*k));memo.set(id,c);}
+      p.set(x,y,c);
+    }
+  }
+  const ornaments={
+    wreath(p){for(let j=0;j<9;j++){let x=16+11*Math.cos(j*.7),y=16+11*Math.sin(j*.7);E(p,x,y,1.5,1.5,copper);p.set(x-1,y,vanilla);}R(p,14,24,4,4,butter);},
+    scarecrow(p){for(let y=14;y<24;y+=4)R(p,11,y,10,1,butter);R(p,12,17,8,8,deep);R(p,14,18,4,3,'#6294a8');R(p,12,5,8,2,copper);},
+    jams(p){for(let x of [3,13,23]){R(p,x,22,6,5,vanilla);R(p,x+2,23,2,3,x===3?copper:herb);R(p,x,19,1,10,'#f8ba7a');}},
+    rooster(p){for(let j=0;j<3;j++)L(p,20,18+j,27,8+4*j,j%2?deep:herb);E(p,13,19,4,3,'#e39230');R(p,10,19,5,1,vanilla);},
+    fruitbowl(p){R(p,5,22,22,2,deep);for(let j=0;j<5;j++)R(p,7+j*4,24,2,2,vanilla);L(p,8,11,4,8,herb);},
+    pitcher(p){for(let j=0;j<3;j++){L(p,9+j*4,23,11+j*4,25,deep);L(p,11+j*4,25,13+j*4,23,deep);}R(p,9,28,13,2,'#4a8c98');},
+    curtainbell(p){Q(p,[[8,3],[22,9],[23,2],[8,9]],copper);R(p,14,4,4,4,butter);R(p,10,19,13,2,'#aa592b');},
+    recipeboard(p){R(p,3,3,26,2,'#da914d');R(p,19,15,9,11,vanilla);R(p,21,17,5,1,herb);R(p,21,20,3,1,maple);R(p,22,14,2,3,copper);},
+    sunflower(p){for(let i=0;i<6;i++)p.set(14+i,10+i%2,butter);L(p,15,20,7,15,herb);},
+    lavender(p){for(let j=0;j<6;j++)R(p,7+j*3,6+j%3,2,2,'#e8b4e5');},
+    tulips(p){for(let j=0;j<4;j++)R(p,7+5*j,7,1,3,vanilla);},
+    cactus(p){E(p,17,4,4,3,pink);p.set(16,3,vanilla);for(let j=0;j<5;j++)R(p,14+j%2*3,9+j*2,2,1,'#bae389');},
+    dryflowers(p){Q(p,[[9,8],[22,14],[23,7],[9,14]],jade);R(p,15,9,3,4,butter);},
+    pressed(p){for(const x of [3,26])for(const y of [4,26])R(p,x,y,3,2,butter);R(p,12,23,8,2,'#dbb26a');},
+    duck(p){E(p,20,21,6,4,'#ed9a24');R(p,16,19,7,2,butter);R(p,8,9,1,1,vanilla);R(p,9,16,10,2,copper);},
+    balloon(p){L(p,7,14,25,14,vanilla);for(let x=8;x<26;x+=4)R(p,x,15,2,2,vanilla);R(p,13,26,7,2,deep);},
+    tractor_model(p){R(p,15,14,12,2,butter);R(p,24,7,2,6,deep);for(let j=0;j<3;j++)R(p,21+j*2,17,1,3,deep);R(p,7,8,6,4,'#9ececf');},
+    goldwheat(p){for(const x of [3,26])for(const y of [3,26]){R(p,x,y,3,3,'#b96a24');p.set(x+1,y+1,vanilla);}R(p,10,26,12,2,butter);R(p,15,21,3,4,copper);}
+  };
+  const finishIcon={
+    farm_oven(p){R(p,2,3,12,1,butter);R(p,4,12,9,2,deep);R(p,7,10,3,2,butter);},
+    farm_stove(p){for(let x=4;x<14;x+=3)R(p,x,6,2,1,copper);R(p,5,9,6,1,vanilla);},
+    farm_fridge(p){R(p,5,9,3,4,vanilla);R(p,6,9,1,2,copper);R(p,5,3,5,1,vanilla);},
+    farm_pans(p){R(p,3,4,3,1,vanilla);R(p,9,10,2,2,butter);R(p,13,13,2,2,copper);},
+    farm_bus(p){R(p,2,10,12,1,vanilla);R(p,1,8,2,2,copper);R(p,12,8,3,2,butter);},
+    farm_board(p){R(p,8,4,5,6,vanilla);R(p,9,5,1,1,copper);R(p,9,7,3,1,maple);},
+    farm_ticket(p){R(p,6,7,4,3,butter);R(p,7,6,2,5,vanilla);},
+    farm_mole(p){R(p,5,8,1,1,vanilla);R(p,10,8,1,1,vanilla);R(p,6,10,4,2,pink);},
+    farm_tractor(p){for(const [x,y] of [[5,11],[12,12]]){E(p,x,y,2,2,deep);p.set(x,y,butter);}R(p,3,4,4,3,'#a8dadc');R(p,9,7,5,1,butter);},
+    farm_flower(p){R(p,6,5,3,3,butter);R(p,6,5,2,1,vanilla);},
+    farm_lake(p){R(p,1,11,6,1,'#9fe8ce');Q(p,[[10,6],[10,11],[14,11]],vanilla);R(p,9,12,6,1,maple);},
+    farm_tins(p){for(let i of [3,7,11])R(p,i,11,1,2,vanilla);},
+    farm_cow(p){R(p,6,12,4,2,copper);R(p,7,13,2,2,butter);},
+    farm_basket(p){for(let j=0;j<3;j++)R(p,4+j*3,11+j%2,2,1,butter);},
+    farm_sprout(p){R(p,4,12,5,1,'#f1a457');p.set(11,4,vanilla);},
+    farm_town(p){R(p,4,11,8,2,copper);R(p,7,10,2,4,butter);},
+    farm_coffee(p){R(p,3,13,11,1,vanilla);R(p,6,9,2,2,butter);},
+    ing_milk(p){R(p,5,8,6,4,'#418097');R(p,7,9,2,2,vanilla);},
+    ing_potato(p){R(p,4,7,2,1,vanilla);p.set(10,10,'#854521');},
+    ing_carrot(p){R(p,7,7,3,1,'#ffcc65');R(p,6,10,2,1,'#be5224');},
+    ing_onion(p){L(p,5,8,6,12,'#efad76');R(p,7,5,2,2,butter);},
+    ing_tomato(p){E(p,5,7,1,1,'#ffbe7d');L(p,8,4,11,6,herb);},
+    ing_honey(p){R(p,5,8,6,4,vanilla);R(p,7,9,3,2,'#c57924');},
+    ing_cheese(p){E(p,7,10,1,1,'#bf6724');R(p,11,7,2,1,'#f9f3bb');},
+    ing_egg(p){R(p,4,7,2,2,vanilla);R(p,9,5,2,2,vanilla);},
+    ing_apple(p){R(p,4,7,2,1,'#ffbc87');R(p,10,2,3,1,herb);},
+    drink_lemonade(p){E(p,10,5,3,3,'#edb331');E(p,10,5,2,2,'#fff7a7');p.set(10,5,'#c68a2a');},
+    drink_muffin(p){R(p,5,5,3,1,vanilla);R(p,9,7,2,1,maple);},
+    drink_cheesecake(p){R(p,6,5,5,1,vanilla);R(p,8,3,3,2,copper);}
+  };
+  function book(p,c,mark){
+    R(p,2,2,12,13,maple);R(p,3,3,10,11,vanilla);R(p,2,1,12,12,c);R(p,3,2,1,10,light(c,.44));R(p,6,4,6,1,butter);
+    if(mark===0){L(p,8,6,8,10,vanilla);R(p,6,6,2,2,vanilla);R(p,9,7,2,2,vanilla);}
+    else if(mark===1){E(p,8,8,2,1.5,vanilla);R(p,11,7,1,3,vanilla);}
+    else {R(p,6,8,6,2,vanilla);R(p,7,7,4,1,pink);R(p,8,6,2,1,vanilla);}
+    R(p,10,12,2,3,butter);
+  }
+  ic('farm_cookbook',p=>book(p,copper,0));
+  ['village','lake','sweet'].forEach((id,i)=>ic('farm_book_'+id,p=>book(p,[jade,navy,'#b94758'][i],i)));
+  const aliasIcon={farm_milk:'ing_milk',farm_apple:'ing_apple',farm_egg:'ing_egg'};
+  function polish(name,p){
+    const draw=finishIcon[aliasIcon[name]||name];if(draw)draw(p);
+    if(name.startsWith('decor_farm_')){
+      ornaments[name.slice(11)](p);
+      if(/tulips|cactus|sunflower|lavender/.test(name)){R(p,10,24,12,2,'#f5ba71');R(p,12,28,8,1,vanilla);}
+    }
+    if(name.startsWith('dish_')){
+      if(/fish|perch|trout|carp/.test(name))for(let i=0;i<3;i++)L(p,6+i*2,7,5+i*2,9,'#985031');
+      if(/soup|stew|compote|rice_pudding|menemen|yogurt/.test(name)){R(p,5,11,6,1,vanilla);R(p,5,2,1,3,'#e0ad81');R(p,9,1,1,3,'#eed1af');}
+      if(/pie|bake/.test(name))for(let j=0;j<3;j++)L(p,5+3*j,6,3+3*j,8,'#fff1ad');
+      if(/menemen|omelette|pizza|pilaf|pasta|potato|eggplant/.test(name)){R(p,6,7,2,1,herb);R(p,9,8,1,1,copper);}
+    }
+    paint(p);
+  }
+  for(const key of Object.keys(ICONS))if(/^(farm_|ing_|drink_|dish_|decor_farm_)/.test(key)){
+    const sprite=ICONS[key],base=sprite.fn;sprite.fn=p=>{base(p);polish(key,p);};
+  }
+
   /* ---------- göl balıkları ---------- */
   const FISH_SPEC = {
     lake_perch: { L: 33, D: .33, mx: .4, nose: .62, ped: .26, tail: 'emarg', tailH: 1.05, dorsal: [[.27, .5, .36, 'spiny'], [.55, .76, .24, 'round']], anal: [[.64, .78, .2, 'round', '#e8602a']], pelvic: { u: .36, w: .08, h: .24, c: '#e8602a' }, back: '#3e5a34', side: '#a8b04a', belly: '#f4eecb', fin: '#d8783a', tailEdge: '#c8481e', eye: { u: .12, v: .3, big: 1.2 }, ring: '#f2c23a', pat: [{ t: 'vbars', n: 6, u0: .22, u1: .86, w: 2, c: '#3a5030', v0: -1, v1: .35 }] },
@@ -158,5 +334,22 @@
     lake_wels: { L: 64, D: .22, mx: .2, nose: .45, n0: .5, ped: .28, tail: 'round', tailH: .95, barbels: true, dorsal: [[.26, .31, .26, 'round']], anal: [[.46, .92, .22, 'low']], back: '#2e3036', side: '#5e6058', belly: '#d8d2ba', fin: '#46443e', eye: { u: .06, v: .1, big: .8 }, ring: '#c8b06a', mouthLen: .1, pat: [{ t: 'mottle', c: '#3c3e3c', scale: 3, th: .58, v0: -1, v1: .5, u0: .1, u1: .95, seed: 3 }] },
     lake_goldcarp: { L: 46, D: .34, mx: .38, nose: .62, ped: .3, topR: .55, tail: 'fork', tailH: 1.35, barbels: true, dorsal: [[.34, .78, .32, 'round']], anal: [[.68, .82, .26, 'round']], back: '#d8801a', side: '#ffc83a', belly: '#fff6c8', fin: '#ffa53a', tailEdge: '#fff0a0', eye: { u: .11, v: .22, big: 1.2 }, ring: '#ffffff', pat: [{ t: 'scutes', fn: () => -.05, c: '#fff2a0', c2: '#ffdc6a', u0: .26, u1: .92 }, { t: 'dots', c: '#fff8d0', d: .14, v0: -.8, v1: .6, u0: .24, u1: .92, seed: 5 }, { t: 'blotch', u: .4, v: -.5, ru: 4, rv: 3, c: '#f2602a' }] }
   };
+  // Türler özgün balık üreticisinde kalır. Yalnızca görsel ölçüler.
+  function species(name,shape,patterns){
+    const art=FISH_SPEC['lake_'+name];Object.assign(art,shape);art.pat.push(...patterns);
+  }
+  species('perch',{L:42,D:.36,mx:.36,hump:.13,humpU:.31,back:'#224b49',side:'#97ad55',tailTip:'#ffc056',dorsal:[[.22,.50,.41,'spiny'],[.54,.77,.27,'round']],pect:{u:.26,v:.27,len:.16,h:.24}},[
+    {t:'dotsrow',n:8,u0:.22,u1:.81,v:.32,r:.7,c:'#f4dc72'}]);
+  species('trout',{L:53,D:.236,side:'#a1b5a5',back:'#295a5f',fin:'#cb7356',tailEdge:'#593f49',tailH:1.23,tl:.18},[
+    {t:'dots',c:'#d95240',d:.105,v0:-.46,v1:.49,u0:.22,u1:.84,seed:16}]);
+  species('carp',{L:51,D:.39,hump:.135,humpU:.36,tailH:1.18,fin:'#aa5635',side:'#c59752',back:'#66462a',mouthLen:.09,pect:{u:.24,v:.32,len:.18,h:.23}},[
+    {t:'scutes',fn:()=>.32,c:'#f2c679',c2:'#a16b3b',u0:.27,u1:.79}]);
+  species('pike',{L:70,D:.17,n0:.28,nose:1.28,mx:.51,tl:.165,back:'#1d5247',side:'#659257',tailEdge:'#bd713d',lowerLobe:1.12,pect:{u:.28,v:.31,len:.115,h:.22}},[
+    {t:'dotsrow',n:12,u0:.27,u1:.9,v:.35,r:.9,c:'#f4ce70'}]);
+  species('wels',{L:73,D:.235,mx:.18,nose:.38,n0:.52,tl:.14,ped:.32,chinBarbel:true,back:'#23344a',side:'#52605d',belly:'#dbc19f',fin:'#524252',eye:{u:.07,v:.2,big:1},tailH:.88},[
+    {t:'dots',c:'#92a38a',d:.18,v0:-.68,v1:.52,u0:.2,u1:.95,seed:11}]);
+  species('goldcarp',{L:57,D:.34,tl:.27,hump:.15,humpU:.35,tail:'dfork',lowerLobe:1.12,tailC:'#f58636',tailTip:'#fff2b6',fin:'#ff8539',ring:'#ffe9a4',dorsal:[[.29,.69,.41,'round']]},[
+    {t:'blotch',u:.69,v:.05,ru:3,rv:3,c:'#eb6626'},{t:'scutes',fn:()=>.31,c:'#fffabe',c2:'#e58a30',u0:.28,u1:.88}]);
+
   for (const k in FISH_SPEC) { FISH_SPEC[k].winterDetail = true; FISH_ART[k] = FISH_SPEC[k]; }
 })();

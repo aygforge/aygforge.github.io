@@ -18,6 +18,8 @@
     const p = new PB(66, 110), B = Waterfront;
     B.beam(p, 7, 30, 6, 78, '#8a5a3a'); B.box(p, 0, 6, 62, 26, '#2f6a44', '#3e2830', 2); p.rect(3, 9, 56, 1, '#6ab07a'); p.poly([[12, 11], [3, 19], [12, 27]], '#fff0c6');
     p.blit(iconPB('farm_town'), 17, 11); p.blit(iconPB('farm_bus'), 37, 11); B.beam(p, 0, 102, 22, 8, '#8a9aa8');
+    B.beam(p,1,3,60,5,'#a85136');B.beam(p,7,34,7,64,'#975132');
+    for(let i=0;i<12;i++){const y=100-(i*11%16),x=3+i*2;p.line(x,104,x-2,y,'#497843');p.rect(x-2,y,3,3,i%2?'#f0b638':'#fff5db');}
     c.getContext('2d').drawImage(p.canvas(), 2, TOWN_GROUND - 108);
   }
   { const _d = typeof decorateTown === 'function' ? decorateTown : null; decorateTown = function (v, season, pm) { if (_d) _d(v, season, pm); roadArt(v.main); }; }
@@ -26,7 +28,7 @@
   Farm.leave = () => { S.townX = C.roadX; Sound.sfx('horn'); go('Town', { at: 'farmroad' }); };
 
   /* ================= Başak Kasabası ================= */
-  const TREES = [205, 452, 716, 986, 1250, 1500, 1738, 1978, 2224, 2458, 2728, 3010, 3262, 3530, 3764, 4006, 4262], LAMPS = [160, 430, 690, 960, 1225, 1475, 1715, 1950, 2205, 2430, 2700, 2985, 3270, 3520, 3990, 4240];
+  const TREES = [205, 452, 716, 986, 1250, 1500, 1738, 1978, 2224, 2458, 2728, 3010, 3262, 3530, 3764, 4006, 4262], LAMPS = [186, 430, 690, 960, 1225, 1475, 1715, 1950, 2205, 2430, 2700, 2985, 3270, 3520, 3990, 4240];
   const NPC_X = { greengrocer: 60, dairy: 38, cafe: -52, home: 46, wear: 44, flowers: 44, books: -46, mill: 46, fair: -76, garden: -104 };
   const FOLK = VILLAGERS.slice(0, 5).map((v, i) => ({ look: Object.assign({}, v.look, { hat: ['farm_strawbow', 'none', 'farm_cowboy', 'hasir', 'farm_sunhat'][i % 5], outfit: C.outfits[i % 5] }), x: 500 + i * 760, a: 250 + i * 640, b: 1100 + i * 760, v: i % 2 ? -17 : 19 }));
   const HENS = Array.from({ length: 7 }, (_, i) => ({ x: [3570, 3602, 3700, 3732, 3466, 660, 2486][i], c: i % 3 === 1, s: i }));
@@ -64,15 +66,16 @@
       for (let i = 0; i < TREES.length; i++) if (on(TREES[i], 60)) g.drawImage(A.treeSprite(i % 3), TREES[i] - cam - 48, top);
       const gx = cam % 640; g.drawImage(A.ground(), -gx, G - 8); if (gx) g.drawImage(A.ground(), 640 - gx, G - 8);
       if (WATER_X - cam < LW) {                                            // gölün kıyısı
-        const wx = WATER_X - cam; g.save(); g.beginPath(); g.rect(wx, 0, LW - wx + 1, LH); g.clip(); g.fillStyle = '#3a9ab8'; g.fillRect(wx, G - 26, LW, LH); g.fillStyle = '#2a7c9c'; g.fillRect(wx, G + 22, LW, LH); g.fillStyle = '#b8f0f0';
-        for (let i = 0; i < 34; i++) { const y = G - 24 + (i * 13) % 80, q = ((i * 47 + t * (4 + i % 5)) % 300); g.fillRect(Math.round(wx + q), y, 6 + i % 9, 1); } g.restore();
-        g.fillStyle = '#e8d49a'; for (let y = 0; y < 90; y += 2) g.fillRect(wx - 8 + Math.round(Math.sin(y * .2) * 3), G - 26 + y, 12, 2);
+        const wx = WATER_X - cam;
+        g.drawImage(A.edge(),wx-20,G-60);
+        g.fillStyle='#9de3d2';
+        for(let j=0;j<23;j++)g.fillRect(Math.round(wx+16+(j*61+(SETTINGS.reduced?0:t)*(2+j%4))%210),G-20+j*13%78,5+j%12,1);
       }
       const seen = [];
       for (const pt of PTS) { if (!on(pt.x, 130)) continue; const spr = A.building(pt.id); if (pt.id === 'mill') { g.drawImage(spr, pt.x - cam - (spr.width >> 1), top); A.blades(g, pt.x - cam, top + 104, t); } else g.drawImage(spr, pt.x - cam - (spr.width >> 1), top); seen.push([pt, spr]); }
       for (const x of LAMPS) if (on(x, 12)) g.drawImage(A.lampSprite(), x - cam - 9, top);
-      { const F = Farm.st(), n = Farm.Garden.size(), gx0 = C.points.find(q => q.id === 'garden').x; if (on(gx0, 140)) for (let i = 0; i < n; i++) { const q = F.plots[i]; g.drawImage(A.plot(q && q.c, q ? Farm.Garden.progress(q) : 0, q && q.w), gx0 - cam + Math.round((i - (n - 1) / 2) * 33) - 17, G - 29); } }
-      for (let i = 0; i < 5; i++) { const k = (t * .3 + i / 5) % 1, sx = 903 - cam; if (sx < -30 || sx > LW + 30) break; g.globalAlpha = .45 * (1 - k); g.fillStyle = '#f0eef4'; const r = 2 + k * 6; g.fillRect(Math.round(sx + Math.sin(k * 6 + i) * 5), Math.round(top + 104 - k * 34), r, r); } g.globalAlpha = 1;
+      { const F = Farm.st(), n = Farm.Garden.size(), gx0 = C.points.find(q => q.id === 'garden').x; if (on(gx0, 140)) for (let i = 0; i < n; i++) { const q = F.plots[i]; g.drawImage(A.plot(q && q.c, q ? Farm.Garden.progress(q) : 0, q && q.w), gx0 - cam + Math.round((i - (n - 1) / 2) * 33) - 17, G - 42); } }
+      if(!SETTINGS.reduced) for (let i = 0; i < 5; i++) { const k = (t * .3 + i / 5) % 1, sx = 903 - cam; if (sx < -30 || sx > LW + 30) break; g.globalAlpha = .45 * (1 - k); g.fillStyle = '#f0eef4'; const r = 2 + k * 6; g.fillRect(Math.round(sx + Math.sin(k * 6 + i) * 5), Math.round(top + 104 - k * 34), r, r); } g.globalAlpha = 1;
       for (const h of HENS) if (on(h.x, 20)) { const f = Math.floor(t * 1.6 + h.s * 1.7) % 4 === 0 ? 1 : 0; g.drawImage(A.hen(f, h.c ? 1 : 0), Math.round(h.x + Math.sin(t * .25 + h.s) * 14 - cam), G + 2 + (h.s % 3) * 3); }
       if (!SETTINGS.reduced && dp !== 'night') for (let i = 0; i < 6; i++) { const x = ((i * 137 + Math.sin(t * .4 + i) * 60 + t * 6) % 760) - 60, y = G - 60 - (i * 23) % 70 + Math.sin(t * 2 + i * 2) * 8; g.fillStyle = ['#fff', '#f6d03a', '#f28ab0'][i % 3]; const w = Math.floor(t * 8 + i) % 2 ? 1 : 2; g.fillRect(Math.round(x) - w, Math.round(y), w, 2); g.fillRect(Math.round(x) + 1, Math.round(y), w, 2); }
       /* akşam/gece: önce her şey koyulaşır, sonra ışıklar, en son kişiler */
@@ -85,7 +88,7 @@
       const p = this.p, idle = k => Math.floor(t * 1.4 + k) % 2 ? 'idle0' : 'idle1';
       for (const [pt] of seen) if (pt.npc) { const x = pt.x + NPC_X[pt.id]; A.person(g, C.npcs[pt.npc].look, idle(pt.x), x - cam, G + 3, p.x < x, dp); }
       for (const f of FOLK) if (on(f.x, 20)) A.person(g, f.look, 'walk' + Math.floor(t * 5 + f.a) % 4, f.x - cam, G + 7, f.v < 0, dp);
-      A.person(g, S.player, p.moving ? 'walk' + Math.floor(p.walkT * (this.run ? 12 : 8)) % 4 : idle(0), p.x - cam, G + 5, p.dir < 0, dp);
+      Compass.follow(g,p.x-cam,G+5,p.dir,p.moving); A.person(g, S.player, p.moving ? 'walk' + Math.floor(p.walkT * (this.run ? 12 : 8)) % 4 : idle(0), p.x - cam, G + 5, p.dir < 0, dp);
       if (Farm.Garden.readyCount()) { const x = C.points.find(q => q.id === 'garden').x - cam; if (x > -20 && x < LW + 20 && (!this.near || this.near.id !== 'garden')) Waterfront.badge(g, x, G - 84 + Math.round(Math.sin(t * 4) * 2), 'farm_sprout'); }
       if (this.near) Waterfront.badge(g, this.near.x - cam, Math.max((V5.view ? V5.view.y0 : 0) + 48, top + roofY(this.near.id) - 13) + Math.round(Math.sin(t * 3) * 2), this.near.icon);
     }
@@ -97,10 +100,10 @@
     idx: 1, trans: 0, transDir: 0, tipPt: [0, 0],
     enter(prm) {
       this.idx = prm.spot != null ? clamp(prm.spot | 0, 0, 2) : this.idx; this.trans = 0; Sound.setScene('pier', 'sunny'); const self = this;
-      Fishing.attach({ mode: 'farm', surf: SURF, minCast: 40, maxCast: 320, spotId: () => Lk.SPOT_IDS[self.idx], tip: () => self.tipPt, moving: () => self.trans > 0 }); UI.fishBar(this);
+      Fishing.attach({ mode: 'farm', surf: SURF, minCast: 40, maxCast: 320, spotId: () => self.spotId(), tip: () => self.tipPt, moving: () => self.trans > 0 }); UI.fishBar(this);
     },
     exit() { },
-    spotId() { return Lk.SPOT_IDS[this.idx]; },
+    spotId() { return (this.isles||Lk.SPOT_IDS)[this.idx]; },
     input(dir) { if (Fishing.phase === 'REELING') { Fishing.setTilt(dir); return; } Fishing.setTilt(0); if (dir) this.switchSpot(dir); },
     switchSpot(dir) { if (Fishing.phase !== 'READY' || this.trans > 0) return; const n = this.idx + dir; if (n < 0 || n > 2) return; this.trans = .001; this.transDir = dir; },
     update(dt) {
@@ -109,13 +112,13 @@
     },
     render(g, dt) {
       const t = Game.t, i = this.idx, dp = dayLight(), cam = i * 120, pal = A.PAL;
-      drawSky(g, 'farm', pal.sky, 'sunny', SURF, cam); g.drawImage(A.tone(A.lakeFar(), dp, 'shore'), -Math.round(cam * .5), SURF - 128);
+      drawSky(g, 'farm', pal.sky, 'sunny', SURF, cam); g.drawImage(A.tone(A.lakeFar(i), dp, 'shore'), -Math.round(cam * .5), SURF - 200);
       drawWater(g, 'farm_lake', pal, 'sunny', SURF, cam);
-      g.fillStyle = '#4a7a3a'; for (let k = 0; k < 26; k++) { const x = 250 + (k * 53) % 390, h = 12 + (k * 17) % 26, s = Math.round(Math.sin(t * 1.2 + k) * 2); g.fillRect(x, LH - h, 2, h); g.fillRect(x + s, LH - h - 5, 2, 6); }
+      g.drawImage(A.tone(A.lakeBed(i),dp,'shore'),0,SURF);
       g.drawImage(A.tone(A.shore(i), dp, 'shore'), 0, SURF - 14 - 140);
       if (i === 1 && dp !== 'day') { g.fillStyle = '#ffe08a'; g.fillRect(222, SURF - 57, 12, 10); g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(A.glow(40, '#ff9c40'), 188, SURF - 92); g.restore(); }
       drawUnderTint(g, pal, SURF); drawSurface(g, 'farm_lake', pal, SURF, cam);
-      for (let k = 0; k < 7; k++) { const x = 330 + (k * 97 + i * 60) % 300, s = Math.round(Math.sin(t + k) * 1); g.fillStyle = '#3f8a4a'; g.fillRect(x, SURF - 1 + s, 15, 3); g.fillStyle = '#7cc46a'; g.fillRect(x + 1, SURF - 1 + s, 12, 1); if (k % 3 === 0) { g.fillStyle = '#f8b0c8'; g.fillRect(x + 5, SURF - 5 + s, 5, 4); g.fillStyle = '#fff0f4'; g.fillRect(x + 6, SURF - 6 + s, 3, 2); } }
+      for(let k=0;k<6;k++)g.drawImage(A.tone(A.lily(k%3),dp,'shore'),304+(k*109+i*37)%317,SURF-9+(SETTINGS.reduced?0:Math.round(Math.sin(t+k))));
       let [sx, sy] = STAND[i]; if (this.trans > 0) sx += Math.round(this.transDir * 46 * (this.trans < .8 ? this.trans / .8 : 0));
       const pose = this.trans > 0 ? 'walk' + Math.floor(t * 8) % 4 : fishingPose(Fishing.phase, Fishing.t);
       drawPerson(g, S.player, pose, sx, sy, this.trans > 0 && this.transDir < 0);
@@ -134,7 +137,7 @@
     const _oc = Opp.consume.bind(Opp); Opp.consume = function (pc) { return farmCast(pc) ? null : _oc.apply(this, arguments); };
     const _or = Opp.roll.bind(Opp); Opp.roll = function (pc) { if (!farmCast(pc)) return _or.apply(this, arguments); }; }
   { const _rel = F.releaseCast.bind(F); F.releaseCast = function () { const sid = this.ctx && this.ctx.spotId(); if (!Lk.isSpot(sid)) return _rel(); const had = !!S.stats.regionsVisited.sakin_liman; try { _rel(); } finally { delete S.stats.spotsVisited[sid]; if (!had) delete S.stats.regionsVisited.sakin_liman; } };
-    const _ach = Ach.check.bind(Ach); Ach.check = function () { if (S && S.stats) for (const id of Lk.SPOT_IDS) delete S.stats.spotsVisited[id]; return _ach.apply(this, arguments); }; }
+    const _ach = Ach.check.bind(Ach); Ach.check = function () { if (S && S.stats) for (const id of Lk.SPOT_IDS.concat(Compass.spots)) delete S.stats.spotsVisited[id]; return _ach.apply(this, arguments); }; }
   { const _succ = F.success.bind(F);
     F.success = function () {
       const pc = S.pendingCast; if (!farmCast(pc)) return _succ(); const fid = pc.fish, size = pc.size; let res = null;
@@ -165,6 +168,36 @@
       if (fridge) { box(p, 24, 158, 44, 114, '#6fb4b8', ink, 2); R(28, 162, 6, 106, '#b0e4e2'); R(26, 194, 40, 3, '#2e6a72'); R(59, 174, 3, 14, '#f4f8f8'); R(59, 204, 3, 24, '#f4f8f8'); R(38, 208, 9, 9, '#fff4c0'); R(40, 210, 5, 1, '#c84a3a'); R(28, 270, 6, 3, ink); R(58, 270, 6, 3, ink); } else ghost(26, 160, 40, 110);
       if (stove) { box(p, 128, 208, 46, 64, '#dfe3ea', ink, 2); R(130, 210, 42, 5, '#363c48'); for (const x of [134, 145, 156, 165]) R(x, 218, 4, 4, '#c8423a'); box(p, 133, 228, 36, 30, '#39404c', '#8a94a0', 2); R(138, 234, 26, 16, '#6a4030'); R(138, 246, 26, 4, '#f0903a'); R(134, 224, 34, 2, '#8a94a0'); p.ellipse(142, 205, 9, 3, '#23262e'); R(150, 203, 12, 2, '#7a4a2a'); box(p, 156, 192, 14, 14, '#c84a3a', ink); R(154, 190, 18, 3, '#e87a5a'); R(133, 262, 36, 5, '#b8c0cc'); } else ghost(130, 208, 42, 62);
       if (oven) { box(p, 204, 176, 60, 96, '#b8543a', ink, 2); for (let y = 182; y < 268; y += 9) for (let x = 207 + (y / 9 & 1) * 6; x < 256; x += 13) R(x, y, 8, 1, '#8a3826'); box(p, 218, 64, 30, 114, '#a84a34', ink); for (let y = 72; y < 172; y += 10) R(221, y, 24, 1, '#7e3222'); beam(p, 200, 172, 68, 8, honey); p.ellipse(234, 222, 21, 22, '#5a2a22'); p.ellipse(234, 223, 18, 19, '#221418'); R(212, 232, 44, 14, '#b8543a'); R(214, 230, 40, 4, '#8a94a0'); p.ellipse(234, 226, 11, 6, '#e8641e'); p.ellipse(234, 228, 7, 4, '#ffd060'); box(p, 214, 250, 40, 18, '#4a2a22', ink); for (let i = 0; i < 4; i++) { p.ellipse(220 + i * 9, 259, 4, 4, '#c89058'); p.set(220 + i * 9, 259, '#7a4a2a'); } } else ghost(206, 178, 56, 92);
+      // Ahşap raflar, bakır askı, kiler ve pişirme yüzeyleri.
+      const teal='#26716e', paper='#fff0c9', brass='#f2b852';
+      for(let j=0;j<15;j++){
+        const x=28+j*12;
+        R(x,125,10,4,j%2?teal:wood);R(x+2,126,5,1,paper);
+        if(j%2===0){R(x+4,140,2,2,teal);R(x+4,152,2,2,teal);}
+      }
+      for(const x of [38,90,142]){R(x,102,11,3,ink);R(x+2,107,7,6,paper);R(x+4,108,3,4,teal);}
+      for(const x of [42,102,166]){R(x,131,2,13,wood);for(let j=0;j<3;j++)p.ellipse(x-4+4*j,146+j%2*6,3,6,j===1?teal:'#638849');R(x-3,138,8,3,brass);}
+      for(const x of [82,182]){R(x,217,12,3,ink);R(x+2,217,8,1,brass);R(x+1,244,2,14,honey);}
+      if(fridge){
+        R(30,164,32,2,paper);R(36,172,12,5,teal);R(37,173,9,1,paper);
+        box(p,35,214,16,21,paper,wood);R(40,213,6,4,'#c3402e');p.blit(iconPB('ing_apple'),35,218);
+        R(27,262,38,7,teal);for(let a=31;a<62;a+=5)R(a,264,2,4,ink);
+      }
+      if(stove){
+        for(const x of [132,145,157,166]){box(p,x,218,6,6,ink);R(x+1,219,4,2,brass);}
+        R(133,229,33,3,ink);R(135,228,30,2,paper);R(135,251,31,2,'#dd7853');
+        p.line(140,247,149,237,'#7b8992');p.line(143,247,152,237,'#7b8992');
+        beam(p,132,190,28,17,teal);beam(p,128,189,36,5,wood);R(142,185,8,4,ink);R(136,195,3,9,paper);
+      }
+      if(oven){
+        for(let i=0;i<9;i++){const a=i*Math.PI/8;box(p,230+Math.round(Math.cos(a)*23),216-Math.round(Math.sin(a)*24),9,9,i%2?'#da8855':'#edb36c',wood);}
+        beam(p,203,234,61,6,wood);R(216,217,3,12,'#98442c');R(248,217,3,12,'#98442c');
+        for(let j=0;j<8;j++)R(222+(j%2)*8,79+j*11,11,3,'#ce6641');
+      }
+      if(pans){beam(p,198,111,66,6,wood);for(let j=0;j<3;j++){let x=208+j*21;R(x,117,3,14,brass);p.ellipse(x+1,138,10,10,ink);p.ellipse(x+1,138,8,8,j===1?'#b56339':'#596573');R(x-4,133,5,2,paper);}}
+      for(let j=0;j<4;j++){R(73,281+j*4,126,4,j%2?teal:'#1c5656');R(74,282+j*4,124,1,brass);}
+      for(let a=70;a<201;a+=128)for(let j=0;j<5;j++)R(a,281+j*3,4,2,paper);
+
       return p;
     },
     draw(g) { const k = this.key(); g.drawImage(Atlas.get('farm:kitchen' + k, () => this.pb(k)), this.X, 0); if (k[0] === '1') for (let i = 0; i < 3; i++) { const q = (Game.t * .4 + i / 3) % 1; g.globalAlpha = .4 * (1 - q); g.fillStyle = '#fff'; g.fillRect(Math.round(this.X + 162 + Math.sin(q * 7 + i) * 3), Math.round(188 - q * 22), 3, 3); } g.globalAlpha = 1; }

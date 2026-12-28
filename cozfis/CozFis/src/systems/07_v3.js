@@ -383,7 +383,7 @@ const Fleet = {
   collect(mid, dest) {
     return Tx.run('fleetCollect', () => {
       const m = S.fleet.missions.find(x => x.id === mid); if (!m || m.status !== 'back' || !m.left) return { ok: false, msg: _t('sys3.teslim_alinacak_balik_yok') };
-      if (Game.sceneName !== 'Town' && !QA.silent) return { ok: false, msg: _t('sys3.teslimat_yalnizca_limandan_kasabadan_alinabilir') };
+      if (!inTownLike() && !QA.silent) return { ok: false, msg: _t('sys3.teslimat_yalnizca_limandan_kasabadan_alinabilir') };
       const keys = dest ? [dest] : this.destinations(); let moved = 0;
       for (const it of m.left) { for (const k of keys) { if (it.q <= 0) break; if (k.startsWith('boat:') && this.onMission(k.slice(5)) && k.slice(5) !== m.boat) continue; const a = Inv.add(k, it.f, it.q); it.q -= a; moved += a; } }
       m.left = m.left.filter(x => x.q > 0);

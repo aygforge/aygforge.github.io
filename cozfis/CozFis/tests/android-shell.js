@@ -60,7 +60,7 @@ const MOCK = () => {
   const lc = await p.evaluate(async () => {
     S.cash = 424242; window.__fire('App:appStateChange', { isActive: false }); window.__fire('App:pause');
     await new Promise(r => setTimeout(r, 300));
-    const saved = JSON.parse(localStorage.getItem('cozyfishing_save_v1') || '{}');
+    const saved = JSON.parse(localStorage.getItem(Save.LS) || '{}');
     const bg = { paused: Game.paused, audio: Sound.ctx && Sound.ctx.state, savedCash: saved.state && saved.state.cash, active: AndroidShell.state.active };
     const tBefore = Game.t; await new Promise(r => setTimeout(r, 2500));       // arka planda 2,5 sn
     const tBg = Game.t - tBefore;

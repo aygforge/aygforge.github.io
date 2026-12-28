@@ -49,7 +49,7 @@ const MOCK = () => {
   ok('tutarken alt çubuk yeniden çizilse de (kapı önü) bırakınca durur', w.mid.replaced && w.mid.moving === 1 && w.mid.stillDown && w.move === 0 && w.stopped && w.down === 0, w);
   // arka plana geçiş / odak kaybı sırasında basılıyken
   for (const [label, fn] of [['uygulama arka plana geçince', () => { window.__fire('App:pause'); window.__fire('App:appStateChange', { isActive: false }); }], ['pencere odağı kaybolunca', () => window.dispatchEvent(new Event('blur'))]]) {
-    await p.evaluate(() => { V5.Hold.clear('test'); Game.scene.p.x = 600; });
+    await p.evaluate(() => { V5.Hold.clear('test'); Game.scene.p.x = 600; }); await p.waitForTimeout(120);
     const bb = await p.locator('#bottom [data-hold="1"]').boundingBox();
     await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(250);
     const r = await p.evaluate(async (src) => { const m0 = Game.scene.move; (new Function(src))(); const m1 = Game.scene.move; window.__fire('App:resume'); window.__fire('App:appStateChange', { isActive: true }); Game.paused = false; const x1 = Game.scene.p.x; await new Promise(x => setTimeout(x, 600)); return { m0, m1, moved: Math.round(Game.scene.p.x - x1) }; }, '(' + fn.toString() + ')()');

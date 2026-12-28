@@ -327,6 +327,7 @@ const V5 = (() => {
   const door = id => TOWN_DOORS.find(d => d.id === id);
   const towards = id => { const d = door(id), sc = Game.scene; if (!d || Game.sceneName !== 'Town' || !sc || !sc.p) return null; /* v0.4.6: p yokken (sahneye girilmeden) de çağrılabilir */ if (sc.near && sc.near.id === id) return '#bottom [data-a=interact]'; return d.x < sc.p.x ? '#bottom [data-hold="-1"]' : '#bottom [data-hold="1"]'; };
   const fishingText = () => FIGHT.includes(Fishing.phase) ? _t('v5.tut.reel') : FISH_ACTIVE.includes(Fishing.phase) ? _t('v5.tut.bite') : (S.tutorial.v5.tries ? _t('v5.tut.recast', [_t('ui.olta_at')]) : _t('v5.tut.cast', [_t('ui.olta_at')]));
+  const inMarket = () => Game.sceneName === 'ShopRoom' && Game.scene.q && Game.scene.q.id === 'market';   /* VC27: balık hali içine girilen bir oda */
   const STEPS = [
     { id: 'walk', text: () => _t('v5.tut.walk'), target: () => Game.sceneName === 'Town' ? '#bottom .bl [data-hold]' : null, done: t => t.walked >= 60 || caught() > 0 },
     { id: 'pier', text: () => _t('v5.tut.pier', [esc(door('pier') ? door('pier').name : '')]), target: () => towards('pier'), done: () => inFishing() || caught() > 0 },
@@ -334,7 +335,7 @@ const V5 = (() => {
     { id: 'bite', text: fishingText, target: () => inFishing() ? '#castBtn' : towards('pier'), done: () => (inFishing() && [...FIGHT, ...AFTER].includes(Fishing.phase)) || caught() > 0 },
     { id: 'reel', text: fishingText, target: () => inFishing() ? '#castBtn' : towards('pier'), done: () => caught() > 0 },
     { id: 'leave', text: () => _t('v5.tut.leave', [esc(_t('v5.back_town'))]), target: () => Game.sceneName === 'PierFishing' && Fishing.phase === 'READY' ? '#bottom [data-a=backTown]' : null, done: () => Game.sceneName === 'Town' || sold() > 0, hideIn: AFTER },
-    { id: 'sell', text: () => UI.panel === 'FishMarket' ? _t('v5.tut.sell_panel') : _t('v5.tut.sell', [esc(door('market') ? door('market').name : '')]), target: () => UI.panel === 'FishMarket' ? '#panel [data-a=mSell],#panel [data-a=mSellAll]' : towards('market'), done: () => sold() > 0, panelOk: 'FishMarket' },
+    { id: 'sell', text: () => UI.panel === 'FishMarket' ? _t('v5.tut.sell_panel') : inMarket() ? _t('v5.tut.sell_room', [esc(NPCS.nihat.name)]) : _t('v5.tut.sell', [esc(door('market') ? door('market').name : '')]), target: () => UI.panel === 'FishMarket' ? '#panel [data-a=mSell],#panel [data-a=mSellAll]' : inMarket() ? '#bottom [data-c=trade]' : towards('market'), done: () => sold() > 0, panelOk: 'FishMarket' },
     { id: 'done', text: () => _t('v5.tut.done'), ok: true, done: () => false }
   ];
   const Tut = {
@@ -352,7 +353,7 @@ const V5 = (() => {
       const s = S && Game.scene && this.cur();
       const scenes = ['Town', 'PierFishing', 'BoatFishing', 'Home'];
       if(!inFishing())el.classList.remove('fighting');
-      const show = s && scenes.includes(Game.sceneName) && !Game.photo && !UI.modal && (!UI.panel || UI.panel === s.panelOk) && !(s.hideIn && s.hideIn.includes(Fishing.phase)) && el.style.display !== 'none';
+      const show = s && (scenes.includes(Game.sceneName) || s.id === 'sell' && inMarket()) && !Game.photo && !UI.modal && (!UI.panel || UI.panel === s.panelOk) && !(s.hideIn && s.hideIn.includes(Fishing.phase)) && el.style.display !== 'none';
       if (show) {
         const t = this.st(), n = STEPS.length;
         html = `<div class="v5tut"><div class="v5h"><span>${esc(_t('v5.tut.title'))} · ${esc(_t('v5.tut.step', [Math.min(t.step + 1, n), n]))}</span><span class="v5dots">${STEPS.map((x, i) => `<i class="${i <= t.step ? 'on' : ''}"></i>`).join('')}</span><button data-a="v5TutSkip" title="${esc(_t('v5.tut.skip'))}">✕</button></div><div class="v5t">${arrowIcons(s.text())}</div>${s.ok ? `<button class="btn g sm" data-a="v5TutOk">${esc(_t('v5.tut.ok'))}</button>` : ''}</div>`;

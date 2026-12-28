@@ -10,7 +10,7 @@ const NOW=new Date('2026-12-23T12:00:00+03:00').getTime();
  const check=(name,ok,x)=>{assert.ok(ok,name+(x!==undefined?' '+JSON.stringify(x):''));console.log('PASS',name)};
  const open=async(vp)=>{const p=await browser.newPage({viewport:vp||{width:800,height:360},hasTouch:true});p.setDefaultTimeout(6000);p.on('pageerror',e=>errors.push(e.stack));
   await p.goto('http://localhost:'+port+'/index.html');await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.sceneName==='MainMenu');
-  await p.evaluate(now=>{RT._now=now;beginNewGame({name:'Farm QA',body:'m',skin:1,hair:'short',hairColor:1,outfit:OUTFITS.find(o=>o.start).id,hat:HATS.find(o=>o.start).id});S.tutorial.done=true;S.tutorial.skipped=true;S.day=4;S.cash=60000;RT.st().intro=1;go('Town',{});UI.closeModal();UI.closePanel(true)},NOW);
+  await p.evaluate(now=>{RT._now=now;ComingSoon.set("farm",false);beginNewGame({name:'Farm QA',body:'m',skin:1,hair:'short',hairColor:1,outfit:OUTFITS.find(o=>o.start).id,hat:HATS.find(o=>o.start).id});S.tutorial.done=true;S.tutorial.skipped=true;S.day=4;S.cash=60000;RT.st().intro=1;go('Town',{});UI.closeModal();UI.closePanel(true)},NOW);
   await p.waitForFunction(()=>Game.sceneName==='Town'&&Game.scene.p);return p};
  const flow=async()=>{
   const p=await open(),E=(f,a)=>p.evaluate(f,a),scene=n=>p.waitForFunction(n=>Game.sceneName===n&&!Game.fading,n);
@@ -22,8 +22,8 @@ const NOW=new Date('2026-12-23T12:00:00+03:00').getTime();
   check('ilk ziyarette rehber',await E(()=>UI.panel==='FarmGuide'));
   check('ilk kasabadan büyük',await E(()=>FARM_CFG.width>TOWN_W),await E(()=>[FARM_CFG.width,TOWN_W]));
   if(OUT)await p.screenshot({path:path.join(OUT,'farm_guide.png')});
-  await p.locator('.fmguide [data-id="cafe"]').tap();check('rehberden koşu',await E(()=>{const F=Game.scenes.FarmTown;let n=0;while(F.target!=null&&n<4000){F.update(1/60);n++}return UI.panel==='FarmCafe'&&n/60<12}));
-  for(const id of await E(()=>FARM_CFG.points.map(q=>q.id).filter(i=>i!=='road'))){const r=await E(id=>{UI.closePanel(true);const F=Game.scenes.FarmTown;F.p.x=Farm.POINT[id].x;F.update(0);const n=F.near&&F.near.id;F.interact();return {n,panel:UI.panel,html:(document.querySelector('#frame .win')||{}).textContent||''}},id);check('nokta '+id,r.n===id&&r.panel&&!/undefined|NaN|farm\./.test(r.html),r)}
+  await p.locator('.fmguide [data-id="cafe"]').tap();check('rehberden koşu',await E(()=>{const F=Game.scenes.FarmTown;let n=0;while(F.target!=null&&n<4000){F.update(1/60);n++}const room=Game.sceneName==='ShopRoom';if(room)Game.scene.interact();return room&&UI.panel==='FarmCafe'&&n/60<12}));
+  for(const id of await E(()=>FARM_CFG.points.map(q=>q.id).filter(i=>i!=='road'))){const r=await E(id=>{UI.closePanel(true);if(Game.sceneName==='ShopRoom')Game.scene.leave();const F=Game.scenes.FarmTown;F.p.x=Farm.POINT[id].x;F.update(0);const n=F.near&&F.near.id;F.interact();if(Game.sceneName==='ShopRoom')Game.scene.interact();return {n,panel:UI.panel,html:(document.querySelector('#frame .win')||{}).textContent||''}},id);check('nokta '+id,r.n===id&&r.panel&&!/undefined|NaN|farm\./.test(r.html),r)}
   /* pişirme */
   const cook=await E(()=>{UI.closePanel(true);const K=Farm.Kitchen,P=Farm.Pantry,o={};o.noStove=K.can('fries',1);P.add('potato',12);P.add('oil',4);o.buy=K.buy('stove').ok;o.again=K.buy('stove').ok;S.energy=50;const c=S.cash;
    const a=K.cook('fries',3);o.gain=a.gain;o.e=S.energy;K.cook('fries',1);o.third=K.cook('fries',1);o.left=K.left();o.pot=P.have('potato');o.oil=P.have('oil');

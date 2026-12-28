@@ -1,3 +1,16 @@
+# v0.9.2 (VC28) — Yakında açılacak bölgeler · 28.12.2026
+
+- Başak Kasabası ve Pusula Adaları şimdilik kapalı. Düğmeleri (alt çubuk, kasaba haritası, pencereler) soluk görünür; dokununca 6 dilde "Çok yakında bir sonraki güncellemede" yazar. Ana kasaba (dükkân içleri, damga defteri, dostlar), evdeki odalar, tekneler ve Yılbaşı kasabası açık.
+- Yayınlamak için `src/release/coming_soon.js` içindeki `state = { farm: true, isles: true }` değerlerini `false` yapıp yeni sürüm almak yeterli.
+- Hiçbir ilerleme silinmez: alınmış eşyalar, sedefler, kiler ve bahçe kayıtta durur. Kaydı kapalı bir bölgede kalmış oyuncu ana kasabada açılır. Ocağı ya da fırını olan oyuncu evde pişirmeye devam eder; olmayanda mutfak düğmesi soluktur.
+- Yalnız ada balıklarına yarayan üç yem (krill, sedef kaşık, ışıklı yem) kapalıyken satışta görünmez; elinde olan kullanabilir. Liman rehberi kasaba haritasına taşındı.
+- Düzeltme: balık hali içine girilen bir oda olunca yeni oyuncu rehberi orada susuyordu; artık Victor düğmesini gösterir.
+- Testler: yeni `tests/coming-soon.js`; dükkân odaları ve yeni kayıt yuvası (`…_kiyi`) için eski testler güncellendi. Gerçek cihazda denenmedi.
+
+# v0.9.1 (VC27) — Kıyı Hikâyeleri · dışarıda hazırlanan sürümün kaynağa alınması
+
+- VC25–27 değişiklikleri tek dosyalık `CozFis_Kiyi_VC27.html` dosyasından kaynak ağacına aktarıldı: `src/compass/index.js`, `css/compass.css` ve değişen çizim, sahne, arayüz modülleri. Kayıt şeması 7; eski kayıtlar ilk açılışta yeni yuvaya kopyalanır, eskisi değişmeden kalır.
+
 # v0.7.0 (VC24) — Yeni kasaba: Başak Kasabası · 24.12.2026
 
 - Evin solundaki yoldan gidilen kalıcı tarım kasabası (ücretsiz, hep açık). 4560 birim genişlik (ilk kasaba 2960), 18 nokta, gündüz/akşam/gece görünümü, dokununca koşarak götüren rehber. Yılbaşı kasabasına dokunulmadı.

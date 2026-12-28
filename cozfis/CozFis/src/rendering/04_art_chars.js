@@ -19,6 +19,7 @@ const Tailor=(()=>{
  };
  const roles=new WeakMap();
  function role(l){
+   if(l.portRole && crew[l.portRole])return crew[l.portRole];
    if(typeof l.outfit==='string')return null;
    if(!roles.has(l)){
      const id=Object.keys(NPCS).find(k=>NPCS[k].look===l||NPCS[k].look.outfit===l.outfit);
@@ -325,6 +326,7 @@ function personPB(look, pose) {
     }
   }
   Tailor.suit(pb,look,of,tx0,tx1,ty0,lA,lB);
+  if(Tailor.farmCloth)Tailor.farmCloth(pb,look,oy-1);
   if (look.scarf) { for (let x = 6; x <= 11; x++) P(x, ty0, look.scarf); P(6, ty0 + 1, look.scarf); P(5, ty0 + 2, dark(look.scarf, .2)); }
   if(look.scarf==='#c8323a'){
     P(6,ty0+2,'#ffda85');P(6,ty0+3,'#ab2c39');P(6,ty0+4,'#ffead5');P(9,ty0,'#ffd787');
@@ -401,7 +403,7 @@ function personPB(look, pose) {
   return pb;
 }
 const POSES = ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3', 'hold', 'charge', 'cast', 'reel0', 'reel1', 'catch', 'sad'];
-const lookKey = l => JSON.stringify([l.skin, l.hair, l.hairColor, l.body, l.outfit, l.hat, l.beard, l.mustache, l.scarf,l.beardColor,l._blink]);
+const lookKey = l => JSON.stringify([l.portRole,l.gender,l.skin, l.hair, l.hairColor, l.body, l.outfit, l.hat, l.beard, l.mustache, l.scarf,l.beardColor,l._blink]);
 function personSprite(look, pose, flip) {
   const key = 'p:' + lookKey(look) + ':' + pose + (flip ? ':f' : '');
   return Atlas.get(key, () => { const pb = personPB(look, pose); const r = flip ? pb.flipX() : pb; const c = r.canvas(); c._hand = flip ? [CH_W - 1 - pb._hand[0], pb._hand[1]] : pb._hand; return c; });
@@ -486,6 +488,7 @@ function portraitPB(look) {
     else {pb.rect(26,35,4,1,'#eaf5e7');pb.set(27,34,'#eaf5e7');pb.set(27,36,'#eaf5e7');}
   }
   Tailor.portrait(pb,look,of,hc,SK,SD);
+  if(Tailor.farmPortrait)Tailor.farmPortrait(pb,look);
   pb.outline(null, 0.55);
   return pb;
 }

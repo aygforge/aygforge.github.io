@@ -51,7 +51,7 @@ Object.assign(UI.P, {
     let html = _t('ui3.n_n_tekne_n_bolge', [portraitUrl(N.look, 2), esc(N.name), esc(N.title), esc(BOAT[m.boat].name), esc(REGION[m.rid].name), m.hours]);
     html += _t('ui3.yakalanan_n_balik_tahmini_taban', [m.result.n, coin(m.result.value), Object.entries(m.result.fish).map(([f, q]) => _t('ui3.n_n_n_taban_n', [fishImgAlways(f, 1, 'mini'), q, esc(FISH[f].name_tr), fmt(FISH[f].base_price), fmt(FISH[f].base_price * q)])).join('')]);
     html += _t('ui3.liman_teslim_kasasi_n_balik', [Fleet.leftN(m), !dest ? 'on' : '', Fleet.destinations().map(k => `<button class="btn sm ${dest === k ? 'on' : ''}" data-a="flDest" data-k="${k}">${esc(keyName2(k))} (${Inv.used(k)}/${Inv.cap(k)})</button>`).join('')]);
-    html += _t('ui3.filo_n_baliklari_teslim_al', [m.id, Game.sceneName === 'Town' ? '' : 'disabled', img('crate', 1, 'ic')]);
+    html += _t('ui3.filo_n_baliklari_teslim_al', [m.id, inTownLike() ? '' : 'disabled', img('crate', 1, 'ic')]);
     return { title: _t('ui3.npc_teslimati'), icon: 'crate', html, cls: 'wide' };
   }
 });
@@ -61,7 +61,7 @@ Object.assign(UI.P, {
   UI.P.Boatyard = function () {
     const tab = this.curTab('yard', 'boats');
     const tabs = this.tabsHtml('yard', [['boats', _t('ui.tekneler')], ['ups', _t('ui.yukseltmeler')], ['auto', _t('ui.otomasyon')], ['look', _t('ui.gorunum')], ['fleet', _t('ui3.filo_yonetimi')]]);
-    if (tab !== 'fleet') { const r = P1.Boatyard.call(this); r.tabs = tabs; if (tab === 'boats' && Game.sceneName === 'Town') r.html += this.guestBtnHtml('bora'); return r; }
+    if (tab !== 'fleet') { const r = P1.Boatyard.call(this); r.tabs = tabs; if (tab === 'boats' && inTownLike()) r.html += this.guestBtnHtml('bora'); return r; }
     const cap = Fleet.capacity(), used = S.fleet.missions.length; const st = S.fleet.stats;
     let html = _t('ui3.n_bostaki_teknelerini_ucretli_balikcilarla', [img('fleet_out', 2), used, cap]);
     html += S.boats.owned.length ? S.boats.owned.map(b => {

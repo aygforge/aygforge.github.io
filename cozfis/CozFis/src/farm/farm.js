@@ -187,7 +187,7 @@ const Farm = (() => {
   const named = (o, id) => Object.defineProperty(o, 'name', { get() { return T('item.' + id); }, set(v) { }, enumerable: true, configurable: true });
   const WARE = {};
   /* price alanı yazılmaz: ilk kasabanın butiği ve ev eşyacısı fiyatlı her ürünü listeler */
-  const base = (it, kind) => { const w = WARE[it.id] = { id: it.id, kind, price: it.price || 0, tickets: it.tickets || 0, shop: it.tickets ? 'fair' : it.shop || 'wear' }; return { id: it.id, farm: true, get unlockTr() { return T(w.tickets ? 'at_fair' : 'at_town'); }, set unlockTr(v) { } }; };
+  const base = (it, kind) => { const w = WARE[it.id] = { id: it.id, kind, price: it.price || 0, tickets: it.tickets || 0, shop: it.tickets ? 'fair' : it.shop || 'wear' }; return { id: it.id, farm: true, get unlockTr() { return ComingSoon.farm ? ComingSoon.word() : T(w.tickets ? 'at_fair' : 'at_town'); }, set unlockTr(v) { } }; };
   for (const it of C.decor) { const d = named(Object.assign(base(it, 'decor'), { slot: it.slot }), it.id); DECOR.push(d); DECOR_BY[it.id] = d; }
   for (const it of C.outfits) OUTFITS.push(named(Object.assign(base(it, 'outfit'), { shirt: it.shirt, shirt2: it.shirt2, pants: it.pants, shoes: it.shoes, pat: it.pat, apron: it.apron }), it.id));
   for (const it of C.hats) HATS.push(named(base(it, 'hat'), it.id));

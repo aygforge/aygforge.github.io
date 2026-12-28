@@ -58,5 +58,7 @@
  "src/farm/farm.ui.js",
  "src/platform/android.js",
  "src/platform/monetization.js",
+ "src/compass/index.js",
+ "src/release/coming_soon.js",
  "src/core/start.js"
 ]

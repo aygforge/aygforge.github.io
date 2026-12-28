@@ -20,7 +20,7 @@ const tint = (c, wx) => { const t = WX_TINT[wx]; return t ? mix(c, t[0], t[1]) :
 function skyCanvas(key, pal, wx, h) {
   return Atlas.get('sky:' + key + ':' + wx + ':' + h, () => {
     const pb = new PB(LW, h);
-    if (REGION_PAL[key.split(":")[0]] || /^(pier|town)(:|$)/.test(key)) Harbour.sky(pb,key,pal,wx);
+    if (REGION_PAL[key.split(":")[0]] || /^(pier|town|farm)(:|$)/.test(key)) Harbour.sky(pb,key,pal,wx);
     else bandGradient(pb, 0, 0, LW, h, [[0, tint(pal[0], wx)], [0.6, tint(pal[1], wx)], [1, tint(pal[2], wx)]]);
     return pb;
   });

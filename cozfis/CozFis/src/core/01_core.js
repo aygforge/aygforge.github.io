@@ -7,7 +7,7 @@
 const DB = window.FISHDB_DATA, CFG = window.GAMECONFIG_DATA, EXP = window.EXPANSION_DATA;
 Object.assign(CFG.npc_dialogues, EXP.npc_dialogues);
 const LW = CFG.platform.logical_resolution[0], LH = CFG.platform.logical_resolution[1];
-const SCHEMA = 5;
+const SCHEMA = 7;
 
 /* ---------- Config: veri kaynaklarından türetilmiş tablolar ---------- */
 const FISH_LIST = DB.fish;
@@ -230,7 +230,7 @@ function newState(look) {
     player: Object.assign({ name: _t('core.balikci'), body: 0, skin: 1, hair: 0, hairColor: 1, outfit: 'tisort', hat: 'klasik' }, look || {}),
     wardrobe: { outfits: OUTFITS.filter(o => o.start).map(o => o.id), hats: HATS.filter(h => h.start).map(h => h.id) },
     gear: { owned: { rod: ['old_bamboo'], line: ['thin'], reel: ['basic'], hook: ['standard'] }, rod: 'old_bamboo', line: 'thin', reel: 'basic', hook: 'standard', bait: 'basic' },
-    baitStock: { worm: 0, shrimp: 0, fish: 0, lure: 0, deep: 0 },
+    compass: Compass.fresh(), baitStock: { krill:0, pearl:0, glow:0, worm: 0, shrimp: 0, fish: 0, lure: 0, deep: 0 },
     bagLevel: 0, chestLevel: 0, bag: [], chest: [], favorites: {},
     boats: { owned: [], active: null, byId: {} },
     auto: { devices: {}, globals: {}, dailyCaught: 0, dailyDay: 1, total: 0, attempts: 0 },

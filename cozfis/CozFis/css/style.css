@@ -184,3 +184,33 @@ body.portrait #rotate{display:flex}
 @media (max-height:420px){#plantrack{font-size:calc(var(--u)*8px);top:calc(var(--u)*26px)}.chart{height:5em}.tiles .tile{padding:.2em}}
 /* v0.5.3: tam ekran düğmeleri kaldırıldı (Android uygulaması zaten tam ekran açılır) */
 [data-a=fullscreen],h4[data-sec=screen],h4[data-sec=screen]+.btns{display:none!important}
+/* Başak Kasabası • raflar, rehber, göl albümü */
+.win.fmp .body{background-color:#fff1cd}
+.win.fmp .npc{background:#f3dbab;border:2px solid #a1724b;box-shadow:inset 0 2px #fff1cb}
+.win.fmp .npc .portrait{background:#bdd9c9;border-color:#714536}
+.win.fmp .npc b{color:#164d4b}
+.win.fmp .fmwallet{background:#eed4a0;border-bottom:2px solid #bd905c;padding:.32em .72em;gap:1.2em;flex-wrap:wrap}
+.win.fmp .fmwallet span{display:inline-flex;align-items:center;gap:.18em}
+.win.fmp .row{border-color:#d7b681;padding:.45em .32em}
+.win.fmp .grow{min-width:0;overflow-wrap:anywhere}
+.win.fmp .optgrid{grid-template-columns:repeat(auto-fit,minmax(min(8.25em,100%),1fr));gap:.42em}
+.win.fmp .opt{min-width:0;line-height:1.15;overflow-wrap:anywhere;background:#fff9e4;border:2px solid #b48550;border-radius:4px;box-shadow:inset 0 -3px #edd0a3;padding:.37em .33em .49em;gap:.28em}
+.win.fmp .opt b{color:#3c2a24}
+.win.fmp .opt small{color:#664433;opacity:1}
+.win.fmp .opt.on,.win.fmp button.opt:active{background:#dbedce;border-color:#2b7257;box-shadow:inset 0 2px #bed8ad}
+.win.fmp .fmguide{grid-template-columns:repeat(auto-fill,minmax(min(8.2em,100%),1fr))}
+.win.fmp .fmguide .opt{padding:.17em .17em .52em}
+.win.fmp .fmguide .opt img.fmplace{width:100%;height:auto;max-height:5.15em;object-fit:cover;object-position:center bottom;border-bottom:2px solid #9d6a49;image-rendering:auto}
+.win.fmp .fmguide b{color:#1b534d}
+.win.fmp .fmguide small{padding:0 .2em}
+.win.fmp .fmfish img{height:4em;max-height:4em;width:100%;object-fit:scale-down;background:linear-gradient(#daead8 0 8%,#9fd4c9 8% 12%,#b2e2db 12%,#82bfbc 100%);border-bottom:2px solid #44827d}
+.win.fmp .opt img.fit{height:5.1em;object-fit:contain;background:linear-gradient(#cce0ce 0 88%,#d1ae7d 88%)}
+.win.fmp .opt img.fmplot{height:4em;width:auto;object-fit:contain}
+.win.fmp .opt>img.pix:not(.fit):not(.fmplot):not(.ic){height:3.5em;object-fit:contain;max-width:100%}
+.win.fmp .opt .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.win.fmp h4{margin:.65em 0 .4em;color:#22564c}
+.win.fmp .fmneed{line-height:1.45}
+.win.fmp .fmneed span{white-space:normal}
+.win.fmp .fmbook>img:first-child{height:2.6em;width:auto}
+.win.fmp .fmrec.on{background:#f5dd9d;border-left:4px solid #26725f}
+

@@ -150,7 +150,7 @@ const UI = {
   charCreator(cc) {
     const L = cc.look; const opt = (k, arr, cur, lab) => `<div class="cc"><span>${lab}</span><div class="opts">${arr.map((n, i) => `<button class="${i === cur ? 'on' : ''}" data-a="cc" data-k="${k}" data-v="${i}">${esc(n)}</button>`).join('')}</div></div>`;
     const sw = (k, arr, cur, lab) => `<div class="cc"><span>${lab}</span><div class="opts">${arr.map((c, i) => `<button class="sw ${i === cur ? 'on' : ''}" style="background:${c}" data-a="cc" data-k="${k}" data-v="${i}"></button>`).join('')}</div></div>`;
-    this.sceneui.innerHTML = _t('ui.balikcini_olustur_isim_n_n', [esc(L.name), opt('body', BODY_TYPES, L.body, _t('ui.beden')), sw('skin', SKINS.map(s => s[0]), L.skin, _t('ui.ten')), opt('hair', HAIR_STYLES, L.hair, _t('ui.sac')), sw('hairColor', HAIR_COLORS.map(s => s[0]), L.hairColor, _t('ui.sac_rengi')), OUTFITS.filter(o => o.start).map(o => `<button class="${o.id === L.outfit ? 'on' : ''}" data-a="cc" data-k="outfit" data-v="${o.id}">${esc(o.name)}</button>`).join(''), HATS.filter(o => o.start).map(o => `<button class="${o.id === L.hat ? 'on' : ''}" data-a="cc" data-k="hat" data-v="${o.id}">${esc(o.name)}</button>`).join('')]);
+    this.sceneui.innerHTML = _t('ui.balikcini_olustur_isim_n_n', [esc(L.name), Compass.gender(L)+opt('body', BODY_TYPES, L.body, _t('ui.beden')), sw('skin', SKINS.map(s => s[0]), L.skin, _t('ui.ten')), Compass.hairMenu(L), sw('hairColor', HAIR_COLORS.map(s => s[0]), L.hairColor, _t('ui.sac_rengi')), Compass.outfits(L,true).map(o => `<button class="${o.id === L.outfit ? 'on' : ''}" data-a="cc" data-k="outfit" data-v="${o.id}">${esc(o.name)}</button>`).join(''), HATS.filter(o => o.start).map(o => `<button class="${o.id === L.hat ? 'on' : ''}" data-a="cc" data-k="hat" data-v="${o.id}">${esc(o.name)}</button>`).join('')]);
   },
   townBar(sc) {
     const n = sc.near;
@@ -273,7 +273,7 @@ const UI = {
         html += _t('ui.her_yuvada_ayni_turden_en', [STACK]);
       } else {
         const g = (k) => { const it = GEAR[k].find(x => x.id === S.gear[k]); return `<div class="kv">${img(k + '_' + it.id, 2)}<span>${GEAR_TR[k]}</span><b>${esc(it.name)}</b></div>`; };
-        html += _t('ui.n_n_n_n_yemler', [g('rod'), g('line'), g('reel'), g('hook'), BAITS.map(b => `<button class="kv btnlike ${S.gear.bait === b.id ? 'on' : ''}" data-a="setBait" data-id="${b.id}">${img('bait_' + b.id, 2)}<span>${esc(b.name)}</span><b>${b.id === 'basic' ? '∞' : S.baitStock[b.id]}</b></button>`).join('')]);
+        html += _t('ui.n_n_n_n_yemler', [g('rod'), g('line'), g('reel'), g('hook'), ComingSoon.baits().map(b => `<button class="kv btnlike ${S.gear.bait === b.id ? 'on' : ''}" data-a="setBait" data-id="${b.id}">${img('bait_' + b.id, 2)}<span>${esc(b.name)}</span><b>${b.id === 'basic' ? '∞' : S.baitStock[b.id]}</b></button>`).join('')]);
       }
       return { title: _t('ui.envanter'), icon: 'bag', tabs: this.tabsHtml('inv', [['fish', _t('ui.baliklar')], ['gear', _t('ui.ekipman_yem')]]), html, cls: 'wide' };
     },
@@ -315,13 +315,13 @@ const UI = {
         if (kind === 'line') stat = _t('ui.dayaniklilik_n_kopma_toleransi', [it.durability_bonus_pct]);
         if (kind === 'reel') stat = _t('ui.cekme_hizi_n', [it.reel_speed_bonus_pct]);
         if (kind === 'hook') stat = _t('ui.gevsek_misina_toleransi_n', [it.slack_resistance_bonus_pct]);
-        const btn = st === 'equipped' ? _t('ui.kullaniliyor') : st === 'owned' ? _t('ui.kullan', [kind, it.id]) : st === 'locked' ? _t('ui.onceki_seviye_gerekli') : _t('ui.satin_al_n', [kind, it.id, st === 'poor' ? 'disabled' : '', coin(it.price)]);
+        const btn = st === 'equipped' ? _t('ui.kullaniliyor') : st === 'owned' ? _t('ui.kullan', [kind, it.id]) : st === 'locked' ? (kind==='rod' && ['swallow','polaris'].includes(it.id) ? _t('sys.once_n_gerekli',[RODS[it.id==='swallow'?2:4].name]) : _t('ui.onceki_seviye_gerekli')) : _t('ui.satin_al_n', [kind, it.id, st === 'poor' ? 'disabled' : '', coin(it.price)]);
         return `<div class="row gearItem ${st}">${img(kind + '_' + it.id, 2)}<div class="grow"><b>${esc(it.name)}</b><div class="dim small">${stat}</div></div>${btn}</div>`;
       };
       if (['rod', 'line', 'reel', 'hook'].includes(tab)) html = GEAR[tab].map(it => gearRow(tab, it)).join('') + (tab === 'rod' ? _t('ui.olta_gucu_yakalanabilecek_baliklari_belirler') : '');
       if (tab === 'bait') {
         const m = Shop.baitMult();
-        html = _t('ui.n_uygun_yem_turun_gorulme', [(m < 1 ? _t('ui.n_bugun_yem_indirimi_n', [img('event', 1, 'ic'), String(m).replace('.', I18N.num.dec)]) : '') + BAITS.map(b => b.id === 'basic' ? `<div class="row">${img('bait_basic', 2)}<div class="grow"><b>${esc(b.name)}</b><div class="dim small">${BAIT_HINT.basic}</div></div>${S.gear.bait === 'basic' ? _t('ui.secili') : _t('ui.sec')}</div>`
+        html = _t('ui.n_uygun_yem_turun_gorulme', [(m < 1 ? _t('ui.n_bugun_yem_indirimi_n', [img('event', 1, 'ic'), String(m).replace('.', I18N.num.dec)]) : '') + ComingSoon.baits().map(b => b.id === 'basic' ? `<div class="row">${img('bait_basic', 2)}<div class="grow"><b>${esc(b.name)}</b><div class="dim small">${BAIT_HINT.basic}</div></div>${S.gear.bait === 'basic' ? _t('ui.secili') : _t('ui.sec')}</div>`
           : _t('ui.n_n_stok_n_n', [img('bait_' + b.id, 2), esc(b.name), S.baitStock[b.id], String(Math.round(b.purchase_price * m * 100) / 100).replace('.', I18N.num.dec), BAIT_HINT[b.id], [10, 25, 50].map(q => `<button class="btn sm g" data-a="buyBait" data-id="${b.id}" data-q="${q}" ${S.cash < Shop.baitCost(b.id, q) ? 'disabled' : ''}>×${q} ${coin(Shop.baitCost(b.id, q))}</button>`).join(''), S.gear.bait === b.id ? _t('ui.secili') : _t('ui.sec_2', [b.id, S.baitStock[b.id] ? '' : 'disabled'])])).join('')]);
       }
       if (tab === 'bag') {
@@ -411,7 +411,7 @@ const UI = {
       const item = (kind, it, cur) => { const own = (kind === 'outfit' ? S.wardrobe.outfits : S.wardrobe.hats).includes(it.id); return `<button class="opt ${cur === it.id ? 'on' : ''} ${own ? '' : 'lock'}" data-a="${own ? 'wear' : 'noop'}" data-k="${kind}" data-id="${it.id}"><img class="pix fit" src="${fittingRoom(L,kind,it)}" alt=""><b>${esc(it.name)}</b><small>${own ? (cur === it.id ? _t('ui.giyili') : _t('ui.giy')) : it.price ? _t('ui.selin_in_butiginde_n', [fmt(it.price)]) : it.fest ? _t('ui.senlik_standinda_n', [esc(FEST[it.fest].name)]) : _t('ui.kilit_n', [esc(it.unlockTr || '')])}</small></button>`; };
       const ch = (k, arr, lab) => `<h4>${lab}</h4><div class="opts">${arr.map((n, i) => `<button class="${L[k] === i ? 'on' : ''}" data-a="look" data-k="${k}" data-v="${i}">${esc(n)}</button>`).join('')}</div>`;
       const sw = (k, arr, lab) => `<h4>${lab}</h4><div class="opts">${arr.map((c, i) => `<button class="sw ${L[k] === i ? 'on' : ''}" style="background:${c}" data-a="look" data-k="${k}" data-v="${i}"></button>`).join('')}</div>`;
-      return { title: _t('world.gardirop'), icon: 'wardrobe', cls: 'wide', html: _t('ui.kiyafetler_n_sapkalar_n_n', [prev, OUTFITS.map(o => item('outfit', o, L.outfit)).join(''), HATS.map(o => item('hat', o, L.hat)).join(''), ch('hair', HAIR_STYLES, _t('ui.sac_modeli')), sw('hairColor', HAIR_COLORS.map(c => c[0]), _t('ui.sac_rengi')), sw('skin', SKINS.map(c => c[0]), _t('ui.ten')), ch('body', BODY_TYPES, _t('ui.beden'))]) };
+      return { title: _t('world.gardirop'), icon: 'wardrobe', cls: 'wide', html: _t('ui.kiyafetler_n_sapkalar_n_n', [prev, OUTFITS.filter(o=>!o.gender||o.gender===L.gender).map(o => item('outfit', o, L.outfit)).join(''), HATS.map(o => item('hat', o, L.hat)).join(''), Compass.hairMenu(L).replaceAll('data-a="cp" data-c="hair" data-i=', 'data-a="look" data-k="hair" data-v='), sw('hairColor', HAIR_COLORS.map(c => c[0]), _t('ui.sac_rengi')), sw('skin', SKINS.map(c => c[0]), _t('ui.ten')), ch('body', BODY_TYPES, _t('ui.beden'))]) };
     },
     Decor() {
       const html = Object.entries(DECOR_SLOTS).map(([slot, nm]) => { const cur = S.home.decor[slot]; return `<h4>${esc(nm)} ${cur ? '· ' + esc(DECOR_BY[cur].name) : _t('ui.bos')}</h4><div class="optgrid">${DECOR.filter(d => d.slot === slot).map(d => { const own = S.home.owned.includes(d.id); return `<button class="opt ${cur === d.id ? 'on' : ''} ${own ? '' : 'lock'}" data-a="${own ? 'placeDecor' : 'noop'}" data-s="${slot}" data-id="${d.id}">${img('decor_' + d.id, 2)}<b>${esc(d.name)}</b><small>${own ? (cur === d.id ? _t('ui.yerlesik_kaldir') : _t('ui.yerlestir')) : d.price ? _t('ui.kerem_in_dukkaninda_n', [fmt(d.price)]) : d.unlockTr ? esc(d.unlockTr) : _t('ui.basarim_n', [esc((ACHS.find(a => a.id === d.ach) || {}).name || '')])}</small></button>`; }).join('')}</div>`; }).join('');
@@ -427,7 +427,7 @@ const UI = {
       const row = (kind, it) => { const own = (kind === 'outfit' ? S.wardrobe.outfits : S.wardrobe.hats).includes(it.id); const worn = (kind === 'outfit' ? L.outfit : L.hat) === it.id; return `<div class="opt ${worn ? 'on' : ''}"><img class="pix fit" src="${fittingRoom(L,kind,it)}" alt=""><b>${esc(it.name)}</b>${own ? (worn ? _t('ui.giyili_2') : _t('ui.giy_2', [kind, it.id])) : `<button class="btn g sm" data-a="buyCos" data-k="${kind}" data-id="${it.id}" ${S.cash < it.price ? 'disabled' : ''}>${coin(it.price)}</button>`}</div>`; };
       let html = '';
       if (fe) { const st = fe.stall; const it = (st.kind === 'hat' ? HATS : OUTFITS).find(x => x.id === st.id); const own = (st.kind === 'hat' ? S.wardrobe.hats : S.wardrobe.outfits).includes(st.id); html += _t('ui.n_n_standi_n_yalnizca', [img('festival', 2), esc(fe.name), esc(it.name), own ? _t('ui.sahipsin') : _t('ui.al_n_2', [S.cash < st.price ? 'disabled' : '', coin(st.price)])]); }
-      html += _t('ui.kiyafetler_n_sapkalar_n_onizlemeler', [OUTFITS.filter(o => o.price).map(o => row('outfit', o)).join(''), HATS.filter(o => o.price).map(o => row('hat', o)).join('')]);
+      html += _t('ui.kiyafetler_n_sapkalar_n_onizlemeler', [OUTFITS.filter(o => o.price&&(!o.gender||o.gender===L.gender)).map(o => row('outfit', o)).join(''), HATS.filter(o => o.price).map(o => row('hat', o)).join('')]);
       return { title: _t('world.selin_in_butigi'), icon: 'boutique', npc: 'selin', html, cls: 'wide' };
     },
     HomeGoods() {
@@ -503,7 +503,7 @@ const UI = {
     setBait(d) { if (!Shop.setBait(d.id)) this.toastNow(_t('ui.bu_yemden_stok_yok'), 'warn'); },
     baitPick() {
       if (Fishing.phase !== 'READY') return;
-      this.showModal(_t('ui.n_yem_sec_n_yem', [img('bait_' + S.gear.bait, 2), BAITS.map(b => `<button class="kv btnlike ${S.gear.bait === b.id ? 'on' : ''}" data-a="baitSet" data-id="${b.id}" ${b.id === 'basic' || S.baitStock[b.id] ? '' : 'disabled'}>${img('bait_' + b.id, 2)}<span>${esc(b.name)}<small class="dim"> ${esc(BAIT_HINT[b.id])}</small></span><b>${b.id === 'basic' ? '∞' : S.baitStock[b.id]}</b></button>`).join('')]));
+      this.showModal(_t('ui.n_yem_sec_n_yem', [img('bait_' + S.gear.bait, 2), ComingSoon.baits().map(b => `<button class="kv btnlike ${S.gear.bait === b.id ? 'on' : ''}" data-a="baitSet" data-id="${b.id}" ${b.id === 'basic' || S.baitStock[b.id] ? '' : 'disabled'}>${img('bait_' + b.id, 2)}<span>${esc(b.name)}<small class="dim"> ${esc(BAIT_HINT[b.id])}</small></span><b>${b.id === 'basic' ? '∞' : S.baitStock[b.id]}</b></button>`).join('')]));
     },
     baitSet(d) { Shop.setBait(d.id); this.closeModal(); this.refresh(); },
     qty(d) { const mx = +d.max; const cur = this.qty[d.k] || mx; const v = d.d === '999' ? mx : clamp(cur + (+d.d), 1, mx); this.qty[d.k] = v; this.renderPanel(true); },

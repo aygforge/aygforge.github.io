@@ -4,7 +4,7 @@
    11_ui_v2.js : v2.0 arayüzü — mevcut UI.P / UI.A genişletilir, eski paneller korunur
    ===================================================================== */
 const knownFish = id => !!(S.ency[id] && S.ency[id].caught);
-const inTownLike = () => Game.sceneName === 'Town';
+const inTownLike = () => Game.sceneName === 'Town' || (Game.sceneName==='ShopRoom' && (Game.scene.from==='Town'||Game.scene.q.id==='dock'));
 Object.assign(UI.P, {
   Menu() {
     const b = (p, ic, n) => `<button class="btn tile" data-a="openPanel" data-p="${p}">${img(ic, 3)}<span>${n}</span></button>`;
@@ -61,7 +61,7 @@ Object.assign(UI.P, {
   },
   /* ---------------- Ticaret: akıllı satış ---------------- */
   Trade() {
-    const src = Market.sources(!!this.sel.trChest); const plans = SmartSell.plans(src, !!this.sel.trFav); const canSell = Game.sceneName === 'Town';
+    const src = Market.sources(!!this.sel.trChest); const plans = SmartSell.plans(src, !!this.sel.trFav); const canSell = inTownLike();
     let html = _t('ui2.sandigi_dahil_et_favori_turleri', [this.sel.trChest ? 'checked' : '', this.sel.trFav ? 'checked' : '', canSell ? _t('ui2.balik_hali_ilanlar_cay_bahcesi') : '']);
     html += plans.length ? plans.map(p => _t('ui2.n_n_elinde_n_n', [fishImgAlways(p.fid, 1, 'mini'), esc(FISH[p.fid].name_tr), p.have, coin(p.total), p.total > p.marketOnly ? _t('ui2.n_hale_gore', [fmt(p.total - p.marketOnly)]) : '', p.alloc.map(a => `${a.kind === 'order' ? img('order', 1, 'ic') : a.kind === 'tea' ? img('teahouse', 1, 'ic') : img('market', 1, 'ic')} ${esc(a.name)}: <b>${a.n}</b> × ${fmt(a.unit)}${a.limit !== Infinity ? _t('ui2.kalan_alim_n', [a.limit]) : ''}`).join('<br>'), canSell ? _t('ui2.bu_dagilimla_sat', [p.fid]) : _t('ui2.satis_icin_kasabada_ol')])).join('') : _t('ui2.satilabilir_baligin_yok_akvaryumdaki_baliklar');
     return { title: _t('ui2.ticaret_akilli_satis'), icon: 'trade', html, cls: 'wide' };
