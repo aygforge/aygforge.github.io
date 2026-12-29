@@ -1,0 +1,124 @@
+{
+ "name": "touch",
+ "seconds": 14,
+ "passed": 17,
+ "failed": 1,
+ "rows": [
+  {
+   "ok": true,
+   "m": "right-handed: drag right walks right",
+   "extra": [
+    37,
+    0
+   ]
+  },
+  {
+   "ok": false,
+   "m": "right-handed: drag up walks up",
+   "extra": [
+    5,
+    -4
+   ]
+  },
+  {
+   "ok": true,
+   "m": "right-handed: drag left walks left",
+   "extra": [
+    -37,
+    0
+   ]
+  },
+  {
+   "ok": true,
+   "m": "right-handed: drag down walks down",
+   "extra": [
+    -5,
+    37
+   ]
+  },
+  {
+   "ok": true,
+   "m": "right-handed: lifting the finger stops the courier"
+  },
+  {
+   "ok": true,
+   "m": "right-handed: second finger fires the ability while walking",
+   "extra": {
+    "button": "Ekspres Vites",
+    "charge": 0
+   }
+  },
+  {
+   "ok": true,
+   "m": "right-handed: walking continues during the ability",
+   "extra": -19
+  },
+  {
+   "ok": true,
+   "m": "right-handed: pause button reacts to touch"
+  },
+  {
+   "ok": true,
+   "m": "right-handed: no errors",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "left-handed: drag right walks right",
+   "extra": [
+    37,
+    0
+   ]
+  },
+  {
+   "ok": true,
+   "m": "left-handed: drag up walks up",
+   "extra": [
+    5,
+    -37
+   ]
+  },
+  {
+   "ok": true,
+   "m": "left-handed: drag left walks left",
+   "extra": [
+    -37,
+    -5
+   ]
+  },
+  {
+   "ok": true,
+   "m": "left-handed: drag down walks down",
+   "extra": [
+    -5,
+    37
+   ]
+  },
+  {
+   "ok": true,
+   "m": "left-handed: lifting the finger stops the courier"
+  },
+  {
+   "ok": true,
+   "m": "left-handed: second finger fires the ability while walking",
+   "extra": {
+    "button": "Ekspres Vites",
+    "charge": 0
+   }
+  },
+  {
+   "ok": true,
+   "m": "left-handed: walking continues during the ability",
+   "extra": -19
+  },
+  {
+   "ok": true,
+   "m": "left-handed: pause button reacts to touch"
+  },
+  {
+   "ok": true,
+   "m": "left-handed: no errors",
+   "extra": []
+  }
+ ]
+}

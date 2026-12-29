@@ -5,7 +5,7 @@ export const HAZARDS = {
   grill: { warn: 1.0, on: 2.2, rest: 3.6, dmg: 8, tick: .6, fire: 1 }, flame: { warn: 1.0, on: 1.0, rest: 4.2, dmg: 12, fire: 1 }, steam: { warn: .9, on: .9, rest: 3.2, dmg: 9, push: 1 },
   freeze: { warn: 1.1, on: 1.4, rest: 3.8, dmg: 6, slow: .45 }, powder: { warn: 1.0, on: .5, rest: 4.0, dmg: 8, slow: .30 }, salsa: { warn: 1.0, on: 3.0, rest: 3.2, dmg: 5, tick: .6, fire: 1 },
   laser: { warn: 1.1, on: .7, rest: 4.4, dmg: 13 }, ember: { rest: 3.6, dmg: 9, fire: 1 }, heat: { warn: 1.1, on: 2.0, rest: 1.6, dmg: 7, tick: .6, fire: 1 },
-  skewer: { spin: 1, dmg: 10 }, whirl: { orbit: 1, dmg: 9 },
+  skewer: { spin: 1, dmg: 10 }, whirl: { orbit: 1, dmg: 6 },
   oil: { floor: 1, slow: .25, slip: .35 }, dough: { floor: 1, slow: .40 }, wet: { floor: 1, slip: .22 }, ice: { floor: 1, slip: .10 }, boost: { floor: 1, boost: .25 }, belt: { floor: 1, belt: 40 },
 };
 export const isFloor = k => !!HAZARDS[k].floor;
@@ -23,7 +23,7 @@ export function updateHazards(sim, dt) {
     if (d.floor) { if (h.kind === 'belt' && h.t > 9) { h.t = 0; h.reversing = 1.0; } continue; }
     if (d.spin || d.orbit) { // continuous movers: 1.2s visible warm-up before damage
       if (!h.zone || h.zone.dead) h.zone = sim.zone({ shape: d.spin ? 'bar' : 'circle', owner: 'n', x: h.px + h.pw / 2, y: h.py + h.ph / 2, r: d.spin ? 50 : 20, w: 9, ang: h.ang, om: d.spin ? 1.15 : 0, delay: 1.3, dur: 1e9, dmg: d.dmg, tick: .8, kind: 'hz_' + h.kind, hz: h });
-      if (d.orbit) { h.ang += dt * .95 * rate; h.zone.x = h.px + h.pw / 2 + Math.cos(h.ang) * 46; h.zone.y = h.py + h.ph / 2 + Math.sin(h.ang) * 40; }
+      if (d.orbit) { h.ang += dt * .95 * rate; h.zone.x = h.px + h.pw / 2 + Math.cos(h.ang) * 46; h.zone.y = h.py + h.ph / 2 + Math.sin(h.ang) * 40; h.zone.mvx = -Math.sin(h.ang) * 44 * rate; h.zone.mvy = Math.cos(h.ang) * 38 * rate; }
       continue;
     }
     if (h.t > (h.busy || d.rest)) {

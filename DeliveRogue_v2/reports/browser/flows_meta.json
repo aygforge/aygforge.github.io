@@ -1,0 +1,87 @@
+{
+ "name": "flows_meta",
+ "seconds": 8,
+ "passed": 13,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "item sheet lists its actions",
+   "extra": [
+    "✕",
+    "Tak",
+    "Geliştir983",
+    "Birleştir 1/3360",
+    "Kilitle",
+    "Favori",
+    "Sök"
+   ]
+  },
+  {
+   "ok": true,
+   "m": "equip works"
+  },
+  {
+   "ok": true,
+   "m": "upgrade raises the item level by one"
+  },
+  {
+   "ok": true,
+   "m": "three spare helmets merge into a better one"
+  },
+  {
+   "ok": true,
+   "m": "academy node bought with points"
+  },
+  {
+   "ok": true,
+   "m": "courier level bought"
+  },
+  {
+   "ok": true,
+   "m": "login reward claimed once"
+  },
+  {
+   "ok": true,
+   "m": "shop offer bought with tips"
+  },
+  {
+   "ok": true,
+   "m": "daily case with a verified reply"
+  },
+  {
+   "ok": true,
+   "m": "daily case with a canceled reply"
+  },
+  {
+   "ok": true,
+   "m": "every settings switch is wired",
+   "extra": {
+    "music": 0.5,
+    "sfx": 0.8,
+    "mute": true,
+    "left": true,
+    "joySize": 1,
+    "joyFixed": true,
+    "deadzone": 0.12,
+    "numbers": false,
+    "motion": true,
+    "lowfx": true,
+    "fps30": true,
+    "shake": false,
+    "haptics": false,
+    "analytics": true,
+    "contrast": true
+   }
+  },
+  {
+   "ok": true,
+   "m": "export and import restore progress"
+  },
+  {
+   "ok": true,
+   "m": "no errors",
+   "extra": []
+  }
+ ]
+}

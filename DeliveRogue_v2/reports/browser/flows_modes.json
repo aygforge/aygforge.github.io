@@ -1,0 +1,83 @@
+{
+ "name": "flows_modes",
+ "seconds": 51,
+ "passed": 11,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "endless starts from its button and is playable",
+   "extra": {
+    "mode": "endless",
+    "wave": 2,
+    "kills": 8,
+    "done": false
+   }
+  },
+  {
+   "ok": true,
+   "m": "endless ends on a result screen"
+  },
+  {
+   "ok": true,
+   "m": "rush starts from its button and is playable",
+   "extra": {
+    "mode": "rush",
+    "wave": 1,
+    "kills": 7,
+    "done": false
+   }
+  },
+  {
+   "ok": true,
+   "m": "rush ends on a result screen"
+  },
+  {
+   "ok": true,
+   "m": "bossrush starts from its button and is playable",
+   "extra": {
+    "mode": "bossrush",
+    "wave": 1,
+    "kills": 0,
+    "done": false
+   }
+  },
+  {
+   "ok": true,
+   "m": "bossrush ends on a result screen"
+  },
+  {
+   "ok": true,
+   "m": "nightmare starts from its button and is playable",
+   "extra": {
+    "mode": "nightmare",
+    "wave": 1,
+    "kills": 4,
+    "done": false
+   }
+  },
+  {
+   "ok": true,
+   "m": "nightmare ends on a result screen"
+  },
+  {
+   "ok": true,
+   "m": "daily starts from its button and is playable",
+   "extra": {
+    "mode": "daily",
+    "wave": 2,
+    "kills": 7,
+    "done": false
+   }
+  },
+  {
+   "ok": true,
+   "m": "daily ends on a result screen"
+  },
+  {
+   "ok": true,
+   "m": "no errors",
+   "extra": []
+  }
+ ]
+}

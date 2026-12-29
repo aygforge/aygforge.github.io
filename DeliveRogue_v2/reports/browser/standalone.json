@@ -1,0 +1,69 @@
+{
+ "name": "standalone",
+ "seconds": 41,
+ "passed": 12,
+ "failed": 1,
+ "rows": [
+  {
+   "ok": true,
+   "m": "boots to the first screen",
+   "extra": "511 ms"
+  },
+  {
+   "ok": true,
+   "m": "no development hooks"
+  },
+  {
+   "ok": false,
+   "m": "no test advertisement labels"
+  },
+  {
+   "ok": true,
+   "m": "language choice leads to the garage"
+  },
+  {
+   "ok": true,
+   "m": "tutorial hint on first run"
+  },
+  {
+   "ok": true,
+   "m": "episode 1 reaches a result with keyboard play",
+   "extra": {
+    "picks": 2
+   }
+  },
+  {
+   "ok": true,
+   "m": "result shown",
+   "extra": "win=false"
+  },
+  {
+   "ok": true,
+   "m": "no advertisement button without a native host"
+  },
+  {
+   "ok": true,
+   "m": "reward listed",
+   "extra": "+35"
+  },
+  {
+   "ok": true,
+   "m": "progress survives a reload",
+   "extra": "3510"
+  },
+  {
+   "ok": true,
+   "m": "shop shows no invented prices"
+  },
+  {
+   "ok": true,
+   "m": "zero network requests",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "no console errors",
+   "extra": []
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "name": "screens_b",
+ "seconds": 29,
+ "passed": 9,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "390x844: no missing strings",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "390x844: no clipped, overlapping or undersized controls",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "390x844: no script errors",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "390x844: no network"
+  },
+  {
+   "ok": true,
+   "m": "412x915: no missing strings",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "412x915: no clipped, overlapping or undersized controls",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "412x915: no script errors",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "412x915: no network"
+  },
+  {
+   "ok": true,
+   "m": "screen states audited",
+   "extra": 186
+  }
+ ]
+}

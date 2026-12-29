@@ -1,7 +1,7 @@
 // Wave Director: spends a threat budget on unlocked roles, then schedules safe spawn groups.
 import { ENEMY, ROLE_BASE } from '../content/enemies.js';
-export const TUNE = { budgetMult: 1.75, liveCap: 28, minionCap: 6, wavesSoft: 32 };
-export const baseThreat = (wave, local, r) => 4 + Math.floor(.7 * (wave - 1)) + Math.floor(.35 * (local - 1)) + Math.floor(.9 * (r - 1));
+export const TUNE = { base: 6, wave: .25, local: .08, rest: .23, budgetMult: 1.75, liveCap: 28, minionCap: 6, wavesSoft: 32 };
+export const baseThreat = (wave, local, r) => TUNE.base + TUNE.wave * (wave - 1) + TUNE.local * (local - 1) + TUNE.rest * (r - 1);
 // Role introduction schedule by local episode (warm-up episodes teach one idea at a time)
 export const ROLE_UNLOCK = { chaser: 1, shooter: 1, tank: 2, charger: 3, bomber: 4, support: 7, summoner: 10 };
 const LIMIT = { support: 1, summoner: 1 };

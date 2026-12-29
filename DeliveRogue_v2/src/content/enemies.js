@@ -41,8 +41,8 @@ export const ELITES = [
   L('r10_elite1', 'security_chef', 'shooter', 2.4, 7, 'scanShield'), L('r10_elite2', 'conveyor_marshal', 'charger', 2.3, 7, 'markedLane'),
 ];
 // Bosses: attack ids resolve in ai/bosses.js ATTACKS; phases list the subset active per phase.
-const M = (r, slug, atk, p2) => ({ id: r + '_mini', slug, restaurant: r, kind: 'mini', hp: 550, speed: 42, dmg: 13, xp: 22, tip: 40, r: 20, attacks: atk.map(a => r + 'm_' + a), phases: 2, thresholds: [.5], p2 });
-const B = (r, slug, atk) => ({ id: r + '_boss', slug, restaurant: r, kind: 'main', hp: 1000, speed: 38, dmg: 15, xp: 45, tip: 100, r: 27, attacks: atk.map(a => r + 'b_' + a), phases: 3, thresholds: [.65, .30] });
+const M = (r, slug, atk, p2) => ({ id: r + '_mini', slug, restaurant: r, kind: 'mini', hp: 600, speed: 42, dmg: 15, xp: 22, tip: 40, r: 20, attacks: atk.map(a => r + 'm_' + a), phases: 2, thresholds: [.5], p2 });
+const B = (r, slug, atk) => ({ id: r + '_boss', slug, restaurant: r, kind: 'main', hp: 900, speed: 38, dmg: 13, xp: 45, tip: 100, r: 27, attacks: atk.map(a => r + 'b_' + a), phases: 3, thresholds: [.65, .30] });
 export const MINIS = [
   M('r01', 'frymaster', ['fry_fan', 'oil_pool', 'fryer_slam'], 'oiltrail'), M('r02', 'oven_sentinel', ['flame_cone', 'crust_bolt', 'door_slam'], 'laneflame'),
   M('r03', 'pressure_station', ['steam_burst', 'cup_arc', 'pressure_ring'], 'extravent'), M('r04', 'maki_master', ['rotating_roll', 'wasabi_shot', 'belt_dash'], 'beltpulse'),

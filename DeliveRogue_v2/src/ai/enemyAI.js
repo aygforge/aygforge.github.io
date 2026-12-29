@@ -66,6 +66,7 @@ function chaser(sim, e, dt, v, d, tx, ty, sp, dm, vis, tm) {
   else { stop(e, .15); if (e.st >= .5) { setState(e, 'seek'); e.cd = .35; } }
 }
 function keep(sim, e, d, tx, ty, sp, near, far, seeLos = true) { // ranged spacing with strafing
+  const rush = Math.min(1, Math.max(0, (sim.waveT - 35) / 20)); near *= 1 - .75 * rush; far *= 1 - .7 * rush; sp *= 1 + .3 * rush; // long waves: stragglers come to you instead of hiding in corners
   const see = !seeLos || los(sim.grid, e.x, e.y, tx, ty); if (!see || d > far) return go(sim, e, tx, ty, sp); const a = Math.atan2(ty - e.y, tx - e.x);
   if (d < near) { e.vx += (-Math.cos(a) * sp - e.vx) * .1; e.vy += (-Math.sin(a) * sp - e.vy) * .1; if (e.wall) e.side = -e.side; } else { if (e.wall || Math.sin(e.age * .7 + e.seed) > .995) e.side = -e.side; const s = sp * .55; e.vx += (Math.cos(a + e.side * 1.57) * s - e.vx) * .08; e.vy += (Math.sin(a + e.side * 1.57) * s - e.vy) * .08; } e.face = a;
 }
@@ -74,12 +75,12 @@ function shooter(sim, e, dt, v, d, tx, ty, sp, dm, vis, tm) {
   if (e.state === 'seek') { keep(sim, e, d, tx, ty, sp, 95, 175); if (e.cd <= 0 && d < 235 && vis && los(sim.grid, e.x, e.y, p.x, p.y)) { setState(e, 'tele'); e.aim = faceP(e, p); if (v.shot === 'beam') sim.zone({ shape: 'rect', x: e.x, y: e.y, ang: e.aim, len: 300, w: 9, delay: aim, dur: .16, dmg: dm * 1.2, kind: 'beam', src: e }); } }
   else if (e.state === 'tele') { stop(e); if (v.shot !== 'beam' && e.st < aim * .75) e.aim = faceP(e, p, .3); if (e.st >= aim * tm) { setState(e, 'act'); e.n = 0; } }
   else if (e.state === 'act') {
-    const sh = (a, o = {}) => sim.bullet({ x: e.x + Math.cos(a) * e.r, y: e.y - 4 + Math.sin(a) * e.r, vx: Math.cos(a) * (v.spd || 150) * (o.k || 1), vy: Math.sin(a) * (v.spd || 150) * (o.k || 1), dmg: dm, slow: v.slow, r: v.r || 5, kind: e.id, puddle: v.puddle, ...o });
+    const sh = (a, o = {}) => sim.bullet({ x: e.x + Math.cos(a) * e.r, y: e.y - 4 + Math.sin(a) * e.r, vx: Math.cos(a) * (v.spd || 150) * (o.k || 1), vy: Math.sin(a) * (v.spd || 150) * (o.k || 1), dmg: dm * (o.dm || 1), slow: v.slow, r: v.r || 5, kind: e.id, puddle: v.puddle, ...o });
     if (v.shot === 'burst') { if (e.n < 3 && e.st > e.n * .13) { e.n++; sh(e.aim + (e.n - 2) * .05); sim.fx('eshot', e); } if (e.st < .42) return; }
     else if (!e.n) { e.n = 1; sim.fx('eshot', e);
       if (v.shot === 'lob') { const q = lead(sim, .8); sim.zone({ shape: 'circle', x: q.x, y: q.y, r: 28, delay: .85, dur: .15, dmg: dm * 1.2, kind: 'lob', lob: { x: e.x, y: e.y - 10, id: e.id } }); }
-      else if (v.shot === 'cone') for (let i = 0; i < 5; i++) sh(e.aim + (i - 2) * .17, { life: .95, r: 4 }); else if (v.shot === 'fan') for (let i = -1; i <= 1; i++) sh(e.aim + i * .32);
-      else if (v.shot === 'triple') for (let i = 0; i < 3; i++) sh(e.aim + (i - 1) * .12, { k: 1 + i * .14 }); else if (v.shot === 'puff') sim.zone({ shape: 'circle', x: e.x + Math.cos(e.aim) * 14, y: e.y + Math.sin(e.aim) * 14, r: 15, grow: 7, rMax: 26, vx: Math.cos(e.aim) * 88, vy: Math.sin(e.aim) * 88, delay: .05, dur: 2.2, dmg: dm, slow: .3, kind: 'puff' });
+      else if (v.shot === 'cone') for (let i = 0; i < 5; i++) sh(e.aim + (i - 2) * .17, { life: .95, r: 4, dm: .7 }); else if (v.shot === 'fan') for (let i = -1; i <= 1; i++) sh(e.aim + i * .36, { dm: .65 });
+      else if (v.shot === 'triple') for (let i = 0; i < 3; i++) sh(e.aim + (i - 1) * .12, { k: 1 + i * .14, dm: .75 }); else if (v.shot === 'puff') sim.zone({ shape: 'circle', x: e.x + Math.cos(e.aim) * 14, y: e.y + Math.sin(e.aim) * 14, r: 15, grow: 7, rMax: 26, vx: Math.cos(e.aim) * 88, vy: Math.sin(e.aim) * 88, delay: .05, dur: 2.2, dmg: dm, slow: .3, kind: 'puff' });
       else if (v.shot !== 'beam') for (let i = 0; i < (v.n || 1); i++) sh(e.aim + (i - ((v.n || 1) - 1) / 2) * .3); }
     setState(e, 'rec');
   } else { stop(e, .1); if (e.st >= .55) { setState(e, 'seek'); e.cd = 1.5 + (e.seed % 1) * .6; } }
@@ -115,8 +116,8 @@ function bomber(sim, e, dt, v, d, tx, ty, sp, dm, vis, tm) {
       case 'ring': Z({ shape: 'ring', r0: 20, r: 56, delay: 1.0, x: p.x, y: p.y }); break;
       case 'scatter': for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + e.seed; Z({ x: q.x + Math.cos(a) * 30, y: q.y + Math.sin(a) * 30, r: 17, delay: .8 + i * .1 }); } break;
       case 'embers': Z({ r: 26, onEnd: z => { for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + e.seed; sim.zone({ shape: 'circle', x: z.x + Math.cos(a) * 26, y: z.y + Math.sin(a) * 26, r: 12, delay: .55, dur: 2, dmg: dm * .4, tick: .7, kind: 'emberpatch', fire: 1 }); } } }); break;
-      case 'freeze': Z({ r: 38, slow: .5, slowT: 2, kind: 'freeze' }); break; case 'delayed': Z({ r: 46, delay: 1.7, dmg: dm * 1.25, kind: 'yeast' }); break; case 'hot': Z({ r: 47, delay: 1.05, fire: 1, burn: dm * .25, kind: 'hot' }); break;
-      case 'burstring': Z({ r: 22, onFire: z => { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + e.seed; sim.bullet({ x: z.x, y: z.y, vx: Math.cos(a) * 125, vy: Math.sin(a) * 125, dmg: dm * .6, r: 4, life: 1.3, kind: e.id }); } } }); break;
+      case 'freeze': Z({ r: 32, delay: 1, dmg: dm * .7, slow: .45, slowT: 1.6, kind: 'freeze' }); break; case 'delayed': Z({ r: 46, delay: 1.7, dmg: dm * 1.25, kind: 'yeast' }); break; case 'hot': Z({ r: 47, delay: 1.05, fire: 1, burn: dm * .25, kind: 'hot' }); break;
+      case 'burstring': Z({ r: 22, onFire: z => { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + e.seed; sim.bullet({ x: z.x, y: z.y, vx: Math.cos(a) * 125, vy: Math.sin(a) * 125, dmg: dm * .45, r: 4, life: 1.3, kind: e.id }); } } }); break;
       case 'timer': Z({ r: 36, delay: 1.6, track: .85, x: p.x, y: p.y, kind: 'timer' }); break;
     } } }
   else if (e.state === 'act') { if (e.st > .2) setState(e, 'rec'); } else { stop(e); if (e.st >= .5) { setState(e, 'seek'); e.cd = 2.1 + (e.seed % 1); } }

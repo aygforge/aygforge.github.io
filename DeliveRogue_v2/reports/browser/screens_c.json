@@ -1,0 +1,51 @@
+{
+ "name": "screens_c",
+ "seconds": 26,
+ "passed": 9,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "430x932: no missing strings",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "430x932: no clipped, overlapping or undersized controls",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "430x932: no script errors",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "430x932: no network"
+  },
+  {
+   "ok": true,
+   "m": "1280x800: no missing strings",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "1280x800: no clipped, overlapping or undersized controls",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "1280x800: no script errors",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "1280x800: no network"
+  },
+  {
+   "ok": true,
+   "m": "screen states audited",
+   "extra": 210
+  }
+ ]
+}

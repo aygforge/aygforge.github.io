@@ -1,0 +1,88 @@
+{
+ "name": "play_lose",
+ "seconds": 26,
+ "passed": 16,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "standing still in episode 12 leads to defeat and a revive offer"
+  },
+  {
+   "ok": true,
+   "m": "development advertisement is labelled TEST"
+  },
+  {
+   "ok": true,
+   "m": "\"canceled\" reply grants nothing"
+  },
+  {
+   "ok": true,
+   "m": "\"timeout\" reply grants nothing"
+  },
+  {
+   "ok": true,
+   "m": "\"error\" reply grants nothing"
+  },
+  {
+   "ok": true,
+   "m": "\"bad\" reply grants nothing"
+  },
+  {
+   "ok": true,
+   "m": "verified reply revives once"
+  },
+  {
+   "ok": true,
+   "m": "second defeat ends the run without another revive"
+  },
+  {
+   "ok": true,
+   "m": "defeat keeps earned tips and does not unlock",
+   "extra": {
+    "total": 47,
+    "tips": 47,
+    "ep": 11
+   }
+  },
+  {
+   "ok": true,
+   "m": "verified double reward pays once",
+   "extra": {
+    "before": 47,
+    "after": 94
+   }
+  },
+  {
+   "ok": true,
+   "m": "double button disappears"
+  },
+  {
+   "ok": true,
+   "m": "retry starts a fresh run"
+  },
+  {
+   "ok": true,
+   "m": "pause freezes the simulation"
+  },
+  {
+   "ok": true,
+   "m": "resume continues"
+  },
+  {
+   "ok": true,
+   "m": "going to the background pauses",
+   "extra": {
+    "state": "play",
+    "over": null,
+    "choice": false,
+    "paused": false
+   }
+  },
+  {
+   "ok": true,
+   "m": "no errors",
+   "extra": []
+  }
+ ]
+}

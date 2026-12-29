@@ -9,7 +9,7 @@ const fail = err => ({ ok: false, err }), ok = (o = {}) => ({ ok: true, ...o });
 // ---------- items ----------
 export const itemById = (s, uid) => s.items.find(i => i.uid === uid);
 export const itemStats = it => { const b = ITEM_BASE[it.base], o = { [b.stat]: (b.v + b.up * (it.lvl - 1)) * RARITY_SCALE[it.rar] }; for (const [k, v] of it.aff) o[k] = (o[k] || 0) + v; return o; };
-export const upgradeCost = l => ({ tips: 20 + 8 * l, parts: Math.ceil(l / 4) });
+export const upgradeCost = l => ({ tips: Math.round(20 + 8 * l + 1.5 * l * l), parts: Math.ceil(l / 2) });
 export const isEquipped = (s, uid) => Object.values(s.equip).includes(uid);
 export function grantItem(s, base, rar, seed) { const rng = new Rng(hash(seed, 'aff')), aff = [], n = rar >= 4 ? 2 : rar >= 2 ? 1 : 0, pool = rng.shuffle(AFFIXES.slice()); for (let i = 0; i < n; i++) aff.push([pool[i][0], +(pool[i][1] * (.8 + rng.next() * .4) * RARITY_SCALE[rar]).toFixed(4)]); const it = { uid: s.uidN++, base, rar, lvl: 1, aff, lock: false, fav: false }; s.items.push(it); if (!s.seen.gear.includes(base)) s.seen.gear.push(base); return it; }
 export function equip(s, uid) { const it = itemById(s, uid); if (!it) return fail('missing'); s.equip[ITEM_BASE[it.base].slot] = uid; return ok(); }

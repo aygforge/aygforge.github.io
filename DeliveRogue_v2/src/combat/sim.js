@@ -18,8 +18,10 @@ import { updateBoss, initBoss } from '../ai/bosses.js';
 import { fireWeapon, updateShots, updateCompanions, updateActive, startActive } from './weapons.js';
 export const DT = 1 / 60, CAP = { shots: 180, bullets: 120, zones: 90, enemies: 36, orbs: 120 };
 export const nextXp = l => Math.round(8 + 3 * (l - 1) + .5 * Math.pow(l - 1, 1.35));
-export const hpMult = (local, r, wave) => 1 + .045 * (local - 1) + .16 * (r - 1) + .035 * (wave - 1);
-export const dmgMult = (local, r, wave) => 1 + .025 * (local - 1) + .10 * (r - 1) + .02 * (wave - 1);
+// enemy growth: [base, per local episode, per restaurant, per wave]
+export const GROW = { hp: [1, .024, .066, .028], dmg: [1.12, .015, .038, .012], ease: [.78, .86, .94] }; // ease: softer hits in the first three episodes
+const grow = (g, local, r, wave) => g[0] + g[1] * (local - 1) + g[2] * (r - 1) + g[3] * (wave - 1);
+export const hpMult = (local, r, wave) => grow(GROW.hp, local, r, wave), dmgMult = (local, r, wave) => grow(GROW.dmg, local, r, wave) * (r === 1 && GROW.ease[local - 1] || 1);
 let UID = 1;
 export class Sim {
   constructor(cfg) {

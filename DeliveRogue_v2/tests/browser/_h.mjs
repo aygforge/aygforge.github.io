@@ -1,0 +1,28 @@
+// Shared Playwright helpers. Everything runs from file:// with the network switched off.
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
+let pw; try { pw = createRequire('/')('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); }
+export const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'), file = n => 'file://' + path.join(root, 'dist', n), SHOTS = path.join(root, 'docs/screenshots'); fs.mkdirSync(SHOTS, { recursive: true }); fs.mkdirSync(path.join(root, 'reports/browser'), { recursive: true });
+export async function open({ page = 'DeliveRogue_Dev.html', hash = '', w = 390, h = 844, dpr = 1, speed = 1, lang = 'tr', fresh = true, motion, touch = false } = {}) {
+  const b = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, locale: 'en-US', offline: true, hasTouch: touch, ...(motion ? { reducedMotion: motion } : {}) }), p = await c.newPage(), log = { errors: [], requests: [] };
+  p.setDefaultTimeout(9000);   p.on('pageerror', e => log.errors.push(e.stack.slice(0, 400))); p.on('console', m => m.type() === 'error' && log.errors.push(m.text().slice(0, 300))); p.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) log.requests.push(r.url()); });
+  // accelerated clock for long scenarios: only timestamps are scaled, the fixed 60 Hz simulation step is untouched
+  if (speed !== 1) await p.addInitScript(k => { const r = requestAnimationFrame.bind(window), n = performance.now.bind(performance); window.requestAnimationFrame = f => r(t => f(t * k)); performance.now = () => n() * k; }, speed);
+  await p.goto(file(page) + hash); if (page.includes('Dev')) { await p.waitForFunction(() => window.__DR && __DR.app.state === 'menu'); if (lang) await p.evaluate(l => __DR.app.setLang(l), lang); } return { b, c, p, log };
+}
+export class T { constructor(name) { this.name = name; this.rows = []; this.t0 = Date.now(); } ok(c, m, extra) { this.rows.push({ ok: !!c, m, extra }); console.log((c ? '  ok   ' : '  FAIL ') + m + (extra !== undefined ? '  [' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) + ']' : '')); return !!c; } end() { const bad = this.rows.filter(r => !r.ok).length; fs.writeFileSync(path.join(root, 'reports/browser', this.name + '.json'), JSON.stringify({ name: this.name, seconds: Math.round((Date.now() - this.t0) / 1000), passed: this.rows.length - bad, failed: bad, rows: this.rows }, null, 1)); console.log(`${this.name}: ${this.rows.length - bad} passed, ${bad} failed, ${Math.round((Date.now() - this.t0) / 1000)} s`); process.exitCode = bad ? 1 : 0; } }
+export const clear = async p => { for (let i = 0; i < 20; i++) { const c = await p.$('.modal [data-i="0"]'); if (!c) return; await wait(150); await c.click().catch(() => {}); await wait(200); } };
+export const wait = ms => new Promise(r => setTimeout(r, ms));
+// Reads the bot's wish from the page, then plays it with genuine mouse events on the floating joystick and real clicks on dialogs.
+export async function drive(p, { policy = 'expert', until, maxSec = 400, onTick, god } = {}) {
+  await p.evaluate(k => { window.__bot = new __DR.Bot(k, new __DR.Rng(9)); }, policy); const box = await p.evaluate(() => { const r = document.getElementById('cv').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }), jx = box.x + box.w * .25, jy = box.y + box.h * .86, R = box.w / 360 * 30; let down = false; const t0 = Date.now(), st = { picks: 0, evos: 0, actives: 0, moves: 0 };
+  while (Date.now() - t0 < maxSec * 1000) {
+    const q = await p.evaluate(g => { const a = __DR.app, s = a.sim; if (!s) return { gone: 1, cur: a.cur, state: a.state }; if (g) s.player.hp = Math.max(s.player.hp, s.st.maxHp * .3); if (s.choice) return { choice: s.choice.type, i: window.__bot.choose(s), up: !!document.querySelector('.modal [data-i]'), wave: s.wave }; if (s.over) return { over: s.over, wave: s.wave, hp: s.player.hp }; const v = window.__bot.input(s, .07); const i = __DR.app.input, r = __DR.app.rd; return { o: i.id === null ? null : { x: r.ox + i.x * r.scale, y: r.oy + i.y * r.scale, R: i.r * r.scale }, mx: v.mx, my: v.my, ch: s.player.charge >= 100 && (s.enemies.length > 2 || !!s.boss) && s.phase === 'combat', wave: s.wave, hp: s.player.hp, modal: !!document.querySelector('.modal') }; }, god);
+    if (onTick) await onTick(q, st); if (until && until(q)) { if (down) await p.mouse.up(); return { ...st, last: q, sec: (Date.now() - t0) / 1000 }; } if (q.gone) { if (down) { await p.mouse.up(); down = false; } if (!until) return { ...st, last: q, sec: (Date.now() - t0) / 1000 }; await wait(100); continue; }
+    if (q.choice) { if (down) { await p.mouse.up(); down = false; } if (q.up) { await wait(240); await p.click(`.modal [data-i="${q.i}"]`, { timeout: 3000 }).catch(() => {}); st.picks++; if (q.choice === 'evo') st.evos++; } else await wait(40); continue; }
+    if (q.over || q.modal) { if (down) { await p.mouse.up(); down = false; } await wait(80); continue; }
+    if (q.ch) { await p.keyboard.press('Space'); st.actives++; }
+    if (q.mx || q.my) { if (!down) { await p.mouse.move(jx, jy); await p.mouse.down(); down = true; } if (q.o) st.captured = (st.captured || 0) + 1; const o = q.o || { x: jx, y: jy, R }; await p.mouse.move(o.x + q.mx * o.R * .95, o.y + q.my * o.R * .95); st.moves++; } else if (down) { await p.mouse.up(); down = false; }
+    await wait(14);
+  }
+  if (down) await p.mouse.up(); return { ...st, timeout: true, sec: maxSec };
+}

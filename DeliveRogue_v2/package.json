@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "validate": "node tools/validate.mjs",
-    "test": "node --test tests/unit/",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:browser": "node tests/browser/run.mjs",
     "balance": "node tools/balance.mjs",
     "perf": "node tools/perf.mjs",

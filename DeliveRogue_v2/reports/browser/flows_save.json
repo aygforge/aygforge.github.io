@@ -1,0 +1,48 @@
+{
+ "name": "flows_save",
+ "seconds": 17,
+ "passed": 6,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "checkpoint written at a wave boundary",
+   "extra": 3
+  },
+  {
+   "ok": true,
+   "m": "checkpoint survives closing the page"
+  },
+  {
+   "ok": true,
+   "m": "run resumes on the same wave",
+   "extra": {
+    "w": 3,
+    "sk": {
+     "A06": 2
+    }
+   }
+  },
+  {
+   "ok": true,
+   "m": "damaged slot falls back to the previous save",
+   "extra": [
+    700,
+    "recovered"
+   ]
+  },
+  {
+   "ok": true,
+   "m": "fully damaged storage starts clean and is reported",
+   "extra": [
+    0,
+    "corrupt"
+   ]
+  },
+  {
+   "ok": true,
+   "m": "no errors",
+   "extra": []
+  }
+ ]
+}

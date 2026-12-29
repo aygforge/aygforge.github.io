@@ -71,18 +71,18 @@ c.blitz.d|Beklemeyi bilmez, tetikte durur.|Cannot wait, never could.|Kann nicht 
 skin.0|Klasik|Classic|Klassisch|Classique|Clásico|Clássico|Classico
 skin.1|Gece|Night|Nacht|Nuit|Noche|Noite|Notte
 skin.2|Altın|Gold|Gold|Or|Oro|Ouro|Oro
-act.express.n|Ekspres Yağmur|Express Volley|Eilsalve|Salve express|Descarga exprés|Rajada expressa|Raffica espressa
-act.express.d|Çevreye peş peşe atışlar saçar.|Sends a quick volley all around.|Schickt eine schnelle Salve ringsum.|Envoie une salve tout autour.|Lanza una descarga alrededor.|Dispara uma rajada ao redor.|Lancia una raffica tutt'intorno.
+act.express.n|Ekspres Vites|Express Gear|Expressgang|Vitesse express|Marcha exprés|Marcha expressa|Marcia espressa
+act.express.d|5 sn daha hızlı ateş eder ve koşar.|Fires and moves faster for 5 s.|5 s lang schneller feuern und laufen.|Tire et court plus vite pendant 5 s.|Dispara y corre más rápido 5 s.|Atira e corre mais rápido por 5 s.|Spara e corre più in fretta per 5 s.
 act.blink.n|Kestirme|Shortcut|Abkürzung|Raccourci|Atajo|Atalho|Scorciatoia
-act.blink.d|Hasar almadan ileri atılır, yoldakileri vurur.|Dashes ahead unhurt and hits everyone in the way.|Prescht unverletzt vor und trifft alle im Weg.|Fonce sans subir de dégât et frappe sur son passage.|Avanza sin recibir daño y golpea a su paso.|Avança sem levar dano e atinge quem estiver no caminho.|Scatta senza subire danni e colpisce chi incontra.
+act.blink.d|Hasar almadan ileri atılır, yakınındakileri vurur.|Dashes ahead unhurt and hits those nearby.|Prescht unverletzt vor und trifft Gegner in der Nähe.|Fonce sans subir de dégât et frappe ses voisins.|Avanza sin recibir daño y golpea a los cercanos.|Avança sem levar dano e atinge quem estiver perto.|Scatta senza subire danni e colpisce chi è vicino.
 act.bulwark.n|Barikat|Barricade|Barrikade|Barricade|Barricada|Barricada|Barricata
-act.bulwark.d|Kalkan kazanır ve çevreyi geri iter.|Gains a shield and pushes enemies back.|Erhält einen Schild und stößt Gegner weg.|Gagne un bouclier et repousse les ennemis.|Gana un escudo y empuja a los enemigos.|Ganha um escudo e empurra os inimigos.|Ottiene uno scudo e respinge i nemici.
+act.bulwark.d|5 sn süren, canın %30'u kadar kalkan.|A 5 s shield worth 30% of health.|5 s Schild in Höhe von 30 % Leben.|Bouclier de 5 s valant 30 % de la vie.|Escudo de 5 s por 30 % de la vida.|Escudo de 5 s valendo 30% da vida.|Scudo di 5 s pari al 30% della vita.
 act.vanish.n|Kaybol|Vanish|Verschwinden|Disparition|Desaparecer|Sumir|Svanire
-act.vanish.d|Kısa süre görünmez olur, ardından kritik vurur.|Turns unseen for a moment, then strikes critically.|Kurz unsichtbar, dann kritische Treffer.|Invisible un instant, puis coups critiques.|Invisible un momento, luego golpes críticos.|Invisível por um instante, depois acertos críticos.|Invisibile per un attimo, poi colpi critici.
+act.vanish.d|Düşmanlar seni 2 sn gözden kaybeder.|Enemies lose sight of you for 2 s.|Gegner verlieren dich 2 s aus den Augen.|Les ennemis vous perdent de vue 2 s.|Los enemigos te pierden de vista 2 s.|Os inimigos perdem você de vista por 2 s.|I nemici ti perdono di vista per 2 s.
 act.emp.n|Kısa Devre|Short Circuit|Kurzschluss|Court-circuit|Cortocircuito|Curto-circuito|Cortocircuito
-act.emp.d|Çevreyi şoklar ve sersemletir.|Shocks and stuns everything nearby.|Schockt und betäubt alles in der Nähe.|Électrise et étourdit aux alentours.|Electrocuta y aturde alrededor.|Eletrocuta e atordoa ao redor.|Fulmina e stordisce tutto intorno.
+act.emp.d|Yakındakileri şoklar, saldırılarını keser, mermileri siler.|Shocks those nearby, breaks attacks and clears bullets.|Schockt Gegner in der Nähe, unterbricht sie und löscht Geschosse.|Électrise les proches, coupe leurs attaques et efface les tirs.|Electrocuta a los cercanos, corta ataques y borra disparos.|Eletrocuta quem está perto, corta ataques e apaga tiros.|Fulmina i vicini, interrompe gli attacchi e cancella i colpi.
 act.overdrive.n|Son Vites|Top Gear|Höchster Gang|Pleine vitesse|Quinta marcha|Quinta marcha|Quinta marcia
-act.overdrive.d|Kısa süre atış ve yürüme hızı fırlar.|Fire rate and speed surge for a while.|Feuerrate und Tempo steigen kurz stark an.|Cadence et vitesse grimpent un moment.|La cadencia y la velocidad se disparan un rato.|Cadência e velocidade disparam por um tempo.|Cadenza e velocità schizzano per un po'.
+act.overdrive.d|5 sn daha hızlı ve daha güçlü ateş eder.|Fires faster and harder for 5 s.|5 s lang schneller und stärker feuern.|Tire plus vite et plus fort pendant 5 s.|Dispara más rápido y más fuerte 5 s.|Atira mais rápido e mais forte por 5 s.|Spara più in fretta e più forte per 5 s.
 slot.weapon|Silah|Weapon|Waffe|Arme|Arma|Arma|Arma
 slot.bag|Çanta|Bag|Tasche|Sac|Mochila|Mochila|Borsa
 slot.helmet|Kask|Helmet|Helm|Casque|Casco|Capacete|Casco
@@ -134,8 +134,8 @@ w.spice.t|Kısa menzil, saçılır|Short range, spread|Kurz, streut|Courte port�
 w.spice.d|Koni biçiminde baharat saçar, zehirler.|Sprays spice in a cone and poisons.|Streut Gewürz im Kegel und vergiftet.|Répand des épices en cône et empoisonne.|Esparce especias en cono y envenena.|Espalha temperos em cone e envenena.|Sparge spezie a cono e avvelena.
 w.electric.t|Zincirleme|Chains|Kettenblitz|En chaîne|En cadena|Em cadeia|A catena
 w.electric.d|Şimşek, vurduğundan yakındakine atlar.|Lightning jumps from the target to its neighbor.|Der Blitz springt vom Ziel zum Nachbarn.|L'éclair saute de la cible à sa voisine.|El rayo salta del objetivo al vecino.|O raio salta do alvo ao vizinho.|Il fulmine salta dal bersaglio al vicino.
-w.drone.t|Bağımsız ateş|Fires on its own|Schießt selbst|Tire seul|Dispara solo|Atira sozinho|Spara da solo
-w.drone.d|Dron yanında uçar, hareket ederken de ateş eder.|A drone flies along and keeps firing while you move.|Die Drohne fliegt mit und feuert auch im Lauf.|Un drone vous suit et tire même en marche.|Un dron te acompaña y dispara aunque te muevas.|Um drone acompanha você e atira até em movimento.|Un drone ti segue e spara anche mentre corri.
+w.drone.t|Yandan destek|Fires from your side|Feuert von der Seite|Tire à vos côtés|Dispara a tu lado|Atira ao seu lado|Spara dal tuo fianco
+w.drone.d|Dron yanında uçar ve senin yerine nişan alır.|A drone flies along and does the aiming.|Eine Drohne fliegt mit und zielt für dich.|Un drone vous suit et vise pour vous.|Un dron te acompaña y apunta por ti.|Um drone acompanha você e mira por você.|Un drone ti segue e mira per te.
 b.standard.d|Biraz can ve hasar verir.|A little health and damage.|Etwas Leben und Schaden.|Un peu de vie et de dégâts.|Un poco de vida y daño.|Um pouco de vida e dano.|Un po' di vita e danno.
 b.thermal.d|Ateş hasarını azaltır.|Reduces fire damage.|Weniger Feuerschaden.|Réduit les dégâts de feu.|Reduce el daño de fuego.|Reduz o dano de fogo.|Riduce i danni da fuoco.
 b.cooler.d|Yavaşlatmaların daha uzun sürer.|Your slows last longer.|Deine Verlangsamungen halten länger.|Vos ralentissements durent plus.|Tus ralentizaciones duran más.|Suas lentidões duram mais.|I tuoi rallentamenti durano di più.
