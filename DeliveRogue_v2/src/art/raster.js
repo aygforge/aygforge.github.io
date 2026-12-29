@@ -43,3 +43,7 @@ export class Px {
   dissolve(k, seed = 7) { if (k <= 0) return this; for (let i = 0; i < this.m.length; i++) if (this.m[i]) { let q = Math.imul(((i % this.w) >> 1) + 1, 374761393) ^ Math.imul(((i / this.w | 0) >> 1) + seed, 668265263); q = (Math.imul(q ^ q >>> 13, 1274126177) >>> 0) / 4294967296; if (q < k) this.m[i] = 0; } return this; }
   bounds() { let x0 = this.w, y0 = this.h, x1 = -1, y1 = -1, n = 0; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.m[y * this.w + x]) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { x0, y0, x1, y1, n }; }
 }
+
+export const tone = (mat, v, x, y) => RAMPS[ramp(mat)][cl(Math.floor(v * 6 + BAYER[(y & 3) * 4 + (x & 3)] * .38), 0, 5)];
+export const outlineOf = mat => RAMPS[ramp(mat)][6];
+export const css = (mat, i = 3) => { const c = RAMPS[ramp(mat)][i]; return '#' + [c & 255, c >> 8 & 255, c >> 16 & 255].map(v => v.toString(16).padStart(2, '0')).join(''); };

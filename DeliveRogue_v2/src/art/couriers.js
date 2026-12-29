@@ -9,7 +9,7 @@ export const OUTFITS = {
   spark: [O('#f0c09a', '#c2543a', '#2f9e8f', '#f7b733', '#56423a', '#f7b733', 'buns', '#f7b733'), O('#f0c09a', '#3f3a5c', '#7b4fd0', '#6ef0e0', '#362f58', '#6ef0e0', 'antenna', '#6ef0e0'), O('#f0c09a', '#c2543a', '#e98bb0', '#fdf3e0', '#8c4a6c', '#fdf3e0', 'bow', '#fdf3e0')],
   blitz: [O('#d9a07a', '#1f1a24', '#c4313c', '#2a2530', '#2a2530', '#e9e4da', 'moto', '#c4313c'), O('#d9a07a', '#1f1a24', '#2a2f3c', '#ffd23f', '#1f232e', '#ffd23f', 'mohawk', '#ffd23f'), O('#d9a07a', '#1f1a24', '#2c62b8', '#f4f1e8', '#1f3868', '#c4313c', 'moto', '#f4f1e8', { star: 1 })],
 };
-export const BAG_LOOK = { standard: ['#d8433c', '#f7ead0'], thermal: ['#e8762c', '#ffe08a'], cooler: ['#4aa8d8', '#e8f8ff'], light: ['#8cc63f', '#f4ffe0'], armored: ['#6c7684', '#c8d0da'], tech: ['#3b3f58', '#5ef0e0'], medic: ['#f3f3ef', '#d8433c'], cargo: ['#9a6a3c', '#e4c08a'] };
+export const BAG_LOOK = { standard: ['#d8433c', '#f7ead0'], thermal: ['#e8762c', '#ffe08a'], cooler: ['#4aa8d8', '#e8f8ff'], light: ['#8cc63f', '#f4ffe0'], armored: ['#6c7684', '#c8d0da'], tech: ['#3b3f58', '#5ef0e0'], medic: ['#f3f3ef', '#3fae6a'], cargo: ['#9a6a3c', '#e4c08a'] };
 export function drawBag(p, id, x, y, s = 1, face = 0) { // face 0: front panel, 1: side
   const [c, t] = BAG_LOOK[id], w = (face ? 8 : 14) * s, h = 14 * s; p.save().at(x, y).scale(s); const W = w / s, H = 14;
   p.box(-W / 2, -H / 2, W, H, id === 'light' ? 4 : 2, c, { t: .56 }); p.box(-W / 2, -H / 2, W, 4, 1.5, c, { t: .72, g: .05 });
