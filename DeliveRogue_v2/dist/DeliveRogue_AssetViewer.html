@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qbFgzHTTj952rfujflzlAeDLOF44cPZHFq+v5az0D3A='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ggQSnIAlgCrTeeQ8DMwr+DMTp37BXGRq1OdW1Dnq7hQ='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#1d1626">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -116,12 +116,12 @@ const COURIERS = [
 const WEAPONS = [
   { id: 'cans', dmg: 14.5, aps: 1.6, range: 220, spd: 330, proj: true, tag: 'power', unlock: 0, evo: 'WV01' },
   { id: 'pizza', dmg: 15, aps: 1.35, range: 195, spd: 320, proj: true, tag: 'blade', unlock: 3, evo: 'WV02' },
-  { id: 'hot_sauce', dmg: 10.5, aps: 1.65, range: 205, spd: 330, proj: true, tag: 'pyro', unlock: 6, evo: 'WV03' },
+  { id: 'hot_sauce', dmg: 11.3, aps: 1.65, range: 205, spd: 330, proj: true, tag: 'pyro', unlock: 6, evo: 'WV03' },
   { id: 'soda', dmg: 24, aps: .9, range: 200, spd: 230, proj: true, aoe: 38, tag: 'pyro', unlock: 9, evo: 'WV04' },
-  { id: 'baguette', dmg: 30, aps: 1.25, range: 70, spd: 0, proj: false, tag: 'assassin', unlock: 12, evo: 'WV05' },
+  { id: 'baguette', dmg: 32, aps: 1.28, range: 70, spd: 0, proj: false, tag: 'assassin', unlock: 12, evo: 'WV05' },
   { id: 'spice', dmg: 9.5, aps: 1.35, range: 170, spd: 310, proj: true, tag: 'pyro', unlock: 18, evo: 'WV06' },
-  { id: 'electric', dmg: 15, aps: 1.2, range: 185, spd: 460, proj: true, tag: 'storm', unlock: 24, evo: 'WV07' },
-  { id: 'drone', dmg: 11.5, aps: 1.65, range: 205, spd: 380, proj: true, tag: 'commander', unlock: 36, evo: 'WV08' },
+  { id: 'electric', dmg: 16.5, aps: 1.25, range: 190, spd: 460, proj: true, tag: 'storm', unlock: 24, evo: 'WV07' },
+  { id: 'drone', dmg: 12, aps: 1.65, range: 205, spd: 380, proj: true, tag: 'commander', unlock: 36, evo: 'WV08' },
 ];
 const BAGS = [
   { id: 'standard', fx: { hp: .02, dmg: .02 } }, { id: 'thermal', fx: { fireDR: .10 } }, { id: 'cooler', fx: { slowDur: .15 } }, { id: 'light', fx: { speed: .08 } },
@@ -1095,7 +1095,7 @@ const E = {
   r01_tank(p, k) { legs(p, k, 5, 7, '#4a4f5c', '#33363f', 2.6); p.box(-11, -24, 22, 18, 3, '#7b8494', { t: .55 }); p.box(-8, -17, 16, 7, 1, '#2a1a1c', { t: .2 }); if (k.d !== 2) for (let i = 0; i < 5; i++) patch(p, -7 + i * 3, -15 + (i % 2), 2, 4, i % 2 ? '#ff8a2b' : '#ffc34d', .7); p.box(-12, -27, 24, 4, 1.5, '#9aa3b2', { t: .7 }); for (const q of [-7, -2, 3]) p.cap(q, -27, q + 4, -27, .9, .9, '#2f323b'); hand(p, k, 13, -12, '#5d6472', 4); if (k.d !== 2) { p.px(k.d ? 2 : -6, -22, '#ffd23f', .9, 3, 2); p.px(k.d ? 7 : 3, -22, '#ffd23f', .9, 3, 2); p.box(k.d ? 9 : -9, -11, k.d ? 4 : 18, 9, 1.5, '#aab4c4', { t: .66 }); } },
   r01_charger(p, k) { if (!k.roll) feet(p, k, 4.4, '#8c4f22'); roll(p, k, 9, () => { p.ell(0, 0, 11, 9.5, '#dc9440'); p.ell(0, 3, 10.6, 4.5, '#f6dfae', { v: -.05 }); p.px(-10, 1, '#5f9e3a', .6, 20, 2); for (const [x, y] of [[-5, -5], [0, -7], [5, -5], [-2, -3], [3, -2]]) p.px(x, y, '#fff2cf', .85, 2, 1); }); if (!k.roll) face(p, k, 0, -10, { my: 5, mw: 6 }); },
   r01_bomber(p, k) { feet(p, k, 4, '#8a1f24'); for (const [x, h, r] of [[-6, 9, -.25], [-3, 12, -.08], [0, 10, .05], [3, 13, .1], [6, 9, .28]]) { p.save().at(x, -14).rot(r); p.box(-1.4, -h, 2.9, h + 2, .6, '#f4c64a', { t: .66 }); p.restore(); } p.poly([[-8, -16], [8, -16], [6.5, -2], [-6.5, -2]], '#d23a32', { t: .6 }); p.poly([[-3, -16], [0, -16], [-1, -2], [-3.5, -2]], W, { on: 1, t: .75 }); p.poly([[3, -16], [5.4, -16], [4.6, -2], [2.2, -2]], W, { on: 1, t: .75 }); hand(p, k, 9, -8, '#d23a32'); face(p, k, 0, -12, { my: 5 }); },
-  r01_support(p, k) { legs(p, k, 3, 5, '#3c6e2c', '#2b4f20'); p.box(-6, -23, 12, 20, 6, '#6fae3e', { t: .6, gx: .25 }); p.specks(-5, -20, 10, 14, 8, '#3f7a2a', 5, .35, 1); p.box(-6.5, -26, 13, 5, 2, W, { t: .72 }); p.px(-1, -26, '#d8433c', .6, 2, 5); p.px(-3, -25, '#d8433c', .6, 6, 2); hand(p, k, 7.5, -10, '#6fae3e'); if (k.w > .2) { p.ell(9, -18, 2.4, 2.4, '#b8ff9a'); } face(p, k, 0, -17, { my: 5, brow: 0 }); },
+  r01_support(p, k) { legs(p, k, 3, 5, '#3c6e2c', '#2b4f20'); p.box(-6, -23, 12, 20, 6, '#6fae3e', { t: .6, gx: .25 }); p.specks(-5, -20, 10, 14, 8, '#3f7a2a', 5, .35, 1); p.box(-6.5, -26, 13, 5, 2, W, { t: .72 }); p.px(-1, -26, '#2f8fb8', .6, 2, 5); p.px(-3, -25, '#2f8fb8', .6, 6, 2); hand(p, k, 7.5, -10, '#6fae3e'); if (k.w > .2) { p.ell(9, -18, 2.4, 2.4, '#b8ff9a'); } face(p, k, 0, -17, { my: 5, brow: 0 }); },
   r01_summoner(p, k) { legs(p, k, 3, 6, '#5d2340', '#3c152a'); p.poly([[-7, -16], [7, -16], [8, -5], [-8, -5]], '#8c3560', { t: .55 }); p.ell(0, -18, 7, 6.4, '#c9527c'); for (const q of [-1, 1]) p.poly([[q * 3, -22], [q * 9, -28], [q * 7, -19]], '#8c3560'); p.ell(0, -25, 5, 3, '#f2b134'); p.ell(0, -28, 1.2, 1.2, '#f2b134'); p.save().at(k.d === 1 ? 6 : 9, -11 - (k.w || 0) * 7).rot(.15); p.box(-3, -5, 6, 10, .5, W, { t: .75 }); for (const y of [-3, -1, 1]) p.px(-2, y, '#8a7f90', .5, 4, 1); p.restore(); hand(p, k, 8, -9, '#c9527c'); face(p, k, 0, -19, { my: 4, c: '#ffe14d' }); },
   // --- Pizza ---
   r02_chaser(p, k) { feet(p, k, 3.5, '#a0522d'); p.poly([[-10, -20], [10, -20], [1, -2], [-1, -2]], '#f7cf5e', { t: .66 }); p.box(-11, -23, 22, 5, 2.4, '#c9813c', { t: .6 }); for (const [x, y] of [[-4, -16], [4, -15], [0, -9]]) p.ell(x, y, 2.4, 2.2, '#c2352b', { on: 1 }); p.px(-6, -18, '#4f9a45', .6, 3, 1); hand(p, k, 8, -10, '#c9813c'); face(p, k, 0, -18, { my: 4, mw: 4, teeth: 1 }); },
@@ -1143,7 +1143,7 @@ const E = {
   r07_tank(p, k) { legs(p, k, 5, 5, '#a8692c', '#7a4a1c', 3); p.box(-13, -23, 26, 19, 8, k.crust === 0 ? '#f0d49a' : '#c07a32', { t: .56 }); for (const x of [-8, -1, 6]) p.line(x - 2, -21, x + 3, -14, 2, '#f0d49a', { on: 1, t: .72 }); hand(p, k, 14, -9, '#a8692c', 4.2); face(p, k, 0, -14, { g: 4, my: 5, mw: 6 }); },
   r07_charger(p, k) { if (!k.roll) feet(p, k, 4, '#8a5a2c'); roll(p, k, 9, () => { p.ell(0, 0, 10.6, 9.6, '#d08a3c'); swirl(p, 0, 0, 10, '#8a4f1c'); p.px(-8, -4, '#fff3d6', .85, 4, 1); p.px(3, -7, '#fff3d6', .85, 4, 1); }); if (!k.roll) face(p, k, 0, -11, { c: W }); },
   r07_bomber(p, k) { feet(p, k, 4, '#a88a54'); const g = 1 + (k.w || 0) * .18; p.ell(0, -10, 9 * g, 8 * g, '#f3dfb0'); for (const [x, y, r] of [[-5, -16, 3.6], [1, -18, 4.4], [6, -14, 3]]) p.ell(x * g, y * g, r * g, r * g, '#f8ebcb'); for (const [x, y] of [[-3, -7], [4, -8], [0, -4]]) p.ell(x, y, 1.6, 1.4, '#cda95f', { on: 1 }); hand(p, k, 9.5, -6, '#e2c888'); face(p, k, 0, -12, {}); },
-  r07_support(p, k) { p.poly([[-7, 0], [-5, -13], [5, -13], [7, 0]], '#ffffff', { t: .74 }); p.px(-1, -10, '#d8433c', .6, 2, 6); p.px(-3, -8, '#d8433c', .6, 6, 2); p.box(-6.5, -23, 13, 11, 2, '#f8d860', { t: .68 }); p.box(-6, -26, 12, 4, 1.5, '#ffffff', { t: .76 }); p.px(-1, -26, '#d8433c', .6, 2, 3); hand(p, k, 7.5, -7, '#f8d860'); if (k.w > .2) p.ell(8, -15, 2.6, 2, '#fff0a0'); face(p, k, 0, -19, { brow: 0, my: 4, mw: 3 }); },
+  r07_support(p, k) { p.poly([[-7, 0], [-5, -13], [5, -13], [7, 0]], '#ffffff', { t: .74 }); p.px(-1, -10, '#2f8fb8', .6, 2, 6); p.px(-3, -8, '#2f8fb8', .6, 6, 2); p.box(-6.5, -23, 13, 11, 2, '#f8d860', { t: .68 }); p.box(-6, -26, 12, 4, 1.5, '#ffffff', { t: .76 }); p.px(-1, -26, '#2f8fb8', .6, 2, 3); hand(p, k, 7.5, -7, '#f8d860'); if (k.w > .2) p.ell(8, -15, 2.6, 2, '#fff0a0'); face(p, k, 0, -19, { brow: 0, my: 4, mw: 3 }); },
   r07_summoner(p, k) { p.poly([[-9, 0], [-7, -15], [7, -15], [9, 0], [4, -2], [-1, 1], [-5, -2]], '#ecd6a6', { t: .6 }); p.ell(0, -18, 7, 6.4, '#f8ebcb'); for (const q of [-1, 1]) for (let i = 0; i < 3; i++) p.ell(q * (6 + i * .7), -17 + i * 4, 2.4, 2.2, '#d9a85c'); p.ell(0, -24, 4.4, 3, '#d9a85c'); p.save().at(0, -9 - (k.w || 0) * 5); p.cap(-13, 0, 13, 0, 2.6, 2.6, '#c98a4c'); p.cap(-16, 0, -14, 0, 1.2, 1.2, '#8a5a34'); p.cap(14, 0, 16, 0, 1.2, 1.2, '#8a5a34'); p.restore(); face(p, k, 0, -19, { my: 4, mw: 4 }); },
   // --- Taco ---
   r08_chaser(p, k) { feet(p, k, 3.6, '#a86a24'); p.poly([[-9, -4], [-10, -13], [-5, -20], [5, -20], [10, -13], [9, -4]], '#f0c468', { t: .64 }); p.specks(-7, -17, 14, 12, 8, '#b87c2c', 8, .45); for (const q of [-1, 1]) p.poly([[q * 5, -18], [q * 12, -25], [q * 9, -14]], '#e0a840'); hand(p, k, 10, -8, '#d0942c'); face(p, k, 0, -14, { teeth: 1 }); },
@@ -2435,7 +2435,7 @@ function updateCompanions(sim, dt) {
 function startActive(sim) {
   const p = sim.player, st = sim.st, k = sim.cfg.courier; const kind = { rookie: 'express', dash: 'blink', atlas: 'bulwark', ghost: 'vanish', spark: 'emp', blitz: 'overdrive' }[k]; p.activeKind = kind; sim.fx('active', kind);
   if (kind === 'blink') { const mv = Math.hypot(sim.input.mx || 0, sim.input.my || 0) > .05, a = mv ? Math.atan2(sim.input.my, sim.input.mx) : p.face; p.active = .28; p.dash = .28; p.dashX = Math.cos(a) * 400; p.dashY = Math.sin(a) * 400; p.iframe = Math.max(p.iframe, .28 + .12 * st.potency); p.dodge = .3; sim.burst(p.x, p.y, 40 * st.area, sim.baseDmg() * 1.2 * st.potency, { active: 1 }); }
-  else if (kind === 'emp') { p.active = .3; const r = 100 * st.area; sim.fx('nova', { x: p.x, y: p.y, r, kind: 'emp' }); for (const e of sim.near(p.x, p.y, r)) { sim.hitEnemy(e, sim.baseDmg() * 2 * st.potency, { active: 1 }); if (!e.dead) sim.stunEnemy(e, .6); } for (const b of sim.bullets) if (Math.hypot(b.x - p.x, b.y - p.y) < r) b.life = 0; }
+  else if (kind === 'emp') { p.active = .3; const r = 125 * st.area; sim.fx('nova', { x: p.x, y: p.y, r, kind: 'emp' }); for (const e of sim.near(p.x, p.y, r)) { sim.hitEnemy(e, sim.baseDmg() * 3.5 * st.potency, { active: 1 }); if (!e.dead) sim.stunEnemy(e, 1); } for (const b of sim.bullets) if (Math.hypot(b.x - p.x, b.y - p.y) < r) b.life = 0; }
   else if (kind === 'vanish') p.active = 2; else { p.active = 5; if (kind === 'bulwark') p.shield = Math.max(p.shield, st.maxHp * .30 * st.shieldCap * st.potency); }
 }
 function updateActive(sim, dt) {
@@ -3237,7 +3237,7 @@ const { fireWeapon, updateShots, updateCompanions, updateActive, startActive } =
 const DT = 1 / 60, CAP = { shots: 180, bullets: 120, zones: 90, enemies: 36, orbs: 120 };
 const nextXp = l => Math.round(8 + 3 * (l - 1) + .5 * Math.pow(l - 1, 1.35));
 // enemy growth: [base, per local episode, per restaurant, per wave]
-const GROW = { hp: [1, .024, .066, .028], dmg: [1.12, .015, .038, .012], ease: [.78, .86, .94] }; // ease: softer hits in the first three episodes
+const GROW = { hp: [1, .024, .066, .028], dmg: [1.12, .015, .038, .012], ease: [1.15, .92, .88, .86, .86, .78] }; // ease: learning curve of the first six episodes
 const grow = (g, local, r, wave) => g[0] + g[1] * (local - 1) + g[2] * (r - 1) + g[3] * (wave - 1);
 const hpMult = (local, r, wave) => grow(GROW.hp, local, r, wave), dmgMult = (local, r, wave) => grow(GROW.dmg, local, r, wave) * (r === 1 && GROW.ease[local - 1] || 1);
 let UID = 1;

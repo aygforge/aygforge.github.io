@@ -1,6 +1,6 @@
 {
  "name": "play_win",
- "seconds": 190,
+ "seconds": 152,
  "passed": 5,
  "failed": 0,
  "rows": [
@@ -10,19 +10,19 @@
    "extra": {
     "win": true,
     "ep": 1,
-    "tips": 408,
-    "first": 12.000000000000176,
-    "t": 158.08333333335128,
+    "tips": 475,
+    "first": 22.833333333333318,
+    "t": 120.7166666666611,
     "tut": 1,
     "picks": 6,
-    "actives": 4,
-    "inputs": 3284
+    "actives": 3,
+    "inputs": 2197
    }
   },
   {
    "ok": true,
    "m": "first skill within 45 s of combat",
-   "extra": "12.0"
+   "extra": "22.8"
   },
   {
    "ok": true,

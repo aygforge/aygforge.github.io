@@ -1,0 +1,315 @@
+{
+ "date": "2026-12-29T08:06:42.895Z",
+ "env": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "ramGB": 15.7,
+  "os": "Linux 6.18.44-fc-v5796",
+  "node": "v22.24.0",
+  "headless": true,
+  "gpu": "none (software rasteriser)",
+  "viewport": "390x844",
+  "chromium": "159.0.8154.112"
+ },
+ "scenarios": {
+  "boot": {
+   "runs": [
+    {
+     "dcl": 136,
+     "firstPaint": 152
+    },
+    {
+     "dcl": 108,
+     "firstPaint": 120
+    },
+    {
+     "dcl": 132,
+     "firstPaint": 152
+    },
+    {
+     "dcl": 108,
+     "firstPaint": 120
+    },
+    {
+     "dcl": 110,
+     "firstPaint": 128
+    }
+   ],
+   "medianDomReady": 110,
+   "medianFirstPaint": 128,
+   "fileKB": 730
+  },
+  "early": {
+   "frames": 3606,
+   "fps": 59.9,
+   "interval": {
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 116.8
+   },
+   "cpu": {
+    "mean": 1.32,
+    "p50": 1.2,
+    "p95": 2.1,
+    "p99": 2.8,
+    "max": 20.3
+   },
+   "over33": 1,
+   "enemiesMean": 3.7,
+   "enemiesMax": 9,
+   "projectilesMax": 5,
+   "waveReached": 3,
+   "spriteCacheMB": 18.3,
+   "sprites": 713,
+   "bakes": 713,
+   "ended": null,
+   "seconds": 60,
+   "samples": [
+    {
+     "heapMB": 11.8,
+     "cacheMB": 3.2,
+     "items": 0,
+     "wave": 1
+    },
+    {
+     "heapMB": 16.7,
+     "cacheMB": 7,
+     "items": 5,
+     "wave": 1
+    },
+    {
+     "heapMB": 19.9,
+     "cacheMB": 8.8,
+     "items": 1,
+     "wave": 2
+    },
+    {
+     "heapMB": 8.8,
+     "cacheMB": 15.4,
+     "items": 0,
+     "wave": 2
+    },
+    {
+     "heapMB": 11.6,
+     "cacheMB": 16.7,
+     "items": 0,
+     "wave": 3
+    },
+    {
+     "heapMB": 10,
+     "cacheMB": 18.3,
+     "items": 1,
+     "wave": 3
+    }
+   ],
+   "target": 20,
+   "pass": true,
+   "errors": []
+  },
+  "low": {
+   "frames": 1811,
+   "fps": 30.1,
+   "interval": {
+    "p50": 33.3,
+    "p95": 33.4,
+    "p99": 33.4,
+    "max": 149.9
+   },
+   "cpu": {
+    "mean": 3.21,
+    "p50": 3.1,
+    "p95": 4.7,
+    "p99": 6.6,
+    "max": 14.7
+   },
+   "over33": 426,
+   "enemiesMean": 26.5,
+   "enemiesMax": 28,
+   "projectilesMax": 28,
+   "waveReached": 9,
+   "spriteCacheMB": 24,
+   "sprites": 851,
+   "bakes": 1540,
+   "ended": null,
+   "seconds": 60,
+   "samples": [
+    {
+     "heapMB": 13.2,
+     "cacheMB": 4.3,
+     "items": 0,
+     "wave": 9
+    },
+    {
+     "heapMB": 28.3,
+     "cacheMB": 15.1,
+     "items": 9,
+     "wave": 9
+    },
+    {
+     "heapMB": 9.9,
+     "cacheMB": 23.1,
+     "items": 4,
+     "wave": 9
+    },
+    {
+     "heapMB": 9,
+     "cacheMB": 20.5,
+     "items": 10,
+     "wave": 9
+    },
+    {
+     "heapMB": 9.3,
+     "cacheMB": 22.3,
+     "items": 27,
+     "wave": 9
+    },
+    {
+     "heapMB": 13.8,
+     "cacheMB": 21.6,
+     "items": 56,
+     "wave": 9
+    }
+   ],
+   "target": 40,
+   "pass": true,
+   "errors": []
+  },
+  "dense": {
+   "frames": 7211,
+   "fps": 59.9,
+   "interval": {
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 150.1
+   },
+   "cpu": {
+    "mean": 2.78,
+    "p50": 2.7,
+    "p95": 3.8,
+    "p99": 4.6,
+    "max": 15.9
+   },
+   "over33": 1,
+   "enemiesMean": 27.2,
+   "enemiesMax": 28,
+   "projectilesMax": 31,
+   "waveReached": 9,
+   "spriteCacheMB": 40,
+   "sprites": 1448,
+   "bakes": 1720,
+   "ended": null,
+   "seconds": 120,
+   "samples": [
+    {
+     "heapMB": 14.1,
+     "cacheMB": 4.3,
+     "items": 0,
+     "wave": 9
+    },
+    {
+     "heapMB": 13.1,
+     "cacheMB": 25.1,
+     "items": 39,
+     "wave": 9
+    },
+    {
+     "heapMB": 9.2,
+     "cacheMB": 34.5,
+     "items": 29,
+     "wave": 9
+    },
+    {
+     "heapMB": 11,
+     "cacheMB": 39.2,
+     "items": 55,
+     "wave": 9
+    },
+    {
+     "heapMB": 16.2,
+     "cacheMB": 34.2,
+     "items": 21,
+     "wave": 9
+    },
+    {
+     "heapMB": 17.4,
+     "cacheMB": 36.8,
+     "items": 43,
+     "wave": 9
+    }
+   ],
+   "target": 20,
+   "pass": true,
+   "errors": []
+  },
+  "endless": {
+   "frames": 18315,
+   "fps": 60,
+   "interval": {
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 133.3
+   },
+   "cpu": {
+    "mean": 1.15,
+    "p50": 1.1,
+    "p95": 1.7,
+    "p99": 2.4,
+    "max": 76.1
+   },
+   "over33": 4,
+   "enemiesMean": 3.2,
+   "enemiesMax": 9,
+   "projectilesMax": 14,
+   "waveReached": 11,
+   "spriteCacheMB": 40,
+   "sprites": 693,
+   "bakes": 2696,
+   "ended": null,
+   "seconds": 305,
+   "samples": [
+    {
+     "heapMB": 13.9,
+     "cacheMB": 3.9,
+     "items": 0,
+     "wave": 1
+    },
+    {
+     "heapMB": 8,
+     "cacheMB": 23.5,
+     "items": 2,
+     "wave": 2
+    },
+    {
+     "heapMB": 14.3,
+     "cacheMB": 32.5,
+     "items": 1,
+     "wave": 4
+    },
+    {
+     "heapMB": 15.3,
+     "cacheMB": 35.3,
+     "items": 7,
+     "wave": 6
+    },
+    {
+     "heapMB": 6.9,
+     "cacheMB": 36.8,
+     "items": 0,
+     "wave": 9
+    },
+    {
+     "heapMB": 17.5,
+     "cacheMB": 32.2,
+     "items": 0,
+     "wave": 11
+    }
+   ],
+   "target": 20,
+   "pass": true,
+   "errors": []
+  }
+ }
+}

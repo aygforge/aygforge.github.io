@@ -19,7 +19,7 @@ import { fireWeapon, updateShots, updateCompanions, updateActive, startActive } 
 export const DT = 1 / 60, CAP = { shots: 180, bullets: 120, zones: 90, enemies: 36, orbs: 120 };
 export const nextXp = l => Math.round(8 + 3 * (l - 1) + .5 * Math.pow(l - 1, 1.35));
 // enemy growth: [base, per local episode, per restaurant, per wave]
-export const GROW = { hp: [1, .024, .066, .028], dmg: [1.12, .015, .038, .012], ease: [.78, .86, .94] }; // ease: softer hits in the first three episodes
+export const GROW = { hp: [1, .024, .066, .028], dmg: [1.12, .015, .038, .012], ease: [1.15, .92, .88, .86, .86, .78] }; // ease: learning curve of the first six episodes
 const grow = (g, local, r, wave) => g[0] + g[1] * (local - 1) + g[2] * (r - 1) + g[3] * (wave - 1);
 export const hpMult = (local, r, wave) => grow(GROW.hp, local, r, wave), dmgMult = (local, r, wave) => grow(GROW.dmg, local, r, wave) * (r === 1 && GROW.ease[local - 1] || 1);
 let UID = 1;

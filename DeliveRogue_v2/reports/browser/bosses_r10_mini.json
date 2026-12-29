@@ -1,6 +1,6 @@
 {
  "name": "bosses_r10_mini",
- "seconds": 45,
+ "seconds": 46,
  "passed": 3,
  "failed": 0,
  "rows": [
@@ -14,7 +14,7 @@
     "killed": [
      "r10_mini"
     ],
-    "sec": 16,
+    "sec": 17,
     "picks": 0
    }
   },

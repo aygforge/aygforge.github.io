@@ -1,0 +1,466 @@
+TAP version 13
+# Subtest: each of the 70 normals and 20 elites telegraphs, acts and recovers
+ok 1 - each of the 70 normals and 20 elites telegraphs, acts and recovers
+  ---
+  duration_ms: 645.062454
+  type: 'test'
+  ...
+# Subtest: spawns keep a safe distance and announce themselves
+ok 2 - spawns keep a safe distance and announce themselves
+  ---
+  duration_ms: 327.148866
+  type: 'test'
+  ...
+# Subtest: a spawning enemy can neither hurt nor be hurt
+ok 3 - a spawning enemy can neither hurt nor be hurt
+  ---
+  duration_ms: 0.79263
+  type: 'test'
+  ...
+# Subtest: all 90 boss attacks run in every phase with a visible warning
+ok 4 - all 90 boss attacks run in every phase with a visible warning
+  ---
+  duration_ms: 554.292133
+  type: 'test'
+  ...
+# Subtest: boss phases trigger exactly once and in order
+ok 5 - boss phases trigger exactly once and in order
+  ---
+  duration_ms: 38.459691
+  type: 'test'
+  ...
+# Subtest: supports cannot heal without limit
+ok 6 - supports cannot heal without limit
+  ---
+  duration_ms: 109.695039
+  type: 'test'
+  ...
+# Subtest: summoners respect the minion cap
+ok 7 - summoners respect the minion cap
+  ---
+  duration_ms: 70.55586
+  type: 'test'
+  ...
+# Subtest: stragglers close in during a long wave
+ok 8 - stragglers close in during a long wave
+  ---
+  duration_ms: 21.927322
+  type: 'test'
+  ...
+# Subtest: all 120 episodes start, spawn and stay finite
+ok 9 - all 120 episodes start, spawn and stay finite
+  ---
+  duration_ms: 1148.303982
+  type: 'test'
+  ...
+# Subtest: boss waves always contain the scheduled boss
+ok 10 - boss waves always contain the scheduled boss
+  ---
+  duration_ms: 22.098347
+  type: 'test'
+  ...
+# Subtest: offers are three different legal skills across 4000 random builds
+ok 11 - offers are three different legal skills across 4000 random builds
+  ---
+  duration_ms: 3375.859816
+  type: 'test'
+  ...
+# Subtest: melee never receives projectile-only skills
+ok 12 - melee never receives projectile-only skills
+  ---
+  duration_ms: 0.213467
+  type: 'test'
+  ...
+# Subtest: a finished pool falls back to safe rewards
+ok 13 - a finished pool falls back to safe rewards
+  ---
+  duration_ms: 0.821214
+  type: 'test'
+  ...
+# Subtest: every skill changes a run when taken
+ok 14 - every skill changes a run when taken
+  ---
+  duration_ms: 40.922611
+  type: 'test'
+  ...
+# Subtest: several levels queue up and the simulation stays frozen while choosing
+ok 15 - several levels queue up and the simulation stays frozen while choosing
+  ---
+  duration_ms: 1.067992
+  type: 'test'
+  ...
+# Subtest: one free reroll, then none
+ok 16 - one free reroll, then none
+  ---
+  duration_ms: 0.728697
+  type: 'test'
+  ...
+# Subtest: all 24 evolutions unlock from rank 3 + rank 2, apply once and fight
+ok 17 - all 24 evolutions unlock from rank 3 + rank 2, apply once and fight
+  ---
+  duration_ms: 118.428198
+  type: 'test'
+  ...
+# Subtest: at most three evolutions and one weapon evolution per run
+ok 18 - at most three evolutions and one weapon evolution per run
+  ---
+  duration_ms: 0.284452
+  type: 'test'
+  ...
+# Subtest: evolutions replace nothing silently: skipping defers them
+ok 19 - evolutions replace nothing silently: skipping defers them
+  ---
+  duration_ms: 0.554728
+  type: 'test'
+  ...
+# Subtest: EV03 removes the moving fire penalty
+ok 20 - EV03 removes the moving fire penalty
+  ---
+  duration_ms: 0.550023
+  type: 'test'
+  ...
+# Subtest: all six masteries reach both tiers, two at most
+ok 21 - all six masteries reach both tiers, two at most
+  ---
+  duration_ms: 1.448121
+  type: 'test'
+  ...
+# Subtest: charge ability needs 100% and cannot overlap
+ok 22 - charge ability needs 100% and cannot overlap
+  ---
+  duration_ms: 1.012834
+  type: 'test'
+  ...
+# Subtest: diagonal input is not faster than straight input
+ok 23 - diagonal input is not faster than straight input
+  ---
+  duration_ms: 8.907427
+  type: 'test'
+  ...
+# Subtest: moving fires at 40% of the standing rate over 10 s
+ok 24 - moving fires at 40% of the standing rate over 10 s
+  ---
+  duration_ms: 29.0561
+  type: 'test'
+  ...
+# Subtest: stutter-stepping never beats the honest rate
+ok 25 - stutter-stepping never beats the honest rate
+  ---
+  duration_ms: 21.867361
+  type: 'test'
+  ...
+# Subtest: no shot leaves while the wave countdown runs
+ok 26 - no shot leaves while the wave countdown runs
+  ---
+  duration_ms: 0.74219
+  type: 'test'
+  ...
+# Subtest: targeting respects walls and prefers the close threat
+ok 27 - targeting respects walls and prefers the close threat
+  ---
+  duration_ms: 7.675035
+  type: 'test'
+  ...
+# Subtest: fast bullets cannot tunnel through the courier
+ok 28 - fast bullets cannot tunnel through the courier
+  ---
+  duration_ms: 5.593242
+  type: 'test'
+  ...
+# Subtest: bodies never end up inside walls
+ok 29 - bodies never end up inside walls
+  ---
+  duration_ms: 134.50239
+  type: 'test'
+  ...
+# Subtest: damage applies shield first, then health, then invulnerability
+ok 30 - damage applies shield first, then health, then invulnerability
+  ---
+  duration_ms: 0.932661
+  type: 'test'
+  ...
+# Subtest: guard blocks one full hit
+ok 31 - guard blocks one full hit
+  ---
+  duration_ms: 0.579202
+  type: 'test'
+  ...
+# Subtest: damage over time never grants invulnerability
+ok 32 - damage over time never grants invulnerability
+  ---
+  duration_ms: 0.585291
+  type: 'test'
+  ...
+# Subtest: burn keeps the strongest value and does not stack forever
+ok 33 - burn keeps the strongest value and does not stack forever
+  ---
+  duration_ms: 0.637995
+  type: 'test'
+  ...
+# Subtest: all stat caps hold with every skill at maximum
+ok 34 - all stat caps hold with every skill at maximum
+  ---
+  duration_ms: 3.769849
+  type: 'test'
+  ...
+# Subtest: proc chains terminate and stay inside the caps
+ok 35 - proc chains terminate and stay inside the caps
+  ---
+  duration_ms: 103.338529
+  type: 'test'
+  ...
+# Subtest: lifesteal cannot exceed its cap
+ok 36 - lifesteal cannot exceed its cap
+  ---
+  duration_ms: 0.484569
+  type: 'test'
+  ...
+# Subtest: all 48 courier and weapon pairs deal damage without bad numbers
+ok 37 - all 48 courier and weapon pairs deal damage without bad numbers
+  ---
+  duration_ms: 207.440219
+  type: 'test'
+  ...
+# Subtest: simulation is deterministic for a seed
+ok 38 - simulation is deterministic for a seed
+  ---
+  duration_ms: 182.494809
+  type: 'test'
+  ...
+# Subtest: a run pays out exactly once
+ok 39 - a run pays out exactly once
+  ---
+  duration_ms: 3.552199
+  type: 'test'
+  ...
+# Subtest: defeat keeps every earned tip
+ok 40 - defeat keeps every earned tip
+  ---
+  duration_ms: 0.512695
+  type: 'test'
+  ...
+# Subtest: episodes unlock one at a time
+ok 41 - episodes unlock one at a time
+  ---
+  duration_ms: 0.70312
+  type: 'test'
+  ...
+# Subtest: stars follow health, revive and contract rules
+ok 42 - stars follow health, revive and contract rules
+  ---
+  duration_ms: 0.163504
+  type: 'test'
+  ...
+# Subtest: contracts pay only when fulfilled
+ok 43 - contracts pay only when fulfilled
+  ---
+  duration_ms: 0.725178
+  type: 'test'
+  ...
+# Subtest: weapons arrive as gifts at their unlock episode
+ok 44 - weapons arrive as gifts at their unlock episode
+  ---
+  duration_ms: 1.8872
+  type: 'test'
+  ...
+# Subtest: item upgrades stop at 30 and never go into debt
+ok 45 - item upgrades stop at 30 and never go into debt
+  ---
+  duration_ms: 0.352348
+  type: 'test'
+  ...
+# Subtest: merge needs three equal unlocked spare items and consumes them
+ok 46 - merge needs three equal unlocked spare items and consumes them
+  ---
+  duration_ms: 0.576663
+  type: 'test'
+  ...
+# Subtest: equipped, locked and favourite items cannot be salvaged
+ok 47 - equipped, locked and favourite items cannot be salvaged
+  ---
+  duration_ms: 0.451686
+  type: 'test'
+  ...
+# Subtest: upgrade and salvage never profits
+ok 48 - upgrade and salvage never profits
+  ---
+  duration_ms: 0.458994
+  type: 'test'
+  ...
+# Subtest: academy tiers gate and a reset refunds all points
+ok 49 - academy tiers gate and a reset refunds all points
+  ---
+  duration_ms: 1.559924
+  type: 'test'
+  ...
+# Subtest: permanent power stays inside its caps
+ok 50 - permanent power stays inside its caps
+  ---
+  duration_ms: 0.583668
+  type: 'test'
+  ...
+# Subtest: achievements, milestones and trophies are reachable and claim once
+ok 51 - achievements, milestones and trophies are reachable and claim once
+  ---
+  duration_ms: 1.506967
+  type: 'test'
+  ...
+# Subtest: calendar: 3 daily and 5 weekly tasks, clock rollback gives nothing
+ok 52 - calendar: 3 daily and 5 weekly tasks, clock rollback gives nothing
+  ---
+  duration_ms: 0.355722
+  type: 'test'
+  ...
+# Subtest: 28 login days all pay and then repeat
+ok 53 - 28 login days all pay and then repeat
+  ---
+  duration_ms: 0.418411
+  type: 'test'
+  ...
+# Subtest: local day number changes at local midnight
+ok 54 - local day number changes at local midnight
+  ---
+  duration_ms: 0.2244
+  type: 'test'
+  ...
+# Subtest: tasks claim once per day
+ok 55 - tasks claim once per day
+  ---
+  duration_ms: 0.299871
+  type: 'test'
+  ...
+# Subtest: shop is visible, limited and never below salvage value
+ok 56 - shop is visible, limited and never below salvage value
+  ---
+  duration_ms: 0.489448
+  type: 'test'
+  ...
+# Subtest: all six modes unlock, build and run
+ok 57 - all six modes unlock, build and run
+  ---
+  duration_ms: 400.969619
+  type: 'test'
+  ...
+# Subtest: rush ends on its timer as a finished shift
+ok 58 - rush ends on its timer as a finished shift
+  ---
+  duration_ms: 248.27387
+  type: 'test'
+  ...
+# Subtest: daily order is identical for everyone on the same date
+ok 59 - daily order is identical for everyone on the same date
+  ---
+  duration_ms: 0.450487
+  type: 'test'
+  ...
+# Subtest: boss rush covers every beaten boss
+ok 60 - boss rush covers every beaten boss
+  ---
+  duration_ms: 0.331956
+  type: 'test'
+  ...
+# Subtest: A/B slots alternate and survive a reload
+ok 61 - A/B slots alternate and survive a reload
+  ---
+  duration_ms: 2.537408
+  type: 'test'
+  ...
+# Subtest: a corrupt newest slot falls back to the previous one
+ok 62 - a corrupt newest slot falls back to the previous one
+  ---
+  duration_ms: 2.754857
+  type: 'test'
+  ...
+# Subtest: two corrupt slots are reported, not hidden
+ok 63 - two corrupt slots are reported, not hidden
+  ---
+  duration_ms: 0.175998
+  type: 'test'
+  ...
+# Subtest: a full disk never breaks the previous save
+ok 64 - a full disk never breaks the previous save
+  ---
+  duration_ms: 0.520616
+  type: 'test'
+  ...
+# Subtest: blocked storage still lets the game run
+ok 65 - blocked storage still lets the game run
+  ---
+  duration_ms: 0.205486
+  type: 'test'
+  ...
+# Subtest: schema 1 migrates, newer schemas are refused
+ok 66 - schema 1 migrates, newer schemas are refused
+  ---
+  duration_ms: 0.300911
+  type: 'test'
+  ...
+# Subtest: hostile values are repaired
+ok 67 - hostile values are repaired
+  ---
+  duration_ms: 0.41978
+  type: 'test'
+  ...
+# Subtest: export and import round-trip, edits are rejected
+ok 68 - export and import round-trip, edits are rejected
+  ---
+  duration_ms: 2.4142
+  type: 'test'
+  ...
+# Subtest: old v1 saves are detected and left alone
+ok 69 - old v1 saves are detected and left alone
+  ---
+  duration_ms: 0.523717
+  type: 'test'
+  ...
+# Subtest: a wave checkpoint restores the same fight
+ok 70 - a wave checkpoint restores the same fight
+  ---
+  duration_ms: 142.220815
+  type: 'test'
+  ...
+# Subtest: without a host every ad and purchase is unavailable
+ok 71 - without a host every ad and purchase is unavailable
+  ---
+  duration_ms: 0.650886
+  type: 'test'
+  ...
+# Subtest: rewarded callbacks: verified once, everything else grants nothing
+ok 72 - rewarded callbacks: verified once, everything else grants nothing
+  ---
+  duration_ms: 20.934799
+  type: 'test'
+  ...
+# Subtest: late callbacks after a timeout are ignored
+ok 73 - late callbacks after a timeout are ignored
+  ---
+  duration_ms: 70.48636
+  type: 'test'
+  ...
+# Subtest: purchases verify the product and never double-grant
+ok 74 - purchases verify the product and never double-grant
+  ---
+  duration_ms: 0.364155
+  type: 'test'
+  ...
+# Subtest: interstitial needs every condition
+ok 75 - interstitial needs every condition
+  ---
+  duration_ms: 0.163748
+  type: 'test'
+  ...
+# Subtest: analytics records nothing before opt-in
+ok 76 - analytics records nothing before opt-in
+  ---
+  duration_ms: 0.114645
+  type: 'test'
+  ...
+1..76
+# tests 76
+# suites 0
+# pass 76
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3645.586731

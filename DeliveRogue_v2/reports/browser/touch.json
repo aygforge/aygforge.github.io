@@ -17,14 +17,14 @@
    "m": "right-handed: drag down walks down",
    "extra": [
     0,
-    32
+    33
    ]
   },
   {
    "ok": true,
    "m": "right-handed: drag right walks right",
    "extra": [
-    39,
+    37,
     5
    ]
   },
@@ -75,7 +75,7 @@
    "m": "left-handed: drag down walks down",
    "extra": [
     0,
-    32
+    33
    ]
   },
   {
@@ -109,7 +109,7 @@
   {
    "ok": true,
    "m": "left-handed: walking continues during the ability",
-   "extra": -21
+   "extra": -23
   },
   {
    "ok": true,

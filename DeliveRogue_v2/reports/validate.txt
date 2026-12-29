@@ -1,0 +1,3 @@
+restaurants 10, layouts 40, episodes 120, waves 1000, normalEnemies 70, eliteEnemies 20, miniBosses 10, mainBosses 10, bossPhases 50, mainBossAttacks 60, miniBossAttacks 30, couriers 6, courierLooks 18, weapons 8, bags 8, equipmentSlots 6, skills 80, evolutions 24, universalEvolutions 16, weaponEvolutions 8, masteries 6, academyNodes 60, academy_atk 20, academy_sur 20, academy_del 20, gameModes 6, achievements 60, milestones 60, trophies 36, enemyJournal 110, locales 7, dailyTasksPerDay 3, weeklyTasks 5, loginSchedule 28, contracts 5, stringsPerLocale 880
+1110 arenas validated (0 used the fallback template)
+validate: OK

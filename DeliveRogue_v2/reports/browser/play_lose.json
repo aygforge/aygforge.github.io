@@ -1,6 +1,6 @@
 {
  "name": "play_lose",
- "seconds": 30,
+ "seconds": 29,
  "passed": 16,
  "failed": 0,
  "rows": [
@@ -40,8 +40,8 @@
    "ok": true,
    "m": "defeat keeps earned tips and does not unlock",
    "extra": {
-    "total": 67,
-    "tips": 67,
+    "total": 70,
+    "tips": 70,
     "ep": 11
    }
   },
@@ -49,8 +49,8 @@
    "ok": true,
    "m": "verified double reward pays once",
    "extra": {
-    "before": 67,
-    "after": 134
+    "before": 70,
+    "after": 140
    }
   },
   {

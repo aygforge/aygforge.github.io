@@ -25,6 +25,8 @@
 | Some runs never ended: ranged enemies hid in corners | Balance bots | Enemies close in after 35 s of a wave |
 | Bosses looked plain white while being hit often | Screenshot review | Shorter, weaker flash, at most about three times a second |
 | Boss name was hard to read over wall decoration | Screenshot review | Dark plate behind name and health bar |
+| Trophies on the result screen had no portrait | Screenshot review | Same drawing as in the trophy room |
+| Two healer enemies wore a red cross, a protected emblem | Contact sheet review | Blue mark |
 | Sprites were cut at the edge of their buffer | Frame scan of the viewer | Larger buffers, new anchors |
 | Claim and price buttons narrower than 44 px | Layout audit | Minimum width |
 | A store sheet open for more than 45 s counted as failed | Writing the bridge contract | About 10 min for purchases |
@@ -35,7 +37,7 @@
 |---|---|---|
 | Enemy health growth per episode in a restaurant / restaurant / wave | .045 / .16 / .035 | .024 / .066 / .028 |
 | Enemy damage: base, then growth in the same order | 1; .025 / .10 / .02 | 1.12; .015 / .038 / .012 |
-| Damage in episodes 1 to 3 | same formula | times .78, .86, .94 |
+| Damage in episodes 1 to 6 | same formula | times 1.15, .92, .88, .86, .86, .78 |
 | Mini boss health / damage | 550 / 13 | 600 / 15 |
 | Main boss health / damage | 1000 / 15 | 900 / 13 |
 | Spin hazard damage | 9 | 6 |

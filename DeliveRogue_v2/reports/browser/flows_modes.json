@@ -1,6 +1,6 @@
 {
  "name": "flows_modes",
- "seconds": 51,
+ "seconds": 52,
  "passed": 11,
  "failed": 0,
  "rows": [
@@ -10,7 +10,7 @@
    "extra": {
     "mode": "endless",
     "wave": 2,
-    "kills": 8,
+    "kills": 6,
     "done": false
    }
   },
@@ -51,8 +51,8 @@
    "m": "nightmare starts from its button and is playable",
    "extra": {
     "mode": "nightmare",
-    "wave": 1,
-    "kills": 4,
+    "wave": 2,
+    "kills": 5,
     "done": false
    }
   },
@@ -65,8 +65,8 @@
    "m": "daily starts from its button and is playable",
    "extra": {
     "mode": "daily",
-    "wave": 2,
-    "kills": 7,
+    "wave": 1,
+    "kills": 5,
     "done": false
    }
   },

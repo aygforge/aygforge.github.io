@@ -1,6 +1,6 @@
 {
  "name": "bosses_r05_mini",
- "seconds": 48,
+ "seconds": 43,
  "passed": 3,
  "failed": 0,
  "rows": [
@@ -14,21 +14,21 @@
     "killed": [
      "r05_mini"
     ],
-    "sec": 16,
+    "sec": 15,
     "picks": 0
    }
   },
   {
    "ok": true,
-   "m": "r08_boss beaten in the browser",
+   "m": "r05_boss beaten in the browser",
    "extra": {
     "tries": 1,
     "win": true,
     "phases": 3,
     "killed": [
-     "r08_boss"
+     "r05_boss"
     ],
-    "sec": 32,
+    "sec": 27,
     "picks": 1
    }
   },

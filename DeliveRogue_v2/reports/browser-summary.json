@@ -1,0 +1,184 @@
+{
+ "date": "2026-12-29T08:28:45.325Z",
+ "seconds": 323,
+ "pass": 148,
+ "fail": 0,
+ "suites": [
+  {
+   "suite": "touch.mjs",
+   "pass": 18,
+   "fail": 0,
+   "crashed": false,
+   "sec": 15,
+   "log": "  ok   right-handed: drag up walks up  [[0,-37]]\n  ok   right-handed: drag down walks down  [[0,33]]\n  ok   right-handed: drag right walks right  [[37,5]]\n  ok   right-handed: drag left walks left  [[-32,0]]\n  ok   right-handed: lifting the finger stops the courier\n  ok   right-handed: second finger fires the ability while walking  [{\"button\":\"Ekspres Vites\",\"charge\":0}]\n  ok   right-handed: walking continues during the ability  [-21]\n  ok   right-handed: pause button reacts to touch\n  ok   right-handed: no errors  [[]]\n  ok   left-handed: drag up walks up  [[0,-37]]\n  ok   left-handed: drag down walks down  [[0,33]]\n  ok   left-handed: drag right walks right  [[37,5]]\n  ok   left-handed: drag left walks left  [[-32,0]]\n  ok   left-handed: lifting the finger stops the courier\n  ok   left-handed: second finger fires the ability while walking  [{\"button\":\"Ekspres Vites\",\"charge\":0}]\n  ok   left-handed: walking continues during the ability  [-23]\n  ok   left-handed: pause button reacts to touch\n  ok   left-handed: no errors  [[]]\ntouch: 18 passed, 0 failed, 15 s\n"
+  },
+  {
+   "suite": "launch.mjs",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 22,
+   "log": "  ok   episodes started and drawn  [[120]]\n  ok   no errors  [[]]\n  ok   boots from localhost with a single request  [{\"err\":[],\"req\":1}]\nlaunch: 3 passed, 0 failed, 22 s\n"
+  },
+  {
+   "suite": "viewer.mjs",
+   "pass": 6,
+   "fail": 0,
+   "crashed": false,
+   "sec": 17,
+   "log": "  ok   asset ids unique  [793]\n  ok   frames rendered  [19914]\n  ok   no empty, cut or badly anchored frame  [[0]]\n  ok   contact sheets written  [[\"couriers\",\"normals\",\"elites\",\"minis\",\"mains\",\"minions\",\"maps\",\"props\",\"hazards\",\"skills\",\"evolutions\",\"masteries\",\"gear\",\"academy\",\"goals\",\"trophies\",\"icons\",\"projectiles\",\"effects\"]]\n  ok   no network\n  ok   no errors  [[]]\nviewer: 6 passed, 0 failed, 16 s\n"
+  },
+  {
+   "suite": "standalone.mjs",
+   "pass": 13,
+   "fail": 0,
+   "crashed": false,
+   "sec": 42,
+   "log": "  ok   boots to the first screen  [429 ms]\n  ok   no development hooks\n  ok   no test advertisement labels\n  ok   language choice leads to the garage\n  ok   tutorial hint on first run\n  ok   episode 1 reaches a result with keyboard play  [{\"picks\":2}]\n  ok   result shown  [win=false]\n  ok   no advertisement button without a native host\n  ok   reward listed  [+38]\n  ok   progress survives a reload  [3810]\n  ok   shop shows no invented prices\n  ok   zero network requests  [[]]\n  ok   no console errors  [[]]\nstandalone: 13 passed, 0 failed, 42 s\n"
+  },
+  {
+   "suite": "play.mjs lose",
+   "pass": 16,
+   "fail": 0,
+   "crashed": false,
+   "sec": 30,
+   "log": "  ok   standing still in episode 12 leads to defeat and a revive offer\n  ok   development advertisement is labelled TEST\n  ok   \"canceled\" reply grants nothing\n  ok   \"timeout\" reply grants nothing\n  ok   \"error\" reply grants nothing\n  ok   \"bad\" reply grants nothing\n  ok   verified reply revives once\n  ok   second defeat ends the run without another revive\n  ok   defeat keeps earned tips and does not unlock  [{\"total\":70,\"tips\":70,\"ep\":11}]\n  ok   verified double reward pays once  [{\"before\":70,\"after\":140}]\n  ok   double button disappears\n  ok   retry starts a fresh run\n  ok   pause freezes the simulation\n  ok   resume continues\n  ok   going to the background pauses  [{\"state\":\"play\",\"over\":null,\"choice\":false,\"paused\":false}]\n  ok   no errors  [[]]\nplay_lose: 16 passed, 0 failed, 29 s\n"
+  },
+  {
+   "suite": "screens.mjs a",
+   "pass": 9,
+   "fail": 0,
+   "crashed": false,
+   "sec": 21,
+   "log": "  ok   360x640: no missing strings  [[]]\n  ok   360x640: no clipped, overlapping or undersized controls  [[]]\n  ok   360x640: no script errors  [[]]\n  ok   360x640: no network\n  ok   360x800: no missing strings  [[]]\n  ok   360x800: no clipped, overlapping or undersized controls  [[]]\n  ok   360x800: no script errors  [[]]\n  ok   360x800: no network\n  ok   screen states audited  [186]\nscreens_a: 9 passed, 0 failed, 21 s\n"
+  },
+  {
+   "suite": "screens.mjs c",
+   "pass": 9,
+   "fail": 0,
+   "crashed": false,
+   "sec": 23,
+   "log": "  ok   430x932: no missing strings  [[]]\n  ok   430x932: no clipped, overlapping or undersized controls  [[]]\n  ok   430x932: no script errors  [[]]\n  ok   430x932: no network\n  ok   1280x800: no missing strings  [[]]\n  ok   1280x800: no clipped, overlapping or undersized controls  [[]]\n  ok   1280x800: no script errors  [[]]\n  ok   1280x800: no network\n  ok   screen states audited  [210]\nscreens_c: 9 passed, 0 failed, 22 s\n"
+  },
+  {
+   "suite": "flows.mjs meta",
+   "pass": 13,
+   "fail": 0,
+   "crashed": false,
+   "sec": 7,
+   "log": "  ok   item sheet lists its actions  [[\"✕\",\"Tak\",\"Geliştir983\",\"Birleştir 1/3360\",\"Kilitle\",\"Favori\",\"Sök\"]]\n  ok   equip works\n  ok   upgrade raises the item level by one\n  ok   three spare helmets merge into a better one\n  ok   academy node bought with points\n  ok   courier level bought\n  ok   login reward claimed once\n  ok   shop offer bought with tips\n  ok   daily case with a verified reply\n  ok   daily case with a canceled reply\n  ok   every settings switch is wired  [{\"music\":0.5,\"sfx\":0.8,\"mute\":true,\"left\":true,\"joySize\":1,\"joyFixed\":true,\"deadzone\":0.12,\"numbers\":false,\"motion\":true,\"lowfx\":true,\"fps30\":true,\"shake\":false,\"haptics\":false,\"analytics\":true,\"contrast\":true}]\n  ok   export and import restore progress\n  ok   no errors  [[]]\nflows_meta: 13 passed, 0 failed, 7 s\n"
+  },
+  {
+   "suite": "screens.mjs b",
+   "pass": 9,
+   "fail": 0,
+   "crashed": false,
+   "sec": 33,
+   "log": "  ok   390x844: no missing strings  [[]]\n  ok   390x844: no clipped, overlapping or undersized controls  [[]]\n  ok   390x844: no script errors  [[]]\n  ok   390x844: no network\n  ok   412x915: no missing strings  [[]]\n  ok   412x915: no clipped, overlapping or undersized controls  [[]]\n  ok   412x915: no script errors  [[]]\n  ok   412x915: no network\n  ok   screen states audited  [186]\nscreens_b: 9 passed, 0 failed, 33 s\n"
+  },
+  {
+   "suite": "flows.mjs save",
+   "pass": 6,
+   "fail": 0,
+   "crashed": false,
+   "sec": 19,
+   "log": "  ok   checkpoint written at a wave boundary  [3]\n  ok   checkpoint survives closing the page\n  ok   run resumes on the same wave  [{\"w\":3,\"sk\":{\"A06\":3}}]\n  ok   damaged slot falls back to the previous save  [[700,\"recovered\"]]\n  ok   fully damaged storage starts clean and is reported  [[0,\"corrupt\"]]\n  ok   no errors  [[]]\nflows_save: 6 passed, 0 failed, 19 s\n"
+  },
+  {
+   "suite": "flows.mjs modes",
+   "pass": 11,
+   "fail": 0,
+   "crashed": false,
+   "sec": 52,
+   "log": "  ok   endless starts from its button and is playable  [{\"mode\":\"endless\",\"wave\":2,\"kills\":6,\"done\":false}]\n  ok   endless ends on a result screen\n  ok   rush starts from its button and is playable  [{\"mode\":\"rush\",\"wave\":1,\"kills\":7,\"done\":false}]\n  ok   rush ends on a result screen\n  ok   bossrush starts from its button and is playable  [{\"mode\":\"bossrush\",\"wave\":1,\"kills\":0,\"done\":false}]\n  ok   bossrush ends on a result screen\n  ok   nightmare starts from its button and is playable  [{\"mode\":\"nightmare\",\"wave\":2,\"kills\":5,\"done\":false}]\n  ok   nightmare ends on a result screen\n  ok   daily starts from its button and is playable  [{\"mode\":\"daily\",\"wave\":1,\"kills\":5,\"done\":false}]\n  ok   daily ends on a result screen\n  ok   no errors  [[]]\nflows_modes: 11 passed, 0 failed, 52 s\n"
+  },
+  {
+   "suite": "bosses.mjs r01_mini r01_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 44,
+   "log": "  ok   r01_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r01_mini\"],\"sec\":17,\"picks\":0}]\n  ok   r01_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r01_boss\"],\"sec\":26,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r01_mini: 3 passed, 0 failed, 44 s\n"
+  },
+  {
+   "suite": "play.mjs win",
+   "pass": 5,
+   "fail": 0,
+   "crashed": false,
+   "sec": 152,
+   "log": "  ok   episode 1 won with joystick input at normal speed  [{\"win\":true,\"ep\":1,\"tips\":475,\"first\":22.833333333333318,\"t\":120.7166666666611,\"tut\":1,\"picks\":6,\"actives\":3,\"inputs\":2197}]\n  ok   first skill within 45 s of combat  [22.8]\n  ok   tutorial finished by doing\n  ok   next episode offered\n  ok   no errors  [[]]\nplay_win: 5 passed, 0 failed, 152 s\n"
+  },
+  {
+   "suite": "bosses.mjs r02_mini r02_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 43,
+   "log": "  ok   r02_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r02_mini\"],\"sec\":15,\"picks\":0}]\n  ok   r02_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r02_boss\"],\"sec\":27,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r02_mini: 3 passed, 0 failed, 43 s\n"
+  },
+  {
+   "suite": "bosses.mjs r03_mini r03_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 44,
+   "log": "  ok   r03_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r03_mini\"],\"sec\":14,\"picks\":0}]\n  ok   r03_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r03_boss\"],\"sec\":29,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r03_mini: 3 passed, 0 failed, 44 s\n"
+  },
+  {
+   "suite": "bosses.mjs r04_mini r04_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 49,
+   "log": "  ok   r04_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r04_mini\"],\"sec\":17,\"picks\":0}]\n  ok   r04_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r04_boss\"],\"sec\":32,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r04_mini: 3 passed, 0 failed, 49 s\n"
+  },
+  {
+   "suite": "bosses.mjs r05_mini r05_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 43,
+   "log": "  ok   r05_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r05_mini\"],\"sec\":15,\"picks\":0}]\n  ok   r05_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r05_boss\"],\"sec\":27,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r05_mini: 3 passed, 0 failed, 43 s\n"
+  },
+  {
+   "suite": "bosses.mjs r06_mini r06_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 44,
+   "log": "  ok   r06_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r06_mini\"],\"sec\":17,\"picks\":0}]\n  ok   r06_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r06_boss\"],\"sec\":26,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r06_mini: 3 passed, 0 failed, 43 s\n"
+  },
+  {
+   "suite": "bosses.mjs r07_mini r07_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 53,
+   "log": "  ok   r07_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r07_mini\"],\"sec\":22,\"picks\":0}]\n  ok   r07_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r07_boss\"],\"sec\":31,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r07_mini: 3 passed, 0 failed, 53 s\n"
+  },
+  {
+   "suite": "bosses.mjs r08_mini r08_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 49,
+   "log": "  ok   r08_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r08_mini\"],\"sec\":17,\"picks\":0}]\n  ok   r08_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r08_boss\"],\"sec\":31,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r08_mini: 3 passed, 0 failed, 49 s\n"
+  },
+  {
+   "suite": "bosses.mjs r09_mini r09_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 50,
+   "log": "  ok   r09_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r09_mini\"],\"sec\":16,\"picks\":0}]\n  ok   r09_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r09_boss\"],\"sec\":33,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r09_mini: 3 passed, 0 failed, 49 s\n"
+  },
+  {
+   "suite": "bosses.mjs r10_mini r10_boss",
+   "pass": 3,
+   "fail": 0,
+   "crashed": false,
+   "sec": 46,
+   "log": "  ok   r10_mini beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":2,\"killed\":[\"r10_mini\"],\"sec\":17,\"picks\":0}]\n  ok   r10_boss beaten in the browser  [{\"tries\":1,\"win\":true,\"phases\":3,\"killed\":[\"r10_boss\"],\"sec\":28,\"picks\":1}]\n  ok   no errors  [[]]\nbosses_r10_mini: 3 passed, 0 failed, 46 s\n"
+  }
+ ]
+}
