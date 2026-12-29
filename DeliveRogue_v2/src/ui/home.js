@@ -13,7 +13,7 @@ import { badges } from './badges.js';
 export const money = app => h('div.cur', h('span.chip', icon('ui:tips', 1.35), num(app.save.tips)), h('span.chip', icon('ui:parts', 1.35), num(app.save.parts)));
 export const header = (app, title, back = 'home', arg) => h('div.top', btn('‹', () => { app.snd.play('back'); app.go(back, arg); }, 'sq', { aria: t('u.back') }), h('h1', title), money(app));
 const dot = on => on && h('i.dot');
-export const portrait = (app, id, sc = 1, ph = 1) => { const s = app.rd.sp.enemy(id, 'idle', 0, 0, ph); return sprite(s, sc, id.endsWith('_boss') ? [38, 20, 136, 132] : id.endsWith('_mini') ? [34, 13, 96, 132] : [12, 12, 56, 60]); };
+export const portrait = (app, id, sc = 1, ph = 1) => { const s = app.rd.sp.enemy(id, 'idle', 0, 0, ph); return sprite(s, sc, id.endsWith('_boss') ? [50, 21, 136, 132] : id.endsWith('_mini') ? [44, 15, 96, 132] : [18, 20, 56, 60]); };
 export function home(app) {
   const s = app.save, B = badges(app), ep = Math.min(120, s.maxEp + 1), e = episode(ep), cp = s.checkpoint, side = (k, to, on) => h('span', btn(t('n.' + k), () => app.go(to), '', { icon: k, is: 1.8, aria: t('n.' + k) }), dot(on)), nav = (k, to, on) => h('div.wrapd', btn(t('n.' + k), () => app.go(to), '', { icon: k, is: 2.1 }), dot(on));
   return h('div.screen.home', { 'data-s': 'home' }, h('div.top', h('div.cur', h('span.chip', icon('ui:tips', 1.35), num(s.tips)), h('span.chip', icon('ui:parts', 1.35), num(s.parts)), h('span.chip', icon('ui:points', 1.35), num(s.points))), h('span.end')), (() => { const c = logoCanvas(); c.className = 'logo'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'DeliveRogue'); return c; })(),

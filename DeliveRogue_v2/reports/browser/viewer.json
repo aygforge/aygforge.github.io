@@ -1,0 +1,59 @@
+{
+ "name": "viewer",
+ "seconds": 17,
+ "passed": 6,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "asset ids unique",
+   "extra": 793
+  },
+  {
+   "ok": true,
+   "m": "frames rendered",
+   "extra": 19914
+  },
+  {
+   "ok": true,
+   "m": "no empty, cut or badly anchored frame",
+   "extra": [
+    0
+   ]
+  },
+  {
+   "ok": true,
+   "m": "contact sheets written",
+   "extra": [
+    "couriers",
+    "normals",
+    "elites",
+    "minis",
+    "mains",
+    "minions",
+    "maps",
+    "props",
+    "hazards",
+    "skills",
+    "evolutions",
+    "masteries",
+    "gear",
+    "academy",
+    "goals",
+    "trophies",
+    "icons",
+    "projectiles",
+    "effects"
+   ]
+  },
+  {
+   "ok": true,
+   "m": "no network"
+  },
+  {
+   "ok": true,
+   "m": "no errors",
+   "extra": []
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "name": "bosses_r10_mini",
+ "seconds": 45,
+ "passed": 3,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "r10_mini beaten in the browser",
+   "extra": {
+    "tries": 1,
+    "win": true,
+    "phases": 2,
+    "killed": [
+     "r10_mini"
+    ],
+    "sec": 16,
+    "picks": 0
+   }
+  },
+  {
+   "ok": true,
+   "m": "r10_boss beaten in the browser",
+   "extra": {
+    "tries": 1,
+    "win": true,
+    "phases": 3,
+    "killed": [
+     "r10_boss"
+    ],
+    "sec": 28,
+    "picks": 1
+   }
+  },
+  {
+   "ok": true,
+   "m": "no errors",
+   "extra": []
+  }
+ ]
+}

@@ -40,7 +40,7 @@ async function meta() {
   X.ok(await S(p, a => a.save.tips) < t0, 'shop offer bought with tips');
   for (const m of ['verified', 'canceled']) {
     await S(p, (a, k) => { __DR.devHost.mode = k; }, m); const n = await S(p, a => a.save.ads.cases.n);
-    await p.locator('.screen .btn', { hasText: '[TEST]' }).first().click(); await wait(200);
+    await p.locator('.screen .btn').getByText('Aç', { exact: true }).click(); await wait(200);
     X.ok(await S(p, a => a.save.ads.cases.n) - n === (m === 'verified' ? 1 : 0), `daily case with a ${m} reply`);
   }
   await S(p, a => a.go('home')); await p.click('.side .btn >> nth=4'); await p.waitForSelector('[data-m=settings]');

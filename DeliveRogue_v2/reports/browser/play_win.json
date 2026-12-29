@@ -1,0 +1,41 @@
+{
+ "name": "play_win",
+ "seconds": 190,
+ "passed": 5,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "episode 1 won with joystick input at normal speed",
+   "extra": {
+    "win": true,
+    "ep": 1,
+    "tips": 408,
+    "first": 12.000000000000176,
+    "t": 158.08333333335128,
+    "tut": 1,
+    "picks": 6,
+    "actives": 4,
+    "inputs": 3284
+   }
+  },
+  {
+   "ok": true,
+   "m": "first skill within 45 s of combat",
+   "extra": "12.0"
+  },
+  {
+   "ok": true,
+   "m": "tutorial finished by doing"
+  },
+  {
+   "ok": true,
+   "m": "next episode offered"
+  },
+  {
+   "ok": true,
+   "m": "no errors",
+   "extra": []
+  }
+ ]
+}

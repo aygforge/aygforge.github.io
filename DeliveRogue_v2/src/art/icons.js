@@ -60,7 +60,7 @@ export function drawIcon(p, key, ctx = {}) {
     case 'skill': if (SK[id]) { PL[id[0]][1](p); run(p, SK[id]); } else { p.ell(0, 0, 15, 15, '#2f5a4a', { v: -.1 }); run(p, id === 'heal' ? [I('plus', 0, 0, 1.4)] : id === 'rally' ? [I('bolt', 0, 0, 1.4)] : [I('coin', 0, 0, 1.4)]); } break;
     case 'evo': star(p, 16, 8, Y, .55, .39, .86); p.ell(0, 0, 13.4, 13.4, '#3a2450', { v: -.14 }); run(p, EV[id].map(q => { const z = q.slice(); z[1] *= .82; z[2] *= .82; z[3] *= .8; return z; })); break;
     case 'mastery': p.poly([[-14, -14], [14, -14], [14, 6], [0, 16], [-14, 6]], '#5a2a3c', { t: .5 }); run(p, MA[id]); break;
-    case 'item': if (id.startsWith('w_')) at(p, -6, 5, q => drawWeapon(q, id.slice(2)), 1.7, -.6); else if (id.startsWith('b_')) drawBag(p, id.slice(2), 0, 0, 1.6); else ITEM[id](p); break;
+    case 'item': if (id.startsWith('w_')) at(p, -6, 5, q => drawWeapon(q, id.slice(2)), id === 'w_baguette' ? 1.45 : 1.7, -.6); else if (id.startsWith('b_')) drawBag(p, id.slice(2), 0, 0, 1.6); else ITEM[id](p); break;
     case 'acad': { const m = { atk: '#7a2f38', sur: '#245a6a', del: '#6a4a20' }[id.slice(0, 3)]; p.ell(0, 0, 15, 15, m, { v: -.12 }); run(p, STAT[ctx.stat] || STAT.dmg); pips(p, ctx.tier || 1); break; }
     case 'ach': { const i = id.lastIndexOf('_'), t = +id.slice(i + 1); medal(p, t); run(p, FAM[id.slice(0, i)].map(q => { const z = q.slice(); z[3] *= .8; z[1] *= .8; z[2] *= .8; return z; })); pips(p, t, W); break; }
     case 'ms': { const [, r, l] = id.split('_'), n = l / 2; p.poly([[-12, -15], [12, -15], [12, 13], [0, 7], [-12, 13]], ctx.color || R, { t: .55 }); at(p, 0, -4, q => emblem(q, r), .8); for (let i = 0; i < 6; i++) p.box(-11 + i * 3.8, 10 - Math.abs(i - 2.5) * -1 - 1, 3, 3, .6, i < n ? Y : K, { t: .7 }); break; }

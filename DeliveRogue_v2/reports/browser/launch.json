@@ -1,0 +1,28 @@
+{
+ "name": "launch",
+ "seconds": 22,
+ "passed": 3,
+ "failed": 0,
+ "rows": [
+  {
+   "ok": true,
+   "m": "episodes started and drawn",
+   "extra": [
+    120
+   ]
+  },
+  {
+   "ok": true,
+   "m": "no errors",
+   "extra": []
+  },
+  {
+   "ok": true,
+   "m": "boots from localhost with a single request",
+   "extra": {
+    "err": [],
+    "req": 1
+   }
+  }
+ ]
+}

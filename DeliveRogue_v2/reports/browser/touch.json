@@ -1,39 +1,39 @@
 {
  "name": "touch",
- "seconds": 14,
- "passed": 17,
- "failed": 1,
+ "seconds": 15,
+ "passed": 18,
+ "failed": 0,
  "rows": [
   {
    "ok": true,
-   "m": "right-handed: drag right walks right",
-   "extra": [
-    37,
-    0
-   ]
-  },
-  {
-   "ok": false,
    "m": "right-handed: drag up walks up",
    "extra": [
-    5,
-    -4
-   ]
-  },
-  {
-   "ok": true,
-   "m": "right-handed: drag left walks left",
-   "extra": [
-    -37,
-    0
+    0,
+    -37
    ]
   },
   {
    "ok": true,
    "m": "right-handed: drag down walks down",
    "extra": [
-    -5,
-    37
+    0,
+    32
+   ]
+  },
+  {
+   "ok": true,
+   "m": "right-handed: drag right walks right",
+   "extra": [
+    39,
+    5
+   ]
+  },
+  {
+   "ok": true,
+   "m": "right-handed: drag left walks left",
+   "extra": [
+    -32,
+    0
    ]
   },
   {
@@ -51,7 +51,7 @@
   {
    "ok": true,
    "m": "right-handed: walking continues during the ability",
-   "extra": -19
+   "extra": -21
   },
   {
    "ok": true,
@@ -64,34 +64,34 @@
   },
   {
    "ok": true,
-   "m": "left-handed: drag right walks right",
-   "extra": [
-    37,
-    0
-   ]
-  },
-  {
-   "ok": true,
    "m": "left-handed: drag up walks up",
    "extra": [
-    5,
+    0,
     -37
-   ]
-  },
-  {
-   "ok": true,
-   "m": "left-handed: drag left walks left",
-   "extra": [
-    -37,
-    -5
    ]
   },
   {
    "ok": true,
    "m": "left-handed: drag down walks down",
    "extra": [
-    -5,
-    37
+    0,
+    32
+   ]
+  },
+  {
+   "ok": true,
+   "m": "left-handed: drag right walks right",
+   "extra": [
+    37,
+    5
+   ]
+  },
+  {
+   "ok": true,
+   "m": "left-handed: drag left walks left",
+   "extra": [
+    -32,
+    0
    ]
   },
   {
@@ -109,7 +109,7 @@
   {
    "ok": true,
    "m": "left-handed: walking continues during the ability",
-   "extra": -19
+   "extra": -21
   },
   {
    "ok": true,

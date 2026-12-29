@@ -15,7 +15,7 @@ export const POSES = { idle: 4, walk: 6, wind: 4, act: 2, roll: 8, rec: 2, hit: 
 export const CPOSES = { idle: 4, walk: 6, attack: 2, moveattack: 6, hit: 1, dodge: 2, cheer: 4, down: 3 };
 // facing angle -> [direction 0 front / 1 side / 2 back, mirrored]
 export const facing = a => { const c = Math.cos(a), s = Math.sin(a); return Math.abs(c) > .62 ? [1, c < 0] : [s >= 0 ? 0 : 2, false]; };
-export const enemySize = id => id.endsWith('_mini') ? [164, 150, 82, 138] : id.endsWith('_boss') ? [212, 158, 106, 145] : [80, 76, 40, 66];
+export const enemySize = id => id.endsWith('_mini') ? [184, 166, 92, 140] : id.endsWith('_boss') ? [236, 176, 118, 146] : [92, 86, 46, 74];
 export function enemyK(pose, f, d, ph, st = {}) {
   const n = POSES[pose], q = f / n, k = { d, ph, leg: 0, w: 0, a: 0, t: q, shut: 0, ...st };
   switch (pose) { case 'walk': k.leg = Math.sin(q * TAU); break; case 'wind': k.w = .3 + .7 * f / (n - 1); break; case 'act': k.a = 1; k.w = f ? .15 : 0; k.leg = f ? .8 : -.8; break; case 'roll': k.a = 1; k.roll = q * TAU + .01; k.leg = Math.sin(q * TAU); break; case 'rec': k.a = f ? .1 : .4; k.shut = f; break; case 'hit': k.shut = 1; k.leg = .4; break; case 'stun': k.shut = 1; k.leg = f ? .3 : -.3; break; case 'spawn': k.shut = f < 2 ? 1 : 0; break; case 'death': k.shut = 1; k.w = .4; break; }

@@ -4,7 +4,7 @@ export const STATUS = ['verified', 'canceled', 'unavailable', 'error', 'timeout'
 export const PLACEMENTS = ['revive', 'double_tips', 'reroll', 'daily_case'];
 export function createAdapter(host, { timeoutMs = 45000, now = () => Date.now() } = {}) {
   let n = 0; const has = k => !!(host && host.capabilities && host.capabilities[k] === true);
-  const call = (fn, payload) => new Promise(res => { let done = false; const end = r => { if (!done) { done = true; clearTimeout(t); res(r); } }; const t = setTimeout(() => end({ status: 'timeout' }), timeoutMs); try { Promise.resolve(fn(payload)).then(end, () => end({ status: 'error' })); } catch { end({ status: 'error' }); } });
+  const call = (fn, payload, ms = timeoutMs) => new Promise(res => { let done = false; const end = r => { if (!done) { done = true; clearTimeout(t); res(r); } }; const t = setTimeout(() => end({ status: 'timeout' }), ms); try { Promise.resolve(fn(payload)).then(end, () => end({ status: 'error' })); } catch { end({ status: 'error' }); } });
   return {
     capabilities: () => ({ rewarded: has('rewarded'), interstitial: has('interstitial'), purchases: has('purchases'), test: !!(host && host.test) }),
     async rewarded(placement, runId, save) {
@@ -16,7 +16,7 @@ export function createAdapter(host, { timeoutMs = 45000, now = () => Date.now() 
     },
     async interstitial() { if (!has('interstitial')) return { status: 'unavailable' }; const r = await call(host.showInterstitial, { requestId: 'is' + (++n) }); return r && r.status === 'shown' ? { status: 'shown' } : { status: 'unavailable' }; },
     async products() { if (!has('purchases')) return []; const r = await call(host.getProducts, {}); return Array.isArray(r) ? r.filter(p => p && typeof p.sku === 'string' && typeof p.price === 'string') : []; },
-    async purchase(sku, save) { if (!has('purchases')) return { status: 'unavailable' }; const r = await call(host.purchase, { sku, requestId: 'iap' + (++n) }); if (!r || r.status !== 'verified') return { status: r && STATUS.includes(r.status) ? r.status : 'malformed' }; if (r.sku !== sku || typeof r.transactionId !== 'string') return { status: 'malformed' }; if (save.purchases.includes(r.transactionId)) return { status: 'duplicate' }; save.purchases.push(r.transactionId); return { status: 'verified', transactionId: r.transactionId }; },
+    async purchase(sku, save) { if (!has('purchases')) return { status: 'unavailable' }; const r = await call(host.purchase, { sku, requestId: 'iap' + (++n) }, timeoutMs * 14); /* store sheets stay open for minutes */ if (!r || r.status !== 'verified') return { status: r && STATUS.includes(r.status) ? r.status : 'malformed' }; if (r.sku !== sku || typeof r.transactionId !== 'string') return { status: 'malformed' }; if (save.purchases.includes(r.transactionId)) return { status: 'duplicate' }; save.purchases.push(r.transactionId); return { status: 'verified', transactionId: r.transactionId }; },
     async restore() { if (!has('purchases')) return { status: 'unavailable', skus: [] }; const r = await call(host.restore, {}); return r && r.status === 'verified' && Array.isArray(r.skus) ? { status: 'verified', skus: r.skus.filter(x => typeof x === 'string') } : { status: 'error', skus: [] }; },
   };
 }

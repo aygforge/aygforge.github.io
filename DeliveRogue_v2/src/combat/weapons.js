@@ -94,7 +94,7 @@ export function updateCompanions(sim, dt) {
 export function startActive(sim) {
   const p = sim.player, st = sim.st, k = sim.cfg.courier; const kind = { rookie: 'express', dash: 'blink', atlas: 'bulwark', ghost: 'vanish', spark: 'emp', blitz: 'overdrive' }[k]; p.activeKind = kind; sim.fx('active', kind);
   if (kind === 'blink') { const mv = Math.hypot(sim.input.mx || 0, sim.input.my || 0) > .05, a = mv ? Math.atan2(sim.input.my, sim.input.mx) : p.face; p.active = .28; p.dash = .28; p.dashX = Math.cos(a) * 400; p.dashY = Math.sin(a) * 400; p.iframe = Math.max(p.iframe, .28 + .12 * st.potency); p.dodge = .3; sim.burst(p.x, p.y, 40 * st.area, sim.baseDmg() * 1.2 * st.potency, { active: 1 }); }
-  else if (kind === 'emp') { p.active = .3; const r = 100 * st.area; sim.fx('nova', { x: p.x, y: p.y, r, kind: 'emp' }); for (const e of sim.near(p.x, p.y, r)) { sim.hitEnemy(e, sim.baseDmg() * 2 * st.potency, { active: 1 }); if (!e.dead) sim.stunEnemy(e, .6); } for (const b of sim.bullets) if (Math.hypot(b.x - p.x, b.y - p.y) < r) b.life = 0; }
+  else if (kind === 'emp') { p.active = .3; const r = 125 * st.area; sim.fx('nova', { x: p.x, y: p.y, r, kind: 'emp' }); for (const e of sim.near(p.x, p.y, r)) { sim.hitEnemy(e, sim.baseDmg() * 3.5 * st.potency, { active: 1 }); if (!e.dead) sim.stunEnemy(e, 1); } for (const b of sim.bullets) if (Math.hypot(b.x - p.x, b.y - p.y) < r) b.life = 0; }
   else if (kind === 'vanish') p.active = 2; else { p.active = 5; if (kind === 'bulwark') p.shield = Math.max(p.shield, st.maxHp * .30 * st.shieldCap * st.potency); }
 }
 export function updateActive(sim, dt) {
