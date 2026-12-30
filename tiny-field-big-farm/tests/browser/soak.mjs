@@ -1,0 +1,24 @@
+// A scripted player finishes the campaign through the real page: pointer events on the canvas, clicks on cards.
+// The page clock is virtual, so 30+ farm minutes of ticks AND drawn frames run back to back. Not a human playtest.
+import assert from 'node:assert/strict'; import { loadPlaywright, PAGE } from './util.mjs';
+const MIN = Number(process.argv[2] ?? 30), STEP = 100, { chromium } = loadPlaywright();
+const browser = await chromium.launch({ args: ['--js-flags=--expose-gc', '--enable-precise-memory-info'] }), p = await browser.newPage({ viewport: { width: 1280, height: 720 } }), problems = []; p.on('pageerror', (e) => problems.push(e.message)); p.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+await p.addInitScript(() => { const realRaf = requestAnimationFrame.bind(window); let now = 1000, cb = null, timers = [], id = 1; const t0 = Date.now(); performance.now = () => now; Date.now = () => t0 + now; window.requestAnimationFrame = (f) => { cb = f; return 1; }; window.setTimeout = (f, ms = 0) => { timers.push([now + ms, f, ++id]); return id; }; window.clearTimeout = (i) => { timers = timers.filter((x) => x[2] !== i); }; window.vstep = (ms) => { now += ms; const due = timers.filter((x) => x[0] <= now); timers = timers.filter((x) => x[0] > now); for (const x of due) x[1](); const f = cb; cb = null; f?.(now); }; window.realFrame = () => new Promise((r) => realRaf(r)); window.vnow = () => now; });
+await p.goto(`${PAGE}#qa`); await p.waitForTimeout(400); await p.evaluate(async () => { for (let i = 0; i < 20; i++) { vstep(100); await realFrame(); } });
+const result = await p.evaluate(async ({ MIN, STEP }) => {
+  const canvas = document.querySelector('#field'), rows = [[4, 4], [5, 4], [5, 5], [6, 5], [6, 6], [7, 6]], cover = [1, 1, 3, 3, 5, 5, 5], samples = [], marks = []; let fxMax = 0, sprites = 0, path = [], down = false, tour = 0, done = null, frames = 0, busy = 0, last = '';
+  const ev = (type, q, buttons) => canvas.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons, clientX: q.x, clientY: q.y }));
+  const start = vnow(), heap = () => { gc(); return performance.memory.usedJSHeapSize / 1048576; };
+  while (vnow() - start < MIN * 60000) {
+    const sec = (vnow() - start) / 1000;
+    if (qa.view()) { if (qa.view() === 'finale') { done = sec; marks.push(['finale', sec]); } document.querySelector('#dialog .main')?.click(); }
+    if (!down && frames % 12 === 0) { const c = ['plot', 'tool', 'market', 'soil', 'helper'].map((i) => document.querySelector(`#card-${i}`)).find((e) => !e.hidden && e.classList.contains('can')); if (c) { c.click(); const l = document.querySelector('#landCount').textContent; if (l !== last) { last = l; marks.push([l, sec]); } } }
+    if (!path.length && !qa.camera().moving) { const s = qa.snapshot(); let best = null; for (let k = 0; k < s.unlockedPlotCount; k++) { const pl = (tour + k) % s.unlockedPlotCount, ready = s.plots[pl].cells.filter((c) => c.progress === 1).length / s.plots[pl].cells.length; if (ready > 0.6 && (!best || pl > best)) best = pl + 0.001; } if (best) { const pl = Math.floor(best), [cols, rs] = rows[pl], st = cover[s.ranks.tool]; for (let r = Math.floor(st / 2), i = 0; r < rs + Math.floor(st / 2); r += st, i++) { const rr = Math.min(rs - 1, r), a = qa.point(pl, rr * cols), b = qa.point(pl, rr * cols + cols - 1), m = { x: (a.x + b.x) / 2, y: a.y }; path.push(...(i % 2 ? [b, m, a] : [a, m, b])); } tour++; } }
+    if (path.length) { const q = path.shift(); if (!down) { ev('pointermove', q, 0); ev('pointerdown', q, 1); down = true; } else ev('pointermove', q, 1); if (!path.length) { ev('pointerup', q, 0); down = false; } }
+    const t = realNow(); vstep(STEP); busy += realNow() - t; frames++; fxMax = Math.max(fxMax, qa.fx()); if (frames % 6 === 0) await realFrame();
+    if (frames % Math.round((MIN * 60000) / STEP / 10) === 0) { sprites = qa.sprites(); samples.push([Math.round(sec / 60), +heap().toFixed(2), document.querySelectorAll('*').length, sprites]); }
+  }
+  const s = qa.snapshot(); return { samples, marks, fxMax, done, frames, frameMs: busy / frames, harvests: s.harvestCount, lifetime: s.lifetimeCoins, wallet: s.walletCoins, ranks: s.ranks, plots: s.unlockedPlotCount, ach: s.achievements.length, held: qa.held(), ticks: s.activeElapsedTicks };
+  function realNow() { return new Date().getTime() * 0 + Performance.prototype.now.call(performance); }
+}, { MIN, STEP });
+await browser.close(); console.log(JSON.stringify(result, null, 1).replace(/\n\s+(?=[\d\]"])/g, ' ')); assert.deepEqual(problems, []); assert.ok(result.fxMax <= 180); assert.ok(result.wallet <= result.lifetime); const h = result.samples.map((x) => x[1]); assert.ok(Math.max(...h.slice(-3)) < Math.max(...h.slice(0, 4)) + 6, `heap growth ${h}`); if (MIN >= 30) assert.equal(result.plots, 6); console.log('soak passed');

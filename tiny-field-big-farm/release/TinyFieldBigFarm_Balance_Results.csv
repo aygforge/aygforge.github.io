@@ -1,0 +1,615 @@
+profile,seconds,time,event,detail,wallet,lifetime,harvests
+ACTIVE,1.80,0:01,first_harvest,,1,1,1
+ACTIVE,4.90,0:04,upgrade,tool:1,4,16,16
+ACTIVE,9.95,0:09,upgrade,soil:1,2,32,32
+ACTIVE,28.40,0:28,upgrade,soil:2,1,96,96
+ACTIVE,53.85,0:53,upgrade,tool:2,7,192,192
+ACTIVE,106.25,1:46,plot,P1,7,432,432
+ACTIVE,109.70,1:49,upgrade,helper:1,37,532,452
+ACTIVE,119.50,1:59,upgrade,helper:2,50,765,525
+ACTIVE,129.40,2:09,upgrade,soil:3,43,998,598
+ACTIVE,156.00,2:36,upgrade,tool:3,89,1694,814
+ACTIVE,182.50,3:02,upgrade,helper:3,85,2390,1030
+ACTIVE,213.30,3:33,upgrade,soil:4,49,3204,1284
+ACTIVE,297.45,4:57,plot,P2,17,5672,2068
+ACTIVE,301.40,5:01,upgrade,market:1,325,6180,2097
+ACTIVE,306.90,5:06,upgrade,market:2,403,6908,2146
+ACTIVE,322.20,5:22,upgrade,market:3,178,8783,2295
+ACTIVE,337.60,5:37,upgrade,helper:4,604,11409,2450
+ACTIVE,354.90,5:54,upgrade,soil:5,415,14220,2630
+ACTIVE,384.00,6:24,upgrade,tool:4,625,18930,2942
+ACTIVE,411.35,6:51,upgrade,market:4,191,25296,3359
+ACTIVE,441.80,7:21,upgrade,helper:5,155,32460,3821
+ACTIVE,490.00,8:10,upgrade,soil:6,145,43450,4501
+ACTIVE,593.85,9:53,plot,P3,73,67378,6025
+ACTIVE,617.70,10:17,upgrade,market:5,2621,91926,6388
+ACTIVE,638.80,10:38,upgrade,helper:6,2052,114357,6713
+ACTIVE,669.90,11:09,upgrade,tool:5,1595,147900,7204
+ACTIVE,706.00,11:46,upgrade,soil:7,1691,186996,7777
+ACTIVE,771.45,12:51,upgrade,market:6,3595,259900,8835
+ACTIVE,831.90,13:51,upgrade,helper:7,1613,332918,9810
+ACTIVE,1012.35,16:52,plot,P4,2811,554116,12813
+ACTIVE,1038.45,17:18,upgrade,soil:8,1251,692556,13274
+ACTIVE,1083.70,18:03,upgrade,market:7,2058,923363,14075
+ACTIVE,1128.95,18:48,upgrade,helper:8,5454,1171759,14877
+ACTIVE,1174.20,19:34,upgrade,tool:6,5423,1421728,15692
+ACTIVE,1265.45,21:05,upgrade,soil:9,5677,1921982,17350
+ACTIVE,1352.05,22:32,upgrade,market:8,10841,2667146,19272
+ACTIVE,1539.20,25:39,plot,P5,11563,4417868,23468
+ACTIVE,1613.75,26:53,upgrade,market:9,88177,6894482,24897
+ACTIVE,1645.30,27:25,grand_harvest,,1202242,8008547,25513
+ACTIVE,1833.80,30:33,upgrade,market:10,16125,14622430,29135
+ACTIVE,1833.85,30:33,all_max,,16125,14622430,29135
+ACTIVE,60,1:00,income_per_minute,minute 1,,224,
+ACTIVE,120,2:00,income_per_minute,minute 2,,541,
+ACTIVE,180,3:00,income_per_minute,minute 3,,1569,
+ACTIVE,240,4:00,income_per_minute,minute 4,,1681,
+ACTIVE,300,5:00,income_per_minute,minute 5,,2164,
+ACTIVE,360,6:00,income_per_minute,minute 6,,9048,
+ACTIVE,420,7:00,income_per_minute,minute 7,,12063,
+ACTIVE,480,8:00,income_per_minute,minute 8,,14112,
+ACTIVE,540,9:00,income_per_minute,minute 9,,13896,
+ACTIVE,600,10:00,income_per_minute,minute 10,,17310,
+ACTIVE,660,11:00,income_per_minute,minute 11,,64853,
+ACTIVE,720,12:00,income_per_minute,minute 12,,66238,
+ACTIVE,780,13:00,income_per_minute,minute 13,,66947,
+ACTIVE,840,14:00,income_per_minute,minute 14,,69726,
+ACTIVE,900,15:00,income_per_minute,minute 15,,73798,
+ACTIVE,960,16:00,income_per_minute,minute 16,,74010,
+ACTIVE,1020,17:00,income_per_minute,minute 17,,117368,
+ACTIVE,1080,18:00,income_per_minute,minute 18,,294969,
+ACTIVE,1140,19:00,income_per_minute,minute 19,,333692,
+ACTIVE,1200,20:00,income_per_minute,minute 20,,340402,
+ACTIVE,1260,21:00,income_per_minute,minute 21,,317504,
+ACTIVE,1320,22:00,income_per_minute,minute 22,,506624,
+ACTIVE,1380,23:00,income_per_minute,minute 23,,538436,
+ACTIVE,1440,24:00,income_per_minute,minute 24,,558254,
+ACTIVE,1500,25:00,income_per_minute,minute 25,,570915,
+ACTIVE,1560,26:00,income_per_minute,minute 26,,1099794,
+ACTIVE,1620,27:00,income_per_minute,minute 27,,1923413,
+ACTIVE,1680,28:00,income_per_minute,minute 28,,2150287,
+ACTIVE,1740,29:00,income_per_minute,minute 29,,2157908,
+ACTIVE,1800,30:00,income_per_minute,minute 30,,2052628,
+ACTIVE,1860,31:00,income_per_minute,minute 31,,1172056,
+MIXED,1.90,0:01,first_harvest,,2,2,2
+MIXED,6.25,0:06,upgrade,tool:1,4,16,16
+MIXED,11.80,0:11,upgrade,soil:1,2,32,32
+MIXED,32.35,0:32,upgrade,soil:2,1,96,96
+MIXED,61.20,1:01,upgrade,tool:2,7,192,192
+MIXED,176.30,2:56,plot,P1,7,432,432
+MIXED,181.30,3:01,upgrade,helper:1,37,532,452
+MIXED,191.00,3:11,upgrade,helper:2,35,750,510
+MIXED,200.70,3:20,upgrade,soil:3,20,975,571
+MIXED,229.60,3:49,upgrade,tool:3,58,1663,775
+MIXED,313.70,5:13,upgrade,helper:3,92,2397,997
+MIXED,347.60,5:47,upgrade,soil:4,50,3205,1241
+MIXED,502.65,8:22,plot,P2,87,5742,2054
+MIXED,507.85,8:27,upgrade,market:1,400,6255,2084
+MIXED,512.70,8:32,upgrade,market:2,345,6850,2115
+MIXED,531.20,8:51,upgrade,market:3,167,8772,2256
+MIXED,602.45,10:02,upgrade,helper:4,693,11498,2416
+MIXED,620.05,10:20,upgrade,soil:5,336,14141,2566
+MIXED,646.30,10:46,upgrade,tool:4,239,18544,2801
+MIXED,689.25,11:29,upgrade,market:4,112,25217,3250
+MIXED,784.00,13:04,upgrade,helper:5,86,32391,3720
+MIXED,903.50,15:03,upgrade,soil:6,792,44097,4500
+MIXED,1061.40,17:41,plot,P3,228,67533,5787
+MIXED,1094.70,18:14,upgrade,market:5,3694,92999,6172
+MIXED,1123.30,18:43,upgrade,helper:6,3690,115995,6499
+MIXED,1218.85,20:18,upgrade,tool:5,4060,150365,7084
+MIXED,1263.60,21:03,upgrade,soil:7,1142,186447,7626
+MIXED,1386.55,23:06,upgrade,market:6,458,256763,8555
+MIXED,1509.20,25:09,upgrade,helper:7,2170,333475,9483
+MIXED,1808.70,30:08,plot,P4,2262,553567,12153
+MIXED,1834.90,30:34,upgrade,soil:8,1740,693045,12549
+MIXED,1878.00,31:18,upgrade,market:7,16898,938203,13217
+MIXED,1970.80,32:50,upgrade,helper:8,1117,1167422,13918
+MIXED,2013.90,33:33,upgrade,tool:6,16028,1432333,14605
+MIXED,2147.20,35:47,upgrade,soil:9,11371,1927676,16026
+MIXED,2321.55,38:41,upgrade,market:8,13239,2669544,18124
+MIXED,2747.20,45:47,plot,P5,12429,4418734,22869
+MIXED,2899.80,48:19,upgrade,market:9,61826,6868131,24467
+MIXED,2939.95,48:59,grand_harvest,,1196533,8002838,25090
+MIXED,3357.00,55:57,upgrade,market:10,43955,14650260,29312
+MIXED,3357.05,55:57,all_max,,43955,14650260,29312
+MIXED,60,1:00,income_per_minute,minute 1,,192,
+MIXED,120,2:00,income_per_minute,minute 2,,128,
+MIXED,180,3:00,income_per_minute,minute 3,,212,
+MIXED,240,4:00,income_per_minute,minute 4,,1364,
+MIXED,300,5:00,income_per_minute,minute 5,,167,
+MIXED,360,6:00,income_per_minute,minute 6,,1479,
+MIXED,420,7:00,income_per_minute,minute 7,,814,
+MIXED,480,8:00,income_per_minute,minute 8,,883,
+MIXED,540,9:00,income_per_minute,minute 9,,5167,
+MIXED,600,10:00,income_per_minute,minute 10,,1053,
+MIXED,660,11:00,income_per_minute,minute 11,,9713,
+MIXED,720,12:00,income_per_minute,minute 12,,4661,
+MIXED,780,13:00,income_per_minute,minute 13,,5764,
+MIXED,840,14:00,income_per_minute,minute 14,,10256,
+MIXED,900,15:00,income_per_minute,minute 15,,1406,
+MIXED,960,16:00,income_per_minute,minute 16,,13658,
+MIXED,1020,17:00,income_per_minute,minute 17,,7262,
+MIXED,1080,18:00,income_per_minute,minute 18,,18046,
+MIXED,1140,19:00,income_per_minute,minute 19,,46301,
+MIXED,1200,20:00,income_per_minute,minute 20,,5746,
+MIXED,1260,21:00,income_per_minute,minute 21,,50820,
+MIXED,1320,22:00,income_per_minute,minute 22,,31407,
+MIXED,1380,23:00,income_per_minute,minute 23,,34667,
+MIXED,1440,24:00,income_per_minute,minute 24,,65407,
+MIXED,1500,25:00,income_per_minute,minute 25,,6058,
+MIXED,1560,26:00,income_per_minute,minute 26,,69766,
+MIXED,1620,27:00,income_per_minute,minute 27,,37582,
+MIXED,1680,28:00,income_per_minute,minute 28,,39328,
+MIXED,1740,29:00,income_per_minute,minute 29,,66218,
+MIXED,1800,30:00,income_per_minute,minute 30,,7086,
+MIXED,1860,31:00,income_per_minute,minute 31,,306204,
+MIXED,1920,32:00,income_per_minute,minute 32,,185741,
+MIXED,1980,33:00,income_per_minute,minute 33,,192419,
+MIXED,2040,34:00,income_per_minute,minute 34,,379335,
+MIXED,2100,35:00,income_per_minute,minute 35,,26826,
+MIXED,2160,36:00,income_per_minute,minute 36,,379125,
+MIXED,2220,37:00,income_per_minute,minute 37,,199103,
+MIXED,2280,38:00,income_per_minute,minute 38,,213345,
+MIXED,2340,39:00,income_per_minute,minute 39,,371983,
+MIXED,2400,40:00,income_per_minute,minute 40,,27838,
+MIXED,2460,41:00,income_per_minute,minute 41,,411527,
+MIXED,2520,42:00,income_per_minute,minute 42,,212773,
+MIXED,2580,43:00,income_per_minute,minute 43,,228363,
+MIXED,2640,44:00,income_per_minute,minute 44,,396666,
+MIXED,2700,45:00,income_per_minute,minute 45,,28377,
+MIXED,2760,46:00,income_per_minute,minute 46,,636659,
+MIXED,2820,47:00,income_per_minute,minute 47,,824494,
+MIXED,2880,48:00,income_per_minute,minute 48,,845559,
+MIXED,2940,49:00,income_per_minute,minute 49,,1594090,
+MIXED,3000,50:00,income_per_minute,minute 50,,121327,
+MIXED,3060,51:00,income_per_minute,minute 51,,1670732,
+MIXED,3120,52:00,income_per_minute,minute 52,,775596,
+MIXED,3180,53:00,income_per_minute,minute 53,,895788,
+MIXED,3240,54:00,income_per_minute,minute 54,,1558113,
+MIXED,3300,55:00,income_per_minute,minute 55,,117279,
+MIXED,3360,56:00,income_per_minute,minute 56,,1508387,
+HELPER_ONLY,1.90,0:01,first_harvest,,2,2,2
+HELPER_ONLY,6.25,0:06,upgrade,tool:1,4,16,16
+HELPER_ONLY,11.80,0:11,upgrade,soil:1,2,32,32
+HELPER_ONLY,32.35,0:32,upgrade,soil:2,1,96,96
+HELPER_ONLY,61.20,1:01,upgrade,tool:2,7,192,192
+HELPER_ONLY,118.10,1:58,plot,P1,7,432,432
+HELPER_ONLY,123.10,2:03,upgrade,helper:1,37,532,452
+HELPER_ONLY,526.05,8:46,upgrade,helper:2,1,716,636
+HELPER_ONLY,616.50,10:16,upgrade,soil:3,7,962,718
+HELPER_ONLY,856.05,14:16,upgrade,tool:3,11,1616,936
+HELPER_ONLY,1111.50,18:31,upgrade,helper:3,7,2312,1168
+HELPER_ONLY,1379.90,22:59,upgrade,soil:4,11,3166,1534
+HELPER_ONLY,2165.30,36:05,plot,P2,10,5665,2605
+HELPER_ONLY,2183.20,36:23,upgrade,market:1,38,5893,2630
+HELPER_ONLY,2229.40,37:09,upgrade,market:2,39,6544,2693
+HELPER_ONLY,2361.40,39:21,upgrade,market:3,39,8644,2873
+HELPER_ONLY,2486.80,41:26,upgrade,helper:4,62,10867,3044
+HELPER_ONLY,2647.40,44:07,upgrade,soil:5,55,13860,3336
+HELPER_ONLY,2889.40,48:09,upgrade,tool:4,65,18370,3776
+HELPER_ONLY,3254.60,54:14,upgrade,market:4,71,25176,4440
+HELPER_ONLY,3614.85,60:14,upgrade,helper:5,53,32358,5094
+HELPER_ONLY,4079.60,67:59,upgrade,soil:6,59,43364,6151
+HELPER_ONLY,5096.00,84:56,plot,P3,83,67388,8461
+HELPER_ONLY,5366.85,89:26,upgrade,market:5,223,89528,9076
+HELPER_ONLY,5624.25,93:44,upgrade,helper:6,272,112577,9661
+HELPER_ONLY,5987.25,99:47,upgrade,tool:5,262,146567,10651
+HELPER_ONLY,6403.60,106:43,upgrade,soil:7,207,185512,11787
+HELPER_ONLY,7162.05,119:22,upgrade,market:6,266,256571,13855
+HELPER_ONLY,7899.05,131:39,upgrade,helper:7,306,331611,15865
+HELPER_ONLY,9747.05,162:27,plot,P4,386,551691,21745
+HELPER_ONLY,10110.35,168:30,upgrade,soil:8,1430,692735,22902
+HELPER_ONLY,10704.35,178:24,upgrade,market:7,1200,922505,24792
+HELPER_ONLY,11289.55,188:09,upgrade,helper:8,1186,1167491,26654
+HELPER_ONLY,11861.55,197:41,upgrade,tool:6,1306,1417611,28734
+HELPER_ONLY,13005.55,216:45,upgrade,soil:9,1546,1917851,32894
+HELPER_ONLY,14697.35,244:57,upgrade,market:8,1324,2657629,39046
+HELPER_ONLY,18439.55,307:19,plot,P5,1653,4407958,52654
+HELPER_ONLY,19740.00,329:00,upgrade,market:9,4068,6810373,57382
+HELPER_ONLY,20342.55,339:02,grand_harvest,,1194050,8000355,59574
+HELPER_ONLY,23692.85,394:52,upgrade,market:10,4373,14610678,71756
+HELPER_ONLY,23692.90,394:52,all_max,,5198,14611503,71757
+HELPER_ONLY,60,1:00,income_per_minute,minute 1,,192,
+HELPER_ONLY,120,2:00,income_per_minute,minute 2,,320,
+HELPER_ONLY,180,3:00,income_per_minute,minute 3,,46,
+HELPER_ONLY,240,4:00,income_per_minute,minute 4,,28,
+HELPER_ONLY,300,5:00,income_per_minute,minute 5,,27,
+HELPER_ONLY,360,6:00,income_per_minute,minute 6,,27,
+HELPER_ONLY,420,7:00,income_per_minute,minute 7,,27,
+HELPER_ONLY,480,8:00,income_per_minute,minute 8,,28,
+HELPER_ONLY,540,9:00,income_per_minute,minute 9,,57,
+HELPER_ONLY,600,10:00,income_per_minute,minute 10,,162,
+HELPER_ONLY,660,11:00,income_per_minute,minute 11,,163,
+HELPER_ONLY,720,12:00,income_per_minute,minute 12,,167,
+HELPER_ONLY,780,13:00,income_per_minute,minute 13,,162,
+HELPER_ONLY,840,14:00,income_per_minute,minute 14,,162,
+HELPER_ONLY,900,15:00,income_per_minute,minute 15,,163,
+HELPER_ONLY,960,16:00,income_per_minute,minute 16,,167,
+HELPER_ONLY,1020,17:00,income_per_minute,minute 17,,162,
+HELPER_ONLY,1080,18:00,income_per_minute,minute 18,,162,
+HELPER_ONLY,1140,19:00,income_per_minute,minute 19,,181,
+HELPER_ONLY,1200,20:00,income_per_minute,minute 20,,190,
+HELPER_ONLY,1260,21:00,income_per_minute,minute 21,,189,
+HELPER_ONLY,1320,22:00,income_per_minute,minute 22,,190,
+HELPER_ONLY,1380,23:00,income_per_minute,minute 23,,195,
+HELPER_ONLY,1440,24:00,income_per_minute,minute 24,,189,
+HELPER_ONLY,1500,25:00,income_per_minute,minute 25,,189,
+HELPER_ONLY,1560,26:00,income_per_minute,minute 26,,190,
+HELPER_ONLY,1620,27:00,income_per_minute,minute 27,,195,
+HELPER_ONLY,1680,28:00,income_per_minute,minute 28,,189,
+HELPER_ONLY,1740,29:00,income_per_minute,minute 29,,189,
+HELPER_ONLY,1800,30:00,income_per_minute,minute 30,,195,
+HELPER_ONLY,1860,31:00,income_per_minute,minute 31,,190,
+HELPER_ONLY,1920,32:00,income_per_minute,minute 32,,189,
+HELPER_ONLY,1980,33:00,income_per_minute,minute 33,,190,
+HELPER_ONLY,2040,34:00,income_per_minute,minute 34,,195,
+HELPER_ONLY,2100,35:00,income_per_minute,minute 35,,189,
+HELPER_ONLY,2160,36:00,income_per_minute,minute 36,,189,
+HELPER_ONLY,2220,37:00,income_per_minute,minute 37,,746,
+HELPER_ONLY,2280,38:00,income_per_minute,minute 38,,958,
+HELPER_ONLY,2340,39:00,income_per_minute,minute 39,,945,
+HELPER_ONLY,2400,40:00,income_per_minute,minute 40,,1013,
+HELPER_ONLY,2460,41:00,income_per_minute,minute 41,,1063,
+HELPER_ONLY,2520,42:00,income_per_minute,minute 42,,1112,
+HELPER_ONLY,2580,43:00,income_per_minute,minute 43,,1107,
+HELPER_ONLY,2640,44:00,income_per_minute,minute 44,,1109,
+HELPER_ONLY,2700,45:00,income_per_minute,minute 45,,1144,
+HELPER_ONLY,2760,46:00,income_per_minute,minute 46,,1109,
+HELPER_ONLY,2820,47:00,income_per_minute,minute 47,,1107,
+HELPER_ONLY,2880,48:00,income_per_minute,minute 48,,1109,
+HELPER_ONLY,2940,49:00,income_per_minute,minute 49,,1146,
+HELPER_ONLY,3000,50:00,income_per_minute,minute 50,,1107,
+HELPER_ONLY,3060,51:00,income_per_minute,minute 51,,1107,
+HELPER_ONLY,3120,52:00,income_per_minute,minute 52,,1117,
+HELPER_ONLY,3180,53:00,income_per_minute,minute 53,,1138,
+HELPER_ONLY,3240,54:00,income_per_minute,minute 54,,1107,
+HELPER_ONLY,3300,55:00,income_per_minute,minute 55,,1169,
+HELPER_ONLY,3360,56:00,income_per_minute,minute 56,,1228,
+HELPER_ONLY,3420,57:00,income_per_minute,minute 57,,1190,
+HELPER_ONLY,3480,58:00,income_per_minute,minute 58,,1188,
+HELPER_ONLY,3540,59:00,income_per_minute,minute 59,,1190,
+HELPER_ONLY,3600,60:00,income_per_minute,minute 60,,1230,
+HELPER_ONLY,3660,61:00,income_per_minute,minute 61,,1356,
+HELPER_ONLY,3720,62:00,income_per_minute,minute 62,,1404,
+HELPER_ONLY,3780,63:00,income_per_minute,minute 63,,1414,
+HELPER_ONLY,3840,64:00,income_per_minute,minute 64,,1438,
+HELPER_ONLY,3900,65:00,income_per_minute,minute 65,,1412,
+HELPER_ONLY,3960,66:00,income_per_minute,minute 66,,1406,
+HELPER_ONLY,4020,67:00,income_per_minute,minute 67,,1444,
+HELPER_ONLY,4080,68:00,income_per_minute,minute 68,,1414,
+HELPER_ONLY,4140,69:00,income_per_minute,minute 69,,1404,
+HELPER_ONLY,4200,70:00,income_per_minute,minute 70,,1406,
+HELPER_ONLY,4260,71:00,income_per_minute,minute 71,,1446,
+HELPER_ONLY,4320,72:00,income_per_minute,minute 72,,1412,
+HELPER_ONLY,4380,73:00,income_per_minute,minute 73,,1404,
+HELPER_ONLY,4440,74:00,income_per_minute,minute 74,,1414,
+HELPER_ONLY,4500,75:00,income_per_minute,minute 75,,1438,
+HELPER_ONLY,4560,76:00,income_per_minute,minute 76,,1412,
+HELPER_ONLY,4620,77:00,income_per_minute,minute 77,,1406,
+HELPER_ONLY,4680,78:00,income_per_minute,minute 78,,1444,
+HELPER_ONLY,4740,79:00,income_per_minute,minute 79,,1414,
+HELPER_ONLY,4800,80:00,income_per_minute,minute 80,,1404,
+HELPER_ONLY,4860,81:00,income_per_minute,minute 81,,1406,
+HELPER_ONLY,4920,82:00,income_per_minute,minute 82,,1446,
+HELPER_ONLY,4980,83:00,income_per_minute,minute 83,,1412,
+HELPER_ONLY,5040,84:00,income_per_minute,minute 84,,1404,
+HELPER_ONLY,5100,85:00,income_per_minute,minute 85,,1536,
+HELPER_ONLY,5160,86:00,income_per_minute,minute 86,,5028,
+HELPER_ONLY,5220,87:00,income_per_minute,minute 87,,4862,
+HELPER_ONLY,5280,88:00,income_per_minute,minute 88,,4862,
+HELPER_ONLY,5340,89:00,income_per_minute,minute 89,,4900,
+HELPER_ONLY,5400,90:00,income_per_minute,minute 90,,5253,
+HELPER_ONLY,5460,91:00,income_per_minute,minute 91,,5319,
+HELPER_ONLY,5520,92:00,income_per_minute,minute 92,,5321,
+HELPER_ONLY,5580,93:00,income_per_minute,minute 93,,5512,
+HELPER_ONLY,5640,94:00,income_per_minute,minute 94,,5393,
+HELPER_ONLY,5700,95:00,income_per_minute,minute 95,,5562,
+HELPER_ONLY,5760,96:00,income_per_minute,minute 96,,5573,
+HELPER_ONLY,5820,97:00,income_per_minute,minute 97,,5746,
+HELPER_ONLY,5880,98:00,income_per_minute,minute 98,,5573,
+HELPER_ONLY,5940,99:00,income_per_minute,minute 99,,5564,
+HELPER_ONLY,6000,100:00,income_per_minute,minute 100,,5606,
+HELPER_ONLY,6060,101:00,income_per_minute,minute 101,,5713,
+HELPER_ONLY,6120,102:00,income_per_minute,minute 102,,5571,
+HELPER_ONLY,6180,103:00,income_per_minute,minute 103,,5564,
+HELPER_ONLY,6240,104:00,income_per_minute,minute 104,,5755,
+HELPER_ONLY,6300,105:00,income_per_minute,minute 105,,5573,
+HELPER_ONLY,6360,106:00,income_per_minute,minute 106,,5562,
+HELPER_ONLY,6420,107:00,income_per_minute,minute 107,,5573,
+HELPER_ONLY,6480,108:00,income_per_minute,minute 108,,5746,
+HELPER_ONLY,6540,109:00,income_per_minute,minute 109,,5573,
+HELPER_ONLY,6600,110:00,income_per_minute,minute 110,,5564,
+HELPER_ONLY,6660,111:00,income_per_minute,minute 111,,5606,
+HELPER_ONLY,6720,112:00,income_per_minute,minute 112,,5713,
+HELPER_ONLY,6780,113:00,income_per_minute,minute 113,,5571,
+HELPER_ONLY,6840,114:00,income_per_minute,minute 114,,5564,
+HELPER_ONLY,6900,115:00,income_per_minute,minute 115,,5755,
+HELPER_ONLY,6960,116:00,income_per_minute,minute 116,,5573,
+HELPER_ONLY,7020,117:00,income_per_minute,minute 117,,5562,
+HELPER_ONLY,7080,118:00,income_per_minute,minute 118,,5573,
+HELPER_ONLY,7140,119:00,income_per_minute,minute 119,,5746,
+HELPER_ONLY,7200,120:00,income_per_minute,minute 120,,5880,
+HELPER_ONLY,7260,121:00,income_per_minute,minute 121,,6050,
+HELPER_ONLY,7320,122:00,income_per_minute,minute 122,,6096,
+HELPER_ONLY,7380,123:00,income_per_minute,minute 123,,6212,
+HELPER_ONLY,7440,124:00,income_per_minute,minute 124,,6058,
+HELPER_ONLY,7500,125:00,income_per_minute,minute 125,,6050,
+HELPER_ONLY,7560,126:00,income_per_minute,minute 126,,6258,
+HELPER_ONLY,7620,127:00,income_per_minute,minute 127,,6060,
+HELPER_ONLY,7680,128:00,income_per_minute,minute 128,,6048,
+HELPER_ONLY,7740,129:00,income_per_minute,minute 129,,6060,
+HELPER_ONLY,7800,130:00,income_per_minute,minute 130,,6248,
+HELPER_ONLY,7860,131:00,income_per_minute,minute 131,,6060,
+HELPER_ONLY,7920,132:00,income_per_minute,minute 132,,6430,
+HELPER_ONLY,7980,133:00,income_per_minute,minute 133,,7122,
+HELPER_ONLY,8040,134:00,income_per_minute,minute 134,,7238,
+HELPER_ONLY,8100,135:00,income_per_minute,minute 135,,7122,
+HELPER_ONLY,8160,136:00,income_per_minute,minute 136,,7076,
+HELPER_ONLY,8220,137:00,income_per_minute,minute 137,,7284,
+HELPER_ONLY,8280,138:00,income_per_minute,minute 138,,7086,
+HELPER_ONLY,8340,139:00,income_per_minute,minute 139,,7112,
+HELPER_ONLY,8400,140:00,income_per_minute,minute 140,,7086,
+HELPER_ONLY,8460,141:00,income_per_minute,minute 141,,7274,
+HELPER_ONLY,8520,142:00,income_per_minute,minute 142,,7086,
+HELPER_ONLY,8580,143:00,income_per_minute,minute 143,,7114,
+HELPER_ONLY,8640,144:00,income_per_minute,minute 144,,7122,
+HELPER_ONLY,8700,145:00,income_per_minute,minute 145,,7238,
+HELPER_ONLY,8760,146:00,income_per_minute,minute 146,,7122,
+HELPER_ONLY,8820,147:00,income_per_minute,minute 147,,7076,
+HELPER_ONLY,8880,148:00,income_per_minute,minute 148,,7284,
+HELPER_ONLY,8940,149:00,income_per_minute,minute 149,,7086,
+HELPER_ONLY,9000,150:00,income_per_minute,minute 150,,7112,
+HELPER_ONLY,9060,151:00,income_per_minute,minute 151,,7086,
+HELPER_ONLY,9120,152:00,income_per_minute,minute 152,,7274,
+HELPER_ONLY,9180,153:00,income_per_minute,minute 153,,7086,
+HELPER_ONLY,9240,154:00,income_per_minute,minute 154,,7114,
+HELPER_ONLY,9300,155:00,income_per_minute,minute 155,,7122,
+HELPER_ONLY,9360,156:00,income_per_minute,minute 156,,7238,
+HELPER_ONLY,9420,157:00,income_per_minute,minute 157,,7122,
+HELPER_ONLY,9480,158:00,income_per_minute,minute 158,,7076,
+HELPER_ONLY,9540,159:00,income_per_minute,minute 159,,7284,
+HELPER_ONLY,9600,160:00,income_per_minute,minute 160,,7086,
+HELPER_ONLY,9660,161:00,income_per_minute,minute 161,,7112,
+HELPER_ONLY,9720,162:00,income_per_minute,minute 162,,7086,
+HELPER_ONLY,9780,163:00,income_per_minute,minute 163,,16109,
+HELPER_ONLY,9840,164:00,income_per_minute,minute 164,,23606,
+HELPER_ONLY,9900,165:00,income_per_minute,minute 165,,22989,
+HELPER_ONLY,9960,166:00,income_per_minute,minute 166,,23025,
+HELPER_ONLY,10020,167:00,income_per_minute,minute 167,,23766,
+HELPER_ONLY,10080,168:00,income_per_minute,minute 168,,22989,
+HELPER_ONLY,10140,169:00,income_per_minute,minute 169,,22979,
+HELPER_ONLY,10200,170:00,income_per_minute,minute 170,,23187,
+HELPER_ONLY,10260,171:00,income_per_minute,minute 171,,23606,
+HELPER_ONLY,10320,172:00,income_per_minute,minute 172,,22987,
+HELPER_ONLY,10380,173:00,income_per_minute,minute 173,,22989,
+HELPER_ONLY,10440,174:00,income_per_minute,minute 174,,23177,
+HELPER_ONLY,10500,175:00,income_per_minute,minute 175,,23606,
+HELPER_ONLY,10560,176:00,income_per_minute,minute 176,,22989,
+HELPER_ONLY,10620,177:00,income_per_minute,minute 177,,23025,
+HELPER_ONLY,10680,178:00,income_per_minute,minute 178,,23766,
+HELPER_ONLY,10740,179:00,income_per_minute,minute 179,,24110,
+HELPER_ONLY,10800,180:00,income_per_minute,minute 180,,24870,
+HELPER_ONLY,10860,181:00,income_per_minute,minute 181,,25094,
+HELPER_ONLY,10920,182:00,income_per_minute,minute 182,,25547,
+HELPER_ONLY,10980,183:00,income_per_minute,minute 183,,24878,
+HELPER_ONLY,11040,184:00,income_per_minute,minute 184,,24881,
+HELPER_ONLY,11100,185:00,income_per_minute,minute 185,,25083,
+HELPER_ONLY,11160,186:00,income_per_minute,minute 186,,25547,
+HELPER_ONLY,11220,187:00,income_per_minute,minute 187,,24881,
+HELPER_ONLY,11280,188:00,income_per_minute,minute 188,,24919,
+HELPER_ONLY,11340,189:00,income_per_minute,minute 189,,26662,
+HELPER_ONLY,11400,190:00,income_per_minute,minute 190,,25988,
+HELPER_ONLY,11460,191:00,income_per_minute,minute 191,,26018,
+HELPER_ONLY,11520,192:00,income_per_minute,minute 192,,26201,
+HELPER_ONLY,11580,193:00,income_per_minute,minute 193,,26654,
+HELPER_ONLY,11640,194:00,income_per_minute,minute 194,,26026,
+HELPER_ONLY,11700,195:00,income_per_minute,minute 195,,25988,
+HELPER_ONLY,11760,196:00,income_per_minute,minute 196,,26190,
+HELPER_ONLY,11820,197:00,income_per_minute,minute 197,,26654,
+HELPER_ONLY,11880,198:00,income_per_minute,minute 198,,26029,
+HELPER_ONLY,11940,199:00,income_per_minute,minute 199,,26026,
+HELPER_ONLY,12000,200:00,income_per_minute,minute 200,,26826,
+HELPER_ONLY,12060,201:00,income_per_minute,minute 201,,25988,
+HELPER_ONLY,12120,202:00,income_per_minute,minute 202,,26018,
+HELPER_ONLY,12180,203:00,income_per_minute,minute 203,,26201,
+HELPER_ONLY,12240,204:00,income_per_minute,minute 204,,26654,
+HELPER_ONLY,12300,205:00,income_per_minute,minute 205,,26026,
+HELPER_ONLY,12360,206:00,income_per_minute,minute 206,,25988,
+HELPER_ONLY,12420,207:00,income_per_minute,minute 207,,26190,
+HELPER_ONLY,12480,208:00,income_per_minute,minute 208,,26654,
+HELPER_ONLY,12540,209:00,income_per_minute,minute 209,,26029,
+HELPER_ONLY,12600,210:00,income_per_minute,minute 210,,26026,
+HELPER_ONLY,12660,211:00,income_per_minute,minute 211,,26826,
+HELPER_ONLY,12720,212:00,income_per_minute,minute 212,,25988,
+HELPER_ONLY,12780,213:00,income_per_minute,minute 213,,26018,
+HELPER_ONLY,12840,214:00,income_per_minute,minute 214,,26201,
+HELPER_ONLY,12900,215:00,income_per_minute,minute 215,,26654,
+HELPER_ONLY,12960,216:00,income_per_minute,minute 216,,26026,
+HELPER_ONLY,13020,217:00,income_per_minute,minute 217,,25988,
+HELPER_ONLY,13080,218:00,income_per_minute,minute 218,,26190,
+HELPER_ONLY,13140,219:00,income_per_minute,minute 219,,26654,
+HELPER_ONLY,13200,220:00,income_per_minute,minute 220,,26029,
+HELPER_ONLY,13260,221:00,income_per_minute,minute 221,,26026,
+HELPER_ONLY,13320,222:00,income_per_minute,minute 222,,26826,
+HELPER_ONLY,13380,223:00,income_per_minute,minute 223,,25988,
+HELPER_ONLY,13440,224:00,income_per_minute,minute 224,,26018,
+HELPER_ONLY,13500,225:00,income_per_minute,minute 225,,26201,
+HELPER_ONLY,13560,226:00,income_per_minute,minute 226,,26654,
+HELPER_ONLY,13620,227:00,income_per_minute,minute 227,,26026,
+HELPER_ONLY,13680,228:00,income_per_minute,minute 228,,25988,
+HELPER_ONLY,13740,229:00,income_per_minute,minute 229,,26190,
+HELPER_ONLY,13800,230:00,income_per_minute,minute 230,,26654,
+HELPER_ONLY,13860,231:00,income_per_minute,minute 231,,26029,
+HELPER_ONLY,13920,232:00,income_per_minute,minute 232,,26026,
+HELPER_ONLY,13980,233:00,income_per_minute,minute 233,,26826,
+HELPER_ONLY,14040,234:00,income_per_minute,minute 234,,25988,
+HELPER_ONLY,14100,235:00,income_per_minute,minute 235,,26018,
+HELPER_ONLY,14160,236:00,income_per_minute,minute 236,,26201,
+HELPER_ONLY,14220,237:00,income_per_minute,minute 237,,26654,
+HELPER_ONLY,14280,238:00,income_per_minute,minute 238,,26026,
+HELPER_ONLY,14340,239:00,income_per_minute,minute 239,,25988,
+HELPER_ONLY,14400,240:00,income_per_minute,minute 240,,26190,
+HELPER_ONLY,14460,241:00,income_per_minute,minute 241,,26654,
+HELPER_ONLY,14520,242:00,income_per_minute,minute 242,,26029,
+HELPER_ONLY,14580,243:00,income_per_minute,minute 243,,26026,
+HELPER_ONLY,14640,244:00,income_per_minute,minute 244,,26826,
+HELPER_ONLY,14700,245:00,income_per_minute,minute 245,,26055,
+HELPER_ONLY,14760,246:00,income_per_minute,minute 246,,27830,
+HELPER_ONLY,14820,247:00,income_per_minute,minute 247,,28025,
+HELPER_ONLY,14880,248:00,income_per_minute,minute 248,,28512,
+HELPER_ONLY,14940,249:00,income_per_minute,minute 249,,27838,
+HELPER_ONLY,15000,250:00,income_per_minute,minute 250,,27797,
+HELPER_ONLY,15060,251:00,income_per_minute,minute 251,,28014,
+HELPER_ONLY,15120,252:00,income_per_minute,minute 252,,28512,
+HELPER_ONLY,15180,253:00,income_per_minute,minute 253,,27841,
+HELPER_ONLY,15240,254:00,income_per_minute,minute 254,,27838,
+HELPER_ONLY,15300,255:00,income_per_minute,minute 255,,28696,
+HELPER_ONLY,15360,256:00,income_per_minute,minute 256,,27797,
+HELPER_ONLY,15420,257:00,income_per_minute,minute 257,,27830,
+HELPER_ONLY,15480,258:00,income_per_minute,minute 258,,28025,
+HELPER_ONLY,15540,259:00,income_per_minute,minute 259,,28512,
+HELPER_ONLY,15600,260:00,income_per_minute,minute 260,,27838,
+HELPER_ONLY,15660,261:00,income_per_minute,minute 261,,27797,
+HELPER_ONLY,15720,262:00,income_per_minute,minute 262,,28014,
+HELPER_ONLY,15780,263:00,income_per_minute,minute 263,,28512,
+HELPER_ONLY,15840,264:00,income_per_minute,minute 264,,27841,
+HELPER_ONLY,15900,265:00,income_per_minute,minute 265,,27838,
+HELPER_ONLY,15960,266:00,income_per_minute,minute 266,,28696,
+HELPER_ONLY,16020,267:00,income_per_minute,minute 267,,27797,
+HELPER_ONLY,16080,268:00,income_per_minute,minute 268,,27830,
+HELPER_ONLY,16140,269:00,income_per_minute,minute 269,,28025,
+HELPER_ONLY,16200,270:00,income_per_minute,minute 270,,28512,
+HELPER_ONLY,16260,271:00,income_per_minute,minute 271,,27838,
+HELPER_ONLY,16320,272:00,income_per_minute,minute 272,,27797,
+HELPER_ONLY,16380,273:00,income_per_minute,minute 273,,28014,
+HELPER_ONLY,16440,274:00,income_per_minute,minute 274,,28512,
+HELPER_ONLY,16500,275:00,income_per_minute,minute 275,,27841,
+HELPER_ONLY,16560,276:00,income_per_minute,minute 276,,27838,
+HELPER_ONLY,16620,277:00,income_per_minute,minute 277,,28696,
+HELPER_ONLY,16680,278:00,income_per_minute,minute 278,,27797,
+HELPER_ONLY,16740,279:00,income_per_minute,minute 279,,27830,
+HELPER_ONLY,16800,280:00,income_per_minute,minute 280,,28025,
+HELPER_ONLY,16860,281:00,income_per_minute,minute 281,,28512,
+HELPER_ONLY,16920,282:00,income_per_minute,minute 282,,27838,
+HELPER_ONLY,16980,283:00,income_per_minute,minute 283,,27797,
+HELPER_ONLY,17040,284:00,income_per_minute,minute 284,,28014,
+HELPER_ONLY,17100,285:00,income_per_minute,minute 285,,28512,
+HELPER_ONLY,17160,286:00,income_per_minute,minute 286,,27841,
+HELPER_ONLY,17220,287:00,income_per_minute,minute 287,,27838,
+HELPER_ONLY,17280,288:00,income_per_minute,minute 288,,28696,
+HELPER_ONLY,17340,289:00,income_per_minute,minute 289,,27797,
+HELPER_ONLY,17400,290:00,income_per_minute,minute 290,,27830,
+HELPER_ONLY,17460,291:00,income_per_minute,minute 291,,28025,
+HELPER_ONLY,17520,292:00,income_per_minute,minute 292,,28512,
+HELPER_ONLY,17580,293:00,income_per_minute,minute 293,,27838,
+HELPER_ONLY,17640,294:00,income_per_minute,minute 294,,27797,
+HELPER_ONLY,17700,295:00,income_per_minute,minute 295,,28014,
+HELPER_ONLY,17760,296:00,income_per_minute,minute 296,,28512,
+HELPER_ONLY,17820,297:00,income_per_minute,minute 297,,27841,
+HELPER_ONLY,17880,298:00,income_per_minute,minute 298,,27838,
+HELPER_ONLY,17940,299:00,income_per_minute,minute 299,,28696,
+HELPER_ONLY,18000,300:00,income_per_minute,minute 300,,27797,
+HELPER_ONLY,18060,301:00,income_per_minute,minute 301,,27830,
+HELPER_ONLY,18120,302:00,income_per_minute,minute 302,,28025,
+HELPER_ONLY,18180,303:00,income_per_minute,minute 303,,28512,
+HELPER_ONLY,18240,304:00,income_per_minute,minute 304,,27838,
+HELPER_ONLY,18300,305:00,income_per_minute,minute 305,,27797,
+HELPER_ONLY,18360,306:00,income_per_minute,minute 306,,28014,
+HELPER_ONLY,18420,307:00,income_per_minute,minute 307,,28512,
+HELPER_ONLY,18480,308:00,income_per_minute,minute 308,,82448,
+HELPER_ONLY,18540,309:00,income_per_minute,minute 309,,109810,
+HELPER_ONLY,18600,310:00,income_per_minute,minute 310,,110668,
+HELPER_ONLY,18660,311:00,income_per_minute,minute 311,,112838,
+HELPER_ONLY,18720,312:00,income_per_minute,minute 312,,109769,
+HELPER_ONLY,18780,313:00,income_per_minute,minute 313,,109997,
+HELPER_ONLY,18840,314:00,income_per_minute,minute 314,,113561,
+HELPER_ONLY,18900,315:00,income_per_minute,minute 315,,109769,
+HELPER_ONLY,18960,316:00,income_per_minute,minute 316,,109769,
+HELPER_ONLY,19020,317:00,income_per_minute,minute 317,,109986,
+HELPER_ONLY,19080,318:00,income_per_minute,minute 318,,113561,
+HELPER_ONLY,19140,319:00,income_per_minute,minute 319,,109772,
+HELPER_ONLY,19200,320:00,income_per_minute,minute 320,,109810,
+HELPER_ONLY,19260,321:00,income_per_minute,minute 321,,110668,
+HELPER_ONLY,19320,322:00,income_per_minute,minute 322,,112838,
+HELPER_ONLY,19380,323:00,income_per_minute,minute 323,,109769,
+HELPER_ONLY,19440,324:00,income_per_minute,minute 324,,109997,
+HELPER_ONLY,19500,325:00,income_per_minute,minute 325,,113561,
+HELPER_ONLY,19560,326:00,income_per_minute,minute 326,,109769,
+HELPER_ONLY,19620,327:00,income_per_minute,minute 327,,109769,
+HELPER_ONLY,19680,328:00,income_per_minute,minute 328,,109986,
+HELPER_ONLY,19740,329:00,income_per_minute,minute 329,,113561,
+HELPER_ONLY,19800,330:00,income_per_minute,minute 330,,117279,
+HELPER_ONLY,19860,331:00,income_per_minute,minute 331,,117320,
+HELPER_ONLY,19920,332:00,income_per_minute,minute 332,,118237,
+HELPER_ONLY,19980,333:00,income_per_minute,minute 333,,120554,
+HELPER_ONLY,20040,334:00,income_per_minute,minute 334,,117276,
+HELPER_ONLY,20100,335:00,income_per_minute,minute 335,,117520,
+HELPER_ONLY,20160,336:00,income_per_minute,minute 336,,121327,
+HELPER_ONLY,20220,337:00,income_per_minute,minute 337,,117276,
+HELPER_ONLY,20280,338:00,income_per_minute,minute 338,,117276,
+HELPER_ONLY,20340,339:00,income_per_minute,minute 339,,117508,
+HELPER_ONLY,20400,340:00,income_per_minute,minute 340,,121327,
+HELPER_ONLY,20460,341:00,income_per_minute,minute 341,,117279,
+HELPER_ONLY,20520,342:00,income_per_minute,minute 342,,117320,
+HELPER_ONLY,20580,343:00,income_per_minute,minute 343,,118237,
+HELPER_ONLY,20640,344:00,income_per_minute,minute 344,,120554,
+HELPER_ONLY,20700,345:00,income_per_minute,minute 345,,117276,
+HELPER_ONLY,20760,346:00,income_per_minute,minute 346,,117520,
+HELPER_ONLY,20820,347:00,income_per_minute,minute 347,,121327,
+HELPER_ONLY,20880,348:00,income_per_minute,minute 348,,117276,
+HELPER_ONLY,20940,349:00,income_per_minute,minute 349,,117276,
+HELPER_ONLY,21000,350:00,income_per_minute,minute 350,,117508,
+HELPER_ONLY,21060,351:00,income_per_minute,minute 351,,121327,
+HELPER_ONLY,21120,352:00,income_per_minute,minute 352,,117279,
+HELPER_ONLY,21180,353:00,income_per_minute,minute 353,,117320,
+HELPER_ONLY,21240,354:00,income_per_minute,minute 354,,118237,
+HELPER_ONLY,21300,355:00,income_per_minute,minute 355,,120554,
+HELPER_ONLY,21360,356:00,income_per_minute,minute 356,,117276,
+HELPER_ONLY,21420,357:00,income_per_minute,minute 357,,117520,
+HELPER_ONLY,21480,358:00,income_per_minute,minute 358,,121327,
+HELPER_ONLY,21540,359:00,income_per_minute,minute 359,,117276,
+HELPER_ONLY,21600,360:00,income_per_minute,minute 360,,117276,
+HELPER_ONLY,21660,361:00,income_per_minute,minute 361,,117508,
+HELPER_ONLY,21720,362:00,income_per_minute,minute 362,,121327,
+HELPER_ONLY,21780,363:00,income_per_minute,minute 363,,117279,
+HELPER_ONLY,21840,364:00,income_per_minute,minute 364,,117320,
+HELPER_ONLY,21900,365:00,income_per_minute,minute 365,,118237,
+HELPER_ONLY,21960,366:00,income_per_minute,minute 366,,120554,
+HELPER_ONLY,22020,367:00,income_per_minute,minute 367,,117276,
+HELPER_ONLY,22080,368:00,income_per_minute,minute 368,,117520,
+HELPER_ONLY,22140,369:00,income_per_minute,minute 369,,121327,
+HELPER_ONLY,22200,370:00,income_per_minute,minute 370,,117276,
+HELPER_ONLY,22260,371:00,income_per_minute,minute 371,,117276,
+HELPER_ONLY,22320,372:00,income_per_minute,minute 372,,117508,
+HELPER_ONLY,22380,373:00,income_per_minute,minute 373,,121327,
+HELPER_ONLY,22440,374:00,income_per_minute,minute 374,,117279,
+HELPER_ONLY,22500,375:00,income_per_minute,minute 375,,117320,
+HELPER_ONLY,22560,376:00,income_per_minute,minute 376,,118237,
+HELPER_ONLY,22620,377:00,income_per_minute,minute 377,,120554,
+HELPER_ONLY,22680,378:00,income_per_minute,minute 378,,117276,
+HELPER_ONLY,22740,379:00,income_per_minute,minute 379,,117520,
+HELPER_ONLY,22800,380:00,income_per_minute,minute 380,,121327,
+HELPER_ONLY,22860,381:00,income_per_minute,minute 381,,117276,
+HELPER_ONLY,22920,382:00,income_per_minute,minute 382,,117276,
+HELPER_ONLY,22980,383:00,income_per_minute,minute 383,,117508,
+HELPER_ONLY,23040,384:00,income_per_minute,minute 384,,121327,
+HELPER_ONLY,23100,385:00,income_per_minute,minute 385,,117279,
+HELPER_ONLY,23160,386:00,income_per_minute,minute 386,,117320,
+HELPER_ONLY,23220,387:00,income_per_minute,minute 387,,118237,
+HELPER_ONLY,23280,388:00,income_per_minute,minute 388,,120554,
+HELPER_ONLY,23340,389:00,income_per_minute,minute 389,,117276,
+HELPER_ONLY,23400,390:00,income_per_minute,minute 390,,117520,
+HELPER_ONLY,23460,391:00,income_per_minute,minute 391,,121327,
+HELPER_ONLY,23520,392:00,income_per_minute,minute 392,,117276,
+HELPER_ONLY,23580,393:00,income_per_minute,minute 393,,117276,
+HELPER_ONLY,23640,394:00,income_per_minute,minute 394,,117508,
+HELPER_ONLY,23700,395:00,income_per_minute,minute 395,,105057,
+THROUGHPUT,,,afterFirstHelper,activePerMin,,1486,
+THROUGHPUT,,,afterFirstHelper,helperOnlyPerMin,,27,
+THROUGHPUT,,,afterFirstHelper,ratio,,54.6,
+THROUGHPUT,,,midGame,activePerMin,,46681,
+THROUGHPUT,,,midGame,helperOnlyPerMin,,4520,
+THROUGHPUT,,,midGame,ratio,,10.3,
+THROUGHPUT,,,lateGame,activePerMin,,1443730,
+THROUGHPUT,,,lateGame,helperOnlyPerMin,,103161,
+THROUGHPUT,,,lateGame,ratio,,14,

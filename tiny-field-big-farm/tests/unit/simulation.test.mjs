@@ -1,0 +1,4 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { simulate, throughput } from '../../scripts/simulate.mjs';
+const time = (r, e, d) => r.log.find((l) => l.event === e && (d === undefined || l.detail === d))?.seconds;
+test('scripted active player: upgrade within 45 s, all plots, finale, no dead end', () => { const r = simulate('ACTIVE'); assert.ok(time(r, 'first_harvest') < 10); assert.ok(time(r, 'upgrade') <= 45); assert.ok(time(r, 'plot', 'P1') < 240); for (const p of ['P2', 'P3', 'P4', 'P5']) assert.ok(time(r, 'plot', p)); assert.ok(r.state.grandHarvestCompleted); });
+test('helpers alone still progress; a hand on the mouse is clearly faster', () => { const b = { plots: 6, tool: 6, soil: 8, helper: 8, market: 7 }; assert.ok(throughput(b, false, 60) > 0); assert.ok(throughput(b, true, 60) > 3 * throughput(b, false, 60)); });

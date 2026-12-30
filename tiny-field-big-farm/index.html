@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny Field, Big Farm</title>
+<meta name="claude:search" content="Tiny Field, Big Farm is a playable cozy farming incremental game by AygForge. Hold the mouse button and sweep across ripe crops to earn coins, buy wider tools, faster soil, helpers and market upgrades, and open six fields from wheat to an apple orchard. Runs offline in English and Turkish.">
+<meta name="description" content="Sweep across ripe crops, earn coins and grow a tiny wheat patch into a six-field farm.">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="game">
+  <canvas id="field" tabindex="0" role="application"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <aside id="panel"></aside>
+  <header id="hud">
+    <div id="purse"><span id="basket"></span><span id="coin"></span><output id="gold">0</output></div>
+    <div id="land"><strong id="landCount"></strong><span id="landNext"></span></div>
+    <nav id="tools"></nav>
+  </header>
+  <p id="hint" role="status"></p>
+  <div id="cropTip" aria-hidden="true"></div>
+  <div id="tip" role="tooltip"></div>
+  <div id="banner" role="status"></div>
+  <div id="toasts" role="log" aria-live="polite"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+<dialog id="dialog"></dialog>
+<script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>

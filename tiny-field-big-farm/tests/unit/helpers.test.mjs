@@ -1,0 +1,13 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { HELPER_PERIOD_TICKS, findHelperTarget } from '../../src/core/helpers.js'; import { dispatch } from '../../src/core/actions.js'; import { at, farm, ripen, tick, ticks } from './util.mjs';
+
+test('each helper works exactly once per 44 ticks (2.2 s)', () => { assert.equal(HELPER_PERIOD_TICKS, 44); const s = farm({ plots: 6, helper: 8 }); const n = {}; for (const e of ticks(s, 440)) if (e.type === 'helperHarvest') n[e.helper] = (n[e.helper] ?? 0) + 1; assert.deepEqual(Object.values(n), Array(8).fill(10)); });
+test('helpers hired at any moment stay evenly staggered', () => { const s = farm({ plots: 6 }); for (let i = 0; i < 8; i++) { dispatch(s, { type: 'buyUpgrade', id: 'helper' }); ticks(s, 13 + i * 7); } const t = s.helperSchedule.map((h) => h.timer).sort((a, b) => a - b); assert.equal(new Set(t).size, 8); for (let i = 1; i < 8; i++) assert.ok(t[i] - t[i - 1] >= 5); });
+test('round-robin plots, lowest tile first, fallback to the next plot, none when nothing is ripe', () => {
+  const s = farm({ plots: 3, helper: 4 }); assert.deepEqual([0, 1, 2, 3].map((i) => findHelperTarget(s, i)), [{ plot: 0, cell: 0 }, { plot: 1, cell: 0 }, { plot: 2, cell: 0 }, { plot: 0, cell: 0 }]);
+  for (const c of s.plots[1].cells) c.progress = 0.5; assert.deepEqual(findHelperTarget(s, 1), { plot: 2, cell: 0 }); s.plots[2].cells.forEach((c) => { c.progress = 0; }); assert.deepEqual(findHelperTarget(s, 1), { plot: 0, cell: 0 });
+  ripen(s, 0); assert.equal(findHelperTarget(s, 1), null); s.helperSchedule[0].timer = 1; const w = s.walletCoins; tick(s); assert.equal(s.walletCoins, w); assert.equal(s.helperSchedule[0].timer, 44);
+});
+test('player wins a contested tile; the helper takes another; no double pay', () => { const s = farm({ plots: 2, helper: 1 }); s.helperSchedule[0].timer = 1; const w = s.walletCoins; const e = tick(s, [at(0, 0)]).events; const own = e.find((x) => x.type === 'harvest'), job = e.find((x) => x.type === 'helperHarvest'); assert.deepEqual(own.cells.map((c) => c.cell), [0]); assert.deepEqual([job.plot, job.cell], [0, 1]); assert.equal(s.walletCoins - w, 2); });
+test('player sweeping the only ripe tile leaves the helper empty-handed', () => { const s = farm({ plots: 2, helper: 1 }); ripen(s, 0); s.plots[0].cells[0].progress = 1; s.helperSchedule[0].timer = 1; const w = s.walletCoins; const e = tick(s, [at(0, 0)]).events; assert.equal(e.filter((x) => x.type === 'helperHarvest').length, 0); assert.equal(s.walletCoins - w, 1); });
+test('market price applies to helpers too', () => { const s = farm({ plots: 3, helper: 1, market: 1 }); s.helperSchedule[0].timer = 1; assert.equal(tick(s).events.find((x) => x.type === 'helperHarvest').coins, 2); });

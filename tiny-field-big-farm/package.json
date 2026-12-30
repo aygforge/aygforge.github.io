@@ -1,0 +1,29 @@
+{
+  "name": "tiny-field-big-farm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tiny Field, Big Farm - a cozy active incremental farming game by AygForge",
+  "author": "AygForge",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:browser": "node tests/browser/run.mjs",
+    "test:soak": "node tests/browser/soak.mjs",
+    "simulate": "node scripts/simulate.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "desktop": "npm run build:standalone && electron .",
+    "test:desktop": "node tests/desktop/run.mjs",
+    "package:win": "npm run build:standalone && node scripts/package-desktop.mjs win32",
+    "release": "node scripts/make-release.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.3",
+    "vite": "^8.4.6"
+  }
+}
