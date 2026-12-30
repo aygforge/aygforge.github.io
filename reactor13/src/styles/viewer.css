@@ -1,0 +1,14 @@
+@import './fonts.css';
+:root{--text:#EAF3F1;--muted:#9FB4B5;--line:#2C444F}
+*{box-sizing:border-box}body{margin:0;background:#0B1218;color:var(--text);font:400 15px/1.45 Barlow,'Segoe UI',sans-serif}
+h1,h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;margin:0;line-height:1.1}h1{font-size:30px}h1 b{color:#F0A65A}h2{font-size:24px;margin-bottom:12px}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 28px;background:#16252D;border-bottom:1px solid #000}
+nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}button{font:500 16px 'Barlow Condensed',sans-serif;color:var(--text);background:#22363F;border:1px solid #3d5663;border-radius:3px;padding:5px 11px;cursor:pointer}button:hover{background:#2f4a57}button[aria-pressed=true]{background:#D8CCB8;color:#1A2126}:focus-visible{outline:2px solid #FFB84A;outline-offset:2px}
+main{padding:24px 28px 60px;max-width:1700px;margin:0 auto}section{margin-bottom:44px}section>p{color:var(--muted);margin:-6px 0 14px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.grid.big{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+figure{margin:0;padding:10px;background:#132027;border:1px solid var(--line);border-radius:5px}figure canvas,figure img{display:block;max-width:100%}
+.states{display:flex;justify-content:space-around;gap:6px;background:#0d171d;border-radius:4px;padding:8px 4px 4px}.states div{text-align:center;color:var(--muted);font-size:12.5px}.states canvas{width:56px;height:56px;margin:auto}
+figcaption{margin-top:8px}figcaption strong{display:block;font-weight:600}figcaption small,.muted{color:var(--muted)}figcaption code{font-size:12.5px;color:var(--muted)}
+.swatch{height:64px;border-radius:4px;border:1px solid #000}
+.live{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px}.view{position:relative;height:620px;border-radius:5px;overflow:hidden}.view canvas{position:absolute;inset:0;width:100%;height:100%}.ctl{display:flex;flex-direction:column;gap:10px}.ctl label{display:grid;gap:4px}.ctl div{display:flex;flex-wrap:wrap;gap:5px}
+@media (max-width:900px){.live{grid-template-columns:1fr}.view{height:460px}}

@@ -1,0 +1,36 @@
+{
+  "name": "reactor13",
+  "productName": "Reactor 13",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "REACTOR 13 - an active-incremental engineering roguelite by AygForge.",
+  "author": "AygForge",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "validate": "node scripts/validate-data.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:ui": "node scripts/ui-smoke.mjs",
+    "simulate": "node scripts/simulate.mjs",
+    "desktop": "npm run build:standalone && electron .",
+    "package:win": "npm run build:standalone && node scripts/package-desktop.mjs win32",
+    "release": "node scripts/make-release.mjs",
+    "test:electron": "node scripts/electron-smoke.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "electron": "^45.8.3",
+    "esbuild": "^0.28.2",
+    "vite": "^7.3.8"
+  },
+  "engines": {
+    "node": ">=22.2"
+  }
+}

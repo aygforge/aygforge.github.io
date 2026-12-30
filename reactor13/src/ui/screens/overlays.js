@@ -1,0 +1,57 @@
+import { html } from '../html.js';
+import { t, num, full } from '../../i18n/index.js';
+import { ico, btn, medalMark, objectiveText, keyLabel } from '../components.js';
+import { glossaryBody, achName } from './hub.js';
+import { CONTRACTS } from '../../data/contracts.js';
+import { ENDINGS, ACHIEVEMENTS } from '../../data/achievements.js';
+import * as eco from '../../core/economy.js';
+import { DEFAULT_RINGS, RING_IDS } from '../../data/glyphs.js';
+
+const seg = (app, k, opts) => html`<div class="seg" role="group" aria-label="${t(`set.${k}`)}">${opts.map(([v, label]) => html`<button type="button" class="chipbtn" data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${String(app.state.settings[k] === v)}">${label}</button>`)}</div>`;
+const toggle = (app, k) => html`<label class="switch"><input type="checkbox" data-set="${k}" ${app.state.settings[k] ? html`checked` : ''}><span>${t(`set.${k}`)}</span></label>`;
+const slider = (app, k, min = 0, max = 100, step = 5) => html`<label class="slider"><span>${t(`set.${k}`)}</span><input type="range" data-set="${k}" min="${min}" max="${max}" step="${step}" value="${app.state.settings[k]}"><output>${t('unit.pct', { n: app.state.settings[k] })}</output></label>`;
+
+export function settingsBody(app) {
+  const s = app.state.settings;
+  return html`<div class="settings"><section><h2>${t('set.display')}</h2><div class="field"><span>${t('set.lang')}</span>${seg(app, 'lang', [['en', 'English'], ['tr', 'Türkçe']])}</div><div class="field"><span>${t('set.animSpeed')}</span>${seg(app, 'animSpeed', [['normal', t('set.normal')], ['fast', t('set.fast')], ['instant', t('set.instant')]])}</div><div class="field"><span>${t('set.fx')}</span>${seg(app, 'fx', [['normal', t('set.normal')], ['low', t('set.low')]])}</div>${slider(app, 'uiScale', 80, 140, 10)}${toggle(app, 'reducedMotion')}${toggle(app, 'highContrast')}${toggle(app, 'showBreakdown')}${btn('fullscreen', t('set.fullscreen'))}</section>
+    <section><h2>${t('set.audio')}</h2>${slider(app, 'volMaster')}${slider(app, 'volSfx')}${slider(app, 'volAmbience')}${toggle(app, 'muted')}<p class="quiet">${t('set.noMusic')}</p>
+      <h2>${t('set.save')}</h2><p class="quiet">${t(app.desktop ? 'set.saveDesktop' : 'set.saveBrowser')}</p><div class="row">${btn('export', t('set.export'))}${btn('import', t('set.import'))}</div><div class="row">${btn('replayTutorial', t('set.tutorial'), { why: app.state.run && app.state.run.phase !== 'RESULT' ? t('why.tutorialRun') : null })}</div></section>
+    <section><h2>${t('set.keys')}</h2><div class="keys">${Object.entries(s.keys).map(([k, code]) => html`<div class="field"><span>${t(`key.${k}`)}</span><button type="button" class="chipbtn key" data-act="bind" data-k="${k}" aria-pressed="${String(app.ui.binding === k)}">${app.ui.binding === k ? t('key.press') : keyLabel(code)}</button></div>`)}</div>${btn('resetKeys', t('key.reset'), { cls: 'flat' })}</section></div>`;
+}
+const WRAP = { settings: 'wide', glossary: 'wide', workshop: 'mid', credits: 'mid' };
+function modalBody(app, m) {
+  if (m === 'settings') return html`<h1>${t('nav.settings')}</h1>${settingsBody(app)}<div class="actions">${btn('close', t('ui.done'), { cls: 'primary' })}</div>`;
+  if (m === 'glossary') return html`<h1>${t('nav.glossary')}</h1><div class="scroll modal-scroll" data-key="gs">${glossaryBody(app)}</div><div class="actions">${btn('close', t('ui.done'), { cls: 'primary' })}</div>`;
+  if (m === 'credits') return html`<h1>${t('title.credits')}</h1><div class="credits">${[1, 2, 3, 4, 5].map((n) => html`<p>${t(`credits.${n}`)}</p>`)}</div><div class="actions">${btn('close', t('ui.done'), { cls: 'primary' })}</div>`;
+  if (m === 'pause') return html`<h1>${t('pause.title')}</h1><p>${t('pause.text')}</p><div class="menu">${btn('close', t('pause.resume'), { cls: 'primary big' })}${btn('open', t('nav.settings'), { args: { modal: 'settings' }, cls: 'big' })}${btn('open', t('nav.glossary'), { args: { modal: 'glossary' }, cls: 'big' })}${btn('confirm', t('pause.restart'), { args: { what: 'restart' }, cls: 'big' })}${btn('leave', t('pause.leave'), { cls: 'big' })}${btn('confirm', t('pause.abandon'), { args: { what: 'abandon' }, cls: 'big danger' })}</div><small class="quiet">${t('pause.seed', { n: app.state.run?.seed ?? 0 })}</small>`;
+  if (m === 'workshop') return workshop(app);
+  if (m.startsWith('confirm:')) { const k = m.slice(8); return html`<h1>${t(`confirm.${k}`)}</h1><p>${t(`confirm.${k}.d`)}</p><div class="actions">${btn('yes', t(`confirm.${k}.y`), { args: { what: k }, cls: k === 'finishRisk' ? 'primary' : 'danger' })}${btn('close', t('ui.cancel'), { cls: '' })}</div>`; }
+  return '';
+}
+function workshop(app) {
+  const { run } = app.state; const w = app.ui.fit; const cap = eco.fitCap(run); const ring = run.rings[w.ring]; const cost = eco.fitCost(run, w.ring);
+  const tiles = w.index === null || !w.glyph ? null : run.rings.map((r, i) => (i === w.ring ? r.tiles.map((x, k) => (k === w.index ? w.glyph : x)) : r.tiles));
+  const why = ring.fits >= cap ? t('why.fitMax') : w.index === null ? t('why.pickTile') : !w.glyph ? t('why.pickGlyph') : ring.tiles[w.index] === w.glyph ? t('why.sameGlyph') : !eco.ringsValid(tiles) ? t('why.ringInvalid') : run.energy < cost ? t('why.energy', { n: num(cost - run.energy) }) : null;
+  return html`<h1>${t('cmd.workshop')}</h1><p>${t('fit.text')}</p>${run.rings.map((r, i) => html`<div class="fit-ring" role="group" aria-label="${t(`ring.${RING_IDS[i]}`)}"><span><strong>${t(`ring.${RING_IDS[i]}`)}</strong><small>${t('fit.used', { a: r.fits, b: cap })}</small></span>${r.tiles.map((g, k) => html`<button type="button" class="tile ${w.ring === i && w.index === k ? 'sel' : ''} ${g !== DEFAULT_RINGS[i][k] ? 'changed' : ''}" data-act="fitTile" data-ring="${i}" data-index="${k}" aria-pressed="${String(w.ring === i && w.index === k)}" aria-label="${t(`glyph.${g}`)} ${k + 1}">${ico('glyph', g, { size: 1.9 })}</button>`)}</div>`)}
+    <div class="fit-ring picks" role="group" aria-label="${t('fit.with')}"><span><strong>${t('fit.with')}</strong></span>${eco.fittableGlyphs(run).map((g) => html`<button type="button" class="tile ${w.glyph === g ? 'sel' : ''}" data-act="fitGlyph" data-glyph="${g}" aria-pressed="${String(w.glyph === g)}" data-tip="${t(`glyph.${g}`)}: ${t(`glyph.${g}.d`)}">${ico('glyph', g, { size: 1.9 })}<small>${t(`glyph.${g}`)}</small></button>`)}</div>
+    <p class="quiet">${t('fit.note')}</p><div class="actions">${btn('fitApply', t('fit.apply', { n: num(cost) }), { cls: 'primary', why })}${btn('close', t('ui.done'))}</div>`;
+}
+export function modalLayer(app) { const m = app.ui.modal; if (!m) return ''; return html`<div class="shade" data-key="modal-${m}"><div class="modal plate ${WRAP[m] ?? ''}" role="dialog" aria-modal="true" id="modalBox" tabindex="-1">${modalBody(app, m)}</div></div>`; }
+
+export function resultScreen(app) {
+  const { run, career } = app.state; const r = run.result; const i = CONTRACTS.findIndex((c) => c.id === run.contractId); const next = r.success && run.mode === 'career' ? CONTRACTS[i + 1] : null;
+  const missing = r.objectives.filter((o) => !o.done);
+  return html`<div class="result ${r.success ? 'win' : 'lose'}" data-key="result">${r.district || run.mode === 'career' ? html`<canvas id="resultMap" data-key="rmap" aria-hidden="true"></canvas>` : ''}<div class="plate result-box"><small>${t(`c.${run.contractId}`)}</small><h1>${r.stress ? t(r.success ? 'end.stressDone' : 'end.stressOver') : r.success ? (r.district ? t('end.restored', { d: t(`district.${run.contractId[1]}`) }) : t('end.win')) : t(r.reason === 'integrity' ? 'end.meltdown' : 'end.limit')}</h1>
+    <div class="result-cols"><div>${r.success && !r.stress ? html`<div class="medal-row">${medalMark(r.medal, 5)}<div><strong>${t(`medal.${r.medal}`)}</strong><span class="score">${r.score}<small> / 100</small></span>${r.record ? html`<em class="good">${t('end.record')}</em>` : ''}</div></div><dl class="stats">${['success', 'integrity', 'speed', 'resonance'].map((k) => html`<div><dt>${t(`score.${k}`)}</dt><dd>${r.parts[k]} / ${{ success: 50, integrity: 20, speed: 15, resonance: 15 }[k]}</dd></div>`)}</dl>` : ''}
+      ${!r.success && !r.stress ? html`<div class="tip-box"><strong>${t(`fail.${r.tip}`)}</strong><p>${t(`fail.${r.tip}.d`)}</p>${missing.length ? html`<ul class="goal-list">${missing.map((o) => html`<li><span>${objectiveText(o)}</span><b>${num(o.current)}</b></li>`)}</ul>` : ''}</div>` : ''}
+      ${r.stress ? html`<p class="lead">${t('end.stressText', { e: num(run.generated), n: run.turn })}</p>${r.record ? html`<em class="good">${t('end.record')}</em>` : ''}` : ''}
+      ${r.bp ? html`<div class="bp-gain"><strong>${t('end.bp', { n: r.bp })}</strong><small>${r.bpParts.map((p) => t(`bpflag.${p.flag}`, { n: p.bp })).join(', ')}</small></div>` : ''}${r.logs.length ? html`<p class="quiet">${t('end.logs', { n: r.logs.length })}</p>` : ''}</div>
+      <div><h2>${t('end.chart')}</h2><canvas id="chart" data-key="chart" role="img" aria-label="${t('end.chartAlt', { a: num(run.counters.peakPulse), b: run.turn })}"></canvas><dl class="stats"><div><dt>${t('hud.generated')}</dt><dd>${num(run.generated)}</dd></div><div><dt>${t('rec.peak')}</dt><dd>${num(run.counters.peakPulse)}</dd></div><div><dt>${t('end.pulses')}</dt><dd>${run.turn}</dd></div><div><dt>${t('rec.res')}</dt><dd>${run.counters.resonances}</dd></div><div><dt>${t('rec.overheats')}</dt><dd>${run.counters.overheats}</dd></div><div><dt>${t('end.seed')}</dt><dd>${run.seed}</dd></div></dl></div></div>
+    ${r.endingPending ? html`<div class="endings"><h2>${t('end.choose')}</h2><p class="quiet">${t('end.chooseText')}</p><div class="end-row">${ENDINGS.map((e) => html`<button type="button" class="endbtn" data-act="ending" data-id="${e}"><strong>${t(`end.${e}`)}</strong><small>${t(`end.${e}.c`)}</small>${career.endings.includes(e) ? html`<em>${t('end.seen')}</em>` : ''}</button>`)}</div></div>` : html`<div class="actions">${next ? btn('brief', t('end.next', { c: t(`c.${next.id}`) }), { args: { id: next.id }, cls: 'primary big' }) : ''}${!r.success ? btn('restart', t('end.retryNew'), { args: { seed: 'new' }, cls: 'primary big' }) : ''}${btn('restart', t('end.retrySame'), { args: { seed: 'same' }, cls: 'big' })}${career.bp && r.success ? btn('go', t('nav.blueprints'), { args: { screen: 'blueprints' }, cls: 'big' }) : ''}${btn('go', run.mode === 'career' ? t('nav.map') : t('nav.mastery'), { args: { screen: run.mode === 'career' ? 'map' : 'mastery' }, cls: r.success && !next ? 'primary big' : 'big' })}</div>`}</div></div>`;
+}
+export function endingScreen(app) {
+  const e = app.ui.ending;
+  return html`<div class="ending" data-key="ending-${e}"><canvas id="endingCanvas" data-key="ec-${e}" aria-hidden="true"></canvas><div class="ending-text"><h1>${t(`end.${e}`)}</h1><p>${t(`end.${e}.d`)}</p><small>${t('end.replayHint', { n: app.state.career.endings.length })}</small><div class="actions">${btn('go', t('end.toMap'), { args: { screen: 'map' }, cls: 'primary big' })}${btn('open', t('title.credits'), { args: { modal: 'credits' }, cls: 'big' })}</div></div></div>`;
+}
+export const toasts = (app) => html`<div class="toasts" data-key="toasts" aria-live="polite">${app.ui.toasts.map((x) => html`<div class="toast ${x.kind}" data-key="t${x.id}">${x.ach ? ico('tool', 'star', { size: 1.6, color: '#FFB84A' }) : ''}<span>${x.ach ? html`<small>${t('rec.achGot')}</small><strong>${achName(ACHIEVEMENTS.find((a) => a.id === x.ach))}</strong>` : x.text}</span></div>`)}</div>`;
+export { full };

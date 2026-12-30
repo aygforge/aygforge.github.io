@@ -1,0 +1,89 @@
+import { html } from '../html.js';
+import { t, num, full } from '../../i18n/index.js';
+import { ico, btn, medalMark, blueprintEffect, resonanceEffect, objectiveText, objectiveIcon, n0 } from '../components.js';
+import { CONTRACTS, CONTRACT_BY_ID } from '../../data/contracts.js';
+import { BLUEPRINTS, BLUEPRINT_BY_ID } from '../../data/blueprints.js';
+import { INCIDENTS, INCIDENT_BY_CODE } from '../../data/incidents.js';
+import { RESONANCES } from '../../data/resonances.js';
+import { GLYPH_CODES, DEFAULT_RINGS } from '../../data/glyphs.js';
+import { MODIFIERS } from '../../data/modifiers.js';
+import { MODULES } from '../../data/modules.js';
+import { ACHIEVEMENTS } from '../../data/achievements.js';
+import * as prog from '../../core/progression.js';
+import { LOG_IDS } from '../../i18n/narrative.js';
+import { DISTRICT_POS, mapPercent } from '../../render/districtMap.js';
+import { RESONANCE_ART } from '../../render/sprites.js';
+
+export function nav(app, active) {
+  const { career } = app.state; const unread = career.logs.filter((l) => !career.logsRead.includes(l)).length;
+  const tabs = [['map', t('nav.map')], ['blueprints', t('nav.blueprints'), BLUEPRINTS.some((n) => prog.blueprintStatus(career, n.id) === 'available') ? career.bp : 0], ['archive', t('nav.archive'), unread], ['glossary', t('nav.glossary')], ['records', t('nav.records')]];
+  if (prog.campaignComplete(career)) tabs.push(['mastery', t('nav.mastery')]);
+  return html`<nav class="nav" aria-label="${t('nav.main')}"><div class="brand">REACTOR <b>13</b></div><div class="tabs">${tabs.map(([id, label, n]) => html`<button type="button" class="tab" data-act="go" data-screen="${id}" data-key="tab-${id}" ${active === id ? html`aria-current="page"` : ''}>${label}${n ? html`<b class="badge">${n}</b>` : ''}</button>`)}</div>${app.state.run && app.state.run.phase !== 'RESULT' ? btn('go', t('nav.resume'), { args: { screen: 'reactor' }, cls: 'primary' }) : ''}${btn('open', t('nav.settings'), { args: { modal: 'settings' }, cls: 'flat' })}${btn('go', t('nav.title'), { args: { screen: 'title' }, cls: 'flat' })}</nav>`;
+}
+export function titleScreen(app) {
+  const { career, run } = app.state; const has = Object.keys(career.contracts).length || run; const live = run && run.phase !== 'RESULT';
+  return html`<div class="title" data-key="title"><div class="title-block"><h1>REACTOR<b>13</b></h1><p class="tagline">${t('title.tagline')}</p>
+    <div class="menu">${has ? btn('continue', html`${t('title.continue')}<small>${live ? `${t(`c.${run.contractId}`)}, ${t('hud.pulse', { a: run.turn, b: CONTRACT_BY_ID[run.contractId].maxPulses })}` : t('title.progress', { a: Object.keys(career.contracts).length })}</small>`, { cls: 'primary big' }) : ''}
+      ${btn('newCareer', t('title.new'), { cls: has ? 'big' : 'primary big' })}${btn('open', t('nav.settings'), { args: { modal: 'settings' }, cls: 'big' })}${btn('open', t('title.credits'), { args: { modal: 'credits' }, cls: 'big' })}${app.desktop ? btn('quit', t('title.quit'), { cls: 'big' }) : ''}</div>
+    <div class="langs" role="group" aria-label="${t('set.lang')}">${[['en', 'English'], ['tr', 'Türkçe']].map(([id, label]) => html`<button type="button" class="chipbtn" lang="${id}" data-act="set" data-k="lang" data-v="${id}" aria-pressed="${String(app.state.settings.lang === id)}">${label}</button>`)}</div></div><small class="version">AygForge  v${app.version}</small></div>`;
+}
+const contractState = (career, c) => (career.contracts[c.id]?.cleared ? 'cleared' : prog.isUnlocked(career, c.id) ? 'open' : 'locked');
+
+export function mapScreen(app) {
+  const { career } = app.state; const ch = app.ui.district; const reach = CONTRACTS[prog.highestUnlocked(career)].chapter; const { w, h } = app.mapSize ?? { w: 1000, h: 780 };
+  return html`<div class="hub" data-key="hub-map">${nav(app, 'map')}<div class="map-wrap"><canvas id="mapCanvas" data-key="mapc" aria-hidden="true"></canvas>${DISTRICT_POS.map((p, i) => { const [x, y] = mapPercent(p, w, h); const n = i + 1; const done = prog.chapterCleared(career, n); const open = n <= reach; return html`<button type="button" class="node ${done ? 'done' : open ? 'open' : 'locked'}" style="left:${x}%;top:${y}%" data-act="district" data-n="${n}" data-key="node${n}" aria-pressed="${String(ch === n)}">${ico('district', n, { size: 1.5, state: open ? 'active' : 'disabled' })}<span>${t(`district.${n}`)}<small>${done ? t('map.restored') : open ? t('map.cleared', { a: 'ABC'.split('').filter((s) => career.contracts[`C${n}${s}`]).length }) : t('map.dark')}</small></span></button>`; })}</div>
+    <aside class="dossier plate" data-key="dos${ch}"><small>${t('map.chapter', { n: ch })}: ${t(`chapter.${ch}`)}</small><h1>${t(`district.${ch}`)}</h1><p>${t(`district.${ch}.d`)}</p>
+      <div class="contracts">${CONTRACTS.filter((c) => c.chapter === ch).map((c) => { const st = contractState(career, c); const rec = career.contracts[c.id]; const prev = CONTRACTS[CONTRACTS.indexOf(c) - 1]; return html`<button type="button" class="contract ${st}" data-act="brief" data-id="${c.id}" data-key="${c.id}" ${st === 'locked' ? html`aria-disabled="true" data-why="${t('why.contract', { c: t(`c.${prev.id}`) })}" data-tip="${t('why.contract', { c: t(`c.${prev.id}`) })}"` : ''}><span class="slot">${'ABC'[c.slot]}</span><span class="cbody"><strong>${t(`c.${c.id}`)}</strong><small>${c.slot === 2 ? t('map.restoration') : t('map.standard')}, ${num(c.target)} E</small></span>${rec ? html`${medalMark(rec.medal)}<b>${rec.score}</b>` : ico('tool', st === 'locked' ? 'lock' : 'pulse', { size: 1.3, state: st === 'locked' ? 'disabled' : 'normal' })}</button>`; })}</div></aside></div>`;
+}
+const NEW_TOOLS = { C1A: ['vent', 'patch'], C2A: ['hold', 'boost', 'workshop'], C3A: ['trim'] };
+export function briefingScreen(app) {
+  const c = CONTRACT_BY_ID[app.ui.contract]; const { career } = app.state; const rec = career.contracts[c.id]; const first = !rec?.cleared; const list = [...(c.target ? [{ type: 'energy', value: c.target }] : []), { type: 'pulses', value: c.minPulses }, ...c.objectives]; const mods = MODULES.filter((m) => m.unlock === c.id);
+  return html`<div class="hub" data-key="hub-brief">${nav(app, 'map')}<div class="brief"><section class="plate brief-main"><small>${t(`district.${c.chapter}`)}</small><h1>${t(`c.${c.id}`)}</h1><p class="lead">${t(`c.${c.id}.d`)}</p>
+      <h2>${t('hud.objectives')}</h2><ul class="goal-list">${list.map((o) => html`<li>${objectiveIcon(o.type)}<span>${objectiveText(o)}</span></li>`)}</ul>
+      <dl class="facts"><div><dt>${t('brief.limit')}</dt><dd>${c.maxPulses}</dd></div><div><dt>${t('brief.tiers')}</dt><dd>${c.startTier}–${c.maxTier}</dd></div><div><dt>${t('brief.heat')}</dt><dd>${c.heat ? `+${c.heat}` : '0'}</dd></div><div><dt>${t('brief.reward')}</dt><dd>${first ? t('brief.bp', { n: c.reward }) : t('brief.paid')}</dd></div></dl>
+      <div class="actions">${btn('start', first ? t('brief.start') : t('brief.replay'), { args: { id: c.id }, cls: 'primary big' })}${btn('go', t('ui.back'), { args: { screen: 'map' }, cls: 'big' })}<label class="seed"><span>${t('brief.seed')}</span><input id="seedInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${t('brief.seedHint')}"></label></div></section>
+    <aside class="plate brief-side"><h2>${t('brief.schedule')}</h2><ol class="sched">${c.incidents.map((e) => { const d = INCIDENT_BY_CODE[e.code]; const name = d.stages ? INCIDENT_BY_CODE[d.stages[e.stage]].id : null; return html`<li><b>${e.at}</b>${ico('inc', d.id, { size: 1.5 })}<span>${name ? `${t('inc.final_sync')}: ${t(`inc.${name}`)}` : t(`inc.${d.id}`)}</span></li>`; })}</ol>
+      ${first && (NEW_TOOLS[c.id] || mods.length) ? html`<h2>${t('brief.new')}</h2><ul class="newlist">${(NEW_TOOLS[c.id] ?? []).map((k) => html`<li>${ico('tool', k, { size: 1.8 })}<span><strong>${t(`cmd.${k}`)}</strong><small>${t(`brief.tool.${k}`)}</small></span></li>`)}${mods.map((m) => html`<li>${ico('mod', m.id, { size: 1.8 })}<span><strong>${t(`mod.${m.id}`)}</strong><small>${t('brief.module', { b: t(`branch.${m.branch}`) })}</small></span></li>`)}</ul>` : ''}
+      ${rec ? html`<h2>${t('brief.record')}</h2><p class="rec">${medalMark(rec.medal, 2)} ${t('brief.recordText', { s: rec.score, n: rec.bestTurns, c: rec.clears })}</p>` : ''}</aside></div></div>`;
+}
+export function blueprintScreen(app) {
+  const { career } = app.state; const sel = BLUEPRINT_BY_ID[app.ui.node] ?? BLUEPRINTS[0]; const st = prog.blueprintStatus(career, sel.id);
+  const why = { owned: t('bp.owned'), noClear: t('why.firstClear'), requires: sel.requires ? t('why.node', { n: t(`bp.${sel.requires}`) }) : '', bp: t('why.bp', { n: sel.cost - career.bp }), available: null }[st];
+  return html`<div class="hub" data-key="hub-bp">${nav(app, 'blueprints')}<div class="bp-wrap"><div class="bp-tree">${['A', 'B', 'C', 'D'].map((b) => html`<div class="bp-row b-${b}" role="group" aria-label="${t(`bpb.${b}`)}"><h2>${t(`bpb.${b}`)}</h2>${BLUEPRINTS.filter((n) => n.branch === b).map((n) => { const s = prog.blueprintStatus(career, n.id); return html`<button type="button" class="bpnode ${s} ${n.id === sel.id ? 'sel' : ''}" data-act="node" data-id="${n.id}" data-key="${n.id}" aria-pressed="${String(n.id === sel.id)}">${ico('bp', n.id, { size: 3.9, state: s === 'owned' ? 'active' : s === 'available' ? 'normal' : 'disabled' })}<span>${t(`bp.${n.id}`)}</span><small>${s === 'owned' ? t('bp.owned') : t('bp.cost', { n: n.cost })}</small></button>`; })}</div>`)}</div>
+    <aside class="plate bp-side"><div class="bp-bank"><small>${t('bp.bank')}</small><strong>${career.bp}</strong></div><div class="bp-detail">${ico('bp', sel.id, { size: 5.5, state: st === 'owned' ? 'active' : 'normal' })}<small>${t(`bpb.${sel.branch}`)} ${sel.depth}</small><h1>${t(`bp.${sel.id}`)}</h1><p>${blueprintEffect(sel.id)}</p>${st === 'owned' ? html`<p class="good">${t('bp.installed')}</p>` : btn('unlock', t('bp.unlock', { n: sel.cost }), { args: { id: sel.id }, cls: 'primary big', why })}</div><p class="quiet">${t('bp.note')}</p></aside></div></div>`;
+}
+export function archiveScreen(app) {
+  const { career } = app.state; const id = career.logs.includes(app.ui.log) ? app.ui.log : career.logs[0];
+  return html`<div class="hub" data-key="hub-arch">${nav(app, 'archive')}<div class="archive"><div class="plate log-list scroll" data-key="ll">${[1, 2, 3, 4, 5, 6].map((d) => html`<h3 data-key="d${d}">${t(`district.${d}`)} <small>${career.logs.filter((l) => l[1] === String(d)).length} / 8</small></h3>${LOG_IDS.filter((l) => l[1] === String(d)).map((l) => (career.logs.includes(l) ? html`<button type="button" class="logbtn ${l === id ? 'sel' : ''} ${career.logsRead.includes(l) ? '' : 'new'}" data-act="log" data-id="${l}" data-key="${l}">${t(`log.${l}`)}</button>` : html`<span class="logbtn locked" data-key="${l}">${t('arch.locked')}</span>`))}`)}</div>
+    <article class="paper" data-key="p${id}">${id ? html`<small>${t(`district.${id[1]}`)}, ${id[3]} / 8</small><h1>${t(`log.${id}`)}</h1><p>${t(`log.${id}.d`)}</p>` : html`<p>${t('arch.empty')}</p>`}</article></div></div>`;
+}
+export function glossaryBody(app) {
+  const deep = app.state.career.tech.includes('D1');
+  const count = (g) => DEFAULT_RINGS.map((r) => r.filter((x) => x === g).length).join(' / ');
+  return html`<div class="gloss"><section><h2>${t('glo.glyphs')}</h2><div class="gl-grid">${GLYPH_CODES.map((g) => html`<div class="gl">${ico('glyph', g, { size: 2.4 })}<div><strong>${t(`glyph.${g}`)} <kbd>${g}</kbd></strong><small>${t(`glyph.${g}.d`)}</small>${deep ? html`<small class="deep">${t('glo.count', { n: count(g) })}</small>` : ''}</div></div>`)}</div></section>
+    <section><h2>${t('glo.res')}</h2><p class="quiet">${t('glo.resText')}</p><div class="gl-grid two">${RESONANCES.map((r) => html`<div class="gl reso" style="--c:${RESONANCE_ART[r.id].color}">${ico('res', r.id, { size: 2.6 })}<div><strong>${t(`res.${r.id}`)}</strong><span class="tri">${r.triple.map((g) => ico('glyph', g, { size: 1.35 }))}</span><small>${resonanceEffect(r)}</small>${deep ? html`<small class="deep">${t('glo.deep', { e: base(r), h: heat(r), n: app.state.career.stats.resonances[r.id] ?? 0 })}</small>` : ''}</div></div>`)}</div></section>
+    <section><h2>${t('glo.tools')}</h2><div class="gl-grid">${['vent', 'boost', 'hold', 'trim', 'workshop', 'patch'].map((k) => html`<div class="gl">${ico('tool', k, { size: 2.2 })}<div><strong>${t(`cmd.${k}`)}</strong><small>${t(`tip.${k}`, { n: 15 })}</small></div></div>`)}</div></section>
+    <section><h2>${t('glo.inc')}</h2><div class="gl-grid">${INCIDENTS.map((i) => html`<div class="gl">${ico('inc', i.id, { size: 2.2 })}<div><strong>${t(`inc.${i.id}`)}</strong><small>${t(`inc.${i.id}.d`, { n: i.shock || i.heat || i.drain || i.coolingLoss || i.telemetryLoss })}</small></div></div>`)}</div></section>
+    <section><h2>${t('glo.rules')}</h2><ul class="rules">${[1, 2, 3, 4, 5, 6].map((n) => html`<li>${t(`glo.rule${n}`)}</li>`)}</ul></section></div>`;
+}
+const cnt = (r, g) => r.triple.filter((x) => x === g).length;
+const base = (r) => Math.max(1, Math.floor((1 + 4 * cnt(r, 'P') + 2 * cnt(r, 'X') + r.flat) * (1 + 0.25 * cnt(r, 'A') + r.amp)));
+const heat = (r) => { const h = 3 + cnt(r, 'P') + 2 * cnt(r, 'A') + 3 * cnt(r, 'X') - 5 * cnt(r, 'C') + r.heat; return h > 0 ? `+${h}` : h < 0 ? `−${-h}` : '0'; };
+export const glossaryScreen = (app) => html`<div class="hub" data-key="hub-glo">${nav(app, 'glossary')}<div class="page scroll" data-key="gp">${glossaryBody(app)}</div></div>`;
+
+export const achName = (a) => (a.id.startsWith('gold_') ? t('ach.gold', { n: a.chapter }) : t(`ach.${a.id}`));
+const achText = (a) => (a.chapter ? t(a.id.startsWith('gold') ? 'ach.gold.d' : 'ach.restore.d', { d: t(`district.${a.chapter}`) }) : a.group === 'endings' ? t('ach.ending.d') : t(`ach.${a.id}.d`));
+const achIcon = (a, on) => { const st = { size: 2.5, state: on ? 'active' : 'disabled' }; if (a.id.startsWith('gold_')) return ico('tool', 'star', { ...st, color: '#FFB84A' }); if (a.chapter) return ico('district', a.chapter, st); const m = { first_resonance: ['res', 'clean_drive'], first_vent: ['tool', 'vent'], first_hold: ['tool', 'hold'], first_trim: ['tool', 'trim'], first_tier: ['tier', 3], first_patch: ['tool', 'patch'], ten_thousand: ['tier', 5], million_pulse: ['tier', 8], ending_grid: ['district', 5], ending_signal: ['district', 4], ending_dawn: ['district', 6], career_complete: ['inc', 'final_sync'] }[a.id]; return ico(m[0], m[1], st); };
+export function recordsScreen(app) {
+  const { career } = app.state; const s = career.stats; const got = career.achievements; const fav = Object.entries(s.resonances).sort((a, b) => b[1] - a[1])[0];
+  const rows = [['rec.runs', full(s.runs)], ['rec.wins', full(s.wins)], ['rec.losses', full(s.losses)], ['rec.pulses', full(s.pulses)], ['rec.energy', num(s.energy)], ['rec.peak', num(s.peakPulse)], ['rec.res', full(Object.values(s.resonances).reduce((a, b) => a + b, 0))], ['rec.fav', fav ? t(`res.${fav[0]}`) : '–'], ['rec.coolant', full(s.coolantRoutes)], ['rec.overheats', full(s.overheats)], ['rec.modules', full(s.modules)], ['rec.tiers', full(s.tiers)], ['rec.bp', full(career.bpEarned)]];
+  return html`<div class="hub" data-key="hub-rec">${nav(app, 'records')}<div class="records"><section class="plate"><h2>${t('rec.stats')}</h2><dl class="stats">${rows.map(([k, v]) => html`<div><dt>${t(k)}</dt><dd>${v}</dd></div>`)}</dl></section>
+    <section class="plate ach-wrap"><h2>${t('rec.ach')} <small>${got.length} / 24</small></h2><p class="quiet">${t('rec.local')}</p><div class="ach-grid scroll" data-key="ag">${ACHIEVEMENTS.map((a) => html`<div class="ach ${got.includes(a.id) ? 'on' : ''}">${achIcon(a, got.includes(a.id))}<div><strong>${achName(a)}</strong><small>${achText(a)}</small></div></div>`)}</div></section></div></div>`;
+}
+export function masteryScreen(app) {
+  const { career } = app.state; const c = app.ui.mContract; const m = app.ui.mMod; const ok = m && prog.modifierAvailable(career, c, m); const rec = career.mastery[`${c}|${m}`];
+  return html`<div class="hub" data-key="hub-mas">${nav(app, 'mastery')}<div class="mastery"><section class="plate"><h2>${t('mas.contract')}</h2><div class="mas-contracts">${CONTRACTS.map((x) => html`<button type="button" class="chipbtn" data-act="mContract" data-id="${x.id}" aria-pressed="${String(x.id === c)}"><b>${x.chapter}${'ABC'[x.slot]}</b> ${t(`c.${x.id}`)}</button>`)}</div></section>
+    <section class="plate"><h2>${t('mas.modifier')}</h2><div class="mas-mods">${MODIFIERS.map((x) => { const av = prog.modifierAvailable(career, c, x.id); const best = career.mastery[`${c}|${x.id}`]; return html`<button type="button" class="masmod" data-act="mMod" data-id="${x.id}" aria-pressed="${String(x.id === m)}" ${av ? '' : html`aria-disabled="true" data-why="${t(x.applies === 'xFit' ? 'why.needX' : 'why.noTelemetry')}" data-tip="${t(x.applies === 'xFit' ? 'why.needX' : 'why.noTelemetry')}"`}>${ico('mm', x.id, { size: 2.4, state: av ? 'normal' : 'disabled' })}<span><strong>${t(`mm.${x.id}`)}</strong><small>${t(`mm.${x.id}.d`)}</small></span>${best ? html`${medalMark(best.medal)}<b>${best.score}</b>` : ''}</button>`; })}</div></section>
+    <aside class="plate mas-side"><h2>${t(`c.${c}`)}</h2><p>${rec ? t('mas.record', { s: rec.score, n: rec.turns, e: num(rec.energy), r: rec.seed }) : t('mas.none')}</p><label class="seed"><span>${t('brief.seed')}</span><input id="seedInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${t('brief.seedHint')}"></label>${btn('startMastery', t('mas.start'), { cls: 'primary big', why: ok ? null : t('why.pickModifier') })}<hr><h2>${t('c.STRESS')}</h2><p>${t('c.STRESS.d')}</p><p>${t('mas.stressBest', { e: num(career.stress.best), n: career.stress.pulses })}</p>${btn('startStress', t('mas.stress'), { cls: 'big' })}</aside></div></div>`;
+}
+export { n0 };

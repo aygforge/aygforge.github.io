@@ -1,0 +1,121 @@
+{
+  "browser": "Chromium 159.0.8154.112 headless",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz x4",
+  "target": "release/Reactor13_Standalone.html over file://, network disabled",
+  "passed": 16,
+  "failed": 0,
+  "seconds": 47,
+  "metrics": {
+    "perfIdle1080p": {
+      "frames": 150,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 16.8
+    },
+    "perfPlay1080p": {
+      "frames": 420,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 33.4
+    },
+    "heapMb": 7.3,
+    "runCreation": {
+      "runs": 25,
+      "heapMbBefore": 7.7,
+      "heapMbAfter": 5.6
+    },
+    "firstContract": {
+      "pulses": 12,
+      "automatedSeconds": 21,
+      "lessons": 9
+    },
+    "stress": {
+      "dispatches": 100,
+      "energy": 366141673,
+      "seconds": 20
+    },
+    "layoutCombinations": 42
+  },
+  "results": [
+    {
+      "name": "U01 new career, tutorial, purchases, pause, first win, next contract",
+      "ok": true,
+      "ms": 22048
+    },
+    {
+      "name": "U02 reload inside SELECT keeps the exact same three routes",
+      "ok": true,
+      "ms": 3615
+    },
+    {
+      "name": "U03 the committed result equals the card that was clicked",
+      "ok": true,
+      "ms": 6770
+    },
+    {
+      "name": "U04 spam clicks and held keys never skip or repeat a step",
+      "ok": true,
+      "ms": 3743
+    },
+    {
+      "name": "U05 every tool works from its button: tier, vent, overdrive, hold, trim, workshop, patch",
+      "ok": true,
+      "ms": 3679
+    },
+    {
+      "name": "U06 every hub screen in Turkish, no English left over",
+      "ok": true,
+      "ms": 2104
+    },
+    {
+      "name": "U07 settings: language, scale, contrast, motion, speed, volume, key binding survive a reload",
+      "ok": true,
+      "ms": 1552
+    },
+    {
+      "name": "U08 keyboard only: menu to first dispatch, focus trapped in dialogs",
+      "ok": true,
+      "ms": 2133
+    },
+    {
+      "name": "U09 damaged, foreign and future saves are reported and never overwritten",
+      "ok": true,
+      "ms": 2013
+    },
+    {
+      "name": "U10 destructive actions ask first",
+      "ok": true,
+      "ms": 1626
+    },
+    {
+      "name": "U11 loss screen explains the failure, all three endings play",
+      "ok": true,
+      "ms": 7248
+    },
+    {
+      "name": "U12 one hundred dispatches in the stress test through the interface",
+      "ok": true,
+      "ms": 21407
+    },
+    {
+      "name": "U13 repeated menu and run creation leaves no residue",
+      "ok": true,
+      "ms": 12136
+    },
+    {
+      "name": "U14 no clipped text or lost control at any supported size, scale and language",
+      "ok": true,
+      "ms": 17566
+    },
+    {
+      "name": "U15 live resize keeps cards linked to their gates",
+      "ok": true,
+      "ms": 3610
+    },
+    {
+      "name": "U16 slow machine: 6x CPU throttle still plays correctly",
+      "ok": true,
+      "ms": 13337
+    }
+  ]
+}
