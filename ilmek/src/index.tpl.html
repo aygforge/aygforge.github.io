@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İLMEK</title>
+<meta name="claude:search" content="İLMEK is a Turkish-language roguelike auto-battler game (demo). The player weaves rows of kilim motifs on a loom that works like a slot machine whose old rows stay; three matching motifs in a line summon warriors that fight moth swarms by themselves. The whole screen is drawn as woven cloth. Similar games: slot-machine autobattlers, loot roguelites.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1c1310">
+<style>
+/*FONTS*/
+/*CSS*/
+</style>
+</head>
+<body data-st="title">
+<canvas id="gl" aria-label="Savaş alanı ve tezgâh"></canvas>
+<header id="hud">
+  <button id="wave" data-a="inspect" aria-label="Dalga ve heybe"></button>
+  <div id="mid"></div>
+  <div class="hr"><button id="spd" class="ic" data-a="speed" aria-label="Savaş hızı"><b>1×</b></button><button class="ic" data-a="inspect" aria-label="Heybe"><b>Heybe</b></button></div>
+  <button id="belt" data-a="inspect" aria-label="Boncuklar ve parçalar"></button>
+</header>
+<aside id="army"></aside><aside id="basket"></aside>
+<div id="tip"></div><div id="combo"></div><div id="banner" aria-live="polite"></div><div id="pv"></div>
+<section id="ctrl">
+  <div class="chips">
+    <span class="chip" id="ip"><i id="ipi"></i><b id="ipn">0</b><small>ip</small></span>
+    <span class="chip" id="sb"><small>sabır</small><span id="sabir"></span></span>
+    <span class="chip" id="wp"><i id="wpi"></i><b id="wpn">20/20</b><small>çözgü</small></span>
+  </div>
+  <div class="keys">
+    <button id="shl" class="b lite" aria-label="Sırayı sola kaydır"><b>◀</b></button>
+    <button id="pull" class="b gold" aria-label="Çek ya da vur"></button>
+    <button id="shr" class="b lite" aria-label="Sırayı sağa kaydır"><b>▶</b></button>
+    <button id="go" class="b red" data-a="go"></button>
+    <span class="sh"><b id="shn">1</b> kaydırma hakkı</span>
+  </div>
+</section>
+<div id="title"></div>
+<div id="modal"></div>
+<script>
+(() => {
+'use strict';
+/*JS*/
+})();
+</script>
+</body>
+</html>
