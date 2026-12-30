@@ -78,7 +78,7 @@ export class ShredView {
     const t = []; for (const q of [-1, 1]) t.push(rbox(0.36, 1.55, 0.7, q * 2.12, BELTY + 0.6, SCANZ, col, 'paint', [0, 0, 0], 0.07)); t.push(rbox(4.6, 0.5, 0.8, 0, BELTY + 1.45, SCANZ, col, 'paint', [0, 0, 0], 0.09), rbox(4.3, 0.1, 0.9, 0, BELTY + 1.73, SCANZ, PAL.cream, 'paint', [0, 0, 0], 0.04)); for (let i = 0; i < 9; i++) t.push(box(0.43, 0.72, 0.03, -1.76 + i * 0.44, BELTY + 0.88, SCANZ - 0.1, i % 2 ? '#26232b' : '#322e38', 'rubber'));
     add(merge(t)); const gs = new T.Mesh(new T.PlaneGeometry(4.3, 0.86), new T.MeshStandardMaterial({ map: gateTexture(), roughness: 0.6, envMap: this.st.env, envMapIntensity: 0.4 })); gs.rotation.x = -Math.PI / 2; gs.position.set(0, BELTY + 1.785, SCANZ); gs.receiveShadow = true; G.add(gs); this.scan = new T.Mesh(new T.BoxGeometry(3.8, 0.05, 0.05), new T.MeshBasicMaterial({ color: '#7dffcf' })); this.scan.position.set(0, BELTY + 1.16, SCANZ - 0.42); G.add(this.scan);
     // nazar boncuğu
-    const nz = this.nazar = new T.Group(); nz.position.set(-1.86, 2.95, -(A + RT + 0.75)); G.add(nz); add(merge([cyl(0.012, 0.012, 0.5, 0, -0.25, 0, '#d8c9a0', 'matte', [0, 0, 0], 5), cyl(0.27, 0.27, 0.08, 0, -0.75, 0, '#1546c8', 'glass', [Math.PI / 2, 0, 0], 24), cyl(0.185, 0.185, 0.1, 0, -0.75, 0, '#ffffff', 'glass', [Math.PI / 2, 0, 0], 24), cyl(0.12, 0.12, 0.12, 0, -0.75, 0, '#45b6f2', 'glass', [Math.PI / 2, 0, 0], 20), cyl(0.055, 0.055, 0.14, 0, -0.75, 0, '#0a0c18', 'glass', [Math.PI / 2, 0, 0], 16)]), { to: nz });
+    const nz = this.nazar = new T.Group(); nz.position.set(-1.92, 3.12, -(A + RT + 0.42)); G.add(nz); add(merge([cyl(0.012, 0.012, 0.5, 0, -0.25, 0, '#d8c9a0', 'matte', [0, 0, 0], 5), cyl(0.27, 0.27, 0.08, 0, -0.75, 0, '#1546c8', 'glass', [Math.PI / 2, 0, 0], 24), cyl(0.185, 0.185, 0.1, 0, -0.75, 0, '#ffffff', 'glass', [Math.PI / 2, 0, 0], 24), cyl(0.12, 0.12, 0.12, 0, -0.75, 0, '#45b6f2', 'glass', [Math.PI / 2, 0, 0], 20), cyl(0.055, 0.055, 0.14, 0, -0.75, 0, '#0a0c18', 'glass', [Math.PI / 2, 0, 0], 16)]), { to: nz });
     this.mk = mk;
   }
   buildRoom() {
@@ -89,7 +89,7 @@ export class ShredView {
   }
   resize(w, h, padT = 0.1, padB = 0.22) {
     const c = this.cam; c.aspect = w / h; const vis = 1 - padT - padB, tan = Math.tan(c.fov * Math.PI / 360);
-    const dW = 2.62 / (tan * c.aspect), dH = 4.35 / (tan * vis); this.dist = Math.max(dW, dH) + 1.2; const el = 0.66; this.el = el; this.look = new T.Vector3(0, 0.12, 0.9);
+    const dW = 2.62 / (tan * c.aspect), dH = 4.35 / (tan * vis); this.dist = Math.max(dW, dH) + 1.2; const el = 0.66; this.el = el; this.look = new T.Vector3(0, 0.12, 0.9); this.scene.fog.near = this.dist + 9; this.scene.fog.far = this.dist + 30;
     c.setViewOffset(w, h, 0, (padB - padT) * h * 0.5, w, h); c.updateProjectionMatrix(); this.placeCam();
   }
   placeCam() { const d = this.dist * (1 - this.zoom * 0.1), el = this.el + Math.sin(this.t * 0.35) * 0.008, yaw = Math.sin(this.t * 0.23) * 0.02 + this.shx * 0.02; this.cam.position.set(this.look.x + Math.sin(yaw) * d * Math.cos(el), this.look.y + Math.sin(el) * d, this.look.z + Math.cos(yaw) * Math.cos(el) * d); this.cam.lookAt(this.look); if (this.shake > 0.001) { const k = this.shake; this.cam.position.x += (Math.random() - 0.5) * k; this.cam.position.y += (Math.random() - 0.5) * k; this.cam.rotation.z += (Math.random() - 0.5) * k * 0.05; } }

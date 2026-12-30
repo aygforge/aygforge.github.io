@@ -112,7 +112,7 @@ export class Play {
     } else au.motor(0, 0, 0, false);
     // vinç: atölyedeyken gerçekten atar, değilken arka planda aynı işi yapar
     if (!this.demo && G.res.vinc && G.craneOn && G.crane && SCRAPS[G.crane] && G.scrapOpen(G.crane)) {
-      const s = SCRAPS[G.crane], tw = G.res.cift ? 2 : 1; if (seen) { this.crT -= dt; if (this.crT <= 0) { this.crT = 0.5; v.soft.top(); let up = 0; if (v.soft.topN < (tw > 1 ? 260 : 90)) up = this.toss(G.crane, undefined, true); if (up) this.crT = tw > 1 ? 1 : 1.6; } } else { this.bgT += dt * tw; const T = 4.5 + s.lv * 1.8; if (this.bgT >= T) { this.bgT = Math.min(T, this.bgT - T); if (G.buyScrap(G.crane)) { for (const k in s.y) G.gain(k, s.y[k] * G.yieldMul); G.scrapDone(G.crane); } } }
+      const s = SCRAPS[G.crane], tw = G.res.cift ? 2 : 1; if (seen) { this.crT -= dt; if (this.crT <= 0) { this.crT = 0.5; v.soft.top(); let up = 0; if (v.soft.topN < (tw > 1 ? 260 : 90) && G.money >= s.c * 2) up = this.toss(G.crane, undefined, true); if (up) this.crT = tw > 1 ? 1 : 1.6; } } else { this.bgT += dt * tw; const T = 4.5 + s.lv * 1.8; if (this.bgT >= T) { this.bgT = Math.min(T, this.bgT - T); if (G.money >= s.c * 2 && G.buyScrap(G.crane)) { for (const k in s.y) G.gain(k, s.y[k] * G.yieldMul); G.scrapDone(G.crane); } } }
     }
   }
 }

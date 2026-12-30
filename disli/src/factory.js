@@ -2,6 +2,7 @@
 import { BLD, RECIPES, SCRAPS, ITEMS, GRID, CH, BASEKW } from './data.js';
 export const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], GAP = 0.34;
 const PROC = { firin: 1, pres: 1, torna: 1, montaj: 1, fabrikator: 1 };
+export const RESERVE = 4; // rampa, oyuncunun cebini boşaltmasın diye fiyatın bu katı kadar para ister
 export const isProc = t => !!PROC[t];
 export const crate = id => 'b:' + id;
 const okItem = k => ITEMS[k] || (k.startsWith('b:') && SCRAPS[k.slice(2)]);
@@ -57,6 +58,8 @@ export class Factory {
   }
   dist(e) { const p = this.ents.get(e.pair); return p ? Math.max(1, Math.abs(p.x - e.x) + Math.abs(p.y - e.y)) : 1; }
   flow(v) { this.fl[this.fb] += v; }
+  // çıkışa ürün ver; yalnızca saniyelerce hiç kıpırdamazsa "tıkalı" de (dolu ama akan bant sorun değildir)
+  push(e, k, dt, lim) { const [x, y] = this.port(e); if (this.give(x, y, e.r, k)) { e.bt = 0; return true; } e.bt = (e.bt || 0) + dt; if (e.bt > lim) e.s = 3; return false; }
   rate() { let s = 0; const n = Math.max(1, Math.min(30, this.fn)); for (let i = 0; i < 30; i++) s += this.fl[i]; return Math.max(0, s / (n * 10) * 60); }
   tick(dt) {
     const G = this.G; this.t += dt; this.ft += dt; if (this.ft >= 10) { this.ft -= 10; this.fb = (this.fb + 1) % 30; this.fl[this.fb] = 0; this.fn = Math.min(30, this.fn + 1); }
@@ -72,22 +75,22 @@ export class Factory {
         break;
       }
       case 'rampa': {
-        e.s = 0; if (!e.sc) { e.s = 1; break; } const s = SCRAPS[e.sc]; if (!e.out) { if (G.money < s.c) { e.s = 5; break; } dem += 2; e.p += ms / (1.2 + s.lv * 0.35); if (e.p >= 1) { e.p = 0; G.money -= s.c; G.stat('spent', s.c); this.flow(-s.c); e.out = 1; } }
-        if (e.out) { const [x, y] = this.port(e); if (this.give(x, y, e.r, crate(e.sc))) e.out = 0; else e.s = 3; } break;
+        e.s = 0; if (!e.sc) { e.s = 1; break; } const s = SCRAPS[e.sc]; if (!e.out) { if (G.money < s.c * RESERVE) { e.s = 5; break; } dem += 2; e.p += ms / (1.2 + s.lv * 0.35); if (e.p >= 1) { e.p = 0; G.money -= s.c; G.stat('spent', s.c); this.flow(-s.c); e.out = 1; } }
+        if (e.out && this.push(e, crate(e.sc), dt, 20)) e.out = 0; break;
       }
       case 'oparc': {
         e.s = 0; if (!e.cur && e.q.length && e.o.length < 40) { e.cur = e.q.shift(); e.p = 0; }
         if (e.cur) { dem += 15; const s = SCRAPS[e.cur]; e.p += ms / (2.4 + 1.1 * (s.lv - 1)); if (e.p >= 1) { const id = e.cur; e.cur = null; const L = []; for (const k in s.y) { const f = s.y[k] * G.yieldMul, n = Math.floor(f) + (Math.random() < f % 1 ? 1 : 0); for (let i = 0; i < n; i++) L.push(k); } for (let i = L.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [L[i], L[j]] = [L[j], L[i]]; } e.o.push(...L); G.scrapDone(id, true); this.ev.push({ t: 'shred', e, k: id }); } } else if (!e.o.length) e.s = 2;
         // büyük hurdalarda çıkış sıkışmasın: bant hızında, gerekirse demet demet
-        if (e.o.length) { const [x, y] = this.port(e); if (this.give(x, y, e.r, e.o[0])) e.o.shift(); else if (e.o.length > 30) e.s = 3; if (e.o.length > 60) { const k = e.o.pop(); G.add(k, 1, true); } } break;
+        if (e.o.length) { if (this.push(e, e.o[0], dt, 3)) e.o.shift(); if (e.o.length > 60) { const k = e.o.pop(); G.add(k, 1, true); } } break;
       }
       case 'depocik': { e.s = 0; if (!e.k) { e.s = 1; break; } if (G.count(e.k) < 1) { e.s = 2; break; } const [x, y] = this.port(e); if (this.give(x, y, e.r, e.k)) G.inv[e.k]--; break; }
       case 'jen': if (e.burn <= 0 && e.fuel > 0) { e.fuel--; e.burn = 5; } if (e.burn > 0) { e.burn -= dt; sup += BLD.jen.gen; e.s = 0; } else e.s = 2; break;
       case 'gunes': case 'ruzgar': sup += BLD[e.t].gen; break;
       default: if (PROC[e.t]) {
         e.s = 0; if (!e.rec) { e.s = 1; break; } const R = RECIPES[e.rec];
-        if (e.p > 0 || this.ready(e, R)) { if (e.out >= R.q * 2 + 2) e.s = 3; else { if (e.p <= 0) for (const k in R.i) e.inp[k] -= R.i[k]; dem += BLD[e.t].kw; e.p += Math.max(1e-6, ms / R.s); if (e.p >= 1) { e.p = 0; e.out += R.q; G.stat('cr_' + e.rec, R.q); G.stat('au_' + e.rec, R.q); G.stat('auto', R.q); this.ev.push({ t: 'made', e, k: e.rec }); } } } else e.s = 2;
-        if (e.out > 0) { const [x, y] = this.port(e); if (this.give(x, y, e.r, e.rec)) e.out--; }
+        if (e.p > 0 || this.ready(e, R)) { if (e.out < R.q * 2 + 2) { if (e.p <= 0) for (const k in R.i) e.inp[k] -= R.i[k]; dem += BLD[e.t].kw; e.p += Math.max(1e-6, ms / R.s); if (e.p >= 1) { e.p = 0; e.out += R.q; G.stat('cr_' + e.rec, R.q); G.stat('au_' + e.rec, R.q); G.stat('auto', R.q); this.ev.push({ t: 'made', e, k: e.rec }); } } } else e.s = 2;
+        if (e.out > 0 && this.push(e, e.rec, dt, 3)) e.out--;
       }
     }
     this.pw.dem = dem; this.pw.sup = sup; const t = dem > sup ? Math.max(0.1, sup / dem) : 1; this.pw.r += (t - this.pw.r) * Math.min(1, dt * 2); if (this.ev.length > 60) this.ev.splice(0, this.ev.length - 60);
