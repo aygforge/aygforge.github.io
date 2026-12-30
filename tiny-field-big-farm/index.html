@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 </head>
 <body>
-<div id="boot"><b>Tiny Field, Big Farm</b><p lang="tr">Oyun burada başlayamadı. Dosyayı indirip Chrome, Edge veya Firefox ile aç.</p><p lang="en">The game could not start here. Download the file and open it in Chrome, Edge or Firefox.</p><small id="bootError"></small></div>
+<div id="boot"><b>Tiny Field, Big Farm</b><small>1.0.2 <span id="bootStep"></span></small><p lang="tr">Oyun burada başlayamadı. Dosyayı indirip Chrome, Edge veya Firefox ile aç.</p><p lang="en">The game could not start here. Download the file and open it in Chrome, Edge or Firefox.</p><small id="bootError"></small></div>
 <script>addEventListener('error', function (e) { var b = document.getElementById('bootError'); if (b && !document.body.classList.contains('ready')) b.textContent = e.message || ''; });</script>
 <div id="game">
   <canvas id="field" tabindex="0" role="application"></canvas>

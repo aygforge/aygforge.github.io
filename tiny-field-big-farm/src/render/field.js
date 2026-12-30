@@ -1,3 +1,4 @@
+import { cpuContext, light, maxDensity, screenContext } from '../platform/device.js';
 import { PLOTS } from '../data/plots.js';
 import { growthStage } from '../data/crops.js';
 import { footprint } from '../core/harvest.js';
@@ -19,25 +20,26 @@ const LAYER_MARGIN = 0.12;
 /** Draws the farm. Reads state, never writes it. */
 export class FieldView {
   constructor(canvas) {
-    this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false });
+    this.canvas = canvas; this.ctx = screenContext(canvas, { alpha: false });
     this.cache = new AssetCache(); this.camera = new Camera(); this.fx = new Effects(); this.workers = new WorkerActors();
     this.layer = null; this.oldLayer = null; this.fade = 0; this.reduced = false;
     this.pops = new Map(); this.ripeAt = new Map(); this.swing = 0; this.spin = 0; this.time = 0; this.basket = { x: 60, y: 50 };
-    this.cloud = makeCanvas(256, 128); const c = this.cloud.getContext('2d'); c.scale(1, 0.5); c.fillStyle = rad(c, 128, 128, 126, 'rgba(30,50,35,.2)', 'rgba(30,50,35,.12)', 'rgba(30,50,35,0)'); c.fillRect(0, 0, 256, 256);
+    this.cloud = makeCanvas(256, 128); const c = cpuContext(this.cloud); c.scale(1, 0.5); c.fillStyle = rad(c, 128, 128, 126, 'rgba(30,50,35,.2)', 'rgba(30,50,35,.12)', 'rgba(30,50,35,0)'); c.fillRect(0, 0, 256, 256);
   }
   layout(w, h, rect, dpr, open, now, glide) {
-    this.w = w; this.h = h; this.dpr = Math.min(2, dpr || 1);
+    this.w = w; this.h = h; this.dpr = Math.min(maxDensity, dpr || 1);
     const pw = Math.round(w * this.dpr), ph = Math.round(h * this.dpr);
     if (this.canvas.width !== pw || this.canvas.height !== ph) { this.canvas.width = pw; this.canvas.height = ph; }
     const view = fitView(open, rect);
     if (glide && !this.reduced) this.camera.glide(view, now, 1100); else this.camera.jump(view);
     this.cache.setDensity(view.scale * this.dpr);
-    if (glide) { this.oldLayer = this.layer; this.fade = 1; } else this.oldLayer = null;
-    this.layer = this.#renderLayer(view, open);
+    const key = [w, h, this.dpr, open, view.scale.toFixed(4), view.ox.toFixed(1), view.oy.toFixed(1)].join(); if (key === this.layerKey) return; // the ground is expensive: draw it once per view
+    this.layerKey = key; if (glide && !light) { this.oldLayer = this.layer; this.fade = 1; } else this.oldLayer = null;
+    this.layer = null; this.layer = this.#renderLayer(view, open);
   }
   #renderLayer(view, open) {
     const mx = this.w * LAYER_MARGIN, my = this.h * LAYER_MARGIN, d = this.dpr;
-    const cv = makeCanvas((this.w + mx * 2) * d, (this.h + my * 2) * d), c = cv.getContext('2d', { alpha: false });
+    const cv = makeCanvas((this.w + mx * 2) * d, (this.h + my * 2) * d), c = cpuContext(cv, { alpha: false });
     const x0 = (-mx - view.ox) / view.scale, y0 = (-my - view.oy) / view.scale, w = (this.w + mx * 2) / view.scale, h = (this.h + my * 2) / view.scale;
     c.scale(d * view.scale, d * view.scale); c.translate(-x0, -y0); paintScenery(c, open, { x0, y0, x1: x0 + w, y1: y0 + h });
     return { cv, x0, y0, w, h };
@@ -65,7 +67,7 @@ export class FieldView {
     this.#plants(c, state, alpha);
     if (cells.length) this.#highlightOver(c, state, center, cells);
     this.fx.drawWorld(c, this.cache);
-    if (!this.reduced) this.#clouds(c);
+    if (!this.reduced && !light) this.#clouds(c);
 
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.fx.drawScreen(c, this.cache, this.basket, cam, format);
@@ -90,8 +92,10 @@ export class FieldView {
       if (ripe !== undefined && !this.reduced) { const b = Math.sin(clamp(ripe / 0.4, 0, 1) * Math.PI); sy = k * (1 + 0.14 * b); k *= 1 - 0.05 * b; }
       if (pop !== undefined) { if (pop <= 0) continue; const e = easeBack(clamp(pop / 0.4, 0.01, 1)); k *= e; sy *= e; }
       const variant = (o.id * 7 + o.p * 3 + (o.id >> 2)) % CROP_VARIANTS, flip = (o.id * 5 + o.p) % 2 ? -1 : 1;
-      const sway = this.reduced ? 0 : Math.sin(this.time * 1.7 + o.x * 0.013 + o.y * 0.021) * (stage === 3 ? 0.05 : 0.03) * (tree ? 0.35 : 1);
-      c.save(); c.transform(k * flip, 0, -sway, sy, o.x, o.y); blit(c, this.cache.crop(o.crop, stage, variant), 0, 0); c.restore();
+      const sway = this.reduced || light ? 0 : Math.sin(this.time * 1.7 + o.x * 0.013 + o.y * 0.021) * (stage === 3 ? 0.05 : 0.03) * (tree ? 0.35 : 1);
+      const s = this.cache.crop(o.crop, stage, variant);
+      if (light && k === sy && k === 1 && flip === 1) { blit(c, s, o.x, o.y); continue; }
+      c.save(); c.transform(k * flip, 0, -sway, sy, o.x, o.y); blit(c, s, 0, 0); c.restore();
     }
   }
   #worker(c, w) { const s = this.cache.worker(w.id, w.moving ? Math.floor(w.walk * 6) : 0, w.swing ? clamp(Math.round(w.swing * 6), 1, 5) : 0); c.save(); c.translate(w.x, w.y); c.scale(w.face, 1); blit(c, s, 0, 0, 1.12); c.restore(); }

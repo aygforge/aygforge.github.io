@@ -36,6 +36,7 @@ The very efficient bot finishes in 27:25, below the 35–75 minute goal; the mix
 - **No music and no music slider,** since no track was supplied. A slider for nothing would be a fake control.
 - **Upright phones get their own layout.** Mobile is not a release target, but people open a shared file on a phone first.
 - **No CSP tag in the page.** It protected little in a page that loads nothing, and broke viewers that add code. The desktop shell blocks the network itself.
+- **Artwork is baked on the CPU,** and phones also draw the final picture there. Tens of thousands of small paths are a risk for a phone's graphics driver, and inside an app such a failure closes the whole app.
 - **No scroll zoom.** The automatic camera always shows everything that can be used.
 
 ## Desktop

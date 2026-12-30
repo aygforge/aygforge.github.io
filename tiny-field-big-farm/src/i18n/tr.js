@@ -3,6 +3,8 @@ export const tr = {
   'crop.wheat': 'Buğday', 'crop.carrot': 'Havuç', 'crop.strawberry': 'Çilek', 'crop.pumpkin': 'Kabak', 'crop.sunflower': 'Ayçiçeği', 'crop.apple': 'Elma',
   'plot.P0': 'Küçük Tarla', 'plot.P1': 'Havuç Bahçesi', 'plot.P2': 'Çilek Bahçesi', 'plot.P3': 'Kabak Tarlası', 'plot.P4': 'Ayçiçeği Ovası', 'plot.P5': 'Meyve Bahçesi',
   'tool.0': 'El Orağı', 'tool.1': 'Geniş Orak', 'tool.2': 'Tırpan', 'tool.3': 'Mini Biçer', 'tool.4': 'Hasat Bıçağı', 'tool.5': 'Biçer Motoru', 'tool.6': 'Büyük Hasat Makinesi',
+  'boot.crashed': 'Son açılış şu adımda durdu: {step}. Hafif mod deneniyor.',
+  'boot.retry': 'Yeniden dene',
   'hud.plots': 'Arazi {n}/{total}', 'hud.next': 'Sıradaki: {name}', 'hud.allPlots': 'Bütün araziler açık',
   'hud.pause': 'Duraklat', 'hud.resume': 'Devam et', 'hud.settings': 'Ayarlar', 'hud.achievements': 'Başarımlar',
   'hint.sweep': 'Fareyi olgun buğdayların üzerinde basılı tut ve sürükle.', 'hint.coins': 'Hasat = altın. Ekinler kendiliğinden yeniden büyür.', 'hint.buyTool': 'Altının yetiyor! Daha büyük bir alet al.',

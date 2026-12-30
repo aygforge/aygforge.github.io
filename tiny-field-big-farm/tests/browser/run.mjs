@@ -77,6 +77,20 @@ for (const [w, h] of [[360, 640], [390, 760], [768, 1024], [844, 390]]) test(`ph
   for (const [plot, id] of [[0, 0], [2, 24], [3, 0], [5, 41]]) { const q = await point(p, plot, id), over = await p.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, q); assert.equal(over, 'field'); await p.touchscreen.tap(q.x, q.y); await wait(p, ([k, i]) => qa.snapshot().plots[k].cells[i].progress < 1, [plot, id]); }
   await p.locator('#card-tool').tap(); assert.equal((await snap(p)).ranks.tool, 1);
 });
+const ANDROID = { width: 393, height: 830, deviceScaleFactor: 2.75, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Phone) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' };
+test('Android phone: no canvas on the graphics chip, ground drawn once, play works', async (go) => {
+  const c = await browser.newContext({ ...ANDROID, viewport: { width: 393, height: 830 } }), p = await c.newPage(), bad = []; p.on('pageerror', (e) => bad.push(e.message));
+  await p.addInitScript(() => { window.gpu = 0; window.big = 0; const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { if (!o?.willReadFrequently) gpu++; if (!this.id && this.width > 600) big++; return g.call(this, t, o); }; });
+  await p.goto(`${PAGE}#qa`); await p.waitForFunction(() => document.body.classList.contains('ready')); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [gpu, big]), [0, 1]);
+  const a = await p.evaluate(() => qa.point(0, 5)); await p.touchscreen.tap(a.x, a.y); await p.waitForFunction(() => qa.snapshot().harvestCount > 0); assert.ok(await p.evaluate(() => document.querySelector('#field').width) <= 393 * 1.5 + 1); assert.deepEqual(bad, []); await c.close();
+});
+test('crash guard: light mode after a crash, a tap instead of a crash loop, cleared by a good run', async (go) => {
+  const p = await go(ANDROID), start = async (v) => { await p.goto('about:blank'); await p.goto(new URL('../package.json', PAGE).href); await p.evaluate((x) => localStorage.setItem('tfbf.boot', x), v); await p.goto(`${PAGE}#qa`); };
+  await start('{"n":1,"step":"ground"}'); await p.waitForFunction(() => document.body.classList.contains('ready')); assert.equal(await p.evaluate(() => document.querySelector('#field').width), 393); assert.match(await p.locator('#bootError').textContent(), /ground/);
+  await p.waitForFunction(() => localStorage.getItem('tfbf.boot') === null, null, { timeout: 9000 });
+  await start('{"n":2,"step":"farm"}'); await p.waitForTimeout(700); assert.equal(await p.evaluate(() => document.body.classList.contains('ready')), false); await p.locator('#boot button').tap(); await p.waitForFunction(() => document.body.classList.contains('ready'));
+  await p.reload(); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('tfbf.boot'))?.n ?? 0) <= 3, true);
+});
 test('viewer that adds its own code, and a page without scripts', async () => {
   const html = readFileSync(fileURLToPath(PAGE), 'utf8'), c = await browser.newContext(), p = await c.newPage(), bad = []; p.on('console', (m) => m.type() === 'error' && bad.push(m.text())); p.on('pageerror', (e) => bad.push(e.message));
   await p.route('http://viewer.test/**', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().endsWith('/g') ? html.replace('</title>', '</title><script>window.viewer = 1</script><style>b{outline:0}</style>') : '<iframe sandbox="allow-scripts" src="/g" style="width:1200px;height:700px"></iframe>' }));

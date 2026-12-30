@@ -6,6 +6,7 @@ import { TICKS_PER_SECOND } from '../core/state.js';
 import { parseSave } from '../core/saveSchema.js';
 import { LANGUAGES, LANGUAGE_NAMES, fullNumber, getLanguage, t } from '../i18n/index.js';
 import { iconElement, makeCanvas } from '../render/assetCache.js';
+import { cpuContext } from '../platform/device.js';
 import { paintCrop } from '../render/crops.js';
 import { groundOf } from '../render/effects.js';
 import { paintMillSails, MILL_HUB, MILL_POS } from '../render/buildings.js';
@@ -73,7 +74,7 @@ export class Dialogs {
     return [this.#head('hud.achievements', 'trophy'), h('p', {}, t('ach.count', { n: got.size, total: ACHIEVEMENTS.length })), h('ul', { className: 'ach' }, ACHIEVEMENTS.map(({ id }) => h('li', { className: got.has(id) ? 'got' : '' }, iconElement(got.has(id) ? 'trophy' : 'lock', 34), h('div', {}, h('strong', {}, t(`ach.${id}`)), h('span', {}, t(`ach.${id}.d`)), !got.has(id) && h('span', { className: 'sr' }, t('ach.locked')))))), h('h3', {}, t('stats.title')), this.#stats()];
   }
   finale() {
-    const cv = makeCanvas(1520, 600), c = cv.getContext('2d'); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true');
+    const cv = makeCanvas(1520, 600), c = cpuContext(cv); cv.className = 'scene'; cv.setAttribute('aria-hidden', 'true');
     const k = 1.42, x0 = -190, y0 = -205; c.scale(k, k); c.translate(-x0, -y0); paintScenery(c, 6, { x0, y0, x1: x0 + 1520 / k, y1: y0 + 600 / k });
     for (const p of PLOTS.slice(0, 3)) for (let i = 0; i < p.cells; i++) { const g = groundOf(p.index, i); c.save(); c.translate(g.x, g.y); paintCrop(c, p.cropId, 3, i % 3); c.restore(); }
     c.translate(FARM_POS.x + MILL_POS.x + MILL_HUB.x, FARM_POS.y + MILL_POS.y + MILL_HUB.y); paintMillSails(c, 0.4);

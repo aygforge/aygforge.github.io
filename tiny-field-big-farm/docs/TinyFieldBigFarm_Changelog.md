@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 – 2026-12-30
+
+After a report from a real Android phone: the Claude app closed, and the browser flashed green and white. The likely cause is the phone's graphics driver failing under the drawing load at start. It could not be reproduced on the build machine, which has no graphics chip.
+
+- All artwork is now prepared on the CPU. At start, 57,000 drawing commands (163,000 with a full farm) used to go to the graphics chip; on phones it is now none.
+- The ground is drawn once at start instead of three times.
+- Phones use a smaller picture and skip cloud shadows and plant sway.
+- Start-up shows its version and step. After a crash the game starts in light mode; after two it waits for a tap.
+
 ## 1.0.1 – 2026-12-30
 
 After a report that the page does not open.

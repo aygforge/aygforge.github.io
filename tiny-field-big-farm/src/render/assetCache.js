@@ -1,3 +1,4 @@
+import { cpuContext } from '../platform/device.js';
 import { CROP_BOX, paintCrop, paintProduce } from './crops.js';
 import { TOOL_BOX, paintTool } from './tools.js';
 import { paintWorker } from './workers.js';
@@ -12,7 +13,7 @@ export class AssetCache {
   #get(key, box, paint) {
     let s = this.map.get(key);
     if (!s) {
-      const d = this.density, cv = makeCanvas(box.w * d, box.h * d), c = cv.getContext('2d');
+      const d = this.density, cv = makeCanvas(box.w * d, box.h * d), c = cpuContext(cv);
       c.scale(d, d); c.translate(-box.x, -box.y); paint(c);
       s = { cv, ...box }; this.map.set(key, s);
     }
@@ -31,6 +32,6 @@ export function iconElement(id, px = 48) {
   drawIcon(cv, id); return cv;
 }
 export function drawIcon(cv, id) {
-  const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  const c = cpuContext(cv); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.scale(cv.width / 68, cv.width / 68); c.translate(34, 34); paintIcon(c, id); cv.dataset.icon = id;
 }

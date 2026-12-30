@@ -1,6 +1,7 @@
 import '../platform/compat.js';
 import './fonts.css';
 import './assetViewer.css';
+import { cpuContext } from '../platform/device.js';
 import { paintCrop, paintProduce, CROP_VARIANTS } from '../render/crops.js';
 import { paintTool } from '../render/tools.js';
 import { paintFarmstead, FARM_BOUNDS, FARM_STAGES, MILL_HUB, MILL_POS, paintMillSails } from '../render/buildings.js';
@@ -18,7 +19,7 @@ let count = 0;
 function tile(grid, label, w, h, ox, oy, zoom, paint) {
   const f = el('figure'), cv = el('canvas'), d = 2;
   cv.width = w * zoom * d; cv.height = h * zoom * d; cv.style.width = `${w * zoom}px`; cv.style.height = `${h * zoom}px`;
-  const c = cv.getContext('2d'); c.scale(zoom * d, zoom * d); c.translate(ox, oy); paint(c);
+  const c = cpuContext(cv); c.scale(zoom * d, zoom * d); c.translate(ox, oy); paint(c);
   f.append(cv, el('figcaption', '', label)); grid.append(f); count++;
 }
 function section(title, note, cls = '') { const s = el('section'), g = el('div', `grid ${cls}`); s.append(el('h2', '', title), el('p', '', note), g); root.append(s); return g; }

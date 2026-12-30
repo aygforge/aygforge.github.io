@@ -1,4 +1,5 @@
 import '../platform/compat.js';
+import * as device from '../platform/device.js';
 import './fonts.css';
 import './style.css';
 import { dispatch } from '../core/actions.js';
@@ -132,7 +133,7 @@ function frame(now) {
 }
 
 field.fx.onToken = () => panels.bump();
-addEventListener('resize', () => layout(false));
+let resizeTimer = 0; addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (document.body.classList.contains('ready')) layout(false); }, 90); });
 document.addEventListener('fullscreenchange', () => { if (dialogs.view === 'settings') dialogs.rerender(); });
 document.addEventListener('visibilitychange', () => { input.cancel(); clock.reset(); lastFrame = null; if (document.hidden) { save(); audio.suspend(); } else audio.resume(); });
 addEventListener('pagehide', () => save());
@@ -140,8 +141,21 @@ addEventListener('blur', () => { if (saves.dirty) save(); });
 addEventListener('keydown', (e) => { if (e.key !== 'Escape' || dialogs.open) return; e.preventDefault(); if (input.held) input.cancel(); else dialogs.show('pause'); });
 globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => applySettings('reducedMotion'));
 
-applySettings();
-Promise.race([document.fonts?.load('600 24px Fredoka') ?? null, new Promise((r) => setTimeout(r, 600))]).finally(() => { layout(false); requestAnimationFrame(frame); document.body.classList.add('ready'); if (loaded.notice) toast(t(loaded.notice), 'bad'); saveWarned = true; if (!save()) toast(t('error.storageOff'), 'bad'); });
+/** Start in small steps, each one painted first, so a slow or weak device shows where it is. */
+const painted = () => new Promise((r) => { const t = setTimeout(r, 400); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(); })); });
+async function step(name, n) { device.step(name); setText($('bootStep'), `${n}/3`); await painted(); }
+async function start() {
+  // Two crashes in a row: wait for a tap instead of flashing through a third.
+  if (device.crashes) setText($('bootError'), t('boot.crashed', { step: device.crashStep }));
+  if (device.crashes > 1) { const b = h('button', { type: 'button', className: 'btn main' }, t('boot.retry')); $('boot').append(b); await new Promise((r) => b.addEventListener('click', r, { once: true })); b.remove(); }
+  await step('fonts', 1); await Promise.race([document.fonts?.load('600 24px Fredoka') ?? null, new Promise((r) => setTimeout(r, 600))]).catch(() => {});
+  await step('ground', 2); layout(false);
+  await step('farm', 3); requestAnimationFrame(frame); document.body.classList.add('ready');
+  setTimeout(device.settled, 4000);
+  if (loaded.notice) toast(t(loaded.notice), 'bad'); saveWarned = true; if (!save()) toast(t('error.storageOff'), 'bad');
+}
+applySettings('start');
+start();
 
 // Read-only window for automated tests (index.html#qa). It exposes copies and positions, never commands.
 if (location.hash === '#qa') globalThis.qa = Object.freeze({ snapshot: () => structuredClone(state), settings: () => ({ ...settings }), point: (plot, id) => { const g = cellCenter(plot, id); return field.camera.toScreen(g.x, g.y); }, ground: (plot, id) => { const g = groundOf(plot, id); return field.camera.toScreen(g.x, g.y); }, camera: () => ({ scale: field.camera.scale, moving: !!field.camera.anim }), fx: () => field.fx.items.length, held: () => input.held, sprites: () => field.cache.map.size, view: () => dialogs.view });

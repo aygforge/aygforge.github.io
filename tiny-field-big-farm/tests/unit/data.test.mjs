@@ -35,3 +35,4 @@ test('plots never overlap and every open plot plus the next one fits the camera 
     assert.ok(64 * v.scale >= 34, `tiles stay readable (${(64 * v.scale).toFixed(0)}px)`);
   }
 });
+test('the version on the start screen is the package version', async () => { const { readFileSync } = await import('node:fs'), read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'); assert.ok(read('index.html').includes(`<small>${JSON.parse(read('package.json')).version} `)); });

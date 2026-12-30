@@ -3,6 +3,8 @@ export const en = {
   'crop.wheat': 'Wheat', 'crop.carrot': 'Carrot', 'crop.strawberry': 'Strawberry', 'crop.pumpkin': 'Pumpkin', 'crop.sunflower': 'Sunflower', 'crop.apple': 'Apple',
   'plot.P0': 'Starter Field', 'plot.P1': 'Carrot Patch', 'plot.P2': 'Berry Garden', 'plot.P3': 'Pumpkin Fields', 'plot.P4': 'Sunflower Meadow', 'plot.P5': 'Orchard',
   'tool.0': 'Hand Sickle', 'tool.1': 'Wide Sickle', 'tool.2': 'Scythe', 'tool.3': 'Mini Reaper', 'tool.4': 'Harvest Blade', 'tool.5': 'Reaper Engine', 'tool.6': 'Grand Harvester',
+  'boot.crashed': 'The last start stopped at: {step}. Trying the light mode.',
+  'boot.retry': 'Try again',
   'hud.plots': 'Fields {n}/{total}', 'hud.next': 'Next: {name}', 'hud.allPlots': 'All fields open',
   'hud.pause': 'Pause', 'hud.resume': 'Resume', 'hud.settings': 'Settings', 'hud.achievements': 'Achievements',
   'hint.sweep': 'Hold and drag across the ripe wheat.', 'hint.coins': 'Harvest = coins. Crops grow back by themselves.', 'hint.buyTool': 'You have enough coins! Buy a bigger tool.',

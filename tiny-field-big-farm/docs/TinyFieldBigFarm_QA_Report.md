@@ -1,4 +1,4 @@
-# QA report – version 1.0.1, 30 December 2026
+# QA report – version 1.0.2, 30 December 2026
 
 Everything here was run on the build machine: Linux, 4 CPU cores, no graphics card. Everything is automated or was checked by looking at real renders. **No person outside development has played the game.**
 
@@ -6,13 +6,13 @@ Everything here was run on the build machine: Linux, 4 CPU cores, no graphics ca
 
 | Command | Result |
 |---|---|
-| `npm test` | 55 passed, 0 failed |
-| `npm run test:browser` | 43 passed, 0 failed (the standalone file opened through `file://` in Chromium) |
+| `npm test` | 56 passed, 0 failed |
+| `npm run test:browser` | 45 passed, 0 failed (the standalone file opened through `file://` in Chromium) |
 | `npm run test:soak -- 40` | Passed: 40 farm minutes, 24,000 drawn frames |
 | `xvfb-run -a npm run test:desktop` | 8 passed, 0 failed (Electron 45.8.3 on Linux) |
 | Same test on the packaged Linux app | 8 passed, 0 failed |
 | `npm run package:win` | Builds a Windows folder. **Never started**, so it is not delivered |
-| Source zip → `npm ci` → `npm test` → `npm run build:standalone` | 55 passed; both pages byte-identical to the delivered ones |
+| Source zip → `npm ci` → `npm test` → `npm run build:standalone` | 56 passed; both pages byte-identical to the delivered ones |
 
 `SHA256SUMS.txt` lists the hash of every delivered file.
 
@@ -23,7 +23,7 @@ Everything here was run on the build machine: Linux, 4 CPU cores, no graphics ca
 - **Time:** at most 5 ticks per frame; pause, hidden tab and closed game earn nothing.
 - **Save:** exact resume, including half-grown crops and helper timers; damaged, future and impossible saves; backup, export, import, start over, restore; blocked storage is reported.
 - **Layout:** 1280×720, 1600×900 and 1920×1080, in both languages, at 85, 100 and 135% scale: no clipped text, no overlap, no panel scrolling.
-- **Phones and tablets:** 360×640, 390×760, 768×1024 and 844×390 with simulated touch: fields reachable by finger, cards usable, nothing cut off. No real phone was used.
+- **Phones and tablets:** 360×640, 390×760, 768×1024 and 844×390 with simulated touch: fields reachable by finger, cards usable, nothing cut off. No real phone was used here.
 - **Viewers:** opens inside a restricted frame that adds its own code; shows an explanation where scripts are off.
 - **Network:** zero requests and zero console errors in every browser test.
 - **Desktop:** no Node access in the page, isolated context, bad file names and contents refused, new windows and outside links blocked, no server contacted (Chromium network log), farm kept after a restart.
@@ -34,10 +34,10 @@ A scripted player finished the campaign through the real page with pointer event
 
 | Farm minute | 4 | 12 | 20 | 28 | 40 |
 |---|---:|---:|---:|---:|---:|
-| Memory, MB | 2.64 | 2.94 | 3.00 | 3.22 | 3.26 |
-| Page elements | 135 | 145 | 145 | 145 | 145 |
+| Memory, MB | 2.58 | 2.95 | 3.02 | 3.25 | 3.25 |
+| Page elements | 137 | 147 | 147 | 147 | 147 |
 
-Finale at 24:48, 87,734 crops, at most 174 effects at once (limit 180), 0.87 ms of script per frame. Memory levelled off. This was not a 40-minute session in real time.
+Finale at 24:50, 87,606 crops, at most 174 effects at once (limit 180), 0.74 ms of script per frame. Memory levelled off. This was not a 40-minute session in real time.
 
 ## Frame rate
 
@@ -47,7 +47,7 @@ Measured with `node tests/browser/frames.mjs 8`, sweeping without pause, 8 secon
 |---|---|---:|---:|---:|
 | New game | 1280×720 | 60 | 16.7 ms | 16.7 ms |
 | Full farm | 1280×720 | 60 | 16.7 ms | 16.8 ms |
-| Full farm | 1920×1080 | 52 | 16.7 ms | 33.3 ms |
+| Full farm | 1920×1080 | 52 | 16.7 ms | 33.4 ms |
 
 The 60 FPS goal at 1080p is therefore not proven. A graphics card should help, but nobody has measured it.
 
@@ -64,6 +64,10 @@ The 60 FPS goal at 1080p is therefore not proven. A graphics card should help, b
 ## Visual check
 
 The screenshots in `TinyFieldBigFarm_Screenshots.zip` come from the delivered page at double resolution. The first three were played live from a new game. The others continue farms that the active simulator bot had earned. They are not retouched. Problems found this way and fixed are in the changelog.
+
+## Open: Android crash
+
+Version 1.0.0 or 1.0.1 crashed on a real Android phone. 1.0.2 removes the suspected cause: tests confirm that no canvas uses the graphics chip on a phone and that the ground is drawn once. **Whether the crash is gone can only be confirmed on that phone.** With the CPU slowed down 4× and 6×, the full farm ran at 48 and 33 FPS on a phone-sized screen.
 
 ## Known limits
 
