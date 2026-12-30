@@ -1,0 +1,10 @@
+import { build } from 'esbuild'; import fs from 'node:fs'; import path from 'node:path';
+const dir = path.dirname(new URL(import.meta.url).pathname), entry = process.argv[2] || 'main.js', out = process.argv[3] || path.join(dir, '..', 'index.html');
+const r = await build({ entryPoints: [path.join(dir, entry)], bundle: true, format: 'iife', minify: true, target: 'es2020', write: false, legalComments: 'none', charset: 'utf8' });
+const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+const font = (fam, w, f, range) => `@font-face{font-family:"${fam}";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, 'node_modules/@fontsource', f)).toString('base64')}) format("woff2");unicode-range:${range}}`;
+const LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215', EXT = 'U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0';
+const fonts = [['Disli Tabela', 400, '../../fonts/disli-tabela.woff2', LAT + ',' + EXT], ...[500, 700].flatMap(w => [['Rubik', w, `rubik/files/rubik-latin-${w}-normal.woff2`, LAT], ['Rubik', w, `rubik/files/rubik-latin-ext-${w}-normal.woff2`, EXT]])].map(a => font(...a)).join('\n');
+let html = fs.readFileSync(path.join(dir, 'template.html'), 'utf8'); const css = fs.readFileSync(path.join(dir, 'style.css'), 'utf8');
+html = html.replace('/*FONTS*/', () => fonts).replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
+fs.writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(0) + ' KB', 'js', (js.length / 1024).toFixed(0) + ' KB');

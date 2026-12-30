@@ -1,0 +1,13 @@
+{
+  "name": "disli",
+  "private": true,
+  "type": "module",
+  "description": "DİŞLİ — hurdadan fabrikaya. `npm install && npm run build` tek dosyalık ../index.html üretir.",
+  "scripts": { "build": "node build.mjs", "test": "node --test tests/*.test.mjs" },
+  "devDependencies": {
+    "@fontsource/lilita-one": "6.0.0",
+    "@fontsource/rubik": "6.0.0",
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}
