@@ -72,7 +72,8 @@ export class Panels {
   #tip(s) {
     const m = cardModel(s, this.tipFor), tip = $('tip'), card = this.cards[this.tipFor].root; if (card.hidden) return;
     const lines = [...m.tip.map((x, i) => h('p', { className: i ? 'row' : '' }, x))]; if (m.goal === undefined) lines.push(h('p', { className: m.q.ok ? 'yes' : 'no' }, reasonText(s, m.q)));
-    tip.replaceChildren(...lines); tip.classList.add('on'); const r = card.getBoundingClientRect(), b = tip.getBoundingClientRect(); tip.style.left = `${Math.max(8, r.left - b.width - 14)}px`; tip.style.top = `${Math.min(innerHeight - b.height - 8, Math.max(8, r.top + r.height / 2 - b.height / 2))}px`;
+    tip.replaceChildren(...lines); tip.classList.add('on'); const r = card.getBoundingClientRect(), b = tip.getBoundingClientRect(); if (document.body.classList.contains('tall')) { tip.style.left = `${Math.min(innerWidth - b.width - 8, Math.max(8, r.left))}px`; tip.style.top = `${Math.max(8, r.top - b.height - 10)}px`; return; }
+    tip.style.left = `${Math.max(8, r.left - b.width - 14)}px`; tip.style.top = `${Math.min(innerHeight - b.height - 8, Math.max(8, r.top + r.height / 2 - b.height / 2))}px`;
   }
   bump() { const p = $('purse'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
   shake(id) { const r = this.cards[id].root; r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake'); }

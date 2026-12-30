@@ -1,3 +1,4 @@
+import '../platform/compat.js';
 import './fonts.css';
 import './assetViewer.css';
 import { paintCrop, paintProduce, CROP_VARIANTS } from '../render/crops.js';

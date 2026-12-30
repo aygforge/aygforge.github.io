@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 – 2026-12-30
+
+After a report that the page does not open.
+
+- Upright phones: the field was squeezed out of view. There is now a layout with the field above and the cards below.
+- Removed the strict content rule (CSP) from the page. It blocked code that viewers and previews add, and could leave an empty screen.
+- A page that cannot start now says so, instead of staying plain green.
+- Works in browsers a few years old (built for Chrome 88, Firefox 98, Safari 15.4; not tested on them).
+- One message instead of two when a browser blocks saving.
+
 ## 1.0.0 – 2026-12-30
 
 First complete version.

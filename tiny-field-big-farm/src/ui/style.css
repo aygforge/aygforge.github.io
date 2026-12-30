@@ -1,4 +1,4 @@
-:root{--ink:#312b25;--ink2:#6a543f;--panel:#f7ead2;--card:#fffaf0;--edge:#8a5a35;--edge2:#6b4226;--gold:#f4cd66;--goldD:#9a6414;--green:#4f8534;--greenD:#3a6626;--red:#a8382f;--farmW:70vw;font-size:16px}
+:root{--ink:#312b25;--ink2:#6a543f;--panel:#f7ead2;--card:#fffaf0;--edge:#8a5a35;--edge2:#6b4226;--gold:#f4cd66;--goldD:#9a6414;--green:#4f8534;--greenD:#3a6626;--red:#a8382f;--farmW:70vw;--dock:0px;font-size:16px}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:#86ad5c}
 body{font:600 1rem/1.35 Nunito,"Segoe UI",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
@@ -8,6 +8,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #game{position:fixed;inset:0;opacity:0;transition:opacity .35s}.ready #game{opacity:1}
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none;outline:0}
 #field:focus-visible{box-shadow:inset 0 0 0 4px #fff6c9}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:2rem;text-align:center;background:#f7ead2;font-size:1.15rem;opacity:0;animation:boot 0s 2.5s forwards}#boot b{font:600 2rem Fredoka,sans-serif}#boot p{margin:0;max-width:30rem}.ready #boot{display:none}@keyframes boot{to{opacity:1}}
 .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 22% 0,rgba(255,240,180,.3),transparent 45%),radial-gradient(130% 120% at 45% 45%,transparent 62%,rgba(45,55,15,.3))}
 .icon{display:block;width:100%;height:100%}
 
@@ -50,7 +51,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 #panel.tight{gap:.45rem;padding:.6rem}.tight .card,.tight .card.plot{min-height:4.2rem;grid-template-columns:3.1rem minmax(0,1fr) auto;padding:.35rem .6rem .6rem .4rem}.tight .card .art{width:3.1rem;height:3.1rem}.tight .sub{display:none}.tight .card.plot .effect,.tight .effect{font-size:1.18rem}.tight .card.goal .sub{display:block}
 
-#hint{position:absolute;left:calc(var(--farmW)/2);bottom:1.3rem;margin:0;padding:.75rem 1.6rem;border-radius:2rem;background:rgba(49,36,22,.9);color:#fff6de;font:500 1.35rem/1.25 Fredoka,sans-serif;text-align:center;width:max-content;max-width:calc(var(--farmW) - 2rem);transform:translate(-50%,.6rem);opacity:0;transition:.25s;pointer-events:none}
+#hint{position:absolute;left:calc(var(--farmW)/2);bottom:calc(var(--dock) + 1.3rem);margin:0;padding:.75rem 1.6rem;border-radius:2rem;background:rgba(49,36,22,.9);color:#fff6de;font:500 1.35rem/1.25 Fredoka,sans-serif;text-align:center;width:max-content;max-width:calc(var(--farmW) - 2rem);transform:translate(-50%,.6rem);opacity:0;transition:.25s;pointer-events:none}
 #hint.on{opacity:1;transform:translate(-50%,0)}
 #cropTip,#tip{position:absolute;pointer-events:none;opacity:0;visibility:hidden}
 #cropTip{left:0;top:0;padding:.3rem .8rem;border-radius:1rem;background:rgba(49,36,22,.88);color:#fff6de;font-size:.95rem;white-space:nowrap}
@@ -59,8 +60,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #tip p{margin:0 0 .3rem}#tip p:last-child{margin:.45rem 0 0;font-weight:800}#tip .row{font-variant-numeric:tabular-nums;margin:0}#tip .yes{color:#c4e695}#tip .no{color:#ffd48a}
 #banner{position:absolute;left:calc(var(--farmW)/2);top:6.2rem;display:flex;flex-direction:column;align-items:center;padding:.9rem 2.4rem 1rem;border-radius:1.6rem;background:var(--panel);border:.25rem solid var(--edge);box-shadow:0 .4rem 0 rgba(75,42,18,.5);transform:translate(-50%,-1rem) scale(.9);opacity:0;pointer-events:none;transition:.28s;white-space:nowrap}
 #banner.on{opacity:1;transform:translate(-50%,0)}#banner strong{font:600 2.1rem/1.15 Fredoka,sans-serif;color:var(--greenD)}#banner span{font-size:1.05rem}
-#toasts{position:absolute;left:1.1rem;bottom:1.1rem;display:flex;flex-direction:column;gap:.5rem;pointer-events:none;width:max-content;max-width:24rem}
-#hint.on~#toasts{bottom:5.6rem}
+#toasts{position:absolute;left:1.1rem;bottom:calc(var(--dock) + 1.1rem);display:flex;flex-direction:column;gap:.5rem;pointer-events:none;width:max-content;max-width:24rem}
+#hint.on~#toasts{bottom:calc(var(--dock) + 5.6rem)}
 .toast{width:max-content;max-width:100%;display:flex;align-items:center;gap:.7rem;padding:.6rem 1.1rem .6rem .8rem;border-radius:1rem;background:#3a2a1b;color:#fff3da;box-shadow:0 .3rem .8rem rgba(40,25,5,.35);animation:rise .25s;transition:opacity .35s}
 .toast>.icon{width:2.4rem;height:2.4rem;flex:0 0 2.4rem}.toast small{display:block;font-size:.82rem;color:#f4cd66}.toast span{font-size:1.02rem}.toast.bad{background:#8a2f27}.toast.out{opacity:0}
 @keyframes rise{from{transform:translateY(1rem);opacity:0}}
@@ -92,3 +93,12 @@ dl{display:flex;flex-wrap:wrap;gap:.6rem;margin:0}dl div{flex:1 1 8rem;padding:.
 .scene{display:block;width:100%;border-radius:1.5rem 1.5rem 0 0}.crops{display:flex;justify-content:center;gap:.5rem;margin:-1.9rem 0 .5rem}.crops .icon{width:3.6rem;height:3.6rem}.finale h2{font-size:2.7rem;color:var(--greenD)}.finale p,.finale dl{margin:.5rem 1.7rem 1rem}.finale footer{justify-content:center}
 .calm *,.calm *::after{animation:none!important;transition:none!important}
 .calm .card.nudge{box-shadow:0 0 0 .4rem rgba(255,246,201,.95)}
+
+/* Upright screens (phones, narrow windows): field above, cards docked below. */
+.tall #hud{height:8.6rem;display:grid;grid-template-columns:auto 1fr;align-content:center;justify-items:start;gap:.4rem .5rem;padding:0 .7rem}.tall #tools{justify-self:end;grid-row:1;grid-column:2;gap:.4rem}.tall .round{width:2.9rem;height:2.9rem}.tall #purse{padding:0 .8rem 0 3.7rem;gap:.35rem}.tall #gold{font-size:1.65rem}.tall #land{grid-column:1/-1;flex-direction:row;align-items:center;gap:.7rem;height:2.5rem;white-space:nowrap}
+.tall #panel{left:.6rem;right:.6rem;top:auto;bottom:.6rem;width:auto;max-height:52%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:.6rem}
+.tall .card{min-height:0;grid-template-columns:3rem minmax(0,1fr);gap:.1rem .6rem;padding:.4rem .5rem .65rem .4rem}.tall .card .art{width:3rem;height:3rem;grid-row:1/3}.tall .card .price{grid-column:2;justify-self:start;padding:.24rem .6rem .24rem .4rem;font-size:1.05rem}
+.tall .card .sub,.tall .card .pips{display:none}.tall .card .effect{font-size:1.12rem}
+.tall .card.plot{grid-column:1/-1;min-height:0;grid-template-columns:3rem minmax(0,1fr) auto}.tall .card.plot .price{grid-column:3;grid-row:1/3;align-self:center}.tall .card.plot .effect{font-size:1.3rem}.tall .card.plot .sub{display:block}
+.tall #hint{font-size:1.15rem}.tall #banner{top:9.2rem;padding:.8rem 1.4rem;max-width:94vw;white-space:normal;text-align:center}.tall #banner strong{font-size:1.6rem}.tall #toasts{max-width:calc(100% - 2.2rem)}
+.tall .cols,.tall .ach{grid-template-columns:minmax(0,1fr);gap:.8rem}.tall .ach{gap:.45rem}.tall .sheet{padding:1.1rem 1.1rem 1.2rem}.tall .finale .sheet,.tall .finale.sheet{padding:0 0 1.2rem}.tall .field{grid-template-columns:minmax(0,9rem) minmax(0,1fr) auto}

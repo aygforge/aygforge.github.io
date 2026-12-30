@@ -34,6 +34,8 @@ The very efficient bot finishes in 27:25, below the 35–75 minute goal; the mix
 - **Five cards stay visible at 135% scale** through a tighter card layout instead of scrolling.
 - **Fonts:** Fredoka and Nunito, embedded, SIL Open Font License. System fonts broke the look and differed between computers.
 - **No music and no music slider,** since no track was supplied. A slider for nothing would be a fake control.
+- **Upright phones get their own layout.** Mobile is not a release target, but people open a shared file on a phone first.
+- **No CSP tag in the page.** It protected little in a page that loads nothing, and broke viewers that add code. The desktop shell blocks the network itself.
 - **No scroll zoom.** The automatic camera always shows everything that can be used.
 
 ## Desktop

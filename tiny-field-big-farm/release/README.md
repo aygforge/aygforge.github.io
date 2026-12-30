@@ -4,11 +4,11 @@ A cozy, offline farming incremental by AygForge. Hold the left mouse button, swe
 
 ## Play
 
-Open `TinyFieldBigFarm_Standalone.html` with a double-click. It is one file, needs no install, no server and no internet.
+Open `TinyFieldBigFarm_Standalone.html` with a double-click. It is one file, needs no install, no server and no internet. If you see only a green or blank preview, download the file and open it in a browser.
 
 | Action | Mouse | Keyboard |
 |---|---|---|
-| Harvest | Hold left button and sweep, or click | Arrows to move, Space (tap or hold) |
+| Harvest | Hold left button (or finger) and sweep, or click | Arrows to move, Space (tap or hold) |
 | Buy | Click a card | Tab, then Enter |
 | Pause / back | Pause button | Esc |
 

@@ -1,3 +1,4 @@
+import '../platform/compat.js';
 import './fonts.css';
 import './style.css';
 import { dispatch } from '../core/actions.js';
@@ -98,11 +99,12 @@ function applySettings(only) {
 /** Rem size follows the window; camera uses exactly the area header and panel leave free. */
 function layout(glide) {
   const w = innerWidth, ht = innerHeight; if (!w || !ht) return; field.drawnModal = false;
-  const base = Math.min(24, Math.max(13.6, 16 * Math.min(w / 1600, ht / 900))) * (settings.uiScale / 100); document.documentElement.style.fontSize = `${base.toFixed(2)}px`;
-  const panel = $('panel'); panel.classList.remove('tight'); if (panel.scrollHeight > panel.clientHeight + 1) panel.classList.add('tight'); // keep all five cards on screen
-  const p = panel.getBoundingClientRect(), hud = $('hud').getBoundingClientRect();
-  field.layout(w, ht, { x: 6, y: hud.bottom - 6, w: p.left - 12, h: ht - hud.bottom }, devicePixelRatio, state.unlockedPlotCount, performance.now(), glide);
-  document.documentElement.style.setProperty('--farmW', `${p.left}px`);
+  const tall = w / ht < 0.9; document.body.classList.toggle('tall', tall);
+  const base = Math.min(24, Math.max(ht < 480 ? 11.5 : 13.6, 16 * Math.min(w / 1600, ht / 900))) * (settings.uiScale / 100); document.documentElement.style.fontSize = `${base.toFixed(2)}px`;
+  const panel = $('panel'); panel.classList.remove('tight'); if (!tall && panel.scrollHeight > panel.clientHeight + 1) panel.classList.add('tight'); // keep all five cards on screen
+  const p = panel.getBoundingClientRect(), hud = $('hud').getBoundingClientRect(), free = tall ? { x: 4, y: hud.bottom, w: w - 8, h: p.top - hud.bottom - 4 } : { x: 6, y: hud.bottom - 6, w: p.left - 12, h: ht - hud.bottom };
+  field.layout(w, ht, free, devicePixelRatio, state.unlockedPlotCount, performance.now(), glide);
+  document.documentElement.style.setProperty('--farmW', `${tall ? w : p.left}px`); document.documentElement.style.setProperty('--dock', `${tall ? ht - p.top : 0}px`);
   const b = $('basket').getBoundingClientRect(); field.basket = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
 }
 function cropTip(now) {
@@ -139,7 +141,7 @@ addEventListener('keydown', (e) => { if (e.key !== 'Escape' || dialogs.open) ret
 globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => applySettings('reducedMotion'));
 
 applySettings();
-Promise.race([document.fonts?.load('600 24px Fredoka') ?? null, new Promise((r) => setTimeout(r, 600))]).finally(() => { layout(false); requestAnimationFrame(frame); document.body.classList.add('ready'); if (loaded.notice) toast(t(loaded.notice), 'bad'); if (!save()) toast(t('error.storageOff'), 'bad'); });
+Promise.race([document.fonts?.load('600 24px Fredoka') ?? null, new Promise((r) => setTimeout(r, 600))]).finally(() => { layout(false); requestAnimationFrame(frame); document.body.classList.add('ready'); if (loaded.notice) toast(t(loaded.notice), 'bad'); saveWarned = true; if (!save()) toast(t('error.storageOff'), 'bad'); });
 
 // Read-only window for automated tests (index.html#qa). It exposes copies and positions, never commands.
 if (location.hash === '#qa') globalThis.qa = Object.freeze({ snapshot: () => structuredClone(state), settings: () => ({ ...settings }), point: (plot, id) => { const g = cellCenter(plot, id); return field.camera.toScreen(g.x, g.y); }, ground: (plot, id) => { const g = groundOf(plot, id); return field.camera.toScreen(g.x, g.y); }, camera: () => ({ scale: field.camera.scale, moving: !!field.camera.anim }), fx: () => field.fx.items.length, held: () => input.held, sprites: () => field.cache.map.size, view: () => dialogs.view });
