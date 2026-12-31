@@ -65,7 +65,7 @@ export function drawOrb(g, id, x, y, r) { // centre and radius in pixels
 export function iconPix(kind, id, n, x = 0) {
   const g = new Pix(n, n), m = n / 2; switch (kind) {
     case 'mod': drawMod(g, id, n, x || 1); break; case 'passive': drawPassive(g, id, n); break; case 'ach': drawAch(g, id, n, x & 15, x > 15); break; case 'orb': drawOrb(g, id, m, m, m - 2); g.outline(); break;
-    case 'unit': case 'bust': return portrait(k => unitPix(id, x || 1, k), n, kind === 'bust' ? 0.5 : Math.min(0.54, n / 98), kind === 'bust'); case 'enemy': { const b = ENEMY_BY_ID[id].tier === 'boss', el = ENEMY_BY_ID[id].tier === 'elite'; return n < 34 && !b ? portrait(k => enemyPix(id, 1, k), n, el ? 0.4 : 0.46, true, true) : portrait(k => enemyPix(id, 1, k), n, Math.min(b ? 0.56 : 0.54, n / (b ? 205 : el ? 130 : 96)), false); }
+    case 'unit': case 'bust': return kind === 'bust' ? bust(unitPix(id, x || 1, 0.5), n) : portrait(k => unitPix(id, x || 1, k), n, Math.min(0.54, n / 98)); case 'enemy': { const b = ENEMY_BY_ID[id].tier === 'boss', el = ENEMY_BY_ID[id].tier === 'elite'; return portrait(k => enemyPix(id, 1, k), n, Math.min(b ? 0.56 : 0.54, n / (b ? 205 : el ? 130 : 96))); }
     case 'glyph': if (n >= 24) midGlyph(g, id, m, m, x || '#E8EEF2', 26, { ink: 0 }); else { const small = n < 12, t = tone(snap(x || '#E8EEF2'), 0); putGlyph(g, id, small ? n - 7 >> 1 : n - 12 >> 1, small ? n - 7 >> 1 : n - 12 >> 1, t, { small, relief: 1 }); } break;
     case 'gold': frameBox(g, n, () => { plate(g, circ(20, 20, 17.5), '#EAC35E', 0, { ink: 0, l: 0.4 }); line(g, circ(20, 20, 11), '#A8742C', 3); flat(g, rr(17, 13, 6, 14, 1), '#A8742C'); }); g.outline(); break;
     case 'arkana': frameBox(g, n, () => gem(g, 20, 20, 18, '#9B70E6', 4)); g.outline(); break;
@@ -74,8 +74,11 @@ export function iconPix(kind, id, n, x = 0) {
     default: throw new Error('icon ' + kind);
   } return g;
 }
-function portrait(make, n, k, head, foe) { // whole figure standing on the lower edge, or head and shoulders
-  let r = make(k), p = r.pix; if (!head) { let i = 0; while ((p.w > n + 2 || p.h > n + 2) && i++ < 6) { k *= Math.min(n / p.w, n / p.h) * 0.99; r = make(k); p = r.pix; } } const g = new Pix(n, n); let X = Math.round(n / 2 - r.ox), Y = n - p.h; if (head) { Y = Math.max(0, Math.min(2, n - p.h)); let a = p.w, b = 0; for (let y = 0; y < Math.min(p.h, n * 0.62); y++) for (let x = 0; x < p.w; x++) if (p.p[y * p.w + x]) { a = Math.min(a, x); b = Math.max(b, x); } if (p.w > n) X = foe ? Math.round(Math.min(1, n / 2 - r.ox)) : Math.round(n / 2 - (a + b) / 2 * 0.5 - r.ox * 0.5); X = Math.max(n - p.w, Math.min(0, X)); if (p.w <= n) X = n - p.w >> 1; } else { X = Math.max(Math.min(0, n - p.w), Math.min(Math.max(0, n - p.w), X)); } g.stamp(p, X, Y); return g;
+function bust(r, n) { // head and shoulders, the eyes sit in the middle of the picture
+  const g = new Pix(n, n), p = r.pix, at = (o, w) => w <= n ? n - w >> 1 : Math.max(n - w, Math.min(0, o)); g.stamp(p, at(Math.round(n * 0.52 - (r.ox - 3)), p.w), Math.max(n - p.h, Math.min(n > 19 ? 1 : 0, Math.round(n * (n > 19 ? 0.5 : 0.56) - (r.oy - 30))))); return g;
+}
+function portrait(make, n, k) { // whole figure standing on the lower edge
+  let r = make(k), p = r.pix, i = 0; while ((p.w > n + 2 || p.h > n + 2) && i++ < 6) { k *= Math.min(n / p.w, n / p.h) * 0.99; r = make(k); p = r.pix; } const g = new Pix(n, n), X = Math.max(Math.min(0, n - p.w), Math.min(Math.max(0, n - p.w), Math.round(n / 2 - r.ox))); g.stamp(p, X, n - p.h); return g;
 }
 // final pixel size for a wanted size (in interface pixels, 8 to the rem)
 export function iconN(kind, want) { const n = Math.round(want); if (kind === 'glyph') return n < 11 ? 7 : n < 21 ? 12 : 24; if (kind === 'el' || kind === 'role') return n < 13 ? 11 : n < 17 ? 13 : 18; if (kind === 'gold' || kind === 'arkana') return n < 12 ? 11 : 13; if (kind === 'mod' || kind === 'passive' || kind === 'ach') return n < 20 ? 18 : n < 40 ? Math.max(24, Math.min(30, n)) : n; return Math.max(12, n); }

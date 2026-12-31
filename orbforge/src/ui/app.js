@@ -6,7 +6,7 @@ import { AudioEngine } from '../audio/audio.js';
 import { BattleView } from '../render/battle.js';
 import { Low, snapScale, dith } from '../render/live.js';
 import { installFont } from '../render/font.js';
-import { PAL } from '../render/scene.js';
+import { PAL, skyTop } from '../render/scene.js';
 import { newProfile, defaultSettings, applyEvents, validateProfile, sweep, poolOf } from '../sim/meta.js';
 import { takeEvents, endRun, newRun } from '../sim/run.js';
 import { Entitlement, DEMO_RULES } from '../platform/entitlement.js';
@@ -134,7 +134,7 @@ export class App {
     const low = Math.ceil(1.5 * D - 0.01), fits = Math.floor(compact ? H * D / 208 : Math.min(H * D / 304, W * D / 512, 3.8 * D)), u = Math.max(low, fits), rem = u * 8 / D; if (compact && H < 24 * rem) return Math.max(12.4, Math.min(16, H / 27)); return compact ? Math.min(rem, Math.max(12, Math.floor(2 * D) * 8 / D)) : rem;
   }
   fit(r) { // stage units -> screen: the whole lane stays visible, sky is the part that gets cropped. One art pixel is two units
-    const d = this.dpr, need = 388; let s = r.w / 870; if (r.h / s < need) s = r.h / need; s = snapScale(2 * s * d) / (2 * d); const vis = r.h / s, y0 = vis >= 566 ? 566 - vis : Math.max(0, Math.min(566 - vis, 118 - (vis - need) * 0.6)), spare = r.w - 870 * s; return { ...r, s, ox: Math.round((r.x + (spare < 0 ? Math.max(spare, -14 * s) : spare / 2)) * d) / d, oy: Math.round((r.y - y0 * s) * d) / d };
+    const d = this.dpr, need = 388; let s = r.w / 870; if (r.h / s < need) s = r.h / need; else if (r.x > 0) s = Math.min(r.w / 640, Math.max(s, r.h / 560)); /* beside the board the empty right end may go */ s = snapScale(2 * s * d) / (2 * d); const vis = r.h / s, y0 = vis >= 566 ? 566 - vis : Math.max(0, Math.min(566 - vis, 512 - vis)), spare = r.w - 870 * s; return { ...r, s, ox: Math.round((r.x + (spare < 0 ? Math.max(spare, -14 * s) : spare / 2)) * d) / d, oy: Math.round((r.y - y0 * s) * d) / d };
   }
   // ---------- loop ----------
   frame(now) {
@@ -151,11 +151,11 @@ export class App {
     if (this.play) { this.play.draw(g, d); return; } const r = L.menu, v = this.view; v.update(dt); this.stage(g, r, d, q => { v.draw(q, 1, { core: null, idle: this.heroes() }); this.menuShade(q, r); });
   }
   menuShade(g, r) { // the left side sinks into the dark in dithered steps, so the buttons stay readable
-    const x0 = Math.floor((r.x - r.ox) / (2 * r.s)) - 1, w = Math.ceil(r.w / (2 * r.s)) + 2, a = Math.round(w * 0.3), n = Math.max(6, Math.round(w * 0.035)); g.globalAlpha = 0.86; g.fillStyle = '#0B0E17'; g.fillRect(x0, 0, a, 400); g.globalAlpha = 1; for (let i = 0; i < 8; i++) { g.globalAlpha = 0.86; g.fillStyle = dith(g, '#0B0E17', 0.88 - i * 0.11); g.fillRect(x0 + a + i * n, 0, n, 400); } g.globalAlpha = 1;
+    const x0 = Math.floor((r.x - r.ox) / (2 * r.s)) - 1, w = Math.ceil(r.w / (2 * r.s)) + 2, L = this.L, a = Math.ceil(((L.compact ? 23 : 28) * L.rem + L.safe.l) / (2 * r.s)) + 1, n = Math.max(4, Math.round(w * 0.028)); g.globalAlpha = 0.86; g.fillStyle = '#0B0E17'; g.fillRect(x0, -200, a, 700); g.globalAlpha = 1; for (let i = 0; i < 8; i++) { g.globalAlpha = 0.86; g.fillStyle = dith(g, '#0B0E17', 0.88 - i * 0.11); g.fillRect(x0 + a + i * n, -200, n, 700); } g.globalAlpha = 1;
   }
   // The stage is painted on a small canvas, one canvas pixel per art pixel, and blown up in one step
   stage(g, r, d, fn) {
-    const k = 2 * r.s, bx = Math.floor((r.x - r.ox) / k), by = Math.floor((r.y - r.oy) / k), w = Math.ceil(r.w / k) + 2, h = Math.ceil(r.h / k) + 2, q = this.low.size(w, h); q.fillStyle = PAL[this.view.biome].edge; q.fillRect(0, 0, w, h); q.setTransform(1, 0, 0, 1, -bx, -by); fn(q); q.setTransform(1, 0, 0, 1, 0, 0);
+    const k = 2 * r.s, bx = Math.floor((r.x - r.ox) / k), by = Math.floor((r.y - r.oy) / k), w = Math.ceil(r.w / k) + 2, h = Math.ceil(r.h / k) + 2, q = this.low.size(w, h); q.fillStyle = PAL[this.view.biome].edge; q.fillRect(0, 0, w, h); if (by < 0) { q.fillStyle = skyTop(this.view.biome); q.fillRect(0, 0, w, -by); } q.setTransform(1, 0, 0, 1, -bx, -by); fn(q); q.setTransform(1, 0, 0, 1, 0, 0);
     g.save(); g.beginPath(); g.rect(Math.round(r.x * d), Math.round(r.y * d), Math.round(r.w * d), Math.round(r.h * d)); g.clip(); this.low.blit(g, (r.ox + bx * k) * d, (r.oy + by * k) * d, k * d); g.restore();
   }
   heroes() { // the player's most evolved discoveries stand on the menu stage

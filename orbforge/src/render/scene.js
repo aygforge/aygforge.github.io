@@ -158,3 +158,7 @@ export function drawGate(g, x, t, b) { // where the enemies come from: a dark, d
   x = q(x); const e = PAL[b].edge; for (let i = 0; i < 6; i++) { g.fillStyle = dith(g, e, 0.14 + i * 0.13); g.fillRect(x - 36 + i * 9, 0, i === 5 ? 60 : 9, H); } [236, 330, 424].forEach((y, i) => { const Y = q(y) - 6, k = Math.floor(t * 8 + i * 1.7) & 3; light(g, c('fire', 3), x + 1, Y, 15 + (k & 1)); put(g, brazier(k), x + 1, q(y) + 3); });
 }
 const brazier = k => spr('braz' + k, 13, 26, 6, 25, p => { p.scale(1 / U).translate(13, 50); plate(p, poly(-9, -24, 9, -24, 5, -14, -5, -14), c('stone', 3), 0); line(p, 'M0-14V-2M-7 0H7', c('stone', 2), 2.4); const s = [0, 2, 4, 1][k]; flat(p, `M-7-25C-9-33-2-36 ${s - 2}-${44 + s} 4-38 9-32 6-25Z`, c('fire', 4)); flat(p, 'M-3-25C-4-30 0-32 1-37 4-32 4-28 3-25Z', c('fire', 6)); p.outline(); });
+const tops = new Map();
+export function skyTop(b) { // the colour most of the upper edge has: it carries on above the picture in very tall windows
+  let c = tops.get(b); if (c) return c; const p = paintStage(b).sky, n = new Map(); for (let x = 0; x < W; x++) { const k = p.p[x]; n.set(k, (n.get(k) || 0) + 1); } c = COL[[...n].sort((a, q) => q[1] - a[1])[0][0]]; tops.set(b, c); return c;
+}

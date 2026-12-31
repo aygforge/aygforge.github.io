@@ -7917,11 +7917,12 @@ const copy = (f, fn) => { const c = document.createElement('canvas'); c.width = 
 // the same frame as a flat silhouette, for hits
 const flashOf = f => f.wh || (f.wh = copy(f, g => { g.globalCompositeOperation = 'source-in'; g.fillStyle = COL[WHITE]; g.fillRect(0, 0, f.w, f.h); }));
 // dissolving in an ordered pattern: level 1 (nearly whole) to 4 (nearly gone)
+const litOf = f => f.li || (f.li = copy(f, g => { g.globalCompositeOperation = 'color-dodge'; g.fillStyle = '#8C8C8C'; g.fillRect(0, 0, f.w, f.h); g.globalCompositeOperation = 'destination-in'; g.drawImage(f.c, 0, 0); })); // struck: brighter, the drawing stays readable
 function dissolve(f, lvl) { const d = f.d || (f.d = []); return d[lvl] || (d[lvl] = copy(f, g => { const im = g.getImageData(0, 0, f.w, f.h), a = im.data; for (let y = 0, i = 3; y < f.h; y++) for (let x = 0; x < f.w; x++, i += 4) if (BAYER[(y & 3) * 4 + (x & 3)] < lvl / 5) a[i] = 0; g.putImageData(im, 0, 0); })); }
 const rigStats = () => ({ n: frames.size, bakes });
 const clearRigs = () => { frames.clear(); };
 
-return { compose, frame, hasFrame, flashOf, dissolve, rigStats, clearRigs };
+return { compose, frame, hasFrame, flashOf, litOf, dissolve, rigStats, clearRigs };
 })();
 // units.js
 const _m33 = (() => {
@@ -8636,7 +8637,7 @@ function drawOrb(g, id, x, y, r) { // centre and radius in pixels
 function iconPix(kind, id, n, x = 0) {
   const g = new Pix(n, n), m = n / 2; switch (kind) {
     case 'mod': drawMod(g, id, n, x || 1); break; case 'passive': drawPassive(g, id, n); break; case 'ach': drawAch(g, id, n, x & 15, x > 15); break; case 'orb': drawOrb(g, id, m, m, m - 2); g.outline(); break;
-    case 'unit': case 'bust': return portrait(k => unitPix(id, x || 1, k), n, kind === 'bust' ? 0.5 : Math.min(0.54, n / 98), kind === 'bust'); case 'enemy': { const b = ENEMY_BY_ID[id].tier === 'boss', el = ENEMY_BY_ID[id].tier === 'elite'; return n < 34 && !b ? portrait(k => enemyPix(id, 1, k), n, el ? 0.4 : 0.46, true, true) : portrait(k => enemyPix(id, 1, k), n, Math.min(b ? 0.56 : 0.54, n / (b ? 205 : el ? 130 : 96)), false); }
+    case 'unit': case 'bust': return kind === 'bust' ? bust(unitPix(id, x || 1, 0.5), n) : portrait(k => unitPix(id, x || 1, k), n, Math.min(0.54, n / 98)); case 'enemy': { const b = ENEMY_BY_ID[id].tier === 'boss', el = ENEMY_BY_ID[id].tier === 'elite'; return portrait(k => enemyPix(id, 1, k), n, Math.min(b ? 0.56 : 0.54, n / (b ? 205 : el ? 130 : 96))); }
     case 'glyph': if (n >= 24) midGlyph(g, id, m, m, x || '#E8EEF2', 26, { ink: 0 }); else { const small = n < 12, t = tone(snap(x || '#E8EEF2'), 0); putGlyph(g, id, small ? n - 7 >> 1 : n - 12 >> 1, small ? n - 7 >> 1 : n - 12 >> 1, t, { small, relief: 1 }); } break;
     case 'gold': frameBox(g, n, () => { plate(g, circ(20, 20, 17.5), '#EAC35E', 0, { ink: 0, l: 0.4 }); line(g, circ(20, 20, 11), '#A8742C', 3); flat(g, rr(17, 13, 6, 14, 1), '#A8742C'); }); g.outline(); break;
     case 'arkana': frameBox(g, n, () => gem(g, 20, 20, 18, '#9B70E6', 4)); g.outline(); break;
@@ -8645,8 +8646,11 @@ function iconPix(kind, id, n, x = 0) {
     default: throw new Error('icon ' + kind);
   } return g;
 }
-function portrait(make, n, k, head, foe) { // whole figure standing on the lower edge, or head and shoulders
-  let r = make(k), p = r.pix; if (!head) { let i = 0; while ((p.w > n + 2 || p.h > n + 2) && i++ < 6) { k *= Math.min(n / p.w, n / p.h) * 0.99; r = make(k); p = r.pix; } } const g = new Pix(n, n); let X = Math.round(n / 2 - r.ox), Y = n - p.h; if (head) { Y = Math.max(0, Math.min(2, n - p.h)); let a = p.w, b = 0; for (let y = 0; y < Math.min(p.h, n * 0.62); y++) for (let x = 0; x < p.w; x++) if (p.p[y * p.w + x]) { a = Math.min(a, x); b = Math.max(b, x); } if (p.w > n) X = foe ? Math.round(Math.min(1, n / 2 - r.ox)) : Math.round(n / 2 - (a + b) / 2 * 0.5 - r.ox * 0.5); X = Math.max(n - p.w, Math.min(0, X)); if (p.w <= n) X = n - p.w >> 1; } else { X = Math.max(Math.min(0, n - p.w), Math.min(Math.max(0, n - p.w), X)); } g.stamp(p, X, Y); return g;
+function bust(r, n) { // head and shoulders, the eyes sit in the middle of the picture
+  const g = new Pix(n, n), p = r.pix, at = (o, w) => w <= n ? n - w >> 1 : Math.max(n - w, Math.min(0, o)); g.stamp(p, at(Math.round(n * 0.52 - (r.ox - 3)), p.w), Math.max(n - p.h, Math.min(n > 19 ? 1 : 0, Math.round(n * (n > 19 ? 0.5 : 0.56) - (r.oy - 30))))); return g;
+}
+function portrait(make, n, k) { // whole figure standing on the lower edge
+  let r = make(k), p = r.pix, i = 0; while ((p.w > n + 2 || p.h > n + 2) && i++ < 6) { k *= Math.min(n / p.w, n / p.h) * 0.99; r = make(k); p = r.pix; } const g = new Pix(n, n), X = Math.max(Math.min(0, n - p.w), Math.min(Math.max(0, n - p.w), Math.round(n / 2 - r.ox))); g.stamp(p, X, n - p.h); return g;
 }
 // final pixel size for a wanted size (in interface pixels, 8 to the rem)
 function iconN(kind, want) { const n = Math.round(want); if (kind === 'glyph') return n < 11 ? 7 : n < 21 ? 12 : 24; if (kind === 'el' || kind === 'role') return n < 13 ? 11 : n < 17 ? 13 : 18; if (kind === 'gold' || kind === 'arkana') return n < 12 ? 11 : 13; if (kind === 'mod' || kind === 'passive' || kind === 'ach') return n < 20 ? 18 : n < 40 ? Math.max(24, Math.min(30, n)) : n; return Math.max(12, n); }
@@ -9000,8 +9004,12 @@ function drawGate(g, x, t, b) { // where the enemies come from: a dark, dithered
   x = q(x); const e = PAL[b].edge; for (let i = 0; i < 6; i++) { g.fillStyle = dith(g, e, 0.14 + i * 0.13); g.fillRect(x - 36 + i * 9, 0, i === 5 ? 60 : 9, H); } [236, 330, 424].forEach((y, i) => { const Y = q(y) - 6, k = Math.floor(t * 8 + i * 1.7) & 3; light(g, c('fire', 3), x + 1, Y, 15 + (k & 1)); put(g, brazier(k), x + 1, q(y) + 3); });
 }
 const brazier = k => spr('braz' + k, 13, 26, 6, 25, p => { p.scale(1 / U).translate(13, 50); plate(p, poly(-9, -24, 9, -24, 5, -14, -5, -14), c('stone', 3), 0); line(p, 'M0-14V-2M-7 0H7', c('stone', 2), 2.4); const s = [0, 2, 4, 1][k]; flat(p, `M-7-25C-9-33-2-36 ${s - 2}-${44 + s} 4-38 9-32 6-25Z`, c('fire', 4)); flat(p, 'M-3-25C-4-30 0-32 1-37 4-32 4-28 3-25Z', c('fire', 6)); p.outline(); });
+const tops = new Map();
+function skyTop(b) { // the colour most of the upper edge has: it carries on above the picture in very tall windows
+  let c = tops.get(b); if (c) return c; const p = paintStage(b).sky, n = new Map(); for (let x = 0; x < W; x++) { const k = p.p[x]; n.set(k, (n.get(k) || 0) + 1); } c = COL[[...n].sort((a, q) => q[1] - a[1])[0][0]]; tops.set(b, c); return c;
+}
 
-return { U, SW, SH, OV, HOR, PAL, paintStage, stage, stageThumb, drawStage, drawFront, drawCore, drawGate, STAGE_W: W, STAGE_H: H };
+return { U, SW, SH, OV, HOR, PAL, paintStage, stage, stageThumb, drawStage, drawFront, drawCore, drawGate, skyTop, STAGE_W: W, STAGE_H: H };
 })();
 // font.js
 const _m41 = (() => {

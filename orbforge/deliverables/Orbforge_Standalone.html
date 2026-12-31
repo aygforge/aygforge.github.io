@@ -6675,8 +6675,12 @@ function drawGate(g, x, t, b) { // where the enemies come from: a dark, dithered
   x = q(x); const e = PAL[b].edge; for (let i = 0; i < 6; i++) { g.fillStyle = dith(g, e, 0.14 + i * 0.13); g.fillRect(x - 36 + i * 9, 0, i === 5 ? 60 : 9, H); } [236, 330, 424].forEach((y, i) => { const Y = q(y) - 6, k = Math.floor(t * 8 + i * 1.7) & 3; light(g, c('fire', 3), x + 1, Y, 15 + (k & 1)); put(g, brazier(k), x + 1, q(y) + 3); });
 }
 const brazier = k => spr('braz' + k, 13, 26, 6, 25, p => { p.scale(1 / U).translate(13, 50); plate(p, poly(-9, -24, 9, -24, 5, -14, -5, -14), c('stone', 3), 0); line(p, 'M0-14V-2M-7 0H7', c('stone', 2), 2.4); const s = [0, 2, 4, 1][k]; flat(p, `M-7-25C-9-33-2-36 ${s - 2}-${44 + s} 4-38 9-32 6-25Z`, c('fire', 4)); flat(p, 'M-3-25C-4-30 0-32 1-37 4-32 4-28 3-25Z', c('fire', 6)); p.outline(); });
+const tops = new Map();
+function skyTop(b) { // the colour most of the upper edge has: it carries on above the picture in very tall windows
+  let c = tops.get(b); if (c) return c; const p = paintStage(b).sky, n = new Map(); for (let x = 0; x < W; x++) { const k = p.p[x]; n.set(k, (n.get(k) || 0) + 1); } c = COL[[...n].sort((a, q) => q[1] - a[1])[0][0]]; tops.set(b, c); return c;
+}
 
-return { U, SW, SH, OV, HOR, PAL, paintStage, stage, stageThumb, drawStage, drawFront, drawCore, drawGate, STAGE_W: W, STAGE_H: H };
+return { U, SW, SH, OV, HOR, PAL, paintStage, stage, stageThumb, drawStage, drawFront, drawCore, drawGate, skyTop, STAGE_W: W, STAGE_H: H };
 })();
 // rig.js
 const _m28 = (() => {
@@ -6707,11 +6711,12 @@ const copy = (f, fn) => { const c = document.createElement('canvas'); c.width = 
 // the same frame as a flat silhouette, for hits
 const flashOf = f => f.wh || (f.wh = copy(f, g => { g.globalCompositeOperation = 'source-in'; g.fillStyle = COL[WHITE]; g.fillRect(0, 0, f.w, f.h); }));
 // dissolving in an ordered pattern: level 1 (nearly whole) to 4 (nearly gone)
+const litOf = f => f.li || (f.li = copy(f, g => { g.globalCompositeOperation = 'color-dodge'; g.fillStyle = '#8C8C8C'; g.fillRect(0, 0, f.w, f.h); g.globalCompositeOperation = 'destination-in'; g.drawImage(f.c, 0, 0); })); // struck: brighter, the drawing stays readable
 function dissolve(f, lvl) { const d = f.d || (f.d = []); return d[lvl] || (d[lvl] = copy(f, g => { const im = g.getImageData(0, 0, f.w, f.h), a = im.data; for (let y = 0, i = 3; y < f.h; y++) for (let x = 0; x < f.w; x++, i += 4) if (BAYER[(y & 3) * 4 + (x & 3)] < lvl / 5) a[i] = 0; g.putImageData(im, 0, 0); })); }
 const rigStats = () => ({ n: frames.size, bakes });
 const clearRigs = () => { frames.clear(); };
 
-return { compose, frame, hasFrame, flashOf, dissolve, rigStats, clearRigs };
+return { compose, frame, hasFrame, flashOf, litOf, dissolve, rigStats, clearRigs };
 })();
 // units.js
 const _m29 = (() => {
@@ -7390,7 +7395,7 @@ const _m20 = (() => {
 const { CFG } = _m2;
 const { drawStage, drawFront, drawCore, drawGate, PAL } = _m21;
 const { unitFrame, enemyFrame } = _m27;
-const { flashOf, dissolve } = _m28;
+const { flashOf, litOf, dissolve } = _m28;
 const { Fx, Ambient, elC } = _m32;
 const { q, hex, inkHex, spr, put, icon, dith, hatch, disc, ring, pline, light, shadow } = _m25;
 const { plate, flat, poly, line, gem, lite, col: colOf } = _m22;
@@ -7476,7 +7481,7 @@ class BattleView {
     if (e.wall) { put(g, iceWall(), x, y + 2); this.bar(g, e, alpha); return; }
     const act = e.act ? Math.min(1, e.act.t / e.act.dur) : -1, tt = this.t + e.id * 0.37, fall = e.dead ? Math.min(4, 1 + Math.floor(gone * 7)) : 0;
     const f = ally ? unitFrame(e.key, e.star, e.dead ? 'stun' : e.anim, tt, act, e.walk, e.face < 0 ? -1 : 1, fall) : enemyFrame(e.eid, boss ? e.phase : 1, e.dead ? 'stun' : e.anim, tt, act, e.walk, e.face > 0 ? 1 : -1, fall);
-    const X = x - f.ox, Y = y - f.oy, hit = (e.flash || 0) > (this.set.flash === false ? 9 : 0.3); if (e.hidden > 0) { g.drawImage(dissolve(f, 3), X, Y); return; } if (e.dead) { const l = Math.min(4, Math.floor(gone * 6)); g.drawImage(l ? dissolve(f, l) : f.c, X, Y); return; } g.drawImage(hit ? flashOf(f) : f.c, X, Y); if (this.set.flash === false && (e.flash || 0) > 0.3) { g.globalAlpha = 0.25; g.drawImage(flashOf(f), X, Y); g.globalAlpha = 1; }
+    const X = x - f.ox, Y = y - f.oy, hit = (e.flash || 0) > (this.set.flash === false ? 9 : 0.3); if (e.hidden > 0) { g.drawImage(dissolve(f, 3), X, Y); return; } if (e.dead) { const l = Math.min(4, Math.floor(gone * 6)); g.drawImage(l ? dissolve(f, l) : f.c, X, Y); return; } g.drawImage(hit ? (e.flash > 0.72 && !ally ? flashOf(f) : litOf(f)) : f.c, X, Y); if (this.set.flash === false && (e.flash || 0) > 0.3) { g.globalAlpha = 0.25; g.drawImage(flashOf(f), X, Y); g.globalAlpha = 1; }
     const h = boss ? 90 : 40; if (e.frozen > 0) put(g, iceBlock(R, h), x, y + 2); else if (e.stun > 0) for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * 2.09; icon(g, 'star', x + Math.round(Math.cos(a) * 9), y - h - 6 + Math.round(Math.sin(a) * 3), '#FFE27A', { small: 1, ink: 1 }); }
     if (e.shield > 0 || e.barrier > 0) { const c = e.barrier > 0 ? '#EAC35E' : '#9DD4F2', rx = Math.round(R * 1.4), ry = Math.round(h * 0.58); disc(g, x, y - (h >> 1) + 2, rx, ry, dith(g, c, 0.1)); ring(g, x, y - (h >> 1) + 2, rx, ry, 1, hex(c, (this.t * 5 | 0) & 1 ? 1 : 0)); g.fillStyle = hex('#FFFFFF'); g.fillRect(x - Math.round(rx * 0.6), y - (h >> 1) + 2 - Math.round(ry * 0.72), 3, 1); g.fillRect(x - Math.round(rx * 0.74), y - (h >> 1) + 3 - Math.round(ry * 0.6), 1, 3); }
     if (e.dropT > 0 && (this.t * 8 | 0) & 1) icon(g, 'target', x, y - (h >> 1), '#FFE27A', { ink: 1 });
@@ -9252,7 +9257,7 @@ h1,h2,h3{font-weight:700;line-height:1.375;text-wrap:balance}h2{font-size:2rem;f
 .rack{flex:1 1 0;min-width:0;display:flex;gap:.25rem;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:center;touch-action:pan-x}.rack::-webkit-scrollbar{display:none}
 .unit{position:relative;width:4.75rem;height:5rem;flex:none;display:grid;place-items:end center;touch-action:pan-x}.unit>.ic:first-child{margin:-.25rem -.5rem .25rem}.unit.on{border-image-source:var(--f-cardon)}.unit.tri{border-image-source:var(--f-cardgold)}.unit.inb{outline:.125rem dashed var(--bad);outline-offset:-.375rem}
 .unit .el{position:absolute;left:-.375rem;top:-.375rem;line-height:0}.unit .rl{position:absolute;right:-.375rem;top:-.375rem;line-height:0}.unit .stars{position:absolute;bottom:-.375rem;left:-.5rem;right:-.5rem;justify-content:center;gap:0}.unit.ghost{border-image-source:var(--f-well);opacity:.6}.unit.new{animation:drop .4s steps(6)}@keyframes drop{0%{transform:translateY(-1.5rem);opacity:0}70%{transform:translateY(.25rem)}}
-.actcol{display:flex;gap:.375rem;align-items:center;flex:none}
+html:not(.compact) .actcol{flex-direction:column;align-items:stretch;justify-content:center;gap:.25rem}html:not(.compact) .actcol .btn{min-height:2.625rem;padding:0 .625rem}.actcol{display:flex;gap:.375rem;align-items:center;flex:none}
 /* overlays */
 .scrim{position:absolute;inset:0;background:rgba(11,14,23,.8);display:flex;align-items:center;justify-content:center;padding:calc(.625rem + var(--st)) calc(.75rem + var(--sr)) calc(.625rem + var(--sb)) calc(.75rem + var(--sl));z-index:40}
 .scrim>.panel{max-width:100%;max-height:100%;display:flex;flex-direction:column;animation:rise .2s steps(5);min-height:0}@keyframes rise{from{transform:translateY(1rem);opacity:0}}
@@ -9284,7 +9289,7 @@ input[type=text],select{background:#0B0E17;border:.125rem solid #556880;border-r
 .shade{filter:brightness(0) opacity(.75);line-height:0}
 .hc{--dim:#D2E0E7;--txt:#fff}.hc .chip,.hc .bond,.hc .foe,.hc .hint,.hc .sq{background:#000;--bc:#fff}.hc .offer .tx{color:#fff}.hc .btn{outline:.125rem solid #D2E0E7;outline-offset:-.375rem}
 .calm *,.calm{animation-duration:.01ms!important;transition-duration:.01ms!important}.calm .banner{animation-duration:1.7s!important}
-.compact h2{font-size:1rem;font-weight:700;line-height:1.375}.compact .btn.big{min-height:3rem;padding:0 .5rem}.compact .corebar{width:9.5rem}.compact .res.gold{min-width:4rem}.compact .res.ark{min-width:3rem}.compact .unit{width:3.5rem;height:3.625rem}.compact .strip{padding-top:.5rem;padding-bottom:calc(.125rem + var(--sb))}.compact .wavebox{max-width:49%}.compact .foe{min-height:2.25rem}.compact .menu{width:21rem;left:calc(1.5rem + var(--sl));gap:.375rem}.compact .menu .logo{margin-bottom:.125rem}.compact .menu .sub{gap:.375rem}.compact .top{gap:.5rem}.compact .screen{padding-top:calc(.375rem + var(--st));padding-bottom:calc(.375rem + var(--sb))}.compact .head{padding-bottom:.25rem}.compact .bond span.t{display:none}.detail .scroll>*:first-child:not(canvas){padding-right:2.625rem;min-height:2.625rem}.compact .bonds{flex-direction:row;flex-wrap:wrap;max-width:50%;left:.5rem;top:.5rem}.compact .bond{min-height:2.25rem}.compact .strip .btn>span{hyphens:none;overflow-wrap:normal;word-break:normal}
+.compact h2{font-size:1rem;font-weight:700;line-height:1.375}.compact .btn.big{min-height:3rem;padding:0 .5rem}.compact .corebar{width:9.5rem}.compact .res.gold{min-width:4rem}.compact .res.ark{min-width:3rem}.compact .unit{width:3.5rem;height:3.625rem}.compact .strip{padding-top:.5rem;padding-bottom:calc(.125rem + var(--sb))}.compact .wavebox{max-width:49%}.compact .foe{min-height:2.25rem}.compact .bossbar span{position:absolute;left:0;right:0;top:.125rem;z-index:1}.compact .bossbar .bar{height:1.5rem}.compact .menu{width:21rem;left:calc(1.5rem + var(--sl));gap:.375rem}.compact .menu .logo{margin-bottom:.125rem}.compact .menu .sub{gap:.375rem}.compact .top{gap:.5rem}.compact .screen{padding-top:calc(.375rem + var(--st));padding-bottom:calc(.375rem + var(--sb))}.compact .head{padding-bottom:.25rem}.compact .bond span.t{display:none}.detail .scroll>*:first-child:not(canvas){padding-right:2.625rem;min-height:2.625rem}.compact .bonds{flex-direction:row;flex-wrap:wrap;max-width:50%;left:.5rem;top:.5rem}.compact .bond{min-height:2.25rem}.compact .strip .btn>span{hyphens:none;overflow-wrap:normal;word-break:normal}
 @media(pointer:coarse){:root{--tapmin:44px}.bond,.foe{position:relative}.top .btn::after{content:'';position:absolute;inset:calc(-.5rem - 6px) calc(-.5rem - 1px)}.foe::after,.bond::after{content:'';position:absolute;inset:-7px -3px}.compact .bonds{gap:calc(44px - 2.25rem) .375rem;top:.5rem}.compact .foes{gap:.375rem}}
 `;
 
@@ -9427,7 +9432,7 @@ function drawOrb(g, id, x, y, r) { // centre and radius in pixels
 function iconPix(kind, id, n, x = 0) {
   const g = new Pix(n, n), m = n / 2; switch (kind) {
     case 'mod': drawMod(g, id, n, x || 1); break; case 'passive': drawPassive(g, id, n); break; case 'ach': drawAch(g, id, n, x & 15, x > 15); break; case 'orb': drawOrb(g, id, m, m, m - 2); g.outline(); break;
-    case 'unit': case 'bust': return portrait(k => unitPix(id, x || 1, k), n, kind === 'bust' ? 0.5 : Math.min(0.54, n / 98), kind === 'bust'); case 'enemy': { const b = ENEMY_BY_ID[id].tier === 'boss', el = ENEMY_BY_ID[id].tier === 'elite'; return n < 34 && !b ? portrait(k => enemyPix(id, 1, k), n, el ? 0.4 : 0.46, true, true) : portrait(k => enemyPix(id, 1, k), n, Math.min(b ? 0.56 : 0.54, n / (b ? 205 : el ? 130 : 96)), false); }
+    case 'unit': case 'bust': return kind === 'bust' ? bust(unitPix(id, x || 1, 0.5), n) : portrait(k => unitPix(id, x || 1, k), n, Math.min(0.54, n / 98)); case 'enemy': { const b = ENEMY_BY_ID[id].tier === 'boss', el = ENEMY_BY_ID[id].tier === 'elite'; return portrait(k => enemyPix(id, 1, k), n, Math.min(b ? 0.56 : 0.54, n / (b ? 205 : el ? 130 : 96))); }
     case 'glyph': if (n >= 24) midGlyph(g, id, m, m, x || '#E8EEF2', 26, { ink: 0 }); else { const small = n < 12, t = tone(snap(x || '#E8EEF2'), 0); putGlyph(g, id, small ? n - 7 >> 1 : n - 12 >> 1, small ? n - 7 >> 1 : n - 12 >> 1, t, { small, relief: 1 }); } break;
     case 'gold': frameBox(g, n, () => { plate(g, circ(20, 20, 17.5), '#EAC35E', 0, { ink: 0, l: 0.4 }); line(g, circ(20, 20, 11), '#A8742C', 3); flat(g, rr(17, 13, 6, 14, 1), '#A8742C'); }); g.outline(); break;
     case 'arkana': frameBox(g, n, () => gem(g, 20, 20, 18, '#9B70E6', 4)); g.outline(); break;
@@ -9436,8 +9441,11 @@ function iconPix(kind, id, n, x = 0) {
     default: throw new Error('icon ' + kind);
   } return g;
 }
-function portrait(make, n, k, head, foe) { // whole figure standing on the lower edge, or head and shoulders
-  let r = make(k), p = r.pix; if (!head) { let i = 0; while ((p.w > n + 2 || p.h > n + 2) && i++ < 6) { k *= Math.min(n / p.w, n / p.h) * 0.99; r = make(k); p = r.pix; } } const g = new Pix(n, n); let X = Math.round(n / 2 - r.ox), Y = n - p.h; if (head) { Y = Math.max(0, Math.min(2, n - p.h)); let a = p.w, b = 0; for (let y = 0; y < Math.min(p.h, n * 0.62); y++) for (let x = 0; x < p.w; x++) if (p.p[y * p.w + x]) { a = Math.min(a, x); b = Math.max(b, x); } if (p.w > n) X = foe ? Math.round(Math.min(1, n / 2 - r.ox)) : Math.round(n / 2 - (a + b) / 2 * 0.5 - r.ox * 0.5); X = Math.max(n - p.w, Math.min(0, X)); if (p.w <= n) X = n - p.w >> 1; } else { X = Math.max(Math.min(0, n - p.w), Math.min(Math.max(0, n - p.w), X)); } g.stamp(p, X, Y); return g;
+function bust(r, n) { // head and shoulders, the eyes sit in the middle of the picture
+  const g = new Pix(n, n), p = r.pix, at = (o, w) => w <= n ? n - w >> 1 : Math.max(n - w, Math.min(0, o)); g.stamp(p, at(Math.round(n * 0.52 - (r.ox - 3)), p.w), Math.max(n - p.h, Math.min(n > 19 ? 1 : 0, Math.round(n * (n > 19 ? 0.5 : 0.56) - (r.oy - 30))))); return g;
+}
+function portrait(make, n, k) { // whole figure standing on the lower edge
+  let r = make(k), p = r.pix, i = 0; while ((p.w > n + 2 || p.h > n + 2) && i++ < 6) { k *= Math.min(n / p.w, n / p.h) * 0.99; r = make(k); p = r.pix; } const g = new Pix(n, n), X = Math.max(Math.min(0, n - p.w), Math.min(Math.max(0, n - p.w), Math.round(n / 2 - r.ox))); g.stamp(p, X, n - p.h); return g;
 }
 // final pixel size for a wanted size (in interface pixels, 8 to the rem)
 function iconN(kind, want) { const n = Math.round(want); if (kind === 'glyph') return n < 11 ? 7 : n < 21 ? 12 : 24; if (kind === 'el' || kind === 'role') return n < 13 ? 11 : n < 17 ? 13 : 18; if (kind === 'gold' || kind === 'arkana') return n < 12 ? 11 : 13; if (kind === 'mod' || kind === 'passive' || kind === 'ach') return n < 20 ? 18 : n < 40 ? Math.max(24, Math.min(30, n)) : n; return Math.max(12, n); }
@@ -10090,8 +10098,8 @@ class Play {
   }
   renderArena() {
     const run = this.run, L = this.app.L, c = L.compact, plan = R.currentPlan(run), S = summarize(plan), flank = this.run.wave >= 8, F = R.field(run), rows = bondRows(F), open = (p) => { const same = this.panel && this.panel.t === p.t && this.panel.id === p.id; this.panel = same ? null : p; this.sel = null; this.placing = null; this.render(); };
-    const foes = h('div', { class: 'foes', 'aria-label': ui('enemiesTitle') }, S.slice(0, c ? 5 : 8).map(e => h('button', { class: 'foe tapc ' + (e.tier === 'normal' ? '' : e.tier), 'data-k': 'f' + e.id, title: enemyName(e.id), 'aria-label': `${enemyName(e.id)} × ${e.n}`, onclick: () => open({ t: 'foe', id: e.id }) }, icon('enemy', e.id, e.tier === 'boss' ? 3.5 : c ? 2.25 : 3), e.tier === 'boss' ? (c ? null : h('span', null, enemyName(e.id))) : h('span', { class: 'num' }, '×' + num(e.n)))));
-    const shown = rows.filter(b => b.act.length || b.n >= 1).slice(0, c ? 4 : 6), bonds = h('div', { class: 'bonds' }, h('button', { class: 'bond tapc', 'data-k': 'plan', 'aria-label': ui('doctrine'), title: ui('doctrine'), onclick: () => open({ t: 'plan' }) }, icon('el', run.affinity, 1.6), icon('role', run.focusRole, 1.6), glyphI({ balanced: 'target', tank: 'guard', ranged: 'archer' }[run.doctrine], 1.3), c ? null : h('span', { class: 't' }, t('doc.' + run.doctrine))),
+    const foes = h('div', { class: 'foes', 'aria-label': ui('enemiesTitle') }, S.slice(0, c ? 5 : 8).map(e => h('button', { class: 'foe tapc ' + (e.tier === 'normal' ? '' : e.tier), 'data-k': 'f' + e.id, title: enemyName(e.id), 'aria-label': `${enemyName(e.id)} × ${e.n}`, onclick: () => open({ t: 'foe', id: e.id }) }, icon('enemy', e.id, e.tier === 'boss' ? 3.5 : c ? 2.5 : 3), e.tier === 'boss' ? (c ? null : h('span', null, enemyName(e.id))) : h('span', { class: 'num' }, '×' + num(e.n)))));
+    const shown = rows.filter(b => b.act.length || b.n >= 1).slice(0, c ? Math.max(1, Math.floor((this.prepR.w / this.app.L.rem - Math.min(5, S.length) * 5 - 7.5) / 5)) : 6), bonds = h('div', { class: 'bonds' }, h('button', { class: 'bond tapc', 'data-k': 'plan', 'aria-label': ui('doctrine'), title: ui('doctrine'), onclick: () => open({ t: 'plan' }) }, icon('el', run.affinity, 1.6), icon('role', run.focusRole, 1.6), glyphI({ balanced: 'target', tank: 'guard', ranged: 'archer' }[run.doctrine], 1.3), c ? null : h('span', { class: 't' }, t('doc.' + run.doctrine))),
       shown.map(b => h('button', { class: 'bond tapc' + (b.act.length ? '' : ' off'), 'data-k': 'b' + b.id, title: bondName(b), 'aria-label': `${bondName(b)} ${b.n}/${b.next || b.max}`, onclick: () => open({ t: 'bonds' }) }, bondIcon(b), h('span', { class: 't' }, bondName(b)), h('span', { class: 'num' + (b.act.length ? ' gold' : '') }, `${b.n}/${b.next || b.max}`))));
     const hint = this.placing ? h('div', { class: 'hint' }, ui('placeMod'), btn('', () => { this.placing = null; this.render(); }, { cls: 'ico', icon: 'close', aria: ui('cancel') })) : this.sel && !this.panel ? h('div', { class: 'hint' }, ui('pickSlot')) : this.undoMove ? h('div', { style: 'position:absolute;left:50%;transform:translateX(-50%);bottom:.5rem' }, btn(ui('undo'), () => this.undo(), { icon: 'loop', k: 'undo' })) : null;
     fill(this.el.arena, this.panel && c && r0(this) ? null : bonds, this.panel ? null : h('div', { class: 'wavebox' }, foes, flank && !c ? h('span', { class: 'chip', style: '--bc:#FB9A4B' }, glyphI('swap', 1.1, '#FFB45A'), ui('flankWarn')) : null), hint);
@@ -10229,7 +10237,7 @@ const { AudioEngine } = _m17;
 const { BattleView } = _m20;
 const { Low, snapScale, dith } = _m25;
 const { installFont } = _m33;
-const { PAL } = _m21;
+const { PAL, skyTop } = _m21;
 const { newProfile, defaultSettings, applyEvents, validateProfile, sweep, poolOf } = _m34;
 const { takeEvents, endRun, newRun } = _m38;
 const { Entitlement, DEMO_RULES } = _m44;
@@ -10357,7 +10365,7 @@ class App {
     const low = Math.ceil(1.5 * D - 0.01), fits = Math.floor(compact ? H * D / 208 : Math.min(H * D / 304, W * D / 512, 3.8 * D)), u = Math.max(low, fits), rem = u * 8 / D; if (compact && H < 24 * rem) return Math.max(12.4, Math.min(16, H / 27)); return compact ? Math.min(rem, Math.max(12, Math.floor(2 * D) * 8 / D)) : rem;
   }
   fit(r) { // stage units -> screen: the whole lane stays visible, sky is the part that gets cropped. One art pixel is two units
-    const d = this.dpr, need = 388; let s = r.w / 870; if (r.h / s < need) s = r.h / need; s = snapScale(2 * s * d) / (2 * d); const vis = r.h / s, y0 = vis >= 566 ? 566 - vis : Math.max(0, Math.min(566 - vis, 118 - (vis - need) * 0.6)), spare = r.w - 870 * s; return { ...r, s, ox: Math.round((r.x + (spare < 0 ? Math.max(spare, -14 * s) : spare / 2)) * d) / d, oy: Math.round((r.y - y0 * s) * d) / d };
+    const d = this.dpr, need = 388; let s = r.w / 870; if (r.h / s < need) s = r.h / need; else if (r.x > 0) s = Math.min(r.w / 640, Math.max(s, r.h / 560)); /* beside the board the empty right end may go */ s = snapScale(2 * s * d) / (2 * d); const vis = r.h / s, y0 = vis >= 566 ? 566 - vis : Math.max(0, Math.min(566 - vis, 512 - vis)), spare = r.w - 870 * s; return { ...r, s, ox: Math.round((r.x + (spare < 0 ? Math.max(spare, -14 * s) : spare / 2)) * d) / d, oy: Math.round((r.y - y0 * s) * d) / d };
   }
   // ---------- loop ----------
   frame(now) {
@@ -10374,11 +10382,11 @@ class App {
     if (this.play) { this.play.draw(g, d); return; } const r = L.menu, v = this.view; v.update(dt); this.stage(g, r, d, q => { v.draw(q, 1, { core: null, idle: this.heroes() }); this.menuShade(q, r); });
   }
   menuShade(g, r) { // the left side sinks into the dark in dithered steps, so the buttons stay readable
-    const x0 = Math.floor((r.x - r.ox) / (2 * r.s)) - 1, w = Math.ceil(r.w / (2 * r.s)) + 2, a = Math.round(w * 0.3), n = Math.max(6, Math.round(w * 0.035)); g.globalAlpha = 0.86; g.fillStyle = '#0B0E17'; g.fillRect(x0, 0, a, 400); g.globalAlpha = 1; for (let i = 0; i < 8; i++) { g.globalAlpha = 0.86; g.fillStyle = dith(g, '#0B0E17', 0.88 - i * 0.11); g.fillRect(x0 + a + i * n, 0, n, 400); } g.globalAlpha = 1;
+    const x0 = Math.floor((r.x - r.ox) / (2 * r.s)) - 1, w = Math.ceil(r.w / (2 * r.s)) + 2, L = this.L, a = Math.ceil(((L.compact ? 23 : 28) * L.rem + L.safe.l) / (2 * r.s)) + 1, n = Math.max(4, Math.round(w * 0.028)); g.globalAlpha = 0.86; g.fillStyle = '#0B0E17'; g.fillRect(x0, -200, a, 700); g.globalAlpha = 1; for (let i = 0; i < 8; i++) { g.globalAlpha = 0.86; g.fillStyle = dith(g, '#0B0E17', 0.88 - i * 0.11); g.fillRect(x0 + a + i * n, -200, n, 700); } g.globalAlpha = 1;
   }
   // The stage is painted on a small canvas, one canvas pixel per art pixel, and blown up in one step
   stage(g, r, d, fn) {
-    const k = 2 * r.s, bx = Math.floor((r.x - r.ox) / k), by = Math.floor((r.y - r.oy) / k), w = Math.ceil(r.w / k) + 2, h = Math.ceil(r.h / k) + 2, q = this.low.size(w, h); q.fillStyle = PAL[this.view.biome].edge; q.fillRect(0, 0, w, h); q.setTransform(1, 0, 0, 1, -bx, -by); fn(q); q.setTransform(1, 0, 0, 1, 0, 0);
+    const k = 2 * r.s, bx = Math.floor((r.x - r.ox) / k), by = Math.floor((r.y - r.oy) / k), w = Math.ceil(r.w / k) + 2, h = Math.ceil(r.h / k) + 2, q = this.low.size(w, h); q.fillStyle = PAL[this.view.biome].edge; q.fillRect(0, 0, w, h); if (by < 0) { q.fillStyle = skyTop(this.view.biome); q.fillRect(0, 0, w, -by); } q.setTransform(1, 0, 0, 1, -bx, -by); fn(q); q.setTransform(1, 0, 0, 1, 0, 0);
     g.save(); g.beginPath(); g.rect(Math.round(r.x * d), Math.round(r.y * d), Math.round(r.w * d), Math.round(r.h * d)); g.clip(); this.low.blit(g, (r.ox + bx * k) * d, (r.oy + by * k) * d, k * d); g.restore();
   }
   heroes() { // the player's most evolved discoveries stand on the menu stage

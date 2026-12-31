@@ -2,7 +2,7 @@
 import { CFG } from '../core/config.js';
 import { drawStage, drawFront, drawCore, drawGate, PAL } from './scene.js';
 import { unitFrame, enemyFrame } from './sprites.js';
-import { flashOf, dissolve } from './rig.js';
+import { flashOf, litOf, dissolve } from './rig.js';
 import { Fx, Ambient, elC } from './fx.js';
 import { q, hex, inkHex, spr, put, icon, dith, hatch, disc, ring, pline, light, shadow } from './live.js';
 import { plate, flat, poly, line, gem, lite, col as colOf } from './gfx.js';
@@ -88,7 +88,7 @@ export class BattleView {
     if (e.wall) { put(g, iceWall(), x, y + 2); this.bar(g, e, alpha); return; }
     const act = e.act ? Math.min(1, e.act.t / e.act.dur) : -1, tt = this.t + e.id * 0.37, fall = e.dead ? Math.min(4, 1 + Math.floor(gone * 7)) : 0;
     const f = ally ? unitFrame(e.key, e.star, e.dead ? 'stun' : e.anim, tt, act, e.walk, e.face < 0 ? -1 : 1, fall) : enemyFrame(e.eid, boss ? e.phase : 1, e.dead ? 'stun' : e.anim, tt, act, e.walk, e.face > 0 ? 1 : -1, fall);
-    const X = x - f.ox, Y = y - f.oy, hit = (e.flash || 0) > (this.set.flash === false ? 9 : 0.3); if (e.hidden > 0) { g.drawImage(dissolve(f, 3), X, Y); return; } if (e.dead) { const l = Math.min(4, Math.floor(gone * 6)); g.drawImage(l ? dissolve(f, l) : f.c, X, Y); return; } g.drawImage(hit ? flashOf(f) : f.c, X, Y); if (this.set.flash === false && (e.flash || 0) > 0.3) { g.globalAlpha = 0.25; g.drawImage(flashOf(f), X, Y); g.globalAlpha = 1; }
+    const X = x - f.ox, Y = y - f.oy, hit = (e.flash || 0) > (this.set.flash === false ? 9 : 0.3); if (e.hidden > 0) { g.drawImage(dissolve(f, 3), X, Y); return; } if (e.dead) { const l = Math.min(4, Math.floor(gone * 6)); g.drawImage(l ? dissolve(f, l) : f.c, X, Y); return; } g.drawImage(hit ? (e.flash > 0.72 && !ally ? flashOf(f) : litOf(f)) : f.c, X, Y); if (this.set.flash === false && (e.flash || 0) > 0.3) { g.globalAlpha = 0.25; g.drawImage(flashOf(f), X, Y); g.globalAlpha = 1; }
     const h = boss ? 90 : 40; if (e.frozen > 0) put(g, iceBlock(R, h), x, y + 2); else if (e.stun > 0) for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * 2.09; icon(g, 'star', x + Math.round(Math.cos(a) * 9), y - h - 6 + Math.round(Math.sin(a) * 3), '#FFE27A', { small: 1, ink: 1 }); }
     if (e.shield > 0 || e.barrier > 0) { const c = e.barrier > 0 ? '#EAC35E' : '#9DD4F2', rx = Math.round(R * 1.4), ry = Math.round(h * 0.58); disc(g, x, y - (h >> 1) + 2, rx, ry, dith(g, c, 0.1)); ring(g, x, y - (h >> 1) + 2, rx, ry, 1, hex(c, (this.t * 5 | 0) & 1 ? 1 : 0)); g.fillStyle = hex('#FFFFFF'); g.fillRect(x - Math.round(rx * 0.6), y - (h >> 1) + 2 - Math.round(ry * 0.72), 3, 1); g.fillRect(x - Math.round(rx * 0.74), y - (h >> 1) + 3 - Math.round(ry * 0.6), 1, 3); }
     if (e.dropT > 0 && (this.t * 8 | 0) & 1) icon(g, 'target', x, y - (h >> 1), '#FFE27A', { ink: 1 });
