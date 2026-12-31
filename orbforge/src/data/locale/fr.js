@@ -798,6 +798,9 @@ tries Essais : {n}
 sfx Effets
 music Musique
 mute Couper le son
+fsOn Plein écran
+fsOff Quitter le plein écran
+fsNo Ce navigateur refuse le plein écran. Depuis une adresse web, utilise « Sur l’écran d’accueil ».
 motion Moins de mouvement
 motionSys Comme le système
 shake Secousses d’écran

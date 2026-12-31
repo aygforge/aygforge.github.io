@@ -16,6 +16,7 @@ import { read, write, remove, persistent, pack, unpack } from '../platform/stora
 import { CSS } from './style.js';
 import { installSkin } from './skin.js';
 import { h, fill, $, setRem, remPx, icon, glyphI, pumpIcons, focusables } from './dom.js';
+import { btn } from './bits.js';
 import { Input } from './input.js';
 import { Play } from './play.js';
 import { menuScreen, SCREENS } from './menus.js';
@@ -34,7 +35,7 @@ export class App {
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.dataset.mute) this.audio.play(b.getAttribute('aria-disabled') === 'true' ? 'deny' : 'tap'); }, true);
     document.addEventListener('visibilitychange', () => { const hid = document.hidden; this.audio.hide(hid); this.last = 0; if (hid) this.suspend(); }); window.addEventListener('blur', () => this.suspend()); window.addEventListener('pagehide', () => this.suspend());
     this.cv.addEventListener('pointerdown', e => this.play && this.play.pointer('down', e)); window.addEventListener('pointermove', e => this.play && this.play.pointer('move', e)); window.addEventListener('pointerup', e => this.play && this.play.pointer('up', e)); window.addEventListener('pointercancel', e => this.play && this.play.pointer('cancel', e));
-    document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }); window.addEventListener('resize', () => this.resize()); if (window.visualViewport) visualViewport.addEventListener('resize', () => this.resize()); try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => this.applySettings()); } catch (e) { /* old engines */ }
+    document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }); window.addEventListener('resize', () => this.resize()); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => this.fsChanged()); if (window.visualViewport) visualViewport.addEventListener('resize', () => this.resize()); try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => this.applySettings()); } catch (e) { /* old engines */ }
     this.resize(); this.ent.init(); this.push(menuScreen); this.audio.music('menu'); if (this.notice) this.toast(ui(this.notice), { err: true, ms: 6000 }); else if (!persistent()) this.toast(ui('saveOff'), { err: true, ms: 7000 }); requestAnimationFrame(n => this.frame(n)); return this;
   }
   // ---------- saves ----------
@@ -58,9 +59,17 @@ export class App {
   quality() { const q = this.profile.settings.quality; return q === 'auto' ? this.auto : q; }
   applySettings(first) {
     const s = this.profile.settings; setLang(s.lang || detectLang(navigator.languages || [navigator.language])); document.documentElement.lang = LANGS.find(l => l.id === lang()).tag; const c = document.documentElement.classList; c.toggle('hc', !!s.contrast); c.toggle('calm', this.reduced()); this.audio.apply({ sfx: s.sfx, music: s.music, mute: s.mute });
-    fill(this.rot, first ? null : glyphI('refresh', 4, '#39D5D1'), ui('rotate')); if (this.view) { this.view.set = s; this.view.setReduced(this.reduced()); this.view.fx.setQuality(this.quality()); this.resize(); }
+    fill(this.rot, first ? null : glyphI('refresh', 4, '#39D5D1'), ui('rotate'), this.fsButton({ text: true, k: 'fsr' })); if (this.view) { this.view.set = s; this.view.setReduced(this.reduced()); this.view.fx.setQuality(this.quality()); this.resize(); }
   }
   setSetting(k, v) { this.profile.settings[k] = v; this.applySettings(); this.saveProfile(); }
+  // Full screen: a button on touch devices only. Android also locks the screen to landscape; an app opened from the home screen needs none of it.
+  fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  fsButton(o = {}) { let ok = false; try { ok = (matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0) && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone; } catch (e) { /* old engines */ } if (!ok) return null; const on = this.fsOn(), l = ui(on ? 'fsOff' : 'fsOn'), b = btn(o.text ? l : '', () => this.fsToggle(), { cls: o.text ? 'go' : 'ico', icon: on ? 'fsOff' : 'fsOn', aria: l, k: o.k || 'fs' }); b.fsOpt = o; b.classList.add('fsb'); return b; }
+  async fsToggle() {
+    const d = document, e = d.documentElement; try { if (this.fsOn()) { await (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; } const f = e.requestFullscreen || e.webkitRequestFullscreen; if (!f) throw 0; await f.call(e, { navigationUI: 'hide' }); } catch (x) { this.toast(ui('fsNo'), { ms: 6000 }); return; }
+    try { await screen.orientation.lock('landscape'); } catch (x) { /* only some phones can lock the direction */ }
+  }
+  fsChanged() { for (const b of document.querySelectorAll('.fsb')) { const n = this.fsButton(b.fsOpt); if (n) b.replaceWith(n); } this.resize(); }
   saveFile(s) { const a = h('a', { href: URL.createObjectURL(new Blob([s], { type: 'application/json' })), download: 'orbforge-save.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); this.toast(ui('exportDone')); }
   transfer(out) { // text box for saves: works where the browser blocks downloads or file pickers
     const txt = out ? pack({ kind: 'profile', profile: this.profile }) : '', area = h('textarea', { rows: 5, spellcheck: 'false', autocomplete: 'off', readonly: out ? 'readonly' : null, 'aria-label': ui(out ? 'export' : 'import'), 'data-k': 'savetext' }); area.value = txt;

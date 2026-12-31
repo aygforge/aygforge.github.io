@@ -1,6 +1,6 @@
 {
  "product": "ORBFORGE: Aetherfall",
- "version": "1.0.0",
+ "version": "1.0.1",
  "generatedBy": "tools/package.mjs from src/data/registry.js",
  "note": "240 unit variants = 48 units x 5 stars; they are not 240 different units.",
  "counts": {
@@ -47,32 +47,32 @@
   {
    "id": "tr",
    "tag": "tr-TR",
-   "texts": 1331
+   "texts": 1334
   },
   {
    "id": "en",
    "tag": "en-US",
-   "texts": 1331
+   "texts": 1334
   },
   {
    "id": "de",
    "tag": "de-DE",
-   "texts": 1331
+   "texts": 1334
   },
   {
    "id": "fr",
    "tag": "fr-FR",
-   "texts": 1331
+   "texts": 1334
   },
   {
    "id": "es",
    "tag": "es-ES",
-   "texts": 1331
+   "texts": 1334
   },
   {
    "id": "pt",
    "tag": "pt-BR",
-   "texts": 1331
+   "texts": 1334
   }
  ],
  "externalAssets": 0,

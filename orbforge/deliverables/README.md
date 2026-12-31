@@ -9,7 +9,7 @@ Oyun tek bir HTML dosyasıdır. İnternet, kurulum, hesap ve eklenti gerekmez.
 2. Çift tıklayın ya da bir tarayıcıya sürükleyin.
 3. **Yeni Koşu**'ya basın. İlk koşu kısa bir eğitimle açılır, istediğiniz an geçebilirsiniz.
 
-Telefonda ekranı yatay tutun.
+Telefonda ekranı yatay tutun. Dokunmatik cihazlarda ana menüdeki ve üst çubuktaki **tam ekran** düğmesi tarayıcı çubuklarını gizler.
 
 `Orbforge_AssetViewer.html` oyundaki bütün görselleri ve sesleri aynı çizim koduyla gösterir. Sınıf, element, yıldız, biyom, kademe, evre ve hareket süzgeçleri vardır. "Hepsini çiz ve denetle" düğmesi her kimliği çizip boş ya da hatalı olanı listeler.
 

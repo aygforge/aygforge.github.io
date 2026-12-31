@@ -798,6 +798,9 @@ tries Versuche: {n}
 sfx Effekte
 music Musik
 mute Ton aus
+fsOn Vollbild
+fsOff Vollbild beenden
+fsNo Dieser Browser erlaubt kein Vollbild. Bei einer Webadresse hilft „Zum Home-Bildschirm“.
 motion Weniger Bewegung
 motionSys Wie im System
 shake Bildschirmbeben

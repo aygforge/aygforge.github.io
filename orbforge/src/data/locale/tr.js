@@ -799,6 +799,9 @@ tries Deneme: {n}
 sfx Efekt sesi
 music Müzik
 mute Sesi kapat
+fsOn Tam ekran
+fsOff Tam ekrandan çık
+fsNo Bu tarayıcı tam ekrana izin vermiyor. Oyun bir web adresinden açıldıysa Ana Ekrana Ekle ile tam ekran oynayabilirsin.
 motion Hareketi azalt
 motionSys Sistem ayarı
 shake Ekran sarsıntısı

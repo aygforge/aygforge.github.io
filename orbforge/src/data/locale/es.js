@@ -798,6 +798,9 @@ tries Intentos: {n}
 sfx Efectos
 music Música
 mute Silenciar
+fsOn Pantalla completa
+fsOff Salir de pantalla completa
+fsNo Este navegador no permite la pantalla completa. Desde una dirección web, usa «Añadir a pantalla de inicio».
 motion Reducir movimiento
 motionSys Según el sistema
 shake Temblor de pantalla

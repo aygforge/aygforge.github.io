@@ -798,6 +798,9 @@ tries Attempts: {n}
 sfx Effects
 music Music
 mute Mute sound
+fsOn Full screen
+fsOff Leave full screen
+fsNo This browser does not allow full screen. If you opened the game from a web address, Add to Home Screen gives you full screen.
 motion Reduce motion
 motionSys Follow system
 shake Screen shake

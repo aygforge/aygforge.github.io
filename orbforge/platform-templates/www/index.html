@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>ORBFORGE: Aetherfall</title></head><body><script>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>ORBFORGE: Aetherfall</title></head><body><script>
 (() => {
 'use strict';
 // config.js
 const _m2 = (() => {
 // Single source for tuning numbers. Changes against the GDD baseline are listed in docs/DECISIONS.md.
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SCHEMA = 1;
 const CFG = {
   board: {
@@ -1158,6 +1158,9 @@ tries Deneme: {n}
 sfx Efekt sesi
 music Müzik
 mute Sesi kapat
+fsOn Tam ekran
+fsOff Tam ekrandan çık
+fsNo Bu tarayıcı tam ekrana izin vermiyor. Oyun bir web adresinden açıldıysa Ana Ekrana Ekle ile tam ekran oynayabilirsin.
 motion Hareketi azalt
 motionSys Sistem ayarı
 shake Ekran sarsıntısı
@@ -2066,6 +2069,9 @@ tries Attempts: {n}
 sfx Effects
 music Music
 mute Mute sound
+fsOn Full screen
+fsOff Leave full screen
+fsNo This browser does not allow full screen. If you opened the game from a web address, Add to Home Screen gives you full screen.
 motion Reduce motion
 motionSys Follow system
 shake Screen shake
@@ -2974,6 +2980,9 @@ tries Versuche: {n}
 sfx Effekte
 music Musik
 mute Ton aus
+fsOn Vollbild
+fsOff Vollbild beenden
+fsNo Dieser Browser erlaubt kein Vollbild. Bei einer Webadresse hilft „Zum Home-Bildschirm“.
 motion Weniger Bewegung
 motionSys Wie im System
 shake Bildschirmbeben
@@ -3882,6 +3891,9 @@ tries Essais : {n}
 sfx Effets
 music Musique
 mute Couper le son
+fsOn Plein écran
+fsOff Quitter le plein écran
+fsNo Ce navigateur refuse le plein écran. Depuis une adresse web, utilise « Sur l’écran d’accueil ».
 motion Moins de mouvement
 motionSys Comme le système
 shake Secousses d’écran
@@ -4790,6 +4802,9 @@ tries Intentos: {n}
 sfx Efectos
 music Música
 mute Silenciar
+fsOn Pantalla completa
+fsOff Salir de pantalla completa
+fsNo Este navegador no permite la pantalla completa. Desde una dirección web, usa «Añadir a pantalla de inicio».
 motion Reducir movimiento
 motionSys Según el sistema
 shake Temblor de pantalla
@@ -5698,6 +5713,9 @@ tries Tentativas: {n}
 sfx Efeitos
 music Música
 mute Sem som
+fsOn Tela cheia
+fsOff Sair da tela cheia
+fsNo Este navegador não permite tela cheia. Em um endereço da web, use “Adicionar à Tela de Início”.
 motion Menos movimento
 motionSys Como no sistema
 shake Tremor da tela
@@ -6142,7 +6160,7 @@ const G = {
   hourglass: 'M5 2h14v3l-5 7 5 7v3H5v-3l5-7-5-7Zm3.500 3 3.500 4.800L15.500 5Z', eye: 'M12 5c5 0 9 4 10.500 7C21 15 17 19 12 19S3 15 1.500 12C3 9 7 5 12 5Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600Z', chain: 'M9 7h2.500v2.200H9a2.800 2.800 0 0 0 0 5.600h2.500V17H9A5 5 0 0 1 9 7Zm3.500 0H15a5 5 0 0 1 0 10h-2.500v-2.200H15a2.800 2.800 0 0 0 0-5.600h-2.500ZM8.500 11h7v2h-7Z',
   wall: 'M2 4h9v4.500H2Zm11 0h9v4.500h-9ZM2 10h5v4.500H2Zm7 0h7v4.500H9Zm9 0h4v4.500h-4ZM2 16h9v4.500H2Zm11 0h9v4.500h-9Z', heart: 'M12 21C5 15.500 2.500 12 2.500 8.300 2.500 5.300 4.700 3 7.500 3c1.900 0 3.500 1 4.500 2.600C13 4 14.600 3 16.500 3c2.800 0 5 2.300 5 5.300C21.500 12 19 15.500 12 21Z', wing: 'M2 6c7 0 9 1 13 5-3-1-5-1-7-.5 3 .5 6 2 8 4.500-2.500-.8-4.500-.8-6 0 3 .2 5 1.500 6 4-6 0-12-4-14-13Z', target: 'M11 1.500h2v3a7.600 7.600 0 0 1 6.500 6.500h3v2h-3a7.600 7.600 0 0 1-6.500 6.500v3h-2v-3A7.600 7.600 0 0 1 4.500 13h-3v-2h3A7.600 7.600 0 0 1 11 4.500ZM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z',
   cart: 'M1.500 3h4l1 3.500h15L19 15H8L5 5H1.500ZM9.500 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm8 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z', key: 'M8 6a6 6 0 0 1 5.700 4H22v4h-2v3h-3.500v-3h-2.800A6 6 0 1 1 8 6Zm0 3.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z', lock: 'M12 2a5 5 0 0 1 5 5v3h2v12H5V10h2V7a5 5 0 0 1 5-5Zm0 2.500A2.500 2.500 0 0 0 9.500 7v3h5V7A2.500 2.500 0 0 0 12 4.500Z', play: 'M6 3l15 9-15 9Z', pause: 'M5 3h5v18H5Zm9 0h5v18h-5Z', book: 'M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Zm8 4C9.500 7 7.500 6.500 5.500 6.700v9.800c2-.2 4 .2 5.500 1.200Z', trophy: 'M7 2h10v2h4v3c0 3-2 5-4.500 5.300A5.500 5.500 0 0 1 13.500 15v3H17v3.500H7V18h3.500v-3a5.500 5.500 0 0 1-3-2.700C5 12 3 10 3 7V4h4Zm0 4.500H5.300C5.300 8 6 9 7 9.500Zm10 0V9.500c1-.5 1.700-1.500 1.700-3Z',
-  speaker: 'M3 9h4l6-5v16l-6-5H3Zm12.500-1.500c2.700 2 2.700 7 0 9v-2c1.200-1.300 1.200-3.700 0-5Zm2.500-3c5 3.500 5 11.500 0 15v-2.300c3-2.900 3-7.500 0-10.400Z', mute: 'M3 9h4l6-5v16l-6-5H3Zm12 .5L16.500 8 19 10.500 21.500 8 23 9.500 20.500 12l2.500 2.500-1.500 1.500-2.500-2.500-2.500 2.500-1.500-1.500 2.500-2.500Z', home: 'M12 2.500 22 11h-3v10h-5.500v-6h-3v6H5V11H2Z', close: 'M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7Z', check: 'M9.500 20 2 12.500 4.500 10l5 5L19.500 5 22 7.500Z', refresh: 'M12 3a9 9 0 0 1 7.500 4L22 5v7h-7l2.700-2.700A6.300 6.300 0 1 0 18 14h2.700A9 9 0 1 1 12 3Z', trash: 'M9 2h6l1 2h5v2.500H3V4h5Zm-4 6h14l-1.200 14H6.200Zm4 2.500.5 9h1.500l-.3-9Zm4.300 0-.3 9h1.500l.5-9Z', info: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1.300 8.500v7h2.600v-7Zm0-4v2.600h2.600V6.500Z', swap: 'M7 3v4h13v3H7v4L1.500 8.500Zm10 7v4H4v3h13v4l5.500-5.500Z',
+  speaker: 'M3 9h4l6-5v16l-6-5H3Zm12.500-1.500c2.700 2 2.700 7 0 9v-2c1.200-1.300 1.200-3.700 0-5Zm2.500-3c5 3.500 5 11.500 0 15v-2.300c3-2.900 3-7.500 0-10.400Z', fsOn: 'M3 3h7v2.500H5.500V10H3Zm11 0h7v7h-2.500V5.500H14ZM3 14h2.500v4.500H10V21H3Zm15.500 0H21v7h-7v-2.500h4.500Z', fsOff: 'M7.500 3H10v7H3V7.500h4.500ZM14 3h2.500v4.500H21V10h-7ZM3 14h7v7H7.500v-4.500H3Zm11 0h7v2.500h-4.500V21H14Z', mute: 'M3 9h4l6-5v16l-6-5H3Zm12 .5L16.500 8 19 10.500 21.500 8 23 9.500 20.500 12l2.500 2.500-1.500 1.500-2.500-2.500-2.500 2.500-1.500-1.500 2.500-2.500Z', home: 'M12 2.500 22 11h-3v10h-5.500v-6h-3v6H5V11H2Z', close: 'M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7Z', check: 'M9.500 20 2 12.500 4.500 10l5 5L19.500 5 22 7.500Z', refresh: 'M12 3a9 9 0 0 1 7.500 4L22 5v7h-7l2.700-2.700A6.300 6.300 0 1 0 18 14h2.700A9 9 0 1 1 12 3Z', trash: 'M9 2h6l1 2h5v2.500H3V4h5Zm-4 6h14l-1.200 14H6.200Zm4 2.500.5 9h1.500l-.3-9Zm4.300 0-.3 9h1.500l.5-9Z', info: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1.300 8.500v7h2.600v-7Zm0-4v2.600h2.600V6.500Z', swap: 'M7 3v4h13v3H7v4L1.500 8.500Zm10 7v4H4v3h13v4l5.500-5.500Z',
   crystal: 'M12 1.500 17.500 8 15.500 21h-7L6.500 8Zm0 3L9 8.500l3 11Z', wave: 'M1.500 9c3-4 6-4 9 0s5 4 8 1l3-3v5l-2 2c-4 3.500-7 3-10-1-2-2.500-4-2.500-6 0l-2 2.500Z', ring: 'M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 0 1 0-19Zm0 3.500a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z', bag: 'M8 7V6a4 4 0 0 1 8 0v1h4l1 14H3L4 7Zm2.500 0h3V6a1.500 1.500 0 0 0-3 0Z', plus: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7Z', minus: 'M3 10h18v4H3Z', drag: 'M8 3h3v3H8Zm5 0h3v3h-3ZM8 10.500h3v3H8Zm5 0h3v3h-3ZM8 18h3v3H8Zm5 0h3v3h-3Z', bow: 'M4 3c10 0 17 7 17 17l-2-.5C18.500 11.500 12.500 5.500 4.500 5ZM4 7l13 13-2 .5L5 21l-.5-2L4 7Z', map: 'M2 5l6.500-2.500 7 2.500L22 2.500v16.500L15.500 21.500l-7-2.500L2 21.500Zm7 0v11.700l5.500 2V7Z', film: 'M3 4h18v16H3Zm2 2v2h2V6Zm12 0v2h2V6ZM5 11v2h2v-2Zm12 0v2h2v-2ZM5 16v2h2v-2Zm12 0v2h2v-2ZM9 6v12h6V6Z', boot: 'M7 3h7v9c3 1 6 2 7 5v3H4c1-6 3-11 3-17Z', drop: 'M12 3c3 4.500 6 7.500 6 11.500a6 6 0 0 1-12 0C6 10.500 9 7.500 12 3Z', tri: 'M12 3 22 20H2Z', diamond: 'M12 2l9 10-9 10L3 12Z', hex: 'M12 2l8.700 5v10L12 22l-8.700-5V7Z', square: 'M4 4h16v16H4Z', dots: 'M4 10h4v4H4Zm6 0h4v4h-4Zm6 0h4v4h-4Z'
 };
 function glyph(g, name, x, y, s, c, o = {}) { const d = G[name]; if (!d) return false; g.save(); g.translate(x - s / 2, y - s / 2); g.scale(s / 24, s / 24); const p = P(d); if (o.ink) { g.lineWidth = o.ink * 24 / s; g.lineJoin = 'round'; g.strokeStyle = o.inkC || '#090D15'; g.stroke(p); } g.fillStyle = c; g.fill(p, name === 'ice' ? 'nonzero' : 'evenodd'); g.restore(); return true; }
@@ -8890,8 +8908,50 @@ function clampStr(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
 return { $, $$, h, add, fill, setRem, remPx, icon, glyphI, pumpIcons, iconsPending, focusables, moveFocus, clampStr };
 })();
-// input.js
+// bits.js
 const _m44 = (() => {
+// Shared building blocks for panels: stars, prices, unit and module cards, stat blocks.
+const { h, icon, glyphI } = _m43;
+const { ui, t, num, unitName, elName, roleName, skillName, skillText, modName, modText, modLimit, synText } = _m3;
+const { EL, ROLE, EL_STEPS, ROLE_STEPS, ELEMENTS, ROLES } = _m4;
+const { statsFor, teamContext, computeSynergy } = _m36;
+const { MOD_BY_ID, FAMILY_C } = _m6;
+const { agg, field } = _m33;
+const { starColor } = _m20;
+const stars = (n, size = 0.85) => h('span', { class: 'stars', role: 'img', 'aria-label': ui('starN', { n }) }, Array.from({ length: n }, () => glyphI('star', size, starColor(n))));
+const price = (g, a) => h('span', { class: 'price' }, g !== null && g !== undefined ? [icon('gold', 'g', 1.25), num(g)] : null, a !== null && a !== undefined ? [icon('arkana', 'a', 1.25), num(a)] : null);
+function btn(label, on, o = {}) { // o: cls, k, off (reason key), icon, price
+  const b = h('button', { class: 'btn ' + (o.cls || ''), 'data-k': o.k, 'aria-disabled': o.off ? 'true' : undefined, 'aria-label': o.aria, 'aria-pressed': o.on === undefined ? undefined : String(!!o.on), title: o.tip, style: o.style, onclick: on, autofocus: o.auto }, o.icon ? (o.icon instanceof Node ? o.icon : glyphI(o.icon, o.is || 1.25, /go|gd/.test(o.cls || '') || o.on ? '#1B1405' : '#E8EEF2')) : null, label ? h('span', null, label) : null, o.price || null); return b;
+}
+function unitCard(u, o = {}) {
+  const [role, el] = u.key.split(':'); return h('button', { class: `unit tapc ${o.on ? 'on' : ''} ${o.tri ? 'tri' : ''} ${o.inb ? 'inb' : ''} ${o.fresh ? 'new' : ''}`, 'data-iid': u.iid, 'data-k': 'u' + u.iid, 'aria-label': `${unitName(u.key)}, ${ui('starN', { n: u.star })}, ${roleName(role)}, ${elName(el)}`, 'aria-pressed': String(!!o.on), title: `${unitName(u.key)} · ${roleName(role)} · ${elName(el)}`, onclick: o.click },
+    icon('unit', u.key, o.size || 3.6, u.star), h('span', { class: 'el' }, icon('el', el, 1.35)), h('span', { class: 'rl' }, icon('role', role, 1.35)), stars(u.star, 0.8));
+}
+function runTeam(run) { return teamContext(field(run), agg(run), 1); }
+function unitStatsBlock(run, u) {
+  const s = statsFor(u, runTeam(run)), dps = s.atk / s.interval * (1 + s.dmg) * (1 + s.crit * 0.5), r = (k, v) => [h('span', { class: 'dim' }, ui(k)), h('b', null, v)];
+  return h('div', { class: 'stat' }, r('hp', num(s.hp)), r('atk', num(s.atk)), r('rate', ui('perSec', { n: num(1 / s.interval, 1) })), r('dps', num(dps)), r('armor', num(s.armor)), r('range', num(s.range)));
+}
+function unitInfo(run, u, wide, bare) { // bare: the card's title already says the name
+  const [role, el] = u.key.split(':'), name = unitName(u.key);
+  return h('div', { class: 'col', style: 'gap:.55rem' }, h('div', { class: 'row', style: 'gap:.7rem;align-items:flex-start' }, h('div', { class: 'well', style: 'line-height:0' }, icon('unit', u.key, wide ? 6.6 : bare ? 4.6 : 5.2, u.star)), h('div', { class: 'col grow', style: 'gap:.3rem' }, bare ? null : h('h3', null, name), stars(u.star, 1.15), h('div', { class: 'row wrap', style: 'gap:.35rem' }, h('span', { class: 'chip' }, icon('role', role, 1.3), roleName(role)), h('span', { class: 'chip', style: { borderColor: EL[el].c } }, icon('el', el, 1.3), elName(el))))),
+    run ? unitStatsBlock(run, u) : null, h('div', { class: 'col', style: 'gap:.25rem' }, h('div', { class: 'row b gold' }, glyphI('star', 1, '#F2C96B'), skillName(u.key), h('span', { class: 'dim sm' }, ui('cooldown', { n: ROLE[role].cd }))), skillText(u.key, u.star).map(x => h('p', { class: 'sm' }, x))));
+}
+function modHead(id, tier) { const m = MOD_BY_ID[id]; return h('div', { class: 'row', style: 'gap:.6rem;align-items:flex-start' }, h('div', { class: 'well', style: 'line-height:0' }, icon('mod', id, 3.2, tier)), h('div', { class: 'grow' }, h('div', { class: 'nm b', style: 'font-size:1.1rem;line-height:1.15' }, modName(id)), h('div', { class: 'sm', style: { color: FAMILY_C[m.fam] } }, t('fam.' + m.fam) + ' · ' + ui('modTier', { n: tier })))); }
+function modBody(id, tier) { const lim = modLimit(id, tier); return [h('p', { class: 'tx sm' }, modText(id, tier)), lim ? h('p', { class: 'sm dim' }, lim) : null]; }
+function bondRows(units) { // every element and role present, with progress to its next step
+  const s = computeSynergy(units), out = [];
+  for (const [ty, ids, steps, cnt] of [['el', ELEMENTS, EL_STEPS, s.el], ['role', ROLES, ROLE_STEPS, s.role]]) for (const id of ids) { const n = cnt[id] || 0; if (!n) continue; const act = s.active.filter(a => a.t === ty && a.id === id), next = steps.find(x => x > n); out.push({ t: ty, id, n, next, act, max: steps[steps.length - 1] }); }
+  return out.sort((a, b) => b.act.length - a.act.length || b.n - a.n);
+}
+const bondIcon = b => icon(b.t === 'el' ? 'el' : 'role', b.id, 1.6);
+const bondName = b => b.t === 'el' ? elName(b.id) : roleName(b.id);
+
+
+return { stars, price, btn, unitCard, runTeam, unitStatsBlock, unitInfo, modHead, modBody, bondRows, bondIcon, bondName, synText };
+})();
+// input.js
+const _m45 = (() => {
 // Keyboard and gamepad. Bindings live in settings; text fields always win over shortcuts.
 const { moveFocus } = _m43;
 const ALIAS = { KeyA: 'left', KeyD: 'right' };
@@ -8926,7 +8986,7 @@ class Input {
 return { keyLabel, Input };
 })();
 // clock.js
-const _m46 = (() => {
+const _m47 = (() => {
 // Fixed-step accumulator. Rendering never feeds its own delta into the simulation;
 // lost time (blur, long frames) is dropped instead of being caught up without bound.
 class FixedClock {
@@ -8946,7 +9006,7 @@ class FixedClock {
 return { FixedClock };
 })();
 // board.js
-const _m47 = (() => {
+const _m48 = (() => {
 // Forge board view in board coordinates (280 x 420). Static layer is cached, live layer is redrawn.
 const { CFG } = _m2;
 const { EL } = _m4;
@@ -9038,48 +9098,6 @@ const themeGlow = id => FORGE_THEME[id].g || TOK.aether;
 
 return { FORGE_THEME, boardPic, staticBoard, drawModule, drawBoard, slotAt, themeGlow };
 })();
-// bits.js
-const _m48 = (() => {
-// Shared building blocks for panels: stars, prices, unit and module cards, stat blocks.
-const { h, icon, glyphI } = _m43;
-const { ui, t, num, unitName, elName, roleName, skillName, skillText, modName, modText, modLimit, synText } = _m3;
-const { EL, ROLE, EL_STEPS, ROLE_STEPS, ELEMENTS, ROLES } = _m4;
-const { statsFor, teamContext, computeSynergy } = _m36;
-const { MOD_BY_ID, FAMILY_C } = _m6;
-const { agg, field } = _m33;
-const { starColor } = _m20;
-const stars = (n, size = 0.85) => h('span', { class: 'stars', role: 'img', 'aria-label': ui('starN', { n }) }, Array.from({ length: n }, () => glyphI('star', size, starColor(n))));
-const price = (g, a) => h('span', { class: 'price' }, g !== null && g !== undefined ? [icon('gold', 'g', 1.25), num(g)] : null, a !== null && a !== undefined ? [icon('arkana', 'a', 1.25), num(a)] : null);
-function btn(label, on, o = {}) { // o: cls, k, off (reason key), icon, price
-  const b = h('button', { class: 'btn ' + (o.cls || ''), 'data-k': o.k, 'aria-disabled': o.off ? 'true' : undefined, 'aria-label': o.aria, 'aria-pressed': o.on === undefined ? undefined : String(!!o.on), title: o.tip, style: o.style, onclick: on, autofocus: o.auto }, o.icon ? (o.icon instanceof Node ? o.icon : glyphI(o.icon, o.is || 1.25, /go|gd/.test(o.cls || '') || o.on ? '#1B1405' : '#E8EEF2')) : null, label ? h('span', null, label) : null, o.price || null); return b;
-}
-function unitCard(u, o = {}) {
-  const [role, el] = u.key.split(':'); return h('button', { class: `unit tapc ${o.on ? 'on' : ''} ${o.tri ? 'tri' : ''} ${o.inb ? 'inb' : ''} ${o.fresh ? 'new' : ''}`, 'data-iid': u.iid, 'data-k': 'u' + u.iid, 'aria-label': `${unitName(u.key)}, ${ui('starN', { n: u.star })}, ${roleName(role)}, ${elName(el)}`, 'aria-pressed': String(!!o.on), title: `${unitName(u.key)} · ${roleName(role)} · ${elName(el)}`, onclick: o.click },
-    icon('unit', u.key, o.size || 3.6, u.star), h('span', { class: 'el' }, icon('el', el, 1.35)), h('span', { class: 'rl' }, icon('role', role, 1.35)), stars(u.star, 0.8));
-}
-function runTeam(run) { return teamContext(field(run), agg(run), 1); }
-function unitStatsBlock(run, u) {
-  const s = statsFor(u, runTeam(run)), dps = s.atk / s.interval * (1 + s.dmg) * (1 + s.crit * 0.5), r = (k, v) => [h('span', { class: 'dim' }, ui(k)), h('b', null, v)];
-  return h('div', { class: 'stat' }, r('hp', num(s.hp)), r('atk', num(s.atk)), r('rate', ui('perSec', { n: num(1 / s.interval, 1) })), r('dps', num(dps)), r('armor', num(s.armor)), r('range', num(s.range)));
-}
-function unitInfo(run, u, wide, bare) { // bare: the card's title already says the name
-  const [role, el] = u.key.split(':'), name = unitName(u.key);
-  return h('div', { class: 'col', style: 'gap:.55rem' }, h('div', { class: 'row', style: 'gap:.7rem;align-items:flex-start' }, h('div', { class: 'well', style: 'line-height:0' }, icon('unit', u.key, wide ? 6.6 : bare ? 4.6 : 5.2, u.star)), h('div', { class: 'col grow', style: 'gap:.3rem' }, bare ? null : h('h3', null, name), stars(u.star, 1.15), h('div', { class: 'row wrap', style: 'gap:.35rem' }, h('span', { class: 'chip' }, icon('role', role, 1.3), roleName(role)), h('span', { class: 'chip', style: { borderColor: EL[el].c } }, icon('el', el, 1.3), elName(el))))),
-    run ? unitStatsBlock(run, u) : null, h('div', { class: 'col', style: 'gap:.25rem' }, h('div', { class: 'row b gold' }, glyphI('star', 1, '#F2C96B'), skillName(u.key), h('span', { class: 'dim sm' }, ui('cooldown', { n: ROLE[role].cd }))), skillText(u.key, u.star).map(x => h('p', { class: 'sm' }, x))));
-}
-function modHead(id, tier) { const m = MOD_BY_ID[id]; return h('div', { class: 'row', style: 'gap:.6rem;align-items:flex-start' }, h('div', { class: 'well', style: 'line-height:0' }, icon('mod', id, 3.2, tier)), h('div', { class: 'grow' }, h('div', { class: 'nm b', style: 'font-size:1.1rem;line-height:1.15' }, modName(id)), h('div', { class: 'sm', style: { color: FAMILY_C[m.fam] } }, t('fam.' + m.fam) + ' · ' + ui('modTier', { n: tier })))); }
-function modBody(id, tier) { const lim = modLimit(id, tier); return [h('p', { class: 'tx sm' }, modText(id, tier)), lim ? h('p', { class: 'sm dim' }, lim) : null]; }
-function bondRows(units) { // every element and role present, with progress to its next step
-  const s = computeSynergy(units), out = [];
-  for (const [ty, ids, steps, cnt] of [['el', ELEMENTS, EL_STEPS, s.el], ['role', ROLES, ROLE_STEPS, s.role]]) for (const id of ids) { const n = cnt[id] || 0; if (!n) continue; const act = s.active.filter(a => a.t === ty && a.id === id), next = steps.find(x => x > n); out.push({ t: ty, id, n, next, act, max: steps[steps.length - 1] }); }
-  return out.sort((a, b) => b.act.length - a.act.length || b.n - a.n);
-}
-const bondIcon = b => icon(b.t === 'el' ? 'el' : 'role', b.id, 1.6);
-const bondName = b => b.t === 'el' ? elName(b.id) : roleName(b.id);
-
-
-return { stars, price, btn, unitCard, runTeam, unitStatsBlock, unitInfo, modHead, modBody, bondRows, bondIcon, bondName, synText };
-})();
 // panels.js
 const _m49 = (() => {
 // Drawers (shop, unit, module, enemy, bonds, plan, odds, cast report, merges, sandbox) and phase dialogs.
@@ -9097,7 +9115,7 @@ const { ACHIEVEMENTS, achLvl } = _m16;
 const { computeSynergy } = _m36;
 const { stageThumb } = _m21;
 const { h, icon, glyphI, remPx } = _m43;
-const { btn, price, stars, unitInfo, modHead, modBody, bondRows, bondIcon, bondName } = _m48;
+const { btn, price, stars, unitInfo, modHead, modBody, bondRows, bondIcon, bondName } = _m44;
 const head = (P, title, extra) => h('div', { class: 'head' }, h('h2', { style: 'font-size:1.35rem' }, title), extra || null, btn('', () => P.closePanel(), { cls: 'ico', icon: 'close', k: 'close', aria: ui('close') }));
 const sect = s => h('h3', { class: 'gold', style: 'margin:.55rem 0 .3rem;font-size:1.05rem' }, s);
 function drawer(P, p) { return (DRAW[p.t] || (() => null))(P, p); }
@@ -9212,7 +9230,7 @@ const _m50 = (() => {
 const { ui } = _m3;
 const R = _m33;
 const { h, fill, $ } = _m43;
-const { btn } = _m48;
+const { btn } = _m44;
 const STEPS = [
   { k: 'tut1', at: '[data-k="launch"]', done: r => r.tutCasts >= 1 },
   { k: 'tut2', at: '.drawer', ack: true, done: () => false },
@@ -9245,10 +9263,10 @@ function finish(P) { const p = P.app.profile; P.run.tutEnd = true; P.run.tut = S
 return { TUT_STEPS, coach };
 })();
 // play.js
-const _m45 = (() => {
+const _m46 = (() => {
 // In-run controller: aiming, casting, placement, battle playback. All rule changes go through sim/run.js actions.
 const { CFG } = _m2;
-const { FixedClock } = _m46;
+const { FixedClock } = _m47;
 const { ui, t, num, pct, unitName, roleName, elName, enemyName, orbName } = _m3;
 const R = _m33;
 const { stepCast, launchXs, buildBoard, previewPath, estimate, PORTAL_W } = _m34;
@@ -9258,14 +9276,14 @@ const { ENEMY_BY_ID } = _m9;
 const { ELEMENTS, EL } = _m4;
 const { ORB_BY_ID } = _m29;
 const { FORGE_BY_ID } = _m31;
-const { drawBoard, slotAt, themeGlow } = _m47;
+const { drawBoard, slotAt, themeGlow } = _m48;
 const { drawSlotRing, starColor } = _m20;
 const { unitRig } = _m23;
 const { enemyRig } = _m25;
 const { Fx, elC } = _m27;
 const { glyph, rgba, TOK } = _m22;
 const { h, fill, $, $$, icon, glyphI } = _m43;
-const { btn, price, stars, unitCard, bondRows, bondIcon, bondName } = _m48;
+const { btn, price, stars, unitCard, bondRows, bondIcon, bondName } = _m44;
 const { drawer, modalFor, mergePanel, pausePanel } = _m49;
 const { coach } = _m50;
 const B0 = CFG.board, HOUSE = 16;
@@ -9444,7 +9462,7 @@ class Play {
   renderTop() {
     const run = this.run, L = this.app.L, c = L.compact, bat = !!this.battle, last = run.endless ? null : run.lastWave, off = run.phase !== 'PREP'; this.el.top.className = 'top';
     this.coreEl = h('div', { class: 'corebar', role: 'img', 'aria-label': ui('core') + ' ' + num(run.core), title: ui('core') }, h('i', null), h('b', null, glyphI('heart', 1.05, '#FFFFFF'), this.coreTx = h('span', { class: 'num' }, ''))); this.gEl = h('span', null, num(this.goldShown)); this.aEl = h('span', null, num(this.arkShown)); const scen = run.scenario ? R.goalState(run) : null;
-    fill(this.el.top, btn('', () => this.setPaused(true), { cls: 'ico', icon: 'pause', k: 'pause', aria: ui('pause') }), h('div', { class: 'wv' }, glyphI({ boss: 'skull', elite: 'crown', normal: 'wave' }[waveKind(run.wave)], 1.4, waveKind(run.wave) === 'normal' ? '#A9BACA' : '#FFB45A'), h('span', null, last ? ui('waveOf', { n: run.wave, m: last }) : ui('waveN', { n: run.wave })), c ? null : h('small', null, t('b.' + run.biome + '.n'))), this.coreEl,
+    fill(this.el.top, btn('', () => this.setPaused(true), { cls: 'ico', icon: 'pause', k: 'pause', aria: ui('pause') }), this.app.fsButton(), h('div', { class: 'wv' }, glyphI({ boss: 'skull', elite: 'crown', normal: 'wave' }[waveKind(run.wave)], 1.4, waveKind(run.wave) === 'normal' ? '#A9BACA' : '#FFB45A'), h('span', null, last ? ui('waveOf', { n: run.wave, m: last }) : ui('waveN', { n: run.wave })), c ? null : h('small', null, t('b.' + run.biome + '.n'))), this.coreEl,
       h('div', { class: 'res gold', title: ui('gold'), 'aria-label': ui('gold') }, icon('gold', 'g', 1.6), this.gEl), h('div', { class: 'res ark', title: ui('arkana'), 'aria-label': ui('arkana') }, icon('arkana', 'a', 1.6), this.aEl), h('div', { class: 'grow' }), scen ? h('span', { class: 'chip', title: t('s.' + run.scenario + '.d') }, glyphI('target', 1.2, scen.done ? '#7FE3A0' : '#FFE9A6'), h('span', { class: 'num' + (scen.done ? ' ok' : '') }, `${num(scen.v)}/${num(scen.n)}`)) : null,
       bat ? h('div', { class: 'seg', role: 'group', 'aria-label': ui('speedTip'), title: ui('speedTip') }, [1, 2, 3].map(n => btn(n + '×', () => this.setSpeed(n), { k: 's' + n, on: this.speed === n, aria: ui('speed', { n }), style: 'min-width:var(--tap)' }))) : run.sandbox ? btn(c ? '' : ui('sandbox'), () => { this.panel = { t: 'sandbox' }; this.sel = null; this.render(); }, { icon: 'gear', k: 'sb', off: off && 'phase', aria: ui('sandbox') }) : null,
       bat || run.phase !== 'PREP' ? null : btn(ui('shop'), () => { if (this.panel && this.panel.t === 'shop') this.closePanel(); else this.openShop(); }, { icon: 'cart', k: 'shop', cls: 'gd' })); this.coreS = Math.round(bat ? this.battle.core.hp : run.core); this.renderCore(this.coreS);
@@ -9508,12 +9526,12 @@ const { ACHIEVEMENTS, achLvl } = _m16;
 const { ELEMENTS, ROLES } = _m4;
 const { isOpen, scenarioOpen, difficultyOpen, levelOf, titleOf, statValue, dailyKey } = _m30;
 const { DEMO_RULES } = _m39;
-const { boardPic } = _m47;
+const { boardPic } = _m48;
 const { stageThumb } = _m21;
 const { h, icon, glyphI, remPx, $ } = _m43;
-const { btn, stars, unitInfo, modHead, modBody } = _m48;
+const { btn, stars, unitInfo, modHead, modBody } = _m44;
 const { drawer, bossPhases } = _m49;
-const { keyLabel } = _m44;
+const { keyLabel } = _m45;
 const { logoCanvas } = _m42;
 const top = (title, close, extra) => h('div', { class: 'head' }, btn('', close, { cls: 'ico', icon: 'left', aria: ui('back'), k: 'back' }), h('h2', null, title), extra || null);
 const page = (...k) => h('div', { class: 'screen fade' }, k);
@@ -9525,7 +9543,7 @@ function menuScreen(A) {
   const start = () => { if (!p.tutorialDone && !s) A.newRun({ mode: 'campaign', difficulty: 'normal', forge: 'F01', affinity: 'fire', focusRole: 'warrior', tutorial: true }); else A.open('setup'); };
   return h('div', { style: 'position:absolute;inset:0' }, h('div', { class: 'menu' }, logo, h('p', { class: 'ctr dim', style: 'font-weight:650;margin:-.2rem 0 .3rem;text-shadow:0 1px 3px #000' }, ui('tagline')),
     s ? btn(ui('continue'), () => A.startRun(s), { cls: 'go big', icon: 'play', k: 'cont', auto: true, price: h('span', { style: 'font-size:1rem;font-weight:700' }, '· ' + ui('waveN', { n: s.wave })) }) : null, btn(ui('newRun'), start, { cls: s ? 'big' : 'go big', icon: 'flag', k: 'new', auto: !s }), h('div', { class: 'sub' }, btn(ui('collection'), () => A.open('collection'), { icon: 'book', k: 'col' }), btn(ui('mastery'), () => A.open('mastery'), { icon: 'trophy', k: 'mas' }), btn(ui('settings'), () => A.open('settings'), { icon: 'gear', k: 'set' }), btn(ui('help'), () => A.open('help'), { icon: 'info', k: 'hlp' })), full ? null : h('div', { class: 'sub' }, btn(ui('buyFull'), () => A.buyFull(), { cls: 'gd', icon: 'key', k: 'buy' }), btn(ui('restore'), () => A.restore(), { icon: 'refresh', k: 'rst' }))),
-    h('div', { class: 'prof' }, h('div', { class: 'chip', style: 'padding:.35rem .7rem;gap:.6rem' }, glyphI('crown', 1.4, '#F2C96B'), h('div', null, h('div', { class: 'b' }, t('title.' + titleOf(lv.level)) + ' · ' + ui('level', { n: lv.level })), h('div', { class: 'xpb', style: 'width:10rem;margin-top:.15rem', title: ui('xp', { a: lv.into, b: lv.need }) }, h('i', { style: `width:${(lv.into / lv.need * 100).toFixed(0)}%` })))), btn('', () => A.setSetting('mute', !p.settings.mute) || A.refresh(), { cls: 'ico', icon: p.settings.mute ? 'mute' : 'speaker', aria: ui('mute'), k: 'mute' })),
+    h('div', { class: 'prof' }, h('div', { class: 'chip', style: 'padding:.35rem .7rem;gap:.6rem' }, glyphI('crown', 1.4, '#F2C96B'), h('div', null, h('div', { class: 'b' }, t('title.' + titleOf(lv.level)) + ' · ' + ui('level', { n: lv.level })), h('div', { class: 'xpb', style: 'width:10rem;margin-top:.15rem', title: ui('xp', { a: lv.into, b: lv.need }) }, h('i', { style: `width:${(lv.into / lv.need * 100).toFixed(0)}%` })))), btn('', () => A.setSetting('mute', !p.settings.mute) || A.refresh(), { cls: 'ico', icon: p.settings.mute ? 'mute' : 'speaker', aria: ui('mute'), k: 'mute' }), A.fsButton()),
     A.ent.dev ? h('div', { class: 'dev' }, ui('devBuild') + (full ? '' : ' · ' + ui('demoLabel'))) : full ? null : h('div', { class: 'dev', style: 'background:#2C2410;border-color:#F2C96B;color:#FFE9A6' }, ui('demoLabel')));
 }
 // ---------- new run ----------
@@ -9614,8 +9632,9 @@ const { read, write, remove, persistent, pack, unpack } = _m40;
 const { CSS } = _m41;
 const { installSkin } = _m42;
 const { h, fill, $, setRem, remPx, icon, glyphI, pumpIcons, focusables } = _m43;
-const { Input } = _m44;
-const { Play } = _m45;
+const { btn } = _m44;
+const { Input } = _m45;
+const { Play } = _m46;
 const { menuScreen, SCREENS } = _m51;
 const SAFE = ['PREP', 'WAVE_RESULT', 'UPGRADE_CHOICE', 'CHAPTER_CHOICE', 'RUN_RESULT'];
 class App {
@@ -9632,7 +9651,7 @@ class App {
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.dataset.mute) this.audio.play(b.getAttribute('aria-disabled') === 'true' ? 'deny' : 'tap'); }, true);
     document.addEventListener('visibilitychange', () => { const hid = document.hidden; this.audio.hide(hid); this.last = 0; if (hid) this.suspend(); }); window.addEventListener('blur', () => this.suspend()); window.addEventListener('pagehide', () => this.suspend());
     this.cv.addEventListener('pointerdown', e => this.play && this.play.pointer('down', e)); window.addEventListener('pointermove', e => this.play && this.play.pointer('move', e)); window.addEventListener('pointerup', e => this.play && this.play.pointer('up', e)); window.addEventListener('pointercancel', e => this.play && this.play.pointer('cancel', e));
-    document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }); window.addEventListener('resize', () => this.resize()); if (window.visualViewport) visualViewport.addEventListener('resize', () => this.resize()); try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => this.applySettings()); } catch (e) { /* old engines */ }
+    document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }); window.addEventListener('resize', () => this.resize()); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => this.fsChanged()); if (window.visualViewport) visualViewport.addEventListener('resize', () => this.resize()); try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => this.applySettings()); } catch (e) { /* old engines */ }
     this.resize(); this.ent.init(); this.push(menuScreen); this.audio.music('menu'); if (this.notice) this.toast(ui(this.notice), { err: true, ms: 6000 }); else if (!persistent()) this.toast(ui('saveOff'), { err: true, ms: 7000 }); requestAnimationFrame(n => this.frame(n)); return this;
   }
   // ---------- saves ----------
@@ -9656,9 +9675,17 @@ class App {
   quality() { const q = this.profile.settings.quality; return q === 'auto' ? this.auto : q; }
   applySettings(first) {
     const s = this.profile.settings; setLang(s.lang || detectLang(navigator.languages || [navigator.language])); document.documentElement.lang = LANGS.find(l => l.id === lang()).tag; const c = document.documentElement.classList; c.toggle('hc', !!s.contrast); c.toggle('calm', this.reduced()); this.audio.apply({ sfx: s.sfx, music: s.music, mute: s.mute });
-    fill(this.rot, first ? null : glyphI('refresh', 4, '#39D5D1'), ui('rotate')); if (this.view) { this.view.set = s; this.view.setReduced(this.reduced()); this.view.fx.setQuality(this.quality()); this.resize(); }
+    fill(this.rot, first ? null : glyphI('refresh', 4, '#39D5D1'), ui('rotate'), this.fsButton({ text: true, k: 'fsr' })); if (this.view) { this.view.set = s; this.view.setReduced(this.reduced()); this.view.fx.setQuality(this.quality()); this.resize(); }
   }
   setSetting(k, v) { this.profile.settings[k] = v; this.applySettings(); this.saveProfile(); }
+  // Full screen: a button on touch devices only. Android also locks the screen to landscape; an app opened from the home screen needs none of it.
+  fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  fsButton(o = {}) { let ok = false; try { ok = (matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0) && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone; } catch (e) { /* old engines */ } if (!ok) return null; const on = this.fsOn(), l = ui(on ? 'fsOff' : 'fsOn'), b = btn(o.text ? l : '', () => this.fsToggle(), { cls: o.text ? 'go' : 'ico', icon: on ? 'fsOff' : 'fsOn', aria: l, k: o.k || 'fs' }); b.fsOpt = o; b.classList.add('fsb'); return b; }
+  async fsToggle() {
+    const d = document, e = d.documentElement; try { if (this.fsOn()) { await (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; } const f = e.requestFullscreen || e.webkitRequestFullscreen; if (!f) throw 0; await f.call(e, { navigationUI: 'hide' }); } catch (x) { this.toast(ui('fsNo'), { ms: 6000 }); return; }
+    try { await screen.orientation.lock('landscape'); } catch (x) { /* only some phones can lock the direction */ }
+  }
+  fsChanged() { for (const b of document.querySelectorAll('.fsb')) { const n = this.fsButton(b.fsOpt); if (n) b.replaceWith(n); } this.resize(); }
   saveFile(s) { const a = h('a', { href: URL.createObjectURL(new Blob([s], { type: 'application/json' })), download: 'orbforge-save.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); this.toast(ui('exportDone')); }
   transfer(out) { // text box for saves: works where the browser blocks downloads or file pickers
     const txt = out ? pack({ kind: 'profile', profile: this.profile }) : '', area = h('textarea', { rows: 5, spellcheck: 'false', autocomplete: 'off', readonly: out ? 'readonly' : null, 'aria-label': ui(out ? 'export' : 'import'), 'data-k': 'savetext' }); area.value = txt;

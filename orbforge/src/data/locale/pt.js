@@ -798,6 +798,9 @@ tries Tentativas: {n}
 sfx Efeitos
 music Música
 mute Sem som
+fsOn Tela cheia
+fsOff Sair da tela cheia
+fsNo Este navegador não permite tela cheia. Em um endereço da web, use “Adicionar à Tela de Início”.
 motion Menos movimento
 motionSys Como no sistema
 shake Tremor da tela

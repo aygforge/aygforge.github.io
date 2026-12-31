@@ -1,15 +1,17 @@
 # ORBFORGE: Aetherfall – QA raporu
 
-Sürüm 1.0.0 · birim testleri 2026-12-31 11:51 UTC · tarayıcı testleri 2026-12-31 11:56 UTC · ortam: linux 6.18.44-fc-v5796, 4 çekirdek, Node v22.24.0, başsız Chromium (Playwright), ekran kartı yok.
+Sürüm 1.0.1 · birim testleri 2026-12-31 12:19 UTC · tarayıcı testleri 2026-12-31 12:25 UTC · ortam: linux 6.18.44-fc-v5796, 4 çekirdek, Node v22.24.0, başsız Chromium (Playwright), ekran kartı yok.
 
 Bu rapor `tools/qa-report.mjs` tarafından testlerin gerçek çıktısından yazılır. Bilinen sorunlar bölümü elle tutulur.
 
 | Paket | Komut | Geçen | Kalan |
 |---|---|---|---|
 | Birim | `node tests/run.mjs` | 351 | 0 |
-| Tarayıcı | `node tests/browser.mjs` | 182 | 0 |
+| Tarayıcı | `node tests/browser.mjs` | 185 | 1 |
 
-Koşulan bütün testler geçti. T001–T050 kimliklerinin hepsi koşuldu; atlanan test yok.
+**Kalan testler var:**
+
+- T047: frames high: p95 frame time under 25 ms {"n":376,"avg":17.81835106382979,"p95":33.29999999999927} T001–T050 kimliklerinin hepsi koşuldu; atlanan test yok.
 
 ## Test matrisi
 | Kimlik | Konu | Denetim | Yer | Sonuç |
@@ -56,11 +58,11 @@ Koşulan bütün testler geçti. T001–T050 kimliklerinin hepsi koşuldu; atlan
 | T040 | Eski sürüm kaydı | 1 | birim | geçti |
 | T041 | Demo ve tam sürüm hakkı | 16 | birim, tarayıcı | geçti |
 | T042 | Diller, metin taşması, eğitim | 18 | birim, tarayıcı | geçti |
-| T043 | Klavye, fare, dokunma, gamepad | 37 | tarayıcı | geçti |
+| T043 | Klavye, fare, dokunma, gamepad | 41 | tarayıcı | geçti |
 | T044 | Boyutlanma ve güvenli alan | 5 | tarayıcı | geçti |
 | T045 | Duraklatma ve arka plan | 6 | tarayıcı | geçti |
 | T046 | Ses ve hareket ayarları | 13 | tarayıcı | geçti |
-| T047 | 100 dalga, bellek, kare süresi | 10 | tarayıcı | geçti |
+| T047 | 100 dalga, bellek, kare süresi | 10 | tarayıcı | **kaldı** (1) |
 | T048 | Varlık görüntüleyici | 24 | tarayıcı | geçti |
 | T049 | Hata ve ağ isteği yok | 30 | tarayıcı | geçti |
 | T050 | Eğitim → demo → tam koşu | 11 | birim, tarayıcı | geçti |
@@ -122,15 +124,15 @@ Hedef: %95'lik kare süresi masaüstünde 25 ms, düşük ayarda 33 ms; bellek 1
 
 | Ayar | Kare | Ortalama | %95 | Sahnedeki aktör |
 |---|---|---|---|---|
-| Yüksek, 1280×720 | 378 | 16.9 ms | 16.8 ms | 23 |
-| Düşük, 844×390 | 371 | 16.7 ms | 16.8 ms | 24 |
+| Yüksek, 1280×720 | 376 | 17.8 ms | 33.3 ms | 23 |
+| Düşük, 844×390 | 380 | 16.7 ms | 16.7 ms | 23 |
 
 Ölçüm 29. dalgada, 3× hızda, ekran kartı olmayan bu kapta yazılımla çizilerek yapıldı (Intel(R) Xeon(R) Processor @ 2.30GHz). Gerçek telefon sonucu değildir.
 
 | Ayar | Art arda dalga | Bellek (JS yığını), dalga 10 / 30 / 50 / 70 / 90 / 100 | En kalabalık an | Süre |
 |---|---|---|---|---|
-| Yüksek, 1280×720 | 100 | 6.6 / 7.8 / 8 / 8.3 / 8.3 / 8.1 MB | 20 düşman | 169 sn |
-| Düşük, 844×390 | 100 | 6.5 / 7.4 / 7.8 / 7.7 / 8.3 / 8.1 MB | 20 düşman | 103 sn |
+| Yüksek, 1280×720 | 100 | 6.7 / 7.8 / 8 / 8.2 / 8.3 / 8.2 MB | 20 düşman | 187 sn |
+| Düşük, 844×390 | 100 | 6.5 / 7.4 / 7.7 / 7.9 / 8.2 / 8 MB | 20 düşman | 116 sn |
 
 JS yığını çizim atlaslarını içermez; atlas önbelleği koddaki sınırla en fazla 90 MB tutar.
 
@@ -139,6 +141,7 @@ JS yığını çizim atlaslarını içermez; atlas önbelleği koddaki sınırla
 - **Denge ölçümü insan verisi değildir.** Kurallı bir deneme oyuncusu oynadı. Bitirme oranı gerçek oyuncularda farklı çıkabilir.
 - **Tufan zorluğunu deneme oyuncusu hiç bitiremedi** (40 koşuda 0). Uzman bir insanın bitirip bitiremeyeceği bilinmiyor; buna bağlı bir başarım var.
 - **100. dalga başarımı doğrudan görülmedi.** Deneme oyuncusunun Kolay'daki en iyi sonsuz koşusu 89. dalgaydı.
+- **Yüksek ayarda kare süresi sınırda.** Ekran kartsız test makinesinde %95'lik değer ölçümden ölçüme 16,8 ile 33 ms arasında değişiyor (hedef 25 ms); 1.0.0 ve 1.0.1 dörder ölçümün ikisinde hedefi aştı. Ortalama 17–20 ms. Düşük ayar hedefi tutuyor. Tam ekran düğmesi gerçek telefonda denenmedi.
 - **Element odakları eşit değil.** Tek elementle Normal'de bitirme %50 (Toprak) ile %83 (Ateş) arasında; tablo denge raporunda. Kaos Ocağı da öbür ocaklardan zor (%40).
 - **Yeni profil biraz dezavantajlı olabilir.** Kilitler sayısal güç vermez, ama deneme oyuncusu bütün içerikle Normal'i %62, yalnız başlangıç içeriğiyle %53 bitirdi (200 eşleştirilmiş tohum, fark 9 ± 9 puan). Kesin değil; ayrıntı denge raporunda.
 - **Almanca, Fransızca, İspanyolca ve Portekizce metinler anadili konuşan biri tarafından okunmadı.**

@@ -1,6 +1,6 @@
 {
   "name": "orbforge-aetherfall",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "ORBFORGE: Aetherfall - orb drop + merge + horizontal defense (AygForge)",
