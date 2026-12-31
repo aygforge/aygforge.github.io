@@ -141,9 +141,9 @@ export function applyStatus(B, src, t, st, stacks = 1) {
   if (st === 'burn' && mine) dur += B.sb('burnDur'); if (st === 'poison' && mine) dur += B.sb('poisonDur');
   const s = t.st[st] || (t.st[st] = { t: 0, n: 0, tick: 1, atk: 0, src });
   s.t = Math.max(s.t, dur); s.atk = Math.max(s.atk, src.atk * (1 + (src.dmgMul || 0))); s.src = src;
-  if (st === 'burn' || st === 'poison') s.n = Math.min(2, s.n + stacks); else if (st === 'chill') s.n = Math.min(4, s.n + stacks * (mine ? 1 + B.sb('freezeMeter') / 100 : 1)); else s.n = 1;
+  if (st === 'burn' || st === 'poison') s.n = Math.min(2, s.n + stacks); else if (st === 'chill') s.n = Math.min(5, s.n + stacks * (mine ? 1 + B.sb('freezeMeter') / 100 : 1)); else s.n = 1;
   if (st === 'curse' && mine) B.counters.curses++;
-  if (st === 'chill' && s.n >= 3) { s.n = Math.min(1, s.n - 3); /* the remainder carries over, so the ice bond really shortens the count */ freeze(B, t, t.tier === 'boss' ? 0.25 : 0.8 * Math.max(0.5, t.cc)); }
+  if (st === 'chill' && s.n >= 3) { s.n = Math.min(2, s.n - 3); /* the remainder carries over, so the ice bond really shortens the count */ freeze(B, t, t.tier === 'boss' ? 0.25 : 0.8 * Math.max(0.5, t.cc)); }
   if (mine && t.side === 'e') react(B, src, t, st);
 }
 function freeze(B, t, d) { t.stun = Math.max(t.stun, d); t.frozen = Math.max(t.frozen || 0, d); t.act = null; ev(B, { k: 'freeze', id: t.id, x: t.x, y: t.y }); }
@@ -243,7 +243,7 @@ function cast(B, e) {
     }
     case 'aimshot': if (t && !t.dead) { shoot(B, e, t, A * 1.9, { el: e.el, skill: true, sp: 560, pierce: S >= 3 ? 2 : 0, big: true, twist: true }); twistCast(B, e, t); } break;
     case 'burst': if (t && !t.dead) { const x = t.x, y = t.y, r = (56 + S * 4) * e.radius; const L = inArea(B, 'e', x, y, r); ev(B, { k: 'boom', x, y, r, el: e.el }); for (const q of L) { const h = hurt(B, e, q, A * 1.35, { el: e.el, skill: true }); if (!q.dead) twistHit(B, e, q, h); } twistCast(B, e, t); if (S >= 3) e.echo = { t: 0.45, x, y, r: r * 0.8 }; } break;
-    case 'leap': if (t && !t.dead) { ev(B, { k: 'blink', x: e.x, y: e.y, x2: t.x, y2: t.y, el: e.el }); e.x = Math.min(845, t.x + (t.x > 800 ? -30 : 26 + t.r * 0.5)); e.y = t.y; e.face = t.x > e.x ? 1 : -1; const h = hurt(B, e, t, A * 2.1, { el: e.el, skill: true, pen: 0.3 }); if (!t.dead) twistHit(B, e, t, h); twistCast(B, e, t); e.target = t.dead ? null : t; } break;
+    case 'leap': if (t && !t.dead) { ev(B, { k: 'blink', x: e.x, y: e.y, x2: t.x, y2: t.y, el: e.el }); e.x = Math.min(845, t.x + (t.x > 800 ? -30 : 26 + t.r * 0.5)); e.y = t.y; e.evade = 3; e.face = t.x > e.x ? 1 : -1; const h = hurt(B, e, t, A * 2.1, { el: e.el, skill: true, pen: 0.3 }); if (!t.dead) twistHit(B, e, t, h); twistCast(B, e, t); e.target = t.dead ? null : t; } break;
     case 'mend': {
       const a = t && !t.dead ? t : lowest(B, 'a', e) || e; const n = (14 * B.flat * 0.6 + A * 1.5) * e.sk / 1.2 * (1 + e.healMul); B.counters.supportHeals++;
       healUp(B, e, a, n); ev(B, { k: 'beam', x1: e.x + 10, y1: e.y - 48, x2: a.x, y2: a.y - 36, el: e.el }); supportTwist(B, e, a, n);

@@ -79,8 +79,8 @@ ORB11 Ankerkugel | Weicht kaum ab. Flügel schieben sie stärker.
 ORB12 Zwillingskugel | Fällt als zwei kleine Geschwister, die sich die Energie teilen.
 @@f
 F01 Uralte Schmiede | Ausgewogenes Brett. Startet mit Kondensator, linkem Flügel und Fokuslinse.
-F02 Magmaschmiede | Schwere Kugeln erhalten +2 Energie. In der Mitte liegt ein weiches Bett.
-F03 Sturmschmiede | Durch Teilung entstandene Kugeln erhalten +1 Energie. Die Wurfschiene ist schmal.
+F02 Magmaschmiede | Schwere Kugeln erhalten +4 Energie. In der Mitte liegt ein weiches Bett.
+F03 Sturmschmiede | Durch Teilung entstandene Kugeln erhalten +4 Energie. Die Wurfschiene ist schmal.
 F04 Leerenschmiede | Zurückkehrende Kugeln erhalten +1 Energie. Der Weg ist lang und verwinkelt.
 F05 Lebensschmiede | Die erste Kugel startet mit +2 Naturladung. Viele Stifte, wenig Tempo.
 F06 Kristallschmiede | Kugeln weichen weniger ab und springen weniger.
@@ -253,7 +253,7 @@ guard Lockt nahe Gegner an und erhält einen Schild.
 warrior Trifft zwei Gegner auf einmal.
 archer Gibt einen starken Schuss auf ein fernes Ziel ab.
 mage Löst rund um das Ziel eine Explosion aus.
-assassin Springt zu Zauberern, Helfern und Fernkämpfern im Rücken.
+assassin Springt zu Zauberern, Helfern und Fernkämpfern im Rücken und weicht dann 3 Treffern aus.
 support Heilt den am stärksten Verletzten.
 @sk3
 guard 3 Sterne: schützt auch nahe Verbündete mit Schilden.

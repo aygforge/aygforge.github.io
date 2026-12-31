@@ -79,8 +79,8 @@ ORB11 Orbe âncora | Quase não desvia. As aletas o empurram com mais força.
 ORB12 Orbe gêmeo | Cai como dois irmãos pequenos que dividem a energia.
 @@f
 F01 Forja antiga | Tabuleiro equilibrado. Começa com Capacitor, Aleta esquerda e Lente de foco.
-F02 Forja de magma | Orbes pesados ganham +2 de energia. No centro há um leito macio.
-F03 Forja da tempestade | Orbes nascidos de uma divisão ganham +1 de energia. O trilho é estreito.
+F02 Forja de magma | Orbes pesados ganham +4 de energia. No centro há um leito macio.
+F03 Forja da tempestade | Orbes nascidos de uma divisão ganham +4 de energia. O trilho é estreito.
 F04 Forja do vazio | Orbes que voltam a subir ganham +1 de energia. A descida é longa e sinuosa.
 F05 Forja da vida | O primeiro orbe começa com +2 de carga de natureza. Muitos pinos, pouca velocidade.
 F06 Forja de cristal | Os orbes desviam menos e quicam menos.
@@ -253,7 +253,7 @@ guard Atrai os inimigos próximos e ganha um escudo.
 warrior Corta dois inimigos de uma vez.
 archer Dá um tiro forte em um alvo distante.
 mage Provoca uma explosão em volta do alvo.
-assassin Salta até conjuradores, suportes e atiradores na retaguarda.
+assassin Salta até conjuradores, suportes e atiradores na retaguarda e esquiva dos 3 golpes seguintes.
 support Cura o aliado mais ferido.
 @sk3
 guard 3 estrelas: também dá escudo aos aliados próximos.

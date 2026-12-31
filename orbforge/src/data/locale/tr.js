@@ -80,8 +80,8 @@ ORB11 Çapa Küresi | Çok az sapar. Yön kanatları onu daha güçlü iter.
 ORB12 İkiz Küre | İki küçük kardeş olarak düşer, enerjiyi paylaşırlar.
 @@f
 F01 Kadim Ocak | Dengeli pano. Kapasitör, Sol Kanat ve Odak Merceği ile başlar.
-F02 Magma Ocağı | Ağır küreler +2 enerji alır. Ortada yumuşak bir düşüş yatağı var.
-F03 Fırtına Ocağı | Her bölünmede yeni küre +1 enerji alır. Atış rayı dardır.
+F02 Magma Ocağı | Ağır küreler +4 enerji alır. Ortada yumuşak bir düşüş yatağı var.
+F03 Fırtına Ocağı | Her bölünmede yeni küre +4 enerji alır. Atış rayı dardır.
 F04 Hiçlik Ocağı | Geri dönen küre +1 enerji alır. Yol uzun ve dolambaçlıdır.
 F05 Yaşam Ocağı | İlk küre +2 doğa yüküyle başlar. Pim çoktur, hız düşüktür.
 F06 Kristal Ocağı | Küreler daha az sapar ve daha az seker.
@@ -254,7 +254,7 @@ guard Çevredeki düşmanları üzerine çeker ve kalkan kazanır.
 warrior Önündeki iki düşmanı birden keser.
 archer Uzaktaki hedefe güçlü bir atış yapar.
 mage Hedefin çevresinde patlama yaratır.
-assassin Arkadaki büyücü, destek ve menzillilerin yanına sıçrar.
+assassin Arkadaki büyücü, destek ve menzillilere sıçrar, sonraki 3 vuruştan kaçar.
 support En yaralı dostu iyileştirir.
 @sk3
 guard 3 yıldız: yakındaki dostlara da kalkan verir.

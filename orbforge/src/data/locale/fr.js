@@ -79,8 +79,8 @@ ORB11 Orbe d’ancre | Dévie à peine. Les ailettes le poussent plus fort.
 ORB12 Orbe jumeau | Tombe en deux petits jumeaux qui se partagent l’énergie.
 @@f
 F01 Forge antique | Plateau équilibré. Démarre avec Condensateur, Ailette gauche et Lentille focale.
-F02 Forge de magma | Les orbes lourds reçoivent +2 énergie. Un lit moelleux occupe le centre.
-F03 Forge d’orage | Les orbes nés d’une division reçoivent +1 énergie. Le rail est étroit.
+F02 Forge de magma | Les orbes lourds reçoivent +4 énergie. Un lit moelleux occupe le centre.
+F03 Forge d’orage | Les orbes nés d’une division reçoivent +4 énergie. Le rail est étroit.
 F04 Forge du néant | Les orbes qui remontent reçoivent +1 énergie. La descente est longue et sinueuse.
 F05 Forge de vie | Le premier orbe démarre avec +2 de charge de nature. Beaucoup de clous, peu de vitesse.
 F06 Forge de cristal | Les orbes dévient moins et rebondissent moins.
@@ -253,7 +253,7 @@ guard Attire les ennemis proches et gagne un bouclier.
 warrior Tranche deux ennemis à la fois.
 archer Tire avec force sur une cible éloignée.
 mage Déclenche une explosion autour de la cible.
-assassin Bondit sur les lanceurs de sorts, soutiens et tireurs à l’arrière.
+assassin Bondit sur les lanceurs de sorts, soutiens et tireurs à l’arrière, puis esquive 3 coups.
 support Soigne l’allié le plus blessé.
 @sk3
 guard 3 étoiles : donne aussi un bouclier aux alliés proches.

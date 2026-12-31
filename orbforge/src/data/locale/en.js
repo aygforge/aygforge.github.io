@@ -79,8 +79,8 @@ ORB11 Anchor Orb | Barely strays. Vanes push it harder.
 ORB12 Twin Orb | Falls as two small siblings that share the energy.
 @@f
 F01 Ancient Forge | A balanced board. Starts with Capacitor, Left Vane and Focus Lens.
-F02 Magma Forge | Heavy orbs get +2 energy. A soft landing bed sits in the middle.
-F03 Storm Forge | Orbs born from a split get +1 energy. The launch rail is narrow.
+F02 Magma Forge | Heavy orbs get +4 energy. A soft landing bed sits in the middle.
+F03 Storm Forge | Orbs born from a split get +4 energy. The launch rail is narrow.
 F04 Void Forge | Orbs sent back up get +1 energy. The way down is long and winding.
 F05 Life Forge | The first orb starts with +2 nature charge. Many pegs, low speed.
 F06 Crystal Forge | Orbs stray less and bounce less.
@@ -253,7 +253,7 @@ guard Draws nearby enemies in and gains a shield.
 warrior Cuts two enemies at once.
 archer Fires a powerful shot at a distant target.
 mage Sets off a blast around the target.
-assassin Leaps to casters, supports and ranged enemies in the back.
+assassin Leaps to casters, supports and ranged enemies in the back, then dodges the next 3 hits.
 support Heals the most wounded ally.
 @sk3
 guard 3 stars: also shields nearby allies.
