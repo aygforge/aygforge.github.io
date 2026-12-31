@@ -1,0 +1,14 @@
+{
+  "name": "orbforge-aetherfall",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ORBFORGE: Aetherfall - orb drop + merge + horizontal defense (AygForge)",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tests/run.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "balance": "node tools/balance.mjs",
+    "package": "node tools/package.mjs"
+  }
+}
