@@ -1,0 +1,7885 @@
+{
+ "product": "ORBFORGE: Aetherfall",
+ "version": "1.0.0",
+ "generatedBy": "tools/package.mjs from src/data/registry.js",
+ "note": "240 unit variants = 48 units x 5 stars; they are not 240 different units.",
+ "counts": {
+  "units": 48,
+  "unitVariants": 240,
+  "orbs": 12,
+  "modules": 60,
+  "moduleTiers": 180,
+  "passives": 100,
+  "forges": 8,
+  "biomes": 6,
+  "normals": 60,
+  "elites": 24,
+  "bosses": 12,
+  "modes": 5,
+  "difficulties": 5,
+  "scenarios": 30,
+  "achievements": 100,
+  "reactions": 8,
+  "languages": 6
+ },
+ "expected": {
+  "units": 48,
+  "unitVariants": 240,
+  "orbs": 12,
+  "modules": 60,
+  "moduleTiers": 180,
+  "passives": 100,
+  "forges": 8,
+  "biomes": 6,
+  "normals": 60,
+  "elites": 24,
+  "bosses": 12,
+  "modes": 5,
+  "difficulties": 5,
+  "scenarios": 30,
+  "achievements": 100,
+  "reactions": 8,
+  "languages": 6
+ },
+ "countsMatch": true,
+ "validationProblems": [],
+ "languages": [
+  {
+   "id": "tr",
+   "tag": "tr-TR",
+   "texts": 1331
+  },
+  {
+   "id": "en",
+   "tag": "en-US",
+   "texts": 1331
+  },
+  {
+   "id": "de",
+   "tag": "de-DE",
+   "texts": 1331
+  },
+  {
+   "id": "fr",
+   "tag": "fr-FR",
+   "texts": 1331
+  },
+  {
+   "id": "es",
+   "tag": "es-ES",
+   "texts": 1331
+  },
+  {
+   "id": "pt",
+   "tag": "pt-BR",
+   "texts": 1331
+  }
+ ],
+ "externalAssets": 0,
+ "networkRequests": 0,
+ "units": [
+  {
+   "id": "U_guard_fire",
+   "key": "guard:fire",
+   "role": "guard",
+   "element": "fire",
+   "asset": "unit/guard/fire",
+   "skills": [
+    "bulwark",
+    "burn2"
+   ],
+   "stats": {
+    "hp": 220,
+    "atk": 15,
+    "iv": 1.2,
+    "armor": 15,
+    "speed": 45,
+    "range": 36
+   },
+   "name": {
+    "tr": "Cüruf Nöbetçisi",
+    "en": "Slag Sentry",
+    "de": "Schlackenwache",
+    "fr": "Sentinelle de scories",
+    "es": "Centinela de escoria",
+    "pt": "Sentinela de escória"
+   },
+   "variants": [
+    "U_guard_fire_1",
+    "U_guard_fire_2",
+    "U_guard_fire_3",
+    "U_guard_fire_4",
+    "U_guard_fire_5"
+   ]
+  },
+  {
+   "id": "U_guard_ice",
+   "key": "guard:ice",
+   "role": "guard",
+   "element": "ice",
+   "asset": "unit/guard/ice",
+   "skills": [
+    "bulwark",
+    "chill"
+   ],
+   "stats": {
+    "hp": 220,
+    "atk": 15,
+    "iv": 1.2,
+    "armor": 15,
+    "speed": 45,
+    "range": 36
+   },
+   "name": {
+    "tr": "Kırağı Kalkanı",
+    "en": "Rime Shield",
+    "de": "Reifschild",
+    "fr": "Bouclier de givre",
+    "es": "Escudo de escarcha",
+    "pt": "Escudo de geada"
+   },
+   "variants": [
+    "U_guard_ice_1",
+    "U_guard_ice_2",
+    "U_guard_ice_3",
+    "U_guard_ice_4",
+    "U_guard_ice_5"
+   ]
+  },
+  {
+   "id": "U_guard_volt",
+   "key": "guard:volt",
+   "role": "guard",
+   "element": "volt",
+   "asset": "unit/guard/volt",
+   "skills": [
+    "bulwark",
+    "chain"
+   ],
+   "stats": {
+    "hp": 220,
+    "atk": 15,
+    "iv": 1.2,
+    "armor": 15,
+    "speed": 45,
+    "range": 36
+   },
+   "name": {
+    "tr": "Paratoner",
+    "en": "Lightning Rod",
+    "de": "Blitzableiter",
+    "fr": "Paratonnerre",
+    "es": "Pararrayos",
+    "pt": "Para-raios"
+   },
+   "variants": [
+    "U_guard_volt_1",
+    "U_guard_volt_2",
+    "U_guard_volt_3",
+    "U_guard_volt_4",
+    "U_guard_volt_5"
+   ]
+  },
+  {
+   "id": "U_guard_nature",
+   "key": "guard:nature",
+   "role": "guard",
+   "element": "nature",
+   "asset": "unit/guard/nature",
+   "skills": [
+    "bulwark",
+    "poison"
+   ],
+   "stats": {
+    "hp": 220,
+    "atk": 15,
+    "iv": 1.2,
+    "armor": 15,
+    "speed": 45,
+    "range": 36
+   },
+   "name": {
+    "tr": "Kabuk Muhafızı",
+    "en": "Bark Warden",
+    "de": "Rindenwächter",
+    "fr": "Gardien d’écorce",
+    "es": "Guardián de corteza",
+    "pt": "Guardião de casca"
+   },
+   "variants": [
+    "U_guard_nature_1",
+    "U_guard_nature_2",
+    "U_guard_nature_3",
+    "U_guard_nature_4",
+    "U_guard_nature_5"
+   ]
+  },
+  {
+   "id": "U_guard_earth",
+   "key": "guard:earth",
+   "role": "guard",
+   "element": "earth",
+   "asset": "unit/guard/earth",
+   "skills": [
+    "bulwark",
+    "fracture"
+   ],
+   "stats": {
+    "hp": 220,
+    "atk": 15,
+    "iv": 1.2,
+    "armor": 15,
+    "speed": 45,
+    "range": 36
+   },
+   "name": {
+    "tr": "Bazalt Siper",
+    "en": "Basalt Bulwark",
+    "de": "Basaltbollwerk",
+    "fr": "Rempart de basalte",
+    "es": "Baluarte de basalto",
+    "pt": "Baluarte de basalto"
+   },
+   "variants": [
+    "U_guard_earth_1",
+    "U_guard_earth_2",
+    "U_guard_earth_3",
+    "U_guard_earth_4",
+    "U_guard_earth_5"
+   ]
+  },
+  {
+   "id": "U_guard_water",
+   "key": "guard:water",
+   "role": "guard",
+   "element": "water",
+   "asset": "unit/guard/water",
+   "skills": [
+    "bulwark",
+    "tide"
+   ],
+   "stats": {
+    "hp": 220,
+    "atk": 15,
+    "iv": 1.2,
+    "armor": 15,
+    "speed": 45,
+    "range": 36
+   },
+   "name": {
+    "tr": "Gelgit Siperi",
+    "en": "Tide Bulwark",
+    "de": "Gezeitenbollwerk",
+    "fr": "Rempart des marées",
+    "es": "Baluarte de marea",
+    "pt": "Baluarte da maré"
+   },
+   "variants": [
+    "U_guard_water_1",
+    "U_guard_water_2",
+    "U_guard_water_3",
+    "U_guard_water_4",
+    "U_guard_water_5"
+   ]
+  },
+  {
+   "id": "U_guard_light",
+   "key": "guard:light",
+   "role": "guard",
+   "element": "light",
+   "asset": "unit/guard/light",
+   "skills": [
+    "bulwark",
+    "barrier"
+   ],
+   "stats": {
+    "hp": 220,
+    "atk": 15,
+    "iv": 1.2,
+    "armor": 15,
+    "speed": 45,
+    "range": 36
+   },
+   "name": {
+    "tr": "Safir Mihrabı",
+    "en": "Sapphire Shrine",
+    "de": "Saphirschrein",
+    "fr": "Autel de saphir",
+    "es": "Altar de zafiro",
+    "pt": "Altar de safira"
+   },
+   "variants": [
+    "U_guard_light_1",
+    "U_guard_light_2",
+    "U_guard_light_3",
+    "U_guard_light_4",
+    "U_guard_light_5"
+   ]
+  },
+  {
+   "id": "U_guard_shadow",
+   "key": "guard:shadow",
+   "role": "guard",
+   "element": "shadow",
+   "asset": "unit/guard/shadow",
+   "skills": [
+    "bulwark",
+    "drain"
+   ],
+   "stats": {
+    "hp": 220,
+    "atk": 15,
+    "iv": 1.2,
+    "armor": 15,
+    "speed": 45,
+    "range": 36
+   },
+   "name": {
+    "tr": "Gece Siperi",
+    "en": "Night Bulwark",
+    "de": "Nachtbollwerk",
+    "fr": "Rempart de nuit",
+    "es": "Baluarte nocturno",
+    "pt": "Baluarte noturno"
+   },
+   "variants": [
+    "U_guard_shadow_1",
+    "U_guard_shadow_2",
+    "U_guard_shadow_3",
+    "U_guard_shadow_4",
+    "U_guard_shadow_5"
+   ]
+  },
+  {
+   "id": "U_warrior_fire",
+   "key": "warrior:fire",
+   "role": "warrior",
+   "element": "fire",
+   "asset": "unit/warrior/fire",
+   "skills": [
+    "cleave",
+    "burn2"
+   ],
+   "stats": {
+    "hp": 160,
+    "atk": 26,
+    "iv": 1,
+    "armor": 7,
+    "speed": 68,
+    "range": 42
+   },
+   "name": {
+    "tr": "Kor Balta",
+    "en": "Ember Axe",
+    "de": "Glutaxt",
+    "fr": "Hache de braise",
+    "es": "Hacha de ascuas",
+    "pt": "Machado de brasa"
+   },
+   "variants": [
+    "U_warrior_fire_1",
+    "U_warrior_fire_2",
+    "U_warrior_fire_3",
+    "U_warrior_fire_4",
+    "U_warrior_fire_5"
+   ]
+  },
+  {
+   "id": "U_warrior_ice",
+   "key": "warrior:ice",
+   "role": "warrior",
+   "element": "ice",
+   "asset": "unit/warrior/ice",
+   "skills": [
+    "cleave",
+    "chill"
+   ],
+   "stats": {
+    "hp": 160,
+    "atk": 26,
+    "iv": 1,
+    "armor": 7,
+    "speed": 68,
+    "range": 42
+   },
+   "name": {
+    "tr": "Don Pençe",
+    "en": "Frost Claw",
+    "de": "Frostklaue",
+    "fr": "Griffe de gel",
+    "es": "Garra helada",
+    "pt": "Garra gélida"
+   },
+   "variants": [
+    "U_warrior_ice_1",
+    "U_warrior_ice_2",
+    "U_warrior_ice_3",
+    "U_warrior_ice_4",
+    "U_warrior_ice_5"
+   ]
+  },
+  {
+   "id": "U_warrior_volt",
+   "key": "warrior:volt",
+   "role": "warrior",
+   "element": "volt",
+   "asset": "unit/warrior/volt",
+   "skills": [
+    "cleave",
+    "chain"
+   ],
+   "stats": {
+    "hp": 160,
+    "atk": 26,
+    "iv": 1,
+    "armor": 7,
+    "speed": 68,
+    "range": 42
+   },
+   "name": {
+    "tr": "Ark Kesici",
+    "en": "Arc Cutter",
+    "de": "Bogenschneider",
+    "fr": "Trancheur d’arc",
+    "es": "Cortador de arco",
+    "pt": "Cortador de arco"
+   },
+   "variants": [
+    "U_warrior_volt_1",
+    "U_warrior_volt_2",
+    "U_warrior_volt_3",
+    "U_warrior_volt_4",
+    "U_warrior_volt_5"
+   ]
+  },
+  {
+   "id": "U_warrior_nature",
+   "key": "warrior:nature",
+   "role": "warrior",
+   "element": "nature",
+   "asset": "unit/warrior/nature",
+   "skills": [
+    "cleave",
+    "poison"
+   ],
+   "stats": {
+    "hp": 160,
+    "atk": 26,
+    "iv": 1,
+    "armor": 7,
+    "speed": 68,
+    "range": 42
+   },
+   "name": {
+    "tr": "Diken Kılıcı",
+    "en": "Thorn Sword",
+    "de": "Dornenschwert",
+    "fr": "Épée d’épines",
+    "es": "Espada de espinas",
+    "pt": "Espada de espinhos"
+   },
+   "variants": [
+    "U_warrior_nature_1",
+    "U_warrior_nature_2",
+    "U_warrior_nature_3",
+    "U_warrior_nature_4",
+    "U_warrior_nature_5"
+   ]
+  },
+  {
+   "id": "U_warrior_earth",
+   "key": "warrior:earth",
+   "role": "warrior",
+   "element": "earth",
+   "asset": "unit/warrior/earth",
+   "skills": [
+    "cleave",
+    "fracture"
+   ],
+   "stats": {
+    "hp": 160,
+    "atk": 26,
+    "iv": 1,
+    "armor": 7,
+    "speed": 68,
+    "range": 42
+   },
+   "name": {
+    "tr": "Kaya Yaran",
+    "en": "Rock Splitter",
+    "de": "Felsspalter",
+    "fr": "Fendeur de roc",
+    "es": "Hendedor de rocas",
+    "pt": "Fendedor de rochas"
+   },
+   "variants": [
+    "U_warrior_earth_1",
+    "U_warrior_earth_2",
+    "U_warrior_earth_3",
+    "U_warrior_earth_4",
+    "U_warrior_earth_5"
+   ]
+  },
+  {
+   "id": "U_warrior_water",
+   "key": "warrior:water",
+   "role": "warrior",
+   "element": "water",
+   "asset": "unit/warrior/water",
+   "skills": [
+    "cleave",
+    "tide"
+   ],
+   "stats": {
+    "hp": 160,
+    "atk": 26,
+    "iv": 1,
+    "armor": 7,
+    "speed": 68,
+    "range": 42
+   },
+   "name": {
+    "tr": "Akıntı Kılıcı",
+    "en": "Current Blade",
+    "de": "Strömungsklinge",
+    "fr": "Lame du courant",
+    "es": "Hoja de la corriente",
+    "pt": "Lâmina da corrente"
+   },
+   "variants": [
+    "U_warrior_water_1",
+    "U_warrior_water_2",
+    "U_warrior_water_3",
+    "U_warrior_water_4",
+    "U_warrior_water_5"
+   ]
+  },
+  {
+   "id": "U_warrior_light",
+   "key": "warrior:light",
+   "role": "warrior",
+   "element": "light",
+   "asset": "unit/warrior/light",
+   "skills": [
+    "cleave",
+    "barrier"
+   ],
+   "stats": {
+    "hp": 160,
+    "atk": 26,
+    "iv": 1,
+    "armor": 7,
+    "speed": 68,
+    "range": 42
+   },
+   "name": {
+    "tr": "Şafak Ustası",
+    "en": "Dawn Master",
+    "de": "Morgenmeister",
+    "fr": "Maître de l’aube",
+    "es": "Maestro del alba",
+    "pt": "Mestre da aurora"
+   },
+   "variants": [
+    "U_warrior_light_1",
+    "U_warrior_light_2",
+    "U_warrior_light_3",
+    "U_warrior_light_4",
+    "U_warrior_light_5"
+   ]
+  },
+  {
+   "id": "U_warrior_shadow",
+   "key": "warrior:shadow",
+   "role": "warrior",
+   "element": "shadow",
+   "asset": "unit/warrior/shadow",
+   "skills": [
+    "cleave",
+    "drain"
+   ],
+   "stats": {
+    "hp": 160,
+    "atk": 26,
+    "iv": 1,
+    "armor": 7,
+    "speed": 68,
+    "range": 42
+   },
+   "name": {
+    "tr": "Gece Bıçağı",
+    "en": "Night Blade",
+    "de": "Nachtklinge",
+    "fr": "Lame de nuit",
+    "es": "Hoja nocturna",
+    "pt": "Lâmina noturna"
+   },
+   "variants": [
+    "U_warrior_shadow_1",
+    "U_warrior_shadow_2",
+    "U_warrior_shadow_3",
+    "U_warrior_shadow_4",
+    "U_warrior_shadow_5"
+   ]
+  },
+  {
+   "id": "U_archer_fire",
+   "key": "archer:fire",
+   "role": "archer",
+   "element": "fire",
+   "asset": "unit/archer/fire",
+   "skills": [
+    "aimshot",
+    "burn2"
+   ],
+   "stats": {
+    "hp": 90,
+    "atk": 21,
+    "iv": 0.9,
+    "armor": 2,
+    "speed": 40,
+    "range": 240
+   },
+   "name": {
+    "tr": "Kor Okçu",
+    "en": "Ember Archer",
+    "de": "Glutschütze",
+    "fr": "Archer de braise",
+    "es": "Arquero de ascuas",
+    "pt": "Arqueiro de brasa"
+   },
+   "variants": [
+    "U_archer_fire_1",
+    "U_archer_fire_2",
+    "U_archer_fire_3",
+    "U_archer_fire_4",
+    "U_archer_fire_5"
+   ]
+  },
+  {
+   "id": "U_archer_ice",
+   "key": "archer:ice",
+   "role": "archer",
+   "element": "ice",
+   "asset": "unit/archer/ice",
+   "skills": [
+    "aimshot",
+    "chill"
+   ],
+   "stats": {
+    "hp": 90,
+    "atk": 21,
+    "iv": 0.9,
+    "armor": 2,
+    "speed": 40,
+    "range": 240
+   },
+   "name": {
+    "tr": "Buz İğnesi",
+    "en": "Ice Needle",
+    "de": "Eisnadel",
+    "fr": "Aiguille de glace",
+    "es": "Aguja de hielo",
+    "pt": "Agulha de gelo"
+   },
+   "variants": [
+    "U_archer_ice_1",
+    "U_archer_ice_2",
+    "U_archer_ice_3",
+    "U_archer_ice_4",
+    "U_archer_ice_5"
+   ]
+  },
+  {
+   "id": "U_archer_volt",
+   "key": "archer:volt",
+   "role": "archer",
+   "element": "volt",
+   "asset": "unit/archer/volt",
+   "skills": [
+    "aimshot",
+    "chain"
+   ],
+   "stats": {
+    "hp": 90,
+    "atk": 21,
+    "iv": 0.9,
+    "armor": 2,
+    "speed": 40,
+    "range": 240
+   },
+   "name": {
+    "tr": "Volt Mızrak",
+    "en": "Volt Lancer",
+    "de": "Voltlanzer",
+    "fr": "Lancier volt",
+    "es": "Lancero voltio",
+    "pt": "Lanceiro volt"
+   },
+   "variants": [
+    "U_archer_volt_1",
+    "U_archer_volt_2",
+    "U_archer_volt_3",
+    "U_archer_volt_4",
+    "U_archer_volt_5"
+   ]
+  },
+  {
+   "id": "U_archer_nature",
+   "key": "archer:nature",
+   "role": "archer",
+   "element": "nature",
+   "asset": "unit/archer/nature",
+   "skills": [
+    "aimshot",
+    "poison"
+   ],
+   "stats": {
+    "hp": 90,
+    "atk": 21,
+    "iv": 0.9,
+    "armor": 2,
+    "speed": 40,
+    "range": 240
+   },
+   "name": {
+    "tr": "Tohum Atıcı",
+    "en": "Seed Shooter",
+    "de": "Samenwerfer",
+    "fr": "Lanceur de graines",
+    "es": "Lanzasemillas",
+    "pt": "Lançador de sementes"
+   },
+   "variants": [
+    "U_archer_nature_1",
+    "U_archer_nature_2",
+    "U_archer_nature_3",
+    "U_archer_nature_4",
+    "U_archer_nature_5"
+   ]
+  },
+  {
+   "id": "U_archer_earth",
+   "key": "archer:earth",
+   "role": "archer",
+   "element": "earth",
+   "asset": "unit/archer/earth",
+   "skills": [
+    "aimshot",
+    "fracture"
+   ],
+   "stats": {
+    "hp": 90,
+    "atk": 21,
+    "iv": 0.9,
+    "armor": 2,
+    "speed": 40,
+    "range": 240
+   },
+   "name": {
+    "tr": "Çakıl Sapan",
+    "en": "Pebble Slinger",
+    "de": "Kieselschleuder",
+    "fr": "Fronde à galets",
+    "es": "Hondero de guijarros",
+    "pt": "Funda de seixos"
+   },
+   "variants": [
+    "U_archer_earth_1",
+    "U_archer_earth_2",
+    "U_archer_earth_3",
+    "U_archer_earth_4",
+    "U_archer_earth_5"
+   ]
+  },
+  {
+   "id": "U_archer_water",
+   "key": "archer:water",
+   "role": "archer",
+   "element": "water",
+   "asset": "unit/archer/water",
+   "skills": [
+    "aimshot",
+    "tide"
+   ],
+   "stats": {
+    "hp": 90,
+    "atk": 21,
+    "iv": 0.9,
+    "armor": 2,
+    "speed": 40,
+    "range": 240
+   },
+   "name": {
+    "tr": "Dalga Okçusu",
+    "en": "Wave Archer",
+    "de": "Wellenschütze",
+    "fr": "Archer des vagues",
+    "es": "Arquero de las olas",
+    "pt": "Arqueiro das ondas"
+   },
+   "variants": [
+    "U_archer_water_1",
+    "U_archer_water_2",
+    "U_archer_water_3",
+    "U_archer_water_4",
+    "U_archer_water_5"
+   ]
+  },
+  {
+   "id": "U_archer_light",
+   "key": "archer:light",
+   "role": "archer",
+   "element": "light",
+   "asset": "unit/archer/light",
+   "skills": [
+    "aimshot",
+    "barrier"
+   ],
+   "stats": {
+    "hp": 90,
+    "atk": 21,
+    "iv": 0.9,
+    "armor": 2,
+    "speed": 40,
+    "range": 240
+   },
+   "name": {
+    "tr": "Işın Avcısı",
+    "en": "Beam Hunter",
+    "de": "Strahlenjäger",
+    "fr": "Chasseur de rayons",
+    "es": "Cazador de rayos",
+    "pt": "Caçador de feixes"
+   },
+   "variants": [
+    "U_archer_light_1",
+    "U_archer_light_2",
+    "U_archer_light_3",
+    "U_archer_light_4",
+    "U_archer_light_5"
+   ]
+  },
+  {
+   "id": "U_archer_shadow",
+   "key": "archer:shadow",
+   "role": "archer",
+   "element": "shadow",
+   "asset": "unit/archer/shadow",
+   "skills": [
+    "aimshot",
+    "drain"
+   ],
+   "stats": {
+    "hp": 90,
+    "atk": 21,
+    "iv": 0.9,
+    "armor": 2,
+    "speed": 40,
+    "range": 240
+   },
+   "name": {
+    "tr": "Sis Okçu",
+    "en": "Mist Archer",
+    "de": "Nebelschütze",
+    "fr": "Archer de brume",
+    "es": "Arquero de niebla",
+    "pt": "Arqueiro da névoa"
+   },
+   "variants": [
+    "U_archer_shadow_1",
+    "U_archer_shadow_2",
+    "U_archer_shadow_3",
+    "U_archer_shadow_4",
+    "U_archer_shadow_5"
+   ]
+  },
+  {
+   "id": "U_mage_fire",
+   "key": "mage:fire",
+   "role": "mage",
+   "element": "fire",
+   "asset": "unit/mage/fire",
+   "skills": [
+    "burst",
+    "burn2"
+   ],
+   "stats": {
+    "hp": 95,
+    "atk": 32,
+    "iv": 1.55,
+    "armor": 2,
+    "speed": 35,
+    "range": 215
+   },
+   "name": {
+    "tr": "Alev Dokuyucu",
+    "en": "Flame Weaver",
+    "de": "Flammenweber",
+    "fr": "Tisseur de flammes",
+    "es": "Tejedor de llamas",
+    "pt": "Tecelão de chamas"
+   },
+   "variants": [
+    "U_mage_fire_1",
+    "U_mage_fire_2",
+    "U_mage_fire_3",
+    "U_mage_fire_4",
+    "U_mage_fire_5"
+   ]
+  },
+  {
+   "id": "U_mage_ice",
+   "key": "mage:ice",
+   "role": "mage",
+   "element": "ice",
+   "asset": "unit/mage/ice",
+   "skills": [
+    "burst",
+    "chill"
+   ],
+   "stats": {
+    "hp": 95,
+    "atk": 32,
+    "iv": 1.55,
+    "armor": 2,
+    "speed": 35,
+    "range": 215
+   },
+   "name": {
+    "tr": "Kırağı Mühendisi",
+    "en": "Rime Engineer",
+    "de": "Reifmechaniker",
+    "fr": "Ingénieur du givre",
+    "es": "Ingeniero de escarcha",
+    "pt": "Engenheiro da geada"
+   },
+   "variants": [
+    "U_mage_ice_1",
+    "U_mage_ice_2",
+    "U_mage_ice_3",
+    "U_mage_ice_4",
+    "U_mage_ice_5"
+   ]
+  },
+  {
+   "id": "U_mage_volt",
+   "key": "mage:volt",
+   "role": "mage",
+   "element": "volt",
+   "asset": "unit/mage/volt",
+   "skills": [
+    "burst",
+    "chain"
+   ],
+   "stats": {
+    "hp": 95,
+    "atk": 32,
+    "iv": 1.55,
+    "armor": 2,
+    "speed": 35,
+    "range": 215
+   },
+   "name": {
+    "tr": "Fırtına Kâhini",
+    "en": "Storm Seer",
+    "de": "Sturmseher",
+    "fr": "Voyant des orages",
+    "es": "Vidente de tormentas",
+    "pt": "Vidente das tempestades"
+   },
+   "variants": [
+    "U_mage_volt_1",
+    "U_mage_volt_2",
+    "U_mage_volt_3",
+    "U_mage_volt_4",
+    "U_mage_volt_5"
+   ]
+  },
+  {
+   "id": "U_mage_nature",
+   "key": "mage:nature",
+   "role": "mage",
+   "element": "nature",
+   "asset": "unit/mage/nature",
+   "skills": [
+    "burst",
+    "poison"
+   ],
+   "stats": {
+    "hp": 95,
+    "atk": 32,
+    "iv": 1.55,
+    "armor": 2,
+    "speed": 35,
+    "range": 215
+   },
+   "name": {
+    "tr": "Spor Örücü",
+    "en": "Spore Weaver",
+    "de": "Sporenweber",
+    "fr": "Tisseur de spores",
+    "es": "Tejedor de esporas",
+    "pt": "Tecelão de esporos"
+   },
+   "variants": [
+    "U_mage_nature_1",
+    "U_mage_nature_2",
+    "U_mage_nature_3",
+    "U_mage_nature_4",
+    "U_mage_nature_5"
+   ]
+  },
+  {
+   "id": "U_mage_earth",
+   "key": "mage:earth",
+   "role": "mage",
+   "element": "earth",
+   "asset": "unit/mage/earth",
+   "skills": [
+    "burst",
+    "fracture"
+   ],
+   "stats": {
+    "hp": 95,
+    "atk": 32,
+    "iv": 1.55,
+    "armor": 2,
+    "speed": 35,
+    "range": 215
+   },
+   "name": {
+    "tr": "Kristal Ustası",
+    "en": "Crystal Master",
+    "de": "Kristallmeister",
+    "fr": "Maître cristallier",
+    "es": "Maestro cristalero",
+    "pt": "Mestre dos cristais"
+   },
+   "variants": [
+    "U_mage_earth_1",
+    "U_mage_earth_2",
+    "U_mage_earth_3",
+    "U_mage_earth_4",
+    "U_mage_earth_5"
+   ]
+  },
+  {
+   "id": "U_mage_water",
+   "key": "mage:water",
+   "role": "mage",
+   "element": "water",
+   "asset": "unit/mage/water",
+   "skills": [
+    "burst",
+    "tide"
+   ],
+   "stats": {
+    "hp": 95,
+    "atk": 32,
+    "iv": 1.55,
+    "armor": 2,
+    "speed": 35,
+    "range": 215
+   },
+   "name": {
+    "tr": "Gelgit Bilgesi",
+    "en": "Tide Sage",
+    "de": "Gezeitenweiser",
+    "fr": "Sage des marées",
+    "es": "Sabio de las mareas",
+    "pt": "Sábio das marés"
+   },
+   "variants": [
+    "U_mage_water_1",
+    "U_mage_water_2",
+    "U_mage_water_3",
+    "U_mage_water_4",
+    "U_mage_water_5"
+   ]
+  },
+  {
+   "id": "U_mage_light",
+   "key": "mage:light",
+   "role": "mage",
+   "element": "light",
+   "asset": "unit/mage/light",
+   "skills": [
+    "burst",
+    "barrier"
+   ],
+   "stats": {
+    "hp": 95,
+    "atk": 32,
+    "iv": 1.55,
+    "armor": 2,
+    "speed": 35,
+    "range": 215
+   },
+   "name": {
+    "tr": "Prizma Kâhini",
+    "en": "Prism Seer",
+    "de": "Prismenseher",
+    "fr": "Voyant du prisme",
+    "es": "Vidente del prisma",
+    "pt": "Vidente do prisma"
+   },
+   "variants": [
+    "U_mage_light_1",
+    "U_mage_light_2",
+    "U_mage_light_3",
+    "U_mage_light_4",
+    "U_mage_light_5"
+   ]
+  },
+  {
+   "id": "U_mage_shadow",
+   "key": "mage:shadow",
+   "role": "mage",
+   "element": "shadow",
+   "asset": "unit/mage/shadow",
+   "skills": [
+    "burst",
+    "drain"
+   ],
+   "stats": {
+    "hp": 95,
+    "atk": 32,
+    "iv": 1.55,
+    "armor": 2,
+    "speed": 35,
+    "range": 215
+   },
+   "name": {
+    "tr": "Gölge Örücü",
+    "en": "Shade Weaver",
+    "de": "Schattenweber",
+    "fr": "Tisseur d’ombre",
+    "es": "Tejedor de sombras",
+    "pt": "Tecelão de sombras"
+   },
+   "variants": [
+    "U_mage_shadow_1",
+    "U_mage_shadow_2",
+    "U_mage_shadow_3",
+    "U_mage_shadow_4",
+    "U_mage_shadow_5"
+   ]
+  },
+  {
+   "id": "U_assassin_fire",
+   "key": "assassin:fire",
+   "role": "assassin",
+   "element": "fire",
+   "asset": "unit/assassin/fire",
+   "skills": [
+    "leap",
+    "burn2"
+   ],
+   "stats": {
+    "hp": 105,
+    "atk": 24,
+    "iv": 0.75,
+    "armor": 3,
+    "speed": 85,
+    "range": 42
+   },
+   "name": {
+    "tr": "Kömür Hayaleti",
+    "en": "Coal Phantom",
+    "de": "Kohlenphantom",
+    "fr": "Spectre de charbon",
+    "es": "Espectro de carbón",
+    "pt": "Espectro de carvão"
+   },
+   "variants": [
+    "U_assassin_fire_1",
+    "U_assassin_fire_2",
+    "U_assassin_fire_3",
+    "U_assassin_fire_4",
+    "U_assassin_fire_5"
+   ]
+  },
+  {
+   "id": "U_assassin_ice",
+   "key": "assassin:ice",
+   "role": "assassin",
+   "element": "ice",
+   "asset": "unit/assassin/ice",
+   "skills": [
+    "leap",
+    "chill"
+   ],
+   "stats": {
+    "hp": 105,
+    "atk": 24,
+    "iv": 0.75,
+    "armor": 3,
+    "speed": 85,
+    "range": 42
+   },
+   "name": {
+    "tr": "Soğuk İz",
+    "en": "Cold Trace",
+    "de": "Kalte Spur",
+    "fr": "Trace froide",
+    "es": "Rastro frío",
+    "pt": "Rastro frio"
+   },
+   "variants": [
+    "U_assassin_ice_1",
+    "U_assassin_ice_2",
+    "U_assassin_ice_3",
+    "U_assassin_ice_4",
+    "U_assassin_ice_5"
+   ]
+  },
+  {
+   "id": "U_assassin_volt",
+   "key": "assassin:volt",
+   "role": "assassin",
+   "element": "volt",
+   "asset": "unit/assassin/volt",
+   "skills": [
+    "leap",
+    "chain"
+   ],
+   "stats": {
+    "hp": 105,
+    "atk": 24,
+    "iv": 0.75,
+    "armor": 3,
+    "speed": 85,
+    "range": 42
+   },
+   "name": {
+    "tr": "Kıvılcım İzci",
+    "en": "Spark Scout",
+    "de": "Funkenspäher",
+    "fr": "Éclaireur d’étincelles",
+    "es": "Explorador de chispas",
+    "pt": "Batedor de faíscas"
+   },
+   "variants": [
+    "U_assassin_volt_1",
+    "U_assassin_volt_2",
+    "U_assassin_volt_3",
+    "U_assassin_volt_4",
+    "U_assassin_volt_5"
+   ]
+  },
+  {
+   "id": "U_assassin_nature",
+   "key": "assassin:nature",
+   "role": "assassin",
+   "element": "nature",
+   "asset": "unit/assassin/nature",
+   "skills": [
+    "leap",
+    "poison"
+   ],
+   "stats": {
+    "hp": 105,
+    "atk": 24,
+    "iv": 0.75,
+    "armor": 3,
+    "speed": 85,
+    "range": 42
+   },
+   "name": {
+    "tr": "Diken Gölgesi",
+    "en": "Thorn Shade",
+    "de": "Dornenschatten",
+    "fr": "Ombre d’épines",
+    "es": "Sombra de espinas",
+    "pt": "Sombra de espinhos"
+   },
+   "variants": [
+    "U_assassin_nature_1",
+    "U_assassin_nature_2",
+    "U_assassin_nature_3",
+    "U_assassin_nature_4",
+    "U_assassin_nature_5"
+   ]
+  },
+  {
+   "id": "U_assassin_earth",
+   "key": "assassin:earth",
+   "role": "assassin",
+   "element": "earth",
+   "asset": "unit/assassin/earth",
+   "skills": [
+    "leap",
+    "fracture"
+   ],
+   "stats": {
+    "hp": 105,
+    "atk": 24,
+    "iv": 0.75,
+    "armor": 3,
+    "speed": 85,
+    "range": 42
+   },
+   "name": {
+    "tr": "Kırık Taş",
+    "en": "Broken Stone",
+    "de": "Bruchstein",
+    "fr": "Pierre brisée",
+    "es": "Piedra rota",
+    "pt": "Pedra partida"
+   },
+   "variants": [
+    "U_assassin_earth_1",
+    "U_assassin_earth_2",
+    "U_assassin_earth_3",
+    "U_assassin_earth_4",
+    "U_assassin_earth_5"
+   ]
+  },
+  {
+   "id": "U_assassin_water",
+   "key": "assassin:water",
+   "role": "assassin",
+   "element": "water",
+   "asset": "unit/assassin/water",
+   "skills": [
+    "leap",
+    "tide"
+   ],
+   "stats": {
+    "hp": 105,
+    "atk": 24,
+    "iv": 0.75,
+    "armor": 3,
+    "speed": 85,
+    "range": 42
+   },
+   "name": {
+    "tr": "Akış Hayaleti",
+    "en": "Flow Phantom",
+    "de": "Flussphantom",
+    "fr": "Spectre du flot",
+    "es": "Espectro del flujo",
+    "pt": "Espectro do fluxo"
+   },
+   "variants": [
+    "U_assassin_water_1",
+    "U_assassin_water_2",
+    "U_assassin_water_3",
+    "U_assassin_water_4",
+    "U_assassin_water_5"
+   ]
+  },
+  {
+   "id": "U_assassin_light",
+   "key": "assassin:light",
+   "role": "assassin",
+   "element": "light",
+   "asset": "unit/assassin/light",
+   "skills": [
+    "leap",
+    "barrier"
+   ],
+   "stats": {
+    "hp": 105,
+    "atk": 24,
+    "iv": 0.75,
+    "armor": 3,
+    "speed": 85,
+    "range": 42
+   },
+   "name": {
+    "tr": "Parıltı Bıçağı",
+    "en": "Gleam Knife",
+    "de": "Glanzmesser",
+    "fr": "Lame de lueur",
+    "es": "Cuchillo de brillo",
+    "pt": "Faca de brilho"
+   },
+   "variants": [
+    "U_assassin_light_1",
+    "U_assassin_light_2",
+    "U_assassin_light_3",
+    "U_assassin_light_4",
+    "U_assassin_light_5"
+   ]
+  },
+  {
+   "id": "U_assassin_shadow",
+   "key": "assassin:shadow",
+   "role": "assassin",
+   "element": "shadow",
+   "asset": "unit/assassin/shadow",
+   "skills": [
+    "leap",
+    "drain"
+   ],
+   "stats": {
+    "hp": 105,
+    "atk": 24,
+    "iv": 0.75,
+    "armor": 3,
+    "speed": 85,
+    "range": 42
+   },
+   "name": {
+    "tr": "Alacakaranlık",
+    "en": "Dusk",
+    "de": "Zwielicht",
+    "fr": "Crépuscule",
+    "es": "Crepúsculo",
+    "pt": "Crepúsculo"
+   },
+   "variants": [
+    "U_assassin_shadow_1",
+    "U_assassin_shadow_2",
+    "U_assassin_shadow_3",
+    "U_assassin_shadow_4",
+    "U_assassin_shadow_5"
+   ]
+  },
+  {
+   "id": "U_support_fire",
+   "key": "support:fire",
+   "role": "support",
+   "element": "fire",
+   "asset": "unit/support/fire",
+   "skills": [
+    "mend",
+    "zeal"
+   ],
+   "stats": {
+    "hp": 110,
+    "atk": 11,
+    "iv": 1.3,
+    "armor": 4,
+    "speed": 42,
+    "range": 200
+   },
+   "name": {
+    "tr": "Kor Şifacı",
+    "en": "Ember Healer",
+    "de": "Glutheiler",
+    "fr": "Guérisseur de braise",
+    "es": "Sanador de ascuas",
+    "pt": "Curandeiro de brasa"
+   },
+   "variants": [
+    "U_support_fire_1",
+    "U_support_fire_2",
+    "U_support_fire_3",
+    "U_support_fire_4",
+    "U_support_fire_5"
+   ]
+  },
+  {
+   "id": "U_support_ice",
+   "key": "support:ice",
+   "role": "support",
+   "element": "ice",
+   "asset": "unit/support/ice",
+   "skills": [
+    "mend",
+    "frostveil"
+   ],
+   "stats": {
+    "hp": 110,
+    "atk": 11,
+    "iv": 1.3,
+    "armor": 4,
+    "speed": 42,
+    "range": 200
+   },
+   "name": {
+    "tr": "Buz Örtüsü",
+    "en": "Ice Mantle",
+    "de": "Eishülle",
+    "fr": "Manteau de glace",
+    "es": "Manto de hielo",
+    "pt": "Manto de gelo"
+   },
+   "variants": [
+    "U_support_ice_1",
+    "U_support_ice_2",
+    "U_support_ice_3",
+    "U_support_ice_4",
+    "U_support_ice_5"
+   ]
+  },
+  {
+   "id": "U_support_volt",
+   "key": "support:volt",
+   "role": "support",
+   "element": "volt",
+   "asset": "unit/support/volt",
+   "skills": [
+    "mend",
+    "overclock"
+   ],
+   "stats": {
+    "hp": 110,
+    "atk": 11,
+    "iv": 1.3,
+    "armor": 4,
+    "speed": 42,
+    "range": 200
+   },
+   "name": {
+    "tr": "Volt Teknisyeni",
+    "en": "Volt Technician",
+    "de": "Voltmechaniker",
+    "fr": "Technicien volt",
+    "es": "Técnico voltio",
+    "pt": "Técnico volt"
+   },
+   "variants": [
+    "U_support_volt_1",
+    "U_support_volt_2",
+    "U_support_volt_3",
+    "U_support_volt_4",
+    "U_support_volt_5"
+   ]
+  },
+  {
+   "id": "U_support_nature",
+   "key": "support:nature",
+   "role": "support",
+   "element": "nature",
+   "asset": "unit/support/nature",
+   "skills": [
+    "mend",
+    "regrowth"
+   ],
+   "stats": {
+    "hp": 110,
+    "atk": 11,
+    "iv": 1.3,
+    "armor": 4,
+    "speed": 42,
+    "range": 200
+   },
+   "name": {
+    "tr": "Filiz Bekçisi",
+    "en": "Sprout Keeper",
+    "de": "Sprossenhüter",
+    "fr": "Gardien des pousses",
+    "es": "Cuidador de brotes",
+    "pt": "Zelador de brotos"
+   },
+   "variants": [
+    "U_support_nature_1",
+    "U_support_nature_2",
+    "U_support_nature_3",
+    "U_support_nature_4",
+    "U_support_nature_5"
+   ]
+  },
+  {
+   "id": "U_support_earth",
+   "key": "support:earth",
+   "role": "support",
+   "element": "earth",
+   "asset": "unit/support/earth",
+   "skills": [
+    "mend",
+    "harden"
+   ],
+   "stats": {
+    "hp": 110,
+    "atk": 11,
+    "iv": 1.3,
+    "armor": 4,
+    "speed": 42,
+    "range": 200
+   },
+   "name": {
+    "tr": "Runik Tamirci",
+    "en": "Runic Mender",
+    "de": "Runenflicker",
+    "fr": "Réparateur runique",
+    "es": "Reparador rúnico",
+    "pt": "Reparador rúnico"
+   },
+   "variants": [
+    "U_support_earth_1",
+    "U_support_earth_2",
+    "U_support_earth_3",
+    "U_support_earth_4",
+    "U_support_earth_5"
+   ]
+  },
+  {
+   "id": "U_support_water",
+   "key": "support:water",
+   "role": "support",
+   "element": "water",
+   "asset": "unit/support/water",
+   "skills": [
+    "mend",
+    "twinheal"
+   ],
+   "stats": {
+    "hp": 110,
+    "atk": 11,
+    "iv": 1.3,
+    "armor": 4,
+    "speed": 42,
+    "range": 200
+   },
+   "name": {
+    "tr": "Su Doktoru",
+    "en": "Water Doctor",
+    "de": "Wasserarzt",
+    "fr": "Médecin de l’eau",
+    "es": "Médico del agua",
+    "pt": "Médico da água"
+   },
+   "variants": [
+    "U_support_water_1",
+    "U_support_water_2",
+    "U_support_water_3",
+    "U_support_water_4",
+    "U_support_water_5"
+   ]
+  },
+  {
+   "id": "U_support_light",
+   "key": "support:light",
+   "role": "support",
+   "element": "light",
+   "asset": "unit/support/light",
+   "skills": [
+    "mend",
+    "halo"
+   ],
+   "stats": {
+    "hp": 110,
+    "atk": 11,
+    "iv": 1.3,
+    "armor": 4,
+    "speed": 42,
+    "range": 200
+   },
+   "name": {
+    "tr": "Fener Taşıyıcı",
+    "en": "Lantern Bearer",
+    "de": "Laternenträger",
+    "fr": "Porte-lanterne",
+    "es": "Portador del farol",
+    "pt": "Portador da lanterna"
+   },
+   "variants": [
+    "U_support_light_1",
+    "U_support_light_2",
+    "U_support_light_3",
+    "U_support_light_4",
+    "U_support_light_5"
+   ]
+  },
+  {
+   "id": "U_support_shadow",
+   "key": "support:shadow",
+   "role": "support",
+   "element": "shadow",
+   "asset": "unit/support/shadow",
+   "skills": [
+    "mend",
+    "siphon"
+   ],
+   "stats": {
+    "hp": 110,
+    "atk": 11,
+    "iv": 1.3,
+    "armor": 4,
+    "speed": 42,
+    "range": 200
+   },
+   "name": {
+    "tr": "Gece Rahibi",
+    "en": "Night Priest",
+    "de": "Nachtpriester",
+    "fr": "Prêtre de nuit",
+    "es": "Sacerdote nocturno",
+    "pt": "Sacerdote noturno"
+   },
+   "variants": [
+    "U_support_shadow_1",
+    "U_support_shadow_2",
+    "U_support_shadow_3",
+    "U_support_shadow_4",
+    "U_support_shadow_5"
+   ]
+  }
+ ],
+ "orbs": [
+  {
+   "id": "ORB01",
+   "asset": "orb/ORB01",
+   "name": {
+    "tr": "Normal Küre",
+    "en": "Normal Orb",
+    "de": "Normale Kugel",
+    "fr": "Orbe normal",
+    "es": "Orbe normal",
+    "pt": "Orbe normal"
+   },
+   "unlock": null
+  },
+  {
+   "id": "ORB02",
+   "asset": "orb/ORB02",
+   "name": {
+    "tr": "Ağır Küre",
+    "en": "Heavy Orb",
+    "de": "Schwere Kugel",
+    "fr": "Orbe lourd",
+    "es": "Orbe pesado",
+    "pt": "Orbe pesado"
+   },
+   "unlock": null
+  },
+  {
+   "id": "ORB03",
+   "asset": "orb/ORB03",
+   "name": {
+    "tr": "Yankı Küresi",
+    "en": "Echo Orb",
+    "de": "Echokugel",
+    "fr": "Orbe d’écho",
+    "es": "Orbe de eco",
+    "pt": "Orbe do eco"
+   },
+   "unlock": "chain6"
+  },
+  {
+   "id": "ORB04",
+   "asset": "orb/ORB04",
+   "name": {
+    "tr": "Hayalet Küre",
+    "en": "Ghost Orb",
+    "de": "Geisterkugel",
+    "fr": "Orbe fantôme",
+    "es": "Orbe fantasma",
+    "pt": "Orbe fantasma"
+   },
+   "unlock": "elite2"
+  },
+  {
+   "id": "ORB05",
+   "asset": "orb/ORB05",
+   "name": {
+    "tr": "Manyetik Küre",
+    "en": "Magnetic Orb",
+    "de": "Magnetkugel",
+    "fr": "Orbe magnétique",
+    "es": "Orbe magnético",
+    "pt": "Orbe magnético"
+   },
+   "unlock": "boss1"
+  },
+  {
+   "id": "ORB06",
+   "asset": "orb/ORB06",
+   "name": {
+    "tr": "Ateş Küresi",
+    "en": "Fire Orb",
+    "de": "Feuerkugel",
+    "fr": "Orbe de feu",
+    "es": "Orbe de fuego",
+    "pt": "Orbe de fogo"
+   },
+   "unlock": null
+  },
+  {
+   "id": "ORB07",
+   "asset": "orb/ORB07",
+   "name": {
+    "tr": "Prizmatik Küre",
+    "en": "Prismatic Orb",
+    "de": "Prismenkugel",
+    "fr": "Orbe prismatique",
+    "es": "Orbe prismático",
+    "pt": "Orbe prismático"
+   },
+   "unlock": "star3"
+  },
+  {
+   "id": "ORB08",
+   "asset": "orb/ORB08",
+   "name": {
+    "tr": "Kaos Küresi",
+    "en": "Chaos Orb",
+    "de": "Chaoskugel",
+    "fr": "Orbe du chaos",
+    "es": "Orbe del caos",
+    "pt": "Orbe do caos"
+   },
+   "unlock": "units10"
+  },
+  {
+   "id": "ORB09",
+   "asset": "orb/ORB09",
+   "name": {
+    "tr": "Buz Küresi",
+    "en": "Frost Orb",
+    "de": "Eiskugel",
+    "fr": "Orbe de glace",
+    "es": "Orbe de hielo",
+    "pt": "Orbe de gelo"
+   },
+   "unlock": null
+  },
+  {
+   "id": "ORB10",
+   "asset": "orb/ORB10",
+   "name": {
+    "tr": "Taşkın Küre",
+    "en": "Surge Orb",
+    "de": "Überschusskugel",
+    "fr": "Orbe débordant",
+    "es": "Orbe desbordante",
+    "pt": "Orbe transbordante"
+   },
+   "unlock": "voltSyn"
+  },
+  {
+   "id": "ORB11",
+   "asset": "orb/ORB11",
+   "name": {
+    "tr": "Çapa Küresi",
+    "en": "Anchor Orb",
+    "de": "Ankerkugel",
+    "fr": "Orbe d’ancre",
+    "es": "Orbe ancla",
+    "pt": "Orbe âncora"
+   },
+   "unlock": null
+  },
+  {
+   "id": "ORB12",
+   "asset": "orb/ORB12",
+   "name": {
+    "tr": "İkiz Küre",
+    "en": "Twin Orb",
+    "de": "Zwillingskugel",
+    "fr": "Orbe jumeau",
+    "es": "Orbe gemelo",
+    "pt": "Orbe gêmeo"
+   },
+   "unlock": "merge10"
+  }
+ ],
+ "modules": [
+  {
+   "id": "M01",
+   "asset": "mod/M01",
+   "name": {
+    "tr": "Kor Kristali",
+    "en": "Ember Crystal",
+    "de": "Glutkristall",
+    "fr": "Cristal de braise",
+    "es": "Cristal de ascuas",
+    "pt": "Cristal de brasa"
+   },
+   "unlock": null,
+   "family": "crystal",
+   "effect": "crystal",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 1
+  },
+  {
+   "id": "M02",
+   "asset": "mod/M02",
+   "name": {
+    "tr": "Kırağı Kristali",
+    "en": "Frost Crystal",
+    "de": "Frostkristall",
+    "fr": "Cristal de givre",
+    "es": "Cristal de escarcha",
+    "pt": "Cristal de geada"
+   },
+   "unlock": null,
+   "family": "crystal",
+   "effect": "crystal",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 2
+  },
+  {
+   "id": "M03",
+   "asset": "mod/M03",
+   "name": {
+    "tr": "Kıvılcım Kristali",
+    "en": "Spark Crystal",
+    "de": "Funkenkristall",
+    "fr": "Cristal d’étincelle",
+    "es": "Cristal de chispas",
+    "pt": "Cristal de faísca"
+   },
+   "unlock": null,
+   "family": "crystal",
+   "effect": "crystal",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 3
+  },
+  {
+   "id": "M04",
+   "asset": "mod/M04",
+   "name": {
+    "tr": "Çiçek Kristali",
+    "en": "Bloom Crystal",
+    "de": "Blütenkristall",
+    "fr": "Cristal de fleur",
+    "es": "Cristal de flor",
+    "pt": "Cristal de flor"
+   },
+   "unlock": null,
+   "family": "crystal",
+   "effect": "crystal",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 4
+  },
+  {
+   "id": "M05",
+   "asset": "mod/M05",
+   "name": {
+    "tr": "Taş Kristali",
+    "en": "Stone Crystal",
+    "de": "Steinkristall",
+    "fr": "Cristal de pierre",
+    "es": "Cristal de piedra",
+    "pt": "Cristal de pedra"
+   },
+   "unlock": null,
+   "family": "crystal",
+   "effect": "crystal",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 5
+  },
+  {
+   "id": "M06",
+   "asset": "mod/M06",
+   "name": {
+    "tr": "Gelgit Kristali",
+    "en": "Tide Crystal",
+    "de": "Gezeitenkristall",
+    "fr": "Cristal de marée",
+    "es": "Cristal de marea",
+    "pt": "Cristal de maré"
+   },
+   "unlock": null,
+   "family": "crystal",
+   "effect": "crystal",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 6
+  },
+  {
+   "id": "M07",
+   "asset": "mod/M07",
+   "name": {
+    "tr": "Şafak Kristali",
+    "en": "Dawn Crystal",
+    "de": "Morgenkristall",
+    "fr": "Cristal d’aube",
+    "es": "Cristal del alba",
+    "pt": "Cristal da aurora"
+   },
+   "unlock": null,
+   "family": "crystal",
+   "effect": "crystal",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 7
+  },
+  {
+   "id": "M08",
+   "asset": "mod/M08",
+   "name": {
+    "tr": "Gölge Kristali",
+    "en": "Shade Crystal",
+    "de": "Schattenkristall",
+    "fr": "Cristal d’ombre",
+    "es": "Cristal de sombra",
+    "pt": "Cristal de sombra"
+   },
+   "unlock": null,
+   "family": "crystal",
+   "effect": "crystal",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 8
+  },
+  {
+   "id": "M09",
+   "asset": "mod/M09",
+   "name": {
+    "tr": "Çift Mercek",
+    "en": "Dual Lens",
+    "de": "Doppellinse",
+    "fr": "Double lentille",
+    "es": "Lente doble",
+    "pt": "Lente dupla"
+   },
+   "unlock": "star3",
+   "family": "crystal",
+   "effect": "secondEl",
+   "price": 18,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 9
+  },
+  {
+   "id": "M10",
+   "asset": "mod/M10",
+   "name": {
+    "tr": "Nötrleyici",
+    "en": "Neutralizer",
+    "de": "Neutralisierer",
+    "fr": "Neutraliseur",
+    "es": "Neutralizador",
+    "pt": "Neutralizador"
+   },
+   "unlock": "boss5",
+   "family": "crystal",
+   "effect": "neutralize",
+   "price": 18,
+   "tiers": [
+    4,
+    5,
+    7
+   ],
+   "index": 10
+  },
+  {
+   "id": "M11",
+   "asset": "mod/M11",
+   "name": {
+    "tr": "Kapasitör",
+    "en": "Capacitor",
+    "de": "Kondensator",
+    "fr": "Condensateur",
+    "es": "Condensador",
+    "pt": "Capacitor"
+   },
+   "unlock": null,
+   "family": "energy",
+   "effect": "energy",
+   "price": 12,
+   "tiers": [
+    4,
+    5,
+    7
+   ],
+   "index": 11
+  },
+  {
+   "id": "M12",
+   "asset": "mod/M12",
+   "name": {
+    "tr": "Rezonatör",
+    "en": "Resonator",
+    "de": "Resonator",
+    "fr": "Résonateur",
+    "es": "Resonador",
+    "pt": "Ressonador"
+   },
+   "unlock": "wave3",
+   "family": "energy",
+   "effect": "resonate",
+   "price": 18,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 12
+  },
+  {
+   "id": "M13",
+   "asset": "mod/M13",
+   "name": {
+    "tr": "Dinamo",
+    "en": "Dynamo",
+    "de": "Dynamo",
+    "fr": "Dynamo",
+    "es": "Dinamo",
+    "pt": "Dínamo"
+   },
+   "unlock": null,
+   "family": "energy",
+   "effect": "fastE",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 13
+  },
+  {
+   "id": "M14",
+   "asset": "mod/M14",
+   "name": {
+    "tr": "Karşı Ağırlık",
+    "en": "Counterweight",
+    "de": "Gegengewicht",
+    "fr": "Contrepoids",
+    "es": "Contrapeso",
+    "pt": "Contrapeso"
+   },
+   "unlock": null,
+   "family": "energy",
+   "effect": "heavyE",
+   "price": 12,
+   "tiers": [
+    4,
+    5,
+    7
+   ],
+   "index": 14
+  },
+  {
+   "id": "M15",
+   "asset": "mod/M15",
+   "name": {
+    "tr": "Ark Bobini",
+    "en": "Arc Coil",
+    "de": "Bogenspule",
+    "fr": "Bobine d’arc",
+    "es": "Bobina de arco",
+    "pt": "Bobina de arco"
+   },
+   "unlock": "boss1",
+   "family": "energy",
+   "effect": "metalE",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 15
+  },
+  {
+   "id": "M16",
+   "asset": "mod/M16",
+   "name": {
+    "tr": "Yoğunlaştırıcı",
+    "en": "Condenser",
+    "de": "Verdichter",
+    "fr": "Concentrateur",
+    "es": "Concentrador",
+    "pt": "Condensador"
+   },
+   "unlock": "boss1",
+   "family": "energy",
+   "effect": "slowE",
+   "price": 12,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 16
+  },
+  {
+   "id": "M17",
+   "asset": "mod/M17",
+   "name": {
+    "tr": "Batarya",
+    "en": "Battery",
+    "de": "Batterie",
+    "fr": "Batterie",
+    "es": "Batería",
+    "pt": "Bateria"
+   },
+   "unlock": null,
+   "family": "energy",
+   "effect": "batteryE",
+   "price": 18,
+   "tiers": [
+    5,
+    7,
+    8
+   ],
+   "index": 17
+  },
+  {
+   "id": "M18",
+   "asset": "mod/M18",
+   "name": {
+    "tr": "Taşma Kabı",
+    "en": "Overflow",
+    "de": "Überlaufbecken",
+    "fr": "Trop-plein",
+    "es": "Rebosadero",
+    "pt": "Transbordo"
+   },
+   "unlock": "wave6",
+   "family": "energy",
+   "effect": "overflowE",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 18
+  },
+  {
+   "id": "M19",
+   "asset": "mod/M19",
+   "name": {
+    "tr": "Şarj Bankası",
+    "en": "Charge Bank",
+    "de": "Ladebank",
+    "fr": "Banque de charge",
+    "es": "Banco de carga",
+    "pt": "Banco de carga"
+   },
+   "unlock": "wave15",
+   "family": "energy",
+   "effect": "bankE",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 19
+  },
+  {
+   "id": "M20",
+   "asset": "mod/M20",
+   "name": {
+    "tr": "Temperleyici",
+    "en": "Temperer",
+    "de": "Temperer",
+    "fr": "Trempeur",
+    "es": "Templador",
+    "pt": "Temperador"
+   },
+   "unlock": "wave20",
+   "family": "energy",
+   "effect": "tripleE",
+   "price": 26,
+   "tiers": [
+    5,
+    7,
+    8
+   ],
+   "index": 20
+  },
+  {
+   "id": "M21",
+   "asset": "mod/M21",
+   "name": {
+    "tr": "Sol Kanat",
+    "en": "Left Vane",
+    "de": "Linker Flügel",
+    "fr": "Ailette gauche",
+    "es": "Aleta izquierda",
+    "pt": "Aleta esquerda"
+   },
+   "unlock": null,
+   "family": "geometry",
+   "effect": "pushL",
+   "price": 12,
+   "tiers": [
+    170,
+    221,
+    272
+   ],
+   "index": 21
+  },
+  {
+   "id": "M22",
+   "asset": "mod/M22",
+   "name": {
+    "tr": "Sağ Kanat",
+    "en": "Right Vane",
+    "de": "Rechter Flügel",
+    "fr": "Ailette droite",
+    "es": "Aleta derecha",
+    "pt": "Aleta direita"
+   },
+   "unlock": null,
+   "family": "geometry",
+   "effect": "pushR",
+   "price": 12,
+   "tiers": [
+    170,
+    221,
+    272
+   ],
+   "index": 22
+  },
+  {
+   "id": "M23",
+   "asset": "mod/M23",
+   "name": {
+    "tr": "Sektirici",
+    "en": "Bouncer",
+    "de": "Abpraller",
+    "fr": "Rebondisseur",
+    "es": "Rebotador",
+    "pt": "Rebatedor"
+   },
+   "unlock": null,
+   "family": "geometry",
+   "effect": "bounceUp",
+   "price": 12,
+   "tiers": [
+    300,
+    390,
+    480
+   ],
+   "index": 23
+  },
+  {
+   "id": "M24",
+   "asset": "mod/M24",
+   "name": {
+    "tr": "Yastık",
+    "en": "Cushion",
+    "de": "Kissen",
+    "fr": "Coussin",
+    "es": "Cojín",
+    "pt": "Almofada"
+   },
+   "unlock": "wave3",
+   "family": "geometry",
+   "effect": "cushion",
+   "price": 12,
+   "tiers": [
+    0.5,
+    0.38,
+    0.31
+   ],
+   "index": 24
+  },
+  {
+   "id": "M25",
+   "asset": "mod/M25",
+   "name": {
+    "tr": "Mıknatıs",
+    "en": "Magnet",
+    "de": "Magnet",
+    "fr": "Aimant",
+    "es": "Imán",
+    "pt": "Ímã"
+   },
+   "unlock": "wave10",
+   "family": "geometry",
+   "effect": "attract",
+   "price": 18,
+   "tiers": [
+    620,
+    806,
+    992
+   ],
+   "index": 25
+  },
+  {
+   "id": "M26",
+   "asset": "mod/M26",
+   "name": {
+    "tr": "İtici",
+    "en": "Repeller",
+    "de": "Abstoßer",
+    "fr": "Répulseur",
+    "es": "Repulsor",
+    "pt": "Repulsor"
+   },
+   "unlock": "boss3",
+   "family": "geometry",
+   "effect": "repel",
+   "price": 18,
+   "tiers": [
+    620,
+    806,
+    992
+   ],
+   "index": 26
+  },
+  {
+   "id": "M27",
+   "asset": "mod/M27",
+   "name": {
+    "tr": "Rampa",
+    "en": "Ramp",
+    "de": "Rampe",
+    "fr": "Rampe",
+    "es": "Rampa",
+    "pt": "Rampa"
+   },
+   "unlock": null,
+   "family": "geometry",
+   "effect": "ramp",
+   "price": 12,
+   "tiers": [
+    150,
+    195,
+    240
+   ],
+   "index": 27
+  },
+  {
+   "id": "M28",
+   "asset": "mod/M28",
+   "name": {
+    "tr": "Silindir",
+    "en": "Roller",
+    "de": "Walze",
+    "fr": "Rouleau",
+    "es": "Rodillo",
+    "pt": "Rolo"
+   },
+   "unlock": "wave6",
+   "family": "geometry",
+   "effect": "roller",
+   "price": 12,
+   "tiers": [
+    190,
+    247,
+    304
+   ],
+   "index": 28
+  },
+  {
+   "id": "M29",
+   "asset": "mod/M29",
+   "name": {
+    "tr": "Tek Yön Kapı",
+    "en": "One-Way Gate",
+    "de": "Einwegtor",
+    "fr": "Porte à sens unique",
+    "es": "Puerta de un sentido",
+    "pt": "Porta de mão única"
+   },
+   "unlock": "wave15",
+   "family": "geometry",
+   "effect": "gate",
+   "price": 18,
+   "tiers": [
+    1,
+    2,
+    2
+   ],
+   "index": 29
+  },
+  {
+   "id": "M30",
+   "asset": "mod/M30",
+   "name": {
+    "tr": "Fren",
+    "en": "Brake",
+    "de": "Bremse",
+    "fr": "Frein",
+    "es": "Freno",
+    "pt": "Freio"
+   },
+   "unlock": "wave10",
+   "family": "geometry",
+   "effect": "brake",
+   "price": 12,
+   "tiers": [
+    240,
+    185,
+    150
+   ],
+   "index": 30
+  },
+  {
+   "id": "M31",
+   "asset": "mod/M31",
+   "name": {
+    "tr": "Ayırıcı",
+    "en": "Splitter",
+    "de": "Teiler",
+    "fr": "Séparateur",
+    "es": "Separador",
+    "pt": "Divisor"
+   },
+   "unlock": null,
+   "family": "cycle",
+   "effect": "split",
+   "price": 18,
+   "tiers": [
+    1,
+    2,
+    2
+   ],
+   "index": 31
+  },
+  {
+   "id": "M32",
+   "asset": "mod/M32",
+   "name": {
+    "tr": "İkiz Ayna",
+    "en": "Twin Mirror",
+    "de": "Zwillingsspiegel",
+    "fr": "Miroir jumeau",
+    "es": "Espejo gemelo",
+    "pt": "Espelho gêmeo"
+   },
+   "unlock": "star4",
+   "family": "cycle",
+   "effect": "mirror",
+   "price": 26,
+   "tiers": [
+    1,
+    2,
+    2
+   ],
+   "index": 32
+  },
+  {
+   "id": "M33",
+   "asset": "mod/M33",
+   "name": {
+    "tr": "Yankı Kapısı",
+    "en": "Echo Gate",
+    "de": "Echotor",
+    "fr": "Porte d’écho",
+    "es": "Puerta del eco",
+    "pt": "Porta do eco"
+   },
+   "unlock": null,
+   "family": "cycle",
+   "effect": "echoUp",
+   "price": 18,
+   "tiers": [
+    560,
+    728,
+    896
+   ],
+   "index": 33
+  },
+  {
+   "id": "M34",
+   "asset": "mod/M34",
+   "name": {
+    "tr": "Asansör",
+    "en": "Lift",
+    "de": "Aufzug",
+    "fr": "Ascenseur",
+    "es": "Elevador",
+    "pt": "Elevador"
+   },
+   "unlock": null,
+   "family": "cycle",
+   "effect": "lift",
+   "price": 18,
+   "tiers": [
+    14,
+    18,
+    22
+   ],
+   "index": 34
+  },
+  {
+   "id": "M35",
+   "asset": "mod/M35",
+   "name": {
+    "tr": "Dönüş Yayı",
+    "en": "Return Spring",
+    "de": "Rückholfeder",
+    "fr": "Ressort de retour",
+    "es": "Muelle de retorno",
+    "pt": "Mola de retorno"
+   },
+   "unlock": "wave20",
+   "family": "cycle",
+   "effect": "spring",
+   "price": 18,
+   "tiers": [
+    430,
+    559,
+    688
+   ],
+   "index": 35
+  },
+  {
+   "id": "M36",
+   "asset": "mod/M36",
+   "name": {
+    "tr": "Kuluçka",
+    "en": "Hatch",
+    "de": "Brutkammer",
+    "fr": "Couveuse",
+    "es": "Incubadora",
+    "pt": "Incubadora"
+   },
+   "unlock": "wave6",
+   "family": "cycle",
+   "effect": "hatch",
+   "price": 18,
+   "tiers": [
+    1,
+    2,
+    2
+   ],
+   "index": 36
+  },
+  {
+   "id": "M37",
+   "asset": "mod/M37",
+   "name": {
+    "tr": "Röle",
+    "en": "Relay",
+    "de": "Relais",
+    "fr": "Relais",
+    "es": "Relé",
+    "pt": "Relé"
+   },
+   "unlock": "wave10",
+   "family": "cycle",
+   "effect": "relayE",
+   "price": 12,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 37
+  },
+  {
+   "id": "M38",
+   "asset": "mod/M38",
+   "name": {
+    "tr": "Kardeş Bağı",
+    "en": "Sibling Link",
+    "de": "Geschwisterband",
+    "fr": "Lien fraternel",
+    "es": "Lazo fraterno",
+    "pt": "Laço de irmãos"
+   },
+   "unlock": "wave15",
+   "family": "cycle",
+   "effect": "sibling",
+   "price": 12,
+   "tiers": [
+    1,
+    2,
+    2
+   ],
+   "index": 38
+  },
+  {
+   "id": "M39",
+   "asset": "mod/M39",
+   "name": {
+    "tr": "Süzgeç",
+    "en": "Decanter",
+    "de": "Dekanter",
+    "fr": "Décanteur",
+    "es": "Decantador",
+    "pt": "Decantador"
+   },
+   "unlock": "star4",
+   "family": "cycle",
+   "effect": "decantE",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 39
+  },
+  {
+   "id": "M40",
+   "asset": "mod/M40",
+   "name": {
+    "tr": "Kurtarma Merceği",
+    "en": "Rescue Lens",
+    "de": "Rettungslinse",
+    "fr": "Lentille de secours",
+    "es": "Lente de rescate",
+    "pt": "Lente de resgate"
+   },
+   "unlock": "boss1",
+   "family": "cycle",
+   "effect": "rescueE",
+   "price": 12,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 40
+  },
+  {
+   "id": "M41",
+   "asset": "mod/M41",
+   "name": {
+    "tr": "Kor Aşılayıcı",
+    "en": "Ember Infuser",
+    "de": "Glutimpfer",
+    "fr": "Infuseur de braise",
+    "es": "Infusor de ascuas",
+    "pt": "Infusor de brasa"
+   },
+   "unlock": "units10",
+   "family": "fusion",
+   "effect": "infuse",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 41
+  },
+  {
+   "id": "M42",
+   "asset": "mod/M42",
+   "name": {
+    "tr": "Kırağı Aşılayıcı",
+    "en": "Frost Infuser",
+    "de": "Frostimpfer",
+    "fr": "Infuseur de givre",
+    "es": "Infusor de escarcha",
+    "pt": "Infusor de geada"
+   },
+   "unlock": "units10",
+   "family": "fusion",
+   "effect": "infuse",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 42
+  },
+  {
+   "id": "M43",
+   "asset": "mod/M43",
+   "name": {
+    "tr": "Fırtına Aşılayıcı",
+    "en": "Storm Infuser",
+    "de": "Sturmimpfer",
+    "fr": "Infuseur d’orage",
+    "es": "Infusor de tormenta",
+    "pt": "Infusor de tempestade"
+   },
+   "unlock": "units10",
+   "family": "fusion",
+   "effect": "infuse",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 43
+  },
+  {
+   "id": "M44",
+   "asset": "mod/M44",
+   "name": {
+    "tr": "Çiçek Aşılayıcı",
+    "en": "Bloom Infuser",
+    "de": "Blütenimpfer",
+    "fr": "Infuseur de fleur",
+    "es": "Infusor de flor",
+    "pt": "Infusor de flor"
+   },
+   "unlock": "units10",
+   "family": "fusion",
+   "effect": "infuse",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 44
+  },
+  {
+   "id": "M45",
+   "asset": "mod/M45",
+   "name": {
+    "tr": "Taş Aşılayıcı",
+    "en": "Stone Infuser",
+    "de": "Steinimpfer",
+    "fr": "Infuseur de pierre",
+    "es": "Infusor de piedra",
+    "pt": "Infusor de pedra"
+   },
+   "unlock": "units20",
+   "family": "fusion",
+   "effect": "infuse",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 45
+  },
+  {
+   "id": "M46",
+   "asset": "mod/M46",
+   "name": {
+    "tr": "Gelgit Aşılayıcı",
+    "en": "Tide Infuser",
+    "de": "Gezeitenimpfer",
+    "fr": "Infuseur de marée",
+    "es": "Infusor de marea",
+    "pt": "Infusor de maré"
+   },
+   "unlock": "units20",
+   "family": "fusion",
+   "effect": "infuse",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 46
+  },
+  {
+   "id": "M47",
+   "asset": "mod/M47",
+   "name": {
+    "tr": "Şafak Aşılayıcı",
+    "en": "Dawn Infuser",
+    "de": "Morgenimpfer",
+    "fr": "Infuseur d’aube",
+    "es": "Infusor del alba",
+    "pt": "Infusor da aurora"
+   },
+   "unlock": "units20",
+   "family": "fusion",
+   "effect": "infuse",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 47
+  },
+  {
+   "id": "M48",
+   "asset": "mod/M48",
+   "name": {
+    "tr": "Gölge Aşılayıcı",
+    "en": "Shade Infuser",
+    "de": "Schattenimpfer",
+    "fr": "Infuseur d’ombre",
+    "es": "Infusor de sombra",
+    "pt": "Infusor de sombra"
+   },
+   "unlock": "units20",
+   "family": "fusion",
+   "effect": "infuse",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 48
+  },
+  {
+   "id": "M49",
+   "asset": "mod/M49",
+   "name": {
+    "tr": "Prizma Karıştırıcı",
+    "en": "Prism Mixer",
+    "de": "Prismenmischer",
+    "fr": "Mélangeur à prisme",
+    "es": "Mezclador de prisma",
+    "pt": "Misturador de prisma"
+   },
+   "unlock": "star3",
+   "family": "fusion",
+   "effect": "prismMix",
+   "price": 18,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 49
+  },
+  {
+   "id": "M50",
+   "asset": "mod/M50",
+   "name": {
+    "tr": "Odak Merceği",
+    "en": "Focus Lens",
+    "de": "Fokuslinse",
+    "fr": "Lentille focale",
+    "es": "Lente focal",
+    "pt": "Lente de foco"
+   },
+   "unlock": null,
+   "family": "fusion",
+   "effect": "focus",
+   "price": 12,
+   "tiers": [
+    4,
+    5,
+    7
+   ],
+   "index": 50
+  },
+  {
+   "id": "M51",
+   "asset": "mod/M51",
+   "name": {
+    "tr": "Hurda Çipi",
+    "en": "Salvage Chip",
+    "de": "Schrottchip",
+    "fr": "Puce de récupération",
+    "es": "Chip de chatarra",
+    "pt": "Chip de sucata"
+   },
+   "unlock": null,
+   "family": "tactic",
+   "effect": "salvage",
+   "price": 12,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 51
+  },
+  {
+   "id": "M52",
+   "asset": "mod/M52",
+   "name": {
+    "tr": "Döküm Mührü",
+    "en": "Foundry Seal",
+    "de": "Gusssiegel",
+    "fr": "Sceau de fonderie",
+    "es": "Sello de fundición",
+    "pt": "Selo de fundição"
+   },
+   "unlock": "wave10",
+   "family": "tactic",
+   "effect": "seal",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 52
+  },
+  {
+   "id": "M53",
+   "asset": "mod/M53",
+   "name": {
+    "tr": "Gözcü Feneri",
+    "en": "Scout Beacon",
+    "de": "Spähfeuer",
+    "fr": "Balise d’éclaireur",
+    "es": "Baliza de explorador",
+    "pt": "Farol do batedor"
+   },
+   "unlock": "wave6",
+   "family": "tactic",
+   "effect": "scout",
+   "price": 12,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 53
+  },
+  {
+   "id": "M54",
+   "asset": "mod/M54",
+   "name": {
+    "tr": "Zanaatkâr İşareti",
+    "en": "Artisan Mark",
+    "de": "Handwerkszeichen",
+    "fr": "Marque d’artisan",
+    "es": "Marca de artesano",
+    "pt": "Marca do artesão"
+   },
+   "unlock": "boss3",
+   "family": "tactic",
+   "effect": "artisan",
+   "price": 18,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 54
+  },
+  {
+   "id": "M55",
+   "asset": "mod/M55",
+   "name": {
+    "tr": "Muhafız Anahtarı",
+    "en": "Guardian Key",
+    "de": "Wächterschlüssel",
+    "fr": "Clé de gardien",
+    "es": "Llave de guardián",
+    "pt": "Chave do guardião"
+   },
+   "unlock": null,
+   "family": "tactic",
+   "effect": "keyRole",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 55
+  },
+  {
+   "id": "M56",
+   "asset": "mod/M56",
+   "name": {
+    "tr": "Nişancı Anahtarı",
+    "en": "Marksman Key",
+    "de": "Schützenschlüssel",
+    "fr": "Clé de tireur",
+    "es": "Llave de tirador",
+    "pt": "Chave do atirador"
+   },
+   "unlock": null,
+   "family": "tactic",
+   "effect": "keyRole",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 56
+  },
+  {
+   "id": "M57",
+   "asset": "mod/M57",
+   "name": {
+    "tr": "Destek Anahtarı",
+    "en": "Support Key",
+    "de": "Helferschlüssel",
+    "fr": "Clé de soutien",
+    "es": "Llave de apoyo",
+    "pt": "Chave do suporte"
+   },
+   "unlock": null,
+   "family": "tactic",
+   "effect": "keyRole",
+   "price": 18,
+   "tiers": [
+    3,
+    4,
+    5
+   ],
+   "index": 57
+  },
+  {
+   "id": "M58",
+   "asset": "mod/M58",
+   "name": {
+    "tr": "Yaban Rölesi",
+    "en": "Wild Relay",
+    "de": "Wildrelais",
+    "fr": "Relais sauvage",
+    "es": "Relé salvaje",
+    "pt": "Relé selvagem"
+   },
+   "unlock": "boss5",
+   "family": "tactic",
+   "effect": "wildPush",
+   "price": 26,
+   "tiers": [
+    150,
+    195,
+    240
+   ],
+   "index": 58
+  },
+  {
+   "id": "M59",
+   "asset": "mod/M59",
+   "name": {
+    "tr": "Birleşme Feneri",
+    "en": "Merge Beacon",
+    "de": "Verschmelzfeuer",
+    "fr": "Balise de fusion",
+    "es": "Baliza de fusión",
+    "pt": "Farol de fusão"
+   },
+   "unlock": "star3",
+   "family": "tactic",
+   "effect": "mergeBeacon",
+   "price": 26,
+   "tiers": [
+    2,
+    3,
+    3
+   ],
+   "index": 59
+  },
+  {
+   "id": "M60",
+   "asset": "mod/M60",
+   "name": {
+    "tr": "Aşırı Yük",
+    "en": "Overload",
+    "de": "Überlast",
+    "fr": "Surcharge",
+    "es": "Sobrecarga",
+    "pt": "Sobrecarga"
+   },
+   "unlock": "wave20",
+   "family": "tactic",
+   "effect": "overload",
+   "price": 26,
+   "tiers": [
+    5,
+    7,
+    8
+   ],
+   "index": 60
+  }
+ ],
+ "passives": [
+  {
+   "id": "P001",
+   "asset": "passive/P001",
+   "name": {
+    "tr": "Serbest Ticaret",
+    "en": "Free Trade",
+    "de": "Freier Handel",
+    "fr": "Libre-échange",
+    "es": "Libre comercio",
+    "pt": "Livre comércio"
+   },
+   "family": "economy",
+   "effect": "orbPrice",
+   "value": 5,
+   "max": 2
+  },
+  {
+   "id": "P002",
+   "asset": "passive/P002",
+   "name": {
+    "tr": "Bakırcı",
+    "en": "Coppersmith",
+    "de": "Kupferschmied",
+    "fr": "Chaudronnier",
+    "es": "Calderero",
+    "pt": "Caldeireiro"
+   },
+   "family": "economy",
+   "effect": "goldWave",
+   "value": 8,
+   "max": 2
+  },
+  {
+   "id": "P003",
+   "asset": "passive/P003",
+   "name": {
+    "tr": "Elit Ücreti",
+    "en": "Elite Fee",
+    "de": "Elitelohn",
+    "fr": "Prime d’élite",
+    "es": "Paga de élite",
+    "pt": "Paga de elite"
+   },
+   "family": "economy",
+   "effect": "eliteGold",
+   "value": 15,
+   "max": 1
+  },
+  {
+   "id": "P004",
+   "asset": "passive/P004",
+   "name": {
+    "tr": "Boss Payı",
+    "en": "Boss Share",
+    "de": "Bossanteil",
+    "fr": "Part du boss",
+    "es": "Parte del jefe",
+    "pt": "Parte do chefe"
+   },
+   "family": "economy",
+   "effect": "bossGold",
+   "value": 20,
+   "max": 1
+  },
+  {
+   "id": "P005",
+   "asset": "passive/P005",
+   "name": {
+    "tr": "Kurtarma",
+    "en": "Salvage",
+    "de": "Verwertung",
+    "fr": "Récupération",
+    "es": "Recuperación",
+    "pt": "Recuperação"
+   },
+   "family": "economy",
+   "effect": "sellPct",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P006",
+   "asset": "passive/P006",
+   "name": {
+    "tr": "Temiz Zafer",
+    "en": "Clean Victory",
+    "de": "Sauberer Sieg",
+    "fr": "Victoire nette",
+    "es": "Victoria limpia",
+    "pt": "Vitória limpa"
+   },
+   "family": "economy",
+   "effect": "cleanGold",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P007",
+   "asset": "passive/P007",
+   "name": {
+    "tr": "Ölçülü Harcama",
+    "en": "Measured Spending",
+    "de": "Maßhalten",
+    "fr": "Dépense mesurée",
+    "es": "Gasto medido",
+    "pt": "Gasto medido"
+   },
+   "family": "economy",
+   "effect": "thriftGold",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P008",
+   "asset": "passive/P008",
+   "name": {
+    "tr": "Tezgâh Turu",
+    "en": "Bench Round",
+    "de": "Werkbankrunde",
+    "fr": "Tour d’établi",
+    "es": "Ronda de banco",
+    "pt": "Volta na bancada"
+   },
+   "family": "economy",
+   "effect": "freeRefresh",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P009",
+   "asset": "passive/P009",
+   "name": {
+    "tr": "Birikim",
+    "en": "Savings",
+    "de": "Erspartes",
+    "fr": "Épargne",
+    "es": "Ahorro",
+    "pt": "Poupança"
+   },
+   "family": "economy",
+   "effect": "interest",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P010",
+   "asset": "passive/P010",
+   "name": {
+    "tr": "Usta Alıcı",
+    "en": "Shrewd Buyer",
+    "de": "Kluger Käufer",
+    "fr": "Fin acheteur",
+    "es": "Buen comprador",
+    "pt": "Bom comprador"
+   },
+   "family": "economy",
+   "effect": "firstOrbOff",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P011",
+   "asset": "passive/P011",
+   "name": {
+    "tr": "İlk Kıvılcım",
+    "en": "First Spark",
+    "de": "Erster Funke",
+    "fr": "Première étincelle",
+    "es": "Primera chispa",
+    "pt": "Primeira faísca"
+   },
+   "family": "energy",
+   "effect": "launchE",
+   "value": 2,
+   "max": 2
+  },
+  {
+   "id": "P012",
+   "asset": "passive/P012",
+   "name": {
+    "tr": "Hızlı Temas",
+    "en": "Fast Contact",
+    "de": "Schneller Kontakt",
+    "fr": "Contact rapide",
+    "es": "Contacto rápido",
+    "pt": "Contato rápido"
+   },
+   "family": "energy",
+   "effect": "fastPegE",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P013",
+   "asset": "passive/P013",
+   "name": {
+    "tr": "Yavaş Temas",
+    "en": "Slow Contact",
+    "de": "Langsamer Kontakt",
+    "fr": "Contact lent",
+    "es": "Contacto lento",
+    "pt": "Contato lento"
+   },
+   "family": "energy",
+   "effect": "slowPegE",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P014",
+   "asset": "passive/P014",
+   "name": {
+    "tr": "Yüksek Gerilim",
+    "en": "High Voltage",
+    "de": "Hochspannung",
+    "fr": "Haute tension",
+    "es": "Alta tensión",
+    "pt": "Alta tensão"
+   },
+   "family": "energy",
+   "effect": "highE",
+   "value": 3,
+   "max": 1
+  },
+  {
+   "id": "P015",
+   "asset": "passive/P015",
+   "name": {
+    "tr": "Üçlü Akort",
+    "en": "Triad",
+    "de": "Dreiklang",
+    "fr": "Accord parfait",
+    "es": "Tríada",
+    "pt": "Tríade"
+   },
+   "family": "energy",
+   "effect": "threeCrystalE",
+   "value": 3,
+   "max": 1
+  },
+  {
+   "id": "P016",
+   "asset": "passive/P016",
+   "name": {
+    "tr": "İlk Kapı",
+    "en": "First Gate",
+    "de": "Erstes Tor",
+    "fr": "Première porte",
+    "es": "Primera puerta",
+    "pt": "Primeiro portão"
+   },
+   "family": "energy",
+   "effect": "firstPortalE",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P017",
+   "asset": "passive/P017",
+   "name": {
+    "tr": "Zayıf Akım",
+    "en": "Weak Current",
+    "de": "Schwacher Strom",
+    "fr": "Courant faible",
+    "es": "Corriente débil",
+    "pt": "Corrente fraca"
+   },
+   "family": "energy",
+   "effect": "lowPortalE",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P018",
+   "asset": "passive/P018",
+   "name": {
+    "tr": "Erken Ateş",
+    "en": "Early Fire",
+    "de": "Früher Schuss",
+    "fr": "Tir matinal",
+    "es": "Disparo temprano",
+    "pt": "Tiro cedo"
+   },
+   "family": "energy",
+   "effect": "firstOrbE",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P019",
+   "asset": "passive/P019",
+   "name": {
+    "tr": "Ağır Sanayi",
+    "en": "Heavy Industry",
+    "de": "Schwerindustrie",
+    "fr": "Industrie lourde",
+    "es": "Industria pesada",
+    "pt": "Indústria pesada"
+   },
+   "family": "energy",
+   "effect": "heavyE",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P020",
+   "asset": "passive/P020",
+   "name": {
+    "tr": "Dönen Akım",
+    "en": "Circling Current",
+    "de": "Kreisstrom",
+    "fr": "Courant circulaire",
+    "es": "Corriente circular",
+    "pt": "Corrente circular"
+   },
+   "family": "energy",
+   "effect": "returnE",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P021",
+   "asset": "passive/P021",
+   "name": {
+    "tr": "Sakin El",
+    "en": "Steady Hand",
+    "de": "Ruhige Hand",
+    "fr": "Main sûre",
+    "es": "Mano firme",
+    "pt": "Mão firme"
+   },
+   "family": "physics",
+   "effect": "jitterCut",
+   "value": 50,
+   "max": 1
+  },
+  {
+   "id": "P022",
+   "asset": "passive/P022",
+   "name": {
+    "tr": "Geniş Ray",
+    "en": "Wide Rail",
+    "de": "Breite Schiene",
+    "fr": "Rail large",
+    "es": "Carril ancho",
+    "pt": "Trilho largo"
+   },
+   "family": "physics",
+   "effect": "snapPlus",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P023",
+   "asset": "passive/P023",
+   "name": {
+    "tr": "Canlı Sekme",
+    "en": "Lively Bounce",
+    "de": "Lebhafter Sprung",
+    "fr": "Rebond vif",
+    "es": "Rebote vivo",
+    "pt": "Quique vivo"
+   },
+   "family": "physics",
+   "effect": "firstRest",
+   "value": 22,
+   "max": 1
+  },
+  {
+   "id": "P024",
+   "asset": "passive/P024",
+   "name": {
+    "tr": "Yağlı Gövde",
+    "en": "Greased Hull",
+    "de": "Geölter Rumpf",
+    "fr": "Coque huilée",
+    "es": "Casco engrasado",
+    "pt": "Casco lubrificado"
+   },
+   "family": "physics",
+   "effect": "heavyDrag",
+   "value": 50,
+   "max": 1
+  },
+  {
+   "id": "P025",
+   "asset": "passive/P025",
+   "name": {
+    "tr": "İnce Perde",
+    "en": "Thin Veil",
+    "de": "Dünner Schleier",
+    "fr": "Voile fin",
+    "es": "Velo fino",
+    "pt": "Véu fino"
+   },
+   "family": "physics",
+   "effect": "ghostPlus",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P026",
+   "asset": "passive/P026",
+   "name": {
+    "tr": "Güçlü Alan",
+    "en": "Strong Field",
+    "de": "Starkes Feld",
+    "fr": "Champ puissant",
+    "es": "Campo fuerte",
+    "pt": "Campo forte"
+   },
+   "family": "physics",
+   "effect": "magnetPct",
+   "value": 20,
+   "max": 1
+  },
+  {
+   "id": "P027",
+   "asset": "passive/P027",
+   "name": {
+    "tr": "İlk İtki",
+    "en": "First Push",
+    "de": "Erster Schub",
+    "fr": "Premier élan",
+    "es": "Primer impulso",
+    "pt": "Primeiro impulso"
+   },
+   "family": "physics",
+   "effect": "firstModPush",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P028",
+   "asset": "passive/P028",
+   "name": {
+    "tr": "Çabuk Kurtarma",
+    "en": "Quick Rescue",
+    "de": "Schnelle Rettung",
+    "fr": "Secours rapide",
+    "es": "Rescate rápido",
+    "pt": "Resgate rápido"
+   },
+   "family": "physics",
+   "effect": "earlyRescue",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P029",
+   "asset": "passive/P029",
+   "name": {
+    "tr": "Genç Kardeş",
+    "en": "Young Sibling",
+    "de": "Junges Geschwister",
+    "fr": "Jeune jumeau",
+    "es": "Hermano menor",
+    "pt": "Irmão caçula"
+   },
+   "family": "physics",
+   "effect": "splitE",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P030",
+   "asset": "passive/P030",
+   "name": {
+    "tr": "Kapalı Devre",
+    "en": "Closed Circuit",
+    "de": "Geschlossener Kreis",
+    "fr": "Circuit fermé",
+    "es": "Circuito cerrado",
+    "pt": "Circuito fechado"
+   },
+   "family": "physics",
+   "effect": "returnFlat",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P031",
+   "asset": "passive/P031",
+   "name": {
+    "tr": "Ateş Damarı",
+    "en": "Fire Vein",
+    "de": "Feuerader",
+    "fr": "Veine de feu",
+    "es": "Veta de fuego",
+    "pt": "Veio de fogo"
+   },
+   "family": "element",
+   "effect": "crys_fire",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P032",
+   "asset": "passive/P032",
+   "name": {
+    "tr": "Buz Damarı",
+    "en": "Ice Vein",
+    "de": "Eisader",
+    "fr": "Veine de glace",
+    "es": "Veta de hielo",
+    "pt": "Veio de gelo"
+   },
+   "family": "element",
+   "effect": "crys_ice",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P033",
+   "asset": "passive/P033",
+   "name": {
+    "tr": "Şimşek Damarı",
+    "en": "Volt Vein",
+    "de": "Blitzader",
+    "fr": "Veine de foudre",
+    "es": "Veta de rayo",
+    "pt": "Veio de raio"
+   },
+   "family": "element",
+   "effect": "crys_volt",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P034",
+   "asset": "passive/P034",
+   "name": {
+    "tr": "Doğa Damarı",
+    "en": "Nature Vein",
+    "de": "Naturader",
+    "fr": "Veine de nature",
+    "es": "Veta de naturaleza",
+    "pt": "Veio de natureza"
+   },
+   "family": "element",
+   "effect": "crys_nature",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P035",
+   "asset": "passive/P035",
+   "name": {
+    "tr": "Toprak Damarı",
+    "en": "Earth Vein",
+    "de": "Erdader",
+    "fr": "Veine de terre",
+    "es": "Veta de tierra",
+    "pt": "Veio de terra"
+   },
+   "family": "element",
+   "effect": "crys_earth",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P036",
+   "asset": "passive/P036",
+   "name": {
+    "tr": "Su Damarı",
+    "en": "Water Vein",
+    "de": "Wasserader",
+    "fr": "Veine d’eau",
+    "es": "Veta de agua",
+    "pt": "Veio de água"
+   },
+   "family": "element",
+   "effect": "crys_water",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P037",
+   "asset": "passive/P037",
+   "name": {
+    "tr": "Işık Damarı",
+    "en": "Light Vein",
+    "de": "Lichtader",
+    "fr": "Veine de lumière",
+    "es": "Veta de luz",
+    "pt": "Veio de luz"
+   },
+   "family": "element",
+   "effect": "crys_light",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P038",
+   "asset": "passive/P038",
+   "name": {
+    "tr": "Gölge Damarı",
+    "en": "Shadow Vein",
+    "de": "Schattenader",
+    "fr": "Veine d’ombre",
+    "es": "Veta de sombra",
+    "pt": "Veio de sombra"
+   },
+   "family": "element",
+   "effect": "crys_shadow",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P039",
+   "asset": "passive/P039",
+   "name": {
+    "tr": "İkili Rezonans",
+    "en": "Twin Resonance",
+    "de": "Doppelresonanz",
+    "fr": "Double résonance",
+    "es": "Doble resonancia",
+    "pt": "Ressonância dupla"
+   },
+   "family": "element",
+   "effect": "twinRes",
+   "value": 3,
+   "max": 1
+  },
+  {
+   "id": "P040",
+   "asset": "passive/P040",
+   "name": {
+    "tr": "Odak",
+    "en": "Focus",
+    "de": "Fokus",
+    "fr": "Focalisation",
+    "es": "Enfoque",
+    "pt": "Foco"
+   },
+   "family": "element",
+   "effect": "affStart",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P041",
+   "asset": "passive/P041",
+   "name": {
+    "tr": "Ek Kışla",
+    "en": "Extra Barracks",
+    "de": "Zusatzquartier",
+    "fr": "Caserne en plus",
+    "es": "Cuartel extra",
+    "pt": "Quartel extra"
+   },
+   "family": "merge",
+   "effect": "reserveCap",
+   "value": 1,
+   "max": 2
+  },
+  {
+   "id": "P042",
+   "asset": "passive/P042",
+   "name": {
+    "tr": "Birleşme Primi",
+    "en": "Merge Bonus",
+    "de": "Verschmelzprämie",
+    "fr": "Prime de fusion",
+    "es": "Prima de fusión",
+    "pt": "Prêmio de fusão"
+   },
+   "family": "merge",
+   "effect": "mergeGold",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P043",
+   "asset": "passive/P043",
+   "name": {
+    "tr": "Üçüncü Yıldız",
+    "en": "Third Star",
+    "de": "Dritter Stern",
+    "fr": "Troisième étoile",
+    "es": "Tercera estrella",
+    "pt": "Terceira estrela"
+   },
+   "family": "merge",
+   "effect": "merge3A",
+   "value": 3,
+   "max": 1
+  },
+  {
+   "id": "P044",
+   "asset": "passive/P044",
+   "name": {
+    "tr": "Dördüncü Yıldız",
+    "en": "Fourth Star",
+    "de": "Vierter Stern",
+    "fr": "Quatrième étoile",
+    "es": "Cuarta estrella",
+    "pt": "Quarta estrela"
+   },
+   "family": "merge",
+   "effect": "merge4G",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P045",
+   "asset": "passive/P045",
+   "name": {
+    "tr": "Beşinci Yıldız",
+    "en": "Fifth Star",
+    "de": "Fünfter Stern",
+    "fr": "Cinquième étoile",
+    "es": "Quinta estrella",
+    "pt": "Quinta estrela"
+   },
+   "family": "merge",
+   "effect": "merge5Core",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P046",
+   "asset": "passive/P046",
+   "name": {
+    "tr": "Aile Çağrısı",
+    "en": "Family Call",
+    "de": "Ruf der Familie",
+    "fr": "Appel de famille",
+    "es": "Llamada familiar",
+    "pt": "Chamado da família"
+   },
+   "family": "merge",
+   "effect": "beaconE",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P047",
+   "asset": "passive/P047",
+   "name": {
+    "tr": "İlk Pazarlık",
+    "en": "First Bargain",
+    "de": "Erster Handel",
+    "fr": "Premier marché",
+    "es": "Primer trato",
+    "pt": "Primeiro negócio"
+   },
+   "family": "merge",
+   "effect": "firstSell",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P048",
+   "asset": "passive/P048",
+   "name": {
+    "tr": "Üç Zanaat",
+    "en": "Three Crafts",
+    "de": "Drei Handwerke",
+    "fr": "Trois métiers",
+    "es": "Tres oficios",
+    "pt": "Três ofícios"
+   },
+   "family": "merge",
+   "effect": "roles3Field",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P049",
+   "asset": "passive/P049",
+   "name": {
+    "tr": "Altı Renk",
+    "en": "Six Colors",
+    "de": "Sechs Farben",
+    "fr": "Six couleurs",
+    "es": "Seis colores",
+    "pt": "Seis cores"
+   },
+   "family": "merge",
+   "effect": "els6Reserve",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P050",
+   "asset": "passive/P050",
+   "name": {
+    "tr": "Kıdemli",
+    "en": "Veteran",
+    "de": "Veteran",
+    "fr": "Vétéran",
+    "es": "Veterano",
+    "pt": "Veterano"
+   },
+   "family": "merge",
+   "effect": "star2Hp",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P051",
+   "asset": "passive/P051",
+   "name": {
+    "tr": "Kalın Zırh",
+    "en": "Thick Armor",
+    "de": "Dicke Rüstung",
+    "fr": "Armure épaisse",
+    "es": "Armadura gruesa",
+    "pt": "Armadura grossa"
+   },
+   "family": "roleWar",
+   "effect": "guardHp",
+   "value": 15,
+   "max": 1
+  },
+  {
+   "id": "P052",
+   "asset": "passive/P052",
+   "name": {
+    "tr": "Hazır Kalkan",
+    "en": "Ready Shield",
+    "de": "Schild bereit",
+    "fr": "Bouclier prêt",
+    "es": "Escudo listo",
+    "pt": "Escudo pronto"
+   },
+   "family": "roleWar",
+   "effect": "guardShield",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P053",
+   "asset": "passive/P053",
+   "name": {
+    "tr": "Bilenmiş Çelik",
+    "en": "Honed Steel",
+    "de": "Geschärfter Stahl",
+    "fr": "Acier affûté",
+    "es": "Acero afilado",
+    "pt": "Aço afiado"
+   },
+   "family": "roleWar",
+   "effect": "warriorAtk",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P054",
+   "asset": "passive/P054",
+   "name": {
+    "tr": "İlk Darbe",
+    "en": "First Blow",
+    "de": "Erster Hieb",
+    "fr": "Premier coup",
+    "es": "Primer golpe",
+    "pt": "Primeiro golpe"
+   },
+   "family": "roleWar",
+   "effect": "warriorFirst",
+   "value": 20,
+   "max": 1
+  },
+  {
+   "id": "P055",
+   "asset": "passive/P055",
+   "name": {
+    "tr": "Uzun Menzil",
+    "en": "Long Reach",
+    "de": "Lange Reichweite",
+    "fr": "Longue portée",
+    "es": "Largo alcance",
+    "pt": "Longo alcance"
+   },
+   "family": "roleWar",
+   "effect": "archerRange",
+   "value": 20,
+   "max": 1
+  },
+  {
+   "id": "P056",
+   "asset": "passive/P056",
+   "name": {
+    "tr": "Keskin Göz",
+    "en": "Keen Eye",
+    "de": "Scharfes Auge",
+    "fr": "Œil perçant",
+    "es": "Ojo agudo",
+    "pt": "Olho afiado"
+   },
+   "family": "roleWar",
+   "effect": "archerCrit",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P057",
+   "asset": "passive/P057",
+   "name": {
+    "tr": "Hızlı Büyü",
+    "en": "Quick Casting",
+    "de": "Schnelles Zaubern",
+    "fr": "Incantation rapide",
+    "es": "Conjuro rápido",
+    "pt": "Conjuração rápida"
+   },
+   "family": "roleWar",
+   "effect": "mageCdr",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P058",
+   "asset": "passive/P058",
+   "name": {
+    "tr": "Geniş Patlama",
+    "en": "Wide Burst",
+    "de": "Weite Explosion",
+    "fr": "Large explosion",
+    "es": "Explosión amplia",
+    "pt": "Explosão ampla"
+   },
+   "family": "roleWar",
+   "effect": "mageRadius",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P059",
+   "asset": "passive/P059",
+   "name": {
+    "tr": "Gölge Adımı",
+    "en": "Shadow Step",
+    "de": "Schattenschritt",
+    "fr": "Pas d’ombre",
+    "es": "Paso de sombra",
+    "pt": "Passo sombrio"
+   },
+   "family": "roleWar",
+   "effect": "assassinHaste",
+   "value": 15,
+   "max": 1
+  },
+  {
+   "id": "P060",
+   "asset": "passive/P060",
+   "name": {
+    "tr": "Usta Şifacı",
+    "en": "Master Healer",
+    "de": "Meisterheiler",
+    "fr": "Maître guérisseur",
+    "es": "Maestro sanador",
+    "pt": "Mestre curandeiro"
+   },
+   "family": "roleWar",
+   "effect": "supportHeal",
+   "value": 12,
+   "max": 1
+  },
+  {
+   "id": "P061",
+   "asset": "passive/P061",
+   "name": {
+    "tr": "Kızgın Kor",
+    "en": "Glowing Embers",
+    "de": "Heiße Glut",
+    "fr": "Braises vives",
+    "es": "Ascuas vivas",
+    "pt": "Brasas vivas"
+   },
+   "family": "elemWar",
+   "effect": "burnDmg",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P062",
+   "asset": "passive/P062",
+   "name": {
+    "tr": "Sert Ayaz",
+    "en": "Bitter Frost",
+    "de": "Bittere Kälte",
+    "fr": "Froid mordant",
+    "es": "Frío cortante",
+    "pt": "Frio cortante"
+   },
+   "family": "elemWar",
+   "effect": "chillSlow",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P063",
+   "asset": "passive/P063",
+   "name": {
+    "tr": "Uzun Zincir",
+    "en": "Long Chain",
+    "de": "Lange Kette",
+    "fr": "Longue chaîne",
+    "es": "Cadena larga",
+    "pt": "Corrente longa"
+   },
+   "family": "elemWar",
+   "effect": "chain",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P064",
+   "asset": "passive/P064",
+   "name": {
+    "tr": "Derin Zehir",
+    "en": "Deep Poison",
+    "de": "Tiefes Gift",
+    "fr": "Poison profond",
+    "es": "Veneno profundo",
+    "pt": "Veneno profundo"
+   },
+   "family": "elemWar",
+   "effect": "poisonDmg",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P065",
+   "asset": "passive/P065",
+   "name": {
+    "tr": "Taş Deri",
+    "en": "Stone Skin",
+    "de": "Steinhaut",
+    "fr": "Peau de pierre",
+    "es": "Piel de piedra",
+    "pt": "Pele de pedra"
+   },
+   "family": "elemWar",
+   "effect": "earthArmor",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P066",
+   "asset": "passive/P066",
+   "name": {
+    "tr": "İlk Yağmur",
+    "en": "First Rain",
+    "de": "Erster Regen",
+    "fr": "Première pluie",
+    "es": "Primera lluvia",
+    "pt": "Primeira chuva"
+   },
+   "family": "elemWar",
+   "effect": "waterFirst",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P067",
+   "asset": "passive/P067",
+   "name": {
+    "tr": "Parlak Kalkan",
+    "en": "Bright Shield",
+    "de": "Heller Schild",
+    "fr": "Bouclier éclatant",
+    "es": "Escudo brillante",
+    "pt": "Escudo brilhante"
+   },
+   "family": "elemWar",
+   "effect": "lightShield",
+   "value": 12,
+   "max": 1
+  },
+  {
+   "id": "P068",
+   "asset": "passive/P068",
+   "name": {
+    "tr": "Gece Beslenir",
+    "en": "The Night Feeds",
+    "de": "Die Nacht zehrt",
+    "fr": "La nuit se nourrit",
+    "es": "La noche se alimenta",
+    "pt": "A noite se alimenta"
+   },
+   "family": "elemWar",
+   "effect": "shadowLeech",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P069",
+   "asset": "passive/P069",
+   "name": {
+    "tr": "Hızlı Tepkime",
+    "en": "Quick Reaction",
+    "de": "Schnelle Reaktion",
+    "fr": "Réaction vive",
+    "es": "Reacción ágil",
+    "pt": "Reação ágil"
+   },
+   "family": "elemWar",
+   "effect": "reactCd",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P070",
+   "asset": "passive/P070",
+   "name": {
+    "tr": "İlk Tepkime",
+    "en": "First Reaction",
+    "de": "Erste Reaktion",
+    "fr": "Première réaction",
+    "es": "Primera reacción",
+    "pt": "Primeira reação"
+   },
+   "family": "elemWar",
+   "effect": "firstReact",
+   "value": 15,
+   "max": 1
+  },
+  {
+   "id": "P071",
+   "asset": "passive/P071",
+   "name": {
+    "tr": "Güçlü Çekirdek",
+    "en": "Strong Core",
+    "de": "Starker Kern",
+    "fr": "Cœur robuste",
+    "es": "Núcleo fuerte",
+    "pt": "Núcleo forte"
+   },
+   "family": "defense",
+   "effect": "coreMax",
+   "value": 12,
+   "max": 2
+  },
+  {
+   "id": "P072",
+   "asset": "passive/P072",
+   "name": {
+    "tr": "Bölüm Onarımı",
+    "en": "Region Repair",
+    "de": "Regionsreparatur",
+    "fr": "Réparation de région",
+    "es": "Reparación regional",
+    "pt": "Reparo de região"
+   },
+   "family": "defense",
+   "effect": "chapterRepair",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P073",
+   "asset": "passive/P073",
+   "name": {
+    "tr": "Hazır Saf",
+    "en": "Ready Ranks",
+    "de": "Reihen bereit",
+    "fr": "Rangs prêts",
+    "es": "Filas listas",
+    "pt": "Fileiras prontas"
+   },
+   "family": "defense",
+   "effect": "frontShield",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P074",
+   "asset": "passive/P074",
+   "name": {
+    "tr": "Çift Sürgü",
+    "en": "Double Bolt",
+    "de": "Doppelriegel",
+    "fr": "Double verrou",
+    "es": "Doble cerrojo",
+    "pt": "Tranca dupla"
+   },
+   "family": "defense",
+   "effect": "firstLeak",
+   "value": 40,
+   "max": 1
+  },
+  {
+   "id": "P075",
+   "asset": "passive/P075",
+   "name": {
+    "tr": "Son Perde",
+    "en": "Last Curtain",
+    "de": "Letzter Vorhang",
+    "fr": "Dernier rideau",
+    "es": "Último telón",
+    "pt": "Última cortina"
+   },
+   "family": "defense",
+   "effect": "lowCoreShield",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P076",
+   "asset": "passive/P076",
+   "name": {
+    "tr": "Dev Avcısı",
+    "en": "Giant Hunter",
+    "de": "Riesenjäger",
+    "fr": "Chasseur de géants",
+    "es": "Cazador de gigantes",
+    "pt": "Caçador de gigantes"
+   },
+   "family": "defense",
+   "effect": "bossDr",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P077",
+   "asset": "passive/P077",
+   "name": {
+    "tr": "Elit Bilgisi",
+    "en": "Elite Lore",
+    "de": "Elitewissen",
+    "fr": "Savoir des élites",
+    "es": "Saber de élites",
+    "pt": "Saber das elites"
+   },
+   "family": "defense",
+   "effect": "eliteFirst",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P078",
+   "asset": "passive/P078",
+   "name": {
+    "tr": "Temiz Eller",
+    "en": "Clean Hands",
+    "de": "Saubere Hände",
+    "fr": "Mains propres",
+    "es": "Manos limpias",
+    "pt": "Mãos limpas"
+   },
+   "family": "defense",
+   "effect": "supportCleanse",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P079",
+   "asset": "passive/P079",
+   "name": {
+    "tr": "Düşen Bayrak",
+    "en": "Fallen Banner",
+    "de": "Gefallenes Banner",
+    "fr": "Bannière tombée",
+    "es": "Estandarte caído",
+    "pt": "Estandarte caído"
+   },
+   "family": "defense",
+   "effect": "frontDeath",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P080",
+   "asset": "passive/P080",
+   "name": {
+    "tr": "Son Nöbetçi",
+    "en": "Last Sentry",
+    "de": "Letzte Wache",
+    "fr": "Dernière sentinelle",
+    "es": "Último centinela",
+    "pt": "Última sentinela"
+   },
+   "family": "defense",
+   "effect": "lastStand",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P081",
+   "asset": "passive/P081",
+   "name": {
+    "tr": "Elit Damarı",
+    "en": "Elite Vein",
+    "de": "Eliteader",
+    "fr": "Veine d’élite",
+    "es": "Veta de élite",
+    "pt": "Veio de elite"
+   },
+   "family": "arcana",
+   "effect": "eliteArkana",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P082",
+   "asset": "passive/P082",
+   "name": {
+    "tr": "Boss Damarı",
+    "en": "Boss Vein",
+    "de": "Bossader",
+    "fr": "Veine de boss",
+    "es": "Veta de jefe",
+    "pt": "Veio de chefe"
+   },
+   "family": "arcana",
+   "effect": "bossArkana",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P083",
+   "asset": "passive/P083",
+   "name": {
+    "tr": "İlk Sipariş",
+    "en": "First Order",
+    "de": "Erste Bestellung",
+    "fr": "Première commande",
+    "es": "Primer pedido",
+    "pt": "Primeiro pedido"
+   },
+   "family": "arcana",
+   "effect": "firstModOff",
+   "value": 3,
+   "max": 1
+  },
+  {
+   "id": "P084",
+   "asset": "passive/P084",
+   "name": {
+    "tr": "İlk Yükseltme",
+    "en": "First Upgrade",
+    "de": "Erster Ausbau",
+    "fr": "Première amélioration",
+    "es": "Primera mejora",
+    "pt": "Primeira melhoria"
+   },
+   "family": "arcana",
+   "effect": "firstUpOff",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P085",
+   "asset": "passive/P085",
+   "name": {
+    "tr": "İlk Yuva",
+    "en": "First Socket",
+    "de": "Erste Fassung",
+    "fr": "Premier socle",
+    "es": "Primer engaste",
+    "pt": "Primeiro encaixe"
+   },
+   "family": "arcana",
+   "effect": "firstSlotOff",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P086",
+   "asset": "passive/P086",
+   "name": {
+    "tr": "İkinci El",
+    "en": "Second Hand",
+    "de": "Aus zweiter Hand",
+    "fr": "Seconde main",
+    "es": "Segunda mano",
+    "pt": "Segunda mão"
+   },
+   "family": "arcana",
+   "effect": "modSellPct",
+   "value": 10,
+   "max": 1
+  },
+  {
+   "id": "P087",
+   "asset": "passive/P087",
+   "name": {
+    "tr": "Üç Aile",
+    "en": "Three Families",
+    "de": "Drei Familien",
+    "fr": "Trois familles",
+    "es": "Tres familias",
+    "pt": "Três famílias"
+   },
+   "family": "arcana",
+   "effect": "threeFam",
+   "value": 3,
+   "max": 1
+  },
+  {
+   "id": "P088",
+   "asset": "passive/P088",
+   "name": {
+    "tr": "Boş Yuva",
+    "en": "Empty Socket",
+    "de": "Leere Fassung",
+    "fr": "Socle vide",
+    "es": "Engaste vacío",
+    "pt": "Encaixe vazio"
+   },
+   "family": "arcana",
+   "effect": "emptySlotE",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P089",
+   "asset": "passive/P089",
+   "name": {
+    "tr": "Usta İşi",
+    "en": "Masterwork",
+    "de": "Meisterstück",
+    "fr": "Chef-d’œuvre",
+    "es": "Obra maestra",
+    "pt": "Obra-prima"
+   },
+   "family": "arcana",
+   "effect": "t3First",
+   "value": 2,
+   "max": 1
+  },
+  {
+   "id": "P090",
+   "asset": "passive/P090",
+   "name": {
+    "tr": "Taze Takım",
+    "en": "Fresh Tools",
+    "de": "Frisches Werkzeug",
+    "fr": "Outils neufs",
+    "es": "Herramientas nuevas",
+    "pt": "Ferramentas novas"
+   },
+   "family": "arcana",
+   "effect": "swapE",
+   "value": 1,
+   "max": 1
+  },
+  {
+   "id": "P091",
+   "asset": "passive/P091",
+   "name": {
+    "tr": "Yıldız Işığı",
+    "en": "Starlight",
+    "de": "Sternenlicht",
+    "fr": "Lumière d’étoile",
+    "es": "Luz de estrella",
+    "pt": "Luz de estrela"
+   },
+   "family": "hybrid",
+   "effect": "star3Core",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P092",
+   "asset": "passive/P092",
+   "name": {
+    "tr": "Dört Sınıf",
+    "en": "Four Classes",
+    "de": "Vier Klassen",
+    "fr": "Quatre classes",
+    "es": "Cuatro clases",
+    "pt": "Quatro classes"
+   },
+   "family": "hybrid",
+   "effect": "roles4Atk",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P093",
+   "asset": "passive/P093",
+   "name": {
+    "tr": "Dört Element",
+    "en": "Four Elements",
+    "de": "Vier Elemente",
+    "fr": "Quatre éléments",
+    "es": "Cuatro elementos",
+    "pt": "Quatro elementos"
+   },
+   "family": "hybrid",
+   "effect": "els4Hp",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P094",
+   "asset": "passive/P094",
+   "name": {
+    "tr": "Tekil Ekip",
+    "en": "One of Each",
+    "de": "Jeder nur einmal",
+    "fr": "Un de chaque",
+    "es": "Uno de cada",
+    "pt": "Um de cada"
+   },
+   "family": "hybrid",
+   "effect": "noDupMove",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P095",
+   "asset": "passive/P095",
+   "name": {
+    "tr": "Düzenli Saf",
+    "en": "Tidy Ranks",
+    "de": "Geordnete Reihen",
+    "fr": "Rangs ordonnés",
+    "es": "Filas ordenadas",
+    "pt": "Fileiras em ordem"
+   },
+   "family": "hybrid",
+   "effect": "formShield",
+   "value": 6,
+   "max": 1
+  },
+  {
+   "id": "P096",
+   "asset": "passive/P096",
+   "name": {
+    "tr": "İlk Av",
+    "en": "First Hunt",
+    "de": "Erste Jagd",
+    "fr": "Première chasse",
+    "es": "Primera caza",
+    "pt": "Primeira caçada"
+   },
+   "family": "hybrid",
+   "effect": "firstEliteG",
+   "value": 5,
+   "max": 1
+  },
+  {
+   "id": "P097",
+   "asset": "passive/P097",
+   "name": {
+    "tr": "Boss Teması",
+    "en": "Boss Contact",
+    "de": "Bosskontakt",
+    "fr": "Contact du boss",
+    "es": "Contacto del jefe",
+    "pt": "Contato do chefe"
+   },
+   "family": "hybrid",
+   "effect": "bossTouch",
+   "value": 4,
+   "max": 1
+  },
+  {
+   "id": "P098",
+   "asset": "passive/P098",
+   "name": {
+    "tr": "Taşan Bereket",
+    "en": "Overflowing Bounty",
+    "de": "Überfluss",
+    "fr": "Abondance",
+    "es": "Abundancia",
+    "pt": "Fartura"
+   },
+   "family": "hybrid",
+   "effect": "e50Gold",
+   "value": 6,
+   "max": 1
+  },
+  {
+   "id": "P099",
+   "asset": "passive/P099",
+   "name": {
+    "tr": "Zayıfı Koru",
+    "en": "Guard the Weak",
+    "de": "Schutz der Schwachen",
+    "fr": "Protéger le faible",
+    "es": "Cuidar al débil",
+    "pt": "Proteger o fraco"
+   },
+   "family": "hybrid",
+   "effect": "weakShield",
+   "value": 8,
+   "max": 1
+  },
+  {
+   "id": "P100",
+   "asset": "passive/P100",
+   "name": {
+    "tr": "Üçlü Tepkime",
+    "en": "Triple Reaction",
+    "de": "Dreifachreaktion",
+    "fr": "Triple réaction",
+    "es": "Triple reacción",
+    "pt": "Reação tripla"
+   },
+   "family": "hybrid",
+   "effect": "threeReact",
+   "value": 6,
+   "max": 1
+  }
+ ],
+ "forges": [
+  {
+   "id": "F01",
+   "asset": "forge/F01",
+   "name": {
+    "tr": "Kadim Ocak",
+    "en": "Ancient Forge",
+    "de": "Uralte Schmiede",
+    "fr": "Forge antique",
+    "es": "Forja ancestral",
+    "pt": "Forja antiga"
+   },
+   "unlock": null
+  },
+  {
+   "id": "F02",
+   "asset": "forge/F02",
+   "name": {
+    "tr": "Magma Ocağı",
+    "en": "Magma Forge",
+    "de": "Magmaschmiede",
+    "fr": "Forge de magma",
+    "es": "Forja de magma",
+    "pt": "Forja de magma"
+   },
+   "unlock": "bossAsh"
+  },
+  {
+   "id": "F03",
+   "asset": "forge/F03",
+   "name": {
+    "tr": "Fırtına Ocağı",
+    "en": "Storm Forge",
+    "de": "Sturmschmiede",
+    "fr": "Forge d’orage",
+    "es": "Forja de tormenta",
+    "pt": "Forja da tempestade"
+   },
+   "unlock": "orbs6"
+  },
+  {
+   "id": "F04",
+   "asset": "forge/F04",
+   "name": {
+    "tr": "Hiçlik Ocağı",
+    "en": "Void Forge",
+    "de": "Leerenschmiede",
+    "fr": "Forge du néant",
+    "es": "Forja del vacío",
+    "pt": "Forja do vazio"
+   },
+   "unlock": "returns20"
+  },
+  {
+   "id": "F05",
+   "asset": "forge/F05",
+   "name": {
+    "tr": "Yaşam Ocağı",
+    "en": "Life Forge",
+    "de": "Lebensschmiede",
+    "fr": "Forge de vie",
+    "es": "Forja de la vida",
+    "pt": "Forja da vida"
+   },
+   "unlock": "merge20"
+  },
+  {
+   "id": "F06",
+   "asset": "forge/F06",
+   "name": {
+    "tr": "Kristal Ocağı",
+    "en": "Crystal Forge",
+    "de": "Kristallschmiede",
+    "fr": "Forge de cristal",
+    "es": "Forja de cristal",
+    "pt": "Forja de cristal"
+   },
+   "unlock": "bossFrost"
+  },
+  {
+   "id": "F07",
+   "asset": "forge/F07",
+   "name": {
+    "tr": "Güneş Ocağı",
+    "en": "Sun Forge",
+    "de": "Sonnenschmiede",
+    "fr": "Forge du soleil",
+    "es": "Forja del sol",
+    "pt": "Forja do sol"
+   },
+   "unlock": "syn5run10"
+  },
+  {
+   "id": "F08",
+   "asset": "forge/F08",
+   "name": {
+    "tr": "Kaos Ocağı",
+    "en": "Chaos Forge",
+    "de": "Chaosschmiede",
+    "fr": "Forge du chaos",
+    "es": "Forja del caos",
+    "pt": "Forja do caos"
+   },
+   "unlock": "forge3win"
+  }
+ ],
+ "biomes": [
+  {
+   "id": "garden",
+   "asset": "biome/garden",
+   "name": {
+    "tr": "Unutulmuş Bahçeler",
+    "en": "Forgotten Gardens",
+    "de": "Vergessene Gärten",
+    "fr": "Jardins oubliés",
+    "es": "Jardines olvidados",
+    "pt": "Jardins esquecidos"
+   },
+   "unlock": null
+  },
+  {
+   "id": "ash",
+   "asset": "biome/ash",
+   "name": {
+    "tr": "Kül Dökümhaneleri",
+    "en": "Ash Foundries",
+    "de": "Aschegießereien",
+    "fr": "Fonderies de cendre",
+    "es": "Fundiciones de ceniza",
+    "pt": "Fundições de cinza"
+   },
+   "unlock": "biomeAsh"
+  },
+  {
+   "id": "frost",
+   "asset": "biome/frost",
+   "name": {
+    "tr": "Donmuş Hisar",
+    "en": "Frozen Keep",
+    "de": "Gefrorene Feste",
+    "fr": "Citadelle gelée",
+    "es": "Fortaleza helada",
+    "pt": "Fortaleza congelada"
+   },
+   "unlock": null
+  },
+  {
+   "id": "storm",
+   "asset": "biome/storm",
+   "name": {
+    "tr": "Fırtına Adaları",
+    "en": "Storm Isles",
+    "de": "Sturminseln",
+    "fr": "Îles de l’orage",
+    "es": "Islas de la tormenta",
+    "pt": "Ilhas da tempestade"
+   },
+   "unlock": "biomeStorm"
+  },
+  {
+   "id": "void",
+   "asset": "biome/void",
+   "name": {
+    "tr": "Hiçlik Şehri",
+    "en": "Void City",
+    "de": "Stadt der Leere",
+    "fr": "Cité du néant",
+    "es": "Ciudad del vacío",
+    "pt": "Cidade do vazio"
+   },
+   "unlock": "biomeVoid"
+  },
+  {
+   "id": "core",
+   "asset": "biome/core",
+   "name": {
+    "tr": "Dünyanın Çekirdeği",
+    "en": "World Core",
+    "de": "Weltenkern",
+    "fr": "Cœur du monde",
+    "es": "Núcleo del mundo",
+    "pt": "Núcleo do mundo"
+   },
+   "unlock": null
+  }
+ ],
+ "enemies": [
+  {
+   "id": "N01",
+   "asset": "enemy/N01",
+   "name": {
+    "tr": "Yosun Akıncısı",
+    "en": "Moss Raider",
+    "de": "Moosräuber",
+    "fr": "Pillard de mousse",
+    "es": "Saqueador de musgo",
+    "pt": "Saqueador de musgo"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "pack"
+   ]
+  },
+  {
+   "id": "N02",
+   "asset": "enemy/N02",
+   "name": {
+    "tr": "Kök Kalkanı",
+    "en": "Root Shield",
+    "de": "Wurzelschild",
+    "fr": "Bouclier racine",
+    "es": "Escudo de raíz",
+    "pt": "Escudo de raiz"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "taunt"
+   ]
+  },
+  {
+   "id": "N03",
+   "asset": "enemy/N03",
+   "name": {
+    "tr": "Spor Saçıcı",
+    "en": "Spore Spreader",
+    "de": "Sporenstreuer",
+    "fr": "Semeur de spores",
+    "es": "Esparcidor de esporas",
+    "pt": "Espalhador de esporos"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "statusHit"
+   ]
+  },
+  {
+   "id": "N04",
+   "asset": "enemy/N04",
+   "name": {
+    "tr": "Diken Koşucusu",
+    "en": "Thorn Runner",
+    "de": "Dornenläufer",
+    "fr": "Coureur d’épines",
+    "es": "Corredor de espinas",
+    "pt": "Corredor de espinhos"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "sprint"
+   ]
+  },
+  {
+   "id": "N05",
+   "asset": "enemy/N05",
+   "name": {
+    "tr": "Mantarcık",
+    "en": "Little Shroom",
+    "de": "Pilzling",
+    "fr": "Petit champignon",
+    "es": "Setita",
+    "pt": "Cogumelinho"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "deathZone"
+   ]
+  },
+  {
+   "id": "N06",
+   "asset": "enemy/N06",
+   "name": {
+    "tr": "Filiz Okçusu",
+    "en": "Sprout Archer",
+    "de": "Sprossenschütze",
+    "fr": "Archer des pousses",
+    "es": "Arquero de brotes",
+    "pt": "Arqueiro dos brotos"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "doubleShot"
+   ]
+  },
+  {
+   "id": "N07",
+   "asset": "enemy/N07",
+   "name": {
+    "tr": "Sarmaşık Avcısı",
+    "en": "Ivy Hunter",
+    "de": "Efeujäger",
+    "fr": "Chasseur de lierre",
+    "es": "Cazador de hiedra",
+    "pt": "Caçador de hera"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "snare"
+   ]
+  },
+  {
+   "id": "N08",
+   "asset": "enemy/N08",
+   "name": {
+    "tr": "Kabuk Böceği",
+    "en": "Shell Beetle",
+    "de": "Panzerkäfer",
+    "fr": "Scarabée cuirassé",
+    "es": "Escarabajo acorazado",
+    "pt": "Besouro couraçado"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "frontArmor"
+   ]
+  },
+  {
+   "id": "N09",
+   "asset": "enemy/N09",
+   "name": {
+    "tr": "Yaban Çobanı",
+    "en": "Wild Herder",
+    "de": "Wildhirte",
+    "fr": "Berger sauvage",
+    "es": "Pastor salvaje",
+    "pt": "Pastor selvagem"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "heal"
+   ]
+  },
+  {
+   "id": "N10",
+   "asset": "enemy/N10",
+   "name": {
+    "tr": "Kütük Kırıcı",
+    "en": "Log Breaker",
+    "de": "Klotzbrecher",
+    "fr": "Brise-bûche",
+    "es": "Rompetroncos",
+    "pt": "Quebra-toras"
+   },
+   "tier": "normal",
+   "biome": "garden",
+   "skills": [
+    "heavy"
+   ]
+  },
+  {
+   "id": "N11",
+   "asset": "enemy/N11",
+   "name": {
+    "tr": "Kül İşçisi",
+    "en": "Ash Worker",
+    "de": "Aschearbeiter",
+    "fr": "Ouvrier de cendre",
+    "es": "Obrero de ceniza",
+    "pt": "Operário de cinza"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "rage"
+   ]
+  },
+  {
+   "id": "N12",
+   "asset": "enemy/N12",
+   "name": {
+    "tr": "Cüruf Tankı",
+    "en": "Slag Tank",
+    "de": "Schlackenpanzer",
+    "fr": "Tank de scories",
+    "es": "Tanque de escoria",
+    "pt": "Tanque de escória"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "resist"
+   ]
+  },
+  {
+   "id": "N13",
+   "asset": "enemy/N13",
+   "name": {
+    "tr": "Kor Sapanı",
+    "en": "Ember Slinger",
+    "de": "Glutschleuderer",
+    "fr": "Frondeur de braise",
+    "es": "Hondero de ascuas",
+    "pt": "Fundeiro de brasa"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "statusHit"
+   ]
+  },
+  {
+   "id": "N14",
+   "asset": "enemy/N14",
+   "name": {
+    "tr": "Çelik Koşucu",
+    "en": "Steel Runner",
+    "de": "Stahlläufer",
+    "fr": "Coureur d’acier",
+    "es": "Corredor de acero",
+    "pt": "Corredor de aço"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "plated"
+   ]
+  },
+  {
+   "id": "N15",
+   "asset": "enemy/N15",
+   "name": {
+    "tr": "Buhar Örümceği",
+    "en": "Steam Spider",
+    "de": "Dampfspinne",
+    "fr": "Araignée à vapeur",
+    "es": "Araña de vapor",
+    "pt": "Aranha a vapor"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "zone"
+   ]
+  },
+  {
+   "id": "N16",
+   "asset": "enemy/N16",
+   "name": {
+    "tr": "Fırın Gözcüsü",
+    "en": "Furnace Watcher",
+    "de": "Ofenwärter",
+    "fr": "Guetteur du four",
+    "es": "Vigía del horno",
+    "pt": "Vigia da fornalha"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "area"
+   ]
+  },
+  {
+   "id": "N17",
+   "asset": "enemy/N17",
+   "name": {
+    "tr": "Perçin Muhafızı",
+    "en": "Rivet Guard",
+    "de": "Nietenwächter",
+    "fr": "Garde à rivets",
+    "es": "Guardia remachado",
+    "pt": "Guarda de rebites"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "shieldSelf"
+   ]
+  },
+  {
+   "id": "N18",
+   "asset": "enemy/N18",
+   "name": {
+    "tr": "Isı Gölgesi",
+    "en": "Heat Shade",
+    "de": "Hitzeschatten",
+    "fr": "Ombre de chaleur",
+    "es": "Sombra de calor",
+    "pt": "Sombra de calor"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "evade"
+   ]
+  },
+  {
+   "id": "N19",
+   "asset": "enemy/N19",
+   "name": {
+    "tr": "Lehimci",
+    "en": "Solderer",
+    "de": "Löter",
+    "fr": "Soudeur",
+    "es": "Soldador",
+    "pt": "Soldador"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "repair"
+   ]
+  },
+  {
+   "id": "N20",
+   "asset": "enemy/N20",
+   "name": {
+    "tr": "Vinç Kolu",
+    "en": "Crane Arm",
+    "de": "Kranarm",
+    "fr": "Bras de grue",
+    "es": "Brazo de grúa",
+    "pt": "Braço de guindaste"
+   },
+   "tier": "normal",
+   "biome": "ash",
+   "skills": [
+    "knockback"
+   ]
+  },
+  {
+   "id": "N21",
+   "asset": "enemy/N21",
+   "name": {
+    "tr": "Kar Muhafızı",
+    "en": "Snow Guard",
+    "de": "Schneewächter",
+    "fr": "Garde des neiges",
+    "es": "Guardia de nieve",
+    "pt": "Guarda da neve"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "plated"
+   ]
+  },
+  {
+   "id": "N22",
+   "asset": "enemy/N22",
+   "name": {
+    "tr": "Kırağı Golemi",
+    "en": "Rime Golem",
+    "de": "Reifgolem",
+    "fr": "Golem de givre",
+    "es": "Gólem de escarcha",
+    "pt": "Golem de geada"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "slowAura"
+   ]
+  },
+  {
+   "id": "N23",
+   "asset": "enemy/N23",
+   "name": {
+    "tr": "Buz İğnecisi",
+    "en": "Ice Needler",
+    "de": "Eisnadler",
+    "fr": "Tireur d’aiguilles",
+    "es": "Tirador de agujas",
+    "pt": "Atirador de agulhas"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "statusHit"
+   ]
+  },
+  {
+   "id": "N24",
+   "asset": "enemy/N24",
+   "name": {
+    "tr": "Ayaz Tilkisi",
+    "en": "Frost Fox",
+    "de": "Frostfuchs",
+    "fr": "Renard du gel",
+    "es": "Zorro helado",
+    "pt": "Raposa gelada"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "slick"
+   ]
+  },
+  {
+   "id": "N25",
+   "asset": "enemy/N25",
+   "name": {
+    "tr": "Kristal Kabuk",
+    "en": "Crystal Shell",
+    "de": "Kristallschale",
+    "fr": "Coque de cristal",
+    "es": "Caparazón de cristal",
+    "pt": "Casco de cristal"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "hitShield"
+   ]
+  },
+  {
+   "id": "N26",
+   "asset": "enemy/N26",
+   "name": {
+    "tr": "Don Dokuyucu",
+    "en": "Frost Weaver",
+    "de": "Frostweber",
+    "fr": "Tisseur de gel",
+    "es": "Tejedor de hielo",
+    "pt": "Tecelão do gelo"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "cone"
+   ]
+  },
+  {
+   "id": "N27",
+   "asset": "enemy/N27",
+   "name": {
+    "tr": "Çatlak Heykel",
+    "en": "Cracked Statue",
+    "de": "Rissige Statue",
+    "fr": "Statue fêlée",
+    "es": "Estatua agrietada",
+    "pt": "Estátua rachada"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "deathBurst"
+   ]
+  },
+  {
+   "id": "N28",
+   "asset": "enemy/N28",
+   "name": {
+    "tr": "Kızakçı",
+    "en": "Sledder",
+    "de": "Schlittenfahrer",
+    "fr": "Lugeur",
+    "es": "Trineísta",
+    "pt": "Trenozeiro"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "charge"
+   ]
+  },
+  {
+   "id": "N29",
+   "asset": "enemy/N29",
+   "name": {
+    "tr": "Kar Feneri",
+    "en": "Snow Lantern",
+    "de": "Schneelaterne",
+    "fr": "Lanterne des neiges",
+    "es": "Farol de nieve",
+    "pt": "Lanterna de neve"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "cleanse"
+   ]
+  },
+  {
+   "id": "N30",
+   "asset": "enemy/N30",
+   "name": {
+    "tr": "Donmuş Miğfer",
+    "en": "Frozen Helm",
+    "de": "Gefrorener Helm",
+    "fr": "Heaume gelé",
+    "es": "Yelmo congelado",
+    "pt": "Elmo congelado"
+   },
+   "tier": "normal",
+   "biome": "frost",
+   "skills": [
+    "plated"
+   ]
+  },
+  {
+   "id": "N31",
+   "asset": "enemy/N31",
+   "name": {
+    "tr": "Ark Askeri",
+    "en": "Arc Soldier",
+    "de": "Bogensoldat",
+    "fr": "Soldat d’arc",
+    "es": "Soldado de arco",
+    "pt": "Soldado de arco"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "quick"
+   ]
+  },
+  {
+   "id": "N32",
+   "asset": "enemy/N32",
+   "name": {
+    "tr": "Paratoner Golem",
+    "en": "Rod Golem",
+    "de": "Ableitergolem",
+    "fr": "Golem paratonnerre",
+    "es": "Gólem pararrayos",
+    "pt": "Golem para-raios"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "resist"
+   ]
+  },
+  {
+   "id": "N33",
+   "asset": "enemy/N33",
+   "name": {
+    "tr": "Volt Atıcı",
+    "en": "Volt Shooter",
+    "de": "Voltschütze",
+    "fr": "Tireur volt",
+    "es": "Tirador voltio",
+    "pt": "Atirador volt"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "chain"
+   ]
+  },
+  {
+   "id": "N34",
+   "asset": "enemy/N34",
+   "name": {
+    "tr": "Yel Akıncısı",
+    "en": "Gale Raider",
+    "de": "Böenräuber",
+    "fr": "Pillard des bourrasques",
+    "es": "Saqueador del vendaval",
+    "pt": "Saqueador da ventania"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "tailwind"
+   ]
+  },
+  {
+   "id": "N35",
+   "asset": "enemy/N35",
+   "name": {
+    "tr": "Yıldırım Martısı",
+    "en": "Thunder Gull",
+    "de": "Donnermöwe",
+    "fr": "Mouette tonnerre",
+    "es": "Gaviota del trueno",
+    "pt": "Gaivota do trovão"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "flank"
+   ]
+  },
+  {
+   "id": "N36",
+   "asset": "enemy/N36",
+   "name": {
+    "tr": "Bulut Kâhini",
+    "en": "Cloud Seer",
+    "de": "Wolkenseher",
+    "fr": "Voyant des nuages",
+    "es": "Vidente de las nubes",
+    "pt": "Vidente das nuvens"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "strike"
+   ]
+  },
+  {
+   "id": "N37",
+   "asset": "enemy/N37",
+   "name": {
+    "tr": "Rüzgâr Kabuk",
+    "en": "Wind Shell",
+    "de": "Windschale",
+    "fr": "Coque de vent",
+    "es": "Caparazón de viento",
+    "pt": "Casco de vento"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "knockback"
+   ]
+  },
+  {
+   "id": "N38",
+   "asset": "enemy/N38",
+   "name": {
+    "tr": "Şimşek Böceği",
+    "en": "Lightning Bug",
+    "de": "Blitzkäfer",
+    "fr": "Scarabée éclair",
+    "es": "Escarabajo relámpago",
+    "pt": "Besouro relâmpago"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "stun"
+   ]
+  },
+  {
+   "id": "N39",
+   "asset": "enemy/N39",
+   "name": {
+    "tr": "Statik Tamirci",
+    "en": "Static Mender",
+    "de": "Statikflicker",
+    "fr": "Réparateur statique",
+    "es": "Reparador estático",
+    "pt": "Reparador estático"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "buff"
+   ]
+  },
+  {
+   "id": "N40",
+   "asset": "enemy/N40",
+   "name": {
+    "tr": "Fırtına Çanı",
+    "en": "Storm Bell",
+    "de": "Sturmglocke",
+    "fr": "Cloche d’orage",
+    "es": "Campana de tormenta",
+    "pt": "Sino da tempestade"
+   },
+   "tier": "normal",
+   "biome": "storm",
+   "skills": [
+    "aoeHeavy"
+   ]
+  },
+  {
+   "id": "N41",
+   "asset": "enemy/N41",
+   "name": {
+    "tr": "Sis Nöbetçisi",
+    "en": "Mist Sentry",
+    "de": "Nebelwache",
+    "fr": "Sentinelle de brume",
+    "es": "Centinela de niebla",
+    "pt": "Sentinela da névoa"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "mist"
+   ]
+  },
+  {
+   "id": "N42",
+   "asset": "enemy/N42",
+   "name": {
+    "tr": "Lanet Kulesi",
+    "en": "Curse Tower",
+    "de": "Fluchturm",
+    "fr": "Tour maudite",
+    "es": "Torre maldita",
+    "pt": "Torre maldita"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "curseAura"
+   ]
+  },
+  {
+   "id": "N43",
+   "asset": "enemy/N43",
+   "name": {
+    "tr": "Gölge Okçusu",
+    "en": "Shadow Archer",
+    "de": "Schattenschütze",
+    "fr": "Archer d’ombre",
+    "es": "Arquero de sombra",
+    "pt": "Arqueiro sombrio"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "statusHit"
+   ]
+  },
+  {
+   "id": "N44",
+   "asset": "enemy/N44",
+   "name": {
+    "tr": "Gece İzci",
+    "en": "Night Scout",
+    "de": "Nachtspäher",
+    "fr": "Éclaireur de nuit",
+    "es": "Explorador nocturno",
+    "pt": "Batedor noturno"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "flank"
+   ]
+  },
+  {
+   "id": "N45",
+   "asset": "enemy/N45",
+   "name": {
+    "tr": "Hayalet Kırık",
+    "en": "Broken Ghost",
+    "de": "Zerbrochener Geist",
+    "fr": "Fantôme brisé",
+    "es": "Fantasma roto",
+    "pt": "Fantasma partido"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "phase"
+   ]
+  },
+  {
+   "id": "N46",
+   "asset": "enemy/N46",
+   "name": {
+    "tr": "Boşluk Ruhu",
+    "en": "Void Spirit",
+    "de": "Leerengeist",
+    "fr": "Esprit du néant",
+    "es": "Espíritu del vacío",
+    "pt": "Espírito do vazio"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "bigBolt"
+   ]
+  },
+  {
+   "id": "N47",
+   "asset": "enemy/N47",
+   "name": {
+    "tr": "Maske Taşıyıcı",
+    "en": "Mask Bearer",
+    "de": "Maskenträger",
+    "fr": "Porteur de masque",
+    "es": "Portador de máscara",
+    "pt": "Portador da máscara"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "shieldSelf"
+   ]
+  },
+  {
+   "id": "N48",
+   "asset": "enemy/N48",
+   "name": {
+    "tr": "Alacakaranlık Hücumu",
+    "en": "Dusk Charger",
+    "de": "Dämmerstürmer",
+    "fr": "Chargeur du crépuscule",
+    "es": "Embestidor del ocaso",
+    "pt": "Investida do ocaso"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "lowHpSprint"
+   ]
+  },
+  {
+   "id": "N49",
+   "asset": "enemy/N49",
+   "name": {
+    "tr": "Ruh Bağlayıcı",
+    "en": "Soul Binder",
+    "de": "Seelenbinder",
+    "fr": "Lieur d’âmes",
+    "es": "Atador de almas",
+    "pt": "Laçador de almas"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "heal"
+   ]
+  },
+  {
+   "id": "N50",
+   "asset": "enemy/N50",
+   "name": {
+    "tr": "Yansıtıcı",
+    "en": "Reflector",
+    "de": "Spiegler",
+    "fr": "Réflecteur",
+    "es": "Reflector",
+    "pt": "Refletor"
+   },
+   "tier": "normal",
+   "biome": "void",
+   "skills": [
+    "shieldSelf"
+   ]
+  },
+  {
+   "id": "N51",
+   "asset": "enemy/N51",
+   "name": {
+    "tr": "Aether Piyon",
+    "en": "Aether Pawn",
+    "de": "Aetherbauer",
+    "fr": "Pion d’Aether",
+    "es": "Peón de Aether",
+    "pt": "Peão de Aether"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "spawnShield"
+   ]
+  },
+  {
+   "id": "N52",
+   "asset": "enemy/N52",
+   "name": {
+    "tr": "Çekirdek Kabuk",
+    "en": "Core Shell",
+    "de": "Kernschale",
+    "fr": "Coque du cœur",
+    "es": "Caparazón del núcleo",
+    "pt": "Casco do núcleo"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "shieldSelf"
+   ]
+  },
+  {
+   "id": "N53",
+   "asset": "enemy/N53",
+   "name": {
+    "tr": "Prizma Oku",
+    "en": "Prism Arrow",
+    "de": "Prismenpfeil",
+    "fr": "Flèche prismatique",
+    "es": "Flecha de prisma",
+    "pt": "Flecha de prisma"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "prismShot"
+   ]
+  },
+  {
+   "id": "N54",
+   "asset": "enemy/N54",
+   "name": {
+    "tr": "Akış Ulağı",
+    "en": "Flow Courier",
+    "de": "Flussbote",
+    "fr": "Messager du flux",
+    "es": "Mensajero del flujo",
+    "pt": "Mensageiro do fluxo"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "dash"
+   ]
+  },
+  {
+   "id": "N55",
+   "asset": "enemy/N55",
+   "name": {
+    "tr": "Füzyon Canavarı",
+    "en": "Fusion Beast",
+    "de": "Fusionsbestie",
+    "fr": "Bête de fusion",
+    "es": "Bestia de fusión",
+    "pt": "Fera de fusão"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "twoStatus"
+   ]
+  },
+  {
+   "id": "N56",
+   "asset": "enemy/N56",
+   "name": {
+    "tr": "Bozulmuş Prizma",
+    "en": "Corrupted Prism",
+    "de": "Verdorbenes Prisma",
+    "fr": "Prisme corrompu",
+    "es": "Prisma corrupto",
+    "pt": "Prisma corrompido"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "twoLane"
+   ]
+  },
+  {
+   "id": "N57",
+   "asset": "enemy/N57",
+   "name": {
+    "tr": "Enerji Paraziti",
+    "en": "Energy Parasite",
+    "de": "Energieparasit",
+    "fr": "Parasite d’énergie",
+    "es": "Parásito de energía",
+    "pt": "Parasita de energia"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "slowHit"
+   ]
+  },
+  {
+   "id": "N58",
+   "asset": "enemy/N58",
+   "name": {
+    "tr": "Çekirdek Avcı",
+    "en": "Core Hunter",
+    "de": "Kernjäger",
+    "fr": "Chasseur du cœur",
+    "es": "Cazador del núcleo",
+    "pt": "Caçador do núcleo"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "flank"
+   ]
+  },
+  {
+   "id": "N59",
+   "asset": "enemy/N59",
+   "name": {
+    "tr": "Onarım Dronu",
+    "en": "Repair Drone",
+    "de": "Reparaturdrohne",
+    "fr": "Drone réparateur",
+    "es": "Dron reparador",
+    "pt": "Drone de reparo"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "repair"
+   ]
+  },
+  {
+   "id": "N60",
+   "asset": "enemy/N60",
+   "name": {
+    "tr": "Rezonans Bekçisi",
+    "en": "Resonance Keeper",
+    "de": "Resonanzhüter",
+    "fr": "Gardien de résonance",
+    "es": "Guardián de resonancia",
+    "pt": "Guardião da ressonância"
+   },
+   "tier": "normal",
+   "biome": "core",
+   "skills": [
+    "heavy"
+   ]
+  },
+  {
+   "id": "EL01",
+   "asset": "enemy/EL01",
+   "name": {
+    "tr": "Kök Zırhı",
+    "en": "Root Armor",
+    "de": "Wurzelpanzer",
+    "fr": "Armure racine",
+    "es": "Armadura de raíz",
+    "pt": "Armadura de raiz"
+   },
+   "tier": "elite",
+   "biome": "garden",
+   "skills": [
+    "shield"
+   ]
+  },
+  {
+   "id": "EL02",
+   "asset": "enemy/EL02",
+   "name": {
+    "tr": "Zehir Çanağı",
+    "en": "Poison Bowl",
+    "de": "Giftschale",
+    "fr": "Coupe de poison",
+    "es": "Cuenco de veneno",
+    "pt": "Cálice de veneno"
+   },
+   "tier": "elite",
+   "biome": "garden",
+   "skills": [
+    "zone"
+   ]
+  },
+  {
+   "id": "EL03",
+   "asset": "enemy/EL03",
+   "name": {
+    "tr": "Diken Tazısı",
+    "en": "Thorn Hound",
+    "de": "Dornenhund",
+    "fr": "Molosse d’épines",
+    "es": "Sabueso de espinas",
+    "pt": "Cão de espinhos"
+   },
+   "tier": "elite",
+   "biome": "garden",
+   "skills": [
+    "charge"
+   ]
+  },
+  {
+   "id": "EL04",
+   "asset": "enemy/EL04",
+   "name": {
+    "tr": "Koru Rahibi",
+    "en": "Grove Priest",
+    "de": "Hainpriester",
+    "fr": "Prêtre du bosquet",
+    "es": "Sacerdote del bosque",
+    "pt": "Sacerdote do bosque"
+   },
+   "tier": "elite",
+   "biome": "garden",
+   "skills": [
+    "summon"
+   ]
+  },
+  {
+   "id": "EL05",
+   "asset": "enemy/EL05",
+   "name": {
+    "tr": "Kor Dövücüsü",
+    "en": "Cinder Smith",
+    "de": "Ascheschmied",
+    "fr": "Forgeron de cendre",
+    "es": "Forjador de ceniza",
+    "pt": "Forjador de cinza"
+   },
+   "tier": "elite",
+   "biome": "ash",
+   "skills": [
+    "cone"
+   ]
+  },
+  {
+   "id": "EL06",
+   "asset": "enemy/EL06",
+   "name": {
+    "tr": "Vinç Golem",
+    "en": "Crane Golem",
+    "de": "Krangolem",
+    "fr": "Golem grue",
+    "es": "Gólem grúa",
+    "pt": "Golem guindaste"
+   },
+   "tier": "elite",
+   "biome": "ash",
+   "skills": [
+    "slam"
+   ]
+  },
+  {
+   "id": "EL07",
+   "asset": "enemy/EL07",
+   "name": {
+    "tr": "Ocak Bekçisi",
+    "en": "Furnace Keeper",
+    "de": "Ofenhüter",
+    "fr": "Gardien du four",
+    "es": "Guardián del horno",
+    "pt": "Guardião da fornalha"
+   },
+   "tier": "elite",
+   "biome": "ash",
+   "skills": [
+    "toggle"
+   ]
+  },
+  {
+   "id": "EL08",
+   "asset": "enemy/EL08",
+   "name": {
+    "tr": "Basınç Tankı",
+    "en": "Pressure Tank",
+    "de": "Drucktank",
+    "fr": "Tank à pression",
+    "es": "Tanque de presión",
+    "pt": "Tanque de pressão"
+   },
+   "tier": "elite",
+   "biome": "ash",
+   "skills": [
+    "push"
+   ]
+  },
+  {
+   "id": "EL09",
+   "asset": "enemy/EL09",
+   "name": {
+    "tr": "Kırağı General",
+    "en": "Rime General",
+    "de": "Reifgeneral",
+    "fr": "Général du givre",
+    "es": "General de escarcha",
+    "pt": "General da geada"
+   },
+   "tier": "elite",
+   "biome": "frost",
+   "skills": [
+    "aura"
+   ]
+  },
+  {
+   "id": "EL10",
+   "asset": "enemy/EL10",
+   "name": {
+    "tr": "Kristal Canavar",
+    "en": "Crystal Monster",
+    "de": "Kristallmonster",
+    "fr": "Monstre de cristal",
+    "es": "Monstruo de cristal",
+    "pt": "Monstro de cristal"
+   },
+   "tier": "elite",
+   "biome": "frost",
+   "skills": [
+    "wall"
+   ]
+  },
+  {
+   "id": "EL11",
+   "asset": "enemy/EL11",
+   "name": {
+    "tr": "Kış Kâhini",
+    "en": "Winter Seer",
+    "de": "Winterseher",
+    "fr": "Voyant de l’hiver",
+    "es": "Vidente del invierno",
+    "pt": "Vidente do inverno"
+   },
+   "tier": "elite",
+   "biome": "frost",
+   "skills": [
+    "zone"
+   ]
+  },
+  {
+   "id": "EL12",
+   "asset": "enemy/EL12",
+   "name": {
+    "tr": "Ayaz Mızrak",
+    "en": "Frost Lance",
+    "de": "Frostlanze",
+    "fr": "Lance de gel",
+    "es": "Lanza helada",
+    "pt": "Lança gélida"
+   },
+   "tier": "elite",
+   "biome": "frost",
+   "skills": [
+    "charge"
+   ]
+  },
+  {
+   "id": "EL13",
+   "asset": "enemy/EL13",
+   "name": {
+    "tr": "Manyetik Bekçi",
+    "en": "Magnetic Warden",
+    "de": "Magnetwärter",
+    "fr": "Gardien magnétique",
+    "es": "Guardián magnético",
+    "pt": "Guardião magnético"
+   },
+   "tier": "elite",
+   "biome": "storm",
+   "skills": [
+    "push"
+   ]
+  },
+  {
+   "id": "EL14",
+   "asset": "enemy/EL14",
+   "name": {
+    "tr": "Ark Fırtına",
+    "en": "Arc Storm",
+    "de": "Bogensturm",
+    "fr": "Tempête d’arcs",
+    "es": "Tormenta de arcos",
+    "pt": "Tempestade de arcos"
+   },
+   "tier": "elite",
+   "biome": "storm",
+   "skills": [
+    "chain"
+   ]
+  },
+  {
+   "id": "EL15",
+   "asset": "enemy/EL15",
+   "name": {
+    "tr": "Gökyüzü Avcısı",
+    "en": "Sky Hunter",
+    "de": "Himmelsjäger",
+    "fr": "Chasseur du ciel",
+    "es": "Cazador del cielo",
+    "pt": "Caçador do céu"
+   },
+   "tier": "elite",
+   "biome": "storm",
+   "skills": [
+    "snipe"
+   ]
+  },
+  {
+   "id": "EL16",
+   "asset": "enemy/EL16",
+   "name": {
+    "tr": "Yıldırım Çanı",
+    "en": "Thunder Bell",
+    "de": "Donnerglocke",
+    "fr": "Cloche de foudre",
+    "es": "Campana del trueno",
+    "pt": "Sino do trovão"
+   },
+   "tier": "elite",
+   "biome": "storm",
+   "skills": [
+    "lane"
+   ]
+  },
+  {
+   "id": "EL17",
+   "asset": "enemy/EL17",
+   "name": {
+    "tr": "Maskeli Kont",
+    "en": "The Masked Count",
+    "de": "Der maskierte Graf",
+    "fr": "Le comte masqué",
+    "es": "El conde enmascarado",
+    "pt": "O conde mascarado"
+   },
+   "tier": "elite",
+   "biome": "void",
+   "skills": [
+    "curse"
+   ]
+  },
+  {
+   "id": "EL18",
+   "asset": "enemy/EL18",
+   "name": {
+    "tr": "Ruh Girdabı",
+    "en": "Soul Vortex",
+    "de": "Seelenstrudel",
+    "fr": "Vortex d’âmes",
+    "es": "Vórtice de almas",
+    "pt": "Vórtice de almas"
+   },
+   "tier": "elite",
+   "biome": "void",
+   "skills": [
+    "phase"
+   ]
+  },
+  {
+   "id": "EL19",
+   "asset": "enemy/EL19",
+   "name": {
+    "tr": "Boşluk Celladı",
+    "en": "Void Executioner",
+    "de": "Henker der Leere",
+    "fr": "Bourreau du néant",
+    "es": "Verdugo del vacío",
+    "pt": "Carrasco do vazio"
+   },
+   "tier": "elite",
+   "biome": "void",
+   "skills": [
+    "execute"
+   ]
+  },
+  {
+   "id": "EL20",
+   "asset": "enemy/EL20",
+   "name": {
+    "tr": "Yitmiş Dövücü",
+    "en": "Lost Forger",
+    "de": "Verlorener Schmied",
+    "fr": "Forgeron perdu",
+    "es": "Forjador perdido",
+    "pt": "Forjador perdido"
+   },
+   "tier": "elite",
+   "biome": "void",
+   "skills": [
+    "summon"
+   ]
+  },
+  {
+   "id": "EL21",
+   "asset": "enemy/EL21",
+   "name": {
+    "tr": "Prizma Sentineli",
+    "en": "Prism Sentinel",
+    "de": "Prismenwächter",
+    "fr": "Sentinelle du prisme",
+    "es": "Centinela del prisma",
+    "pt": "Sentinela do prisma"
+   },
+   "tier": "elite",
+   "biome": "core",
+   "skills": [
+    "prism"
+   ]
+  },
+  {
+   "id": "EL22",
+   "asset": "enemy/EL22",
+   "name": {
+    "tr": "Enerji Devriyesi",
+    "en": "Energy Patrol",
+    "de": "Energiepatrouille",
+    "fr": "Patrouille d’énergie",
+    "es": "Patrulla de energía",
+    "pt": "Patrulha de energia"
+   },
+   "tier": "elite",
+   "biome": "core",
+   "skills": [
+    "allyShield"
+   ]
+  },
+  {
+   "id": "EL23",
+   "asset": "enemy/EL23",
+   "name": {
+    "tr": "Füzyon Kırıcı",
+    "en": "Fusion Breaker",
+    "de": "Fusionsbrecher",
+    "fr": "Briseur de fusion",
+    "es": "Rompedor de fusión",
+    "pt": "Quebrador de fusão"
+   },
+   "tier": "elite",
+   "biome": "core",
+   "skills": [
+    "lane"
+   ]
+  },
+  {
+   "id": "EL24",
+   "asset": "enemy/EL24",
+   "name": {
+    "tr": "Aether Paraziti",
+    "en": "Aether Parasite",
+    "de": "Aetherparasit",
+    "fr": "Parasite d’Aether",
+    "es": "Parásito de Aether",
+    "pt": "Parasita de Aether"
+   },
+   "tier": "elite",
+   "biome": "core",
+   "skills": [
+    "silence"
+   ]
+  },
+  {
+   "id": "B01",
+   "asset": "enemy/B01",
+   "name": {
+    "tr": "Köklerin Hükümdarı",
+    "en": "Root Sovereign",
+    "de": "Herrscher der Wurzeln",
+    "fr": "Souverain des racines",
+    "es": "Soberano de las raíces",
+    "pt": "Soberano das raízes"
+   },
+   "tier": "boss",
+   "biome": "garden",
+   "skills": {
+    "phase1": [
+     "lane",
+     "slam"
+    ],
+    "phase2": [
+     "lane",
+     "summon",
+     "slam"
+    ]
+   }
+  },
+  {
+   "id": "B02",
+   "asset": "enemy/B02",
+   "name": {
+    "tr": "Bahçe Prizması",
+    "en": "Garden Prism",
+    "de": "Gartenprisma",
+    "fr": "Prisme du jardin",
+    "es": "Prisma del jardín",
+    "pt": "Prisma do jardim"
+   },
+   "tier": "boss",
+   "biome": "garden",
+   "skills": {
+    "phase1": [
+     "shield",
+     "volley"
+    ],
+    "phase2": [
+     "shield",
+     "volley",
+     "lane"
+    ]
+   }
+  },
+  {
+   "id": "B03",
+   "asset": "enemy/B03",
+   "name": {
+    "tr": "Erimiş Titan",
+    "en": "Molten Titan",
+    "de": "Geschmolzener Titan",
+    "fr": "Titan en fusion",
+    "es": "Titán fundido",
+    "pt": "Titã derretido"
+   },
+   "tier": "boss",
+   "biome": "ash",
+   "skills": {
+    "phase1": [
+     "slam",
+     "shield"
+    ],
+    "phase2": [
+     "slam",
+     "shield",
+     "zone"
+    ]
+   }
+  },
+  {
+   "id": "B04",
+   "asset": "enemy/B04",
+   "name": {
+    "tr": "Ocağın Gözü",
+    "en": "Eye of the Furnace",
+    "de": "Auge des Ofens",
+    "fr": "Œil du fourneau",
+    "es": "Ojo del horno",
+    "pt": "Olho da fornalha"
+   },
+   "tier": "boss",
+   "biome": "ash",
+   "skills": {
+    "phase1": [
+     "lane",
+     "cone"
+    ],
+    "phase2": [
+     "lane",
+     "pulse"
+    ]
+   }
+  },
+  {
+   "id": "B05",
+   "asset": "enemy/B05",
+   "name": {
+    "tr": "Buz Ejderi",
+    "en": "Ice Dragon",
+    "de": "Eisdrache",
+    "fr": "Dragon de glace",
+    "es": "Dragón de hielo",
+    "pt": "Dragão de gelo"
+   },
+   "tier": "boss",
+   "biome": "frost",
+   "skills": {
+    "phase1": [
+     "cone",
+     "slam"
+    ],
+    "phase2": [
+     "cone",
+     "volley"
+    ]
+   }
+  },
+  {
+   "id": "B06",
+   "asset": "enemy/B06",
+   "name": {
+    "tr": "Kırağı Kraliçesi",
+    "en": "Rime Queen",
+    "de": "Reifkönigin",
+    "fr": "Reine du givre",
+    "es": "Reina de escarcha",
+    "pt": "Rainha da geada"
+   },
+   "tier": "boss",
+   "biome": "frost",
+   "skills": {
+    "phase1": [
+     "wall",
+     "pulse"
+    ],
+    "phase2": [
+     "wall",
+     "pulse",
+     "lane"
+    ]
+   }
+  },
+  {
+   "id": "B07",
+   "asset": "enemy/B07",
+   "name": {
+    "tr": "Gök Çanı",
+    "en": "Sky Bell",
+    "de": "Himmelsglocke",
+    "fr": "Cloche du ciel",
+    "es": "Campana del cielo",
+    "pt": "Sino do céu"
+   },
+   "tier": "boss",
+   "biome": "storm",
+   "skills": {
+    "phase1": [
+     "chain",
+     "pulse"
+    ],
+    "phase2": [
+     "chain",
+     "lane"
+    ]
+   }
+  },
+  {
+   "id": "B08",
+   "asset": "enemy/B08",
+   "name": {
+    "tr": "Yel Değirmeni",
+    "en": "The Windmill",
+    "de": "Die Windmühle",
+    "fr": "Le moulin à vent",
+    "es": "El molino de viento",
+    "pt": "O moinho de vento"
+   },
+   "tier": "boss",
+   "biome": "storm",
+   "skills": {
+    "phase1": [
+     "push",
+     "summon"
+    ],
+    "phase2": [
+     "push",
+     "charge",
+     "summon"
+    ]
+   }
+  },
+  {
+   "id": "B09",
+   "asset": "enemy/B09",
+   "name": {
+    "tr": "Maskeli Dövücü",
+    "en": "The Masked Forger",
+    "de": "Der maskierte Schmied",
+    "fr": "Le forgeron masqué",
+    "es": "El forjador enmascarado",
+    "pt": "O forjador mascarado"
+   },
+   "tier": "boss",
+   "biome": "void",
+   "skills": {
+    "phase1": [
+     "curse",
+     "slam"
+    ],
+    "phase2": [
+     "curse",
+     "execute",
+     "slam"
+    ]
+   }
+  },
+  {
+   "id": "B10",
+   "asset": "enemy/B10",
+   "name": {
+    "tr": "Boşluk Yutucusu",
+    "en": "Void Devourer",
+    "de": "Verschlinger der Leere",
+    "fr": "Dévoreur du néant",
+    "es": "Devorador del vacío",
+    "pt": "Devorador do vazio"
+   },
+   "tier": "boss",
+   "biome": "void",
+   "skills": {
+    "phase1": [
+     "phase",
+     "summon"
+    ],
+    "phase2": [
+     "phase",
+     "summon",
+     "zone"
+    ]
+   }
+  },
+  {
+   "id": "B11",
+   "asset": "enemy/B11",
+   "name": {
+    "tr": "Aether Çekirdeği",
+    "en": "Aether Core",
+    "de": "Aetherkern",
+    "fr": "Noyau d’Aether",
+    "es": "Núcleo de Aether",
+    "pt": "Núcleo de Aether"
+   },
+   "tier": "boss",
+   "biome": "core",
+   "skills": {
+    "phase1": [
+     "rotate",
+     "lane"
+    ],
+    "phase2": [
+     "rotate",
+     "lane",
+     "pulse"
+    ]
+   }
+  },
+  {
+   "id": "B12",
+   "asset": "enemy/B12",
+   "name": {
+    "tr": "Son Sentineli",
+    "en": "The Last Sentinel",
+    "de": "Der letzte Wächter",
+    "fr": "La dernière sentinelle",
+    "es": "El último centinela",
+    "pt": "A última sentinela"
+   },
+   "tier": "boss",
+   "biome": "core",
+   "skills": {
+    "phase1": [
+     "slam",
+     "lane"
+    ],
+    "phase2": [
+     "medics",
+     "armordrop",
+     "lane"
+    ]
+   }
+  }
+ ],
+ "modes": [
+  {
+   "id": "campaign",
+   "name": {
+    "tr": "Sefer",
+    "en": "Campaign",
+    "de": "Feldzug",
+    "fr": "Campagne",
+    "es": "Campaña",
+    "pt": "Campanha"
+   },
+   "unlock": null
+  },
+  {
+   "id": "endless",
+   "name": {
+    "tr": "Sonsuz",
+    "en": "Endless",
+    "de": "Endlos",
+    "fr": "Sans fin",
+    "es": "Sin fin",
+    "pt": "Sem fim"
+   },
+   "unlock": "win1"
+  },
+  {
+   "id": "daily",
+   "name": {
+    "tr": "Günlük Koşu",
+    "en": "Daily Run",
+    "de": "Tageslauf",
+    "fr": "Partie du jour",
+    "es": "Partida diaria",
+    "pt": "Partida diária"
+   },
+   "unlock": null
+  },
+  {
+   "id": "mastery",
+   "name": {
+    "tr": "Ustalık",
+    "en": "Mastery",
+    "de": "Meisterschaft",
+    "fr": "Maîtrise",
+    "es": "Maestría",
+    "pt": "Maestria"
+   },
+   "unlock": null
+  },
+  {
+   "id": "sandbox",
+   "name": {
+    "tr": "Deneme Alanı",
+    "en": "Sandbox",
+    "de": "Testgelände",
+    "fr": "Terrain d’essai",
+    "es": "Campo de pruebas",
+    "pt": "Campo de testes"
+   },
+   "unlock": null
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "S01",
+   "biome": "garden",
+   "waves": [
+    1,
+    5
+   ],
+   "goal": {
+    "t": "win"
+   },
+   "name": {
+    "tr": "İlk Nöbet",
+    "en": "First Watch",
+    "de": "Erste Wache",
+    "fr": "Première garde",
+    "es": "Primera guardia",
+    "pt": "Primeira guarda"
+   }
+  },
+  {
+   "id": "S02",
+   "biome": "garden",
+   "waves": [
+    1,
+    6
+   ],
+   "goal": {
+    "t": "merges",
+    "n": 3
+   },
+   "name": {
+    "tr": "Üçü Bir",
+    "en": "Three in One",
+    "de": "Aus drei wird eins",
+    "fr": "Trois en un",
+    "es": "Tres en uno",
+    "pt": "Três em um"
+   }
+  },
+  {
+   "id": "S03",
+   "biome": "garden",
+   "waves": [
+    1,
+    6
+   ],
+   "goal": {
+    "t": "elSyn",
+    "n": 2
+   },
+   "name": {
+    "tr": "İki Kök",
+    "en": "Two Roots",
+    "de": "Zwei Wurzeln",
+    "fr": "Deux racines",
+    "es": "Dos raíces",
+    "pt": "Duas raízes"
+   }
+  },
+  {
+   "id": "S04",
+   "biome": "garden",
+   "waves": [
+    1,
+    5
+   ],
+   "goal": {
+    "t": "noLeak"
+   },
+   "name": {
+    "tr": "Sağlam Çit",
+    "en": "Sturdy Fence",
+    "de": "Fester Zaun",
+    "fr": "Clôture solide",
+    "es": "Valla firme",
+    "pt": "Cerca firme"
+   }
+  },
+  {
+   "id": "S05",
+   "biome": "garden",
+   "waves": [
+    6,
+    10
+   ],
+   "goal": {
+    "t": "boss"
+   },
+   "name": {
+    "tr": "Dört Nöbetçi",
+    "en": "Four Sentries",
+    "de": "Vier Wachen",
+    "fr": "Quatre sentinelles",
+    "es": "Cuatro centinelas",
+    "pt": "Quatro sentinelas"
+   }
+  },
+  {
+   "id": "S06",
+   "biome": "ash",
+   "waves": [
+    1,
+    8
+   ],
+   "goal": {
+    "t": "synOf",
+    "el": "fire",
+    "n": 4
+   },
+   "name": {
+    "tr": "Dört Alev",
+    "en": "Four Flames",
+    "de": "Vier Flammen",
+    "fr": "Quatre flammes",
+    "es": "Cuatro llamas",
+    "pt": "Quatro chamas"
+   }
+  },
+  {
+   "id": "S07",
+   "biome": "ash",
+   "waves": [
+    1,
+    6
+   ],
+   "goal": {
+    "t": "orbUse",
+    "orb": "ORB02",
+    "n": 5
+   },
+   "name": {
+    "tr": "Ağır El",
+    "en": "Heavy Hand",
+    "de": "Schwere Hand",
+    "fr": "Main lourde",
+    "es": "Mano pesada",
+    "pt": "Mão pesada"
+   }
+  },
+  {
+   "id": "S08",
+   "biome": "ash",
+   "waves": [
+    1,
+    8
+   ],
+   "goal": {
+    "t": "reaction",
+    "r": "steam",
+    "n": 3
+   },
+   "name": {
+    "tr": "Kazan Dairesi",
+    "en": "Boiler Room",
+    "de": "Kesselraum",
+    "fr": "Salle des chaudières",
+    "es": "Sala de calderas",
+    "pt": "Sala das caldeiras"
+   }
+  },
+  {
+   "id": "S09",
+   "biome": "ash",
+   "waves": [
+    1,
+    8
+   ],
+   "goal": {
+    "t": "tier3",
+    "n": 1
+   },
+   "name": {
+    "tr": "İnce İşçilik",
+    "en": "Fine Work",
+    "de": "Feinarbeit",
+    "fr": "Travail soigné",
+    "es": "Trabajo fino",
+    "pt": "Trabalho fino"
+   }
+  },
+  {
+   "id": "S10",
+   "biome": "ash",
+   "waves": [
+    6,
+    10
+   ],
+   "goal": {
+    "t": "bossTime",
+    "n": 60
+   },
+   "name": {
+    "tr": "Zamana Karşı",
+    "en": "Against the Clock",
+    "de": "Gegen die Uhr",
+    "fr": "Contre la montre",
+    "es": "Contrarreloj",
+    "pt": "Contra o relógio"
+   }
+  },
+  {
+   "id": "S11",
+   "biome": "frost",
+   "waves": [
+    1,
+    7
+   ],
+   "goal": {
+    "t": "synOf",
+    "el": "ice",
+    "n": 2
+   },
+   "name": {
+    "tr": "Çift Kırağı",
+    "en": "Double Frost",
+    "de": "Doppelter Frost",
+    "fr": "Double givre",
+    "es": "Doble escarcha",
+    "pt": "Geada dupla"
+   }
+  },
+  {
+   "id": "S12",
+   "biome": "frost",
+   "waves": [
+    1,
+    8
+   ],
+   "goal": {
+    "t": "reaction",
+    "r": "shatter",
+    "n": 5
+   },
+   "name": {
+    "tr": "Cam Fırtınası",
+    "en": "Glass Storm",
+    "de": "Glassturm",
+    "fr": "Tempête de verre",
+    "es": "Tormenta de cristal",
+    "pt": "Tempestade de vidro"
+   }
+  },
+  {
+   "id": "S13",
+   "biome": "frost",
+   "waves": [
+    1,
+    6
+   ],
+   "goal": {
+    "t": "heals",
+    "n": 3
+   },
+   "name": {
+    "tr": "Sıcak El",
+    "en": "Warm Hands",
+    "de": "Warme Hände",
+    "fr": "Mains chaudes",
+    "es": "Manos cálidas",
+    "pt": "Mãos quentes"
+   }
+  },
+  {
+   "id": "S14",
+   "biome": "frost",
+   "waves": [
+    1,
+    5
+   ],
+   "goal": {
+    "t": "coreMin",
+    "n": 80
+   },
+   "name": {
+    "tr": "Kırılmaz",
+    "en": "Unbreakable",
+    "de": "Unzerbrechlich",
+    "fr": "Incassable",
+    "es": "Irrompible",
+    "pt": "Inquebrável"
+   }
+  },
+  {
+   "id": "S15",
+   "biome": "frost",
+   "waves": [
+    6,
+    10
+   ],
+   "goal": {
+    "t": "boss"
+   },
+   "name": {
+    "tr": "Sade Ordu",
+    "en": "Humble Army",
+    "de": "Schlichtes Heer",
+    "fr": "Armée modeste",
+    "es": "Ejército humilde",
+    "pt": "Exército humilde"
+   }
+  },
+  {
+   "id": "S16",
+   "biome": "storm",
+   "waves": [
+    1,
+    8
+   ],
+   "goal": {
+    "t": "orbsCast",
+    "n": 6
+   },
+   "name": {
+    "tr": "Yağmur",
+    "en": "Downpour",
+    "de": "Platzregen",
+    "fr": "Averse",
+    "es": "Aguacero",
+    "pt": "Aguaceiro"
+   }
+  },
+  {
+   "id": "S17",
+   "biome": "storm",
+   "waves": [
+    1,
+    8
+   ],
+   "goal": {
+    "t": "reaction",
+    "r": "conduct",
+    "n": 5
+   },
+   "name": {
+    "tr": "İletken",
+    "en": "Conductor",
+    "de": "Leiter",
+    "fr": "Conducteur",
+    "es": "Conductor",
+    "pt": "Condutor"
+   }
+  },
+  {
+   "id": "S18",
+   "biome": "storm",
+   "waves": [
+    1,
+    7
+   ],
+   "goal": {
+    "t": "roleCount",
+    "role": "archer",
+    "n": 4
+   },
+   "name": {
+    "tr": "Dört Yay",
+    "en": "Four Bows",
+    "de": "Vier Bögen",
+    "fr": "Quatre arcs",
+    "es": "Cuatro arcos",
+    "pt": "Quatro arcos"
+   }
+  },
+  {
+   "id": "S19",
+   "biome": "storm",
+   "waves": [
+    1,
+    6
+   ],
+   "goal": {
+    "t": "families",
+    "n": 3
+   },
+   "name": {
+    "tr": "Çok Yönlü",
+    "en": "All-Rounder",
+    "de": "Vielseitig",
+    "fr": "Polyvalent",
+    "es": "Versátil",
+    "pt": "Versátil"
+   }
+  },
+  {
+   "id": "S20",
+   "biome": "storm",
+   "waves": [
+    6,
+    10
+   ],
+   "goal": {
+    "t": "cleanLanes",
+    "n": 2
+   },
+   "name": {
+    "tr": "İki Kapı",
+    "en": "Two Gates",
+    "de": "Zwei Tore",
+    "fr": "Deux portes",
+    "es": "Dos puertas",
+    "pt": "Dois portões"
+   }
+  },
+  {
+   "id": "S21",
+   "biome": "void",
+   "waves": [
+    1,
+    7
+   ],
+   "goal": {
+    "t": "returns",
+    "n": 5
+   },
+   "name": {
+    "tr": "Bumerang",
+    "en": "Boomerang",
+    "de": "Bumerang",
+    "fr": "Boomerang",
+    "es": "Bumerán",
+    "pt": "Bumerangue"
+   }
+  },
+  {
+   "id": "S22",
+   "biome": "void",
+   "waves": [
+    1,
+    6
+   ],
+   "goal": {
+    "t": "curses",
+    "n": 4
+   },
+   "name": {
+    "tr": "Fısıltı",
+    "en": "Whisper",
+    "de": "Flüstern",
+    "fr": "Murmure",
+    "es": "Susurro",
+    "pt": "Sussurro"
+   }
+  },
+  {
+   "id": "S23",
+   "biome": "void",
+   "waves": [
+    1,
+    8
+   ],
+   "goal": {
+    "t": "reaction",
+    "r": "eclipse",
+    "n": 3
+   },
+   "name": {
+    "tr": "Kara Güneş",
+    "en": "Black Sun",
+    "de": "Schwarze Sonne",
+    "fr": "Soleil noir",
+    "es": "Sol negro",
+    "pt": "Sol negro"
+   }
+  },
+  {
+   "id": "S24",
+   "biome": "void",
+   "waves": [
+    1,
+    6
+   ],
+   "goal": {
+    "t": "spendMax",
+    "n": 100
+   },
+   "name": {
+    "tr": "Boş Kese",
+    "en": "Empty Purse",
+    "de": "Leerer Beutel",
+    "fr": "Bourse vide",
+    "es": "Bolsa vacía",
+    "pt": "Bolsa vazia"
+   }
+  },
+  {
+   "id": "S25",
+   "biome": "void",
+   "waves": [
+    6,
+    10
+   ],
+   "goal": {
+    "t": "mixBoss",
+    "a": [
+     "shadow",
+     3
+    ],
+    "b": [
+     "light",
+     2
+    ]
+   },
+   "name": {
+    "tr": "Alacakaranlık",
+    "en": "Twilight",
+    "de": "Dämmerung",
+    "fr": "Entre chien et loup",
+    "es": "Entre dos luces",
+    "pt": "Lusco-fusco"
+   }
+  },
+  {
+   "id": "S26",
+   "biome": "core",
+   "waves": [
+    1,
+    10
+   ],
+   "goal": {
+    "t": "roleSyn",
+    "n": 4
+   },
+   "name": {
+    "tr": "Dört Zanaat",
+    "en": "Four Crafts",
+    "de": "Vier Handwerke",
+    "fr": "Quatre métiers",
+    "es": "Cuatro oficios",
+    "pt": "Quatro ofícios"
+   }
+  },
+  {
+   "id": "S27",
+   "biome": "core",
+   "waves": [
+    1,
+    7
+   ],
+   "goal": {
+    "t": "elems",
+    "n": 5
+   },
+   "name": {
+    "tr": "Beş Renk",
+    "en": "Five Colors",
+    "de": "Fünf Farben",
+    "fr": "Cinq couleurs",
+    "es": "Cinco colores",
+    "pt": "Cinco cores"
+   }
+  },
+  {
+   "id": "S28",
+   "biome": "core",
+   "waves": [
+    1,
+    10
+   ],
+   "goal": {
+    "t": "mergeStar",
+    "n": 4
+   },
+   "name": {
+    "tr": "Dördüncü Yıldız",
+    "en": "The Fourth Star",
+    "de": "Der vierte Stern",
+    "fr": "La quatrième étoile",
+    "es": "La cuarta estrella",
+    "pt": "A quarta estrela"
+   }
+  },
+  {
+   "id": "S29",
+   "biome": "core",
+   "waves": [
+    1,
+    10
+   ],
+   "goal": {
+    "t": "energy",
+    "n": 50
+   },
+   "name": {
+    "tr": "Dolu Küre",
+    "en": "Brimming Orb",
+    "de": "Volle Kugel",
+    "fr": "Orbe plein",
+    "es": "Orbe lleno",
+    "pt": "Orbe cheio"
+   }
+  },
+  {
+   "id": "S30",
+   "biome": "core",
+   "waves": [
+    6,
+    10
+   ],
+   "goal": {
+    "t": "boss"
+   },
+   "name": {
+    "tr": "Son Dörtlü",
+    "en": "The Last Four",
+    "de": "Die letzten vier",
+    "fr": "Les quatre derniers",
+    "es": "Los últimos cuatro",
+    "pt": "Os quatro finais"
+   }
+  }
+ ],
+ "achievements": [
+  {
+   "id": "ACH001",
+   "stat": "bestWave",
+   "need": 3
+  },
+  {
+   "id": "ACH002",
+   "stat": "bestWave",
+   "need": 5
+  },
+  {
+   "id": "ACH003",
+   "stat": "bestWave",
+   "need": 10
+  },
+  {
+   "id": "ACH004",
+   "stat": "bestWave",
+   "need": 15
+  },
+  {
+   "id": "ACH005",
+   "stat": "bestWave",
+   "need": 20
+  },
+  {
+   "id": "ACH006",
+   "stat": "bestWave",
+   "need": 25
+  },
+  {
+   "id": "ACH007",
+   "stat": "bestWave",
+   "need": 30
+  },
+  {
+   "id": "ACH008",
+   "stat": "bestWave",
+   "need": 40
+  },
+  {
+   "id": "ACH009",
+   "stat": "bestWave",
+   "need": 60
+  },
+  {
+   "id": "ACH010",
+   "stat": "bestWave",
+   "need": 100
+  },
+  {
+   "id": "ACH011",
+   "stat": "runsDone",
+   "need": 1
+  },
+  {
+   "id": "ACH012",
+   "stat": "runsDone",
+   "need": 2
+  },
+  {
+   "id": "ACH013",
+   "stat": "runsDone",
+   "need": 3
+  },
+  {
+   "id": "ACH014",
+   "stat": "runsDone",
+   "need": 5
+  },
+  {
+   "id": "ACH015",
+   "stat": "runsDone",
+   "need": 8
+  },
+  {
+   "id": "ACH016",
+   "stat": "runsDone",
+   "need": 12
+  },
+  {
+   "id": "ACH017",
+   "stat": "runsDone",
+   "need": 20
+  },
+  {
+   "id": "ACH018",
+   "stat": "runsDone",
+   "need": 30
+  },
+  {
+   "id": "ACH019",
+   "stat": "runsDone",
+   "need": 50
+  },
+  {
+   "id": "ACH020",
+   "stat": "runsDone",
+   "need": 75
+  },
+  {
+   "id": "ACH021",
+   "stat": "merges",
+   "need": 1
+  },
+  {
+   "id": "ACH022",
+   "stat": "merges",
+   "need": 3
+  },
+  {
+   "id": "ACH023",
+   "stat": "merges",
+   "need": 10
+  },
+  {
+   "id": "ACH024",
+   "stat": "merges",
+   "need": 20
+  },
+  {
+   "id": "ACH025",
+   "stat": "merges",
+   "need": 40
+  },
+  {
+   "id": "ACH026",
+   "stat": "merges",
+   "need": 75
+  },
+  {
+   "id": "ACH027",
+   "stat": "merges",
+   "need": 120
+  },
+  {
+   "id": "ACH028",
+   "stat": "merges",
+   "need": 200
+  },
+  {
+   "id": "ACH029",
+   "stat": "merges",
+   "need": 350
+  },
+  {
+   "id": "ACH030",
+   "stat": "merges",
+   "need": 600
+  },
+  {
+   "id": "ACH031",
+   "stat": "maxOrbsCast",
+   "need": 1
+  },
+  {
+   "id": "ACH032",
+   "stat": "maxOrbsCast",
+   "need": 2
+  },
+  {
+   "id": "ACH033",
+   "stat": "maxOrbsCast",
+   "need": 3
+  },
+  {
+   "id": "ACH034",
+   "stat": "maxOrbsCast",
+   "need": 4
+  },
+  {
+   "id": "ACH035",
+   "stat": "maxOrbsCast",
+   "need": 5
+  },
+  {
+   "id": "ACH036",
+   "stat": "maxOrbsCast",
+   "need": 6
+  },
+  {
+   "id": "ACH037",
+   "stat": "maxOrbsCast",
+   "need": 7
+  },
+  {
+   "id": "ACH038",
+   "stat": "maxOrbsCast",
+   "need": 8
+  },
+  {
+   "id": "ACH039",
+   "stat": "maxOrbsCast",
+   "need": 10
+  },
+  {
+   "id": "ACH040",
+   "stat": "maxOrbsCast",
+   "need": 12
+  },
+  {
+   "id": "ACH041",
+   "stat": "unitsFound",
+   "need": 3
+  },
+  {
+   "id": "ACH042",
+   "stat": "unitsFound",
+   "need": 6
+  },
+  {
+   "id": "ACH043",
+   "stat": "unitsFound",
+   "need": 10
+  },
+  {
+   "id": "ACH044",
+   "stat": "unitsFound",
+   "need": 16
+  },
+  {
+   "id": "ACH045",
+   "stat": "unitsFound",
+   "need": 24
+  },
+  {
+   "id": "ACH046",
+   "stat": "unitsFound",
+   "need": 32
+  },
+  {
+   "id": "ACH047",
+   "stat": "unitsFound",
+   "need": 40
+  },
+  {
+   "id": "ACH048",
+   "stat": "unitsFound",
+   "need": 44
+  },
+  {
+   "id": "ACH049",
+   "stat": "unitsFound",
+   "need": 47
+  },
+  {
+   "id": "ACH050",
+   "stat": "unitsFound",
+   "need": 48
+  },
+  {
+   "id": "ACH051",
+   "stat": "orbsTotal",
+   "need": 10
+  },
+  {
+   "id": "ACH052",
+   "stat": "orbsTotal",
+   "need": 25
+  },
+  {
+   "id": "ACH053",
+   "stat": "orbsTotal",
+   "need": 50
+  },
+  {
+   "id": "ACH054",
+   "stat": "orbsTotal",
+   "need": 100
+  },
+  {
+   "id": "ACH055",
+   "stat": "orbsTotal",
+   "need": 200
+  },
+  {
+   "id": "ACH056",
+   "stat": "orbsTotal",
+   "need": 400
+  },
+  {
+   "id": "ACH057",
+   "stat": "orbsTotal",
+   "need": 800
+  },
+  {
+   "id": "ACH058",
+   "stat": "orbsTotal",
+   "need": 1500
+  },
+  {
+   "id": "ACH059",
+   "stat": "orbsTotal",
+   "need": 3000
+  },
+  {
+   "id": "ACH060",
+   "stat": "orbsTotal",
+   "need": 6000
+  },
+  {
+   "id": "ACH061",
+   "stat": "bossKinds",
+   "need": 1
+  },
+  {
+   "id": "ACH062",
+   "stat": "bossKinds",
+   "need": 2
+  },
+  {
+   "id": "ACH063",
+   "stat": "bossKinds",
+   "need": 3
+  },
+  {
+   "id": "ACH064",
+   "stat": "bossKinds",
+   "need": 4
+  },
+  {
+   "id": "ACH065",
+   "stat": "bossKinds",
+   "need": 5
+  },
+  {
+   "id": "ACH066",
+   "stat": "bossKinds",
+   "need": 6
+  },
+  {
+   "id": "ACH067",
+   "stat": "bossKinds",
+   "need": 7
+  },
+  {
+   "id": "ACH068",
+   "stat": "bossKinds",
+   "need": 8
+  },
+  {
+   "id": "ACH069",
+   "stat": "bossKinds",
+   "need": 10
+  },
+  {
+   "id": "ACH070",
+   "stat": "bossKinds",
+   "need": 12
+  },
+  {
+   "id": "ACH071",
+   "stat": "tier3Kinds",
+   "need": 1
+  },
+  {
+   "id": "ACH072",
+   "stat": "tier3Kinds",
+   "need": 2
+  },
+  {
+   "id": "ACH073",
+   "stat": "tier3Kinds",
+   "need": 3
+  },
+  {
+   "id": "ACH074",
+   "stat": "tier3Kinds",
+   "need": 5
+  },
+  {
+   "id": "ACH075",
+   "stat": "tier3Kinds",
+   "need": 8
+  },
+  {
+   "id": "ACH076",
+   "stat": "tier3Kinds",
+   "need": 12
+  },
+  {
+   "id": "ACH077",
+   "stat": "tier3Kinds",
+   "need": 18
+  },
+  {
+   "id": "ACH078",
+   "stat": "tier3Kinds",
+   "need": 25
+  },
+  {
+   "id": "ACH079",
+   "stat": "tier3Kinds",
+   "need": 40
+  },
+  {
+   "id": "ACH080",
+   "stat": "tier3Kinds",
+   "need": 60
+  },
+  {
+   "id": "ACH081",
+   "stat": "star2Made",
+   "need": 1
+  },
+  {
+   "id": "ACH082",
+   "stat": "star3Made",
+   "need": 1
+  },
+  {
+   "id": "ACH083",
+   "stat": "star4Made",
+   "need": 1
+  },
+  {
+   "id": "ACH084",
+   "stat": "star5Made",
+   "need": 1
+  },
+  {
+   "id": "ACH085",
+   "stat": "star4Kinds",
+   "need": 2
+  },
+  {
+   "id": "ACH086",
+   "stat": "star4Kinds",
+   "need": 4
+  },
+  {
+   "id": "ACH087",
+   "stat": "runStar4",
+   "need": 2
+  },
+  {
+   "id": "ACH088",
+   "stat": "runStar5",
+   "need": 2
+  },
+  {
+   "id": "ACH089",
+   "stat": "star5Kinds",
+   "need": 3
+  },
+  {
+   "id": "ACH090",
+   "stat": "star5Kinds",
+   "need": 8
+  },
+  {
+   "id": "ACH091",
+   "stat": "win_easy",
+   "need": 1
+  },
+  {
+   "id": "ACH092",
+   "stat": "win_normal",
+   "need": 1
+  },
+  {
+   "id": "ACH093",
+   "stat": "win_hard",
+   "need": 1
+  },
+  {
+   "id": "ACH094",
+   "stat": "win_nightmare",
+   "need": 1
+  },
+  {
+   "id": "ACH095",
+   "stat": "win_cataclysm",
+   "need": 1
+  },
+  {
+   "id": "ACH096",
+   "stat": "forgeWins",
+   "need": 3
+  },
+  {
+   "id": "ACH097",
+   "stat": "forgesOpen",
+   "need": 8
+  },
+  {
+   "id": "ACH098",
+   "stat": "mastery",
+   "need": 10
+  },
+  {
+   "id": "ACH099",
+   "stat": "mastery",
+   "need": 20
+  },
+  {
+   "id": "ACH100",
+   "stat": "mastery",
+   "need": 30
+  }
+ ]
+}
