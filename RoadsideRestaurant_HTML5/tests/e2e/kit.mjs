@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'; import { createServer } from 'node:
 import { ROOT } from '../../scripts/build.mjs'; import { Bot, Game } from '../bot.mjs'; import { encode } from '../../src/platform/store.js';
 export const { chromium } = createRequire(import.meta.url)('playwright');
 export const OUT = resolve(ROOT, 'tests/e2e/out'); mkdirSync(OUT, { recursive: true });
-export const PROD = 'file://' + resolve(ROOT, 'dist/RoadsideRestaurant_Standalone.html'), DEV = 'file://' + resolve(ROOT, 'dist/dev.html'), VIEWER = 'file://' + resolve(ROOT, 'dist/RoadsideRestaurant_AssetViewer.html');
+export const PROD = 'file://' + resolve(ROOT, 'dist/RoadsideRestaurant_Standalone.html'), DEV = 'file://' + resolve(ROOT, 'build/dev.html'), VIEWER = 'file://' + resolve(ROOT, 'dist/RoadsideRestaurant_AssetViewer.html');
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export function check(v, msg) { if (!v) throw new Error('beklenti: ' + msg); }
 export function same(a, b, msg) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`beklenti: ${msg} — gelen ${JSON.stringify(a)} / istenen ${JSON.stringify(b)}`); }
@@ -15,7 +15,7 @@ export function fixtures() {
 }
 export const saveText = (json, rev = 5) => encode(JSON.parse(json), { revision: rev, savedAt: 1700000000000, name: 'QA' });
 export async function open(browser, { w = 1280, h = 720, dpr = 1, touch = false, url = DEV, lang = 'tr-TR', init = null, ctx = null } = {}) {
-  const c = ctx || await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch, locale: lang, acceptDownloads: true }), p = await c.newPage();
+  const c = ctx || await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch, locale: lang, acceptDownloads: true }), p = await c.newPage(); p.setDefaultTimeout(9000);
   p.errs = []; p.reqs = []; p.touch = touch; p.on('pageerror', (e) => p.errs.push(e.stack.slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error') p.errs.push(m.text().slice(0, 300)); }); p.on('request', (r) => { if (!/^(data|blob):/.test(r.url())) p.reqs.push(r.url()); });
   if (init) await p.addInitScript(init); await p.goto(url); await p.waitForSelector('#title button, #assets, body', { timeout: 8000 }); return p;
 }
@@ -44,7 +44,7 @@ export async function tutorial(p, { max = 330, seen = {} } = {}) {
   throw new Error('öğretici bitmedi; son panel ' + (await modal(p)) + ' kılavuz ' + (await p.$eval('.guide', (e) => e.textContent).catch(() => '-')));
 }
 export async function newGame(p, slot = 1) { await p.click('[data-key="title.new"]'); await key(p, 'n' + slot); await key(p, 'go'); await p.waitForSelector('.topbar', { timeout: 6000 }); await wait(700); }
-export function serve() { // yerel statik sunucu (Web paketi)
-  const T = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript' }; const s = createServer((q, r) => { const f = resolve(ROOT, 'dist', '.' + decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/RoadsideRestaurant_Standalone.html')); if (!f.startsWith(resolve(ROOT, 'dist')) || !existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
+export function serve(dir = resolve(ROOT, 'dist')) { // yerel statik sunucu (Web paketi)
+  const T = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css' }; const s = createServer((q, r) => { const f = resolve(dir, '.' + decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, existsSync(resolve(dir, 'index.html')) ? '/index.html' : '/RoadsideRestaurant_Standalone.html')); if (!f.startsWith(dir) || !existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
   return new Promise((ok) => s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })));
 }

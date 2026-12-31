@@ -17,8 +17,11 @@ if (!isMainThread) {
   const { Bot, Game } = await import('../tests/bot.mjs'); const { checkInvariants } = await import('../src/domain/invariants.js'); const { activeSeats } = await import('../src/domain/service.js');
   parentPort.on('message', ({ strat, seed, days }) => {
     const t0 = performance.now(), st = STRATEGIES[strat], G = Game.create(seed, 'sim'), b = new Bot(G, st.o), S = G.S, out = { strat, seed, snaps: {}, ranks: {}, ch: {}, bad: null, minGold: 1e9, relief: 0, daily: [], ev: {} };
-    let served = 0, waitSum = 0;
-    G.bus.on('served', (e) => { if (e && e.wait !== undefined) { served++; waitSum += e.wait; } });
+    // Hizmet ölçümü: geliş → oturma → servis → hesap (gerçek saniye, 20 tik), dereceye göre toplanır.
+    const at = new Map(), m = (out.svc = {}), lap = (id, k) => { const q = at.get(id); if (!q) return; const r = (m[S.rank] ??= { n: {}, s: {} }); r.n[k] = (r.n[k] || 0) + 1; r.s[k] = (r.s[k] || 0) + (S.tick - q.t) / 20; q.t = S.tick; };
+    out.paid = 0; out.unpaid = 0; out.noMenu = 0; out.barIn = 0; out.apology = 0;
+    G.bus.on('arrived', (e) => at.set(e.id, { t: S.tick })); G.bus.on('seated', (e) => { if (!at.has(e.id)) at.set(e.id, { t: S.tick }); lap(e.id, 'seat'); }); G.bus.on('served', (e) => lap(e.id, 'serve')); G.bus.on('paid', (e) => { lap(e.id, 'bill'); at.delete(e.id); out.paid++; });
+    G.bus.on('exited', (e) => { if (at.delete(e.id)) out.unpaid++; }); G.bus.on('noMenu', () => out.noMenu++); G.bus.on('apology', () => out.apology++); G.bus.on('barFill', (e) => { out.barIn += e.n; }); G.bus.on('relief', () => out.relief++);
     G.bus.on('eventDone', (e) => { out.ev[e.id] = (out.ev[e.id] || 0) + 1; });
     b.onDay = (r) => {
       const bad = checkInvariants(S); if (bad && !out.bad) out.bad = `gün ${S.day}: ${bad}`; out.minGold = Math.min(out.minGold, S.gold);
@@ -27,7 +30,7 @@ if (!isMainThread) {
       if (st.broke && S.day === 2) { const d = S.gold; S.gold = 0; S.dayStartGold = -Object.entries(S.ledger).reduce((s, [k, v]) => s + (['supplies', 'furniture', 'wages', 'invest'].includes(k) ? -v : v), 0); S.pantry = {}; S.player.bag = {}; S.crate = {}; S.orders = []; S.crateOrders = []; S.bar.slots = []; for (const f of S.furn) { if (f.fuel !== undefined) f.fuel = 0; if (f.job) f.job = null; } void d; }
       if ([30, 56, 100].includes(S.day - 1)) out.snaps[S.day - 1] = { gold: S.gold, paid: S.paid, rank: S.rank, chapter: S.chapter, revenue: S.revenue, sold: Object.keys(S.stats.sold).length, seats: activeSeats(S).length, stories: Object.values(S.regulars).filter((q) => q.seen >= 3).length, badges: Object.keys(S.badges || {}).length };
     };
-    const ok = b.runDays(days); out.cover = { quests: Object.keys(S.questKinds), cups: Object.keys(S.cups), badges: Object.keys(S.badges), cooked: Object.keys(S.stats.cooked).length, sold: Object.keys(S.stats.sold).length, crops: Object.keys(S.stats.harvested).length, fish: Object.keys(S.stats.caught).length, stories: Object.values(S.regulars).reduce((q, x) => q + x.seen, 0), shifts: S.stats.shifts }; out.done = ok; out.day = S.day - 1; out.errors = b.errors; out.log = b.log.slice(0, 8); out.relief = S.flags.reliefCount || S.stats.relief || 0; out.ms = Math.round(performance.now() - t0); parentPort.postMessage(out);
+    const ok = b.runDays(days); out.cover = { quests: Object.keys(S.questKinds), cups: Object.keys(S.cups), badges: Object.keys(S.badges), cooked: Object.keys(S.stats.cooked).length, sold: Object.keys(S.stats.sold).length, crops: Object.keys(S.stats.harvested).length, fish: Object.keys(S.stats.caught).length, stories: Object.values(S.regulars).reduce((q, x) => q + x.seen, 0), shifts: S.stats.shifts }; out.done = ok; out.day = S.day - 1; out.errors = b.errors; out.log = b.log.slice(0, 8); out.barLeft = S.bar.slots.reduce((q, x) => q + x.total, 0); out.portions = S.stats.portions; out.ms = Math.round(performance.now() - t0); parentPort.postMessage(out);
   });
 } else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const n = +process.argv[2] || 20, days = +process.argv[3] || 100, names = !process.argv[4] || process.argv[4] === 'all' ? Object.keys(STRATEGIES) : process.argv[4].split(','), file = process.argv[5];

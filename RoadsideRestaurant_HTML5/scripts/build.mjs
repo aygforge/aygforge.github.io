@@ -12,7 +12,8 @@ export function bundle(entry, { dev = false } = {}) {
   const mods = new Map(), order = [], state = new Map();
   const load = (file) => {
     if (state.has(file)) return; state.set(file, 1);
-    let code = readFileSync(file, 'utf8'); const imps = [], outs = [];
+    let code = readFileSync(file, 'utf8'); if (!dev) code = code.replace(/^[ \t]*if \([^\n]*__DEV__\)[^\n]*$/gm, ''); // geliştirici satırları teslim dosyasına hiç girmez
+    const imps = [], outs = [];
     code = code.replace(IMPORT, (_, def, ns, names, from) => { imps.push({ def, ns, names: names ? names.split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const [a, b] = s.split(/\s+as\s+/); return [a, b || a]; }) : [], file: resolve(dirname(file), from) }); return ''; });
     if (/^import\s/m.test(code.replace(/`(?:\\.|[^`\\])*`/gs, ''))) throw new Error('çözülemeyen import: ' + file);
     code = code.replace(/^export\s+(async\s+function|function|class|const|let)\s+([\w$]+)/gm, (all, k, n, at) => { outs.push([n, n]); if (k === 'const' || k === 'let') for (const q of moreNames(code, at + all.length)) outs.push([q, q]); return `${k} ${n}`; });
@@ -60,9 +61,9 @@ export function page({ html, css, js }) {
   return h;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  mkdirSync(resolve(ROOT, 'dist'), { recursive: true });
-  const put = (n, s) => { writeFileSync(resolve(ROOT, 'dist', n), s); console.log(n, (Buffer.byteLength(s) / 1024).toFixed(0) + ' KB'); };
+  for (const d of ['dist', 'build']) mkdirSync(resolve(ROOT, d), { recursive: true });
+  const put = (n, s, d = 'dist') => { writeFileSync(resolve(ROOT, d, n), s); console.log(n, (Buffer.byteLength(s) / 1024).toFixed(0) + ' KB'); };
   put('RoadsideRestaurant_Standalone.html', page({ html: 'index.html', css: 'styles/game.css', js: bundle('src/main.js') }));
-  put('dev.html', page({ html: 'index.html', css: 'styles/game.css', js: bundle('src/main.js', { dev: true }) }));
+  put('dev.html', page({ html: 'index.html', css: 'styles/game.css', js: bundle('src/main.js', { dev: true }) }), 'build'); // testlerin kullandığı geliştirici kopyası; teslim edilmez
   if (existsSync(resolve(ROOT, 'src/viewer/main.js'))) put('RoadsideRestaurant_AssetViewer.html', page({ html: 'viewer.html', css: 'styles/viewer.css', js: bundle('src/viewer/main.js') }));
 }
