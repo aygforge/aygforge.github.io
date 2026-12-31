@@ -25,14 +25,15 @@ export class Hud {
     this.bag = B('quick', 'ui:bag', 'bag', () => app.open('bag'), t('hud.bag')); this.bagN = h('em', {}); this.bag.append(this.bagN);
     this.tray = h('button', { type: 'button', class: 'btn hb quick traybtn', data: { key: 'tray' }, 'aria-label': t('hud.tray'), onclick: () => app.open('bar') });
     this.quick = h('div', { class: 'quick-row' }, this.tray, this.bag);
-    this.actI = pic('ui:action', 34); this.actL = h('span', {}); this.act = h('button', { type: 'button', class: 'btn act', data: { key: 'act' }, onclick: (e) => { e.preventDefault(); app.key('action'); } }, this.actI, this.actL, h('kbd', {}, 'E'));
-    this.secI = pic('ui:info', 26); this.secL = h('span', {}); this.sec = h('button', { type: 'button', class: 'btn sec', data: { key: 'sec' }, onclick: () => app.key('second') }, this.secI, this.secL, h('kbd', {}, 'F'));
+    const tapBtn = (b, fn) => { b.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); fn(); }); b.addEventListener('click', (e) => { if (e.detail === 0) fn(); }); return b; }; // ikinci parmakta click üretilmediği için pointerdown
+    this.actI = pic('ui:action', 34); this.actL = h('span', {}); this.act = h('button', { type: 'button', class: 'btn act', data: { key: 'act' } }, this.actI, this.actL, h('kbd', {}, 'E')); tapBtn(this.act, () => app.key('action'));
+    this.secI = pic('ui:info', 26); this.secL = h('span', {}); this.sec = h('button', { type: 'button', class: 'btn sec', data: { key: 'sec' } }, this.secI, this.secL, h('kbd', {}, 'F')); tapBtn(this.sec, () => app.key('second'));
     this.acts = h('div', { class: 'acts' }, this.sec, this.act);
     this.modeBar = h('div', { class: 'modebar' });
     root.append(this.top, this.menu, this.guide, this.toasts, this.orders, this.quick, this.acts, this.modeBar);
-    this.okey = ''; this.tkey = ''; this.list = [];
+    this.okey = '?'; this.tkey = '?'; this.list = [];
   }
-  relabel() { for (const [b, k] of [[this.bMap, 'hud.map'], [this.bBook, 'hud.book'], [this.bPause, 'hud.pause'], [this.bag, 'hud.bag'], [this.tray, 'hud.tray']]) b.setAttribute('aria-label', t(k)); this.okey = this.tkey = '?'; this.gk = ''; }
+  relabel() { for (const [b, k] of [[this.bMap, 'hud.map'], [this.bBook, 'hud.book'], [this.bPause, 'hud.pause'], [this.bag, 'hud.bag'], [this.tray, 'hud.tray']]) b.setAttribute('aria-label', t(k)); this.okey = this.tkey = '?'; this.gk = ''; this.update(); }
   toast(text, icon = 'ui:info', tone = '', act = null) {
     const same = this.list.find((q) => q.text === text); if (same) { same.at = performance.now(); return; }
     const e = h(act ? 'button' : 'div', { class: 'toast ' + tone, type: act ? 'button' : null, onclick: act ? () => { this.drop(q); act(); } : null }, pic(icon, 26), h('span', {}, text)); const q = { e, text, at: performance.now(), dur: act ? 9000 : 2600 + text.length * 28 }; this.toasts.append(e); this.list.push(q); while (this.list.length > 3) this.drop(this.list[0]);
