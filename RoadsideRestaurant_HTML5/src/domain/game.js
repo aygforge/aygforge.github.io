@@ -145,7 +145,7 @@ export class Game {
   }
   checkPortal() {
     const S = this.S, P = S.player, m = getMap(P.map, S), [cx, cy] = cellOf(P);
-    const p = m.portals.find((q) => q.cells.some(([x, y]) => x === cx && y === cy)); if (!p) { P.lockMsg = 0; return; }
+    const p = m.portals.find((q) => q.cells.some(([x, y]) => x === cx && y === cy)); if (!p) return;
     if (S.rank < MAP_RANK[p.to]) { // kilitli yol: geri it, gerekçeyi göster
       P.path = null; const sp = m.spawn[p.to] || [cx, cy]; const back = { l: [1, 0], r: [-1, 0], u: [0, 1], d: [0, -1] }[p.dir]; P.x += back[0] * 14; P.y += back[1] * 14; if (!sp) return;
       this.emit('portalLocked', { to: p.to, rank: MAP_RANK[p.to] }); return;
