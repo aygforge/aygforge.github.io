@@ -66,6 +66,7 @@ export function iconCanvas(kind, id, size = 40, x = 0) {
     g.scale(size * d / 40, size * d / 40);
     if (kind === 'mod') drawMod(g, id, x || 1); else if (kind === 'passive') drawPassive(g, id); else if (kind === 'ach') drawAch(g, id, x & 15, x > 15); else if (kind === 'orb') { g.translate(20, 20); drawOrb(g, id, 14); }
     else if (kind === 'unit') { const star = x || 1; g.translate(20, 38.500); const s = 0.4; g.scale(s, s); const rig = unitRig(id, star, Math.max(0.6, s * size * d / 40)); drawRig(g, rig, { ...unitPose(id.split(':')[0], 'idle', 0.4, -1, 0, star, 1), sx: 1, sy: 1 }); }
+    else if (kind === 'bust') { const star = x || 1, s = 0.68; g.beginPath(); g.rect(0, 0, 40, 40); g.clip(); g.translate(20, 67); g.scale(s, s); drawRig(g, unitRig(id, star, Math.max(0.6, s * size * d / 40)), { ...unitPose(id.split(':')[0], 'idle', 0.4, -1, 0, star, 1), sx: 1, sy: 1 }); }
     else if (kind === 'enemy') { const e = ENEMY_BY_ID[id], b = e.tier === 'boss', s = b ? 0.19 : e.plan === 'tower' || e.plan === 'robe' || e.plan === 'totem' ? 0.37 : 0.42; g.translate(20, 38); g.scale(s, s); const po = enemyPose(id, 'idle', 0.4, -1, 0, 1); if (!b) { po.sx = po.sy = 1; } drawRig(g, enemyRig(id, Math.max(0.5, s * size * d / 40 * (b ? 1 : 1.1)), 1), po); }
     else if (kind === 'glyph') glyph(g, id, 20, 20, 36, x || '#E8EEF2');
     else if (kind === 'gold') { plate(g, circ(20, 20, 16), '#E6B450', [8, 8, 32, 34]); line(g, circ(20, 20, 11.500), '#8A6420', 1.8); glyph(g, 'hammer', 20, 20, 15, '#7A5417'); }
@@ -74,5 +75,6 @@ export function iconCanvas(kind, id, size = 40, x = 0) {
     else if (kind === 'role') { plate(g, 'M20 2L37 9V22C37 31 29 36 20 39 11 36 3 31 3 22V9Z', '#35506A', [8, 4, 32, 38]); glyph(g, id, 20, 20, 21, '#EAF2F7', { ink: 1.2 }); }
   });
 }
+export const hasIcon = (kind, id, size = 40, x = 0) => cache.has(`${kind}|${id}|${size}|${x}|${D()}`);
 export const iconUrl = (kind, id, size, x) => url(iconCanvas(kind, id, size, x));
 export const clearIcons = () => cache.clear();

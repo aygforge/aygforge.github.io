@@ -6,7 +6,8 @@ export const memoryBackend = () => { const m = {}; return { get: k => (k in m ? 
 function browserBackend() {
   try { const t = '__of_t'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return { get: k => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v), del: k => localStorage.removeItem(k) }; } catch (e) { return null; }
 }
-let be = null; export const persistent = () => be && !be.fallback;
+let be = null;
+export const persistent = () => be && !be.fallback;
 export function useBackend(b) { be = b; }
 function B() { if (!be) { be = browserBackend(); if (!be) { be = memoryBackend(); be.fallback = true; } } return be; }
 const P = 'orbforge.';

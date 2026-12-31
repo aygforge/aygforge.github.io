@@ -46,7 +46,14 @@ const FRONT = {
 };
 const cache = new Map();
 export function stage(b, scale) {
-  const k = b + scale.toFixed(3); let s = cache.get(k); if (s) return s; const p = PAL[b], r = new Rng(hashStr('stage' + b)); const L = (h, fn) => { const c = mk(W * scale, h * scale), g = c.getContext('2d'); g.scale(scale, scale); fn(g); return c; };
+  const k = b + scale.toFixed(3); let s = cache.get(k); if (s) return s; s = paintStage(b, scale); cache.set(k, s); while (cache.size > 2) cache.delete(cache.keys().next().value); return s;
+}
+const thumbs = new Map();
+export function stageThumb(b, w, h) { // flat preview picture for cards
+  const k = b + w + 'x' + h; let c = thumbs.get(k); if (c) return c; const s = Math.max(w / SW, h / 400), L = paintStage(b, s), W2 = W * s; c = mk(w, h); const g = c.getContext('2d'), x = (w - W2) / 2, y = -Math.max(0, 566 * s - h) * 0.42; g.fillStyle = PAL[b].s0; g.fillRect(0, 0, w, h); g.drawImage(L.sky, x, y, W2, (HOR + 60) * s); g.drawImage(L.far, x, y, W2, (HOR + 40) * s); g.drawImage(L.mid, x, y, W2, (HOR + 40) * s); g.drawImage(L.ground, x, y, W2, SH * s); thumbs.set(k, c); return c;
+}
+function paintStage(b, scale) {
+  let s = null; const p = PAL[b], r = new Rng(hashStr('stage' + b)); const L = (h, fn) => { const c = mk(W * scale, h * scale), g = c.getContext('2d'); g.scale(scale, scale); fn(g); return c; };
   s = {
     sky: L(HOR + 60, g => { const q = g.createLinearGradient(0, 0, 0, HOR + 40); q.addColorStop(0, p.s0); q.addColorStop(0.55, p.s1); q.addColorStop(1, p.s2); g.fillStyle = q; g.fillRect(0, 0, W, HOR + 60); for (let i = 0; i < 70; i++) flat(g, circ(r.range(0, W), r.range(0, 90), r.range(0.4, 1.5)), `rgba(255,255,255,${r.range(0.1, 0.6).toFixed(2)})`);
       if (b === 'garden') { glow(g, 640, 118, 210, '#FFE9A0', 0.75); flat(g, circ(640, 118, 30), '#FFF6D0'); } if (b === 'frost') for (let k2 = 0; k2 < 3; k2++) { const G = g.createLinearGradient(0, 10, 0, 130); G.addColorStop(0, 'rgba(120,255,214,0)'); G.addColorStop(0.5, `rgba(${[120, 150, 190][k2]},${[255, 220, 170][k2]},${[214, 255, 255][k2]},.34)`); G.addColorStop(1, 'rgba(120,255,214,0)'); g.fillStyle = G; g.fill(new Path2D(`M0 ${30 + k2 * 20}C200 ${-10 + k2 * 24} 300 ${90 + k2 * 8} 520 ${40 + k2 * 14}C700 ${0 + k2 * 20} 820 ${80} ${W} ${30 + k2 * 16}V${100 + k2 * 14}C800 ${140} 700 ${70 + k2 * 10} 520 ${108 + k2 * 6}C320 ${150} 200 ${60 + k2 * 10} 0 ${104 + k2 * 10}Z`)); }
@@ -55,7 +62,7 @@ export function stage(b, scale) {
     mid: L(HOR + 40, g => { MID[b](g, p, r); const q = g.createLinearGradient(0, 110, 0, HOR + 30); q.addColorStop(0, rgba(p.s2, 0)); q.addColorStop(1, rgba(p.s2, 0.24)); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(0, 0, W, HOR + 40); }),
     ground: L(SH, g => groundOf(g, b, p, r)), front: L(SH, g => { g.filter = 'blur(1.5px)'; FRONT[b](g, p); g.filter = 'none'; })
   };
-  cache.set(k, s); while (cache.size > 2) cache.delete(cache.keys().next().value); return s;
+  return s;
 }
 export function drawStage(g, b, scale, cam = 0) { // cam -1..1
   const s = stage(b, scale), d = (c, f, h) => g.drawImage(c, -OV - cam * f, 0, W, h); d(s.sky, 4, HOR + 60); d(s.far, 11, HOR + 40); d(s.mid, 24, HOR + 40); d(s.ground, 34, SH);

@@ -48,6 +48,7 @@ export function setLang(id) {
 }
 export function detectLang(list) { for (const l of list || []) { const k = String(l).slice(0, 2).toLowerCase(); if (SRC[k]) return k; } return 'en'; }
 export function num(v, dec = 0) { const f = dec ? nfmt1 : nfmt; return f ? f.format(v) : String(dec ? Math.round(v * 10) / 10 : Math.round(v)); }
+export function pct(v) { try { return new Intl.NumberFormat(LANGS.find(l => l.id === cur).tag, { style: 'percent', maximumFractionDigits: 0 }).format(v); } catch (e) { return Math.round(v * 100) + '%'; } }
 export const hasKey = (k, id = cur) => k in dict(id);
 const fill = (s, p) => p ? s.replace(/\{(\w+)\}/g, (m, k) => p[k] === undefined ? m : typeof p[k] === 'number' ? num(p[k], p[k] % 1 ? 1 : 0) : p[k]) : s;
 export function t(k, p) { const s = dict(cur)[k]; return fill(s === undefined ? (dict('en')[k] === undefined ? k : dict('en')[k]) : s, p); }

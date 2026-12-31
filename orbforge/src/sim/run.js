@@ -9,6 +9,7 @@ import { MODS, MOD_BY_ID } from '../data/mods.js';
 import { PASSIVES, PASSIVE_BY_ID } from '../data/passives.js';
 import { FORGE_BY_ID } from '../data/forges.js';
 import { BIOMES, BIOME_BY_ID } from '../data/biomes.js';
+import { ENEMY_BY_ID } from '../data/enemies.js';
 import { SCENARIO_BY_ID } from '../data/modes.js';
 import { startCast, stepCast, runCast, launchXs, buildBoard } from './physics.js';
 import { agg, addUnit, field, reserve, inbox, fieldCap, reserveCap, openSlots, moveUnit, mergeUnits, mergeGroups, sellPrice, drainInbox, refreshFlags } from './inventory.js';
@@ -42,13 +43,24 @@ export function newRun(o) {
     if (sc.goal.t === 'energy') run.arkana += 24; if (sc.goal.t === 'tier3') run.arkana += 22; if (sc.goal.t === 'mergeStar') run.gold += 260;
     if (['reaction', 'elems', 'mixBoss', 'elSyn', 'synOf', 'roleSyn', 'roleCount'].includes(sc.goal.t)) run.gold += 90;
   }
+  if (run.tutorial) { run.orbInv.push({ oid: 'o' + run.nextOid++, orb: 'ORB01', paid: ORB_BY_ID.ORB01.price }); run.gold -= ORB_BY_ID.ORB01.price; } // the lesson orb is part of the normal start value, so skipping gains or loses nothing
   if (run.sandbox) { run.gold = 9999; run.arkana = 999; run.slotsOpen = 8; run.fieldPaid = 2; }
   run.boss = pickBoss(run.seed, run.biome, chapterOf(run.wave));
   rollShop(run, true); return run;
 }
 export const coreMax = run => CFG.core.max + agg(run)('coreMax');
 export function currentPlan(run) {
+  if (run.sandbox && run.sbFoe) return foePlan(run, run.sbFoe);
   return planWave({ seed: run.seed, w: run.wave, biome: run.biome, diff: run.difficulty, tutorial: run.tutorial && run.mode === 'campaign', bossId: run.boss, fast: run.chMods.fast > 0 });
+}
+function foePlan(run, id) { // sandbox only: one chosen enemy type
+  const d = ENEMY_BY_ID[id], kind = d.tier, n = kind === 'normal' ? 9 : 1, list = []; for (let i = 0; i < n; i++) list.push({ id, lane: n === 1 ? 1 : i % 3, t: 1.5 + i * 1.6 });
+  return { w: run.wave, biome: run.biome, kind, budget: 0, list, boss: kind === 'boss' ? id : null, elites: kind === 'elite' ? [id] : [] };
+}
+export function sandboxSet(run, o) { // {wave, biome, foe, passive, heal}; never touches the profile
+  if (!run.sandbox || !prep(run)) return fail('phase'); if (o.wave) run.wave = Math.max(1, Math.min(150, o.wave | 0)); if (o.biome && BIOME_BY_ID[o.biome]) run.biome = o.biome; if (o.foe !== undefined) run.sbFoe = o.foe && ENEMY_BY_ID[o.foe] ? o.foe : null;
+  if (o.passive && PASSIVE_BY_ID[o.passive]) { const p = PASSIVE_BY_ID[o.passive], c = run.passives[p.id] || 0; run.passives[p.id] = c >= p.max ? 0 : c + 1; if (!run.passives[p.id]) delete run.passives[p.id]; refreshFlags(run); }
+  run.boss = pickBoss(run.seed, run.biome, chapterOf(run.wave)); run.core = coreMax(run); return { ok: true };
 }
 // ---------- prices ----------
 export function orbPrice(run, id) {
@@ -220,6 +232,7 @@ export function finishBattle(run, B) {
 }
 export function advance(run) { // leave WAVE_RESULT
   if (run.phase !== 'WAVE_RESULT') return fail('phase'); const r = run.lastResult;
+  if (run.sandbox) { run.wave--; nextWave(run); run.core = coreMax(run); return { ok: true }; }
   if (r.lost) return endRun(run, false);
   const need = CFG.passiveWaves.includes(run.wave) || r.kind !== 'normal';
   if (need && run.wave < 90) { const ch = offerPassives(run); if (ch.length) { run.pending = { kind: 'passive', ids: ch, id: 'pc' + run.seq++ }; run.phase = 'UPGRADE_CHOICE'; return { ok: true }; } }

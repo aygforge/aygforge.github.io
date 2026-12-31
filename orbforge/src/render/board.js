@@ -25,8 +25,11 @@ function motif(g, id, t) { // forge specific back plate engraving
   }
 }
 const st = { key: '', c: null };
-export function staticBoard(forgeId, scale) {
-  const key = forgeId + scale.toFixed(3); if (st.key === key) return st.c; const f = FORGE_BY_ID[forgeId], t = FORGE_THEME[forgeId], P0 = 16, c = mk((W + P0 * 2) * scale, (H + P0 * 2) * scale), g = c.getContext('2d'); g.scale(scale, scale); g.translate(P0, P0);
+const pics = new Map();
+export function boardPic(id) { let c = pics.get(id); if (!c) pics.set(id, c = paintBoard(id, 1)); return c; }
+export function staticBoard(forgeId, scale) { const key = forgeId + scale.toFixed(3); if (st.key !== key) { st.c = paintBoard(forgeId, scale); st.key = key; } return st.c; }
+function paintBoard(forgeId, scale) {
+  const f = FORGE_BY_ID[forgeId], t = FORGE_THEME[forgeId], P0 = 16, c = mk((W + P0 * 2) * scale, (H + P0 * 2) * scale), g = c.getContext('2d'); g.scale(scale, scale); g.translate(P0, P0);
   // housing
   plate(g, rr(-14, -14, W + 28, H + 28, 14), t.m, [-10, -10, W, H], { d: 0.6, l: 0.25 }); plate(g, rr(-8, -8, W + 16, H + 16, 9), '#1A2636', [0, 0, W, H], { rim: 0.2 });
   const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, t.a); bg.addColorStop(1, t.b); g.save(); g.beginPath(); g.roundRect(0, 0, W, H, 5); g.fillStyle = bg; g.fill(); g.clip(); motif(g, forgeId, t);
@@ -43,7 +46,7 @@ export function staticBoard(forgeId, scale) {
   for (const [x, y] of f.pegs) { flat(g, circ(x + 1.5, y + 2.5, 5.4), 'rgba(0,0,0,.5)'); plate(g, circ(x, y, 5), forgeId === 'F06' ? '#BFE4F2' : t.m, [x - 4, y - 4, x + 4, y + 5], { l: 0.5 }); flat(g, circ(x - 1.4, y - 1.6, 1.3), 'rgba(255,255,255,.8)'); }
   g.restore(); // glass edge
   line(g, rr(0.5, 0.5, W - 1, H - 1, 5), 'rgba(0,0,0,.7)', 2); for (const [x, y] of [[-7, -7], [W + 7, -7], [-7, H + 7], [W + 7, H + 7]]) { plate(g, circ(x, y, 4.5), lite(t.m, 0.1), [x - 3, y - 3, x + 3, y + 4]); line(g, `M${x - 2.4} ${y - 2.4}L${x + 2.4} ${y + 2.4}`, dark(t.m, 0.6), 1.2); }
-  st.key = key; st.c = c; return c;
+  return c;
 }
 export function drawModule(g, id, tier, x, y, lit = 0, off = false) {
   const m = MOD_BY_ID[id], c = FAMILY_C[m.fam], [a, b] = MOD_ICON[id], el = EL[a] ? EL[a].c : EL[b] ? EL[b].c : c; g.save(); g.translate(x, y); if (off) g.globalAlpha *= 0.42; if (lit > 0) glow(g, 0, 0, 30, el, lit);

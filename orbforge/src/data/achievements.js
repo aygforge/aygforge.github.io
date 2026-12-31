@@ -10,3 +10,4 @@ G.forEach(([stat, th]) => th.forEach(n => out.push({ stat, n, textKey: 'ach.' + 
   ['win_easy', 1], ['win_normal', 1], ['win_hard', 1], ['win_nightmare', 1], ['win_cataclysm', 1], ['forgeWins', 3], ['forgesOpen', 8], ['mastery', 10], ['mastery', 20], ['mastery', 30]]
   .forEach(([stat, n]) => out.push({ stat, n, textKey: 'ach.' + stat }));
 export const ACHIEVEMENTS = out.map((a, i) => Object.freeze({ id: 'ACH' + String(i + 1).padStart(3, '0'), group: Math.floor(i / 10), ...a }));
+export const achLvl = i => i < 80 ? Math.floor(i % 10 / 2) : i < 90 ? Math.min(4, i - 80 >> 1) : Math.min(4, (i - 90) >> 1);

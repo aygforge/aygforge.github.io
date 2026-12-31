@@ -55,14 +55,20 @@ export class BattleView {
   draw(g, scale, alpha, o = {}) {
     const B = this.B, t = this.t, p = PAL[this.biome]; g.save(); if (this.shake > 0.1) g.translate(Math.sin(t * 71) * this.shake * 0.7, Math.cos(t * 57) * this.shake * 0.5);
     drawStage(g, this.biome, scale, this.cam); drawGate(g, 870, t, p);
-    if (B) this.ground(g); if (o.slots) o.slots(g); drawCore(g, 66, 452, t, o.core === undefined ? 1 : o.core, scale, this.coreHurt, B ? B.core.shield : 0);
+    if (B) this.ground(g); if (o.slots) o.slots(g); if (o.core !== null) drawCore(g, 66, 452, t, o.core === undefined ? 1 : o.core, scale, this.coreHurt, B ? B.core.shield : 0);
     if (B) {
       const L = B.ents.filter(e => e.x < 905).sort((a, b) => a.y - b.y || a.id - b.id), sc = Math.max(0.5, scale * 1.08); for (const e of L) this.ent(g, e, alpha, sc);
       this.shots(g, alpha); if (this.waves) for (const w of this.waves) { const k = w.t / 0.55; g.globalAlpha = 1 - k; for (const d of [0, 16]) line(g, `M${(w.x + 20 + w.w * k - d).toFixed(1)} ${w.y - 46}C${(w.x + 48 + w.w * k - d).toFixed(1)} ${w.y - 30} ${(w.x + 48 + w.w * k - d).toFixed(1)} ${w.y} ${(w.x + 14 + w.w * k - d).toFixed(1)} ${w.y + 14}`, w.c, 7 - d * 0.2); g.globalAlpha = 1; }
       if (this.slashes) for (const s of this.slashes) { const k = s.t / 0.2; g.save(); g.translate(s.x, s.y); g.scale(s.s, s.s); g.rotate(-0.5 + k * 0.9); g.globalAlpha = 1 - k; flat(g, 'M-20-24C10-26 28-4 18 24 16 2-2-16-20-24Z', lite(s.c, 0.5)); g.restore(); }
       this.fx.draw(g); for (const e of L) if (!e.dead && !e.hidden && !e.wall && e.tier !== 'boss') this.bar(g, e, alpha); this.marks(g);
-    } else this.fx.draw(g);
+    } else { if (o.idle) this.idle(g, o.idle, Math.max(0.5, scale * 1.08)); this.fx.draw(g); }
     if (!this.reduced) this.amb.draw(g, t); drawFront(g, this.biome, scale, this.cam); this.fx.drawText(g, o.textK || 1); g.restore();
+  }
+  // squad waiting on its anchors: list of { key, star, x, y, id, sel, ready }
+  idle(g, list, sc) {
+    for (const u of list.slice().sort((a, b) => a.y - b.y)) { const e = { id: u.id, side: 'a', key: u.key, role: u.key.split(':')[0], star: u.star, x: u.x, y: u.y, px: u.x, py: u.y, anim: u.anim || 'idle', act: null, walk: 0, face: u.face || 1, st: {}, hp: 1, maxHp: 1, flash: u.flash || 0 };
+      if (u.ready) this.fx.r() < 0.2 && this.fx.add(u.x + (this.fx.r() - 0.5) * 40, u.y - 6, 0, -40, 0.8, 5, '#FFE27A'); this.ent(g, e, 1, sc); }
+    for (const u of list) if (u.bar !== false) { const y = u.y - (u.star > 2 ? 108 : 96) * depth(u.y), n = u.star; for (let i = 0; i < n; i++) glyph(g, 'star', u.x - (n - 1) * 6.5 + i * 13, y, 14, STAR_C[n - 1], { ink: 2.4 }); }
   }
   ground(g) {
     const B = this.B; for (const l of this.lanes) { const a = 1 - l.t / 0.4; g.fillStyle = rgba(l.c, a * 0.4); g.fillRect(100, LY[l.l] - 36, 770, 62); }
