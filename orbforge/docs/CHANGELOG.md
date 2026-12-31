@@ -1,0 +1,39 @@
+# Değişiklik günlüğü
+
+## 1.0.0 – 31 Aralık 2026
+İlk tam sürüm.
+
+**Oyun**
+- Sabit adımlı küre fiziği, altı kapı, sekiz element yükü, nişan ön izlemesi ve kapı olasılıkları.
+- Üçlü birleştirme (1★–5★), saha, yedek ve gelen kutusu, sürükle-bırak, otomatik birleştirme seçenekleri.
+- Üç hatlı yatay savaş, sekiz tepkime, element ve sınıf bağları, sızıntı ve zaman aşımı kuralları.
+- 30 dalgalık sefer, bölge seçimi, sonsuz mod, günlük koşu, 30 ustalık sınavı, deneme alanı, beş zorluk.
+- 48 birlik × 5 yıldız, 12 küre, 60 modül × 3 kademe, 100 güç, 8 ocak, 6 biyom, 96 düşman, 100 başarım.
+- Altı dil, klavye, fare, dokunma ve gamepad, erişilebilirlik ayarları.
+- Özgün, çalışırken üretilen çizim, ses ve müzik.
+
+**Denge ayarları (ölçüme göre)**
+| Değer | Önce | Sonra | Neden |
+|---|---|---|---|
+| Özel kürelerin fiyatı ve enerjisi | çoğu 8 enerji, 90–180 Altın | 10–16 enerji, 65–100 Altın | Normal küre her zaman daha kârlıydı |
+| M60 aşırı yük eşiği | 34 çarpma | 12 / 10 / 8 | Hiç tetiklenmiyordu |
+| Buz 4 bağı | etkisiz | artan üşüme taşınır | Tam sayı yuvarlaması bonusu yutuyordu |
+| Üşümenin düşmana etkisi | %15 yavaşlatma | %25 | Buz odağı Normal'de %35 bitiriyordu |
+| Suikastçının atlayışı | korumasız | 3 sn kaçınma | 1★ suikastçı atlar atlamaz ölüyordu |
+| Tepkime hasarı | ×1 | ×1,8, yıldız başına +%50 | Reaksiyon ve karışık dizilişler geri kalıyordu |
+| Düşman artışı, dalga başına | can +%12, saldırı +%7,5, sonradan hızlanan eğri | can +%15, saldırı +%12, daha düz eğri | Erken dalgalar boş, geç dalgalar duvar gibiydi |
+| Boss canı ve saldırısı | ×7 ve ×1,6 | ×4,8 ve ×1,2 | Boss'lar süre sınırına takılıyordu |
+| Bölüm boss'u çarpanı (10 / 20 / 30) | ×0,6 / ×1 / ×1,2 | ×0,65 / ×0,84 / ×1,1 | 20. dalga karışık dizilişleri gereğinden sert kesiyordu |
+
+**Ulaşılabilirlik ölçümünde bulunup düzeltilenler**
+- Bir atıştan en çok 4 küre çıkabiliyordu; "tek atıştan 6 küre" sınavı ve altı başarım imkânsızdı.
+- "Boss'u yen" yazan üç sınav, metinde olmadığı hâlde bütün dalgaların kazanılmasını istiyordu.
+- Ağır Küre sınavında istenen küre mağazada hiç çıkmayabiliyordu; artık hep satılıyor.
+- Dört sınıf bağı, 4★ birleştirme ve 50 enerji sınavları kısa sürede fiilen geçilemiyordu; başlangıç payları ayarlandı.
+
+**Tarayıcı testlerinde bulunup düzeltilenler**
+- Almanca, Fransızca, İspanyolca ve Portekizcede kart adlarının kırpılması.
+- Güç ayrıntı penceresinde ezik çizilen simge.
+- Telefonda 44 pikselden küçük dokunma alanları.
+- Çentikli telefonlarda düşman ön izlemesinin çentik bölgesine girmesi.
+- Demo sonunda ve son zaferde artık işe yaramayan güç seçimi sorulması.

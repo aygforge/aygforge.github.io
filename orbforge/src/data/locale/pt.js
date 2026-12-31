@@ -115,7 +115,7 @@ S12 Tempestade de vidro | Provoque a reação Estilhaço 5 vezes.
 S13 Mãos quentes | Cure 3 vezes com Suportes.
 S14 Inquebrável | Termine a onda 5 com pelo menos 80 de vida no núcleo.
 S15 Exército humilde | Vença o chefe sem unidades acima de 2 estrelas.
-S16 Aguaceiro | Faça 6 orbes chegarem com um só lançamento.
+S16 Aguaceiro | Faça 6 orbes chegarem com um só lançamento. Os orbes começam com +18 de energia.
 S17 Condutor | Provoque a reação Condução 5 vezes.
 S18 Quatro arcos | Coloque 4 Atiradores.
 S19 Versátil | Use 3 famílias de módulos ao mesmo tempo.
@@ -128,7 +128,7 @@ S25 Lusco-fusco | Vença o chefe com 3 unidades de sombra e 2 de luz em campo.
 S26 Quatro ofícios | Mantenha 4 laços de classe ativos ao mesmo tempo.
 S27 Cinco cores | Coloque 5 elementos diferentes.
 S28 A quarta estrela | Consiga uma unidade de 4 estrelas por fusão.
-S29 Orbe cheio | Alcance 50 de energia com um só orbe.
+S29 Orbe cheio | Alcance 50 de energia com um só orbe. Os orbes começam com +18 de energia.
 S30 Os quatro finais | Vença o último chefe com no máximo 4 unidades em campo.
 @@p
 P001 Livre comércio | O Orbe normal custa {v} de Ouro a menos.
@@ -828,7 +828,13 @@ k.merge Fundir tudo
 data Dados salvos
 export Exportar
 import Importar
-exportDone Seu arquivo foi baixado.
+exportDone Seu arquivo está pronto.
+saveTextTip Se salvar arquivos estiver bloqueado aqui, copie este texto e guarde.
+copy Copiar
+copied Copiado.
+saveFile Salvar arquivo
+pickFile Escolher arquivo
+loadTextTip Cole aqui o texto salvo ou escolha o arquivo.
 importAsk O arquivo vai substituir seu progresso atual. Continuar?
 importBad Não foi possível ler o arquivo. Seu progresso não mudou.
 importDone Progresso carregado.

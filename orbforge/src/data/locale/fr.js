@@ -115,7 +115,7 @@ S12 Tempête de verre | Déclenche la réaction Fracas 5 fois.
 S13 Mains chaudes | Soigne 3 fois avec des Soutiens.
 S14 Incassable | Finis la vague 5 avec au moins 80 points de vie au cœur.
 S15 Armée modeste | Bats le boss sans unité au-dessus de 2 étoiles.
-S16 Averse | Fais arriver 6 orbes en un seul lancer.
+S16 Averse | Fais arriver 6 orbes en un seul lancer. Les orbes partent avec +18 énergie.
 S17 Conducteur | Déclenche la réaction Conduction 5 fois.
 S18 Quatre arcs | Place 4 Tireurs.
 S19 Polyvalent | Utilise 3 familles de modules à la fois.
@@ -128,7 +128,7 @@ S25 Entre chien et loup | Bats le boss avec 3 unités d’ombre et 2 de lumière
 S26 Quatre métiers | Garde 4 liens de classe actifs en même temps.
 S27 Cinq couleurs | Place 5 éléments différents.
 S28 La quatrième étoile | Obtiens une unité 4 étoiles par fusion.
-S29 Orbe plein | Atteins 50 énergie avec un seul orbe.
+S29 Orbe plein | Atteins 50 énergie avec un seul orbe. Les orbes partent avec +18 énergie.
 S30 Les quatre derniers | Bats le dernier boss avec 4 unités au plus sur le terrain.
 @@p
 P001 Libre-échange | L’Orbe normal coûte {v} Or de moins.
@@ -828,7 +828,13 @@ k.merge Tout fusionner
 data Sauvegarde
 export Exporter
 import Importer
-exportDone Le fichier de sauvegarde est téléchargé.
+exportDone Le fichier de sauvegarde est prêt.
+saveTextTip Si l’enregistrement est bloqué ici, copie ce texte et garde-le.
+copy Copier
+copied Copié.
+saveFile Enregistrer un fichier
+pickFile Choisir un fichier
+loadTextTip Colle ici ton texte sauvegardé ou choisis le fichier.
 importAsk Ta progression actuelle sera remplacée par le fichier. Continuer ?
 importBad Fichier illisible. Ta progression n’a pas changé.
 importDone Sauvegarde chargée.

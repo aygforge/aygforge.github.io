@@ -116,7 +116,7 @@ S12 Cam Fırtınası | Parçalanma tepkimesini 5 kez tetikle.
 S13 Sıcak El | Destekçilerle 3 kez iyileştir.
 S14 Kırılmaz | 5. dalgayı en az 80 çekirdek canıyla bitir.
 S15 Sade Ordu | 2 yıldızdan yüksek birlik kullanmadan boss’u yen.
-S16 Yağmur | Tek atıştan 6 küre indir.
+S16 Yağmur | Tek atıştan 6 küre indir. Küreler +18 enerjiyle başlar.
 S17 İletken | İletim tepkimesini 5 kez tetikle.
 S18 Dört Yay | Sahaya 4 nişancı koy.
 S19 Çok Yönlü | 3 farklı modül ailesini aynı anda kullan.
@@ -129,7 +129,7 @@ S25 Alacakaranlık | Boss’u sahada 3 gölge ve 2 ışık birliğiyle yen.
 S26 Dört Zanaat | Aynı anda 4 sınıf bağını etkinleştir.
 S27 Beş Renk | Sahada 5 farklı element bulundur.
 S28 Dördüncü Yıldız | Birleştirerek 4 yıldızlı bir birlik yap.
-S29 Dolu Küre | Tek küreyle 50 enerjiye ulaş.
+S29 Dolu Küre | Tek küreyle 50 enerjiye ulaş. Küreler +18 enerjiyle başlar.
 S30 Son Dörtlü | Sahada en çok 4 birlikle son boss’u yen.
 @@p
 P001 Serbest Ticaret | Normal Küre {v} Altın daha ucuz.
@@ -829,7 +829,13 @@ k.merge Hepsini birleştir
 data Kayıt
 export Dışa Aktar
 import İçe Aktar
-exportDone Kayıt dosyası indirildi.
+exportDone Kayıt dosyası hazır.
+saveTextTip Dosya kaydetmek engelliyse bu metni kopyalayıp sakla.
+copy Kopyala
+copied Kopyalandı.
+saveFile Dosyaya Kaydet
+pickFile Dosya Seç
+loadTextTip Kaydettiğin metni buraya yapıştır ya da dosyayı seç.
 importAsk Şu anki ilerlemen dosyadakiyle değişecek. Devam edilsin mi?
 importBad Bu dosya okunamadı. İlerlemen değişmedi.
 importDone Kayıt yüklendi.

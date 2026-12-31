@@ -1,7 +1,7 @@
 import { CFG } from '../core/config.js';
 // family: crystal, energy, geometry, cycle, fusion, tactic. price class: c(ommon) r(are) s(trategic).
 // shape decides the physical body on the board, trig the event, fx the whitelisted handler in sim/physics.js or sim/run.js.
-// cap = activations per orb, capCast = per cast, capWave = per wave. T3 always adds +1 to cap or capCast.
+// cap = activations per orb, capCast = per cast, capWave = per wave. T3 adds +1 to cap or capCast (+up where given).
 const D = [
   // M01-10 crystals
   ['M01','crystal','c','crystal','hit','crystal',3,{el:'fire',cap:2}], ['M02','crystal','c','crystal','hit','crystal',3,{el:'ice',cap:2}],
@@ -22,9 +22,9 @@ const D = [
   ['M27','geometry','c','ramp','hit','ramp',150,{cap:3}], ['M28','geometry','c','sensor','hit','roller',190,{cap:2}],
   ['M29','geometry','r','gate','hit','gate',1,{cap:1}], ['M30','geometry','c','sensor','hit','brake',240,{cap:3}],
   // M31-40 multiply / cycle
-  ['M31','cycle','r','sensor','hit','split',1,{capCast:1,share:0.4}], ['M32','cycle','s','sensor','hit','mirror',1,{capCast:1,share:0.5}],
+  ['M31','cycle','r','sensor','hit','split',1,{capCast:1,up:3,share:0.4}], ['M32','cycle','s','sensor','hit','mirror',1,{capCast:1,up:3,share:0.5}],
   ['M33','cycle','r','sensor','hit','echoUp',560,{cap:1}], ['M34','cycle','r','sensor','hit','lift',14,{cap:1}],
-  ['M35','cycle','r','bouncer','hit','spring',430,{cap:2}], ['M36','cycle','r','sensor','hit','hatch',1,{capCast:1,share:0.3,delay:0.4}],
+  ['M35','cycle','r','bouncer','hit','spring',430,{cap:2}], ['M36','cycle','r','sensor','hit','hatch',1,{capCast:1,up:3,share:0.3,delay:0.4}],
   ['M37','cycle','c','chip','split','relayE',2,{capCast:2}], ['M38','cycle','c','chip','portal','sibling',1,{capCast:2}],
   ['M39','cycle','r','chip','return','decantE',3,{capCast:2}], ['M40','cycle','c','chip','rescue','rescueE',2,{capCast:2}],
   // M41-50 fusion
@@ -40,6 +40,7 @@ const D = [
   ['M57','tactic','r','chip','portal','keyRole',3,{role:'support',capCast:2}], ['M58','tactic','s','sensor','hit','wildPush',150,{cap:2}],
   ['M59','tactic','s','chip','portal','mergeBeacon',2,{capCast:2}], ['M60','tactic','s','chip','capNear','overload',5,{capCast:1,min:12}]
 ];
+export const modCaps = (def, tier) => { const up = tier === 3 ? def.params.up || 1 : 0; return { orb: def.cap ? def.cap + up : 0, cast: def.capCast ? def.capCast + (def.cap ? 0 : up) : 0 }; };
 export const FAMILIES = ['crystal', 'energy', 'geometry', 'cycle', 'fusion', 'tactic'];
 export const FAMILY_C = { crystal: '#86D8F7', energy: '#39D5D1', geometry: '#C6A15B', cycle: '#77C455', fusion: '#E07FB0', tactic: '#E6B450' };
 export const MOD_FX = ['crystal','secondEl','neutralize','energy','resonate','fastE','heavyE','metalE','slowE','batteryE','overflowE','bankE','tripleE','pushL','pushR','bounceUp','cushion','attract','repel','ramp','roller','gate','brake','split','mirror','echoUp','lift','spring','hatch','relayE','sibling','decantE','rescueE','infuse','prismMix','focus','salvage','seal','scout','artisan','keyRole','wildPush','mergeBeacon','overload'];

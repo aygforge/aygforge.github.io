@@ -115,7 +115,7 @@ S12 Glass Storm | Trigger the Shatter reaction 5 times.
 S13 Warm Hands | Heal 3 times with Supports.
 S14 Unbreakable | Finish wave 5 with at least 80 core health.
 S15 Humble Army | Beat the boss without units above 2 stars.
-S16 Downpour | Land 6 orbs from a single cast.
+S16 Downpour | Land 6 orbs from a single cast. Orbs start with +18 energy.
 S17 Conductor | Trigger the Conduct reaction 5 times.
 S18 Four Bows | Field 4 Marksmen.
 S19 All-Rounder | Use 3 different module families at once.
@@ -128,7 +128,7 @@ S25 Twilight | Beat the boss with 3 shadow and 2 light units on the field.
 S26 Four Crafts | Have 4 class bonds active at once.
 S27 Five Colors | Field 5 different elements.
 S28 The Fourth Star | Merge your way to a 4-star unit.
-S29 Brimming Orb | Reach 50 energy with one orb.
+S29 Brimming Orb | Reach 50 energy with one orb. Orbs start with +18 energy.
 S30 The Last Four | Beat the final boss with at most 4 units on the field.
 @@p
 P001 Free Trade | Normal Orbs cost {v} Gold less.
@@ -828,7 +828,13 @@ k.merge Merge all
 data Save data
 export Export
 import Import
-exportDone Your save file was downloaded.
+exportDone Your save file is ready.
+saveTextTip If saving a file is blocked here, copy this text and keep it.
+copy Copy
+copied Copied.
+saveFile Save as File
+pickFile Choose File
+loadTextTip Paste your saved text here, or choose the file.
 importAsk Your current progress will be replaced by the file. Continue?
 importBad That file could not be read. Your progress is unchanged.
 importDone Save loaded.

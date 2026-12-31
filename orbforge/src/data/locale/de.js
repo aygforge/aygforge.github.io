@@ -115,7 +115,7 @@ S12 Glassturm | Löse die Reaktion Splittern 5-mal aus.
 S13 Warme Hände | Heile 3-mal mit Helfern.
 S14 Unzerbrechlich | Beende Welle 5 mit mindestens 80 Kernleben.
 S15 Schlichtes Heer | Besiege den Boss ohne Einheiten über 2 Sternen.
-S16 Platzregen | Lande 6 Kugeln aus einem Wurf.
+S16 Platzregen | Lande 6 Kugeln aus einem Wurf. Kugeln starten mit +18 Energie.
 S17 Leiter | Löse die Reaktion Leitung 5-mal aus.
 S18 Vier Bögen | Stelle 4 Schützen auf.
 S19 Vielseitig | Nutze 3 verschiedene Modulfamilien gleichzeitig.
@@ -128,7 +128,7 @@ S25 Dämmerung | Besiege den Boss mit 3 Schatten- und 2 Lichteinheiten im Feld.
 S26 Vier Handwerke | Halte 4 Klassenbünde gleichzeitig aktiv.
 S27 Fünf Farben | Stelle 5 verschiedene Elemente auf.
 S28 Der vierte Stern | Verschmelze bis zu einer 4-Sterne-Einheit.
-S29 Volle Kugel | Erreiche mit einer Kugel 50 Energie.
+S29 Volle Kugel | Erreiche mit einer Kugel 50 Energie. Kugeln starten mit +18 Energie.
 S30 Die letzten vier | Besiege den letzten Boss mit höchstens 4 Einheiten im Feld.
 @@p
 P001 Freier Handel | Normale Kugeln kosten {v} Gold weniger.
@@ -828,7 +828,13 @@ k.merge Alle verschmelzen
 data Spielstand
 export Exportieren
 import Importieren
-exportDone Die Spielstanddatei wurde heruntergeladen.
+exportDone Deine Spielstanddatei ist bereit.
+saveTextTip Falls Dateien hier blockiert sind, kopiere diesen Text und bewahre ihn auf.
+copy Kopieren
+copied Kopiert.
+saveFile Als Datei sichern
+pickFile Datei wählen
+loadTextTip Füge deinen gesicherten Text hier ein oder wähle die Datei.
 importAsk Dein jetziger Fortschritt wird durch die Datei ersetzt. Fortfahren?
 importBad Die Datei war nicht lesbar. Dein Fortschritt ist unverändert.
 importDone Spielstand geladen.

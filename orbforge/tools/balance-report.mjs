@@ -3,9 +3,10 @@ import fs from 'node:fs'; import os from 'node:os'; import { batch, digest } fro
 const n = +(process.argv[2] || 40), t0 = Date.now(), AFF = { F02: 'fire', F03: 'volt', F04: 'shadow', F05: 'nature', F06: 'ice', F07: 'light' }; setLang('tr'); const rows = {}, raw = {};
 const go = async (k, o) => { const R = await batch(Array.from({ length: n }, (_, i) => ({ diff: 'normal', style: 'mono', ...o, seed: i + 1 }))); raw[k] = R; rows[k] = digest(R); rows[k].m4 = R.filter(r => r.first.m && r.first.m <= 4).length / R.length; rows[k].min = R.map(r => r.log.reduce((a, l) => a + l.t, 0) / 60).filter((v, i) => R[i].win); console.log(k, JSON.stringify(rows[k]).slice(0, 160)); };
 for (const d of ['easy', 'normal', 'hard', 'nightmare', 'cataclysm']) await go('d:' + d, { diff: d }); for (const s of ['hybrid', 'mixed']) await go('s:' + s, { style: s }); for (const f of FORGES.slice(1)) await go('f:' + f.id, { forge: f.id, ...(AFF[f.id] ? { aff: AFF[f.id] } : {}) }); await go('start', { pool: 'start' });
+for (const e of ELEMENTS) await go('e:' + e, { aff: e });
 const pc = v => '%' + Math.round(v * 100), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, all = Object.values(raw).flat(), N = [...raw['d:normal'], ...raw['s:hybrid'], ...raw['s:mixed']];
 const row = (nm, d) => `| ${nm} | ${pc(d.win)} | ${pc(d.reach10)} | ${pc(d.reach20)} | ${d.core.join(' / ')} | ${pc(d.failWaves)} | ${d.tNormal} sn | ${d.tBoss} sn | ${pc(d.m4)} | ${d.first.replace(/^m:\S+ \(\d+\) /, '').replace(/s(\d):(\S+) \((\d+)\)/g, '$1★ d$2 ($3)').replace(/s(\d):-/g, '$1★ –')} |`;
-const head = '| | Bitirme | 10. dalgayı geçen | 20. dalgayı geçen | Çekirdek (10/20/30) | Kaybedilen dalga | Normal dalga | Patron | İlk birleştirme ≤ 4. dalga | İlk kez görülen yıldız (dalga, koşu) |\n|---|---|---|---|---|---|---|---|---|---|';
+const head = '| | Bitirme | 10. dalgayı geçen | 20. dalgayı geçen | Çekirdek (10/20/30) | Kaybedilen dalga | Normal dalga | Boss | İlk birleştirme ≤ 4. dalga | İlk kez görülen yıldız (dalga, koşu) |\n|---|---|---|---|---|---|---|---|---|---|';
 const share = (key, R) => { const m = {}, c = {}; for (const r of R) for (const l of r.log) for (const [k, star, d, h, tk] of l.by) { const x = k.split(':')[key], w = CFG.star.atk[star - 1] * (1 + 0.15 * (l.w - 1)); void w; const p = Math.pow(3, star - 1); m[x] = m[x] || [0, 0, 0]; m[x][0] += d; m[x][1] += h; m[x][2] += tk; c[x] = c[x] || [0, 0]; c[x][0]++; c[x][1] += p; } return { m, c }; };
 const table = (key, names, R, pre) => { const { m, c } = share(key, R), S = [0, 1, 2].map(i => names.reduce((a, k) => a + (m[k] ? m[k][i] : 0), 0)), C = names.reduce((a, k) => a + (c[k] ? c[k][0] : 0), 0); return names.map(k => `| ${t(pre + k)} | ${pc((c[k] ? c[k][0] : 0) / C)} | ${pc((m[k] ? m[k][0] : 0) / S[0])} | ${pc((m[k] ? m[k][1] : 0) / S[1])} | ${pc((m[k] ? m[k][2] : 0) / S[2])} |`).join('\n'); };
 const byEl = ELEMENTS.map(e => { const R = N.filter(r => r.aff === e); return `| ${t('el.' + e)} | ${R.length} | ${pc(R.filter(r => r.win).length / R.length)} | ${pc(R.filter(r => r.reached >= 20 && r.log[19] && r.log[19].win).length / R.length)} |`; }).join('\n');
@@ -37,6 +38,10 @@ Son satır, hiçbir kilit açılmamış yeni profilin içerik havuzuyla oynanmı
 ${head}
 ${FORGES.map(f => row(forgeName(f.id), f.id === 'F01' ? rows['d:normal'] : rows['f:' + f.id])).join('\n')}
 
+## Element odağı (Normal, tek element tarzı, her biri ${n} tohum)
+${head}
+${ELEMENTS.map(e => row(t('el.' + e), rows['e:' + e])).join('\n')}
+
 ## Başlangıç elementine göre (üç tarz birlikte)
 | Element | Koşu | Bitirme | 20. dalgayı geçen |
 |---|---|---|---|
@@ -52,8 +57,8 @@ ${table(0, ROLES, N, 'role.')}
 |---|---|---|---|---|
 ${table(1, ELEMENTS, raw['s:mixed'], 'el.')}
 
-## Patronlar (kazanılan savaşlarda yenme süresi)
-| Patron | Savaş | Ortalama |
+## Boss’lar (kazanılan savaşlarda yenme süresi)
+| Boss | Savaş | Ortalama |
 |---|---|---|
 ${Object.keys(bossT).sort().map(b => `| ${t('e.' + b)} | ${bossT[b].length} | ${avg(bossT[b]).toFixed(1)} sn |`).join('\n')}
 

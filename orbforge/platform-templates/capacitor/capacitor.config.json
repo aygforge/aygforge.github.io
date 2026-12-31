@@ -1,0 +1,9 @@
+{
+  "appId": "owner.must.set.appid",
+  "appName": "Orbforge",
+  "webDir": "../www",
+  "backgroundColor": "#0A0F18",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

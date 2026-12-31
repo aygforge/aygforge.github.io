@@ -13,7 +13,7 @@ const CFG = {
     drag: 0.08, vmax: 1000, portalY: 392, divTop: 376, launchY: 16, pegR: 5, crystalR: 9, modR: 10, sensorR: 15,
     maxActive: 12, maxCollisions: 70, maxGen: 2, maxReturns: 2, maxTime: 6, stuckTime: 4,
     slowSpeed: 4, slowTime: 0.4, hitCooldown: 0.2, maxHitsPerPeg: 2, jitter: 9, previewTime: 0.5,
-    rescueSpeed: 420, minSplitE: 12
+    rescueSpeed: 420, minSplitE: 9
   },
   energy: { start: 8, chapter: [0, 6, 12], perLevel: 1, crystalE: 2, crystalEl: 3, two: 18, star2: 32, star2plus: 50, star3: 76 },
   tierMul: [1, 1.3, 1.6],
@@ -30,10 +30,10 @@ const CFG = {
   battle: {
     w: 870, h: 566, dt: 1 / 60, laneY: [236, 330, 424], coreX: 70, spawnX: 850, limit: 90, pressureFrom: 50, pressure: 0.08,
     maxActive: 25, maxSummon: 6, maxShots: 100, dmgCap: 1.0, hasteCap: 0.7, drCap: 0.65, critCap: 0.5, critMul: 1.5,
-    hpSlope: 0.12, atkSlope: 0.075, hpQuad: 0.0016, atkQuad: 0.0018, bossCh: [0.6, 1, 1.2], eliteHp: 2, eliteAtk: 1.3, bossHp: 7, bossAtk: 1.6, endHp: 0.10, endAtk: 0.045,
-    reactCd: 2.5, reactPerSrc: 4, bossCC: 0.3
+    hpSlope: 0.15, atkSlope: 0.12, hpQuad: 0.0008, atkQuad: 0.0008, bossCh: [0.65, 0.84, 1.1], eliteHp: 2, eliteAtk: 1.3, bossHp: 4.8, bossAtk: 1.2, endHp: 0.10, endAtk: 0.045,
+    reactCd: 2.5, chillSlow: 0.25, freezeT: 0.8, reactMul: 1.8, reactStar: 0.5, reactPerSrc: 4, bossCC: 0.3
   },
-  waves: { threatBase: 5, threatSlope: 1.9, countBase: 4, countSlope: 0.75, maxCount: 34 },
+  waves: { threatBase: 5, threatSlope: 3, countBase: 4, countSlope: 0.9, maxCount: 34 },
   bossBase: { hp: 330, atk: 15, armor: 10, speed: 34, range: 70, iv: 1.7, cost: 10, core: 9 },
   breach: 1.4,
   core: { max: 100, chapterRepair: 12, bossRepair: 15 },
@@ -129,12 +129,12 @@ const MODES = [
 const DIFFICULTIES = ['easy', 'normal', 'hard', 'nightmare', 'cataclysm'];
 // w: [first, last] wave. goal types are validated in sim/meta.js from run statistics, never from UI state.
 const S = [
-  ['garden', [1, 5], { t: 'win' }], ['garden', [1, 6], { t: 'merges', n: 3 }], ['garden', [1, 6], { t: 'elSyn', n: 2 }], ['garden', [1, 5], { t: 'noLeak' }], ['garden', [6, 10], { t: 'win' }, { maxField: 4 }],
+  ['garden', [1, 5], { t: 'win' }], ['garden', [1, 6], { t: 'merges', n: 3 }], ['garden', [1, 6], { t: 'elSyn', n: 2 }], ['garden', [1, 5], { t: 'noLeak' }], ['garden', [6, 10], { t: 'boss' }, { maxField: 4 }],
   ['ash', [1, 8], { t: 'synOf', el: 'fire', n: 4 }, { aff: 'fire' }], ['ash', [1, 6], { t: 'orbUse', orb: 'ORB02', n: 5 }], ['ash', [1, 8], { t: 'reaction', r: 'steam', n: 3 }], ['ash', [1, 8], { t: 'tier3', n: 1 }], ['ash', [6, 10], { t: 'bossTime', n: 60 }],
-  ['frost', [1, 7], { t: 'synOf', el: 'ice', n: 2 }, { aff: 'ice' }], ['frost', [1, 8], { t: 'reaction', r: 'shatter', n: 5 }], ['frost', [1, 6], { t: 'heals', n: 3 }], ['frost', [1, 5], { t: 'coreMin', n: 80 }], ['frost', [6, 10], { t: 'win' }, { maxStar: 2 }],
-  ['storm', [1, 8], { t: 'orbsCast', n: 6 }], ['storm', [1, 8], { t: 'reaction', r: 'conduct', n: 5 }], ['storm', [1, 7], { t: 'roleCount', role: 'archer', n: 4 }], ['storm', [1, 6], { t: 'families', n: 3 }], ['storm', [6, 10], { t: 'cleanLanes', n: 2 }],
+  ['frost', [1, 7], { t: 'synOf', el: 'ice', n: 2 }, { aff: 'ice' }], ['frost', [1, 8], { t: 'reaction', r: 'shatter', n: 5 }], ['frost', [1, 6], { t: 'heals', n: 3 }], ['frost', [1, 5], { t: 'coreMin', n: 80 }], ['frost', [6, 10], { t: 'boss' }, { maxStar: 2 }],
+  ['storm', [1, 8], { t: 'orbsCast', n: 6 }, { E: 18 }], ['storm', [1, 8], { t: 'reaction', r: 'conduct', n: 5 }], ['storm', [1, 7], { t: 'roleCount', role: 'archer', n: 4 }], ['storm', [1, 6], { t: 'families', n: 3 }], ['storm', [6, 10], { t: 'cleanLanes', n: 2 }],
   ['void', [1, 7], { t: 'returns', n: 5 }], ['void', [1, 6], { t: 'curses', n: 4 }, { aff: 'shadow' }], ['void', [1, 8], { t: 'reaction', r: 'eclipse', n: 3 }], ['void', [1, 6], { t: 'spendMax', n: 100 }], ['void', [6, 10], { t: 'mixBoss', a: ['shadow', 3], b: ['light', 2] }],
-  ['core', [1, 10], { t: 'roleSyn', n: 4 }], ['core', [1, 7], { t: 'elems', n: 5 }], ['core', [1, 10], { t: 'mergeStar', n: 4 }], ['core', [1, 10], { t: 'energy', n: 50 }], ['core', [6, 10], { t: 'win' }, { maxField: 4 }]
+  ['core', [1, 10], { t: 'roleSyn', n: 4 }], ['core', [1, 7], { t: 'elems', n: 5 }], ['core', [1, 10], { t: 'mergeStar', n: 4 }], ['core', [1, 10], { t: 'energy', n: 50 }, { E: 18 }], ['core', [6, 10], { t: 'boss' }, { maxField: 4 }]
 ];
 const SCENARIOS = S.map(([biome, waves, goal, rules], i) => {
   const id = 'S' + String(i + 1).padStart(2, '0');
@@ -150,7 +150,7 @@ const _m6 = (() => {
 const { CFG } = _m2;
 // family: crystal, energy, geometry, cycle, fusion, tactic. price class: c(ommon) r(are) s(trategic).
 // shape decides the physical body on the board, trig the event, fx the whitelisted handler in sim/physics.js or sim/run.js.
-// cap = activations per orb, capCast = per cast, capWave = per wave. T3 always adds +1 to cap or capCast.
+// cap = activations per orb, capCast = per cast, capWave = per wave. T3 adds +1 to cap or capCast (+up where given).
 const D = [
   // M01-10 crystals
   ['M01','crystal','c','crystal','hit','crystal',3,{el:'fire',cap:2}], ['M02','crystal','c','crystal','hit','crystal',3,{el:'ice',cap:2}],
@@ -171,9 +171,9 @@ const D = [
   ['M27','geometry','c','ramp','hit','ramp',150,{cap:3}], ['M28','geometry','c','sensor','hit','roller',190,{cap:2}],
   ['M29','geometry','r','gate','hit','gate',1,{cap:1}], ['M30','geometry','c','sensor','hit','brake',240,{cap:3}],
   // M31-40 multiply / cycle
-  ['M31','cycle','r','sensor','hit','split',1,{capCast:1,share:0.4}], ['M32','cycle','s','sensor','hit','mirror',1,{capCast:1,share:0.5}],
+  ['M31','cycle','r','sensor','hit','split',1,{capCast:1,up:3,share:0.4}], ['M32','cycle','s','sensor','hit','mirror',1,{capCast:1,up:3,share:0.5}],
   ['M33','cycle','r','sensor','hit','echoUp',560,{cap:1}], ['M34','cycle','r','sensor','hit','lift',14,{cap:1}],
-  ['M35','cycle','r','bouncer','hit','spring',430,{cap:2}], ['M36','cycle','r','sensor','hit','hatch',1,{capCast:1,share:0.3,delay:0.4}],
+  ['M35','cycle','r','bouncer','hit','spring',430,{cap:2}], ['M36','cycle','r','sensor','hit','hatch',1,{capCast:1,up:3,share:0.3,delay:0.4}],
   ['M37','cycle','c','chip','split','relayE',2,{capCast:2}], ['M38','cycle','c','chip','portal','sibling',1,{capCast:2}],
   ['M39','cycle','r','chip','return','decantE',3,{capCast:2}], ['M40','cycle','c','chip','rescue','rescueE',2,{capCast:2}],
   // M41-50 fusion
@@ -187,8 +187,9 @@ const D = [
   ['M53','tactic','c','chip','portal','scout',2,{capWave:3}], ['M54','tactic','r','chip','launch','artisan',2,{}],
   ['M55','tactic','r','chip','portal','keyRole',3,{role:'guard',capCast:2}], ['M56','tactic','r','chip','portal','keyRole',3,{role:'archer',capCast:2}],
   ['M57','tactic','r','chip','portal','keyRole',3,{role:'support',capCast:2}], ['M58','tactic','s','sensor','hit','wildPush',150,{cap:2}],
-  ['M59','tactic','s','chip','portal','mergeBeacon',2,{capCast:2}], ['M60','tactic','s','chip','capNear','overload',5,{capCast:1,min:34}]
+  ['M59','tactic','s','chip','portal','mergeBeacon',2,{capCast:2}], ['M60','tactic','s','chip','capNear','overload',5,{capCast:1,min:12}]
 ];
+const modCaps = (def, tier) => { const up = tier === 3 ? def.params.up || 1 : 0; return { orb: def.cap ? def.cap + up : 0, cast: def.capCast ? def.capCast + (def.cap ? 0 : up) : 0 }; };
 const FAMILIES = ['crystal', 'energy', 'geometry', 'cycle', 'fusion', 'tactic'];
 const FAMILY_C = { crystal: '#86D8F7', energy: '#39D5D1', geometry: '#C6A15B', cycle: '#77C455', fusion: '#E07FB0', tactic: '#E6B450' };
 const MOD_FX = ['crystal','secondEl','neutralize','energy','resonate','fastE','heavyE','metalE','slowE','batteryE','overflowE','bankE','tripleE','pushL','pushR','bounceUp','cushion','attract','repel','ramp','roller','gate','brake','split','mirror','echoUp','lift','spring','hatch','relayE','sibling','decantE','rescueE','infuse','prismMix','focus','salvage','seal','scout','artisan','keyRole','wildPush','mergeBeacon','overload'];
@@ -215,7 +216,7 @@ const MODS = D.map(([id, fam, cls, shape, trig, fx, v, o]) => Object.freeze({
 const MOD_BY_ID = Object.fromEntries(MODS.map(m => [m.id, m]));
 const isMetal = m => m.fam === 'energy' || m.fam === 'geometry';
 
-return { FAMILIES, FAMILY_C, MOD_FX, tierValue, MODS, MOD_BY_ID, isMetal };
+return { modCaps, FAMILIES, FAMILY_C, MOD_FX, tierValue, MODS, MOD_BY_ID, isMetal };
 })();
 // passives.js
 const _m7 = (() => {
@@ -422,7 +423,7 @@ artisan Elit yendikten sonraki ilk atış +{v} Arkana (bölümde bir).
 keyRole {role} portalına inen küre +{v} enerji alır.
 wildPush Küreyi en az sahip olduğun role doğru iter.
 mergeBeacon Kadronda aynı birlik varsa inen küre +{v} enerji alır.
-overload Uzun süren atışta küre +{v} enerji alır ve iner.
+overload {min} çarpışmadan sonra küre +{v} enerji alır ve iner.
 @@orb
 ORB01 Normal Küre | Sade ve güvenilir. Her dalgada biri ücretsiz.
 ORB02 Ağır Küre | Ağırdır, az seker. Taşları kırar: kırılan taş +5 enerji.
@@ -438,8 +439,8 @@ ORB11 Çapa Küresi | Çok az sapar. Yön kanatları onu daha güçlü iter.
 ORB12 İkiz Küre | İki küçük kardeş olarak düşer, enerjiyi paylaşırlar.
 @@f
 F01 Kadim Ocak | Dengeli pano. Kapasitör, Sol Kanat ve Odak Merceği ile başlar.
-F02 Magma Ocağı | Ağır küreler +2 enerji alır. Ortada yumuşak bir düşüş yatağı var.
-F03 Fırtına Ocağı | Her bölünmede yeni küre +1 enerji alır. Atış rayı dardır.
+F02 Magma Ocağı | Ağır küreler +4 enerji alır. Ortada yumuşak bir düşüş yatağı var.
+F03 Fırtına Ocağı | Her bölünmede yeni küre +4 enerji alır. Atış rayı dardır.
 F04 Hiçlik Ocağı | Geri dönen küre +1 enerji alır. Yol uzun ve dolambaçlıdır.
 F05 Yaşam Ocağı | İlk küre +2 doğa yüküyle başlar. Pim çoktur, hız düşüktür.
 F06 Kristal Ocağı | Küreler daha az sapar ve daha az seker.
@@ -474,7 +475,7 @@ S12 Cam Fırtınası | Parçalanma tepkimesini 5 kez tetikle.
 S13 Sıcak El | Destekçilerle 3 kez iyileştir.
 S14 Kırılmaz | 5. dalgayı en az 80 çekirdek canıyla bitir.
 S15 Sade Ordu | 2 yıldızdan yüksek birlik kullanmadan boss’u yen.
-S16 Yağmur | Tek atıştan 6 küre indir.
+S16 Yağmur | Tek atıştan 6 küre indir. Küreler +18 enerjiyle başlar.
 S17 İletken | İletim tepkimesini 5 kez tetikle.
 S18 Dört Yay | Sahaya 4 nişancı koy.
 S19 Çok Yönlü | 3 farklı modül ailesini aynı anda kullan.
@@ -487,7 +488,7 @@ S25 Alacakaranlık | Boss’u sahada 3 gölge ve 2 ışık birliğiyle yen.
 S26 Dört Zanaat | Aynı anda 4 sınıf bağını etkinleştir.
 S27 Beş Renk | Sahada 5 farklı element bulundur.
 S28 Dördüncü Yıldız | Birleştirerek 4 yıldızlı bir birlik yap.
-S29 Dolu Küre | Tek küreyle 50 enerjiye ulaş.
+S29 Dolu Küre | Tek küreyle 50 enerjiye ulaş. Küreler +18 enerjiyle başlar.
 S30 Son Dörtlü | Sahada en çok 4 birlikle son boss’u yen.
 @@p
 P001 Serbest Ticaret | Normal Küre {v} Altın daha ucuz.
@@ -612,7 +613,7 @@ guard Çevredeki düşmanları üzerine çeker ve kalkan kazanır.
 warrior Önündeki iki düşmanı birden keser.
 archer Uzaktaki hedefe güçlü bir atış yapar.
 mage Hedefin çevresinde patlama yaratır.
-assassin Arkadaki büyücü, destek ve menzillilerin yanına sıçrar.
+assassin Arkadaki büyücü, destek ve menzillilere sıçrar, sonraki 3 vuruştan kaçar.
 support En yaralı dostu iyileştirir.
 @sk3
 guard 3 yıldız: yakındaki dostlara da kalkan verir.
@@ -1187,7 +1188,13 @@ k.merge Hepsini birleştir
 data Kayıt
 export Dışa Aktar
 import İçe Aktar
-exportDone Kayıt dosyası indirildi.
+exportDone Kayıt dosyası hazır.
+saveTextTip Dosya kaydetmek engelliyse bu metni kopyalayıp sakla.
+copy Kopyala
+copied Kopyalandı.
+saveFile Dosyaya Kaydet
+pickFile Dosya Seç
+loadTextTip Kaydettiğin metni buraya yapıştır ya da dosyayı seç.
 importAsk Şu anki ilerlemen dosyadakiyle değişecek. Devam edilsin mi?
 importBad Bu dosya okunamadı. İlerlemen değişmedi.
 importDone Kayıt yüklendi.
@@ -1322,7 +1329,7 @@ artisan The first cast after beating an elite gives +{v} Arkana (once per region
 keyRole An orb landing in the {role} portal gets +{v} energy.
 wildPush Nudges the orb towards the role you own least of.
 mergeBeacon +{v} energy if you already own the unit being summoned.
-overload On a long cast the orb gets +{v} energy and lands.
+overload After {min} hits the orb gets +{v} energy and lands.
 @@orb
 ORB01 Normal Orb | Plain and dependable. One is free every wave.
 ORB02 Heavy Orb | Heavy, with little bounce. Breaks stones: each gives +5 energy.
@@ -1338,8 +1345,8 @@ ORB11 Anchor Orb | Barely strays. Vanes push it harder.
 ORB12 Twin Orb | Falls as two small siblings that share the energy.
 @@f
 F01 Ancient Forge | A balanced board. Starts with Capacitor, Left Vane and Focus Lens.
-F02 Magma Forge | Heavy orbs get +2 energy. A soft landing bed sits in the middle.
-F03 Storm Forge | Orbs born from a split get +1 energy. The launch rail is narrow.
+F02 Magma Forge | Heavy orbs get +4 energy. A soft landing bed sits in the middle.
+F03 Storm Forge | Orbs born from a split get +4 energy. The launch rail is narrow.
 F04 Void Forge | Orbs sent back up get +1 energy. The way down is long and winding.
 F05 Life Forge | The first orb starts with +2 nature charge. Many pegs, low speed.
 F06 Crystal Forge | Orbs stray less and bounce less.
@@ -1374,7 +1381,7 @@ S12 Glass Storm | Trigger the Shatter reaction 5 times.
 S13 Warm Hands | Heal 3 times with Supports.
 S14 Unbreakable | Finish wave 5 with at least 80 core health.
 S15 Humble Army | Beat the boss without units above 2 stars.
-S16 Downpour | Land 6 orbs from a single cast.
+S16 Downpour | Land 6 orbs from a single cast. Orbs start with +18 energy.
 S17 Conductor | Trigger the Conduct reaction 5 times.
 S18 Four Bows | Field 4 Marksmen.
 S19 All-Rounder | Use 3 different module families at once.
@@ -1387,7 +1394,7 @@ S25 Twilight | Beat the boss with 3 shadow and 2 light units on the field.
 S26 Four Crafts | Have 4 class bonds active at once.
 S27 Five Colors | Field 5 different elements.
 S28 The Fourth Star | Merge your way to a 4-star unit.
-S29 Brimming Orb | Reach 50 energy with one orb.
+S29 Brimming Orb | Reach 50 energy with one orb. Orbs start with +18 energy.
 S30 The Last Four | Beat the final boss with at most 4 units on the field.
 @@p
 P001 Free Trade | Normal Orbs cost {v} Gold less.
@@ -1512,7 +1519,7 @@ guard Draws nearby enemies in and gains a shield.
 warrior Cuts two enemies at once.
 archer Fires a powerful shot at a distant target.
 mage Sets off a blast around the target.
-assassin Leaps to casters, supports and ranged enemies in the back.
+assassin Leaps to casters, supports and ranged enemies in the back, then dodges the next 3 hits.
 support Heals the most wounded ally.
 @sk3
 guard 3 stars: also shields nearby allies.
@@ -2087,7 +2094,13 @@ k.merge Merge all
 data Save data
 export Export
 import Import
-exportDone Your save file was downloaded.
+exportDone Your save file is ready.
+saveTextTip If saving a file is blocked here, copy this text and keep it.
+copy Copy
+copied Copied.
+saveFile Save as File
+pickFile Choose File
+loadTextTip Paste your saved text here, or choose the file.
 importAsk Your current progress will be replaced by the file. Continue?
 importBad That file could not be read. Your progress is unchanged.
 importDone Save loaded.
@@ -2222,7 +2235,7 @@ artisan Der erste Wurf nach einem Elite-Sieg gibt +{v} Arkana (einmal je Region)
 keyRole Eine Kugel im Portal „{role}“ erhält +{v} Energie.
 wildPush Schubst die Kugel zur Klasse, von der du am wenigsten hast.
 mergeBeacon +{v} Energie, wenn du die gerufene Einheit schon besitzt.
-overload Bei langen Würfen erhält die Kugel +{v} Energie und landet.
+overload Nach {min} Stößen erhält die Kugel +{v} Energie und landet.
 @@orb
 ORB01 Normale Kugel | Schlicht und verlässlich. Eine pro Welle ist gratis.
 ORB02 Schwere Kugel | Schwer, springt wenig. Zerbricht Steine: jeder gibt +5 Energie.
@@ -2238,8 +2251,8 @@ ORB11 Ankerkugel | Weicht kaum ab. Flügel schieben sie stärker.
 ORB12 Zwillingskugel | Fällt als zwei kleine Geschwister, die sich die Energie teilen.
 @@f
 F01 Uralte Schmiede | Ausgewogenes Brett. Startet mit Kondensator, linkem Flügel und Fokuslinse.
-F02 Magmaschmiede | Schwere Kugeln erhalten +2 Energie. In der Mitte liegt ein weiches Bett.
-F03 Sturmschmiede | Durch Teilung entstandene Kugeln erhalten +1 Energie. Die Wurfschiene ist schmal.
+F02 Magmaschmiede | Schwere Kugeln erhalten +4 Energie. In der Mitte liegt ein weiches Bett.
+F03 Sturmschmiede | Durch Teilung entstandene Kugeln erhalten +4 Energie. Die Wurfschiene ist schmal.
 F04 Leerenschmiede | Zurückkehrende Kugeln erhalten +1 Energie. Der Weg ist lang und verwinkelt.
 F05 Lebensschmiede | Die erste Kugel startet mit +2 Naturladung. Viele Stifte, wenig Tempo.
 F06 Kristallschmiede | Kugeln weichen weniger ab und springen weniger.
@@ -2274,7 +2287,7 @@ S12 Glassturm | Löse die Reaktion Splittern 5-mal aus.
 S13 Warme Hände | Heile 3-mal mit Helfern.
 S14 Unzerbrechlich | Beende Welle 5 mit mindestens 80 Kernleben.
 S15 Schlichtes Heer | Besiege den Boss ohne Einheiten über 2 Sternen.
-S16 Platzregen | Lande 6 Kugeln aus einem Wurf.
+S16 Platzregen | Lande 6 Kugeln aus einem Wurf. Kugeln starten mit +18 Energie.
 S17 Leiter | Löse die Reaktion Leitung 5-mal aus.
 S18 Vier Bögen | Stelle 4 Schützen auf.
 S19 Vielseitig | Nutze 3 verschiedene Modulfamilien gleichzeitig.
@@ -2287,7 +2300,7 @@ S25 Dämmerung | Besiege den Boss mit 3 Schatten- und 2 Lichteinheiten im Feld.
 S26 Vier Handwerke | Halte 4 Klassenbünde gleichzeitig aktiv.
 S27 Fünf Farben | Stelle 5 verschiedene Elemente auf.
 S28 Der vierte Stern | Verschmelze bis zu einer 4-Sterne-Einheit.
-S29 Volle Kugel | Erreiche mit einer Kugel 50 Energie.
+S29 Volle Kugel | Erreiche mit einer Kugel 50 Energie. Kugeln starten mit +18 Energie.
 S30 Die letzten vier | Besiege den letzten Boss mit höchstens 4 Einheiten im Feld.
 @@p
 P001 Freier Handel | Normale Kugeln kosten {v} Gold weniger.
@@ -2412,7 +2425,7 @@ guard Lockt nahe Gegner an und erhält einen Schild.
 warrior Trifft zwei Gegner auf einmal.
 archer Gibt einen starken Schuss auf ein fernes Ziel ab.
 mage Löst rund um das Ziel eine Explosion aus.
-assassin Springt zu Zauberern, Helfern und Fernkämpfern im Rücken.
+assassin Springt zu Zauberern, Helfern und Fernkämpfern im Rücken und weicht dann 3 Treffern aus.
 support Heilt den am stärksten Verletzten.
 @sk3
 guard 3 Sterne: schützt auch nahe Verbündete mit Schilden.
@@ -2987,7 +3000,13 @@ k.merge Alle verschmelzen
 data Spielstand
 export Exportieren
 import Importieren
-exportDone Die Spielstanddatei wurde heruntergeladen.
+exportDone Deine Spielstanddatei ist bereit.
+saveTextTip Falls Dateien hier blockiert sind, kopiere diesen Text und bewahre ihn auf.
+copy Kopieren
+copied Kopiert.
+saveFile Als Datei sichern
+pickFile Datei wählen
+loadTextTip Füge deinen gesicherten Text hier ein oder wähle die Datei.
 importAsk Dein jetziger Fortschritt wird durch die Datei ersetzt. Fortfahren?
 importBad Die Datei war nicht lesbar. Dein Fortschritt ist unverändert.
 importDone Spielstand geladen.
@@ -3122,7 +3141,7 @@ artisan Le premier lancer après une victoire sur une élite donne +{v} Arkana (
 keyRole Un orbe dans le portail {role} reçoit +{v} énergie.
 wildPush Pousse l’orbe vers la classe que tu possèdes le moins.
 mergeBeacon +{v} énergie si tu possèdes déjà l’unité invoquée.
-overload Lors d’un long lancer, l’orbe reçoit +{v} énergie et atterrit.
+overload Après {min} chocs, l’orbe reçoit +{v} énergie et atterrit.
 @@orb
 ORB01 Orbe normal | Simple et fiable. Un est offert à chaque vague.
 ORB02 Orbe lourd | Lourd, il rebondit peu. Brise les pierres : +5 énergie chacune.
@@ -3138,8 +3157,8 @@ ORB11 Orbe d’ancre | Dévie à peine. Les ailettes le poussent plus fort.
 ORB12 Orbe jumeau | Tombe en deux petits jumeaux qui se partagent l’énergie.
 @@f
 F01 Forge antique | Plateau équilibré. Démarre avec Condensateur, Ailette gauche et Lentille focale.
-F02 Forge de magma | Les orbes lourds reçoivent +2 énergie. Un lit moelleux occupe le centre.
-F03 Forge d’orage | Les orbes nés d’une division reçoivent +1 énergie. Le rail est étroit.
+F02 Forge de magma | Les orbes lourds reçoivent +4 énergie. Un lit moelleux occupe le centre.
+F03 Forge d’orage | Les orbes nés d’une division reçoivent +4 énergie. Le rail est étroit.
 F04 Forge du néant | Les orbes qui remontent reçoivent +1 énergie. La descente est longue et sinueuse.
 F05 Forge de vie | Le premier orbe démarre avec +2 de charge de nature. Beaucoup de clous, peu de vitesse.
 F06 Forge de cristal | Les orbes dévient moins et rebondissent moins.
@@ -3174,7 +3193,7 @@ S12 Tempête de verre | Déclenche la réaction Fracas 5 fois.
 S13 Mains chaudes | Soigne 3 fois avec des Soutiens.
 S14 Incassable | Finis la vague 5 avec au moins 80 points de vie au cœur.
 S15 Armée modeste | Bats le boss sans unité au-dessus de 2 étoiles.
-S16 Averse | Fais arriver 6 orbes en un seul lancer.
+S16 Averse | Fais arriver 6 orbes en un seul lancer. Les orbes partent avec +18 énergie.
 S17 Conducteur | Déclenche la réaction Conduction 5 fois.
 S18 Quatre arcs | Place 4 Tireurs.
 S19 Polyvalent | Utilise 3 familles de modules à la fois.
@@ -3187,7 +3206,7 @@ S25 Entre chien et loup | Bats le boss avec 3 unités d’ombre et 2 de lumière
 S26 Quatre métiers | Garde 4 liens de classe actifs en même temps.
 S27 Cinq couleurs | Place 5 éléments différents.
 S28 La quatrième étoile | Obtiens une unité 4 étoiles par fusion.
-S29 Orbe plein | Atteins 50 énergie avec un seul orbe.
+S29 Orbe plein | Atteins 50 énergie avec un seul orbe. Les orbes partent avec +18 énergie.
 S30 Les quatre derniers | Bats le dernier boss avec 4 unités au plus sur le terrain.
 @@p
 P001 Libre-échange | L’Orbe normal coûte {v} Or de moins.
@@ -3312,7 +3331,7 @@ guard Attire les ennemis proches et gagne un bouclier.
 warrior Tranche deux ennemis à la fois.
 archer Tire avec force sur une cible éloignée.
 mage Déclenche une explosion autour de la cible.
-assassin Bondit sur les lanceurs de sorts, soutiens et tireurs à l’arrière.
+assassin Bondit sur les lanceurs de sorts, soutiens et tireurs à l’arrière, puis esquive 3 coups.
 support Soigne l’allié le plus blessé.
 @sk3
 guard 3 étoiles : donne aussi un bouclier aux alliés proches.
@@ -3887,7 +3906,13 @@ k.merge Tout fusionner
 data Sauvegarde
 export Exporter
 import Importer
-exportDone Le fichier de sauvegarde est téléchargé.
+exportDone Le fichier de sauvegarde est prêt.
+saveTextTip Si l’enregistrement est bloqué ici, copie ce texte et garde-le.
+copy Copier
+copied Copié.
+saveFile Enregistrer un fichier
+pickFile Choisir un fichier
+loadTextTip Colle ici ton texte sauvegardé ou choisis le fichier.
 importAsk Ta progression actuelle sera remplacée par le fichier. Continuer ?
 importBad Fichier illisible. Ta progression n’a pas changé.
 importDone Sauvegarde chargée.
@@ -4022,7 +4047,7 @@ artisan El primer lanzamiento tras vencer a una élite da +{v} de Arkana (una ve
 keyRole Un orbe en el portal {role} recibe +{v} de energía.
 wildPush Empuja el orbe hacia la clase que menos tienes.
 mergeBeacon +{v} de energía si ya tienes la unidad invocada.
-overload En un lanzamiento largo, el orbe recibe +{v} de energía y aterriza.
+overload Tras {min} choques, el orbe recibe +{v} de energía y aterriza.
 @@orb
 ORB01 Orbe normal | Sencillo y fiable. Uno es gratis en cada oleada.
 ORB02 Orbe pesado | Pesa y rebota poco. Rompe piedras: cada una da +5 de energía.
@@ -4038,8 +4063,8 @@ ORB11 Orbe ancla | Apenas se desvía. Las aletas lo empujan más.
 ORB12 Orbe gemelo | Cae como dos hermanos pequeños que comparten la energía.
 @@f
 F01 Forja ancestral | Tablero equilibrado. Empieza con Condensador, Aleta izquierda y Lente focal.
-F02 Forja de magma | Los orbes pesados reciben +2 de energía. En el centro hay un lecho blando.
-F03 Forja de tormenta | Los orbes nacidos de una división reciben +1 de energía. El carril es estrecho.
+F02 Forja de magma | Los orbes pesados reciben +4 de energía. En el centro hay un lecho blando.
+F03 Forja de tormenta | Los orbes nacidos de una división reciben +4 de energía. El carril es estrecho.
 F04 Forja del vacío | Los orbes que vuelven a subir reciben +1 de energía. La bajada es larga y sinuosa.
 F05 Forja de la vida | El primer orbe empieza con +2 de carga de naturaleza. Muchas clavijas, poca velocidad.
 F06 Forja de cristal | Los orbes se desvían menos y rebotan menos.
@@ -4074,7 +4099,7 @@ S12 Tormenta de cristal | Provoca la reacción Estallido 5 veces.
 S13 Manos cálidas | Cura 3 veces con Apoyos.
 S14 Irrompible | Termina la oleada 5 con al menos 80 de vida en el núcleo.
 S15 Ejército humilde | Vence al jefe sin unidades de más de 2 estrellas.
-S16 Aguacero | Haz llegar 6 orbes con un solo lanzamiento.
+S16 Aguacero | Haz llegar 6 orbes con un solo lanzamiento. Los orbes empiezan con +18 de energía.
 S17 Conductor | Provoca la reacción Conducción 5 veces.
 S18 Cuatro arcos | Coloca 4 Tiradores.
 S19 Versátil | Usa 3 familias de módulos a la vez.
@@ -4087,7 +4112,7 @@ S25 Entre dos luces | Vence al jefe con 3 unidades de sombra y 2 de luz en el ca
 S26 Cuatro oficios | Mantén 4 lazos de clase activos a la vez.
 S27 Cinco colores | Coloca 5 elementos distintos.
 S28 La cuarta estrella | Consigue una unidad de 4 estrellas fusionando.
-S29 Orbe lleno | Alcanza 50 de energía con un solo orbe.
+S29 Orbe lleno | Alcanza 50 de energía con un solo orbe. Los orbes empiezan con +18 de energía.
 S30 Los últimos cuatro | Vence al último jefe con 4 unidades como máximo en el campo.
 @@p
 P001 Libre comercio | El Orbe normal cuesta {v} de Oro menos.
@@ -4212,7 +4237,7 @@ guard Atrae a los enemigos cercanos y gana un escudo.
 warrior Corta a dos enemigos a la vez.
 archer Hace un disparo potente a un objetivo lejano.
 mage Provoca una explosión alrededor del objetivo.
-assassin Salta hacia hechiceros, apoyos y tiradores de la retaguardia.
+assassin Salta hacia hechiceros, apoyos y tiradores de la retaguardia y esquiva los 3 golpes siguientes.
 support Cura al aliado más herido.
 @sk3
 guard 3 estrellas: también da escudo a los aliados cercanos.
@@ -4787,7 +4812,13 @@ k.merge Fusionar todo
 data Datos guardados
 export Exportar
 import Importar
-exportDone Se descargó tu archivo de guardado.
+exportDone Tu archivo de guardado está listo.
+saveTextTip Si aquí no se pueden guardar archivos, copia este texto y guárdalo.
+copy Copiar
+copied Copiado.
+saveFile Guardar archivo
+pickFile Elegir archivo
+loadTextTip Pega aquí tu texto guardado o elige el archivo.
 importAsk El archivo sustituirá tu progreso actual. ¿Continuar?
 importBad No se pudo leer el archivo. Tu progreso no ha cambiado.
 importDone Partida cargada.
@@ -4922,7 +4953,7 @@ artisan O primeiro lançamento após vencer uma elite dá +{v} de Arkana (uma ve
 keyRole Um orbe no portal {role} ganha +{v} de energia.
 wildPush Empurra o orbe para a classe que você menos tem.
 mergeBeacon +{v} de energia se você já tem a unidade invocada.
-overload Em um lançamento longo, o orbe ganha +{v} de energia e pousa.
+overload Após {min} batidas, o orbe ganha +{v} de energia e pousa.
 @@orb
 ORB01 Orbe normal | Simples e confiável. Um é grátis a cada onda.
 ORB02 Orbe pesado | Pesado, quica pouco. Quebra pedras: cada uma dá +5 de energia.
@@ -4938,8 +4969,8 @@ ORB11 Orbe âncora | Quase não desvia. As aletas o empurram com mais força.
 ORB12 Orbe gêmeo | Cai como dois irmãos pequenos que dividem a energia.
 @@f
 F01 Forja antiga | Tabuleiro equilibrado. Começa com Capacitor, Aleta esquerda e Lente de foco.
-F02 Forja de magma | Orbes pesados ganham +2 de energia. No centro há um leito macio.
-F03 Forja da tempestade | Orbes nascidos de uma divisão ganham +1 de energia. O trilho é estreito.
+F02 Forja de magma | Orbes pesados ganham +4 de energia. No centro há um leito macio.
+F03 Forja da tempestade | Orbes nascidos de uma divisão ganham +4 de energia. O trilho é estreito.
 F04 Forja do vazio | Orbes que voltam a subir ganham +1 de energia. A descida é longa e sinuosa.
 F05 Forja da vida | O primeiro orbe começa com +2 de carga de natureza. Muitos pinos, pouca velocidade.
 F06 Forja de cristal | Os orbes desviam menos e quicam menos.
@@ -4974,7 +5005,7 @@ S12 Tempestade de vidro | Provoque a reação Estilhaço 5 vezes.
 S13 Mãos quentes | Cure 3 vezes com Suportes.
 S14 Inquebrável | Termine a onda 5 com pelo menos 80 de vida no núcleo.
 S15 Exército humilde | Vença o chefe sem unidades acima de 2 estrelas.
-S16 Aguaceiro | Faça 6 orbes chegarem com um só lançamento.
+S16 Aguaceiro | Faça 6 orbes chegarem com um só lançamento. Os orbes começam com +18 de energia.
 S17 Condutor | Provoque a reação Condução 5 vezes.
 S18 Quatro arcos | Coloque 4 Atiradores.
 S19 Versátil | Use 3 famílias de módulos ao mesmo tempo.
@@ -4987,7 +5018,7 @@ S25 Lusco-fusco | Vença o chefe com 3 unidades de sombra e 2 de luz em campo.
 S26 Quatro ofícios | Mantenha 4 laços de classe ativos ao mesmo tempo.
 S27 Cinco cores | Coloque 5 elementos diferentes.
 S28 A quarta estrela | Consiga uma unidade de 4 estrelas por fusão.
-S29 Orbe cheio | Alcance 50 de energia com um só orbe.
+S29 Orbe cheio | Alcance 50 de energia com um só orbe. Os orbes começam com +18 de energia.
 S30 Os quatro finais | Vença o último chefe com no máximo 4 unidades em campo.
 @@p
 P001 Livre comércio | O Orbe normal custa {v} de Ouro a menos.
@@ -5112,7 +5143,7 @@ guard Atrai os inimigos próximos e ganha um escudo.
 warrior Corta dois inimigos de uma vez.
 archer Dá um tiro forte em um alvo distante.
 mage Provoca uma explosão em volta do alvo.
-assassin Salta até conjuradores, suportes e atiradores na retaguarda.
+assassin Salta até conjuradores, suportes e atiradores na retaguarda e esquiva dos 3 golpes seguintes.
 support Cura o aliado mais ferido.
 @sk3
 guard 3 estrelas: também dá escudo aos aliados próximos.
@@ -5687,7 +5718,13 @@ k.merge Fundir tudo
 data Dados salvos
 export Exportar
 import Importar
-exportDone Seu arquivo foi baixado.
+exportDone Seu arquivo está pronto.
+saveTextTip Se salvar arquivos estiver bloqueado aqui, copie este texto e guarde.
+copy Copiar
+copied Copiado.
+saveFile Salvar arquivo
+pickFile Escolher arquivo
+loadTextTip Cole aqui o texto salvo ou escolha o arquivo.
 importAsk O arquivo vai substituir seu progresso atual. Continuar?
 importBad Não foi possível ler o arquivo. Seu progresso não mudou.
 importDone Progresso carregado.
@@ -5760,7 +5797,7 @@ const _m3 = (() => {
 // Text: one compact template per language, expanded once. Numbers inside descriptions always come from the data tables.
 const { ELEMENTS, ROLES, REACTIONS, ROLE_SYN, EL_STEPS, ROLE_STEPS } = _m4;
 const { DIFFICULTIES } = _m5;
-const { MODS, MOD_BY_ID, FAMILIES } = _m6;
+const { MODS, MOD_BY_ID, FAMILIES, modCaps } = _m6;
 const { PASSIVE_BY_ID, PASSIVE_FAMILIES } = _m7;
 const { UNIT_BY_KEY } = _m8;
 const { ENEMY_BY_ID } = _m9;
@@ -5824,15 +5861,15 @@ const modName = id => t('m.' + id + '.n');
 const NUMERIC = /\{v\}|\{share\}/;
 function modText(id, tier = 1) {
   const m = MOD_BY_ID[id], p = m.params, v = m.tiers[tier - 1], raw = t('m.' + id + '.d');
-  let s = fill(raw, { v, el: p.el ? elName(p.el).toLocaleLowerCase(LANGS.find(l => l.id === cur).tag) : '', min: p.min, role: p.role ? roleName(p.role) : '', share: p.share ? Math.round((p.share + (m.fx === 'mirror' ? 0 : (tier - 1) * 0.05)) * 100) : 0 });
+  let s = fill(raw, { v, el: p.el ? elName(p.el).toLocaleLowerCase(LANGS.find(l => l.id === cur).tag) : '', min: m.fx === 'overload' ? p.min - (tier - 1) * 2 : p.min, role: p.role ? roleName(p.role) : '', share: p.share ? Math.round((p.share + (m.fx === 'mirror' ? 0 : (tier - 1) * 0.05)) * 100) : 0 });
   if (cur === 'de' && p.el) s = s.split(elName(p.el).toLocaleLowerCase('de-DE')).join(elName(p.el));
   if (m.fx === 'mirror' && tier > 1) s += ' ' + ui('plusE', { n: tier - 1 }) + '.';
   return s;
 }
 function modLimit(id, tier = 1) { // short line: how often it works, and its push strength when the text has no number
-  const m = MOD_BY_ID[id], up = tier === 3 ? 1 : 0, L = [];
+  const m = MOD_BY_ID[id], cap = modCaps(m, tier), L = [];
   if (!NUMERIC.test(rawText('en', 'm.' + id + '.d')) && m.v > 1) L.push(ui('power', { n: m.tiers[tier - 1] }));
-  if (m.cap) L.push(ui('perOrb', { n: m.cap + up })); if (m.capCast) L.push(ui('perCast', { n: m.capCast + (m.cap ? 0 : up) })); if (m.capWave) L.push(ui('perWave', { n: m.capWave })); return L.join(' · ');
+  if (cap.orb) L.push(ui('perOrb', { n: cap.orb })); if (cap.cast) L.push(ui('perCast', { n: cap.cast })); if (m.capWave) L.push(ui('perWave', { n: m.capWave })); return L.join(' · ');
 }
 const orbName = id => t('orb.' + id + '.n');
 const orbText = id => t('orb.' + id + '.d');
@@ -6882,17 +6919,17 @@ const _m29 = (() => {
 // fx keys are read by sim/physics.js
 const ORBS = [
   { id: 'ORB01', key: 'normal', price: 50, mass: 1, radius: 7, rest: 1, E: 8, fx: {}, c: '#CFE7EA', unlock: null },
-  { id: 'ORB02', key: 'heavy', price: 90, mass: 1.8, radius: 8, rest: 0.62, E: 8, fx: { breakE: 5 }, c: '#8C99A8', unlock: null },
-  { id: 'ORB03', key: 'echo', price: 120, mass: 1, radius: 7, rest: 1, E: 8, fx: { echo: 1 }, c: '#7DE0C8', unlock: 'chain6' },
-  { id: 'ORB04', key: 'ghost', price: 100, mass: 0.8, radius: 7, rest: 1, E: 8, fx: { ghost: 2 }, c: '#C9C2F2', unlock: 'elite2' },
-  { id: 'ORB05', key: 'magnetic', price: 110, mass: 1.1, radius: 7, rest: 0.9, E: 8, fx: { magnetic: 1 }, c: '#E06F6F', unlock: 'boss1' },
-  { id: 'ORB06', key: 'fire', price: 100, mass: 1, radius: 7, rest: 1, E: 8, fx: { startEl: 'fire', startN: 8 }, c: '#FF7A3C', unlock: null },
-  { id: 'ORB07', key: 'prismatic', price: 180, mass: 1, radius: 7, rest: 1, E: 8, fx: { prism: 2 }, c: '#FFE9A6', unlock: 'star3' },
-  { id: 'ORB08', key: 'chaos', price: 130, mass: 1, radius: 7, rest: 1, E: 8, fx: { chaos: 1 }, c: '#C36BE0', unlock: 'units10' },
-  { id: 'ORB09', key: 'frost', price: 100, mass: 0.95, radius: 7, rest: 0.95, E: 8, fx: { startEl: 'ice', startN: 8, grav: 0.85 }, c: '#86D8F7', unlock: null },
-  { id: 'ORB10', key: 'surge', price: 130, mass: 1, radius: 7, rest: 1, E: 8, fx: { surge: 3, surgeE: 2 }, c: '#F2CF3B', unlock: 'voltSyn' },
-  { id: 'ORB11', key: 'anchor', price: 95, mass: 1.4, radius: 7, rest: 0.8, E: 8, fx: { steady: 0.35, vane: 1.5 }, c: '#C6A15B', unlock: null },
-  { id: 'ORB12', key: 'twin', price: 160, mass: 0.8, radius: 6, rest: 1, E: 12, fx: { twin: 1 }, c: '#9FE07F', unlock: 'merge10' }
+  { id: 'ORB02', key: 'heavy', price: 70, mass: 1.8, radius: 8, rest: 0.62, E: 11, fx: { breakE: 5 }, c: '#8C99A8', unlock: null },
+  { id: 'ORB03', key: 'echo', price: 95, mass: 1, radius: 7, rest: 1, E: 14, fx: { echo: 1 }, c: '#7DE0C8', unlock: 'chain6' },
+  { id: 'ORB04', key: 'ghost', price: 70, mass: 0.8, radius: 7, rest: 1, E: 12, fx: { ghost: 2 }, c: '#C9C2F2', unlock: 'elite2' },
+  { id: 'ORB05', key: 'magnetic', price: 70, mass: 1.1, radius: 7, rest: 0.9, E: 12, fx: { magnetic: 1 }, c: '#E06F6F', unlock: 'boss1' },
+  { id: 'ORB06', key: 'fire', price: 75, mass: 1, radius: 7, rest: 1, E: 12, fx: { startEl: 'fire', startN: 8 }, c: '#FF7A3C', unlock: null },
+  { id: 'ORB07', key: 'prismatic', price: 100, mass: 1, radius: 7, rest: 1, E: 13, fx: { prism: 2 }, c: '#FFE9A6', unlock: 'star3' },
+  { id: 'ORB08', key: 'chaos', price: 80, mass: 1, radius: 7, rest: 1, E: 11, fx: { chaos: 1 }, c: '#C36BE0', unlock: 'units10' },
+  { id: 'ORB09', key: 'frost', price: 75, mass: 0.95, radius: 7, rest: 0.95, E: 12, fx: { startEl: 'ice', startN: 8, grav: 0.85 }, c: '#86D8F7', unlock: null },
+  { id: 'ORB10', key: 'surge', price: 85, mass: 1, radius: 7, rest: 1, E: 10, fx: { surge: 3, surgeE: 2 }, c: '#F2CF3B', unlock: 'voltSyn' },
+  { id: 'ORB11', key: 'anchor', price: 65, mass: 1.4, radius: 7, rest: 0.8, E: 11, fx: { steady: 0.35, vane: 1.5 }, c: '#C6A15B', unlock: null },
+  { id: 'ORB12', key: 'twin', price: 100, mass: 0.8, radius: 6, rest: 1, E: 16, fx: { twin: 1 }, c: '#9FE07F', unlock: 'merge10' }
 ].map(o => Object.freeze({ ...o, assetId: 'orb/' + o.id, nameKey: 'orb.' + o.id + '.n', descKey: 'orb.' + o.id + '.d' }));
 const ORB_BY_ID = Object.fromEntries(ORBS.map(o => [o.id, o]));
 // Chaos rolls exactly one of these before launch and tells the player which one
@@ -6997,14 +7034,14 @@ F.push({ id: 'F01', key: 'kadim', portals: P0, launch: [50, 80, 110, 140, 170, 2
   stones: [[140,56],[113,301]], crystals: [[57,121,'aff'],[223,121,'aff'],[86,145,'b0'],[194,145,'b1'],[140,229,'aff']],
   segs: [],
   slots: [[118, 198], [162, 198], [140, 324], [50, 240], [230, 240], [162, 282], [140, 112], [140, 282]] });
-F.push({ id: 'F02', key: 'magma', portals: ['warrior', 'guard', 'mage', 'archer', 'support', 'assassin'], launch: [60, 90, 115, 140, 165, 190, 220], start: ['M01', 'M14', 'M24'], fx: { heavyE: 2 }, rest: 0.95, unlock: 'bossAsh',
+F.push({ id: 'F02', key: 'magma', portals: ['warrior', 'guard', 'mage', 'archer', 'support', 'assassin'], launch: [60, 90, 115, 140, 165, 190, 220], start: ['M01', 'M14', 'M24'], fx: { heavyE: 4 }, rest: 0.95, unlock: 'bossAsh',
   pegs: [[46,54],[234,54],[33,78],[75,78],[205,78],[247,78],[105,142],[175,142],[73,198],[207,198],[113,236],[167,236],[101,281],[179,281],[37,307],[243,307],[114,352],[166,352]],
   stones: [[140,87],[140,136],[65,340],[215,340]], crystals: [[106,77,'fire'],[174,77,'aff'],[68,147,'aff'],[212,147,'b0'],[140,263,'aff']],
   segs: [[0, 168, 22, 190], [280, 168, 258, 190]], soft: [140, 340, 26],
   slots: [[112, 196], [168, 196], [140, 306], [40, 196], [240, 196], [140, 220], [72, 240], [208, 240]] });
-F.push({ id: 'F03', key: 'storm', portals: ['archer', 'mage', 'warrior', 'assassin', 'guard', 'support'], launch: [95, 118, 140, 162, 185], start: ['M03', 'M31', 'M23'], fx: { splitE: 1 }, rest: 1.05, unlock: 'orbs6',
+F.push({ id: 'F03', key: 'storm', portals: ['archer', 'warrior', 'mage', 'guard', 'assassin', 'support'], launch: [95, 118, 140, 162, 185], start: ['M03', 'M31', 'M23'], fx: { splitE: 4 }, rest: 1.05, unlock: 'orbs6',
   pegs: [[104,152],[176,152],[83,173],[197,173],[140,244],[7,253],[273,253],[57,290],[223,290],[103,295],[177,295],[24,308],[256,308],[67,339],[213,339],[102,352],[178,352]],
-  stones: [[140,191]], crystals: [[140,97,'volt'],[104,106,'aff'],[176,106,'aff'],[57,252,'b0'],[223,252,'aff']],
+  stones: [[140,191]], crystals: [[140,97,'volt'],[104,106,'aff'],[176,106,'aff'],[57,252,'b0'],[223,252,'aff'],[140,322,'volt']],
   segs: [[26, 96, 62, 124], [254, 96, 218, 124]],
   slots: [[140, 146], [104, 196], [176, 196], [72, 214], [208, 214], [140, 290], [104, 236], [176, 236]] });
 F.push({ id: 'F04', key: 'void', portals: ['assassin', 'support', 'mage', 'guard', 'archer', 'warrior'], launch: [40, 70, 105, 140, 175, 210, 240], start: ['M08', 'M33', 'M40'], fx: { returnE: 1 }, rest: 0.95, unlock: 'returns20',
@@ -7058,7 +7095,7 @@ const { CFG } = _m2;
 const { Rng } = _m18;
 const { ELEMENTS, EL_INDEX, ROLES, REACT_PAIR, EL } = _m4;
 const { ORB_BY_ID } = _m29;
-const { MOD_BY_ID, isMetal, tierValue } = _m6;
+const { MOD_BY_ID, isMetal, tierValue, modCaps } = _m6;
 const { FORGE_BY_ID } = _m31;
 
 const C = CFG.board, DT = C.dt;
@@ -7083,8 +7120,7 @@ function buildBoard(env) {
     if (!m || slot >= env.slotsOpen) return;
     const def = MOD_BY_ID[m.id], [x, y] = f.slots[slot];
     const b = { i: n++, kind: 'mod', x, y, mod: def, tier: m.tier, slot, v: tierValue(def, m.tier), fresh: !!m.fresh };
-    b.cap = def.cap ? def.cap + (m.tier === 3 ? 1 : 0) : 0;
-    b.capCast = def.capCast ? def.capCast + (m.tier === 3 && !def.cap ? 1 : 0) : 0;
+    const lim = modCaps(def, m.tier); b.cap = lim.orb; b.capCast = lim.cast;
     mods.push(b);
     switch (def.shape) {
       case 'crystal': b.r = C.crystalR + 1; circles.push(b); break;
@@ -7181,11 +7217,11 @@ function globals(c, trig, fn) { for (const m of c.board.mods) if (m.mod.trig ===
 function gainGold(c, x, y, n) { c.gold += n; ev(c, { k: 'G', x, y, n }); }
 
 function splitOrb(c, o, share, delay = 0, mirror = false) {
-  const live = c.orbs.filter(q => q.state !== 'done').length;
-  if (live >= C.maxActive || o.gen >= C.maxGen || o.E < C.minSplitE) return null;
+  if (c.orbs.length >= C.maxActive || o.gen >= C.maxGen || o.E < C.minSplitE) return null;
   const e = Math.max(3, Math.floor(o.E * share)); if (o.E - e < 3) return null;
   const b = { ...o, id: c.nextId++, hits: new Map(), modHits: { ...o.modHits }, kinds: new Set(o.kinds), passed: new Set(), reasons: { split: e }, el: o.el.map(v => v * share), E: e, crystals: 0, age: o.age, slow: 0, low: o.y, lowT: 0, col: 0, echo: 0 };
-  o.E -= e; o.el = o.el.map(v => v * (1 - share)); o.gen++; b.gen = o.gen; o.sib = b.sib = o.sib || o.id;
+  o.E -= e; o.el = o.el.map(v => v * (1 - share)); b.gen = o.gen + 1; // only the child is a generation further
+  o.sib = b.sib = o.sib || o.id;
   const sp = Math.max(120, Math.abs(o.vx));
   if (mirror) { o.vx = -sp; b.vx = sp; } else b.vx = o.vx > 0 ? -sp : sp;
   b.vy = o.vy * 0.7 - 40; b.px = b.x; b.py = b.y;
@@ -7218,7 +7254,7 @@ function crystalHit(c, o, el, n, x, y, modV) {
   if (o.lastCrystal) globals(c, 'crystal', m => { if (m.mod.fx === 'resonate' && allow(c, o, m)) addE(c, o, m.v, m.mod.id); });
   if (o.kinds.size >= 3) globals(c, 'crystal', m => { if (m.mod.fx === 'tripleE' && allow(c, o, m)) addE(c, o, m.v, m.mod.id); });
   if (o.crystals === 3 && a('threeCrystalE')) addE(c, o, a('threeCrystalE'), 'P015');
-  if (o.echo && !c.board.mods.some(m => m.mod.fam === 'cycle' && m.mod.trig === 'hit')) { if (splitOrb(c, o, 0.5)) o.echo = 0; }
+  if (o.echo && splitOrb(c, o, 0.5)) o.echo = 0;
   o.lastCrystal = true;
 }
 function modHit(c, o, m, speed) {
@@ -7276,7 +7312,7 @@ function contact(c, o, b, speed) {
     ev(c, { k: 'peg', x: o.x, y: o.y, s: speed, i: b.i });
   } else if (b.kind === 'crystal') { if (n <= C.maxHitsPerPeg) crystalHit(c, o, b.el, CFG.energy.crystalEl, b.x, b.y); else ev(c, { k: 'peg', x: o.x, y: o.y, s: speed, i: b.i }); }
   else if (b.kind === 'mod') { modHit(c, o, b, speed); if (isMetal(b.mod)) globals(c, 'metal', m => { if (allow(c, o, m)) addE(c, o, m.v, m.mod.id); }); }
-  globals(c, 'capNear', m => { if (c.collisions >= Math.max(20, m.mod.params.min - (m.tier - 1) * 4) && o.state === 'live' && allow(c, o, m)) { addE(c, o, m.v, m.mod.id); rescue(c, o, false); } });
+  globals(c, 'capNear', m => { if (c.collisions >= m.mod.params.min - (m.tier - 1) * 2 && o.state === 'live' && allow(c, o, m)) { addE(c, o, m.v, m.mod.id); rescue(c, o, false); } });
   return true;
 }
 function rescue(c, o, stuck = true) {
@@ -7789,9 +7825,9 @@ function applyStatus(B, src, t, st, stacks = 1) {
   if (st === 'burn' && mine) dur += B.sb('burnDur'); if (st === 'poison' && mine) dur += B.sb('poisonDur');
   const s = t.st[st] || (t.st[st] = { t: 0, n: 0, tick: 1, atk: 0, src });
   s.t = Math.max(s.t, dur); s.atk = Math.max(s.atk, src.atk * (1 + (src.dmgMul || 0))); s.src = src;
-  if (st === 'burn' || st === 'poison') s.n = Math.min(2, s.n + stacks); else if (st === 'chill') s.n = Math.min(3.5, s.n + stacks * (mine ? 1 + B.sb('freezeMeter') / 100 : 1)); else s.n = 1;
+  if (st === 'burn' || st === 'poison') s.n = Math.min(2, s.n + stacks); else if (st === 'chill') s.n = Math.min(5, s.n + stacks * (mine ? 1 + B.sb('freezeMeter') / 100 : 1)); else s.n = 1;
   if (st === 'curse' && mine) B.counters.curses++;
-  if (st === 'chill' && s.n >= 3) { s.n = 0; freeze(B, t, t.tier === 'boss' ? 0.25 : 0.8 * Math.max(0.5, t.cc)); }
+  if (st === 'chill' && s.n >= 3) { s.n = Math.min(2, s.n - 3); /* the remainder carries over, so the ice bond really shortens the count */ freeze(B, t, t.tier === 'boss' ? 0.25 : K.freezeT * Math.max(0.5, t.cc)); }
   if (mine && t.side === 'e') react(B, src, t, st);
 }
 function freeze(B, t, d) { t.stun = Math.max(t.stun, d); t.frozen = Math.max(t.frozen || 0, d); t.act = null; ev(B, { k: 'freeze', id: t.id, x: t.x, y: t.y }); }
@@ -7805,7 +7841,7 @@ function react(B, src, t, st) {
     for (const q of p) if (t.st[q]) { t.st[q].t *= 0.35; if (q === 'chill') t.st[q].n = 0; }
     B.reactions[r] = (B.reactions[r] || 0) + 1; if (src.iid && B.stats[src.iid]) B.stats[src.iid].react++;
     let f = 1; if (!B.reactFirst) { B.reactFirst = true; f += B.agg('firstReact') / 100; }
-    const A = src.atk * (1 + (src.dmgMul || 0)) * f, near = n => foes(B, 'a').filter(e => e !== t && Math.hypot(e.x - t.x, (e.y - t.y) * 1.2) < 130).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y) || a.id - b.id).slice(0, n);
+    const A = src.atk * (1 + (src.dmgMul || 0)) * f * K.reactMul * (1 + K.reactStar * ((src.star || 1) - 1)), near = n => foes(B, 'a').filter(e => e !== t && Math.hypot(e.x - t.x, (e.y - t.y) * 1.2) < 130).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y) || a.id - b.id).slice(0, n);
     ev(B, { k: 'react', r, x: t.x, y: t.y - 60, id: t.id });
     const O = { react: true };
     switch (r) {
@@ -7829,7 +7865,7 @@ function tickStatus(B, e) {
   }
 }
 function slowOf(B, e) {
-  let s = 0; if (e.st.chill) s = Math.max(s, (15 + (e.side === 'e' ? B.sb('chillSlow') + B.agg('chillSlow') : 0)) / 100); if (e.slowT > 0) s = Math.max(s, e.slowV || 0.2);
+  let s = 0; if (e.st.chill) s = Math.max(s, (e.side === 'e' ? K.chillSlow + (B.sb('chillSlow') + B.agg('chillSlow')) / 100 : 0.15)); if (e.slowT > 0) s = Math.max(s, e.slowV || 0.2);
   return e.tier === 'boss' ? s * 0.5 : s;
 }
 // ---------- area helpers ----------
@@ -7891,7 +7927,7 @@ function cast(B, e) {
     }
     case 'aimshot': if (t && !t.dead) { shoot(B, e, t, A * 1.9, { el: e.el, skill: true, sp: 560, pierce: S >= 3 ? 2 : 0, big: true, twist: true }); twistCast(B, e, t); } break;
     case 'burst': if (t && !t.dead) { const x = t.x, y = t.y, r = (56 + S * 4) * e.radius; const L = inArea(B, 'e', x, y, r); ev(B, { k: 'boom', x, y, r, el: e.el }); for (const q of L) { const h = hurt(B, e, q, A * 1.35, { el: e.el, skill: true }); if (!q.dead) twistHit(B, e, q, h); } twistCast(B, e, t); if (S >= 3) e.echo = { t: 0.45, x, y, r: r * 0.8 }; } break;
-    case 'leap': if (t && !t.dead) { ev(B, { k: 'blink', x: e.x, y: e.y, x2: t.x, y2: t.y, el: e.el }); e.x = Math.min(845, t.x + (t.x > 800 ? -30 : 26 + t.r * 0.5)); e.y = t.y; e.face = t.x > e.x ? 1 : -1; const h = hurt(B, e, t, A * 2.1, { el: e.el, skill: true, pen: 0.3 }); if (!t.dead) twistHit(B, e, t, h); twistCast(B, e, t); e.target = t.dead ? null : t; } break;
+    case 'leap': if (t && !t.dead) { ev(B, { k: 'blink', x: e.x, y: e.y, x2: t.x, y2: t.y, el: e.el }); e.x = Math.min(845, t.x + (t.x > 800 ? -30 : 26 + t.r * 0.5)); e.y = t.y; e.evade = 3; e.face = t.x > e.x ? 1 : -1; const h = hurt(B, e, t, A * 2.1, { el: e.el, skill: true, pen: 0.3 }); if (!t.dead) twistHit(B, e, t, h); twistCast(B, e, t); e.target = t.dead ? null : t; } break;
     case 'mend': {
       const a = t && !t.dead ? t : lowest(B, 'a', e) || e; const n = (14 * B.flat * 0.6 + A * 1.5) * e.sk / 1.2 * (1 + e.healMul); B.counters.supportHeals++;
       healUp(B, e, a, n); ev(B, { k: 'beam', x1: e.x + 10, y1: e.y - 48, x2: a.x, y2: a.y - 36, el: e.el }); supportTwist(B, e, a, n);
@@ -8241,12 +8277,17 @@ function newRun(o) {
   moveUnit(run, g.iid, 'field', 1); moveUnit(run, d.iid, 'field', ROLE[dmgRole].front ? 0 : 3); moveUnit(run, s.iid, 'field', 4);
   if (sc) {
     if (sc.waves[0] > 1) { run.gold += 170; run.arkana += 22; for (const k of ['guard', dmgRole]) { const u = run.units.find(q => q.key === k + ':' + run.affinity); u.star = 2; } const m = addUnit(run, 'mage:' + BIOME_BY_ID[run.biome].els[0], 1); const a = addUnit(run, 'archer:' + BIOME_BY_ID[run.biome].els[1], 1); run.fieldPaid = 0; if (!run.rules.maxField || run.rules.maxField > 4) { moveUnit(run, a.iid, 'field', 3 === d.slot ? 5 : 3); } moveUnit(run, m.iid, 'field', 5); }
-    if (sc.goal.t === 'spendMax') run.gold = 100;
-    if (sc.goal.t === 'orbUse') for (let i = 0; i < 2; i++) run.orbInv.push({ oid: 'o' + run.nextOid++, orb: sc.goal.orb });
-    if (sc.goal.t === 'orbsCast') { run.mods[0] = { id: 'M31', tier: 1 }; run.mods[1] = { id: 'M32', tier: 1 }; run.mods[2] = { id: 'M36', tier: 1 }; run.orbInv.push({ oid: 'o' + run.nextOid++, orb: 'ORB12' }); run.arkana += 26; }
-    if (sc.goal.t === 'returns') { run.mods[0] = { id: 'M33', tier: 1 }; run.mods[1] = { id: 'M34', tier: 1 }; }
-    if (sc.goal.t === 'energy') run.arkana += 24; if (sc.goal.t === 'tier3') run.arkana += 22; if (sc.goal.t === 'mergeStar') run.gold += 260;
-    if (['reaction', 'elems', 'mixBoss', 'elSyn', 'synOf', 'roleSyn', 'roleCount'].includes(sc.goal.t)) run.gold += 90;
+    const g = sc.goal.t, give = (...ids) => ids.forEach(([id, tier], i) => { run.mods[i] = { id, tier }; }), orb = id => run.orbInv.push({ oid: 'o' + run.nextOid++, orb: id });
+    if (g === 'spendMax') run.gold = 100;
+    if (g === 'orbUse') { orb(sc.goal.orb); orb(sc.goal.orb); }
+    if (g === 'orbsCast') { give(['M31', 3], ['M36', 3], ['M32', 3]); orb('ORB03'); orb('ORB03'); run.arkana += 14; }
+    if (g === 'returns') give(['M33', 1], ['M34', 1]);
+    if (g === 'energy') { give(['M11', 1], ['M17', 1], ['M01', 1]); run.arkana += 34; }
+    if (g === 'tier3') run.arkana += 22;
+    if (g === 'mergeStar') { run.gold += 340; d.star = 3; addUnit(run, d.key, 2); addUnit(run, d.key, 2); }
+    if (g === 'roleSyn') run.fieldPaid = 2;
+    if (run.rules.maxField) { run.gold += 220; run.arkana += 20; }
+    if (['reaction', 'elems', 'mixBoss', 'elSyn', 'synOf', 'roleSyn', 'roleCount'].includes(g)) run.gold += 90;
   }
   if (run.tutorial) { run.orbInv.push({ oid: 'o' + run.nextOid++, orb: 'ORB01', paid: ORB_BY_ID.ORB01.price }); run.gold -= ORB_BY_ID.ORB01.price; } // the lesson orb is part of the normal start value, so skipping gains or loses nothing
   if (run.sandbox) { run.gold = 9999; run.arkana = 999; run.slotsOpen = 8; run.fieldPaid = 2; }
@@ -8286,7 +8327,7 @@ function rollShop(run, fresh, role = null) {
   withStream(run, 'shop', r => {
     const orbs = ORBS.filter(o => o.id !== 'ORB01' && (run.sandbox || !run.pool.orbs || run.pool.orbs.includes(o.id)));
     const mods = MODS.filter(m => (run.sandbox || !run.pool.mods || run.pool.mods.includes(m.id)) && !ownedMods(run).some(q => q.id === m.id && q.tier >= 3));
-    const ch = chapterOf(run.wave), s = run.shop || {};
+    const ch = chapterOf(run.wave), s = run.shop || {}, want = run.scenario ? SCENARIO_BY_ID[run.scenario].goal.orb : null;
     const role0 = role || s.role || null;
     const unitOffers = []; const push = (key, star) => { if (!unitOffers.some(o => o.key === key)) unitOffers.push({ id: 's' + (run.seq++), key, star, price: star === 2 ? CFG.market.u2 : CFG.market.u1, sold: false }); };
     const roles = role0 ? [role0] : r.shuffle(ROLES), owned = [...new Set(run.units.filter(u => u.star < 3 && (!role0 || u.key.startsWith(role0))).map(u => u.key))];
@@ -8294,7 +8335,7 @@ function rollShop(run, fresh, role = null) {
     if (owned.length) push(r.pick(owned), ch >= 2 && r.chance(0.35) ? 2 : 1);
     let g = 0; while (unitOffers.length < 3 && g++ < 40) push(roles[g % roles.length] + ':' + r.pick(ELEMENTS), ch >= 2 && r.chance(0.35) ? 2 : 1);
     run.shop = {
-      orbs: ['ORB01', ...r.shuffle(orbs).slice(0, 3).map(o => o.id)],
+      orbs: ['ORB01', ...r.shuffle(orbs).sort((x, y) => (y.id === want) - (x.id === want)).slice(0, 3).map(o => o.id)], // a scenario always sells the orb it asks for
       chaos: r.pick(CHAOS_ROLLS), units: unitOffers, mods: r.shuffle(mods).slice(0, 3).map(m => ({ id: 's' + (run.seq++), mod: m.id, sold: false })),
       refresh: fresh ? 0 : s.refresh, free: fresh ? agg(run)('freeRefresh') : s.free, role: role0
     };
@@ -8369,7 +8410,7 @@ function autoMerge(run, scope) { const out = []; let g; while ((g = mergeGroups(
 function castEnv(run, item) {
   const a = agg(run), cnt = {}; for (const r of ROLES) cnt[r] = 0; for (const u of run.units) cnt[u.key.split(':')[0]] += Math.pow(3, u.star - 1);
   const least = ROLES.slice().sort((x, y) => cnt[x] - cnt[y])[0];
-  return { forge: run.forge, mods: run.mods, slotsOpen: run.slotsOpen, affinity: run.affinity, focusRole: run.focusRole, biomeEls: BIOME_BY_ID[run.biome].els, agg: a, owned: new Set(run.units.filter(u => u.star < 5).map(u => u.key)), leastRole: least, firstOfWave: run.castThisWave === 0, firstPortal: run.castThisWave === 0, freeNormal: item === 'free', bank: run.bank, waveUse: run.waveUse, allow3: chapterOf(run.wave) >= 2 && !run.used3, artisanReady: run.artisanReady, bonusE: run.castThisWave === 0 ? run.bonusE : 0, levelE: CFG.energy.chapter[Math.min(3, chapterOf(run.wave)) - 1] + (run.slotsOpen - 3) * CFG.energy.perLevel };
+  return { forge: run.forge, mods: run.mods, slotsOpen: run.slotsOpen, affinity: run.affinity, focusRole: run.focusRole, biomeEls: BIOME_BY_ID[run.biome].els, agg: a, owned: new Set(run.units.filter(u => u.star < 5).map(u => u.key)), leastRole: least, firstOfWave: run.castThisWave === 0, firstPortal: run.castThisWave === 0, freeNormal: item === 'free', bank: run.bank, waveUse: run.waveUse, allow3: chapterOf(run.wave) >= 2 && !run.used3, artisanReady: run.artisanReady, bonusE: run.castThisWave === 0 ? run.bonusE : 0, levelE: CFG.energy.chapter[Math.min(3, chapterOf(run.wave)) - 1] + (run.slotsOpen - 3) * CFG.energy.perLevel + (run.rules.E || 0) };
 }
 function castable(run, item) {
   if (!prep(run)) return fail('phase'); if (inbox(run).length) return fail('inbox');
@@ -8439,7 +8480,7 @@ function advance(run) { // leave WAVE_RESULT
   if (run.phase !== 'WAVE_RESULT') return fail('phase'); const r = run.lastResult;
   if (run.sandbox) { run.wave--; nextWave(run); run.core = coreMax(run); return { ok: true }; }
   if (r.lost) return endRun(run, false);
-  const need = CFG.passiveWaves.includes(run.wave) || r.kind !== 'normal';
+  const over = (run.demo && run.wave >= 10) || (run.wave >= run.lastWave && !run.endless), need = !over && (CFG.passiveWaves.includes(run.wave) || r.kind !== 'normal'); // no gift right before the end
   if (need && run.wave < 90) { const ch = offerPassives(run); if (ch.length) { run.pending = { kind: 'passive', ids: ch, id: 'pc' + run.seq++ }; run.phase = 'UPGRADE_CHOICE'; return { ok: true }; } }
   return afterChoice(run);
 }
@@ -8484,7 +8525,7 @@ function goalState(run) {
   const g = SCENARIO_BY_ID[run.scenario].goal, s = run.stats; let v = 0, n = g.n || 1;
   switch (g.t) {
     case 'win': v = s.wavesWon >= run.lastWave - SCENARIO_BY_ID[run.scenario].waves[0] + 1 ? 1 : 0; n = 1; break;
-    case 'merges': v = s.merges; break; case 'elSyn': v = s.elSyn; break; case 'noLeak': v = s.leaks === 0 ? 1 : 0; n = 1; break; case 'synOf': v = s.synOf[g.el] || 0; break;
+    case 'boss': v = s.bosses.length; break; case 'merges': v = s.merges; break; case 'elSyn': v = s.elSyn; break; case 'noLeak': v = s.leaks === 0 ? 1 : 0; n = 1; break; case 'synOf': v = s.synOf[g.el] || 0; break;
     case 'orbUse': v = s.orbUse[g.orb] || 0; break; case 'reaction': v = s.reactions[g.r] || 0; break; case 'tier3': v = s.tier3.length; break; case 'bossTime': v = s.bossTime <= g.n ? 1 : 0; n = 1; break;
     case 'heals': v = s.heals; break; case 'coreMin': v = run.core; break; case 'orbsCast': v = s.maxOrbsCast; break; case 'roleCount': v = s.roleCount[g.role] || 0; break; case 'families': v = s.families; break;
     case 'cleanLanes': v = s.cleanBossLanes; break; case 'returns': v = s.returns; break; case 'curses': v = s.curses; break; case 'spendMax': v = s.spent <= g.n ? 1 : 0; n = 1; break;
@@ -8690,7 +8731,7 @@ h1,h2,h3{font-weight:800;line-height:1.15;letter-spacing:-.01em;text-wrap:balanc
 .odds{font-size:1rem;color:var(--dim);display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;min-height:1.7rem}
 /* arena overlays */
 .arena{position:absolute;pointer-events:none!important;z-index:5}.arena>*{pointer-events:auto}
-.wavebox{position:absolute;right:.55rem;top:.5rem;display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;max-width:62%}
+.wavebox{position:absolute;right:calc(.55rem + var(--sr));top:.5rem;display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;max-width:62%}
 .foes{display:flex;gap:.25rem;flex-wrap:wrap;justify-content:flex-end}.foe{display:flex;align-items:center;background:rgba(8,13,22,.8);border:1px solid rgba(226,87,76,.45);border-radius:.5rem;padding:.05rem .45rem .05rem .1rem;font-weight:800;min-height:max(2.5rem,var(--tapmin,0px))}.foe.elite{border-color:#FFB45A;background:rgba(50,28,8,.85)}.foe.boss{border-color:#FF6A5A;background:rgba(58,12,12,.9)}
 .bonds{position:absolute;left:.55rem;top:.5rem;display:flex;flex-direction:column;gap:.28rem;align-items:flex-start;max-width:36%}.bond{display:flex;align-items:center;gap:.32rem;background:rgba(8,13,22,.8);border:1px solid rgba(198,161,91,.5);border-radius:.5rem;padding:.12rem .5rem .12rem .18rem;font-weight:700;font-size:1rem;min-height:var(--tapmin,2.1rem)}.bond.off{opacity:.62;border-color:rgba(150,184,212,.3)}
 .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:.6rem;background:rgba(8,13,22,.9);border:1px solid #FFE9A6;border-radius:.5rem;padding:.35rem .8rem;font-weight:700;font-size:1.05rem;text-align:center;max-width:92%;display:flex;gap:.5rem;align-items:center}
@@ -8708,7 +8749,7 @@ h1,h2,h3{font-weight:800;line-height:1.15;letter-spacing:-.01em;text-wrap:balanc
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(.7rem + var(--st)) calc(1rem + var(--sr)) calc(.7rem + var(--sb)) calc(1rem + var(--sl));z-index:30;background:linear-gradient(rgba(8,13,22,.86),rgba(8,13,22,.93))}
 .grid{display:grid;gap:.55rem}
 .drawer{position:absolute;z-index:18;display:flex;flex-direction:column;animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(1.4rem);opacity:0}}
-.offer{display:flex;flex-direction:column;gap:.3rem;min-width:0}.offer .nm{font-weight:800;font-size:1.06rem;line-height:1.15}.offer .tx{font-size:1rem;color:#CBD7E2;flex:1 1 auto}.offer .btn{width:100%}
+.offer{display:flex;flex-direction:column;gap:.3rem;min-width:0}.offer .nm{overflow-wrap:anywhere;hyphens:auto;font-weight:800;font-size:1.06rem;line-height:1.15}.offer .tx{font-size:1rem;color:#CBD7E2;flex:1 1 auto}.offer .btn{width:100%}
 .stat{display:grid;grid-template-columns:1fr auto;gap:.05rem .7rem;font-size:1rem}.stat b{font-variant-numeric:tabular-nums;text-align:right}
 .toast{position:absolute;left:50%;transform:translateX(-50%);background:#0D1623;border:2px solid var(--brass);border-radius:.55rem;padding:.45rem .9rem;font-weight:700;font-size:1.06rem;display:flex;gap:.5rem;align-items:center;box-shadow:0 .5rem 1.4rem rgba(0,0,0,.6);max-width:92%;animation:tin .22s ease-out}.toast.err{border-color:var(--bad)}@keyframes tin{from{opacity:0;transform:translate(-50%,-.8rem)}}
 .coach{position:absolute;z-index:45;width:21rem;max-width:calc(100% - 1rem);animation:rise .25s}.coach p{font-size:1.08rem;font-weight:600}.ring{position:absolute;z-index:44;border:3px solid #FFE9A6;border-radius:.7rem;pointer-events:none!important;box-shadow:0 0 0 3px rgba(5,8,14,.7),0 0 1.4rem rgba(255,233,166,.55);animation:ring 1.1s infinite}@keyframes ring{50%{box-shadow:0 0 0 3px rgba(5,8,14,.7),0 0 2.4rem rgba(255,233,166,.95)}}
@@ -8721,15 +8762,16 @@ h1,h2,h3{font-weight:800;line-height:1.15;letter-spacing:-.01em;text-wrap:balanc
 .lock{filter:grayscale(.75) brightness(.72)}
 .xpb{height:.5rem;background:#0A101A;border:1px solid #3A526A;border-radius:3px;overflow:hidden}.xpb i{display:block;height:100%;background:linear-gradient(90deg,#C6A15B,#FFE9A6)}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;height:max(2.4rem,var(--tapmin,0px))}input[type=range]::-webkit-slider-runnable-track{height:.65rem;border-radius:4px;background:#0A101A;border:1px solid #4A6580}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.7rem;height:1.7rem;margin-top:-.6rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7EF3EC 40%,#1D7E80);border:2px solid #05080E}input[type=range]::-moz-range-track{height:.6rem;border-radius:4px;background:#0A101A;border:1px solid #4A6580}input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%;background:#39D5D1;border:2px solid #05080E}
+textarea{display:block;width:100%;resize:none;font:13px/1.4 ui-monospace,monospace;word-break:break-all;background:#0A101A;border:2px solid #3A526A;border-radius:.4rem;padding:.4rem .6rem;-webkit-user-select:text;user-select:text}
 input[type=text],select{background:#0A101A;border:2px solid #3A526A;border-radius:.4rem;padding:.3rem .6rem;min-height:var(--tap);font-size:1.06rem;-webkit-user-select:text;user-select:text}
 .rot{position:fixed;inset:0;background:#0A101A;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.2rem;font-size:1.25rem;font-weight:700;text-align:center;padding:2rem}.portrait .rot{display:flex}
 .fade{animation:fadein .25s}@keyframes fadein{from{opacity:0}}
-.nm2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:.6rem}.five .ic{width:100%!important;height:auto!important}.nm2{display:-webkit-box;-webkit-line-clamp:3;hyphens:auto;overflow-wrap:anywhere;-webkit-box-orient:vertical;overflow:hidden}
 .setg{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:.7rem 1.4rem}.setr{display:flex;align-items:center;gap:.8rem;min-height:var(--tap)}.setr>span{flex:1 1 0;font-weight:650;font-size:1.06rem}
 .hc{--dim:#D5E0EA;--txt:#fff}.hc .chip,.hc .bond,.hc .foe,.hc .hint,.hc .sq{background:#000;border-color:#fff}.hc .offer .tx{color:#fff}.hc .btn{outline:1px solid rgba(255,255,255,.55);outline-offset:-3px}
 .calm *,.calm{animation-duration:.01ms!important;transition-duration:.01ms!important}.calm .banner{animation-duration:1.7s!important}
-.compact .btn{font-size:1rem}.compact .btn.big{font-size:1.15rem;min-height:3rem}.compact h2{font-size:1.4rem}.compact .corebar{width:9rem}.compact .res{font-size:1.12rem}.compact .res.gold{min-width:3.6rem}.compact .res.ark{min-width:2.9rem}.compact .panel{border-width:.8rem;border-image-width:.8rem}.compact .card{border-width:.5rem;border-image-width:.5rem}.compact .unit{width:3.5rem;height:3.6rem;border-width:.25rem;border-image-width:.25rem}.compact .strip{padding-top:.25rem;padding-bottom:calc(.25rem + var(--sb))}.compact .wavebox{max-width:49%}.compact .foe{min-height:2.2rem}.compact .menu{width:21rem;left:calc(1.4rem + var(--sl));gap:.4rem}.compact .menu .logo{margin-bottom:.1rem}.compact .menu .sub{gap:.4rem}.compact .top{gap:.45rem}.compact .screen{padding-top:calc(.4rem + var(--st));padding-bottom:calc(.4rem + var(--sb))}.compact .head{padding-bottom:.3rem}.compact .banner div{font-size:2rem}.compact .bond span.t{display:none}.detail .scroll>*:first-child{padding-right:2.6rem;min-height:2.6rem}.nm2{overflow-wrap:anywhere;hyphens:auto;max-width:100%}.compact .bonds{flex-direction:row;flex-wrap:wrap;max-width:50%;left:.35rem;top:.35rem}.compact .bond{min-height:2.2rem}.compact .strip .btn>span{hyphens:none;overflow-wrap:normal;word-break:normal}
-@media(pointer:coarse){:root{--tapmin:44px}}
+.compact .btn{font-size:1rem}.compact .btn.big{font-size:1.15rem;min-height:3rem}.compact h2{font-size:1.4rem}.compact .corebar{width:9rem}.compact .res{font-size:1.12rem}.compact .res.gold{min-width:3.6rem}.compact .res.ark{min-width:2.9rem}.compact .panel{border-width:.8rem;border-image-width:.8rem}.compact .card{border-width:.5rem;border-image-width:.5rem}.compact .unit{width:3.5rem;height:3.6rem;border-width:.25rem;border-image-width:.25rem}.compact .strip{padding-top:.25rem;padding-bottom:calc(.25rem + var(--sb))}.compact .wavebox{max-width:49%}.compact .foe{min-height:2.2rem}.compact .menu{width:21rem;left:calc(1.4rem + var(--sl));gap:.4rem}.compact .menu .logo{margin-bottom:.1rem}.compact .menu .sub{gap:.4rem}.compact .top{gap:.45rem}.compact .screen{padding-top:calc(.4rem + var(--st));padding-bottom:calc(.4rem + var(--sb))}.compact .head{padding-bottom:.3rem}.compact .banner div{font-size:2rem}.compact .bond span.t{display:none}.detail .scroll>*:first-child:not(canvas){padding-right:2.6rem;min-height:2.6rem}.nm2{overflow-wrap:anywhere;hyphens:auto;max-width:100%}.compact .bonds{flex-direction:row;flex-wrap:wrap;max-width:50%;left:.35rem;top:.35rem}.compact .bond{min-height:2.2rem}.compact .strip .btn>span{hyphens:none;overflow-wrap:normal;word-break:normal}
+@media(pointer:coarse){:root{--tapmin:44px}.bond,.foe{position:relative}.top .btn::after{content:'';position:absolute;inset:calc(-.62rem - 5px) calc(-.62rem - 1px)}.foe::after,.bond::after{content:'';position:absolute;inset:-7px -3px}.compact .bonds{gap:calc(44px - 2.2rem) .3rem;top:.5rem}.compact .foes{gap:.3rem}}
 `;
 
 return { CSS };
@@ -9015,7 +9057,7 @@ const { ui, t, num, seconds, pct, unitName, elName, roleName, enemyName, enemyTe
 const { CFG } = _m2;
 const R = _m33;
 const { ELEMENTS, ROLES, EL_STEPS, ROLE_STEPS } = _m4;
-const { ORBS } = _m29;
+const { ORBS, ORB_BY_ID } = _m29;
 const { MOD_BY_ID } = _m6;
 const { PASSIVES, PASSIVE_BY_ID } = _m7;
 const { ENEMY_BY_ID, ENEMIES } = _m9;
@@ -9075,11 +9117,11 @@ function modActs(P, w, i, m, full) {
   const run = P.run, up = m.tier < 3 ? R.upPrice(run, m.tier) : null, L = [up !== null ? btn(ui('upgrade'), () => P.do(R.upgradeModule(run, w, i), 'buy'), { cls: 'gd', k: 'mu' + w + i, price: price(null, up), off: run.arkana < up && !run.sandbox ? 'arkana' : null, style: 'flex:1 1 9rem' }) : h('span', { class: 'chip gold', style: 'flex:1 1 7rem;justify-content:center' }, ui('maxed'))];
   L.push(btn(ui('placeMod'), () => { P.placing = { w, i }; if (P.app.L.compact || full) P.panel = null; P.render(); }, { icon: 'swap', k: 'mp' + w + i, style: 'flex:1 1 7rem' })); L.push(btn('', () => P.app.confirm(ui('sellForA', { n: R.modSell(run, m) }) + ' · ' + modName(m.id), () => { if (P.panel && P.panel.t === 'mod') P.panel = null; P.do(R.sellModule(run, w, i), 'sell'); }, { danger: true, yes: ui('sell') }), { cls: 'ico', icon: 'trash', aria: ui('sellForA', { n: R.modSell(run, m) }), tip: ui('sellForA', { n: R.modSell(run, m) }), k: 'ms' + w + i })); return L;
 }
-const G = (min, kids) => h('div', { class: 'grid', style: `grid-template-columns:repeat(auto-fill,minmax(${min}rem,1fr))` }, kids);
+const G = (min, kids) => h('div', { class: 'grid', style: `grid-template-columns:repeat(${kids.length < 5 ? 'auto-fit' : 'auto-fill'},minmax(${min}rem,1fr))` }, kids);
 function refreshRow(P, run, s) { const free = s.free > 0, lim = s.refresh >= CFG.eco.refreshMax && !free && !run.sandbox; return h('div', { class: 'row wrap', style: 'margin-top:.6rem' }, btn(ui('refresh'), () => P.do(R.refreshShop(run), 'open'), { icon: 'refresh', k: 'ref', price: free ? h('span', { class: 'ok' }, ui('free')) : price(CFG.eco.refresh), off: lim ? 'limit' : !free && run.gold < CFG.eco.refresh && !run.sandbox ? 'gold' : null }), h('span', { class: 'dim num' }, ui('refreshLeft', { n: Math.max(0, CFG.eco.refreshMax - s.refresh), m: CFG.eco.refreshMax }))); }
 const SHOP = {
   orb(P, run, s) {
-    const cap = R.paidCap(run), used = run.paidCasts + run.orbInv.length; return [h('div', { class: 'row', style: 'margin-bottom:.45rem;justify-content:space-between' }, h('span', { class: 'dim num' }, ui('orbsLeft', { n: used, m: cap })), run.freeToken ? h('span', { class: 'chip' }, icon('orb', 'ORB01', 1.3), ui('free')) : null), G(10.5, s.orbs.map(id => { const p = R.orbPrice(run, id), off = used >= cap ? 'orbCap' : run.gold < p && !run.sandbox ? 'gold' : null; return h('div', { class: 'card offer' }, h('div', { class: 'row' }, icon('orb', id, 2.7), h('span', { class: 'nm grow' }, orbName(id))), h('p', { class: 'tx' }, orbText(id)), id === 'ORB08' ? h('p', { class: 'gold sm b' }, ui(s.chaos === 'surge' ? 'chaosSurge' : 'chaosHeavy')) : null, btn('', () => { const r = R.buyOrb(run, id); if (r.ok) { P.item = r.item.oid; } P.do(r, 'buy'); }, { cls: 'gd', k: 'bo' + id, price: price(p), aria: `${ui('buy')} ${orbName(id)} ${p}`, off })); })), refreshRow(P, run, s)];
+    const cap = R.paidCap(run), used = run.paidCasts + run.orbInv.length; return [h('div', { class: 'row', style: 'margin-bottom:.45rem;justify-content:space-between' }, h('span', { class: 'dim num' }, ui('orbsLeft', { n: used, m: cap })), run.freeToken ? h('span', { class: 'chip' }, icon('orb', 'ORB01', 1.3), ui('free')) : null), G(10.5, s.orbs.map(id => { const p = R.orbPrice(run, id), off = used >= cap ? 'orbCap' : run.gold < p && !run.sandbox ? 'gold' : null; return h('div', { class: 'card offer' }, h('div', { class: 'row' }, icon('orb', id, 2.7), h('div', { class: 'grow' }, h('div', { class: 'nm' }, orbName(id)), h('div', { class: 'dim num sm' }, ui('energy') + ' +' + ORB_BY_ID[id].E))), h('p', { class: 'tx' }, orbText(id)), id === 'ORB08' ? h('p', { class: 'gold sm b' }, ui(s.chaos === 'surge' ? 'chaosSurge' : 'chaosHeavy')) : null, btn('', () => { const r = R.buyOrb(run, id); if (r.ok) { P.item = r.item.oid; } P.do(r, 'buy'); }, { cls: 'gd', k: 'bo' + id, price: price(p), aria: `${ui('buy')} ${orbName(id)} ${p}`, off })); })), refreshRow(P, run, s)];
   },
   unit(P, run, s) {
     return [G(10.5, s.units.map(o => { const [role, el] = o.key.split(':'), own = run.units.filter(u => u.key === o.key && u.star === o.star).length, off = o.sold ? 'gone' : R.inbox(run).length ? 'inbox' : run.gold < o.price && !run.sandbox ? 'gold' : null; return h('div', { class: 'card offer' + (own >= 2 && !o.sold ? ' gd' : '') }, h('div', { class: 'row', style: 'align-items:flex-start' }, icon('unit', o.key, 4.4, o.star), h('div', { class: 'grow' }, h('div', { class: 'nm' }, unitName(o.key)), stars(o.star, 1), h('div', { class: 'row', style: 'gap:.2rem;margin-top:.2rem' }, icon('role', role, 1.4), icon('el', el, 1.4)))), h('p', { class: own >= 2 ? 'gold b sm' : 'dim sm' }, own ? ui('owned', { n: own }) : roleName(role) + ' · ' + elName(el)), btn(o.sold ? ui('soldOut') : '', () => { const r = R.buyUnit(run, o.id); if (r.ok) P.fresh.add(r.unit.iid); P.do(r, 'buy'); }, { cls: 'gd', k: 'bu' + o.id, price: o.sold ? null : price(o.price), aria: `${ui('buy')} ${unitName(o.key)} ${o.price}`, off })); })), refreshRow(P, run, s),
@@ -9498,7 +9540,7 @@ const COL = {
 };
 function detail(A, a, p, re) {
   const id = a.sel, w = A.L.compact ? 19 : 24, box = k => h('div', { class: 'panel detail', style: `width:${w}rem;max-width:52%;flex:none;display:flex;flex-direction:column;min-height:0` }, h('div', { class: 'row end', style: 'flex:none;margin-bottom:-1.6rem;z-index:2' }, btn('', () => { a.sel = null; re(); }, { cls: 'ico', icon: 'close', aria: ui('close'), k: 'dx' })), h('div', { class: 'scroll' }, k)); const unknown = ic => box([h('div', { style: 'filter:brightness(0) opacity(.7)' }, ic), h('p', { class: 'dim', style: 'margin-top:.5rem' }, ui('unknown'))]);
-  if (a.tab === 'units') { const [role, el] = id.split(':'); if (!p.units[id]) return box([h('div', { style: 'filter:brightness(0) opacity(.7)' }, icon('unit', id, 7, 1)), h('p', { class: 'dim', style: 'margin:.4rem 0' }, ui('unknown')), h('div', { class: 'row' }, icon('role', role, 1.6), roleName(role), icon('el', el, 1.6), elName(el))]); const st = a.star || 1; return box([unitInfo(null, { key: id, star: st }, true), h('div', { class: 'seg', style: 'margin-top:.6rem' }, [1, 2, 3, 4, 5].map(n => btn(num(n) + '★', () => { a.star = n; re(); }, { on: st === n, k: 'st' + n }))), h('div', { class: 'row', style: 'margin-top:.6rem;justify-content:space-between' }, [1, 2, 3, 4, 5].map(n => icon('unit', id, 3.6, n)))]); }
+  if (a.tab === 'units') { const [role, el] = id.split(':'); if (!p.units[id]) return box([h('div', { style: 'filter:brightness(0) opacity(.7)' }, icon('unit', id, 7, 1)), h('p', { class: 'dim', style: 'margin:.4rem 0' }, ui('unknown')), h('div', { class: 'row' }, icon('role', role, 1.6), roleName(role), icon('el', el, 1.6), elName(el))]); const st = a.star || 1; return box([unitInfo(null, { key: id, star: st }, true), h('div', { class: 'seg', style: 'margin-top:.6rem' }, [1, 2, 3, 4, 5].map(n => btn(num(n) + '★', () => { a.star = n; re(); }, { on: st === n, k: 'st' + n }))), h('div', { class: 'five' }, [1, 2, 3, 4, 5].map(n => icon('unit', id, 3.6, n)))]); }
   if (a.tab === 'modules') { const m = MODS.find(x => x.id === id); return box([[1, 2, 3].map(n => h('div', { style: 'margin-bottom:.6rem' }, modHead(id, n), modBody(id, n))), isOpen(p, m) ? null : h('p', { class: 'gold b' }, unlockText(m.unlock))]); }
   if (a.tab === 'passives') { const q = PASSIVES.find(x => x.id === id); return box([icon('passive', id, 5.4), h('h3', { style: 'margin:.4rem 0' }, pasName(id)), h('p', { class: 'dim sm' }, t('pfam.' + q.fam) + (q.max > 1 ? ' · ' + ui('stackN', { n: 1, m: q.max }) : '')), h('p', null, pasText(id)), h('p', { class: 'dim num sm', style: 'margin-top:.4rem' }, ui('usedN', { n: p.passives[id] || 0 }))]); }
   if (a.tab === 'foes') { const e = ENEMIES.find(x => x.id === id); if (!p.enemies[id]) return unknown(icon('enemy', id, 7)); return h('div', { class: 'panel', style: `width:${w}rem;max-width:52%;flex:none;display:flex;flex-direction:column;min-height:0` }, drawer({ closePanel: () => { a.sel = null; re(); }, app: A }, { t: 'foe', id })); void e; } return null;
@@ -9506,12 +9548,11 @@ function detail(A, a, p, re) {
 // ---------- settings ----------
 function settings(A, a, close) {
   const s = A.profile.settings, set = (k, v) => { A.setSetting(k, v); A.refresh(); }, row = (l, c) => h('div', { class: 'setr' }, h('span', null, l), c), tog = (k, l) => row(l, h('div', { class: 'seg' }, btn(ui(s[k] ? 'on' : 'off'), () => set(k, !s[k]), { on: !!s[k], k: 's' + k, icon: s[k] ? 'check' : 'close', style: 'min-width:7rem' }))), sl = (k, l) => row(l, h('div', { style: 'flex:1.3 1 0;display:flex;align-items:center;gap:.6rem' }, h('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(s[k] * 100), 'aria-label': l, 'data-k': 's' + k, oninput: e => { s[k] = e.target.value / 100; A.audio.apply({ [k]: s[k] }); e.target.nextSibling.textContent = num(s[k] * 100); }, onchange: () => { A.saveProfile(); A.audio.play('crystal'); } }), h('b', { class: 'num', style: 'width:2.4rem;text-align:right' }, num(s[k] * 100)))), pick = (k, l, o) => row(l, h('div', { class: 'seg end' }, o.map(([v, x]) => btn(x, () => set(k, v), { on: s[k] === v, k: k + v }))));
-  const file = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 1048576) { A.toast(ui('importBad'), { err: true }); return; } f.text().then(x => { const p = A.importText(x); A.confirm(ui('importAsk'), () => A.applyImport(p), { danger: true }); }).catch(() => A.toast(ui('importBad'), { err: true })); } });
   const sec = x => h('h3', { class: 'gold', style: 'margin:.9rem 0 .4rem' }, x), inRun = !!A.play;
   return page(top(ui('settings'), close), h('div', { class: 'scroll' }, h('div', { class: 'setg' }, sl('sfx', ui('sfx')), sl('music', ui('music')), tog('mute', ui('mute')), pick('motion', ui('motion'), [['system', ui('motionSys')], ['on', ui('on')], ['off', ui('off')]]), tog('shake', ui('shake')), tog('flash', ui('flash')), tog('dmgNums', ui('dmgNums')), tog('contrast', ui('contrast')), pick('autoMerge', ui('autoMerge'), [['off', ui('amOff')], ['reserve', ui('amReserve')], ['all', ui('amAll')]]), pick('quality', ui('quality'), [['auto', ui('qAuto')], ['low', ui('qLow')], ['mid', ui('qMid')], ['high', ui('qHigh')]])),
     sec(ui('language')), h('div', { class: 'seg' }, LANGS.map(l => { const b = btn(l.name, () => { set('lang', l.id); for (const q of A.stack.slice(0, -1)) q.args.stale = true; }, { on: lang() === l.id, k: 'l' + l.id }); b.lang = l.tag; return b; })),
     sec(ui('controls')), h('div', { class: 'setg' }, Object.keys(s.keys).map(k => row(ui('k.' + k), btn(keyLabel(s.keys[k]), e => { const b = e.currentTarget; b.lastChild.textContent = ui('pressKey'); A.input.capture = code => { if (code !== 'Escape' || k === 'pause') { for (const q in s.keys) if (s.keys[q] === code) s.keys[q] = s.keys[k]; s.keys[k] = code; A.saveProfile(); } A.refresh(); }; }, { k: 'k' + k, style: 'min-width:8rem' })))), h('div', { class: 'row', style: 'margin-top:.5rem' }, btn(ui('resetKeys'), () => { s.keys = A.defaultKeys(); A.saveProfile(); A.refresh(); }, { icon: 'refresh', k: 'rk' })),
-    inRun ? null : [sec(ui('data')), h('p', { class: 'dim sm', style: 'margin-bottom:.4rem' }, ui('offline')), h('div', { class: 'row wrap' }, btn(ui('export'), () => A.exportData(), { icon: 'down', k: 'exp' }), btn(ui('import'), () => file.click(), { icon: 'up', k: 'imp' }), file, btn(ui('tutReplay'), () => A.askRun({ mode: 'campaign', difficulty: 'normal', forge: 'F01', affinity: 'fire', focusRole: 'warrior', tutorial: true }), { icon: 'book', k: 'trp' }), btn(ui('resetAll'), () => A.confirm(ui('reset1'), () => A.confirm(ui('reset2'), () => A.resetAll(), { danger: true, yes: ui('resetAll') }), { danger: true, yes: ui('next') }), { cls: 'bd', icon: 'trash', k: 'rsa' })), A.ent.dev ? h('div', { class: 'setg', style: 'margin-top:.8rem' }, row(ui('devDemo'), btn(ui(A.ent.qaDemo ? 'on' : 'off'), () => { A.ent.setQaDemo(!A.ent.qaDemo); for (const q of A.stack.slice(0, -1)) q.args.stale = true; A.refresh(); }, { on: A.ent.qaDemo, k: 'dd', style: 'min-width:7rem' }))) : null],
+    inRun ? null : [sec(ui('data')), h('p', { class: 'dim sm', style: 'margin-bottom:.4rem' }, ui('offline')), h('div', { class: 'row wrap' }, btn(ui('export'), () => A.transfer(true), { icon: 'down', k: 'exp' }), btn(ui('import'), () => A.transfer(false), { icon: 'up', k: 'imp' }), btn(ui('tutReplay'), () => A.askRun({ mode: 'campaign', difficulty: 'normal', forge: 'F01', affinity: 'fire', focusRole: 'warrior', tutorial: true }), { icon: 'book', k: 'trp' }), btn(ui('resetAll'), () => A.confirm(ui('reset1'), () => A.confirm(ui('reset2'), () => A.resetAll(), { danger: true, yes: ui('resetAll') }), { danger: true, yes: ui('next') }), { cls: 'bd', icon: 'trash', k: 'rsa' })), A.ent.dev ? h('div', { class: 'setg', style: 'margin-top:.8rem' }, row(ui('devDemo'), btn(ui(A.ent.qaDemo ? 'on' : 'off'), () => { A.ent.setQaDemo(!A.ent.qaDemo); for (const q of A.stack.slice(0, -1)) q.args.stale = true; A.refresh(); }, { on: A.ent.qaDemo, k: 'dd', style: 'min-width:7rem' }))) : null],
     h('div', { class: 'row', style: 'margin-top:1rem;justify-content:space-between' }, btn(ui('credits'), () => A.open('credits'), { icon: 'star', k: 'cr' }), h('span', { class: 'dim num sm' }, 'ORBFORGE ' + A.version))));
 }
 function help(A, a, close) {
@@ -9588,7 +9629,15 @@ class App {
     fill(this.rot, first ? null : glyphI('refresh', 4, '#39D5D1'), ui('rotate')); if (this.view) { this.view.set = s; this.view.setReduced(this.reduced()); this.view.fx.setQuality(this.quality()); this.resize(); }
   }
   setSetting(k, v) { this.profile.settings[k] = v; this.applySettings(); this.saveProfile(); }
-  exportData() { const s = pack({ kind: 'profile', profile: this.profile }), a = h('a', { href: URL.createObjectURL(new Blob([s], { type: 'application/json' })), download: 'orbforge-save.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); this.toast(ui('exportDone')); }
+  saveFile(s) { const a = h('a', { href: URL.createObjectURL(new Blob([s], { type: 'application/json' })), download: 'orbforge-save.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); this.toast(ui('exportDone')); }
+  transfer(out) { // text box for saves: works where the browser blocks downloads or file pickers
+    const txt = out ? pack({ kind: 'profile', profile: this.profile }) : '', area = h('textarea', { rows: 5, spellcheck: 'false', autocomplete: 'off', readonly: out ? 'readonly' : null, 'aria-label': ui(out ? 'export' : 'import'), 'data-k': 'savetext' }); area.value = txt;
+    const close = () => { this.dialog = null; box.remove(); }, take = x => { let p; try { p = this.importText(x); } catch (e) { this.toast(ui('importBad'), { err: true }); return; } close(); this.confirm(ui('importAsk'), () => this.applyImport(p), { danger: true }); };
+    const file = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 1048576) { this.toast(ui('importBad'), { err: true }); return; } f.text().then(take, () => this.toast(ui('importBad'), { err: true })); } });
+    const copy = () => { const done = () => this.toast(ui('copied')), old = () => { area.focus(); area.select(); try { if (document.execCommand('copy')) done(); } catch (e) { /* the text stays selected for a manual copy */ } }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, old); else old(); };
+    const b = (k, label, f, c) => h('button', { class: 'btn ' + (c || ''), 'data-k': k, onclick: f }, ui(label));
+    const box = h('div', { class: 'scrim', style: 'z-index:80' }, h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true', style: 'width:32rem' }, h('h2', null, ui(out ? 'export' : 'import')), h('p', { class: 'dim', style: 'margin:.3rem 0 .6rem' }, ui(out ? 'saveTextTip' : 'loadTextTip')), area, file, h('div', { class: 'row wrap end', style: 'margin-top:.7rem' }, b('tclose', 'close', close), out ? b('tcopy', 'copy', copy) : b('tfile', 'pickFile', () => file.click()), out ? b('tsave', 'saveFile', () => this.saveFile(txt), 'go') : b('tload', 'import', () => take(area.value.trim()), 'go')))); this.dialog = close; this.modalEl.appendChild(box);
+  }
   importText(txt) { const d = unpack(txt); if (!d || d.kind !== 'profile') throw new Error('kind'); return validateProfile(d.profile); }
   applyImport(p) { this.profile = p; this.clearRun(); this.saveProfile(); this.applySettings(); this.home(); this.toast(ui('importDone')); }
   resetAll() { const s = this.profile.settings; this.profile = newProfile(); this.profile.created = Date.now(); this.profile.settings = { ...defaultSettings(), lang: s.lang }; this.clearRun(); this.saveProfile(); this.applySettings(); this.home(); }

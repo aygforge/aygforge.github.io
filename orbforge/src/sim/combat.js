@@ -143,7 +143,7 @@ export function applyStatus(B, src, t, st, stacks = 1) {
   s.t = Math.max(s.t, dur); s.atk = Math.max(s.atk, src.atk * (1 + (src.dmgMul || 0))); s.src = src;
   if (st === 'burn' || st === 'poison') s.n = Math.min(2, s.n + stacks); else if (st === 'chill') s.n = Math.min(5, s.n + stacks * (mine ? 1 + B.sb('freezeMeter') / 100 : 1)); else s.n = 1;
   if (st === 'curse' && mine) B.counters.curses++;
-  if (st === 'chill' && s.n >= 3) { s.n = Math.min(2, s.n - 3); /* the remainder carries over, so the ice bond really shortens the count */ freeze(B, t, t.tier === 'boss' ? 0.25 : 0.8 * Math.max(0.5, t.cc)); }
+  if (st === 'chill' && s.n >= 3) { s.n = Math.min(2, s.n - 3); /* the remainder carries over, so the ice bond really shortens the count */ freeze(B, t, t.tier === 'boss' ? 0.25 : K.freezeT * Math.max(0.5, t.cc)); }
   if (mine && t.side === 'e') react(B, src, t, st);
 }
 function freeze(B, t, d) { t.stun = Math.max(t.stun, d); t.frozen = Math.max(t.frozen || 0, d); t.act = null; ev(B, { k: 'freeze', id: t.id, x: t.x, y: t.y }); }
@@ -181,7 +181,7 @@ function tickStatus(B, e) {
   }
 }
 function slowOf(B, e) {
-  let s = 0; if (e.st.chill) s = Math.max(s, (15 + (e.side === 'e' ? B.sb('chillSlow') + B.agg('chillSlow') : 0)) / 100); if (e.slowT > 0) s = Math.max(s, e.slowV || 0.2);
+  let s = 0; if (e.st.chill) s = Math.max(s, (e.side === 'e' ? K.chillSlow + (B.sb('chillSlow') + B.agg('chillSlow')) / 100 : 0.15)); if (e.slowT > 0) s = Math.max(s, e.slowV || 0.2);
   return e.tier === 'boss' ? s * 0.5 : s;
 }
 // ---------- area helpers ----------

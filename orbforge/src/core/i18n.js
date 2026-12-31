@@ -1,7 +1,7 @@
 // Text: one compact template per language, expanded once. Numbers inside descriptions always come from the data tables.
 import { ELEMENTS, ROLES, REACTIONS, ROLE_SYN, EL_STEPS, ROLE_STEPS } from '../data/elements.js';
 import { DIFFICULTIES } from '../data/modes.js';
-import { MODS, MOD_BY_ID, FAMILIES } from '../data/mods.js';
+import { MODS, MOD_BY_ID, FAMILIES, modCaps } from '../data/mods.js';
 import { PASSIVE_BY_ID, PASSIVE_FAMILIES } from '../data/passives.js';
 import { UNIT_BY_KEY } from '../data/units.js';
 import { ENEMY_BY_ID } from '../data/enemies.js';
@@ -71,9 +71,9 @@ export function modText(id, tier = 1) {
   return s;
 }
 export function modLimit(id, tier = 1) { // short line: how often it works, and its push strength when the text has no number
-  const m = MOD_BY_ID[id], up = tier === 3 ? 1 : 0, L = [];
+  const m = MOD_BY_ID[id], cap = modCaps(m, tier), L = [];
   if (!NUMERIC.test(rawText('en', 'm.' + id + '.d')) && m.v > 1) L.push(ui('power', { n: m.tiers[tier - 1] }));
-  if (m.cap) L.push(ui('perOrb', { n: m.cap + up })); if (m.capCast) L.push(ui('perCast', { n: m.capCast + (m.cap ? 0 : up) })); if (m.capWave) L.push(ui('perWave', { n: m.capWave })); return L.join(' · ');
+  if (cap.orb) L.push(ui('perOrb', { n: cap.orb })); if (cap.cast) L.push(ui('perCast', { n: cap.cast })); if (m.capWave) L.push(ui('perWave', { n: m.capWave })); return L.join(' · ');
 }
 export const orbName = id => t('orb.' + id + '.n');
 export const orbText = id => t('orb.' + id + '.d');

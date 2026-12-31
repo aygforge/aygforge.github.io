@@ -1,0 +1,9 @@
+{
+  "name": "orbforge-desktop-template",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Electron wrapper template. Not signed, not store ready.",
+  "main": "main.cjs",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "^39.0.0" }
+}

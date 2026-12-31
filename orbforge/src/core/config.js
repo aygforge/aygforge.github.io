@@ -7,7 +7,7 @@ export const CFG = {
     drag: 0.08, vmax: 1000, portalY: 392, divTop: 376, launchY: 16, pegR: 5, crystalR: 9, modR: 10, sensorR: 15,
     maxActive: 12, maxCollisions: 70, maxGen: 2, maxReturns: 2, maxTime: 6, stuckTime: 4,
     slowSpeed: 4, slowTime: 0.4, hitCooldown: 0.2, maxHitsPerPeg: 2, jitter: 9, previewTime: 0.5,
-    rescueSpeed: 420, minSplitE: 12
+    rescueSpeed: 420, minSplitE: 9
   },
   energy: { start: 8, chapter: [0, 6, 12], perLevel: 1, crystalE: 2, crystalEl: 3, two: 18, star2: 32, star2plus: 50, star3: 76 },
   tierMul: [1, 1.3, 1.6],
@@ -24,8 +24,8 @@ export const CFG = {
   battle: {
     w: 870, h: 566, dt: 1 / 60, laneY: [236, 330, 424], coreX: 70, spawnX: 850, limit: 90, pressureFrom: 50, pressure: 0.08,
     maxActive: 25, maxSummon: 6, maxShots: 100, dmgCap: 1.0, hasteCap: 0.7, drCap: 0.65, critCap: 0.5, critMul: 1.5,
-    hpSlope: 0.15, atkSlope: 0.12, hpQuad: 0.0008, atkQuad: 0.0008, bossCh: [0.65, 0.9, 1.15], eliteHp: 2, eliteAtk: 1.3, bossHp: 4.8, bossAtk: 1.2, endHp: 0.10, endAtk: 0.045,
-    reactCd: 2.5, reactMul: 1.6, reactStar: 0.5, reactPerSrc: 4, bossCC: 0.3
+    hpSlope: 0.15, atkSlope: 0.12, hpQuad: 0.0008, atkQuad: 0.0008, bossCh: [0.65, 0.84, 1.1], eliteHp: 2, eliteAtk: 1.3, bossHp: 4.8, bossAtk: 1.2, endHp: 0.10, endAtk: 0.045,
+    reactCd: 2.5, chillSlow: 0.25, freezeT: 0.8, reactMul: 1.8, reactStar: 0.5, reactPerSrc: 4, bossCC: 0.3
   },
   waves: { threatBase: 5, threatSlope: 3, countBase: 4, countSlope: 0.9, maxCount: 34 },
   bossBase: { hp: 330, atk: 15, armor: 10, speed: 34, range: 70, iv: 1.7, cost: 10, core: 9 },

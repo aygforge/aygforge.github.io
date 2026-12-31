@@ -44,9 +44,7 @@ function pickOrb(run, keep) { // special orbs only when the gold would otherwise
   const left = R.paidCap(run) - run.paidCasts, each = (run.gold - keep) / Math.max(1, left); let best = 'ORB01', bv = 1;
   for (const id of run.shop.orbs) { const w = (ORBW[id] || 1) * (id === 'ORB02' && run.forge === 'F02' ? 1.3 : 1); if (R.orbPrice(run, id) <= each && w > bv) { bv = w; best = id; } } return best;
 }
-export function playPrep(run, style = STYLES.mono, o = {}) {
-  R.autoMerge(run, 'all'); resolveInbox(run); focus(run, style); let guard = 0;
-  // arcana: fill slots, then widen, then upgrade
+export function arcana(run) { // fill slots, then widen, then upgrade
   for (let i = 0; i < 8; i++) {
     const free = run.mods.findIndex((m, k) => !m && k < run.slotsOpen), offers = run.shop.mods.filter(m => !m.sold).sort((a, b) => val(run, b.mod) - val(run, a.mod)), best = offers[0];
     const worst = run.mods.map((m, k) => [m, k]).filter(x => x[0]).sort((a, b) => val(run, a[0].id) - val(run, b[0].id))[0];
@@ -56,15 +54,18 @@ export function playPrep(run, style = STYLES.mono, o = {}) {
     const up = run.mods.map((m, k) => [m, k]).filter(x => x[0] && x[0].tier < 3 && val(run, x[0].id) >= 5).sort((a, b) => val(run, b[0].id) - val(run, a[0].id))[0]; if (up && free < 0 && run.slotsOpen >= 5 && run.arkana >= R.upPrice(run, up[0].tier)) { R.upgradeModule(run, 'slot', up[1]); continue; }
     break;
   }
+}
+export function shopStep(run, keep = 0) { // one purchase: an orb to throw, true when something else was bought, null when the wave's shopping is done
+  const fp = R.fieldPrice(run); if (fp !== null && run.gold >= fp && run.units.length > R.fieldCap(run) && run.wave > 3) { R.buyField(run); return true; }
+  const need = {}; for (const u of run.units) need[u.key + u.star] = (need[u.key + u.star] || 0) + 1; const mk = run.shop.units.find(m => !m.sold && need[m.key + m.star] === 2 && run.gold >= m.price + keep); if (mk) { R.buyUnit(run, mk.id); R.autoMerge(run, 'all'); resolveInbox(run); return true; }
+  const id = pickOrb(run, keep); if (run.gold - R.orbPrice(run, id) < keep) return null; const b = R.buyOrb(run, id); return b.ok ? b.item : null;
+}
+export function prepare(run, style = STYLES.mono) { R.autoMerge(run, 'all'); resolveInbox(run); focus(run, style); arcana(run); }
+export function playPrep(run, style = STYLES.mono, o = {}) {
+  prepare(run, style); let guard = 0;
   const doCast = item => { const aim = bestAim(run, item, style, o.trials || 12); if (aim === null) return false; const r = R.castInstant(run, item, aim); if (!r.ok) return false; if (o.onCast) o.onCast(r.cast, run); R.autoMerge(run, 'all'); resolveInbox(run); return true; };
   if (run.freeToken) doCast('free');
-  const reserveGold = o.save || 0;
-  while (guard++ < 12) {
-    const fp = R.fieldPrice(run), have = run.units.length;
-    if (fp !== null && run.gold >= fp && have > R.fieldCap(run) && (run.wave > 3)) { R.buyField(run); continue; }
-    const need = {}; for (const u of run.units) need[u.key + u.star] = (need[u.key + u.star] || 0) + 1; const mk = run.shop.units.find(m => !m.sold && need[m.key + m.star] === 2 && run.gold >= m.price + reserveGold); if (mk) { R.buyUnit(run, mk.id); R.autoMerge(run, 'all'); resolveInbox(run); continue; }
-    const id = pickOrb(run, reserveGold), p = R.orbPrice(run, id); if (run.gold - p < reserveGold) break; const b = R.buyOrb(run, id); if (!b.ok) break; if (!doCast(b.item.oid)) break;
-  }
+  while (guard++ < 12) { const x = shopStep(run, o.save || 0); if (!x) break; if (x !== true && !doCast(x.oid)) break; }
   if (run.units.length > 0) deploy(run);
 }
 export function playRun(run, o = {}) {

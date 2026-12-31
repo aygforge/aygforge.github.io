@@ -115,7 +115,7 @@ S12 Tormenta de cristal | Provoca la reacción Estallido 5 veces.
 S13 Manos cálidas | Cura 3 veces con Apoyos.
 S14 Irrompible | Termina la oleada 5 con al menos 80 de vida en el núcleo.
 S15 Ejército humilde | Vence al jefe sin unidades de más de 2 estrellas.
-S16 Aguacero | Haz llegar 6 orbes con un solo lanzamiento.
+S16 Aguacero | Haz llegar 6 orbes con un solo lanzamiento. Los orbes empiezan con +18 de energía.
 S17 Conductor | Provoca la reacción Conducción 5 veces.
 S18 Cuatro arcos | Coloca 4 Tiradores.
 S19 Versátil | Usa 3 familias de módulos a la vez.
@@ -128,7 +128,7 @@ S25 Entre dos luces | Vence al jefe con 3 unidades de sombra y 2 de luz en el ca
 S26 Cuatro oficios | Mantén 4 lazos de clase activos a la vez.
 S27 Cinco colores | Coloca 5 elementos distintos.
 S28 La cuarta estrella | Consigue una unidad de 4 estrellas fusionando.
-S29 Orbe lleno | Alcanza 50 de energía con un solo orbe.
+S29 Orbe lleno | Alcanza 50 de energía con un solo orbe. Los orbes empiezan con +18 de energía.
 S30 Los últimos cuatro | Vence al último jefe con 4 unidades como máximo en el campo.
 @@p
 P001 Libre comercio | El Orbe normal cuesta {v} de Oro menos.
@@ -828,7 +828,13 @@ k.merge Fusionar todo
 data Datos guardados
 export Exportar
 import Importar
-exportDone Se descargó tu archivo de guardado.
+exportDone Tu archivo de guardado está listo.
+saveTextTip Si aquí no se pueden guardar archivos, copia este texto y guárdalo.
+copy Copiar
+copied Copiado.
+saveFile Guardar archivo
+pickFile Elegir archivo
+loadTextTip Pega aquí tu texto guardado o elige el archivo.
 importAsk El archivo sustituirá tu progreso actual. ¿Continuar?
 importBad No se pudo leer el archivo. Tu progreso no ha cambiado.
 importDone Partida cargada.

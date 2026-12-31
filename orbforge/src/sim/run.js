@@ -36,12 +36,17 @@ export function newRun(o) {
   moveUnit(run, g.iid, 'field', 1); moveUnit(run, d.iid, 'field', ROLE[dmgRole].front ? 0 : 3); moveUnit(run, s.iid, 'field', 4);
   if (sc) {
     if (sc.waves[0] > 1) { run.gold += 170; run.arkana += 22; for (const k of ['guard', dmgRole]) { const u = run.units.find(q => q.key === k + ':' + run.affinity); u.star = 2; } const m = addUnit(run, 'mage:' + BIOME_BY_ID[run.biome].els[0], 1); const a = addUnit(run, 'archer:' + BIOME_BY_ID[run.biome].els[1], 1); run.fieldPaid = 0; if (!run.rules.maxField || run.rules.maxField > 4) { moveUnit(run, a.iid, 'field', 3 === d.slot ? 5 : 3); } moveUnit(run, m.iid, 'field', 5); }
-    if (sc.goal.t === 'spendMax') run.gold = 100;
-    if (sc.goal.t === 'orbUse') for (let i = 0; i < 2; i++) run.orbInv.push({ oid: 'o' + run.nextOid++, orb: sc.goal.orb });
-    if (sc.goal.t === 'orbsCast') { run.mods[0] = { id: 'M31', tier: 1 }; run.mods[1] = { id: 'M32', tier: 1 }; run.mods[2] = { id: 'M36', tier: 1 }; run.orbInv.push({ oid: 'o' + run.nextOid++, orb: 'ORB12' }); run.arkana += 26; }
-    if (sc.goal.t === 'returns') { run.mods[0] = { id: 'M33', tier: 1 }; run.mods[1] = { id: 'M34', tier: 1 }; }
-    if (sc.goal.t === 'energy') run.arkana += 24; if (sc.goal.t === 'tier3') run.arkana += 22; if (sc.goal.t === 'mergeStar') run.gold += 260;
-    if (['reaction', 'elems', 'mixBoss', 'elSyn', 'synOf', 'roleSyn', 'roleCount'].includes(sc.goal.t)) run.gold += 90;
+    const g = sc.goal.t, give = (...ids) => ids.forEach(([id, tier], i) => { run.mods[i] = { id, tier }; }), orb = id => run.orbInv.push({ oid: 'o' + run.nextOid++, orb: id });
+    if (g === 'spendMax') run.gold = 100;
+    if (g === 'orbUse') { orb(sc.goal.orb); orb(sc.goal.orb); }
+    if (g === 'orbsCast') { give(['M31', 3], ['M36', 3], ['M32', 3]); orb('ORB03'); orb('ORB03'); run.arkana += 14; }
+    if (g === 'returns') give(['M33', 1], ['M34', 1]);
+    if (g === 'energy') { give(['M11', 1], ['M17', 1], ['M01', 1]); run.arkana += 34; }
+    if (g === 'tier3') run.arkana += 22;
+    if (g === 'mergeStar') { run.gold += 340; d.star = 3; addUnit(run, d.key, 2); addUnit(run, d.key, 2); }
+    if (g === 'roleSyn') run.fieldPaid = 2;
+    if (run.rules.maxField) { run.gold += 220; run.arkana += 20; }
+    if (['reaction', 'elems', 'mixBoss', 'elSyn', 'synOf', 'roleSyn', 'roleCount'].includes(g)) run.gold += 90;
   }
   if (run.tutorial) { run.orbInv.push({ oid: 'o' + run.nextOid++, orb: 'ORB01', paid: ORB_BY_ID.ORB01.price }); run.gold -= ORB_BY_ID.ORB01.price; } // the lesson orb is part of the normal start value, so skipping gains or loses nothing
   if (run.sandbox) { run.gold = 9999; run.arkana = 999; run.slotsOpen = 8; run.fieldPaid = 2; }
@@ -81,7 +86,7 @@ export function rollShop(run, fresh, role = null) {
   withStream(run, 'shop', r => {
     const orbs = ORBS.filter(o => o.id !== 'ORB01' && (run.sandbox || !run.pool.orbs || run.pool.orbs.includes(o.id)));
     const mods = MODS.filter(m => (run.sandbox || !run.pool.mods || run.pool.mods.includes(m.id)) && !ownedMods(run).some(q => q.id === m.id && q.tier >= 3));
-    const ch = chapterOf(run.wave), s = run.shop || {};
+    const ch = chapterOf(run.wave), s = run.shop || {}, want = run.scenario ? SCENARIO_BY_ID[run.scenario].goal.orb : null;
     const role0 = role || s.role || null;
     const unitOffers = []; const push = (key, star) => { if (!unitOffers.some(o => o.key === key)) unitOffers.push({ id: 's' + (run.seq++), key, star, price: star === 2 ? CFG.market.u2 : CFG.market.u1, sold: false }); };
     const roles = role0 ? [role0] : r.shuffle(ROLES), owned = [...new Set(run.units.filter(u => u.star < 3 && (!role0 || u.key.startsWith(role0))).map(u => u.key))];
@@ -89,7 +94,7 @@ export function rollShop(run, fresh, role = null) {
     if (owned.length) push(r.pick(owned), ch >= 2 && r.chance(0.35) ? 2 : 1);
     let g = 0; while (unitOffers.length < 3 && g++ < 40) push(roles[g % roles.length] + ':' + r.pick(ELEMENTS), ch >= 2 && r.chance(0.35) ? 2 : 1);
     run.shop = {
-      orbs: ['ORB01', ...r.shuffle(orbs).slice(0, 3).map(o => o.id)],
+      orbs: ['ORB01', ...r.shuffle(orbs).sort((x, y) => (y.id === want) - (x.id === want)).slice(0, 3).map(o => o.id)], // a scenario always sells the orb it asks for
       chaos: r.pick(CHAOS_ROLLS), units: unitOffers, mods: r.shuffle(mods).slice(0, 3).map(m => ({ id: 's' + (run.seq++), mod: m.id, sold: false })),
       refresh: fresh ? 0 : s.refresh, free: fresh ? agg(run)('freeRefresh') : s.free, role: role0
     };
@@ -164,7 +169,7 @@ export function autoMerge(run, scope) { const out = []; let g; while ((g = merge
 export function castEnv(run, item) {
   const a = agg(run), cnt = {}; for (const r of ROLES) cnt[r] = 0; for (const u of run.units) cnt[u.key.split(':')[0]] += Math.pow(3, u.star - 1);
   const least = ROLES.slice().sort((x, y) => cnt[x] - cnt[y])[0];
-  return { forge: run.forge, mods: run.mods, slotsOpen: run.slotsOpen, affinity: run.affinity, focusRole: run.focusRole, biomeEls: BIOME_BY_ID[run.biome].els, agg: a, owned: new Set(run.units.filter(u => u.star < 5).map(u => u.key)), leastRole: least, firstOfWave: run.castThisWave === 0, firstPortal: run.castThisWave === 0, freeNormal: item === 'free', bank: run.bank, waveUse: run.waveUse, allow3: chapterOf(run.wave) >= 2 && !run.used3, artisanReady: run.artisanReady, bonusE: run.castThisWave === 0 ? run.bonusE : 0, levelE: CFG.energy.chapter[Math.min(3, chapterOf(run.wave)) - 1] + (run.slotsOpen - 3) * CFG.energy.perLevel };
+  return { forge: run.forge, mods: run.mods, slotsOpen: run.slotsOpen, affinity: run.affinity, focusRole: run.focusRole, biomeEls: BIOME_BY_ID[run.biome].els, agg: a, owned: new Set(run.units.filter(u => u.star < 5).map(u => u.key)), leastRole: least, firstOfWave: run.castThisWave === 0, firstPortal: run.castThisWave === 0, freeNormal: item === 'free', bank: run.bank, waveUse: run.waveUse, allow3: chapterOf(run.wave) >= 2 && !run.used3, artisanReady: run.artisanReady, bonusE: run.castThisWave === 0 ? run.bonusE : 0, levelE: CFG.energy.chapter[Math.min(3, chapterOf(run.wave)) - 1] + (run.slotsOpen - 3) * CFG.energy.perLevel + (run.rules.E || 0) };
 }
 export function castable(run, item) {
   if (!prep(run)) return fail('phase'); if (inbox(run).length) return fail('inbox');
@@ -234,7 +239,7 @@ export function advance(run) { // leave WAVE_RESULT
   if (run.phase !== 'WAVE_RESULT') return fail('phase'); const r = run.lastResult;
   if (run.sandbox) { run.wave--; nextWave(run); run.core = coreMax(run); return { ok: true }; }
   if (r.lost) return endRun(run, false);
-  const need = CFG.passiveWaves.includes(run.wave) || r.kind !== 'normal';
+  const over = (run.demo && run.wave >= 10) || (run.wave >= run.lastWave && !run.endless), need = !over && (CFG.passiveWaves.includes(run.wave) || r.kind !== 'normal'); // no gift right before the end
   if (need && run.wave < 90) { const ch = offerPassives(run); if (ch.length) { run.pending = { kind: 'passive', ids: ch, id: 'pc' + run.seq++ }; run.phase = 'UPGRADE_CHOICE'; return { ok: true }; } }
   return afterChoice(run);
 }
@@ -279,7 +284,7 @@ export function goalState(run) {
   const g = SCENARIO_BY_ID[run.scenario].goal, s = run.stats; let v = 0, n = g.n || 1;
   switch (g.t) {
     case 'win': v = s.wavesWon >= run.lastWave - SCENARIO_BY_ID[run.scenario].waves[0] + 1 ? 1 : 0; n = 1; break;
-    case 'merges': v = s.merges; break; case 'elSyn': v = s.elSyn; break; case 'noLeak': v = s.leaks === 0 ? 1 : 0; n = 1; break; case 'synOf': v = s.synOf[g.el] || 0; break;
+    case 'boss': v = s.bosses.length; break; case 'merges': v = s.merges; break; case 'elSyn': v = s.elSyn; break; case 'noLeak': v = s.leaks === 0 ? 1 : 0; n = 1; break; case 'synOf': v = s.synOf[g.el] || 0; break;
     case 'orbUse': v = s.orbUse[g.orb] || 0; break; case 'reaction': v = s.reactions[g.r] || 0; break; case 'tier3': v = s.tier3.length; break; case 'bossTime': v = s.bossTime <= g.n ? 1 : 0; n = 1; break;
     case 'heals': v = s.heals; break; case 'coreMin': v = run.core; break; case 'orbsCast': v = s.maxOrbsCast; break; case 'roleCount': v = s.roleCount[g.role] || 0; break; case 'families': v = s.families; break;
     case 'cleanLanes': v = s.cleanBossLanes; break; case 'returns': v = s.returns; break; case 'curses': v = s.curses; break; case 'spendMax': v = s.spent <= g.n ? 1 : 0; n = 1; break;

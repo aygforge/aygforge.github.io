@@ -3,7 +3,7 @@ import { CFG } from '../core/config.js';
 import { Rng } from '../core/rng.js';
 import { ELEMENTS, EL_INDEX, ROLES, REACT_PAIR, EL } from '../data/elements.js';
 import { ORB_BY_ID } from '../data/orbs.js';
-import { MOD_BY_ID, isMetal, tierValue } from '../data/mods.js';
+import { MOD_BY_ID, isMetal, tierValue, modCaps } from '../data/mods.js';
 import { FORGE_BY_ID } from '../data/forges.js';
 
 const C = CFG.board, DT = C.dt;
@@ -28,8 +28,7 @@ export function buildBoard(env) {
     if (!m || slot >= env.slotsOpen) return;
     const def = MOD_BY_ID[m.id], [x, y] = f.slots[slot];
     const b = { i: n++, kind: 'mod', x, y, mod: def, tier: m.tier, slot, v: tierValue(def, m.tier), fresh: !!m.fresh };
-    b.cap = def.cap ? def.cap + (m.tier === 3 ? 1 : 0) : 0;
-    b.capCast = def.capCast ? def.capCast + (m.tier === 3 && !def.cap ? 1 : 0) : 0;
+    const lim = modCaps(def, m.tier); b.cap = lim.orb; b.capCast = lim.cast;
     mods.push(b);
     switch (def.shape) {
       case 'crystal': b.r = C.crystalR + 1; circles.push(b); break;
@@ -126,11 +125,11 @@ function globals(c, trig, fn) { for (const m of c.board.mods) if (m.mod.trig ===
 function gainGold(c, x, y, n) { c.gold += n; ev(c, { k: 'G', x, y, n }); }
 
 export function splitOrb(c, o, share, delay = 0, mirror = false) {
-  const live = c.orbs.filter(q => q.state !== 'done').length;
-  if (live >= C.maxActive || o.gen >= C.maxGen || o.E < C.minSplitE) return null;
+  if (c.orbs.length >= C.maxActive || o.gen >= C.maxGen || o.E < C.minSplitE) return null;
   const e = Math.max(3, Math.floor(o.E * share)); if (o.E - e < 3) return null;
   const b = { ...o, id: c.nextId++, hits: new Map(), modHits: { ...o.modHits }, kinds: new Set(o.kinds), passed: new Set(), reasons: { split: e }, el: o.el.map(v => v * share), E: e, crystals: 0, age: o.age, slow: 0, low: o.y, lowT: 0, col: 0, echo: 0 };
-  o.E -= e; o.el = o.el.map(v => v * (1 - share)); o.gen++; b.gen = o.gen; o.sib = b.sib = o.sib || o.id;
+  o.E -= e; o.el = o.el.map(v => v * (1 - share)); b.gen = o.gen + 1; // only the child is a generation further
+  o.sib = b.sib = o.sib || o.id;
   const sp = Math.max(120, Math.abs(o.vx));
   if (mirror) { o.vx = -sp; b.vx = sp; } else b.vx = o.vx > 0 ? -sp : sp;
   b.vy = o.vy * 0.7 - 40; b.px = b.x; b.py = b.y;
