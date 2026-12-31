@@ -157,7 +157,7 @@ function react(B, src, t, st) {
     for (const q of p) if (t.st[q]) { t.st[q].t *= 0.35; if (q === 'chill') t.st[q].n = 0; }
     B.reactions[r] = (B.reactions[r] || 0) + 1; if (src.iid && B.stats[src.iid]) B.stats[src.iid].react++;
     let f = 1; if (!B.reactFirst) { B.reactFirst = true; f += B.agg('firstReact') / 100; }
-    const A = src.atk * (1 + (src.dmgMul || 0)) * f, near = n => foes(B, 'a').filter(e => e !== t && Math.hypot(e.x - t.x, (e.y - t.y) * 1.2) < 130).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y) || a.id - b.id).slice(0, n);
+    const A = src.atk * (1 + (src.dmgMul || 0)) * f * K.reactMul * (1 + K.reactStar * ((src.star || 1) - 1)), near = n => foes(B, 'a').filter(e => e !== t && Math.hypot(e.x - t.x, (e.y - t.y) * 1.2) < 130).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y) || a.id - b.id).slice(0, n);
     ev(B, { k: 'react', r, x: t.x, y: t.y - 60, id: t.id });
     const O = { react: true };
     switch (r) {

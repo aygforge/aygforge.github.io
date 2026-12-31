@@ -13,9 +13,9 @@ F.push({ id: 'F02', key: 'magma', portals: ['warrior', 'guard', 'mage', 'archer'
   stones: [[140,87],[140,136],[65,340],[215,340]], crystals: [[106,77,'fire'],[174,77,'aff'],[68,147,'aff'],[212,147,'b0'],[140,263,'aff']],
   segs: [[0, 168, 22, 190], [280, 168, 258, 190]], soft: [140, 340, 26],
   slots: [[112, 196], [168, 196], [140, 306], [40, 196], [240, 196], [140, 220], [72, 240], [208, 240]] });
-F.push({ id: 'F03', key: 'storm', portals: ['archer', 'mage', 'warrior', 'assassin', 'guard', 'support'], launch: [95, 118, 140, 162, 185], start: ['M03', 'M31', 'M23'], fx: { splitE: 4 }, rest: 1.05, unlock: 'orbs6',
+F.push({ id: 'F03', key: 'storm', portals: ['archer', 'warrior', 'mage', 'guard', 'assassin', 'support'], launch: [95, 118, 140, 162, 185], start: ['M03', 'M31', 'M23'], fx: { splitE: 4 }, rest: 1.05, unlock: 'orbs6',
   pegs: [[104,152],[176,152],[83,173],[197,173],[140,244],[7,253],[273,253],[57,290],[223,290],[103,295],[177,295],[24,308],[256,308],[67,339],[213,339],[102,352],[178,352]],
-  stones: [[140,191]], crystals: [[140,97,'volt'],[104,106,'aff'],[176,106,'aff'],[57,252,'b0'],[223,252,'aff']],
+  stones: [[140,191]], crystals: [[140,97,'volt'],[104,106,'aff'],[176,106,'aff'],[57,252,'b0'],[223,252,'aff'],[140,322,'volt']],
   segs: [[26, 96, 62, 124], [254, 96, 218, 124]],
   slots: [[140, 146], [104, 196], [176, 196], [72, 214], [208, 214], [140, 290], [104, 236], [176, 236]] });
 F.push({ id: 'F04', key: 'void', portals: ['assassin', 'support', 'mage', 'guard', 'archer', 'warrior'], launch: [40, 70, 105, 140, 175, 210, 240], start: ['M08', 'M33', 'M40'], fx: { returnE: 1 }, rest: 0.95, unlock: 'returns20',

@@ -25,7 +25,7 @@ export const CFG = {
     w: 870, h: 566, dt: 1 / 60, laneY: [236, 330, 424], coreX: 70, spawnX: 850, limit: 90, pressureFrom: 50, pressure: 0.08,
     maxActive: 25, maxSummon: 6, maxShots: 100, dmgCap: 1.0, hasteCap: 0.7, drCap: 0.65, critCap: 0.5, critMul: 1.5,
     hpSlope: 0.15, atkSlope: 0.12, hpQuad: 0.0008, atkQuad: 0.0008, bossCh: [0.65, 0.9, 1.15], eliteHp: 2, eliteAtk: 1.3, bossHp: 4.8, bossAtk: 1.2, endHp: 0.10, endAtk: 0.045,
-    reactCd: 2.5, reactPerSrc: 4, bossCC: 0.3
+    reactCd: 2.5, reactMul: 1.6, reactStar: 0.5, reactPerSrc: 4, bossCC: 0.3
   },
   waves: { threatBase: 5, threatSlope: 3, countBase: 4, countSlope: 0.9, maxCount: 34 },
   bossBase: { hp: 330, atk: 15, armor: 10, speed: 34, range: 70, iv: 1.7, cost: 10, core: 9 },
