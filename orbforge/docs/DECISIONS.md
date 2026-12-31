@@ -54,6 +54,13 @@ P042 ve P047 dalgada bir, P083–P085 bölümde bir çalışır. P048 ve P049 ko
 - **İçerik hakkı.** Standalone dosya etiketli QA yapısıdır. Mağaza yapısı adaptör yoksa demoda kalır; fiyat, ürün kimliği ve sahte başarı yoktur.
 - **Hareket azaltma** varsayılan olarak sistem ayarını izler.
 
+## Görsel tarz
+- **Piksel sanat.** GDD 13 "vektör benzeri çizim" ister. Sahibinin isteğiyle 1.1.0'da bütün görseller piksel sanata çevrildi. GDD'nin öbür görsel şartları sürüyor: özgün ve çalışırken üretilen çizim, sol üst ışık, sekiz element tonu, şekliyle ayrılan birlik ve düşman, ikinci evrede görünür boss değişimi.
+- **Tek ızgara.** Sahnede ve panoda bir çizim pikseli iki dünya birimidir. Arayüzde 1rem sekiz pikseldir. Büyütme, ekranın izin verdiği yerde tam sayıdır.
+- **Kodla çizim.** Şekiller kodda tanımlıdır; bir çizici onları palete ve ızgaraya oturtur, dış hattı ve desenli gölgeyi ekler. Dış görsel, yazı tipi veya üretim hizmeti kullanılmadı.
+- **Yazı tipi.** Harfler kodda piksel olarak durur, açılışta gerçek bir yazı tipi dosyasına çevrilip belleğe yüklenir. Böylece seçim, satır kırma ve ekran okuyucu normal metin gibi çalışır.
+- **Vuruş parlaması.** Yalnız düşman, yalnız yaklaşık üç kare düz beyaz olur; birlikler sadece aydınlanır. "Vuruş parlaması" ayarı kapatılınca ikisinin yerine hafif bir aydınlanma gelir.
+
 ## Teknik
 - Çerçeve ve paket yoktur. Derleyici, test koşucusu ve ZIP yazıcı depodaki küçük dosyalardır.
 - Simülasyon ekran kodundan bağımsızdır; Node ile tarayıcı aynı tohumda aynı koşuyu verir ve bu test edilir.

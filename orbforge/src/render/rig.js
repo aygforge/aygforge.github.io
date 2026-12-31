@@ -24,8 +24,8 @@ export const hasFrame = key => frames.has(key);
 const copy = (f, fn) => { const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const g = c.getContext('2d'); g.drawImage(f.c, 0, 0); fn(g); return c; };
 // the same frame as a flat silhouette, for hits
 export const flashOf = f => f.wh || (f.wh = copy(f, g => { g.globalCompositeOperation = 'source-in'; g.fillStyle = COL[WHITE]; g.fillRect(0, 0, f.w, f.h); }));
-// dissolving in an ordered pattern: level 1 (nearly whole) to 4 (nearly gone)
 export const litOf = f => f.li || (f.li = copy(f, g => { g.globalCompositeOperation = 'color-dodge'; g.fillStyle = '#8C8C8C'; g.fillRect(0, 0, f.w, f.h); g.globalCompositeOperation = 'destination-in'; g.drawImage(f.c, 0, 0); })); // struck: brighter, the drawing stays readable
+// dissolving in an ordered pattern: level 1 (nearly whole) to 4 (nearly gone)
 export function dissolve(f, lvl) { const d = f.d || (f.d = []); return d[lvl] || (d[lvl] = copy(f, g => { const im = g.getImageData(0, 0, f.w, f.h), a = im.data; for (let y = 0, i = 3; y < f.h; y++) for (let x = 0; x < f.w; x++, i += 4) if (BAYER[(y & 3) * 4 + (x & 3)] < lvl / 5) a[i] = 0; g.putImageData(im, 0, 0); })); }
 export const rigStats = () => ({ n: frames.size, bakes });
 export const clearRigs = () => { frames.clear(); };

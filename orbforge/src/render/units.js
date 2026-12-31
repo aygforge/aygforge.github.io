@@ -28,10 +28,10 @@ const eyes = (g, k, x, y, d = 5) => { const c = k.el === 'light' ? '#EAC35E' : l
 // --- heads ---
 const HEAD = {
   guard(g, k) { const b = [-12, -28, 12, 2]; plate(g, 'M-12-3C-14-22-6-27 2-27 11-27 14-20 13-3L9 3H-8Z', k.m, b); flat(g, 'M-3-15H14L13-10H-3Z', '#0B1019'); eyes(g, k, 3, -12.6, 6); plate(g, 'M0-27H4L5 3H0Z', k.trim, [0, -27, 5, 3], { ink: 1 }); line(g, 'M-10-6H12', k.trim, 1.6); if (k.star >= 2) motif(g, k, 0, -26, 0.75 + k.star * 0.06); },
-  warrior(g, k) { const b = [-12, -26, 12, 3]; flat(g, 'M-6-16H11V-1L6 3H-4Z', '#10151F', 1); eyes(g, k, 3, -10, 5); plate(g, 'M-12 1C-14-20-6-26 2-26 10-26 13-20 13-14L4-16 3-8 1 2-4 4Z', k.m, b); line(g, 'M13-14L4-16 3-8', k.trim, 1.5); motif(g, k, -1, -25, 0.85 + k.star * 0.07); },
+  warrior(g, k) { const b = [-12, -26, 12, 3]; flat(g, 'M-6-16H11V-1L6 3H-4Z', '#10151F', 1); eyes(g, k, 3, -10, 5); plate(g, 'M-12 1C-14-20-6-26 2-26 10-26 13-20 13-14L4-16 3-8 1 2-4 4Z', k.m, b); line(g, 'M13-14L4-16 3-8', k.trim, 1.5); motif(g, k, -1, -25, k.star >= 2 ? 0.93 + k.star * 0.06 : 0.72); },
   archer(g, k) { flat(g, 'M-5-16H10V-3L5 2H-3Z', '#10151F'); eyes(g, k, 3, -9.5, 5); plate(g, 'M-13 3C-16-14-13-24-22-29-8-31 6-29 12-14L4-17C2-10 2-4 4 3Z', k.c, [-14, -28, 10, 3]); line(g, 'M12-14L4-17C2-10 2-4 4 3', k.trim, 1.5); if (k.star >= 2) motif(g, k, -6, -24, 0.5 + k.star * 0.06, -0.5); },
   mage(g, k) { flat(g, 'M-7-14H10V-3L4 2H-4Z', '#10151F'); eyes(g, k, 2, -8, 5); plate(g, 'M-17-10C-8-15 8-16 18-10 12-8-6-6-17-10Z', k.c, [-16, -16, 14, -6], { d: 0.6 }); const h = 30 + k.star * 2; plate(g, `M-9-12C-6-24-8-${h} -14-${h + 5} -2-${h + 4} 8-26 10-13 4-15-4-15-9-12Z`, k.c, [-10, -34, 10, -12]); line(g, 'M-9-13C-3-16 5-16 10-14', k.trim, 2.4); gem(g, 1, -17.500, 3 + k.star * 0.3, k.a, 6); },
-  assassin(g, k) { plate(g, 'M-12 2C-14-16-8-24 1-24 9-24 13-17 12-8L8 2Z', k.c, [-11, -24, 10, 2]); flat(g, 'M-1-16C5-17 11-15 12-10L10-6H0Z', '#0B1019'); eyes(g, k, 3.500, -11, 5); plate(g, 'M-1-6H11L8 3H-2Z', k.m, [0, -6, 10, 3], { l: 0.15 }); if (k.star >= 2) motif(g, k, -4, -22, 0.45 + k.star * 0.06, -0.35); },
+  assassin(g, k) { plate(g, 'M-12 2C-14-16-8-24 1-24 9-24 13-17 12-8L8 2Z', k.c, [-11, -24, 10, 2]); flat(g, 'M-1-16C5-17 11-15 12-10L10-6H0Z', '#0B1019'); eyes(g, k, 3.500, -11, 5); plate(g, 'M-1-6H11L8 3H-2Z', k.m, [0, -6, 10, 3], { l: 0.15 }); if (k.star >= 2) motif(g, k, -4, -22, 0.52 + k.star * 0.07, -0.35); },
   support(g, k) { flat(g, 'M-6-17H10V-2L4 3H-4Z', '#10151F'); eyes(g, k, 2.500, -9, 5); plate(g, 'M-13 6C-16-10-12-25 1-25 11-25 13-18 11-15 6-19-1-19-3-13-4-6-4 0-3 6Z', k.c, [-13, -25, 8, 6]); line(g, 'M11-15C6-19-1-19-3-13-4-6-4 0-3 6', k.trim, 2); line(g, ell(0, -28, 9 + k.star * 0.6, 3), k.star >= 3 ? k.trim : k.a, 2); if (k.star >= 4) motif(g, k, 0, -29, 0.6); }
 };
 // --- torsos ---
@@ -47,13 +47,13 @@ const TORSO = {
 function core(g, k, x, y, r) { const s = r + k.star * 0.35; glow(g, x, y, s * 2.6, k.glow, 0.55 + k.star * 0.07); gem(g, x, y, s, k.a, k.star >= 4 ? 8 : 6); }
 function leg(g, k, role, back) { const c = back ? dark(k.m, 0.35) : k.m; if (role === 'assassin' || role === 'archer') { plate(g, 'M-4-1H4L4 12 3 20H-3Z', dark(k.c, back ? 0.5 : 0.3), [-4, 0, 4, 20]); plate(g, 'M-4 13H4L8 23H-4Z', c, [-4, 13, 6, 23]); } else { const w = role === 'guard' ? 6 : 5; plate(g, `M-${w}-1H${w}L${w} 13H-${w}Z`, dark(k.c, back ? 0.5 : 0.25), [-w, 0, w, 13]); plate(g, `M-${w} 10H${w + 0.5}L${w + 4} 23H-${w}Z`, c, [-w, 10, w + 2, 23]); if (k.star >= 2) flat(g, circ(0.500, 10, 2.600), k.trim, 0.9); } }
 function sleeve(g, k, role, back) { const c = back ? dark(k.c, 0.35) : k.c; plate(g, 'M-4.500-2C-5 6-4 12-3 17H4C5 11 5 4 4-2Z', c, [-4, 0, 4, 17]); plate(g, circ(0.500, 18.500, 4), back ? dark(k.m, 0.3) : k.m, [-3, 15, 4, 22]); }
-function pauldron(g, k, role) { const s = role === 'guard' ? 1.35 : role === 'warrior' ? 1.1 : 0.85; g.save(); g.scale(s, s); plate(g, 'M-8 5C-10-6-3-9 2-8 8-7 9 0 7 6 2 3-3 3-8 5Z', k.m, [-7, -8, 6, 6]); line(g, 'M-8 5C-3 3 2 3 7 6', k.trim, 1.6); if (k.star >= 3) motif(g, k, -1, -6, 0.42 + k.star * 0.05, -0.35); g.restore(); }
+function pauldron(g, k, role) { const s = role === 'guard' ? 1.35 : role === 'warrior' ? (k.star >= 2 ? 1.25 : 1) : 0.85; g.save(); g.scale(s, s); plate(g, 'M-8 5C-10-6-3-9 2-8 8-7 9 0 7 6 2 3-3 3-8 5Z', k.m, [-7, -8, 6, 6]); line(g, 'M-8 5C-3 3 2 3 7 6', k.trim, 1.6); if (k.star >= 3) motif(g, k, -1, -6, 0.42 + k.star * 0.05, -0.35); g.restore(); }
 // --- weapons ---
 const STEEL = '#B9C6D2';
 const WAR = {
   fire(g, k) { line(g, 'M0 14V-34', '#5B3B26', 3.4); plate(g, 'M1-34C12-38 18-30 17-18 12-22 6-22 1-18Z', STEEL, [2, -36, 16, -18]); plate(g, 'M-1-32C-9-36-12-30-11-23-7-25-4-25-1-22Z', STEEL, [-11, -34, 0, -22]); line(g, 'M16-20C17-30 12-35 4-34', k.a, 2.2); motif(g, k, 0, -34, 0.6); },
   ice(g, k) { line(g, 'M0 14V-20', '#34506A', 3.4); plate(g, poly(-3, -16, -5, -40, 1, -54, 6, -36, 4, -16), k.a, [-4, -50, 5, -16], { l: 0.6 }); plate(g, poly(4, -18, 14, -34, 9, -14), k.a, [4, -34, 12, -14]); plate(g, poly(-4, -18, -12, -30, -8, -14), k.a, [-12, -30, -4, -14]); },
-  volt(g, k) { line(g, 'M0 14V-8', '#3A3560', 3.6); plate(g, 'M-3-8L-2-30 5-44 3-28 6-26 3-8Z', STEEL, [-3, -44, 5, -8]); line(g, 'M1-10L-1-20 3-24 0-34', k.a, 2.2); plate(g, rr(-7, -10, 14, 4, 1.5), k.trim, [0, -10, 0, -6]); flat(g, circ(0, 13, 3), k.a, 1); },
+  volt(g, k) { line(g, 'M0 14V-8', '#3A3560', 3.6); plate(g, 'M-5-8L-7-27 0-25-3-48 9-26 3-27 6-8Z', STEEL, [-6, -44, 7, -8]); line(g, 'M1-10L-1-20 3-24 0-36', k.a, 2.4); plate(g, rr(-7, -10, 14, 4, 1.5), k.trim, [0, -10, 0, -6]); flat(g, circ(0, 13, 3), k.a, 1); },
   nature(g, k) { line(g, 'M0 14V-8', '#5B3B26', 3.6); plate(g, 'M-3-8C-6-22-2-36 4-50 6-34 6-20 3-8Z', mix(k.a, STEEL, 0.45), [-4, -48, 5, -8]); for (const y of [-16, -25, -34]) { flat(g, poly(-4, y, -10, y - 5, -3.500, y - 5), k.a, 1); flat(g, poly(5, y - 3, 10, y - 9, 4, y - 8), k.a, 1); } plate(g, ell(0, -8, 7, 3), '#6B4A2C', [0, -11, 0, -5]); },
   earth(g, k) { line(g, 'M0 14V-26', '#5B3B26', 4); plate(g, poly(-13, -28, -9, -44, 11, -46, 15, -30, 8, -22, -8, -22), k.m, [-10, -44, 12, -22]); line(g, 'M-6-40L0-33-4-26M6-42L8-32', dark(k.m, 0.45), 1.5); gem(g, 1, -34, 5, k.a, 6); },
   water(g, k) { line(g, 'M0 14V-8', '#274A7A', 3.6); plate(g, 'M-3-8C-4-24 0-38 14-46 10-32 10-18 4-8Z', mix(k.a, STEEL, 0.5), [-3, -44, 10, -8]); line(g, 'M0-10C0-24 4-34 12-43', k.l, 1.6); plate(g, 'M-7-9C-3-6 4-6 8-10L6-5H-6Z', k.trim, [0, -10, 0, -5]); },
@@ -73,11 +73,20 @@ function ranged(g, k) { // drawn pointing right, grip at origin
   if (t === 'xbow') { plate(g, rr(-12, -3, 34, 6, 2), k.m, [0, -3, 0, 3]); plate(g, 'M12-20C20-10 20 10 12 20L10 14C14 6 14-6 10-14Z', k.a, [10, -18, 18, 14], { l: 0.6 }); line(g, 'M11-17L-2 0 11 17', '#E2F8FF', 1); flat(g, poly(16, -2, 34, 0, 16, 2), k.l, 0.9); plate(g, poly(-10, 3, -4, 3, -7, 12), dark(k.m, 0.3), [0, 3, 0, 12]); }
   if (t === 'jav') { line(g, 'M-20 0H26', k.trim, 3); plate(g, poly(22, -5, 42, 0, 22, 5, 27, 0), k.a, [22, -5, 38, 5], { l: 0.5 }); line(g, 'M4-4L8 4M9-4L13 4', k.a, 2); plate(g, poly(-20, 0, -26, -5, -22, 0, -26, 5), k.a, [-26, -5, -20, 5]); }
   if (t === 'tube') { const c = k.el === 'light' ? '#E8DCB8' : '#7A5A38'; plate(g, 'M-14-5H16L22-8V8L16 5H-14Z', c, [0, -7, 0, 7]); line(g, 'M-6-5V5M4-5V5M12-5V5', k.trim, 2); flat(g, ell(22, 0, 3, 7.500), '#0D121C', 1); glow(g, 22, 0, 10, k.glow, 0.9); plate(g, poly(-8, 5, -2, 5, -6, 13), dark(c, 0.3), [0, 5, 0, 13]); if (k.el === 'nature') { motif(g, k, 2, -5, 0.7); } else gem(g, 4, -7, 3.500, k.a); }
-  if (t === 'sling') { line(g, 'M0 12V0L-3-14M0 0L7-14', '#6B4A2C', 4); line(g, 'M-3-14C-10-8-16-4-18 2M7-14C-4-6-12 0-18 2', '#D8C9A0', 1.3); plate(g, circ(-18, 2, 5), k.m, [-22, -2, -14, 6]); }
+  if (t === 'sling') { g.save(); g.translate(6, 9).scale(0.82, 0.82); g.rotate(0.35); plate(g, 'M-3 15L3 16 8-1 19-15 14-19 5-9 1-23-5-21-1-2Z', '#C08A4E', [-4, -20, 16, 14], { ink: 1 }); plate(g, circ(-1, -23, 3.600), k.m, [-5, -27, 3, -19]); plate(g, circ(18, -18, 3.600), k.m, [14, -22, 22, -14]); line(g, 'M-1-22L6-24 18-18', '#F1E2BC', 1.6); plate(g, poly(1, -31, 9, -33, 13, -26, 9, -19, 1, -20, -2, -26), '#A8BCCA', [0, -32, 12, -19], { ink: 1 }); g.restore(); }
   g.restore();
 }
 function staff(g, k) { const h = 40 + k.star * 2; line(g, `M0 26V-${h - 6}`, k.star >= 3 ? k.trim : mix('#5B4630', k.m, 0.3), 3.2); g.save(); g.translate(0, -h); plate(g, 'M-8 4C-11-3-7-9 0-10 7-9 11-3 8 4L5 1C6-4 3-6 0-6-3-6-6-4-5 1Z', k.star >= 3 ? k.trim : k.m, [-8, -10, 8, 4]); motif(g, k, 0, -5, 0.8 + k.star * 0.05); glow(g, 0, -1, 15, k.glow, 0.85); gem(g, 0, 0, 5 + k.star * 0.4, k.a, 8); g.restore(); }
-function dagger(g, k, back) { const t = { fire: 'M-2-5L-3-18 3-30 5-14 2-5Z', ice: poly(-3, -5, -4, -16, 0, -32, 4, -14, 3, -5), volt: 'M-3-5L-1-15-4-17 2-31 1-19 4-17 2-5Z', nature: 'M-2-5C-7-14-3-24 3-31 3-22 6-14 2-5Z', earth: poly(-4, -5, -6, -20, 1, -27, 5, -18, 4, -5), water: 'M-2-5C-5-16 0-26 10-30 5-20 6-12 2-5Z', light: poly(-3, -5, -2, -24, 0, -32, 2, -24, 3, -5), shadow: 'M-2-5C-9-13-8-24 1-31-1-22 3-14 2-5Z' }[k.el]; plate(g, t, back ? dark(STEEL, 0.3) : mix(STEEL, k.a, 0.3), [-4, -30, 4, -5]); line(g, 'M0-7V-22', k.a, 1.3); plate(g, rr(-5, -6, 10, 3, 1), k.trim, [0, -6, 0, -3], { ink: 0.9 }); line(g, 'M0-3V6', '#3A2A20', 3); }
+function dagger(g, k, back) { // eight blades that still differ when one pixel is two units wide
+  const t = {
+    fire: 'M-3-5C-8-10-7-15-4-17-9-20-7-25-2-26-3-31 1-35 4-38 3-32 8-28 6-23 3-20 9-16 7-11 3-5Z', ice: poly(-4, -5, -9, -12, -4, -14, -8, -23, -3, -23, 1, -39, 4, -23, 8, -20, 4, -14, 7, -9, 3, -5),
+    volt: 'M-4-5L1-15-7-14 0-27-5-27 6-41 4-29 9-30 3-18 8-18 3-5Z', nature: 'M-2-5C-12-11-11-24 1-35 11-26 11-13 3-5Z', earth: poly(-6, -5, -8, -27, 2, -32, 9, -26, 8, -5),
+    water: 'M-3-5C-7-17-1-31 16-34 9-28 7-22 8-14 7-9 4-5Z', light: poly(-2.500, -5, -2.500, -34, 0, -41, 2.500, -34, 2.500, -5), shadow: 'M-3-5C-16-12-17-30 0-38-6-28-3-18 6-14 5-9 3-5Z'
+  }[k.el];
+  g.scale(k.el === 'light' ? 1 : 0.8, 1); plate(g, t, back ? dark(STEEL, 0.3) : mix(STEEL, k.a, 0.3), [-6, -34, 6, -5]); line(g, k.el === 'earth' ? 'M0-8V-25' : 'M0-7V-24', k.a, 1.6);
+  if (k.el === 'light') { plate(g, 'M-10-8C-10-2-5-1 0-1 5-1 10-2 10-8L6-6H-6Z', k.trim, [-8, -8, 8, -1]); } else plate(g, rr(-5, -6, 10, 3, 1), k.trim, [0, -6, 0, -3], { ink: 0.9 });
+  line(g, 'M0-3V6', '#3A2A20', 3);
+}
 function tool(g, k) { // support implements
   const pole = (h) => line(g, `M0 26V-${h}`, k.star >= 3 ? k.trim : '#6B5236', 3);
   switch (k.el) {
@@ -92,7 +101,7 @@ function tool(g, k) { // support implements
   }
 }
 function cape(g, k) { const w = 12 + k.star * 1.4, h = 40 + k.star * 2; plate(g, `M-6-4C-14 4-${w + 6} ${h - 14}-${w + 8} ${h - 6}L-${w - 2} ${h - 9}-${w - 6} ${h}-6 ${h - 7} 0 ${h - 2}C4 20 6 6 6-4Z`, dark(k.c, 0.1), [-w, 0, 4, h], { d: 0.55 }); line(g, `M-${w + 8} ${h - 6}L-${w - 2} ${h - 9}-${w - 6} ${h}-6 ${h - 7} 0 ${h - 2}`, k.trim, 1.6); if (k.star >= 4) { g.save(); g.globalAlpha = 0.8; motif(g, k, -8, h * 0.55, 0.6, 0.2); g.restore(); } }
-function halo(g, k) { g.save(); glow(g, 0, 0, 40, k.glow, 0.35); line(g, circ(0, 0, 25), rgba(k.a, 0.9), 2); line(g, circ(0, 0, 21), rgba(k.trim, 0.8), 1); for (let i = 0; i < 8; i++) { g.save(); g.rotate(i / 8 * 6.283); flat(g, poly(-2.500, -25, 0, -33, 2.500, -25), i % 2 ? k.trim : k.a, 0.8); g.restore(); } g.restore(); }
+function halo(g, k) { g.save(); glow(g, 0, 0, 40, k.glow, 0.35); line(g, circ(0, 0, 28), k.trim, 2.200); for (let i = 0; i < 8; i++) { g.save(); g.rotate(i / 8 * 6.283); if (i % 2) flat(g, poly(-3, -29, 0, -38, 3, -29), k.a); else flat(g, poly(0, -34, 3.500, -29, 0, -24, -3.500, -29), k.a); g.restore(); } g.restore(); }
 function quiver(g, k) { plate(g, poly(-5, -14, 5, -16, 4, 12, -4, 12), mix('#5B4630', k.c, 0.3), [-5, -14, 4, 12]); for (const x of [-3, 0, 3]) { line(g, `M${x}-14V-23`, '#D8C9A0', 1.4); flat(g, poly(x - 2, -22, x, -28, x + 2, -22), k.a, 0.7); } }
 function scarf(g, k) { plate(g, 'M4-4C-4-8-12-6-20-1-26 2-31 0-36 3-28 7-20 7-13 5-7 4-2 4 4 3Z', k.a, [-20, -6, 0, 6]); }
 export const UNIT_JOINTS = { hip: [0, -24] };
@@ -104,18 +113,19 @@ export function unitParts(key, star) {
     if (star >= 3) add('cape', [-4, -48], [-34, -8, 10, 56], g => cape(g, k)); else if (role === 'assassin') add('cape', [-4, -46], [-40, -12, 10, 12], g => scarf(g, k));
     if (role === 'archer') add('pack', [-10, -40], [-9, -32, 9, 16], g => { g.rotate(-0.35); quiver(g, k); });
     // far arm with its implement
-    add('armB', [8, -45], [-16, -48, 34, 34], g => { if (role === 'guard') { g.save(); g.translate(2, 18); g.rotate(0.35); mace(g, k); g.restore(); } if (role === 'assassin') { g.save(); g.translate(1, 19); g.rotate(0.9); dagger(g, k, true); g.restore(); } sleeve(g, k, role, true); if (role === 'mage') { g.save(); g.translate(5, 20); g.rotate(-0.15); plate(g, 'M-7-6H5V6H-7Z', k.c, [-7, -6, 5, 6]); line(g, 'M-7-6V6', k.trim, 2); flat(g, circ(-1, 0, 2), k.a); g.restore(); } });
+    add('armB', [8, -45], [-16, -48, 34, 34], g => { if (role === 'guard') { g.save(); g.translate(2, 18); g.rotate(0.35); mace(g, k); g.restore(); } if (role === 'assassin') { g.save(); g.translate(1, 19); g.rotate(2.15); dagger(g, k, true); g.restore(); } sleeve(g, k, role, true); if (role === 'mage') { g.save(); g.translate(5, 20); g.rotate(-0.15); plate(g, 'M-7-6H5V6H-7Z', k.c, [-7, -6, 5, 6]); line(g, 'M-7-6V6', k.trim, 2); flat(g, circ(-1, 0, 2), k.a); g.restore(); } });
     if (!robe) { add('legB', [5, -24], [-9, -4, 14, 27], g => leg(g, k, role, true)); add('legF', [-5, -24], [-9, -4, 14, 27], g => leg(g, k, role, false)); }
     else { add('legB', [4, -8], [-9, -4, 14, 12], g => plate(g, 'M-4-2H4L8 8H-4Z', dark(k.m, 0.35), [-4, 0, 6, 8])); add('legF', [-4, -8], [-9, -4, 14, 12], g => plate(g, 'M-4-2H4L8 8H-4Z', dark(k.m, 0.1), [-4, 0, 6, 8])); }
     add('torso', [0, -24], [-22, -36, 22, 28], g => TORSO[role](g, k));
     add('head', [1, -51], [-32, -58, 28, 12], g => HEAD[role](g, k));
-    add('armF', [-8, -45], [-30, -66, 52, 62], g => {
-      if (role === 'warrior') { sleeve(g, k, role); g.save(); g.translate(2, 19); g.rotate(0.98); WAR[el](g, k); g.restore(); plate(g, circ(1.500, 19, 4.200), k.m, [-2, 16, 5, 23]); }
-      else if (role === 'guard') { sleeve(g, k, role); g.save(); g.translate(17, 14); shield(g, k); g.restore(); }
-      else if (role === 'archer') { g.save(); g.translate(14, 8); ranged(g, k); g.restore(); plate(g, 'M-4-2C-3 5 3 9 13 10L14 5C8 4 4 1 4-3Z', k.c, [-4, -2, 12, 10]); plate(g, circ(14, 8, 3.800), k.m, [11, 5, 17, 11]); }
-      else if (role === 'mage') { g.save(); g.translate(26, 13); g.rotate(0.13); staff(g, k); g.restore(); sleeveF(g, k); }
-      else if (role === 'support') { g.save(); g.translate(26, 13); g.rotate(0.1); tool(g, k); g.restore(); sleeveF(g, k); }
-      else { sleeve(g, k, role); g.save(); g.translate(2, 20); g.rotate(1.05); dagger(g, k); g.restore(); }
+    const wz = 0.88 + star * 0.05; // the weapon grows with the stars
+    add('armF', [-8, -45], [-34, -72, 58, 66], g => {
+      if (role === 'warrior') { sleeve(g, k, role); g.save(); g.translate(2, 19); g.rotate(0.98); g.scale(wz, wz); WAR[el](g, k); g.restore(); plate(g, circ(1.500, 19, 4.200), k.m, [-2, 16, 5, 23]); }
+      else if (role === 'guard') { sleeve(g, k, role); g.save(); g.translate(17, 14); g.scale(wz, wz); shield(g, k); g.restore(); }
+      else if (role === 'archer') { g.save(); g.translate(14, 8); g.scale(wz, wz); ranged(g, k); g.restore(); plate(g, 'M-4-2C-3 5 3 9 13 10L14 5C8 4 4 1 4-3Z', k.c, [-4, -2, 12, 10]); plate(g, circ(14, 8, 3.800), k.m, [11, 5, 17, 11]); }
+      else if (role === 'mage') { g.save(); g.translate(26, 13); g.rotate(0.13); g.scale(wz, wz); staff(g, k); g.restore(); sleeveF(g, k); }
+      else if (role === 'support') { g.save(); g.translate(26, 13); g.rotate(0.1); g.scale(wz, wz); tool(g, k); g.restore(); sleeveF(g, k); }
+      else { sleeve(g, k, role); g.save(); g.translate(2, 20); g.rotate(1.05); g.scale(wz, wz); dagger(g, k); g.restore(); }
       if (star >= 2 || role === 'guard' || role === 'warrior') pauldron(g, k, role);
     });
     if (star >= 4) for (let i = 0; i < star - 2; i++) add('sh' + i, [[-24, -66], [24, -72], [-30, -38]][i], [-7, -9, 7, 9], g => { glow(g, 0, 0, 7, k.glow, 0.6); gem(g, 0, 0, 4, k.a, 4); });

@@ -109,7 +109,18 @@ const B = {
   }
 };
 export const BOSS_H = { B01: 190, B02: 170, B03: 175, B04: 182, B05: 190, B06: 186, B07: 170, B08: 208, B09: 180, B10: 178, B11: 176, B12: 196 };
-export const bossParts = (id, phase = 1) => B[id](phase);
+// second phase: parts that break the outline, painted behind the body
+const flame = (g, x, y, w, h, c1, c2) => { flat(g, `M${x - w} ${y}C${x - w * 1.3} ${y - h * 0.4} ${x - w * 0.5} ${y - h * 0.45} ${x - w * 0.5} ${y - h * 0.8} ${x - w * 0.1} ${y - h * 0.65} ${x} ${y - h * 0.6} ${x + w * 0.1} ${y - h} ${x + w * 0.5} ${y - h * 0.75} ${x + w * 0.4} ${y - h * 0.5} ${x + w * 0.8} ${y - h * 0.6} ${x + w * 1.2} ${y - h * 0.35} ${x + w} ${y}Z`, c1, 1.4); flat(g, `M${x - w * 0.5} ${y}C${x - w * 0.6} ${y - h * 0.25} ${x - w * 0.1} ${y - h * 0.3} ${x} ${y - h * 0.6} ${x + w * 0.4} ${y - h * 0.4} ${x + w * 0.6} ${y - h * 0.2} ${x + w * 0.5} ${y}Z`, c2); };
+const spike = (g, x, y, h, w, r, c) => { g.save(); g.translate(x, y); g.rotate(r); plate(g, poly(-w, 8, -w * 0.8, -h * 0.55, 0, -h, w * 0.7, -h * 0.5, w, 8), c, [-w, -h, w, 6], { l: 0.6 }); g.restore(); };
+const RAGE = {
+  B03: () => [{ n: 'rage', j: [2, -132], box: [-66, -78, 70, 30], draw: g => { flame(g, -34, 8, 13, 46, '#E0482A', '#FFC23C'); flame(g, 40, 14, 14, 52, '#E0482A', '#FFC23C'); flame(g, 2, 0, 20, 74, '#E0482A', '#FFC23C'); } }],
+  B04: () => [{ n: 'rage', j: [0, -176], box: [-40, -56, 56, 14], draw: g => { flame(g, -14, 4, 10, 44, '#F0642C', '#FFE07A'); flame(g, 28, 10, 11, 50, '#F0642C', '#FFE07A'); } }],
+  B05: () => [{ n: 'rage', j: [12, -76], box: [-70, -84, 70, 24], draw: g => { for (const [x, y, h, r] of [[-34, -2, 40, -0.55], [-16, -6, 54, -0.3], [2, -8, 40, -0.1], [40, -2, 44, 0.65], [52, 10, 34, 0.95]]) spike(g, x, y, h, 7, r, '#FF9AD8'); } }],
+  B06: () => [{ n: 'rage', j: [10, -112], box: [-92, -96, 96, 40], draw: g => { for (const [x, y, h, r] of [[-34, 8, 58, -1.25], [-24, -8, 74, -0.72], [36, -6, 78, 0.68], [48, 10, 62, 1.2]]) spike(g, x, y, h, 8, r, '#C79BFF'); } }],
+  B09: () => [{ n: 'rage', j: [0, -150], box: [-80, -72, 84, 30], draw: g => { flame(g, -20, 4, 12, 50, '#B23A3A', '#FF8A5C'); flame(g, 22, 4, 12, 50, '#B23A3A', '#FF8A5C'); for (const [x, y, r] of [[-46, -46, -0.35], [48, -44, 0.35]]) { g.save(); g.translate(x, y); g.rotate(r); g.scale(0.62, 0.62); plate(g, 'M-18-22C-10-30 14-30 20-22 26-6 18 12 2 26-14 12-24-6-18-22Z', '#E9E0EE', [-16, -26, 16, 20], { d: 0.38 }); flat(g, 'M-13-6L-3-3-5 3-12 1ZM15-6L5-3 7 3 14 1Z', '#1A1024'); line(g, 'M-6 12L2 9 9 12', '#FF5C7C', 2.4); g.restore(); } } }],
+  B12: () => [{ n: 'rage', j: [16, -130], box: [-72, -84, 84, 24], draw: g => { for (const [h, r, w] of [[70, 0.42, 9], [74, 0.78, 9], [64, 1.14, 8]]) spike(g, 8, 0, h, w, r, '#FFB23C'); for (const [h, r, w] of [[58, -0.5, 8], [50, -0.9, 7]]) spike(g, -22, 0, h, w, r, '#FFB23C'); } }]
+};
+export const bossParts = (id, phase = 1) => (phase > 1 && RAGE[id] ? [...RAGE[id](), ...B[id](phase)] : B[id](phase));
 export function bossPose(id, anim, t, a, walk, ph = 1) {
   const P = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (o[k] = {})) }), R = { x: 0, y: 0, r: 0, sx: 1, sy: 1, parts: P }; const s = Math.sin(t * 1.7), q = Math.sin(walk / 14), mv = anim === 'walk';
   const w = a < 0 ? 0 : a < 0.55 ? a / 0.55 : 0, h = a >= 0.55 ? Math.max(0, 1 - (a - 0.55) / 0.42) : 0, k = w + h, ang = ph > 1 ? 2 : 1;
@@ -126,6 +137,7 @@ export function bossPose(id, anim, t, a, walk, ph = 1) {
     case 'B10': R.y = -8 + s * 5; P.halo.r = t * 0.85 / 3 * ang; P.maw.s = 1 + s * 0.03 + h * 0.2 - w * 0.1; P.maw.r = -t * 0.85 / 2; for (let i = 0; i < 3; i++) { P['tf' + i].r = Math.sin(t * 1.7 + i * 1.7) * 0.2 + (i < 2 ? w * 0.7 - h * 0.5 : 0); P['tb' + i].r = Math.sin(t * 1.7 + i * 2.3 + 1) * 0.2; } break;
     case 'B11': R.y = s * 3; P.r1b.r = P.r1f.r = 0.35 + Math.sin(t * 0.85) * 0.12; P.r2b.r = P.r2f.r = -0.75 + Math.sin(t * 0.85 + 1) * 0.12; P.core.r = Math.sin(t * 0.85) * 0.2; P.core.s = 1 + k * 0.06; P.glow.a = 0.7 + s * 0.2 + k * 0.4; for (let i = 0; i < 4; i++) { const b = t * 0.85 * ang + i * 1.571; P['n' + i].x = Math.cos(b) * 80 * (1 + k * 0.12); P['n' + i].y = Math.sin(b) * 58; } break;
   }
+  if (ph > 1) { P.rage.sy = 1 + Math.sin(t * 6.8) * 0.06 + k * 0.12; P.rage.sx = 1 + Math.sin(t * 5.1) * 0.03; }
   if (anim === 'stun') R.r += Math.sin(t * 9) * 0.03; if (anim === 'skill') R.y -= k * 3; return R;
 }
 export const bossTint = id => mix(EL.light.c, '#FFFFFF', id === 'B11' ? 0.5 : 0);

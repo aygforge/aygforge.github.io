@@ -1,5 +1,5 @@
 // Single source for tuning numbers. Changes against the GDD baseline are listed in docs/DECISIONS.md.
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 export const SCHEMA = 1;
 export const CFG = {
   board: {

@@ -32,6 +32,8 @@ Her satır bir gereksinimi, onu yapan dosyayı ve sınayan testi gösterir. Gün
 | Duraklatma, arka plan | 14 | `src/ui/app.js`, `src/core/clock.js` | T045 |
 | Ses, hareket ve görünüm ayarları | 12, 13 | `src/audio/audio.js`, `src/ui/menus.js` | T046 |
 | Kare süresi, bellek, 100 dalga | 14, 16 | `src/render/fx.js`, `src/render/rig.js` | T047 |
+| Tutarlı görsel tarz, şekliyle ayrılan birlik ve düşman, boss ikinci evresi | 13 | `src/render/pix.js`, `src/render/pal.js`, `src/render/units.js`, `src/render/foes.js`, `src/render/bosses.js` | PIXEL |
+| Altı dili kapsayan yazı tipi | 12, 13 | `src/render/font.js` | PIXEL, T042 |
 | Varlık görüntüleyici, manifest | 13, 17 | `src/viewer.js`, `tools/package.mjs` | T048 |
 | Çevrimdışı tek dosya | 14, 17 | `tools/build.mjs`, `tools/bundle.mjs` | T049 |
 | Eğitim → demo → tam koşu | 16 | `tests/browser/full.mjs` | T050 |

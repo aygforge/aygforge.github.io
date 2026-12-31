@@ -1,5 +1,21 @@
 # Değişiklik günlüğü
 
+## 1.1.0 – 31 Aralık 2026
+Bütün görsel tarz piksel sanata çevrildi. Kurallar, denge, içerik ve kayıtlar 1.0.1 ile aynıdır.
+
+**Yeni görünüm**
+- Tek palet (100 renk), tek ışık yönü (sol üst), koyu dış hat ve desenli gölge geçişi. Her öğe aynı piksel ızgarasında durur; yarım veya eğik piksel yoktur.
+- 48 birlik × 5 yıldız, 60 normal düşman, 24 elit ve 12 boss yeniden çizildi. Hareketler sınırlı sayıda anahtar kareyle oynar.
+- Altı bölgenin arka planı ve zemini, sekiz ocağın panosu, küreler, 60 modül, 100 güç, element ve sınıf simgeleri, çerçeveler, düğmeler, logo ve uygulama simgesi yeniden çizildi.
+- Altı dilin bütün harflerini kapsayan kendi piksel yazı tipimiz, normal ve kalın.
+- Işın, mermi, patlama, tehlike alanı ve durum etkileri piksel olarak yeniden yazıldı.
+- Varlık görüntüleyici aynı çizimleri tam sayı büyütmeyle gösterir.
+
+**Okunurluk için düzeltilenler**
+- Dış hattı birbirinin aynısı olan yedi düşman artık şekliyle ayrılıyor (ör. Rüzgâr Kabuk'un tüyleri, Çatlak Heykel'in kırık sırtı).
+- Altı boss'un ikinci evresi yalnız renk değiştiriyordu; artık dış hattı da değişiyor (alev, diken, ek maskeler, ışık tüyleri).
+- 2★ birlik 1★'dan omuzluğu ve sorgucuyla, suikastçının sekiz hançeri şekliyle ayrılıyor.
+
 ## 1.0.1 – 31 Aralık 2026
 - Dokunmatik cihazlarda tam ekran düğmesi: ana menüde, oyunun üst çubuğunda ve "cihazını çevir" ekranında. Destekleyen telefonlarda ekranı yataya da kilitler. İzin vermeyen tarayıcılarda bunu açıklayan bir ileti çıkar.
 

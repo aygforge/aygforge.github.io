@@ -16,7 +16,7 @@ const bossT = {}; for (const r of all) for (const l of r.log) if (l.w % 10 === 0
 const casts = all.flatMap(r => r.casts), over = casts.filter(c => c[4] > 5).length, lost = {}; for (const r of raw['d:normal']) if (!r.win) lost[r.reached] = (lost[r.reached] || 0) + 1; const mins = rows['d:normal'].min;
 const md = `# ORBFORGE: Aetherfall – Denge raporu
 
-Ölçüm: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · sürüm 1.0.0 (kurallar 1.0.1 ile aynı) · Node ${process.version} · ${os.cpus().length} çekirdek · her satır ${n} tohum · toplam ${all.length} koşu, ${casts.length} küre sonucu · süre ${Math.round((Date.now() - t0) / 1000)} sn.
+Ölçüm: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · sürüm 1.0.0 (kurallar 1.1.0 ile aynı) · Node ${process.version} · ${os.cpus().length} çekirdek · her satır ${n} tohum · toplam ${all.length} koşu, ${casts.length} küre sonucu · süre ${Math.round((Date.now() - t0) / 1000)} sn.
 Komut: \`node tools/balance-report.mjs ${n}\`
 
 **Bu sayılar insan oyuncu verisi değildir.** Koşuları \`src/sim/bot.js\` içindeki kurallı deneme oyuncusu oynar. Oyuncuyla aynı fizik, savaş ve ekonomi kodunu, aynı eylemleri kullanır: nişanı ön izleme tahmininden seçer, birleştirir, dizilişi kurar, modül alır. Yetenekli bir insandan daha zayıf, ilk kez oynayan birinden daha düzenlidir. ${n} tohumda bir oranın belirsizliği yaklaşık ±${Math.round(98 * Math.sqrt(.25 / n))} puandır.
