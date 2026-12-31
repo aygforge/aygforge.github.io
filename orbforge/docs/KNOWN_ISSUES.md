@@ -5,7 +5,8 @@
 - **Denge ölçümü insan verisi değildir.** Kurallı bir deneme oyuncusu oynadı. Bitirme oranı gerçek oyuncularda farklı çıkabilir.
 - **Tufan zorluğunu deneme oyuncusu hiç bitiremedi** (40 koşuda 0). Uzman bir insanın bitirip bitiremeyeceği bilinmiyor; buna bağlı bir başarım var.
 - **100. dalga başarımı doğrudan görülmedi.** Deneme oyuncusunun Kolay'daki en iyi sonsuz koşusu 89. dalgaydı.
-- **Yüksek ayarda kare süresi sınırda.** Ekran kartsız test makinesinde %95'lik değer ölçümden ölçüme 16,8 ile 33 ms arasında değişiyor (hedef 25 ms); 1.0.0 ve 1.0.1 dörder ölçümün ikisinde hedefi aştı. Ortalama 17–20 ms. Düşük ayar hedefi tutuyor. Tam ekran düğmesi gerçek telefonda denenmedi.
+- **Kare süresi yalnız ekran kartsız kapta ölçüldü.** 1.1.0'da %95'lik değer iki ayarda da dört ölçümün dördünde 16,7–16,8 ms (1.0.1'de yüksek ayar 16,8 ile 33 ms arasında oynuyordu). Gerçek telefonda ölçülmedi. Tam ekran düğmesi de gerçek telefonda denenmedi.
+- **Piksel boyu her ekranda tam sayı olamıyor.** Küçük pencerede veya yüzde büyütmeli ekranda sahne pikselleri bir ekran pikseli farkla değişen boyda görünebilir. Arayüz pikselleri mümkün olan en yakın tam sayıya oturtulur.
 - **Element odakları eşit değil.** Tek elementle Normal'de bitirme %50 (Toprak) ile %83 (Ateş) arasında; tablo denge raporunda. Kaos Ocağı da öbür ocaklardan zor (%40).
 - **Yeni profil biraz dezavantajlı olabilir.** Kilitler sayısal güç vermez, ama deneme oyuncusu bütün içerikle Normal'i %62, yalnız başlangıç içeriğiyle %53 bitirdi (200 eşleştirilmiş tohum, fark 9 ± 9 puan). Kesin değil; ayrıntı denge raporunda.
 - **Almanca, Fransızca, İspanyolca ve Portekizce metinler anadili konuşan biri tarafından okunmadı.**

@@ -1,17 +1,15 @@
 # ORBFORGE: Aetherfall – QA raporu
 
-Sürüm 1.0.1 · birim testleri 2026-12-31 12:19 UTC · tarayıcı testleri 2026-12-31 12:25 UTC · ortam: linux 6.18.44-fc-v5796, 4 çekirdek, Node v22.24.0, başsız Chromium (Playwright), ekran kartı yok.
+Sürüm 1.1.0 · birim testleri 2026-12-31 14:44 UTC · tarayıcı testleri 2026-12-31 14:42 UTC · ortam: linux 6.18.44-fc-v5796, 4 çekirdek, Node v22.24.0, başsız Chromium (Playwright), ekran kartı yok.
 
 Bu rapor `tools/qa-report.mjs` tarafından testlerin gerçek çıktısından yazılır. Bilinen sorunlar bölümü elle tutulur.
 
 | Paket | Komut | Geçen | Kalan |
 |---|---|---|---|
-| Birim | `node tests/run.mjs` | 351 | 0 |
-| Tarayıcı | `node tests/browser.mjs` | 185 | 1 |
+| Birim | `node tests/run.mjs` | 364 | 0 |
+| Tarayıcı | `node tests/browser.mjs` | 186 | 0 |
 
-**Kalan testler var:**
-
-- T047: frames high: p95 frame time under 25 ms {"n":376,"avg":17.81835106382979,"p95":33.29999999999927} T001–T050 kimliklerinin hepsi koşuldu; atlanan test yok.
+Koşulan bütün testler geçti. T001–T050 kimliklerinin hepsi koşuldu; atlanan test yok.
 
 ## Test matrisi
 | Kimlik | Konu | Denetim | Yer | Sonuç |
@@ -62,7 +60,7 @@ Bu rapor `tools/qa-report.mjs` tarafından testlerin gerçek çıktısından yaz
 | T044 | Boyutlanma ve güvenli alan | 5 | tarayıcı | geçti |
 | T045 | Duraklatma ve arka plan | 6 | tarayıcı | geçti |
 | T046 | Ses ve hareket ayarları | 13 | tarayıcı | geçti |
-| T047 | 100 dalga, bellek, kare süresi | 10 | tarayıcı | **kaldı** (1) |
+| T047 | 100 dalga, bellek, kare süresi | 10 | tarayıcı | geçti |
 | T048 | Varlık görüntüleyici | 24 | tarayıcı | geçti |
 | T049 | Hata ve ağ isteği yok | 30 | tarayıcı | geçti |
 | T050 | Eğitim → demo → tam koşu | 11 | birim, tarayıcı | geçti |
@@ -72,6 +70,7 @@ Bu rapor `tools/qa-report.mjs` tarafından testlerin gerçek çıktısından yaz
 | MOD | 60 modül × 3 kademe | 60 | birim | geçti |
 | MODCAP | Kapalı yuvadaki modül | 1 | birim | geçti |
 | PAS | 100 güç | 103 | birim | geçti |
+| PIXEL | Piksel çizimler, yazı tipi, siluet farkları | 13 | birim | geçti |
 | UNIT | Birlikler ve yıldızlar | 9 | birim | geçti |
 
 ## İçerik kaydı
@@ -117,31 +116,32 @@ Her sınavı deneme oyuncusu Normal zorlukta 30 ayrı tohumla oynadı (`node too
 Eğitim, on demo dalgası ve otuz dalgalık Kolay koşu tek tek tıklanarak oynatıldı (karar veren: `src/sim/bot.js`, insan değil). Koşu 30. dalgada zaferle bitti: çekirdek 112, 43 birleştirme, 31 başarım. Aynı tohum Node'da da oynatıldı ve otuz dalganın çekirdek değerleri birebir aynı çıktı.
 
 ## Ekran denetimi
-Dört görünümde (1280×720, 960×540, 844×390, 740×360) altı dilde toplam 852 ekran açıldı. Her birinde kırpılmış veya taşan metin, ekran dışına çıkan düğme, ezik resim ve çevrilmemiş anahtar arandı.
+Dört görünümde (1280×720, 960×540, 844×390, 740×360) altı dilde toplam 846 ekran açıldı. Her birinde kırpılmış veya taşan metin, ekran dışına çıkan düğme, ezik resim ve çevrilmemiş anahtar arandı.
 
 ## Başarım ölçümü
 Hedef: %95'lik kare süresi masaüstünde 25 ms, düşük ayarda 33 ms; bellek 180 MB.
 
 | Ayar | Kare | Ortalama | %95 | Sahnedeki aktör |
 |---|---|---|---|---|
-| Yüksek, 1280×720 | 376 | 17.8 ms | 33.3 ms | 23 |
-| Düşük, 844×390 | 380 | 16.7 ms | 16.7 ms | 23 |
+| Yüksek, 1280×720 | 367 | 16.7 ms | 16.7 ms | 23 |
+| Düşük, 844×390 | 367 | 16.7 ms | 16.7 ms | 23 |
 
 Ölçüm 29. dalgada, 3× hızda, ekran kartı olmayan bu kapta yazılımla çizilerek yapıldı (Intel(R) Xeon(R) Processor @ 2.30GHz). Gerçek telefon sonucu değildir.
 
 | Ayar | Art arda dalga | Bellek (JS yığını), dalga 10 / 30 / 50 / 70 / 90 / 100 | En kalabalık an | Süre |
 |---|---|---|---|---|
-| Yüksek, 1280×720 | 100 | 6.7 / 7.8 / 8 / 8.2 / 8.3 / 8.2 MB | 20 düşman | 187 sn |
-| Düşük, 844×390 | 100 | 6.5 / 7.4 / 7.7 / 7.9 / 8.2 / 8 MB | 20 düşman | 116 sn |
+| Yüksek, 1280×720 | 100 | 17.2 / 20.5 / 20 / 19.6 / 21 / 20.5 MB | 20 düşman | 62 sn |
+| Düşük, 844×390 | 100 | 16.9 / 20 / 19.9 / 19.5 / 20.7 / 20.2 MB | 20 düşman | 80 sn |
 
-JS yığını çizim atlaslarını içermez; atlas önbelleği koddaki sınırla en fazla 90 MB tutar.
+JS yığını hazır çizim karelerini içermez. Önbellek en çok 1600 kare tutar; duran bir kare birlikte ortalama 8 KB, boss'ta 40 KB'tır.
 
 ## Bilinen sorunlar ve sınırlar
 - **Ses kulakla dinlenmedi.** Efektler ve müzik çalışırken üretiliyor; testler sesin başladığını, ayarlara uyduğunu ve hata vermediğini doğruluyor, kulağa hoş gelip gelmediğini doğrulamıyor.
 - **Denge ölçümü insan verisi değildir.** Kurallı bir deneme oyuncusu oynadı. Bitirme oranı gerçek oyuncularda farklı çıkabilir.
 - **Tufan zorluğunu deneme oyuncusu hiç bitiremedi** (40 koşuda 0). Uzman bir insanın bitirip bitiremeyeceği bilinmiyor; buna bağlı bir başarım var.
 - **100. dalga başarımı doğrudan görülmedi.** Deneme oyuncusunun Kolay'daki en iyi sonsuz koşusu 89. dalgaydı.
-- **Yüksek ayarda kare süresi sınırda.** Ekran kartsız test makinesinde %95'lik değer ölçümden ölçüme 16,8 ile 33 ms arasında değişiyor (hedef 25 ms); 1.0.0 ve 1.0.1 dörder ölçümün ikisinde hedefi aştı. Ortalama 17–20 ms. Düşük ayar hedefi tutuyor. Tam ekran düğmesi gerçek telefonda denenmedi.
+- **Kare süresi yalnız ekran kartsız kapta ölçüldü.** 1.1.0'da %95'lik değer iki ayarda da dört ölçümün dördünde 16,7–16,8 ms (1.0.1'de yüksek ayar 16,8 ile 33 ms arasında oynuyordu). Gerçek telefonda ölçülmedi. Tam ekran düğmesi de gerçek telefonda denenmedi.
+- **Piksel boyu her ekranda tam sayı olamıyor.** Küçük pencerede veya yüzde büyütmeli ekranda sahne pikselleri bir ekran pikseli farkla değişen boyda görünebilir. Arayüz pikselleri mümkün olan en yakın tam sayıya oturtulur.
 - **Element odakları eşit değil.** Tek elementle Normal'de bitirme %50 (Toprak) ile %83 (Ateş) arasında; tablo denge raporunda. Kaos Ocağı da öbür ocaklardan zor (%40).
 - **Yeni profil biraz dezavantajlı olabilir.** Kilitler sayısal güç vermez, ama deneme oyuncusu bütün içerikle Normal'i %62, yalnız başlangıç içeriğiyle %53 bitirdi (200 eşleştirilmiş tohum, fark 9 ± 9 puan). Kesin değil; ayrıntı denge raporunda.
 - **Almanca, Fransızca, İspanyolca ve Portekizce metinler anadili konuşan biri tarafından okunmadı.**

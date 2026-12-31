@@ -14,6 +14,7 @@ Bütün görsel tarz piksel sanata çevrildi. Kurallar, denge, içerik ve kayıt
 **Okunurluk için düzeltilenler**
 - Dış hattı birbirinin aynısı olan yedi düşman artık şekliyle ayrılıyor (ör. Rüzgâr Kabuk'un tüyleri, Çatlak Heykel'in kırık sırtı).
 - Altı boss'un ikinci evresi yalnız renk değiştiriyordu; artık dış hattı da değişiyor (alev, diken, ek maskeler, ışık tüyleri).
+- Hazırlık ekranında bağ etiketleri artık çekirdeğin üstünü kapatmıyor.
 - 2★ birlik 1★'dan omuzluğu ve sorgucuyla, suikastçının sekiz hançeri şekliyle ayrılıyor.
 
 ## 1.0.1 – 31 Aralık 2026

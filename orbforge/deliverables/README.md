@@ -2,6 +2,8 @@
 
 Küre bırak, üç eş birliği birleştir, çekirdeği yatay üç hatta savun. Otuz dalga, üç bölge, üç boss.
 
+Bütün görseller piksel sanattır ve oyun açıkken kendi kodumuzla çizilir; dış görsel ya da yazı tipi yoktur.
+
 Oyun tek bir HTML dosyasıdır. İnternet, kurulum, hesap ve eklenti gerekmez.
 
 ## Başlatma
@@ -69,7 +71,7 @@ node tools/package.mjs                  # bütün teslim dosyalarını üretir
 |---|---|
 | `src/data` | Birlik, küre, modül, güç, ocak, biyom, düşman, mod, başarım tabloları ve altı dil dosyası |
 | `src/sim` | Fizik, koşu ve ekonomi, savaş, sinerji, ilerleme, deneme oyuncusu. Ekran kodu içermez |
-| `src/render`, `src/audio` | Bütün çizimler ve sesler, çalışırken üretilir |
+| `src/render`, `src/audio` | Piksel çizici, palet, yazı tipi, bütün çizimler ve sesler; çalışırken üretilir |
 | `src/ui`, `src/platform` | Ekranlar, giriş, kayıt, içerik hakkı |
 | `tests`, `tools` | Testler ve araçlar |
 | `docs` | Kaynak gerçekler, kararlar, uygulama matrisi |
