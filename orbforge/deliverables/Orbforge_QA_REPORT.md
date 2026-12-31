@@ -1,6 +1,6 @@
 # ORBFORGE: Aetherfall – QA raporu
 
-Sürüm 1.1.0 · birim testleri 2026-12-31 14:44 UTC · tarayıcı testleri 2026-12-31 14:42 UTC · ortam: linux 6.18.44-fc-v5796, 4 çekirdek, Node v22.24.0, başsız Chromium (Playwright), ekran kartı yok.
+Sürüm 1.1.0 · birim testleri 2026-12-31 14:52 UTC · tarayıcı testleri 2026-12-31 14:51 UTC · ortam: linux 6.18.44-fc-v5796, 4 çekirdek, Node v22.24.0, başsız Chromium (Playwright), ekran kartı yok.
 
 Bu rapor `tools/qa-report.mjs` tarafından testlerin gerçek çıktısından yazılır. Bilinen sorunlar bölümü elle tutulur.
 
@@ -123,15 +123,15 @@ Hedef: %95'lik kare süresi masaüstünde 25 ms, düşük ayarda 33 ms; bellek 1
 
 | Ayar | Kare | Ortalama | %95 | Sahnedeki aktör |
 |---|---|---|---|---|
-| Yüksek, 1280×720 | 367 | 16.7 ms | 16.7 ms | 23 |
-| Düşük, 844×390 | 367 | 16.7 ms | 16.7 ms | 23 |
+| Yüksek, 1280×720 | 371 | 16.7 ms | 16.8 ms | 24 |
+| Düşük, 844×390 | 370 | 16.7 ms | 16.8 ms | 24 |
 
 Ölçüm 29. dalgada, 3× hızda, ekran kartı olmayan bu kapta yazılımla çizilerek yapıldı (Intel(R) Xeon(R) Processor @ 2.30GHz). Gerçek telefon sonucu değildir.
 
 | Ayar | Art arda dalga | Bellek (JS yığını), dalga 10 / 30 / 50 / 70 / 90 / 100 | En kalabalık an | Süre |
 |---|---|---|---|---|
-| Yüksek, 1280×720 | 100 | 17.2 / 20.5 / 20 / 19.6 / 21 / 20.5 MB | 20 düşman | 62 sn |
-| Düşük, 844×390 | 100 | 16.9 / 20 / 19.9 / 19.5 / 20.7 / 20.2 MB | 20 düşman | 80 sn |
+| Yüksek, 1280×720 | 100 | 17.2 / 20.4 / 20 / 19.6 / 21 / 20.5 MB | 20 düşman | 62 sn |
+| Düşük, 844×390 | 100 | 16.9 / 20.1 / 19.9 / 19.4 / 20.7 / 20.2 MB | 20 düşman | 82 sn |
 
 JS yığını hazır çizim karelerini içermez. Önbellek en çok 1600 kare tutar; duran bir kare birlikte ortalama 8 KB, boss'ta 40 KB'tır.
 
