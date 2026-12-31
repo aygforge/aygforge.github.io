@@ -1,5 +1,5 @@
 // Small DOM helpers. Text always enters through text nodes, never through markup.
-import { iconCanvas, hasIcon } from '../render/icons.js';
+import { iconCanvas, iconN, hasIcon } from '../render/icons.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export function h(tag, p, ...kids) {
@@ -13,11 +13,11 @@ let rem = 16;
 export const setRem = v => { rem = v; };
 export const remPx = () => rem;
 const queue = []; const HEAVY = { unit: 1, bust: 1, enemy: 1 };
-function paint(c, kind, id, px, x) { const s = iconCanvas(kind, id, px, x); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); }
-export function icon(kind, id, size = 1.5, x = 0, cls = '') { // size in rem; small unit icons show head and shoulders
-  if (kind === 'unit' && size < 3.4) kind = 'bust';
-  const px = Math.max(8, Math.round(size * rem)), c = h('canvas', { class: 'ic ' + cls, style: { width: px + 'px', height: px + 'px' }, 'aria-hidden': 'true' });
-  if (HEAVY[kind] && !hasIcon(kind, id, px, x)) { c.width = c.height = 1; queue.push([c, kind, id, px, x]); } else paint(c, kind, id, px, x); return c;
+function paint(c, kind, id, n, x) { const s = iconCanvas(kind, id, n, x); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); }
+export const uiPx = n => n * rem / 8 + 'px'; // interface pixels -> css
+export function icon(kind, id, size = 1.5, x = 0, cls = '') { // wanted size in rem; the picture is painted at the nearest size that needs no stretching. Small unit icons show head and shoulders
+  const n = iconN(kind, size * 8), k = kind === 'unit' && n < 44 ? 'bust' : kind, c = h('canvas', { class: 'ic ' + cls, style: { width: uiPx(n), height: uiPx(n) }, 'aria-hidden': 'true' });
+  if (HEAVY[k] && !hasIcon(k, id, n, x)) { c.width = c.height = 1; queue.push([c, k, id, n, x]); } else paint(c, k, id, n, x); return c;
 }
 export const glyphI = (name, size = 1.3, color = '#E8EEF2', cls = '') => icon('glyph', name, size, color, cls);
 export function pumpIcons(ms = 6) { const t = performance.now(); while (queue.length && performance.now() - t < ms) { const q = queue.shift(); if (q[0].isConnected || q[5]) paint(...q); else if (!q[6]) { q[6] = 1; queue.push(q); if (queue.every(z => z[6])) { queue.length = 0; } } } return queue.length; }

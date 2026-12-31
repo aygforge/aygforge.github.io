@@ -1,13 +1,14 @@
-// Icons for orbs, modules, passives, achievements and portraits. Everything is composed from the in-house glyph set.
+// Icons for orbs, modules, passives, achievements and portraits, painted at their final pixel size.
 import { EL, ELEMENTS } from '../data/elements.js';
 import { ORB_BY_ID } from '../data/orbs.js';
 import { MOD_BY_ID, FAMILY_C } from '../data/mods.js';
 import { PASSIVE_BY_ID, PASSIVE_C } from '../data/passives.js';
 import { ENEMY_BY_ID } from '../data/enemies.js';
-import { plate, flat, line, glow, gem, poly, circ, rr, lite, dark, mix, rgba, glyph, mk, P } from './gfx.js';
-import { unitRig, unitPose } from './units.js';
-import { enemyRig, enemyPose } from './foes.js';
-import { drawRig } from './rig.js';
+import { plate, flat, line, glow, gem, poly, circ, rr, lite, dark, mix, col } from './gfx.js';
+import { Pix } from './pix.js';
+import { COL, INK, WHITE, tone, snap } from './pal.js';
+import { putGlyph, glyphBits } from './glyphs.js';
+import { unitPix, enemyPix } from './sprites.js';
 
 // [main glyph, badge glyph] - every pair is unique inside its table (checked by the registry test)
 export const MOD_ICON = { M09: ['crystal', 'plus'], M10: ['crystal', 'ring'], M11: ['bolt', 'plus'], M12: ['wave', 'crystal'], M13: ['boot', 'bolt'], M14: ['hammer', 'bolt'], M15: ['gear', 'bolt'], M16: ['drop', 'bolt'], M17: ['battery', 'bolt'], M18: ['battery', 'plus'], M19: ['bag', 'bolt'], M20: ['tri', 'crystal'], M21: ['left', 'minus'], M22: ['right', 'minus'], M23: ['spring', 'up'], M24: ['wave', 'down'], M25: ['magnet', 'plus'], M26: ['magnet', 'minus'], M27: ['down', 'right'], M28: ['gear', 'right'], M29: ['wall', 'down'], M30: ['wall', 'minus'], M31: ['split', 'orb'], M32: ['split', 'swap'], M33: ['loop', 'up'], M34: ['up', 'orb'], M35: ['spring', 'loop'], M36: ['ring', 'split'], M37: ['chain', 'bolt'], M38: ['chain', 'orb'], M39: ['drop', 'loop'], M40: ['heart', 'orb'], M49: ['lens', 'plus'], M50: ['target', 'crystal'], M51: ['bag', 'gear'], M52: ['lock', 'star'], M53: ['eye', 'coin'], M54: ['hammer', 'arkana'], M55: ['key', 'guard'], M56: ['key', 'archer'], M57: ['key', 'mage'], M58: ['dots', 'swap'], M59: ['merge', 'bolt'], M60: ['crown', 'bolt'] };
@@ -26,55 +27,62 @@ export const PAS_ICON = {
 };
 export const ACH_ICON = { bestWave: ['flag', 'up'], runsDone: ['play', 'check'], merges: ['merge', 'plus'], maxOrbsCast: ['orb', 'plus'], unitsFound: ['book', 'guard'], orbsTotal: ['orb', 'orb'], bossKinds: ['crown', 'skull'], tier3Kinds: ['gear', 'up'], star2Made: ['star', 'merge'], star3Made: ['star', 'up'], star4Made: ['star', 'plus'], star5Made: ['star', 'crown'], star4Kinds: ['star', 'book'], runStar4: ['star', 'play'], runStar5: ['crown', 'star'], star5Kinds: ['crown', 'book'], win_easy: ['trophy', 'drop'], win_normal: ['trophy', 'guard'], win_hard: ['trophy', 'warrior'], win_nightmare: ['trophy', 'skull'], win_cataclysm: ['trophy', 'fire'], forgeWins: ['hammer', 'trophy'], forgesOpen: ['hammer', 'key'], mastery: ['book', 'star'] };
 
-const FAM_SHAPE = { crystal: poly(20, 1, 37, 11, 37, 29, 20, 39, 3, 29, 3, 11), energy: circ(20, 20, 18.500), geometry: rr(2, 2, 36, 36, 5), cycle: poly(12, 1.500, 28, 1.500, 38.500, 12, 38.500, 28, 28, 38.500, 12, 38.500, 1.500, 28, 1.500, 12), fusion: 'M20 1C31 6 39 9 39 20 39 31 31 34 20 39 9 34 1 31 1 20 1 9 9 6 20 1Z', tactic: 'M3 4H37V22C37 31 29 36 20 39.500 11 36 3 31 3 22Z' };
+const FAM_SHAPE = { crystal: poly(20, 1, 37, 11, 37, 29, 20, 39, 3, 29, 3, 11), energy: circ(20, 20, 18.5), geometry: rr(2, 2, 36, 36, 5), cycle: poly(12, 1.5, 28, 1.5, 38.5, 12, 38.5, 28, 28, 38.5, 12, 38.5, 1.5, 28, 1.5, 12), fusion: 'M20 1C31 6 39 9 39 20 39 31 31 34 20 39 9 34 1 31 1 20 1 9 9 6 20 1Z', tactic: 'M3 4H37V22C37 31 29 36 20 39.5 11 36 3 31 3 22Z' };
 const iconC = (n, fall) => EL[n] ? EL[n].c : fall;
-function badge(g, n, c) { flat(g, circ(31, 31, 8.400), '#0B111B', 1.2); flat(g, circ(31, 31, 7.200), dark(c, 0.35)); glyph(g, n, 31, 31, 10.500, '#FFFFFF'); }
-export function drawMod(g, id, tier = 1) { // 40x40 box
-  const m = MOD_BY_ID[id], [a, b] = MOD_ICON[id], c = FAMILY_C[m.fam], ac = iconC(a, iconC(b, c)); plate(g, FAM_SHAPE[m.fam], mix('#2A3B4E', c, 0.22), [6, 2, 32, 38], { d: 0.4 }); line(g, FAM_SHAPE[m.fam], c, 1.6); if (tier > 1) { g.save(); g.translate(20, 20); g.scale(0.86, 0.86); g.translate(-20, -20); line(g, FAM_SHAPE[m.fam], tier > 2 ? '#FFE9A6' : lite(c, 0.45), tier > 2 ? 2 : 1.2); g.restore(); } glyph(g, a, 18.500, 18, 22, lite(ac, 0.35), { ink: 1.5 }); badge(g, b, iconC(b, c)); for (let i = 0; i < tier; i++) flat(g, poly(6 + i * 6, 36, 8.500 + i * 6, 32.500, 11 + i * 6, 36, 8.500 + i * 6, 39.500), '#FFE9A6', 0.8);
+// glyph in the middle of a frame: 7, 12 or 24 pixels, never stretched. The large cut is the 12 pixel drawing with its corners rounded off
+const twice = new Map();
+function doubled(name) { let o = twice.get(name); if (o) return o; const b = glyphBits(name), at = (x, y) => x >= 0 && y >= 0 && x < 12 && y < 12 && b[y * 12 + x] ? 1 : 0; o = new Uint8Array(576); for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) { const p = at(x, y), u = at(x, y - 1), r = at(x + 1, y), l = at(x - 1, y), d = at(x, y + 1), Q = [p, p, p, p]; if (l === u && l !== d && u !== r) Q[0] = u; if (u === r && u !== l && r !== d) Q[1] = r; if (d === l && d !== r && l !== u) Q[2] = l; if (r === d && r !== u && d !== l) Q[3] = d; for (let i = 0; i < 4; i++) o[(y * 2 + (i >> 1)) * 24 + x * 2 + (i & 1)] = Q[i]; } twice.set(name, o); return o; }
+export function midGlyph(g, name, cx, cy, c, room, o = {}) {
+  if (room >= 26) { const b = doubled(name), v = snap(c), x0 = Math.round(cx) - 12, y0 = Math.round(cy) - 12, on = (x, y) => x >= 0 && y >= 0 && x < 24 && y < 24 && b[y * 24 + x]; for (let y = -1; y < 25; y++) for (let x = -1; x < 25; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) g.set(x0 + x, y0 + y, INK, 1); for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (on(x, y)) { const t = !on(x, y - 1) || (!on(x - 1, y) && y < 16) ? 1 : !on(x, y + 1) || !on(x + 1, y) ? -1 : y > 15 ? -0 : 0; g.set(x0 + x, y0 + y, tone(v, t), 1); } return; }
+  const small = room < 14; putGlyph(g, name, Math.round(cx - (small ? 3.5 : 6)), Math.round(cy - (small ? 3.5 : 6)), c, { small, ink: o.ink === undefined ? 1 : o.ink, relief: 1 });
 }
-export function drawPassive(g, id) {
-  const p = PASSIVE_BY_ID[id], [a, b] = PAS_ICON[id], c = PASSIVE_C[p.fam], ac = iconC(a, c); const s = p.fx && p.max === 1 ? 8 : 6; const pts = []; for (let i = 0; i < 24; i++) { const r = i % (24 / s) === 0 ? 19.500 : 17.500, t = i / 24 * 6.283 - 1.571; pts.push(20 + Math.cos(t) * r, 20 + Math.sin(t) * r); } plate(g, poly(...pts), '#C6A15B', [6, 4, 34, 38], { rim: 0.35 }); flat(g, circ(20, 20, 15), dark(c, 0.62), 1); const q = g.createRadialGradient(15, 12, 1, 20, 20, 16); q.addColorStop(0, rgba(c, 0.75)); q.addColorStop(1, rgba(c, 0.08)); g.fillStyle = q; g.fill(P(circ(20, 20, 14.500))); glyph(g, a, 19, 19, 19, lite(ac, 0.55), { ink: 1.4 }); badge(g, b, iconC(b, c));
+function badge(g, n, c, size) { // small seal in the lower right corner
+  const r = 6, x = size - r - 1, y = size - r - 1, d = snap(dark(c, 0.55)); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = i * i + j * j; if (q <= 38) g.set(x + i, y + j, q > 27 ? INK : i + j < -5 ? tone(d, 1) : d, 1); } putGlyph(g, n, x - 3, y - 3, lite(c, 0.7), { small: 1 });
 }
-export function drawAch(g, stat, lvl, on) { const [a, b] = ACH_ICON[stat], c = on ? ['#C08B5C', '#B9C6D2', '#E6B450', '#8FE3F0', '#D9A8FF'][Math.min(4, lvl)] : '#4A5868'; plate(g, 'M20 1L36 8V23C36 31 29 36 20 39 11 36 4 31 4 23V8Z', c, [6, 2, 34, 38]); flat(g, 'M20 5L32.500 10.500V22.500C32.500 28.500 27 32.500 20 35 13 32.500 7.500 28.500 7.500 22.500V10.500Z', '#152233', 1); glyph(g, a, 20, 19, 19, on ? lite(c, 0.4) : '#6F8093'); badge(g, b, c); }
-export function drawOrb(g, id, r, t = 0) { // centred
-  const o = ORB_BY_ID[id], c = o.c, k = o.key; if (k !== 'normal' && k !== 'heavy' && k !== 'anchor') glow(g, 0, 0, r * 2, c, 0.55);
-  const q = g.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.05); q.addColorStop(0, lite(c, 0.75)); q.addColorStop(0.45, c); q.addColorStop(1, dark(c, 0.55)); g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = q; g.globalAlpha *= k === 'ghost' ? 0.72 : 1; g.fill(); g.clip(); const s = r / 10;
-  g.save(); g.scale(s, s); g.rotate(t);
-  switch (k) {
-    case 'normal': line(g, 'M-10 2C-4 6 4 6 10 2', '#6FA6B4', 1.4); break;
-    case 'heavy': line(g, 'M-10-3H10M-10 4H10M0-10V-3M-5 4V10M5 4V10', '#46525F', 1.8); for (const [x, y] of [[-6, 0.5], [0, 0.5], [6, 0.5]]) flat(g, circ(x, y, 1.1), '#D7DEE6'); break;
-    case 'echo': for (const q2 of [3, 6, 9]) line(g, circ(2, 2, q2), rgba('#0C4A40', 0.7), 1.2); break;
-    case 'ghost': flat(g, circ(-3, -1, 1.7), '#2B2350'); flat(g, circ(3.500, -1, 1.7), '#2B2350'); line(g, 'M-3 4C-1 6 2 6 4 4', '#2B2350', 1.4); break;
-    case 'magnetic': line(g, 'M-5-6V1C-5 7 5 7 5 1V-6', '#5E1F28', 4.6); line(g, 'M-5-6V-3M5-6V-3', '#F2E9EA', 4.6, 'butt'); line(g, 'M-9-3C-9 10 9 10 9-3', 'rgba(255,225,225,.45)', 1); break;
-    case 'fire': flat(g, 'M-7 10C-9 2-3-1-1-8 4-4 3 0 6 0 8 4 8 8 6 10Z', '#FFD27A'); break;
-    case 'prismatic': ['#FF7A3C', '#F2CF3B', '#77C455', '#86D8F7', '#B45CC9'].forEach((e, i) => { g.fillStyle = rgba(e, 0.75); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 11, i * 1.257, i * 1.257 + 1.257); g.fill(); }); break;
-    case 'chaos': flat(g, 'M0-10C8-6 6 0 0 0-6 0-8 6 0 10-12 10-12-10 0-10Z', '#3B1650'); flat(g, circ(0, -5, 1.8), '#3B1650'); flat(g, circ(0, 5, 1.8), '#F4C9FF'); break;
-    case 'frost': for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * 1.047); line(g, 'M0-8V8M-2.500-6L0-3.500 2.500-6M-2.500 6L0 3.500 2.500 6', '#FFFFFF', 1.3); g.restore(); } break;
-    case 'surge': flat(g, 'M2-9L-6 1H-1L-3 9 6-2H1Z', '#6B4C00'); break;
-    case 'anchor': line(g, 'M0-7V7M-4-3H4M-6 2C-5 7 5 7 6 2', '#4A3512', 1.9); line(g, circ(0, -7, 1.6), '#4A3512', 1.4); break;
-    case 'twin': line(g, 'M-3-10C3-4-3 4 3 10', '#22551F', 1.8); flat(g, circ(-4.500, 0, 1.8), '#22551F'); flat(g, circ(4.500, 0, 1.8), '#22551F'); break;
-  }
-  g.restore(); g.fillStyle = 'rgba(255,255,255,.65)'; g.beginPath(); g.ellipse(-r * 0.36, -r * 0.48, r * 0.3, r * 0.16, -0.6, 0, 7); g.fill(); g.restore(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = Math.max(1, r * 0.12); g.strokeStyle = '#0A0F18'; g.stroke();
+const frameBox = (g, n, fn) => { g.save(); g.scale(n / 40, n / 40); fn(); g.restore(); };
+function drawMod(g, id, n, tier) {
+  const m = MOD_BY_ID[id], [a, b] = MOD_ICON[id], c = FAMILY_C[m.fam], ac = iconC(a, iconC(b, c)), S = FAM_SHAPE[m.fam], rim = tier > 2 ? '#EAC35E' : tier > 1 ? lite(c, 0.45) : c;
+  frameBox(g, n, () => { plate(g, S, rim, 0, { ink: 0 }); g.translate(20, 20).scale(0.84, 0.84).translate(-20, -20); flat(g, S, dark(rim, 0.6)); g.translate(20, 20).scale(0.93, 0.93).translate(-20, -20); plate(g, S, mix('#24344C', c, 0.2), 0, { ink: 0, l: 0.2, d: 0.2 }); }); g.outline(); midGlyph(g, a, n / 2 - (n < 34 ? 1 : 2), n / 2 - (n < 34 ? 1 : 2), lite(ac, 0.3), n * 0.66); if (n >= 22) badge(g, b, iconC(b, c), n);
+  for (let i = 0; i < tier; i++) { const x = 2 + i * 4, y = n - 3; for (const [q, w, t] of [[0, -1, 1], [-1, 0, 1], [0, 0, 0], [1, 0, 0], [0, 1, -1]]) g.set(x + q, y + w, tone(snap('#EAC35E'), t), 1); for (const [q, w] of [[0, -2], [-1, -1], [1, -1], [-2, 0], [2, 0], [-1, 1], [1, 1], [0, 2]]) if (!g.keepAt(x + q, y + w)) g.set(x + q, y + w, INK, 1); }
 }
-// ---------- cached canvases / data URLs for the DOM ----------
-const cache = new Map();
-function make(key, w, h, fn) { let c = cache.get(key); if (!c) { c = mk(w, h); fn(c.getContext('2d')); c.url = null; cache.set(key, c); if (cache.size > 900) cache.delete(cache.keys().next().value); } return c; }
-const D = () => Math.min(2, Math.max(1, (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)));
+function drawPassive(g, id, n) {
+  const p = PASSIVE_BY_ID[id], [a, b] = PAS_ICON[id], c = PASSIVE_C[p.fam], ac = iconC(a, c), k = p.fx && p.max === 1 ? 8 : 6, pts = []; for (let i = 0; i < 48; i++) { const t = i / 48 * 6.283 - 1.571, r = i % (48 / k) < 2 || i % (48 / k) === 48 / k - 1 ? 19.6 : 17.4; pts.push(20 + Math.cos(t) * r, 20 + Math.sin(t) * r); }
+  frameBox(g, n, () => { plate(g, poly(...pts), k > 6 ? '#EAC35E' : '#CE993F', 0, { ink: 0 }); flat(g, circ(20, 20, 15.2), INK); flat(g, circ(20, 20, 14.2), dark(c, 0.75)); glow(g, 16, 14, 17, c, 0.5); }); g.outline(); midGlyph(g, a, n / 2 - (n < 34 ? 0.6 : 1), n / 2 - (n < 34 ? 0.6 : 1), lite(ac, 0.4), n * 0.64); badge(g, b, iconC(b, c), n);
+}
+function drawAch(g, stat, n, lvl, on) { const [a, b] = ACH_ICON[stat], c = on ? ['#B87D4A', '#B9C6D2', '#EAC35E', '#8FE3F0', '#D9A8FF'][Math.min(4, lvl)] : '#4A5868'; frameBox(g, n, () => { plate(g, 'M20 1L37 8V23C37 31 29 36 20 39 11 36 3 31 3 23V8Z', c, 0, { ink: 0 }); flat(g, 'M20 5.5L32.5 10.5V22.5C32.5 28.5 27 32.5 20 35 13 32.5 7.5 28.5 7.5 22.5V10.5Z', on ? '#1B2942' : '#151C2B'); }); g.outline(); midGlyph(g, a, n / 2, n / 2 - 1, on ? lite(c, 0.3) : '#6F8093', n * 0.62); if (n >= 20) badge(g, b, c, n); }
+// ---------- orbs ----------
+const FACE = { // what makes each orb unmistakable; painted on a ball of radius 10
+  normal: g => line(g, 'M-10 2C-4 6 4 6 10 2', '#6FA6B4', 1.8), heavy: g => { line(g, 'M-10-3H10M-10 4H10M0-10V-3M-5 4V10M5 4V10', '#46525F', 1.8); for (const x of [-6, 0, 6]) flat(g, circ(x, 0.5, 1.2), '#D7DEE6'); }, echo: g => { for (const q of [3, 6, 9]) line(g, circ(2, 2, q), '#0C4A40', 1.2); },
+  ghost: g => { flat(g, circ(-3, -1, 2), '#2B2350'); flat(g, circ(4, -1, 2), '#2B2350'); line(g, 'M-3 5H4', '#2B2350', 1.6); }, magnetic: g => { line(g, 'M-5-6V1C-5 7 5 7 5 1V-6', '#5E1F28', 4.4); line(g, 'M-5-6V-3M5-6V-3', '#F2E9EA', 4.4, 'butt'); }, fire: g => { flat(g, 'M-7 10C-9 2-3-1-1-8 4-4 3 0 6 0 8 4 8 8 6 10Z', '#FFD27A'); flat(g, 'M-3 10C-4 5 0 4 0 0 3 3 4 7 3 10Z', '#FFF3C9'); },
+  prismatic: g => ['#FF7A3C', '#F2CF3B', '#77C455', '#7FC4F2', '#B45CC9'].forEach((e, i) => { const a = i * 1.257 - 1.2; flat(g, poly(0, 0, Math.cos(a) * 14, Math.sin(a) * 14, Math.cos(a + 0.63) * 14, Math.sin(a + 0.63) * 14, Math.cos(a + 1.257) * 14, Math.sin(a + 1.257) * 14), e); }), chaos: g => { flat(g, 'M0-10C8-6 6 0 0 0-6 0-8 6 0 10-12 10-12-10 0-10Z', '#3B1650'); flat(g, circ(0, -5, 1.8), '#3B1650'); flat(g, circ(0, 5, 1.8), '#F4C9FF'); },
+  frost: g => { for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * 1.047); line(g, 'M0-8V8', '#FFFFFF', 1.4); g.restore(); } }, surge: g => flat(g, 'M2-9L-6 1H-1L-3 9 6-2H1Z', '#6B4C00'), anchor: g => { line(g, 'M0-7V7M-4-3H4M-6 2C-5 7 5 7 6 2', '#4A3512', 1.9); }, twin: g => { line(g, 'M-3-10C3-4-3 4 3 10', '#22551F', 1.8); flat(g, circ(-4.5, 0, 1.8), '#22551F'); flat(g, circ(4.5, 0, 1.8), '#22551F'); }
+};
+export function drawOrb(g, id, x, y, r) { // centre and radius in pixels
+  const o = ORB_BY_ID[id], c = o.c; g.save(); g.translate(x, y); g.scale(r / 10, r / 10); plate(g, circ(0, 0, 10), c, 0, { ink: 0, l: 0.5, d: 0.35, round: 1 }); if (r >= 5.5 && FACE[o.key]) { g.clip(circ(0, 0, 9.6)); FACE[o.key](g); } else if (r >= 3 && o.key !== 'normal') flat(g, circ(1.5, 2, 3.4), dark(c, 0.55)); g.restore();
+  const a = Math.round(x - r * 0.45), b = Math.round(y - r * 0.5); g.set(a, b, WHITE, 1); if (r >= 3) g.set(a - 1, b + 1, tone(snap(c), 2), 1), g.set(a + 1, b, r >= 5 ? WHITE : tone(snap(c), 2), 1);
+}
+// ---------- one entry for every kind of icon: n x n pixels ----------
+export function iconPix(kind, id, n, x = 0) {
+  const g = new Pix(n, n), m = n / 2; switch (kind) {
+    case 'mod': drawMod(g, id, n, x || 1); break; case 'passive': drawPassive(g, id, n); break; case 'ach': drawAch(g, id, n, x & 15, x > 15); break; case 'orb': drawOrb(g, id, m, m, m - 2); g.outline(); break;
+    case 'unit': case 'bust': return portrait(k => unitPix(id, x || 1, k), n, kind === 'bust' ? 0.5 : Math.min(0.54, n / 98), kind === 'bust'); case 'enemy': { const b = ENEMY_BY_ID[id].tier === 'boss', el = ENEMY_BY_ID[id].tier === 'elite'; return n < 34 && !b ? portrait(k => enemyPix(id, 1, k), n, el ? 0.4 : 0.46, true, true) : portrait(k => enemyPix(id, 1, k), n, Math.min(b ? 0.56 : 0.54, n / (b ? 205 : el ? 130 : 96)), false); }
+    case 'glyph': if (n >= 24) midGlyph(g, id, m, m, x || '#E8EEF2', 26, { ink: 0 }); else { const small = n < 12, t = tone(snap(x || '#E8EEF2'), 0); putGlyph(g, id, small ? n - 7 >> 1 : n - 12 >> 1, small ? n - 7 >> 1 : n - 12 >> 1, t, { small, relief: 1 }); } break;
+    case 'gold': frameBox(g, n, () => { plate(g, circ(20, 20, 17.5), '#EAC35E', 0, { ink: 0, l: 0.4 }); line(g, circ(20, 20, 11), '#A8742C', 3); flat(g, rr(17, 13, 6, 14, 1), '#A8742C'); }); g.outline(); break;
+    case 'arkana': frameBox(g, n, () => gem(g, 20, 20, 18, '#9B70E6', 4)); g.outline(); break;
+    case 'el': { const c = EL[id].c; frameBox(g, n, () => { plate(g, circ(20, 20, 18), c, 0, { ink: 0 }); flat(g, circ(20, 20, n > 17 ? 14.5 : 15), dark(c, 0.85)); }); g.outline(); midGlyph(g, id, m, m, lite(c, 0.45), n > 17 ? 14 : 10, { ink: 0 }); break; }
+    case 'role': frameBox(g, n, () => { const S = 'M2 2H38V22C38 31 29 36 20 39 11 36 2 31 2 22Z'; plate(g, S, '#7FA9CC', 0, { ink: 0 }); g.translate(20, 19).scale(0.8, 0.8).translate(-20, -19); flat(g, S, '#24405F'); }); g.outline(); midGlyph(g, id, m, m - 0.5, '#EAF2F7', n > 17 ? 14 : 10, { ink: 0 }); break;
+    default: throw new Error('icon ' + kind);
+  } return g;
+}
+function portrait(make, n, k, head, foe) { // whole figure standing on the lower edge, or head and shoulders
+  let r = make(k), p = r.pix; if (!head) { let i = 0; while ((p.w > n + 2 || p.h > n + 2) && i++ < 6) { k *= Math.min(n / p.w, n / p.h) * 0.99; r = make(k); p = r.pix; } } const g = new Pix(n, n); let X = Math.round(n / 2 - r.ox), Y = n - p.h; if (head) { Y = Math.max(0, Math.min(2, n - p.h)); let a = p.w, b = 0; for (let y = 0; y < Math.min(p.h, n * 0.62); y++) for (let x = 0; x < p.w; x++) if (p.p[y * p.w + x]) { a = Math.min(a, x); b = Math.max(b, x); } if (p.w > n) X = foe ? Math.round(Math.min(1, n / 2 - r.ox)) : Math.round(n / 2 - (a + b) / 2 * 0.5 - r.ox * 0.5); X = Math.max(n - p.w, Math.min(0, X)); if (p.w <= n) X = n - p.w >> 1; } else { X = Math.max(Math.min(0, n - p.w), Math.min(Math.max(0, n - p.w), X)); } g.stamp(p, X, Y); return g;
+}
+// final pixel size for a wanted size (in interface pixels, 8 to the rem)
+export function iconN(kind, want) { const n = Math.round(want); if (kind === 'glyph') return n < 11 ? 7 : n < 21 ? 12 : 24; if (kind === 'el' || kind === 'role') return n < 13 ? 11 : n < 17 ? 13 : 18; if (kind === 'gold' || kind === 'arkana') return n < 12 ? 11 : 13; if (kind === 'mod' || kind === 'passive' || kind === 'ach') return n < 20 ? 18 : n < 40 ? Math.max(24, Math.min(30, n)) : n; return Math.max(12, n); }
+const cache = new Map(), key = (kind, id, n, x) => `${kind}|${id}|${n}|${x}`;
+export function iconCanvas(kind, id, n = 24, x = 0) { const k = key(kind, id, n, x); let c = cache.get(k); if (!c) { c = iconPix(kind, id, n, x).canvas(); c.url = null; cache.set(k, c); if (cache.size > 900) cache.delete(cache.keys().next().value); } return c; }
 export const url = c => c.url || (c.url = c.toDataURL());
-export function iconCanvas(kind, id, size = 40, x = 0) {
-  const d = D(), k = `${kind}|${id}|${size}|${x}|${d}`; return make(k, size * d, size * d, g => {
-    g.scale(size * d / 40, size * d / 40);
-    if (kind === 'mod') drawMod(g, id, x || 1); else if (kind === 'passive') drawPassive(g, id); else if (kind === 'ach') drawAch(g, id, x & 15, x > 15); else if (kind === 'orb') { g.translate(20, 20); drawOrb(g, id, 14); }
-    else if (kind === 'unit') { const star = x || 1; g.translate(20, 38.500); const s = 0.4; g.scale(s, s); const rig = unitRig(id, star, Math.max(0.6, s * size * d / 40)); drawRig(g, rig, { ...unitPose(id.split(':')[0], 'idle', 0.4, -1, 0, star, 1), sx: 1, sy: 1 }); }
-    else if (kind === 'bust') { const star = x || 1, s = 0.68; g.beginPath(); g.rect(0, 0, 40, 40); g.clip(); g.translate(20, 67); g.scale(s, s); drawRig(g, unitRig(id, star, Math.max(0.6, s * size * d / 40)), { ...unitPose(id.split(':')[0], 'idle', 0.4, -1, 0, star, 1), sx: 1, sy: 1 }); }
-    else if (kind === 'enemy') { const e = ENEMY_BY_ID[id], b = e.tier === 'boss', s = b ? 0.19 : e.plan === 'tower' || e.plan === 'robe' || e.plan === 'totem' ? 0.37 : 0.42; g.translate(20, 38); g.scale(s, s); const po = enemyPose(id, 'idle', 0.4, -1, 0, 1); if (!b) { po.sx = po.sy = 1; } drawRig(g, enemyRig(id, Math.max(0.5, s * size * d / 40 * (b ? 1 : 1.1)), 1), po); }
-    else if (kind === 'glyph') glyph(g, id, 20, 20, 36, x || '#E8EEF2');
-    else if (kind === 'gold') { plate(g, circ(20, 20, 16), '#E6B450', [8, 8, 32, 34]); line(g, circ(20, 20, 11.500), '#8A6420', 1.8); glyph(g, 'hammer', 20, 20, 15, '#7A5417'); }
-    else if (kind === 'arkana') { glow(g, 20, 20, 19, '#9B72E8', 0.7); gem(g, 20, 20, 13.500, '#9B72E8', 6); }
-    else if (kind === 'el') { const c = EL[id].c; plate(g, circ(20, 20, 17), dark(c, 0.35), [8, 6, 32, 36]); line(g, circ(20, 20, 16), c, 2); glyph(g, id, 20, 20, 22, lite(c, 0.45)); }
-    else if (kind === 'role') { plate(g, 'M20 2L37 9V22C37 31 29 36 20 39 11 36 3 31 3 22V9Z', '#35506A', [8, 4, 32, 38]); glyph(g, id, 20, 20, 21, '#EAF2F7', { ink: 1.2 }); }
-  });
-}
-export const hasIcon = (kind, id, size = 40, x = 0) => cache.has(`${kind}|${id}|${size}|${x}|${D()}`);
-export const iconUrl = (kind, id, size, x) => url(iconCanvas(kind, id, size, x));
+export const hasIcon = (kind, id, n = 24, x = 0) => cache.has(key(kind, id, n, x));
+export const iconUrl = (kind, id, n, x) => url(iconCanvas(kind, id, n, x));
 export const clearIcons = () => cache.clear();
+export { COL, col };

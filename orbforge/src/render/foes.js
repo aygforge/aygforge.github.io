@@ -2,8 +2,7 @@
 import { ENEMY_BY_ID } from '../data/enemies.js';
 import { EL } from '../data/elements.js';
 import { plate, flat, line, glow, gem, poly, circ, ell, rr, lite, dark, mix, rgba, TOK } from './gfx.js';
-import { bakeRig } from './rig.js';
-import { bossRig, bossPose } from './bosses.js';
+import { bossParts, bossPose } from './bosses.js';
 
 export const MAT = {
   garden: { a: '#667F3C', b: '#6E4E32', c: '#D6C594', g: '#D8F25E', k: 'nature' }, ash: { a: '#5A5660', b: '#38323A', c: '#B98545', g: '#FF7A3C', k: 'fire' }, frost: { a: '#6A94B6', b: '#37526F', c: '#DDEFF8', g: '#A9ECFF', k: 'ice' },
@@ -166,9 +165,8 @@ const PLAN = {
 const PLAN_POSE = {
   walk2(P, w, amp = 0.5) { const q = Math.sin(w / 8); P.legF.r = q * amp; P.legB.r = -q * amp; return Math.abs(Math.cos(w / 8)); }
 };
-export function enemyRig(id, scale, phase = 1) {
-  const d = ENEMY_BY_ID[id]; if (d.tier === 'boss') return bossRig(id, scale, phase);
-  return bakeRig('e:' + id, scale, () => PLAN[d.plan](MAT[d.biome], d.feats, H(d.feats), d.scale));
+export function enemyParts(id, phase = 1) {
+  const d = ENEMY_BY_ID[id]; if (d.tier === 'boss') return bossParts(id, phase); return PLAN[d.plan](MAT[d.biome], d.feats, H(d.feats), d.scale);
 }
 export function enemyPose(id, anim, t, a, walk, ph = 1) {
   const d = ENEMY_BY_ID[id]; if (d.tier === 'boss') return bossPose(id, anim, t, a, walk, ph);
@@ -177,14 +175,14 @@ export function enemyPose(id, anim, t, a, walk, ph = 1) {
   const w = a < 0 ? 0 : a < 0.45 ? a / 0.45 : 0, h = a >= 0.45 ? Math.max(0, 1 - (a - 0.45) / 0.5) : 0; // windup, hit
   switch (d.plan) {
     case 'grunt': case 'brute': case 'shooter': if (mv) { R.y = -PLAN_POSE.walk2(P, walk, d.plan === 'brute' ? 0.32 : 0.5) * 2.4; P.torso.r = -0.05; P.armF.r = Math.sin(walk / 8) * 0.22; P.armB.r = -Math.sin(walk / 8) * 0.3; P.cape.r -= 0.2; } if (d.plan === 'shooter') { P.armF.x = h * 6; P.armF.r = -h * 0.12 + w * 0.05; P.torso.r = h * 0.08; } else { P.armF.r = (P.armF.r || 0) + w * 1.5 - h * 1.1; P.torso.r = (P.torso.r || 0) + w * 0.16 - h * 0.22; P.armB.r = (P.armB.r || 0) + (d.plan === 'brute' ? w * 0.9 - h * 0.8 : 0); R.x = w * 3 - h * 10; } break;
-    case 'beast': { const p = walk / 9; if (mv) { P.l1.r = Math.sin(p) * 0.6; P.l2.r = Math.sin(p + 0.7) * 0.6; P.l3.r = Math.sin(p + 3.1) * 0.6; P.l4.r = Math.sin(p + 3.8) * 0.6; R.y = -Math.abs(Math.sin(p)) * 3; R.r = Math.sin(p) * 0.04; } P.tail.r = Math.sin(t * 5) * 0.14; P.head.r = w * 0.4 - h * 0.35; P.head.x = w * 4 - h * 8; R.x += w * 4 - h * 12; break; }
-    case 'robe': case 'totem': case 'ghost': case 'drone': R.y = -5 + Math.sin(t * 2.1 + d.scale * 5) * 2.6; if (mv) R.r = -0.06; P.armF.r = (P.armF.r || 0) + w * 0.5 - h * 0.45; P.armF.y -= (w + h) * 5; P.armB.r = w * 0.6 - h * 0.3; P.tail.r = Math.sin(t * 3) * 0.12; P.tail.sy = 1 + Math.sin(t * 4) * 0.06; P.tail.s = 1; P.rotor.s = 1; P.rotor.sy = 0.8 + Math.sin(t * 40) * 0.25; P.rotor.x = Math.sin(t * 50) * 1.5; break;
-    case 'bug': { const p = walk / 5; for (let i = 1; i < 6; i++) P['l' + i].r = mv ? Math.sin(p + i * 1.9) * 0.4 : Math.sin(t * 2 + i) * 0.03; if (mv) R.y = -Math.abs(Math.sin(p)) * 1.4; P.head.r = w * 0.35 - h * 0.3; R.x = w * 3 - h * 9; break; }
+    case 'beast': { const p = walk / 9; if (mv) { P.l1.r = Math.sin(p) * 0.6; P.l2.r = Math.sin(p + 0.7) * 0.6; P.l3.r = Math.sin(p + 3.1) * 0.6; P.l4.r = Math.sin(p + 3.8) * 0.6; R.y = -Math.abs(Math.sin(p)) * 3; R.r = Math.sin(p) * 0.04; } P.tail.r = Math.sin(t * 4.8) * 0.14; P.head.r = w * 0.4 - h * 0.35; P.head.x = w * 4 - h * 8; R.x += w * 4 - h * 12; break; }
+    case 'robe': case 'totem': case 'ghost': case 'drone': R.y = -5 + Math.sin(t * 2.4 + d.scale * 5) * 2.6; if (mv) R.r = -0.06; P.armF.r = (P.armF.r || 0) + w * 0.5 - h * 0.45; P.armF.y -= (w + h) * 5; P.armB.r = w * 0.6 - h * 0.3; P.tail.r = Math.sin(t * 2.4 + 1) * 0.12; P.tail.sy = 1 + Math.sin(t * 4.8) * 0.06; P.tail.s = 1; P.rotor.s = 1; P.rotor.sy = 0.8 + Math.sin(t * 9.6) * 0.25; P.rotor.x = Math.sin(t * 9.6 + 1) * 1.5; break;
+    case 'bug': { const p = walk / 5; for (let i = 1; i < 6; i++) P['l' + i].r = mv ? Math.sin(p + i * 1.9) * 0.4 : Math.sin(t * 2.4 + i) * 0.03; if (mv) R.y = -Math.abs(Math.sin(p)) * 1.4; P.head.r = w * 0.35 - h * 0.3; R.x = w * 3 - h * 9; break; }
     case 'shroom': if (mv) { const p = Math.abs(Math.sin(walk / 10)); R.y = -p * 7; R.sy = d.scale * (0.94 + p * 0.1); R.sx = d.scale * (1.05 - p * 0.08); } P.head.r = s * 0.04 + w * 0.14 - h * 0.24; P.armF.r = w * 0.4 - h * 0.5; R.x = -h * 7; break;
-    case 'bird': { const q = Math.sin(t * 9); P.wingF.r = q * 0.5 - 0.1; P.wingB.r = q * 0.5; R.y = -8 - q * 3; R.r = mv ? -0.06 : 0; P.head.x = -h * 7; R.x = w * 5 - h * 10; break; }
+    case 'bird': { const q = Math.sin(t * 9.6); P.wingF.r = q * 0.5 - 0.1; P.wingB.r = q * 0.5; R.y = -8 - q * 3; R.r = mv ? -0.06 : 0; P.head.x = -h * 7; R.x = w * 5 - h * 10; break; }
     case 'tower': if (mv) { const p = Math.sin(walk / 9); P.legF.y = Math.min(0, p) * 5; P.legB.y = Math.min(0, -p) * 5; R.r = p * 0.045; } P.armB.r = w * 0.4 - h * 0.9; P.armF.r = w * 1.2 - h * 0.9; R.r += w * 0.06 - h * 0.09; break;
   }
-  if (anim === 'stun') { R.r += Math.sin(t * 9) * 0.05; P.head.r = Math.sin(t * 7) * 0.12; }
+  if (anim === 'stun') { R.r += Math.sin(t * 9) * 0.05; P.head.r = Math.sin(t * 9 + 1) * 0.12; }
   if (anim === 'skill' && a >= 0) { R.y -= 6 * (w + h); R.sx *= 1 + 0.06 * (w + h); R.sy *= 1 + 0.08 * (w + h); }
   return R;
 }

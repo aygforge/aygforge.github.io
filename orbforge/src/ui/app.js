@@ -4,7 +4,8 @@ import { setLang, detectLang, ui, t, lang, LANGS, achText } from '../core/i18n.j
 import { ACHIEVEMENTS, achLvl } from '../data/achievements.js';
 import { AudioEngine } from '../audio/audio.js';
 import { BattleView } from '../render/battle.js';
-import { clearIcons } from '../render/icons.js';
+import { Low, snapScale, dith } from '../render/live.js';
+import { installFont } from '../render/font.js';
 import { PAL } from '../render/scene.js';
 import { newProfile, defaultSettings, applyEvents, validateProfile, sweep, poolOf } from '../sim/meta.js';
 import { takeEvents, endRun, newRun } from '../sim/run.js';
@@ -26,7 +27,7 @@ export class App {
     this.channel = o.channel || 'qa'; this.ent = new Entitlement({ channel: this.channel, adapter: o.adapter || null }); this.audio = new AudioEngine(); this.play = null; this.stack = []; this.t = 0; this.last = 0; this.frames = []; this.slow = 0; this.auto = 'high'; this.errors = []; this.achQ = []; this.achT = 0; this.version = VERSION;
   }
   boot() {
-    document.head.appendChild(h('style', null, CSS)); document.head.appendChild(h('meta', { name: 'theme-color', content: '#0A0F18' })); installSkin(document.documentElement);
+    document.head.appendChild(h('style', null, CSS)); document.head.appendChild(h('meta', { name: 'theme-color', content: '#0B0E17' })); this.low = new Low(); installFont().then(() => this.L && this.stackToasts());
     this.cv = h('canvas', { id: 'stage' }); this.g = this.cv.getContext('2d', { alpha: false }); this.uiEl = h('div', { id: 'ui' }); this.hudEl = h('div', { id: 'hud' }); this.modalEl = h('div', { id: 'modal' }); this.flyEl = h('div', { id: 'fly', 'aria-hidden': 'true' }); this.toastEl = h('div', { id: 'toasts', role: 'status', 'aria-live': 'polite' }); this.probe = h('div', { style: 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' });
     this.rot = h('div', { class: 'rot' }); document.body.append(this.cv, this.hudEl, this.uiEl, this.modalEl, this.flyEl, this.toastEl, this.rot, this.probe); this.loadProfile(); this.applySettings(true); this.savedRun = this.loadRun();
     this.view = new BattleView({ biome: (this.savedRun && this.savedRun.biome) || 'garden', quality: this.quality(), label: k => k.startsWith('r.') ? t(k) : ui(k), set: this.profile.settings, reduced: this.reduced(), sfx: (n, x) => this.audio.play(n, { pan: (x - 435) / 560 }) });
@@ -59,7 +60,7 @@ export class App {
   quality() { const q = this.profile.settings.quality; return q === 'auto' ? this.auto : q; }
   applySettings(first) {
     const s = this.profile.settings; setLang(s.lang || detectLang(navigator.languages || [navigator.language])); document.documentElement.lang = LANGS.find(l => l.id === lang()).tag; const c = document.documentElement.classList; c.toggle('hc', !!s.contrast); c.toggle('calm', this.reduced()); this.audio.apply({ sfx: s.sfx, music: s.music, mute: s.mute });
-    fill(this.rot, first ? null : glyphI('refresh', 4, '#39D5D1'), ui('rotate'), this.fsButton({ text: true, k: 'fsr' })); if (this.view) { this.view.set = s; this.view.setReduced(this.reduced()); this.view.fx.setQuality(this.quality()); this.resize(); }
+    fill(this.rot, first ? null : glyphI('refresh', 3, '#3FD6C6'), ui('rotate'), this.fsButton({ text: true, k: 'fsr' })); if (this.view) { this.view.set = s; this.view.setReduced(this.reduced()); this.view.fx.setQuality(this.quality()); this.resize(); }
   }
   setSetting(k, v) { this.profile.settings[k] = v; this.applySettings(); this.saveProfile(); }
   // Full screen: a button on touch devices only. Android also locks the screen to landscape; an app opened from the home screen needs none of it.
@@ -77,7 +78,7 @@ export class App {
     const file = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 1048576) { this.toast(ui('importBad'), { err: true }); return; } f.text().then(take, () => this.toast(ui('importBad'), { err: true })); } });
     const copy = () => { const done = () => this.toast(ui('copied')), old = () => { area.focus(); area.select(); try { if (document.execCommand('copy')) done(); } catch (e) { /* the text stays selected for a manual copy */ } }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, old); else old(); };
     const b = (k, label, f, c) => h('button', { class: 'btn ' + (c || ''), 'data-k': k, onclick: f }, ui(label));
-    const box = h('div', { class: 'scrim', style: 'z-index:80' }, h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true', style: 'width:32rem' }, h('h2', null, ui(out ? 'export' : 'import')), h('p', { class: 'dim', style: 'margin:.3rem 0 .6rem' }, ui(out ? 'saveTextTip' : 'loadTextTip')), area, file, h('div', { class: 'row wrap end', style: 'margin-top:.7rem' }, b('tclose', 'close', close), out ? b('tcopy', 'copy', copy) : b('tfile', 'pickFile', () => file.click()), out ? b('tsave', 'saveFile', () => this.saveFile(txt), 'go') : b('tload', 'import', () => take(area.value.trim()), 'go')))); this.dialog = close; this.modalEl.appendChild(box);
+    const box = h('div', { class: 'scrim', style: 'z-index:80' }, h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true', style: 'width:32rem' }, h('h2', null, ui(out ? 'export' : 'import')), h('p', { class: 'dim', style: 'margin:.25rem 0 .625rem' }, ui(out ? 'saveTextTip' : 'loadTextTip')), area, file, h('div', { class: 'row wrap end', style: 'margin-top:.75rem' }, b('tclose', 'close', close), out ? b('tcopy', 'copy', copy) : b('tfile', 'pickFile', () => file.click()), out ? b('tsave', 'saveFile', () => this.saveFile(txt), 'go') : b('tload', 'import', () => take(area.value.trim()), 'go')))); this.dialog = close; this.modalEl.appendChild(box);
   }
   importText(txt) { const d = unpack(txt); if (!d || d.kind !== 'profile') throw new Error('kind'); return validateProfile(d.profile); }
   applyImport(p) { this.profile = p; this.clearRun(); this.saveProfile(); this.applySettings(); this.home(); this.toast(ui('importDone')); }
@@ -114,7 +115,7 @@ export class App {
   suspend() { if (this.play) this.play.suspend(); if (this.play && this.play.run && SAFE.includes(this.play.run.phase)) this.saveRun(this.play.run); }
   confirm(text, yes, o = {}) {
     const close = () => { this.dialog = null; box.remove(); }; const ok = h('button', { class: 'btn ' + (o.danger ? 'bd' : 'go'), onclick: () => { close(); yes(); } }, o.yes || ui('confirm'));
-    const box = h('div', { class: 'scrim', style: 'z-index:80' }, h('div', { class: 'panel', role: 'alertdialog', 'aria-modal': 'true', style: 'width:27rem' }, h('p', { class: 'b', style: 'font-size:1.15rem;padding:.3rem 0 1rem' }, text), h('div', { class: 'row end' }, h('button', { class: 'btn', onclick: close }, ui('cancel')), ok))); this.dialog = close; this.modalEl.appendChild(box); if (this.input.kb) ok.focus();
+    const box = h('div', { class: 'scrim', style: 'z-index:80' }, h('div', { class: 'panel', role: 'alertdialog', 'aria-modal': 'true', style: 'width:27rem' }, h('p', { class: 'b', style: 'padding:.25rem 0 1rem' }, text), h('div', { class: 'row end' }, h('button', { class: 'btn', onclick: close }, ui('cancel')), ok))); this.dialog = close; this.modalEl.appendChild(box); if (this.input.kb) ok.focus();
   }
   toast(m, o = {}) { const e = h('div', { class: 'toast' + (o.err ? ' err' : '') }, m); while (this.toastEl.children.length > 2) this.toastEl.firstChild.remove(); this.toastEl.appendChild(e); this.stackToasts(); setTimeout(() => { e.remove(); this.stackToasts(); }, o.ms || 2400); }
   stackToasts() { let y = (this.play ? this.L.top : 0) + 10; for (const e of this.toastEl.children) { e.style.top = y + 'px'; y += e.offsetHeight + 8; } }
@@ -122,14 +123,18 @@ export class App {
   achName(id) { return achText(ACHIEVEMENTS.find(a => a.id === id)); }
   // ---------- layout ----------
   resize() {
-    const W = Math.max(320, window.innerWidth), H = Math.max(240, window.innerHeight), root = document.documentElement; let coarse = false; try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) { /* fine pointer assumed */ }
-    const compact = H < 500, rem = compact ? Math.max(12.4, Math.min(16, H / 27)) : 16 * Math.max(0.75, Math.min(1.9, Math.min(W / 1280, H / 720))); const cs = getComputedStyle(this.probe), px = v => parseFloat(v) || 0, safe = { t: px(cs.paddingTop), r: px(cs.paddingRight), b: px(cs.paddingBottom), l: px(cs.paddingLeft) };
-    const old = remPx(); setRem(rem); root.style.fontSize = rem + 'px'; root.classList.toggle('compact', compact); root.classList.toggle('portrait', H > W * 1.02 && W < 820); const top = Math.round(compact ? Math.max(40, rem * 3) : rem * 3.4), S = root.style; S.setProperty('--tap', compact || coarse ? '44px' : '2.6rem'); S.setProperty('--sl', safe.l + 'px'); S.setProperty('--sr', safe.r + 'px'); S.setProperty('--st', safe.t + 'px'); S.setProperty('--sb', safe.b + 'px'); S.setProperty('--top', top + safe.t + 'px');
-    const q = this.quality(), dpr = Math.min(q === 'low' ? 1 : q === 'mid' ? 1.5 : 2, window.devicePixelRatio || 1); this.dpr = dpr; this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); this.L = { W, H, compact, rem, top: top + safe.t, safe, coarse };
-    this.L.battle = this.fit({ x: 0, y: this.L.top, w: W, h: H - this.L.top }); this.L.menu = this.fit({ x: 0, y: 0, w: W, h: H }); this.L.bg = Math.min(2, Math.max(0.6, Math.round(Math.max(this.L.battle.s, this.L.menu.s) * dpr * 400) / 400)); if (Math.abs(old - rem) > 0.4) clearIcons(); if (this.play) this.play.relayout(); for (const s of this.stack) if (Math.abs(old - rem) > 0.4) this.rebuild(s); if (this.stack.length > 1) for (const s of this.stack.slice(0, -1)) s.el.style.display = 'none'; this.stackToasts();
+    const W = Math.max(320, window.innerWidth), H = Math.max(240, window.innerHeight), D = window.devicePixelRatio || 1, root = document.documentElement; let coarse = false; try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) { /* fine pointer assumed */ }
+    const compact = H < 500 || (H < 600 && D < 1.5), rem = this.remFor(W, H, D, compact), p = rem / 8, grid = v => Math.round(v / p) * p; const cs = getComputedStyle(this.probe), px = v => parseFloat(v) || 0, safe = { t: px(cs.paddingTop), r: px(cs.paddingRight), b: px(cs.paddingBottom), l: px(cs.paddingLeft) };
+    const old = remPx(); setRem(rem); installSkin(root, p * D); root.style.fontSize = rem + 'px'; root.classList.toggle('compact', compact); root.classList.toggle('portrait', H > W * 1.02 && W < 820); const top = compact ? Math.max(Math.ceil(40 / p) * p, rem * 3.25) : rem * 3.5, S = root.style; S.setProperty('--tap', compact || coarse ? '44px' : '2.625rem'); S.setProperty('--sl', safe.l + 'px'); S.setProperty('--sr', safe.r + 'px'); S.setProperty('--st', safe.t + 'px'); S.setProperty('--sb', safe.b + 'px'); S.setProperty('--top', top + safe.t + 'px');
+    const q = this.quality(), k = Math.max(Math.ceil(D / 3), q === 'low' ? (D >= 2 ? 2 : 1) : q === 'mid' ? (D > 2 ? 2 : 1) : 1), dpr = D / k; this.dpr = dpr; this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); this.L = { W, H, compact, rem, p, grid, top: top + safe.t, safe, coarse, D };
+    this.L.battle = this.fit({ x: 0, y: this.L.top, w: W, h: H - this.L.top }); this.L.menu = this.fit({ x: 0, y: 0, w: W, h: H }); if (this.play) this.play.relayout(); for (const s of this.stack) if (Math.abs(old - rem) > 0.01) this.rebuild(s); if (this.stack.length > 1) for (const s of this.stack.slice(0, -1)) s.el.style.display = 'none'; this.stackToasts();
   }
-  fit(r) { // stage units -> screen: full lane width always visible, sky is the part that gets cropped
-    let s = r.w / 870; const need = 388; if (r.h / s < need) s = r.h / need; const vis = r.h / s, y0 = vis >= 566 ? 566 - vis : Math.max(0, Math.min(566 - vis, 118 - (vis - need) * 0.6)); return { ...r, s, ox: r.x + (r.w - 870 * s) / 2, oy: r.y - y0 * s };
+  // One interface pixel (an eighth of a rem) covers a whole number of device pixels wherever the window allows it, so letters, frames and icons stay even
+  remFor(W, H, D, compact) {
+    const low = Math.ceil(1.5 * D - 0.01), fits = Math.floor(compact ? H * D / 208 : Math.min(H * D / 304, W * D / 512, 3.8 * D)), u = Math.max(low, fits), rem = u * 8 / D; if (compact && H < 24 * rem) return Math.max(12.4, Math.min(16, H / 27)); return compact ? Math.min(rem, Math.max(12, Math.floor(2 * D) * 8 / D)) : rem;
+  }
+  fit(r) { // stage units -> screen: the whole lane stays visible, sky is the part that gets cropped. One art pixel is two units
+    const d = this.dpr, need = 388; let s = r.w / 870; if (r.h / s < need) s = r.h / need; s = snapScale(2 * s * d) / (2 * d); const vis = r.h / s, y0 = vis >= 566 ? 566 - vis : Math.max(0, Math.min(566 - vis, 118 - (vis - need) * 0.6)), spare = r.w - 870 * s; return { ...r, s, ox: Math.round((r.x + (spare < 0 ? Math.max(spare, -14 * s) : spare / 2)) * d) / d, oy: Math.round((r.y - y0 * s) * d) / d };
   }
   // ---------- loop ----------
   frame(now) {
@@ -142,10 +147,17 @@ export class App {
   }
   frameStats() { const a = this.frames.slice().sort((x, y) => x - y); return { n: a.length, avg: a.reduce((x, y) => x + y, 0) / (a.length || 1), p95: a[Math.floor(a.length * 0.95)] || 0 }; }
   draw(dt) {
-    const g = this.g, d = this.dpr, L = this.L, cover = this.stack.length && this.stack[this.stack.length - 1].build !== menuScreen; if (cover && (this.skip = (this.skip || 0) + 1) % 6) return; g.setTransform(d, 0, 0, d, 0, 0);
-    if (this.play) { this.play.draw(g, d); return; } const r = L.menu, v = this.view; v.update(dt); this.stage(g, r, d, () => v.draw(g, L.bg, 1, { core: null, idle: this.heroes() })); const q = g.createLinearGradient(0, 0, L.W * 0.6, 0); q.addColorStop(0, 'rgba(6,10,18,.88)'); q.addColorStop(0.6, 'rgba(6,10,18,.5)'); q.addColorStop(1, 'rgba(6,10,18,0)'); g.fillStyle = q; g.fillRect(0, 0, L.W, L.H);
+    const g = this.g, d = this.dpr, L = this.L, cover = this.stack.length && this.stack[this.stack.length - 1].build !== menuScreen; if (cover) { this.view.t += dt; return; } g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    if (this.play) { this.play.draw(g, d); return; } const r = L.menu, v = this.view; v.update(dt); this.stage(g, r, d, q => { v.draw(q, 1, { core: null, idle: this.heroes() }); this.menuShade(q, r); });
   }
-  stage(g, r, d, fn) { const p = PAL[this.view.biome]; g.save(); g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip(); g.fillStyle = p.s0; g.fillRect(r.x, r.y, r.w, r.h); if (r.w > 990 * r.s) { g.fillStyle = p.edge; g.fillRect(r.x, r.y, r.w, r.h); } g.translate(r.ox, r.oy); g.scale(r.s, r.s); fn(); g.restore(); }
+  menuShade(g, r) { // the left side sinks into the dark in dithered steps, so the buttons stay readable
+    const x0 = Math.floor((r.x - r.ox) / (2 * r.s)) - 1, w = Math.ceil(r.w / (2 * r.s)) + 2, a = Math.round(w * 0.3), n = Math.max(6, Math.round(w * 0.035)); g.globalAlpha = 0.86; g.fillStyle = '#0B0E17'; g.fillRect(x0, 0, a, 400); g.globalAlpha = 1; for (let i = 0; i < 8; i++) { g.globalAlpha = 0.86; g.fillStyle = dith(g, '#0B0E17', 0.88 - i * 0.11); g.fillRect(x0 + a + i * n, 0, n, 400); } g.globalAlpha = 1;
+  }
+  // The stage is painted on a small canvas, one canvas pixel per art pixel, and blown up in one step
+  stage(g, r, d, fn) {
+    const k = 2 * r.s, bx = Math.floor((r.x - r.ox) / k), by = Math.floor((r.y - r.oy) / k), w = Math.ceil(r.w / k) + 2, h = Math.ceil(r.h / k) + 2, q = this.low.size(w, h); q.fillStyle = PAL[this.view.biome].edge; q.fillRect(0, 0, w, h); q.setTransform(1, 0, 0, 1, -bx, -by); fn(q); q.setTransform(1, 0, 0, 1, 0, 0);
+    g.save(); g.beginPath(); g.rect(Math.round(r.x * d), Math.round(r.y * d), Math.round(r.w * d), Math.round(r.h * d)); g.clip(); this.low.blit(g, (r.ox + bx * k) * d, (r.oy + by * k) * d, k * d); g.restore();
+  }
   heroes() { // the player's most evolved discoveries stand on the menu stage
     if (this.heroC && this.heroN === Object.keys(this.profile.units).length) return this.heroC; const u = Object.entries(this.profile.units).sort((a, b) => b[1] - a[1]).slice(0, 5), base = [['guard:light', 5], ['mage:volt', 4], ['archer:nature', 4], ['warrior:fire', 5], ['support:water', 4]]; const L = u.length >= 5 ? u : base; this.heroN = Object.keys(this.profile.units).length;
     const P = [[610, 424], [530, 330], [700, 330], [700, 446], [796, 392]]; return (this.heroC = L.map(([key, star], i) => ({ id: i + 1, key, star, x: P[i][0], y: P[i][1], face: -1, bar: false })));

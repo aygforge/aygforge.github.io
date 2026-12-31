@@ -1,7 +1,7 @@
 // Allied summons: 6 role silhouettes x 8 element kits x 5 star tiers, all painted from code.
 import { EL } from '../data/elements.js';
-import { plate, flat, line, glow, gem, P, poly, circ, ell, rr, lite, dark, mix, rgba, TOK } from './gfx.js';
-import { bakeRig } from './rig.js';
+import { snap } from './pal.js';
+import { plate, flat, line, glow, gem, poly, circ, ell, rr, lite, dark, mix, rgba, TOK } from './gfx.js';
 
 const KIT = {
   fire: { m: '#6A5450', c: '#8C2F18' }, ice: { m: '#6F92AC', c: '#2A5A84' }, volt: { m: '#5C6286', c: '#3B3672' }, nature: { m: '#6A7A4C', c: '#2F6238' },
@@ -23,7 +23,7 @@ function motif(g, k, x, y, s, r = 0) {
     case 'shadow': plate(g, 'M-3 1C-13-2-12-12-6-16-8-9-5-5 0-4 5-5 8-9 6-16 12-12 13-2 3 1Z', mix(a, '#1A1026', 0.35), L); gem(g, 0, -4, 3, a, 4); break;
   } g.restore();
 }
-const eyes = (g, k, x, y, d = 5) => { glow(g, x + d / 2, y, 7, k.glow, 0.7); flat(g, ell(x, y, 1.5, 2), lite(k.a, 0.75)); flat(g, ell(x + d, y, 1.3, 1.9), lite(k.a, 0.75)); };
+const eyes = (g, k, x, y, d = 5) => { const c = k.el === 'light' ? '#EAC35E' : lite(k.a, 0.6), e = k.el === 'light' ? '#A66E2C' : k.a; for (const q of [x, x + d]) { const [X, Y] = g.at(q, y); g.set(X, Y, snap(c), 1); g.set(X, Y + 1, snap(e), 1); } };
 
 // --- heads ---
 const HEAD = {
@@ -96,9 +96,9 @@ function halo(g, k) { g.save(); glow(g, 0, 0, 40, k.glow, 0.35); line(g, circ(0,
 function quiver(g, k) { plate(g, poly(-5, -14, 5, -16, 4, 12, -4, 12), mix('#5B4630', k.c, 0.3), [-5, -14, 4, 12]); for (const x of [-3, 0, 3]) { line(g, `M${x}-14V-23`, '#D8C9A0', 1.4); flat(g, poly(x - 2, -22, x, -28, x + 2, -22), k.a, 0.7); } }
 function scarf(g, k) { plate(g, 'M4-4C-4-8-12-6-20-1-26 2-31 0-36 3-28 7-20 7-13 5-7 4-2 4 4 3Z', k.a, [-20, -6, 0, 6]); }
 export const UNIT_JOINTS = { hip: [0, -24] };
-export function unitRig(key, star, scale) {
+export function unitParts(key, star) {
   const [role, el] = key.split(':');
-  return bakeRig('u:' + key + ':' + star, scale, () => {
+  {
     const k = kit(el, star), robe = role === 'mage' || role === 'support', L = []; const add = (n, j, box, draw, o = {}) => L.push({ n, j, box, draw, ...o });
     if (star >= 5) add('halo', [-2, -58], [-42, -42, 42, 42], g => halo(g, k));
     if (star >= 3) add('cape', [-4, -48], [-34, -8, 10, 56], g => cape(g, k)); else if (role === 'assassin') add('cape', [-4, -46], [-40, -12, 10, 12], g => scarf(g, k));
@@ -110,24 +110,24 @@ export function unitRig(key, star, scale) {
     add('torso', [0, -24], [-22, -36, 22, 28], g => TORSO[role](g, k));
     add('head', [1, -51], [-32, -58, 28, 12], g => HEAD[role](g, k));
     add('armF', [-8, -45], [-30, -66, 52, 62], g => {
-      if (role === 'warrior') { sleeve(g, k, role); g.save(); g.translate(2, 19); g.rotate(0.55); WAR[el](g, k); g.restore(); plate(g, circ(1.500, 19, 4.200), k.m, [-2, 16, 5, 23]); }
+      if (role === 'warrior') { sleeve(g, k, role); g.save(); g.translate(2, 19); g.rotate(0.98); WAR[el](g, k); g.restore(); plate(g, circ(1.500, 19, 4.200), k.m, [-2, 16, 5, 23]); }
       else if (role === 'guard') { sleeve(g, k, role); g.save(); g.translate(17, 14); shield(g, k); g.restore(); }
       else if (role === 'archer') { g.save(); g.translate(14, 8); ranged(g, k); g.restore(); plate(g, 'M-4-2C-3 5 3 9 13 10L14 5C8 4 4 1 4-3Z', k.c, [-4, -2, 12, 10]); plate(g, circ(14, 8, 3.800), k.m, [11, 5, 17, 11]); }
-      else if (role === 'mage') { g.save(); g.translate(19, 14); g.rotate(0.08); staff(g, k); g.restore(); sleeveF(g, k); }
-      else if (role === 'support') { g.save(); g.translate(18, 14); g.rotate(0.06); tool(g, k); g.restore(); sleeveF(g, k); }
+      else if (role === 'mage') { g.save(); g.translate(26, 13); g.rotate(0.13); staff(g, k); g.restore(); sleeveF(g, k); }
+      else if (role === 'support') { g.save(); g.translate(26, 13); g.rotate(0.1); tool(g, k); g.restore(); sleeveF(g, k); }
       else { sleeve(g, k, role); g.save(); g.translate(2, 20); g.rotate(1.05); dagger(g, k); g.restore(); }
       if (star >= 2 || role === 'guard' || role === 'warrior') pauldron(g, k, role);
     });
     if (star >= 4) for (let i = 0; i < star - 2; i++) add('sh' + i, [[-24, -66], [24, -72], [-30, -38]][i], [-7, -9, 7, 9], g => { glow(g, 0, 0, 7, k.glow, 0.6); gem(g, 0, 0, 4, k.a, 4); });
     return L;
-  });
+  }
 }
-function sleeveF(g, k) { plate(g, 'M-5-3C-6 7 2 15 14 18L17 10C10 8 5 3 4-3Z', k.c, [-5, -2, 12, 18]); line(g, 'M14 18L17 10', k.trim, 2.2); plate(g, circ(18, 13.500, 3.800), k.m, [15, 10, 21, 17]); }
+function sleeveF(g, k) { plate(g, 'M-5-3C-6 7 6 16 20 18L23 10C14 8 6 3 4-3Z', k.c, [-5, -2, 12, 18]); line(g, 'M20 18L23 10', k.trim, 2.2); plate(g, circ(26, 13, 4), k.m, [15, 10, 21, 17]); }
 const E = { out: t => 1 - (1 - t) * (1 - t), io: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2 };
 export function unitPose(role, anim, t, a, walk, star, face) {
   const s = Math.sin(t * 2.3), P = {}, robe = role === 'mage' || role === 'support', R = { x: 0, y: 0, r: 0, sx: face, sy: 1, parts: P };
-  P.torso = { y: s * 0.5 }; P.head = { y: s * 0.9, r: s * 0.015 }; P.armF = { y: s * 0.7, r: s * 0.03 }; P.armB = { y: s * 0.6, r: -s * 0.03 }; P.legF = {}; P.legB = {}; P.cape = { r: 0.04 + s * 0.05, y: s * 0.5 }; P.pack = { y: s * 0.5 }; P.halo = { r: t * 0.5, y: s };
-  for (let i = 0; i < 3; i++) P['sh' + i] = { y: Math.sin(t * 1.7 + i * 2.1) * 4, r: t * 0.8 + i };
+  P.torso = { y: s * 0.5 }; P.head = { y: s * 0.9, r: s * 0.015 }; P.armF = { y: s * 0.7, r: s * 0.03 }; P.armB = { y: s * 0.6, r: -s * 0.03 }; P.legF = {}; P.legB = {}; P.cape = { r: 0.04 + s * 0.05, y: s * 0.5 }; P.pack = { y: s * 0.5 }; P.halo = { r: t * 2.3 / 8, y: s };
+  for (let i = 0; i < 3; i++) P['sh' + i] = { y: Math.sin(t * 2.3 + i * 2.1) * 4, r: Math.sin(t * 2.3 + i) * 0.4 + i };
   if (role === 'assassin') { P.torso.r = 0.12; P.head.x = 3; P.head.y += 2; P.armF.r += 0.1; }
   if (anim === 'walk' || anim === 'run') { const p = walk / (anim === 'run' ? 11 : 8.5), q = Math.sin(p); P.legF.r = q * (robe ? 0.25 : 0.55); P.legB.r = -q * (robe ? 0.25 : 0.55); if (robe) { P.legF.x = q * 3; P.legB.x = -q * 3; } R.y = -Math.abs(Math.cos(p)) * 2.6; P.torso.r = (P.torso.r || 0) + 0.07; P.head.r += 0.03; P.armF.r += -q * 0.16; P.armB.r += q * 0.3; P.cape.r += 0.22 + Math.abs(q) * 0.08; }
   if (anim === 'atk' && a >= 0) {
@@ -137,7 +137,7 @@ export function unitPose(role, anim, t, a, walk, star, face) {
     else { const w = a < 0.45 ? E.io(a / 0.45) : Math.max(0, 1 - (a - 0.45) / 0.5); P.armF.r = (a < 0.45 ? -0.35 * w : 0.45 * w); P.armF.y -= 5 * w; P.armB.r = -0.8 * w; P.torso.r = (a < 0.45 ? -0.06 : 0.08) * w; }
   }
   if (anim === 'skill' && a >= 0) { const w = a < 0.42 ? E.out(a / 0.42) : Math.max(0, 1 - (a - 0.42) / 0.55); R.y = -7 * w; P.armF.r = (a < 0.42 ? -1.1 : 0.9) * w * (robe || role === 'archer' ? 0.35 : 1); P.armB.r = -1.2 * w; P.torso.r = (a < 0.42 ? -0.14 : 0.12) * w; P.head.r -= 0.1 * w; P.legF.r = 0.25 * w; P.legB.r = -0.25 * w; P.cape.r += 0.3 * w; P.halo.s = 1 + 0.25 * w; if (role === 'guard') P.armF.x = 8 * w; }
-  if (anim === 'stun') { R.r = Math.sin(t * 9) * 0.05; P.head.r = Math.sin(t * 7) * 0.14; P.armF.r = 0.25; P.armB.r = 0.2; }
+  if (anim === 'stun') { R.r = Math.sin(t * 9) * 0.05; P.head.r = Math.sin(t * 9 + 1) * 0.14; P.armF.r = 0.25; P.armB.r = 0.2; }
   if (P.torso.r) { const r = P.torso.r; P.head.x = (P.head.x || 0) + r * 26; P.armF.x = (P.armF.x || 0) + r * 20; P.armB.x = (P.armB.x || 0) + r * 20; P.cape.x = r * 20; P.pack.x = r * 18; }
   return R;
 }
