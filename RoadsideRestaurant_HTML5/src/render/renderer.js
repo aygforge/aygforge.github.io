@@ -36,6 +36,7 @@ export function ambientAt(min, season, weather, indoor) {
 }
 export const isNight = (min, season) => min >= (season === 'winter' ? 1020 : season === 'summer' ? 1130 : 1085);
 
+const YARD = { id: 'homestead', w: 40, h: 40, ground: Array.from({ length: 40 }, () => 'g'.repeat(40)), indoor: false, key: 'yard' };
 export class Renderer {
   constructor(canvas) {
     this.cv = canvas; this.ctx = canvas.getContext('2d', { alpha: false });
@@ -59,13 +60,18 @@ export class Renderer {
     let i = this.mapInfo.get(m.key); if (i) return i;
     let x0 = m.w, y0 = m.h, x1 = 0, y1 = 0; const water = [];
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const c = m.ground[y][x]; if (c !== ' ') { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); } if (c === 'w' && hash01('gl', x, y) < 0.34) water.push([x, y]); }
-    const pad = m.indoor ? 2 : 0;
-    i = { x0: (x0 - pad) * TILE, y0: (y0 - pad) * TILE, x1: (x1 + pad) * TILE, y1: (y1 + pad) * TILE, water, stamp: new WeakMap() };
+    const pad = m.indoor ? 2 : 0; // iç mekânda üst HUD duvardaki eşyaları kapatmasın diye ek boşluk
+    i = { x0: (x0 - pad) * TILE, y0: (y0 - pad * 2) * TILE, x1: (x1 + pad) * TILE, y1: (y1 + pad) * TILE, water, stamp: new WeakMap() };
     this.mapInfo.set(m.key, i); return i;
   }
   // ---- Zemin ----
   chunkKey(m, season, i, j) { return `${m.key}|${m.indoor ? '' : season}|${i},${j}`; }
   buildChunk(m, season, i, j) { const k = this.chunkKey(m, season, i, j); let c = this.chunks.get(k); if (!c) { c = toCanvas(renderGround(m, season, i * CH, j * CH, Math.min(CH, m.w * TILE - i * CH), Math.min(CH, m.h * TILE - j * CH))); this.chunks.set(k, c); if (this.chunks.size > 260) this.chunks.delete(this.chunks.keys().next().value); } return c; }
+  // Binanın dışı: karartılmış bahçe çimi (iç mekânın çevresi)
+  yardChunk(season, i, j) {
+    const k = `yard|${season}|${i},${j}`; let c = this.chunks.get(k); if (c) return c;
+    c = toCanvas(renderGround(YARD, season, i * CH, j * CH, CH, CH)); const g = c.getContext('2d'); g.fillStyle = 'rgba(30,24,40,.58)'; g.fillRect(0, 0, CH, CH); this.chunks.set(k, c); return c;
+  }
   // Eksik zemin parçalarını süre bütçesiyle üretir; bitince true
   prepare(m, season, budget = 8) {
     const t = performance.now();
@@ -135,6 +141,7 @@ export class Renderer {
     this.map = m; this.L = L;
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.imageSmoothingEnabled = false;
     if (m.indoor || inf.x1 - inf.x0 < this.vw || inf.y1 - inf.y0 < this.vh) { x.fillStyle = m.indoor ? '#241d2b' : '#2d3a33'; x.fillRect(0, 0, this.cv.width, this.cv.height); }
+    if (m.indoor) for (let j = Math.floor(this.cy / CH); j * CH < this.cy + this.vh; j++) for (let i = Math.floor(this.cx / CH); i * CH < this.cx + this.vw; i++) this.img(this.yardChunk(season, (i + 40) % 5, (j + 40) % 5), i * CH, j * CH);
     // 1 zemin
     for (let j = Math.max(0, Math.floor(this.cy / CH)); j * CH < Math.min(m.h * TILE, this.cy + this.vh); j++) for (let i = Math.max(0, Math.floor(this.cx / CH)); i * CH < Math.min(m.w * TILE, this.cx + this.vw); i++) this.img(this.buildChunk(m, season, i, j), i * CH, j * CH);
     if (inf.water.length) { const f0 = Math.floor(this.time * 3); for (const [a, b] of inf.water) if (this.vis(a * 16, b * 16, 16, 16)) { const v = (a * 7 + b * 13) % 8, f = (f0 + v) % 9; if (f < 4) this.img(spr(`gl${f}.${v}.${season}`, () => waterGlint(f, v, season)).c, a * 16, b * 16); } }
@@ -242,9 +249,9 @@ export class Renderer {
     const x = this.ctx, z = this.zoom, W = this.vw, H = this.vh, n = this.quality === 'low' ? 45 : 120, T = this.time, w = S.weather;
     if (w === 'rain') { const s = fxSpr('rain', 0).c; for (let i = 0; i < n; i++) { const X = (((hash01('rx', i) * (W + 60) - T * 46 - this.cx) % (W + 60)) + W + 60) % (W + 60) - 20, Y = (((hash01('ry', i) * (H + 30) + T * (260 + (i % 5) * 26) - this.cy) % (H + 30)) + H + 30) % (H + 30) - 14; x.drawImage(s, Math.round(X * z), Math.round(Y * z), 12 * z, 12 * z); } } else if (w === 'snow') { for (let i = 0; i < n; i++) { const X = (((hash01('sx', i) * (W + 40) + Math.sin(T * 0.8 + i) * 12 + T * 6 - this.cx) % (W + 40)) + W + 40) % (W + 40) - 14, Y = (((hash01('sy', i) * (H + 20) + T * (20 + (i % 6) * 6) - this.cy) % (H + 20)) + H + 20) % (H + 20) - 10; x.drawImage(fxSpr('snow', i & 1).c, Math.round(X * z), Math.round(Y * z), 12 * z, 12 * z); } } else if (w === 'fog') {
       if (!this.fog) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const q = c.getContext('2d'); for (let i = 0; i < 26; i++) { const X = hash01('fx', i) * 256, Y = 14 + hash01('fy', i) * 100, R = 26 + hash01('fr', i) * 34; for (const o of [-256, 0, 256]) { const g = q.createRadialGradient(X + o, Y, 2, X + o, Y, R); g.addColorStop(0, 'rgba(236,240,238,.32)'); g.addColorStop(1, 'rgba(236,240,238,0)'); q.fillStyle = g; q.fillRect(0, 0, 256, 128); } } this.fog = c; }
-      x.imageSmoothingEnabled = true; x.fillStyle = 'rgba(228,234,232,.16)'; x.fillRect(0, 0, this.cv.width, this.cv.height);
-      for (let k = 0; k < 2; k++) { const w2 = 512, h2 = 256, off = -((((T * (6 + k * 5) + this.cx * (1 + k * 0.2)) % w2) + w2) % w2), oy = -((((this.cy + k * 90) % h2) + h2) % h2); for (let Y = oy; Y < H; Y += h2) for (let X = off; X < W; X += w2) x.drawImage(this.fog, X * z, Y * z, w2 * z, h2 * z); }
-      x.imageSmoothingEnabled = false;
+      x.imageSmoothingEnabled = true; x.fillStyle = 'rgba(228,234,232,.10)'; x.fillRect(0, 0, this.cv.width, this.cv.height);
+      x.globalAlpha = 0.5; for (let k = 0; k < 2; k++) { const w2 = 512, h2 = 256, off = -((((T * (6 + k * 5) + this.cx * (1 + k * 0.2)) % w2) + w2) % w2), oy = -((((this.cy + k * 90) % h2) + h2) % h2); for (let Y = oy; Y < H; Y += h2) for (let X = off; X < W; X += w2) x.drawImage(this.fog, X * z, Y * z, w2 * z, h2 * z); }
+      x.globalAlpha = 1; x.imageSmoothingEnabled = false;
     }
   }
   lights(S, m, L, add) {

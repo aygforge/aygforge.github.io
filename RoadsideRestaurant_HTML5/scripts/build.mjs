@@ -25,17 +25,17 @@ export function bundle(entry, { dev = false } = {}) {
   };
   load(resolve(ROOT, entry));
   for (const [f, m] of mods) for (const i of m.imps) for (const [a] of i.names) if (!mods.get(i.file).outs.some(([, b]) => b === a)) throw new Error(`${relative(ROOT, f)}: ${relative(ROOT, i.file)} içinde "${a}" yok`);
-  const id = new Map(order.map((f, i) => [f, 'M' + i]));
+  const id = new Map(order.map((f, i) => [f, '__m' + i]));
   let out = '';
   for (const f of order) out += `const ${id.get(f)}={};`;
-  out += 'const L=[];\n';
+  out += 'const __links=[];\n';
   for (const f of order) {
     const m = mods.get(f), vars = [], link = [];
     for (const i of m.imps) { const q = id.get(i.file); if (!q) throw new Error('modül yok ' + i.file); if (i.def) { vars.push(i.def); link.push(`${i.def}=${q}.default`); } if (i.ns) { vars.push(i.ns); link.push(`${i.ns}=${q}`); } for (const [a, b] of i.names) { vars.push(b); link.push(`${b}=${q}.${a}`); } }
     const src = dev ? m.code : slim(m.code);
     // İşlev bildirimleri yukarı taşındığından döngüsel ortaklara değerlendirmeden önce de sunulur.
     const fns = m.outs.filter(([a]) => new RegExp(`^(?:async\\s+)?function\\s+${a.replace('$', '\\$')}\\b`, 'm').test(m.code));
-    out += `/* ${relative(ROOT, f)} */\n(()=>{${vars.length ? `let ${vars.join(',')};` : ''}const link=()=>{${link.join(';')}};L.push(link);link();\n${fns.length ? `Object.assign(${id.get(f)},{${fns.map(([a, b]) => `${b}:${a}`).join(',')}});\n` : ''}${src.trim()}\nObject.assign(${id.get(f)},{${m.outs.map(([a, b]) => `${b}:${a}`).join(',')}});})();\nfor(const l of L)l();\n`;
+    out += `/* ${relative(ROOT, f)} */\n(()=>{${vars.length ? `let ${vars.join(',')};` : ''}const __link=()=>{${link.join(';')}};__links.push(__link);__link();\n${fns.length ? `Object.assign(${id.get(f)},{${fns.map(([a, b]) => `${b}:${a}`).join(',')}});\n` : ''}${src.trim()}\nObject.assign(${id.get(f)},{${m.outs.map(([a, b]) => `${b}:${a}`).join(',')}});})();\nfor(const l of __links)l();\n`;
   }
   return `(()=>{'use strict';const __DEV__=${dev};\n${out}})();`;
 }

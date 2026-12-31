@@ -92,9 +92,9 @@ export function renderGround(map, season, x0, y0, w, h) {
     } else if (c === 15) col = wallFace(X, Y, cc, code, at, i, j);
     else if (c === 16) {
       const cx = Math.floor(X / 16), cy = Math.floor(Y / 16), side = raw(cx - 1, cy) === 16 || raw(cx + 1, cy) === 16, vert = !side || (raw(cx, cy - 1) === 16 && raw(cx, cy + 1) === 16 && !side), w3 = WD, r = VD;
-      if (vert) col = tx < 5 || tx > 10 ? hex('#1c1a24') : tx === 5 ? w3[4] : tx === 10 ? w3[0] : ty < 3 ? w3[3] : w3[2];
+      if (vert && (tx < 5 || tx > 10)) continue; if (vert) col = tx < 5 || tx > 10 ? hex('#1c1a24') : tx === 5 ? w3[4] : tx === 10 ? w3[0] : ty < 3 ? w3[3] : w3[2];
       else col = ty < 2 ? w3[4] : ty < 5 ? w3[2] : ty === 5 ? w3[0] : tx % 5 === 2 ? w3[2] : tx % 5 === 3 ? w3[1] : ty < 13 ? mix(r[1], '#1c1a24', 0.55) : ty < 15 ? w3[1] : w3[0];
-    } else col = hex('#1c1a24');
+    } else { if (indoor) continue; col = hex('#1c1a24'); }
     d[j * w + i] = hex(col);
   }
   if (!indoor) decorate(p, map, P, at, x0, y0, w, h);

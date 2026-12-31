@@ -17,7 +17,7 @@ export class Hud {
     this.top = h('div', { class: 'topbar' },
       h('div', { class: 'chip' }, this.season, this.day), h('div', { class: 'chip', id: 'hud-clock' }, this.weather, this.clock, this.state),
       h('div', { class: 'chip', id: 'hud-gold' }, pic('ui:gold', 24), this.gold), h('div', { class: 'chip rep', id: 'hud-rep' }, pic('ui:rep', 24), this.rank, h('span', { class: 'rbar' }, this.rp)));
-    this.bMap = B('', 'ui:map', 'map', () => app.open('book', 'map'), t('hud.map')); this.bBook = B('', 'ui:quests', 'book', () => app.open('book'), t('hud.book')); this.bPause = B('', 'ui:pause', 'pause', () => app.open('pause'), t('hud.pause'));
+    this.bMap = B('', 'ui:map', 'map', () => app.open('book', 'map'), t('hud.map')); this.bBook = B('', 'ui:book', 'book', () => app.open('book'), t('hud.book')); this.bPause = B('', 'ui:pause', 'pause', () => app.open('pause'), t('hud.pause'));
     this.dot = h('i', { class: 'dot' }); this.bBook.append(this.dot);
     this.menu = h('div', { class: 'topbtns' }, this.bMap, this.bBook, this.bPause);
     this.guideT = h('span', {}); this.guideN = h('b', {}); this.guide = h('button', { type: 'button', class: 'guide', data: { key: 'guide' }, onclick: () => app.guideTap() }, this.guideN, this.guideT);

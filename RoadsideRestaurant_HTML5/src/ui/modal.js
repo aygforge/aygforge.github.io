@@ -10,9 +10,9 @@ export class Modals {
     if (replace || this.open) this.dispose();
     const m = { ...def, ret: document.activeElement, state: def.state || {} };
     m.refresh = () => this.render(m); m.close = () => this.close(m);
-    this.stack = [m]; this.render(m, true); this.app.sfx('open'); this.app.onModal(true); return m;
+    this.stack = [m]; try { this.render(m, true); } catch (e) { this.stack = []; if (m.el) m.el.remove(); throw e; } this.app.sfx('open'); this.app.onModal(true); return m;
   }
-  dispose() { const m = this.top; if (!m) return; this.stack = []; m.el.remove(); if (m.onClose) m.onClose(); }
+  dispose() { const m = this.top; if (!m) return; this.stack = []; if (m.el) m.el.remove(); if (m.onClose) m.onClose(); }
   close(m = this.top) { if (!m || m !== this.top) return; if (m.closable === false) return; const ret = m.ret; this.dispose(); this.app.sfx('close'); this.app.onModal(false); if (m.after) m.after(); else if (ret && ret.focus && document.contains(ret) && ret !== document.body) ret.focus({ preventScroll: true }); }
   force() { if (this.top) { this.top.closable = true; this.close(); } }
   render(m, first = false) {

@@ -71,7 +71,7 @@ function reports(app, m) {
 const T = { goals, quests, map, upgrades: upgradeTab, staff: staffTab, furniture: furnTab, recipes, collection, reports };
 const IC = { goals: 'ui:goals', quests: 'ui:quests', map: 'ui:map', upgrades: 'ui:upgrades', staff: 'ui:staff', furniture: 'ui:furniture', recipes: 'ui:recipes', collection: 'ui:collection', reports: 'ui:gold' };
 export const book = (app, tab) => ({
-  id: 'book', icon: 'ui:quests', title: () => t('book.title'), wide: true, cls: 'tall', state: { tab: tab || app.lastTab || 'goals' },
+  id: 'book', icon: 'ui:book', title: () => t('book.title'), wide: true, cls: 'tall', state: { tab: tab || app.lastTab || 'goals' },
   head: () => { const S = app.game.S; return h('span', { class: 'headinfo' }, `${t('season.' + seasonOf(S.day))} ${dayOfSeason(S.day)} · ${t('book.year', yearOf(S.day))}`); },
   tabs: () => Object.keys(T).map((k) => [k, t('tab.' + k), IC[k], app.tabDot(k)]),
   body(m) { app.lastTab = m.state.tab; return T[m.state.tab](app, m); },

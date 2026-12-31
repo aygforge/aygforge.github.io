@@ -29,3 +29,5 @@ export function t(k, ...a) {
   return s;
 }
 export const upper = (s) => s.toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US');
+
+export const pct = (n, sign = false) => { const a = Math.abs(n), p = n < 0 ? '−' : sign && n > 0 ? '+' : ''; return lang === 'tr' ? `${p}%${a}` : `${p}${a}%`; };

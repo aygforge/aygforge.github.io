@@ -1,12 +1,13 @@
 // Hikâye diyaloğu, yatış, gün özeti, itibar kutlaması, bölüm ve final ekranları.
 import { h, pic, btn, tag, note, t } from '../dom.js';
+import { pct } from '../../i18n/index.js';
 import { REGULARS, STORY_REWARD, RECIPES, FURNITURE, UPGRADES, CHAPTERS, STAFF, MAP_RANK, ITEMS } from '../../content/data.js';
 import { pendingStory, chapterReady, chainsDone } from '../../domain/progress.js';
 import { sleepCheck } from '../../domain/day.js';
 import { reliefAvailable } from '../../domain/economy.js';
 import { cropReady } from '../../domain/state.js';
 import { ledger, weekChart } from './book.js';
-import { fmtClock } from '../../core/util.js';
+import { fmtClock, seasonOf } from '../../core/util.js';
 
 export const story = (app, id) => ({
   id: 'story', cls: 'story', wide: true, icon: 'ui:talk', title: () => t('regular.' + id), state: { ch: pendingStory(app.game.S, id), pick: null },
@@ -36,10 +37,10 @@ export const sleep = (app) => ({
 });
 
 export const report = (app, r) => ({
-  id: 'report', icon: 'ui:s_spring', wide: true, title: () => t('rep.title', r.day), 
+  id: 'report', icon: 'ui:s_' + seasonOf(r.day), wide: true, title: () => t('rep.title', r.day), 
   body() {
     const S = app.game.S, f = S.festival, e = S.event, crate = Object.keys(S.crate).length + Object.keys(S.crateFurn).length;
-    return h('div', { class: 'two' }, h('div', {}, ledger(r), h('div', { class: 'stats' }, h('div', { class: 'stat' }, pic('ui:customers', 28), h('div', {}, h('b', {}, String(r.customers)), h('span', { class: 'muted' }, t('rep.guests')))), h('div', { class: 'stat' }, pic('ui:menu', 28), h('div', {}, h('b', {}, String(r.portions)), h('span', { class: 'muted' }, t('rep.portions')))), h('div', { class: 'stat' }, pic('ui:tip', 28), h('div', {}, h('b', {}, r.tips + ' G'), h('span', { class: 'muted' }, t('led.tips')))), h('div', { class: 'stat' }, pic('ui:hearts', 28), h('div', {}, h('b', {}, r.sat ? '%' + r.sat : '—'), h('span', { class: 'muted' }, t('rep.sat'))))), r.top.length ? h('div', { class: 'row wrap' }, h('span', { class: 'muted' }, t('rep.top')), r.top.map(([id, n]) => tag(`${t('recipe.' + id)} ×${n}`, '', 'dish:' + id))) : null, weekChart(S.reports)),
+    return h('div', { class: 'two' }, h('div', {}, ledger(r), h('div', { class: 'stats' }, h('div', { class: 'stat' }, pic('ui:customers', 28), h('div', {}, h('b', {}, String(r.customers)), h('span', { class: 'muted' }, t('rep.guests')))), h('div', { class: 'stat' }, pic('ui:menu', 28), h('div', {}, h('b', {}, String(r.portions)), h('span', { class: 'muted' }, t('rep.portions')))), h('div', { class: 'stat' }, pic('ui:tip', 28), h('div', {}, h('b', {}, r.tips + ' G'), h('span', { class: 'muted' }, t('led.tips')))), h('div', { class: 'stat' }, pic('ui:hearts', 28), h('div', {}, h('b', {}, r.sat ? pct(r.sat) : '—'), h('span', { class: 'muted' }, t('rep.sat'))))), r.top.length ? h('div', { class: 'row wrap' }, h('span', { class: 'muted' }, t('rep.top')), r.top.map(([id, n]) => tag(`${t('recipe.' + id)} ×${n}`, '', 'dish:' + id))) : null, weekChart(S.reports)),
       h('div', { class: 'side' }, h('h3', {}, t('rep.newDay', S.day)), h('ul', { class: 'list' }, h('li', {}, pic('ui:w_' + S.weather, 32), h('div', { class: 'grow' }, h('b', {}, t('weather.' + S.weather)), h('span', { class: 'muted' }, t('weather.' + S.weather + '.d')))), crate ? h('li', {}, pic('ui:crate', 32), h('span', { class: 'grow' }, t('rep.crate'))) : null, f ? h('li', { class: 'gold' }, pic('ui:cup_' + f.id, 36), h('div', { class: 'grow' }, h('b', {}, t('fest.' + f.id)), h('span', { class: 'muted' }, t('fest.' + f.id + '.d')))) : null, e ? h('li', {}, pic('ui:event_' + e.id, 32), h('div', { class: 'grow' }, h('b', {}, t('event.' + e.id)), h('span', { class: 'muted' }, t('event.' + e.id + '.d')))) : null, S.today.unlocked.map((u) => h('li', { class: 'gold' }, pic('ui:hammer', 32), h('b', { class: 'grow' }, t('rep.built', t('upg.' + u))))), S.offers.length ? h('li', {}, pic('ui:quests', 32), h('span', { class: 'grow' }, t('rep.offers', S.offers.length))) : null, reliefAvailable(S) ? h('li', {}, pic('ui:basket', 32), h('span', { class: 'grow' }, t('relief.text')), btn(t('relief.take'), { tone: 'green', key: 'rel', on: () => app.cmd('relief', {}, () => app.modals.top.refresh()) })) : null)));
   },
   foot: (m) => [btn(t('rep.start'), { icon: 'ui:w_sunny', tone: 'green', key: 'go', on: () => m.close() })],

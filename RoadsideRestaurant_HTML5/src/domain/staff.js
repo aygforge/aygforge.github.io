@@ -81,7 +81,8 @@ function work(G, w) {
     if (!arrived()) return;
     faceTo(w, c.x, c.y);
     if (!t.phase) { t.phase = 1; t.wait = ACT; w.act = 'greet'; return; }
-    const s = freeSeats(S)[0]; w.act = null;
+    const free = freeSeats(S), all = allSeats(S), load = (q) => all.filter((o) => o.table === q.table && !free.some((f) => f.uid === o.uid)).length; // boş masayı doldurmadan önce dağıt
+    const s = free.map((q, i) => [load(q), i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2])[0]; w.act = null;
     if (s) seatCustomer(G, c, s);
     release(S, w);
   } else if (t.kind === 'serve') {

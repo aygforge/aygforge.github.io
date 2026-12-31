@@ -54,15 +54,15 @@ kbd { position: absolute; right: 2px; top: 0; font: 800 .75rem/1.2 system-ui, sa
 .panel { display: flex; flex-direction: column; width: min(40rem, 100%); max-height: 100%; min-height: 0; border: 12px solid transparent; border-image: var(--f-paper) 12 fill / 14px / 0 stretch; image-rendering: pixelated; animation: rise .17s ease-out; } .panel.wide { width: min(66rem, 100%); } .panel.small { width: min(27rem, 100%); } .panel.tall { height: min(46rem, 100%); } .still .panel { animation: none; } .veil .panel, .panel * { min-width: 0; }
 @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
 .phead { display: flex; align-items: center; gap: .55rem; padding: 0 .2rem .4rem; border-bottom: 2px solid #cbb084; } .phead h2 { flex: 1; overflow-wrap: anywhere; } .btn.x { padding: 0; } .headinfo { font-weight: 700; color: var(--soft); font-size: .92rem; }
-.tabs { display: flex; gap: 3px; overflow-x: auto; padding: .4rem .1rem 0; scrollbar-width: none; flex: none; border-bottom: 2px solid #cbb084; } .tabs::-webkit-scrollbar { display: none; } .tab { position: relative; display: flex; align-items: center; gap: .3rem; min-height: 44px; padding: 0 .7rem; font-weight: 700; font-size: .93rem; white-space: nowrap; color: var(--soft); flex: none; } .tab.on { background: #6d4a35; color: var(--cream); } .tab:hover:not(.on) { background: #ecd8ae; } .tab .dot { top: 2px; right: 2px; width: 12px; height: 12px; }
+.tabs { display: flex; gap: 3px; overflow-x: auto; padding: .4rem .1rem 0; scrollbar-width: none; flex: none; border-bottom: 2px solid #cbb084; } .tabs::-webkit-scrollbar { display: none; } .tab { position: relative; display: flex; align-items: center; gap: .3rem; min-height: 44px; padding: 0 .56rem; font-weight: 700; font-size: .92rem; white-space: nowrap; color: var(--soft); flex: none; } .tab.on { background: #6d4a35; color: var(--cream); } .tab:hover:not(.on) { background: #ecd8ae; } .tab .dot { top: 2px; right: 2px; width: 12px; height: 12px; }
 .pbody { flex: 1 1 auto; overflow: auto; padding: .7rem .2rem; display: flex; flex-direction: column; gap: .7rem; overscroll-behavior: contain; scrollbar-color: #a9815a transparent; touch-action: pan-x pan-y; } .pbody > * { flex: none; } .pfoot { display: flex; gap: .5rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding-top: .5rem; border-top: 2px solid #cbb084; }
-.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; } .two.even { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two > div, .two > section { display: flex; flex-direction: column; gap: .6rem; } .side { background: #efdcb4; padding: .7rem; box-shadow: inset 0 0 0 2px #d5ba8a; }
+.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; } .two.even { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two > div:not(.grid), .two > section { display: flex; flex-direction: column; gap: .6rem; } .side { background: #efdcb4; padding: .7rem; box-shadow: inset 0 0 0 2px #d5ba8a; }
 .cap { font-weight: 700; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; color: var(--soft); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px; } .slot { position: relative; min-height: 52px; aspect-ratio: 1; display: grid; place-items: center; border: 6px solid transparent; border-image: var(--f-slot) 12 fill / 10px / 0 stretch; image-rendering: pixelated; } .slot em { position: absolute; right: -3px; bottom: -4px; font: 800 .84rem/1.15 system-ui, sans-serif; background: #2b2028; color: var(--cream); padding: 0 .25rem; } .slot.sel { box-shadow: 0 0 0 3px #4a7a3a; } .slot.dim img:first-child { opacity: .45; } .slot.empty { opacity: .55; } .slot .lk { position: absolute; right: -4px; top: -4px; } button.slot:hover { filter: brightness(1.06); } .none { grid-column: 1 / -1; padding: 1rem 0; text-align: center; }
 .store .grid { max-height: 46vh; overflow: auto; padding: 3px; align-content: start; min-height: 120px; }
 .big { display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; } .tags, .mini, .uses { display: flex; flex-wrap: wrap; gap: .3rem .4rem; align-items: center; } .big .tags { justify-content: center; } .tools li { display: flex; align-items: center; gap: .6rem; padding: .2rem 0; }
 .tag { display: inline-flex; align-items: center; gap: .28rem; font-size: .84rem; font-weight: 700; padding: .14rem .48rem; background: #e3cc9c; color: #4a3428; border-radius: 3px; line-height: 1.25; } .tag.good { background: #cfe0ac; color: #2f5426; } .tag.bad { background: #f0c6b2; color: #7c2718; } .tag.gold { background: #ffdf8e; color: #6b4309; }
-.note { display: flex; gap: .5rem; align-items: center; font-size: .92rem; color: #5a4638; } .note.bad { color: var(--bad); font-weight: 650; } .note.good { color: var(--good); font-weight: 650; }
+.grow > .tag, .card > .tag { align-self: flex-start; } .note { display: flex; gap: .5rem; align-items: center; font-size: .92rem; color: #5a4638; } .note.bad { color: var(--bad); font-weight: 650; } .note.good { color: var(--good); font-weight: 650; }
 .chips { display: flex; gap: 4px; flex-wrap: wrap; } .chipb { display: flex; align-items: center; gap: .3rem; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 .7rem; font-weight: 700; font-size: .92rem; background: #e6d0a2; box-shadow: inset 0 0 0 2px #cbb084; } .chipb.on { background: #6d4a35; color: var(--cream); box-shadow: none; }
 .list { display: flex; flex-direction: column; } .list > li { display: flex; align-items: center; gap: .6rem; padding: .42rem .25rem; border-bottom: 1px solid #dcc394; min-height: 50px; } .list .grow { display: flex; flex-direction: column; } .list .locked, .card.locked { opacity: .62; } .list .off { color: var(--soft); } .price { font-weight: 800; white-space: nowrap; } .list li.gold b { color: var(--goldt); }
 .stepper { display: flex; align-items: center; gap: 3px; } .st { padding: 0 .1rem; font-size: 1.1rem; } .qty { width: 3.1rem; text-align: center; font-weight: 800; border: 2px solid #b78150; background: #fffaf0; min-height: 40px; border-radius: 0; user-select: text; -webkit-user-select: text; appearance: textfield; -moz-appearance: textfield; } b.qty { display: grid; place-items: center; } .qty::-webkit-inner-spin-button { appearance: none; }
@@ -83,7 +83,7 @@ kbd { position: absolute; right: 2px; top: 0; font: 800 .75rem/1.2 system-ui, sa
 .opt { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; } .opt > span { flex: 1 1 7rem; font-weight: 650; } input[type=range] { flex: 1 1 8rem; accent-color: #6d4a35; min-height: 44px; } .vol { width: 2.4rem; text-align: right; } select, input[type=text], textarea { border: 2px solid #b78150; background: #fffaf0; min-height: 44px; padding: .3rem .6rem; border-radius: 0; user-select: text; -webkit-user-select: text; max-width: 100%; } textarea { width: 100%; min-height: 4rem; } .filebtn { position: relative; overflow: hidden; cursor: pointer; } .filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .ledger { display: flex; flex-direction: column; } .lrow { display: flex; padding: .22rem .1rem; border-bottom: 1px solid #dcc394; font-variant-numeric: tabular-nums; } .lrow.tot { font-weight: 800; border-top: 2px solid #6d4a35; border-bottom: 0; }
 .week figcaption { font-weight: 700; font-size: .92rem; color: var(--soft); } .bars { display: flex; gap: .5rem; align-items: flex-end; min-height: 118px; border-bottom: 2px solid #6d4a35; margin-bottom: 1.4rem; } .wb { flex: 1; max-width: 4.4rem; display: flex; flex-direction: column; align-items: center; font-size: .82rem; position: relative; } .wb i { width: 100%; background: linear-gradient(90deg, #e0a24f 70%, #c98a35 70%); } .wb span { position: absolute; top: calc(100% + 4px); white-space: nowrap; color: var(--soft); }
-details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; } .past { padding: .4rem 0; border-top: 1px solid #dcc394; font-size: .94rem; } .past .me, .talk .me { color: #4a6f86; font-weight: 650; }
+details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .5rem; list-style: none; } summary::-webkit-details-marker { display: none; } summary::before { content: ""; border: 6px solid transparent; border-left: 9px solid #6d4a35; border-right: 0; } details[open] > summary::before { transform: rotate(90deg); } .past { padding: .4rem 0; border-top: 1px solid #dcc394; font-size: .94rem; } .past .me, .talk .me { color: #4a6f86; font-weight: 650; }
 .talk { display: flex; gap: 1.2rem; align-items: flex-start; } .talk .face { background: #c9a873; box-shadow: inset 0 0 0 3px #6d4a35; } .talk .grow { display: flex; flex-direction: column; gap: .7rem; } .say { font-size: 1.2rem; line-height: 1.5; max-width: 60ch; } .cele .phead { background: #ffdf8e; margin: -4px -4px 0; padding: .3rem .5rem; } .unl { display: flex; flex-direction: column; gap: .3rem; } .steps { counter-reset: s; display: flex; flex-direction: column; gap: .5rem; } .steps li { counter-increment: s; display: flex; gap: .6rem; } .steps li::before { content: counter(s); font-weight: 800; background: #6d4a35; color: var(--cream); width: 1.5rem; height: 1.5rem; display: grid; place-items: center; flex: none; }
 .finview { display: grid; place-items: center; background: #241d2b; } .finview .snap { width: 100%; max-height: 40vh; object-fit: cover; } .thanks { justify-content: center; }
 #title { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: calc(12px + var(--st)) calc(4vw + var(--sr)) calc(12px + var(--sb)) calc(4vw + var(--sl)); background: linear-gradient(90deg, rgba(36, 26, 36, .62), rgba(36, 26, 36, .12) 52%, transparent 70%); } .tcard { width: min(22rem, 86vw); display: flex; flex-direction: column; gap: .8rem; } .logo { max-width: 100%; object-fit: contain; margin-left: -.4rem; filter: drop-shadow(0 6px 0 rgba(36, 26, 36, .35)); } .tmenu { display: flex; flex-direction: column; gap: .4rem; } .tmenu .btn { min-height: 50px; font-size: 1.08rem; } .trow { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; } .trow .btn { font-size: .98rem; } .tlast { color: var(--cream); font-size: .92rem; text-align: center; font-weight: 650; } .tfoot { position: absolute; right: calc(14px + var(--sr)); bottom: calc(8px + var(--sb)); color: var(--cream); font-size: .85rem; font-weight: 600; text-shadow: 0 1px 2px #000; }
@@ -100,9 +100,9 @@ details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: 
 <noscript>Bu oyun JavaScript ile çalışır. This game needs JavaScript.</noscript>
 <script>
 (()=>{'use strict';const __DEV__=true;
-const M0={};const M1={};const M2={};const M3={};const M4={};const M5={};const M6={};const M7={};const M8={};const M9={};const M10={};const M11={};const M12={};const M13={};const M14={};const M15={};const M16={};const M17={};const M18={};const M19={};const M20={};const M21={};const M22={};const M23={};const M24={};const M25={};const M26={};const M27={};const M28={};const M29={};const M30={};const M31={};const M32={};const M33={};const M34={};const M35={};const M36={};const M37={};const M38={};const M39={};const M40={};const M41={};const M42={};const M43={};const M44={};const M45={};const M46={};const M47={};const M48={};const M49={};const L=[];
+const __m0={};const __m1={};const __m2={};const __m3={};const __m4={};const __m5={};const __m6={};const __m7={};const __m8={};const __m9={};const __m10={};const __m11={};const __m12={};const __m13={};const __m14={};const __m15={};const __m16={};const __m17={};const __m18={};const __m19={};const __m20={};const __m21={};const __m22={};const __m23={};const __m24={};const __m25={};const __m26={};const __m27={};const __m28={};const __m29={};const __m30={};const __m31={};const __m32={};const __m33={};const __m34={};const __m35={};const __m36={};const __m37={};const __m38={};const __m39={};const __m40={};const __m41={};const __m42={};const __m43={};const __m44={};const __m45={};const __m46={};const __m47={};const __m48={};const __m49={};const __links=[];
 /* src/i18n/content.js */
-(()=>{const link=()=>{};L.push(link);link();
+(()=>{const __link=()=>{};__links.push(__link);__link();
 // İçerik adları ve açıklamaları: anahtar|TR|EN
 const __def = `
 item.potato|Patates|Potato
@@ -604,10 +604,10 @@ ach.E5.d|10 farklı görevi tamamla.|Complete 10 different quests.
 ach.E6|Altın Fener|Golden Lantern
 ach.E6.d|Beşinci bölümü tamamla.|Complete the fifth chapter.
 `;
-Object.assign(M0,{default:__def});})();
-for(const l of L)l();
+Object.assign(__m0,{default:__def});})();
+for(const l of __links)l();
 /* src/i18n/stories.js */
-(()=>{const link=()=>{};L.push(link);link();
+(()=>{const __link=()=>{};__links.push(__link);__link();
 // 10 müdavim × 3 bölüm. .t anlatı, .a/.b seçimler, .ra/.rb karşılıklar
 const __def = `
 story.ada.1.t|Uzaktan bir ışık gördüm, dedim ki ya yıldız düştü ya da biri nihayet ocağı yaktı. Bu yolda otuz yıl fener yaktım, karanlığın huyunu bilirim. Senin pencerenin ışığı insanı üşütmüyor.|I saw a light from far off and thought: either a star fell, or someone finally lit that stove. I tended lamps on this road for thirty years; I know the temper of the dark. Your window's light doesn't leave you cold.
@@ -761,10 +761,10 @@ story.vera.3.b|Boş kalsın, yol uzun.|Let it stay empty. The road is long.
 story.vera.3.ra|Mükemmel. Otoportrenin en dürüstü.|Perfect. The most honest of self-portraits.
 story.vera.3.rb|Bunu söyleyeceğini biliyordum. Kapağa yazmıştım.|I knew you'd say that. I'd already written it on the cover.
 `;
-Object.assign(M1,{default:__def});})();
-for(const l of L)l();
+Object.assign(__m1,{default:__def});})();
+for(const l of __links)l();
 /* src/i18n/ui.js */
-(()=>{const link=()=>{};L.push(link);link();
+(()=>{const __link=()=>{};__links.push(__link);__link();
 // Arayüz metinleri: anahtar|TR|EN
 const __def = `
 title.name|Yol Üstü Restoran|Roadside Restaurant
@@ -1487,11 +1487,11 @@ msg.badge|Başarı: {0}|Achievement: {0}
 msg.recipe|Yeni tarif: {0}|New recipe: {0}
 msg.locked|{0} yolu R{1} itibarda açılır|The road to {0} opens at reputation R{1}
 `;
-Object.assign(M2,{default:__def});})();
-for(const l of L)l();
+Object.assign(__m2,{default:__def});})();
+for(const l of __links)l();
 /* src/i18n/index.js */
-(()=>{let content,stories,ui;const link=()=>{content=M0.default;stories=M1.default;ui=M2.default};L.push(link);link();
-Object.assign(M3,{t:t});
+(()=>{let content,stories,ui;const __link=()=>{content=__m0.default;stories=__m1.default;ui=__m2.default};__links.push(__link);__link();
+Object.assign(__m3,{t:t});
 // Yerelleştirme: TR ve EN aynı satırdan okunur; eksik çeviri yapısal olarak mümkün değildir.
 
 
@@ -1523,11 +1523,13 @@ function t(k, ...a) {
   return s;
 }
 const upper = (s) => s.toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US');
-Object.assign(M3,{dupes:dupes,missing:missing,setLang:setLang,getLang:getLang,hasKey:hasKey,keys:keys,raw:raw,t:t,upper:upper});})();
-for(const l of L)l();
+
+const pct = (n, sign = false) => { const a = Math.abs(n), p = n < 0 ? '−' : sign && n > 0 ? '+' : ''; return lang === 'tr' ? `${p}%${a}` : `${p}${a}%`; };
+Object.assign(__m3,{dupes:dupes,missing:missing,setLang:setLang,getLang:getLang,hasKey:hasKey,keys:keys,raw:raw,t:t,upper:upper,pct:pct});})();
+for(const l of __links)l();
 /* src/core/util.js */
-(()=>{const link=()=>{};L.push(link);link();
-Object.assign(M4,{hash32:hash32,mulberry:mulberry,rnd:rnd,pickWeighted:pickWeighted,localRng:localRng,fmtClock:fmtClock});
+(()=>{const __link=()=>{};__links.push(__link);__link();
+Object.assign(__m4,{hash32:hash32,mulberry:mulberry,rnd:rnd,pickWeighted:pickWeighted,localRng:localRng,fmtClock:fmtClock});
 // Zaman sabitleri, deterministik hash/RNG ve küçük yardımcılar.
 const TPS = 20;            // sabit simülasyon adımı (Hz)
 const TILE = 16;           // dünya pikseli / karo
@@ -1586,11 +1588,11 @@ function fmtClock(clock) {
 }
 const addTo = (o, k, n) => { const v = (o[k] || 0) + n; if (v) o[k] = v; else delete o[k]; return v; };
 const clone = (o) => JSON.parse(JSON.stringify(o));
-Object.assign(M4,{TPS:TPS,TILE:TILE,TPM:TPM,DAY_START_MIN:DAY_START_MIN,CLOSE_TICK:CLOSE_TICK,DAYS_PER_SEASON:DAYS_PER_SEASON,SEASONS:SEASONS,clamp:clamp,sum:sum,has:has,hash32:hash32,hash01:hash01,mulberry:mulberry,rnd:rnd,rndInt:rndInt,pickWeighted:pickWeighted,localRng:localRng,seasonIndex:seasonIndex,seasonOf:seasonOf,dayOfSeason:dayOfSeason,yearOf:yearOf,minuteOf:minuteOf,fmtClock:fmtClock,addTo:addTo,clone:clone});})();
-for(const l of L)l();
+Object.assign(__m4,{TPS:TPS,TILE:TILE,TPM:TPM,DAY_START_MIN:DAY_START_MIN,CLOSE_TICK:CLOSE_TICK,DAYS_PER_SEASON:DAYS_PER_SEASON,SEASONS:SEASONS,clamp:clamp,sum:sum,has:has,hash32:hash32,hash01:hash01,mulberry:mulberry,rnd:rnd,rndInt:rndInt,pickWeighted:pickWeighted,localRng:localRng,seasonIndex:seasonIndex,seasonOf:seasonOf,dayOfSeason:dayOfSeason,yearOf:yearOf,minuteOf:minuteOf,fmtClock:fmtClock,addTo:addTo,clone:clone});})();
+for(const l of __links)l();
 /* src/art/px.js */
-(()=>{let hash32,localRng;const link=()=>{hash32=M4.hash32;localRng=M4.localRng};L.push(link);link();
-Object.assign(M5,{hex:hex,mix:mix,sheet:sheet});
+(()=>{let hash32,localRng;const __link=()=>{hash32=__m4.hash32;localRng=__m4.localRng};__links.push(__link);__link();
+Object.assign(__m5,{hex:hex,mix:mix,sheet:sheet});
 // Piksel tamponu ve çizim ilkelleri. Saf JS: Node'da da çalışır (test/PNG ihracı), tarayıcıda canvas'a aktarılır.
 
 
@@ -1670,11 +1672,11 @@ const SEASON_PAL = {
   autumn: { grass: '#a39a54', grass2: '#91884c', dry: '#c79a53', leaf: '#cf8036', leaf2: '#b8553a', dirt: '#ab835d', flower: ['#df8436', '#c6503f', '#ecc452', '#8d5a72'] },
   winter: { grass: '#dfe5e6', grass2: '#c9d5dc', dry: '#b9b9a6', leaf: '#5f7f68', leaf2: '#7e97a0', dirt: '#b5a898', flower: ['#c6503f', '#fbf3e0', '#9fb9c9', '#c6503f'] },
 };
-Object.assign(M5,{hex:hex,rgb:rgb,R:R,Gc:Gc,B:B,A:A,mix:mix,withA:withA,ramp:ramp,dk:dk,lt:lt,Px:Px,sheet:sheet,PAL:PAL,SEASON_PAL:SEASON_PAL});})();
-for(const l of L)l();
+Object.assign(__m5,{hex:hex,rgb:rgb,R:R,Gc:Gc,B:B,A:A,mix:mix,withA:withA,ramp:ramp,dk:dk,lt:lt,Px:Px,sheet:sheet,PAL:PAL,SEASON_PAL:SEASON_PAL});})();
+for(const l of __links)l();
 /* src/art/chars.js */
-(()=>{let Px,PAL,ramp,dk,lt,mix,hex;const link=()=>{Px=M5.Px;PAL=M5.PAL;ramp=M5.ramp;dk=M5.dk;lt=M5.lt;mix=M5.mix;hex=M5.hex};L.push(link);link();
-Object.assign(M6,{charFrame:charFrame,lookFor:lookFor});
+(()=>{let Px,PAL,ramp,dk,lt,mix,hex;const __link=()=>{Px=__m5.Px;PAL=__m5.PAL;ramp=__m5.ramp;dk=__m5.dk;lt=__m5.lt;mix=__m5.mix;hex=__m5.hex};__links.push(__link);__link();
+Object.assign(__m6,{charFrame:charFrame,lookFor:lookFor});
 // Karakter üretici: 32×40 kare, ayak pivotu (16,37). Katmanlar: arka aksesuar → bacak → gövde → kol → baş → saç → şapka.
 
 
@@ -1957,11 +1959,11 @@ function lookFor(kind, v = 0) {
   return L;
 }
 const CHAR_IDS = ['player', 'ada', 'cem', 'miray', 'boran', 'iris', 'nuri', 'sela', 'rami', 'deniz', 'vera', 'mina_host', 'oren_server', 'lale_cashier', 'teo_cook', ...Object.keys(PAL3)];
-Object.assign(M6,{CW:CW,CH:CH,CPX:CPX,CPY:CPY,ANIMS:ANIMS,ANIM_FPS:ANIM_FPS,charFrame:charFrame,SOCKET:SOCKET,lookFor:lookFor,CHAR_IDS:CHAR_IDS,lt:lt,hex:hex});})();
-for(const l of L)l();
+Object.assign(__m6,{CW:CW,CH:CH,CPX:CPX,CPY:CPY,ANIMS:ANIMS,ANIM_FPS:ANIM_FPS,charFrame:charFrame,SOCKET:SOCKET,lookFor:lookFor,CHAR_IDS:CHAR_IDS,lt:lt,hex:hex});})();
+for(const l of __links)l();
 /* src/render/sprites.js */
-(()=>{let Px,charFrame,lookFor;const link=()=>{Px=M5.Px;charFrame=M6.charFrame;lookFor=M6.lookFor};L.push(link);link();
-Object.assign(M7,{toCanvas:toCanvas,spr:spr,charSpr:charSpr,dataUrl:dataUrl,shadowSpr:shadowSpr});
+(()=>{let Px,charFrame,lookFor;const __link=()=>{Px=__m5.Px;charFrame=__m6.charFrame;lookFor=__m6.lookFor};__links.push(__link);__link();
+Object.assign(__m7,{toCanvas:toCanvas,spr:spr,charSpr:charSpr,dataUrl:dataUrl,shadowSpr:shadowSpr});
 // Px tamponlarını canvas'a çevirip kimliğiyle önbelleğe alır. Çizim döngüsünde yeniden üretim olmaz.
 
 
@@ -1995,10 +1997,10 @@ function dataUrl(key, gen, scale = 1) {
   return u;
 }
 function shadowSpr(w) { return spr('shadow' + w, () => { const h = Math.max(5, Math.round(w * 0.32)), p = new Px(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = ((x + 0.5 - w / 2) / (w / 2)) ** 2 + ((y + 0.5 - h / 2) / (h / 2)) ** 2; if (d < 1) p.d[y * w + x] = (((d < 0.55 ? 74 : 40) << 24) | 0x2e1c22) >>> 0; } return p; }); }
-Object.assign(M7,{toCanvas:toCanvas,spr:spr,spriteStats:spriteStats,charSpr:charSpr,dataUrl:dataUrl,shadowSpr:shadowSpr});})();
-for(const l of L)l();
+Object.assign(__m7,{toCanvas:toCanvas,spr:spr,spriteStats:spriteStats,charSpr:charSpr,dataUrl:dataUrl,shadowSpr:shadowSpr});})();
+for(const l of __links)l();
 /* src/content/data.js */
-(()=>{const link=()=>{};L.push(link);link();
+(()=>{const __link=()=>{};__links.push(__link);__link();
 // GDD v2.0 tablolarının tek otoriter veri karşılığı. ID'ler sabittir.
 const rows = (txt) => txt.trim().split('\n').map((l) => l.trim().split(/\s+/));
 const ing = (s) => s.split(',').map((p) => { const [i, q] = p.split(':'); return { itemId: i, qty: +q }; });
@@ -2399,11 +2401,11 @@ const EXPECTED = {
   recipes: 48, crops: 15, fish: 8, baseItems: 37, seeds: 15, furniture: 36, functional: 12, decor: 24, profiles: 12, regulars: 10,
   stories: 30, quests: 24, events: 16, festivals: 8, achievements: 36, maps: 6, ranks: 6, chapters: 5, staff: 4,
 };
-Object.assign(M8,{ITEMS:ITEMS,BASE_ITEM_IDS:BASE_ITEM_IDS,CROPS:CROPS,SEED_IDS:SEED_IDS,FISH:FISH,RAIN_FISH:RAIN_FISH,RECIPES:RECIPES,RECIPE_IDS:RECIPE_IDS,RECIPE_GROUPS:RECIPE_GROUPS,FURNITURE:FURNITURE,FURNITURE_IDS:FURNITURE_IDS,DECOR_IDS:DECOR_IDS,FUNCTIONAL_IDS:FUNCTIONAL_IDS,SEASON_DECOR:SEASON_DECOR,STATIONS:STATIONS,STATION_TYPES:STATION_TYPES,RANKS:RANKS,EXPANSION_SEATS:EXPANSION_SEATS,UPGRADES:UPGRADES,BAR_LEVELS:BAR_LEVELS,GARDEN_LEVELS:GARDEN_LEVELS,PROFILES:PROFILES,REGULARS:REGULARS,STORY_REWARD:STORY_REWARD,STAFF:STAFF,EVENTS:EVENTS,FESTIVALS:FESTIVALS,QUESTS:QUESTS,CHAPTERS:CHAPTERS,ACHIEVEMENTS:ACHIEVEMENTS,WEATHERS:WEATHERS,WEATHER_WEIGHTS:WEATHER_WEIGHTS,MAP_IDS:MAP_IDS,MAP_RANK:MAP_RANK,PORTAL_LINKS:PORTAL_LINKS,START:START,RELIEF:RELIEF,SHOP_MARKUP:SHOP_MARKUP,SHOP_DAILY:SHOP_DAILY,EXPECTED:EXPECTED});})();
-for(const l of L)l();
+Object.assign(__m8,{ITEMS:ITEMS,BASE_ITEM_IDS:BASE_ITEM_IDS,CROPS:CROPS,SEED_IDS:SEED_IDS,FISH:FISH,RAIN_FISH:RAIN_FISH,RECIPES:RECIPES,RECIPE_IDS:RECIPE_IDS,RECIPE_GROUPS:RECIPE_GROUPS,FURNITURE:FURNITURE,FURNITURE_IDS:FURNITURE_IDS,DECOR_IDS:DECOR_IDS,FUNCTIONAL_IDS:FUNCTIONAL_IDS,SEASON_DECOR:SEASON_DECOR,STATIONS:STATIONS,STATION_TYPES:STATION_TYPES,RANKS:RANKS,EXPANSION_SEATS:EXPANSION_SEATS,UPGRADES:UPGRADES,BAR_LEVELS:BAR_LEVELS,GARDEN_LEVELS:GARDEN_LEVELS,PROFILES:PROFILES,REGULARS:REGULARS,STORY_REWARD:STORY_REWARD,STAFF:STAFF,EVENTS:EVENTS,FESTIVALS:FESTIVALS,QUESTS:QUESTS,CHAPTERS:CHAPTERS,ACHIEVEMENTS:ACHIEVEMENTS,WEATHERS:WEATHERS,WEATHER_WEIGHTS:WEATHER_WEIGHTS,MAP_IDS:MAP_IDS,MAP_RANK:MAP_RANK,PORTAL_LINKS:PORTAL_LINKS,START:START,RELIEF:RELIEF,SHOP_MARKUP:SHOP_MARKUP,SHOP_DAILY:SHOP_DAILY,EXPECTED:EXPECTED});})();
+for(const l of __links)l();
 /* src/art/food.js */
-(()=>{let Px,PAL,ramp,dk,lt,mix,RECIPES,CROPS;const link=()=>{Px=M5.Px;PAL=M5.PAL;ramp=M5.ramp;dk=M5.dk;lt=M5.lt;mix=M5.mix;RECIPES=M8.RECIPES;CROPS=M8.CROPS};L.push(link);link();
-Object.assign(M9,{itemIcon:itemIcon,fishSprite:fishSprite,dishIcon:dishIcon,plateSprite:plateSprite,batchSprite:batchSprite,traySprite:traySprite,cropSprite:cropSprite});
+(()=>{let Px,PAL,ramp,dk,lt,mix,RECIPES,CROPS;const __link=()=>{Px=__m5.Px;PAL=__m5.PAL;ramp=__m5.ramp;dk=__m5.dk;lt=__m5.lt;mix=__m5.mix;RECIPES=__m8.RECIPES;CROPS=__m8.CROPS};__links.push(__link);__link();
+Object.assign(__m9,{itemIcon:itemIcon,fishSprite:fishSprite,dishIcon:dishIcon,plateSprite:plateSprite,batchSprite:batchSprite,traySprite:traySprite,cropSprite:cropSprite});
 // Malzeme, tohum, balık, ürün aşaması ve 48 yemek çizimleri. Her biri kendi silüetiyle.
 
 
@@ -2598,11 +2600,11 @@ function cropSprite(id, stage) {
   else if (id === 'basil') { p.vl(8, y - 6, 7, g[0]); for (const [x, yy, r] of [[4, y - 3, 2.8], [12, y - 3, 2.8], [5, y - 7, 2.8], [11, y - 7, 2.8], [8, y - 9, 2.6]]) p.ball(x, yy, r, r * 0.8, g).hl(x - 1, yy, 3, g[4]); if (m) p.pts('#fbf3e0', [8, y - 13, 7, y - 12, 9, y - 12, 8, y - 11]).vl(8, y - 12, 2, g[2]); }
   return p.outline(null, 0.6);
 }
-Object.assign(M9,{FISH_SPEC:FISH_SPEC,itemIcon:itemIcon,fishSprite:fishSprite,DISH:DISH,dishIcon:dishIcon,plateSprite:plateSprite,batchSprite:batchSprite,traySprite:traySprite,cropSprite:cropSprite,dk:dk,mix:mix});})();
-for(const l of L)l();
+Object.assign(__m9,{FISH_SPEC:FISH_SPEC,itemIcon:itemIcon,fishSprite:fishSprite,DISH:DISH,dishIcon:dishIcon,plateSprite:plateSprite,batchSprite:batchSprite,traySprite:traySprite,cropSprite:cropSprite,dk:dk,mix:mix});})();
+for(const l of __links)l();
 /* src/art/furniture.js */
-(()=>{let Px,PAL,ramp,dk,lt,mix,withA;const link=()=>{Px=M5.Px;PAL=M5.PAL;ramp=M5.ramp;dk=M5.dk;lt=M5.lt;mix=M5.mix;withA=M5.withA};L.push(link);link();
-Object.assign(M10,{flame:flame,plank:plank});
+(()=>{let Px,PAL,ramp,dk,lt,mix,withA;const __link=()=>{Px=__m5.Px;PAL=__m5.PAL;ramp=__m5.ramp;dk=__m5.dk;lt=__m5.lt;mix=__m5.mix;withA=__m5.withA};__links.push(__link);__link();
+Object.assign(__m10,{flame:flame,plank:plank});
 // Mobilya, istasyon ve iç mekân nesneleri. Sprite çapası: ax = ayak izinin sol kenarı, ay = ayak izinin alt kenarı.
 
 
@@ -2697,11 +2699,11 @@ const P = {
   shelf_in() { const p = mk(32, 24, 0, 20); p.rect(0, 14, 32, 3, W1[2]).hl(0, 14, 32, W1[4]).hl(0, 16, 32, W1[0]); jar(p, 3, 8, '#d9634a'); jar(p, 9, 8, '#76a944'); p.ball(19, 10, 3.4, 3.8, '#c27a45'); jar(p, 26, 8, '#e0b355'); return fin(p); },
 };
 const INDOOR_ART = P;
-Object.assign(M10,{flame:flame,FURN_ART:FURN_ART,furnSprite:furnSprite,INDOOR_ART:INDOOR_ART,potDraw:potDraw,plank:plank,keep:keep,withA:withA,lt:lt,mkSprite:mk});})();
-for(const l of L)l();
+Object.assign(__m10,{flame:flame,FURN_ART:FURN_ART,furnSprite:furnSprite,INDOOR_ART:INDOOR_ART,potDraw:potDraw,plank:plank,keep:keep,withA:withA,lt:lt,mkSprite:mk});})();
+for(const l of __links)l();
 /* src/art/terrain.js */
-(()=>{let Px,PAL,SEASON_PAL,ramp,mix,hex,rgb,TILE;const link=()=>{Px=M5.Px;PAL=M5.PAL;SEASON_PAL=M5.SEASON_PAL;ramp=M5.ramp;mix=M5.mix;hex=M5.hex;rgb=M5.rgb;TILE=M4.TILE};L.push(link);link();
-Object.assign(M11,{renderGround:renderGround,soilTile:soilTile,waterGlint:waterGlint,vn:vn,ih:ih});
+(()=>{let Px,PAL,SEASON_PAL,ramp,mix,hex,rgb,TILE;const __link=()=>{Px=__m5.Px;PAL=__m5.PAL;SEASON_PAL=__m5.SEASON_PAL;ramp=__m5.ramp;mix=__m5.mix;hex=__m5.hex;rgb=__m5.rgb;TILE=__m4.TILE};__links.push(__link);__link();
+Object.assign(__m11,{renderGround:renderGround,soilTile:soilTile,waterGlint:waterGlint,vn:vn,ih:ih});
 // Zemin üretimi: piksel başına yumuşak köşe ağırlıkları + gürültü → düzenli kare hissi vermeyen organik kenarlar.
 
 
@@ -2796,9 +2798,9 @@ function renderGround(map, season, x0, y0, w, h) {
     } else if (c === 15) col = wallFace(X, Y, cc, code, at, i, j);
     else if (c === 16) {
       const cx = Math.floor(X / 16), cy = Math.floor(Y / 16), side = raw(cx - 1, cy) === 16 || raw(cx + 1, cy) === 16, vert = !side || (raw(cx, cy - 1) === 16 && raw(cx, cy + 1) === 16 && !side), w3 = WD, r = VD;
-      if (vert) col = tx < 5 || tx > 10 ? hex('#1c1a24') : tx === 5 ? w3[4] : tx === 10 ? w3[0] : ty < 3 ? w3[3] : w3[2];
+      if (vert && (tx < 5 || tx > 10)) continue; if (vert) col = tx < 5 || tx > 10 ? hex('#1c1a24') : tx === 5 ? w3[4] : tx === 10 ? w3[0] : ty < 3 ? w3[3] : w3[2];
       else col = ty < 2 ? w3[4] : ty < 5 ? w3[2] : ty === 5 ? w3[0] : tx % 5 === 2 ? w3[2] : tx % 5 === 3 ? w3[1] : ty < 13 ? mix(r[1], '#1c1a24', 0.55) : ty < 15 ? w3[1] : w3[0];
-    } else col = hex('#1c1a24');
+    } else { if (indoor) continue; col = hex('#1c1a24'); }
     d[j * w + i] = hex(col);
   }
   if (!indoor) decorate(p, map, P, at, x0, y0, w, h);
@@ -2830,11 +2832,11 @@ const code0 = (map, X, Y) => { const cx = Math.floor(X / 16), cy = Math.floor(Y 
 function soilTile(wet, v = 0) { const p = new Px(TILE, TILE), s = ramp(wet ? '#5f4334' : '#94673f'); p.rect(0, 1, 16, 14, s[2]); for (const y of [2, 7, 12]) { p.hl(1, y, 14, s[3]).hl(0, y + 1, 16, s[2]).hl(1, y + 2, 14, s[1]).hl(0, y + 3, 16, s[0]); for (let x = 1; x < 15; x += 3) if (ih(x, y, 50 + v) > 0.45) p.set(x, y + 1, s[ih(x, y, 51 + v) > 0.5 ? 4 : 1]); } if (wet) for (let k = 0; k < 4; k++) p.set(2 + ((k * 5 + v * 3) % 12), 3 + k * 3, '#8fa9b0'); p.set(0, 1, 0).set(15, 1, 0).set(0, 14, 0).set(15, 14, 0); return p; }
 // Su parıltısı: 4 kare
 function waterGlint(f, v, season) { const p = new Px(16, 16), c = palOf(season).water, y = 4 + (v * 5) % 8, x = 2 + (v * 7) % 7, n = [2, 5, 7, 4][f]; p.hl(x + [2, 1, 0, 2][f], y, n, c[3]); if (f === 1 || f === 2) p.hl(x + 3, y + 1, 3, c[2]); if (f === 2) p.set(x - 1, y, c[2]).set(x + 7, y, c[2]); p.hl((x + 6) % 11, (y + 7) % 15, [3, 2, 0, 1][f], c[2]); return p; }
-Object.assign(M11,{renderGround:renderGround,soilTile:soilTile,waterGlint:waterGlint,vn:vn,ih:ih,palOf:palOf,rgb:rgb});})();
-for(const l of L)l();
+Object.assign(__m11,{renderGround:renderGround,soilTile:soilTile,waterGlint:waterGlint,vn:vn,ih:ih,palOf:palOf,rgb:rgb});})();
+for(const l of __links)l();
 /* src/art/props.js */
-(()=>{let Px,PAL,SEASON_PAL,ramp,dk,lt,mix,hex,mk,plank,keep,flame,ih,vn;const link=()=>{Px=M5.Px;PAL=M5.PAL;SEASON_PAL=M5.SEASON_PAL;ramp=M5.ramp;dk=M5.dk;lt=M5.lt;mix=M5.mix;hex=M5.hex;mk=M10.mkSprite;plank=M10.plank;keep=M10.keep;flame=M10.flame;ih=M11.ih;vn=M11.vn};L.push(link);link();
-Object.assign(M12,{roof:roof,restaurant:restaurant,steam:steam,text:text});
+(()=>{let Px,PAL,SEASON_PAL,ramp,dk,lt,mix,hex,mk,plank,keep,flame,ih,vn;const __link=()=>{Px=__m5.Px;PAL=__m5.PAL;SEASON_PAL=__m5.SEASON_PAL;ramp=__m5.ramp;dk=__m5.dk;lt=__m5.lt;mix=__m5.mix;hex=__m5.hex;mk=__m10.mkSprite;plank=__m10.plank;keep=__m10.keep;flame=__m10.flame;ih=__m11.ih;vn=__m11.vn};__links.push(__link);__link();
+Object.assign(__m12,{roof:roof,restaurant:restaurant,steam:steam,text:text});
 // Dış mekân nesneleri, ağaçlar, binalar ve restoranın beş dış görünümü. o: { season, v, night, f, ... }
 
 
@@ -2998,11 +3000,11 @@ const textW = (s, k = 1) => s.length * 6 * k - k;
 
 const PROP_ART = T;
 const propSprite = (t, o = {}) => T[t]({ season: 'spring', v: 0, f: 0, ...o });
-Object.assign(M12,{roof:roof,EXT:EXT,restaurant:restaurant,steam:steam,text:text,textW:textW,PROP_ART:PROP_ART,propSprite:propSprite,hex:hex,flame:flame});})();
-for(const l of L)l();
+Object.assign(__m12,{roof:roof,EXT:EXT,restaurant:restaurant,steam:steam,text:text,textW:textW,PROP_ART:PROP_ART,propSprite:propSprite,hex:hex,flame:flame});})();
+for(const l of __links)l();
 /* src/art/ui.js */
-(()=>{let Px,PAL,SEASON_PAL,ramp,dk,lt,mix,itemIcon,dishIcon,fishSprite,furnSprite,INDOOR_ART,flame,propSprite,roof,text,textW,steam,lookFor;const link=()=>{Px=M5.Px;PAL=M5.PAL;SEASON_PAL=M5.SEASON_PAL;ramp=M5.ramp;dk=M5.dk;lt=M5.lt;mix=M5.mix;itemIcon=M9.itemIcon;dishIcon=M9.dishIcon;fishSprite=M9.fishSprite;furnSprite=M10.furnSprite;INDOOR_ART=M10.INDOOR_ART;flame=M10.flame;propSprite=M12.propSprite;roof=M12.roof;text=M12.text;textW=M12.textW;steam=M12.steam;lookFor=M6.lookFor};L.push(link);link();
-Object.assign(M13,{fit:fit,defineDyn:defineDyn,icon:icon,logo:logo,portrait:portrait});
+(()=>{let Px,PAL,SEASON_PAL,ramp,dk,lt,mix,itemIcon,dishIcon,fishSprite,furnSprite,INDOOR_ART,flame,propSprite,roof,text,textW,steam,lookFor;const __link=()=>{Px=__m5.Px;PAL=__m5.PAL;SEASON_PAL=__m5.SEASON_PAL;ramp=__m5.ramp;dk=__m5.dk;lt=__m5.lt;mix=__m5.mix;itemIcon=__m9.itemIcon;dishIcon=__m9.dishIcon;fishSprite=__m9.fishSprite;furnSprite=__m10.furnSprite;INDOOR_ART=__m10.INDOOR_ART;flame=__m10.flame;propSprite=__m12.propSprite;roof=__m12.roof;text=__m12.text;textW=__m12.textW;steam=__m12.steam;lookFor=__m6.lookFor};__links.push(__link);__link();
+Object.assign(__m13,{fit:fit,defineDyn:defineDyn,icon:icon,logo:logo,portrait:portrait});
 // Arayüz ikonları (24×24), 64×64 portreler, 9-dilim çerçeveler, logo, efekt kareleri.
 
 
@@ -3040,7 +3042,7 @@ const U = {
   up: (p) => p.poly([[12, 5], [21, 17], [3, 17]], W1[2]).line(12, 5, 4, 16, W1[4]), down: (p) => p.poly([[3, 7], [21, 7], [12, 19]], W1[2]).hl(4, 7, 17, W1[4]), left: (p) => p.poly([[5, 12], [17, 3], [17, 21]], W1[2]).line(6, 12, 17, 4, W1[4]), right: (p) => p.poly([[19, 12], [7, 3], [7, 21]], W1[2]).vl(7, 4, 16, W1[4]), rotate: (p) => { p.ell(12, 12, 9, 9, VI[2]).ell(12, 12, 6, 6, 0).rect(2, 2, 10, 8, 0).poly([[12, 1], [12, 11], [19, 6]], VI[3]); }, undo: (p) => { p.poly([[2, 9], [10, 2], [10, 16]], BL[2]).rect(10, 6, 7, 5, BL[2]).rect(16, 7, 5, 12, BL[2]).rect(11, 16, 9, 4, BL[2]).hl(10, 6, 9, BL[4]); }, tag: (p) => { p.poly([[3, 3], [12, 3], [21, 12], [12, 21], [3, 12]], BR[2]).line(3, 3, 12, 3, BR[4]).ell(7, 7, 1.8, 1.8, IN); },
   zoom: (p) => { p.ell(10, 10, 8, 8, SL[1]).ell(10, 10, 6, 6, '#bcdde2').line(7, 9, 10, 6, '#fff').line(15, 15, 21, 21, W2[2]).line(16, 15, 22, 21, W2[2]).line(15, 16, 21, 22, W2[1]); }, expand: (p) => { for (const [x, y, a, b] of [[3, 3, 1, 1], [20, 3, -1, 1], [3, 20, 1, -1], [20, 20, -1, -1]]) { for (let i = 0; i < 7; i++) p.set(x + a * i, y, CR[2]).set(x + a * i, y + b, CR[1]).set(x, y + b * i, CR[2]).set(x + a, y + b * i, CR[1]); } },
   // Sekmeler
-  quests: (p) => { p.rect(4, 4, 16, 16, CR[2]).ell(12, 4, 9, 2.4, CR[3]).ell(12, 20, 9, 2.4, CR[1]).hl(4, 4, 16, CR[1]).rect(10, 7, 4, 7, RD[2]).rect(10, 16, 4, 3, RD[2]); }, goals: (p) => { p.ell(12, 12, 10, 10, '#fbf3e0').ell(12, 12, 8, 8, RD[2]).ell(12, 12, 5.6, 5.6, '#fbf3e0').ell(12, 12, 3.2, 3.2, RD[2]).line(12, 12, 21, 3, W2[2]).line(20, 1, 22, 4, GN[2]).line(19, 2, 22, 5, GN[2]); }, recipes: (p) => { book(p, 4, 3, 16, 18, '#a8453a'); p.ell(12, 11, 5, 4, '#fbf3e0').ell(12, 11, 3, 2.2, '#e0a94f'); }, collection: (p) => { book(p, 4, 3, 16, 18, '#4f8f88'); star(p, 12, 11, 5); }, staff: (p) => { person(p, 12, 9, '#fbf3e0', 1.25); p.rect(8, 1, 8, 5, '#fff').hl(8, 5, 8, '#cfd6dc').vl(12, 16, 6, RD[2]); }, upgrades: (p) => { arrowUp(p, 12, 2, '#e0a93f'); p.rect(5, 17, 14, 4, W1[2]).hl(5, 17, 14, W1[4]); }, furniture: (p) => mini(p, furnSprite('lamp'), 1, 1, 9, 22) && mini(p, furnSprite('chair', 3), 9, 2, 14, 21), map: (p) => { for (let i = 0; i < 3; i++) p.poly([[2 + i * 7, 5 + (i & 1) * 2], [9 + i * 7, 7 - (i & 1) * 2], [9 + i * 7, 20 - (i & 1) * 2], [2 + i * 7, 18 + (i & 1) * 2]], i & 1 ? '#d9c48f' : '#efdcab'); p.line(4, 15, 10, 11, '#c98a55').line(10, 11, 17, 14, '#c98a55').pts(RD[2], [17, 9, 18, 8, 19, 9, 18, 10, 17, 8, 19, 8]).ball(6, 9, 2, 2, '#7fa858'); }, road: (p) => { p.poly([[9, 3], [15, 3], [22, 21], [2, 21]], '#a3866a').pts('#fbf3e0', [12, 5, 12, 6, 12, 10, 12, 11, 12, 12, 12, 16, 12, 17, 12, 18, 11, 17]); p.ball(4, 8, 3, 3, '#7fa858').ball(20, 8, 3, 3, '#7fa858'); }, settings: (p) => { for (let a = 0; a < 8; a++) { const t = a * 0.785; p.rect(12 + Math.cos(t) * 8 - 2, 12 + Math.sin(t) * 8 - 2, 4, 4, SL[1]); } p.ell(12, 12, 8, 8, SL[2]).ell(11, 11, 6, 6, SL[3]).ell(12, 12, 3, 3, IN); }, shop: (p) => { for (let i = 0; i < 4; i++) p.rect(2 + i * 5, 3, 5, 7, i & 1 ? '#fbf3e0' : RD[2]).hl(3 + i * 5, 10, 3, i & 1 ? '#fbf3e0' : RD[2]); p.rect(4, 12, 16, 9, W1[2]).hl(4, 12, 16, W1[4]).rect(6, 14, 5, 7, W2[1]).rect(13, 14, 5, 4, '#9fc4d6'); }, cart: (p) => { p.line(1, 4, 5, 4, SL[1]).line(5, 4, 8, 15, SL[1]).poly([[6, 7], [22, 7], [19, 15], [8, 15]], BR[2]).hl(6, 7, 16, BR[4]).hl(8, 17, 12, SL[1]).ell(10, 20, 2, 2, IN).ell(18, 20, 2, 2, IN); }, pantry: (p) => mini(p, INDOOR_ART.pantry({}), 2, 0, 20, 24), menu: (p) => { book(p, 5, 2, 14, 19, '#69815a'); p.hl(9, 6, 6, '#fbf3e0').hl(9, 9, 7, '#fbf3e0').hl(9, 12, 5, '#fbf3e0').hl(9, 15, 6, '#ecc452'); }, sleep: (p) => { p.ell(11, 13, 9, 9, '#ecc452').ell(15, 10, 8, 8, 0).stamp(15, 3, ['aaaa', '..a.', '.a..', 'aaaa'], { a: BL[3] }); }, save: (p) => { p.rect(3, 3, 18, 18, BL[2]).box(3, 3, 18, 18, BL[1]).rect(7, 3, 10, 6, '#e6eef0').rect(13, 4, 2, 4, BL[1]).rect(6, 12, 12, 9, '#fbf3e0').hl(8, 15, 8, '#8d7f76').hl(8, 18, 6, '#8d7f76'); }, home: (p) => { roof(p, 1, 3, 22, 9, '#a8563f', 7); p.rect(4, 12, 16, 9, CR[2]).rect(10, 14, 5, 7, W2[2]).rect(6, 14, 3, 3, '#9fc4d6').rect(16, 14, 3, 3, '#9fc4d6'); }, exit: (p) => { p.rect(3, 2, 11, 20, W2[2]).rect(5, 4, 7, 16, '#3b2f3a').poly([[12, 9], [16, 9], [16, 5], [23, 12], [16, 19], [16, 15], [12, 15]], GN[2]).line(16, 6, 22, 12, GN[4]); }, language: (p) => { p.ell(12, 12, 10, 10, BL[2]).ell(12, 12, 9, 9, BL[3]).ell(9, 9, 4, 4, GN[2]).ell(16, 14, 3.6, 4.4, GN[2]).rect(5, 15, 4, 3, GN[2]); }, sound: (p) => { p.rect(3, 9, 5, 7, SL[2]).poly([[8, 9], [14, 3], [14, 21], [8, 16]], SL[3]); p.line(17, 9, 17, 15, BR[2]).line(20, 6, 20, 18, BR[2]).set(16, 8, BR[2]).set(16, 16, BR[2]).set(19, 5, BR[2]).set(19, 19, BR[2]); }, music: (p) => { p.ell(7, 18, 4, 3, VI[2]).ell(17, 16, 4, 3, VI[2]).rect(9, 5, 3, 13, VI[2]).rect(19, 3, 2, 13, VI[2]).poly([[9, 5], [21, 2], [21, 7], [9, 10]], VI[2]).line(9, 5, 20, 2, VI[4]); }, leafy: (p) => mini(p, propSprite('bush', { season: 'spring' }), 1, 1, 22, 22), ambience: (p) => { mini(p, furnSprite('vase'), 1, 2, 13, 21); heart(p, 16, 9, '#d9634a', 0.9); },
+  quests: (p) => { p.rect(4, 4, 16, 16, CR[2]).ell(12, 4, 9, 2.4, CR[3]).ell(12, 20, 9, 2.4, CR[1]).hl(4, 4, 16, CR[1]).rect(10, 7, 4, 7, RD[2]).rect(10, 16, 4, 3, RD[2]); }, goals: (p) => { p.ell(12, 12, 10, 10, '#fbf3e0').ell(12, 12, 8, 8, RD[2]).ell(12, 12, 5.6, 5.6, '#fbf3e0').ell(12, 12, 3.2, 3.2, RD[2]).line(12, 12, 21, 3, W2[2]).line(20, 1, 22, 4, GN[2]).line(19, 2, 22, 5, GN[2]); }, recipes: (p) => { book(p, 4, 3, 16, 18, '#a8453a'); p.ell(12, 11, 5, 4, '#fbf3e0').ell(12, 11, 3, 2.2, '#e0a94f'); }, book: (p) => { book(p, 4, 3, 16, 18, '#8a5a3a'); p.rect(9, 7, 6, 8, '#f3d27a').rect(10, 8, 4, 6, '#ffe9a8').hl(9, 6, 6, '#4a3026').hl(9, 15, 6, '#4a3026').rect(11, 4, 2, 2, '#4a3026').rect(11, 10, 2, 3, '#e08a3c'); }, collection: (p) => { book(p, 4, 3, 16, 18, '#4f8f88'); star(p, 12, 11, 5); }, staff: (p) => { person(p, 12, 9, '#fbf3e0', 1.25); p.rect(8, 1, 8, 5, '#fff').hl(8, 5, 8, '#cfd6dc').vl(12, 16, 6, RD[2]); }, upgrades: (p) => { arrowUp(p, 12, 2, '#e0a93f'); p.rect(5, 17, 14, 4, W1[2]).hl(5, 17, 14, W1[4]); }, furniture: (p) => mini(p, furnSprite('lamp'), 1, 1, 9, 22) && mini(p, furnSprite('chair', 3), 9, 2, 14, 21), map: (p) => { for (let i = 0; i < 3; i++) p.poly([[2 + i * 7, 5 + (i & 1) * 2], [9 + i * 7, 7 - (i & 1) * 2], [9 + i * 7, 20 - (i & 1) * 2], [2 + i * 7, 18 + (i & 1) * 2]], i & 1 ? '#d9c48f' : '#efdcab'); p.line(4, 15, 10, 11, '#c98a55').line(10, 11, 17, 14, '#c98a55').pts(RD[2], [17, 9, 18, 8, 19, 9, 18, 10, 17, 8, 19, 8]).ball(6, 9, 2, 2, '#7fa858'); }, road: (p) => { p.poly([[9, 3], [15, 3], [22, 21], [2, 21]], '#a3866a').pts('#fbf3e0', [12, 5, 12, 6, 12, 10, 12, 11, 12, 12, 12, 16, 12, 17, 12, 18, 11, 17]); p.ball(4, 8, 3, 3, '#7fa858').ball(20, 8, 3, 3, '#7fa858'); }, settings: (p) => { for (let a = 0; a < 8; a++) { const t = a * 0.785; p.rect(12 + Math.cos(t) * 8 - 2, 12 + Math.sin(t) * 8 - 2, 4, 4, SL[1]); } p.ell(12, 12, 8, 8, SL[2]).ell(11, 11, 6, 6, SL[3]).ell(12, 12, 3, 3, IN); }, shop: (p) => { for (let i = 0; i < 4; i++) p.rect(2 + i * 5, 3, 5, 7, i & 1 ? '#fbf3e0' : RD[2]).hl(3 + i * 5, 10, 3, i & 1 ? '#fbf3e0' : RD[2]); p.rect(4, 12, 16, 9, W1[2]).hl(4, 12, 16, W1[4]).rect(6, 14, 5, 7, W2[1]).rect(13, 14, 5, 4, '#9fc4d6'); }, cart: (p) => { p.line(1, 4, 5, 4, SL[1]).line(5, 4, 8, 15, SL[1]).poly([[6, 7], [22, 7], [19, 15], [8, 15]], BR[2]).hl(6, 7, 16, BR[4]).hl(8, 17, 12, SL[1]).ell(10, 20, 2, 2, IN).ell(18, 20, 2, 2, IN); }, pantry: (p) => mini(p, INDOOR_ART.pantry({}), 2, 0, 20, 24), menu: (p) => { book(p, 5, 2, 14, 19, '#69815a'); p.hl(9, 6, 6, '#fbf3e0').hl(9, 9, 7, '#fbf3e0').hl(9, 12, 5, '#fbf3e0').hl(9, 15, 6, '#ecc452'); }, sleep: (p) => { p.ell(11, 13, 9, 9, '#ecc452').ell(15, 10, 8, 8, 0).stamp(15, 3, ['aaaa', '..a.', '.a..', 'aaaa'], { a: BL[3] }); }, save: (p) => { p.rect(3, 3, 18, 18, BL[2]).box(3, 3, 18, 18, BL[1]).rect(7, 3, 10, 6, '#e6eef0').rect(13, 4, 2, 4, BL[1]).rect(6, 12, 12, 9, '#fbf3e0').hl(8, 15, 8, '#8d7f76').hl(8, 18, 6, '#8d7f76'); }, home: (p) => { roof(p, 1, 3, 22, 9, '#a8563f', 7); p.rect(4, 12, 16, 9, CR[2]).rect(10, 14, 5, 7, W2[2]).rect(6, 14, 3, 3, '#9fc4d6').rect(16, 14, 3, 3, '#9fc4d6'); }, exit: (p) => { p.rect(3, 2, 11, 20, W2[2]).rect(5, 4, 7, 16, '#3b2f3a').poly([[12, 9], [16, 9], [16, 5], [23, 12], [16, 19], [16, 15], [12, 15]], GN[2]).line(16, 6, 22, 12, GN[4]); }, language: (p) => { p.ell(12, 12, 10, 10, BL[2]).ell(12, 12, 9, 9, BL[3]).ell(9, 9, 4, 4, GN[2]).ell(16, 14, 3.6, 4.4, GN[2]).rect(5, 15, 4, 3, GN[2]); }, sound: (p) => { p.rect(3, 9, 5, 7, SL[2]).poly([[8, 9], [14, 3], [14, 21], [8, 16]], SL[3]); p.line(17, 9, 17, 15, BR[2]).line(20, 6, 20, 18, BR[2]).set(16, 8, BR[2]).set(16, 16, BR[2]).set(19, 5, BR[2]).set(19, 19, BR[2]); }, music: (p) => { p.ell(7, 18, 4, 3, VI[2]).ell(17, 16, 4, 3, VI[2]).rect(9, 5, 3, 13, VI[2]).rect(19, 3, 2, 13, VI[2]).poly([[9, 5], [21, 2], [21, 7], [9, 10]], VI[2]).line(9, 5, 20, 2, VI[4]); }, leafy: (p) => mini(p, propSprite('bush', { season: 'spring' }), 1, 1, 22, 22), ambience: (p) => { mini(p, furnSprite('vase'), 1, 2, 13, 21); heart(p, 16, 9, '#d9634a', 0.9); },
   tip: (p) => { p.poly([[7, 9], [17, 9], [19, 21], [5, 21]], '#cfe0e4').hl(6, 8, 12, '#a9c0ca').vl(7, 10, 10, '#fff'); coin(p, 9, 18, 3); coin(p, 14, 17, 3); coin(p, 12, 5, 4); }, broom: (p) => { p.line(18, 2, 11, 12, W1[2]).line(19, 2, 12, 12, W1[1]).poly([[8, 11], [14, 15], [10, 22], [2, 18]], BR[2]).line(7, 13, 4, 18, BR[1]).line(10, 14, 7, 20, BR[1]).line(9, 11, 14, 14, RD[2]); }, pay: (p) => { p.rect(2, 8, 20, 11, GN[2]).box(2, 8, 20, 11, GN[1]).ell(12, 13.4, 4, 3.6, GN[4]); coin(p, 18, 6, 4); }, hearts: (p) => heart(p, 12, 11, '#d9534f', 1.4), special: (p) => { star(p, 12, 13, 10, '#e2722f'); star(p, 12, 13.5, 5, '#fbe49a'); }, basket: (p) => mini(p, furnSprite('woven_basket'), 2, 1, 20, 22),
   // Araçlar ve eylemler
   hoe: (p) => p.line(5, 21, 17, 6, W1[2]).line(6, 21, 18, 6, W1[1]).poly([[14, 2], [22, 7], [19, 10], [12, 5]], SL[3]).line(13, 5, 19, 9, SL[1]), seedbag: (p) => p.draw(itemIcon('carrot_seed'), 0, 0), water: (p) => { const r = ramp('#5f93a8'); p.rect(7, 9, 11, 11, r[2]).vl(7, 9, 11, r[4]).vl(17, 9, 11, r[1]).hl(6, 8, 13, r[3]).line(7, 14, 1, 7, r[2]).line(7, 15, 1, 8, r[1]).rect(0, 5, 3, 3, r[3]).box(9, 3, 11, 9, r[1]).pts('#9fd0dc', [0, 11, 2, 12, 1, 14]); }, sickle: (p) => { p.ell(13, 10, 9, 9, SL[3]).ell(11, 12, 8, 8, 0).rect(4, 14, 4, 8, 0).line(6, 15, 3, 22, W2[2]).line(7, 15, 4, 22, W2[3]); }, axe: (p) => p.line(6, 22, 15, 5, W1[2]).line(7, 22, 16, 5, W1[1]).poly([[11, 2], [20, 5], [21, 13], [14, 9]], SL[3]).line(20, 5, 21, 12, SL[4]).rect(12, 3, 4, 5, SL[1]), rod: (p) => { p.line(3, 21, 18, 3, W1[2]).line(4, 21, 19, 3, W1[1]).vl(20, 4, 12, '#e8e4d8').ball(20, 17, 2, 2.4, RD).ball(8, 17, 2.4, 2.4, SL); }, pick: (p) => { p.draw(itemIcon('berry').crop(2, 3, 20, 20), 0, 4); p.rect(14, 1, 3, 8, PAL.skin1).rect(18, 2, 3, 7, PAL.skin1).hl(13, 1, 9, BL[2]).hl(13, 0, 9, BL[3]); }, talk: (p) => { p.ball(12, 10, 10, 7.6, ramp('#fbf3e0')).poly([[6, 15], [12, 16], [5, 22]], '#fbf3e0'); p.pts(IN, [7, 10, 8, 10, 11, 10, 12, 10, 15, 10, 16, 10, 7, 11, 8, 11, 11, 11, 12, 11, 15, 11, 16, 11]); }, door: (p) => { p.rect(5, 2, 14, 20, W2[1]).rect(7, 4, 10, 18, ramp('#4f8f88')[2]).vl(7, 4, 18, ramp('#4f8f88')[3]).rect(9, 6, 6, 6, '#9fc4d6').rect(14, 13, 2, 2, BR[3]); }, cook: (p) => { p.rect(4, 9, 15, 10, IR[2]).vl(5, 9, 10, IR[4]).hl(4, 8, 15, IR[3]).rect(1, 11, 3, 3, IR[2]).rect(19, 11, 3, 3, IR[1]).ell(11, 8, 7, 2, '#e0a04a'); steam(p, 12, 6); }, fuel: (p) => { mini(p, itemIcon('wood'), 1, 8, 20, 15); flame(p, 12, 12, 10, 11, 0); }, mail: (p) => mini(p, propSprite('mailbox', { mail: 1 }), 2, 0, 20, 24), crate: (p) => mini(p, propSprite('delivery_crate', { full: 1 }), 0, 1, 24, 22), seat: (p) => { mini(p, furnSprite('chair', 1), 0, 2, 13, 21); p.poly([[13, 8], [17, 8], [17, 4], [23, 11], [17, 18], [17, 14], [13, 14]], GN[2]); }, bell: (p) => { p.ball(12, 14, 9, 8, BR).rect(2, 16, 21, 3, BR[1]).hl(2, 16, 21, BR[4]).rect(1, 19, 23, 3, W2[2]).ball(12, 5, 2, 2, BR); }, hammer: (p) => p.line(5, 21, 14, 9, W1[2]).line(6, 21, 15, 9, W1[1]).poly([[8, 3], [13, 1], [21, 9], [18, 13]], SL[2]).line(9, 3, 20, 10, SL[4]), chapter: (p) => { book(p, 3, 3, 18, 18, '#806477'); p.rect(10, 3, 4, 10, RD[2]).pts(0, []).poly([[10, 13], [14, 13], [12, 10]], '#806477'); }, sparkle: (p) => { star(p, 9, 13, 7, '#fbe49a'); star(p, 18, 6, 4, '#fbe49a'); }, patience: (p) => { p.rect(5, 2, 14, 3, W2[2]).rect(5, 19, 14, 3, W2[2]).poly([[7, 5], [17, 5], [12, 12]], '#cfe0e4').poly([[12, 11], [17, 19], [7, 19]], '#cfe0e4').poly([[9, 7], [15, 7], [12, 11]], BR[2]).poly([[12, 15], [15, 19], [9, 19]], BR[2]); },
@@ -3241,11 +3243,11 @@ function hat(f, L) {
   const t = L.hat; if (!t) return; const c = ramp(L.hatColor || '#c99a62'), b = ramp(L.hat2 || PAL.red);
   if (t === 'straw' || t === 'sunhat') { f.ell(32, 17, 25, 6, c[1]).ell(32, 15.6, 25, 5.6, c[3]).ball(32, 11, 14, 10, c).rect(18, 13, 29, 3, b[2]).hl(18, 13, 29, b[3]); for (let i = 10; i < 55; i += 4) f.set(i, 16, c[1]).set(i + 1, 18, c[1]); } else if (t === 'cap') { f.ball(32, 15, 16.6, 11, c).rect(15, 16, 35, 5, c[2]).hl(15, 20, 35, c[1]).ell(24, 21, 15, 3.4, c[1]).ell(24, 20, 14, 2.4, c[3]); } else if (t === 'beanie') { f.ball(32, 15, 17, 12, c).rect(15, 16, 35, 6, c[1]).hl(15, 16, 35, c[3]); for (let i = 16; i < 50; i += 3) f.vl(i, 17, 5, c[2]); f.ball(32, 4, 4, 4, b); } else if (t === 'beret') { f.ball(28, 13, 19, 8, c).rect(16, 17, 33, 3, c[1]).rect(28, 3, 2, 4, c[1]); } else if (t === 'toque') { const w = ramp('#f7f1e4'); f.ball(22, 9, 9, 8, w).ball(42, 9, 9, 8, w).ball(32, 7, 10, 7, w).rect(17, 12, 31, 9, w[2]).vl(46, 12, 9, w[1]).hl(17, 20, 31, w[1]); for (let i = 22; i < 46; i += 6) f.vl(i, 11, 7, w[1]); } else if (t === 'band' || t === 'kerchief') { for (let y = 12; y < 22; y++) for (let x = 14; x < 51; x++) if (((x - 32) / 16.8) ** 2 + ((y - 27) / 17.4) ** 2 < 1 && (t !== 'band' || y > 16)) f.set(x, y, x < 26 ? c[3] : x > 42 ? c[1] : c[2]); f.poly([[46, 18], [54, 14], [53, 20]], c[2]).poly([[46, 20], [54, 24], [48, 25]], c[1]); } else if (t === 'sailor') { f.ball(32, 13, 17, 8, ramp('#f7f1e4')).rect(16, 15, 33, 5, b[2]).hl(16, 15, 33, b[3]).rect(30, 9, 5, 5, BR[2]).set(32, 8, BR[4]); } else if (t === 'flower') { for (const [x, y] of [[43, 14], [47, 18], [41, 19]]) { for (let a = 0; a < 5; a++) f.ball(x + Math.cos(a * 1.257) * 2.6, y + Math.sin(a * 1.257) * 2.6, 1.8, 1.8, c); f.rect(x, y, 2, 2, BR[3]); } } else { f.ball(32, 14, 15, 9, c).ell(32, 18, 23, 4, c[1]).ell(32, 17, 23, 3.4, c[2]).hl(18, 14, 28, c[0]); }
 }
-Object.assign(M13,{fit:fit,DYN:DYN,defineDyn:defineDyn,icon:icon,UI_NAMES:UI_NAMES,FRAMES:FRAMES,FRAME_IDS:FRAME_IDS,frame:frame,logo:logo,portrait:portrait,UI_ART:U,star:star,heart:heart,coin:coin,mini:mini,lookFor:lookFor});})();
-for(const l of L)l();
+Object.assign(__m13,{fit:fit,DYN:DYN,defineDyn:defineDyn,icon:icon,UI_NAMES:UI_NAMES,FRAMES:FRAMES,FRAME_IDS:FRAME_IDS,frame:frame,logo:logo,portrait:portrait,UI_ART:U,star:star,heart:heart,coin:coin,mini:mini,lookFor:lookFor});})();
+for(const l of __links)l();
 /* src/ui/dom.js */
-(()=>{let t,dataUrl,icon,portrait,frame,FRAME_IDS,logo,itemIcon,dishIcon,cropSprite,fishSprite,furnSprite,fit,restaurant,charFrame,lookFor;const link=()=>{t=M3.t;dataUrl=M7.dataUrl;icon=M13.icon;portrait=M13.portrait;frame=M13.frame;FRAME_IDS=M13.FRAME_IDS;logo=M13.logo;itemIcon=M9.itemIcon;dishIcon=M9.dishIcon;cropSprite=M9.cropSprite;fishSprite=M9.fishSprite;furnSprite=M10.furnSprite;fit=M13.fit;restaurant=M12.restaurant;charFrame=M6.charFrame;lookFor=M6.lookFor};L.push(link);link();
-Object.assign(M14,{h:h,src:src,pic:pic,btn:btn,injectFrames:injectFrames});
+(()=>{let t,dataUrl,icon,portrait,frame,FRAME_IDS,logo,itemIcon,dishIcon,cropSprite,fishSprite,furnSprite,fit,restaurant,charFrame,lookFor;const __link=()=>{t=__m3.t;dataUrl=__m7.dataUrl;icon=__m13.icon;portrait=__m13.portrait;frame=__m13.frame;FRAME_IDS=__m13.FRAME_IDS;logo=__m13.logo;itemIcon=__m9.itemIcon;dishIcon=__m9.dishIcon;cropSprite=__m9.cropSprite;fishSprite=__m9.fishSprite;furnSprite=__m10.furnSprite;fit=__m13.fit;restaurant=__m12.restaurant;charFrame=__m6.charFrame;lookFor=__m6.lookFor};__links.push(__link);__link();
+Object.assign(__m14,{h:h,src:src,pic:pic,btn:btn,injectFrames:injectFrames});
 // Küçük DOM yardımcıları. Metin daima textContent ile yazılır; HTML enjeksiyonu yolu yok.
 
 
@@ -3289,11 +3291,11 @@ const tag = (text, tone = '', ic = null) => h('span', { class: 'tag ' + tone }, 
 const note = (text, tone = '', ic = 'ui:info') => h('p', { class: 'note ' + tone }, pic(ic, 20), h('span', {}, text));
 function injectFrames() { const r = document.documentElement.style; for (const f of FRAME_IDS) r.setProperty('--f-' + f.replace('_', '-'), `url(${dataUrl('frame:' + f, () => frame(f), 2)})`); }
 const need = (id, have, n) => h('span', { class: 'need ' + (have >= n ? 'ok' : 'miss') }, pic('item:' + id, 22), h('b', {}, `${have}/${n}`), h('span', { class: 'sr' }, t('item.' + id)));
-Object.assign(M14,{h:h,src:src,pic:pic,btn:btn,gold:gold,meter:meter,tag:tag,note:note,injectFrames:injectFrames,need:need,t:t});})();
-for(const l of L)l();
+Object.assign(__m14,{h:h,src:src,pic:pic,btn:btn,gold:gold,meter:meter,tag:tag,note:note,injectFrames:injectFrames,need:need,t:t});})();
+for(const l of __links)l();
 /* src/ui/modal.js */
-(()=>{let h,pic,t;const link=()=>{h=M14.h;pic=M14.pic;t=M14.t};L.push(link);link();
-Object.assign(M15,{confirmBox:confirmBox});
+(()=>{let h,pic,t;const __link=()=>{h=__m14.h;pic=__m14.pic;t=__m14.t};__links.push(__link);__link();
+Object.assign(__m15,{confirmBox:confirmBox});
 // Tek modal yığını: açık panel varken simülasyon durur, dünya girdi almaz.
 
 
@@ -3306,9 +3308,9 @@ class Modals {
     if (replace || this.open) this.dispose();
     const m = { ...def, ret: document.activeElement, state: def.state || {} };
     m.refresh = () => this.render(m); m.close = () => this.close(m);
-    this.stack = [m]; this.render(m, true); this.app.sfx('open'); this.app.onModal(true); return m;
+    this.stack = [m]; try { this.render(m, true); } catch (e) { this.stack = []; if (m.el) m.el.remove(); throw e; } this.app.sfx('open'); this.app.onModal(true); return m;
   }
-  dispose() { const m = this.top; if (!m) return; this.stack = []; m.el.remove(); if (m.onClose) m.onClose(); }
+  dispose() { const m = this.top; if (!m) return; this.stack = []; if (m.el) m.el.remove(); if (m.onClose) m.onClose(); }
   close(m = this.top) { if (!m || m !== this.top) return; if (m.closable === false) return; const ret = m.ret; this.dispose(); this.app.sfx('close'); this.app.onModal(false); if (m.after) m.after(); else if (ret && ret.focus && document.contains(ret) && ret !== document.body) ret.focus({ preventScroll: true }); }
   force() { if (this.top) { this.top.closable = true; this.close(); } }
   render(m, first = false) {
@@ -3336,11 +3338,11 @@ function confirmBox(app, { title, text, yes, no, icon = 'ui:warn', tone = 'green
   const m = app.modals.show({ id: 'confirm', title: () => title, icon, cls: 'small', body: () => h('p', { class: 'lead' }, text), foot: () => [h('button', { type: 'button', class: 'btn', data: { key: 'no' }, onclick: () => { m.close(); if (back) back(); } }, h('span', {}, no || t('ui.cancel'))), h('button', { type: 'button', class: 'btn btn-' + tone, 'data-focus': '', data: { key: 'yes' }, onclick: () => { m.after = null; m.close(); on(); } }, h('span', {}, yes || t('ui.ok')))] });
   if (back) m.after = back; return m;
 }
-Object.assign(M15,{Modals:Modals,confirmBox:confirmBox});})();
-for(const l of L)l();
+Object.assign(__m15,{Modals:Modals,confirmBox:confirmBox});})();
+for(const l of __links)l();
 /* src/domain/state.js */
-(()=>{let RANKS,START,UPGRADES,BAR_LEVELS,RECIPES,REGULARS,STAFF,EXPANSION_SEATS,FURNITURE,STATIONS,CROPS,ITEMS,TILE,hash32;const link=()=>{RANKS=M8.RANKS;START=M8.START;UPGRADES=M8.UPGRADES;BAR_LEVELS=M8.BAR_LEVELS;RECIPES=M8.RECIPES;REGULARS=M8.REGULARS;STAFF=M8.STAFF;EXPANSION_SEATS=M8.EXPANSION_SEATS;FURNITURE=M8.FURNITURE;STATIONS=M8.STATIONS;CROPS=M8.CROPS;ITEMS=M8.ITEMS;TILE=M4.TILE;hash32=M4.hash32};L.push(link);link();
-Object.assign(M16,{newState:newState,addFurn:addFurn,furnSize:furnSize,bagRoom:bagRoom,cropStage:cropStage});
+(()=>{let RANKS,START,UPGRADES,BAR_LEVELS,RECIPES,REGULARS,STAFF,EXPANSION_SEATS,FURNITURE,STATIONS,CROPS,ITEMS,TILE,hash32;const __link=()=>{RANKS=__m8.RANKS;START=__m8.START;UPGRADES=__m8.UPGRADES;BAR_LEVELS=__m8.BAR_LEVELS;RECIPES=__m8.RECIPES;REGULARS=__m8.REGULARS;STAFF=__m8.STAFF;EXPANSION_SEATS=__m8.EXPANSION_SEATS;FURNITURE=__m8.FURNITURE;STATIONS=__m8.STATIONS;CROPS=__m8.CROPS;ITEMS=__m8.ITEMS;TILE=__m4.TILE;hash32=__m4.hash32};__links.push(__link);__link();
+Object.assign(__m16,{newState:newState,addFurn:addFurn,furnSize:furnSize,bagRoom:bagRoom,cropStage:cropStage});
 // GameState: tamamı düz JSON. Görsel/rota önbellekleri burada tutulmaz.
 
 
@@ -3437,11 +3439,11 @@ function cropStage(c) {
   if (c.n <= 0) return 0;
   return need <= 2 ? 1 + (c.n > 1 ? 1 : 0) : Math.min(2, Math.ceil((c.n / (need - 1)) * 2));
 }
-Object.assign(M16,{SCHEMA_VERSION:SCHEMA_VERSION,CONTENT_VERSION:CONTENT_VERSION,px:px,py:py,cellOf:cellOf,emptyLedger:emptyLedger,INCOME:INCOME,EXPENSE:EXPENSE,newState:newState,addFurn:addFurn,furnDef:furnDef,furnSize:furnSize,bagSlots:bagSlots,slotsUsed:slotsUsed,bagRoom:bagRoom,barSpec:barSpec,slotFree:slotFree,slotRoom:slotRoom,recipeUnlocked:recipeUnlocked,stationsOf:stationsOf,hasStation:hasStation,canMake:canMake,itemUnlocked:itemUnlocked,seatCap:seatCap,owned:owned,kitchenStock:kitchenStock,priceOf:priceOf,freeMeals:freeMeals,upgradeOwned:upgradeOwned,upgradeState:upgradeState,cropReady:cropReady,cropStage:cropStage});})();
-for(const l of L)l();
+Object.assign(__m16,{SCHEMA_VERSION:SCHEMA_VERSION,CONTENT_VERSION:CONTENT_VERSION,px:px,py:py,cellOf:cellOf,emptyLedger:emptyLedger,INCOME:INCOME,EXPENSE:EXPENSE,newState:newState,addFurn:addFurn,furnDef:furnDef,furnSize:furnSize,bagSlots:bagSlots,slotsUsed:slotsUsed,bagRoom:bagRoom,barSpec:barSpec,slotFree:slotFree,slotRoom:slotRoom,recipeUnlocked:recipeUnlocked,stationsOf:stationsOf,hasStation:hasStation,canMake:canMake,itemUnlocked:itemUnlocked,seatCap:seatCap,owned:owned,kitchenStock:kitchenStock,priceOf:priceOf,freeMeals:freeMeals,upgradeOwned:upgradeOwned,upgradeState:upgradeState,cropReady:cropReady,cropStage:cropStage});})();
+for(const l of __links)l();
 /* src/world/maps.js */
-(()=>{let hash01,hash32;const link=()=>{hash01=M4.hash01;hash32=M4.hash32};L.push(link);link();
-Object.assign(M17,{buildInn:buildInn,buildHomestead:buildHomestead,getMap:getMap,findPoint:findPoint});
+(()=>{let hash01,hash32;const __link=()=>{hash01=__m4.hash01;hash32=__m4.hash32};__links.push(__link);__link();
+Object.assign(__m17,{buildInn:buildInn,buildHomestead:buildHomestead,getMap:getMap,findPoint:findPoint});
 // 6 alanın gerçek yerleşimi. Saf veri: hem domain (nav/etkileşim) hem renderer kullanır.
 
 
@@ -3720,11 +3722,11 @@ function findPoint(id) {
   for (const mid of ['homestead', 'woodland', 'riverbank', 'harbor']) { const p = getMap(mid).points.find((q) => q.id === id); if (p) return { map: mid, ...p }; }
   return null;
 }
-Object.assign(M17,{PROP_DEFS:PROP_DEFS,buildInn:buildInn,GARDEN_ORIGIN:GARDEN_ORIGIN,gardenCell:gardenCell,buildHomestead:buildHomestead,getMap:getMap,TREE_IDS:TREE_IDS,GATHER_IDS:GATHER_IDS,FISH_SPOTS:FISH_SPOTS,findPoint:findPoint});})();
-for(const l of L)l();
+Object.assign(__m17,{PROP_DEFS:PROP_DEFS,buildInn:buildInn,GARDEN_ORIGIN:GARDEN_ORIGIN,gardenCell:gardenCell,buildHomestead:buildHomestead,getMap:getMap,TREE_IDS:TREE_IDS,GATHER_IDS:GATHER_IDS,FISH_SPOTS:FISH_SPOTS,findPoint:findPoint});})();
+for(const l of __links)l();
 /* src/domain/nav.js */
-(()=>{let getMap,PROP_DEFS,furnDef,furnSize,px,py,cellOf,TILE;const link=()=>{getMap=M17.getMap;PROP_DEFS=M17.PROP_DEFS;furnDef=M16.furnDef;furnSize=M16.furnSize;px=M16.px;py=M16.py;cellOf=M16.cellOf;TILE=M4.TILE};L.push(link);link();
-Object.assign(M18,{navGrid:navGrid,findPath:findPath,flood:flood,around:around,setDest:setDest,faceTo:faceTo,stepActor:stepActor});
+(()=>{let getMap,PROP_DEFS,furnDef,furnSize,px,py,cellOf,TILE;const __link=()=>{getMap=__m17.getMap;PROP_DEFS=__m17.PROP_DEFS;furnDef=__m16.furnDef;furnSize=__m16.furnSize;px=__m16.px;py=__m16.py;cellOf=__m16.cellOf;TILE=__m4.TILE};__links.push(__link);__link();
+Object.assign(__m18,{navGrid:navGrid,findPath:findPath,flood:flood,around:around,setDest:setDest,faceTo:faceTo,stepActor:stepActor});
 // Karo ızgarası A*: 4 yön + köşe kesmeyen çapraz; deterministik eşitlik bozucu.
 
 
@@ -3832,11 +3834,11 @@ function stepActor(G, a, speed) {
   return 'arrive';
 }
 function faceDir(a, dx, dy) { if (Math.abs(dx) > Math.abs(dy) + 0.1) a.dir = dx > 0 ? 'r' : 'l'; else if (Math.abs(dy) > 0.01) a.dir = dy > 0 ? 'd' : 'u'; }
-Object.assign(M18,{navGrid:navGrid,walkable:walkable,findPath:findPath,flood:flood,around:around,nextMap:nextMap,setDest:setDest,faceTo:faceTo,stepActor:stepActor});})();
-for(const l of L)l();
+Object.assign(__m18,{navGrid:navGrid,walkable:walkable,findPath:findPath,flood:flood,around:around,nextMap:nextMap,setDest:setDest,faceTo:faceTo,stepActor:stepActor});})();
+for(const l of __links)l();
 /* src/domain/economy.js */
-(()=>{let ITEMS,SHOP_MARKUP,SHOP_DAILY,RECIPES,STATIONS,FURNITURE,RELIEF,CROPS,addTo,bagRoom,owned,INCOME,itemUnlocked,kitchenStock,recipeUnlocked,stationsOf;const link=()=>{ITEMS=M8.ITEMS;SHOP_MARKUP=M8.SHOP_MARKUP;SHOP_DAILY=M8.SHOP_DAILY;RECIPES=M8.RECIPES;STATIONS=M8.STATIONS;FURNITURE=M8.FURNITURE;RELIEF=M8.RELIEF;CROPS=M8.CROPS;addTo=M4.addTo;bagRoom=M16.bagRoom;owned=M16.owned;INCOME=M16.INCOME;itemUnlocked=M16.itemUnlocked;kitchenStock=M16.kitchenStock;recipeUnlocked=M16.recipeUnlocked;stationsOf=M16.stationsOf};L.push(link);link();
-Object.assign(M19,{money:money,acquire:acquire,consume:consume,missingFor:missingFor,gainFurn:gainFurn,fitsBag:fitsBag,reliefAvailable:reliefAvailable});
+(()=>{let ITEMS,SHOP_MARKUP,SHOP_DAILY,RECIPES,STATIONS,FURNITURE,RELIEF,CROPS,addTo,bagRoom,owned,INCOME,itemUnlocked,kitchenStock,recipeUnlocked,stationsOf;const __link=()=>{ITEMS=__m8.ITEMS;SHOP_MARKUP=__m8.SHOP_MARKUP;SHOP_DAILY=__m8.SHOP_DAILY;RECIPES=__m8.RECIPES;STATIONS=__m8.STATIONS;FURNITURE=__m8.FURNITURE;RELIEF=__m8.RELIEF;CROPS=__m8.CROPS;addTo=__m4.addTo;bagRoom=__m16.bagRoom;owned=__m16.owned;INCOME=__m16.INCOME;itemUnlocked=__m16.itemUnlocked;kitchenStock=__m16.kitchenStock;recipeUnlocked=__m16.recipeUnlocked;stationsOf=__m16.stationsOf};__links.push(__link);__link();
+Object.assign(__m19,{money:money,acquire:acquire,consume:consume,missingFor:missingFor,gainFurn:gainFurn,fitsBag:fitsBag,reliefAvailable:reliefAvailable});
 // Para ve stok: her hareket deftere işlenir, negatif değere izin yok.
 
 
@@ -3991,11 +3993,11 @@ function reliefAvailable(S) {
   }
   return true;
 }
-Object.assign(M19,{money:money,acquire:acquire,consume:consume,missingFor:missingFor,cartTotal:cartTotal,shopPrice:shopPrice,furnShopPrice:furnShopPrice,commands:commands,gainFurn:gainFurn,fitsBag:fitsBag,reliefAvailable:reliefAvailable,CROPS:CROPS,STATIONS:STATIONS});})();
-for(const l of L)l();
+Object.assign(__m19,{money:money,acquire:acquire,consume:consume,missingFor:missingFor,cartTotal:cartTotal,shopPrice:shopPrice,furnShopPrice:furnShopPrice,commands:commands,gainFurn:gainFurn,fitsBag:fitsBag,reliefAvailable:reliefAvailable,CROPS:CROPS,STATIONS:STATIONS});})();
+for(const l of __links)l();
 /* src/domain/service.js */
-(()=>{let RECIPES,RANKS,PROFILES,REGULARS,EVENTS,FURNITURE,rnd,rndInt,pickWeighted,clamp,hash01,minuteOf,seasonOf,CLOSE_TICK,addTo,getMap,furnSize,seatCap,slotFree,freeMeals,priceOf,px,py,cellOf,navGrid,around,setDest,stepActor,faceTo,walkable,money,ambience,onPaid,eventDef;const link=()=>{RECIPES=M8.RECIPES;RANKS=M8.RANKS;PROFILES=M8.PROFILES;REGULARS=M8.REGULARS;EVENTS=M8.EVENTS;FURNITURE=M8.FURNITURE;rnd=M4.rnd;rndInt=M4.rndInt;pickWeighted=M4.pickWeighted;clamp=M4.clamp;hash01=M4.hash01;minuteOf=M4.minuteOf;seasonOf=M4.seasonOf;CLOSE_TICK=M4.CLOSE_TICK;addTo=M4.addTo;getMap=M17.getMap;furnSize=M16.furnSize;seatCap=M16.seatCap;slotFree=M16.slotFree;freeMeals=M16.freeMeals;priceOf=M16.priceOf;px=M16.px;py=M16.py;cellOf=M16.cellOf;navGrid=M18.navGrid;around=M18.around;setDest=M18.setDest;stepActor=M18.stepActor;faceTo=M18.faceTo;walkable=M18.walkable;money=M19.money;ambience=M21.ambience;onPaid=M21.onPaid;eventDef=M21.eventDef};L.push(link);link();
-Object.assign(M20,{tableSeats:tableSeats,allSeats:allSeats,demandFactor:demandFactor,nextInterval:nextInterval,profileWeight:profileWeight,assignQueue:assignQueue,canOpen:canOpen,tickSpawn:tickSpawn,closeDoors:closeDoors,sendHome:sendHome,seatCustomer:seatCustomer,mealWeight:mealWeight,pickupLine:pickupLine,returnTray:returnTray,serveCustomer:serveCustomer,tipFor:tipFor,isFavorite:isFavorite,payCustomer:payCustomer,cancelOrder:cancelOrder,tickCustomers:tickCustomers});
+(()=>{let RECIPES,RANKS,PROFILES,REGULARS,EVENTS,FURNITURE,rnd,rndInt,pickWeighted,clamp,hash01,minuteOf,seasonOf,CLOSE_TICK,addTo,getMap,furnSize,seatCap,slotFree,freeMeals,priceOf,px,py,cellOf,navGrid,around,setDest,stepActor,faceTo,walkable,money,ambience,onPaid,eventDef;const __link=()=>{RECIPES=__m8.RECIPES;RANKS=__m8.RANKS;PROFILES=__m8.PROFILES;REGULARS=__m8.REGULARS;EVENTS=__m8.EVENTS;FURNITURE=__m8.FURNITURE;rnd=__m4.rnd;rndInt=__m4.rndInt;pickWeighted=__m4.pickWeighted;clamp=__m4.clamp;hash01=__m4.hash01;minuteOf=__m4.minuteOf;seasonOf=__m4.seasonOf;CLOSE_TICK=__m4.CLOSE_TICK;addTo=__m4.addTo;getMap=__m17.getMap;furnSize=__m16.furnSize;seatCap=__m16.seatCap;slotFree=__m16.slotFree;freeMeals=__m16.freeMeals;priceOf=__m16.priceOf;px=__m16.px;py=__m16.py;cellOf=__m16.cellOf;navGrid=__m18.navGrid;around=__m18.around;setDest=__m18.setDest;stepActor=__m18.stepActor;faceTo=__m18.faceTo;walkable=__m18.walkable;money=__m19.money;ambience=__m21.ambience;onPaid=__m21.onPaid;eventDef=__m21.eventDef};__links.push(__link);__link();
+Object.assign(__m20,{tableSeats:tableSeats,allSeats:allSeats,demandFactor:demandFactor,nextInterval:nextInterval,profileWeight:profileWeight,assignQueue:assignQueue,canOpen:canOpen,tickSpawn:tickSpawn,closeDoors:closeDoors,sendHome:sendHome,seatCustomer:seatCustomer,mealWeight:mealWeight,pickupLine:pickupLine,returnTray:returnTray,serveCustomer:serveCustomer,tipFor:tipFor,isFavorite:isFavorite,payCustomer:payCustomer,cancelOrder:cancelOrder,tickCustomers:tickCustomers});
 // Oyunun kalbi: geliş → koltuk → rezervasyon → tepsi → servis → hesap. Tüm geçişler tek işlem.
 
 
@@ -4356,11 +4358,11 @@ const commands = {
     return G.ok();
   },
 };
-Object.assign(M20,{NAMES:NAMES,tableSeats:tableSeats,allSeats:allSeats,activeSeats:activeSeats,seatOwner:seatOwner,freeSeats:freeSeats,demandFactor:demandFactor,nextInterval:nextInterval,profileWeight:profileWeight,assignQueue:assignQueue,canOpen:canOpen,tickSpawn:tickSpawn,closeDoors:closeDoors,sendHome:sendHome,seatCustomer:seatCustomer,mealWeight:mealWeight,findLine:findLine,waitingLines:waitingLines,pickupLine:pickupLine,returnTray:returnTray,serveCustomer:serveCustomer,tipFor:tipFor,isFavorite:isFavorite,payCustomer:payCustomer,cancelOrder:cancelOrder,tickCustomers:tickCustomers,guestsInside:guestsInside,commands:commands,EVENTS:EVENTS,addTo:addTo,faceTo:faceTo,walkable:walkable,cellOf:cellOf});})();
-for(const l of L)l();
+Object.assign(__m20,{NAMES:NAMES,tableSeats:tableSeats,allSeats:allSeats,activeSeats:activeSeats,seatOwner:seatOwner,freeSeats:freeSeats,demandFactor:demandFactor,nextInterval:nextInterval,profileWeight:profileWeight,assignQueue:assignQueue,canOpen:canOpen,tickSpawn:tickSpawn,closeDoors:closeDoors,sendHome:sendHome,seatCustomer:seatCustomer,mealWeight:mealWeight,findLine:findLine,waitingLines:waitingLines,pickupLine:pickupLine,returnTray:returnTray,serveCustomer:serveCustomer,tipFor:tipFor,isFavorite:isFavorite,payCustomer:payCustomer,cancelOrder:cancelOrder,tickCustomers:tickCustomers,guestsInside:guestsInside,commands:commands,EVENTS:EVENTS,addTo:addTo,faceTo:faceTo,walkable:walkable,cellOf:cellOf});})();
+for(const l of __links)l();
 /* src/domain/progress.js */
-(()=>{let RANKS,EVENTS,FESTIVALS,QUESTS,CHAPTERS,ACHIEVEMENTS,REGULARS,RECIPES,FURNITURE,SEASON_DECOR,STORY_REWARD,ITEMS,addTo,minuteOf,seasonOf,canMake,hasStation,activeSeats,tableSeats,money,gainFurn;const link=()=>{RANKS=M8.RANKS;EVENTS=M8.EVENTS;FESTIVALS=M8.FESTIVALS;QUESTS=M8.QUESTS;CHAPTERS=M8.CHAPTERS;ACHIEVEMENTS=M8.ACHIEVEMENTS;REGULARS=M8.REGULARS;RECIPES=M8.RECIPES;FURNITURE=M8.FURNITURE;SEASON_DECOR=M8.SEASON_DECOR;STORY_REWARD=M8.STORY_REWARD;ITEMS=M8.ITEMS;addTo=M4.addTo;minuteOf=M4.minuteOf;seasonOf=M4.seasonOf;canMake=M16.canMake;hasStation=M16.hasStation;activeSeats=M20.activeSeats;tableSeats=M20.tableSeats;money=M19.money;gainFurn=M19.gainFurn};L.push(link);link();
-Object.assign(M21,{ambienceParts:ambienceParts,ambience:ambience,goalDone:goalDone,fact:fact,onPaid:onPaid,pendingStory:pendingStory,metric:metric,checkBadges:checkBadges,reqState:reqState,questEligible:questEligible});
+(()=>{let RANKS,EVENTS,FESTIVALS,QUESTS,CHAPTERS,ACHIEVEMENTS,REGULARS,RECIPES,FURNITURE,SEASON_DECOR,STORY_REWARD,ITEMS,addTo,minuteOf,seasonOf,canMake,hasStation,activeSeats,tableSeats,money,gainFurn;const __link=()=>{RANKS=__m8.RANKS;EVENTS=__m8.EVENTS;FESTIVALS=__m8.FESTIVALS;QUESTS=__m8.QUESTS;CHAPTERS=__m8.CHAPTERS;ACHIEVEMENTS=__m8.ACHIEVEMENTS;REGULARS=__m8.REGULARS;RECIPES=__m8.RECIPES;FURNITURE=__m8.FURNITURE;SEASON_DECOR=__m8.SEASON_DECOR;STORY_REWARD=__m8.STORY_REWARD;ITEMS=__m8.ITEMS;addTo=__m4.addTo;minuteOf=__m4.minuteOf;seasonOf=__m4.seasonOf;canMake=__m16.canMake;hasStation=__m16.hasStation;activeSeats=__m20.activeSeats;tableSeats=__m20.tableSeats;money=__m19.money;gainFurn=__m19.gainFurn};__links.push(__link);__link();
+Object.assign(__m21,{ambienceParts:ambienceParts,ambience:ambience,goalDone:goalDone,fact:fact,onPaid:onPaid,pendingStory:pendingStory,metric:metric,checkBadges:checkBadges,reqState:reqState,questEligible:questEligible});
 // İtibar, hedef motoru (görev/olay/festival), hikâyeler, başarılar, bölümler.
 
 
@@ -4512,10 +4514,10 @@ const commands = {
     checkBadges(G); G.emit('storyDone', { id, ch, gold }); return G.ok({ ch, gold });
   },
 };
-Object.assign(M21,{ambienceParts:ambienceParts,ambience:ambience,eventDef:eventDef,flatGoal:flatGoal,newProg:newProg,goalDone:goalDone,fact:fact,onPaid:onPaid,pendingStory:pendingStory,chainsDone:chainsDone,metric:metric,checkBadges:checkBadges,reqState:reqState,chapterReady:chapterReady,questEligible:questEligible,commands:commands,ITEMS:ITEMS});})();
-for(const l of L)l();
+Object.assign(__m21,{ambienceParts:ambienceParts,ambience:ambience,eventDef:eventDef,flatGoal:flatGoal,newProg:newProg,goalDone:goalDone,fact:fact,onPaid:onPaid,pendingStory:pendingStory,chainsDone:chainsDone,metric:metric,checkBadges:checkBadges,reqState:reqState,chapterReady:chapterReady,questEligible:questEligible,commands:commands,ITEMS:ITEMS});})();
+for(const l of __links)l();
 /* src/core/bus.js */
-(()=>{const link=()=>{};L.push(link);link();
+(()=>{const __link=()=>{};__links.push(__link);__link();
 // Olaylar işlem/tick bitince teslim edilir: dinleyiciler yarım kalmış durum görmez.
 class Bus {
   constructor() { this.map = new Map(); this.any = []; this.q = []; this.flushing = false; }
@@ -4539,11 +4541,11 @@ class Bus {
     } finally { this.flushing = false; }
   }
 }
-Object.assign(M22,{Bus:Bus});})();
-for(const l of L)l();
+Object.assign(__m22,{Bus:Bus});})();
+for(const l of __links)l();
 /* src/domain/kitchen.js */
-(()=>{let RECIPES,STATIONS,ITEMS,addTo,barSpec,kitchenStock,recipeUnlocked,slotFree,slotRoom,consume,missingFor;const link=()=>{RECIPES=M8.RECIPES;STATIONS=M8.STATIONS;ITEMS=M8.ITEMS;addTo=M4.addTo;barSpec=M16.barSpec;kitchenStock=M16.kitchenStock;recipeUnlocked=M16.recipeUnlocked;slotFree=M16.slotFree;slotRoom=M16.slotRoom;consume=M19.consume;missingFor=M19.missingFor};L.push(link);link();
-Object.assign(M23,{cookCheck:cookCheck,startJob:startJob,fuelUp:fuelUp,pourToBar:pourToBar,tickKitchen:tickKitchen});
+(()=>{let RECIPES,STATIONS,ITEMS,addTo,barSpec,kitchenStock,recipeUnlocked,slotFree,slotRoom,consume,missingFor;const __link=()=>{RECIPES=__m8.RECIPES;STATIONS=__m8.STATIONS;ITEMS=__m8.ITEMS;addTo=__m4.addTo;barSpec=__m16.barSpec;kitchenStock=__m16.kitchenStock;recipeUnlocked=__m16.recipeUnlocked;slotFree=__m16.slotFree;slotRoom=__m16.slotRoom;consume=__m19.consume;missingFor=__m19.missingFor};__links.push(__link);__link();
+Object.assign(__m23,{cookCheck:cookCheck,startJob:startJob,fuelUp:fuelUp,pourToBar:pourToBar,tickKitchen:tickKitchen});
 // İstasyonlar, partiler, bar yuvaları.
 
 
@@ -4693,11 +4695,11 @@ const commands = {
 function tickKitchen(G) {
   for (const f of G.S.furn) if (f.job && !f.job.done && --f.job.left <= 0) { f.job.left = 0; f.job.done = true; G.emit('cookDone', { uid: f.uid, recipeId: f.job.recipeId }); }
 }
-Object.assign(M23,{station:station,cookTicksFor:cookTicksFor,SHELF_CAP:SHELF_CAP,cookCheck:cookCheck,startJob:startJob,fuelUp:fuelUp,pourToBar:pourToBar,commands:commands,tickKitchen:tickKitchen,addTo:addTo});})();
-for(const l of L)l();
+Object.assign(__m23,{station:station,cookTicksFor:cookTicksFor,SHELF_CAP:SHELF_CAP,cookCheck:cookCheck,startJob:startJob,fuelUp:fuelUp,pourToBar:pourToBar,commands:commands,tickKitchen:tickKitchen,addTo:addTo});})();
+for(const l of __links)l();
 /* src/domain/staff.js */
-(()=>{let STAFF,RECIPES,STATIONS,getMap,px,py,stationsOf,recipeUnlocked,slotRoom,barSpec,cellOf,kitchenStock,furnSize,navGrid,around,setDest,stepActor,faceTo,allSeats,freeSeats,seatCustomer,waitingLines,pickupLine,serveCustomer,payCustomer,returnTray,findLine,cookCheck,startJob,fuelUp,pourToBar,SHELF_CAP,money,missingFor,CLOSE_TICK;const link=()=>{STAFF=M8.STAFF;RECIPES=M8.RECIPES;STATIONS=M8.STATIONS;getMap=M17.getMap;px=M16.px;py=M16.py;stationsOf=M16.stationsOf;recipeUnlocked=M16.recipeUnlocked;slotRoom=M16.slotRoom;barSpec=M16.barSpec;cellOf=M16.cellOf;kitchenStock=M16.kitchenStock;furnSize=M16.furnSize;navGrid=M18.navGrid;around=M18.around;setDest=M18.setDest;stepActor=M18.stepActor;faceTo=M18.faceTo;allSeats=M20.allSeats;freeSeats=M20.freeSeats;seatCustomer=M20.seatCustomer;waitingLines=M20.waitingLines;pickupLine=M20.pickupLine;serveCustomer=M20.serveCustomer;payCustomer=M20.payCustomer;returnTray=M20.returnTray;findLine=M20.findLine;cookCheck=M23.cookCheck;startJob=M23.startJob;fuelUp=M23.fuelUp;pourToBar=M23.pourToBar;SHELF_CAP=M23.SHELF_CAP;money=M19.money;missingFor=M19.missingFor;CLOSE_TICK=M4.CLOSE_TICK};L.push(link);link();
-Object.assign(M24,{staffOnDuty:staffOnDuty,planStock:planStock,tickStaff:tickStaff,startShift:startShift});
+(()=>{let STAFF,RECIPES,STATIONS,getMap,px,py,stationsOf,recipeUnlocked,slotRoom,barSpec,cellOf,kitchenStock,furnSize,navGrid,around,setDest,stepActor,faceTo,allSeats,freeSeats,seatCustomer,waitingLines,pickupLine,serveCustomer,payCustomer,returnTray,findLine,cookCheck,startJob,fuelUp,pourToBar,SHELF_CAP,money,missingFor,CLOSE_TICK;const __link=()=>{STAFF=__m8.STAFF;RECIPES=__m8.RECIPES;STATIONS=__m8.STATIONS;getMap=__m17.getMap;px=__m16.px;py=__m16.py;stationsOf=__m16.stationsOf;recipeUnlocked=__m16.recipeUnlocked;slotRoom=__m16.slotRoom;barSpec=__m16.barSpec;cellOf=__m16.cellOf;kitchenStock=__m16.kitchenStock;furnSize=__m16.furnSize;navGrid=__m18.navGrid;around=__m18.around;setDest=__m18.setDest;stepActor=__m18.stepActor;faceTo=__m18.faceTo;allSeats=__m20.allSeats;freeSeats=__m20.freeSeats;seatCustomer=__m20.seatCustomer;waitingLines=__m20.waitingLines;pickupLine=__m20.pickupLine;serveCustomer=__m20.serveCustomer;payCustomer=__m20.payCustomer;returnTray=__m20.returnTray;findLine=__m20.findLine;cookCheck=__m23.cookCheck;startJob=__m23.startJob;fuelUp=__m23.fuelUp;pourToBar=__m23.pourToBar;SHELF_CAP=__m23.SHELF_CAP;money=__m19.money;missingFor=__m19.missingFor;CLOSE_TICK=__m4.CLOSE_TICK};__links.push(__link);__link();
+Object.assign(__m24,{staffOnDuty:staffOnDuty,planStock:planStock,tickStaff:tickStaff,startShift:startShift});
 // Personel: gerçek yürüyen NPC'ler. Görev = {kind, ...hedef, phase}; kilit hedef üzerinde owner kimliğiyle durur.
 
 
@@ -4781,7 +4783,8 @@ function work(G, w) {
     if (!arrived()) return;
     faceTo(w, c.x, c.y);
     if (!t.phase) { t.phase = 1; t.wait = ACT; w.act = 'greet'; return; }
-    const s = freeSeats(S)[0]; w.act = null;
+    const free = freeSeats(S), all = allSeats(S), load = (q) => all.filter((o) => o.table === q.table && !free.some((f) => f.uid === o.uid)).length; // boş masayı doldurmadan önce dağıt
+    const s = free.map((q, i) => [load(q), i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2])[0]; w.act = null;
     if (s) seatCustomer(G, c, s);
     release(S, w);
   } else if (t.kind === 'serve') {
@@ -4896,11 +4899,11 @@ const commands = {
     return G.ok();
   },
 };
-Object.assign(M24,{staffHome:staffHome,staffOnDuty:staffOnDuty,planStock:planStock,tickStaff:tickStaff,staffIdle:staffIdle,startShift:startShift,commands:commands,SHELF_CAP:SHELF_CAP,py:py});})();
-for(const l of L)l();
+Object.assign(__m24,{staffHome:staffHome,staffOnDuty:staffOnDuty,planStock:planStock,tickStaff:tickStaff,staffIdle:staffIdle,startShift:startShift,commands:commands,SHELF_CAP:SHELF_CAP,py:py});})();
+for(const l of __links)l();
 /* src/domain/nature.js */
-(()=>{let CROPS,FISH,RAIN_FISH,GARDEN_LEVELS,addTo,hash32,hash01,rnd,rndInt,pickWeighted,seasonOf,bagRoom,cropReady,px,py,findPoint,FISH_SPOTS,acquire,faceTo;const link=()=>{CROPS=M8.CROPS;FISH=M8.FISH;RAIN_FISH=M8.RAIN_FISH;GARDEN_LEVELS=M8.GARDEN_LEVELS;addTo=M4.addTo;hash32=M4.hash32;hash01=M4.hash01;rnd=M4.rnd;rndInt=M4.rndInt;pickWeighted=M4.pickWeighted;seasonOf=M4.seasonOf;bagRoom=M16.bagRoom;cropReady=M16.cropReady;px=M16.px;py=M16.py;findPoint=M17.findPoint;FISH_SPOTS=M17.FISH_SPOTS;acquire=M19.acquire;faceTo=M18.faceTo};L.push(link);link();
-Object.assign(M25,{gatherYield:gatherYield,tickNature:tickNature,growNight:growNight});
+(()=>{let CROPS,FISH,RAIN_FISH,GARDEN_LEVELS,addTo,hash32,hash01,rnd,rndInt,pickWeighted,seasonOf,bagRoom,cropReady,px,py,findPoint,FISH_SPOTS,acquire,faceTo;const __link=()=>{CROPS=__m8.CROPS;FISH=__m8.FISH;RAIN_FISH=__m8.RAIN_FISH;GARDEN_LEVELS=__m8.GARDEN_LEVELS;addTo=__m4.addTo;hash32=__m4.hash32;hash01=__m4.hash01;rnd=__m4.rnd;rndInt=__m4.rndInt;pickWeighted=__m4.pickWeighted;seasonOf=__m4.seasonOf;bagRoom=__m16.bagRoom;cropReady=__m16.cropReady;px=__m16.px;py=__m16.py;findPoint=__m17.findPoint;FISH_SPOTS=__m17.FISH_SPOTS;acquire=__m19.acquire;faceTo=__m18.faceTo};__links.push(__link);__link();
+Object.assign(__m25,{gatherYield:gatherYield,tickNature:tickNature,growNight:growNight});
 // Bahçe, odunculuk, toplama, balıkçılık.
 
 
@@ -5046,11 +5049,11 @@ function finish(G, kind, d) {
 function growNight(S, rainMorning) {
   for (const c of S.garden.cells) { if (c.c && c.w && !cropReady(c)) c.n++; c.w = rainMorning && c.c ? 1 : 0; }
 }
-Object.assign(M25,{treeReady:treeReady,gatherReady:gatherReady,gatherYield:gatherYield,fishLeft:fishLeft,commands:commands,tickNature:tickNature,growNight:growNight,GARDEN_LEVELS:GARDEN_LEVELS,hash01:hash01});})();
-for(const l of L)l();
+Object.assign(__m25,{treeReady:treeReady,gatherReady:gatherReady,gatherYield:gatherYield,fishLeft:fishLeft,commands:commands,tickNature:tickNature,growNight:growNight,GARDEN_LEVELS:GARDEN_LEVELS,hash01:hash01});})();
+for(const l of __links)l();
 /* src/domain/placement.js */
-(()=>{let FURNITURE,UPGRADES,STATIONS,GARDEN_LEVELS,getMap,addTo,addFurn,furnDef,furnSize,kitchenStock,upgradeState,navGrid,flood,walkable,around,activeSeats,staffIdle,consume,gainFurn,money;const link=()=>{FURNITURE=M8.FURNITURE;UPGRADES=M8.UPGRADES;STATIONS=M8.STATIONS;GARDEN_LEVELS=M8.GARDEN_LEVELS;getMap=M17.getMap;addTo=M4.addTo;addFurn=M16.addFurn;furnDef=M16.furnDef;furnSize=M16.furnSize;kitchenStock=M16.kitchenStock;upgradeState=M16.upgradeState;navGrid=M18.navGrid;flood=M18.flood;walkable=M18.walkable;around=M18.around;activeSeats=M20.activeSeats;staffIdle=M24.staffIdle;consume=M19.consume;gainFurn=M19.gainFurn;money=M19.money};L.push(link);link();
-Object.assign(M26,{editBlocked:editBlocked,surfaceSpots:surfaceSpots,checkPlace:checkPlace,connectivity:connectivity,applyUpgrade:applyUpgrade,tickCraft:tickCraft,finishCraft:finishCraft});
+(()=>{let FURNITURE,UPGRADES,STATIONS,GARDEN_LEVELS,getMap,addTo,addFurn,furnDef,furnSize,kitchenStock,upgradeState,navGrid,flood,walkable,around,activeSeats,staffIdle,consume,gainFurn,money;const __link=()=>{FURNITURE=__m8.FURNITURE;UPGRADES=__m8.UPGRADES;STATIONS=__m8.STATIONS;GARDEN_LEVELS=__m8.GARDEN_LEVELS;getMap=__m17.getMap;addTo=__m4.addTo;addFurn=__m16.addFurn;furnDef=__m16.furnDef;furnSize=__m16.furnSize;kitchenStock=__m16.kitchenStock;upgradeState=__m16.upgradeState;navGrid=__m18.navGrid;flood=__m18.flood;walkable=__m18.walkable;around=__m18.around;activeSeats=__m20.activeSeats;staffIdle=__m24.staffIdle;consume=__m19.consume;gainFurn=__m19.gainFurn;money=__m19.money};__links.push(__link);__link();
+Object.assign(__m26,{editBlocked:editBlocked,surfaceSpots:surfaceSpots,checkPlace:checkPlace,connectivity:connectivity,applyUpgrade:applyUpgrade,tickCraft:tickCraft,finishCraft:finishCraft});
 // Mobilya yerleştirme: ızgara, montaj, çakışma, bağlantı doğrulaması; üretim ve yatırımlar.
 
 
@@ -5228,11 +5231,11 @@ function tickCraft(G) {
   finishCraft(G);
 }
 function finishCraft(G) { const S = G.S, fid = S.craft.fid; S.craft = null; gainFurn(S, fid, 1); G.emit('crafted', { fid }); }
-Object.assign(M26,{editBlocked:editBlocked,surfaceSpots:surfaceSpots,checkPlace:checkPlace,connectivity:connectivity,commands:commands,applyUpgrade:applyUpgrade,tickCraft:tickCraft,finishCraft:finishCraft});})();
-for(const l of L)l();
+Object.assign(__m26,{editBlocked:editBlocked,surfaceSpots:surfaceSpots,checkPlace:checkPlace,connectivity:connectivity,commands:commands,applyUpgrade:applyUpgrade,tickCraft:tickCraft,finishCraft:finishCraft});})();
+for(const l of __links)l();
 /* src/domain/day.js */
-(()=>{let WEATHERS,WEATHER_WEIGHTS,EVENTS,FESTIVALS,QUESTS,REGULARS,RECIPES,UPGRADES,hash01,hash32,seasonOf,dayOfSeason,addTo,CLOSE_TICK,yearOf,emptyLedger,px,py,canMake,acquire,gainFurn,ITEMS,growNight,applyUpgrade,finishCraft,newProg,questEligible,ambience,checkBadges,fact,staffIdle,staffHome,guestsInside;const link=()=>{WEATHERS=M8.WEATHERS;WEATHER_WEIGHTS=M8.WEATHER_WEIGHTS;EVENTS=M8.EVENTS;FESTIVALS=M8.FESTIVALS;QUESTS=M8.QUESTS;REGULARS=M8.REGULARS;RECIPES=M8.RECIPES;UPGRADES=M8.UPGRADES;hash01=M4.hash01;hash32=M4.hash32;seasonOf=M4.seasonOf;dayOfSeason=M4.dayOfSeason;addTo=M4.addTo;CLOSE_TICK=M4.CLOSE_TICK;yearOf=M4.yearOf;emptyLedger=M16.emptyLedger;px=M16.px;py=M16.py;canMake=M16.canMake;acquire=M19.acquire;gainFurn=M19.gainFurn;ITEMS=M8.ITEMS;growNight=M25.growNight;applyUpgrade=M26.applyUpgrade;finishCraft=M26.finishCraft;newProg=M21.newProg;questEligible=M21.questEligible;ambience=M21.ambience;checkBadges=M21.checkBadges;fact=M21.fact;staffIdle=M24.staffIdle;staffHome=M24.staffHome;guestsInside=M20.guestsInside};L.push(link);link();
-Object.assign(M27,{weatherFor:weatherFor,festivalFor:festivalFor,eventEligible:eventEligible,eventFor:eventFor,offersFor:offersFor,planVisits:planVisits,roadChart:roadChart,sleepCheck:sleepCheck,buildReport:buildReport,rollover:rollover});
+(()=>{let WEATHERS,WEATHER_WEIGHTS,EVENTS,FESTIVALS,QUESTS,REGULARS,RECIPES,UPGRADES,hash01,hash32,seasonOf,dayOfSeason,addTo,CLOSE_TICK,yearOf,emptyLedger,px,py,canMake,acquire,gainFurn,ITEMS,growNight,applyUpgrade,finishCraft,newProg,questEligible,ambience,checkBadges,fact,staffIdle,staffHome,guestsInside;const __link=()=>{WEATHERS=__m8.WEATHERS;WEATHER_WEIGHTS=__m8.WEATHER_WEIGHTS;EVENTS=__m8.EVENTS;FESTIVALS=__m8.FESTIVALS;QUESTS=__m8.QUESTS;REGULARS=__m8.REGULARS;RECIPES=__m8.RECIPES;UPGRADES=__m8.UPGRADES;hash01=__m4.hash01;hash32=__m4.hash32;seasonOf=__m4.seasonOf;dayOfSeason=__m4.dayOfSeason;addTo=__m4.addTo;CLOSE_TICK=__m4.CLOSE_TICK;yearOf=__m4.yearOf;emptyLedger=__m16.emptyLedger;px=__m16.px;py=__m16.py;canMake=__m16.canMake;acquire=__m19.acquire;gainFurn=__m19.gainFurn;ITEMS=__m8.ITEMS;growNight=__m25.growNight;applyUpgrade=__m26.applyUpgrade;finishCraft=__m26.finishCraft;newProg=__m21.newProg;questEligible=__m21.questEligible;ambience=__m21.ambience;checkBadges=__m21.checkBadges;fact=__m21.fact;staffIdle=__m24.staffIdle;staffHome=__m24.staffHome;guestsInside=__m20.guestsInside};__links.push(__link);__link();
+Object.assign(__m27,{weatherFor:weatherFor,festivalFor:festivalFor,eventEligible:eventEligible,eventFor:eventFor,offersFor:offersFor,planVisits:planVisits,roadChart:roadChart,sleepCheck:sleepCheck,buildReport:buildReport,rollover:rollover});
 // Gün sınırı: tek atomik geçiş. Hava/olay/teklif günlük tohumdan türer; yeniden yükleme sonucu değiştirmez.
 
 
@@ -5345,11 +5348,11 @@ const commands = {
     return G.ok({ report: rollover(G) });
   },
 };
-Object.assign(M27,{weatherFor:weatherFor,festivalFor:festivalFor,eventEligible:eventEligible,eventFor:eventFor,offersFor:offersFor,planVisits:planVisits,roadChart:roadChart,sleepCheck:sleepCheck,buildReport:buildReport,rollover:rollover,commands:commands,gainFurn:gainFurn,UPGRADES:UPGRADES,CLOSE_TICK:CLOSE_TICK,fact:fact});})();
-for(const l of L)l();
+Object.assign(__m27,{weatherFor:weatherFor,festivalFor:festivalFor,eventEligible:eventEligible,eventFor:eventFor,offersFor:offersFor,planVisits:planVisits,roadChart:roadChart,sleepCheck:sleepCheck,buildReport:buildReport,rollover:rollover,commands:commands,gainFurn:gainFurn,UPGRADES:UPGRADES,CLOSE_TICK:CLOSE_TICK,fact:fact});})();
+for(const l of __links)l();
 /* src/domain/invariants.js */
-(()=>{let BAR_LEVELS,STATIONS,GARDEN_LEVELS,INCOME,EXPENSE;const link=()=>{BAR_LEVELS=M8.BAR_LEVELS;STATIONS=M8.STATIONS;GARDEN_LEVELS=M8.GARDEN_LEVELS;INCOME=M16.INCOME;EXPENSE=M16.EXPENSE};L.push(link);link();
-Object.assign(M28,{checkInvariants:checkInvariants});
+(()=>{let BAR_LEVELS,STATIONS,GARDEN_LEVELS,INCOME,EXPENSE;const __link=()=>{BAR_LEVELS=__m8.BAR_LEVELS;STATIONS=__m8.STATIONS;GARDEN_LEVELS=__m8.GARDEN_LEVELS;INCOME=__m16.INCOME;EXPENSE=__m16.EXPENSE};__links.push(__link);__link();
+Object.assign(__m28,{checkInvariants:checkInvariants});
 // Stok/para/rezervasyon değişmezleri. İlk bozulmayı metin olarak döndürür, sorun yoksa null.
 
 
@@ -5389,10 +5392,10 @@ function checkInvariants(S) {
   if (!Number.isFinite(S.player.x) || !Number.isFinite(S.player.y)) return 'player.pos';
   return null;
 }
-Object.assign(M28,{checkInvariants:checkInvariants});})();
-for(const l of L)l();
+Object.assign(__m28,{checkInvariants:checkInvariants});})();
+for(const l of __links)l();
 /* src/domain/game.js */
-(()=>{let Bus,TILE,CLOSE_TICK,clone,TPM,MAP_RANK,FURNITURE,CROPS,getMap,gardenCell,furnSize,px,py,cellOf,newState,navGrid,walkable,around,findPath,stepActor,eco,kit,srv,stf,nat,plc,prg,day,checkInvariants;const link=()=>{Bus=M22.Bus;TILE=M4.TILE;CLOSE_TICK=M4.CLOSE_TICK;clone=M4.clone;TPM=M4.TPM;MAP_RANK=M8.MAP_RANK;FURNITURE=M8.FURNITURE;CROPS=M8.CROPS;getMap=M17.getMap;gardenCell=M17.gardenCell;furnSize=M16.furnSize;px=M16.px;py=M16.py;cellOf=M16.cellOf;newState=M16.newState;navGrid=M18.navGrid;walkable=M18.walkable;around=M18.around;findPath=M18.findPath;stepActor=M18.stepActor;eco=M19;kit=M23;srv=M20;stf=M24;nat=M25;plc=M26;prg=M21;day=M27;checkInvariants=M28.checkInvariants};L.push(link);link();
+(()=>{let Bus,TILE,CLOSE_TICK,clone,TPM,MAP_RANK,FURNITURE,CROPS,getMap,gardenCell,furnSize,px,py,cellOf,newState,navGrid,walkable,around,findPath,stepActor,eco,kit,srv,stf,nat,plc,prg,day,checkInvariants;const __link=()=>{Bus=__m22.Bus;TILE=__m4.TILE;CLOSE_TICK=__m4.CLOSE_TICK;clone=__m4.clone;TPM=__m4.TPM;MAP_RANK=__m8.MAP_RANK;FURNITURE=__m8.FURNITURE;CROPS=__m8.CROPS;getMap=__m17.getMap;gardenCell=__m17.gardenCell;furnSize=__m16.furnSize;px=__m16.px;py=__m16.py;cellOf=__m16.cellOf;newState=__m16.newState;navGrid=__m18.navGrid;walkable=__m18.walkable;around=__m18.around;findPath=__m18.findPath;stepActor=__m18.stepActor;eco=__m19;kit=__m23;srv=__m20;stf=__m24;nat=__m25;plc=__m26;prg=__m21;day=__m27;checkInvariants=__m28.checkInvariants};__links.push(__link);__link();
 // Oyun çekirdeği: komut veriyolu + sabit tick. UI, personel ve test botu aynı komutları kullanır.
 
 
@@ -5551,10 +5554,10 @@ class Game {
     this.emit('mapChange', { map: p.to, from });
   }
 }
-Object.assign(M29,{TUT:TUT,Game:Game,clone:clone,FURNITURE:FURNITURE,CROPS:CROPS,stepActor:stepActor});})();
-for(const l of L)l();
+Object.assign(__m29,{TUT:TUT,Game:Game,clone:clone,FURNITURE:FURNITURE,CROPS:CROPS,stepActor:stepActor});})();
+for(const l of __links)l();
 /* src/ui/hud.js */
-(()=>{let h,pic,src,t,RANKS,CHAPTERS,REGULARS,fmtClock,seasonOf,dayOfSeason,CLOSE_TICK,minuteOf,reqState,chapterReady,slotsUsed,bagSlots,TUT,NAMES;const link=()=>{h=M14.h;pic=M14.pic;src=M14.src;t=M14.t;RANKS=M8.RANKS;CHAPTERS=M8.CHAPTERS;REGULARS=M8.REGULARS;fmtClock=M4.fmtClock;seasonOf=M4.seasonOf;dayOfSeason=M4.dayOfSeason;CLOSE_TICK=M4.CLOSE_TICK;minuteOf=M4.minuteOf;reqState=M21.reqState;chapterReady=M21.chapterReady;slotsUsed=M16.slotsUsed;bagSlots=M16.bagSlots;TUT=M29.TUT;NAMES=M20.NAMES};L.push(link);link();
+(()=>{let h,pic,src,t,RANKS,CHAPTERS,REGULARS,fmtClock,seasonOf,dayOfSeason,CLOSE_TICK,minuteOf,reqState,chapterReady,slotsUsed,bagSlots,TUT,NAMES;const __link=()=>{h=__m14.h;pic=__m14.pic;src=__m14.src;t=__m14.t;RANKS=__m8.RANKS;CHAPTERS=__m8.CHAPTERS;REGULARS=__m8.REGULARS;fmtClock=__m4.fmtClock;seasonOf=__m4.seasonOf;dayOfSeason=__m4.dayOfSeason;CLOSE_TICK=__m4.CLOSE_TICK;minuteOf=__m4.minuteOf;reqState=__m21.reqState;chapterReady=__m21.chapterReady;slotsUsed=__m16.slotsUsed;bagSlots=__m16.bagSlots;TUT=__m29.TUT;NAMES=__m20.NAMES};__links.push(__link);__link();
 // Oyun içi gösterge: değişmeyen düğüm yeniden kurulmaz; metin yalnız değişince yazılır.
 
 
@@ -5574,7 +5577,7 @@ class Hud {
     this.top = h('div', { class: 'topbar' },
       h('div', { class: 'chip' }, this.season, this.day), h('div', { class: 'chip', id: 'hud-clock' }, this.weather, this.clock, this.state),
       h('div', { class: 'chip', id: 'hud-gold' }, pic('ui:gold', 24), this.gold), h('div', { class: 'chip rep', id: 'hud-rep' }, pic('ui:rep', 24), this.rank, h('span', { class: 'rbar' }, this.rp)));
-    this.bMap = B('', 'ui:map', 'map', () => app.open('book', 'map'), t('hud.map')); this.bBook = B('', 'ui:quests', 'book', () => app.open('book'), t('hud.book')); this.bPause = B('', 'ui:pause', 'pause', () => app.open('pause'), t('hud.pause'));
+    this.bMap = B('', 'ui:map', 'map', () => app.open('book', 'map'), t('hud.map')); this.bBook = B('', 'ui:book', 'book', () => app.open('book'), t('hud.book')); this.bPause = B('', 'ui:pause', 'pause', () => app.open('pause'), t('hud.pause'));
     this.dot = h('i', { class: 'dot' }); this.bBook.append(this.dot);
     this.menu = h('div', { class: 'topbtns' }, this.bMap, this.bBook, this.bPause);
     this.guideT = h('span', {}); this.guideN = h('b', {}); this.guide = h('button', { type: 'button', class: 'guide', data: { key: 'guide' }, onclick: () => app.guideTap() }, this.guideN, this.guideT);
@@ -5632,11 +5635,11 @@ class Hud {
   }
   mode(items) { this.modeBar.replaceChildren(...(items || [])); this.root.classList.toggle('inmode', !!items); }
 }
-Object.assign(M30,{custName:custName,Hud:Hud,REGULARS:REGULARS});})();
-for(const l of L)l();
+Object.assign(__m30,{custName:custName,Hud:Hud,REGULARS:REGULARS});})();
+for(const l of __links)l();
 /* src/ui/actions.js */
-(()=>{let getMap,gardenCell,RECIPES,STATIONS,FURNITURE,CROPS,SEED_IDS,waitingLines,freeSeats,treeReady,gatherReady,fishLeft,cropReady,furnSize,pendingStory,t;const link=()=>{getMap=M17.getMap;gardenCell=M17.gardenCell;RECIPES=M8.RECIPES;STATIONS=M8.STATIONS;FURNITURE=M8.FURNITURE;CROPS=M8.CROPS;SEED_IDS=M8.SEED_IDS;waitingLines=M20.waitingLines;freeSeats=M20.freeSeats;treeReady=M25.treeReady;gatherReady=M25.gatherReady;fishLeft=M25.fishLeft;cropReady=M16.cropReady;furnSize=M16.furnSize;pendingStory=M21.pendingStory;t=M3.t};L.push(link);link();
-Object.assign(M31,{seedToPlant:seedToPlant,actionsFor:actionsFor,targetIds:targetIds,pickTarget:pickTarget,hitTarget:hitTarget});
+(()=>{let getMap,gardenCell,RECIPES,STATIONS,FURNITURE,CROPS,SEED_IDS,waitingLines,freeSeats,treeReady,gatherReady,fishLeft,cropReady,furnSize,pendingStory,t;const __link=()=>{getMap=__m17.getMap;gardenCell=__m17.gardenCell;RECIPES=__m8.RECIPES;STATIONS=__m8.STATIONS;FURNITURE=__m8.FURNITURE;CROPS=__m8.CROPS;SEED_IDS=__m8.SEED_IDS;waitingLines=__m20.waitingLines;freeSeats=__m20.freeSeats;treeReady=__m25.treeReady;gatherReady=__m25.gatherReady;fishLeft=__m25.fishLeft;cropReady=__m16.cropReady;furnSize=__m16.furnSize;pendingStory=__m21.pendingStory;t=__m3.t};__links.push(__link);__link();
+Object.assign(__m31,{seedToPlant:seedToPlant,actionsFor:actionsFor,targetIds:targetIds,pickTarget:pickTarget,hitTarget:hitTarget});
 // Bağlamsal eylemler: bir hedef için sıralı fiiller. Klavye, dokunma ve fare aynı listeyi kullanır.
 
 
@@ -5746,11 +5749,11 @@ function hitTarget(app, wx, wy) {
   }
   return best;
 }
-Object.assign(M31,{seedToPlant:seedToPlant,actionsFor:actionsFor,targetIds:targetIds,pickTarget:pickTarget,hitTarget:hitTarget,freeSeats:freeSeats,gardenCell:gardenCell,FURNITURE:FURNITURE,furnSize:furnSize});})();
-for(const l of L)l();
+Object.assign(__m31,{seedToPlant:seedToPlant,actionsFor:actionsFor,targetIds:targetIds,pickTarget:pickTarget,hitTarget:hitTarget,freeSeats:freeSeats,gardenCell:gardenCell,FURNITURE:FURNITURE,furnSize:furnSize});})();
+for(const l of __links)l();
 /* src/ui/minimap.js */
-(()=>{let getMap,propSprite,restaurant,EXT,INDOOR_ART,furnSprite,furnDef,furnSize,spr,SEASON_PAL,seasonOf,hash01,getLang;const link=()=>{getMap=M17.getMap;propSprite=M12.propSprite;restaurant=M12.restaurant;EXT=M12.EXT;INDOOR_ART=M10.INDOOR_ART;furnSprite=M10.furnSprite;furnDef=M16.furnDef;furnSize=M16.furnSize;spr=M7.spr;SEASON_PAL=M5.SEASON_PAL;seasonOf=M4.seasonOf;hash01=M4.hash01;getLang=M3.getLang};L.push(link);link();
-Object.assign(M32,{minimap:minimap});
+(()=>{let getMap,propSprite,restaurant,EXT,INDOOR_ART,furnSprite,furnDef,furnSize,spr,SEASON_PAL,seasonOf,hash01,getLang;const __link=()=>{getMap=__m17.getMap;propSprite=__m12.propSprite;restaurant=__m12.restaurant;EXT=__m12.EXT;INDOOR_ART=__m10.INDOOR_ART;furnSprite=__m10.furnSprite;furnDef=__m16.furnDef;furnSize=__m16.furnSize;spr=__m7.spr;SEASON_PAL=__m5.SEASON_PAL;seasonOf=__m4.seasonOf;hash01=__m4.hash01;getLang=__m3.getLang};__links.push(__link);__link();
+Object.assign(__m32,{minimap:minimap});
 // Bölge minyatürü: gerçek yerleşim verisinden 4 px/karo; nesneler gerçek sprite'ların küçültülmüşü.
 
 
@@ -5773,11 +5776,11 @@ function minimap(id, S) {
   list.sort((a, b) => a[0] - b[0]); for (const [, s, a, b] of list) x.drawImage(s.c, a / K, b / K, s.w / K, s.h / K);
   return c;
 }
-Object.assign(M32,{minimap:minimap});})();
-for(const l of L)l();
+Object.assign(__m32,{minimap:minimap});})();
+for(const l of __links)l();
 /* src/ui/panels/stock.js */
-(()=>{let h,pic,btn,tag,note,t,ITEMS,SEED_IDS,CROPS,FURNITURE,RECIPES,bagSlots,slotsUsed,itemUnlocked,SHELF_CAP,seasonOf;const link=()=>{h=M14.h;pic=M14.pic;btn=M14.btn;tag=M14.tag;note=M14.note;t=M14.t;ITEMS=M8.ITEMS;SEED_IDS=M8.SEED_IDS;CROPS=M8.CROPS;FURNITURE=M8.FURNITURE;RECIPES=M8.RECIPES;bagSlots=M16.bagSlots;slotsUsed=M16.slotsUsed;itemUnlocked=M16.itemUnlocked;SHELF_CAP=M23.SHELF_CAP;seasonOf=M4.seasonOf};L.push(link);link();
-Object.assign(M33,{slot:slot,pending:pending});
+(()=>{let h,pic,btn,tag,note,t,ITEMS,SEED_IDS,CROPS,FURNITURE,RECIPES,bagSlots,slotsUsed,itemUnlocked,SHELF_CAP,seasonOf;const __link=()=>{h=__m14.h;pic=__m14.pic;btn=__m14.btn;tag=__m14.tag;note=__m14.note;t=__m14.t;ITEMS=__m8.ITEMS;SEED_IDS=__m8.SEED_IDS;CROPS=__m8.CROPS;FURNITURE=__m8.FURNITURE;RECIPES=__m8.RECIPES;bagSlots=__m16.bagSlots;slotsUsed=__m16.slotsUsed;itemUnlocked=__m16.itemUnlocked;SHELF_CAP=__m23.SHELF_CAP;seasonOf=__m4.seasonOf};__links.push(__link);__link();
+Object.assign(__m33,{slot:slot,pending:pending});
 // Çanta, kiler, teslimat sandığı, servis rafı, tohum seçimi.
 
 
@@ -5846,17 +5849,17 @@ const seeds = (app) => ({
     return [note(t('seeds.hint')), h('div', { class: 'cards' }, SEED_IDS.map((id) => { const c = CROPS[ITEMS[id].cropId], n = S.player.bag[id] || 0, un = itemUnlocked(S, id); return h('button', { type: 'button', class: `card pick ${S.player.seed === id && n ? 'sel' : ''} ${un ? '' : 'locked'}`, disabled: !n, data: { key: id }, onclick: () => app.cmd('selectSeed', { seed: id }, () => m.close()) }, pic('crop:' + c.id, [32, 44]), h('div', { class: 'grow' }, h('b', {}, t('item.' + c.id)), h('span', { class: 'muted' }, un ? t('seeds.info', c.wateredNights, c.yield) : t('lock.rank', ITEMS[id].unlockRank)), c.seasonBonus === sea ? tag(t('seeds.bonus'), 'good', 'ui:s_' + sea) : null), h('b', { class: 'cnt' }, '×' + n)); }))];
   },
 });
-Object.assign(M33,{CATS:CATS,CAT_ICON:CAT_ICON,catOf:catOf,chips:chips,slot:slot,usesOf:usesOf,bag:bag,pantry:pantry,crate:crate,pending:pending,shelf:shelf,seeds:seeds,FURNITURE:FURNITURE});})();
-for(const l of L)l();
+Object.assign(__m33,{CATS:CATS,CAT_ICON:CAT_ICON,catOf:catOf,chips:chips,slot:slot,usesOf:usesOf,bag:bag,pantry:pantry,crate:crate,pending:pending,shelf:shelf,seeds:seeds,FURNITURE:FURNITURE});})();
+for(const l of __links)l();
 /* src/ui/panels/furnshared.js */
-(()=>{let t,FURNITURE;const link=()=>{t=M14.t;FURNITURE=M8.FURNITURE};L.push(link);link();
+(()=>{let t,FURNITURE;const __link=()=>{t=__m14.t;FURNITURE=__m8.FURNITURE};__links.push(__link);__link();
 const placedN = (S, id) => S.furn.filter((f) => f.fid === id).length;
 const fits = (id) => t('mount.' + FURNITURE[id].mount) + ' · ' + t('kind.' + FURNITURE[id].kind);
 const moved = (S, id) => t('furn.have', S.depot[id] || 0, placedN(S, id));
-Object.assign(M34,{placedN:placedN,fits:fits,moved:moved});})();
-for(const l of L)l();
+Object.assign(__m34,{placedN:placedN,fits:fits,moved:moved});})();
+for(const l of __links)l();
 /* src/ui/panels/trade.js */
-(()=>{let h,pic,btn,gold,tag,note,t,confirmBox,ITEMS,FURNITURE,RECIPES,SHOP_DAILY,BASE_ITEM_IDS,SEED_IDS,FURNITURE_IDS,itemUnlocked,recipeUnlocked,hasStation,owned,cartTotal,shopPrice,furnShopPrice,CAT_ICON,catOf,pending,fits,moved;const link=()=>{h=M14.h;pic=M14.pic;btn=M14.btn;gold=M14.gold;tag=M14.tag;note=M14.note;t=M14.t;confirmBox=M15.confirmBox;ITEMS=M8.ITEMS;FURNITURE=M8.FURNITURE;RECIPES=M8.RECIPES;SHOP_DAILY=M8.SHOP_DAILY;BASE_ITEM_IDS=M8.BASE_ITEM_IDS;SEED_IDS=M8.SEED_IDS;FURNITURE_IDS=M8.FURNITURE_IDS;itemUnlocked=M16.itemUnlocked;recipeUnlocked=M16.recipeUnlocked;hasStation=M16.hasStation;owned=M16.owned;cartTotal=M19.cartTotal;shopPrice=M19.shopPrice;furnShopPrice=M19.furnShopPrice;CAT_ICON=M33.CAT_ICON;catOf=M33.catOf;pending=M33.pending;fits=M34.fits;moved=M34.moved};L.push(link);link();
+(()=>{let h,pic,btn,gold,tag,note,t,confirmBox,ITEMS,FURNITURE,RECIPES,SHOP_DAILY,BASE_ITEM_IDS,SEED_IDS,FURNITURE_IDS,itemUnlocked,recipeUnlocked,hasStation,owned,cartTotal,shopPrice,furnShopPrice,CAT_ICON,catOf,pending,fits,moved;const __link=()=>{h=__m14.h;pic=__m14.pic;btn=__m14.btn;gold=__m14.gold;tag=__m14.tag;note=__m14.note;t=__m14.t;confirmBox=__m15.confirmBox;ITEMS=__m8.ITEMS;FURNITURE=__m8.FURNITURE;RECIPES=__m8.RECIPES;SHOP_DAILY=__m8.SHOP_DAILY;BASE_ITEM_IDS=__m8.BASE_ITEM_IDS;SEED_IDS=__m8.SEED_IDS;FURNITURE_IDS=__m8.FURNITURE_IDS;itemUnlocked=__m16.itemUnlocked;recipeUnlocked=__m16.recipeUnlocked;hasStation=__m16.hasStation;owned=__m16.owned;cartTotal=__m19.cartTotal;shopPrice=__m19.shopPrice;furnShopPrice=__m19.furnShopPrice;CAT_ICON=__m33.CAT_ICON;catOf=__m33.catOf;pending=__m33.pending;fits=__m34.fits;moved=__m34.moved};__links.push(__link);__link();
 // Posta kataloğu ve kasaba/liman/atölye tezgâhları. Sepet yalnız onayla paraya dönüşür.
 
 
@@ -5914,10 +5917,10 @@ const shop = (app, kind) => ({
     return [h('div', { class: 'sum grow' }, tot ? lines(b) : h('span', { class: 'muted' }, t('mail.emptyCart')), tot ? h('span', { class: left < 0 ? 'bad' : 'muted' }, t('shop.sum', tot, left)) : null), btn(t('shop.buy'), { icon: 'ui:cart', tone: 'green', disabled: !tot || left < 0, key: 'go', on: () => { const st = m.state, again = () => { app.open('shop', kind); app.modals.top.state = st; app.modals.top.refresh(); }; confirmBox(app, { title: t('shop.confirm'), icon: 'ui:cart', text: t('shop.confirmText', tot, left), yes: t('shop.buy'), back: again, on: () => { const r = app.cmd('shopBuy', { shop: kind, items: b.items, furn: b.furn }); if (r.ok) st.box = { items: {}, furn: {} }; again(); } }); } })];
   },
 });
-Object.assign(M35,{mail:mail,shop:shop,tag:tag});})();
-for(const l of L)l();
+Object.assign(__m35,{mail:mail,shop:shop,tag:tag});})();
+for(const l of __links)l();
 /* src/ui/panels/kitchen.js */
-(()=>{let h,pic,btn,meter,tag,note,need,t,confirmBox,RECIPES,STATIONS,PROFILES,REGULARS,BAR_LEVELS,recipeUnlocked,priceOf,slotFree,kitchenStock,barSpec,cookCheck,cookTicksFor,missingFor,waitingLines,custName;const link=()=>{h=M14.h;pic=M14.pic;btn=M14.btn;meter=M14.meter;tag=M14.tag;note=M14.note;need=M14.need;t=M14.t;confirmBox=M15.confirmBox;RECIPES=M8.RECIPES;STATIONS=M8.STATIONS;PROFILES=M8.PROFILES;REGULARS=M8.REGULARS;BAR_LEVELS=M8.BAR_LEVELS;recipeUnlocked=M16.recipeUnlocked;priceOf=M16.priceOf;slotFree=M16.slotFree;kitchenStock=M16.kitchenStock;barSpec=M16.barSpec;cookCheck=M23.cookCheck;cookTicksFor=M23.cookTicksFor;missingFor=M19.missingFor;waitingLines=M20.waitingLines;custName=M30.custName};L.push(link);link();
+(()=>{let h,pic,btn,meter,tag,note,need,t,confirmBox,RECIPES,STATIONS,PROFILES,REGULARS,BAR_LEVELS,recipeUnlocked,priceOf,slotFree,kitchenStock,barSpec,cookCheck,cookTicksFor,missingFor,waitingLines,custName;const __link=()=>{h=__m14.h;pic=__m14.pic;btn=__m14.btn;meter=__m14.meter;tag=__m14.tag;note=__m14.note;need=__m14.need;t=__m14.t;confirmBox=__m15.confirmBox;RECIPES=__m8.RECIPES;STATIONS=__m8.STATIONS;PROFILES=__m8.PROFILES;REGULARS=__m8.REGULARS;BAR_LEVELS=__m8.BAR_LEVELS;recipeUnlocked=__m16.recipeUnlocked;priceOf=__m16.priceOf;slotFree=__m16.slotFree;kitchenStock=__m16.kitchenStock;barSpec=__m16.barSpec;cookCheck=__m23.cookCheck;cookTicksFor=__m23.cookTicksFor;missingFor=__m19.missingFor;waitingLines=__m20.waitingLines;custName=__m30.custName};__links.push(__link);__link();
 // İstasyon, bar/servis ve müşteri panelleri.
 
 
@@ -5981,11 +5984,11 @@ const customer = (app, id) => ({
         ['ORDER_RESERVED', 'WAIT_FOOD'].includes(c.state) && !c.order.lines.some((l) => l.status === 'SERVED') ? btn(t('cust.cancel'), { icon: 'ui:close', key: 'ca', on: () => confirmBox(app, { title: t('cust.cancel'), text: t('cust.cancelText', custName(c)), yes: t('cust.cancel'), tone: 'red', back: () => app.open('customer', id), on: () => app.cmd('cancelOrder', { customerId: id }) }) }) : null));
   },
 });
-Object.assign(M36,{lockText:lockText,tagText:tagText,station:station,bar:bar,customer:customer,need:need});})();
-for(const l of L)l();
+Object.assign(__m36,{lockText:lockText,tagText:tagText,station:station,bar:bar,customer:customer,need:need});})();
+for(const l of __links)l();
 /* src/ui/panels/build.js */
-(()=>{let h,pic,btn,gold,meter,tag,note,src,t,confirmBox,FURNITURE,FURNITURE_IDS,FUNCTIONAL_IDS,UPGRADES,STAFF,RECIPES,RANKS,EXPANSION_SEATS,BAR_LEVELS,GARDEN_LEVELS,upgradeState,kitchenStock,recipeUnlocked,seatCap,ambienceParts,ambience,activeSeats,allSeats,editBlocked,staffOnDuty,planStock,chips,fits,placedN,moved;const link=()=>{h=M14.h;pic=M14.pic;btn=M14.btn;gold=M14.gold;meter=M14.meter;tag=M14.tag;note=M14.note;src=M14.src;t=M14.t;confirmBox=M15.confirmBox;FURNITURE=M8.FURNITURE;FURNITURE_IDS=M8.FURNITURE_IDS;FUNCTIONAL_IDS=M8.FUNCTIONAL_IDS;UPGRADES=M8.UPGRADES;STAFF=M8.STAFF;RECIPES=M8.RECIPES;RANKS=M8.RANKS;EXPANSION_SEATS=M8.EXPANSION_SEATS;BAR_LEVELS=M8.BAR_LEVELS;GARDEN_LEVELS=M8.GARDEN_LEVELS;upgradeState=M16.upgradeState;kitchenStock=M16.kitchenStock;recipeUnlocked=M16.recipeUnlocked;seatCap=M16.seatCap;ambienceParts=M21.ambienceParts;ambience=M21.ambience;activeSeats=M20.activeSeats;allSeats=M20.allSeats;editBlocked=M26.editBlocked;staffOnDuty=M24.staffOnDuty;planStock=M24.planStock;chips=M33.chips;fits=M34.fits;placedN=M34.placedN;moved=M34.moved};L.push(link);link();
-Object.assign(M37,{furnTab:furnTab,upgradeTab:upgradeTab,staffTab:staffTab,toggle:toggle});
+(()=>{let h,pic,btn,gold,meter,tag,note,src,t,confirmBox,FURNITURE,FURNITURE_IDS,FUNCTIONAL_IDS,UPGRADES,STAFF,RECIPES,RANKS,EXPANSION_SEATS,BAR_LEVELS,GARDEN_LEVELS,upgradeState,kitchenStock,recipeUnlocked,seatCap,ambienceParts,ambience,activeSeats,allSeats,editBlocked,staffOnDuty,planStock,chips,fits,placedN,moved;const __link=()=>{h=__m14.h;pic=__m14.pic;btn=__m14.btn;gold=__m14.gold;meter=__m14.meter;tag=__m14.tag;note=__m14.note;src=__m14.src;t=__m14.t;confirmBox=__m15.confirmBox;FURNITURE=__m8.FURNITURE;FURNITURE_IDS=__m8.FURNITURE_IDS;FUNCTIONAL_IDS=__m8.FUNCTIONAL_IDS;UPGRADES=__m8.UPGRADES;STAFF=__m8.STAFF;RECIPES=__m8.RECIPES;RANKS=__m8.RANKS;EXPANSION_SEATS=__m8.EXPANSION_SEATS;BAR_LEVELS=__m8.BAR_LEVELS;GARDEN_LEVELS=__m8.GARDEN_LEVELS;upgradeState=__m16.upgradeState;kitchenStock=__m16.kitchenStock;recipeUnlocked=__m16.recipeUnlocked;seatCap=__m16.seatCap;ambienceParts=__m21.ambienceParts;ambience=__m21.ambience;activeSeats=__m20.activeSeats;allSeats=__m20.allSeats;editBlocked=__m26.editBlocked;staffOnDuty=__m24.staffOnDuty;planStock=__m24.planStock;chips=__m33.chips;fits=__m34.fits;placedN=__m34.placedN;moved=__m34.moved};__links.push(__link);__link();
+Object.assign(__m37,{furnTab:furnTab,upgradeTab:upgradeTab,staffTab:staffTab,toggle:toggle});
 // Mobilya katalogu/depo, üretim tezgâhı, yatırımlar, personel.
 
 
@@ -6050,11 +6053,11 @@ function staffTab(app, m) {
   })), cook ? h('section', {}, h('h3', {}, t('staff.plan')), h('p', { class: 'muted' }, t('staff.planHint')), h('ul', { class: 'list' }, plan.map((p, i) => h('li', {}, pic('dish:' + p.recipeId, 36), h('div', { class: 'grow' }, h('b', {}, t('recipe.' + p.recipeId)), h('span', { class: 'muted' }, t('staff.planNow', planStock(S, p.recipeId), p.target))), h('div', { class: 'stepper' }, h('button', { type: 'button', class: 'btn st', disabled: p.target <= 4, data: { key: 'pm' + i }, 'aria-label': t('staff.less'), onclick: () => set(plan.map((q, k) => (k === i ? { ...q, target: q.target - 4 } : q))) }, '−'), h('b', { class: 'qty' }, String(p.target)), h('button', { type: 'button', class: 'btn st', disabled: p.target >= 40, data: { key: 'pp' + i }, 'aria-label': t('staff.more'), onclick: () => set(plan.map((q, k) => (k === i ? { ...q, target: q.target + 4 } : q))) }, '+')), btn('', { icon: 'ui:trash', title: t('staff.remove'), key: 'px' + i, on: () => set(plan.filter((_, k) => k !== i)) }))), plan.length < 3 ? h('li', {}, h('label', { class: 'grow' }, t('staff.addPlan'), h('select', { data: { key: 'add' }, onchange: (e) => { if (e.target.value) set([...plan, { recipeId: e.target.value, target: 8 }]); } }, h('option', { value: '' }, t('staff.choose')), Object.keys(RECIPES).filter((r) => recipeUnlocked(S, r) && !plan.some((p) => p.recipeId === r)).map((r) => h('option', { value: r }, t('recipe.' + r)))))) : null)) : null];
 }
 function toggle(label, on, fn, key) { return h('button', { type: 'button', role: 'switch', 'aria-checked': String(!!on), class: 'switch ' + (on ? 'on' : ''), data: { key }, onclick: () => fn(!on) }, h('i', {}), h('span', {}, label)); }
-Object.assign(M37,{furnTab:furnTab,craft:craft,upgradeTab:upgradeTab,staffTab:staffTab,toggle:toggle,src:src,placedN:placedN});})();
-for(const l of L)l();
+Object.assign(__m37,{furnTab:furnTab,craft:craft,upgradeTab:upgradeTab,staffTab:staffTab,toggle:toggle,src:src,placedN:placedN});})();
+for(const l of __links)l();
 /* src/ui/panels/book.js */
-(()=>{let h,pic,btn,meter,tag,note,t,confirmBox,RECIPES,RECIPE_GROUPS,CHAPTERS,RANKS,QUESTS,EVENTS,FESTIVALS,REGULARS,CROPS,FISH,FURNITURE,FURNITURE_IDS,ACHIEVEMENTS,MAP_IDS,MAP_RANK,PROFILES,DECOR_IDS,recipeUnlocked,priceOf,stationsOf,reqState,chapterReady,flatGoal,pendingStory,metric,chainsDone,roadChart,guestsInside,seasonOf,dayOfSeason,yearOf,SEASONS,furnTab,upgradeTab,staffTab,chips,lockText,tagText;const link=()=>{h=M14.h;pic=M14.pic;btn=M14.btn;meter=M14.meter;tag=M14.tag;note=M14.note;t=M14.t;confirmBox=M15.confirmBox;RECIPES=M8.RECIPES;RECIPE_GROUPS=M8.RECIPE_GROUPS;CHAPTERS=M8.CHAPTERS;RANKS=M8.RANKS;QUESTS=M8.QUESTS;EVENTS=M8.EVENTS;FESTIVALS=M8.FESTIVALS;REGULARS=M8.REGULARS;CROPS=M8.CROPS;FISH=M8.FISH;FURNITURE=M8.FURNITURE;FURNITURE_IDS=M8.FURNITURE_IDS;ACHIEVEMENTS=M8.ACHIEVEMENTS;MAP_IDS=M8.MAP_IDS;MAP_RANK=M8.MAP_RANK;PROFILES=M8.PROFILES;DECOR_IDS=M8.DECOR_IDS;recipeUnlocked=M16.recipeUnlocked;priceOf=M16.priceOf;stationsOf=M16.stationsOf;reqState=M21.reqState;chapterReady=M21.chapterReady;flatGoal=M21.flatGoal;pendingStory=M21.pendingStory;metric=M21.metric;chainsDone=M21.chainsDone;roadChart=M27.roadChart;guestsInside=M20.guestsInside;seasonOf=M4.seasonOf;dayOfSeason=M4.dayOfSeason;yearOf=M4.yearOf;SEASONS=M4.SEASONS;furnTab=M37.furnTab;upgradeTab=M37.upgradeTab;staffTab=M37.staffTab;chips=M33.chips;lockText=M36.lockText;tagText=M36.tagText};L.push(link);link();
-Object.assign(M38,{goalText:goalText,ledger:ledger,weekChart:weekChart});
+(()=>{let h,pic,btn,meter,tag,note,t,confirmBox,RECIPES,RECIPE_GROUPS,CHAPTERS,RANKS,QUESTS,EVENTS,FESTIVALS,REGULARS,CROPS,FISH,FURNITURE,FURNITURE_IDS,ACHIEVEMENTS,MAP_IDS,MAP_RANK,PROFILES,DECOR_IDS,recipeUnlocked,priceOf,stationsOf,reqState,chapterReady,flatGoal,pendingStory,metric,chainsDone,roadChart,guestsInside,seasonOf,dayOfSeason,yearOf,SEASONS,furnTab,upgradeTab,staffTab,chips,lockText,tagText;const __link=()=>{h=__m14.h;pic=__m14.pic;btn=__m14.btn;meter=__m14.meter;tag=__m14.tag;note=__m14.note;t=__m14.t;confirmBox=__m15.confirmBox;RECIPES=__m8.RECIPES;RECIPE_GROUPS=__m8.RECIPE_GROUPS;CHAPTERS=__m8.CHAPTERS;RANKS=__m8.RANKS;QUESTS=__m8.QUESTS;EVENTS=__m8.EVENTS;FESTIVALS=__m8.FESTIVALS;REGULARS=__m8.REGULARS;CROPS=__m8.CROPS;FISH=__m8.FISH;FURNITURE=__m8.FURNITURE;FURNITURE_IDS=__m8.FURNITURE_IDS;ACHIEVEMENTS=__m8.ACHIEVEMENTS;MAP_IDS=__m8.MAP_IDS;MAP_RANK=__m8.MAP_RANK;PROFILES=__m8.PROFILES;DECOR_IDS=__m8.DECOR_IDS;recipeUnlocked=__m16.recipeUnlocked;priceOf=__m16.priceOf;stationsOf=__m16.stationsOf;reqState=__m21.reqState;chapterReady=__m21.chapterReady;flatGoal=__m21.flatGoal;pendingStory=__m21.pendingStory;metric=__m21.metric;chainsDone=__m21.chainsDone;roadChart=__m27.roadChart;guestsInside=__m20.guestsInside;seasonOf=__m4.seasonOf;dayOfSeason=__m4.dayOfSeason;yearOf=__m4.yearOf;SEASONS=__m4.SEASONS;furnTab=__m37.furnTab;upgradeTab=__m37.upgradeTab;staffTab=__m37.staffTab;chips=__m33.chips;lockText=__m36.lockText;tagText=__m36.tagText};__links.push(__link);__link();
+Object.assign(__m38,{goalText:goalText,ledger:ledger,weekChart:weekChart});
 // Defter: hedefler, pano, harita, yatırımlar, personel, mobilya, tarifler, koleksiyon, raporlar.
 
 
@@ -6128,16 +6131,17 @@ function reports(app, m) {
 const T = { goals, quests, map, upgrades: upgradeTab, staff: staffTab, furniture: furnTab, recipes, collection, reports };
 const IC = { goals: 'ui:goals', quests: 'ui:quests', map: 'ui:map', upgrades: 'ui:upgrades', staff: 'ui:staff', furniture: 'ui:furniture', recipes: 'ui:recipes', collection: 'ui:collection', reports: 'ui:gold' };
 const book = (app, tab) => ({
-  id: 'book', icon: 'ui:quests', title: () => t('book.title'), wide: true, cls: 'tall', state: { tab: tab || app.lastTab || 'goals' },
+  id: 'book', icon: 'ui:book', title: () => t('book.title'), wide: true, cls: 'tall', state: { tab: tab || app.lastTab || 'goals' },
   head: () => { const S = app.game.S; return h('span', { class: 'headinfo' }, `${t('season.' + seasonOf(S.day))} ${dayOfSeason(S.day)} · ${t('book.year', yearOf(S.day))}`); },
   tabs: () => Object.keys(T).map((k) => [k, t('tab.' + k), IC[k], app.tabDot(k)]),
   body(m) { app.lastTab = m.state.tab; return T[m.state.tab](app, m); },
 });
-Object.assign(M38,{goalText:goalText,ledger:ledger,weekChart:weekChart,book:book,SEASONS:SEASONS,PROFILES:PROFILES,DECOR_IDS:DECOR_IDS});})();
-for(const l of L)l();
+Object.assign(__m38,{goalText:goalText,ledger:ledger,weekChart:weekChart,book:book,SEASONS:SEASONS,PROFILES:PROFILES,DECOR_IDS:DECOR_IDS});})();
+for(const l of __links)l();
 /* src/ui/panels/story.js */
-(()=>{let h,pic,btn,tag,note,t,REGULARS,STORY_REWARD,RECIPES,FURNITURE,UPGRADES,CHAPTERS,STAFF,MAP_RANK,ITEMS,pendingStory,chapterReady,chainsDone,sleepCheck,reliefAvailable,cropReady,ledger,weekChart,fmtClock;const link=()=>{h=M14.h;pic=M14.pic;btn=M14.btn;tag=M14.tag;note=M14.note;t=M14.t;REGULARS=M8.REGULARS;STORY_REWARD=M8.STORY_REWARD;RECIPES=M8.RECIPES;FURNITURE=M8.FURNITURE;UPGRADES=M8.UPGRADES;CHAPTERS=M8.CHAPTERS;STAFF=M8.STAFF;MAP_RANK=M8.MAP_RANK;ITEMS=M8.ITEMS;pendingStory=M21.pendingStory;chapterReady=M21.chapterReady;chainsDone=M21.chainsDone;sleepCheck=M27.sleepCheck;reliefAvailable=M19.reliefAvailable;cropReady=M16.cropReady;ledger=M38.ledger;weekChart=M38.weekChart;fmtClock=M4.fmtClock};L.push(link);link();
+(()=>{let h,pic,btn,tag,note,t,pct,REGULARS,STORY_REWARD,RECIPES,FURNITURE,UPGRADES,CHAPTERS,STAFF,MAP_RANK,ITEMS,pendingStory,chapterReady,chainsDone,sleepCheck,reliefAvailable,cropReady,ledger,weekChart,fmtClock,seasonOf;const __link=()=>{h=__m14.h;pic=__m14.pic;btn=__m14.btn;tag=__m14.tag;note=__m14.note;t=__m14.t;pct=__m3.pct;REGULARS=__m8.REGULARS;STORY_REWARD=__m8.STORY_REWARD;RECIPES=__m8.RECIPES;FURNITURE=__m8.FURNITURE;UPGRADES=__m8.UPGRADES;CHAPTERS=__m8.CHAPTERS;STAFF=__m8.STAFF;MAP_RANK=__m8.MAP_RANK;ITEMS=__m8.ITEMS;pendingStory=__m21.pendingStory;chapterReady=__m21.chapterReady;chainsDone=__m21.chainsDone;sleepCheck=__m27.sleepCheck;reliefAvailable=__m19.reliefAvailable;cropReady=__m16.cropReady;ledger=__m38.ledger;weekChart=__m38.weekChart;fmtClock=__m4.fmtClock;seasonOf=__m4.seasonOf};__links.push(__link);__link();
 // Hikâye diyaloğu, yatış, gün özeti, itibar kutlaması, bölüm ve final ekranları.
+
 
 
 
@@ -6175,10 +6179,10 @@ const sleep = (app) => ({
 });
 
 const report = (app, r) => ({
-  id: 'report', icon: 'ui:s_spring', wide: true, title: () => t('rep.title', r.day), 
+  id: 'report', icon: 'ui:s_' + seasonOf(r.day), wide: true, title: () => t('rep.title', r.day), 
   body() {
     const S = app.game.S, f = S.festival, e = S.event, crate = Object.keys(S.crate).length + Object.keys(S.crateFurn).length;
-    return h('div', { class: 'two' }, h('div', {}, ledger(r), h('div', { class: 'stats' }, h('div', { class: 'stat' }, pic('ui:customers', 28), h('div', {}, h('b', {}, String(r.customers)), h('span', { class: 'muted' }, t('rep.guests')))), h('div', { class: 'stat' }, pic('ui:menu', 28), h('div', {}, h('b', {}, String(r.portions)), h('span', { class: 'muted' }, t('rep.portions')))), h('div', { class: 'stat' }, pic('ui:tip', 28), h('div', {}, h('b', {}, r.tips + ' G'), h('span', { class: 'muted' }, t('led.tips')))), h('div', { class: 'stat' }, pic('ui:hearts', 28), h('div', {}, h('b', {}, r.sat ? '%' + r.sat : '—'), h('span', { class: 'muted' }, t('rep.sat'))))), r.top.length ? h('div', { class: 'row wrap' }, h('span', { class: 'muted' }, t('rep.top')), r.top.map(([id, n]) => tag(`${t('recipe.' + id)} ×${n}`, '', 'dish:' + id))) : null, weekChart(S.reports)),
+    return h('div', { class: 'two' }, h('div', {}, ledger(r), h('div', { class: 'stats' }, h('div', { class: 'stat' }, pic('ui:customers', 28), h('div', {}, h('b', {}, String(r.customers)), h('span', { class: 'muted' }, t('rep.guests')))), h('div', { class: 'stat' }, pic('ui:menu', 28), h('div', {}, h('b', {}, String(r.portions)), h('span', { class: 'muted' }, t('rep.portions')))), h('div', { class: 'stat' }, pic('ui:tip', 28), h('div', {}, h('b', {}, r.tips + ' G'), h('span', { class: 'muted' }, t('led.tips')))), h('div', { class: 'stat' }, pic('ui:hearts', 28), h('div', {}, h('b', {}, r.sat ? pct(r.sat) : '—'), h('span', { class: 'muted' }, t('rep.sat'))))), r.top.length ? h('div', { class: 'row wrap' }, h('span', { class: 'muted' }, t('rep.top')), r.top.map(([id, n]) => tag(`${t('recipe.' + id)} ×${n}`, '', 'dish:' + id))) : null, weekChart(S.reports)),
       h('div', { class: 'side' }, h('h3', {}, t('rep.newDay', S.day)), h('ul', { class: 'list' }, h('li', {}, pic('ui:w_' + S.weather, 32), h('div', { class: 'grow' }, h('b', {}, t('weather.' + S.weather)), h('span', { class: 'muted' }, t('weather.' + S.weather + '.d')))), crate ? h('li', {}, pic('ui:crate', 32), h('span', { class: 'grow' }, t('rep.crate'))) : null, f ? h('li', { class: 'gold' }, pic('ui:cup_' + f.id, 36), h('div', { class: 'grow' }, h('b', {}, t('fest.' + f.id)), h('span', { class: 'muted' }, t('fest.' + f.id + '.d')))) : null, e ? h('li', {}, pic('ui:event_' + e.id, 32), h('div', { class: 'grow' }, h('b', {}, t('event.' + e.id)), h('span', { class: 'muted' }, t('event.' + e.id + '.d')))) : null, S.today.unlocked.map((u) => h('li', { class: 'gold' }, pic('ui:hammer', 32), h('b', { class: 'grow' }, t('rep.built', t('upg.' + u))))), S.offers.length ? h('li', {}, pic('ui:quests', 32), h('span', { class: 'grow' }, t('rep.offers', S.offers.length))) : null, reliefAvailable(S) ? h('li', {}, pic('ui:basket', 32), h('span', { class: 'grow' }, t('relief.text')), btn(t('relief.take'), { tone: 'green', key: 'rel', on: () => app.cmd('relief', {}, () => app.modals.top.refresh()) })) : null)));
   },
   foot: (m) => [btn(t('rep.start'), { icon: 'ui:w_sunny', tone: 'green', key: 'go', on: () => m.close() })],
@@ -6205,11 +6209,11 @@ const finale = (app) => ({
   },
   foot: (m) => [btn(t('fin.sandbox'), { icon: 'ui:play', tone: 'gold', key: 'ok', on: () => m.close() })],
 });
-Object.assign(M39,{story:story,sleep:sleep,report:report,rankup:rankup,chapter:chapter,finale:finale,CHAPTERS:CHAPTERS});})();
-for(const l of L)l();
+Object.assign(__m39,{story:story,sleep:sleep,report:report,rankup:rankup,chapter:chapter,finale:finale,CHAPTERS:CHAPTERS});})();
+for(const l of __links)l();
 /* src/platform/sanitize.js */
-(()=>{let ITEMS,RECIPES,FURNITURE,CROPS,PROFILES,REGULARS,STAFF,EVENTS,FESTIVALS,QUESTS,ACHIEVEMENTS,UPGRADES,WEATHERS,MAP_IDS,FISH,GARDEN_LEVELS,BAR_LEVELS,CHAPTERS,newState,INCOME,EXPENSE,SCHEMA_VERSION,CONTENT_VERSION,cellOf,px,py,furnDef,TREE_IDS,GATHER_IDS,FISH_SPOTS,getMap,CLOSE_TICK,clone,has,checkInvariants,navGrid,walkable,newProg;const link=()=>{ITEMS=M8.ITEMS;RECIPES=M8.RECIPES;FURNITURE=M8.FURNITURE;CROPS=M8.CROPS;PROFILES=M8.PROFILES;REGULARS=M8.REGULARS;STAFF=M8.STAFF;EVENTS=M8.EVENTS;FESTIVALS=M8.FESTIVALS;QUESTS=M8.QUESTS;ACHIEVEMENTS=M8.ACHIEVEMENTS;UPGRADES=M8.UPGRADES;WEATHERS=M8.WEATHERS;MAP_IDS=M8.MAP_IDS;FISH=M8.FISH;GARDEN_LEVELS=M8.GARDEN_LEVELS;BAR_LEVELS=M8.BAR_LEVELS;CHAPTERS=M8.CHAPTERS;newState=M16.newState;INCOME=M16.INCOME;EXPENSE=M16.EXPENSE;SCHEMA_VERSION=M16.SCHEMA_VERSION;CONTENT_VERSION=M16.CONTENT_VERSION;cellOf=M16.cellOf;px=M16.px;py=M16.py;furnDef=M16.furnDef;TREE_IDS=M17.TREE_IDS;GATHER_IDS=M17.GATHER_IDS;FISH_SPOTS=M17.FISH_SPOTS;getMap=M17.getMap;CLOSE_TICK=M4.CLOSE_TICK;clone=M4.clone;has=M4.has;checkInvariants=M28.checkInvariants;navGrid=M18.navGrid;walkable=M18.walkable;newProg=M21.newProg};L.push(link);link();
-Object.assign(M40,{sanitizeState:sanitizeState});
+(()=>{let ITEMS,RECIPES,FURNITURE,CROPS,PROFILES,REGULARS,STAFF,EVENTS,FESTIVALS,QUESTS,ACHIEVEMENTS,UPGRADES,WEATHERS,MAP_IDS,FISH,GARDEN_LEVELS,BAR_LEVELS,CHAPTERS,newState,INCOME,EXPENSE,SCHEMA_VERSION,CONTENT_VERSION,cellOf,px,py,furnDef,TREE_IDS,GATHER_IDS,FISH_SPOTS,getMap,CLOSE_TICK,clone,has,checkInvariants,navGrid,walkable,newProg;const __link=()=>{ITEMS=__m8.ITEMS;RECIPES=__m8.RECIPES;FURNITURE=__m8.FURNITURE;CROPS=__m8.CROPS;PROFILES=__m8.PROFILES;REGULARS=__m8.REGULARS;STAFF=__m8.STAFF;EVENTS=__m8.EVENTS;FESTIVALS=__m8.FESTIVALS;QUESTS=__m8.QUESTS;ACHIEVEMENTS=__m8.ACHIEVEMENTS;UPGRADES=__m8.UPGRADES;WEATHERS=__m8.WEATHERS;MAP_IDS=__m8.MAP_IDS;FISH=__m8.FISH;GARDEN_LEVELS=__m8.GARDEN_LEVELS;BAR_LEVELS=__m8.BAR_LEVELS;CHAPTERS=__m8.CHAPTERS;newState=__m16.newState;INCOME=__m16.INCOME;EXPENSE=__m16.EXPENSE;SCHEMA_VERSION=__m16.SCHEMA_VERSION;CONTENT_VERSION=__m16.CONTENT_VERSION;cellOf=__m16.cellOf;px=__m16.px;py=__m16.py;furnDef=__m16.furnDef;TREE_IDS=__m17.TREE_IDS;GATHER_IDS=__m17.GATHER_IDS;FISH_SPOTS=__m17.FISH_SPOTS;getMap=__m17.getMap;CLOSE_TICK=__m4.CLOSE_TICK;clone=__m4.clone;has=__m4.has;checkInvariants=__m28.checkInvariants;navGrid=__m18.navGrid;walkable=__m18.walkable;newProg=__m21.newProg};__links.push(__link);__link();
+Object.assign(__m40,{sanitizeState:sanitizeState});
 // Güvenilmeyen kayıt verisi: beyaz liste + sınırlar + başvuru denetimi. Şema dışı alanlar atılır.
 
 
@@ -6328,11 +6332,11 @@ function task(t) { if (!t) return null; const o = {}; for (const [k, v] of Objec
 function sanitizeState(raw) {
   try { const S = build(clone(raw)); const bad = checkInvariants(S); if (bad) return { ok: false, why: 'invariant:' + bad }; return { ok: true, state: S }; } catch (e) { return { ok: false, why: e instanceof Bad ? e.message : 'shape:' + (e && e.message) }; }
 }
-Object.assign(M40,{sanitizeState:sanitizeState});})();
-for(const l of L)l();
+Object.assign(__m40,{sanitizeState:sanitizeState});})();
+for(const l of __links)l();
 /* src/platform/store.js */
-(()=>{let SCHEMA_VERSION,CONTENT_VERSION,sanitizeState;const link=()=>{SCHEMA_VERSION=M16.SCHEMA_VERSION;CONTENT_VERSION=M16.CONTENT_VERSION;sanitizeState=M40.sanitizeState};L.push(link);link();
-Object.assign(M41,{checksum:checksum,openBackend:openBackend,encode:encode,decode:decode});
+(()=>{let SCHEMA_VERSION,CONTENT_VERSION,sanitizeState;const __link=()=>{SCHEMA_VERSION=__m16.SCHEMA_VERSION;CONTENT_VERSION=__m16.CONTENT_VERSION;sanitizeState=__m40.sanitizeState};__links.push(__link);__link();
+Object.assign(__m41,{checksum:checksum,openBackend:openBackend,encode:encode,decode:decode});
 // Yerel kayıt: 3 yuva, yuva başına iki dönüşümlü doğrulanmış kopya + işaretçi. Sunucu ya da ağ yok.
 
 
@@ -6411,10 +6415,10 @@ class Store {
   settings() { try { return JSON.parse(this.get('settings') || 'null'); } catch { return null; } }
   saveSettings(s) { return this.put('settings', JSON.stringify(s)); }
 }
-Object.assign(M41,{BUILD:BUILD,SLOTS:SLOTS,IMPORT_LIMIT:IMPORT_LIMIT,checksum:checksum,openBackend:openBackend,encode:encode,decode:decode,Store:Store});})();
-for(const l of L)l();
+Object.assign(__m41,{BUILD:BUILD,SLOTS:SLOTS,IMPORT_LIMIT:IMPORT_LIMIT,checksum:checksum,openBackend:openBackend,encode:encode,decode:decode,Store:Store});})();
+for(const l of __links)l();
 /* src/ui/panels/system.js */
-(()=>{let h,pic,btn,tag,note,t,confirmBox,SLOTS,BUILD,IMPORT_LIMIT,decode,toggle,chips,seasonOf,dayOfSeason,getLang;const link=()=>{h=M14.h;pic=M14.pic;btn=M14.btn;tag=M14.tag;note=M14.note;t=M14.t;confirmBox=M15.confirmBox;SLOTS=M41.SLOTS;BUILD=M41.BUILD;IMPORT_LIMIT=M41.IMPORT_LIMIT;decode=M41.decode;toggle=M37.toggle;chips=M33.chips;seasonOf=M4.seasonOf;dayOfSeason=M4.dayOfSeason;getLang=M3.getLang};L.push(link);link();
+(()=>{let h,pic,btn,tag,note,t,confirmBox,SLOTS,BUILD,IMPORT_LIMIT,decode,toggle,chips,seasonOf,dayOfSeason,getLang,pct;const __link=()=>{h=__m14.h;pic=__m14.pic;btn=__m14.btn;tag=__m14.tag;note=__m14.note;t=__m14.t;confirmBox=__m15.confirmBox;SLOTS=__m41.SLOTS;BUILD=__m41.BUILD;IMPORT_LIMIT=__m41.IMPORT_LIMIT;decode=__m41.decode;toggle=__m37.toggle;chips=__m33.chips;seasonOf=__m4.seasonOf;dayOfSeason=__m4.dayOfSeason;getLang=__m3.getLang;pct=__m3.pct};__links.push(__link);__link();
 // Ayarlar, duraklatma, kayıt yuvaları, içe/dışa aktarma, emeği geçenler.
 
 
@@ -6432,8 +6436,8 @@ const settings = (app, from) => ({
     const opt = (label, list, k) => h('div', { class: 'opt' }, h('span', {}, label), chips(list, s[k], (v) => set(k, v)));
     const vol = (k) => h('label', { class: 'opt' }, h('span', {}, t('set.' + k)), h('input', { type: 'range', min: 0, max: 100, step: 5, value: s[k], data: { key: 'v' + k }, 'aria-label': t('set.' + k), oninput: (e) => { app.setSetting(k, +e.target.value); e.target.nextSibling.textContent = e.target.value; } }), h('b', { class: 'vol' }, String(s[k])));
     return h('div', { class: 'two even' }, h('div', {}, opt(t('set.lang'), [['tr', 'Türkçe'], ['en', 'English']], 'lang'), h('h3', {}, t('set.sound')), vol('master'), vol('fx'), vol('amb'), vol('music'), toggle(t('set.mute'), s.mute, (v) => set('mute', v), 'mute')),
-      h('div', {}, S ? h('div', { class: 'opt' }, h('span', {}, t('set.pace')), chips([['calm', t('set.calm')], ['normal', t('set.normal')]], S.pace, (v) => app.cmd('setOption', { pace: v }, () => m.refresh()))) : null, S ? toggle(t('set.autoCatch'), S.autoCatch, (v) => app.cmd('setOption', { autoCatch: v }, () => m.refresh()), 'ac') : null, S && S.rank >= 4 ? h('div', { class: 'opt' }, h('span', {}, t('set.price')), chips([[-10, '−10%'], [-5, '−5%'], [0, '0'], [5, '+5%'], [10, '+10%']], S.priceAdj, (v) => app.cmd('setOption', { priceAdj: v }, () => m.refresh()))) : null,
-        opt(t('set.joystick'), [['float', t('set.jFloat')], ['fixed', t('set.jFixed')], ['off', t('set.jOff')]], 'joystick'), toggle(t('set.clickMove'), s.clickMove, (v) => set('clickMove', v), 'cm'), opt(t('set.scale'), [[0.9, '%90'], [1, '%100'], [1.15, '%115'], [1.3, '%130']], 'uiScale'), opt(t('set.quality'), [['high', t('set.high')], ['low', t('set.low')]], 'quality'), toggle(t('set.reduced'), s.reduced, (v) => set('reduced', v), 'rm')));
+      h('div', {}, S ? h('div', { class: 'opt' }, h('span', {}, t('set.pace')), chips([['calm', t('set.calm')], ['normal', t('set.normal')]], S.pace, (v) => app.cmd('setOption', { pace: v }, () => m.refresh()))) : null, S ? toggle(t('set.autoCatch'), S.autoCatch, (v) => app.cmd('setOption', { autoCatch: v }, () => m.refresh()), 'ac') : null, S && S.rank >= 4 ? h('div', { class: 'opt' }, h('span', {}, t('set.price')), chips([-10, -5, 0, 5, 10].map((v) => [v, v ? pct(v, true) : '0']), S.priceAdj, (v) => app.cmd('setOption', { priceAdj: v }, () => m.refresh()))) : null,
+        opt(t('set.joystick'), [['float', t('set.jFloat')], ['fixed', t('set.jFixed')], ['off', t('set.jOff')]], 'joystick'), toggle(t('set.clickMove'), s.clickMove, (v) => set('clickMove', v), 'cm'), opt(t('set.scale'), [0.9, 1, 1.15, 1.3].map((v) => [v, pct(Math.round(v * 100))]), 'uiScale'), opt(t('set.quality'), [['high', t('set.high')], ['low', t('set.low')]], 'quality'), toggle(t('set.reduced'), s.reduced, (v) => set('reduced', v), 'rm')));
   },
 });
 const pause = (app) => ({
@@ -6478,11 +6482,11 @@ const newgame = (app, n) => ({
   body: (m) => [h('p', { class: 'lead' }, t('new.text')), nameField(m), h('div', { class: 'opt' }, h('span', {}, t('set.pace')), chips([['calm', t('set.calm')], ['normal', t('set.normal')]], m.state.pace, (v) => { m.state.pace = v; m.refresh(); })), h('p', { class: 'muted' }, t('set.paceHint'))],
   foot: (m) => [btn(t('ui.back'), { key: 'bk', on: () => app.open('slots', 'new') }), btn(t('new.go'), { icon: 'ui:play', tone: 'green', key: 'go', on: () => app.newGame(n, m.state.v.trim(), m.state.pace) })],
 });
-Object.assign(M42,{settings:settings,pause:pause,help:help,credits:credits,slots:slots,rename:rename,newgame:newgame});})();
-for(const l of L)l();
+Object.assign(__m42,{settings:settings,pause:pause,help:help,credits:credits,slots:slots,rename:rename,newgame:newgame});})();
+for(const l of __links)l();
 /* src/art/fx.js */
-(()=>{let Px,ramp,mix,withA,hex,icon,frame,fit;const link=()=>{Px=M5.Px;ramp=M5.ramp;mix=M5.mix;withA=M5.withA;hex=M5.hex;icon=M13.icon;frame=M13.frame;fit=M13.fit};L.push(link);link();
-Object.assign(M43,{bubble:bubble});
+(()=>{let Px,ramp,mix,withA,hex,icon,frame,fit;const __link=()=>{Px=__m5.Px;ramp=__m5.ramp;mix=__m5.mix;withA=__m5.withA;hex=__m5.hex;icon=__m13.icon;frame=__m13.frame;fit=__m13.fit};__links.push(__link);__link();
+Object.assign(__m43,{bubble:bubble});
 // Efekt kareleri ve duygu balonları.
 
 
@@ -6509,10 +6513,10 @@ const FX = {
 const FX_IDS = Object.keys(FX);
 // Müşteri durum balonu: 22×22, içinde küçültülmüş ikon
 function bubble(content, tone = null) { const p = new Px(24, 27), f = frame('bubble'); p.draw(f, 0, 0); if (tone) p.shade((x, y, c) => (c === hex('#fbf3e0') ? mix(tone, '#ffffff', 0.62) : undefined)); p.rect(10, 23, 4, 1, '#fbf3e0').rect(11, 24, 2, 1, '#fbf3e0').pts('#4a3a42', [9, 23, 14, 23, 10, 24, 13, 24, 11, 25, 12, 25]); const q = fit(content, 18, 18); p.draw(q, 3, 3); return p; }
-Object.assign(M43,{FX:FX,FX_IDS:FX_IDS,bubble:bubble,icon:icon});})();
-for(const l of L)l();
+Object.assign(__m43,{FX:FX,FX_IDS:FX_IDS,bubble:bubble,icon:icon});})();
+for(const l of __links)l();
 /* src/render/fxpool.js */
-(()=>{let FX,spr,localRng;const link=()=>{FX=M43.FX;spr=M7.spr;localRng=M4.localRng};L.push(link);link();
+(()=>{let FX,spr,localRng;const __link=()=>{FX=__m43.FX;spr=__m7.spr;localRng=__m4.localRng};__links.push(__link);__link();
 // Havuzlu parçacıklar ve uçan etiketler (görsel; sim RNG'sine dokunmaz).
 
 
@@ -6543,11 +6547,11 @@ class FxPool {
   frame(q) { return q.loop ? Math.floor(q.life * q.loop) & 3 : Math.min(3, Math.floor((q.life / q.max) * 4)); }
 }
 const fxSpr = (id, f) => spr(`fx.${id}.${f}`, () => FX[id](f));
-Object.assign(M44,{FxPool:FxPool,fxSpr:fxSpr,fxRnd:rnd});})();
-for(const l of L)l();
+Object.assign(__m44,{FxPool:FxPool,fxSpr:fxSpr,fxRnd:rnd});})();
+for(const l of __links)l();
 /* src/render/renderer.js */
-(()=>{let spr,charSpr,shadowSpr,toCanvas,FxPool,fxSpr,fxRnd,renderGround,soilTile,waterGlint,propSprite,restaurant,EXT,furnSprite,INDOOR_ART,plateSprite,batchSprite,cropSprite,dishIcon,traySprite,SOCKET,ANIMS,ANIM_FPS,CPX,CPY,icon,bubble,Px,withA,getMap,gardenCell,PROP_DEFS,FURNITURE,STATIONS,furnSize,furnDef,cropStage,slotFree,allSeats,seatOwner,treeReady,gatherReady,surfaceSpots,pendingStory,TILE,clamp,hash01,seasonOf;const link=()=>{spr=M7.spr;charSpr=M7.charSpr;shadowSpr=M7.shadowSpr;toCanvas=M7.toCanvas;FxPool=M44.FxPool;fxSpr=M44.fxSpr;fxRnd=M44.fxRnd;renderGround=M11.renderGround;soilTile=M11.soilTile;waterGlint=M11.waterGlint;propSprite=M12.propSprite;restaurant=M12.restaurant;EXT=M12.EXT;furnSprite=M10.furnSprite;INDOOR_ART=M10.INDOOR_ART;plateSprite=M9.plateSprite;batchSprite=M9.batchSprite;cropSprite=M9.cropSprite;dishIcon=M9.dishIcon;traySprite=M9.traySprite;SOCKET=M6.SOCKET;ANIMS=M6.ANIMS;ANIM_FPS=M6.ANIM_FPS;CPX=M6.CPX;CPY=M6.CPY;icon=M13.icon;bubble=M43.bubble;Px=M5.Px;withA=M5.withA;getMap=M17.getMap;gardenCell=M17.gardenCell;PROP_DEFS=M17.PROP_DEFS;FURNITURE=M8.FURNITURE;STATIONS=M8.STATIONS;furnSize=M16.furnSize;furnDef=M16.furnDef;cropStage=M16.cropStage;slotFree=M16.slotFree;allSeats=M20.allSeats;seatOwner=M20.seatOwner;treeReady=M25.treeReady;gatherReady=M25.gatherReady;surfaceSpots=M26.surfaceSpots;pendingStory=M21.pendingStory;TILE=M4.TILE;clamp=M4.clamp;hash01=M4.hash01;seasonOf=M4.seasonOf};L.push(link);link();
-Object.assign(M45,{ambientAt:ambientAt});
+(()=>{let spr,charSpr,shadowSpr,toCanvas,FxPool,fxSpr,fxRnd,renderGround,soilTile,waterGlint,propSprite,restaurant,EXT,furnSprite,INDOOR_ART,plateSprite,batchSprite,cropSprite,dishIcon,traySprite,SOCKET,ANIMS,ANIM_FPS,CPX,CPY,icon,bubble,Px,withA,getMap,gardenCell,PROP_DEFS,FURNITURE,STATIONS,furnSize,furnDef,cropStage,slotFree,allSeats,seatOwner,treeReady,gatherReady,surfaceSpots,pendingStory,TILE,clamp,hash01,seasonOf;const __link=()=>{spr=__m7.spr;charSpr=__m7.charSpr;shadowSpr=__m7.shadowSpr;toCanvas=__m7.toCanvas;FxPool=__m44.FxPool;fxSpr=__m44.fxSpr;fxRnd=__m44.fxRnd;renderGround=__m11.renderGround;soilTile=__m11.soilTile;waterGlint=__m11.waterGlint;propSprite=__m12.propSprite;restaurant=__m12.restaurant;EXT=__m12.EXT;furnSprite=__m10.furnSprite;INDOOR_ART=__m10.INDOOR_ART;plateSprite=__m9.plateSprite;batchSprite=__m9.batchSprite;cropSprite=__m9.cropSprite;dishIcon=__m9.dishIcon;traySprite=__m9.traySprite;SOCKET=__m6.SOCKET;ANIMS=__m6.ANIMS;ANIM_FPS=__m6.ANIM_FPS;CPX=__m6.CPX;CPY=__m6.CPY;icon=__m13.icon;bubble=__m43.bubble;Px=__m5.Px;withA=__m5.withA;getMap=__m17.getMap;gardenCell=__m17.gardenCell;PROP_DEFS=__m17.PROP_DEFS;FURNITURE=__m8.FURNITURE;STATIONS=__m8.STATIONS;furnSize=__m16.furnSize;furnDef=__m16.furnDef;cropStage=__m16.cropStage;slotFree=__m16.slotFree;allSeats=__m20.allSeats;seatOwner=__m20.seatOwner;treeReady=__m25.treeReady;gatherReady=__m25.gatherReady;surfaceSpots=__m26.surfaceSpots;pendingStory=__m21.pendingStory;TILE=__m4.TILE;clamp=__m4.clamp;hash01=__m4.hash01;seasonOf=__m4.seasonOf};__links.push(__link);__link();
+Object.assign(__m45,{ambientAt:ambientAt});
 // Dünya çizimi: önbellekli zemin parçaları, ayak çizgisine göre sıralama, ışık, hava, balonlar.
 
 
@@ -6586,6 +6590,7 @@ function ambientAt(min, season, weather, indoor) {
 }
 const isNight = (min, season) => min >= (season === 'winter' ? 1020 : season === 'summer' ? 1130 : 1085);
 
+const YARD = { id: 'homestead', w: 40, h: 40, ground: Array.from({ length: 40 }, () => 'g'.repeat(40)), indoor: false, key: 'yard' };
 class Renderer {
   constructor(canvas) {
     this.cv = canvas; this.ctx = canvas.getContext('2d', { alpha: false });
@@ -6609,13 +6614,18 @@ class Renderer {
     let i = this.mapInfo.get(m.key); if (i) return i;
     let x0 = m.w, y0 = m.h, x1 = 0, y1 = 0; const water = [];
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const c = m.ground[y][x]; if (c !== ' ') { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); } if (c === 'w' && hash01('gl', x, y) < 0.34) water.push([x, y]); }
-    const pad = m.indoor ? 2 : 0;
-    i = { x0: (x0 - pad) * TILE, y0: (y0 - pad) * TILE, x1: (x1 + pad) * TILE, y1: (y1 + pad) * TILE, water, stamp: new WeakMap() };
+    const pad = m.indoor ? 2 : 0; // iç mekânda üst HUD duvardaki eşyaları kapatmasın diye ek boşluk
+    i = { x0: (x0 - pad) * TILE, y0: (y0 - pad * 2) * TILE, x1: (x1 + pad) * TILE, y1: (y1 + pad) * TILE, water, stamp: new WeakMap() };
     this.mapInfo.set(m.key, i); return i;
   }
   // ---- Zemin ----
   chunkKey(m, season, i, j) { return `${m.key}|${m.indoor ? '' : season}|${i},${j}`; }
   buildChunk(m, season, i, j) { const k = this.chunkKey(m, season, i, j); let c = this.chunks.get(k); if (!c) { c = toCanvas(renderGround(m, season, i * CH, j * CH, Math.min(CH, m.w * TILE - i * CH), Math.min(CH, m.h * TILE - j * CH))); this.chunks.set(k, c); if (this.chunks.size > 260) this.chunks.delete(this.chunks.keys().next().value); } return c; }
+  // Binanın dışı: karartılmış bahçe çimi (iç mekânın çevresi)
+  yardChunk(season, i, j) {
+    const k = `yard|${season}|${i},${j}`; let c = this.chunks.get(k); if (c) return c;
+    c = toCanvas(renderGround(YARD, season, i * CH, j * CH, CH, CH)); const g = c.getContext('2d'); g.fillStyle = 'rgba(30,24,40,.58)'; g.fillRect(0, 0, CH, CH); this.chunks.set(k, c); return c;
+  }
   // Eksik zemin parçalarını süre bütçesiyle üretir; bitince true
   prepare(m, season, budget = 8) {
     const t = performance.now();
@@ -6685,6 +6695,7 @@ class Renderer {
     this.map = m; this.L = L;
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.imageSmoothingEnabled = false;
     if (m.indoor || inf.x1 - inf.x0 < this.vw || inf.y1 - inf.y0 < this.vh) { x.fillStyle = m.indoor ? '#241d2b' : '#2d3a33'; x.fillRect(0, 0, this.cv.width, this.cv.height); }
+    if (m.indoor) for (let j = Math.floor(this.cy / CH); j * CH < this.cy + this.vh; j++) for (let i = Math.floor(this.cx / CH); i * CH < this.cx + this.vw; i++) this.img(this.yardChunk(season, (i + 40) % 5, (j + 40) % 5), i * CH, j * CH);
     // 1 zemin
     for (let j = Math.max(0, Math.floor(this.cy / CH)); j * CH < Math.min(m.h * TILE, this.cy + this.vh); j++) for (let i = Math.max(0, Math.floor(this.cx / CH)); i * CH < Math.min(m.w * TILE, this.cx + this.vw); i++) this.img(this.buildChunk(m, season, i, j), i * CH, j * CH);
     if (inf.water.length) { const f0 = Math.floor(this.time * 3); for (const [a, b] of inf.water) if (this.vis(a * 16, b * 16, 16, 16)) { const v = (a * 7 + b * 13) % 8, f = (f0 + v) % 9; if (f < 4) this.img(spr(`gl${f}.${v}.${season}`, () => waterGlint(f, v, season)).c, a * 16, b * 16); } }
@@ -6792,9 +6803,9 @@ class Renderer {
     const x = this.ctx, z = this.zoom, W = this.vw, H = this.vh, n = this.quality === 'low' ? 45 : 120, T = this.time, w = S.weather;
     if (w === 'rain') { const s = fxSpr('rain', 0).c; for (let i = 0; i < n; i++) { const X = (((hash01('rx', i) * (W + 60) - T * 46 - this.cx) % (W + 60)) + W + 60) % (W + 60) - 20, Y = (((hash01('ry', i) * (H + 30) + T * (260 + (i % 5) * 26) - this.cy) % (H + 30)) + H + 30) % (H + 30) - 14; x.drawImage(s, Math.round(X * z), Math.round(Y * z), 12 * z, 12 * z); } } else if (w === 'snow') { for (let i = 0; i < n; i++) { const X = (((hash01('sx', i) * (W + 40) + Math.sin(T * 0.8 + i) * 12 + T * 6 - this.cx) % (W + 40)) + W + 40) % (W + 40) - 14, Y = (((hash01('sy', i) * (H + 20) + T * (20 + (i % 6) * 6) - this.cy) % (H + 20)) + H + 20) % (H + 20) - 10; x.drawImage(fxSpr('snow', i & 1).c, Math.round(X * z), Math.round(Y * z), 12 * z, 12 * z); } } else if (w === 'fog') {
       if (!this.fog) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const q = c.getContext('2d'); for (let i = 0; i < 26; i++) { const X = hash01('fx', i) * 256, Y = 14 + hash01('fy', i) * 100, R = 26 + hash01('fr', i) * 34; for (const o of [-256, 0, 256]) { const g = q.createRadialGradient(X + o, Y, 2, X + o, Y, R); g.addColorStop(0, 'rgba(236,240,238,.32)'); g.addColorStop(1, 'rgba(236,240,238,0)'); q.fillStyle = g; q.fillRect(0, 0, 256, 128); } } this.fog = c; }
-      x.imageSmoothingEnabled = true; x.fillStyle = 'rgba(228,234,232,.16)'; x.fillRect(0, 0, this.cv.width, this.cv.height);
-      for (let k = 0; k < 2; k++) { const w2 = 512, h2 = 256, off = -((((T * (6 + k * 5) + this.cx * (1 + k * 0.2)) % w2) + w2) % w2), oy = -((((this.cy + k * 90) % h2) + h2) % h2); for (let Y = oy; Y < H; Y += h2) for (let X = off; X < W; X += w2) x.drawImage(this.fog, X * z, Y * z, w2 * z, h2 * z); }
-      x.imageSmoothingEnabled = false;
+      x.imageSmoothingEnabled = true; x.fillStyle = 'rgba(228,234,232,.10)'; x.fillRect(0, 0, this.cv.width, this.cv.height);
+      x.globalAlpha = 0.5; for (let k = 0; k < 2; k++) { const w2 = 512, h2 = 256, off = -((((T * (6 + k * 5) + this.cx * (1 + k * 0.2)) % w2) + w2) % w2), oy = -((((this.cy + k * 90) % h2) + h2) % h2); for (let Y = oy; Y < H; Y += h2) for (let X = off; X < W; X += w2) x.drawImage(this.fog, X * z, Y * z, w2 * z, h2 * z); }
+      x.globalAlpha = 1; x.imageSmoothingEnabled = false;
     }
   }
   lights(S, m, L, add) {
@@ -6863,10 +6874,10 @@ class Renderer {
     const s = spr(`f.${g.fid}.${g.rot}.0.0`, () => furnSprite(g.fid, g.rot, 0, 0)), x = this.ctx; let [dx, dy] = this.anchored(s, g.x, g.y, h); if (d.mount === 'surface') dy -= 12; x.globalAlpha = 0.85; this.img(s.c, dx, dy); x.globalAlpha = 1; this.bracket([g.x * 16, g.y * 16, w * 16, h * 16], ok ? '#c8f0a0' : '#ffb0a0');
   }
 }
-Object.assign(M45,{ambientAt:ambientAt,isNight:isNight,Renderer:Renderer,withA:withA});})();
-for(const l of L)l();
+Object.assign(__m45,{ambientAt:ambientAt,isNight:isNight,Renderer:Renderer,withA:withA});})();
+for(const l of __links)l();
 /* src/platform/input.js */
-(()=>{const link=()=>{};L.push(link);link();
+(()=>{const __link=()=>{};__links.push(__link);__link();
 // Klavye, fare ve dokunma → tek yön vektörü + ayrık eylemler. Arayüz öğeleri kendi olaylarını tüketir.
 const KEY = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 const ACT = { KeyE: 'action', Space: 'action', Enter: 'action', KeyF: 'second', KeyQ: 'tray', Tab: 'bag', KeyR: 'rotate', Escape: 'back', KeyM: 'map', KeyJ: 'book' };
@@ -6924,10 +6935,10 @@ class Input {
   hideJoy() { this.joy.classList.remove('on'); this.knob.style.transform = ''; if (this.app.settings.joystick === 'fixed' && this.touch) { const [x, y] = this.home(); this.joy.style.transform = `translate(${x - 56}px,${y - 56}px)`; this.joy.classList.add('rest'); } else this.joy.classList.remove('rest'); }
   reset() { this.keys.clear(); this.stick = null; this.taps.clear(); this.vec = [0, 0]; this.hideJoy(); }
 }
-Object.assign(M46,{Input:Input});})();
-for(const l of L)l();
+Object.assign(__m46,{Input:Input});})();
+for(const l of __links)l();
 /* src/audio/audio.js */
-(()=>{let localRng;const link=()=>{localRng=M4.localRng};L.push(link);link();
+(()=>{let localRng;const __link=()=>{localRng=__m4.localRng};__links.push(__link);__link();
 // Tamamen kodla üretilen ses: gürültü + zarf + filtre. Örnek dosya, melodi alıntısı yok.
 
 
@@ -7020,11 +7031,13 @@ class Audio {
   pad(f, t, d, v) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(), l = c.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = (this.rnd() - 0.5) * 8; l.type = 'lowpass'; l.frequency.value = 900; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + d * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + d); o.connect(l); l.connect(g); g.connect(this.musBus); o.start(t); o.stop(t + d + 0.1); }
   pluck(f, t, d, v) { const c = this.ctx, g = c.createGain(), l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(f * 6, t); l.frequency.exponentialRampToValueAtTime(f * 1.5, t + d * 0.6); this.env(g, t, 0.008, v, d); for (const [m, a] of [[1, 1], [2.003, 0.35], [3.01, 0.12]]) { const o = c.createOscillator(), q = c.createGain(); o.type = 'sine'; o.frequency.value = f * m; q.gain.value = a; o.connect(q); q.connect(l); o.start(t); o.stop(t + d + 0.1); } l.connect(g); g.connect(this.musBus); }
 }
-Object.assign(M47,{Audio:Audio});})();
-for(const l of L)l();
+Object.assign(__m47,{Audio:Audio});})();
+for(const l of __links)l();
 /* src/ui/app.js */
-(()=>{let h,pic,btn,t,injectFrames,src,Modals,confirmBox,Hud,custName,actionsFor,pickTarget,hitTarget,minimap,P1,P2,P3,P4,P5,P6,P7,Game,TUT,newState,furnDef,furnSize,cellOf,navGrid,walkable,allSeats,freeSeats,seatOwner,canOpen,guestsInside,checkPlace,editBlocked,surfaceSpots,startShift,chapterReady,pendingStory,ambience,getMap,FURNITURE,STAFF,ITEMS,REGULARS,CROPS,Renderer,isNight,Input,Store,Audio,setLang,getLang,seasonOf,minuteOf,clamp,hash32,CLOSE_TICK;const link=()=>{h=M14.h;pic=M14.pic;btn=M14.btn;t=M14.t;injectFrames=M14.injectFrames;src=M14.src;Modals=M15.Modals;confirmBox=M15.confirmBox;Hud=M30.Hud;custName=M30.custName;actionsFor=M31.actionsFor;pickTarget=M31.pickTarget;hitTarget=M31.hitTarget;minimap=M32.minimap;P1=M33;P2=M35;P3=M36;P4=M37;P5=M38;P6=M39;P7=M42;Game=M29.Game;TUT=M29.TUT;newState=M16.newState;furnDef=M16.furnDef;furnSize=M16.furnSize;cellOf=M16.cellOf;navGrid=M18.navGrid;walkable=M18.walkable;allSeats=M20.allSeats;freeSeats=M20.freeSeats;seatOwner=M20.seatOwner;canOpen=M20.canOpen;guestsInside=M20.guestsInside;checkPlace=M26.checkPlace;editBlocked=M26.editBlocked;surfaceSpots=M26.surfaceSpots;startShift=M24.startShift;chapterReady=M21.chapterReady;pendingStory=M21.pendingStory;ambience=M21.ambience;getMap=M17.getMap;FURNITURE=M8.FURNITURE;STAFF=M8.STAFF;ITEMS=M8.ITEMS;REGULARS=M8.REGULARS;CROPS=M8.CROPS;Renderer=M45.Renderer;isNight=M45.isNight;Input=M46.Input;Store=M41.Store;Audio=M47.Audio;setLang=M3.setLang;getLang=M3.getLang;seasonOf=M4.seasonOf;minuteOf=M4.minuteOf;clamp=M4.clamp;hash32=M4.hash32;CLOSE_TICK=M4.CLOSE_TICK};L.push(link);link();
+(()=>{let h,pic,btn,t,injectFrames,src,Modals,confirmBox,Hud,custName,actionsFor,pickTarget,hitTarget,minimap,toCanvas,logo,P1,P2,P3,P4,P5,P6,P7,Game,TUT,newState,furnDef,furnSize,cellOf,navGrid,walkable,allSeats,freeSeats,seatOwner,canOpen,guestsInside,checkPlace,editBlocked,surfaceSpots,startShift,chapterReady,pendingStory,ambience,getMap,FURNITURE,STAFF,ITEMS,REGULARS,CROPS,Renderer,isNight,Input,Store,Audio,setLang,getLang,seasonOf,minuteOf,clamp,hash32,CLOSE_TICK;const __link=()=>{h=__m14.h;pic=__m14.pic;btn=__m14.btn;t=__m14.t;injectFrames=__m14.injectFrames;src=__m14.src;Modals=__m15.Modals;confirmBox=__m15.confirmBox;Hud=__m30.Hud;custName=__m30.custName;actionsFor=__m31.actionsFor;pickTarget=__m31.pickTarget;hitTarget=__m31.hitTarget;minimap=__m32.minimap;toCanvas=__m7.toCanvas;logo=__m13.logo;P1=__m33;P2=__m35;P3=__m36;P4=__m37;P5=__m38;P6=__m39;P7=__m42;Game=__m29.Game;TUT=__m29.TUT;newState=__m16.newState;furnDef=__m16.furnDef;furnSize=__m16.furnSize;cellOf=__m16.cellOf;navGrid=__m18.navGrid;walkable=__m18.walkable;allSeats=__m20.allSeats;freeSeats=__m20.freeSeats;seatOwner=__m20.seatOwner;canOpen=__m20.canOpen;guestsInside=__m20.guestsInside;checkPlace=__m26.checkPlace;editBlocked=__m26.editBlocked;surfaceSpots=__m26.surfaceSpots;startShift=__m24.startShift;chapterReady=__m21.chapterReady;pendingStory=__m21.pendingStory;ambience=__m21.ambience;getMap=__m17.getMap;FURNITURE=__m8.FURNITURE;STAFF=__m8.STAFF;ITEMS=__m8.ITEMS;REGULARS=__m8.REGULARS;CROPS=__m8.CROPS;Renderer=__m45.Renderer;isNight=__m45.isNight;Input=__m46.Input;Store=__m41.Store;Audio=__m47.Audio;setLang=__m3.setLang;getLang=__m3.getLang;seasonOf=__m4.seasonOf;minuteOf=__m4.minuteOf;clamp=__m4.clamp;hash32=__m4.hash32;CLOSE_TICK=__m4.CLOSE_TICK};__links.push(__link);__link();
 // Uygulama kabuğu: ekran durumu, sabit adımlı döngü, girdiden komuta köprü, otomatik kayıt.
+
+
 
 
 
@@ -7218,7 +7231,7 @@ class App {
     }
     return null;
   }
-  guide() { const id = this.guideId(); if (!id) return null; const G = this.game, r = G.targetRect(id); if (r) { const c = G.S.customers.some((q) => q.id === id); return { id, rect: r, lift: c ? 44 : id === 'bar' ? 34 : id.startsWith('pot') ? 40 : 28 }; } const p = this.portalTo(this.mapOf(id)); if (!p) return null; const xs = p.cells.map((q) => q[0]), ys = p.cells.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys); return { id, rect: [x * 16, y * 16, (Math.max(...xs) - x + 1) * 16, (Math.max(...ys) - y + 1) * 16], lift: 18 }; }
+  guide() { const id = this.guideId(); if (!id) return null; const G = this.game, r = G.targetRect(id); if (r) { const c = G.S.customers.some((q) => q.id === id); return { id, rect: r, lift: c ? 66 : id === 'bar' ? 34 : id.startsWith('pot') ? 40 : 28 }; } const p = this.portalTo(this.mapOf(id)); if (!p) return null; const xs = p.cells.map((q) => q[0]), ys = p.cells.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys); return { id, rect: [x * 16, y * 16, (Math.max(...xs) - x + 1) * 16, (Math.max(...ys) - y + 1) * 16], lift: 18 }; }
   guideTap() { const S = this.game.S; if (!this.playing || this.mode) return; if (S.tut.done) { this.open('book', 'goals'); return; } const id = this.guideId(); if (!id) return; const f = S.furn.find((q) => q.uid === id); if (this.game.targetRect(id)) this.goTarget(id, f && f.job && !f.job.done ? 9 : 0); else this.walkMap(id); }
   bookDot() { return ['goals', 'quests', 'collection'].some((k) => this.tabDot(k)); }
   tabDot(k) { const S = this.game.S; if (k === 'goals') return chapterReady(S); if (k === 'quests') return S.quests.some((q) => q.done) || (S.offers.length > 0 && !S.quests.length); if (k === 'collection') return Object.keys(REGULARS).some((r) => pendingStory(S, r)); return false; }
@@ -7272,7 +7285,15 @@ class App {
   }
   // ---- Görüntüler ----
   mapThumb(id) { const S = this.game.S, k = id + S.exp + seasonOf(S.day) + S.garden.size; if (!this.thumbs.has(k)) this.thumbs.set(k, minimap(id, S)); return cloneCanvas(this.thumbs.get(k), t('map.' + id)); }
-  snapshot() { const c = document.createElement('canvas'), r = new Renderer(c), S = this.game.S; r.chunks = this.r.chunks; r.lang = getLang(); r.quality = 'high'; r.reduced = true; r.resize(720, 360, 1); r.zoom = 1; r.vw = 720; r.vh = 360; r.light.width = 182; r.light.height = 92; r.capture(S); r.draw(S, 1, 0, { map: 'homestead', focus: [22 * 16 + 30, 190], hidePlayer: true, frozen: true, clockAdd: Math.max(0, 1150 - minuteOf(S.clock)) }); c.className = 'px snap'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('fin.title')); return c; }
+  snapshot() { const c = document.createElement('canvas'), r = new Renderer(c), S = this.game.S; r.chunks = this.r.chunks; r.lang = getLang(); r.quality = 'high'; r.reduced = true; r.resize(1440, 720, 1); r.capture(S); r.draw(S, 1, 0, { map: 'homestead', focus: [22 * 16 + 30, 190], hidePlayer: true, frozen: true, clockAdd: Math.max(0, 1150 - minuteOf(S.clock)) }); c.className = 'px snap'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('fin.title')); return c; }
+  // Tanıtım görseli: oyunun gerçek sahnesi ve logosu (yalnız geliştirme derlemesi çağırır)
+  keyArt(lang = 'tr') {
+    const c = document.createElement('canvas'), r = new Renderer(c), S = newState(2024, ''); Object.assign(S, { exp: 3, rank: 5, day: 30, clock: 6750, open: true, weather: 'sunny' }); r.lang = lang; r.reduced = true; r.quality = 'high'; r.resize(1280, 720, 1); r.capture(S);
+    const X = [['ada', 20.3, 18.9, 'r'], ['cem', 16.4, 20.2, 'r'], ['iris', 24.1, 19.6, 'l'], ['nuri', 31.4, 18.3, 'l'], ['sela', 26.7, 16.1, 'd'], ['musician', 17.2, 16.1, 'd'], ['sailor', 33.2, 19.3, 'l'], ['miray', 13.4, 18.4, 'd'], ['vera', 27.9, 20.4, 'l']].map(([look, x, y, dir], i) => ({ id: 'k' + i, look, v: 0, x: x * 16, y: y * 16, dir, anim: i % 3 === 1 ? 'walk' : 'idle', ph: i * 0.4 }));
+    X.push({ id: 'kp', look: 'player', v: 0, x: 22 * 16 + 4, y: 18 * 16, dir: 'd', anim: 'carry', ph: 0, held: { tray: [{ recipeId: 'hearth_feast' }, { recipeId: 'tomato_soup' }] } });
+    for (let i = 0; i < 60; i++) r.draw(S, 1, 0.05, { map: 'homestead', focus: [320, 200], hidePlayer: true, extras: X });
+    const im = document.createElement('canvas'); im.width = 1280; im.height = 720; const g = im.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, 1280, 720); const lg = toCanvas(logo(lang)); g.drawImage(lg, 6, 2, lg.width * 2, lg.height * 2); return im.toDataURL('image/png');
+  }
   scene() { const S = this.game ? this.game.S : null; if (!S) return; const cooking = S.player.map === 'inn' && S.furn.some((f) => f.job && !f.job.done); this.audio.setScene({ map: S.player.map, weather: S.weather, night: isNight(minuteOf(S.clock), seasonOf(S.day)), fire: S.player.map === 'inn' && (cooking || (S.hearthOn && S.furn.some((f) => f.fid === 'hearth'))), cooking }); }
   // ---- Döngü ----
   frame(now) {
@@ -7306,15 +7327,15 @@ class App {
   }
 }
 function cloneCanvas(c, label) { const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; e.getContext('2d').drawImage(c, 0, 0); e.className = 'px'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', label); return e; }
-Object.assign(M48,{App:App,ITEMS:ITEMS,CROPS:CROPS,CLOSE_TICK:CLOSE_TICK,guestsInside:guestsInside,src:src});})();
-for(const l of L)l();
+Object.assign(__m48,{App:App,ITEMS:ITEMS,CROPS:CROPS,CLOSE_TICK:CLOSE_TICK,guestsInside:guestsInside,src:src});})();
+for(const l of __links)l();
 /* src/main.js */
-(()=>{let App;const link=()=>{App=M48.App};L.push(link);link();
+(()=>{let App;const __link=()=>{App=__m48.App};__links.push(__link);__link();
 const app = new App(document.getElementById('app'), { dev: typeof __DEV__ !== 'undefined' && __DEV__ });
 if (typeof __DEV__ !== 'undefined' && __DEV__) globalThis.__rr = app;
 app.start();
-Object.assign(M49,{});})();
-for(const l of L)l();
+Object.assign(__m49,{});})();
+for(const l of __links)l();
 })();
 </script>
 </body>

@@ -4,6 +4,8 @@ import { Modals, confirmBox } from './modal.js';
 import { Hud, custName } from './hud.js';
 import { actionsFor, pickTarget, hitTarget } from './actions.js';
 import { minimap } from './minimap.js';
+import { toCanvas } from '../render/sprites.js';
+import { logo } from '../art/ui.js';
 import * as P1 from './panels/stock.js';
 import * as P2 from './panels/trade.js';
 import * as P3 from './panels/kitchen.js';
@@ -192,7 +194,7 @@ export class App {
     }
     return null;
   }
-  guide() { const id = this.guideId(); if (!id) return null; const G = this.game, r = G.targetRect(id); if (r) { const c = G.S.customers.some((q) => q.id === id); return { id, rect: r, lift: c ? 44 : id === 'bar' ? 34 : id.startsWith('pot') ? 40 : 28 }; } const p = this.portalTo(this.mapOf(id)); if (!p) return null; const xs = p.cells.map((q) => q[0]), ys = p.cells.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys); return { id, rect: [x * 16, y * 16, (Math.max(...xs) - x + 1) * 16, (Math.max(...ys) - y + 1) * 16], lift: 18 }; }
+  guide() { const id = this.guideId(); if (!id) return null; const G = this.game, r = G.targetRect(id); if (r) { const c = G.S.customers.some((q) => q.id === id); return { id, rect: r, lift: c ? 66 : id === 'bar' ? 34 : id.startsWith('pot') ? 40 : 28 }; } const p = this.portalTo(this.mapOf(id)); if (!p) return null; const xs = p.cells.map((q) => q[0]), ys = p.cells.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys); return { id, rect: [x * 16, y * 16, (Math.max(...xs) - x + 1) * 16, (Math.max(...ys) - y + 1) * 16], lift: 18 }; }
   guideTap() { const S = this.game.S; if (!this.playing || this.mode) return; if (S.tut.done) { this.open('book', 'goals'); return; } const id = this.guideId(); if (!id) return; const f = S.furn.find((q) => q.uid === id); if (this.game.targetRect(id)) this.goTarget(id, f && f.job && !f.job.done ? 9 : 0); else this.walkMap(id); }
   bookDot() { return ['goals', 'quests', 'collection'].some((k) => this.tabDot(k)); }
   tabDot(k) { const S = this.game.S; if (k === 'goals') return chapterReady(S); if (k === 'quests') return S.quests.some((q) => q.done) || (S.offers.length > 0 && !S.quests.length); if (k === 'collection') return Object.keys(REGULARS).some((r) => pendingStory(S, r)); return false; }
@@ -246,7 +248,15 @@ export class App {
   }
   // ---- Görüntüler ----
   mapThumb(id) { const S = this.game.S, k = id + S.exp + seasonOf(S.day) + S.garden.size; if (!this.thumbs.has(k)) this.thumbs.set(k, minimap(id, S)); return cloneCanvas(this.thumbs.get(k), t('map.' + id)); }
-  snapshot() { const c = document.createElement('canvas'), r = new Renderer(c), S = this.game.S; r.chunks = this.r.chunks; r.lang = getLang(); r.quality = 'high'; r.reduced = true; r.resize(720, 360, 1); r.zoom = 1; r.vw = 720; r.vh = 360; r.light.width = 182; r.light.height = 92; r.capture(S); r.draw(S, 1, 0, { map: 'homestead', focus: [22 * 16 + 30, 190], hidePlayer: true, frozen: true, clockAdd: Math.max(0, 1150 - minuteOf(S.clock)) }); c.className = 'px snap'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('fin.title')); return c; }
+  snapshot() { const c = document.createElement('canvas'), r = new Renderer(c), S = this.game.S; r.chunks = this.r.chunks; r.lang = getLang(); r.quality = 'high'; r.reduced = true; r.resize(1440, 720, 1); r.capture(S); r.draw(S, 1, 0, { map: 'homestead', focus: [22 * 16 + 30, 190], hidePlayer: true, frozen: true, clockAdd: Math.max(0, 1150 - minuteOf(S.clock)) }); c.className = 'px snap'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', t('fin.title')); return c; }
+  // Tanıtım görseli: oyunun gerçek sahnesi ve logosu (yalnız geliştirme derlemesi çağırır)
+  keyArt(lang = 'tr') {
+    const c = document.createElement('canvas'), r = new Renderer(c), S = newState(2024, ''); Object.assign(S, { exp: 3, rank: 5, day: 30, clock: 6750, open: true, weather: 'sunny' }); r.lang = lang; r.reduced = true; r.quality = 'high'; r.resize(1280, 720, 1); r.capture(S);
+    const X = [['ada', 20.3, 18.9, 'r'], ['cem', 16.4, 20.2, 'r'], ['iris', 24.1, 19.6, 'l'], ['nuri', 31.4, 18.3, 'l'], ['sela', 26.7, 16.1, 'd'], ['musician', 17.2, 16.1, 'd'], ['sailor', 33.2, 19.3, 'l'], ['miray', 13.4, 18.4, 'd'], ['vera', 27.9, 20.4, 'l']].map(([look, x, y, dir], i) => ({ id: 'k' + i, look, v: 0, x: x * 16, y: y * 16, dir, anim: i % 3 === 1 ? 'walk' : 'idle', ph: i * 0.4 }));
+    X.push({ id: 'kp', look: 'player', v: 0, x: 22 * 16 + 4, y: 18 * 16, dir: 'd', anim: 'carry', ph: 0, held: { tray: [{ recipeId: 'hearth_feast' }, { recipeId: 'tomato_soup' }] } });
+    for (let i = 0; i < 60; i++) r.draw(S, 1, 0.05, { map: 'homestead', focus: [320, 200], hidePlayer: true, extras: X });
+    const im = document.createElement('canvas'); im.width = 1280; im.height = 720; const g = im.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, 1280, 720); const lg = toCanvas(logo(lang)); g.drawImage(lg, 6, 2, lg.width * 2, lg.height * 2); return im.toDataURL('image/png');
+  }
   scene() { const S = this.game ? this.game.S : null; if (!S) return; const cooking = S.player.map === 'inn' && S.furn.some((f) => f.job && !f.job.done); this.audio.setScene({ map: S.player.map, weather: S.weather, night: isNight(minuteOf(S.clock), seasonOf(S.day)), fire: S.player.map === 'inn' && (cooking || (S.hearthOn && S.furn.some((f) => f.fid === 'hearth'))), cooking }); }
   // ---- Döngü ----
   frame(now) {

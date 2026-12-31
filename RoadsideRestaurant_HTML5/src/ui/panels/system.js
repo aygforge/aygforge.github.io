@@ -5,7 +5,7 @@ import { SLOTS, BUILD, IMPORT_LIMIT, decode } from '../../platform/store.js';
 import { toggle } from './build.js';
 import { chips } from './stock.js';
 import { seasonOf, dayOfSeason } from '../../core/util.js';
-import { getLang } from '../../i18n/index.js';
+import { getLang, pct } from '../../i18n/index.js';
 
 const when = (ms) => { try { return new Date(ms).toLocaleString(getLang() === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return ''; } };
 export const settings = (app, from) => ({
@@ -15,8 +15,8 @@ export const settings = (app, from) => ({
     const opt = (label, list, k) => h('div', { class: 'opt' }, h('span', {}, label), chips(list, s[k], (v) => set(k, v)));
     const vol = (k) => h('label', { class: 'opt' }, h('span', {}, t('set.' + k)), h('input', { type: 'range', min: 0, max: 100, step: 5, value: s[k], data: { key: 'v' + k }, 'aria-label': t('set.' + k), oninput: (e) => { app.setSetting(k, +e.target.value); e.target.nextSibling.textContent = e.target.value; } }), h('b', { class: 'vol' }, String(s[k])));
     return h('div', { class: 'two even' }, h('div', {}, opt(t('set.lang'), [['tr', 'Türkçe'], ['en', 'English']], 'lang'), h('h3', {}, t('set.sound')), vol('master'), vol('fx'), vol('amb'), vol('music'), toggle(t('set.mute'), s.mute, (v) => set('mute', v), 'mute')),
-      h('div', {}, S ? h('div', { class: 'opt' }, h('span', {}, t('set.pace')), chips([['calm', t('set.calm')], ['normal', t('set.normal')]], S.pace, (v) => app.cmd('setOption', { pace: v }, () => m.refresh()))) : null, S ? toggle(t('set.autoCatch'), S.autoCatch, (v) => app.cmd('setOption', { autoCatch: v }, () => m.refresh()), 'ac') : null, S && S.rank >= 4 ? h('div', { class: 'opt' }, h('span', {}, t('set.price')), chips([[-10, '−10%'], [-5, '−5%'], [0, '0'], [5, '+5%'], [10, '+10%']], S.priceAdj, (v) => app.cmd('setOption', { priceAdj: v }, () => m.refresh()))) : null,
-        opt(t('set.joystick'), [['float', t('set.jFloat')], ['fixed', t('set.jFixed')], ['off', t('set.jOff')]], 'joystick'), toggle(t('set.clickMove'), s.clickMove, (v) => set('clickMove', v), 'cm'), opt(t('set.scale'), [[0.9, '%90'], [1, '%100'], [1.15, '%115'], [1.3, '%130']], 'uiScale'), opt(t('set.quality'), [['high', t('set.high')], ['low', t('set.low')]], 'quality'), toggle(t('set.reduced'), s.reduced, (v) => set('reduced', v), 'rm')));
+      h('div', {}, S ? h('div', { class: 'opt' }, h('span', {}, t('set.pace')), chips([['calm', t('set.calm')], ['normal', t('set.normal')]], S.pace, (v) => app.cmd('setOption', { pace: v }, () => m.refresh()))) : null, S ? toggle(t('set.autoCatch'), S.autoCatch, (v) => app.cmd('setOption', { autoCatch: v }, () => m.refresh()), 'ac') : null, S && S.rank >= 4 ? h('div', { class: 'opt' }, h('span', {}, t('set.price')), chips([-10, -5, 0, 5, 10].map((v) => [v, v ? pct(v, true) : '0']), S.priceAdj, (v) => app.cmd('setOption', { priceAdj: v }, () => m.refresh()))) : null,
+        opt(t('set.joystick'), [['float', t('set.jFloat')], ['fixed', t('set.jFixed')], ['off', t('set.jOff')]], 'joystick'), toggle(t('set.clickMove'), s.clickMove, (v) => set('clickMove', v), 'cm'), opt(t('set.scale'), [0.9, 1, 1.15, 1.3].map((v) => [v, pct(Math.round(v * 100))]), 'uiScale'), opt(t('set.quality'), [['high', t('set.high')], ['low', t('set.low')]], 'quality'), toggle(t('set.reduced'), s.reduced, (v) => set('reduced', v), 'rm')));
   },
 });
 export const pause = (app) => ({
