@@ -11,7 +11,7 @@ Sürüm 1.0.0, 31 Aralık 2026. Tüm sonuçlar bu kaynakla çalıştırılmış 
 | Tarayıcı (`tests/e2e`) | <!-- e2eN -->30<!-- /e2eN --> | <!-- e2eF -->0<!-- /e2eF --> | 0 |
 | Denge simülasyonu (140 koşu × 100 gün) | 140 | 0 | 0 |
 
-**Atlananlar:** Safari ve Firefox (bu ortamda yok), gerçek Android ve iOS telefon (cihaz yok), dış oyuncu testi (yapılmadı).
+**Atlananlar:** Safari ve Firefox (bu ortamda yok), gerçek Android ve iOS telefon (cihaz yok), dış oyuncu testi (yapılmadı), sesin kulakla dinlenmesi (yalnız sinyal ölçüldü).
 
 ## Tarayıcı testleri
 
@@ -49,7 +49,7 @@ Sürüm 1.0.0, 31 Aralık 2026. Tüm sonuçlar bu kaynakla çalıştırılmış 
 | tutorial-740x360 | Üretim HTML’si, file://, ağ kapalı: yeni oyun → öğretici → servis → ödeme → posta siparişi (dokunma, DPR2) | PASS | 69,2 sn |
 | tutorial-844x390 | Üretim HTML’si, file://, ağ kapalı: yeni oyun → öğretici → servis → ödeme → posta siparişi (dokunma, DPR1) | PASS | 70,9 sn |
 | viewer | Varlık görüntüleyici: kapsam %100, eksik/boş/kopya 0, arama, PNG dışa aktarma, ağ yok | PASS | 2,4 sn |
-| web-zip | Web.zip açılır: file:// ve http ile çalışır, dış istek yok, tek HTML ile aynı kayıt biçimi | PASS | 4,1 sn |
+| web-zip | Web.zip açılır: file:// ve http ile çalışır, dış istek yok, tek HTML ile aynı kayıt biçimi | PASS | 3,7 sn |
 <!-- /e2e -->
 
 ## Performans

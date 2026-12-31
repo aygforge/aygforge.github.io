@@ -32,4 +32,5 @@ GDD §18 maddeleri, onları sınayan testler ve durum. B = `tests/unit`, S = `te
 | Oyuncu olmadan sınırsız gelir yok | S idle | PASS |
 | Safari, Firefox | — | SKIPPED: tarayıcı bu ortamda yok |
 | Gerçek Android ve iOS telefon | — | SKIPPED: cihaz yok |
+| Müzik ve seslerin kulakla dinlenmesi | — | SKIPPED: yalnız sinyal ölçüldü |
 | Dış oyuncu testi | — | SKIPPED: yapılmadı |

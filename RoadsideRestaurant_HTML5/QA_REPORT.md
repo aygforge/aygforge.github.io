@@ -11,7 +11,7 @@ Sürüm 1.0.0, 31 Aralık 2026. Tüm sonuçlar bu kaynakla çalıştırılmış 
 | Tarayıcı (`tests/e2e`) | <!-- e2eN -->30<!-- /e2eN --> | <!-- e2eF -->0<!-- /e2eF --> | 0 |
 | Denge simülasyonu (140 koşu × 100 gün) | 140 | 0 | 0 |
 
-**Atlananlar:** Safari ve Firefox (bu ortamda yok), gerçek Android ve iOS telefon (cihaz yok), dış oyuncu testi (yapılmadı).
+**Atlananlar:** Safari ve Firefox (bu ortamda yok), gerçek Android ve iOS telefon (cihaz yok), dış oyuncu testi (yapılmadı), sesin kulakla dinlenmesi (yalnız sinyal ölçüldü).
 
 ## Tarayıcı testleri
 

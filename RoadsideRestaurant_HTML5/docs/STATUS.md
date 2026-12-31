@@ -5,7 +5,7 @@
 ## Test durumu
 - Geçen: birim 45, senaryo 7, tarayıcı testlerinin tamamı, 140 denge koşusu.
 - Kalan: yok.
-- Atlanan: Safari, Firefox, gerçek Android ve iOS telefon, dış oyuncu testi.
+- Atlanan: Safari, Firefox, gerçek Android ve iOS telefon, dış oyuncu testi, sesin kulakla dinlenmesi.
 
 Ayrıntı: `QA_REPORT.md`, `BALANCE_REPORT.md`, `docs/TEST_MATRIX.md`.
 

@@ -57,6 +57,7 @@ Geliştirmeye dönerken önce `docs/STATUS.md`, sonra `docs/GDD.md` ve `docs/TES
 ## Bilinen sınırlar
 
 - Yalnız Chromium'da sınandı. Safari, Firefox ve gerçek Android/iOS telefon denenmedi; telefon ölçüleri Chromium benzetimidir.
+- Müzik ve sesler kulakla dinlenmedi; yalnız çaldığı, sessize alındığı ve taşmadığı ölçüldü.
 - Dış oyuncu testi yapılmadı. İlerleme hızı bot simülasyonuna dayanır.
 - Oyunun sonlarında para birikir; 5. bölümden sonra harcanacak yer azdır.
 - Uygulama paketi (AAB/IPA), reklam, bulut kaydı ve mağaza bağlantısı yoktur.
