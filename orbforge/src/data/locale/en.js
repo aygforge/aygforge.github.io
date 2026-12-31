@@ -41,7 +41,7 @@ attract Pulls nearby orbs in.
 repel Pushes nearby orbs away.
 ramp Slides the orb towards the middle of the board.
 roller Speeds the orb up in the direction it is going.
-gate Open from above only; an orb coming from below turns back.
+gate Open from above only; an orb coming from below turns back. Passing gives +{v} energy.
 brake Slows a fast orb to {v} at most.
 split Releases a sibling orb with {share}% of the energy.
 mirror Splits the orb into two equal halves that part ways.
@@ -886,6 +886,10 @@ help4 When two different effects meet on one enemy, a reaction sparks.
 help5 Red areas show before they strike. Plan your formation around them.
 help6 The core does not heal between waves. Bosses and new regions repair it.
 fps Frame {n} ms
+power Power {n}
+plusE +{n} energy
+bootErr The game could not start. Try reloading the page.
+discovered Discovered {n}/{m}
 stat.speed Speed
 stat.role Class
 `;

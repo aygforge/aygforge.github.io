@@ -42,7 +42,7 @@ attract Yakındaki küreyi kendine çeker.
 repel Yakındaki küreyi iter.
 ramp Küreyi panonun ortasına doğru kaydırır.
 roller Küreyi gittiği yönde hızlandırır.
-gate Yalnız yukarıdan geçilir; alttan gelen küre döner.
+gate Yalnız yukarıdan geçilir; alttan gelen küre döner. Geçen küre +{v} enerji.
 brake Hızlı küreyi en çok {v} hıza indirir.
 split Küreden enerjisinin %{share} kadarını alan bir kardeş çıkarır.
 mirror Küreyi iki eşit yarıya böler; ayrı yönlere giderler.
@@ -842,7 +842,7 @@ saveLost Kayıt okunamadı. Yeni bir profil açıldı.
 fullGame Tam Oyun
 demoLabel Deneme Sürümü
 demoGate Bu bölüm tam oyunda açılır.
-demoEnd İlk on dalgayı bitirdin. Tam oyunda beş bölge, sekiz ocak ve bütün modlar seni bekliyor.
+demoEnd İlk on dalgayı bitirdin. Tam oyunda beş yeni bölge, sekiz ocak ve bütün modlar seni bekliyor.
 buyFull Tam Oyunu Aç
 restore Satın Alımı Geri Yükle
 noStore Bu sürümde bağlı bir mağaza yok.
@@ -887,6 +887,10 @@ help4 İki farklı durum aynı düşmanda buluşunca tepkime doğar.
 help5 Kırmızı alanlar vurmadan önce görünür. Dizilimini ona göre kur.
 help6 Çekirdek canı dalgalar arasında dolmaz. Boss ve yeni bölge onu onarır.
 fps Kare {n} ms
+power Güç {n}
+plusE +{n} enerji
+bootErr Oyun başlatılamadı. Sayfayı yenilemeyi dene.
+discovered Keşfedilen {n}/{m}
 stat.speed Hız
 stat.role Sınıf
 `;
