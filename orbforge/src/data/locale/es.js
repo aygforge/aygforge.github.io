@@ -766,6 +766,8 @@ waveReached Oleada alcanzada
 newRecord Nuevo récord
 newUnlock Nuevos desbloqueos
 newAch Nuevos logros
+newAch1 Nuevo logro
+rewards Recompensas
 goal Objetivo
 goalDone Objetivo cumplido
 goalFail Objetivo no cumplido

@@ -49,6 +49,7 @@ P042 ve P047 dalgada bir, P083–P085 bölümde bir çalışır. P048 ve P049 ko
 - **Dışa aktarılan dosya yalnız profildir.** Yarım koşu içermez; dosya kopyalayarak koşu çoğaltmayı anlamsız kılar.
 - **Bölge seçimi.** Açılmış biyom azsa üç seçenek aynı bölgeyi farklı anlaşma ve boss'la sunabilir.
 - **Savaş görünümü.** Hazırlıkta pano solda, arena sağdadır; savaşta arena bütün genişliğe açılır. Yedek şeridi arenanın altındadır.
+- **Kamera derinliği.** Savaşta arka plan katmanları iki hattın buluştuğu yere göre en çok 30 piksel kayar; hareket azaltma açıkken durur.
 - **Demo.** Sefer, Kadim Ocak, ilk 10 dalga, bütün kilitli içerik görünür. Sonuç ve keşifler profilde kalır.
 - **İçerik hakkı.** Standalone dosya etiketli QA yapısıdır. Mağaza yapısı adaptör yoksa demoda kalır; fiyat, ürün kimliği ve sahte başarı yoktur.
 - **Hareket azaltma** varsayılan olarak sistem ayarını izler.

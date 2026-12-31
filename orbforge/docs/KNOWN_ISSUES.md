@@ -3,9 +3,10 @@
 ## Bilinen sorunlar ve sınırlar
 - **Ses kulakla dinlenmedi.** Efektler ve müzik çalışırken üretiliyor; testler sesin başladığını, ayarlara uyduğunu ve hata vermediğini doğruluyor, kulağa hoş gelip gelmediğini doğrulamıyor.
 - **Denge ölçümü insan verisi değildir.** Kurallı bir deneme oyuncusu oynadı. Bitirme oranı gerçek oyuncularda farklı çıkabilir.
-- **Kıyamet zorluğunu deneme oyuncusu hiç bitiremedi** (40 koşuda 0). Uzman bir insanın bitirip bitiremeyeceği bilinmiyor; buna bağlı bir başarım var.
+- **Tufan zorluğunu deneme oyuncusu hiç bitiremedi** (40 koşuda 0). Uzman bir insanın bitirip bitiremeyeceği bilinmiyor; buna bağlı bir başarım var.
 - **100. dalga başarımı doğrudan görülmedi.** Deneme oyuncusunun Kolay'daki en iyi sonsuz koşusu 89. dalgaydı.
-- **Element odakları eşit değil.** Tek elementle oynandığında bitirme oranları birbirinden belirgin ayrılıyor; tablo denge raporunda.
+- **Element odakları eşit değil.** Tek elementle Normal'de bitirme %50 (Toprak) ile %83 (Ateş) arasında; tablo denge raporunda. Kaos Ocağı da öbür ocaklardan zor (%40).
+- **Yeni profil biraz dezavantajlı olabilir.** Kilitler sayısal güç vermez, ama deneme oyuncusu bütün içerikle Normal'i %62, yalnız başlangıç içeriğiyle %53 bitirdi (200 eşleştirilmiş tohum, fark 9 ± 9 puan). Kesin değil; ayrıntı denge raporunda.
 - **Almanca, Fransızca, İspanyolca ve Portekizce metinler anadili konuşan biri tarafından okunmadı.**
 - **Yarım koşu dışa aktarılmaz.** Dosyaya yalnız profil yazılır.
 - `file://` ile açılan dosyada kayıt tarayıcıya bağlıdır. Dosyayı taşımak veya gizli pencere kullanmak kaydı görünmez yapabilir; Dışa Aktar bunun içindir.

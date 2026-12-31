@@ -1126,6 +1126,8 @@ waveReached Ulaşılan dalga
 newRecord Yeni rekor
 newUnlock Yeni açılanlar
 newAch Yeni başarımlar
+newAch1 Yeni başarım
+rewards Ödüller
 goal Hedef
 goalDone Hedef tamam
 goalFail Hedef tamamlanmadı
@@ -1188,7 +1190,13 @@ k.merge Hepsini birleştir
 data Kayıt
 export Dışa Aktar
 import İçe Aktar
-exportDone Kayıt dosyası indirildi.
+exportDone Kayıt dosyası hazır.
+saveTextTip Dosya kaydetmek engelliyse bu metni kopyalayıp sakla.
+copy Kopyala
+copied Kopyalandı.
+saveFile Dosyaya Kaydet
+pickFile Dosya Seç
+loadTextTip Kaydettiğin metni buraya yapıştır ya da dosyayı seç.
 importAsk Şu anki ilerlemen dosyadakiyle değişecek. Devam edilsin mi?
 importBad Bu dosya okunamadı. İlerlemen değişmedi.
 importDone Kayıt yüklendi.
@@ -2026,6 +2034,8 @@ waveReached Wave reached
 newRecord New record
 newUnlock Newly unlocked
 newAch New achievements
+newAch1 New achievement
+rewards Rewards
 goal Goal
 goalDone Goal met
 goalFail Goal not met
@@ -2088,7 +2098,13 @@ k.merge Merge all
 data Save data
 export Export
 import Import
-exportDone Your save file was downloaded.
+exportDone Your save file is ready.
+saveTextTip If saving a file is blocked here, copy this text and keep it.
+copy Copy
+copied Copied.
+saveFile Save as File
+pickFile Choose File
+loadTextTip Paste your saved text here, or choose the file.
 importAsk Your current progress will be replaced by the file. Continue?
 importBad That file could not be read. Your progress is unchanged.
 importDone Save loaded.
@@ -2926,6 +2942,8 @@ waveReached Erreichte Welle
 newRecord Neuer Rekord
 newUnlock Neu freigeschaltet
 newAch Neue Erfolge
+newAch1 Neuer Erfolg
+rewards Belohnungen
 goal Ziel
 goalDone Ziel erreicht
 goalFail Ziel verfehlt
@@ -2988,7 +3006,13 @@ k.merge Alle verschmelzen
 data Spielstand
 export Exportieren
 import Importieren
-exportDone Die Spielstanddatei wurde heruntergeladen.
+exportDone Deine Spielstanddatei ist bereit.
+saveTextTip Falls Dateien hier blockiert sind, kopiere diesen Text und bewahre ihn auf.
+copy Kopieren
+copied Kopiert.
+saveFile Als Datei sichern
+pickFile Datei wählen
+loadTextTip Füge deinen gesicherten Text hier ein oder wähle die Datei.
 importAsk Dein jetziger Fortschritt wird durch die Datei ersetzt. Fortfahren?
 importBad Die Datei war nicht lesbar. Dein Fortschritt ist unverändert.
 importDone Spielstand geladen.
@@ -3826,6 +3850,8 @@ waveReached Vague atteinte
 newRecord Nouveau record
 newUnlock Nouveautés débloquées
 newAch Nouveaux succès
+newAch1 Nouveau succès
+rewards Récompenses
 goal But
 goalDone But atteint
 goalFail But manqué
@@ -3888,7 +3914,13 @@ k.merge Tout fusionner
 data Sauvegarde
 export Exporter
 import Importer
-exportDone Le fichier de sauvegarde est téléchargé.
+exportDone Le fichier de sauvegarde est prêt.
+saveTextTip Si l’enregistrement est bloqué ici, copie ce texte et garde-le.
+copy Copier
+copied Copié.
+saveFile Enregistrer un fichier
+pickFile Choisir un fichier
+loadTextTip Colle ici ton texte sauvegardé ou choisis le fichier.
 importAsk Ta progression actuelle sera remplacée par le fichier. Continuer ?
 importBad Fichier illisible. Ta progression n’a pas changé.
 importDone Sauvegarde chargée.
@@ -4726,6 +4758,8 @@ waveReached Oleada alcanzada
 newRecord Nuevo récord
 newUnlock Nuevos desbloqueos
 newAch Nuevos logros
+newAch1 Nuevo logro
+rewards Recompensas
 goal Objetivo
 goalDone Objetivo cumplido
 goalFail Objetivo no cumplido
@@ -4788,7 +4822,13 @@ k.merge Fusionar todo
 data Datos guardados
 export Exportar
 import Importar
-exportDone Se descargó tu archivo de guardado.
+exportDone Tu archivo de guardado está listo.
+saveTextTip Si aquí no se pueden guardar archivos, copia este texto y guárdalo.
+copy Copiar
+copied Copiado.
+saveFile Guardar archivo
+pickFile Elegir archivo
+loadTextTip Pega aquí tu texto guardado o elige el archivo.
 importAsk El archivo sustituirá tu progreso actual. ¿Continuar?
 importBad No se pudo leer el archivo. Tu progreso no ha cambiado.
 importDone Partida cargada.
@@ -5626,6 +5666,8 @@ waveReached Onda alcançada
 newRecord Novo recorde
 newUnlock Novos desbloqueios
 newAch Novas conquistas
+newAch1 Nova conquista
+rewards Recompensas
 goal Objetivo
 goalDone Objetivo cumprido
 goalFail Objetivo não cumprido
@@ -5688,7 +5730,13 @@ k.merge Fundir tudo
 data Dados salvos
 export Exportar
 import Importar
-exportDone Seu arquivo foi baixado.
+exportDone Seu arquivo está pronto.
+saveTextTip Se salvar arquivos estiver bloqueado aqui, copie este texto e guarde.
+copy Copiar
+copied Copiado.
+saveFile Salvar arquivo
+pickFile Escolher arquivo
+loadTextTip Cole aqui o texto salvo ou escolha o arquivo.
 importAsk O arquivo vai substituir seu progresso atual. Continuar?
 importBad Não foi possível ler o arquivo. Seu progresso não mudou.
 importDone Progresso carregado.
@@ -6044,8 +6092,9 @@ const rgba = (c, a) => { const x = rgb(c); return `rgba(${x[0]},${x[1]},${x[2]},
 const lite = (c, t) => mix(c, '#FFFFFF', t);
 const dark = (c, t) => mix(c, '#05070C', t);
 function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
-const pc = new Map();
-function P(d) { let p = pc.get(d); if (!p) pc.set(d, p = new Path2D(d)); return p; }
+let pc = new Map(), pold = new Map();
+// two generations: paths used lately stay, one-off shapes fall out, so the cache cannot grow for ever
+function P(d) { let p = pc.get(d); if (p) return p; p = pold.get(d) || new Path2D(d); if (pc.size >= 1500) { pold = pc; pc = new Map(); } pc.set(d, p); return p; }
 const poly = (...a) => 'M' + a[0] + ' ' + a[1] + a.slice(2).reduce((s, v, i) => s + (i % 2 ? ' ' + v : 'L' + v), '') + 'Z';
 const circ = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 const ell = (x, y, a, b) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`;
@@ -6150,7 +6199,7 @@ const FRONT = {
 };
 const cache = new Map();
 function stage(b, scale) {
-  const k = b + scale.toFixed(3); let s = cache.get(k); if (s) return s; s = paintStage(b, scale); cache.set(k, s); while (cache.size > 2) cache.delete(cache.keys().next().value); return s;
+  const k = b + scale.toFixed(3); let s = cache.get(k); if (s) return s; s = paintStage(b, scale); s.cut = cuts(s); cache.set(k, s); while (cache.size > 2) cache.delete(cache.keys().next().value); return s;
 }
 const thumbs = new Map();
 function stageThumb(b, w, h) { // flat preview picture for cards
@@ -6168,10 +6217,17 @@ function paintStage(b, scale) {
   };
   return s;
 }
-function drawStage(g, b, scale, cam = 0) { // cam -1..1
-  const s = stage(b, scale), d = (c, f, h) => g.drawImage(c, -OV - cam * f, 0, W, h); d(s.sky, 4, HOR + 60); d(s.far, 11, HOR + 40); d(s.mid, 24, HOR + 40); d(s.ground, 34, SH);
+// The ground stays under the feet of the units; what is farther follows the camera, the foreground runs against it.
+const DEPTH = { sky: 30, far: 23, mid: 10, ground: 0, front: -18 };
+function lay(g, s, k, scale, cam) { const x = Math.round((-OV + cam * DEPTH[k]) * scale) / scale; for (const L of s.cut[k]) g.drawImage(s[k], L.x, L.y, L.w, L.h, x + L.x / scale, L.y / scale, L.w / scale, L.h / scale); }
+const same = (g, scale) => Math.abs(g.getTransform().a / scale - 1) < 0.004; // painted at screen size: one pixel to one pixel needs no filtering, which is slow without a graphics card
+function drawStage(g, b, scale, cam = 0) { const s = stage(b, scale); g.imageSmoothingEnabled = !same(g, scale); for (const k of ['sky', 'far', 'mid', 'ground']) lay(g, s, k, scale, cam); g.imageSmoothingEnabled = true; }
+function drawFront(g, b, scale, cam = 0) { g.imageSmoothingEnabled = !same(g, scale); lay(g, stage(b, scale), 'front', scale, cam); g.imageSmoothingEnabled = true; }
+// Which rectangles of the layers can be seen at all: empty and covered areas cost as much to draw as visible ones.
+function cuts(s) {
+  const Q = 4, scan = (c, x0, x1) => { const w = Math.ceil(c.width / Q), h = Math.ceil(c.height / Q), t = mk(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let l = w, r = -1, a = h, z = -1, full = h; for (let y = h - 1; y >= 0; y--) { let all = true; for (let x = Math.floor(x0 * w); x < Math.floor(x1 * w); x++) { const v = d[(y * w + x) * 4 + 3]; if (v < 255) all = false; if (v) { if (x < l) l = x; if (x > r) r = x; a = y; if (y > z) z = y; } } if (all && full === y + 1) full = y; } const x = Math.max(0, l * Q - 8), y = Math.max(0, a * Q - 8); return { x, y, w: Math.max(1, Math.min(c.width, r * Q + 12) - x), h: Math.max(1, Math.min(c.height, z * Q + 12) - y), full: full * Q + 8 }; };
+  const G = scan(s.ground, 0, 1), up = k => { const L = scan(s[k], 0, 1); L.h = Math.max(1, Math.min(L.h, G.full - L.y)); return [L]; }; return { sky: up('sky'), far: up('far'), mid: up('mid'), ground: [G], front: [scan(s.front, 0, 0.5), scan(s.front, 0.5, 1)] };
 }
-function drawFront(g, b, scale, cam = 0) { g.drawImage(stage(b, scale).front, -OV - cam * 52, 0, W, SH); }
 // The forge heart the squad defends. hp 0..1
 let coreC = null, coreK = '';
 function drawCore(g, x, y, t, hp, scale, hurt = 0, shield = 0) {
@@ -6189,6 +6245,12 @@ return { SW, PAL, stage, stageThumb, drawStage, drawFront, drawCore, drawGate };
 const _m24 = (() => {
 // Part-based rigs. Every part is painted once in full detail into its own bitmap, then posed with cheap transforms.
 const { mk } = _m22;
+// cut the empty margin off a painted part: less to blend in every frame and less memory
+function snug(c) {
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) if (d[i]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  if (x1 < 0) return { c: mk(1, 1), x: 0, y: 0 }; x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(w, x1 + 2); y1 = Math.min(h, y1 + 2); if ((x1 - x0) * (y1 - y0) > w * h * 0.85) return { c, x: 0, y: 0 };
+  const o = mk(x1 - x0, y1 - y0); o.getContext('2d').drawImage(c, -x0, -y0); return { c: o, x: x0, y: y0 };
+}
 const cache = new Map(); let bytes = 0; const LIMIT = 90e6;
 const rigStats = () => ({ rigs: cache.size, mb: +(bytes / 1e6).toFixed(1) });
 function clearRigs() { cache.clear(); bytes = 0; }
@@ -6197,7 +6259,7 @@ function bakeRig(key, scale, build) {
   const parts = build(); r = { parts: [], used: performance.now(), size: 0 };
   for (const p of parts) {
     const [x0, y0, x1, y1] = p.box, w = x1 - x0, h = y1 - y0, c = mk(w * scale + 4, h * scale + 4), g = c.getContext('2d'); g.translate(2, 2); g.scale(scale, scale); g.translate(-x0, -y0); p.draw(g);
-    r.parts.push({ n: p.n, j: p.j, x0, y0, w: c.width / scale, h: c.height / scale, off: 2 / scale, img: c, add: p.add || false, par: p.par || null }); r.size += c.width * c.height * 4;
+    const q = snug(c), z = q.c; r.parts.push({ n: p.n, j: p.j, x0: x0 + q.x / scale, y0: y0 + q.y / scale, w: z.width / scale, h: z.height / scale, off: 2 / scale, img: z, add: p.add || false, par: p.par || null }); r.size += z.width * z.height * 4;
   }
   bytes += r.size; cache.set(k, r);
   if (bytes > LIMIT) { const old = [...cache.entries()].sort((a, b) => a[1].used - b[1].used); for (const [ok, or] of old) { if (bytes < LIMIT * 0.7) break; if (or === r) continue; cache.delete(ok); bytes -= or.size; } }
@@ -6812,7 +6874,11 @@ class BattleView {
   }
   kick() { return this.set.shake !== false && !this.reduced; }
   update(dt) {
-    this.t += dt; this.fx.update(dt); this.shake = Math.max(0, this.shake - dt * 16); this.coreHurt = Math.max(0, this.coreHurt - dt * 2.6); this.cam += (this.camT - this.cam) * Math.min(1, dt * 1.6); if (this.slashes) { for (const s of this.slashes) s.t += dt; this.slashes = this.slashes.filter(s => s.t < 0.2); } if (this.waves) { for (const s of this.waves) s.t += dt; this.waves = this.waves.filter(s => s.t < 0.55); } for (const l of this.lanes) l.t += dt; this.lanes = this.lanes.filter(l => l.t < 0.4);
+    this.t += dt; this.fx.update(dt); this.shake = Math.max(0, this.shake - dt * 16); this.coreHurt = Math.max(0, this.coreHurt - dt * 2.6); this.look(); this.cam += (this.camT - this.cam) * Math.min(1, dt * 1.6); if (this.slashes) { for (const s of this.slashes) s.t += dt; this.slashes = this.slashes.filter(s => s.t < 0.2); } if (this.waves) { for (const s of this.waves) s.t += dt; this.waves = this.waves.filter(s => s.t < 0.55); } for (const l of this.lanes) l.t += dt; this.lanes = this.lanes.filter(l => l.t < 0.4);
+  }
+  look() { // the camera leans towards the place where both lines meet
+    let a = 0, e = 905; if (!this.reduced && this.B) for (const u of this.B.ents) if (!u.dead && !u.hidden) { if (u.side === 'a') a = Math.max(a, u.x); else e = Math.min(e, u.x); }
+    this.camT = a ? Math.max(-1, Math.min(1, ((a + e) / 2 - 435) / 380)) : 0;
   }
   rigOf(e, sc) { return e.side === 'a' ? unitRig(e.key, e.star, sc) : enemyRig(e.eid, sc, e.tier === 'boss' ? e.phase : 1); }
   // alpha: interpolation between two fixed steps
@@ -8718,7 +8784,7 @@ h1,h2,h3{font-weight:800;line-height:1.15;letter-spacing:-.01em;text-wrap:balanc
 .toast{position:absolute;left:50%;transform:translateX(-50%);background:#0D1623;border:2px solid var(--brass);border-radius:.55rem;padding:.45rem .9rem;font-weight:700;font-size:1.06rem;display:flex;gap:.5rem;align-items:center;box-shadow:0 .5rem 1.4rem rgba(0,0,0,.6);max-width:92%;animation:tin .22s ease-out}.toast.err{border-color:var(--bad)}@keyframes tin{from{opacity:0;transform:translate(-50%,-.8rem)}}
 .coach{position:absolute;z-index:45;width:21rem;max-width:calc(100% - 1rem);animation:rise .25s}.coach p{font-size:1.08rem;font-weight:600}.ring{position:absolute;z-index:44;border:3px solid #FFE9A6;border-radius:.7rem;pointer-events:none!important;box-shadow:0 0 0 3px rgba(5,8,14,.7),0 0 1.4rem rgba(255,233,166,.55);animation:ring 1.1s infinite}@keyframes ring{50%{box-shadow:0 0 0 3px rgba(5,8,14,.7),0 0 2.4rem rgba(255,233,166,.95)}}
 .bossbar{position:absolute;left:50%;top:calc(var(--top) + .4rem);transform:translateX(-50%);width:min(34rem,56%);z-index:16;text-align:center;pointer-events:none!important}.bossbar .bar{height:1.15rem;border:.32rem solid transparent;border-image:var(--f-well) 24 fill/.32rem;position:relative}.bossbar .bar i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(#FFB08A,#E2473C 55%,#7E1F1C)}.bossbar .bar u{position:absolute;left:50%;top:-.2rem;bottom:-.2rem;width:2px;background:#FFE9A6}.bossbar span{font-weight:850;font-size:1.12rem;text-shadow:0 1px 3px #000,0 0 6px #000}
-.squad{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(.4rem + var(--sb));display:flex;gap:.32rem;z-index:14;pointer-events:none!important}.sq{width:4.9rem;background:rgba(8,13,22,.8);border:1px solid rgba(150,184,212,.35);border-radius:.45rem;padding:.15rem .25rem;display:grid;grid-template-columns:auto 1fr;gap:0 .25rem;align-items:center}.sq.dead{filter:grayscale(1);opacity:.5}.sq b{font-size:.95rem;font-variant-numeric:tabular-nums;text-align:right}.sq i{grid-column:1/3;height:.3rem;background:#27384A;border-radius:2px;overflow:hidden}.sq i u{display:block;height:100%;background:#5FE08A;transform-origin:left}
+.squad{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(.4rem + var(--sb));display:flex;gap:.32rem;z-index:14;pointer-events:none!important}.sq{min-width:4.9rem;background:rgba(8,13,22,.8);border:1px solid rgba(150,184,212,.35);border-radius:.45rem;padding:.15rem .25rem;display:grid;grid-template-columns:auto 1fr;gap:0 .25rem;align-items:center}.sq.dead{filter:grayscale(1);opacity:.5}.sq b{font-size:.95rem;font-variant-numeric:tabular-nums;text-align:right}.sq i{grid-column:1/3;height:.3rem;background:#27384A;border-radius:2px;overflow:hidden}.sq i u{display:block;height:100%;background:#5FE08A;transform-origin:left}
 .banner{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:25;pointer-events:none!important;animation:ban 1.7s forwards}.banner div{display:inline-block;font-size:2.7rem;font-weight:900;letter-spacing:.02em;color:#FFE9A6;text-shadow:0 3px 0 #05080E,0 0 1.6rem rgba(0,0,0,.95);border:1.1rem solid transparent;border-image:var(--f-ribbon) 34 40 fill/1.1rem 2.4rem;padding:.1rem 2.6rem;color:#1D1204;text-shadow:0 1px 0 rgba(255,255,255,.4)}@keyframes ban{0%{opacity:0;transform:scale(1.25)}14%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 .menu{position:absolute;left:calc(3rem + var(--sl));top:0;bottom:0;width:24rem;display:flex;flex-direction:column;justify-content:center;gap:.6rem;z-index:10}.menu .btn{width:100%}.menu .logo{width:100%;margin-bottom:.6rem}.menu .sub{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .prof{position:absolute;right:calc(1rem + var(--sr));top:calc(.8rem + var(--st));z-index:10;display:flex;gap:.6rem;align-items:center}
@@ -8726,6 +8792,7 @@ h1,h2,h3{font-weight:800;line-height:1.15;letter-spacing:-.01em;text-wrap:balanc
 .lock{filter:grayscale(.75) brightness(.72)}
 .xpb{height:.5rem;background:#0A101A;border:1px solid #3A526A;border-radius:3px;overflow:hidden}.xpb i{display:block;height:100%;background:linear-gradient(90deg,#C6A15B,#FFE9A6)}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;height:max(2.4rem,var(--tapmin,0px))}input[type=range]::-webkit-slider-runnable-track{height:.65rem;border-radius:4px;background:#0A101A;border:1px solid #4A6580}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.7rem;height:1.7rem;margin-top:-.6rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7EF3EC 40%,#1D7E80);border:2px solid #05080E}input[type=range]::-moz-range-track{height:.6rem;border-radius:4px;background:#0A101A;border:1px solid #4A6580}input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%;background:#39D5D1;border:2px solid #05080E}
+textarea{display:block;width:100%;resize:none;font:13px/1.4 ui-monospace,monospace;word-break:break-all;background:#0A101A;border:2px solid #3A526A;border-radius:.4rem;padding:.4rem .6rem;-webkit-user-select:text;user-select:text}
 input[type=text],select{background:#0A101A;border:2px solid #3A526A;border-radius:.4rem;padding:.3rem .6rem;min-height:var(--tap);font-size:1.06rem;-webkit-user-select:text;user-select:text}
 .rot{position:fixed;inset:0;background:#0A101A;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.2rem;font-size:1.25rem;font-weight:700;text-align:center;padding:2rem}.portrait .rot{display:flex}
 .fade{animation:fadein .25s}@keyframes fadein{from{opacity:0}}
@@ -9114,7 +9181,7 @@ function waveReport(P) {
   const run = P.run, r = run.lastResult, top = r.stats.slice().sort((a, b) => b.dealt - a.dealt), mx = Math.max(1, ...top.map(s => s.dealt)), full = P.fullRep, ttl = r.lost ? (r.why === 'boss' ? ui('bossLost') : ui('runLost')) : r.win ? ui('won') : ui('lostWave'), lname = k => /^P\d{3}$/.test(k) ? pasName(k) : t('line.' + k), re = Object.entries(r.reactions);
   const unitRow = s => h('div', { class: 'row', style: 'gap:.45rem;min-height:2.3rem' }, icon('unit', s.key, 2.1, s.star), h('div', { class: 'grow' }, h('div', { class: 'row', style: 'gap:.4rem;font-weight:700' }, h('span', { class: 'grow', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, unitName(s.key)), h('span', { class: 'num' }, num(s.dealt))), h('div', { style: 'height:.35rem;background:#0A101A;border-radius:2px;overflow:hidden' }, h('div', { style: `height:100%;width:${(s.dealt / mx * 100).toFixed(1)}%;background:linear-gradient(90deg,#C6A15B,#FFE9A6)` })), full ? h('div', { class: 'dim num sm' }, `${ui('taken')} ${num(s.taken)} · ${ui('healed')} ${num(s.heal)} · ${ui('kills')} ${num(s.kills)} · ${ui('uptime')} ${seconds(s.up)}`) : null));
   return wrap(46, h('div', { class: 'head' }, glyphI(r.win ? 'trophy' : r.lost ? 'skull' : 'heart', 2, r.win ? '#F2C96B' : '#FF8A7A'), h('h2', null, ttl), h('span', { class: 'dim b' }, ui('waveN', { n: r.w }))), h('div', { class: 'scroll' }, h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.4rem 1.6rem' },
-    h('div', null, sect(ui('total')), r.lines.map(l => h('div', { class: 'row', style: 'justify-content:space-between;min-height:1.7rem' }, h('span', null, lname(l.k)), h('span', { class: 'row', style: 'gap:.5rem' }, l.g ? price(l.g) : null, l.a ? price(null, l.a) : null))), h('div', { class: 'row b', style: 'justify-content:space-between;border-top:1px solid #4A6580;margin-top:.2rem;padding-top:.25rem;font-size:1.15rem' }, h('span', null, ui('total')), h('span', { class: 'row' }, price(r.g), price(null, r.a))),
+    h('div', null, sect(ui('rewards')), r.lines.map(l => h('div', { class: 'row', style: 'justify-content:space-between;min-height:1.7rem' }, h('span', null, lname(l.k)), h('span', { class: 'row', style: 'gap:.5rem' }, l.g ? price(l.g) : null, l.a ? price(null, l.a) : null))), h('div', { class: 'row b', style: 'justify-content:space-between;border-top:1px solid #4A6580;margin-top:.2rem;padding-top:.25rem;font-size:1.15rem' }, h('span', null, ui('total')), h('span', { class: 'row' }, price(r.g), price(null, r.a))),
       h('div', { class: 'row wrap', style: 'margin-top:.5rem;gap:.4rem' }, r.core0 > r.core1 ? h('span', { class: 'chip bad' }, glyphI('heart', 1.1, '#FF8A7A'), ui('coreLoss', { n: r.core0 - r.core1 })) : null, r.heal ? h('span', { class: 'chip ok' }, glyphI('heart', 1.1, '#7FE3A0'), ui('coreHeal', { n: r.heal })) : null, h('span', { class: 'chip num' }, glyphI('hourglass', 1.1), ui('time', { n: num(r.t, 1) }))), re.length ? h('div', { class: 'row wrap', style: 'gap:.35rem;margin-top:.4rem' }, re.map(([k, n]) => h('span', { class: 'chip num', title: t('rd.' + k) }, t('r.' + k) + ' ×' + num(n)))) : null),
     h('div', null, sect(ui('dealt')), (full ? top : top.slice(0, 4)).map(unitRow)))), h('div', { class: 'row', style: 'padding-top:.6rem;flex:none;justify-content:space-between' }, btn(ui('unitReport'), () => { P.fullRep = !P.fullRep; P.renderModal(); }, { icon: 'dots', k: 'rep', on: !!full }), btn(ui('next'), () => P.next(), { cls: 'go big', icon: 'right', k: 'next', auto: true, style: 'min-width:11rem' })));
 }
@@ -9289,7 +9356,7 @@ class Play {
   placeTo(i) { const p = this.placing; if (!p) return; const r = R.placeModule(this.run, p, { w: 'slot', i }); if (r.ok) this.placing = null; this.do(r, 'place'); }
   // ---------- battle ----------
   start() {
-    if (this.cast || this.run.phase !== 'PREP') return true; const go = () => { const r = R.beginBattle(this.run); if (!r.ok) { this.app.err(r.err); return; } this.app.flush(this.run); const B = r.battle; this.battle = B; this.batClock.reset(); this.sel = null; this.panel = null; this.placing = null; this.undoMove = null; this.endT = 0; this.lastCast = null; this.app.view.attach(B); this.app.view.onArrive = e => this.banner(e.tier === 'boss' ? enemyName(e.id) : ui('eliteIn') + ' · ' + enemyName(e.id)); this.app.view.onPhase = () => this.banner(ui('phaseUp')); this.app.audio.play('battle'); this.app.audio.music(this.run.biome, B.kind === 'boss' ? 2 : 1); if (B.kind === 'normal') this.banner(ui('waveN', { n: B.w })); this.render(); };
+    if (this.cast || this.run.phase !== 'PREP') return true; const go = () => { const r = R.beginBattle(this.run); if (!r.ok) { this.app.err(r.err); return; } this.app.flush(this.run); const B = r.battle; this.battle = B; this.app.flyEl.replaceChildren(); /* a unit still on its way to the bench must not hang over the fight */ this.batClock.reset(); this.sel = null; this.panel = null; this.placing = null; this.undoMove = null; this.endT = 0; this.lastCast = null; this.app.view.attach(B); this.app.view.onArrive = e => this.banner(e.tier === 'boss' ? enemyName(e.id) : ui('eliteIn') + ' · ' + enemyName(e.id)); this.app.view.onPhase = () => this.banner(ui('phaseUp')); this.app.audio.play('battle'); this.app.audio.music(this.run.biome, B.kind === 'boss' ? 2 : 1); if (B.kind === 'normal') this.banner(ui('waveN', { n: B.w })); this.render(); };
     const c = R.canBattle(this.run); if (!c.ok) { this.app.err(c.err); return true; } go(); return true;
   }
   endBattle() { const B = this.battle; this.battle = null; const r = R.finishBattle(this.run, B); if (!r.ok) { this.app.err(r.err); return; } this.app.flush(this.run); this.app.saveRun(this.run); const A = this.app.audio; A.play(r.result.win ? 'win' : r.result.lost ? 'lose' : 'warn'); A.music(this.run.biome, 0); this.app.view.attach(null); this.dirty(); this.render(); }
@@ -9511,12 +9578,11 @@ function detail(A, a, p, re) {
 // ---------- settings ----------
 function settings(A, a, close) {
   const s = A.profile.settings, set = (k, v) => { A.setSetting(k, v); A.refresh(); }, row = (l, c) => h('div', { class: 'setr' }, h('span', null, l), c), tog = (k, l) => row(l, h('div', { class: 'seg' }, btn(ui(s[k] ? 'on' : 'off'), () => set(k, !s[k]), { on: !!s[k], k: 's' + k, icon: s[k] ? 'check' : 'close', style: 'min-width:7rem' }))), sl = (k, l) => row(l, h('div', { style: 'flex:1.3 1 0;display:flex;align-items:center;gap:.6rem' }, h('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(s[k] * 100), 'aria-label': l, 'data-k': 's' + k, oninput: e => { s[k] = e.target.value / 100; A.audio.apply({ [k]: s[k] }); e.target.nextSibling.textContent = num(s[k] * 100); }, onchange: () => { A.saveProfile(); A.audio.play('crystal'); } }), h('b', { class: 'num', style: 'width:2.4rem;text-align:right' }, num(s[k] * 100)))), pick = (k, l, o) => row(l, h('div', { class: 'seg end' }, o.map(([v, x]) => btn(x, () => set(k, v), { on: s[k] === v, k: k + v }))));
-  const file = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 1048576) { A.toast(ui('importBad'), { err: true }); return; } f.text().then(x => { const p = A.importText(x); A.confirm(ui('importAsk'), () => A.applyImport(p), { danger: true }); }).catch(() => A.toast(ui('importBad'), { err: true })); } });
   const sec = x => h('h3', { class: 'gold', style: 'margin:.9rem 0 .4rem' }, x), inRun = !!A.play;
   return page(top(ui('settings'), close), h('div', { class: 'scroll' }, h('div', { class: 'setg' }, sl('sfx', ui('sfx')), sl('music', ui('music')), tog('mute', ui('mute')), pick('motion', ui('motion'), [['system', ui('motionSys')], ['on', ui('on')], ['off', ui('off')]]), tog('shake', ui('shake')), tog('flash', ui('flash')), tog('dmgNums', ui('dmgNums')), tog('contrast', ui('contrast')), pick('autoMerge', ui('autoMerge'), [['off', ui('amOff')], ['reserve', ui('amReserve')], ['all', ui('amAll')]]), pick('quality', ui('quality'), [['auto', ui('qAuto')], ['low', ui('qLow')], ['mid', ui('qMid')], ['high', ui('qHigh')]])),
     sec(ui('language')), h('div', { class: 'seg' }, LANGS.map(l => { const b = btn(l.name, () => { set('lang', l.id); for (const q of A.stack.slice(0, -1)) q.args.stale = true; }, { on: lang() === l.id, k: 'l' + l.id }); b.lang = l.tag; return b; })),
     sec(ui('controls')), h('div', { class: 'setg' }, Object.keys(s.keys).map(k => row(ui('k.' + k), btn(keyLabel(s.keys[k]), e => { const b = e.currentTarget; b.lastChild.textContent = ui('pressKey'); A.input.capture = code => { if (code !== 'Escape' || k === 'pause') { for (const q in s.keys) if (s.keys[q] === code) s.keys[q] = s.keys[k]; s.keys[k] = code; A.saveProfile(); } A.refresh(); }; }, { k: 'k' + k, style: 'min-width:8rem' })))), h('div', { class: 'row', style: 'margin-top:.5rem' }, btn(ui('resetKeys'), () => { s.keys = A.defaultKeys(); A.saveProfile(); A.refresh(); }, { icon: 'refresh', k: 'rk' })),
-    inRun ? null : [sec(ui('data')), h('p', { class: 'dim sm', style: 'margin-bottom:.4rem' }, ui('offline')), h('div', { class: 'row wrap' }, btn(ui('export'), () => A.exportData(), { icon: 'down', k: 'exp' }), btn(ui('import'), () => file.click(), { icon: 'up', k: 'imp' }), file, btn(ui('tutReplay'), () => A.askRun({ mode: 'campaign', difficulty: 'normal', forge: 'F01', affinity: 'fire', focusRole: 'warrior', tutorial: true }), { icon: 'book', k: 'trp' }), btn(ui('resetAll'), () => A.confirm(ui('reset1'), () => A.confirm(ui('reset2'), () => A.resetAll(), { danger: true, yes: ui('resetAll') }), { danger: true, yes: ui('next') }), { cls: 'bd', icon: 'trash', k: 'rsa' })), A.ent.dev ? h('div', { class: 'setg', style: 'margin-top:.8rem' }, row(ui('devDemo'), btn(ui(A.ent.qaDemo ? 'on' : 'off'), () => { A.ent.setQaDemo(!A.ent.qaDemo); for (const q of A.stack.slice(0, -1)) q.args.stale = true; A.refresh(); }, { on: A.ent.qaDemo, k: 'dd', style: 'min-width:7rem' }))) : null],
+    inRun ? null : [sec(ui('data')), h('p', { class: 'dim sm', style: 'margin-bottom:.4rem' }, ui('offline')), h('div', { class: 'row wrap' }, btn(ui('export'), () => A.transfer(true), { icon: 'down', k: 'exp' }), btn(ui('import'), () => A.transfer(false), { icon: 'up', k: 'imp' }), btn(ui('tutReplay'), () => A.askRun({ mode: 'campaign', difficulty: 'normal', forge: 'F01', affinity: 'fire', focusRole: 'warrior', tutorial: true }), { icon: 'book', k: 'trp' }), btn(ui('resetAll'), () => A.confirm(ui('reset1'), () => A.confirm(ui('reset2'), () => A.resetAll(), { danger: true, yes: ui('resetAll') }), { danger: true, yes: ui('next') }), { cls: 'bd', icon: 'trash', k: 'rsa' })), A.ent.dev ? h('div', { class: 'setg', style: 'margin-top:.8rem' }, row(ui('devDemo'), btn(ui(A.ent.qaDemo ? 'on' : 'off'), () => { A.ent.setQaDemo(!A.ent.qaDemo); for (const q of A.stack.slice(0, -1)) q.args.stale = true; A.refresh(); }, { on: A.ent.qaDemo, k: 'dd', style: 'min-width:7rem' }))) : null],
     h('div', { class: 'row', style: 'margin-top:1rem;justify-content:space-between' }, btn(ui('credits'), () => A.open('credits'), { icon: 'star', k: 'cr' }), h('span', { class: 'dim num sm' }, 'ORBFORGE ' + A.version))));
 }
 function help(A, a, close) {
@@ -9584,7 +9650,7 @@ class App {
   achPump(dt) { // one at a time, and never on top of an open window
     this.achT -= dt; if (this.achT > 0 || !this.achQ.length) return; const P = this.play; if (P ? P.modal || P.panel || P.cast || P.battle || this.stack.length : this.stack.length > 1) return; if (this.modalEl.firstChild) return; const id = this.achQ.shift(); if (this.achQ.length > 5) this.achQ.length = 5; this.achT = 2.9; this.achToast(id);
   }
-  achToast(id) { const n = +id.slice(3); this.toast(h('div', { class: 'row' }, icon('ach', ACHIEVEMENTS[n - 1].stat, 2.2, achLvl(n - 1) + 16), h('span', null, h('span', { class: 'gold b' }, ui('newAch')), h('br'), this.achName(id))), { ms: 2700, node: true }); this.audio.play('ach'); }
+  achToast(id) { const n = +id.slice(3); this.toast(h('div', { class: 'row' }, icon('ach', ACHIEVEMENTS[n - 1].stat, 2.2, achLvl(n - 1) + 16), h('span', null, h('span', { class: 'gold b' }, ui('newAch1')), h('br'), this.achName(id))), { ms: 2700, node: true }); this.audio.play('ach'); }
   // ---------- settings ----------
   reduced() { const m = this.profile.settings.motion; if (m === 'on') return true; if (m === 'off') return false; try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   quality() { const q = this.profile.settings.quality; return q === 'auto' ? this.auto : q; }
@@ -9593,7 +9659,15 @@ class App {
     fill(this.rot, first ? null : glyphI('refresh', 4, '#39D5D1'), ui('rotate')); if (this.view) { this.view.set = s; this.view.setReduced(this.reduced()); this.view.fx.setQuality(this.quality()); this.resize(); }
   }
   setSetting(k, v) { this.profile.settings[k] = v; this.applySettings(); this.saveProfile(); }
-  exportData() { const s = pack({ kind: 'profile', profile: this.profile }), a = h('a', { href: URL.createObjectURL(new Blob([s], { type: 'application/json' })), download: 'orbforge-save.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); this.toast(ui('exportDone')); }
+  saveFile(s) { const a = h('a', { href: URL.createObjectURL(new Blob([s], { type: 'application/json' })), download: 'orbforge-save.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); this.toast(ui('exportDone')); }
+  transfer(out) { // text box for saves: works where the browser blocks downloads or file pickers
+    const txt = out ? pack({ kind: 'profile', profile: this.profile }) : '', area = h('textarea', { rows: 5, spellcheck: 'false', autocomplete: 'off', readonly: out ? 'readonly' : null, 'aria-label': ui(out ? 'export' : 'import'), 'data-k': 'savetext' }); area.value = txt;
+    const close = () => { this.dialog = null; box.remove(); }, take = x => { let p; try { p = this.importText(x); } catch (e) { this.toast(ui('importBad'), { err: true }); return; } close(); this.confirm(ui('importAsk'), () => this.applyImport(p), { danger: true }); };
+    const file = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 1048576) { this.toast(ui('importBad'), { err: true }); return; } f.text().then(take, () => this.toast(ui('importBad'), { err: true })); } });
+    const copy = () => { const done = () => this.toast(ui('copied')), old = () => { area.focus(); area.select(); try { if (document.execCommand('copy')) done(); } catch (e) { /* the text stays selected for a manual copy */ } }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, old); else old(); };
+    const b = (k, label, f, c) => h('button', { class: 'btn ' + (c || ''), 'data-k': k, onclick: f }, ui(label));
+    const box = h('div', { class: 'scrim', style: 'z-index:80' }, h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true', style: 'width:32rem' }, h('h2', null, ui(out ? 'export' : 'import')), h('p', { class: 'dim', style: 'margin:.3rem 0 .6rem' }, ui(out ? 'saveTextTip' : 'loadTextTip')), area, file, h('div', { class: 'row wrap end', style: 'margin-top:.7rem' }, b('tclose', 'close', close), out ? b('tcopy', 'copy', copy) : b('tfile', 'pickFile', () => file.click()), out ? b('tsave', 'saveFile', () => this.saveFile(txt), 'go') : b('tload', 'import', () => take(area.value.trim()), 'go')))); this.dialog = close; this.modalEl.appendChild(box);
+  }
   importText(txt) { const d = unpack(txt); if (!d || d.kind !== 'profile') throw new Error('kind'); return validateProfile(d.profile); }
   applyImport(p) { this.profile = p; this.clearRun(); this.saveProfile(); this.applySettings(); this.home(); this.toast(ui('importDone')); }
   resetAll() { const s = this.profile.settings; this.profile = newProfile(); this.profile.created = Date.now(); this.profile.settings = { ...defaultSettings(), lang: s.lang }; this.clearRun(); this.saveProfile(); this.applySettings(); this.home(); }
@@ -9641,7 +9715,7 @@ class App {
     const compact = H < 500, rem = compact ? Math.max(12.4, Math.min(16, H / 27)) : 16 * Math.max(0.75, Math.min(1.9, Math.min(W / 1280, H / 720))); const cs = getComputedStyle(this.probe), px = v => parseFloat(v) || 0, safe = { t: px(cs.paddingTop), r: px(cs.paddingRight), b: px(cs.paddingBottom), l: px(cs.paddingLeft) };
     const old = remPx(); setRem(rem); root.style.fontSize = rem + 'px'; root.classList.toggle('compact', compact); root.classList.toggle('portrait', H > W * 1.02 && W < 820); const top = Math.round(compact ? Math.max(40, rem * 3) : rem * 3.4), S = root.style; S.setProperty('--tap', compact || coarse ? '44px' : '2.6rem'); S.setProperty('--sl', safe.l + 'px'); S.setProperty('--sr', safe.r + 'px'); S.setProperty('--st', safe.t + 'px'); S.setProperty('--sb', safe.b + 'px'); S.setProperty('--top', top + safe.t + 'px');
     const q = this.quality(), dpr = Math.min(q === 'low' ? 1 : q === 'mid' ? 1.5 : 2, window.devicePixelRatio || 1); this.dpr = dpr; this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); this.L = { W, H, compact, rem, top: top + safe.t, safe, coarse };
-    this.L.battle = this.fit({ x: 0, y: this.L.top, w: W, h: H - this.L.top }); this.L.menu = this.fit({ x: 0, y: 0, w: W, h: H }); this.L.bg = Math.min(2, Math.max(0.6, Math.round(Math.max(this.L.battle.s, this.L.menu.s) * dpr * 20) / 20)); if (Math.abs(old - rem) > 0.4) clearIcons(); if (this.play) this.play.relayout(); for (const s of this.stack) if (Math.abs(old - rem) > 0.4) this.rebuild(s); if (this.stack.length > 1) for (const s of this.stack.slice(0, -1)) s.el.style.display = 'none'; this.stackToasts();
+    this.L.battle = this.fit({ x: 0, y: this.L.top, w: W, h: H - this.L.top }); this.L.menu = this.fit({ x: 0, y: 0, w: W, h: H }); this.L.bg = Math.min(2, Math.max(0.6, Math.round(Math.max(this.L.battle.s, this.L.menu.s) * dpr * 400) / 400)); if (Math.abs(old - rem) > 0.4) clearIcons(); if (this.play) this.play.relayout(); for (const s of this.stack) if (Math.abs(old - rem) > 0.4) this.rebuild(s); if (this.stack.length > 1) for (const s of this.stack.slice(0, -1)) s.el.style.display = 'none'; this.stackToasts();
   }
   fit(r) { // stage units -> screen: full lane width always visible, sky is the part that gets cropped
     let s = r.w / 870; const need = 388; if (r.h / s < need) s = r.h / need; const vis = r.h / s, y0 = vis >= 566 ? 566 - vis : Math.max(0, Math.min(566 - vis, 118 - (vis - need) * 0.6)); return { ...r, s, ox: r.x + (r.w - 870 * s) / 2, oy: r.y - y0 * s };

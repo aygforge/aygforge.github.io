@@ -8,8 +8,9 @@ export const rgba = (c, a) => { const x = rgb(c); return `rgba(${x[0]},${x[1]},$
 export const lite = (c, t) => mix(c, '#FFFFFF', t);
 export const dark = (c, t) => mix(c, '#05070C', t);
 export function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
-const pc = new Map();
-export function P(d) { let p = pc.get(d); if (!p) pc.set(d, p = new Path2D(d)); return p; }
+let pc = new Map(), pold = new Map();
+// two generations: paths used lately stay, one-off shapes fall out, so the cache cannot grow for ever
+export function P(d) { let p = pc.get(d); if (p) return p; p = pold.get(d) || new Path2D(d); if (pc.size >= 1500) { pold = pc; pc = new Map(); } pc.set(d, p); return p; }
 export const poly = (...a) => 'M' + a[0] + ' ' + a[1] + a.slice(2).reduce((s, v, i) => s + (i % 2 ? ' ' + v : 'L' + v), '') + 'Z';
 export const circ = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 export const ell = (x, y, a, b) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`;

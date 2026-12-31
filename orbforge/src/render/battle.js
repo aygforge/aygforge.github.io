@@ -48,7 +48,11 @@ export class BattleView {
   }
   kick() { return this.set.shake !== false && !this.reduced; }
   update(dt) {
-    this.t += dt; this.fx.update(dt); this.shake = Math.max(0, this.shake - dt * 16); this.coreHurt = Math.max(0, this.coreHurt - dt * 2.6); this.cam += (this.camT - this.cam) * Math.min(1, dt * 1.6); if (this.slashes) { for (const s of this.slashes) s.t += dt; this.slashes = this.slashes.filter(s => s.t < 0.2); } if (this.waves) { for (const s of this.waves) s.t += dt; this.waves = this.waves.filter(s => s.t < 0.55); } for (const l of this.lanes) l.t += dt; this.lanes = this.lanes.filter(l => l.t < 0.4);
+    this.t += dt; this.fx.update(dt); this.shake = Math.max(0, this.shake - dt * 16); this.coreHurt = Math.max(0, this.coreHurt - dt * 2.6); this.look(); this.cam += (this.camT - this.cam) * Math.min(1, dt * 1.6); if (this.slashes) { for (const s of this.slashes) s.t += dt; this.slashes = this.slashes.filter(s => s.t < 0.2); } if (this.waves) { for (const s of this.waves) s.t += dt; this.waves = this.waves.filter(s => s.t < 0.55); } for (const l of this.lanes) l.t += dt; this.lanes = this.lanes.filter(l => l.t < 0.4);
+  }
+  look() { // the camera leans towards the place where both lines meet
+    let a = 0, e = 905; if (!this.reduced && this.B) for (const u of this.B.ents) if (!u.dead && !u.hidden) { if (u.side === 'a') a = Math.max(a, u.x); else e = Math.min(e, u.x); }
+    this.camT = a ? Math.max(-1, Math.min(1, ((a + e) / 2 - 435) / 380)) : 0;
   }
   rigOf(e, sc) { return e.side === 'a' ? unitRig(e.key, e.star, sc) : enemyRig(e.eid, sc, e.tier === 'boss' ? e.phase : 1); }
   // alpha: interpolation between two fixed steps

@@ -12,9 +12,9 @@ export async function simOne(job) {
   const by = w => r.log.find(l => l.w === w), first = n => { const l = r.log.find(l => l.units.includes(String(n))); return l ? l.w : null; };
   return { seed: s, aff: run.home || run.affinity, win: r.win, reached: r.reached, why: run.outcome ? run.outcome.why : 'max', core: [10, 20, 30].map(w => by(w) ? by(w).core : null), log: r.log, first: { m: run.stats.firstMerge, s3: first(3), s4: first(4), s5: first(5) }, casts, made: run.stats.made, spent: run.stats.spent, goldIn: run.stats.goldIn, arkIn: run.stats.arkIn, arkOut: run.stats.arkOut, reactions: run.stats.reactions, bosses: run.stats.bosses, boss: run.boss, passives: Object.keys(run.passives).length, slots: run.slotsOpen };
 }
-if (!isMainThread) { parentPort.on('message', async j => parentPort.postMessage(await simOne(j))); }
-export function batch(jobs) {
-  return new Promise((res, rej) => { const out = [], n = Math.min(os.cpus().length, jobs.length, 4); let i = 0, live = n; for (let k = 0; k < n; k++) { const w = new Worker(fileURLToPath(import.meta.url)); const next = () => { if (i < jobs.length) w.postMessage(jobs[i++]); else { w.terminate(); if (--live === 0) res(out.sort((a, b) => a.seed - b.seed)); } }; w.on('message', m => { out.push(m); next(); }); w.on('error', rej); next(); } });
+if (!isMainThread) { parentPort.on('message', async ([k, j]) => parentPort.postMessage([k, await simOne(j)])); }
+export function batch(jobs) { // results come back in the order of the jobs: sorting by finishing time would put early defeats first
+  return new Promise((res, rej) => { const out = [], n = Math.min(os.cpus().length, jobs.length, 4); let i = 0, live = n; for (let k = 0; k < n; k++) { const w = new Worker(fileURLToPath(import.meta.url)); const next = () => { if (i < jobs.length) w.postMessage([i, jobs[i++]]); else { w.terminate(); if (--live === 0) res(out); } }; w.on('message', ([k, m]) => { out[k] = m; next(); }); w.on('error', rej); next(); } });
 }
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, q = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : 0; };
 export function digest(R) {

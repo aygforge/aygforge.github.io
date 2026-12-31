@@ -766,6 +766,8 @@ waveReached Wave reached
 newRecord New record
 newUnlock Newly unlocked
 newAch New achievements
+newAch1 New achievement
+rewards Rewards
 goal Goal
 goalDone Goal met
 goalFail Goal not met

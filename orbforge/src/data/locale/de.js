@@ -766,6 +766,8 @@ waveReached Erreichte Welle
 newRecord Neuer Rekord
 newUnlock Neu freigeschaltet
 newAch Neue Erfolge
+newAch1 Neuer Erfolg
+rewards Belohnungen
 goal Ziel
 goalDone Ziel erreicht
 goalFail Ziel verfehlt

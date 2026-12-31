@@ -767,6 +767,8 @@ waveReached Ulaşılan dalga
 newRecord Yeni rekor
 newUnlock Yeni açılanlar
 newAch Yeni başarımlar
+newAch1 Yeni başarım
+rewards Ödüller
 goal Hedef
 goalDone Hedef tamam
 goalFail Hedef tamamlanmadı

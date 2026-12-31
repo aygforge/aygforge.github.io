@@ -1233,6 +1233,8 @@ waveReached Ulaşılan dalga
 newRecord Yeni rekor
 newUnlock Yeni açılanlar
 newAch Yeni başarımlar
+newAch1 Yeni başarım
+rewards Ödüller
 goal Hedef
 goalDone Hedef tamam
 goalFail Hedef tamamlanmadı
@@ -2139,6 +2141,8 @@ waveReached Wave reached
 newRecord New record
 newUnlock Newly unlocked
 newAch New achievements
+newAch1 New achievement
+rewards Rewards
 goal Goal
 goalDone Goal met
 goalFail Goal not met
@@ -3045,6 +3049,8 @@ waveReached Erreichte Welle
 newRecord Neuer Rekord
 newUnlock Neu freigeschaltet
 newAch Neue Erfolge
+newAch1 Neuer Erfolg
+rewards Belohnungen
 goal Ziel
 goalDone Ziel erreicht
 goalFail Ziel verfehlt
@@ -3951,6 +3957,8 @@ waveReached Vague atteinte
 newRecord Nouveau record
 newUnlock Nouveautés débloquées
 newAch Nouveaux succès
+newAch1 Nouveau succès
+rewards Récompenses
 goal But
 goalDone But atteint
 goalFail But manqué
@@ -4857,6 +4865,8 @@ waveReached Oleada alcanzada
 newRecord Nuevo récord
 newUnlock Nuevos desbloqueos
 newAch Nuevos logros
+newAch1 Nuevo logro
+rewards Recompensas
 goal Objetivo
 goalDone Objetivo cumplido
 goalFail Objetivo no cumplido
@@ -5763,6 +5773,8 @@ waveReached Onda alcançada
 newRecord Novo recorde
 newUnlock Novos desbloqueios
 newAch Novas conquistas
+newAch1 Nova conquista
+rewards Recompensas
 goal Objetivo
 goalDone Objetivo cumprido
 goalFail Objetivo não cumprido
@@ -7645,8 +7657,9 @@ const rgba = (c, a) => { const x = rgb(c); return `rgba(${x[0]},${x[1]},${x[2]},
 const lite = (c, t) => mix(c, '#FFFFFF', t);
 const dark = (c, t) => mix(c, '#05070C', t);
 function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
-const pc = new Map();
-function P(d) { let p = pc.get(d); if (!p) pc.set(d, p = new Path2D(d)); return p; }
+let pc = new Map(), pold = new Map();
+// two generations: paths used lately stay, one-off shapes fall out, so the cache cannot grow for ever
+function P(d) { let p = pc.get(d); if (p) return p; p = pold.get(d) || new Path2D(d); if (pc.size >= 1500) { pold = pc; pc = new Map(); } pc.set(d, p); return p; }
 const poly = (...a) => 'M' + a[0] + ' ' + a[1] + a.slice(2).reduce((s, v, i) => s + (i % 2 ? ' ' + v : 'L' + v), '') + 'Z';
 const circ = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 const ell = (x, y, a, b) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`;
@@ -7705,6 +7718,12 @@ return { TOK, rgb, mix, rgba, lite, dark, mk, P, poly, circ, ell, rr, plate, fla
 const _m30 = (() => {
 // Part-based rigs. Every part is painted once in full detail into its own bitmap, then posed with cheap transforms.
 const { mk } = _m28;
+// cut the empty margin off a painted part: less to blend in every frame and less memory
+function snug(c) {
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) if (d[i]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  if (x1 < 0) return { c: mk(1, 1), x: 0, y: 0 }; x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(w, x1 + 2); y1 = Math.min(h, y1 + 2); if ((x1 - x0) * (y1 - y0) > w * h * 0.85) return { c, x: 0, y: 0 };
+  const o = mk(x1 - x0, y1 - y0); o.getContext('2d').drawImage(c, -x0, -y0); return { c: o, x: x0, y: y0 };
+}
 const cache = new Map(); let bytes = 0; const LIMIT = 90e6;
 const rigStats = () => ({ rigs: cache.size, mb: +(bytes / 1e6).toFixed(1) });
 function clearRigs() { cache.clear(); bytes = 0; }
@@ -7713,7 +7732,7 @@ function bakeRig(key, scale, build) {
   const parts = build(); r = { parts: [], used: performance.now(), size: 0 };
   for (const p of parts) {
     const [x0, y0, x1, y1] = p.box, w = x1 - x0, h = y1 - y0, c = mk(w * scale + 4, h * scale + 4), g = c.getContext('2d'); g.translate(2, 2); g.scale(scale, scale); g.translate(-x0, -y0); p.draw(g);
-    r.parts.push({ n: p.n, j: p.j, x0, y0, w: c.width / scale, h: c.height / scale, off: 2 / scale, img: c, add: p.add || false, par: p.par || null }); r.size += c.width * c.height * 4;
+    const q = snug(c), z = q.c; r.parts.push({ n: p.n, j: p.j, x0: x0 + q.x / scale, y0: y0 + q.y / scale, w: z.width / scale, h: z.height / scale, off: 2 / scale, img: z, add: p.add || false, par: p.par || null }); r.size += z.width * z.height * 4;
   }
   bytes += r.size; cache.set(k, r);
   if (bytes > LIMIT) { const old = [...cache.entries()].sort((a, b) => a[1].used - b[1].used); for (const [ok, or] of old) { if (bytes < LIMIT * 0.7) break; if (or === r) continue; cache.delete(ok); bytes -= or.size; } }
@@ -8446,7 +8465,7 @@ const FRONT = {
 };
 const cache = new Map();
 function stage(b, scale) {
-  const k = b + scale.toFixed(3); let s = cache.get(k); if (s) return s; s = paintStage(b, scale); cache.set(k, s); while (cache.size > 2) cache.delete(cache.keys().next().value); return s;
+  const k = b + scale.toFixed(3); let s = cache.get(k); if (s) return s; s = paintStage(b, scale); s.cut = cuts(s); cache.set(k, s); while (cache.size > 2) cache.delete(cache.keys().next().value); return s;
 }
 const thumbs = new Map();
 function stageThumb(b, w, h) { // flat preview picture for cards
@@ -8464,10 +8483,17 @@ function paintStage(b, scale) {
   };
   return s;
 }
-function drawStage(g, b, scale, cam = 0) { // cam -1..1
-  const s = stage(b, scale), d = (c, f, h) => g.drawImage(c, -OV - cam * f, 0, W, h); d(s.sky, 4, HOR + 60); d(s.far, 11, HOR + 40); d(s.mid, 24, HOR + 40); d(s.ground, 34, SH);
+// The ground stays under the feet of the units; what is farther follows the camera, the foreground runs against it.
+const DEPTH = { sky: 30, far: 23, mid: 10, ground: 0, front: -18 };
+function lay(g, s, k, scale, cam) { const x = Math.round((-OV + cam * DEPTH[k]) * scale) / scale; for (const L of s.cut[k]) g.drawImage(s[k], L.x, L.y, L.w, L.h, x + L.x / scale, L.y / scale, L.w / scale, L.h / scale); }
+const same = (g, scale) => Math.abs(g.getTransform().a / scale - 1) < 0.004; // painted at screen size: one pixel to one pixel needs no filtering, which is slow without a graphics card
+function drawStage(g, b, scale, cam = 0) { const s = stage(b, scale); g.imageSmoothingEnabled = !same(g, scale); for (const k of ['sky', 'far', 'mid', 'ground']) lay(g, s, k, scale, cam); g.imageSmoothingEnabled = true; }
+function drawFront(g, b, scale, cam = 0) { g.imageSmoothingEnabled = !same(g, scale); lay(g, stage(b, scale), 'front', scale, cam); g.imageSmoothingEnabled = true; }
+// Which rectangles of the layers can be seen at all: empty and covered areas cost as much to draw as visible ones.
+function cuts(s) {
+  const Q = 4, scan = (c, x0, x1) => { const w = Math.ceil(c.width / Q), h = Math.ceil(c.height / Q), t = mk(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let l = w, r = -1, a = h, z = -1, full = h; for (let y = h - 1; y >= 0; y--) { let all = true; for (let x = Math.floor(x0 * w); x < Math.floor(x1 * w); x++) { const v = d[(y * w + x) * 4 + 3]; if (v < 255) all = false; if (v) { if (x < l) l = x; if (x > r) r = x; a = y; if (y > z) z = y; } } if (all && full === y + 1) full = y; } const x = Math.max(0, l * Q - 8), y = Math.max(0, a * Q - 8); return { x, y, w: Math.max(1, Math.min(c.width, r * Q + 12) - x), h: Math.max(1, Math.min(c.height, z * Q + 12) - y), full: full * Q + 8 }; };
+  const G = scan(s.ground, 0, 1), up = k => { const L = scan(s[k], 0, 1); L.h = Math.max(1, Math.min(L.h, G.full - L.y)); return [L]; }; return { sky: up('sky'), far: up('far'), mid: up('mid'), ground: [G], front: [scan(s.front, 0, 0.5), scan(s.front, 0.5, 1)] };
 }
-function drawFront(g, b, scale, cam = 0) { g.drawImage(stage(b, scale).front, -OV - cam * 52, 0, W, SH); }
 // The forge heart the squad defends. hp 0..1
 let coreC = null, coreK = '';
 function drawCore(g, x, y, t, hp, scale, hurt = 0, shield = 0) {

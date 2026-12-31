@@ -46,7 +46,7 @@ const FRONT = {
 };
 const cache = new Map();
 export function stage(b, scale) {
-  const k = b + scale.toFixed(3); let s = cache.get(k); if (s) return s; s = paintStage(b, scale); cache.set(k, s); while (cache.size > 2) cache.delete(cache.keys().next().value); return s;
+  const k = b + scale.toFixed(3); let s = cache.get(k); if (s) return s; s = paintStage(b, scale); s.cut = cuts(s); cache.set(k, s); while (cache.size > 2) cache.delete(cache.keys().next().value); return s;
 }
 const thumbs = new Map();
 export function stageThumb(b, w, h) { // flat preview picture for cards
@@ -64,10 +64,17 @@ function paintStage(b, scale) {
   };
   return s;
 }
-export function drawStage(g, b, scale, cam = 0) { // cam -1..1
-  const s = stage(b, scale), d = (c, f, h) => g.drawImage(c, -OV - cam * f, 0, W, h); d(s.sky, 4, HOR + 60); d(s.far, 11, HOR + 40); d(s.mid, 24, HOR + 40); d(s.ground, 34, SH);
+// The ground stays under the feet of the units; what is farther follows the camera, the foreground runs against it.
+const DEPTH = { sky: 30, far: 23, mid: 10, ground: 0, front: -18 };
+function lay(g, s, k, scale, cam) { const x = Math.round((-OV + cam * DEPTH[k]) * scale) / scale; for (const L of s.cut[k]) g.drawImage(s[k], L.x, L.y, L.w, L.h, x + L.x / scale, L.y / scale, L.w / scale, L.h / scale); }
+const same = (g, scale) => Math.abs(g.getTransform().a / scale - 1) < 0.004; // painted at screen size: one pixel to one pixel needs no filtering, which is slow without a graphics card
+export function drawStage(g, b, scale, cam = 0) { const s = stage(b, scale); g.imageSmoothingEnabled = !same(g, scale); for (const k of ['sky', 'far', 'mid', 'ground']) lay(g, s, k, scale, cam); g.imageSmoothingEnabled = true; }
+export function drawFront(g, b, scale, cam = 0) { g.imageSmoothingEnabled = !same(g, scale); lay(g, stage(b, scale), 'front', scale, cam); g.imageSmoothingEnabled = true; }
+// Which rectangles of the layers can be seen at all: empty and covered areas cost as much to draw as visible ones.
+function cuts(s) {
+  const Q = 4, scan = (c, x0, x1) => { const w = Math.ceil(c.width / Q), h = Math.ceil(c.height / Q), t = mk(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let l = w, r = -1, a = h, z = -1, full = h; for (let y = h - 1; y >= 0; y--) { let all = true; for (let x = Math.floor(x0 * w); x < Math.floor(x1 * w); x++) { const v = d[(y * w + x) * 4 + 3]; if (v < 255) all = false; if (v) { if (x < l) l = x; if (x > r) r = x; a = y; if (y > z) z = y; } } if (all && full === y + 1) full = y; } const x = Math.max(0, l * Q - 8), y = Math.max(0, a * Q - 8); return { x, y, w: Math.max(1, Math.min(c.width, r * Q + 12) - x), h: Math.max(1, Math.min(c.height, z * Q + 12) - y), full: full * Q + 8 }; };
+  const G = scan(s.ground, 0, 1), up = k => { const L = scan(s[k], 0, 1); L.h = Math.max(1, Math.min(L.h, G.full - L.y)); return [L]; }; return { sky: up('sky'), far: up('far'), mid: up('mid'), ground: [G], front: [scan(s.front, 0, 0.5), scan(s.front, 0.5, 1)] };
 }
-export function drawFront(g, b, scale, cam = 0) { g.drawImage(stage(b, scale).front, -OV - cam * 52, 0, W, SH); }
 // The forge heart the squad defends. hp 0..1
 let coreC = null, coreK = '';
 export function drawCore(g, x, y, t, hp, scale, hurt = 0, shield = 0) {

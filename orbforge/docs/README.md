@@ -43,7 +43,7 @@ Klavye tuşları Ayarlar'dan değiştirilebilir.
 ## Ayarlar
 Efekt ve müzik sesi, sessiz, azaltılmış hareket (sistem / açık / kapalı), sarsıntı, parlama, hasar sayıları, yüksek karşıtlık, otomatik birleştirme (kapalı / yalnız yedek / hepsi), görüntü kalitesi, altı dil (Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Brezilya Portekizcesi), tuşlar, kayıt dışa ve içe aktarma, eğitimi yineleme, sıfırlama.
 
-Kayıt yalnızca bu tarayıcıda tutulur. Tarayıcı verisini silerseniz kayıt da silinir; önce **Dışa Aktar** ile dosyaya alın. Dışa aktarılan dosya profildir, yarım kalan koşuyu içermez.
+Kayıt yalnızca bu tarayıcıda tutulur. Tarayıcı verisini silerseniz kayıt da silinir; önce **Dışa Aktar** ile dosyaya alın ya da metni kopyalayın. Dışa aktarılan dosya profildir, yarım kalan koşuyu içermez.
 
 ## Desteklenen tarayıcılar
 Chromium 159 ile denendi (`file://`, ağ kapalı). Kod ES2020, Canvas 2D ve Web Audio kullanır; güncel Chrome, Edge, Firefox ve Safari'de çalışması beklenir ama **Firefox ve Safari'de denenmedi**. Gerçek telefon ve tablette de denenmedi, dokunmatik ekranlar tarayıcı benzetimiyle sınandı.

@@ -37,3 +37,9 @@
 - Telefonda 44 pikselden küçük dokunma alanları.
 - Çentikli telefonlarda düşman ön izlemesinin çentik bölgesine girmesi.
 - Demo sonunda ve son zaferde artık işe yaramayan güç seçimi sorulması.
+- Uzun oturumda yavaş bellek artışı: çizim yolu önbelleği sınırsız büyüyordu.
+- Savaşta üç katmanlı arka plan derinliği (paralaks) hiç hareket etmiyordu; artık kamera iki hattın buluştuğu yere kayıyor.
+- Kalabalık savaşta kare süresi: ekran kartsız ölçümde %95'lik değer 33,4 ms'den 16,8 ms'ye indi (görünmeyen ve boş alanlar artık çizilmiyor).
+- Savaş altındaki hasar kutusunda dört haneli sayıların taşması; dalga raporunda iki kez geçen "Toplam" başlığı; tek başarım için çoğul yazan bildirim.
+- Atıştan hemen sonra savaş başlatılınca yedeğe uçan birlik simgesinin savaşın üstünde kalması.
+- Dışa aktarma, dosya indirmenin engellendiği yerlerde "indirildi" diyordu; şimdi metni kopyalama ve yapıştırma da var.

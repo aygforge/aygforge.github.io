@@ -766,6 +766,8 @@ waveReached Vague atteinte
 newRecord Nouveau record
 newUnlock Nouveautés débloquées
 newAch Nouveaux succès
+newAch1 Nouveau succès
+rewards Récompenses
 goal But
 goalDone But atteint
 goalFail But manqué

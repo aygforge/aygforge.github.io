@@ -4,7 +4,9 @@ const n = +(process.argv[2] || 40), t0 = Date.now(), AFF = { F02: 'fire', F03: '
 const go = async (k, o) => { const R = await batch(Array.from({ length: n }, (_, i) => ({ diff: 'normal', style: 'mono', ...o, seed: i + 1 }))); raw[k] = R; rows[k] = digest(R); rows[k].m4 = R.filter(r => r.first.m && r.first.m <= 4).length / R.length; rows[k].min = R.map(r => r.log.reduce((a, l) => a + l.t, 0) / 60).filter((v, i) => R[i].win); console.log(k, JSON.stringify(rows[k]).slice(0, 160)); };
 for (const d of ['easy', 'normal', 'hard', 'nightmare', 'cataclysm']) await go('d:' + d, { diff: d }); for (const s of ['hybrid', 'mixed']) await go('s:' + s, { style: s }); for (const f of FORGES.slice(1)) await go('f:' + f.id, { forge: f.id, ...(AFF[f.id] ? { aff: AFF[f.id] } : {}) }); await go('start', { pool: 'start' });
 for (const e of ELEMENTS) await go('e:' + e, { aff: e });
-const pc = v => '%' + Math.round(v * 100), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, all = Object.values(raw).flat(), N = [...raw['d:normal'], ...raw['s:hybrid'], ...raw['s:mixed']];
+// New profile against everything unlocked: more seeds than a row, and seeds no other row has used, played once with each pool.
+const PN = n * 5, pool = await (async () => { const go2 = o => batch(Array.from({ length: PN }, (_, i) => ({ diff: 'normal', style: 'mono', seed: 1000 + i, ...o }))), A = await go2({}), B = await go2({ pool: 'start' }); let b = 0, c = 0; for (let i = 0; i < PN; i++) { if (A[i].win && !B[i].win) b++; if (!A[i].win && B[i].win) c++; } const w = R => R.filter(r => r.win).length / PN; return { A, B, a: w(A), s: w(B), b, c, d: 100 * (b - c) / PN, ci: 196 * Math.sqrt(b + c - (b - c) ** 2 / PN) / PN }; })(); console.log('pool', pool.a, pool.s, pool.d, pool.ci);
+const pc = v => '%' + Math.round(v * 100), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, all = [...Object.values(raw).flat(), ...pool.A, ...pool.B], N = [...raw['d:normal'], ...raw['s:hybrid'], ...raw['s:mixed']];
 const row = (nm, d) => `| ${nm} | ${pc(d.win)} | ${pc(d.reach10)} | ${pc(d.reach20)} | ${d.core.join(' / ')} | ${pc(d.failWaves)} | ${d.tNormal} sn | ${d.tBoss} sn | ${pc(d.m4)} | ${d.first.replace(/^m:\S+ \(\d+\) /, '').replace(/s(\d):(\S+) \((\d+)\)/g, '$1★ d$2 ($3)').replace(/s(\d):-/g, '$1★ –')} |`;
 const head = '| | Bitirme | 10. dalgayı geçen | 20. dalgayı geçen | Çekirdek (10/20/30) | Kaybedilen dalga | Normal dalga | Boss | İlk birleştirme ≤ 4. dalga | İlk kez görülen yıldız (dalga, koşu) |\n|---|---|---|---|---|---|---|---|---|---|';
 const share = (key, R) => { const m = {}, c = {}; for (const r of R) for (const l of r.log) for (const [k, star, d, h, tk] of l.by) { const x = k.split(':')[key], w = CFG.star.atk[star - 1] * (1 + 0.15 * (l.w - 1)); void w; const p = Math.pow(3, star - 1); m[x] = m[x] || [0, 0, 0]; m[x][0] += d; m[x][1] += h; m[x][2] += tk; c[x] = c[x] || [0, 0]; c[x][0]++; c[x][1] += p; } return { m, c }; };
@@ -32,7 +34,17 @@ ${row('Reaksiyon ikilisi', rows['s:hybrid'])}
 ${row('Karışık', rows['s:mixed'])}
 ${row('Tek element, yalnız başlangıç içeriği', rows.start)}
 
-Son satır, hiçbir kilit açılmamış yeni profilin içerik havuzuyla oynanmıştır. Kilitler güç değil çeşit açtığı için fark küçük olmalıdır.
+Son satır, hiçbir kilit açılmamış yeni profilin içerik havuzuyla oynanmıştır.
+
+## Yeni profil dezavantajlı mı
+Kilitler sayısal güç vermez, küre, modül ve bölge çeşidi açar. Çeşidin kendisi avantaj olabilir; bu yüzden başka hiçbir satırda kullanılmamış ${PN} tohumun her biri iki havuzla da oynandı.
+
+| | Bitirme | Yalnız bu havuzla kazanılan tohum |
+|---|---|---|
+| Bütün içerik açık | ${pc(pool.a)} | ${pool.b} |
+| Yeni profil | ${pc(pool.s)} | ${pool.c} |
+
+Fark ${Math.round(pool.d)} puan, %95 belirsizlik ±${Math.round(pool.ci)}. ${Math.abs(pool.d) > pool.ci ? 'Fark bu belirsizliğin dışında: çeşit, bu oyuncu için ölçülebilir bir avantajdır.' : 'Fark belirsizliğin sınırları içinde: küçük bir dezavantaj olabilir de olmayabilir de; bu ölçüm onu ne kanıtlar ne dışlar.'} Yukarıdaki satırların ${n} tohumu yerine bu ${PN} tohum, Normal bitirme oranının daha güvenilir tahminidir.
 
 ## Sekiz ocak (Normal, ocağın kendi elementiyle)
 ${head}
