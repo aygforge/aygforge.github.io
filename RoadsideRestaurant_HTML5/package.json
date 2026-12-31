@@ -1,0 +1,14 @@
+{
+  "name": "roadside-restaurant-html5",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Roadside Restaurant - offline HTML5 cozy restaurant game (AygForge)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/unit tests/scenario",
+    "e2e": "node tests/e2e/run.mjs",
+    "sim": "node tools/simulate.mjs",
+    "package": "node scripts/package.mjs"
+  }
+}

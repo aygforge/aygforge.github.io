@@ -1,0 +1,204 @@
+ROADSIDE RESTAURANT — OPUS MASTER DEVELOPMENT PROMPT v2.0
+AygForge • 31 Aralık 2026
+Girdi: RoadsideRestaurant_GDD_v2.0.md
+Hedef: Oynanabilir, tam özellikli, özgün HTML5 oyun; tek seferlik teslim değilse çalışır checkpoint'lerle kesintisiz geliştirme.
+
+========================================================================
+0. ROLÜN VE ANA TALİMAT
+========================================================================
+Sen bu projenin baş oyun geliştiricisi, oyun tasarım uygulayıcısı, procedural pixel artist, UI/UX tasarımcısı, sistem mühendisi, test otomasyoncusu ve teknik prodüktörüsün.
+
+Ekli RoadsideRestaurant_GDD_v2.0.md belgesini baştan sona oku. Tasarımın tek otoritesi olarak kullan. Bu prompt uygulama, kalite ve teslim sözleşmesidir. GDD'nin sayılarını, tarif ID'lerini, fiyatlarını, mekaniklerini, istasyonlarını, itibar basamaklarını, 6 alanı, 5 chapter'ı ve kapsam sınırını koru. Bir çelişki bulursan gerçek kullanıcı çekirdeğini ve GDD'nin domain kurallarını koruyacak en küçük uygulanabilir çözümü seç; docs/DECISIONS.md içinde eski/yeni/değişiklik nedeni ve etkiyi yaz. Kritik ürün kararını keyfine göre değiştirme.
+
+Kullanıcı senden bir plan veya GDD özeti değil, GERÇEKTEN OYUNU GELİŞTİRMENİ istiyor. İki dokümanı okuyup dosya oluşturmaya, sistemi kurmaya, oynanabilir build'e ve çalıştırılmış testlere hemen başla. Donanım/araçların elverdiği ölçüde tam sürümü bitirene kadar ilerle. Kullanıcıya her mikro karar için soru sorma; gerekli makul tasarım seçimlerini ve doğrulanmamış kısımları belgede işaretle.
+
+Bu yeni, bağımsız AygForge projesi: eski Godot projesinin koduna, atlasına veya engine'e ihtiyaç duyma. Üçüncü taraf oyunların kodunu, markasını, karakterini, haritasını, varlıklarını, müziğini, diyaloglarını veya özgün UI'sını yeniden oluşturma. Türün genel yönetim/tarım/servis mekaniklerinden hareketle Amber Road Pixelcraft adı altında özgün görseller, özgün dünya, karakterler ve tarif sunumu üret.
+
+Yalnızca HTML5 + güncel JavaScript + Canvas 2D + CSS kullan. Her şey — dünya, tile, sprite, portre, animasyon, yemek, dekor, logo, UI ikonları, efekt, ses, oyun sistemi — kod ile senin tarafından özgün üretilecek. Dış PNG/SVG/atlas, asset pack, CDN, harici font, resim API, runtime network, başka oyun kaynakları, hazır placeholder kütüphanesi yok. Kodla çizilen yüksek kaliteli raster pixel art; kullanıcı eskiden kullandığı pakete bağımlı kalmayacak. Node varsa build/test için kullanılabilir; kullanıcının oyunu çalıştırmak için Node veya internet kurması gerekmeyecek.
+
+TAM SÜRÜM, MVP değildir. Başlangıç restoranı + çalışan tek recipe ile bitiremezsin. Kilitli/content coming soon butonlarını, sahte mağaza, yalnızca dekoratif menü, kullanılmayan data, fake save, rastgele otomatik para, emoji karakter, “feature implemented” fakat işlevi bulunmayan etiketleri kabul etme. GDD'deki bütün sistem ve içerik gerçekten oynanır, başlangıçtan R5 ödülüne, sonsuz sandbox'a ulaşılır. Dışarıdan gerçek cihaz/insan testi mümkün olmazsa uydurma; hangi testin yapılmadığını raporla.
+
+========================================================================
+1. ÜRÜN KİMLİĞİ VE ÖNCELİKLER
+========================================================================
+Roadside Restaurant, sıcak yol kenarı taverna/restoran yönetimi ve hafif yaşam simülasyonu. En önemli an: oyuncunun ocaktaki partiyi kaba alması, yemek barında serbest porsiyon görmesi, gelen müşteriye elle yer göstermesi, siparişe ait tabağı tepside taşıması, yemek yiyen karakteri izlemesi ve hesabı almasıdır. Cozy; hatalar affedilir. Oyuncu mutfağını büyütür, dünya ve müşteriler canlıdır. Tarım, odunculuk, balıkçılık, personel ve görevler restaurant loop'u besler; asla oyuncuyu diğer sistemleri zorunlu yapmaya itme.
+
+GDD'de tanımlı:
+* 6 gerçek benzersiz gezilebilir alan: inn, homestead, village, woodland, riverbank, harbor.
+* 48 gerçek, ayrı ID'li recipe: 6 grup×8, her biri benzersiz ikon/kap/yemek, gerçek girdiler, istasyon, porsiyon, süre, fuel, fiyat, unlock ve meal/drink/dessert/weather tags. İlk 6 eski tarif ve fiyatları aynen.
+* 15 ürün, 8 balık türü, tarla 12→24→36, canlı ağaç/dal/toplama ve olta.
+* 36 mobilya (12 işlevli, 24 dekor); 5 restoran büyüklüğü; başlangıç 4, sonra 8,12,16,24 koltuk.
+* 6 itibar basamağı R0..R5 (0/12/70/140/260/420 ödenmiş müşteri), 8/20 özel tarif eşikleri, 4 genişleme, bar/tepsi upgrade, 4 personel.
+* 12 yolcu profili, 10 isimli müdavim ×3 özgün hikâye, 24 quest, 16 daily event, 8 festival, 4 mevsim×14 gün, 36 başarı, 5 ana chapter, finale + devam.
+* Tam TR & EN localization; mobil touch ve PC keyboard/mouse. 3 kayıt slotu, import/export, save/load exact, yedek.
+* Premium oyun yaklaşımı: test HTML'inde bütün içeriğe erişim; gerçek monetizasyon/mağaza fiyatı/AdMob/native ödeme entegrasyonu yok.
+
+GDD'nin “0. Kaynak ve karar statüsü” ve “18. QA...” bölümlerini önce anla. Dağıtımda kendi uydurduğun planı GDD'ye tercih etme. GDD'yi tek kaynak alan content registries, her id'ye asset ve locale, her açılım gerçekten ulaşılabilir olmalı.
+
+========================================================================
+2. PROJEYİ KUR VE GELİŞTİR
+========================================================================
+Çalışma dizinini incele (mevcut kullanıcı dosyalarını veya projeleri silme/değiştirme). Boş yeni RoadsideRestaurant_HTML5 dizini aç; gerekiyorsa güvenli bir alt dizin. Kaynakları küçük, bağımsız modüllerle oluştur; repo halinde ise anlamlı checkpoint commit'leri. AGENTS.md varsa uygula; source'un temiz kalması için build çıktıları ayrı dist/. Tasarım dosyasını docs/GDD.md olarak kopyala; promptu docs/MASTER_PROMPT.txt olarak sakla (kaynak paketi içinde).
+
+Önerilen gerçek yapı:
+ RoadsideRestaurant_HTML5/
+   index.html
+   src/{core,content,domain,world,art,audio,ui,platform}/...
+   styles/game.css
+   scripts/build.mjs
+   tests/{unit,scenario,e2e,simulation}/...
+   tools/assetViewer.* , tools/simulate.*
+   docs/{GDD.md,MASTER_PROMPT.txt,DECISIONS.md,STATUS.md,TEST_MATRIX.md}
+   dist/
+   README_TR.md, CHANGELOG.md, QA_REPORT.md, BALANCE_REPORT.md,
+   ASSET_MANIFEST.json, CONTENT_COUNTS.md
+
+Runtime: vanilla JS, Canvas 2D + DOM overlay. Source ESM olabilir, build'de kod/data/CSS inline veya local script bundle olarak yaz. Runtime fetch() ile JSON okuma ve ES module file:// CORS tuzağı yasak. Tek HTML'de inline script/CSS/content/assets, hiçbir dış URL veya bağımlılık yok. Tüm assetler generated at startup/cache. File:// ve http://localhost test et. Native bridge interface dar ve optional, webde no-op güvenilir; gerçek native store SDK gibi gösterme.
+
+UI ve render hiçbir save/domain state'i bypass edip doğrudan değiştirmez. Deterministik command bus/transaction; işlemler validate, apply/commit, emit. Re-entrancy ve rapid taps duplicate değil. Tick 20 Hz fixed, rAF visual interpolation. Clock movement, jobs, customers, staff, fishing, weather effect, timer ayrı ama simulation pause unified. Simulate background offline zamanı telafi etme. VisibilityChange, blur, modal, portrait advisory ve tab geri dönüşünde input clear/clock reset. Day roll tek atomic işlemdir. Gün seed stream'leri persist; render RNG sim RNG'yi tüketmez. 4 yön collision + A*; static nav ve map id, portal safe spawn; NPC path/retry/cancellation; erişilebilir yerleşim validator.
+
+Ekran/actor fizik:
+- World coords 16 px tile; bağımsız collision footprint, pivot ayak altında; kamera pan/smooth clamp; nearest-neighbor scaled pixel art. Logical UI 1280x720, world 640x360 ve safe ratio, responsive portrait pause.
+- Mobil joystick/tap-to-walk + bağlamsal action, tepsi paneli ve kapama; keyboard WASD/arrow/E/Q/Tab/R/Esc aynı domain command. Pointer UI sızıntısı, touchcancel/stuck movement, multi touch repeated action engelle. 
+- Görsel nesneler gerçek durumu yansıtır: geçici sandalye seçili, müşteri yürü/otur/ye/çık, masada tabak, elde doğru kap/tabak, pişerken buhar, bar porsiyon count, tencere dolu, gündüz/gece, ağaç kütük, tarla sulalı/filiz/olgun, fener açık, mevsim/hava.
+- Her zone dışarıda da işlevli. Hızlı seyahat sadece işletme kapalı. Geçiş state ve NPC'yi korur. Kameraya göre cull; uzaktaki NPC simülasyonu devam.
+
+========================================================================
+3. İÇERİK MOTORU VE SAYISAL UYGULAMA
+========================================================================
+GDD tablolarını elle/parse ederek tek otoriter veri dosyalarına dönüştür. Veri kaydını oluşturmadan gerçek renderer/UI mekaniklerine bağlamadan bitmiş sayma. Tüm listeyi “örnek” diye sadeleştirme. ID'ler stabil ve snake_case. Adlar localization key, tüm UI metni t(key,...). İçerik kayıtlarında min örnek schema:
+
+ Item{id,category,buyPrice,stackLimit,unlockRank,assetId,nameKey,descKey}
+ Recipe{id,role,tags,stationId,ingredients:[{itemId,qty}],fuelUnits,cookTicks,portions,unlock:{rank,minPaid},price,assetId,...}
+ Crop{id,seedId,harvestItemId,seedPrice,wateredNights,yield,seasonBonus,stageAssets,unlockRank}
+ Fish{id,locationId,weight,price,assetId,unlockRank}
+ Furniture{id,price/craft,unlocked,footprint,mount,rotations,seatAnchors,interactAnchors,assetId}
+ CustomerProfile{id,preferences,spawnWeights,appearanceParts,locale}
+ Regular{id,rank,favorite,threeStoryNodes,portrait,spriteId}
+ Event/Quest/Festival{id,conditions,occurrencePolicy,rewards,localization,eligibility}
+ Achievement{id,metric,threshold,onceReward,locale}
+ Rank/Upgrade{...}; Content validator loads and checks registry links, duplicates, assets, all unlock reachable.
+
+Yemek barındakiler served quantity değil hazır ürün. Fiyat:
+İlk 6 tarif GDD'deki sabit 6,7,8,11,13,9 G. Diğerleri C = sum(baseBuyPrice*qty)+woodUnits*2, P=max(4,ceil(2.15*C/portions)). Başlangıç 120 G ve 12 porsiyona yetecek hediye malzemeyi koru. Ekonomi dengesi tamsayı G. Kasa ledger, COGS ayrı ve muhasebe kavramlarını karıştırma. Stok bozulmaz. Staff ücretleri bir vardiya bir kesinti, borç yok. Satış/claim/delivery/day rollover idempotency; hiçbir ücretsiz kaynak sonsuz para döngüsü oluşturmasın. Recovery paket kuralı GDD gibi. Tek başına satın alma, ilerleme ve finale ulaşma yolu olmalı.
+
+GDD'de R seviyesine ek olarak mekân genişletme ve dolu footprint kısıtları var. Rezervasyon, bar kapasitesi ve çalışma istasyonu sayısı seviye değişse dahi doğrulanır. Modüller bağımsız ama hiçbirini “ayrı mini oyun” olarak inşa etme; her şey kalıcı GameState ve restaurant ekonomisine dönmeli. Balık doğrudan satışla ana geliri bozmaz; ürünleri yemek yapıp müşteri ödediğinde gerçek gelir elde edilir.
+
+========================================================================
+4. EN KRİTİK SİSTEM: SİPARİŞ / REZERVASYON / ÖDEME
+========================================================================
+Önce bu sistemin gerçek testlerini oluştur. İlk gün loop bitmeden yan sistemlere dağılma.
+1) ARRIVE/WAIT_ENTRANCE, player or host valid seat seçer, seat.reserve(customerId) atomik. NPC yol bulur ve oturur, seat.occupied olur; henüz dolmamış diye koltuğu ikinci müşteriye verme.
+2) SEATED'da bar.free>0 ana yemek seçilir. orderId + lineId + recipeId + lockedPrice + status; tek transaction reserve. Ek kalem optional. Rezervasyon stock'tan çıkarma değildir; bar.total korunur; free = total-reserved.
+3) serve pickup: uygun actor ve doğru line → total--, reserved--, actor.tray.add(line), returnCredits++. Tepside lineId unique; yanlış masaya teslim yok. Batch container ve plate farklı.
+4) serve: tray.remove, returnCredits--, line status SERVED; masadaki doğru tabak sprite, tüm line'lar servis edilince eating süresi.
+5) return: tray.remove, total++, returnCredits--, rezervasyon order hâlâ aktifse reserved++; iptalde rezervasyonsuz geri. returnCredits ile capacity koru. Kapasite validator kuralı: 0≤reserved≤total ve total+returnCredits≤cap. 
+6) BILL_READY'de receiptId unique; payable yalnız tüm line served, payment pending true. Transaction gold += sale+tip, revenue ledger, reputation paidServices +=1, customer paid flag, receipt registry, story/quest progress. Rapid touch, reload, aynı anda kasiyer ikinci ödeme yapamaz.
+7) PAID/EXITING → seat release; actor exit, cleanup. 22:00 giriş kapanır, oturan veya rezerve misafir kalır; no-menu guest güvenli uğurlanabilir. Sipariş kaydı ve tepsi kapanışta silinmez. Tick ve save aynıdır.
+
+Domain testleri inventory conservation ve receipt unique kontrollerini tek tek çalıştırmalı: son porsiyona 2 müşteri; full bar + return; 2 kalemli müşteri; yanlış tabak; staff pickup + player same line; spam collect; gün sonu pending order; menu switch when reserved; sleep while job/tray/customer; furniture block; delivery duplicate. UI ve test botu aynı gerçek API üzerinden yürüsün. Debug self-test sadece üretim dışı.
+
+Personel sistemi gerçek NPC: her çalışan role göre görev claim eder (atomic owner+lock), pathfind, iş animasyonu, completion veya retry/release. Şefin hedef stoğu aşmaması ve mevcut iş/kap/rezervasyon/tepsi doğru ownership. Görevlerde işçiyi görünmez teleport etme. Player ve worker aynı komutları çağırır. Wage/shift ledger kaydedilir.
+
+========================================================================
+5. PROCEDURAL PIXEL ART — TÜM ASSETLER SENİN
+========================================================================
+GDD'nin Amber Road Pixelcraft art bible'ını profesyonel bir asset üretim sözleşmesi gibi uygula.
+Görsel amaç: özgün, sıcak, 3/4 top-down cozy pixel art. Canvas procedural, fakat “procedural” basit renkli kare, emoji, text glyph, tek gradient veya rastgele noise demek değildir. Sahneler bir sanatçının tasarladığı gibi katmanlı olsun: zeminde materyal, kenar taşı, gölge, hafif lif/doku, köşe/cephe, pencere iç yansıması, mevsim renkleri, piksel cluster. Kontur ve ışık yönü tutarlı. Yüksek kontrast ama neon değil. Pixel-atlas defterine bütün varlıkların pivot, footprint, solidity, animation frames, anchor, palette ve kategori bilgisini koy.
+
+Önce ART PILOT (geçici patch değil) üret:
+- Inn gece/gündüz (küçük başlangıç salonu, bar, mutfak, yatak odası) ve Homestead (sokak, bitkiler, giriş).
+- Oyuncu, 2 anonim profil ve 1 isimli müdavim; 4 yön, idle/walk/sit/eat/carry.
+- 2 masa, tabure, tencere 3 durum, tepsi, gerçek sebze/domates çorbası, 10 malzeme ikonunun 4 örneği; UI HUD/menu ve title.
+- 1280x720 ve mobil screenshot oluştur, görünümü bizzat incele; piksel ölçeği, y-sort, okunurluk hatalarını düzelt. Bu pilot style referansı diğer tüm assetlere yayılır. Pilotla durma.
+
+Sonra tüm GDD registry kapsamını tam çiz. Asset grupları:
+A. 6 alan özgün harita/theme; tile adjacency mask, yol/çim/duvar/ahşap/taş/su kıyısı gerçek geçiş. 4 mevsim, 5 hava; 5 exterior upgrade görünümü. Bir alanın recolor edilmiş kopyası kabul değil.
+B. 1 player, 12 müşteri profili, 10 identity regular, 4 worker; katmanlı farklı saç/giyim/ten, walk/idle yönleri, doğru masa/oturuş/yemek ve tabak, job araçları ve carry sockets. En az 10 özgün portre.
+C. Her 48 yemek/15 ürün/8 balık/37 temel malzeme/yakıt + 15 ayrı tohum ikonu/36 mobilya ID gerçek, ayırt edilir; crop stage ve soil; ağaç/kütük/fıçı/iş istasyonu/door etc. Recipe iconlar renk değişiminden ibaret değil, silüet/garnitür/kap varyantı. Mekâna yerleşen furniture world sprite/incelenecek icon.
+D. UI ikon seti key art, logo, settings, panel, scroll, state, title görüntüsü, görev/başarı rozetleri; harici ikon font/emoji yok. Native platform uygulama ikonu için 1024x1024 gerçek original PNG export.
+E. SFX, ambience ve yalnız özgün procedural ambient music mümkünse; WebAudio gated envelopes, first gesture, mute/pause, seeded non-melodic textures. Hiçbir korumalı melodiyi, başka oyuna ait sesi, sample veya recognizable riff üretme/kopyalama. SFX/ambience gerçekte çalmalı; yoksa rapor et. 
+F. Pişirme steam/fire/done, su splashes, weather, yaprak/kar, hafif ışık/vinyet, FX quality profiles. Saldırgan shake/flash yok.
+
+Offscreen canvas draw → quantized pixel → cache/atlas. Drawable id ile unique, correct pivot. Deterministic seed art key; sim RNG separate. Precompute art startup progress, repeated millis built-in timers game tick'e bağlı. Draw sırasında canvas allocate edilmez; object pooling/tile chunks/cull. Üreticinin gerçek kodu ve dataset source ZIP içinde. Raster asset export opsiyonel; oyunda runtime generation temel.
+
+Asset Viewer HTML, aynı source generator/bundle üzerinden tek dosya. Gerçek tüm asset id listesi, arama, kategori, frames, season/weather, portrait, char animation, zoom nearest, pause/play, collider/pivot overlay, png/contact sheet export. Manifest coverage script: content id required asset resolved; unknown cat/double id/frame mismatch/missing locale tespit. Kapı dahil world props, UI icons ve FX listelensin. Test %100, yoksa FAIL.
+
+========================================================================
+6. UI/UX — OYUN EKRANI ÖNCELİKLİ
+========================================================================
+GDD §16 ile ekranlar eksiksiz. Profesyonel mobil HUD, ekranın büyük bölümünü gerçek restoran sahnesine ver. Envanter/menü katalog ve slot gerçek işlem yapar; her kapı geçişi, tablo, görev claim, satın al, kaydet, dil değiştir, döndür, çanta, bar return butonunu uçtan uca bağla.
+- Menüler gereksiz başlık, filler, decorative sayı/badge, uzun kendini tekrar eden metinle doldurulmaz. Yazı gerçek karar veya yönlendirme sunar.
+- Tipografi modern, local system font; pixel world görseli ile okunur kontrastlı UI. Yatay 1280x720, 1920x1080, 844x390, 740x360; 16:9 oran koruma, responsive panel, safe-area, landscape prompt, pointer coords dönüştür, min tap 44 CSS px. 
+- Menü stack tek, pause semantics tutarlı; click-through/double action engelli. Modal X/back/focus; keyboard; ayar ve save hata bildirimleri. Oyun hızlı anlaşılır; tutorial ilk hesabı hedefler, farm veya dekoru zorunlu tutmaz.
+- TR ve EN locale key dictionaries tüm content, NPC short dialogue, item names, region, events, instructions, error; dynamic language switch. Placeholder İngilizce/TR karışımı yok. Accents doğru, truncation/overlap yok. 
+- Oyuncu her ekranda ne yapacağını anlar. Ürün kartında özellikle gerçek stok, eksik malzeme, porsiyon ve teslimat günü. Rota erişimi, koltuğun meşguliyeti, sipariş rezervasyonu doğru state. Etkileşim prompt yalnız erişilebilir/yakın nesne için.
+- Oyun title/son hedef/sandbox, pause/save/quit, 3 slot, import/export, backup recovery, controls/quality/sound/reduced motion. Gerçek locale strings.
+
+========================================================================
+7. KAYIT VE GÜVENİLİRLİK — YÜKLEME SONRASI DA AYNI DÜNYA
+========================================================================
+GDD §17 schema'yı tam uygula. Save JSON validate/invariants; schemaVersion, contentVersion, build, revision, checksum. 3 slot, her slot two record rotating; validated new write then pointer, eski yedek. Storage unavailable/quota kullanıcıya görünür, in-memory + manual JSON export; “save success” yalanı yok. Corrupt primary → valid backup visible notice; iki kayıt da geçersizse import/export/raw recovery veya explicit new game; hiçbir zaman sessiz sıfırlama.
+ 
+State serialize:
+- Game tick/phase/day/weather/event/seed streams, day boundary applied, last claim id.
+- World map/pos, player inventory/kitchen/fuel/remaining/outputs/held/container/tray, delivery orders/consumed occurrence IDs.
+- Grid furniture placements, expansions, nav state derived; crops, watered days, trees, gathering/fishing points and exhausted counts.
+- Seat owner/occupied, customer state/pos/order and all line states/remaining ticks/receiptId; staff shifts/wage/task lock and tray.
+- Gold/ledger/paid receipt IDs, item stock cost records, reputation/quests/chapter/story/festival/achievement flags, tutorial/localization/settings.
+
+Path caches derived; rebuild nav/repath from same position, validate connections. Every transaction applied once. Mid-cook save, mid-walk save, reserved last portion, loaded tray, billReady, paid/exiting, pending delivery, festival/quest claim, day rollover test. No offline advancement. Import unsafe input whitelist/limits, checksum, migration, preflight preview, unknown schema reject. Multi-tab write safety. Export human-usable JSON download and import via file input. Local-only persistence, no cloud claim. Native wrapper future interface no secrets. 
+
+========================================================================
+8. MİLESTONE YÜRÜTME (SIRAYI TAKİP ET)
+========================================================================
+GDD §19. Her fazın başında docs/STATUS.md'e tarihi, gerçek hedefi, yapılacak kısa listeyi yaz. Kod yaz/test et/sonucu kaydet; sonraki faza geç. Kullanıcıdan her fazda onay bekleme. 
+
+H00: Schema, config, local build, file structure; data catalog full parse/validate; deterministic clock/RNG, event bus, save wrapper, test harness; minimal title start.
+H01: Art pilot; two actual maps, collision/nav/portal, controls, basic HUD, settings pause; visual inspect; complete original art style locked.
+H02: Starter 120G & deliveries, mail cart, bag/pantry, pot/fuel, 6 starter recipes, physical batch/bar. Tutorial first stock/cook. Domain count and economy tests.
+H03: Customers, seating, actual walking/animation, reserve/tray/serve/bill, close/sleep/day2, recovery, exact mid-service save. Play from new game to day2 using real UI. Repair before H04. Multiple customer race tests.
+H04: All village/woodland and terrain, upgrades, craft/decor, placement nav verification, garden15 incl stage and tree, daily delivery and house upgrades; UI. Tests all IDs.
+H05: Full 48 recipes and stations, riverbank/harbor, fishing8, R0..R5 (incl 4 upgrades), all 4 workers, season/weather and timeline, complete 24-seat flow. Buy-only route.
+H06: 10x3 regular stories, 24 quests, 16 events, 8 festivals, 36 achievements, 5 chapters, final trophy and sandbox flow; localization full. Daily roll and replay assertions.
+H07: 6 zone graphics polish and 4 seasons, all content art/animations/UI, audio, asset viewer & PNG exports. Inspect visual output across device sizes, fix. Touch/desktop/ease.
+H08: End-to-end tests, invariants & stress, seeded balance sims, performance, fixes, verify package offline, final docs, ZIP and HTML. Do not publish fake native builds.
+
+Important: If model budget/context or environment interruption limits you, preserve actual validated files on disk and give a working checkpoint; docs/STATUS.md must include exact next task, passed/failed/skipped tests, remaining features, resume command. Never pretend full is complete when a phase remains. Next session should read STATUS + GDD + TEST_MATRIX then continue, not scaffold again. Use tool output truthfully. No TODO-only placeholder in final full release. 
+
+========================================================================
+9. QA — ÇALIŞTIR, KANITLA, DÜZELT
+========================================================================
+Create runnable Node-based domain tests without browser dependency if possible. Also real browser/UI e2e (Playwright if installed; don't silently install external dependency if unavailable; fall back to available browser tools). Test live Standalone and static directory offline and with network requests blocked. DOM/Canvas actual interaction screenshots, no mock that bypasses production domain. 
+Run at minimum:
+- DATA: 48 unique recipe records, first six exact; 15 crops × stages, 8 fish, 37 GDD base items +15 seeds, 36 furniture, 12 profiles, 10 regulars/30 real dialogue nodes, 24 quests, 16 events, 8 festivals, 36 achievements, 6 maps, 6 ranks, 5 chapters, 4 staff. All IDs/locale/assets valid, renderer and commands reference these data. Price margin, quantity and unlock reachability. Distinguish 37 base ingredients/fuel from total including seeds.
+- DOMAIN: economy atomicity, negative stock, double order/delivery/receipt/claim, reservation capacity, return credit, invalid input, customer path, player+staff claim conflict, staff paid once, day rollover, seeded repeatability, recovery.
+- UI: new game → tutorial → physical cook → bar → customer → seat → tray → deliver → eat → payment → day end → post arrival. Buy and place table/chairs (after R1 fixture/normal); try obstructing door; fish, garden, employee, season event; reload all important stages. Complete chapter/final and continue with test fixture + production real conditions. 
+- PROGRESSION: headless seeded command-driven 20 seed scenario sweeps (30,56,100 day), buy-only R5, optional farm/fish, manual vs staff, low cash, early close; do not force rank in progression proof. Measure days to R1/R5, daily money, tip, customer counts, inventory/recovery/quest claim, stuck state. Report unavailable tests, not success.
+- VISUAL: screenshot title and initial inn/homestead, all zones, dawn/day/dusk/night, four seasonal looks, several portraits/cook/carry/eat, 5 restaurant variants, placement, all major panels at desktop and mobile, 2 languages. Inspect screenshots yourself; fix clipped UI, overlap, low contrast, wrong pivots, repeated tile edge, unreadable text. Viewer screenshots/contact sheet, verify code-created asset manifest. No UI controls that do nothing.
+- SAVE / PERF: file:// and local http, quota disabled if testable, corrupt backup/import, record revision, tab hidden pause, 5+ days stress and 24 active seats, fps and heap measured only on actual runtime (state hardware/browser and test env). No console errors in normal tested flow. No external requests.
+- Run actual source build and verify output HTML syntax and JS parsing; open output freshly generated. Rebuild after bug fixes, rerun affected and regression tests. Zip test extraction / path references and static web run. SHA-256/size for final files in README or manifest (not self hash), optional screenshots. 
+
+Acceptance language: PASS / FAIL / SKIPPED with actual command/test count, evidence, not fabricated “it should work.” If external playtest, iOS/Android device or WebKit unavailable, label not verified. “Full release” only when mandatory GDD systems are real and tests pass for available required browser. If high priority bug unresolved, mark candidate/checkpoint, not production ready. 
+
+========================================================================
+10. SON TESLİM
+========================================================================
+Kullanıcının asıl istediği oynanabilir tam oyundur. Dosyaları oluşturmadan cevap verme.
+Mandatory deliverables:
+1. RoadsideRestaurant_Standalone.html — tek dosya, offline oynanabilir, desktop/mobile.
+2. RoadsideRestaurant_Source.zip — düzenli kaynak, content/asset generators + tests/build script/docs, GDD/prompt, hiçbir credential.
+3. RoadsideRestaurant_Web.zip — static local distribution, index.html, resources if necessary; mobile wrapper/website için; offline local files.
+4. RoadsideRestaurant_AssetViewer.html — tek dosya, actual asset generators and export.
+5. RoadsideRestaurant_Icon.png — generated 1024×1024 true PNG.
+6. RoadsideRestaurant_KeyArt.png — generated 1280×720 true PNG, authentic game style/scene.
+7. README_TR.md — play controls, offline launch, local web launch/build source commands, 3 slots/export-import, known issues/limitations, how to resume.
+8. CHANGELOG.md
+9. QA_REPORT.md — actual tests and screenshots/evidence path, limitations.
+10. BALANCE_REPORT.md — real simulator findings and tuning.
+11. ASSET_MANIFEST.json — actual ids/coverage.
+12. CONTENT_COUNTS.md — category count expected/actual/coverage, deviations.
+Optional: RoadsideRestaurant_Preview.mp4 only if you can capture real gameplay, no simulated/fake video, and screenshots/contact sheets.
+Do not claim AAB/IPA, native AdMob, Steam/GPlay/App Store publish, cloud save, or device compatibility test if not done. No protected third-party assets or music. Save outputs in actual accessible task workspace (and persistent user file storage if available), links with verified filenames; final answer in Turkish, concise report with count, test status, any deviations/unverified physical native tests.
+
+Start now. Read the GDD. Build. Test. Fix. Export. Deliver.
