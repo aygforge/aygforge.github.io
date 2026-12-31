@@ -56,7 +56,8 @@ export class Bot {
     if (chapterReady(S)) this.c('claimChapter');
     for (const id of Object.keys(S.regulars)) if (pendingStory(S, id)) this.c('readStory', { id, choice: 0 });
     for (const q of [...S.quests]) if (q.done) this.c('claimQuest', { id: q.id });
-    if (this.o.quests && S.quests.length < 3 && S.offers.length) this.c('acceptQuest', { id: S.offers[0] });
+    if (this.o.quests && S.quests.length < 3 && S.offers.length) this.c('acceptQuest', { id: this.o.collect ? [...S.offers].sort((a, b) => (S.questKinds[a] || 0) - (S.questKinds[b] || 0))[0] : S.offers[0] });
+    if (this.o.collect && S.bar.slots.length && !S.bar.slots.some((b) => b.recipeId === S.bar.special)) this.c('setSpecial', { recipeId: S.bar.slots[0].recipeId });
     if (this.phase === 'morning') return this.morning();
     if (this.phase === 'service') return this.service();
     return this.evening();
@@ -80,7 +81,10 @@ export class Bot {
     }
     return false;
   }
-  cookSome(target) {
+  cookSome(target) { // karar taraması pahalı: sonuçsuzsa 12 tik bekle
+    if (this.phase === 'service' && this.G.S.tick < (this.cookAt || 0)) return false; const r = this.cookScan(target); if (!r) this.cookAt = this.G.S.tick + 12; return r;
+  }
+  cookScan(target) {
     const S = this.G.S, G = this.G, menu = this.today || this.menu();
     if (staffOnDuty(S, 'teo_cook') && S.cookPlan.length && this.o.staff) target = Math.min(target, 4);
     for (const f of S.furn) if (f.job && f.job.done && !f.lock && !P0(S)) {
@@ -91,7 +95,7 @@ export class Bot {
     const slotsFree = S.bar.slots.filter((b) => b.total + b.reserved + b.credits > 0).length < [4, 6, 8][S.bar.level];
     const cand = [...new Set([...menu, ...this.recipes('meal'), ...this.recipes('drink'), ...this.recipes('dessert')])]
       .filter((r) => (r.role === 'meal' || S.rank >= 2) && (slotsFree || S.bar.slots.some((b) => b.recipeId === r.id)))
-      .map((r) => ({ r, n: stock(r.id) })).filter((x) => x.n + x.r.portions <= (x.r.role === 'meal' ? target : 4)).sort((a, b) => a.n - b.n);
+      .map((r) => ({ r, n: stock(r.id) })).filter((x) => x.n + x.r.portions <= (x.r.role === 'meal' ? Math.max(target, x.r.portions) : Math.max(4, x.r.portions))).sort((a, b) => a.n - b.n);
     for (const { r } of cand) for (const st of stationsOf(S, r.stationId)) {
       if (st.job || st.lock) continue;
       const e = cookCheck(S, st, r.id);

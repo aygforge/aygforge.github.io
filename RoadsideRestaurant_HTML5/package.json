@@ -6,7 +6,7 @@
   "description": "Roadside Restaurant - offline HTML5 cozy restaurant game (AygForge)",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/unit tests/scenario",
+    "test": "node --test \"tests/unit/*.test.mjs\" \"tests/scenario/*.test.mjs\"",
     "e2e": "node tests/e2e/run.mjs",
     "sim": "node tools/simulate.mjs",
     "package": "node scripts/package.mjs"

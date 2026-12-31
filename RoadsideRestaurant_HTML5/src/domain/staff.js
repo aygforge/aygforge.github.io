@@ -130,13 +130,21 @@ function work(G, w) {
       if (!arrived()) return;
       w.batch = { recipeId: f.job.recipeId, qty: f.job.qty, cost: f.job.cost }; f.job = null; f.lock = null;
       G.emit('batchTake', { recipeId: w.batch.recipeId, by: w.id });
-      t.phase = 1; t.wait = ACT; setDest(w, 'inn', barCells(S, 'n')); return;
+      t.phase = 1; t.uid = null; t.wait = ACT; setDest(w, 'inn', barCells(S, 'n')); return;
     }
     if (!w.batch) return release(S, w);
     if (!arrived()) return;
+    if (t.phase === 2) { // boş ocağa geri bırak: kap güvende, yer açılınca yeniden alınır
+      const st = S.furn.find((x) => x.uid === t.uid);
+      if (st && !st.job && st.lock === w.id) { st.job = { recipeId: w.batch.recipeId, left: 0, total: 1, done: true, qty: w.batch.qty, cost: w.batch.cost, by: w.id }; w.batch = null; return release(S, w); }
+      if (st && st.lock === w.id) st.lock = null;
+      t.phase = 1; t.uid = null; setDest(w, 'inn', barCells(S, 'n')); return;
+    }
     w.dir = 'd'; pourToBar(G, w.batch);
     if (!w.batch.qty) { w.batch = null; return release(S, w); }
-    t.wait = 40; // bar doldu: kap elde korunur, yer açılınca devam
+    const type = RECIPES[w.batch.recipeId].stationId, st = stationsOf(S, type).find((x) => !x.job && !x.lock);
+    if (st) { st.lock = w.id; t.uid = st.uid; t.phase = 2; t.hold = false; setDest(w, 'inn', furnCells(S, st)); return; }
+    t.hold = true; t.wait = 40; // ne barda ne ocakta yer var: kap elde korunur, gün bitirmeyi engellemez
   }
 }
 export function tickStaff(G) {
@@ -157,7 +165,8 @@ export function tickStaff(G) {
     } else { w.moving = false; w.dest = null; w.path = null; }
   }
 }
-export const staffIdle = (S) => Object.values(S.staff).every((w) => !w || (!w.task && !w.batch && !w.tray.length));
+const holding = (w) => w.batch && w.task && w.task.kind === 'fetch' && w.task.phase === 1 && w.task.hold;
+export const staffIdle = (S) => Object.values(S.staff).every((w) => !w || holding(w) || (!w.task && !w.batch && !w.tray.length));
 export function startShift(G, id) {
   const S = G.S, w = S.staff[id], d = STAFF[id];
   if (!w) return G.err('err.invalid');

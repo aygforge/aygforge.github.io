@@ -24,7 +24,8 @@ const own = {
     const S = G.S, P = S.player, g = navGrid(S, P.map), [cx, cy] = cellOf(P);
     if (P.act || S.fishing.cast) return G.err('err.busy');
     const p = findPath(g, cx, cy, cells); if (!p) return G.err('err.noPath');
-    P.path = p; P.input = [0, 0]; return G.ok({ n: p.length });
+    P.path = p.length ? p : [[cx, cy]]; // zaten hedef karede: ortasına yanaş, yoksa kenarda kalıp erişemeyebilir
+    P.input = [0, 0]; return G.ok({ n: p.length });
   },
   stop(G) { G.S.player.path = null; G.S.player.input = [0, 0]; return G.ok(); },
   travel(G, { map }) { // hızlı seyahat: yalnız kapalıyken, 8 oyun dakikası
