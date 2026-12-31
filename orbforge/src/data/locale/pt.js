@@ -63,7 +63,7 @@ artisan O primeiro lançamento após vencer uma elite dá +{v} de Arkana (uma ve
 keyRole Um orbe no portal {role} ganha +{v} de energia.
 wildPush Empurra o orbe para a classe que você menos tem.
 mergeBeacon +{v} de energia se você já tem a unidade invocada.
-overload Em um lançamento longo, o orbe ganha +{v} de energia e pousa.
+overload Após {min} batidas, o orbe ganha +{v} de energia e pousa.
 @@orb
 ORB01 Orbe normal | Simples e confiável. Um é grátis a cada onda.
 ORB02 Orbe pesado | Pesado, quica pouco. Quebra pedras: cada uma dá +5 de energia.
@@ -729,7 +729,7 @@ doctrine Prioridade de ataque
 starN Estrelas: {n}
 perSec {n} por s
 cooldown A cada {n} s
-result Resultado da onda
+result Partida encerrada
 won Onda vencida
 lostWave A onda passou e atingiu o núcleo
 runLost O núcleo caiu

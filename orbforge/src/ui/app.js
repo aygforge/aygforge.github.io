@@ -22,7 +22,7 @@ import { menuScreen, SCREENS } from './menus.js';
 const SAFE = ['PREP', 'WAVE_RESULT', 'UPGRADE_CHOICE', 'CHAPTER_CHOICE', 'RUN_RESULT'];
 export class App {
   constructor(o = {}) {
-    this.channel = o.channel || 'qa'; this.ent = new Entitlement({ channel: this.channel, adapter: o.adapter || null }); this.audio = new AudioEngine(); this.play = null; this.stack = []; this.t = 0; this.last = 0; this.frames = []; this.slow = 0; this.auto = 'high'; this.errors = []; this.version = VERSION;
+    this.channel = o.channel || 'qa'; this.ent = new Entitlement({ channel: this.channel, adapter: o.adapter || null }); this.audio = new AudioEngine(); this.play = null; this.stack = []; this.t = 0; this.last = 0; this.frames = []; this.slow = 0; this.auto = 'high'; this.errors = []; this.achQ = []; this.achT = 0; this.version = VERSION;
   }
   boot() {
     document.head.appendChild(h('style', null, CSS)); document.head.appendChild(h('meta', { name: 'theme-color', content: '#0A0F18' })); installSkin(document.documentElement);
@@ -47,9 +47,12 @@ export class App {
   clearRun() { remove('run'); this.savedRun = null; }
   flush(run) { // simulation events -> profile, once
     const ev = takeEvents(run); if (!ev.length) return null; if (run.demo) for (const e of ev) if (e.type === 'end') e.demo = true; const r = applyEvents(this.profile, run, ev, Date.now()); run.got = run.got || { u: [], a: [], xp: 0 }; run.got.u.push(...r.unlocks); run.got.a.push(...r.ach); run.got.xp += r.xp || 0; this.saveProfile();
-    for (const a of r.ach.slice(0, 3)) this.achToast(a); return r;
+    if (!run.tutorial || run.tutEnd) this.achQ.push(...r.ach); return r;
   }
-  achToast(id) { const n = +id.slice(3); this.toast(h('div', { class: 'row' }, icon('ach', ACHIEVEMENTS[n - 1].stat, 2.2, achLvl(n - 1) + 16), h('span', null, h('span', { class: 'gold b' }, ui('newAch')), h('br'), this.achName(id))), { ms: 3400, node: true }); this.audio.play('ach'); }
+  achPump(dt) { // one at a time, and never on top of an open window
+    this.achT -= dt; if (this.achT > 0 || !this.achQ.length) return; const P = this.play; if (P ? P.modal || P.panel || P.cast || P.battle || this.stack.length : this.stack.length > 1) return; if (this.modalEl.firstChild) return; const id = this.achQ.shift(); if (this.achQ.length > 5) this.achQ.length = 5; this.achT = 2.9; this.achToast(id);
+  }
+  achToast(id) { const n = +id.slice(3); this.toast(h('div', { class: 'row' }, icon('ach', ACHIEVEMENTS[n - 1].stat, 2.2, achLvl(n - 1) + 16), h('span', null, h('span', { class: 'gold b' }, ui('newAch')), h('br'), this.achName(id))), { ms: 2700, node: true }); this.audio.play('ach'); }
   // ---------- settings ----------
   reduced() { const m = this.profile.settings.motion; if (m === 'on') return true; if (m === 'off') return false; try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   quality() { const q = this.profile.settings.quality; return q === 'auto' ? this.auto : q; }
@@ -63,10 +66,10 @@ export class App {
   applyImport(p) { this.profile = p; this.clearRun(); this.saveProfile(); this.applySettings(); this.home(); this.toast(ui('importDone')); }
   resetAll() { const s = this.profile.settings; this.profile = newProfile(); this.profile.created = Date.now(); this.profile.settings = { ...defaultSettings(), lang: s.lang }; this.clearRun(); this.saveProfile(); this.applySettings(); this.home(); }
   // ---------- screens ----------
-  push(build, args) { const prev = this.stack[this.stack.length - 1]; if (prev) { prev.focus = document.activeElement; prev.el.style.display = 'none'; } const s = { build, args }; s.el = build(this, args || {}, () => this.pop(s)); this.stack.push(s); this.uiEl.appendChild(s.el); return s; }
+  push(build, args) { const prev = this.stack[this.stack.length - 1]; if (prev) { prev.focus = document.activeElement; prev.el.style.display = 'none'; } const s = { build, args: args || {} }; s.el = build(this, s.args, () => this.pop(s)); this.stack.push(s); this.uiEl.appendChild(s.el); return s; }
   open(name, args) { return this.push(SCREENS[name], args); }
   pop(s) { const top = this.stack[this.stack.length - 1]; if (s && s !== top) return; if (!top) return; this.stack.pop(); top.el.remove(); if (top.onClose) top.onClose(); const p = this.stack[this.stack.length - 1]; if (p) { if (p.args && p.args.stale) this.rebuild(p); p.el.style.display = ''; } else if (this.play) this.play.render(); }
-  rebuild(s) { const n = s.build(this, s.args || {}, () => this.pop(s)); s.el.replaceWith(n); s.el = n; }
+  rebuild(s) { delete s.args.stale; const n = s.build(this, s.args, () => this.pop(s)); n.classList.remove('fade'); s.el.replaceWith(n); s.el = n; }
   refresh() { const s = this.stack[this.stack.length - 1]; if (s) { const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, sc = $('.scroll', s.el), y = sc ? sc.scrollTop : 0; this.rebuild(s); const n = $('.scroll', s.el); if (n) n.scrollTop = y; if (f) { const e = s.el.querySelector(`[data-k="${f}"]`); if (e) e.focus({ preventScroll: true }); } } }
   home() { if (this.play) { this.play.dispose(); this.play = null; } while (this.stack.length) { const s = this.stack.pop(); s.el.remove(); } fill(this.modalEl); fill(this.hudEl); this.savedRun = this.loadRun(); this.push(menuScreen); this.audio.music('menu'); this.resize(); }
   startRun(run, fresh) {
@@ -114,7 +117,7 @@ export class App {
   // ---------- loop ----------
   frame(now) {
     requestAnimationFrame(n => this.frame(n)); if (document.hidden) { this.last = 0; return; } const raw = this.last ? (now - this.last) / 1000 : 1 / 60; this.last = now; const dt = Math.min(0.1, raw); this.t += dt; this.input.poll(dt);
-    try { if (this.play) this.play.tick(dt); this.draw(dt); } catch (e) { this.fault(e); } this.watch(raw * 1000); pumpIcons(this.play && this.play.busy() ? 2 : 7);
+    try { if (this.play) this.play.tick(dt); this.achPump(dt); const cov = !!this.modalEl.firstChild; if (this.hudEl.inert !== cov) this.hudEl.inert = cov; this.draw(dt); } catch (e) { this.fault(e); } this.watch(raw * 1000); pumpIcons(this.play && this.play.busy() ? 2 : 7);
   }
   fault(e) { if (this.errors.length < 20) { this.errors.push(String(e && e.stack || e)); console.error(e); } }
   watch(ms) { // automatic quality: only steps down after sustained slow frames

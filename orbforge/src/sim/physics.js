@@ -163,7 +163,7 @@ function crystalHit(c, o, el, n, x, y, modV) {
   if (o.lastCrystal) globals(c, 'crystal', m => { if (m.mod.fx === 'resonate' && allow(c, o, m)) addE(c, o, m.v, m.mod.id); });
   if (o.kinds.size >= 3) globals(c, 'crystal', m => { if (m.mod.fx === 'tripleE' && allow(c, o, m)) addE(c, o, m.v, m.mod.id); });
   if (o.crystals === 3 && a('threeCrystalE')) addE(c, o, a('threeCrystalE'), 'P015');
-  if (o.echo && !c.board.mods.some(m => m.mod.fam === 'cycle' && m.mod.trig === 'hit')) { if (splitOrb(c, o, 0.5)) o.echo = 0; }
+  if (o.echo && splitOrb(c, o, 0.5)) o.echo = 0;
   o.lastCrystal = true;
 }
 function modHit(c, o, m, speed) {
@@ -221,7 +221,7 @@ function contact(c, o, b, speed) {
     ev(c, { k: 'peg', x: o.x, y: o.y, s: speed, i: b.i });
   } else if (b.kind === 'crystal') { if (n <= C.maxHitsPerPeg) crystalHit(c, o, b.el, CFG.energy.crystalEl, b.x, b.y); else ev(c, { k: 'peg', x: o.x, y: o.y, s: speed, i: b.i }); }
   else if (b.kind === 'mod') { modHit(c, o, b, speed); if (isMetal(b.mod)) globals(c, 'metal', m => { if (allow(c, o, m)) addE(c, o, m.v, m.mod.id); }); }
-  globals(c, 'capNear', m => { if (c.collisions >= Math.max(20, m.mod.params.min - (m.tier - 1) * 4) && o.state === 'live' && allow(c, o, m)) { addE(c, o, m.v, m.mod.id); rescue(c, o, false); } });
+  globals(c, 'capNear', m => { if (c.collisions >= m.mod.params.min - (m.tier - 1) * 2 && o.state === 'live' && allow(c, o, m)) { addE(c, o, m.v, m.mod.id); rescue(c, o, false); } });
   return true;
 }
 function rescue(c, o, stuck = true) {

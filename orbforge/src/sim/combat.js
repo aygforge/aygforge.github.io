@@ -141,9 +141,9 @@ export function applyStatus(B, src, t, st, stacks = 1) {
   if (st === 'burn' && mine) dur += B.sb('burnDur'); if (st === 'poison' && mine) dur += B.sb('poisonDur');
   const s = t.st[st] || (t.st[st] = { t: 0, n: 0, tick: 1, atk: 0, src });
   s.t = Math.max(s.t, dur); s.atk = Math.max(s.atk, src.atk * (1 + (src.dmgMul || 0))); s.src = src;
-  if (st === 'burn' || st === 'poison') s.n = Math.min(2, s.n + stacks); else if (st === 'chill') s.n = Math.min(3.5, s.n + stacks * (mine ? 1 + B.sb('freezeMeter') / 100 : 1)); else s.n = 1;
+  if (st === 'burn' || st === 'poison') s.n = Math.min(2, s.n + stacks); else if (st === 'chill') s.n = Math.min(4, s.n + stacks * (mine ? 1 + B.sb('freezeMeter') / 100 : 1)); else s.n = 1;
   if (st === 'curse' && mine) B.counters.curses++;
-  if (st === 'chill' && s.n >= 3) { s.n = 0; freeze(B, t, t.tier === 'boss' ? 0.25 : 0.8 * Math.max(0.5, t.cc)); }
+  if (st === 'chill' && s.n >= 3) { s.n = Math.min(1, s.n - 3); /* the remainder carries over, so the ice bond really shortens the count */ freeze(B, t, t.tier === 'boss' ? 0.25 : 0.8 * Math.max(0.5, t.cc)); }
   if (mine && t.side === 'e') react(B, src, t, st);
 }
 function freeze(B, t, d) { t.stun = Math.max(t.stun, d); t.frozen = Math.max(t.frozen || 0, d); t.act = null; ev(B, { k: 'freeze', id: t.id, x: t.x, y: t.y }); }

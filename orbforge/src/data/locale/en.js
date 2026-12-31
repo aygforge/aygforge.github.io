@@ -63,7 +63,7 @@ artisan The first cast after beating an elite gives +{v} Arkana (once per region
 keyRole An orb landing in the {role} portal gets +{v} energy.
 wildPush Nudges the orb towards the role you own least of.
 mergeBeacon +{v} energy if you already own the unit being summoned.
-overload On a long cast the orb gets +{v} energy and lands.
+overload After {min} hits the orb gets +{v} energy and lands.
 @@orb
 ORB01 Normal Orb | Plain and dependable. One is free every wave.
 ORB02 Heavy Orb | Heavy, with little bounce. Breaks stones: each gives +5 energy.
@@ -729,7 +729,7 @@ doctrine Attack priority
 starN Stars: {n}
 perSec {n} per s
 cooldown Every {n} s
-result Wave result
+result Run ended
 won Wave won
 lostWave The wave got through and the core was hit
 runLost The core has fallen

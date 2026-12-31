@@ -63,7 +63,7 @@ artisan Der erste Wurf nach einem Elite-Sieg gibt +{v} Arkana (einmal je Region)
 keyRole Eine Kugel im Portal „{role}“ erhält +{v} Energie.
 wildPush Schubst die Kugel zur Klasse, von der du am wenigsten hast.
 mergeBeacon +{v} Energie, wenn du die gerufene Einheit schon besitzt.
-overload Bei langen Würfen erhält die Kugel +{v} Energie und landet.
+overload Nach {min} Stößen erhält die Kugel +{v} Energie und landet.
 @@orb
 ORB01 Normale Kugel | Schlicht und verlässlich. Eine pro Welle ist gratis.
 ORB02 Schwere Kugel | Schwer, springt wenig. Zerbricht Steine: jeder gibt +5 Energie.
@@ -729,7 +729,7 @@ doctrine Angriffsvorrang
 starN Sterne: {n}
 perSec {n} pro s
 cooldown Alle {n} s
-result Wellenergebnis
+result Lauf beendet
 won Welle gewonnen
 lostWave Die Welle brach durch und traf den Kern
 runLost Der Kern ist gefallen

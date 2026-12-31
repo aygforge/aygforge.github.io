@@ -255,11 +255,12 @@ export function choosePassive(run, id, pendingId) {
   const max0 = coreMax(run); run.passives[id] = (run.passives[id] || 0) + 1; run.pending = null; if (coreMax(run) > max0) run.core += coreMax(run) - max0; refreshFlags(run); emit(run, 'passive', { id }); return afterChoice(run);
 }
 export const PACTS = { calm: {}, rush: { a: 20, fast: 2 }, repair: { core: 12 }, bounty: { g: 70, tough: 3 }, forge: { a: 8, g: 25 } };
+const BOSSES_OF = b => BIOMES.find(x => x.id === b).bosses;
 export function offerChapters(run) {
   const ch = chapterOf(run.wave) + 1, act = ch <= 3 ? ch : 0; const open = b => run.sandbox || !run.pool.biomes || run.pool.biomes.includes(b.id);
   return withStream(run, 'upgrade', r => {
     let bs = BIOMES.filter(b => (act ? b.act === act : b.id !== run.biome) && open(b)); if (!bs.length) bs = BIOMES.filter(b => b.act === (act || 3) && !b.unlock); if (!act) bs = r.shuffle(bs).slice(0, 3);
-    const pacts = r.shuffle(['rush', 'repair', 'bounty', 'forge']), out = []; for (let i = 0; i < 3; i++) { const b = bs[i % bs.length], p = i === 0 && bs.length > 1 ? pacts[0] : pacts[i]; out.push({ biome: b.id, pact: p, boss: pickBoss(run.seed, b.id, ch) }); } return out;
+    const pacts = r.shuffle(['rush', 'repair', 'bounty', 'forge']), out = []; for (let i = 0; i < 3; i++) { const b = bs[i % bs.length], p = i === 0 && bs.length > 1 ? pacts[0] : pacts[i]; const first = pickBoss(run.seed, b.id, ch), again = out.filter(o => o.biome === b.id).length % 2; out.push({ biome: b.id, pact: p, boss: again ? BOSSES_OF(b.id).find(x => x !== first) || first : first }); } return out; // a repeated biome shows its other boss
   });
 }
 export function chooseChapter(run, i, pendingId) {

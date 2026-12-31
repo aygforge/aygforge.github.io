@@ -63,7 +63,7 @@ artisan Le premier lancer après une victoire sur une élite donne +{v} Arkana (
 keyRole Un orbe dans le portail {role} reçoit +{v} énergie.
 wildPush Pousse l’orbe vers la classe que tu possèdes le moins.
 mergeBeacon +{v} énergie si tu possèdes déjà l’unité invoquée.
-overload Lors d’un long lancer, l’orbe reçoit +{v} énergie et atterrit.
+overload Après {min} chocs, l’orbe reçoit +{v} énergie et atterrit.
 @@orb
 ORB01 Orbe normal | Simple et fiable. Un est offert à chaque vague.
 ORB02 Orbe lourd | Lourd, il rebondit peu. Brise les pierres : +5 énergie chacune.
@@ -729,7 +729,7 @@ doctrine Priorité d’attaque
 starN Étoiles : {n}
 perSec {n} par s
 cooldown Toutes les {n} s
-result Bilan de la vague
+result Partie terminée
 won Vague gagnée
 lostWave La vague est passée et a touché le cœur
 runLost Le cœur est tombé

@@ -64,7 +64,7 @@ artisan Elit yendikten sonraki ilk atış +{v} Arkana (bölümde bir).
 keyRole {role} portalına inen küre +{v} enerji alır.
 wildPush Küreyi en az sahip olduğun role doğru iter.
 mergeBeacon Kadronda aynı birlik varsa inen küre +{v} enerji alır.
-overload Uzun süren atışta küre +{v} enerji alır ve iner.
+overload {min} çarpışmadan sonra küre +{v} enerji alır ve iner.
 @@orb
 ORB01 Normal Küre | Sade ve güvenilir. Her dalgada biri ücretsiz.
 ORB02 Ağır Küre | Ağırdır, az seker. Taşları kırar: kırılan taş +5 enerji.
@@ -730,7 +730,7 @@ doctrine Saldırı önceliği
 starN {n} yıldız
 perSec sn’de {n}
 cooldown {n} sn’de bir
-result Dalga sonucu
+result Koşu bitti
 won Dalga kazanıldı
 lostWave Dalga geçti, çekirdek hasar aldı
 runLost Çekirdek düştü

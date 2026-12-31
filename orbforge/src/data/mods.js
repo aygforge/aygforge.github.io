@@ -38,7 +38,7 @@ const D = [
   ['M53','tactic','c','chip','portal','scout',2,{capWave:3}], ['M54','tactic','r','chip','launch','artisan',2,{}],
   ['M55','tactic','r','chip','portal','keyRole',3,{role:'guard',capCast:2}], ['M56','tactic','r','chip','portal','keyRole',3,{role:'archer',capCast:2}],
   ['M57','tactic','r','chip','portal','keyRole',3,{role:'support',capCast:2}], ['M58','tactic','s','sensor','hit','wildPush',150,{cap:2}],
-  ['M59','tactic','s','chip','portal','mergeBeacon',2,{capCast:2}], ['M60','tactic','s','chip','capNear','overload',5,{capCast:1,min:34}]
+  ['M59','tactic','s','chip','portal','mergeBeacon',2,{capCast:2}], ['M60','tactic','s','chip','capNear','overload',5,{capCast:1,min:12}]
 ];
 export const FAMILIES = ['crystal', 'energy', 'geometry', 'cycle', 'fusion', 'tactic'];
 export const FAMILY_C = { crystal: '#86D8F7', energy: '#39D5D1', geometry: '#C6A15B', cycle: '#77C455', fusion: '#E07FB0', tactic: '#E6B450' };

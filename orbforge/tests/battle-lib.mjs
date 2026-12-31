@@ -1,0 +1,12 @@
+// Shared helpers for the battle tests.
+import { createBattle, stepBattle } from '../src/sim/combat.js'; import { makeAgg } from '../src/sim/synergy.js'; import { CFG } from '../src/core/config.js'; import { ENEMY_BY_ID } from '../src/data/enemies.js';
+export const K = CFG.battle;
+export const none = makeAgg({});
+export const team = (keys, star = 1) => keys.map((k, i) => (k ? { iid: 'u' + i, key: Array.isArray(k) ? k[0] : k, star: Array.isArray(k) ? k[1] : star, loc: 'field', slot: i } : null)).filter(Boolean);
+export const planOf = (list, kind = 'normal', w = 5) => ({ w, biome: 'garden', kind, budget: 0, list: list.map((x, i) => ({ id: x.id || x, lane: x.lane ?? 1, t: x.t ?? 0.2 + i * 0.4, ...(x.flank ? { flank: 1 } : {}) })), boss: null, elites: [] });
+export const mk = (units, plan, o = {}) => createBattle({ units, agg: o.passives ? makeAgg(o.passives) : none, plan, w: o.w || 5, diff: o.diff || 'normal', core: o.core ?? 100, coreMax: 100, seed: o.seed || 7, quiet: !o.loud, doctrine: o.doctrine, tags: o.tags });
+export const go = (B, max = 95) => { while (!B.result && B.t < max) stepBattle(B); return B; };
+export const sig = B => JSON.stringify([B.result, +B.t.toFixed(2), B.core.hp, B.kills, Object.values(B.stats).map(s => [Math.round(s.dealt), Math.round(s.taken), Math.round(s.heal)])]);
+export const BAL = ['guard:earth', 'warrior:fire', null, 'archer:volt', 'mage:ice', 'support:water'];
+export const tough = (B, k = 5) => { for (const e of B.ents) if (e.side === 'e' && !e.big) { e.big = 1; e.hp *= k; e.maxHp *= k; } }; // long fights so that every rule gets its turn
+export const drive = (id, skill, hpFrac, secs) => { const d = ENEMY_BY_ID[id], w = d.tier === 'boss' ? 20 : 15; const B = mk(team([['guard:earth', 4], ['guard:ice', 4], ['warrior:fire', 4], ['archer:volt', 4], ['mage:shadow', 4], ['support:water', 4]]), planOf([{ id, lane: 1, t: 0 }], d.tier, w), { w, loud: true }); for (const e of B.ents) { e.maxHp *= 40; e.hp = e.maxHp * 0.7; e.atk = 0.01; } const seen = {}; let e = null, tele = 0, slowed = 0; while (!B.result && B.t < secs) { stepBattle(B); e = e || B.ents.find(q => q.eid === id); if (e && hpFrac && e.phase === 1 && B.t > 1) e.hp = e.maxHp * hpFrac; for (const v of B.ev) { if (v.k === 'skill' && v.eid === id) seen[v.s] = (seen[v.s] || 0) + 1; } tele = Math.max(tele, B.teles.length); if (B.ents.some(q => q.side === 'a' && q.slowT > 0)) slowed++; B.ev.length = 0; } return { B, e, seen, tele, slowed }; };

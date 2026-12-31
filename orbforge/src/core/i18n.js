@@ -49,6 +49,8 @@ export function setLang(id) {
 export function detectLang(list) { for (const l of list || []) { const k = String(l).slice(0, 2).toLowerCase(); if (SRC[k]) return k; } return 'en'; }
 export function num(v, dec = 0) { const f = dec ? nfmt1 : nfmt; return f ? f.format(v) : String(dec ? Math.round(v * 10) / 10 : Math.round(v)); }
 export function pct(v) { try { return new Intl.NumberFormat(LANGS.find(l => l.id === cur).tag, { style: 'percent', maximumFractionDigits: 0 }).format(v); } catch (e) { return Math.round(v * 100) + '%'; } }
+export function minutes(v) { try { return new Intl.NumberFormat(LANGS.find(l => l.id === cur).tag, { style: 'unit', unit: 'minute', maximumFractionDigits: 0 }).format(v); } catch (e) { return Math.round(v) + ' min'; } }
+export function seconds(v) { try { return new Intl.NumberFormat(LANGS.find(l => l.id === cur).tag, { style: 'unit', unit: 'second', maximumFractionDigits: 0 }).format(v); } catch (e) { return Math.round(v) + ' s'; } }
 export const hasKey = (k, id = cur) => k in dict(id);
 const fill = (s, p) => p ? s.replace(/\{(\w+)\}/g, (m, k) => p[k] === undefined ? m : typeof p[k] === 'number' ? num(p[k], p[k] % 1 ? 1 : 0) : p[k]) : s;
 export function t(k, p) { const s = dict(cur)[k]; return fill(s === undefined ? (dict('en')[k] === undefined ? k : dict('en')[k]) : s, p); }
@@ -63,7 +65,7 @@ export const modName = id => t('m.' + id + '.n');
 const NUMERIC = /\{v\}|\{share\}/;
 export function modText(id, tier = 1) {
   const m = MOD_BY_ID[id], p = m.params, v = m.tiers[tier - 1], raw = t('m.' + id + '.d');
-  let s = fill(raw, { v, el: p.el ? elName(p.el).toLocaleLowerCase(LANGS.find(l => l.id === cur).tag) : '', min: p.min, role: p.role ? roleName(p.role) : '', share: p.share ? Math.round((p.share + (m.fx === 'mirror' ? 0 : (tier - 1) * 0.05)) * 100) : 0 });
+  let s = fill(raw, { v, el: p.el ? elName(p.el).toLocaleLowerCase(LANGS.find(l => l.id === cur).tag) : '', min: m.fx === 'overload' ? p.min - (tier - 1) * 2 : p.min, role: p.role ? roleName(p.role) : '', share: p.share ? Math.round((p.share + (m.fx === 'mirror' ? 0 : (tier - 1) * 0.05)) * 100) : 0 });
   if (cur === 'de' && p.el) s = s.split(elName(p.el).toLocaleLowerCase('de-DE')).join(elName(p.el));
   if (m.fx === 'mirror' && tier > 1) s += ' ' + ui('plusE', { n: tier - 1 }) + '.';
   return s;

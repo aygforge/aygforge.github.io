@@ -18,7 +18,7 @@ export function coach(P, box) {
   const run = P.run; fill(box); if (!run.tutorial || run.tutEnd || P.cast || P.battle || P.paused || run.phase !== 'PREP') return; run.tut = run.tut || 0;
   if (run.wave > 1 && P.panel && P.panel.t === 'shop') run.tutShop = true;
   let g = 0; while (run.tut < STEPS.length && STEPS[run.tut].done(run) && g++ < 9) run.tut++; if (run.wave > 1 && run.tut < 6) run.tut = 6;
-  if (run.tut >= STEPS.length) { finish(P); return; } const s = STEPS[run.tut], ring = h('div', { class: 'ring' });
+  if (run.tut >= STEPS.length) { finish(P); return; } const s = STEPS[run.tut]; if (s.at === 'arena' && P.panel && P.panel.t === 'cast') { P.panel = null; P.renderSide(); P.renderArena(); } const ring = h('div', { class: 'ring' });
   const c = h('div', { class: 'coach panel', role: 'note' }, h('p', null, ui(s.k)), h('div', { class: 'row', style: 'justify-content:space-between;margin-top:.5rem' }, h('span', { class: 'dim num' }, `${run.tut + 1}/${STEPS.length}`), h('div', { class: 'row' }, btn(ui('tutSkip'), () => { run.tut = STEPS.length; run.tutCasts = 99; finish(P); P.render(); }, { k: 'tskip' }), s.ack ? btn(ui('next'), () => { run.tut++; if (s.k === 'tut2') P.panel = null; P.app.saveRun(run); P.render(); }, { cls: 'go', k: 'tnext' }) : null))); box.appendChild(ring); box.appendChild(c); let last = '';
   P.coachPlace = () => { // follows its target, which may still be sliding in
     if (!c.isConnected) { P.coachPlace = null; return; } const L = P.app.L, r = target(P, s), key = r ? [r.left, r.top, r.right, r.bottom].map(Math.round).join() + L.W + L.H : 'x' + L.W + L.H; if (key === last) return; last = key; ring.style.display = r ? '' : 'none'; const o = 5, m = 14, w = c.offsetWidth, H = c.offsetHeight; let x, y;

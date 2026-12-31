@@ -1,0 +1,9 @@
+// Runs every file in tests/unit in its own process, a few at a time. node tests/run.mjs [name ...] [--json out.json]
+import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'unit'), a = process.argv.slice(2), ji = a.indexOf('--json'), out = ji >= 0 ? a.splice(ji, 2)[1] : null, files = fs.readdirSync(dir).filter(f => f.endsWith('.mjs') && (!a.length || a.some(x => f.includes(x)))), t0 = Date.now(), all = [], q = files.slice();
+const one = f => new Promise(res => { const p = spawn(process.execPath, [path.join(dir, f)]); let s = '', e = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { e += d; }); p.on('close', code => { const L = s.split('\n').filter(l => l.startsWith('@@')).map(l => ({ file: f, ...JSON.parse(l.slice(2)) })); all.push(...L); if (code || !L.length) all.push({ file: f, id: 'LOAD', name: 'file runs', ok: false, err: e.slice(0, 600) || 'no result' }); res(); }); });
+await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async () => { while (q.length) await one(q.shift()); }));
+all.sort((x, y) => (x.id + x.name < y.id + y.name ? -1 : 1)); for (const r of all) if (!r.ok || process.env.VERBOSE) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id} ${r.name}${r.err ? '\n      ' + r.err : ''}${r.info ? '  ' + JSON.stringify(r.info) : ''}`);
+const bad = all.filter(r => !r.ok).length; console.log(`${all.length - bad}/${all.length} passed, ${bad} failed, ${((Date.now() - t0) / 1000).toFixed(1)} s, node ${process.version}`);
+if (out) fs.writeFileSync(out, JSON.stringify({ when: new Date().toISOString(), node: process.version, platform: os.platform() + ' ' + os.release(), cpus: os.cpus().length, seconds: (Date.now() - t0) / 1000, passed: all.length - bad, failed: bad, tests: all }, null, 1));
+process.exit(bad ? 1 : 0);
