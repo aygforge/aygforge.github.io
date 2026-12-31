@@ -114,6 +114,16 @@ export function buildInn(exp) {
 // ------------------------------------------------------------------ HOMESTEAD
 export const GARDEN_ORIGIN = [4, 19];
 export const gardenCell = (i) => [GARDEN_ORIGIN[0] + (i % 6), GARDEN_ORIGIN[1] + Math.floor(i / 6)];
+// Avludaki restoranın katı hücreleri (cephe + çatı alanı + veranda); harita ve varlık görüntüleyici aynı listeyi kullanır.
+export function restaurantBody(exp) {
+  const b = [[14, 5, 16, 9]];
+  if (exp >= 1) b.push([9, 7, 5, 7]);
+  if (exp >= 2) b.push([30, 7, 5, 7]);
+  if (exp >= 4) b.push([35, 5, 7, 9]);
+  if (exp >= 3) b.push([15, 14, 14, 3]);
+  if (exp >= 4) b.push([29, 14, 13, 3]);
+  return b;
+}
 export function buildHomestead(exp, gardenSize) {
   const m = new MapBuilder('homestead', 48, 36, 'g');
   m.rect('r', 0, 28, 48, 3);
@@ -121,14 +131,7 @@ export function buildHomestead(exp, gardenSize) {
   m.path('d', [[11, 21], [21, 21]], 2);
   m.path('d', [[0, 16], [5, 16], [12, 17], [20, 18]], 2);
   m.path('d', [[23, 19], [30, 21], [36, 24]], 2);
-  // Restoran gövdesi (cephe + çatı alanı katı)
-  const body = [[14, 5, 16, 9]];
-  if (exp >= 1) body.push([9, 7, 5, 7]);
-  if (exp >= 2) body.push([30, 7, 5, 7]);
-  if (exp >= 4) body.push([35, 5, 7, 9]);
-  for (const [x, y, w, h] of body) m.rect('X', x, y, w, h);
-  if (exp >= 3) m.rect('X', 15, 14, 14, 3);
-  if (exp >= 4) m.rect('X', 29, 14, 13, 3);
+  for (const [x, y, w, h] of restaurantBody(exp)) m.rect('X', x, y, w, h);
   const dy = exp >= 3 ? 16 : 13;
   m.rect('d', 21, dy, 2, 1);
   m.portal('inn', [[21, dy], [22, dy]], 'u');

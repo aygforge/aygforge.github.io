@@ -1,11 +1,11 @@
 // Varlık kayıt defteri: her görselin kimliği, ölçüsü, kare/pivot bilgisi ve kod üretici işlevi tek yerde.
 import { ITEMS, CROPS, FISH, RECIPE_IDS, FURNITURE, FURNITURE_IDS, REGULARS, STAFF, EVENTS, FESTIVALS, QUESTS, ACHIEVEMENTS, CHAPTERS, WEATHERS } from '../content/data.js';
-import { PROP_DEFS } from '../world/maps.js';
+import { PROP_DEFS, restaurantBody } from '../world/maps.js';
 import { hash32 } from '../core/util.js';
 import { charFrame, ANIMS, ANIM_FPS, CHAR_IDS, lookFor, CPX, CPY } from './chars.js';
 import { itemIcon, dishIcon, plateSprite, batchSprite, fishSprite, cropSprite, traySprite } from './food.js';
 import { furnSprite, INDOOR_ART } from './furniture.js';
-import { PROP_ART, propSprite, restaurant } from './props.js';
+import { PROP_ART, propSprite, restaurant, EXT } from './props.js';
 import { icon, UI_NAMES, portrait, frame, FRAME_IDS, logo } from './ui.js';
 import { FX, FX_IDS } from './fx.js';
 import { renderGround, soilTile, waterGlint } from './terrain.js';
@@ -23,7 +23,7 @@ for (const id of FURNITURE_IDS) { const d = FURNITURE[id], st = d.kind === 'stat
 add('station.pot', 'station', (o = {}) => INDOOR_ART.pot({ st: o.st || 0, f: o.f || 0 }), { footprint: [2, 2], solid: true, frames: 4, fps: 6, states: ['idle', 'cooking', 'done'] });
 for (const id of Object.keys(INDOOR_ART)) if (id !== 'pot') add('prop.' + id, 'indoor', (o = {}) => INDOOR_ART[id]({ night: o.night, open: o.f === undefined ? o.open : o.f % 2, season: o.season, weather: o.weather, snow: o.season === 'winter' }), { footprint: PROP_DEFS[id] ? PROP_DEFS[id].slice(0, 2) : null, solid: true, night: id === 'window_in', frames: id === 'door_sign' ? 2 : 1, fps: 1 });
 for (const id of Object.keys(PROP_ART)) add('prop.' + id, /^(house|atelier|hut|stall|fish_market|lighthouse|stage|fountain|well)/.test(id) ? 'building' : /^(tree|palm|bush|sapling|stump|tall|flowers|reeds|lily)/.test(id) ? 'nature' : 'outdoor', (o = {}) => propSprite(id, { season: o.season || 'spring', night: o.night, v: o.v || 0, f: o.f || 0, open: o.open, mail: o.mail, full: o.full, empty: o.empty }), { footprint: PROP_DEFS[id] ? PROP_DEFS[id].slice(0, 2) : [1, 1], solid: PROP_DEFS[id] ? !!PROP_DEFS[id][2] : true, seasonal: true, night: true, frames: id === 'fountain' ? 4 : 1, fps: id === 'fountain' ? 5 : 0 });
-for (let e = 0; e < 5; e++) add('building.restaurant.' + e, 'building', (o = {}) => restaurant({ exp: e, season: o.season || 'spring', night: o.night, lang: o.lang }), { seasonal: true, night: true, footprint: [[16, 9], [21, 9], [26, 9], [26, 12], [33, 12]][e], solid: true });
+for (let e = 0; e < 5; e++) add('building.restaurant.' + e, 'building', (o = {}) => restaurant({ exp: e, season: o.season || 'spring', night: o.night, lang: o.lang }), { seasonal: true, night: true, footprint: [[16, 9], [21, 9], [26, 9], [26, 12], [33, 12]][e], solid: true, pivot: [22 * 16 - EXT.x, (e >= 3 ? 17 : 14) * 16 - EXT.y], cells: restaurantBody(e).map(([x, y, w, h]) => [x * 16 - EXT.x, y * 16 - EXT.y, w * 16, h * 16]) });
 for (const id of CHAR_IDS) add('char.' + id, 'character', (o = {}) => charFrame(lookFor(id, o.v || 0), o.anim || 'idle', o.dir || 'd', o.f || 0), { pivot: [CPX, CPY], frames: 4, fps: 8, anims: ANIMS, animFps: ANIM_FPS, dirs: ['d', 'u', 'r', 'l'], variants: ['player', ...Object.keys(REGULARS), ...Object.keys(STAFF)].includes(id) ? 1 : 36 });
 for (const id of [...Object.keys(REGULARS), ...Object.keys(STAFF)]) add('portrait.' + id, 'portrait', (o = {}) => portrait(id, null, o.f || 0), { frames: 3, fps: 0.8 });
 for (const n of UI_NAMES) add('ui.' + n, 'ui', () => icon(n));

@@ -27,6 +27,7 @@ export class Modals {
     m.el = el; if (old) old.replaceWith(el); else this.root.appendChild(el);
     if (!first) el.classList.add('still');
     for (const [k, a, b] of keep) { const e = el.querySelector(`[data-scroll="${k}"]`); if (e) { e.scrollTop = a; e.scrollLeft = b; } }
+    const on = el.querySelector('.tab.on'), bar = on && on.parentElement; if (bar && (on.offsetLeft < bar.scrollLeft || on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; // seçili sekme hep görünür
     const f = (fk && [...el.querySelectorAll('[data-key]')].find((q) => q.dataset.key === fk && !q.disabled)) || (first || fk ? el.querySelector('[data-focus]') || el.querySelector('.pbody button:not(:disabled), .pbody input') || el.querySelector('button') : null);
     if (f) f.focus({ preventScroll: true });
   }

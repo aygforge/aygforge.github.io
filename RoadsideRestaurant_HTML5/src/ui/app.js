@@ -86,7 +86,7 @@ export class App {
     if (!PANELS[id]) return null; if (this.mode) this.setMode(null); this.input.reset(); if (this.game) this.game.cmd('stop'); this.pending = null;
     return this.modals.show(PANELS[id](this, arg, extra));
   }
-  onModal(on) { this.input.reset(); this.audio.duck(on); if (!on) { this.last = 0; if (this.hud) { this.hud.update(); this.uiAt = 0; } if (this.screen === 'title') this.titleRender(); } }
+  onModal(on) { if (!on) this.root.classList.remove('over'); this.input.reset(); this.audio.duck(on); if (!on) { this.last = 0; if (this.hud) { this.hud.update(); this.uiAt = 0; } if (this.screen === 'title') this.titleRender(); } }
   back() { if (this.modals.open) { this.modals.close(); return; } if (this.screen !== 'game') return; if (this.mode) { this.modeCancel(); return; } this.open('pause'); }
   // ---- Ayarlar ----
   setSetting(k, v) { this.settings[k] = v; this.store.saveSettings(this.settings); this.applySettings(k); }
@@ -97,7 +97,7 @@ export class App {
     if (this.input) this.input.hideJoy();
   }
   layout() { const w = innerWidth, hh = innerHeight; this.portrait = hh > w * 1.05 && w < 900; this.rot.hidden = !this.portrait; this.rotText(); if (this.portrait) this.input.reset(); this.r.resize(w, hh, devicePixelRatio || 1); this.root.classList.toggle('compact', hh < 560); this.input.hideJoy(); if (this.screen === 'title' && !this.modals.open) this.titleRender(); }
-  rotText() { if (this.portrait) this.rot.replaceChildren(h('div', {}, pic('ui:rotate', 72), h('h2', {}, t('rotate.title')), h('p', {}, t('rotate.text')), this.screen === 'game' ? h('div', { class: 'row wrap' }, btn(t('pause.settings'), { icon: 'ui:settings', on: () => this.open('settings') }), btn(t('pause.quit'), { icon: 'ui:exit', on: () => this.toTitle() })) : null)); }
+  rotText() { if (this.portrait) this.rot.replaceChildren(h('div', {}, pic('ui:rotate', 72), h('h2', {}, t('rotate.title')), h('p', {}, t('rotate.text')), this.screen === 'game' ? h('div', { class: 'row wrap' }, btn(t('pause.settings'), { icon: 'ui:settings', on: () => { this.root.classList.add('over'); this.open('settings'); } }), btn(t('pause.quit'), { icon: 'ui:exit', on: () => this.toTitle() })) : null)); }
   onTouch() { this.root.classList.add('touch'); this.input.hideJoy(); }
   onHide(on) { this.hidden = on; this.audio.hide(on); this.input.reset(); if (on) this.saveNow(); else { this.last = 0; if (this.slot && this.screen === 'game') this.checkLease(); } }
   // ---- Kayıt ----
